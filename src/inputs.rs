@@ -155,6 +155,24 @@ impl Snapshot {
     }
 }
 
+// Select the checker in the driver before decoding the bundle. The
+// expected identity is never inferred from untrusted certificate data.
+pub(crate) struct Identity {
+    pub profile: &'static str,
+    pub model: String,
+    pub goal: &'static str,
+}
+
+impl Identity {
+    pub(crate) fn m1() -> Self {
+        Self {
+            profile: PROFILE,
+            model: lean::model_id(),
+            goal: lean::GOAL,
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 struct Certificate {
@@ -171,13 +189,13 @@ struct Certificate {
 }
 
 impl Certificate {
-    fn new(input: &Snapshot, tickets: &[Value]) -> Self {
+    fn new(input: &Snapshot, tickets: &[Value], id: Identity) -> Self {
         Self {
             schema: "js-lean.certificate/1".into(),
-            profile: PROFILE.into(),
+            profile: id.profile.into(),
             toolchain: lean::TOOLCHAIN.trim().into(),
-            model: lean::model_id(),
-            goal: lean::GOAL.into(),
+            model: id.model,
+            goal: id.goal.into(),
             source_sha256: sha256(&input.source),
             contract_sha256: sha256(&input.spec),
             module: input.module.clone(),
@@ -188,7 +206,16 @@ impl Certificate {
 }
 
 pub fn save(dir: &Path, input: &Snapshot, tickets: &[Value]) -> Result<String> {
-    let cert = serde_json::to_string_pretty(&Certificate::new(input, tickets))? + "\n";
+    save_with(dir, input, tickets, Identity::m1())
+}
+
+pub(crate) fn save_with(
+    dir: &Path,
+    input: &Snapshot,
+    tickets: &[Value],
+    id: Identity,
+) -> Result<String> {
+    let cert = serde_json::to_string_pretty(&Certificate::new(input, tickets, id))? + "\n";
     let digest = sha256(&cert);
     // Never overwrite a previous proof. The manifest is published last.
     fs::create_dir(dir)?;
@@ -201,6 +228,14 @@ pub fn save(dir: &Path, input: &Snapshot, tickets: &[Value]) -> Result<String> {
 pub fn load(
     dir: &Path,
     overrides: Option<(&Path, &Path)>,
+) -> Result<(Snapshot, Vec<Value>, String)> {
+    load_with(dir, overrides, Identity::m1())
+}
+
+pub(crate) fn load_with(
+    dir: &Path,
+    overrides: Option<(&Path, &Path)>,
+    id: Identity,
 ) -> Result<(Snapshot, Vec<Value>, String)> {
     if !dir.symlink_metadata()?.is_dir() || fs::read_dir(dir)?.count() != 3 {
         return Err(Error::new(
@@ -221,7 +256,7 @@ pub fn load(
     };
     // Canonical comparison rejects a changed model, goal or metadata, duplicate
     // nested keys and stale input hashes. Tickets still require a kernel proof.
-    if serde_json::to_string_pretty(&Certificate::new(&stored, &cert.tickets))? + "\n" != text {
+    if serde_json::to_string_pretty(&Certificate::new(&stored, &cert.tickets, id))? + "\n" != text {
         return Err(Error::new(
             "certificate-mismatch",
             "invalid model, goal, input digest or encoding",
@@ -245,4 +280,122 @@ pub fn load(
         ));
     }
     Ok((stored, cert.tickets, sha256(&text)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fixture() -> Result<Snapshot> {
+        Snapshot::load(
+            Path::new("examples/guarded.mjs"),
+            Path::new("examples/guarded.spec.json"),
+        )
+    }
+
+    fn alternate() -> Identity {
+        Identity {
+            profile: "pure-values-v2",
+            model: sha256("test model"),
+            goal: "CheckedValues.module_claims",
+        }
+    }
+
+    #[test]
+    fn m1_default_matches_explicit_checker() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let legacy = dir.path().join("legacy");
+        let explicit = dir.path().join("explicit");
+        let input = fixture()?;
+        let tickets = [json!({"name":"quotient", "bound":128})];
+        let id = Identity {
+            profile: PROFILE,
+            model: lean::model_id(),
+            goal: lean::GOAL,
+        };
+        assert_eq!(
+            save(&legacy, &input, &tickets)?,
+            save_with(&explicit, &input, &tickets, id)?
+        );
+        for file in ["source.mjs", "contract.json", "certificate.json"] {
+            assert_eq!(fs::read(legacy.join(file))?, fs::read(explicit.join(file))?);
+        }
+        assert_eq!(load(&explicit, None)?.1, tickets);
+        assert!(load_with(&legacy, None, alternate()).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn opaque_tickets_require_the_selected_checker() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let bundle = dir.path().join("proof");
+        let input = fixture()?;
+        // Storage is opaque. These data still need a separate kernel check.
+        let tickets = [
+            json!({"verdict":"unknown", "details":{"reason":"prototype"}}),
+            json!({"verdict":"refuted", "units":[55296]}),
+        ];
+        let digest = save_with(&bundle, &input, &tickets, alternate())?;
+        assert!(save(&bundle, &input, &[]).is_err());
+        let (snapshot, stored, hash) = load_with(&bundle, None, alternate())?;
+        assert_eq!(snapshot.summary(), input.summary());
+        assert_eq!(stored, tickets);
+        assert_eq!(digest, hash);
+        assert!(load(&bundle, None).is_err());
+        for other in [
+            Identity {
+                profile: PROFILE,
+                ..alternate()
+            },
+            Identity {
+                model: lean::model_id(),
+                ..alternate()
+            },
+            Identity {
+                goal: lean::GOAL,
+                ..alternate()
+            },
+        ] {
+            assert_eq!(
+                load_with(&bundle, None, other).err().unwrap().code,
+                "certificate-mismatch"
+            );
+        }
+        let manifest = bundle.join("certificate.json");
+        let raw = read(&manifest)?;
+        for invalid in [
+            raw.trim_end().to_string(),
+            raw.replace(r#""reason":"#, r#""reason":"extra","reason":"#),
+        ] {
+            fs::write(&manifest, invalid)?;
+            assert_eq!(
+                load_with(&bundle, None, alternate()).err().unwrap().code,
+                "certificate-mismatch"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn alternate_certificate_uses_the_same_byte_limit() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let bundle = dir.path().join("proof");
+        let input = fixture()?;
+        let empty = Certificate::new(&input, &[json!("")], alternate());
+        let overhead = serde_json::to_vec_pretty(&empty)?.len() + 1;
+        let tickets = [json!("x".repeat(MAX_CERT as usize - overhead))];
+        save_with(&bundle, &input, &tickets, alternate())?;
+        let manifest = bundle.join("certificate.json");
+        assert_eq!(manifest.metadata()?.len(), MAX_CERT);
+        assert_eq!(load_with(&bundle, None, alternate())?.1, tickets);
+        fs::File::options()
+            .write(true)
+            .open(manifest)?
+            .set_len(MAX_CERT + 1)?;
+        assert_eq!(
+            load_with(&bundle, None, alternate()).err().unwrap().code,
+            "input-limit"
+        );
+        Ok(())
+    }
 }

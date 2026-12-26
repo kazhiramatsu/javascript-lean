@@ -1,0 +1,109 @@
+{
+  "schema": "js-lean.values/1",
+  "module": "guarded-values.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "maybeLength",
+      "args": {
+        "s": "string?"
+      },
+      "pre": true,
+      "post": {
+        "return": [
+          "length",
+          "$s"
+        ]
+      }
+    },
+    {
+      "name": "strictLength",
+      "args": {
+        "s": "string?"
+      },
+      "pre": true,
+      "post": {
+        "if": [
+          [
+            "isNullish",
+            "$s"
+          ],
+          {
+            "throw": "TypeError"
+          },
+          {
+            "return": [
+              "length",
+              "$s"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "second",
+      "args": {
+        "s": "string"
+      },
+      "pre": [
+        "hasUnit",
+        "$s",
+        "1"
+      ],
+      "post": {
+        "return": [
+          "unit",
+          "$s",
+          "1"
+        ]
+      }
+    },
+    {
+      "name": "exactZero",
+      "args": {
+        "n": "number"
+      },
+      "pre": true,
+      "post": {
+        "return": [
+          "predicate",
+          [
+            "isNegativeZero",
+            "$n"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "fallbackBig",
+      "args": {
+        "n": "bigint?"
+      },
+      "pre": true,
+      "post": {
+        "return": [
+          "if",
+          [
+            "isNullish",
+            "$n"
+          ],
+          "-1n",
+          "$n"
+        ]
+      }
+    },
+    {
+      "name": "short",
+      "args": {
+        "x": "primitive"
+      },
+      "pre": [
+        "truthy",
+        "$x"
+      ],
+      "post": {
+        "return": "$x"
+      }
+    }
+  ]
+}

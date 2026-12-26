@@ -4,6 +4,13 @@ Verify every function in a small JavaScript module against a separate contract i
 
 [Example module](examples/guarded.mjs) · [Contract](examples/guarded.spec.json) · [Design and roadmap](docs/design/javascript-lean/README.md) · [CI workflow](.github/workflows/proof.yml)
 
+Choose the command that matches your module. Both check every declaration, including unexported helpers.
+
+| Command | Supported code | Example |
+| --- | --- | --- |
+| `js-proof verify` | BigInt arithmetic, booleans, local constants and acyclic calls | [Division by zero](examples/guarded.mjs) |
+| `js-proof values verify` | Unary expressions over Numbers, UTF-16 strings, BigInts, booleans, `null` and `undefined` | [Nullish defaults and signed zero](examples/values.mjs) |
+
 ## A guard that changes the result
 
 ```js
@@ -61,19 +68,28 @@ Use `--budget 1` with `verify` to try a small step limit. Exhausting a budget le
 
 ## What the M1 proof covers
 
-The current source profile supports a single strict ASCII ES module, BigInts, booleans, parameters, leading local `const` declarations, a final `return`, conditional expressions, selected operators, and direct acyclic calls. Guarantees assume the declared argument count, types, and preconditions.
+The default profile supports a single strict ASCII ES module, BigInts, booleans, parameters, leading local `const` declarations, a final `return`, conditional expressions, selected operators, and direct acyclic calls. Guarantees assume the declared argument count, types, and preconditions.
 
 The [Lean frontend](lean/Frontend.lean) consumes the entire source, checks that function names and contract entries match exactly, and validates parameter order, scopes, and the call graph. The [replay checker](lean/Replay.lean) requires a [claim](lean/Certificate.lean) for each declaration under the [execution rules](lean/Machine.lean). For the example, `Checked.file_result` rules out a proof of all the contracts together. A [separate theorem](tests/Guarded.lean) checks the calls skipped by short-circuit evaluation.
 
 Rust starts Lean with `-j1` in an isolated directory, treats warnings as errors, and checks theorem types and axiom dependencies. The audit allows only propositional extensionality (`propext`). The guarantee is relative to the modeled semantics. Equivalence to a production engine, preservation by a TypeScript compiler, and full ECMAScript conformance remain outside this result.
 
-## Work in progress · JavaScript values
-
-The [M2 value model](docs/design/javascript-lean/values.md) adds UTF-16 strings, Numbers, `null`, `undefined`, and optional and nullish expressions. Its Lean proofs cover all admitted inputs, including signed zeros and isolated surrogate code units. A read that could invoke an inherited getter leaves the pure fragment. M2 has its own reader and test harness. The default `js-proof verify` command still targets M1.
+## Verify primitive values
 
 ```sh
-node tests/values.mjs | jq '{syntax, numbers, order, text, controls}'
+./js-proof values suite --manifest examples/value-cases.json | jq '.kpi'
+work=$(mktemp -d)
+./js-proof values verify examples/values.mjs --spec examples/values.spec.json \
+  --bundle "$work/proof" > "$work/check.json" || test "$?" = 1
+./js-proof values replay "$work/proof" > "$work/replay.json" || test "$?" = 1
+jq '.claims[] | select(.verdict == "refuted") | {name, witness}' "$work/replay.json"
 ```
+
+In [values.mjs](examples/values.mjs), `x ?? "missing"` satisfies the [contract](examples/values.spec.json) to replace only `null` and `undefined`. The implementation using `||` also replaces the empty string. Another counterexample shows that `x === 0 ? 0 : x` changes `-0` to `+0`. The report preserves all 64 bits of each zero.
+
+[guarded-values.mjs](examples/guarded-values.mjs) passes all six [contracts](examples/guarded-values.spec.json), including a conditional `TypeError`. The [blocked example](examples/blocked-values.mjs) shows why an unguarded string index can invoke an inherited getter. A possible prototype lookup and an empty input domain each produce `unknown` with a distinct reason.
+
+The [M2 guide](docs/design/javascript-lean/values.md) explains the grammar, proof of coverage, assumption of standard intrinsics, and minimum step budget. The guarantee covers the selected fragment. General objects, mutation and asynchronous execution are outside both commands.
 
 ## Reproduce the checks
 
@@ -86,6 +102,9 @@ node seed/check.mjs > m0.json
 
 # Compare with fixed Node.js expressions without executing submitted JavaScript.
 ./js-proof diff --suite bigint --seed 17 > observations.json
+
+# Check primitive operations, parser cases and transition counts.
+node tests/values.mjs | jq '{syntax, numbers, order, text, controls, source, steps: .steps.comparedTraces}'
 
 # Run formatting, linting, negative tests, proofs, clean replay, and comparisons in order.
 ./scripts/ci.sh

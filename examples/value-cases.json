@@ -1,0 +1,81 @@
+{
+  "schema": "js-lean.suite/1",
+  "id": "pure-values-v2.1",
+  "cases": [
+    {
+      "path": "values.case.json",
+      "declarations": [
+        {
+          "name": "fallback",
+          "offset": 0,
+          "exported": false
+        },
+        {
+          "name": "truthFallback",
+          "offset": 51,
+          "exported": true
+        },
+        {
+          "name": "firstUnit",
+          "offset": 114,
+          "exported": true
+        },
+        {
+          "name": "signed",
+          "offset": 190,
+          "exported": true
+        },
+        {
+          "name": "keepZero",
+          "offset": 247,
+          "exported": true
+        },
+        {
+          "name": "emoji",
+          "offset": 316,
+          "exported": true
+        },
+        {
+          "name": "rounded",
+          "offset": 378,
+          "exported": true
+        }
+      ]
+    },
+    {
+      "path": "guarded-values.case.json",
+      "declarations": [
+        {
+          "name": "maybeLength",
+          "offset": 0,
+          "exported": false
+        },
+        {
+          "name": "strictLength",
+          "offset": 49,
+          "exported": true
+        },
+        {
+          "name": "second",
+          "offset": 105,
+          "exported": true
+        },
+        {
+          "name": "exactZero",
+          "offset": 151,
+          "exported": true
+        },
+        {
+          "name": "fallbackBig",
+          "offset": 212,
+          "exported": true
+        },
+        {
+          "name": "short",
+          "offset": 267,
+          "exported": true
+        }
+      ]
+    }
+  ]
+}

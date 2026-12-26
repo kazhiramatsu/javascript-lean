@@ -84,7 +84,10 @@ pub fn model_id() -> String {
     sha256(&parts.join("\n"))
 }
 
-fn audit(lines: &str, expected: &[&str]) -> Result<Audit> {
+pub(crate) fn audit(lines: &str, expected: &[&str]) -> Result<Audit> {
+    if expected.is_empty() || expected.contains(&"") {
+        return Err(Error::new("audit", "empty theorem inventory or name"));
+    }
     let mut entries = BTreeMap::new();
     for line in lines.lines() {
         let (name, deps) = line
@@ -147,7 +150,7 @@ pub fn execute(cmd: &mut Command, cwd: &Path, timeout: Duration, stage: &str) ->
     if !status.success() || !err.is_empty() {
         let code = if status.code().is_none() {
             "interrupted"
-        } else if matches!(stage, "Replay" | "Individual") && err.is_empty() {
+        } else if matches!(stage, "Replay" | "Individual" | "ValueReplay") && err.is_empty() {
             "proof-unchecked"
         } else {
             "tool-failure"
@@ -174,7 +177,34 @@ pub struct Build {
 
 impl Build {
     pub fn new(timeout: Duration) -> Result<Self> {
+        Self::for_modules(timeout, MODULES, AUDIT, GATES)
+    }
+
+    // The caller selects a fixed, embedded inventory. A bundle never
+    // supplies code, file names or the list of required theorems.
+    pub(crate) fn for_modules(
+        timeout: Duration,
+        modules: &'static [(&'static str, &'static str)],
+        audit_source: &'static str,
+        gates: &'static [&'static str],
+    ) -> Result<Self> {
         let start = Instant::now();
+        if modules.is_empty() || audit_source.trim().is_empty() || gates.is_empty() {
+            return Err(Error::new("audit", "missing modules or theorem audit"));
+        }
+        // All files live in one directory, including on case-insensitive
+        // file systems. Reserve the name of the final audit script.
+        for (i, &(name, _)) in modules.iter().enumerate() {
+            if name.is_empty()
+                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                || name.eq_ignore_ascii_case("Audit")
+                || modules[..i]
+                    .iter()
+                    .any(|(n, _)| n.eq_ignore_ascii_case(name))
+            {
+                return Err(Error::new("audit", "invalid or repeated module name"));
+            }
+        }
         let mut build = Self {
             dir: tempdir()?,
             version: String::new(),
@@ -198,7 +228,7 @@ impl Build {
         {
             return Err(Error::new("version", &build.version));
         }
-        for &(name, text) in MODULES {
+        for &(name, text) in modules {
             let file = format!("{name}.lean");
             fs::write(root.join(&file), text)?;
             let out = build.lean(root, name, &["-o", &format!("{name}.olean"), &file])?;
@@ -209,8 +239,8 @@ impl Build {
                 ));
             }
         }
-        fs::write(root.join("Audit.lean"), AUDIT)?;
-        build.gates = audit(&build.lean(root, "Audit", &["Audit.lean"])?, GATES)?;
+        fs::write(root.join("Audit.lean"), audit_source)?;
+        build.gates = audit(&build.lean(root, "Audit", &["Audit.lean"])?, gates)?;
         build.cold_ms = start.elapsed().as_millis();
         Ok(build)
     }
@@ -375,6 +405,10 @@ mod tests {
         let good = "'Gates.sound' depends on axioms: [propext]";
         let names = ["Gates.sound"];
         assert!(audit(good, &names).is_ok());
+        assert!(audit("", &[]).is_err());
+        assert!(audit("'' does not depend on any axioms", &[""]).is_err());
+        assert!(audit(good, &["Gates.sound", "Gates.sound"]).is_err());
+        assert!(audit(good, &["Gates.sound", "Gates.complete"]).is_err());
         for bad in [
             "sorryAx",
             "propext, Classical.choice",
@@ -390,6 +424,26 @@ mod tests {
             good.replace("sound", "other"),
         ] {
             assert!(audit(&bad, &names).is_err());
+        }
+    }
+
+    #[test]
+    fn invalid_inventories_fail_before_invoking_lean() {
+        const BAD_MODULES: &[&[(&str, &str)]] = &[
+            &[],
+            &[("", "")],
+            &[("../Outside", "")],
+            &[("Some/Path", "")],
+            &[("aUDIT", "")],
+            &[("Core", ""), ("core", "")],
+        ];
+        for modules in BAD_MODULES {
+            let result = Build::for_modules(Duration::ZERO, modules, AUDIT, GATES);
+            assert_eq!(result.err().unwrap().code, "audit");
+        }
+        for (source, gates) in [("  ", GATES), (AUDIT, &[][..])] {
+            let result = Build::for_modules(Duration::ZERO, MODULES, source, gates);
+            assert_eq!(result.err().unwrap().code, "audit");
         }
     }
 }

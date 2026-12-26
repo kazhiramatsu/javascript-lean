@@ -1,0 +1,132 @@
+{
+  "schema": "js-lean.values/1",
+  "module": "values.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "fallback",
+      "args": {
+        "x": "primitive"
+      },
+      "pre": true,
+      "post": {
+        "return": [
+          "if",
+          [
+            "isNullish",
+            "$x"
+          ],
+          [
+            "text",
+            "missing"
+          ],
+          "$x"
+        ]
+      }
+    },
+    {
+      "name": "truthFallback",
+      "args": {
+        "x": "string?"
+      },
+      "pre": true,
+      "post": {
+        "return": [
+          "if",
+          [
+            "isNullish",
+            "$x"
+          ],
+          [
+            "text",
+            "missing"
+          ],
+          "$x"
+        ]
+      }
+    },
+    {
+      "name": "firstUnit",
+      "args": {
+        "s": "string"
+      },
+      "pre": true,
+      "post": {
+        "return": [
+          "unit",
+          "$s",
+          "0"
+        ]
+      }
+    },
+    {
+      "name": "signed",
+      "args": {
+        "x": "number"
+      },
+      "pre": true,
+      "post": {
+        "return": "$x"
+      }
+    },
+    {
+      "name": "keepZero",
+      "args": {
+        "x": "number"
+      },
+      "pre": true,
+      "post": {
+        "return": "$x"
+      }
+    },
+    {
+      "name": "emoji",
+      "args": {
+        "x": "boolean"
+      },
+      "pre": true,
+      "post": {
+        "return": [
+          "if",
+          [
+            "truthy",
+            "$x"
+          ],
+          [
+            "utf16",
+            "D83D",
+            "DE00"
+          ],
+          [
+            "utf16",
+            "D83D"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rounded",
+      "args": {
+        "x": "boolean"
+      },
+      "pre": true,
+      "post": {
+        "return": [
+          "if",
+          [
+            "truthy",
+            "$x"
+          ],
+          [
+            "bits",
+            "4340000000000000"
+          ],
+          [
+            "number",
+            "-0"
+          ]
+        ]
+      }
+    }
+  ]
+}

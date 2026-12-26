@@ -1,6 +1,6 @@
 //! Local single-version baseline. Reuse only common Lean modules. Each
 //! timed pair creates a new bundle and checks it in a separate process.
-use crate::{Build, Error, Report, Result, Snapshot, inputs, report};
+use crate::{Build, Error, Profile, Report, Result, Snapshot};
 use serde_json::{Value, json};
 use std::{path::Path, time::Instant};
 
@@ -11,6 +11,7 @@ fn distribution(mut times: Vec<u128>) -> Value {
 }
 
 fn trial(
+    profile: Profile,
     build: &Build,
     src: &Path,
     spec: &Path,
@@ -23,7 +24,7 @@ fn trial(
     if input.source != original.source || input.spec != original.spec {
         return Err(Error::new("input-mismatch", "benchmark input changed"));
     }
-    let verification = report::verify(build, &input, &input.module, 128, Some(&bundle))?;
+    let verification = profile.verify(build, &input, &input.module, None, Some(&bundle))?;
     let verify_ms = start.elapsed().as_millis();
     if verification.code == 2 {
         return Err(Error::new(
@@ -32,8 +33,8 @@ fn trial(
         ));
     }
     let start = Instant::now();
-    let (same, tickets, digest) = inputs::load(&bundle, Some((src, spec)))?;
-    let replay = report::replay(build, &same, &same.module, &tickets, &digest)?;
+    let (same, tickets, digest) = profile.load(&bundle, Some((src, spec)))?;
+    let replay = profile.replay(build, &same, &same.module, &tickets, &digest)?;
     let replay_ms = start.elapsed().as_millis();
     if !verification.same_evidence(&replay) {
         return Err(Error::new("audit", "verification and replay differ"));
@@ -41,14 +42,20 @@ fn trial(
     Ok((verification.json, verify_ms, replay_ms))
 }
 
-pub fn run(build: &Build, src: &Path, spec: &Path, iterations: u32) -> Result<Report> {
+pub fn run(
+    profile: Profile,
+    build: &Build,
+    src: &Path,
+    spec: &Path,
+    iterations: u32,
+) -> Result<Report> {
     let input = Snapshot::load(src, spec)?;
-    let (warm, _, _) = trial(build, src, spec, &input)?;
+    let (warm, _, _) = trial(profile, build, src, spec, &input)?;
     let mut samples = Vec::new();
     let mut verify = Vec::new();
     let mut replay = Vec::new();
     for i in 1..=iterations {
-        match trial(build, src, spec, &input) {
+        match trial(profile, build, src, spec, &input) {
             Ok((report, v, r)) if report["certificateSha256"] == warm["certificateSha256"] => {
                 samples.push(json!({"iteration":i,"verifyMs":v,"replayMs":r}));
                 verify.push(v);

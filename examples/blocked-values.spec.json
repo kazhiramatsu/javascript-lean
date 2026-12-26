@@ -1,0 +1,44 @@
+{
+  "schema": "js-lean.values/1",
+  "module": "blocked-values.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "unguarded",
+      "args": {
+        "s": "string"
+      },
+      "pre": true,
+      "post": {
+        "return": [
+          "unit",
+          "$s",
+          "0"
+        ]
+      }
+    },
+    {
+      "name": "vacuous",
+      "args": {
+        "n": "number"
+      },
+      "pre": [
+        "isNullish",
+        "$n"
+      ],
+      "post": {
+        "return": "$n"
+      }
+    },
+    {
+      "name": "safe",
+      "args": {
+        "x": "primitive"
+      },
+      "pre": true,
+      "post": {
+        "return": "$x"
+      }
+    }
+  ]
+}

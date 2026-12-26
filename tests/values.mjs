@@ -9,18 +9,25 @@ import { fileURLToPath } from "node:url";
 import { compareOrder } from "./compare-order.mjs";
 import { compareNumbers } from "./compare-numbers.mjs";
 import { compareControls } from "./compare-controls.mjs";
+import { compareSteps } from "./compare-steps.mjs";
+import { sources } from "./sources.mjs";
 import { compareText } from "./compare-text.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const src = file => readFileSync(join(root, file), "utf8");
 const modules = [
-  "Syntax", "Machine", "Correspondence", "NumberValue", "NumberPrecision", "NumberBoundary",
+  "Syntax", "Source", "Contract", "Frontend", "Machine", "Correspondence", "NumberValue", "NumberPrecision", "NumberBoundary",
   "NumberOverflow", "NumberOrder",
   "TextValue", "ValueLogic", "ValueInput", "ValueMachine", "ValueDomain",
   "ValueSource", "ValueModel", "SourceFacts", "ValueBridge", "ValueBridgeRoundtrip", "PrimitiveBridge",
+  "ValueSpec", "ValueContract", "ValueFrontend", "ValueEquivalence", "ValueDecision", "ValueComplete",
+  "ValueClassification", "ValueCost", "ValueCostExact", "ValueRemaining", "ValueBudget", "ValueBudgetClaim",
+  "ValueCertificate", "ValueFileClassification", "ValueProgramBudget", "ValueTicketBudget", "ValueProtocol",
 ];
 const checks = ["ValueAudit", "TextValueTests", "ValueSourceTests", "ValueExamples",
-  "NumberOrderTests", "ValueBridgeTests"];
+  "NumberOrderTests", "ValueBridgeTests", "SourceFactsTests", "ValueEquivalenceTests",
+  "ValuePolicyAudit", "ValueFileClassificationTests", "ValueBudgetTests", "ValueRemainingTests",
+  "ValueProgramBudgetTests", "ValueTicketBudgetTests"];
 const timings = {};
 const axioms = new Map();
 const dir = mkdtempSync(join(tmpdir(), "js-values-"));
@@ -61,6 +68,14 @@ function run(name, lines) {
   return rows.trimEnd().split("\n");
 }
 
+function compareSource() {
+  assert.ok(sources.every(source => !source.includes("\0")));
+  const input = lean("SourceCases", ["--run", "tests/SourceCases.lean"], sources.join("\0"));
+  return JSON.parse(execFileSync(process.execPath, [
+    "--experimental-vm-modules", "--disable-warning=ExperimentalWarning", "tests/compare-source.mjs",
+  ], { cwd: root, input, encoding: "utf8", stdio: ["pipe", "pipe", "inherit"] }));
+}
+
 try {
   const version = src("lean-toolchain").trim().split(":v").at(-1);
   const banner = lean("version", ["--version"]);
@@ -74,7 +89,9 @@ try {
     "Text.quoted_iff", "Source.parseAll", "covers", "read_exact", "eval_exact", "exec_exact",
     "tick_iff", "deterministic", "terminates", "isolated_exact", "Examples.guarded",
     "Examples.falsy", "Examples.inherited", "Number.natural_gt_bound", "Bridge.roundtrip",
-    "Bridge.symbolic_embed", "Source.parseAll_sound", "Source.parseAll_exec"]) {
+    "Bridge.symbolic_embed", "Source.parseAll_sound", "Source.parseAll_exec", "analyze_sound",
+    "analyze_resolved", "analyze_proved_iff", "analyze_refuted_iff", "FromSource.all_proved_iff",
+    "FromSource.counterexample_iff", "FromSource.lookup_iff", "FromSource.maximum"]) {
     assert.ok(axioms.has("JsProof.Values." + key), key);
   }
   const syntax = src("tests/ValueSourceTests.lean").match(/^(example|theorem) /gm).length;
@@ -82,10 +99,12 @@ try {
   const order = compareOrder(run);
   const text = compareText(run);
   const controls = compareControls(run, src("lean/ValueMachine.lean"));
+  const source = compareSource();
+  const steps = compareSteps(run);
   console.log(JSON.stringify({
     schema: "js-lean.value-model/1", ok: true, threads: 1,
     lean: version, node: process.version, modules, timingsMs: timings,
-    audit: Object.fromEntries(axioms), syntax, numbers, order, text, controls,
+    audit: Object.fromEntries(axioms), syntax, numbers, order, text, controls, source, steps,
   }));
 } finally {
   rmSync(dir, { recursive: true, force: true });

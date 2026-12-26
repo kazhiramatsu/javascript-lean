@@ -1,11 +1,6 @@
 //! Test-only expectation reader. Neither the search nor the kernel checker
 //! has access to this manifest or the case files.
-use crate::{
-    Error, PROFILE, Result, Snapshot, inputs,
-    lean::Build,
-    report::{self, Report},
-    sha256,
-};
+use crate::{Error, Profile, Report, Result, Snapshot, inputs, sha256};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
@@ -134,11 +129,11 @@ impl Counts {
     }
 }
 
-fn validate(case: &Case, entry: &Entry) -> Result<()> {
+fn validate(profile: Profile, case: &Case, entry: &Entry) -> Result<()> {
     let mut names = BTreeSet::new();
     if case.schema != "js-lean.case/1"
         || case.id.is_empty()
-        || case.profile != PROFILE
+        || case.profile != profile.name()
         || case.expect.is_empty()
         || case.expect.len() != entry.declarations.len()
         || case
@@ -159,7 +154,7 @@ fn validate(case: &Case, entry: &Entry) -> Result<()> {
     Ok(())
 }
 
-pub fn run(manifest: &Path, timeout: Duration) -> Result<Report> {
+pub fn run(profile: Profile, manifest: &Path, timeout: Duration) -> Result<Report> {
     let root = manifest.parent().unwrap_or(Path::new("."));
     let text = inputs::read(manifest)?;
     let manifest: Manifest = serde_json::from_str(&text)?;
@@ -175,7 +170,7 @@ pub fn run(manifest: &Path, timeout: Duration) -> Result<Report> {
         let dir = path.parent().unwrap();
         let case_text = inputs::read(&path)?;
         let case: Case = serde_json::from_str(&case_text)?;
-        validate(&case, &entry)?;
+        validate(profile, &case, &entry)?;
         let source = inputs::beneath(dir, &case.source)?;
         let spec = inputs::beneath(dir, &case.contract)?;
         if cases
@@ -188,8 +183,8 @@ pub fn run(manifest: &Path, timeout: Duration) -> Result<Report> {
             return Err(Error::new("invalid-suite", "duplicate case ID"));
         }
     }
-    let verify_build = Build::new(timeout)?;
-    let replay_build = Build::new(timeout)?;
+    let verify_build = profile.build(timeout)?;
+    let replay_build = profile.build(timeout)?;
     let mut summary = Counts::default();
     let mut rows = Vec::new();
     let mut code = 0;
@@ -197,12 +192,12 @@ pub fn run(manifest: &Path, timeout: Duration) -> Result<Report> {
         let dir = tempfile::tempdir()?;
         let bundle = dir.path().join("bundle");
         let input = Snapshot::load(&source, &spec)?;
-        let checked = report::verify(&verify_build, &input, &id, 128, Some(&bundle))?;
+        let checked = profile.verify(&verify_build, &input, &id, None, Some(&bundle))?;
         let mut replayed = false;
         let mut replay_resources = Value::Null;
         if checked.code < 2 {
-            let (snapshot, tickets, digest) = inputs::load(&bundle, Some((&source, &spec)))?;
-            let replay = report::replay(&replay_build, &snapshot, &id, &tickets, &digest)?;
+            let (snapshot, tickets, digest) = profile.load(&bundle, Some((&source, &spec)))?;
+            let replay = profile.replay(&replay_build, &snapshot, &id, &tickets, &digest)?;
             replayed = checked.same_evidence(&replay);
             replay_resources = replay.json["resources"].clone();
         }
@@ -259,7 +254,7 @@ mod tests {
     #[test]
     fn missing_duplicate_and_unexpected_ids_fail_closed() {
         let (case, entry, base) = sample();
-        validate(&case, &entry).unwrap();
+        validate(Profile::BigInt, &case, &entry).unwrap();
         assert!(Counts::default().compare(&entry, &case, &base, true));
         let mut missing = base.clone();
         missing["claims"].as_array_mut().unwrap().pop();
@@ -309,6 +304,6 @@ mod tests {
         assert!(!counts.compare(&entry, &case, &base, true));
         assert_eq!(counts.false_accepts, 1);
         case.expect.clear();
-        assert!(validate(&case, &entry).is_err());
+        assert!(validate(Profile::BigInt, &case, &entry).is_err());
     }
 }

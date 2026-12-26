@@ -12,7 +12,7 @@ set_option backward.match.sparseCases false
 
 namespace JsProof.Values.Source
 
-private inductive Kind where
+inductive Kind where
   | word (name : String)
   | decimal (magnitude : Nat)
   | bigint (magnitude : Int)
@@ -23,13 +23,15 @@ private inductive Kind where
   | bang | gt
   | equal (strict negate : Bool)
   | logical (op : Logical)
+  deriving Lean.ToExpr
 
-private structure Token where
+structure Token where
   kind : Kind
   pos : Nat
   line : Bool
+  deriving Lean.ToExpr
 
-private abbrev Tokens := List Token
+abbrev Tokens := List Token
 private abbrev E := Tree Atom
 private abbrev Parse := Tokens → Result (E × Tokens)
 
@@ -262,10 +264,24 @@ private def declarations (acc : List Decl) : Nat → Tokens → Result (List Dec
       reject "duplicate-declaration" d.name d.offset
     declarations (d :: acc) n rest
 
-def parseAll (s : String) : JsProof.Result (List JsProof.Values.Decl) := do
-  let ts ← tokenize 0 false [] s.utf8ByteSize (bytes s)
+-- Reifying the intermediate tokens lets the kernel check each pass once,
+-- without reducing the lexer again at every parser lookahead.
+def lexAll (s : String) : Result Tokens :=
+  tokenize 0 false [] s.utf8ByteSize (bytes s)
+
+def consumeAll (ts : Tokens) : Result (List Decl) := do
   if ts.isEmpty then reject "empty-module" "expected at least one function"
   declarations [] ts.length ts
+
+def parseAll (s : String) : Result (List Decl) := do
+  let ts ← lexAll s
+  consumeAll ts
+
+theorem parseAll_of_stages {s ts ds} (a : lexAll s = .ok ts) (b : consumeAll ts = .ok ds) :
+    parseAll s = .ok ds := by
+  unfold parseAll
+  rw [a]
+  exact b
 
 end JsProof.Values.Source
 
@@ -867,7 +883,8 @@ structure FileFacts (s : String) (ds : List Decl) : Prop where
 theorem parseAll_sound {s ds} (h : parseAll s = .ok ds) : FileFacts s ds := by
   unfold parseAll at h
   obtain ⟨ts, tokens, next⟩ := bind_ok h
-  try dsimp only at next
+  change consumeAll ts = .ok ds at next
+  unfold consumeAll at next
   split at next <;> try contradiction
   rename_i nonempty
   obtain ⟨rest, eq, lexed⟩ := tokenize_all tokens

@@ -2,11 +2,14 @@ mod bench;
 mod diff;
 mod inputs;
 mod lean;
+mod profile;
 mod report;
 mod suite;
+mod values;
 
 use inputs::Snapshot;
 use lean::Build;
+use profile::Profile;
 use report::Report;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -20,6 +23,10 @@ js-proof replay DIR [--source MODULE.mjs --spec CONTRACT.json]
 js-proof suite --manifest examples/cases.json [--json]
 js-proof diff --suite bigint --seed 17
 js-proof bench MODULE.mjs --spec CONTRACT.json [--iterations 20]
+js-proof values verify MODULE.mjs --spec CONTRACT.json [--bundle DIR] [--budget STEPS]
+js-proof values replay DIR [--source MODULE.mjs --spec CONTRACT.json]
+js-proof values suite --manifest examples/value-cases.json [--json]
+js-proof values bench MODULE.mjs --spec CONTRACT.json [--iterations 20]
 Options: --timeout-ms N (each child, default 90000), --json (default)
 Exit: 0 proved, 1 checked counterexample, 2 unsupported, unknown or error";
 
@@ -83,7 +90,7 @@ fn single_path(args: &[String]) -> Result<&Path> {
     }
 }
 
-fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
+fn dispatch(profile: Profile, command: &str, mut args: Vec<String>) -> Result<Report> {
     if let Some(i) = args.iter().position(|s| s == "--json") {
         args.remove(i);
     }
@@ -94,9 +101,15 @@ fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
             let count = number(&mut args, "--iterations", 20, 1, 1000)?;
             let spec = argument(&mut args, "--spec")?.ok_or_else(|| Error::new("usage", HELP))?;
             let source = single_path(&args)?;
-            bench::run(&Build::new(timeout)?, source, spec.as_ref(), count)
+            bench::run(
+                profile,
+                &profile.build(timeout)?,
+                source,
+                spec.as_ref(),
+                count,
+            )
         }
-        "diff" => {
+        "diff" if profile == Profile::BigInt => {
             let seed = number(&mut args, "--seed", 17, 0, u32::MAX)?;
             if argument(&mut args, "--suite")?.as_deref() != Some("bigint") || !args.is_empty() {
                 return Err(Error::new("usage", HELP));
@@ -109,15 +122,25 @@ fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
             if !args.is_empty() {
                 return Err(Error::new("usage", HELP));
             }
-            suite::run(manifest.as_ref(), timeout)
+            suite::run(profile, manifest.as_ref(), timeout)
         }
         "verify" => {
             let spec = argument(&mut args, "--spec")?.ok_or_else(|| Error::new("usage", HELP))?;
             let bundle = argument(&mut args, "--bundle")?;
-            let budget = number(&mut args, "--budget", 128, 0, MAX_BUDGET)?;
+            let budget = if args.iter().any(|arg| arg == "--budget") {
+                Some(number(&mut args, "--budget", 128, 0, MAX_BUDGET)?)
+            } else {
+                None
+            };
             let output = bundle.as_deref().map(Path::new);
             let input = Snapshot::for_bundle(single_path(&args)?, spec.as_ref(), output)?;
-            report::verify(&Build::new(timeout)?, &input, &input.module, budget, output)
+            profile.verify(
+                &profile.build(timeout)?,
+                &input,
+                &input.module,
+                budget,
+                output,
+            )
         }
         "replay" => {
             let source = argument(&mut args, "--source")?;
@@ -127,9 +150,9 @@ fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
                 (None, None) => None,
                 _ => return Err(Error::new("usage", HELP)),
             };
-            let (input, tickets, digest) = inputs::load(single_path(&args)?, overrides)?;
-            report::replay(
-                &Build::new(timeout)?,
+            let (input, tickets, digest) = profile.load(single_path(&args)?, overrides)?;
+            profile.replay(
+                &profile.build(timeout)?,
                 &input,
                 &input.module,
                 &tickets,
@@ -142,15 +165,26 @@ fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
 
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
-    let cmd = args.next().unwrap_or_default();
+    let first = args.next().unwrap_or_default();
+    let (profile, cmd) = if first == "values" {
+        (Profile::Values, args.next().unwrap_or_default())
+    } else {
+        (Profile::BigInt, first)
+    };
     if matches!(cmd.as_str(), "help" | "--help" | "-h") {
         println!("{HELP}");
         return ExitCode::SUCCESS;
     }
-    let report = dispatch(&cmd, args.collect()).unwrap_or_else(report::failed);
+    let report = dispatch(profile, &cmd, args.collect()).unwrap_or_else(|e| {
+        let mut failed = report::failed(e);
+        failed.json["profile"] = profile.name().into();
+        failed
+    });
     println!("{}", serde_json::to_string_pretty(&report.json).unwrap());
     ExitCode::from(report.code)
 }
 
 #[cfg(test)]
 mod acceptance;
+#[cfg(test)]
+mod value_tests;

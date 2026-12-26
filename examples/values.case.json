@@ -1,0 +1,79 @@
+{
+  "schema": "js-lean.case/1",
+  "id": "primitive.values",
+  "profile": "pure-values-v2",
+  "source": "values.mjs",
+  "contract": "values.spec.json",
+  "expect": [
+    {
+      "name": "fallback",
+      "verdict": "proved"
+    },
+    {
+      "name": "truthFallback",
+      "verdict": "refuted",
+      "witness": {
+        "args": [
+          {
+            "utf16": []
+          }
+        ],
+        "completion": {
+          "return": {
+            "utf16": [
+              109,
+              105,
+              115,
+              115,
+              105,
+              110,
+              103
+            ]
+          }
+        },
+        "expected": {
+          "return": {
+            "utf16": []
+          }
+        }
+      }
+    },
+    {
+      "name": "firstUnit",
+      "verdict": "proved"
+    },
+    {
+      "name": "signed",
+      "verdict": "refuted",
+      "witness": {
+        "args": [
+          {
+            "bits": "8000000000000000"
+          }
+        ],
+        "completion": {
+          "return": {
+            "bits": "0000000000000000"
+          }
+        },
+        "expected": {
+          "return": {
+            "bits": "8000000000000000"
+          }
+        }
+      }
+    },
+    {
+      "name": "keepZero",
+      "verdict": "proved"
+    },
+    {
+      "name": "emoji",
+      "verdict": "proved"
+    },
+    {
+      "name": "rounded",
+      "verdict": "proved"
+    }
+  ]
+}

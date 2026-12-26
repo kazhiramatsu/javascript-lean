@@ -1,5 +1,6 @@
 use crate::{
-    Error, PROFILE, Result, Snapshot, inputs,
+    Error, PROFILE, Result, Snapshot,
+    inputs::{self, Identity},
     lean::{self, Audit, Build},
 };
 use serde_json::{Value, json};
@@ -26,14 +27,24 @@ impl Report {
     }
 
     pub fn new(build: &Build, input: &Snapshot, mode: &str, case: &str) -> Self {
+        Self::new_for(build, input, mode, case, Identity::m1())
+    }
+
+    pub(crate) fn new_for(
+        build: &Build,
+        input: &Snapshot,
+        mode: &str,
+        case: &str,
+        id: Identity,
+    ) -> Self {
         Self {
             code: 2,
             json: json!({
-                "schema": "js-lean.report/1", "profile": PROFILE, "mode": mode, "ok": false,
+                "schema": "js-lean.report/1", "profile": id.profile, "mode": mode, "ok": false,
                 "run": {
                     "toolchain": lean::TOOLCHAIN.trim(), "lean":build.version,
                     "commit": option_env!("GITHUB_SHA"), "driver": env!("CARGO_PKG_VERSION"),
-                    "model":lean::model_id(), "os": std::env::consts::OS, "cpu":std::env::consts::ARCH,
+                    "model":id.model, "os": std::env::consts::OS, "cpu":std::env::consts::ARCH,
                     "threads":1, "caseId":case, "seed":null,
                 },
                 "inputs":[input.summary()], "claims":[], "observations":[], "errors":[],
@@ -46,16 +57,20 @@ impl Report {
     }
 
     fn add_audit(&mut self, gates: &Audit) {
-        let axioms = gates.values().flatten().collect::<BTreeSet<_>>();
         let goal = if gates.contains_key(lean::GOAL) {
             lean::GOAL
         } else {
             lean::ONE
         };
+        self.set_audit(gates, goal, lean::FILE_GOAL);
+    }
+
+    pub(crate) fn set_audit(&mut self, gates: &Audit, goal: &str, file: &str) {
+        let axioms = gates.values().flatten().collect::<BTreeSet<_>>();
         self.json["proofAudit"] = json!({
             "goal": goal, "theorems":gates.keys().collect::<Vec<_>>(),
             "dependencies":gates, "axioms":axioms, "kernel":true,
-            "fileTheorem":gates.contains_key(lean::FILE_GOAL).then_some(lean::FILE_GOAL),
+            "fileTheorem":gates.contains_key(file).then_some(file),
         });
     }
 
@@ -87,7 +102,7 @@ impl Report {
         self.json["claims"].as_array_mut().unwrap().push(claim);
     }
 
-    fn finish(mut self, start: Instant) -> Self {
+    pub(crate) fn finish(mut self, start: Instant) -> Self {
         let claims = self.json["claims"].as_array().unwrap();
         let count = |verdict: &str| claims.iter().filter(|c| c["verdict"] == verdict).count();
         let (p, r, u) = (count("proved"), count("refuted"), count("unknown"));
@@ -109,7 +124,7 @@ impl Report {
         self
     }
 
-    fn error(&mut self, e: &Value) {
+    pub(crate) fn error(&mut self, e: &Value) {
         self.json["errors"].as_array_mut().unwrap().push(e.clone());
     }
 }

@@ -1,0 +1,33 @@
+{
+  "schema": "js-lean.case/1",
+  "id": "primitive.guarded-values",
+  "profile": "pure-values-v2",
+  "source": "guarded-values.mjs",
+  "contract": "guarded-values.spec.json",
+  "expect": [
+    {
+      "name": "maybeLength",
+      "verdict": "proved"
+    },
+    {
+      "name": "strictLength",
+      "verdict": "proved"
+    },
+    {
+      "name": "second",
+      "verdict": "proved"
+    },
+    {
+      "name": "exactZero",
+      "verdict": "proved"
+    },
+    {
+      "name": "fallbackBig",
+      "verdict": "proved"
+    },
+    {
+      "name": "short",
+      "verdict": "proved"
+    }
+  ]
+}

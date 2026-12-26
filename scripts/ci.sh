@@ -68,18 +68,45 @@ jq -e '
 
 node tests/coverage.mjs "$artifacts/observations.json"
 
-# M2 is counted separately from the M1 contract suite. The comparison
-# runner only invokes functions in the checked-in test fixture.
+# Check both accepted and refuted files against independent expectations.
+./js-proof values suite --manifest examples/value-cases.json > "$artifacts/m2.json"
+jq -e '
+  .schema == "js-lean.suite-report/1" and .suite == "pure-values-v2.1" and .ok
+  and .decidedRate == 1 and (.cases | length) == 2
+  and .kpi == {"declared":13,"proved":11,"refuted":2,"unknown":0,"missing":0,"duplicates":0,
+    "unexpected":0,"expectedPositive":11,"positiveMatches":11,"expectedRefutation":2,
+    "refutationMatches":2,"falseAccepts":0,"replayed":13,"filesProved":1,"filesUnclassified":0}
+  and all(.cases[]; .ok and .replayed and (.report |
+    .profile == "pure-values-v2" and .run.threads == 1 and .errors == [] and .observations == []
+    and .proofAudit.kernel and .proofAudit.axioms == ["propext"]
+    and .proofAudit.goal == "CheckedValues.module_claims"
+    and .proofAudit.fileTheorem == "CheckedValues.file_result"
+    and (.proofAudit.theorems | unique | length) == 51
+    and (.proofAudit.theorems | index("CheckedValues.minimum")) != null
+    and .resources.minimumSteps == 4
+    and all(.claims[]; .evidence == "lean-full-source" and all(.checks[]; . == true))))
+  and [.cases[].report.status] == ["proved","refuted"]
+  and [.cases[0].report.claims[].stepBound] == [1,1,1,1,4,3]
+  and [.cases[1].report.claims[].stepBound] == [4,4,4,4,4,4,4]
+  and .cases[1].report.claims[1].witness.args == [{"utf16":[]}]
+  and .cases[1].report.claims[3].witness == {"args":[{"bits":"8000000000000000"}],
+    "completion":{"return":{"bits":"0000000000000000"}},"expected":{"return":{"bits":"8000000000000000"}}}
+' "$artifacts/m2.json"
+
+# The comparison runner executes only fixed fixtures and closed generated modules.
 node tests/values.mjs > "$artifacts/values.json"
 jq -e '
   .schema == "js-lean.value-model/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
-  and (.audit | length) == 309 and all(.audit[]; . == [] or . == ["propext"])
+  and (.audit | length) == 504 and all(.audit[]; . == [] or . == ["propext"])
   and .syntax == 216
   and .numbers == {"bits":20480,"pair":31296,"integer":444,"matches":52220}
   and .order == {"bits":25058,"int":961,"nat":256,"matches":26275}
   and .text == {"sequences":820,"literals":31,"syntaxErrors":25,"malformedUtf8":15,"matches":891}
   and .controls.inputs == 27 and .controls.functions == 25
   and .controls.matches == 675 and .controls.inherited == 123 and .controls.thrown == 12
+  and .source == {"modules":774,"inputs":19,"matches":14706,"inherited":2535,"thrown":239}
+  and .steps.functions == 12 and .steps.inputs == 30 and .steps.comparedTraces == 360
+  and .steps.directCompletions == 285 and .steps.prototypeBoundaries == 75 and .steps.typeErrors == 4
   and (.controls.rules | length) == 10 and all(.timingsMs[]; . >= 0)
 ' "$artifacts/values.json"
