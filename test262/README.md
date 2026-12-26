@@ -1,0 +1,46 @@
+# Test262 proof harness
+
+[Progress by section and milestone](../docs/test262/coverage.md) · [Pinned inputs](pin.json) · [Selected files](targets.json) · [Lean tests](../tests/Test262Tests.lean)
+
+The goal is a proof of the expected outcome for every file in [TC39 Test262](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test). The current profiles cover a small part of the language. A proof concerns the supplied script in a specified model. Even complete test coverage would leave general ECMAScript conformance and arbitrary application contracts as separate questions.
+
+## Reproduce the graph
+
+Use Node.js 25.2.1, npm, Lean 4.37.1, Bash, curl, tar and jq from the repository root.
+
+```sh
+./scripts/test262.sh
+```
+
+The script installs the locked YAML reader without package scripts. It downloads the [pinned archive](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7) into an ignored directory under `target/` and checks its SHA-256 before extracting the tests, harness and license. Set `TEST262_ROOT` to an existing checkout to skip the download. With dependencies installed, `node test262/run.mjs` works offline. It checks the complete test and harness trees, including fixtures and line endings, on every run. The repository does not vendor the upstream tests.
+
+Open `artifacts/test262/index.html` locally to browse all files by path, feature, section, expected outcome or proof status. The page works offline and links to the exact upstream sources. The same directory contains `files.json` with metadata and source digests, and `proofs.json` with audited theorems, engine counts and timing measurements. The [CI workflow](../.github/workflows/proof.yml) uploads this directory with the other reports.
+
+## How a file earns credit
+
+1. [Inventory](inventory.mjs) follows the [pinned interpretation rules](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/INTERPRETING.md). Every non-fixture file in `test/` is included, regardless of extension. The only excluded names contain `_FIXTURE`. Only the copy of the metadata read by the YAML parser gets normalized line endings.
+2. The [runner](check.mjs) checks the selected profile against the metadata. A normal Script needs both the original text and the variant with `"use strict";` and a newline prepended. The flags `onlyStrict`, `noStrict`, `raw` and `module` change the required set. A raw module keeps its module goal and original bytes without the harness.
+3. Lean imports freshly built modules from a private directory, one process at a time with `-j1`. Fixed templates read source files as data. The kernel checks all proposed intermediates. The driver checks the full source echo and every expected theorem name, rejects warnings or extra output and accepts only empty axiom sets or `[propext]`.
+4. Only after the proofs succeed, Node.js replays the reviewed tests in fresh realms with the pinned harness. Parse errors must arise while constructing the Script. A runtime exception cannot satisfy a parse-error expectation. An unexpected engine result fails this gate. No engine observation is input to Lean.
+5. [Coverage](coverage.mjs) requires a unique checked record for each credited file and its exact set of required modes. An unselected file remains pending. An invalid selected file stops publication. Derived data, the [history](history.json), [breakdown](../docs/test262/coverage.md) and [graph](../docs/test262/progress.svg) must agree with the current replay. Synthetic examples, operation-level comparisons and partial scripts never increase coverage.
+
+The two denominators answer different questions. File coverage counts a test once after all required modes pass. Variant coverage counts each required mode separately. The pending groups assign a file to the first applicable category for planning. A file can depend on other missing features as well.
+
+## What Lean proves
+
+- [Positive scripts](../lean/Test262Positive.lean) start in a fresh realm with standard, unchanged intrinsic and assertion bindings. [Header checking](../lean/Test262Source.lean) allows only whitespace and closed comments before the tokenized body. [Parsing](../lean/Test262Syntax.lean) consumes the entire nonempty list of assertions. The grammar supports primitive literals, selected Number properties and predicates, `Boolean`, `void`, logical negation, `Object.is` and string messages. The theorem proves normal completion in both modes. Each statement must succeed under the evaluation rules.
+- [Assertions](../lean/Test262Assert.lean) model the synchronous contract of [assert.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/harness/assert.js). On primitive inputs, the strict equality, zero-sign and NaN branches of the harness agree with equality in the canonical value domain. The [Number predicates](../lean/Test262Number.lean) characterize integer and safe-integer tests using exact signed multiples of 2⁻¹⁰⁷⁴. No native floating-point result enters a proof.
+- [Negative scripts](../lean/TestNegative.lean) require a specific contradiction with [necessary grammar conditions](../lean/TestNegativeGrammar.lean) for a complete isolated statement. These include illegal mixtures of logical and coalescing operators, unary bases of exponentiation and invalid logical assignment targets. A lexical or parser failure alone gives no evidence. The [exclusion theorem](../lean/TestNegative.lean) rules out acceptance by any larger grammar satisfying these conditions. See [ECMA-262, 16th edition](https://262.ecma-international.org/16.0/).
+
+The [Test262 rules](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/INTERPRETING.md#test262-defined-bindings) allow harness overrides. Lean models the relevant binding behavior. It does not verify the entire JavaScript implementation of the harness. The correspondence of the grammar, intrinsics and assumptions with the standard still needs human review. File discovery, metadata interpretation, tooling and the counting logic sit outside the kernel. Modules, raw tests, extra includes, host features, asynchronous completion, resolution errors and runtime-negative cases are inventoried but remain outside these initial proof profiles. Node's VM is only used for selected pinned inputs and provides no security boundary for untrusted scripts.
+
+## Extend the series
+
+After a semantic change, `node test262/run.mjs --suggest` proposes positive candidates using a fast scan. Review any additions to [targets.json](targets.json). The proposal has no effect on the graph. Add regression controls for newly supported syntax and altered expectations. With an updated manifest, record a distinct milestone and check it again.
+
+```sh
+node test262/run.mjs --record "New proof profile"
+node test262/run.mjs
+```
+
+Each point hashes the sorted tuples of path, source SHA-256, proof profile and modes. Rerunning the same set leaves the series unchanged. CI replays the current point and rejects stale generated files. Historical runs are preserved by Git. Changing the upstream revision requires a new series and an explicit review of the denominators and CI thresholds. The times in the artifact separate inventory, replay, engine comparison and module builds. They vary by machine and never change the tracked graph.

@@ -1,0 +1,119 @@
+// The inventory never evaluates test code. Include every non-fixture file,
+// regardless of extension or the current proof profiles.
+import assert from "node:assert/strict";
+import { isUtf8 } from "node:buffer";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync,
+  renameSync, rmSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
+
+export const project = fileURLToPath(new URL("..", import.meta.url));
+export const pin = JSON.parse(readFileSync(join(project, "test262/pin.json")));
+export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
+
+export function checkout() {
+  // A local checkout is convenient for offline runs. Verify its complete
+  // test/ and harness/ trees by content just like the downloaded snapshot.
+  if (process.env.TEST262_ROOT) return resolve(process.env.TEST262_ROOT);
+  const cache = join(project, "target/test262");
+  const name = "test262-" + pin.revision;
+  const path = join(cache, name);
+  if (existsSync(path)) return path;
+  mkdirSync(cache, { recursive: true });
+  const dir = mkdtempSync(join(cache, "fetch-"));
+  try {
+    assert.match(pin.revision, /^[0-9a-f]{40}$/);
+    const url = "https://codeload.github.com/tc39/test262/tar.gz/" + pin.revision;
+    const archive = join(dir, "archive.tar.gz");
+    execFileSync("curl", ["-q", "--proto", "=https", "--fail", "--location",
+      "--retry", "3", "--max-time", "240", "--silent", "--show-error", url, "-o", archive]);
+    assert.equal(sha256(readFileSync(archive)), pin.archiveSha256, "unexpected Test262 archive");
+    execFileSync("tar", ["-xzf", archive, "-C", dir,
+      name + "/test", name + "/harness", name + "/LICENSE"]);
+    renameSync(join(dir, name), path);
+    return path;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const knownFlags = new Set(["noStrict", "onlyStrict", "module", "raw", "async",
+  "generated", "CanBlockIsTrue", "CanBlockIsFalse"]);
+
+export function modes(flags) {
+  for (const flag of flags) assert.ok(knownFlags.has(flag), "unknown flag " + flag);
+  assert.ok(!(flags.includes("CanBlockIsTrue") && flags.includes("CanBlockIsFalse")));
+  const settings = flags.filter(flag => ["module", "noStrict", "onlyStrict"].includes(flag));
+  assert.ok(settings.length <= 1);
+  if (flags.includes("module")) return ["module"];
+  if (flags.includes("raw")) {
+    assert.equal(settings.length, 0);
+    return ["raw"];
+  }
+  if (flags.includes("onlyStrict")) return ["strict"];
+  if (flags.includes("noStrict")) return ["sloppy"];
+  return ["sloppy", "strict"];
+}
+
+export function metadata(source, path) {
+  const match = /\/\*---([\s\S]*?)---\*\//.exec(source);
+  assert.ok(match, "missing frontmatter in " + path);
+  // A file explicitly tests bare CR. Normalize YAML alone, never the JS bytes.
+  const meta = parse(match[1].replace(/\r\n?/g, "\n"), {
+    maxAliasCount: 0, prettyErrors: false, logLevel: "error",
+  });
+  const { flags = [], features = [], includes = [], negative } = meta;
+  for (const field of [flags, features, includes]) {
+    assert.ok(Array.isArray(field) && field.every(f => typeof f === "string" && f), path);
+  }
+  if (negative !== undefined) {
+    assert.ok(["parse", "resolution", "runtime"].includes(negative.phase), path);
+    assert.ok(typeof negative.type === "string" && negative.type, path);
+  }
+  const harness = flags.includes("raw") ? [] : ["assert.js", "sta.js",
+    ...(flags.includes("async") ? ["doneprintHandle.js"] : []), ...includes];
+  return {
+    path, section: path.split("/")[1], modes: modes(flags), flags, features, includes,
+    harness, phase: negative?.phase ?? "positive", type: negative?.type ?? null,
+  };
+}
+
+function tree(dir, root, expected, visit) {
+  const files = readdirSync(join(dir, root), { recursive: true, withFileTypes: true })
+    .filter(d => !d.isDirectory()).map(d => {
+      assert.ok(d.isFile(), "unexpected symlink or device in " + root);
+      return join(d.parentPath, d.name).slice(dir.length + 1).replaceAll("\\", "/");
+    }).sort();
+  const h = createHash("sha256");
+  for (const path of files) {
+    const bytes = readFileSync(join(dir, path));
+    const digest = sha256(bytes);
+    h.update(path + "\0" + digest + "\n");
+    visit(path, bytes, digest);
+  }
+  assert.equal(h.digest("hex"), expected, "unexpected " + root + " tree");
+  return files.length;
+}
+
+export function inventory(dir = checkout()) {
+  const files = new Map(), harness = new Map();
+  const helpers = tree(dir, "harness", pin.harnessSha256, (path, bytes) => {
+    assert.ok(isUtf8(bytes), path);
+    harness.set(path.slice("harness/".length), bytes.toString("utf8"));
+  });
+  const entries = tree(dir, "test", pin.testSha256, (path, bytes, digest) => {
+    if (basename(path).includes("_FIXTURE")) return;
+    assert.ok(isUtf8(bytes), path);
+    const row = metadata(bytes.toString("utf8"), path);
+    for (const helper of row.harness) assert.ok(harness.has(helper), path + " needs " + helper);
+    files.set(path, { ...row, sha256: digest });
+  });
+  return { helpers, fixtures: entries - files.size, files, harness, read(row) {
+    const buf = readFileSync(join(dir, row.path));
+    assert.equal(sha256(buf), row.sha256, "changed file " + row.path);
+    return buf.toString("utf8");
+  } };
+}

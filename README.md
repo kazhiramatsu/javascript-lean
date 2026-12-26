@@ -11,6 +11,14 @@ Choose the command that matches your module. Both check every declaration, inclu
 | `js-proof verify` | BigInt arithmetic, booleans, local constants and acyclic calls | [Division by zero](examples/guarded.mjs) |
 | `js-proof values verify` | Unary expressions over Numbers, UTF-16 strings, BigInts, booleans, `null` and `undefined` | [Nullish defaults and signed zero](examples/values.mjs) |
 
+## Test262 proof coverage
+
+The long-term goal is to prove the expected outcome of every [TC39 Test262](https://github.com/tc39/test262) file in Lean. A file counts only when the complete source has a proof for **every required mode** under the supported semantics. Node.js comparisons are tracked separately. The tests cover concrete cases. The contract commands above quantify over all admitted inputs.
+
+[![Test262 files proved by milestone, with remaining counts by section](docs/test262/progress.svg)](docs/test262/coverage.md)
+
+[Breakdown and proved sources](docs/test262/coverage.md) · [Run the harness and explore all files](test262/README.md) · [Machine-readable counts](docs/test262/summary.json)
+
 ## A guard that changes the result
 
 ```js
@@ -108,6 +116,9 @@ node tests/values.mjs | jq '{syntax, numbers, order, text, controls, source, ste
 
 # Run formatting, linting, negative tests, proofs, clean replay, and comparisons in order.
 ./scripts/ci.sh
+
+# Rebuild Test262 proofs, verify the graph and save a searchable inventory.
+./scripts/test262.sh
 ```
 
 Finite comparisons help find modeling mistakes. The universal proofs do not depend on them. The design notes in Japanese cover the [semantics and trust boundary](docs/design/javascript-lean/semantics.md), [harness](docs/design/javascript-lean/harness.md), [metrics](docs/design/javascript-lean/kpi.md), and [CI gates](docs/design/javascript-lean/ci.md).

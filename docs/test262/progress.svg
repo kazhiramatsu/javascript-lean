@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="572" viewBox="0 0 848 572" role="img" aria-labelledby="title desc">
+<title id="title">Test262 proof coverage</title>
+<desc id="desc">Lean proofs cover 53 of 54112 files and 100 of 103972 required variants. The line shows completed file counts by milestone. Section bars share a count scale.</desc>
+<style>
+    svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
+    @media(prefers-color-scheme: dark) {
+      svg { --bg:#0d1117; --ink:#ecf2f8; --muted:#a9b9ca; --line:#354151; --green:#64d8ad; --blue:#8fc6ff }
+    }
+    text { fill:var(--ink); font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums }
+    .label { fill:var(--muted); font-size:14px }
+    .heading { font-size:18px; font-weight:600 }
+    .number { font-size:28px; font-weight:600 }
+    .green { fill:var(--green) }
+    .blue { fill:var(--blue) }
+    .grid { stroke:var(--line) }
+    </style>
+<rect width="100%" height="100%" fill="var(--bg)"/>
+<text x="30" y="32" class="heading" text-anchor="start">Test262 proof coverage</text>
+<text x="816" y="32" class="label" text-anchor="end">tc39/test262  ·  3bdf15a6e2</text>
+<text x="30" y="69" class="label" text-anchor="start">Files proved in every required mode</text>
+<text x="30" y="104" class="number" text-anchor="start">53 / 54,112</text>
+<text x="400" y="103" class="green" text-anchor="end">0.0979%</text>
+<text x="446" y="69" class="label" text-anchor="start">Mode variants proved</text>
+<text x="446" y="104" class="number" text-anchor="start">100 / 103,972</text>
+<text x="816" y="103" class="blue" text-anchor="end">0.0962%</text>
+<path class="grid" d="M30 126 H816"/>
+<text x="30" y="156" class="heading" text-anchor="start">Files proved by milestone</text>
+<text x="816" y="156" class="label" text-anchor="end">Latest  ·  Primitives and syntax errors</text>
+<text x="64" y="281" class="label" text-anchor="end">0</text>
+<path class="grid" d="M78 276 H816"/>
+<text x="64" y="238" class="label" text-anchor="end">30</text>
+<path class="grid" d="M78 233 H816"/>
+<text x="64" y="195" class="label" text-anchor="end">60</text>
+<path class="grid" d="M78 190 H816"/>
+<polyline fill="none" stroke="var(--green)" stroke-width="3" points="80,276 790,200"/>
+<circle class="green" cx="80" cy="276" r="4"><title>Before Test262 · 0</title></circle>
+<text x="80" y="301" class="label" text-anchor="middle">Start</text>
+<circle class="green" cx="790" cy="200" r="4"><title>Primitives and syntax errors · 53</title></circle>
+<text x="790" y="301" class="label" text-anchor="middle">#1</text>
+<text x="790" y="189" class="green" text-anchor="middle">53</text>
+<text x="30" y="341" class="label" text-anchor="start">Section</text>
+<text x="154" y="341" class="label" text-anchor="start">Proved files (0–25)</text>
+<text x="436" y="341" class="label" text-anchor="end">Proved</text>
+<text x="562" y="341" class="label" text-anchor="end">Remaining</text>
+<text x="682" y="341" class="label" text-anchor="end">Total</text>
+<text x="816" y="341" class="label" text-anchor="end">Coverage</text>
+<path class="grid" d="M30 352 H816"/>
+<text x="30" y="377" class="" text-anchor="start">built-ins</text>
+<rect class="green" x="154" y="366" width="196.00" height="11"/>
+<text x="436" y="377" class="green" text-anchor="end">25</text>
+<text x="562" y="377" class="" text-anchor="end">23,983</text>
+<text x="682" y="377" class="" text-anchor="end">24,008</text>
+<text x="816" y="377" class="" text-anchor="end">0.1041%</text>
+<text x="30" y="411" class="" text-anchor="start">language</text>
+<rect class="green" x="154" y="400" width="188.16" height="11"/>
+<text x="436" y="411" class="green" text-anchor="end">24</text>
+<text x="562" y="411" class="" text-anchor="end">23,964</text>
+<text x="682" y="411" class="" text-anchor="end">23,988</text>
+<text x="816" y="411" class="" text-anchor="end">0.1001%</text>
+<text x="30" y="445" class="" text-anchor="start">intl402</text>
+<rect class="green" x="154" y="434" width="0.00" height="11"/>
+<text x="436" y="445" class="green" text-anchor="end">0</text>
+<text x="562" y="445" class="" text-anchor="end">3,436</text>
+<text x="682" y="445" class="" text-anchor="end">3,436</text>
+<text x="816" y="445" class="" text-anchor="end">0.0000%</text>
+<text x="30" y="479" class="" text-anchor="start">staging</text>
+<rect class="green" x="154" y="468" width="0.00" height="11"/>
+<text x="436" y="479" class="green" text-anchor="end">0</text>
+<text x="562" y="479" class="" text-anchor="end">1,487</text>
+<text x="682" y="479" class="" text-anchor="end">1,487</text>
+<text x="816" y="479" class="" text-anchor="end">0.0000%</text>
+<text x="30" y="513" class="" text-anchor="start">annexB</text>
+<rect class="green" x="154" y="502" width="0.00" height="11"/>
+<text x="436" y="513" class="green" text-anchor="end">0</text>
+<text x="562" y="513" class="" text-anchor="end">1,074</text>
+<text x="682" y="513" class="" text-anchor="end">1,074</text>
+<text x="816" y="513" class="" text-anchor="end">0.0000%</text>
+<text x="30" y="547" class="" text-anchor="start">harness</text>
+<rect class="green" x="154" y="536" width="31.36" height="11"/>
+<text x="436" y="547" class="green" text-anchor="end">4</text>
+<text x="562" y="547" class="" text-anchor="end">115</text>
+<text x="682" y="547" class="" text-anchor="end">119</text>
+<text x="816" y="547" class="" text-anchor="end">3.3613%</text>
+</svg>

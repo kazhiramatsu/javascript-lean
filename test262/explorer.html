@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Test262 proof inventory</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { max-width: 74rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.55rem; margin-bottom: 0; }
+  p { margin: .4rem 0 1.4rem; }
+  svg { display: block; width: min(100%, 53rem); height: auto; margin: 0 auto; }
+  .row { display:flex; flex-wrap:wrap; align-items:end; gap: .8rem; margin: 1rem 0; }
+  input, select, button { font: inherit; padding: .4em; display:block; max-width:100%; box-sizing:border-box; }
+  input { width: 100%; }
+  .wide { flex: 1 1 16rem; }
+  table { width:100%; border-collapse:collapse; font-size:.91rem; }
+  td,th { padding:.72rem .5rem; text-align:left; border-bottom:1px solid color-mix(in srgb, CanvasText 17%, Canvas); vertical-align:top; }
+  td:first-child { width: 54%; overflow-wrap:anywhere; }
+  small { display:block; }
+  output { margin-right:auto; font-variant-numeric:tabular-nums; }
+  button:enabled { cursor:pointer; }
+  @media (max-width: 44rem) {
+    thead { display:none }
+    td, td:first-child { display:block; box-sizing:border-box; width:100%; padding:.18rem 0; border:0; }
+    td:first-child { margin-top:1rem; }
+    td:last-child { padding-bottom:.8rem; border-bottom:1px solid color-mix(in srgb, CanvasText 20%, Canvas); }
+  }
+</style>
+<main>
+<h1>Test262 proof inventory</h1>
+<p id="summary"></p>
+<!--graph-->
+<div class="row">
+  <label class="wide">Path or feature<input id="query" type="search" autocomplete="off"></label>
+  <label>Section<select id="section"><option value="">All sections</option></select></label>
+  <label>Status<select id="status"><option value="">All files</option><option>proved</option><option>pending</option></select></label>
+  <label>Expected outcome<select id="phase"><option value="">All outcomes</option></select></label>
+</div>
+<div class="row">
+  <output aria-live="polite" id="count"></output>
+  <button type="button" id="previous">Previous</button>
+  <button type="button" id="next">Next</button>
+</div>
+<table>
+ <thead><tr><th>Source and features</th><th>Expected outcome</th><th>Modes</th><th>Proof or pending group</th></tr></thead>
+ <tbody id="rows"></tbody>
+</table>
+</main>
+<script type="application/json" id="inventory"><!--inventory--></script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const { revision, files } = JSON.parse(el("inventory").textContent);
+const fmt = n => n.toLocaleString("en-US");
+el("summary").textContent = "tc39/test262 at " + revision.slice(0, 12) + " · " +
+  fmt(files.length) + " test files. File links open the pinned sources on GitHub.";
+for (const key of ["section", "phase"]) {
+  for (const value of [...new Set(files.map(f => f[key]))].sort()) el(key).add(new Option(value, value));
+}
+let matches = files, start = 0;
+const size = 50;
+function draw() {
+  const end = Math.min(matches.length, start + size);
+  el("count").textContent = (end ? fmt(start + 1) + "–" + fmt(end) + " of " : "") + fmt(matches.length) + " files";
+  el("previous").disabled = start === 0;
+  el("next").disabled = end === matches.length;
+  const rows = el("rows");
+  rows.replaceChildren();
+  for (const f of matches.slice(start, end)) {
+    const tr = rows.insertRow();
+    const src = tr.insertCell(), link = document.createElement("a");
+    link.href = "https://github.com/tc39/test262/blob/" + revision + "/" + f.path.split("/").map(encodeURIComponent).join("/");
+    link.textContent = f.path;
+    src.append(link);
+    if (f.features.length) src.appendChild(document.createElement("small")).textContent = f.features.join(" · ");
+    tr.insertCell().textContent = f.phase + (f.type ? " · " + f.type : "");
+    tr.insertCell().textContent = f.modes.join(" + ");
+    const proof = tr.insertCell();
+    proof.appendChild(document.createElement("strong")).textContent = f.status;
+    proof.appendChild(document.createElement("small")).textContent = f.reason;
+  }
+}
+function filter() {
+  const query = el("query").value.toLowerCase().trim();
+  const choices = ["section","status","phase"].map(key => [key, el(key).value]);
+  matches = files.filter(f => choices.every(([k,v]) => !v || f[k] === v) &&
+    (!query || f.path.toLowerCase().includes(query) || f.features.some(t => t.toLowerCase().includes(query))));
+  start = 0;
+  draw();
+}
+for (const id of ["query", "section", "status", "phase"]) el(id).addEventListener("input", filter);
+el("previous").onclick = () => { start -= size; draw(); };
+el("next").onclick = () => { start += size; draw(); };
+filter();
+</script>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "javascript-lean-test262",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "yaml": "2.9.1"
+  }
+}

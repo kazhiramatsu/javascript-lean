@@ -14,3 +14,4 @@
 
 /javascript-lean-starter.zip
 .DS_Store
+/test262/node_modules/

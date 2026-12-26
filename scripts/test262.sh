@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Run the same proof and coverage checks locally and on CI.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export LEAN_NUM_THREADS=1 RUST_TEST_THREADS=1
+export TEST262_OUT=${1:-artifacts/test262}
+npm ci --prefix test262 --ignore-scripts --no-fund --no-audit
+node --test --test-concurrency=1 test262/controls.test.mjs
+node test262/run.mjs
+jq -e '
+  .schema == "js-lean.test262/1" and .ok and .threads == 1
+  and .lean == "4.37.1" and .node == "v25.2.1"
+  and .summary.totals.files == 54112 and .summary.totals.variants == 103972
+  and .summary.totals.proved >= 53 and .summary.totals.provedVariants >= 100
+  and .summary.totals.proved == (.proofs | length)
+  and .summary.totals.provedVariants == .observations
+  and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
+  and ([.proofs[].path] | unique | length) == (.proofs | length)
+  and (.audit | length) >= 55
+  and all(.audit[], .proofs[].audit[]; . == [] or . == ["propext"])
+  and all(.proofs[]; (.audit | length) >= 1)
+  and all(.timingsMs[]; . >= 0)
+' "$TEST262_OUT/proofs.json"
+test -s "$TEST262_OUT/index.html"
+test -s "$TEST262_OUT/files.json"

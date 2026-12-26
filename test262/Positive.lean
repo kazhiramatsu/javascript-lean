@@ -1,0 +1,18 @@
+namespace Case0
+
+def raw := include_str "Case0.raw"
+def header := include_str "Case0.header"
+def body := include_str "Case0.body"
+def proposal : Source.Tokens × List Positive.Statement := snapshot% "Case0.body"
+
+theorem bind : raw = header ++ body := by rfl
+theorem comment : headerOK header = true := by rfl
+theorem lex : Source.lexAll body = .ok proposal.1 := by rfl
+theorem parse : Positive.parse proposal.1 = some proposal.2 := by rfl
+theorem evaluated : proposal.2.all Positive.Statement.check = true := by rfl
+theorem proved : ∀ strict, Positive.Pass strict (script strict raw) :=
+  Positive.pass bind comment lex parse (by intro e; cases e) evaluated
+
+end Case0
+#print axioms Case0.proved
+#eval echo Case0.raw
