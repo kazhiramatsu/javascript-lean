@@ -59,13 +59,21 @@ Both commands return `1` for this example. A bundle must use a new directory. **
 
 Use `--budget 1` with `verify` to try a small step limit. Exhausting a budget leaves the result undecided.
 
-## What the proof covers
+## What the M1 proof covers
 
 The current source profile supports a single strict ASCII ES module, BigInts, booleans, parameters, leading local `const` declarations, a final `return`, conditional expressions, selected operators, and direct acyclic calls. Guarantees assume the declared argument count, types, and preconditions.
 
 The [Lean frontend](lean/Frontend.lean) consumes the entire source, checks that function names and contract entries match exactly, and validates parameter order, scopes, and the call graph. The [replay checker](lean/Replay.lean) requires a [claim](lean/Certificate.lean) for each declaration under the [execution rules](lean/Machine.lean). For the example, `Checked.file_result` rules out a proof of all the contracts together. A [separate theorem](tests/Guarded.lean) checks the calls skipped by short-circuit evaluation.
 
 Rust starts Lean with `-j1` in an isolated directory, treats warnings as errors, and checks theorem types and axiom dependencies. The audit allows only propositional extensionality (`propext`). The guarantee is relative to the modeled semantics. Equivalence to a production engine, preservation by a TypeScript compiler, and full ECMAScript conformance remain outside this result.
+
+## Work in progress · JavaScript values
+
+The [M2 value model](docs/design/javascript-lean/values.md) adds UTF-16 strings, Numbers, `null`, `undefined`, and optional and nullish expressions. Its Lean proofs cover all admitted inputs, including signed zeros and isolated surrogate code units. A read that could invoke an inherited getter leaves the pure fragment. M2 has its own reader and test harness. The default `js-proof verify` command still targets M1.
+
+```sh
+node tests/values.mjs | jq '{syntax, numbers, text, controls}'
+```
 
 ## Reproduce the checks
 
