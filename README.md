@@ -1,25 +1,45 @@
 # javascript-lean
 
-小さな JavaScript モジュールと独立した仕様を Lean 4 で読み、非公開関数を含むすべての宣言を検査します。証明の対象は、対応する文法・実行規則と、仕様が指定した個数・型の引数です。
+Verify every function in a small JavaScript module against a separate contract in Lean 4. The verifier reads the source and the contract, checks every declaration including private helpers, and proves a result for **every input allowed by each contract**. When it can disprove a claim, it reports an input and a checked result or exception.
 
-[原文](examples/guarded.mjs) · [仕様](examples/guarded.spec.json) · [検証手順](docs/design/javascript-lean/harness.md) · [意味論](docs/design/javascript-lean/semantics.md) · [KPI](docs/design/javascript-lean/kpi.md) · [CI](docs/design/javascript-lean/ci.md)
+[Example module](examples/guarded.mjs) · [Contract](examples/guarded.spec.json) · [Design and roadmap](docs/design/javascript-lean/README.md) · [CI workflow](.github/workflows/proof.yml)
 
-## 最初の実行
+## A guard that changes the result
 
-Lean 4.37.1、Rust 1.93.0 と Cargo を使います。初回は Cargo がロック済み依存物を取得します。実行比較と M0 には Node.js 25.2.1、CI スクリプトには Bash と jq も必要です。Python、tsc-rs、外部 JS パーサーへの依存はありません。
+```js
+function quotient(x) {
+  return 42n / x;
+}
+
+export function guarded(x) {
+  return x && quotient(x);
+}
+
+export function eager(x) {
+  return 42n / x;
+}
+```
+
+The two exported functions have the same contract. Both must return `0n` at zero and the integer quotient of `42n / x` elsewhere.
+
+| Function | Admitted inputs | Checked verdict |
+| --- | --- | --- |
+| `quotient(x)` | Nonzero BigInts | **Proved**. Division truncates toward zero. |
+| `guarded(x)` | All BigInts | **Proved**. Zero skips the call. Every call meets the helper's precondition. |
+| `eager(x)` | All BigInts | **Refuted**. At `0n` the function throws `RangeError` instead of returning `0n`. |
+
+## Run the example
+
+Use Lean 4.37.1 and Rust 1.93.0 with Cargo. The first run fetches the dependencies pinned in `Cargo.lock`. Verification and replay run without Node.js, Python, TypeScript, or an external JavaScript parser. The commands below use `jq` to select fields from the JSON reports.
 
 ```sh
 ./js-proof suite --manifest examples/cases.json --json > report.json
 jq '{ok, kpi, decidedRate}' report.json
 ```
 
-| 関数 | 仕様の対象 | Lean で確認した結果 |
-| --- | --- | --- |
-| 非公開の `quotient(x)` | 非ゼロの BigInt | 成立。ゼロ方向に丸めた `42n / x` を返す |
-| `guarded(x)` | 全 BigInt | 成立。ゼロなら呼出しなしで `0n`、それ以外は前提を満たして `quotient(x)` を呼ぶ |
-| `eager(x)` | 全 BigInt | 反証。入力 `0n` で仕様は `0n` の正常終了を要求し、実装は `RangeError` を投げる |
+The **suite passes** because it expects two proofs and a counterexample. The **file is refuted** because one function violates its contract. Only the suite reads the expected verdicts.
 
-**ファイルの判定は反証、スイートの判定は合格**です。期待値はスイートだけが読みます。単独検証と再検査はこの例でどちらも終了値 1 を返します。
+## Verify a file and replay the proof
 
 ```sh
 work=$(mktemp -d)
@@ -29,26 +49,38 @@ work=$(mktemp -d)
 jq '.claims[] | {functionId, verdict, stepBound, witness}' "$work/replay.json"
 ```
 
-- `verify` と `replay` は全件成立で 0、検査済みの反例ありで 1、未判定・対象外・不一致・ツール失敗で 2 を返します。2 を優先します。
-- `--bundle` は新しいディレクトリを作ります。原文と仕様を含むため、非公開入力のバンドルの共有には注意してください。再検査では現在の入力と全バイトを照合します。移動後など、保存した相対パスが使えないときは `--source FILE.mjs --spec FILE.json` で照合先を指定します。
-- `--budget 1` で実行ステップを制限できます。未完了の探索から JavaScript の例外や反証を作ることはありません。
+Both commands return `1` for this example. A bundle must use a new directory. **It contains the source and contract**, so share it only with people who may read those files. Replay compares every byte with the current inputs and rechecks the evidence in Lean. If you move the files, pass `--source FILE.mjs --spec FILE.json` to `replay`.
 
-## 証明と観測
+| Exit code | Meaning for `verify` and `replay` |
+| --- | --- |
+| `0` | Every function satisfies its contract. |
+| `1` | Lean checked a counterexample. |
+| `2` | An input is unsupported, a claim is undecided, evidence mismatched, or a tool failed. This takes precedence over `1`. |
 
-[Lean の読取り](lean/Frontend.lean)は原文の末尾まで進み、契約側の名前集合との一致、重複の不在、宣言順の引数、スコープと非循環性を検査します。[固定チェッカー](lean/Replay.lean)が、[実行規則](lean/Machine.lean)上の[契約](lean/Certificate.lean)を各宣言に要求します。この例では `Checked.file_result` がファイル全体の契約成立を否定します。[例専用の定理](tests/Guarded.lean)では短絡時の呼出し履歴も証明しています。規格の解釈と対象外の機能は[信頼の境界](docs/design/javascript-lean/semantics.md)に記載しています。
+Use `--budget 1` with `verify` to try a small step limit. Exhausting a budget leaves the result undecided.
+
+## What the proof covers
+
+The current source profile supports a single strict ASCII ES module, BigInts, booleans, parameters, leading local `const` declarations, a final `return`, conditional expressions, selected operators, and direct acyclic calls. Guarantees assume the declared argument count, types, and preconditions.
+
+The [Lean frontend](lean/Frontend.lean) consumes the entire source, checks that function names and contract entries match exactly, and validates parameter order, scopes, and the call graph. The [replay checker](lean/Replay.lean) requires a [claim](lean/Certificate.lean) for each declaration under the [execution rules](lean/Machine.lean). For the example, `Checked.file_result` rules out a proof of all the contracts together. A [separate theorem](tests/Guarded.lean) checks the calls skipped by short-circuit evaluation.
+
+Rust starts Lean with `-j1` in an isolated directory, treats warnings as errors, and checks theorem types and axiom dependencies. The audit allows only propositional extensionality (`propext`). The guarantee is relative to the modeled semantics. Equivalence to a production engine, preservation by a TypeScript compiler, and full ECMAScript conformance remain outside this result.
+
+## Reproduce the checks
+
+The seed and differential tests require Node.js 25.2.1. The full CI script also uses Bash, `jq`, rustfmt, and Clippy.
 
 ```sh
-# M0 は手書き AST。M1 の検証結果とは別集計
+# M0 checks a handwritten AST and reports its results separately.
 node --test --test-concurrency=1 seed/measure.test.mjs
 node seed/check.mjs > m0.json
 
-# 固定の Node 参照式との比較。検証対象の JS を起動しない
+# Compare with fixed Node.js expressions without executing submitted JavaScript.
 ./js-proof diff --suite bigint --seed 17 > observations.json
 
-# フォーマット、静的検査、負例、クリーン再検査、観測を順番に実行
+# Run formatting, linting, negative tests, proofs, clean replay, and comparisons in order.
 ./scripts/ci.sh
 ```
 
-通常の検証では Node を使いません。Rust が隔離した一時ディレクトリで Lean を常に `-j1` で起動し、警告をエラーとし、各定理の型と依存公理を監査します。有限の観測は全入力証明の前提に含めません。
-
-対応範囲は ASCII の厳格な単一 ES モジュール、BigInt、boolean、先頭の局所 `const`、末尾の `return`、直接呼出しと一部の演算です。全 ECMAScript と実エンジンとの同値性、TypeScript 変換の保存、Test262 公式合格数は主張しません。[設計と今後の段階](docs/design/javascript-lean/README.md)も参照してください。
+Finite comparisons help find modeling mistakes. The universal proofs do not depend on them. The design notes in Japanese cover the [semantics and trust boundary](docs/design/javascript-lean/semantics.md), [harness](docs/design/javascript-lean/harness.md), [metrics](docs/design/javascript-lean/kpi.md), and [CI gates](docs/design/javascript-lean/ci.md).
