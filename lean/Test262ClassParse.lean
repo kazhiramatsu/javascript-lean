@@ -36,16 +36,40 @@ def readInvocation (ts : Tokens) : Option (Invocation × Tokens) := do
   let (v,ts) ← argument (← eat .lp ts)
   return (⟨source,method,none,v⟩,ts)
 
+def iteratorName (s : String) : Bool :=
+  s == "it" || s == "gen" || s == "iter" || s == "iterator"
+
+def iteratorBinding : Read (String × Invocation)
+  | ⟨.word decl,_⟩::⟨.word name,_⟩::ts => do
+    guard ((decl == "let" || decl == "const" || decl == "var") && iteratorName name)
+    let (i,ts) ← readInvocation (← eat .assign ts)
+    return ((name,i),ts)
+  | _ => none
+
+private def nextSuffix (ts : Tokens) : Option Tokens := do
+  let ts ← eat (.word "next") (← eat .dot ts)
+  eat .rp (← eat .lp ts)
+
+def iteration (ts : Tokens) : Option (Iteration × Tokens) := do
+  if let ⟨.word name,_⟩::rest := ts then
+    if iteratorName name then return (.named name,← nextSuffix rest)
+  let (i,rest) ← readInvocation ts
+  return (.direct i,← nextSuffix rest)
+
 private def attempt (ts : Tokens) : Option (Attempt × Tokens) := do
   if let some ((_,cls),ts) := newBinding ts then return (.construct cls,ts)
+  if let some (it,ts) := iteration ts then return (.resume it,ts)
   let (i,ts) ← readInvocation ts
   return (.invoke i,ts)
 
 private def throwsAssertion (ts : Tokens) : Option (Statement × Tokens) := do
-  let ts ← eat .comma (← eat (.word "TypeError") ts)
+  let (expected,ts) ← word ts
+  guard (expected == "TypeError" || expected == "Test262Error")
+  let ts ← eat .comma ts
   let ts ← eat .lp (← eat (.word "function") ts)
   let (test,ts) ← attempt (← eat .lc (← eat .rp ts))
-  return (.throws test,← eat .rc (← terminate ts))
+  let s := if expected == "TypeError" then Statement.throws test else .throwsHarness test
+  return (s,← eat .rc (← terminate ts))
 
 def methodName (w : String) (ts : Tokens) : Option Tokens := do
   eat (.word w) (← eat .dot ts)
@@ -77,6 +101,11 @@ def assertion (cell : Option String) : Read Statement
       guard (cell == some name)
       let (v,ts) ← literal rest
       return (.captured v,ts)
+    if let some (it,rest) := iteration ts then
+      let (field,rest) ← word (← eat .dot rest)
+      guard (field == "done" || field == "value")
+      let (v,rest) ← literal (← eat .comma rest)
+      return (.sameNext it (if field == "done" then .done else .value) v,rest)
     let (i,ts) ← readInvocation ts
     let (v,ts) ← literal (← eat .comma ts)
     return (.same i v,ts)
@@ -100,6 +129,11 @@ private def statements (cell : Option String) (names : List String) (rev : List 
     if let some ((name,cls),ts) := newBinding ts then
       guard (!names.contains name)
       return ← statements cell (name::names) (.make name cls::rev) tested n (← terminate ts)
+    if let some ((name,i),ts) := iteratorBinding ts then
+      guard (!names.contains name)
+      return ← statements cell (name::names) (.iterator name i::rev) tested n (← terminate ts)
+    if let some (it,ts) := iteration ts then
+      return ← statements cell names (.next it::rev) tested n (← terminate ts)
     let (i,ts) ← readInvocation ts
     statements cell names (.effect i::rev) tested n (← terminate ts)
 

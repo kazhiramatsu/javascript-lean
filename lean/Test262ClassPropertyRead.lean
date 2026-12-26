@@ -114,6 +114,11 @@ private def steps (names : List String) (rev : List Step)
     if let some ((name,cls),ts) := newBinding ts then
       guard (!names.contains name)
       return ← steps (name::names) (.standard (.make name cls)::rev) checked n (← terminate ts)
+    if let some ((name,i),ts) := iteratorBinding ts then
+      guard (!names.contains name)
+      return ← steps (name::names) (.standard (.iterator name i)::rev) checked n (← terminate ts)
+    if let some (it,ts) := iteration ts then
+      return ← steps names (.standard (.next it)::rev) checked n (← terminate ts)
     if let some (left,rest) := reference ts then
       if let some rest := eat .assign rest then
         let (v,rest) ← literal rest

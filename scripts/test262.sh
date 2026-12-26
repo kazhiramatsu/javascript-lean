@@ -20,14 +20,18 @@ jq -e '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 4487 and .summary.totals.provedVariants >= 8778
+  and .summary.totals.proved >= 5650 and .summary.totals.provedVariants >= 10862
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
   and ([.proofs[].path] | unique | length) == (.proofs | length)
-  and (.audit | length) >= 655
+  and (.audit | length) >= 1219
   and .workers >= 1 and (.workerMs | length) == .workers
-  and .summary.divergences.files == 42 and .summary.divergences.variants == 80
+  and .summary.divergences.files == 43 and .summary.divergences.variants == 81
+  and .profiles.runtime.files >= 31 and .profiles.runtime.variants >= 57
+  and .profiles.async.files >= 42 and .profiles.async.variants == .asyncObservations
+  and .profiles.moduleErrors.files == 205 and .moduleObservations == .summary.modes.module.proved
+  and .assignmentChecks == 40 and .proxyChecks == 21
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and all(.differences.proofs[]; (.modes | length) == (.audit | length))

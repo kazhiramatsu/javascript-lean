@@ -11,7 +11,7 @@ const schema = "js-lean.test262-worker/1";
 export function environment(modules, checks) {
   const paths = [
     "lean-toolchain", "scripts/test262.sh", "tests/lean.mjs", "tests/compare-objects.mjs",
-    "tests/object-test262.json", "tests/ObjectCases.lean",
+    "tests/object-test262.json", "tests/ObjectCases.lean", "tests/proxy-controls.mjs",
     ...modules.map(m => "lean/" + m + ".lean"),
     ...checks.map(c => "tests/" + c + ".lean"),
     ...readdirSync(join(project, "test262")).filter(f => /\.(lean|json|mjs)$/.test(f) &&

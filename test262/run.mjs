@@ -25,9 +25,11 @@ const inventoryMs = Math.round(performance.now() - start);
 const differences = json("divergences");
 if (discover) {
   const candidates = suggest(corpus);
-  const pending = new Set(differences.files);
-  candidates[differences.profile] = candidates[differences.profile].filter(path => !pending.has(path));
-  console.log(JSON.stringify({ candidates, divergences: differences.files }, null, 2));
+  const pending = new Set(differences.groups.flatMap(g => g.files));
+  for (const profile of Object.keys(candidates)) {
+    candidates[profile] = candidates[profile].filter(path => !pending.has(path));
+  }
+  console.log(JSON.stringify({ candidates, divergences: differences.groups }, null, 2));
 } else {
   const count = worker || collect ? Number(args[2]) : 1;
   const work = prepare(corpus, json("targets"), differences, count);

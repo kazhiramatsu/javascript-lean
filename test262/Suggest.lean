@@ -5,10 +5,18 @@ import Test262ClassProperties
 import Test262Globals
 import Test262Constants
 import Test262Constructors
+import Test262DirectConstructors
 import TestNegativeStrings
 import TestNegativeRegExp
 import TestNegativeImports
 import TestNegativeBindings
+import TestNegativeClasses
+import TestNegativeScopes
+import TestNegativeModules
+import Test262Runtime
+import Test262Assign
+import Test262AssignProxy
+import Test262Async
 import TestNegativeStrict
 import TestNegativeTargetsStrict
 import TestNegativeNames
@@ -44,6 +52,26 @@ private def classProperties (body : String) : Bool := Id.run do
   let some p := Classes.WithProperties.parse ts | return false
   return !p.statements.isEmpty && p.check
 
+private def asynchronous (body : String) : Bool := Id.run do
+  let .ok ts := Async.lexAll body | return false
+  let some p := Async.parse ts | return false
+  return p.check
+
+private def assigns (compare : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := Assignments.lexAll body | return false
+  let some ss := Assignments.parse ts | return false
+  return Assignments.check compare ss
+
+private def proxy (compare : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := ProxyAssignments.lexAll body | return false
+  let some ss := ProxyAssignments.parse ts | return false
+  return ProxyAssignments.check compare ss
+
+private def direct (body : String) : Bool := Id.run do
+  let .ok ts := Arrow.lexAll body | return false
+  let some ss := DirectConstructors.parse ts | return false
+  return !ss.isEmpty && DirectConstructors.check Properties.standard ss
+
 private def constructors (body : String) : Bool := Id.run do
   let .ok ts := Arrow.lexAll body | return false
   let some ss := Constructors.parse ts | return false
@@ -60,14 +88,39 @@ private def negative (strict : Bool) (raw : String) : Option String :=
   else if Negative.RegExp.rejects strict raw then some "regexp"
   else if Negative.Imports.rejects strict raw then some "imports"
   else if Negative.Bindings.rejects strict raw then some "bindings"
+  else if Negative.Classes.rejects strict raw then some "classErrors"
+  else if Negative.Scopes.rejects strict raw then some "scopes"
   else none
+
+private def runtime (metadata source : String) : Bool := Id.run do
+  let name :: modes := metadata.splitOn "/" | return false
+  let some e := Runtime.errorName name | return false
+  return !modes.isEmpty && modes.all (fun mode => match mode with
+    | "sloppy" => Runtime.check .sloppy source e
+    | "strict" => Runtime.check .strict source e
+    | "raw" => Runtime.check .raw source e
+    | _ => false)
 
 private def candidate (kind header body : String) : Option String :=
   match kind with
+  | "moduleErrors" => if Negative.ModuleErrors.rejects (header ++ body) then some kind else none
+  | "runtime" => if runtime header body then some kind else none
   | "sloppy" => negative false (header ++ body)
   | "strict" => negative true (header ++ body)
   | "positive" => if headerOK header && positive body then some kind else none
+  | "async" => if headerOK header && asynchronous body then some kind else none
+  | "assign" =>
+    if !headerOK header then none
+    else if assigns false body then some kind
+    else if proxy false body then some "assignProxy"
+    else none
+  | "assignCompare" =>
+    if !headerOK header then none
+    else if assigns true body then some kind
+    else if proxy true body then some "assignProxyCompare"
+    else none
   | "classes" => if headerOK header && classes body then some kind else none
+  | "directConstructors" => if headerOK header && direct body then some kind else none
   | "constructors" => if headerOK header && constructors body then some kind else none
   | "properties" =>
     if !headerOK header then none

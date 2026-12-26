@@ -1,8 +1,18 @@
-# Test262 parser disagreements
+# Test262 engine disagreements
 
-[Proof coverage](coverage.md) · [Method and reproduction](../../test262/README.md#parser-disagreements)
+[Proof coverage](coverage.md) · [Method and reproduction](../../test262/README.md#engine-disagreements)
 
-The Lean proof expects a syntax error during parsing. Node.js accepts these Scripts. The harness never executes them. All listed files stay outside the chart.
+All listed files stay outside the chart. The CI checks both the Lean result and the pinned Node.js behavior.
+
+## Runtime
+
+| Upstream source | Mode | Expected and proved | Node.js |
+| --- | --- | --- | --- |
+| [`assign-to-global-undefined.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/identifier-resolution/assign-to-global-undefined.js) | strict | ReferenceError | Normal completion with value 5 |
+
+## Parser
+
+The Lean proof expects a syntax error during parsing. Node.js accepts these Scripts. The harness never executes them.
 
 | Upstream source | Import phase | Modes |
 | --- | --- | --- |

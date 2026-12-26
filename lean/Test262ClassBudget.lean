@@ -41,7 +41,7 @@ theorem Preserves.action {f g : Apply} (more : Preserves f g)
     (h : Store) (k : Frame) (a : Action) :
     Extends (perform f h k a) (perform g h k a) := by
   cases a with
-  | value | scale | capture => exact Extends.same _
+  | value | scale | capture | raiseHarness | raiseType | raisePrimitive => exact Extends.same _
   | publicCall name =>
     apply Extends.bind (Extends.same (publicMethod h k.receiver name))
     exact fun id => more id _ _ _
@@ -161,19 +161,42 @@ theorem Preserves.invoke {f g : Apply} (more : Preserves f g)
     refine Extends.bind (Extends.same _) ?_
     exact fun receiver => more id receiver i.arg h
 
+theorem Preserves.generator {f g : Apply} (more : Preserves f g)
+    (h : Store) (id : ObjectId) (a : Activation) :
+    Extends (Generators.execute f h id a) (Generators.execute g h id a) := by
+  unfold Generators.execute
+  cases Generators.splitBody a with
+  | mk body rest => exact Extends.bind (more.body _ _ body) (fun _ => Extends.same _)
+
+theorem Preserves.resume {f g : Apply} (more : Preserves f g)
+    (h : Store) (source : Iteration) :
+    Extends (Generators.resume f h source) (Generators.resume g h source) := by
+  unfold Generators.resume
+  refine Extends.bind (Extends.same _) ?_
+  rintro ⟨id,ready⟩
+  simp only [Generators.next]
+  cases Generators.status ready id with
+  | none => exact Extends.same _
+  | some state =>
+    cases state with
+    | completed | executing => exact Extends.same _
+    | suspendedStart a | suspendedYield a => exact more.generator _ _ a
+
 theorem Preserves.attempt {f g : Apply} (more : Preserves f g)
     (h : Store) (a : Attempt) : Extends (a.run f h) (a.run g h) := by
   cases a with
   | construct cls => exact Extends.bind (more.construction h cls) (fun _ => Extends.same _)
   | invoke i => exact Extends.bind (more.invoke h i) (fun _ => Extends.same _)
+  | resume it => exact Extends.bind (more.resume h it) (fun _ => Extends.same _)
 
 theorem Preserves.observation {f g : Apply} (more : Preserves f g)
     (h : Store) (s : Statement) : Extends (observe f h s) (observe g h s) := by
   cases s with
   | make _ cls => exact Extends.bind (more.construction h cls) (fun _ => Extends.same _)
+  | next it | sameNext it _ _ => exact Extends.bind (more.resume h it) (fun _ => Extends.same _)
   | same i _ | effect i => exact Extends.bind (more.invoke h i) (fun _ => Extends.same _)
-  | throws t => exact Extends.bind (more.attempt h t) (fun _ => Extends.same _)
-  | own | captured => exact Extends.same _
+  | throws t | throwsHarness t => exact Extends.bind (more.attempt h t) (fun _ => Extends.same _)
+  | own | captured | iterator => exact Extends.same _
 
 theorem Completes.more {f g : Apply} (more : Preserves f g) {h final : Store}
     {ss : List Statement} (done : Completes f h ss final) : Completes g h ss final := by

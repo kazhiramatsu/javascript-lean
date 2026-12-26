@@ -57,6 +57,10 @@ test("unmodeled metadata cannot enter a proof", () => {
 test("only the declared profile can use its exact ordered helper list", () => {
   const prop = file("", "includes: [propertyHelper.js]").row;
   route(row, "classes");
+  route(row, "assign");
+  route(file("", "includes: [compareArray.js]").row, "assignCompare");
+  assert.throws(() => route(row, "assignCompare"));
+  assert.throws(() => route(prop, "assign"));
   for (const name of ["properties", "constants", "classProperties"]) {
     route(prop, name);
     assert.throws(() => route(row, name));
@@ -65,7 +69,7 @@ test("only the declared profile can use its exact ordered helper list", () => {
   route(ctor, "constructors");
   assert.throws(() => route(ctor, "properties"));
   assert.throws(() => route(prop, "constructors"));
-  for (const profile of ["names", "numerics", "strings", "regexp", "imports", "bindings"]) {
+  for (const profile of ["names", "numerics", "strings", "regexp", "imports", "bindings", "classErrors", "scopes"]) {
     route(file("", syntax).row, profile);
     assert.throws(() => route(prop, profile));
     assert.throws(() => route(file("", syntax + "\rincludes: [propertyHelper.js]").row, profile));
@@ -83,6 +87,42 @@ test("each realm is fresh and a runtime SyntaxError cannot count as a parse erro
   assert.equal(observe(file("0 && 1 ?? 2;", syntax), helper), 2);
   assert.throws(() => observe(file("throw new SyntaxError();", syntax), helper));
   assert.throws(() => observe(file("with ({}) {}"), helper));
+});
+
+test("runtime exceptions require a parsed Script and the specified constructor in that realm", () => {
+  const helper = new Map([["assert.js", ""], ["sta.js", ""]]);
+  const meta = "negative:\r  phase: runtime\r  type: SyntaxError";
+  const script = file("throw new SyntaxError();", meta);
+  route(script.row, "runtime");
+  assert.equal(observe(script, helper), 2);
+  assert.equal(observe(file("throw new SyntaxError();", meta + "\rflags: [raw]"), new Map()), 1);
+  for (const code of ["let ; =", "0;", "throw new TypeError();", 'throw {name: "SyntaxError"};',
+    "throw {constructor: SyntaxError};", "throw 5;"]) {
+    assert.throws(() => observe(file(code, meta), helper));
+  }
+  for (const flags of ["module", "async", "CanBlockIsFalse"]) {
+    assert.throws(() => route(file("", meta + "\rflags: [" + flags + "]").row, "runtime"));
+  }
+  assert.throws(() => route(file("", meta.replace("SyntaxError", "NotAllowed")).row, "runtime"));
+  assert.throws(() => route(file("", meta.replace("SyntaxError", "Test262Error") + "\rflags: [raw]").row, "runtime"));
+  assert.throws(() => route({ ...script.row, modes: ["strict"] }, "runtime"));
+});
+
+test("normal completion of a known runtime disagreement also has a checked effect", () => {
+  const meta = "flags: [onlyStrict]\rnegative:\r  phase: runtime\r  type: ReferenceError";
+  const record = file("this.undeclared = 5;", meta);
+  const helper = new Map([["assert.js", ""], ["sta.js", ""]]);
+  assert.equal(observeDisagreement(record, helper), 1);
+  assert.throws(() => observe(record, helper));
+  for (const body of ["5;", "this.undeclared = 0; 5;", "throw new ReferenceError();", "missing;"]) {
+    assert.throws(() => observeDisagreement(file(body, meta), helper));
+  }
+  const inventory = { ...corpus, files: new Map([[path, record.row]]) };
+  const separate = { ...proof, profile: "runtime", modes: ["strict"], sha256: record.row.sha256 };
+  const result = coverage(inventory, [], [separate]);
+  assert.equal(result.summary.totals.proved, 0);
+  assert.equal(result.summary.divergences.variants, 1);
+  assert.equal(result.rows[0].status, "pending");
 });
 
 test("only exact Lean responses and source echoes pass the gate", () => {
@@ -114,8 +154,8 @@ test("separate parser discrepancies can neither earn coverage nor hide a change"
   const c = file("throw 0;", syntax);
   const inventory = { ...corpus, files: new Map([[path,c.row]]), read: () => c.source };
   const item = { ...proof, sha256: c.row.sha256, profile: "imports" };
-  const manifest = { revision: pin.revision, node: process.version, profile: "imports",
-    phase: "parse", expected: "SyntaxError", observed: "accepted", files: [path] };
+  const group = { profile: "imports", phase: "parse", expected: "SyntaxError", observed: "accepted", files: [path] };
+  const manifest = { revision: pin.revision, node: process.version, groups: [group] };
   const [testCase] = disagreements(inventory, [], manifest);
   assert.equal(observeDisagreement(testCase), 2);
   const result = coverage(inventory, [], [item]);
@@ -129,10 +169,10 @@ test("separate parser discrepancies can neither earn coverage nor hide a change"
   assert.throws(() => coverage(inventory, [], [{ ...item, modes: ["strict"] }]));
   assert.throws(() => coverage(inventory, [], [{ ...item, sha256: "other" }]));
   assert.throws(() => disagreements(inventory, [c], manifest));
-  assert.throws(() => disagreements(inventory, [], { ...manifest, files: [path,path] }));
+  assert.throws(() => disagreements(inventory, [], { ...manifest, groups: [group,group] }));
   assert.throws(() => disagreements(inventory, [], { ...manifest, revision: "other" }));
   assert.throws(() => disagreements(inventory, [], { ...manifest, node: "other" }));
-  assert.throws(() => observeDisagreement(file("import();", syntax)));
+  assert.throws(() => observeDisagreement({ ...file("import();", syntax), profile: "imports" }));
   assert.throws(() => observeDisagreement(file()));
 });
 

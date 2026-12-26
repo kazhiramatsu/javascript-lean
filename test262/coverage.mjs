@@ -46,9 +46,11 @@ export function coverage(inventory, proofs, separate = []) {
   const divergences = { files: separate.length, variants: 0 };
   for (const proof of separate) {
     const row = inventory.files.get(proof.path);
-    assert.equal(row.phase, "parse");
-    assert.equal(row.type, "SyntaxError");
-    assert.equal(proof.profile, "imports");
+    if (proof.profile === "runtime") {
+      assert.deepEqual([row.phase, row.type, row.modes], ["runtime", "ReferenceError", ["strict"]]);
+    } else {
+      assert.deepEqual([proof.profile, row.phase, row.type], ["imports", "parse", "SyntaxError"]);
+    }
     byPath.delete(row.path);
     divergent.set(row.path, proof);
     divergences.variants += row.modes.length;

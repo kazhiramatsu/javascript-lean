@@ -1,5 +1,6 @@
 import Test262ClassParse
 import Test262ClassInit
+import Test262ClassGenerator
 import Test262Assert
 
 /- Every observation is made in the state returned by the preceding
@@ -43,6 +44,7 @@ theorem Observation.accepts_iff (o : Observation) : o.accepts = true ↔ Passed 
 def Attempt.run (f : Apply) (h : Store) : Attempt → Option Initialized
   | .construct cls => do return (← Classes.construct f h cls).map (fun _ => ())
   | .invoke i => do return (← Classes.invoke f h i).map (fun _ => ())
+  | .resume it => do return (← Generators.resume f h it).map (fun _ => ())
 
 def ownCheck (h : Store) (target : String) (prototype : Bool) (key : Text) : Option Bool := do
   let id ← if prototype then (lookup target h.extra.classes).map Installed.proto else bound h target
@@ -53,6 +55,15 @@ def observe (f : Apply) (h : Store) : Statement → Option (Observation × Store
   | .make name cls => do
     let (.normal id,next) ← Classes.construct f h cls | none
     return (.created,{next with extra := {next.extra with locals := (name,id)::next.extra.locals}})
+  | .iterator name i => do
+    let next ← Generators.bindName h name i
+    return (.created,next)
+  | .next source => do
+    let (.normal _,next) ← Generators.resume f h source | none
+    return (.called,next)
+  | .sameNext source part expected => do
+    let (.normal r,next) ← Generators.resume f h source | none
+    return (.assertion (some true) (r.project part) expected,next)
   | .effect i => do
     let (.normal _,next) ← Classes.invoke f h i | none
     return (.called,next)
@@ -66,6 +77,9 @@ def observe (f : Apply) (h : Store) : Statement → Option (Observation × Store
   | .throws test => do
     let (completion,next) ← test.run f h
     return (.expectedTypeError completion,next)
+  | .throwsHarness test => do
+    let (completion,next) ← test.run f h
+    return (.assertion none (.flag (isHarnessError next completion)) .undef,next)
 
 inductive Completes (f : Apply) : Store → List Statement → Store → Prop
   | done {h} : Completes f h [] h

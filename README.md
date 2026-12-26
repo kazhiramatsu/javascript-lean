@@ -14,7 +14,7 @@ Choose the command that matches your module. Each profile checks every declarati
 
 ## Test262 proof coverage
 
-The long-term goal is to prove the expected outcome of every [TC39 Test262](https://github.com/tc39/test262) file in Lean. A file counts only when the complete source has a proof for **every required mode** under the supported semantics. Node.js comparisons are tracked separately. The tests cover concrete cases. The contract commands above quantify over all admitted inputs.
+The long-term goal is to prove the expected outcome of every [TC39 Test262](https://github.com/tc39/test262) file in Lean. A file counts only when the complete source has a proof for **every required mode** under the supported semantics. Every credited mode also has to match the pinned Node.js observation. [Engine disagreements](docs/test262/differences.md) stay pending. The tests cover concrete cases. The contract commands above quantify over all admitted inputs.
 
 [![Test262 files proved by milestone, with remaining counts by section](docs/test262/progress.svg)](docs/test262/coverage.md)
 

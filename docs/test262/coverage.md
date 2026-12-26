@@ -2,7 +2,7 @@
 
 ![File counts by milestone and section](progress.svg)
 
-Lean checked every required mode of **4,487 of 54,112 files** (8.2921%). The 49,625 remaining files include unselected tests and unsupported features.
+Lean checked every required mode of **5,650 of 54,112 files** (10.4413%). The 48,462 remaining files include unselected tests and unsupported features.
 
 The [pinned suite](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test) includes staging and Intl402. 314 fixtures are dependencies. Node observations do not earn proof credit. See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.
 
@@ -10,31 +10,31 @@ The [pinned suite](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc6
 
 | Section | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 1,267 | 22,741 | 24,008 | 5.2774% | 2,534 | 47,703 |
-| [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 3,209 | 20,779 | 23,988 | 13.3775% | 6,222 | 45,017 |
+| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 1,313 | 22,695 | 24,008 | 5.4690% | 2,626 | 47,703 |
+| [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 4,307 | 19,681 | 23,988 | 17.9548% | 8,186 | 45,017 |
 | [intl402](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402) | 7 | 3,429 | 3,436 | 0.2037% | 14 | 6,872 |
-| [staging](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging) | 0 | 1,487 | 1,487 | 0.0000% | 0 | 2,791 |
-| [annexB](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB) | 0 | 1,074 | 1,074 | 0.0000% | 0 | 1,353 |
+| [staging](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging) | 11 | 1,476 | 1,487 | 0.7397% | 15 | 2,791 |
+| [annexB](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB) | 8 | 1,066 | 1,074 | 0.7449% | 13 | 1,353 |
 | [harness](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/harness) | 4 | 115 | 119 | 3.3613% | 8 | 236 |
-| **All files** | 4,487 | 49,625 | 54,112 | 8.2921% | 8,778 | 103,972 |
+| **All files** | 5,650 | 48,462 | 54,112 | 10.4413% | 10,862 | 103,972 |
 
 ## Expected outcomes
 
 | Outcome | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Normal completion | 1,849 | 47,376 | 49,225 | 3.7562% | 3,698 | 94,907 |
-| Syntax or early error | 2,638 | 2,175 | 4,813 | 54.8099% | 5,080 | 8,965 |
+| Normal completion | 2,166 | 47,059 | 49,225 | 4.4002% | 4,332 | 94,907 |
+| Syntax or early error | 3,453 | 1,360 | 4,813 | 71.7432% | 6,473 | 8,965 |
 | Resolution error | 0 | 34 | 34 | 0.0000% | 0 | 34 |
-| Runtime exception | 0 | 40 | 40 | 0.0000% | 0 | 66 |
+| Runtime exception | 31 | 9 | 40 | 77.5000% | 57 | 66 |
 
 ## Required modes
 
 | Mode | Proved | Remaining | Required |
 | --- | ---: | ---: | ---: |
-| sloppy | 4,347 | 48,205 | 52,552 |
-| strict | 4,431 | 46,112 | 50,543 |
-| raw | 0 | 30 | 30 |
-| module | 0 | 847 | 847 |
+| sloppy | 5,269 | 47,283 | 52,552 |
+| strict | 5,385 | 45,158 | 50,543 |
+| raw | 3 | 27 | 30 |
+| module | 205 | 642 | 847 |
 
 ## Pending files
 
@@ -42,20 +42,20 @@ The first matching group determines the row. A test can require more than one ne
 
 | Group | Files |
 | --- | ---: |
-| Synchronous script | 30,285 |
-| Additional harness | 10,946 |
-| Async completion | 5,531 |
-| Syntax or early error | 2,133 |
+| Synchronous script | 30,244 |
+| Additional harness | 10,712 |
+| Async completion | 5,489 |
+| Syntax or early error | 1,318 |
 | Module | 599 |
-| Engine disagreement | 42 |
-| Runtime exception | 40 |
+| Engine disagreement | 43 |
 | Module resolution error | 34 |
 | Agent blocking policy | 9 |
+| Runtime exception | 8 |
 | Raw source | 6 |
 
 ## Engine disagreements
 
-Lean proves the expected parse error for **42 additional files** (80 variants) that the pinned Node.js parser accepts. These remain pending in the chart and totals. [Inspect the discrepancy](../../test262/README.md#parser-disagreements) or [browse the affected files](differences.md).
+Lean proves the expected outcome for **43 additional files** (81 variants) where the pinned Node.js result differs. These remain pending in the chart and totals. [Inspect the discrepancies](../../test262/README.md#engine-disagreements) or [browse the affected files](differences.md).
 
 ## History
 
@@ -69,6 +69,7 @@ The graph uses milestone order. The initial point records the empty set before t
 | 3 | Methods and early errors | 1,544 | 2,998 |
 | 4 | Constructors and string escapes | 1,925 | 3,738 |
 | 5 | Classes and early errors | 4,487 | 8,778 |
+| 6 | Promises and object effects | 5,650 | 10,862 |
 
 ## Proved files
 
@@ -76,17 +77,26 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 
 | Profile | Source list | Files | Variants |
 | --- | --- | ---: | ---: |
+| assign | [1–27](proved-assign-1.md) | 27 | 54 |
+| assignCompare | [1–1](proved-assignCompare-1.md) | 1 | 2 |
+| assignProxy | [1–3](proved-assignProxy-1.md) | 3 | 6 |
+| assignProxyCompare | [1–1](proved-assignProxyCompare-1.md) | 1 | 2 |
 | assignment | [1–340](proved-assignment-1.md) | 340 | 641 |
+| async | [1–42](proved-async-1.md) | 42 | 84 |
 | bindings | [1–400](proved-bindings-1.md) | 400 | 791 |
 | bindings | [401–800](proved-bindings-2.md) | 400 | 786 |
 | bindings | [801–1,200](proved-bindings-3.md) | 400 | 792 |
 | bindings | [1,201–1,326](proved-bindings-4.md) | 126 | 230 |
+| classErrors | [1–400](proved-classErrors-1.md) | 400 | 800 |
+| classErrors | [401–523](proved-classErrors-2.md) | 123 | 246 |
 | classProperties | [1–400](proved-classProperties-1.md) | 400 | 800 |
-| classProperties | [401–406](proved-classProperties-2.md) | 6 | 12 |
-| classes | [1–165](proved-classes-1.md) | 165 | 330 |
+| classProperties | [401–638](proved-classProperties-2.md) | 238 | 476 |
+| classes | [1–172](proved-classes-1.md) | 172 | 344 |
 | constants | [1–33](proved-constants-1.md) | 33 | 66 |
 | constructors | [1–318](proved-constructors-1.md) | 318 | 636 |
+| directConstructors | [1–4](proved-directConstructors-1.md) | 4 | 8 |
 | imports | [1–335](proved-imports-1.md) | 335 | 639 |
+| moduleErrors | [1–205](proved-moduleErrors-1.md) | 205 | 205 |
 | names | [1–273](proved-names-1.md) | 273 | 504 |
 | numerics | [1–95](proved-numerics-1.md) | 95 | 180 |
 | parse | [1–23](proved-parse-1.md) | 23 | 40 |
@@ -95,4 +105,6 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | properties | [401–800](proved-properties-2.md) | 400 | 800 |
 | properties | [801–893](proved-properties-3.md) | 93 | 186 |
 | regexp | [1–193](proved-regexp-1.md) | 193 | 386 |
+| runtime | [1–31](proved-runtime-1.md) | 31 | 57 |
+| scopes | [1–87](proved-scopes-1.md) | 87 | 142 |
 | strings | [1–53](proved-strings-1.md) | 53 | 91 |

@@ -78,6 +78,13 @@ def allocateCode (owner : ObjectId) (body : Body) (h : Store) : ObjectId × Stor
   let (id,next) := h.allocate {}
   (id,{next with extra := {next.extra with functions := (id,⟨owner,body⟩)::next.extra.functions}})
 
+-- Generator methods are separate from ordinary methods. Calling one
+-- cannot accidentally evaluate its body through applyCode.
+def allocateGenerator (owner : ObjectId) (body : GeneratorBody) (h : Store) : ObjectId × Store :=
+  let (id,next) := h.allocate {}
+  let methods := (id,(owner,body))::next.extra.generators
+  (id,{next with extra := {next.extra with generators := methods}})
+
 -- Accessor pairs share one private name. A second definition can
 -- supply the other half without moving the original entry.
 def combine : Slot → Slot → Option Slot
@@ -94,6 +101,11 @@ def Layout.add (layout : Layout) (h : Store) (e : Element) : Option (Layout × S
   match e.member with
   | .field field =>
     some (layout.update e.isStatic (fun l => {l with fields := l.fields ++ [field]}),h)
+  | .generator name body => do
+    let (id,next) := allocateGenerator layout.ctor body h
+    let target := if e.isStatic then layout.ctor else layout.proto
+    let final ← define next target name (.data (.object id) true false true)
+    return (layout,final)
   | .method name kind body => do
     let (id,next) := allocateCode layout.ctor body h
     let slot := match kind with

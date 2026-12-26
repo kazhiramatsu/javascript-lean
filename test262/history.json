@@ -38,6 +38,12 @@
       "proved": 4487,
       "provedVariants": 8778,
       "digest": "a47e055628c4ee6ceafecfcb1db3ab9c57fd356c603cc83026c7e3a9dbd8e0e3"
+    },
+    {
+      "label": "Promises and object effects",
+      "proved": 5650,
+      "provedVariants": 10862,
+      "digest": "2e86c90fffc219c3f6ab96b2333598f04f13fc7ad421980e2e56980cc041646b"
     }
   ]
 }

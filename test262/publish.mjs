@@ -82,10 +82,10 @@ export function markdown(summary, series, pages) {
     "| Group | Files |", "| --- | ---: |",
     ...Object.entries(pending).sort((a, b) => b[1] - a[1]).map(([key, n]) => "| " + key + " | " + format(n) + " |"), "",
     "## Engine disagreements", "",
-    "Lean proves the expected parse error for **" + format(summary.divergences.files) +
+    "Lean proves the expected outcome for **" + format(summary.divergences.files) +
       " additional files** (" + format(summary.divergences.variants) +
-      " variants) that the pinned Node.js parser accepts. These remain pending in the chart and totals. " +
-      "[Inspect the discrepancy](../../test262/README.md#parser-disagreements) or " +
+      " variants) where the pinned Node.js result differs. These remain pending in the chart and totals. " +
+      "[Inspect the discrepancies](../../test262/README.md#engine-disagreements) or " +
       "[browse the affected files](differences.md).", "",
     "## History", "",
     "The graph uses milestone order. The initial point records the empty set before the first Test262 proof at [d968d78](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61). " +
@@ -112,19 +112,31 @@ export function differences(summary, rows) {
   const affected = rows.filter(r => r.status === "pending" && r.reason === "Engine disagreement");
   assert.equal(affected.length, summary.divergences.files);
   assert.equal(affected.reduce((n,r) => n + r.modes.length, 0), summary.divergences.variants);
-  const lines = ["# Test262 parser disagreements", "",
-    "[Proof coverage](coverage.md) · [Method and reproduction](../../test262/README.md#parser-disagreements)", "",
+  const parsed = affected.filter(r => r.phase === "parse");
+  const runtime = affected.filter(r => r.phase === "runtime");
+  assert.equal(affected.length, parsed.length + runtime.length);
+  const link = "https://github.com/tc39/test262/blob/" + summary.revision + "/";
+  const lines = ["# Test262 engine disagreements", "",
+    "[Proof coverage](coverage.md) · [Method and reproduction](../../test262/README.md#engine-disagreements)", "",
+    "All listed files stay outside the chart. The CI checks both the Lean result and the pinned Node.js behavior.", "",
+    "## Runtime", "",
+    "| Upstream source | Mode | Expected and proved | Node.js |", "| --- | --- | --- | --- |"];
+  for (const r of runtime) {
+    assert.equal(r.path, "test/language/identifier-resolution/assign-to-global-undefined.js");
+    lines.push("| [`assign-to-global-undefined.js`](" + link + r.path +
+      ") | strict | ReferenceError | Normal completion with value 5 |");
+  }
+  lines.push("", "## Parser", "",
     "The Lean proof expects a syntax error during parsing. Node.js accepts these Scripts. " +
-      "The harness never executes them. All listed files stay outside the chart.", "",
-    "| Upstream source | Import phase | Modes |", "| --- | --- | --- |"];
-  for (const r of affected) {
+      "The harness never executes them.", "",
+    "| Upstream source | Import phase | Modes |", "| --- | --- | --- |");
+  for (const r of parsed) {
     const base = "test/language/expressions/dynamic-import/syntax/invalid/";
     assert.ok(r.path.startsWith(base));
     const name = r.path.slice(base.length);
     assert.match(name, /^[a-z0-9-]+\.js$/);
     const phase = r.features.includes("source-phase-imports") ? "Source" : "Evaluation";
-    lines.push("| [`" + name + "`](https://github.com/tc39/test262/blob/" + summary.revision +
-      "/" + r.path + ") | " + phase + " | " + r.modes.join(", ") + " |");
+    lines.push("| [`" + name + "`](" + link + r.path + ") | " + phase + " | " + r.modes.join(", ") + " |");
   }
   return lines.join("\n") + "\n";
 }

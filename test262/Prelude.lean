@@ -11,10 +11,18 @@ import Test262Constants
 import Test262Class
 import Test262ClassProperties
 import Test262Constructors
+import Test262DirectConstructors
 import TestNegativeStrings
 import TestNegativeRegExp
 import TestNegativeImports
 import TestNegativeBindings
+import TestNegativeClasses
+import TestNegativeScopes
+import TestNegativeModules
+import Test262Runtime
+import Test262Assign
+import Test262AssignProxy
+import Test262Async
 import Lean.Elab.Term
 
 set_option Elab.async false
@@ -62,6 +70,30 @@ elab "classPropertySnapshot%" filename:str : term => do
   let .ok ts := Classes.lexAll body | throwError "unsupported class token"
   let some p := Classes.WithProperties.parse ts | throwError "unsupported class script"
   return Lean.toExpr (ts, p)
+
+elab "assignSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Assignments.lexAll body | throwError "unsupported token"
+  let some ss := Assignments.parse ts | throwError "unsupported assignment program"
+  return Lean.toExpr (ts, ss)
+
+elab "asyncSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Async.lexAll body | throwError "unsupported async token"
+  let some p := Async.parse ts | throwError "unsupported async script"
+  return Lean.toExpr (ts, p)
+
+elab "assignProxySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ProxyAssignments.lexAll body | throwError "unsupported token"
+  let some ss := ProxyAssignments.parse ts | throwError "unsupported assignment program"
+  return Lean.toExpr (ts, ss)
+
+elab "directConstructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Arrow.lexAll body | throwError "unsupported token"
+  let some ss := DirectConstructors.parse ts | throwError "unsupported direct constructor script"
+  return Lean.toExpr (ts, ss)
 
 def echo (source : String) : IO Unit :=
   IO.println ("source " ++ (Lean.Json.str source).compress)

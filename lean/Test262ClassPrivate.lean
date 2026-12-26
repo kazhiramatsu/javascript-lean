@@ -29,6 +29,20 @@ structure Code where
   body : Body
   deriving Repr
 
+structure Activation where
+  owner : ObjectId
+  receiver : ObjectId
+  arg : Datum
+  body : GeneratorBody
+  deriving Repr
+
+inductive IteratorState where
+  | suspendedStart (a : Activation)
+  | executing
+  | suspendedYield (a : Activation)
+  | completed
+  deriving Repr
+
 structure Layer where
   owner : ObjectId
   methods : List (String × Slot) := []
@@ -44,9 +58,13 @@ structure Installed where
 structure Memory where
   slots : List (Address × Slot) := []
   functions : List (ObjectId × Code) := []
+  generators : List (ObjectId × (ObjectId × GeneratorBody)) := []
+  iterators : List (String × ObjectId) := []
+  states : List (ObjectId × IteratorState) := []
   classes : List (String × Installed) := []
   locals : List (String × ObjectId) := []
   cell : Datum := .undef
+  errorClass : Option (ObjectId × ObjectId) := none
   deriving Repr
 
 abbrev Store := Heap Memory

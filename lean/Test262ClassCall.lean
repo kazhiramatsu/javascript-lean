@@ -1,4 +1,4 @@
-import Test262ClassPrivate
+import Test262ClassError
 import Test262ClassScale
 
 /- Closures capture the constructor identity, not the receiver. Ordinary
@@ -48,6 +48,9 @@ def Frame.eval (k : Frame) : Atom → Datum
 
 def perform (f : Apply) (h : Store) (k : Frame) : Action → Option Computed
   | .value a => some (.normal (k.eval a),h)
+  | .raiseHarness message => some (throwHarness h message)
+  | .raiseType => some (.typeError,h)
+  | .raisePrimitive a => some (.throwValue (.primitive (k.eval a)),h)
   | .capture a =>
     let v := k.eval a
     some (.normal v,{h with extra := {h.extra with cell := v}})

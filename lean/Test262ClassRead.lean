@@ -79,9 +79,29 @@ private def action (cell : Option String) (owner : String) (param : Option Strin
     | ⟨.divide,_⟩::⟨.natural k,_⟩::rest => return (.scale true a k,rest)
     | _ => return (.value a,rest)
 
+private def errorMessage : Read Text
+  | ⟨.rp,_⟩::ts => some ([],ts)
+  | ⟨.text s,_⟩::ts => do return (s,← eat .rp ts)
+  | _ => none
+
+private def throwExpression (param : Option String) : Read Action
+  | ⟨.word "new",_⟩::ts => do
+    let (name,ts) ← word ts
+    let (message,ts) ← errorMessage (← eat .lp ts)
+    if name == "Test262Error" then return (.raiseHarness message,ts)
+    guard (name == "TypeError")
+    return (.raiseType,ts)
+  | ts => do
+    let (a,ts) ← atom param ts
+    return (.raisePrimitive a,ts)
+
 private def tailBody (cell : Option String) (owner : String) (param : Option String)
     (effect : Option Action) : Read Body
   | ⟨.rc,_⟩ :: ts => some ({effect},ts)
+  | ⟨.word "throw",_⟩ :: ts => do
+    guard (!ts.head?.any Token.line)
+    let (result,rest) ← throwExpression param ts
+    return (⟨effect,result⟩,← eat .rc (← terminate rest))
   | ⟨.word "return",_⟩ :: ts => do
     guard (!ts.head?.any Token.line)
     let (result,rest) ← action cell owner param ts
@@ -99,7 +119,7 @@ private def parameter : Read (Option String)
   | ⟨.rp,_⟩ :: ts => some (none,ts)
   | ts => do
     let (name,rest) ← word ts
-    guard (name == "value" || name == "val" || name == "v" || name == "param")
+    guard (name == "value" || name == "val" || name == "v" || name == "param" || name == "_")
     return (some name,← eat .rp rest)
 
 private def readMethod (cell : Option String) (owner name : String) (kind : MethodKind) (ts : Tokens) :
@@ -110,12 +130,15 @@ private def readMethod (cell : Option String) (owner name : String) (kind : Meth
   let (body,rest) ← methodBody cell owner param rest
   return (.method name kind body,rest)
 
+private def allowedMember (name : String) (isStatic hidden : Bool) : Bool :=
+  name != "constructor" && (hidden || (name != "prototype" && name != "hasOwnProperty")) &&
+  -- The constructor's built-in own name/length would shadow an
+  -- inherited static method with that spelling.
+  (!isStatic || hidden || (name != "name" && name != "length"))
+
 private def readMember (cell : Option String) (owner name : String) (isStatic hidden : Bool)
     (ts : Tokens) : Option (Member × Tokens) := do
-  guard (name != "constructor" && (hidden || (name != "prototype" && name != "hasOwnProperty")))
-  -- Derived constructors own name and length. Searching their parent
-  -- for a public method with either key would skip the shadowing data.
-  guard (!isStatic || hidden || (name != "name" && name != "length"))
+  guard (allowedMember name isStatic hidden)
   if (eat .lp ts).isSome then
     return ← readMethod cell owner name (if hidden then .hidden else .ordinary) ts
   let (init,rest) ←
@@ -129,7 +152,40 @@ private def readMember (cell : Option String) (owner name : String) (isStatic hi
     let .value (.literal _) := init | none
   return (.field ⟨name,hidden,init⟩,← terminate rest)
 
+private def segmentEffect (cell : Option String) (owner : String) (param : Option String)
+    (ts : Tokens) : Option (Option Action × Tokens) := do
+  match ts with
+  | ⟨.rc,_⟩ :: _ | ⟨.word "yield",_⟩ :: _
+  | ⟨.word "return",_⟩ :: _ | ⟨.word "throw",_⟩ :: _ => return (none,ts)
+  | _ =>
+    let (act,rest) ← action cell owner param ts
+    return (some act,← terminate rest)
+
+private def yieldValue (cell : Option String) (owner : String) (param : Option String)
+    (ts : Tokens) : Option (Action × Tokens) := do
+  match ts with
+  | ⟨.semi,_⟩::_ | ⟨.rc,_⟩::_ => return (.value (.literal .undef),ts)
+  | _ =>
+    guard (!ts.head?.any Token.line)
+    action cell owner param ts
+
+private def segments (cell : Option String) (owner : String) (param : Option String)
+    (rev : List Body) : Nat → Read GeneratorBody
+  | 0, _ => none
+  | n+1, ts => do
+    let (effect,rest) ← segmentEffect cell owner param ts
+    if let some tail := eat (.word "yield") rest then
+      let (v,tail) ← yieldValue cell owner param tail
+      return ← segments cell owner param (⟨effect,v⟩::rev) n (← terminate tail)
+    let (finish,tail) ← tailBody cell owner param effect rest
+    return (⟨rev.reverse,finish⟩,tail)
+
 private def member (cell : Option String) (owner : String) (isStatic : Bool) : Read Member
+  | ⟨.times,_⟩::⟨.word name,_⟩::ts => do
+    guard (allowedMember name isStatic false)
+    let (param,ts) ← parameter (← eat .lp ts)
+    let (body,rest) ← segments cell owner param [] (ts.length+1) (← eat .lc ts)
+    return (.generator name body,rest)
   | ⟨.word w,_⟩ :: ⟨.hidden name,_⟩ :: ts => do
     guard (name != "constructor" && (w == "get" || w == "set"))
     readMethod cell owner name (if w == "get" then .getter else .setter) ts
