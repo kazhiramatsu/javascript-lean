@@ -18,9 +18,16 @@ The [control-flow theorem](../../../lean/ValueLogic.lean) proves by structural i
 | --- | --- | --- |
 | Binary64 values and comparison | [Number](https://tc39.es/ecma262/2025/multipage/ecmascript-data-types-and-values.html#sec-ecmascript-language-types-number-type) and [strict equality](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-isstrictlyequal) | [NumberValue](../../../lean/NumberValue.lean) and [NumberBoundary](../../../lean/NumberBoundary.lean) preserve all non-NaN encodings, distinguish the signs of zero for SameValue, and identify NaN payloads. |
 | Integer conversion | [Number rounding](https://tc39.es/ecma262/2025/multipage/ecmascript-data-types-and-values.html#sec-ecmascript-language-types-number-type) | [NumberPrecision](../../../lean/NumberPrecision.lean) proves nearest-even rounding and exact integers up to absolute value 2⁵³. The next positive integer rounds back to 2⁵³. [NumberOverflow](../../../lean/NumberOverflow.lean) proves the first magnitude rounded to infinity is 2¹⁰²⁴ − 2⁹⁷⁰. |
+| Numeric order | [Number::lessThan](https://262.ecma-international.org/16.0/#sec-numeric-types-number-lessthan) | [NumberOrder](../../../lean/NumberOrder.lean) proves comparisons on finite values using exact integer multiples of 2⁻¹⁰⁷⁴. NaN makes all four operators false. For an index below 2⁵³ the Number comparison on a string's length agrees with the natural number comparison. |
 | UTF-16 and literals | [String](https://tc39.es/ecma262/2025/multipage/ecmascript-data-types-and-values.html#sec-ecmascript-language-types-string-type) and [string literals](https://tc39.es/ecma262/2025/multipage/ecmascript-language-lexical-grammar.html#sec-literals-string-literals) | [TextValue](../../../lean/TextValue.lean) relates the string scanner to an inductive reading relation. The two share the one-chunk decoder. `codePointAt` combines a valid surrogate pair. An indexed read returns one code unit, including a lone surrogate. |
 | Property access | [StringGetOwnProperty](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-stringgetownproperty) and [optional chains](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-optional-chains-runtime-semantics-evaluation) | [ValueModel](../../../lean/ValueModel.lean) distinguishes an own value, an optional nullish read, a TypeError, and a lookup that needs the prototype. |
 | Logical and conditional expressions | [ToBoolean](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-toboolean), [short-circuit evaluation](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-binary-logical-operators-runtime-semantics-evaluation), and [conditionals](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-conditional-operator-runtime-semantics-evaluation) | [ValueLogic](../../../lean/ValueLogic.lean) separates truthiness from nullishness. `neg` and `invert` implement negation, `bin`, `skip`, and `take` implement logical operators, and `cond`, `yes`, `no`, and `abrupt` handle conditional expressions. `leaf` reads a value. |
+
+## Reading the source and preserving M1 behavior
+
+[Source.parseAll_sound](../../../lean/ValueSource.lean) gives an inventory of every successfully parsed module. The lexer consumes the entire byte sequence. The declaration parser consumes the token stream, accepts at least one function, and returns unique names in strictly increasing byte-offset order. Each offset points to the first keyword of its declaration. The proof also checks binding names, index bounds, and UTF-16 code units. The length of each literal is bounded by the file size in bytes. [SourceFacts](../../../lean/SourceFacts.lean) lifts the execution theorem to every declaration of a parsed file of at most 2⁵³ − 1 bytes. These statements use the lexical and expression rules in this project.
+
+For BigInt and boolean literals, bound variables, `&&`, `||`, and conditional expressions, the [machine correspondence](../../../lean/ValueBridge.lean) relates every reachable state and preserves the original call history. For each step budget both machines finish or both exhaust their budgets. The [two translations](../../../lean/ValueBridgeRoundtrip.lean) are inverses on the shared fragment. [PrimitiveBridge](../../../lean/PrimitiveBridge.lean) connects that result to M2 concrete and symbolic evaluation. The translation checks every arm, including skipped branches. It excludes calls, arithmetic, and all new M2 operations.
 
 ## Why an inherited read suspends verification
 
@@ -36,7 +43,7 @@ For a string argument, the guard in `safe` justifies every indexed read. The emp
 ```sh
 mkdir -p artifacts
 node tests/values.mjs > artifacts/values.json
-jq '{audit: (.audit | length), syntax, numbers, text, controls, timingsMs}' artifacts/values.json
+jq '{audit: (.audit | length), syntax, numbers, order, text, controls, timingsMs}' artifacts/values.json
 ```
 
 The driver starts in a clean temporary directory, compiles dependencies in order with `lean -j1`, and rejects warnings or unapproved axioms. It records wall time in milliseconds per invocation. The [CI gate](../../../scripts/ci.sh) fixes the denominators and checks that each audit entry uses at most `propext`. Axioms are checked for the named definitions and theorems. This count includes executable definitions and examples.
@@ -44,6 +51,7 @@ The driver starts in a clean temporary directory, compiles dependencies in order
 | Suite | Denominator | Oracle |
 | --- | ---: | --- |
 | [Numbers](../../../tests/compare-numbers.mjs) | 52,220 | DataView, JavaScript comparisons and conversion from BigInt |
+| [Order](../../../tests/compare-order.mjs) | 26,275 | Four relational operators, strict equality, and SameValue across exact, rounded, and unordered inputs |
 | [Text](../../../tests/compare-text.mjs) | 891 | Own indexed values, code points, literal decoding, rejected syntax and malformed UTF-8 |
 | [Control flow](../../../tests/compare-controls.mjs) | 675 | 25 fixed functions × 27 arguments. Throwing prototype getters expose 123 inherited reads. Another 12 evaluations throw TypeError. |
 | [Reader](../../../tests/ValueSourceTests.lean) | 216 | Kernel reductions to the expected AST or a parser rejection |

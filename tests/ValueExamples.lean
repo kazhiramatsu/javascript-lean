@@ -26,6 +26,11 @@ theorem falsy : Exec (concrete (.text [])) byTruth (Datum.text [63]).out ∧
 theorem guarded (s : Text) : Exec (concrete (.text s)) head
     (match s with | [] => Datum.undef.out | u :: _ => (Datum.text [u]).out) := by
   apply exec_iff.mpr
+  have test : (concrete (.text s)).eval (.leaf (.longer 0)) =
+      (Datum.flag (decide (0 < s.length))).out := by
+    change (Datum.flag ((Number.ofNat s.length).gt (Number.ofNat 0))).out = _
+    rw [Number.natural_gt_bound _ (by decide : 0 < 2^53)]
+  rw [head, Interpreter.eval, test]
   cases s <;> rfl
 
 theorem surrogate : Exec (concrete (.text [0xD83D, 0xDE00])) head

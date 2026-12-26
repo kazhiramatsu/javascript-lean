@@ -72,7 +72,7 @@ Rust starts Lean with `-j1` in an isolated directory, treats warnings as errors,
 The [M2 value model](docs/design/javascript-lean/values.md) adds UTF-16 strings, Numbers, `null`, `undefined`, and optional and nullish expressions. Its Lean proofs cover all admitted inputs, including signed zeros and isolated surrogate code units. A read that could invoke an inherited getter leaves the pure fragment. M2 has its own reader and test harness. The default `js-proof verify` command still targets M1.
 
 ```sh
-node tests/values.mjs | jq '{syntax, numbers, text, controls}'
+node tests/values.mjs | jq '{syntax, numbers, order, text, controls}'
 ```
 
 ## Reproduce the checks

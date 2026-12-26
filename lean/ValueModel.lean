@@ -1,4 +1,4 @@
-import NumberPrecision
+import NumberOrder
 import ValueDomain
 import ValueMachine
 
@@ -32,7 +32,7 @@ def Datum.read (x : Datum) : Atom → Output Datum
       | none => .prototype (.index i)
     | other => absent other.nullish optional (.index i)
   | .longer i => match x with
-    | .text s => (flag (decide (i < s.length))).out
+    | .text s => (flag ((Number.ofNat s.length).gt (Number.ofNat i))).out
     | other => absent other.nullish false .length
 
 def concrete (x : Datum) : Interpreter Atom Datum := ⟨x.read, Datum.flag⟩
@@ -132,7 +132,11 @@ theorem read_exact (x : Datum) (a : Atom) (ok : a.supported = true) :
   | longer i =>
     cases x with
     | text s =>
-      rw [Datum.read, width_test (of_decide_eq_true ok : i < 8)]
+      have small : i < 8 := of_decide_eq_true ok
+      have numeric := Number.natural_gt_bound s.length (Nat.lt_trans small (by decide : 8 < 2^53))
+      have test : (Number.ofNat s.length).gt (Number.ofNat i) =
+          decide (i < width s.length) := numeric.trans (width_test small _)
+      rw [Datum.read, test]
       rfl
     | number n =>
       simp only [Datum.shape, Number.shape]

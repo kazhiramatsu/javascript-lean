@@ -6,6 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { compareOrder } from "./compare-order.mjs";
 import { compareNumbers } from "./compare-numbers.mjs";
 import { compareControls } from "./compare-controls.mjs";
 import { compareText } from "./compare-text.mjs";
@@ -13,11 +14,13 @@ import { compareText } from "./compare-text.mjs";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const src = file => readFileSync(join(root, file), "utf8");
 const modules = [
-  "Syntax", "NumberValue", "NumberPrecision", "NumberBoundary", "NumberOverflow",
+  "Syntax", "Machine", "Correspondence", "NumberValue", "NumberPrecision", "NumberBoundary",
+  "NumberOverflow", "NumberOrder",
   "TextValue", "ValueLogic", "ValueInput", "ValueMachine", "ValueDomain",
-  "ValueSource", "ValueModel",
+  "ValueSource", "ValueModel", "SourceFacts", "ValueBridge", "ValueBridgeRoundtrip", "PrimitiveBridge",
 ];
-const checks = ["ValueAudit", "TextValueTests", "ValueSourceTests", "ValueExamples"];
+const checks = ["ValueAudit", "TextValueTests", "ValueSourceTests", "ValueExamples",
+  "NumberOrderTests", "ValueBridgeTests"];
 const timings = {};
 const axioms = new Map();
 const dir = mkdtempSync(join(tmpdir(), "js-values-"));
@@ -70,17 +73,19 @@ try {
   for (const key of ["Number.overflow", "Number.natural_truth", "Text.atUnit_iff",
     "Text.quoted_iff", "Source.parseAll", "covers", "read_exact", "eval_exact", "exec_exact",
     "tick_iff", "deterministic", "terminates", "isolated_exact", "Examples.guarded",
-    "Examples.falsy", "Examples.inherited"]) {
+    "Examples.falsy", "Examples.inherited", "Number.natural_gt_bound", "Bridge.roundtrip",
+    "Bridge.symbolic_embed", "Source.parseAll_sound", "Source.parseAll_exec"]) {
     assert.ok(axioms.has("JsProof.Values." + key), key);
   }
   const syntax = src("tests/ValueSourceTests.lean").match(/^(example|theorem) /gm).length;
   const numbers = compareNumbers(run);
+  const order = compareOrder(run);
   const text = compareText(run);
   const controls = compareControls(run, src("lean/ValueMachine.lean"));
   console.log(JSON.stringify({
     schema: "js-lean.value-model/1", ok: true, threads: 1,
     lean: version, node: process.version, modules, timingsMs: timings,
-    audit: Object.fromEntries(axioms), syntax, numbers, text, controls,
+    audit: Object.fromEntries(axioms), syntax, numbers, order, text, controls,
   }));
 } finally {
   rmSync(dir, { recursive: true, force: true });

@@ -1,3 +1,5 @@
+import SourceFacts
+import PrimitiveBridge
 import NumberBoundary
 import NumberOverflow
 import ValueModel
@@ -104,3 +106,25 @@ import ValueSource
 #print axioms JsProof.Values.eval_exact
 #print axioms JsProof.Values.exec_exact
 #print axioms JsProof.Values.isolated_exact
+#print axioms JsProof.Values.Bridge.embed_truth
+#print axioms JsProof.Values.Bridge.embed_out
+#print axioms JsProof.Values.Bridge.eval_embed
+#print axioms JsProof.Values.Bridge.exec_embed
+#print axioms JsProof.Values.Bridge.symbolic_embed
+#print axioms JsProof.Values.Source.Lexed.located
+#print axioms JsProof.Values.Source.Lexed.ordered
+#print axioms JsProof.Values.Source.Remainder.trans
+#print axioms JsProof.Values.Source.Remainder.mem
+#print axioms JsProof.Values.Source.Remainder.sorted
+#print axioms JsProof.Values.Source.Remainder.split
+#print axioms JsProof.Values.Source.Parsed.unique
+#print axioms JsProof.Values.Source.Parsed.part
+#print axioms JsProof.Values.Source.Parsed.order
+#print axioms JsProof.Values.Source.Anchored.inBounds
+#print axioms JsProof.Values.Source.Parsed.anchor
+#print axioms JsProof.Values.Source.parseAll_sound
+#print axioms JsProof.Values.Source.FileFacts.literals
+#print axioms JsProof.Values.Source.BoundedWith.supported
+#print axioms JsProof.Values.Source.parseAll_supported
+#print axioms JsProof.Values.Source.parseAll_exec
+#print axioms JsProof.Values.Source.parseAll_isolated

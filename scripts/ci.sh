@@ -74,9 +74,10 @@ node tests/values.mjs > "$artifacts/values.json"
 jq -e '
   .schema == "js-lean.value-model/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
-  and (.audit | length) == 176 and all(.audit[]; . == [] or . == ["propext"])
+  and (.audit | length) == 309 and all(.audit[]; . == [] or . == ["propext"])
   and .syntax == 216
   and .numbers == {"bits":20480,"pair":31296,"integer":444,"matches":52220}
+  and .order == {"bits":25058,"int":961,"nat":256,"matches":26275}
   and .text == {"sequences":820,"literals":31,"syntaxErrors":25,"malformedUtf8":15,"matches":891}
   and .controls.inputs == 27 and .controls.functions == 25
   and .controls.matches == 675 and .controls.inherited == 123 and .controls.thrown == 12
