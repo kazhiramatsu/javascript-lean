@@ -18,7 +18,7 @@ The long-term goal is to prove the expected outcome of every [TC39 Test262](http
 
 [![Test262 files proved by milestone, with remaining counts by section](docs/test262/progress.svg)](docs/test262/coverage.md)
 
-[Breakdown and proved sources](docs/test262/coverage.md) · [Run the harness and explore all files](test262/README.md) · [Machine-readable counts](docs/test262/summary.json)
+[Coverage by expected outcome](docs/test262/coverage.md#expected-outcomes) · [Breakdown and proved sources](docs/test262/coverage.md) · [Run the harness and explore all files](test262/README.md) · [Machine-readable counts](docs/test262/summary.json)
 
 ## A guard that changes the result
 

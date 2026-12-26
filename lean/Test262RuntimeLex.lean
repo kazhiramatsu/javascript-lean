@@ -14,9 +14,10 @@ namespace JsProof.Test262.Runtime
 inductive Lexeme where
   | word (name : String)
   | number (n : Nat)
+  | tenths (whole digit : Nat)
   | str (s : Values.Text)
   | lp | rp | lb | rb | lc | rc | dot | colon | semi | comma
-  | eq | addEq | same | plus | minus | both | star | increment
+  | eq | addEq | same | plus | minus | both | star | increment | arrow | bang
   deriving Repr, DecidableEq, Lean.ToExpr
 
 structure Token where
@@ -56,7 +57,15 @@ private def numeric (first : Char) (cs : Input) : Option (Part × Input) := do
   guard (!tail.head?.any idStart)
   let n := (first :: rest).foldl (fun v c => v * 10 + (c.toNat - 48)) 0
   guard (n ≤ 9007199254740991)
-  return (.symbol (.number n), tail)
+  -- The Module fragment permits literals with a single fractional
+  -- digit. A separated dot cannot form part of such a literal.
+  match tail with
+  | '.' :: d :: more =>
+    if digit d then
+      guard (!more.head?.any idPart)
+      return (.symbol (.tenths n (d.toNat - 48)), more)
+    return (.symbol (.number n), tail)
+  | _ => return (.symbol (.number n), tail)
 
 def read (web line : Bool) (c : Char) (cs : Input) : Option (Part × Input) :=
   match c, cs with
@@ -78,7 +87,10 @@ def read (web line : Bool) (c : Char) (cs : Input) : Option (Part × Input) :=
   | ';', _ => some (.symbol .semi, cs)
   | ':', _ => some (.symbol .colon, cs)
   | '=', '=' :: '=' :: more => some (.symbol .same, more)
-  | '=', '=' :: _ | '=', '>' :: _ => none
+  | '=', '=' :: _ => none
+  | '=', '>' :: more => some (.symbol .arrow, more)
+  | '!', '=' :: _ => none
+  | '!', _ => some (.symbol .bang, cs)
   | '=', _ => some (.symbol .eq, cs)
   | '+', '=' :: more => some (.symbol .addEq, more)
   | '+', '+' :: more => some (.symbol .increment, more)

@@ -13,10 +13,20 @@ import TestNegativeBindings
 import TestNegativeClasses
 import TestNegativeScopes
 import TestNegativeModules
+import TestNegativeFunctions
+import TestNegativeIterations
+import TestNegativeUnicodeSets
+import TestNegativeBlocks
 import Test262Runtime
+import Test262Module
 import Test262Assign
 import Test262AssignProxy
+import Test262AssignArray
 import Test262Async
+import Test262AsyncGen
+import Test262IsArray
+import Test262AsyncClose
+import Test262Array
 import TestNegativeStrict
 import TestNegativeTargetsStrict
 import TestNegativeNames
@@ -52,6 +62,26 @@ private def classProperties (body : String) : Bool := Id.run do
   let some p := Classes.WithProperties.parse ts | return false
   return !p.statements.isEmpty && p.check
 
+private def asyncGen (body : String) : Bool := Id.run do
+  let .ok ts := AsyncGen.lexAll body | return false
+  let some p := AsyncGen.parse ts | return false
+  return p.check
+
+private def asyncClose (body : String) : Bool := Id.run do
+  let .ok ts := AsyncClose.lexAll body | return false
+  let some p := AsyncClose.parse ts | return false
+  return p.check
+
+private def arrays (body : String) : Bool := Id.run do
+  let .ok ts := ArrayScripts.lexAll body | return false
+  let some ss := ArrayScripts.parse ts | return false
+  return !ss.isEmpty && ArrayScripts.check ss
+
+private def isArray (body : String) : Bool := Id.run do
+  let .ok ts := IsArrayScripts.lexAll body | return false
+  let some ss := IsArrayScripts.parse ts | return false
+  return !ss.isEmpty && IsArrayScripts.check ss
+
 private def asynchronous (body : String) : Bool := Id.run do
   let .ok ts := Async.lexAll body | return false
   let some p := Async.parse ts | return false
@@ -61,6 +91,11 @@ private def assigns (compare : Bool) (body : String) : Bool := Id.run do
   let .ok ts := Assignments.lexAll body | return false
   let some ss := Assignments.parse ts | return false
   return Assignments.check compare ss
+
+private def arrayAssign (body : String) : Bool := Id.run do
+  let .ok ts := ArrayAssignments.lexAll body | return false
+  let some ss := ArrayAssignments.parse ts | return false
+  return ArrayAssignments.check ss
 
 private def proxy (compare : Bool) (body : String) : Bool := Id.run do
   let .ok ts := ProxyAssignments.lexAll body | return false
@@ -90,6 +125,10 @@ private def negative (strict : Bool) (raw : String) : Option String :=
   else if Negative.Bindings.rejects strict raw then some "bindings"
   else if Negative.Classes.rejects strict raw then some "classErrors"
   else if Negative.Scopes.rejects strict raw then some "scopes"
+  else if Negative.FunctionErrors.rejects strict raw then some "functions"
+  else if Negative.IterationErrors.rejects strict raw then some "iterations"
+  else if Negative.UnicodeSets.rejects strict raw then some "unicodeSets"
+  else if Negative.BlockErrors.rejects strict raw then some "blocks"
   else none
 
 private def runtime (metadata source : String) : Bool := Id.run do
@@ -101,18 +140,42 @@ private def runtime (metadata source : String) : Bool := Id.run do
     | "raw" => Runtime.check .raw source e
     | _ => false)
 
+private def graph (kind name body : String) : Bool := Id.run do
+  let .ok (.arr entries) := Lean.Json.parse body | return false
+  let mut files : Array Modules.File := #[]
+  for pair in entries do
+    let .arr #[.str path, .str source] := pair | return false
+    files := files.push ⟨path, source⟩
+  if kind = "resolution" then
+    return name == "SyntaxError" && Modules.checkGraph files.toList .resolution
+  let some e := Runtime.errorName name | return false
+  return Modules.checkGraph files.toList (.runtime e)
+
 private def candidate (kind header body : String) : Option String :=
   match kind with
+  | "resolution" | "moduleRuntime" => if graph kind header body then some kind else none
   | "moduleErrors" => if Negative.ModuleErrors.rejects (header ++ body) then some kind else none
   | "runtime" => if runtime header body then some kind else none
   | "sloppy" => negative false (header ++ body)
   | "strict" => negative true (header ++ body)
   | "positive" => if headerOK header && positive body then some kind else none
-  | "async" => if headerOK header && asynchronous body then some kind else none
+  | "arrayScript" =>
+    if !headerOK header then none
+    else if arrays body then some kind
+    else if isArray body then some "isArrayScript"
+    else if positive body then some "positive"
+    else none
+  | "async" =>
+    if !headerOK header then none
+    else if asynchronous body then some kind
+    else if asyncGen body then some "asyncGen"
+    else if asyncClose body then some "asyncClose"
+    else none
   | "assign" =>
     if !headerOK header then none
     else if assigns false body then some kind
     else if proxy false body then some "assignProxy"
+    else if arrayAssign body then some "assignArray"
     else none
   | "assignCompare" =>
     if !headerOK header then none

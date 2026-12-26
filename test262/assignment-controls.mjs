@@ -8,6 +8,16 @@ export function compareAssignments(harness) {
   const text = readFileSync(new URL("../tests/Test262AssignControls.lean", import.meta.url), "utf8");
   const cases = [...text.matchAll(/theorem (\w+) : checked (true|false) r#"([\s\S]*?)"# = (true|false) := by kernel_rfl/g)];
   assert.equal(cases.length, 20);
+  for (const [file, total] of [
+    ["Test262AssignArrayControls", 26],
+    ["Test262ArrayControls", 32],
+    ["Test262IsArrayControls", 24],
+  ]) {
+    const arrays = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
+    const arrayCases = [...arrays.matchAll(/theorem (\w+) : checked r#"([\s\S]*?)"# = some (true|false) := by kernel_rfl/g)];
+    assert.equal(arrayCases.length, total, file);
+    for (const [, id, source, valid] of arrayCases) cases.push([null, id, "false", source, valid]);
+  }
   let count = 0;
   for (const [, id, compare, source, valid] of cases) {
     for (const strict of [false, true]) {

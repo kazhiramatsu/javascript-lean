@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createContext, Script } from "node:vm";
 import { modes, pin } from "./inventory.mjs";
-import { assignment, collect, environment, plan, validate } from "./parts.mjs";
+import { assignment, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
 import { compareAssignments } from "./assignment-controls.mjs";
-import { observeModules } from "./modules.mjs";
+import { dependenciesFor, graphSources, observeModules } from "./modules.mjs";
 import { observeAsync } from "./jobs.mjs";
 import { compareProxies } from "../tests/proxy-controls.mjs";
 import { compareObjects } from "../tests/compare-objects.mjs";
 import { axiomList, check } from "../tests/lean.mjs";
 
+const graphInputs = JSON.parse(readFileSync(new URL("module-inputs.json", import.meta.url)));
 const modules = [
   "Test262Reflexivity", "Syntax", "TextValue", "ValueLogic", "ValueInput", "ValueSource",
   "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain",
@@ -25,6 +26,10 @@ const modules = [
   "TestNegativeScopeGrammar", "TestNegativeScopeRead", "TestNegativeScopes",
   "TestNegativeModuleGrammar", "TestNegativeModuleLex", "TestNegativeModuleItems",
   "TestNegativeModuleRead", "TestNegativeModules",
+  "TestNegativeBlockGrammar", "TestNegativeBlockRead", "TestNegativeBlocks",
+  "TestNegativeUnicodeTables", "TestNegativeUnicodeRead", "TestNegativeUnicodeSets",
+  "TestNegativeIterationGrammar", "TestNegativeIterationLex", "TestNegativeIterationPatterns", "TestNegativeIterationHeads", "TestNegativeIterations",
+  "TestNegativeFunctionGrammar", "TestNegativeFunctionRead", "TestNegativeFunctionBodies", "TestNegativeFunctionSyntax", "TestNegativeFunctionTargets", "TestNegativeFunctionEdges", "TestNegativeFunctions",
   "Test262RuntimeLex", "Test262RuntimeSyntax", "Test262RuntimeParse", "Test262RuntimeEnv",
   "Test262RuntimeDynamic", "Test262RuntimeStep", "Test262Runtime",
   "TestNegativeImportLex", "TestNegativeImportGrammar", "TestNegativeImportRead", "TestNegativeImports",
@@ -42,6 +47,10 @@ const modules = [
   "Test262DirectConstructors",
   "Test262AsyncPromise", "Test262AsyncSyntax", "Test262AsyncExec", "Test262AsyncHost",
   "Test262AsyncRead", "Test262Async", "Test262AsyncOrder",
+  "Test262ModuleSyntax", "Test262ModuleRead", "Test262ModuleSource", "Test262ModuleLoad",
+  "Test262ModuleResolve", "Test262ModuleLink", "Test262ModuleAwait", "Test262ModuleExec", "Test262Module",
+  "Test262AsyncGenData", "Test262AsyncGenExec", "Test262AsyncGenRead", "Test262AsyncGenParse",
+  "Test262AsyncGen", "Test262AsyncGenOrder", "Test262AsyncGenDelegate",
   "ObjectAssignPlan", "ObjectAssignTrace", "ObjectAssign", "ObjectAssignOrder",
   "ObjectAssignOrdinary", "ObjectAssignFrame", "ObjectAssignBox",
   "Test262AssignSyntax", "Test262AssignInputs", "Test262AssignRead",
@@ -49,15 +58,33 @@ const modules = [
   "ObjectProxyChecks", "ObjectProxyDispatch", "ObjectProxySet", "ObjectProxyAssign",
   "ObjectPrototypeWalk", "ObjectPrototype", "ObjectPrototypeAPI",
   "Test262AssignProxyRead", "Test262AssignProxyRealm", "Test262AssignProxy",
+  "ObjectArrayLength", "ObjectArrayTrim", "ObjectArrayBlock", "ObjectArrayWrite", "ObjectArrayAssign",
+  "Test262AssignArrayRead", "Test262AssignArrayRealm", "Test262AssignArray",
+  "ObjectArrayIndex", "ObjectArrayCreate", "Test262ArraySyntax", "Test262ArrayInputs",
+  "Test262ArrayRead", "Test262ArrayRealm", "Test262ArrayStep", "Test262ArrayLaws",
+  "Test262ArrayRange", "Test262Array",
+  "Test262Reaction", "Test262AsyncCloseRules", "Test262AsyncCloseModel", "Test262AsyncCloseExec",
+  "Test262AsyncCloseRead", "Test262AsyncClosePost", "Test262AsyncClose", "Test262AsyncCloseFrame",
+  "ObjectIsArray", "ObjectIsArrayPath", "Test262IsArrayRead", "Test262IsArrayRealm",
+  "Test262IsArray",
 ];
-const checks = ["Test262ReflexivityTests", "Test262Tests", "Test262NumberTests", "TestNegativeTests", "TestNegativeTargetsTests",
+const checks = [
+  "ObjectIsArrayAudit", "Test262IsArrayAudit", "Test262IsArrayControls", "Test262IsArrayBoundary",
+  "Test262AsyncCloseTests",
+  "ObjectArrayCreateAudit", "Test262ArrayAudit", "Test262ArrayControls", "Test262ArrayBoundary",
+  "Test262ReflexivityTests", "Test262Tests", "Test262NumberTests", "TestNegativeTests", "TestNegativeTargetsTests",
   "Test262DecimalTests", "Test262LexTests", "Test262DecimalExtraTests", "TestNegativeNamesTests", "TestNegativeNumericsTests",
   "Test262PropertyTests", "ObjectTests", "TestNegativeStringsTests", "Test262ConstructorTests",
   "TestNegativeRegExpTests", "TestNegativeImportsTests", "Test262ClassTests", "Test262GlobalTests", "Test262ConstantTests",
   "TestNegativeBindingsTests", "TestNegativeClassesTests", "Test262ClassPropertyTests",
+  "Test262AsyncGenTests", "TestNegativeBlocksTests",
+  "TestNegativeUnicodeSetsTests", "Test262ModuleTests",
+  "TestNegativeIterationsTests",
+  "TestNegativeFunctionsTests",
   "Test262DirectConstructorTests", "TestNegativeModulesTests", "Test262AsyncTests", "TestNegativeScopesTests", "Test262RuntimeTests",
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
-  "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls"];
+  "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
+  "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const profiles = {
   positive: { phase: "positive", template: "Positive" },
   classes: { phase: "positive", template: "Class" },
@@ -68,11 +95,22 @@ const profiles = {
   constructors: { phase: "positive", template: "Constructors", includes: ["isConstructor.js"] },
   assign: { phase: "positive", template: "Assign" },
   assignCompare: { phase: "positive", template: "AssignCompare", includes: ["compareArray.js"] },
+  arrayScript: { phase: "positive", template: "ArrayScript" },
+  asyncClose: { phase: "positive", template: "AsyncClose" },
+  isArrayScript: { phase: "positive", template: "IsArrayScript" },
+  assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
   async: { phase: "positive", template: "Async" },
+  asyncGen: { phase: "positive", template: "AsyncGen" },
   runtime: { phase: "runtime" },
+  blocks: { phase: "parse", namespace: "Negative.BlockErrors" },
+  unicodeSets: { phase: "parse", namespace: "Negative.UnicodeSets" },
+  iterations: { phase: "parse", namespace: "Negative.IterationErrors" },
+  functions: { phase: "parse", namespace: "Negative.FunctionErrors" },
   scopes: { phase: "parse", namespace: "Negative.Scopes" },
+  resolution: { phase: "resolution", template: "Module" },
+  moduleRuntime: { phase: "runtime", template: "Module" },
   moduleErrors: { phase: "parse", template: "ModuleErrors" },
   classErrors: { phase: "parse", namespace: "Negative.Classes" },
   imports: { phase: "parse", namespace: "Negative.Imports" },
@@ -94,6 +132,18 @@ export function route(row, profile) {
   assert.ok(row, "target missing from the pinned inventory");
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (profile === "resolution" || profile === "moduleRuntime") {
+    assert.ok(row.flags.includes("module") && row.flags.every(f => f === "module" || f === "raw"), row.path);
+    const raw = row.flags.includes("raw");
+    assert.deepEqual(row.harness, raw ? [] : ["assert.js", "sta.js"], row.path);
+    assert.deepEqual(row.includes, [], row.path);
+    assert.deepEqual(row.modes, ["module"], row.path);
+    if (profile === "resolution") assert.equal(row.type, "SyntaxError");
+    else {
+      assert.ok(!raw && ["ReferenceError", "TypeError", "RangeError", "Test262Error"].includes(row.type));
+    }
+    return;
+  }
   if (profile === "moduleErrors") {
     assert.ok(row.flags.includes("module") &&
       row.flags.every(f => ["module", "generated"].includes(f)), row.path);
@@ -103,7 +153,7 @@ export function route(row, profile) {
     assert.equal(row.type, "SyntaxError");
     return;
   }
-  if (profile === "async") {
+  if (["async", "asyncGen", "asyncClose"].includes(profile)) {
     assert.ok(row.flags.includes("async") &&
       row.flags.every(f => ["onlyStrict", "noStrict", "generated", "async"].includes(f)), row.path);
     assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js"], row.path);
@@ -158,10 +208,21 @@ export function split(source) {
 function batch({ dir, lean, src }, cases, offset) {
   const statements = [src("test262/Prelude.lean")];
   const audits = [];
-  for (const [i, { row, source, profile }] of cases.entries()) {
+  for (const [i, { row, source, profile, dependencies }] of cases.entries()) {
     const id = "Case" + (offset + i);
     writeFileSync(join(dir, id + ".raw"), source);
-    if (profile === "moduleErrors") {
+    if (profile === "resolution" || profile === "moduleRuntime") {
+      const files = graphSources({ row, source, dependencies }).map(([name, text], j) => {
+        const stem = id + "." + j;
+        writeFileSync(join(dir, stem + ".name"), name);
+        if (j) writeFileSync(join(dir, stem + ".raw"), text);
+        return '⟨include_str "' + stem + '.name", include_str "' + (j ? stem : id) + '.raw"⟩';
+      });
+      const expected = profile === "resolution" ? ".resolution" : "(.runtime ." + errors[row.type] + ")";
+      statements.push(src("test262/Module.lean").replaceAll("Case0", id)
+        .replace("EXPECTED", expected).replace("GRAPH", files.join(",\n  ")));
+      audits.push([id + ".module"]);
+    } else if (profile === "moduleErrors") {
       statements.push(src("test262/ModuleErrors.lean").replaceAll("Case0", id));
       audits.push([id + ".module"]);
     } else if (row.phase === "positive") {
@@ -200,14 +261,17 @@ function batch({ dir, lean, src }, cases, offset) {
 
 export function receipts(cases, audits, output) {
   let cursor = 0;
-  const rows = cases.map(({ row, source, profile }, index) => {
+  const rows = cases.map(({ row, source, profile, dependencies }, index) => {
     const gates = audits[index];
     assert.equal(gates.length, row.phase === "positive" ? 1 : row.modes.length, row.path);
     const audit = Object.fromEntries(gates.map(k => [k, axiomList(k, output[cursor++])]));
     const line = output[cursor++];
     assert.ok(line?.startsWith("source "), row.path);
-    assert.equal(JSON.parse(line.slice(7)), source, "Lean source mismatch for " + row.path);
-    return { path: row.path, sha256: row.sha256, profile, modes: row.modes, audit };
+    const expected = dependencies ? graphSources({ row, source, dependencies }) : source;
+    assert.deepEqual(JSON.parse(line.slice(7)), expected, "Lean source mismatch for " + row.path);
+    const proof = { path: row.path, sha256: row.sha256, profile, modes: row.modes, audit };
+    if (dependencies) proof.dependencies = dependencyReceipts(dependencies);
+    return proof;
   });
   assert.equal(cursor, output.length, "unexpected Lean output");
   return rows;
@@ -259,9 +323,14 @@ export function disagreements(inventory, cases, manifest) {
   assert.deepEqual([revision, node], [pin.revision, process.version]);
   const seen = new Set(cases.map(c => c.row.path));
   return groups.flatMap(({ profile, phase, expected, observed, files }) => {
-    assert.ok(profile === "imports" || profile === "runtime");
-    assert.deepEqual([phase, expected, observed], profile === "imports" ?
-      ["parse", "SyntaxError", "accepted"] : ["runtime", "ReferenceError", "normal"]);
+    const supported = {
+      imports: ["parse", "SyntaxError", "accepted"],
+      iterations: ["parse", "SyntaxError", "accepted"],
+      runtime: ["runtime", "ReferenceError", "normal"],
+      resolution: ["resolution", "SyntaxError", "parse SyntaxError"],
+    };
+    assert.ok(Object.hasOwn(supported, profile));
+    assert.deepEqual([phase, expected, observed], supported[profile]);
     assert.deepEqual(files, files.toSorted());
     return files.map(path => {
       assert.ok(!seen.has(path), "duplicate or credited divergence " + path);
@@ -274,8 +343,12 @@ export function disagreements(inventory, cases, manifest) {
   });
 }
 
-export function observeDisagreement({ row, source, profile }, harness) {
+export function observeDisagreement({ row, source, profile, dependencies }, harness) {
   route(row, profile);
+  if (profile === "resolution") {
+    assert.equal(row.path, "test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js");
+    return observeModules([{ row: { ...row, phase: "parse" }, source, dependencies }], harness);
+  }
   if (profile === "runtime") {
     assert.equal(row.type, "ReferenceError");
     assert.deepEqual(row.modes, ["strict"]);
@@ -287,7 +360,7 @@ export function observeDisagreement({ row, source, profile }, harness) {
     assert.equal(ctx.undeclared, 5, row.path);
     return 1;
   }
-  assert.equal(profile, "imports");
+  assert.ok(profile === "imports" || profile === "iterations");
   for (const mode of row.modes) {
     const text = (mode === "strict" ? '"use strict";\n' : "") + source;
     // Parse only. In particular, never follow an import in a negative test.
@@ -300,6 +373,9 @@ export function observeDisagreement({ row, source, profile }, harness) {
 export function prepare(inventory, targets, manifest, workers = 1) {
   const cases = inputs(inventory, targets);
   const separate = disagreements(inventory, cases, manifest);
+  const graphs = [...cases, ...separate].filter(c => c.profile === "resolution" || c.profile === "moduleRuntime");
+  assert.deepEqual(Object.keys(graphInputs), graphs.map(c => c.row.path).sort(), "incomplete graph list");
+  for (const c of graphs) c.dependencies = dependenciesFor(inventory, c.row, graphInputs[c.row.path]);
   return { inventory, cases, separate, schedule: plan(cases, separate, workers),
     environment: environment(modules, checks) };
 }
@@ -352,6 +428,14 @@ export function verify(work, parts) {
 export function suggest(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
+    if (Object.hasOwn(graphInputs, row.path)) {
+      const profile = row.phase === "resolution" ? "resolution" : "moduleRuntime";
+      route(row, profile);
+      const dependencies = dependenciesFor(inventory, row, graphInputs[row.path]);
+      const graph = graphSources({ row, source: inventory.read(row), dependencies });
+      candidates.push(JSON.stringify([row.path, profile, row.type, JSON.stringify(graph)]));
+      continue;
+    }
     if (row.phase === "parse" && row.type === "SyntaxError" && row.flags.includes("module") &&
         !row.includes.length && row.flags.every(f => ["module", "generated"].includes(f))) {
       candidates.push(JSON.stringify([row.path, "moduleErrors", "", inventory.read(row)]));
@@ -386,6 +470,8 @@ export function suggest(inventory) {
     }
     if (kind === "positive" && /\bObject\s*\.\s*assign\b/.test(body)) kind = "assign";
     if (kind === "assignCompare" && !/\bObject\s*\.\s*assign\b/.test(body)) continue;
+    if (kind === "positive" && !/\bclass\b/.test(body) && (/\bArray\b/.test(body) ||
+        (/^\s*(?:var|try|assert|Function)\b/.test(body) && body.includes("[")))) kind = "arrayScript";
     if (kind === "positive" && !/^\s*assert\b/.test(body)) {
       if (!/\bclass\b/.test(body)) continue;
       kind = "classes";

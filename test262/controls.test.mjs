@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { metadata, modes, pin, sha256 } from "./inventory.mjs";
 import { coverage, history, queue } from "./coverage.mjs";
 import { disagreements, observe, observeDisagreement, receipts, route } from "./check.mjs";
-import { graph } from "./graph.mjs";
+import { graph, outcomeGraph } from "./graph.mjs";
 import { explorer, sourcePages } from "./publish.mjs";
 
 const path = "test/language/expressions/a.js";
@@ -69,7 +69,7 @@ test("only the declared profile can use its exact ordered helper list", () => {
   route(ctor, "constructors");
   assert.throws(() => route(ctor, "properties"));
   assert.throws(() => route(prop, "constructors"));
-  for (const profile of ["names", "numerics", "strings", "regexp", "imports", "bindings", "classErrors", "scopes"]) {
+  for (const profile of ["names", "numerics", "strings", "regexp", "imports", "bindings", "classErrors", "scopes", "functions", "iterations", "unicodeSets", "blocks"]) {
     route(file("", syntax).row, profile);
     assert.throws(() => route(prop, profile));
     assert.throws(() => route(file("", syntax + "\rincludes: [propertyHelper.js]").row, profile));
@@ -201,6 +201,23 @@ test("source lists partition the exact proof set into bounded pages", () => {
   assert.match(pages[0].body, /a%28x%29\/0\.js/);
   assert.throws(() => sourcePages(summary, rows.slice(1)));
   assert.throws(() => sourcePages(summary, [{ ...rows[0], reason: "../unsafe" }, ...rows.slice(1)]));
+});
+
+test("the outcome graph shows each denominator and leaves disagreements in pending", () => {
+  const phases = {
+    positive: { files: 5, proved: 0, remaining: 5 },
+    parse: { files: 4, proved: 4, remaining: 0 },
+    resolution: { files: 3, proved: 2, remaining: 1 },
+    runtime: { files: 2, proved: 1, remaining: 1 },
+  };
+  const svg = outcomeGraph({ phases, revision: pin.revision },
+    [{ status: "pending", phase: "resolution", reason: "Engine disagreement" }]);
+  assert.match(svg, /Resolution error covers 2 of 3 files with 1 held/);
+  assert.match(svg, /Runtime exception covers 1 of 2 files with 0 held/);
+  for (const rate of ["0.0000%", "100.0000%", "66.6667%", "50.0000%"]) assert.ok(svg.includes(">" + rate + "<"));
+  assert.ok(svg.includes('width="118.00"'));
+  const result = explorer("<!--graph--><!--outcomes-->", "history", [], pin.revision, svg);
+  assert.equal(result, "history" + svg);
 });
 
 test("file metadata cannot inject HTML into the offline report", () => {

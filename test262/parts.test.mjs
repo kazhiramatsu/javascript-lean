@@ -75,10 +75,33 @@ test("the collector rejects incomplete, duplicate, incompatible and mixed result
   }
 });
 
+test("the collector independently checks the entire ordered list of module dependencies", () => {
+  const { work, parts } = fixture(1);
+  const item = structuredClone(work);
+  const c = item.batches[0].cases[0], p = parts[0].batches[0].proofs[0];
+  c.profile = p.profile = "resolution";
+  c.row.phase = "resolution";
+  c.row.modes = p.modes = ["module"];
+  p.audit = { "Case0.module": [] };
+  c.dependencies = ["a", "b"].map(name => ({ path: "test/language/" + name + ".js",
+    specifier: "./" + name + ".js", source: "export {};", sha256: "hash" + name }));
+  const check = () => validate(item, env, parts[0], 0);
+  assert.throws(check);
+  const correct = c.dependencies.map(({ source, ...r }) => r);
+  p.dependencies = correct;
+  check();
+  for (const invalid of [[], correct.toReversed(), [correct[0], correct[0]],
+    correct.map(r => ({ ...r, path: "other" })), correct.map(r => ({ ...r, sha256: "changed" })),
+    correct.map(r => ({ ...r, specifier: "./renamed.js" }))]) {
+    p.dependencies = invalid;
+    assert.throws(check);
+  }
+});
+
 test("each worker must provide the exact audited proposition for each complete source", () => {
   const { work, parts } = fixture(2);
   for (const change of [
-    p => { p.modes=[]; }, p => { p.path="another"; }, p => { p.profile="other"; },
+    p => { p.dependencies=[]; }, p => { p.modes=[]; }, p => { p.path="another"; }, p => { p.profile="other"; },
     p => { p.sha256="stale"; }, p => { p.audit={}; },
     p => { p.audit={"Case0.strict": []}; }, p => { p.audit["Case0.proved"]=["Classical.choice"]; },
     p => { p.audit["Case0.proved"]=["propext","propext"]; },

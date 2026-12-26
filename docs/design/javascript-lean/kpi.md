@@ -6,7 +6,7 @@
 
 [進捗と内訳](../../test262/coverage.md) は全ファイルを分母とし、必要な全モードで証明を確認したファイルを分子とする。モード単位の件数は並記する。指定した元リビジョンが変わると分母が変わるため、系列を分ける。未選択・未対応は `pending` に残す。証明失敗、タイムアウト、Node.js との新たな差分は実行全体の失敗とし、新しい点を記録しない。[既知のエンジンとの差](../../test262/differences.md) は、証明が通り差分が再現しても `pending` のままにする。
 
-[CI](../../../.github/workflows/proof.yml) の Test262 ジョブはファイルごとの証拠と `proofs.json` の計測値を保存する。処理時間は `inventoryMs`、`profiles.*.replayMs`、`engineMs`、`totalMs` に分け、測定環境に依存する値をグラフの履歴に含めない。並列時の `replayMs` は全バッチの合計、`totalMs` は最長のワーカーと集計処理を合わせた推定値である。通常終了と構文エラーの割合は [機械可読な集計](../../test262/summary.json) で確認できる。
+[CI](../../../.github/workflows/proof.yml) の Test262 ジョブはファイルごとの証拠と `proofs.json` の計測値を保存する。処理時間は `inventoryMs`、`profiles.*.replayMs`、`engineMs`、`totalMs` に分け、測定環境に依存する値をグラフの履歴に含めない。並列時の `replayMs` は全バッチの合計、`totalMs` は最長のワーカーと集計処理を合わせた推定値である。通常終了、構文エラー、モジュール解決エラー、実行時例外ごとの達成率と処理系との差は[結果別グラフ](../../test262/outcomes.svg) と [機械可読な集計](../../test262/summary.json) で確認できる。
 
 ## 2026-12-27 のローカル検査
 

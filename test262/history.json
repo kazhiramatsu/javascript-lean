@@ -44,6 +44,12 @@
       "proved": 5650,
       "provedVariants": 10862,
       "digest": "2e86c90fffc219c3f6ab96b2333598f04f13fc7ad421980e2e56980cc041646b"
+    },
+    {
+      "label": "Module resolution and async iteration",
+      "proved": 7187,
+      "provedVariants": 13710,
+      "digest": "88900a522c928b4dcfe1be7977010a4c37120a4abe1c2985f86946909eb79c11"
     }
   ]
 }

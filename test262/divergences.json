@@ -60,6 +60,33 @@
       "files": [
         "test/language/identifier-resolution/assign-to-global-undefined.js"
       ]
+    },
+    {
+      "profile": "resolution",
+      "phase": "resolution",
+      "expected": "SyntaxError",
+      "observed": "parse SyntaxError",
+      "files": [
+        "test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js"
+      ]
+    },
+    {
+      "profile": "iterations",
+      "phase": "parse",
+      "expected": "SyntaxError",
+      "observed": "accepted",
+      "files": [
+        "test/language/expressions/assignmenttargettype/direct-callexpression-as-for-in-lhs.js",
+        "test/language/expressions/assignmenttargettype/direct-callexpression-as-for-of-lhs.js",
+        "test/language/expressions/assignmenttargettype/direct-callexpression-in-compound-assignment.js",
+        "test/language/expressions/assignmenttargettype/direct-callexpression-in-postfix-update.js",
+        "test/language/expressions/assignmenttargettype/direct-callexpression-in-prefix-update.js",
+        "test/language/expressions/assignmenttargettype/direct-callexpression.js",
+        "test/language/expressions/assignmenttargettype/parenthesized-callexpression-in-compound-assignment.js",
+        "test/language/expressions/assignmenttargettype/parenthesized-callexpression.js",
+        "test/language/statements/for-of/head-using-escaped.js",
+        "test/language/statements/for/head-using-escaped.js"
+      ]
     }
   ]
 }

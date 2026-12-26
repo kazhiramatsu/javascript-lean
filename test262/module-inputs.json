@@ -1,0 +1,166 @@
+{
+  "test/language/import/import-attributes/json-invalid.js": [
+    "./json-invalid_FIXTURE.json"
+  ],
+  "test/language/import/import-attributes/json-named-bindings.js": [
+    "./json-named-bindings_FIXTURE.json"
+  ],
+  "test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js": [
+    "./syntax-error_FIXTURE.js"
+  ],
+  "test/language/module-code/ambiguous-export-bindings/error-export-from-named-as.js": [
+    "./error-export-from-named-1_FIXTURE.js",
+    "./error-export-from-named-2_FIXTURE.js",
+    "./error-export-from-named_FIXTURE.js"
+  ],
+  "test/language/module-code/ambiguous-export-bindings/error-export-from-named.js": [
+    "./error-export-from-named-1_FIXTURE.js",
+    "./error-export-from-named-2_FIXTURE.js",
+    "./error-export-from-named_FIXTURE.js"
+  ],
+  "test/language/module-code/ambiguous-export-bindings/error-import-named-as.js": [
+    "./error-import-named-1_FIXTURE.js",
+    "./error-import-named-2_FIXTURE.js",
+    "./error-import-named_FIXTURE.js"
+  ],
+  "test/language/module-code/ambiguous-export-bindings/error-import-named.js": [
+    "./error-import-named-1_FIXTURE.js",
+    "./error-import-named-2_FIXTURE.js",
+    "./error-import-named_FIXTURE.js"
+  ],
+  "test/language/module-code/eval-export-dflt-expr-err-eval.js": [],
+  "test/language/module-code/eval-export-dflt-expr-err-get-value.js": [],
+  "test/language/module-code/eval-rqstd-abrupt.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js",
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/module-code/eval-self-abrupt.js": [],
+  "test/language/module-code/import-attributes/allow-nlt-before-with.js": [
+    "./ensure-linking-error_FIXTURE.js",
+    "./import-attribute-1_FIXTURE.js"
+  ],
+  "test/language/module-code/import-attributes/import-attribute-key-identifiername.js": [
+    "./ensure-linking-error_FIXTURE.js",
+    "./import-attribute-1_FIXTURE.js",
+    "./import-attribute-2_FIXTURE.js",
+    "./import-attribute-3_FIXTURE.js"
+  ],
+  "test/language/module-code/import-attributes/import-attribute-key-string-double.js": [
+    "./ensure-linking-error_FIXTURE.js",
+    "./import-attribute-1_FIXTURE.js",
+    "./import-attribute-2_FIXTURE.js",
+    "./import-attribute-3_FIXTURE.js"
+  ],
+  "test/language/module-code/import-attributes/import-attribute-key-string-single.js": [
+    "./ensure-linking-error_FIXTURE.js",
+    "./import-attribute-1_FIXTURE.js",
+    "./import-attribute-2_FIXTURE.js",
+    "./import-attribute-3_FIXTURE.js"
+  ],
+  "test/language/module-code/import-attributes/import-attribute-many.js": [
+    "./ensure-linking-error_FIXTURE.js",
+    "./import-attribute-1_FIXTURE.js",
+    "./import-attribute-2_FIXTURE.js",
+    "./import-attribute-3_FIXTURE.js"
+  ],
+  "test/language/module-code/import-attributes/import-attribute-newlines.js": [
+    "./ensure-linking-error_FIXTURE.js",
+    "./import-attribute-1_FIXTURE.js",
+    "./import-attribute-2_FIXTURE.js",
+    "./import-attribute-3_FIXTURE.js"
+  ],
+  "test/language/module-code/import-attributes/import-attribute-trlng-comma.js": [
+    "./ensure-linking-error_FIXTURE.js",
+    "./import-attribute-1_FIXTURE.js",
+    "./import-attribute-2_FIXTURE.js",
+    "./import-attribute-3_FIXTURE.js"
+  ],
+  "test/language/module-code/import-attributes/import-attribute-value-string-double.js": [
+    "./ensure-linking-error_FIXTURE.js",
+    "./import-attribute-1_FIXTURE.js",
+    "./import-attribute-2_FIXTURE.js",
+    "./import-attribute-3_FIXTURE.js"
+  ],
+  "test/language/module-code/import-attributes/import-attribute-value-string-single.js": [
+    "./ensure-linking-error_FIXTURE.js",
+    "./import-attribute-1_FIXTURE.js",
+    "./import-attribute-2_FIXTURE.js",
+    "./import-attribute-3_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-iee-err-circular-as.js": [
+    "./instn-iee-err-circular.js",
+    "./instn-iee-err-circular_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-iee-err-circular.js": [
+    "./instn-iee-err-circular_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-iee-err-dflt-thru-star-as.js": [
+    "./instn-iee-err-dflt-thru-star-dflt_FIXTURE.js",
+    "./instn-iee-err-dflt-thru-star-int_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-iee-err-dflt-thru-star.js": [
+    "./instn-iee-err-dflt-thru-star-dflt_FIXTURE.js",
+    "./instn-iee-err-dflt-thru-star-int_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-iee-err-not-found-as.js": [
+    "./instn-iee-err-not-found-empty_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-iee-err-not-found.js": [
+    "./instn-iee-err-not-found-empty_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-named-err-dflt-thru-star-as.js": [
+    "./instn-named-err-dflt-thru-star-dflt_FIXTURE.js",
+    "./instn-named-err-dflt-thru-star-int_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-named-err-dflt-thru-star-dflt.js": [
+    "./instn-named-err-dflt-thru-star-dflt_FIXTURE.js",
+    "./instn-named-err-dflt-thru-star-int_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-named-err-not-found-as.js": [
+    "./instn-named-err-not-found-empty_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-named-err-not-found-dflt.js": [
+    "./instn-named-err-not-found-empty_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-named-err-not-found.js": [
+    "./instn-named-err-not-found-empty_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-resolve-empty-export.js": [
+    "./instn-resolve-empty-export_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-resolve-empty-import.js": [
+    "./instn-resolve-empty-import_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-resolve-err-syntax-1.js": [
+    "./instn-resolve-err-syntax-1_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-resolve-err-syntax-2.js": [
+    "./instn-resolve-err-syntax-2_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-resolve-order-depth.js": [
+    "./instn-resolve-order-depth-child_FIXTURE.js",
+    "./instn-resolve-order-depth-reference_FIXTURE.js",
+    "./instn-resolve-order-depth-syntax_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-resolve-order-src.js": [
+    "./instn-resolve-order-src-reference_FIXTURE.js",
+    "./instn-resolve-order-src-syntax_FIXTURE.js",
+    "./instn-resolve-order-src-valid_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-star-err-not-found.js": [
+    "./instn-star-err-not-found-empty_FIXTURE.js",
+    "./instn-star-err-not-found-faulty_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/await-dynamic-import-rejection.js": [
+    "./module-import-rejection-body_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/module-import-rejection-body.js": [
+    "./module-import-rejection-body_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/module-import-rejection-tick.js": [
+    "./module-import-rejection-tick_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/module-import-rejection.js": [
+    "./module-import-rejection_FIXTURE.js"
+  ]
+}

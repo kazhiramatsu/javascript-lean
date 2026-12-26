@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { project } from "./inventory.mjs";
 import { format, percent } from "./coverage.mjs";
-import { graph } from "./graph.mjs";
+import { graph, outcomeGraph, outcomes } from "./graph.mjs";
 
 function table(name, data) {
   const lines = [
@@ -15,8 +15,6 @@ function table(name, data) {
   }
   return lines;
 }
-
-const labels = { positive: "Normal completion", parse: "Syntax or early error", resolution: "Resolution error", runtime: "Runtime exception" };
 
 // Keep every page readable on GitHub as the proof set grows. The grouping
 // matches the runner and the offline inventory so each row is traceable.
@@ -41,7 +39,7 @@ export function sourcePages(summary, rows) {
         const title = r.path.slice(5).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;").replaceAll("|", "&#124;").replaceAll("`", "&#96;")
           .replaceAll("[", "&#91;").replaceAll("]", "&#93;");
-        lines.push("| [<code>" + title + "</code>](" + url + ") | " + labels[r.phase] +
+        lines.push("| [<code>" + title + "</code>](" + url + ") | " + outcomes[r.phase] +
           " | " + r.modes.join(", ") + " |");
       }
       const variants = group.reduce((n, r) => n + r.modes.length, 0);
@@ -71,7 +69,8 @@ export function markdown(summary, series, pages) {
     ...table("Section", Object.fromEntries(ordered.map(([key, counts]) =>
       ["[" + key + "](" + root + "/" + key + ")", counts]).concat([["**All files**", totals]]))), "",
     "## Expected outcomes", "",
-    ...table("Outcome", Object.fromEntries(Object.entries(labels).map(([phase, name]) => [name, phases[phase]]))), "",
+    "![Proved share of files by expected outcome](outcomes.svg)", "",
+    ...table("Outcome", Object.fromEntries(Object.entries(outcomes).map(([phase, name]) => [name, phases[phase]]))), "",
     "## Required modes", "",
     "| Mode | Proved | Remaining | Required |", "| --- | ---: | ---: | ---: |",
     ...Object.entries(modes).map(([key, m]) =>
@@ -101,11 +100,12 @@ export function markdown(summary, series, pages) {
   return lines.join("\n");
 }
 
-export function explorer(template, chart, rows, revision) {
+export function explorer(template, chart, rows, revision, byOutcome = "") {
   const files = rows.map(({ path, section, features, status, reason, phase, type, modes }) =>
     ({ path, section, features, status, reason, phase, type, modes }));
   const data = JSON.stringify({ revision, files }).replaceAll("<", "\\u003c");
-  return template.replace("<!--graph-->", () => chart).replace("<!--inventory-->", () => data);
+  return template.replace("<!--graph-->", () => chart).replace("<!--outcomes-->", () => byOutcome)
+    .replace("<!--inventory-->", () => data);
 }
 
 export function differences(summary, rows) {
@@ -114,7 +114,8 @@ export function differences(summary, rows) {
   assert.equal(affected.reduce((n,r) => n + r.modes.length, 0), summary.divergences.variants);
   const parsed = affected.filter(r => r.phase === "parse");
   const runtime = affected.filter(r => r.phase === "runtime");
-  assert.equal(affected.length, parsed.length + runtime.length);
+  const resolution = affected.filter(r => r.phase === "resolution");
+  assert.equal(affected.length, parsed.length + runtime.length + resolution.length);
   const link = "https://github.com/tc39/test262/blob/" + summary.revision + "/";
   const lines = ["# Test262 engine disagreements", "",
     "[Proof coverage](coverage.md) · [Method and reproduction](../../test262/README.md#engine-disagreements)", "",
@@ -126,23 +127,42 @@ export function differences(summary, rows) {
     lines.push("| [`assign-to-global-undefined.js`](" + link + r.path +
       ") | strict | ReferenceError | Normal completion with value 5 |");
   }
+  lines.push("", "## Module resolution", "",
+    "The test requires the host to load the dependency and detect its syntax error during resolution. " +
+      "The pinned Node.js version rejects the entry module at parse time.", "",
+    "| Upstream source | Mode | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+  for (const r of resolution) {
+    assert.equal(r.path, "test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js");
+    lines.push("| [`import-defer-of-syntax-error-fails.js`](" + link + r.path +
+      ") | module | SyntaxError during resolution | SyntaxError during parsing |");
+  }
   lines.push("", "## Parser", "",
     "The Lean proof expects a syntax error during parsing. Node.js accepts these Scripts. " +
       "The harness never executes them.", "",
-    "| Upstream source | Import phase | Modes |", "| --- | --- | --- |");
+    "| Upstream source | Syntax | Modes |", "| --- | --- | --- |");
   for (const r of parsed) {
     const base = "test/language/expressions/dynamic-import/syntax/invalid/";
-    assert.ok(r.path.startsWith(base));
-    const name = r.path.slice(base.length);
-    assert.match(name, /^[a-z0-9-]+\.js$/);
-    const phase = r.features.includes("source-phase-imports") ? "Source" : "Evaluation";
-    lines.push("| [`" + name + "`](" + link + r.path + ") | " + phase + " | " + r.modes.join(", ") + " |");
+    const call = "test/language/expressions/assignmenttargettype/";
+    let name = r.path.split("/").at(-1), syntax;
+    if (r.path.startsWith(base)) {
+      syntax = r.features.includes("source-phase-imports") ? "Source-phase import" : "Dynamic import";
+    } else if (r.path.startsWith(call)) {
+      assert.deepEqual(r.modes, ["strict"]);
+      syntax = "Call expression as assignment target";
+    } else {
+      assert.match(r.path, /^test\/language\/statements\/for(-of)?\/head-using-escaped\.js$/);
+      syntax = "Escaped using";
+      name = r.path.split("/").slice(-2).join("/");
+    }
+    assert.match(name, /^[a-z0-9\/-]+\.js$/);
+    lines.push("| [`" + name + "`](" + link + r.path + ") | " + syntax + " | " + r.modes.join(", ") + " |");
   }
   return lines.join("\n") + "\n";
 }
 
 export function publish({ summary, rows }, series, report, folder, record) {
   const svg = graph(summary, series);
+  const byOutcome = outcomeGraph(summary, rows);
   const pages = sourcePages(summary, rows);
   const doc = markdown(summary, series, pages);
   for (const file of readdirSync(join(project, "docs/test262"))) {
@@ -156,12 +176,13 @@ export function publish({ summary, rows }, series, report, folder, record) {
     ["docs/test262/summary.json", json(summary)],
     ["docs/test262/coverage.md", doc],
     ["docs/test262/progress.svg", svg],
+    ["docs/test262/outcomes.svg", byOutcome],
     ["docs/test262/differences.md", differences(summary, rows)],
     ...pages.map(({ file, body }) => ["docs/test262/" + file, body]),
   ];
   mkdirSync(folder, { recursive: true });
   const template = readFileSync(join(project, "test262/explorer.html"), "utf8");
-  writeFileSync(join(folder, "index.html"), explorer(template, svg, rows, summary.revision));
+  writeFileSync(join(folder, "index.html"), explorer(template, svg, rows, summary.revision, byOutcome));
   writeFileSync(join(folder, "files.json"), JSON.stringify(rows) + "\n");
   writeFileSync(join(folder, "proofs.json"), json(report));
   for (const [file, body] of tracked) {

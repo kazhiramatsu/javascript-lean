@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="316" viewBox="0 0 848 316" role="img" aria-labelledby="outcome-title outcome-desc">
+<title id="outcome-title">Proof coverage by expected outcome</title>
+<desc id="outcome-desc">Normal completion covers 2,649 of 49,225 files with 0 held for engine disagreement. Syntax or early error covers 4,466 of 4,813 files with 52 held for engine disagreement. Resolution error covers 33 of 34 files with 1 held for engine disagreement. Runtime exception covers 39 of 40 files with 1 held for engine disagreement.</desc>
+<style>
+    svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
+    @media(prefers-color-scheme: dark) {
+      svg { --bg:#0d1117; --ink:#ecf2f8; --muted:#a9b9ca; --line:#354151; --green:#64d8ad; --blue:#8fc6ff }
+    }
+    text { fill:var(--ink); font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums }
+    .label { fill:var(--muted); font-size:14px }
+    .heading { font-size:18px; font-weight:600 }
+    .number { font-size:28px; font-weight:600 }
+    .green { fill:var(--green) }
+    .blue { fill:var(--blue) }
+    .grid { stroke:var(--line) }
+    .track { fill:var(--line) }
+    </style>
+<rect width="100%" height="100%" fill="var(--bg)"/>
+<text x="30" y="32" class="heading" text-anchor="start">Proof coverage by expected outcome</text>
+<text x="816" y="32" class="label" text-anchor="end">tc39/test262  ·  3bdf15a6e2</text>
+<text x="30" y="69" class="label" text-anchor="start">Outcome</text>
+<text x="205" y="69" class="label" text-anchor="start">Share proved</text>
+<text x="486" y="69" class="label" text-anchor="end">Coverage</text>
+<text x="566" y="69" class="label" text-anchor="end">Proved</text>
+<text x="652" y="69" class="label" text-anchor="end">Pending</text>
+<text x="738" y="69" class="label" text-anchor="end">Held</text>
+<text x="816" y="69" class="label" text-anchor="end">Total</text>
+<path class="grid" d="M30 82 H816 M30 256 H816"/>
+<text x="30" y="112" class="" text-anchor="start">Normal completion</text>
+<rect class="track" x="205" y="101" width="177" height="11"/>
+<rect class="green" x="205" y="101" width="9.53" height="11"/>
+<text x="486" y="112" class="green" text-anchor="end">5.3814%</text>
+<text x="566" y="112" class="" text-anchor="end">2,649</text>
+<text x="652" y="112" class="" text-anchor="end">46,576</text>
+<text x="738" y="112" class="blue" text-anchor="end">0</text>
+<text x="816" y="112" class="" text-anchor="end">49,225</text>
+<text x="30" y="153" class="" text-anchor="start">Syntax or early error</text>
+<rect class="track" x="205" y="142" width="177" height="11"/>
+<rect class="green" x="205" y="142" width="164.24" height="11"/>
+<text x="486" y="153" class="green" text-anchor="end">92.7904%</text>
+<text x="566" y="153" class="" text-anchor="end">4,466</text>
+<text x="652" y="153" class="" text-anchor="end">347</text>
+<text x="738" y="153" class="blue" text-anchor="end">52</text>
+<text x="816" y="153" class="" text-anchor="end">4,813</text>
+<text x="30" y="194" class="" text-anchor="start">Resolution error</text>
+<rect class="track" x="205" y="183" width="177" height="11"/>
+<rect class="green" x="205" y="183" width="171.79" height="11"/>
+<text x="486" y="194" class="green" text-anchor="end">97.0588%</text>
+<text x="566" y="194" class="" text-anchor="end">33</text>
+<text x="652" y="194" class="" text-anchor="end">1</text>
+<text x="738" y="194" class="blue" text-anchor="end">1</text>
+<text x="816" y="194" class="" text-anchor="end">34</text>
+<text x="30" y="235" class="" text-anchor="start">Runtime exception</text>
+<rect class="track" x="205" y="224" width="177" height="11"/>
+<rect class="green" x="205" y="224" width="172.57" height="11"/>
+<text x="486" y="235" class="green" text-anchor="end">97.5000%</text>
+<text x="566" y="235" class="" text-anchor="end">39</text>
+<text x="652" y="235" class="" text-anchor="end">1</text>
+<text x="738" y="235" class="blue" text-anchor="end">1</text>
+<text x="816" y="235" class="" text-anchor="end">40</text>
+<text x="30" y="282" class="label" text-anchor="start">Each bar shows the share of files proved in every required mode for that outcome.</text>
+<text x="30" y="303" class="label" text-anchor="start">Held files are part of Pending. Lean proves the expected result and the pinned engine disagrees.</text>
+</svg>

@@ -20,18 +20,26 @@ jq -e '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 5650 and .summary.totals.provedVariants >= 10862
+  and .summary.totals.proved >= 7187 and .summary.totals.provedVariants >= 13710
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
   and ([.proofs[].path] | unique | length) == (.proofs | length)
-  and (.audit | length) >= 1219
+  and (.audit | length) >= 2055
   and .workers >= 1 and (.workerMs | length) == .workers
-  and .summary.divergences.files == 43 and .summary.divergences.variants == 81
+  and .summary.divergences.files == 54 and .summary.divergences.variants == 94
   and .profiles.runtime.files >= 31 and .profiles.runtime.variants >= 57
-  and .profiles.async.files >= 42 and .profiles.async.variants == .asyncObservations
+  and .profiles.async.files >= 42 and (.profiles.async.variants + .profiles.asyncGen.variants + .profiles.asyncClose.variants) == .asyncObservations
+  and .profiles.arrayScript.files >= 64 and .profiles.isArrayScript.files >= 26
+  and .profiles.asyncClose.files >= 4
+  and .profiles.asyncGen.files >= 388 and .profiles.assignArray.files >= 1
+  and .profiles.resolution.files == 33 and .profiles.moduleRuntime.files == 8
+  and all(.proofs[], .differences.proofs[];
+    if (.profile == "resolution" or .profile == "moduleRuntime") then
+      (.dependencies | type) == "array" and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+    else .dependencies == null end)
   and .profiles.moduleErrors.files == 205 and .moduleObservations == .summary.modes.module.proved
-  and .assignmentChecks == 40 and .proxyChecks == 21
+  and .assignmentChecks == 204 and .proxyChecks == 21
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and all(.differences.proofs[]; (.modes | length) == (.audit | length))

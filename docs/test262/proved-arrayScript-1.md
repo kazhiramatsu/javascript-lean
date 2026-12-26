@@ -1,0 +1,70 @@
+# arrayScript · 1–64 of 64
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/Array/15.4.5-1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/15.4.5-1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/15.4.5.1-5-1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/15.4.5.1-5-1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/15.4.5.1-5-2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/15.4.5.1-5-2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.1_A1.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.1_A1.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.1_A1.1_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.1_A1.1_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.1_A1.1_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.1_A1.1_T3.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.1_A1.2_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.1_A1.2_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.1_A1.3_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.1_A1.3_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.1_A2.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.1_A2.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.1_A3.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.1_A3.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.2.1_A1.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.2.1_A1.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.2.1_A1.1_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.2.1_A1.1_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.2.1_A1.1_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.2.1_A1.1_T3.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.2.1_A1.2_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.2.1_A1.2_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.2.1_A1.3_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.2.1_A1.3_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.2.1_A2.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.2.1_A2.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.3_A1.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.3_A1.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.3_A1.1_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.3_A1.1_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.3_A1.1_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.3_A1.1_T3.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.5.1_A1.2_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.5.1_A1.2_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.5.1_A2.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.5.1_A2.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.5.1_A2.2_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.5.1_A2.2_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.5.1_A2.3_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.5.1_A2.3_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.5.2_A1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.5.2_A1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.5.2_A1_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.5.2_A1_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.5.2_A2_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.5.2_A2_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.5.2_A3_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.5.2_A3_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.5.2_A3_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.5.2_A3_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4.5.2_A3_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4.5.2_A3_T3.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4_A1.1_T4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4_A1.1_T4.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4_A1.1_T5.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4_A1.1_T5.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4_A1.1_T6.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4_A1.1_T6.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4_A1.1_T7.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4_A1.1_T7.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/S15.4_A1.1_T8.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/S15.4_A1.1_T8.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/15.4.5.1-3.d-1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/15.4.5.1-3.d-1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/15.4.5.1-3.d-2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/15.4.5.1-3.d-2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/15.4.5.1-3.d-3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/15.4.5.1-3.d-3.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A1.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A1.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A1.1_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A1.1_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A1.1_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A1.1_T3.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A1.2_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A1.2_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A2.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A2.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A2.2_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A2.2_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A2.2_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A2.2_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A2.2_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A2.2_T3.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A2.3_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A2.3_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A2.3_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A2.3_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A2.3_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A2.3_T3.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A2.3_T4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A2.3_T4.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.2.2_A2.3_T5.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.2.2_A2.3_T5.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.4_A1.3_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.4_A1.3_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.5.1_A1.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.5.1_A1.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.5.1_A1.1_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.5.1_A1.1_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.5.1_A1.2_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.5.1_A1.2_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.5.1_A1.2_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.5.1_A1.2_T3.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.5.1_A1.3_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.5.1_A1.3_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length/S15.4.5.2_A3_T4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length/S15.4.5.2_A3_T4.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/property-cast-boolean-primitive.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/property-cast-boolean-primitive.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/property-cast-nan-infinity.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/property-cast-nan-infinity.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/property-cast-number.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/property-cast-number.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/proto.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/proto.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getPrototypeOf/15.2.3.2-2-5.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getPrototypeOf/15.2.3.2-2-5.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/array/11.1.4-0.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/array/11.1.4-0.js) | Normal completion | sloppy, strict |

@@ -40,7 +40,7 @@ const monitor = new Script(`
       note(!!value);
       return done(value);
     };
-    for (const key of ["sameValue", "notSameValue"]) {
+    for (const key of ["sameValue", "notSameValue", "throws"]) {
       const check = assert[key];
       assert[key] = (...args) => {
         try { return check(...args); }

@@ -19,10 +19,20 @@ import TestNegativeBindings
 import TestNegativeClasses
 import TestNegativeScopes
 import TestNegativeModules
+import TestNegativeFunctions
+import TestNegativeIterations
+import TestNegativeUnicodeSets
+import TestNegativeBlocks
 import Test262Runtime
+import Test262Module
 import Test262Assign
 import Test262AssignProxy
+import Test262AssignArray
 import Test262Async
+import Test262AsyncGen
+import Test262IsArray
+import Test262AsyncClose
+import Test262Array
 import Lean.Elab.Term
 
 set_option Elab.async false
@@ -83,6 +93,12 @@ elab "asyncSnapshot%" filename:str : term => do
   let some p := Async.parse ts | throwError "unsupported async script"
   return Lean.toExpr (ts, p)
 
+elab "assignArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayAssignments.lexAll body | throwError "unsupported token"
+  let some ss := ArrayAssignments.parse ts | throwError "unsupported assignment program"
+  return Lean.toExpr (ts, ss)
+
 elab "assignProxySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ProxyAssignments.lexAll body | throwError "unsupported token"
@@ -94,6 +110,34 @@ elab "directConstructorSnapshot%" filename:str : term => do
   let .ok ts := Arrow.lexAll body | throwError "unsupported token"
   let some ss := DirectConstructors.parse ts | throwError "unsupported direct constructor script"
   return Lean.toExpr (ts, ss)
+
+elab "asyncGenSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncGen.lexAll body | throwError "unsupported async token"
+  let some p := AsyncGen.parse ts | throwError "unsupported async script"
+  return Lean.toExpr (ts, p)
+
+elab "arrayScriptSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayScripts.lexAll body | throwError "unsupported token"
+  let some ss := ArrayScripts.parse ts | throwError "unsupported array program"
+  return Lean.toExpr (ts, ss)
+
+elab "asyncCloseSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncClose.lexAll body | throwError "unsupported async token"
+  let some p := AsyncClose.parse ts | throwError "unsupported async script"
+  return Lean.toExpr (ts, p)
+
+elab "isArrayScriptSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IsArrayScripts.lexAll body | throwError "unsupported token"
+  let some ss := IsArrayScripts.parse ts | throwError "unsupported array program"
+  return Lean.toExpr (ts, ss)
+
+def echoGraph (files : List Modules.File) : IO Unit := do
+  let data := files.toArray.map fun f => Lean.Json.arr #[.str f.name, .str f.source]
+  IO.println ("source " ++ (Lean.Json.arr data).compress)
 
 def echo (source : String) : IO Unit :=
   IO.println ("source " ++ (Lean.Json.str source).compress)

@@ -20,6 +20,9 @@ export function environment(modules, checks) {
   const files = paths.map(f => [f, sha256(read(f))]);
   const audit = checks.flatMap(name =>
     Array.from(read("tests/" + name + ".lean").matchAll(/^#print axioms (\S+)$/gm), m => m[1]));
+  // Lean emits the fully qualified declaration even when #print is
+  // issued inside its namespace. Catch shortened names before replay.
+  for (const name of audit) assert.match(name, /^JsProof\./, name);
   assert.equal(new Set(audit).size, audit.length);
   return { schema, revision: pin.revision, implementation: sha256(JSON.stringify(files)),
     lean: read("lean-toolchain").trim().split(":v").at(-1), node: process.version, modules, audit };
@@ -51,6 +54,10 @@ export function assignment(plan, worker) {
 export function theoremNames(row, index) {
   const names = row.phase === "positive" ? ["proved"] : row.modes;
   return names.map(name => "Case" + index + "." + name);
+}
+
+export function dependencyReceipts(dependencies) {
+  return dependencies?.map(({ specifier, path, sha256 }) => ({ specifier, path, sha256 }));
 }
 
 function auditKeys(audit, expected) {
@@ -89,12 +96,13 @@ export function validate(plan, expected, part, worker) {
     assert.equal(batch.proofs.length, task.cases.length);
     duration(batch.replayMs);
     assert.equal(batch.replayMs, part.timingsMs["batch-" + task.offset]);
-    for (const [j, { row, profile }] of task.cases.entries()) {
+    for (const [j, { row, profile, dependencies }] of task.cases.entries()) {
       const p = batch.proofs[j];
       assert.equal(p.path, row.path);
       assert.equal(p.sha256, row.sha256, row.path);
       assert.equal(p.profile, profile, row.path);
       assert.deepEqual(p.modes, row.modes, row.path);
+      assert.deepEqual(p.dependencies, dependencyReceipts(dependencies), row.path);
       auditKeys(p.audit, theoremNames(row, task.offset + j));
     }
   }

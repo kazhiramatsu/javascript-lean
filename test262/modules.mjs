@@ -4,12 +4,32 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { basename } from "node:path";
+import { basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
 const entry = fileURLToPath(import.meta.url);
 const args = ["--experimental-vm-modules", "--unhandled-rejections=strict", entry];
+
+// A dependency must be a named member of the already verified test tree.
+// Fixtures are inputs only. A real test referenced by a cycle gets no
+// extra credit when it appears as another module's dependency.
+export function dependenciesFor(inventory, row, names) {
+  assert.ok(Array.isArray(names), "missing input manifest for " + row.path);
+  assert.deepEqual(names, [...new Set(names)].sort(), row.path);
+  return names.map(specifier => {
+    assert.match(specifier, /^\.\/[a-zA-Z0-9_.-]+\.(js|json)$/);
+    const path = dirname(row.path) + "/" + specifier.slice(2);
+    assert.notEqual(row.path, path);
+    const record = inventory.auxiliary.get(path) ?? inventory.files.get(path);
+    assert.ok(record, "unregistered dependency " + path);
+    return { specifier, path, sha256: record.sha256, source: inventory.read(record) };
+  });
+}
+
+export function graphSources({ row, source, dependencies }) {
+  return [["./" + basename(row.path), source], ...dependencies.map(d => [d.specifier, d.source])];
+}
 
 export function observeModules(cases, harness) {
   if (cases.length === 0) return 0;

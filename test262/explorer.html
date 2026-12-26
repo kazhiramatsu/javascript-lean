@@ -20,6 +20,9 @@
   small { display:block; }
   output { margin-right:auto; font-variant-numeric:tabular-nums; }
   button:enabled { cursor:pointer; }
+  .charts { display:flex; justify-content:center; margin:.8rem 0; gap:.25rem; }
+  .charts button { padding:.35rem .9rem; border:1px solid GrayText; border-radius:.35rem; background:Canvas; color:CanvasText; }
+  .charts [aria-pressed="true"] { background:CanvasText; color:Canvas; border-color:CanvasText; }
   @media (max-width: 44rem) {
     thead { display:none }
     td, td:first-child { display:block; box-sizing:border-box; width:100%; padding:.18rem 0; border:0; }
@@ -30,7 +33,12 @@
 <main>
 <h1>Test262 proof inventory</h1>
 <p id="summary"></p>
-<!--graph-->
+<div role="group" class="charts" aria-label="Progress charts">
+  <button type="button" id="showHistory" aria-controls="historyChart" aria-pressed="true">Milestones and sections</button>
+  <button type="button" id="showOutcomes" aria-controls="outcomeChart" aria-pressed="false">Expected outcomes</button>
+</div>
+<div id="historyChart"><!--graph--></div>
+<div id="outcomeChart" hidden><!--outcomes--></div>
 <div class="row">
   <label class="wide">Path, feature or reason<input id="query" type="search" autocomplete="off"></label>
   <label>Section<select id="section"><option value="">All sections</option></select></label>
@@ -51,6 +59,14 @@
 <script>
 "use strict";
 const el = id => document.getElementById(id);
+function switchChart(byOutcome) {
+  el("historyChart").hidden = byOutcome;
+  el("outcomeChart").hidden = !byOutcome;
+  el("showHistory").setAttribute("aria-pressed", String(!byOutcome));
+  el("showOutcomes").setAttribute("aria-pressed", String(byOutcome));
+}
+el("showHistory").onclick = () => switchChart(false);
+el("showOutcomes").onclick = () => switchChart(true);
 const { revision, files } = JSON.parse(el("inventory").textContent);
 const fmt = n => n.toLocaleString("en-US");
 el("summary").textContent = "tc39/test262 at " + revision.slice(0, 12) + " · " +

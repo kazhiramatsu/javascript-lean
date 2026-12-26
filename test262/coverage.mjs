@@ -46,10 +46,13 @@ export function coverage(inventory, proofs, separate = []) {
   const divergences = { files: separate.length, variants: 0 };
   for (const proof of separate) {
     const row = inventory.files.get(proof.path);
-    if (proof.profile === "runtime") {
+    if (proof.profile === "resolution") {
+      assert.deepEqual([row.phase, row.type, row.modes], ["resolution", "SyntaxError", ["module"]]);
+    } else if (proof.profile === "runtime") {
       assert.deepEqual([row.phase, row.type, row.modes], ["runtime", "ReferenceError", ["strict"]]);
     } else {
-      assert.deepEqual([proof.profile, row.phase, row.type], ["imports", "parse", "SyntaxError"]);
+      assert.ok(["imports", "iterations"].includes(proof.profile));
+      assert.deepEqual([row.phase, row.type], ["parse", "SyntaxError"]);
     }
     byPath.delete(row.path);
     divergent.set(row.path, proof);
@@ -72,8 +75,8 @@ export function coverage(inventory, proofs, separate = []) {
     rows.push({ ...row, status, reason });
   }
   assert.equal(totals.proved, proofs.length);
-  const digest = sha256(JSON.stringify(proofs.map(({ path, sha256, profile, modes }) =>
-    [path, sha256, profile, modes]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
+  const digest = sha256(JSON.stringify(proofs.map(({ path, sha256, profile, modes, dependencies }) =>
+    [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
     helpers: inventory.helpers, totals, sections, phases, modes, pending, divergences };
   return { summary, rows };

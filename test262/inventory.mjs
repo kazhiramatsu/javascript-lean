@@ -99,21 +99,25 @@ function tree(dir, root, expected, visit) {
 }
 
 export function inventory(dir = checkout()) {
-  const files = new Map(), harness = new Map();
+  const files = new Map(), harness = new Map(), auxiliary = new Map();
   const helpers = tree(dir, "harness", pin.harnessSha256, (path, bytes) => {
     assert.ok(isUtf8(bytes), path);
     harness.set(path.slice("harness/".length), bytes.toString("utf8"));
   });
   const entries = tree(dir, "test", pin.testSha256, (path, bytes, digest) => {
-    if (basename(path).includes("_FIXTURE")) return;
+    if (basename(path).includes("_FIXTURE")) {
+      auxiliary.set(path, { path, sha256: digest });
+      return;
+    }
     assert.ok(isUtf8(bytes), path);
     const row = metadata(bytes.toString("utf8"), path);
     for (const helper of row.harness) assert.ok(harness.has(helper), path + " needs " + helper);
     files.set(path, { ...row, sha256: digest });
   });
-  return { dir, helpers, fixtures: entries - files.size, files, harness, read(row) {
+  return { dir, helpers, fixtures: entries - files.size, files, harness, auxiliary, read(row) {
     const buf = readFileSync(join(dir, row.path));
     assert.equal(sha256(buf), row.sha256, "changed file " + row.path);
+    assert.ok(isUtf8(buf), row.path);
     return buf.toString("utf8");
   } };
 }
