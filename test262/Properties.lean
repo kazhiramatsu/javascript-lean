@@ -9,9 +9,9 @@ theorem bind : raw = header ++ body := by kernel_rfl
 theorem comment : headerOK header = true := by kernel_rfl
 theorem lex : Source.lexAll body = .ok proposal.1 := by kernel_rfl
 theorem parse : Properties.parse proposal.1 = some proposal.2 := by kernel_rfl
-theorem evaluated : Properties.check (Properties.family proposal.2) proposal.2 = true := by kernel_rfl
-theorem proved : ∀ strict, Properties.Pass (Properties.family proposal.2) strict (script strict raw) :=
-  Properties.pass (Properties.family proposal.2) bind comment lex parse (by intro e; cases e) evaluated
+theorem evaluated : Properties.check (Properties.familyWithGlobals proposal.2) proposal.2 = true := by kernel_rfl
+theorem proved : ∀ strict, Properties.Pass (Properties.familyWithGlobals proposal.2) strict (script strict raw) :=
+  Properties.pass (Properties.familyWithGlobals proposal.2) bind comment lex parse (by intro e; cases e) evaluated
 
 end Case0
 #print axioms Case0.proved

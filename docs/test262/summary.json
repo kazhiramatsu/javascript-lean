@@ -1,14 +1,14 @@
 {
   "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
-  "digest": "c9fba0bd4c6fcaab8bf67a55114dd7e49af15d127348c5c7102721fe272b0801",
+  "digest": "a47e055628c4ee6ceafecfcb1db3ab9c57fd356c603cc83026c7e3a9dbd8e0e3",
   "fixtures": 314,
   "helpers": 44,
   "totals": {
     "files": 54112,
-    "proved": 1925,
-    "remaining": 52187,
+    "proved": 4487,
+    "remaining": 49625,
     "variants": 103972,
-    "provedVariants": 3738
+    "provedVariants": 8778
   },
   "sections": {
     "annexB": {
@@ -20,10 +20,10 @@
     },
     "built-ins": {
       "files": 24008,
-      "proved": 1131,
-      "remaining": 22877,
+      "proved": 1267,
+      "remaining": 22741,
       "variants": 47703,
-      "provedVariants": 2262
+      "provedVariants": 2534
     },
     "harness": {
       "files": 119,
@@ -41,10 +41,10 @@
     },
     "language": {
       "files": 23988,
-      "proved": 783,
-      "remaining": 23205,
+      "proved": 3209,
+      "remaining": 20779,
       "variants": 45017,
-      "provedVariants": 1454
+      "provedVariants": 6222
     },
     "staging": {
       "files": 1487,
@@ -57,10 +57,10 @@
   "phases": {
     "positive": {
       "files": 49225,
-      "proved": 1143,
-      "remaining": 48082,
+      "proved": 1849,
+      "remaining": 47376,
       "variants": 94907,
-      "provedVariants": 2286
+      "provedVariants": 3698
     },
     "runtime": {
       "files": 40,
@@ -71,10 +71,10 @@
     },
     "parse": {
       "files": 4813,
-      "proved": 782,
-      "remaining": 4031,
+      "proved": 2638,
+      "remaining": 2175,
       "variants": 8965,
-      "provedVariants": 1452
+      "provedVariants": 5080
     },
     "resolution": {
       "files": 34,
@@ -87,11 +87,11 @@
   "modes": {
     "sloppy": {
       "required": 52552,
-      "proved": 1822
+      "proved": 4347
     },
     "strict": {
       "required": 50543,
-      "proved": 1916
+      "proved": 4431
     },
     "raw": {
       "required": 30,
@@ -103,14 +103,19 @@
     }
   },
   "pending": {
-    "Synchronous script": 30450,
-    "Additional harness": 11487,
+    "Synchronous script": 30285,
+    "Additional harness": 10946,
     "Runtime exception": 40,
-    "Syntax or early error": 4031,
+    "Syntax or early error": 2133,
     "Async completion": 5531,
     "Module": 599,
     "Agent blocking policy": 9,
     "Raw source": 6,
+    "Engine disagreement": 42,
     "Module resolution error": 34
+  },
+  "divergences": {
+    "files": 42,
+    "variants": 80
   }
 }

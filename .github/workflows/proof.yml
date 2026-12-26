@@ -39,8 +39,12 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  test262:
-    name: Test262 proof coverage
+  test262-worker:
+    name: Test262 worker ${{ matrix.worker }}
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [0, 1, 2, 3]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -51,8 +55,37 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/lean
-      - name: Check Test262 proofs, graph and full inventory
-        run: ./scripts/test262.sh "$RUNNER_TEMP/test262"
+      - name: Prove assigned batches and audit their kernel results
+        run: ./scripts/test262.sh "$RUNNER_TEMP/parts" --worker "${{ matrix.worker }}" "${{ strategy.job-total }}"
+      - name: Save only this worker's checked results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kernel-worker-${{ github.run_id }}-${{ matrix.worker }}
+          path: ${{ runner.temp }}/parts/worker-${{ matrix.worker }}.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  test262:
+    name: Test262 proof coverage
+    needs: test262-worker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "25.2.1"
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: kernel-worker-${{ github.run_id }}-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/parts
+      - name: Validate coverage, compare with Node.js and verify the graph
+        run: ./scripts/test262.sh "$RUNNER_TEMP/test262" --collect "$RUNNER_TEMP/parts" 4
       - name: Keep reports even on a failed check
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

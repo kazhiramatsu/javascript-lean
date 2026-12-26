@@ -81,6 +81,12 @@ export function markdown(summary, series, pages) {
       "The offline inventory in the [CI artifacts](https://github.com/kazhiramatsu/javascript-lean/actions/workflows/proof.yml) includes each path, mode, outcome and feature list.", "",
     "| Group | Files |", "| --- | ---: |",
     ...Object.entries(pending).sort((a, b) => b[1] - a[1]).map(([key, n]) => "| " + key + " | " + format(n) + " |"), "",
+    "## Engine disagreements", "",
+    "Lean proves the expected parse error for **" + format(summary.divergences.files) +
+      " additional files** (" + format(summary.divergences.variants) +
+      " variants) that the pinned Node.js parser accepts. These remain pending in the chart and totals. " +
+      "[Inspect the discrepancy](../../test262/README.md#parser-disagreements) or " +
+      "[browse the affected files](differences.md).", "",
     "## History", "",
     "The graph uses milestone order. The initial point records the empty set before the first Test262 proof at [d968d78](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61). " +
       "Every later point identifies a distinct set of checked paths and modes. The graph shows the latest twelve points.", "",
@@ -102,6 +108,27 @@ export function explorer(template, chart, rows, revision) {
   return template.replace("<!--graph-->", () => chart).replace("<!--inventory-->", () => data);
 }
 
+export function differences(summary, rows) {
+  const affected = rows.filter(r => r.status === "pending" && r.reason === "Engine disagreement");
+  assert.equal(affected.length, summary.divergences.files);
+  assert.equal(affected.reduce((n,r) => n + r.modes.length, 0), summary.divergences.variants);
+  const lines = ["# Test262 parser disagreements", "",
+    "[Proof coverage](coverage.md) · [Method and reproduction](../../test262/README.md#parser-disagreements)", "",
+    "The Lean proof expects a syntax error during parsing. Node.js accepts these Scripts. " +
+      "The harness never executes them. All listed files stay outside the chart.", "",
+    "| Upstream source | Import phase | Modes |", "| --- | --- | --- |"];
+  for (const r of affected) {
+    const base = "test/language/expressions/dynamic-import/syntax/invalid/";
+    assert.ok(r.path.startsWith(base));
+    const name = r.path.slice(base.length);
+    assert.match(name, /^[a-z0-9-]+\.js$/);
+    const phase = r.features.includes("source-phase-imports") ? "Source" : "Evaluation";
+    lines.push("| [`" + name + "`](https://github.com/tc39/test262/blob/" + summary.revision +
+      "/" + r.path + ") | " + phase + " | " + r.modes.join(", ") + " |");
+  }
+  return lines.join("\n") + "\n";
+}
+
 export function publish({ summary, rows }, series, report, folder, record) {
   const svg = graph(summary, series);
   const pages = sourcePages(summary, rows);
@@ -117,6 +144,7 @@ export function publish({ summary, rows }, series, report, folder, record) {
     ["docs/test262/summary.json", json(summary)],
     ["docs/test262/coverage.md", doc],
     ["docs/test262/progress.svg", svg],
+    ["docs/test262/differences.md", differences(summary, rows)],
     ...pages.map(({ file, body }) => ["docs/test262/" + file, body]),
   ];
   mkdirSync(folder, { recursive: true });

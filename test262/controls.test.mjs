@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { metadata, modes, pin, sha256 } from "./inventory.mjs";
 import { coverage, history, queue } from "./coverage.mjs";
-import { observe, receipts, route } from "./check.mjs";
+import { disagreements, observe, observeDisagreement, receipts, route } from "./check.mjs";
 import { graph } from "./graph.mjs";
 import { explorer, sourcePages } from "./publish.mjs";
 
@@ -56,12 +56,16 @@ test("unmodeled metadata cannot enter a proof", () => {
 
 test("only the declared profile can use its exact ordered helper list", () => {
   const prop = file("", "includes: [propertyHelper.js]").row;
-  route(prop, "properties");
+  route(row, "classes");
+  for (const name of ["properties", "constants", "classProperties"]) {
+    route(prop, name);
+    assert.throws(() => route(row, name));
+  }
   const ctor = file("", "includes: [isConstructor.js]").row;
   route(ctor, "constructors");
   assert.throws(() => route(ctor, "properties"));
   assert.throws(() => route(prop, "constructors"));
-  for (const profile of ["names", "numerics", "strings"]) {
+  for (const profile of ["names", "numerics", "strings", "regexp", "imports", "bindings"]) {
     route(file("", syntax).row, profile);
     assert.throws(() => route(prop, profile));
     assert.throws(() => route(file("", syntax + "\rincludes: [propertyHelper.js]").row, profile));
@@ -104,11 +108,40 @@ test("missing, duplicated and stale evidence cannot inflate coverage", () => {
   assert.throws(() => count([{ ...proof, path: "other.js" }]));
 });
 
+test("separate parser discrepancies can neither earn coverage nor hide a change", () => {
+  // The source would throw if executed. Its predicted parse failure is
+  // intentionally wrong for this synthetic ledger entry.
+  const c = file("throw 0;", syntax);
+  const inventory = { ...corpus, files: new Map([[path,c.row]]), read: () => c.source };
+  const item = { ...proof, sha256: c.row.sha256, profile: "imports" };
+  const manifest = { revision: pin.revision, node: process.version, profile: "imports",
+    phase: "parse", expected: "SyntaxError", observed: "accepted", files: [path] };
+  const [testCase] = disagreements(inventory, [], manifest);
+  assert.equal(observeDisagreement(testCase), 2);
+  const result = coverage(inventory, [], [item]);
+  assert.deepEqual(result.summary.divergences, { files: 1, variants: 2 });
+  assert.equal(result.summary.totals.proved, 0);
+  assert.equal(result.summary.totals.remaining, 1);
+  assert.equal(result.summary.pending["Engine disagreement"], 1);
+  assert.equal(result.rows[0].status, "pending");
+  assert.throws(() => coverage(inventory, [item], [item]));
+  assert.throws(() => coverage(inventory, [], [item,item]));
+  assert.throws(() => coverage(inventory, [], [{ ...item, modes: ["strict"] }]));
+  assert.throws(() => coverage(inventory, [], [{ ...item, sha256: "other" }]));
+  assert.throws(() => disagreements(inventory, [c], manifest));
+  assert.throws(() => disagreements(inventory, [], { ...manifest, files: [path,path] }));
+  assert.throws(() => disagreements(inventory, [], { ...manifest, revision: "other" }));
+  assert.throws(() => disagreements(inventory, [], { ...manifest, node: "other" }));
+  assert.throws(() => observeDisagreement(file("import();", syntax)));
+  assert.throws(() => observeDisagreement(file()));
+});
+
 test("milestones are reproducible and a new pin cannot change the denominator in place", () => {
   const { summary } = coverage(corpus, [proof]);
   const h = { revision: pin.revision, files: 1, variants: 2, points: [] };
   const base = history(h, coverage(corpus, []).summary, "Before Test262");
   assert.throws(() => history(base, summary));
+  assert.throws(() => history(base, summary, "Invalid,name"), /invalid milestone/);
   const current = history(base, summary, "Sample");
   assert.deepEqual(history(current, summary), current);
   assert.throws(() => history({ ...current, revision: "changed" }, summary));

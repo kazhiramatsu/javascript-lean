@@ -32,6 +32,12 @@
       "proved": 1925,
       "provedVariants": 3738,
       "digest": "c9fba0bd4c6fcaab8bf67a55114dd7e49af15d127348c5c7102721fe272b0801"
+    },
+    {
+      "label": "Classes and early errors",
+      "proved": 4487,
+      "provedVariants": 8778,
+      "digest": "a47e055628c4ee6ceafecfcb1db3ab9c57fd356c603cc83026c7e3a9dbd8e0e3"
     }
   ]
 }

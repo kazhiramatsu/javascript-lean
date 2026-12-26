@@ -1,14 +1,18 @@
-# properties · 1–400 of 791
+# properties · 1–400 of 893
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
 | Source | Expected outcome | Modes |
 | --- | --- | --- |
+| [<code>built-ins/AggregateError/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/AggregateError/length.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/AggregateError/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/AggregateError/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Array/from/Array.from-descriptor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/from/Array.from-descriptor.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Array/from/Array.from-name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/from/Array.from-name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Array/from/Array.from_arity.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/from/Array.from_arity.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Array/isArray/descriptor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/isArray/descriptor.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Array/isArray/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/isArray/name.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/length.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Array/of/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/of/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Array/of/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/of/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Array/of/of.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/of/of.js) | Normal completion | sloppy, strict |
@@ -82,6 +86,7 @@
 | [<code>built-ins/ArrayBuffer/isView/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/ArrayBuffer/isView/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/ArrayBuffer/isView/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/ArrayBuffer/isView/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/ArrayBuffer/isView/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/ArrayBuffer/isView/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/ArrayBuffer/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/ArrayBuffer/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/ArrayBuffer/prototype/resize/descriptor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/ArrayBuffer/prototype/resize/descriptor.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/ArrayBuffer/prototype/resize/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/ArrayBuffer/prototype/resize/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/ArrayBuffer/prototype/resize/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/ArrayBuffer/prototype/resize/name.js) | Normal completion | sloppy, strict |
@@ -137,16 +142,23 @@
 | [<code>built-ins/BigInt/asIntN/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/asIntN/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/BigInt/asUintN/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/asUintN/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/BigInt/asUintN/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/asUintN/name.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/BigInt/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/length.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/BigInt/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/name.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/BigInt/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/BigInt/prototype/toString/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/prototype/toString/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/BigInt/prototype/toString/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/prototype/toString/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/BigInt/prototype/toString/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/prototype/toString/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/BigInt/prototype/valueOf/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/prototype/valueOf/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/BigInt/prototype/valueOf/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/prototype/valueOf/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/BigInt/prototype/valueOf/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/prototype/valueOf/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Boolean/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Boolean/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Boolean/prototype/toString/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Boolean/prototype/toString/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Boolean/prototype/toString/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Boolean/prototype/toString/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Boolean/prototype/valueOf/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Boolean/prototype/valueOf/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Boolean/prototype/valueOf/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Boolean/prototype/valueOf/name.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/DataView/dataview.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/dataview.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/DataView/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/length.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/DataView/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/DataView/prototype/getBigInt64/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/prototype/getBigInt64/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/DataView/prototype/getBigInt64/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/prototype/getBigInt64/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/DataView/prototype/getBigUint64/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/prototype/getBigUint64/length.js) | Normal completion | sloppy, strict |
@@ -191,10 +203,13 @@
 | [<code>built-ins/Date/UTC/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/UTC/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Date/UTC/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/UTC/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Date/UTC/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/UTC/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/length.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Date/now/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/now/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Date/parse/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/parse/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Date/parse/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/parse/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Date/parse/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/parse/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Date/prototype/getDate/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/getDate/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Date/prototype/getDate/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/getDate/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Date/prototype/getDate/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/getDate/prop-desc.js) | Normal completion | sloppy, strict |
@@ -321,13 +336,18 @@
 | [<code>built-ins/Date/prototype/valueOf/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/valueOf/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Date/prototype/valueOf/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/valueOf/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Date/prototype/valueOf/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/valueOf/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Error/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Error/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Error/prototype/toString/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Error/prototype/toString/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Error/prototype/toString/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Error/prototype/toString/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Error/prototype/toString/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Error/prototype/toString/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/FinalizationRegistry/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/FinalizationRegistry/length.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/FinalizationRegistry/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/FinalizationRegistry/name.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/FinalizationRegistry/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/FinalizationRegistry/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/FinalizationRegistry/prototype/register/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/FinalizationRegistry/prototype/register/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/FinalizationRegistry/prototype/register/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/FinalizationRegistry/prototype/register/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/FinalizationRegistry/prototype/unregister/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/FinalizationRegistry/prototype/unregister/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/FinalizationRegistry/prototype/unregister/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/FinalizationRegistry/prototype/unregister/name.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Function/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Function/prototype/apply/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prototype/apply/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Function/prototype/apply/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prototype/apply/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Function/prototype/bind/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prototype/bind/length.js) | Normal completion | sloppy, strict |
@@ -336,6 +356,8 @@
 | [<code>built-ins/Function/prototype/toString/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prototype/toString/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Iterator/from/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/from/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Iterator/from/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/from/name.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Iterator/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/length.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Iterator/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Iterator/prototype/drop/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/drop/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Iterator/prototype/drop/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/drop/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Iterator/prototype/drop/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/drop/prop-desc.js) | Normal completion | sloppy, strict |
@@ -377,30 +399,8 @@
 | [<code>built-ins/JSON/stringify/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/JSON/stringify/prop-desc.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Map/groupBy/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/groupBy/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Map/groupBy/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/groupBy/name.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Map/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/length.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Map/map.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/map.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Map/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/name.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Map/prototype/clear/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/clear/length.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Map/prototype/clear/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/clear/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/delete/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/delete/length.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/delete/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/delete/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/entries/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/entries/length.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/entries/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/entries/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/forEach/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/forEach/length.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/forEach/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/forEach/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/get/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/get/length.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/get/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/get/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/has/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/has/length.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/has/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/has/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/keys/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/keys/length.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/keys/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/keys/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/set/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/set/length.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/set/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/set/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/values/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/values/length.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Map/prototype/values/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/values/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Math/abs/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/abs/length.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Math/abs/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/abs/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Math/abs/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/abs/prop-desc.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Math/acos/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/acos/length.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Math/acos/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/acos/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Math/acos/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/acos/prop-desc.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Math/acosh/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/acosh/length.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Math/acosh/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/acosh/name.js) | Normal completion | sloppy, strict |
-| [<code>built-ins/Math/acosh/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/acosh/prop-desc.js) | Normal completion | sloppy, strict |

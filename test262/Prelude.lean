@@ -6,14 +6,21 @@ import TestNegativeTargetsStrict
 import TestNegativeNames
 import TestNegativeNumerics
 import Test262Methods
+import Test262Globals
+import Test262Constants
+import Test262Class
+import Test262ClassProperties
 import Test262Constructors
 import TestNegativeStrings
+import TestNegativeRegExp
+import TestNegativeImports
+import TestNegativeBindings
 import Lean.Elab.Term
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxHeartbeats 6000000
-set_option maxRecDepth 24000
+set_option maxRecDepth 32000
 set_option exponentiation.threshold 4096
 open JsProof.Test262 JsProof.Values
 
@@ -37,6 +44,24 @@ elab "constructorSnapshot%" filename:str : term => do
   let .ok ts := Arrow.lexAll body | throwError "unsupported token"
   let some ss := Constructors.parse ts | throwError "unsupported constructor assertion"
   return Lean.toExpr (ts, ss)
+
+elab "classSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Classes.lexAll body | throwError "unsupported class token"
+  let some p := Classes.parse ts | throwError "unsupported class script"
+  return Lean.toExpr (ts, p)
+
+elab "constantSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Source.lexAll body | throwError "unsupported token"
+  let some ss := Constants.parse ts | throwError "unsupported constant descriptor assertion"
+  return Lean.toExpr (ts, ss)
+
+elab "classPropertySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Classes.lexAll body | throwError "unsupported class token"
+  let some p := Classes.WithProperties.parse ts | throwError "unsupported class script"
+  return Lean.toExpr (ts, p)
 
 def echo (source : String) : IO Unit :=
   IO.println ("source " ++ (Lean.Json.str source).compress)

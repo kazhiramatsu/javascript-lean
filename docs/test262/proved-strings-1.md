@@ -1,4 +1,4 @@
-# strings · 1–51 of 51
+# strings · 1–53 of 53
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
@@ -20,6 +20,8 @@
 | [<code>language/expressions/template-literal/invalid-unicode-escape-sequence-8.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/invalid-unicode-escape-sequence-8.js) | Syntax or early error | sloppy, strict |
 | [<code>language/expressions/template-literal/unicode-escape-nls-err.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/unicode-escape-nls-err.js) | Syntax or early error | sloppy, strict |
 | [<code>language/expressions/template-literal/unicode-escape-no-hex-err.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/unicode-escape-no-hex-err.js) | Syntax or early error | sloppy, strict |
+| [<code>language/line-terminators/invalid-string-cr.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/line-terminators/invalid-string-cr.js) | Syntax or early error | sloppy, strict |
+| [<code>language/line-terminators/invalid-string-lf.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/line-terminators/invalid-string-lf.js) | Syntax or early error | sloppy, strict |
 | [<code>language/literals/string/S7.8.4_A1.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/literals/string/S7.8.4_A1.1_T1.js) | Syntax or early error | sloppy, strict |
 | [<code>language/literals/string/S7.8.4_A1.1_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/literals/string/S7.8.4_A1.1_T2.js) | Syntax or early error | sloppy, strict |
 | [<code>language/literals/string/S7.8.4_A1.2_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/literals/string/S7.8.4_A1.2_T1.js) | Syntax or early error | sloppy, strict |

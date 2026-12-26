@@ -1,0 +1,149 @@
+// A CI worker proves disjoint, whole batches. Number the cases before
+// partitioning so serial and distributed replays have identical names.
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { pin, project, sha256 } from "./inventory.mjs";
+
+const read = file => readFileSync(join(project, file), "utf8");
+const schema = "js-lean.test262-worker/1";
+
+export function environment(modules, checks) {
+  const paths = [
+    "lean-toolchain", "scripts/test262.sh", "tests/lean.mjs", "tests/compare-objects.mjs",
+    "tests/object-test262.json", "tests/ObjectCases.lean",
+    ...modules.map(m => "lean/" + m + ".lean"),
+    ...checks.map(c => "tests/" + c + ".lean"),
+    ...readdirSync(join(project, "test262")).filter(f => /\.(lean|json|mjs)$/.test(f) &&
+      !["history.json", "controls.test.mjs"].includes(f)).sort().map(f => "test262/" + f),
+  ];
+  const files = paths.map(f => [f, sha256(read(f))]);
+  const audit = checks.flatMap(name =>
+    Array.from(read("tests/" + name + ".lean").matchAll(/^#print axioms (\S+)$/gm), m => m[1]));
+  assert.equal(new Set(audit).size, audit.length);
+  return { schema, revision: pin.revision, implementation: sha256(JSON.stringify(files)),
+    lean: read("lean-toolchain").trim().split(":v").at(-1), node: process.version, modules, audit };
+}
+
+export function plan(cases, separate, workers) {
+  assert.ok(Number.isSafeInteger(workers) && workers > 0 && workers <= 128, "invalid worker count");
+  const batches = [];
+  let offset = 0;
+  for (const [rows, difference] of [[cases, false], [separate, true]]) {
+    for (let i = 0; i < rows.length;) {
+      const profile = rows[i].profile;
+      let end = i + 1;
+      while (end < rows.length && rows[end].profile === profile && end - i < 8) end++;
+      batches.push({ profile, difference, offset, worker: batches.length % workers, cases: rows.slice(i, end) });
+      offset += end - i;
+      i = end;
+    }
+  }
+  assert.ok(batches.length >= workers, "empty worker");
+  return { workers, batches };
+}
+
+export function assignment(plan, worker) {
+  assert.ok(Number.isSafeInteger(worker) && worker >= 0 && worker < plan.workers, "invalid worker index");
+  return plan.batches.filter(b => b.worker === worker);
+}
+
+export function theoremNames(row, index) {
+  const names = row.phase === "positive" ? ["proved"] : row.modes;
+  return names.map(name => "Case" + index + "." + name);
+}
+
+function auditKeys(audit, expected) {
+  assert.deepEqual(Object.keys(audit), expected, "wrong theorem list");
+  for (const key of expected) {
+    const axioms = audit[key];
+    assert.deepEqual(axioms, axioms.length === 0 ? [] : ["propext"], key);
+  }
+}
+
+function duration(n) {
+  assert.ok(Number.isSafeInteger(n) && n >= 0, "invalid duration");
+  return n;
+}
+
+// Validate worker artifacts against a newly derived work list. These
+// records cross the CI job boundary, not the Lean trust boundary. Only
+// freshly produced artifacts from this workflow run are used in CI.
+export function validate(plan, expected, part, worker) {
+  const assigned = assignment(plan, worker);
+  assert.equal(part.worker, worker);
+  assert.equal(part.workers, plan.workers);
+  assert.deepEqual(part.environment, expected, "wrong implementation, revision or toolchain");
+  assert.equal(part.ok, true);
+  assert.equal(part.threads, 1);
+  assert.equal(part.lean, expected.lean);
+  assert.equal(part.node, expected.node);
+  assert.deepEqual(part.modules, expected.modules);
+  auditKeys(part.audit, expected.audit);
+  assert.equal(part.batches.length, assigned.length);
+  duration(part.totalMs);
+  for (const x of Object.values(part.timingsMs)) duration(x);
+  for (const [i, task] of assigned.entries()) {
+    const batch = part.batches[i];
+    assert.equal(batch.offset, task.offset);
+    assert.equal(batch.proofs.length, task.cases.length);
+    duration(batch.replayMs);
+    assert.equal(batch.replayMs, part.timingsMs["batch-" + task.offset]);
+    for (const [j, { row, profile }] of task.cases.entries()) {
+      const p = batch.proofs[j];
+      assert.equal(p.path, row.path);
+      assert.equal(p.sha256, row.sha256, row.path);
+      assert.equal(p.profile, profile, row.path);
+      assert.deepEqual(p.modes, row.modes, row.path);
+      auditKeys(p.audit, theoremNames(row, task.offset + j));
+    }
+  }
+}
+
+// No observations are consulted here. The controller independently
+// executes every credited mode only after collecting all required proofs.
+export function collect(plan, expected, parts) {
+  assert.equal(parts.length, plan.workers);
+  const first = parts[0], byOffset = new Map(), timingsMs = {}, workerMs = [];
+  for (const [index, part] of parts.entries()) {
+    validate(plan, expected, part, index);
+    assert.deepEqual(part.audit, first.audit, "inconsistent theorem dependencies");
+    assert.deepEqual(part.objectChecks, first.objectChecks, "inconsistent object comparisons");
+    workerMs.push(part.totalMs);
+    for (const [k, ms] of Object.entries(part.timingsMs)) timingsMs[index + "/" + k] = ms;
+    for (const batch of part.batches) {
+      assert.ok(!byOffset.has(batch.offset), "duplicate proof batch");
+      byOffset.set(batch.offset, batch);
+    }
+  }
+  const proofs = [], differences = { proofs: [], replayMs: 0, observations: 0 }, profiles = {};
+  let replayMs = 0;
+  for (const task of plan.batches) {
+    const batch = byOffset.get(task.offset);
+    assert.ok(batch, "missing proof batch " + task.offset);
+    if (task.difference) {
+      differences.proofs.push(...batch.proofs);
+      differences.replayMs += batch.replayMs;
+      continue;
+    }
+    proofs.push(...batch.proofs);
+    const group = profiles[task.profile] ??= { files: 0, variants: 0, replayMs: 0 };
+    group.files += batch.proofs.length;
+    group.variants += batch.proofs.reduce((n,p) => n + p.modes.length, 0);
+    group.replayMs += batch.replayMs;
+    replayMs += batch.replayMs;
+  }
+  return {
+    ok: true, threads: 1, workers: plan.workers, workerMs,
+    lean: first.lean, node: first.node, modules: first.modules, audit: first.audit,
+    timingsMs, objectChecks: first.objectChecks, implementation: expected.implementation,
+    proofs, differences, profiles, replayMs,
+  };
+}
+
+export function receive(directory, count) {
+  assert.ok(Number.isSafeInteger(count) && count > 0 && count <= 128);
+  const paths = Array.from({ length: count }, (_, i) => "worker-" + i + ".json");
+  assert.deepEqual(readdirSync(directory).sort(), paths.toSorted(), "unexpected worker outputs");
+  return paths.map(file => JSON.parse(readFileSync(join(directory, file), "utf8")));
+}

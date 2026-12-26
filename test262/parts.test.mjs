@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { assignment, collect, plan, theoremNames, validate } from "./parts.mjs";
+
+function sample(id, phase, profile) {
+  return { profile, row: { path: "test/language/" + id + ".js", phase, sha256: "source-" + id,
+    modes: id % 3 === 0 ? ["strict"] : ["sloppy", "strict"] } };
+}
+const cases = [
+  ...Array.from({length: 19}, (_,i) => sample(i,"positive","positive")),
+  ...Array.from({length: 14}, (_,i) => sample(i+19,"parse","assignment")),
+];
+const separate = [sample(33,"parse","imports"),sample(34,"parse","imports")];
+const env = { implementation: "abc", revision: "suite", lean: "4.37.1", node: process.version,
+  modules: ["A", "B"], audit: ["A.first", "B.second"] };
+
+function fixture(workers) {
+  const work = plan(cases, separate, workers);
+  const parts = Array.from({length: workers}, (_, worker) => {
+    const timingsMs = {};
+    const batches = assignment(work,worker).map(({ offset, cases }) => {
+      const proofs = cases.map(({row,profile},i) => {
+        const { path, sha256, modes } = row;
+        const audit = Object.fromEntries(theoremNames(row,offset+i).map(name => [name,[]]));
+        return { path, sha256, profile, modes, audit };
+      });
+      timingsMs["batch-" + offset] = 7;
+      return { offset, proofs, replayMs: 7 };
+    });
+    return { worker, workers, environment: env, ok: true, threads: 1, lean: env.lean, node: env.node,
+      modules: env.modules, audit: { "A.first": [], "B.second": ["propext"] }, batches, timingsMs, totalMs: 100,
+      objectChecks: { matches: 7 } };
+  });
+  return { work, parts };
+}
+
+test("serial and striped replay have the same source order, theorem names and modes", () => {
+  let first;
+  for (let count = 1; count <= 6; count++) {
+    const { work, parts } = fixture(count);
+    const result = collect(work, env, parts);
+    assert.equal(result.workers,count);
+    assert.deepEqual(result.proofs.map(p => p.path), cases.map(x => x.row.path));
+    assert.deepEqual(result.differences.proofs.map(p => p.path), separate.map(x => x.row.path));
+    assert.deepEqual(Object.keys(result.proofs[18].audit), ["Case18.proved"]);
+    assert.deepEqual(Object.keys(result.proofs[19].audit), ["Case19.sloppy","Case19.strict"]);
+    assert.deepEqual(Object.keys(result.differences.proofs[0].audit), ["Case33.strict"]);
+    assert.equal(result.replayMs,35);
+    assert.equal(result.differences.replayMs,7);
+    first ??= result;
+    for (const k of ["proofs", "profiles", "audit", "differences"]) assert.deepEqual(result[k], first[k]);
+  }
+  for (const n of [0, -1, 2.1, 7, 129]) assert.throws(() => plan(cases,separate,n));
+  const {work} = fixture(3);
+  for (const i of [-1, 0.1, 3]) assert.throws(() => assignment(work,i));
+});
+
+test("the collector rejects incomplete, duplicate, incompatible and mixed results", () => {
+  const { work, parts } = fixture(3);
+  for (const items of [parts.slice(1), [...parts,parts[0]], parts.toReversed(),
+    [parts[0],parts[1],parts[1]]]) assert.throws(() => collect(work, env, items));
+  for (const change of [
+    p => { p.ok=false; }, p => { p.threads=2; }, p => { p.workers=2; },
+    p => { p.environment.revision="other"; }, p => { p.environment.implementation="old"; },
+    p => { p.lean="other"; }, p => { p.node="other"; }, p => { p.modules.pop(); },
+    p => { p.audit["A.first"]=["sorryAx"]; }, p => { p.audit["B.second"]=[]; },
+    p => { p.audit["extra"]=[]; }, p => { p.objectChecks.matches++; },
+    p => { p.batches.pop(); }, p => { p.batches.reverse(); },
+    p => { p.batches[0].proofs.pop(); }, p => { p.batches[0].offset++; },
+    p => { p.totalMs=-1; }, p => { p.batches[0].replayMs++; },
+  ]) {
+    const items=structuredClone(parts);
+    change(items[1]);
+    assert.throws(() => collect(work,env,items), String(change));
+  }
+});
+
+test("each worker must provide the exact audited proposition for each complete source", () => {
+  const { work, parts } = fixture(2);
+  for (const change of [
+    p => { p.modes=[]; }, p => { p.path="another"; }, p => { p.profile="other"; },
+    p => { p.sha256="stale"; }, p => { p.audit={}; },
+    p => { p.audit={"Case0.strict": []}; }, p => { p.audit["Case0.proved"]=["Classical.choice"]; },
+    p => { p.audit["Case0.proved"]=["propext","propext"]; },
+  ]) {
+    const part=structuredClone(parts[0]);
+    change(part.batches[0].proofs[0]);
+    assert.throws(() => validate(work, env, part, 0), String(change));
+  }
+});

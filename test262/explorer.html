@@ -32,7 +32,7 @@
 <p id="summary"></p>
 <!--graph-->
 <div class="row">
-  <label class="wide">Path or feature<input id="query" type="search" autocomplete="off"></label>
+  <label class="wide">Path, feature or reason<input id="query" type="search" autocomplete="off"></label>
   <label>Section<select id="section"><option value="">All sections</option></select></label>
   <label>Status<select id="status"><option value="">All files</option><option>proved</option><option>pending</option></select></label>
   <label>Expected outcome<select id="phase"><option value="">All outcomes</option></select></label>
@@ -85,7 +85,7 @@ function filter() {
   const query = el("query").value.toLowerCase().trim();
   const choices = ["section","status","phase"].map(key => [key, el(key).value]);
   matches = files.filter(f => choices.every(([k,v]) => !v || f[k] === v) &&
-    (!query || f.path.toLowerCase().includes(query) || f.features.some(t => t.toLowerCase().includes(query))));
+    (!query || f.path.toLowerCase().includes(query) || f.reason.toLowerCase().includes(query) || f.features.some(t => t.toLowerCase().includes(query))));
   start = 0;
   draw();
 }

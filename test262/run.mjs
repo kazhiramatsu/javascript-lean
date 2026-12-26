@@ -1,34 +1,59 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { inventory, project } from "./inventory.mjs";
-import { verify, suggest } from "./check.mjs";
-import { coverage, history } from "./coverage.mjs";
+import { prepare, prove, verify, suggest } from "./check.mjs";
+import { receive } from "./parts.mjs";
+import { coverage, history, validateLabel } from "./coverage.mjs";
 import { publish } from "./publish.mjs";
 
 const args = process.argv.slice(2);
 const label = args[0] === "--record" ? args[1] : undefined;
 const discover = args[0] === "--suggest";
-assert.ok(!args.length || (discover && args.length === 1) || (label && args.length === 2),
-  "usage: node test262/run.mjs [--record MILESTONE | --suggest]");
+const worker = args[0] === "--worker";
+const collect = args[0] === "--collect";
+assert.ok(!args.length || (discover && args.length === 1) || (label && args.length === 2)
+  || ((worker || collect) && args.length === 3 && /^\d+$/.test(args[2])
+    && (!worker || /^\d+$/.test(args[1]))),
+  "usage: node test262/run.mjs [--record MILESTONE | --suggest | --worker INDEX COUNT | --collect DIRECTORY COUNT]");
+if (label) validateLabel(label);
 const json = name => JSON.parse(readFileSync(join(project, "test262", name + ".json")));
+const out = resolve(process.env.TEST262_OUT || join(project, "artifacts/test262"));
 const start = performance.now();
 const corpus = inventory();
 const inventoryMs = Math.round(performance.now() - start);
+const differences = json("divergences");
 if (discover) {
-  console.log(JSON.stringify({ candidates: suggest(corpus) }, null, 2));
+  const candidates = suggest(corpus);
+  const pending = new Set(differences.files);
+  candidates[differences.profile] = candidates[differences.profile].filter(path => !pending.has(path));
+  console.log(JSON.stringify({ candidates, divergences: differences.files }, null, 2));
 } else {
-  const result = verify(corpus, json("targets"));
-  const metrics = coverage(corpus, result.proofs);
-  const summary = metrics.summary;
-  assert.equal(result.observations, summary.totals.provedVariants, "differential count mismatch");
-  const series = history(json("history"), summary, label);
-  const report = {
-    schema: "js-lean.test262/1", summary, ...result, inventoryMs,
-    totalMs: Math.round(performance.now() - start),
-  };
-  const out = resolve(process.env.TEST262_OUT || join(project, "artifacts/test262"));
-  publish(metrics, series, report, out, Boolean(label));
-  console.log(JSON.stringify({ ...summary.totals, observations: result.observations,
-    inventoryMs, replayMs: report.replayMs, totalMs: report.totalMs, directory: out }));
+  const count = worker || collect ? Number(args[2]) : 1;
+  const work = prepare(corpus, json("targets"), differences, count);
+  if (worker) {
+    const result = prove(work, Number(args[1]));
+    mkdirSync(out, { recursive: true });
+    writeFileSync(join(out, "worker-" + result.worker + ".json"), JSON.stringify(result) + "\n");
+    console.log(JSON.stringify({ worker: result.worker, count, batches: result.batches.length,
+      totalMs: result.totalMs, inventoryMs }));
+  } else {
+    // Only a local, fresh, complete replay may record a milestone. The
+    // collector has no mechanism to update tracked counts or history.
+    const parts = collect ? receive(resolve(args[1]), count) : [prove(work)];
+    const result = verify(work, parts);
+    const metrics = coverage(corpus, result.proofs, result.differences.proofs);
+    const summary = metrics.summary;
+    assert.equal(result.observations, summary.totals.provedVariants, "differential count mismatch");
+    assert.equal(result.differences.observations, summary.divergences.variants);
+    const series = history(json("history"), summary, label);
+    const controllerMs = Math.round(performance.now() - start);
+    const report = {
+      schema: "js-lean.test262/1", summary, ...result, inventoryMs, controllerMs,
+      totalMs: controllerMs + (collect ? Math.max(...result.workerMs) : 0),
+    };
+    publish(metrics, series, report, out, Boolean(label));
+    console.log(JSON.stringify({ ...summary.totals, observations: result.observations,
+      inventoryMs, replayMs: report.replayMs, totalMs: report.totalMs, directory: out }));
+  }
 }

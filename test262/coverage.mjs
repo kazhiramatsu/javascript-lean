@@ -33,9 +33,9 @@ function add(group, row, proved) {
   }
 }
 
-export function coverage(inventory, proofs) {
-  const rows = [], byPath = new Map();
-  for (const proof of proofs) {
+export function coverage(inventory, proofs, separate = []) {
+  const rows = [], byPath = new Map(), divergent = new Map();
+  for (const proof of [...proofs, ...separate]) {
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
@@ -43,11 +43,21 @@ export function coverage(inventory, proofs) {
     assert.deepEqual(row.modes, proof.modes, "partial proof " + row.path);
     byPath.set(row.path, proof);
   }
+  const divergences = { files: separate.length, variants: 0 };
+  for (const proof of separate) {
+    const row = inventory.files.get(proof.path);
+    assert.equal(row.phase, "parse");
+    assert.equal(row.type, "SyntaxError");
+    assert.equal(proof.profile, "imports");
+    byPath.delete(row.path);
+    divergent.set(row.path, proof);
+    divergences.variants += row.modes.length;
+  }
   const totals = empty(), sections = {}, phases = {}, pending = {}, modes = {};
   for (const row of inventory.files.values()) {
     const proof = byPath.get(row.path);
     const status = proof ? "proved" : "pending";
-    const reason = proof?.profile ?? queue(row);
+    const reason = proof?.profile ?? (divergent.has(row.path) ? "Engine disagreement" : queue(row));
     if (!proof) pending[reason] = (pending[reason] ?? 0) + 1;
     add(totals, row, proof);
     add(sections[row.section] ??= empty(), row, proof);
@@ -63,8 +73,12 @@ export function coverage(inventory, proofs) {
   const digest = sha256(JSON.stringify(proofs.map(({ path, sha256, profile, modes }) =>
     [path, sha256, profile, modes]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
-    helpers: inventory.helpers, totals, sections, phases, modes, pending };
+    helpers: inventory.helpers, totals, sections, phases, modes, pending, divergences };
   return { summary, rows };
+}
+
+export function validateLabel(label) {
+  assert.match(label, /^[a-zA-Z0-9 .+/-]{1,44}$/, "invalid milestone name");
 }
 
 export function history(previous, summary, label) {
@@ -74,7 +88,7 @@ export function history(previous, summary, label) {
   assert.equal(previous.variants, variants, "variant denominator changed");
   const points = previous.points.slice();
   for (const p of points) {
-    assert.match(p.label, /^[a-zA-Z0-9 .+/-]{1,44}$/);
+    validateLabel(p.label);
     assert.match(p.digest, /^[\da-f]{64}$/);
     assert.ok(Number.isInteger(p.proved) && p.proved >= 0 && p.proved <= files);
     assert.ok(Number.isInteger(p.provedVariants) && p.provedVariants >= p.proved &&
@@ -86,7 +100,7 @@ export function history(previous, summary, label) {
     assert.equal(last.provedVariants, provedVariants);
   } else {
     assert.ok(label, "proof set changed, record a new milestone with --record");
-    assert.match(label, /^[a-zA-Z0-9 .+/-]{1,44}$/);
+    validateLabel(label);
     assert.ok(!points.some(p => p.label === label), "use a distinct milestone name");
     points.push({ label, proved, provedVariants, digest: summary.digest });
   }

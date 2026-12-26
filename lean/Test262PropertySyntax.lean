@@ -43,7 +43,7 @@ private def root (s : String) : Bool :=
   match bytes s with
   | [] => false
   | c :: _ => ('A' ≤ c && c ≤ 'Z') ||
-    ["eval","decodeURI","decodeURIComponent","encodeURI","encodeURIComponent","escape",
+    ["this","eval","decodeURI","decodeURIComponent","encodeURI","encodeURIComponent","escape",
      "globalThis","isFinite","isNaN","parseFloat","parseInt","unescape"].contains s
 
 private def path (rev : List String) : Input → Option (List String × String × Input)
