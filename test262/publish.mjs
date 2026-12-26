@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { project } from "./inventory.mjs";
 import { format, percent } from "./coverage.mjs";
@@ -16,11 +16,47 @@ function table(name, data) {
   return lines;
 }
 
-export function markdown(summary, series, rows) {
+const labels = { positive: "Normal completion", parse: "Syntax or early error", resolution: "Resolution error", runtime: "Runtime exception" };
+
+// Keep every page readable on GitHub as the proof set grows. The grouping
+// matches the runner and the offline inventory so each row is traceable.
+export function sourcePages(summary, rows) {
+  const grouped = Object.groupBy(rows.filter(r => r.status === "proved"), r => r.reason);
+  const pages = [];
+  for (const profile of Object.keys(grouped).sort()) {
+    assert.match(profile, /^[a-zA-Z][a-zA-Z0-9]+$/);
+    const all = grouped[profile];
+    for (let i = 0; i < all.length; i += 400) {
+      const group = all.slice(i, i + 400);
+      const range = format(i + 1) + "–" + format(i + group.length);
+      const file = "proved-" + profile + "-" + (i / 400 + 1) + ".md";
+      const lines = [
+        "# " + profile + " · " + range + " of " + format(all.length), "",
+        "[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)", "",
+        "| Source | Expected outcome | Modes |", "| --- | --- | --- |",
+      ];
+      for (const r of group) {
+        const path = r.path.split("/").map(encodeURIComponent).join("/").replaceAll("(", "%28").replaceAll(")", "%29");
+        const url = "https://github.com/tc39/test262/blob/" + summary.revision + "/" + path;
+        const title = r.path.slice(5).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;").replaceAll("|", "&#124;").replaceAll("`", "&#96;")
+          .replaceAll("[", "&#91;").replaceAll("]", "&#93;");
+        lines.push("| [<code>" + title + "</code>](" + url + ") | " + labels[r.phase] +
+          " | " + r.modes.join(", ") + " |");
+      }
+      const variants = group.reduce((n, r) => n + r.modes.length, 0);
+      pages.push({ file, profile, range, count: group.length, variants, body: lines.join("\n") + "\n" });
+    }
+  }
+  assert.equal(pages.reduce((t, p) => t + p.count, 0), summary.totals.proved);
+  assert.equal(pages.reduce((t, p) => t + p.variants, 0), summary.totals.provedVariants);
+  return pages;
+}
+
+export function markdown(summary, series, pages) {
   const { totals, revision, fixtures, sections, phases, modes, pending } = summary;
   const upstream = "https://github.com/tc39/test262/";
   const root = upstream + "tree/" + revision + "/test";
-  const labels = { positive: "Normal completion", parse: "Syntax or early error", resolution: "Resolution error", runtime: "Runtime exception" };
   const ordered = Object.entries(sections).sort((a, b) => b[1].files - a[1].files);
   const lines = [
     "# Test262 proof coverage", "",
@@ -51,18 +87,11 @@ export function markdown(summary, series, rows) {
     "| # | Milestone | Proved files | Proved variants |", "| ---: | --- | ---: | ---: |",
     ...series.points.map((p, i) => `| ${i} | ${p.label} | ${format(p.proved)} | ${format(p.provedVariants)} |`), "",
     "## Proved files", "",
+    "Each page lists complete sources for one proof profile. Links point to the pinned upstream files.", "",
+    "| Profile | Source list | Files | Variants |", "| --- | --- | ---: | ---: |",
+    ...pages.map(p => "| " + p.profile + " | [" + p.range + "](" + p.file + ") | " +
+      format(p.count) + " | " + format(p.variants) + " |"), "",
   ];
-  for (const [key, count] of ordered) {
-    if (!count.proved) continue;
-    lines.push("### " + key, "", "| Source | Expected outcome | Modes |", "| --- | --- | --- |");
-    for (const r of rows) {
-      if (r.section !== key || r.status !== "proved") continue;
-      const url = upstream + "blob/" + revision + "/" + r.path.split("/").map(encodeURIComponent).join("/");
-      lines.push("| [`" + r.path.slice(6 + key.length).replaceAll("|", "\\|") + "`](" + url +
-        ") | " + labels[r.phase] + " | " + r.modes.join(", ") + " |");
-    }
-    lines.push("");
-  }
   return lines.join("\n");
 }
 
@@ -75,13 +104,20 @@ export function explorer(template, chart, rows, revision) {
 
 export function publish({ summary, rows }, series, report, folder, record) {
   const svg = graph(summary, series);
-  const doc = markdown(summary, series, rows);
+  const pages = sourcePages(summary, rows);
+  const doc = markdown(summary, series, pages);
+  for (const file of readdirSync(join(project, "docs/test262"))) {
+    if (file.startsWith("proved-") && file.endsWith(".md")) {
+      assert.ok(pages.some(p => p.file === file), "obsolete source list " + file);
+    }
+  }
   const json = x => JSON.stringify(x, null, 2) + "\n";
   const tracked = [
     ["test262/history.json", json(series)],
     ["docs/test262/summary.json", json(summary)],
     ["docs/test262/coverage.md", doc],
     ["docs/test262/progress.svg", svg],
+    ...pages.map(({ file, body }) => ["docs/test262/" + file, body]),
   ];
   mkdirSync(folder, { recursive: true });
   const template = readFileSync(join(project, "test262/explorer.html"), "utf8");

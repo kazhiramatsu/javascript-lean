@@ -23,29 +23,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "25.2.1"
-          package-manager-cache: false
-      - name: Install the pinned Lean release for Linux x86_64
-        working-directory: ${{ runner.temp }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          archive=lean-4.37.1-linux.tar.zst
-          curl --fail --location --retry 3 --silent --show-error \
-            "https://github.com/leanprover/lean4/releases/download/v4.37.1/$archive" -o "$archive"
-          echo "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  $archive" | sha256sum --check -
-          tar --zstd -xf "$archive"
-          echo "$RUNNER_TEMP/lean-4.37.1-linux/bin" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/lean
       - name: Install Rust for the certificate driver
         run: rustup toolchain install 1.93.0 --profile minimal --component rustfmt --component clippy --no-self-update
       - name: Serial kernel proofs, replay, negative controls and observations
         env:
           RUSTUP_TOOLCHAIN: "1.93.0"
         run: ./scripts/ci.sh "$RUNNER_TEMP/reports"
-      - name: Check Test262 proofs, graph and full inventory
-        run: ./scripts/test262.sh "$RUNNER_TEMP/reports/test262"
       - name: Keep reports even on a failed check
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -53,4 +37,27 @@ jobs:
           name: js-proof-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/reports/
           if-no-files-found: error
+          retention-days: 14
+
+  test262:
+    name: Test262 proof coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LEAN_NUM_THREADS: "1"
+      RUST_TEST_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lean
+      - name: Check Test262 proofs, graph and full inventory
+        run: ./scripts/test262.sh "$RUNNER_TEMP/test262"
+      - name: Keep reports even on a failed check
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test262-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/test262/
+          if-no-files-found: warn
           retention-days: 14

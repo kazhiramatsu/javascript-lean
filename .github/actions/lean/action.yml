@@ -1,0 +1,20 @@
+name: Lean and Node.js
+description: Install the exact runtime versions for a clean proof replay on Ubuntu x86_64
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "25.2.1"
+        package-manager-cache: false
+    - name: Install the pinned Lean release for Linux x86_64
+      working-directory: ${{ runner.temp }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        archive=lean-4.37.1-linux.tar.zst
+        curl --fail --location --retry 3 --silent --show-error \
+          "https://github.com/leanprover/lean4/releases/download/v4.37.1/$archive" -o "$archive"
+        echo "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  $archive" | sha256sum --check -
+        tar --zstd -xf "$archive"
+        echo "$RUNNER_TEMP/lean-4.37.1-linux/bin" >> "$GITHUB_PATH"

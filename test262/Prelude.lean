@@ -2,6 +2,9 @@ import Test262Positive
 import TestNegativeControls
 import TestNegativeStrict
 import TestNegativeTargetsStrict
+import TestNegativeNames
+import TestNegativeNumerics
+import Test262Methods
 import Lean.Elab.Term
 
 set_option Elab.async false
@@ -16,6 +19,14 @@ elab "snapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Lex.lexAll body | throwError "unsupported token"
   let some ss := Positive.parse ts | throwError "unsupported statement"
+  return Lean.toExpr (ts, ss)
+
+-- This proposal crosses the same independent kernel checks as the
+-- ordinary positive assertion fragment.
+elab "propertySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Source.lexAll body | throwError "unsupported token"
+  let some ss := Properties.parse ts | throwError "unsupported descriptor assertion"
   return Lean.toExpr (ts, ss)
 
 def echo (source : String) : IO Unit :=

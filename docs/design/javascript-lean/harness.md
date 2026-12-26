@@ -91,13 +91,17 @@ jq -e '.errors[0].code == "input-mismatch" and .claims == []' "$copy/rejected.js
 
 仕様の全域性は、前提を宣言型の全入力で、事後条件を前提の成り立つ引数と全完了結果で検査すること。`if` は選択した枝だけを評価する。例の `quotient` は非ゼロ入力だけが対象になる。
 
-## 観測仕様と今後の Test262 対応
+## 観測仕様と Test262 対応
+
+`./scripts/test262.sh` が [Test262 専用のハーネス](../../../test262/README.md) を実行する。固定した公式ツリー全体を分母とし、原文全体の必要な変種がすべて Lean の検査を通ったファイルを [進捗グラフ](../../test262/coverage.md) に数える。生成候補、局所的な操作比較、手書きテストは別集計とする。
 
 - BigInt は桁落ちしない十進文字列、Number は `NaN`、±0、±∞ を分けたタグか binary64 のビット列、文字列は孤立サロゲートを保持できる UTF-16 単位列とする。オブジェクトは参照 ID と別名関係、効果は時系列、例外は発生段階と種類を記録する。
 - 生成器・シード・入力・順序を保存する。同じ差が再現することを確認し、入力と構文を最小化して回帰例に加える。複数エンジンの多数決で証明を変更しない。
 - Test262 は[固定したコミットの実行規約](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/INTERPRETING.md)を基準とする。メタデータから対象のスクリプト・モジュール、strict / non-strict の変種を展開し、`raw`、`onlyStrict`、`noStrict`、`module`、`includes`、`async`、言語機能を処理する。`_FIXTURE` は独立テストにしない。テストごとに Realm を隔離し、負例は `parse`、`resolution`、`runtime` の段階と例外の種類を両方照合する。
-- 必要なハーネス、ホスト機能、モードが未実装なら、その変種を `unsupported` に残す。部分式の抜粋は独自ケースとする。M0 と M1 は公式 Test262 の合格数を主張しない。
+- 必要なハーネス、ホスト機能、モードが未実装なら、ファイルを `pending` に残す。部分式の抜粋は独自ケースとする。M0 と M1 は公式 Test262 の合格数を主張しない。
 
-## 今後の TypeScript との接続
+## TypeScript との接続
+
+[tsc-rs の連携部分](https://github.com/kazhiramatsu/tsc-rs/tree/d90b8b41b5d722b1a6dc27e7a18edabb2723dc3a/proofs/interop) で `--typed` を指定すると、単項の `bigint` 関数に限定して TypeScript 原文と出力 JavaScript を Lean で照合できる。両方で値、例外、ヘルパー呼び出しの履歴が一致することを示し、宣言ごとの仕様または反例を原文に結び付ける。以下は対象を広げる際の方針である。
 
 アダプターは `{sourceTS, emittedJS, options, compilerRevision, exports, suggestedDomains}` を一組で渡す。JS と契約はそれぞれ明示的に束縛し、型由来の条件をレポートに表示する。例えば `x: bigint` は `typeof x === "bigint"` を前提に加える候補になる。型アサーション、宣言ファイル、型消去、オーバーロードだけでは実行時の値域を確定させない。JS で復元した全関数と TS 側の対応を検査できないときは、証明の範囲を JS に限定する。

@@ -20,6 +20,12 @@
       "proved": 393,
       "provedVariants": 741,
       "digest": "c62008c25b3f2fda4a62bfde55c4f8f2b565557d8e08747f6bd1d56b844e2dea"
+    },
+    {
+      "label": "Methods and early errors",
+      "proved": 1544,
+      "provedVariants": 2998,
+      "digest": "f842d72c10520d3bb1100747d4ff780289a891a740a7397d9dd51c5947c1faeb"
     }
   ]
 }

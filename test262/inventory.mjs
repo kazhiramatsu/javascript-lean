@@ -111,7 +111,7 @@ export function inventory(dir = checkout()) {
     for (const helper of row.harness) assert.ok(harness.has(helper), path + " needs " + helper);
     files.set(path, { ...row, sha256: digest });
   });
-  return { helpers, fixtures: entries - files.size, files, harness, read(row) {
+  return { dir, helpers, fixtures: entries - files.size, files, harness, read(row) {
     const buf = readFileSync(join(dir, row.path));
     assert.equal(sha256(buf), row.sha256, "changed file " + row.path);
     return buf.toString("utf8");

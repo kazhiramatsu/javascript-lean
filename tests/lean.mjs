@@ -31,8 +31,12 @@ export function check({ modules, tests = [], checks = [] }, observe) {
         stdio: ["pipe", "pipe", "inherit"],
       });
     } catch (error) {
-      if (error.stdout) console.error(error.stdout.slice(-4000));
-      throw error;
+      if (error.stdout) {
+        const diagnostics = error.stdout.split("\n").filter(line => !line.startsWith("source "));
+        console.error(diagnostics.filter(line => /error:|warning:/.test(line)).slice(0, 10).join("\n")
+          || diagnostics.join("\n").slice(-2000));
+      }
+      throw new Error("Lean failed in " + name + " (" + (error.signal ?? error.code ?? error.status) + ")");
     } finally {
       timings[name] = Math.round(performance.now() - start);
     }

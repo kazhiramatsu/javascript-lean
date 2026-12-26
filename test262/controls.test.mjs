@@ -4,7 +4,7 @@ import { metadata, modes, pin, sha256 } from "./inventory.mjs";
 import { coverage, history, queue } from "./coverage.mjs";
 import { observe, receipts, route } from "./check.mjs";
 import { graph } from "./graph.mjs";
-import { explorer } from "./publish.mjs";
+import { explorer, sourcePages } from "./publish.mjs";
 
 const path = "test/language/expressions/a.js";
 function file(body = "assert(true);", yaml = "") {
@@ -54,6 +54,21 @@ test("unmodeled metadata cannot enter a proof", () => {
   assert.throws(() => route(file("", syntax.replace("parse", "runtime")).row, "parse"));
 });
 
+test("only the declared profile can use its exact ordered helper list", () => {
+  const prop = file("", "includes: [propertyHelper.js]").row;
+  route(prop, "properties");
+  for (const profile of ["names", "numerics"]) {
+    route(file("", syntax).row, profile);
+    assert.throws(() => route(prop, profile));
+    assert.throws(() => route(file("", syntax + "\rincludes: [propertyHelper.js]").row, profile));
+  }
+  for (const modified of [row, { ...prop, harness: prop.harness.toReversed() },
+    { ...prop, includes: ["compareArray.js"] }, { ...prop, modes: ["module"] },
+    file("", "includes: [propertyHelper.js, compareArray.js]").row]) {
+    assert.throws(() => route(modified, "properties"));
+  }
+});
+
 test("each realm is fresh and a runtime SyntaxError cannot count as a parse error", () => {
   const helper = new Map([["assert.js", ""], ["sta.js", ""]]);
   assert.equal(observe(file("if ('seen' in globalThis) throw 0; globalThis.seen = 1;"), helper), 2);
@@ -96,6 +111,19 @@ test("milestones are reproducible and a new pin cannot change the denominator in
   assert.throws(() => history({ ...current, files: 2 }, summary));
   assert.match(graph(summary, current), /1 \/ 1/);
   assert.match(graph(summary, current), /100\.0000%/);
+});
+
+test("source lists partition the exact proof set into bounded pages", () => {
+  const rows = Array.from({ length: 402 }, (_, i) => ({
+    ...row, status: "proved", reason: i ? "positive" : "names", path: "test/a(x)/" + i + ".js",
+  }));
+  const summary = { revision: pin.revision, totals: { proved: 402, provedVariants: 804 } };
+  const pages = sourcePages(summary, rows);
+  assert.deepEqual(pages.map(p => p.count), [1, 400, 1]);
+  assert.equal(new Set(pages.map(p => p.file)).size, 3);
+  assert.match(pages[0].body, /a%28x%29\/0\.js/);
+  assert.throws(() => sourcePages(summary, rows.slice(1)));
+  assert.throws(() => sourcePages(summary, [{ ...rows[0], reason: "../unsafe" }, ...rows.slice(1)]));
 });
 
 test("file metadata cannot inject HTML into the offline report", () => {

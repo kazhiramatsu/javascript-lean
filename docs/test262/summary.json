@@ -1,14 +1,14 @@
 {
   "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
-  "digest": "c62008c25b3f2fda4a62bfde55c4f8f2b565557d8e08747f6bd1d56b844e2dea",
+  "digest": "f842d72c10520d3bb1100747d4ff780289a891a740a7397d9dd51c5947c1faeb",
   "fixtures": 314,
   "helpers": 44,
   "totals": {
     "files": 54112,
-    "proved": 393,
-    "remaining": 53719,
+    "proved": 1544,
+    "remaining": 52568,
     "variants": 103972,
-    "provedVariants": 741
+    "provedVariants": 2998
   },
   "sections": {
     "annexB": {
@@ -20,10 +20,10 @@
     },
     "built-ins": {
       "files": 24008,
-      "proved": 29,
-      "remaining": 23979,
+      "proved": 813,
+      "remaining": 23195,
       "variants": 47703,
-      "provedVariants": 58
+      "provedVariants": 1626
     },
     "harness": {
       "files": 119,
@@ -34,17 +34,17 @@
     },
     "intl402": {
       "files": 3436,
-      "proved": 0,
-      "remaining": 3436,
+      "proved": 7,
+      "remaining": 3429,
       "variants": 6872,
-      "provedVariants": 0
+      "provedVariants": 14
     },
     "language": {
       "files": 23988,
-      "proved": 360,
-      "remaining": 23628,
+      "proved": 720,
+      "remaining": 23268,
       "variants": 45017,
-      "provedVariants": 675
+      "provedVariants": 1350
     },
     "staging": {
       "files": 1487,
@@ -57,10 +57,10 @@
   "phases": {
     "positive": {
       "files": 49225,
-      "proved": 34,
-      "remaining": 49191,
+      "proved": 825,
+      "remaining": 48400,
       "variants": 94907,
-      "provedVariants": 68
+      "provedVariants": 1650
     },
     "runtime": {
       "files": 40,
@@ -71,10 +71,10 @@
     },
     "parse": {
       "files": 4813,
-      "proved": 359,
-      "remaining": 4454,
+      "proved": 719,
+      "remaining": 4094,
       "variants": 8965,
-      "provedVariants": 673
+      "provedVariants": 1348
     },
     "resolution": {
       "files": 34,
@@ -87,11 +87,11 @@
   "modes": {
     "sloppy": {
       "required": 52552,
-      "proved": 348
+      "proved": 1454
     },
     "strict": {
       "required": 50543,
-      "proved": 393
+      "proved": 1544
     },
     "raw": {
       "required": 30,
@@ -104,9 +104,9 @@
   },
   "pending": {
     "Synchronous script": 30450,
-    "Additional harness": 12596,
+    "Additional harness": 11805,
     "Runtime exception": 40,
-    "Syntax or early error": 4454,
+    "Syntax or early error": 4094,
     "Async completion": 5531,
     "Module": 599,
     "Agent blocking policy": 9,
