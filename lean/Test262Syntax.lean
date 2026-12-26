@@ -1,4 +1,6 @@
 import Test262Source
+import Test262Lex
+import Test262Decimal
 
 /-! A small closed Script grammar for unmodified Test262 input. No declarations
 or writes, no user callbacks, no dynamic property lookup and no ASI. Defaults
@@ -14,6 +16,7 @@ inductive Predicate where
 
 inductive Expr where
   | literal (x : Literal)
+  | binary64 (x : Number)
   | number (method : Predicate) (x : Expr)
   | objectIs (x y : Expr)
   | boolean (x : Expr)
@@ -28,7 +31,9 @@ structure Statement where
   message : Option Text
   deriving Lean.ToExpr
 
-private abbrev Input := List Values.Source.Kind
+deriving instance DecidableEq for Literal, Predicate, Expr, Statement
+
+private abbrev Input := List Lex.Kind
 private abbrev Parser := Input → Option (Expr × Input)
 
 private def signed (neg : Bool) : Parser
@@ -36,12 +41,22 @@ private def signed (neg : Bool) : Parser
     -- Stay below the implementation latitude of RoundMVResult.
     guard (n < 10^20)
     return (.literal (.number neg n), tail)
+  | .fraction c e :: tail => do
+    let x ← Decimal.ofParts neg c e
+    return (.binary64 x, tail)
   | .bigint n :: tail => do
     guard neg
     return (.literal (.big (-n)), tail)
   | .word "NaN" :: tail => some (.literal .nan, tail)
   | .word "Infinity" :: tail => some (.literal (.infinity neg), tail)
   | _ => none
+
+theorem fraction_iff (neg : Bool) (c : Nat) (e : Int) (x : Number) (ts : List Lex.Kind) :
+    signed neg (.fraction c e :: ts) = some (.binary64 x, ts) ↔
+    c < 10^20 ∧ e.natAbs ≤ 4096 ∧
+      Decimal.Rounded neg (Decimal.parts c e).1 (Decimal.parts c e).2 x := by
+  rw [← Decimal.ofParts_iff, signed]
+  cases Decimal.ofParts neg c e <;> simp
 
 private def predicate : String → Option Predicate
   | "isNaN" => some .isNaN
@@ -78,6 +93,8 @@ private def expression : Nat → Parser
       some (.literal (.infinity false), tail)
     | .word "Number" :: .dot :: .word "NEGATIVE_INFINITY" :: tail =>
       some (.literal (.infinity true), tail)
+    | .word "Number" :: .dot :: .word "MAX_VALUE" :: tail =>
+      some (.binary64 Decimal.maxValue, tail)
     | .word "Number" :: .dot :: .word "NaN" :: tail => some (.literal .nan, tail)
     | .word "Number" :: .dot :: .word name :: .lp :: rest => do
       let f ← predicate name
@@ -124,8 +141,8 @@ private def statements : Nat → Input → Option (List Statement)
     let (s, rest) ← statement ts
     return s :: (← statements n rest)
 
-def parse (ts : Values.Source.Tokens) : Option (List Statement) := do
+def parse (ts : Lex.Tokens) : Option (List Statement) := do
   guard (!ts.isEmpty)
-  statements ts.length (ts.map Values.Source.Token.kind)
+  statements ts.length (ts.map Lex.Token.kind)
 
 end JsProof.Test262.Positive

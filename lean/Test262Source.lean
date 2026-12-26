@@ -35,14 +35,24 @@ def headerOK (header : String) : Bool := trivia .gap (bytes header)
 
 -- Binding is to the *effective* source, including the exact strict prologue.
 -- Every token after the comments is consumed by the selected proof profile.
-def Lexed (strict : Bool) (effective : String) (ts : Values.Source.Tokens) : Prop :=
+def LexedWith {α : Type} (lexer : String → Result α) (strict : Bool)
+    (effective : String) (ts : α) : Prop :=
   ∃ header body, effective = script strict (header ++ body) ∧
-    headerOK header = true ∧ Values.Source.lexAll body = .ok ts
+    headerOK header = true ∧ lexer body = .ok ts
+
+theorem lexedWith {α : Type} (lexer : String → Result α)
+    {src header body : String} {ts : α}
+    (bind : src = header ++ body) (comment : headerOK header = true)
+    (tokenized : lexer body = .ok ts) (strict : Bool) :
+    LexedWith lexer strict (script strict src) ts :=
+  ⟨header, body, congrArg (script strict) bind, comment, tokenized⟩
+
+abbrev Lexed := LexedWith Values.Source.lexAll
 
 theorem lexed {src header body : String} {ts : Values.Source.Tokens}
     (bind : src = header ++ body) (comment : headerOK header = true)
     (tokenized : Values.Source.lexAll body = .ok ts) (strict : Bool) :
     Lexed strict (script strict src) ts :=
-  ⟨header, body, congrArg (script strict) bind, comment, tokenized⟩
+  lexedWith Values.Source.lexAll bind comment tokenized strict
 
 end JsProof.Test262

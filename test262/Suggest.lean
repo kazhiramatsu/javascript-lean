@@ -7,7 +7,7 @@ open JsProof.Test262 JsProof.Values
 
 def candidate (header body : String) : Bool := Id.run do
   if !headerOK header then return false
-  let .ok ts := Source.lexAll body | return false
+  let .ok ts := Lex.lexAll body | return false
   let some ss := Positive.parse ts | return false
   return !ss.isEmpty && ss.all Positive.Statement.check
 

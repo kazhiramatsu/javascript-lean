@@ -8,7 +8,7 @@ set_option maxHeartbeats 6000000
 namespace JsProof.Test262
 
 private def accepts (s : String) : Bool := Id.run do
-  let .ok ts := Values.Source.lexAll s | return false
+  let .ok ts := Lex.lexAll s | return false
   let some ss := Positive.parse ts | return false
   return !ss.isEmpty && ss.all Positive.Statement.check
 
@@ -18,6 +18,10 @@ example : accepts "assert.sameValue(NaN, NaN);" = true := by rfl
 example : accepts "assert.sameValue(Number.isInteger(-0), true);" = true := by rfl
 example : accepts "assert.sameValue(Number.isNaN(NaN), false);" = false := by rfl
 example : accepts "assert.sameValue(+0, -0);" = false := by rfl
+example : accepts "assert.sameValue(Object.is(-0e0, -0), true);" = true := by decide +kernel
+example : accepts "assert.sameValue(Number.isInteger(6.75), false);" = true := by rfl
+example : accepts "assert.sameValue(1.125e2, 112.5);" = true := by rfl
+example : accepts "assert.sameValue(1e5000, Infinity);" = false := by rfl
 example : accepts "assert(1);" = false := by rfl
 example : accepts "assert(true); assert(false);" = false := by rfl
 example : accepts "assert(true); f();" = false := by rfl
@@ -56,6 +60,8 @@ end JsProof.Test262
 #print axioms JsProof.Test262.Harness.different
 #print axioms JsProof.Test262.Harness.same_iff
 #print axioms JsProof.Test262.Harness.accepts_iff
+#print axioms JsProof.Test262.lexedWith
+#print axioms JsProof.Test262.Positive.fraction_iff
 #print axioms JsProof.Test262.Positive.parse
 #print axioms JsProof.Test262.Positive.Predicate.exact
 #print axioms JsProof.Test262.Positive.Expr.evaluates

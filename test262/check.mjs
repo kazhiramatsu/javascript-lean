@@ -7,24 +7,34 @@ import { axiomList, check } from "../tests/lean.mjs";
 const modules = [
   "Syntax", "TextValue", "ValueLogic", "ValueInput", "ValueSource",
   "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain",
+  "Test262DecimalGrid", "Test262DecimalRound", "Test262Decimal", "Test262Lex", "Test262LexFacts",
   "Test262Source", "Test262Syntax", "Test262Assert", "Test262Number", "Test262Positive",
-  "TestNegativeGrammar", "TestNegativeLex", "TestNegative", "TestNegativeControls",
+  "TestNegativeGrammar", "TestNegativeLex", "TestNegative", "TestNegativeControls", "TestNegativeStrict",
+  "TestNegativeTargetsLex", "TestNegativeTargetsGrammar", "TestNegativeTargetsRead",
+  "TestNegativeTargets", "TestNegativeTargetsStrict",
 ];
-const checks = ["Test262Tests", "Test262NumberTests"];
+const checks = ["Test262Tests", "Test262NumberTests", "TestNegativeTests", "TestNegativeTargetsTests",
+  "Test262DecimalTests", "Test262LexTests"];
+const profiles = {
+  positive: { phase: "positive" },
+  parse: { phase: "parse", namespace: "Negative" },
+  assignment: { phase: "parse", namespace: "Negative.Targets" },
+};
 
 export function route(row, profile) {
   assert.ok(row, "target missing from the pinned inventory");
-  assert.equal(row.phase, profile, row.path);
+  assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
+  assert.equal(row.phase, profiles[profile].phase, row.path);
   assert.ok(row.flags.every(f => ["onlyStrict", "noStrict", "generated"].includes(f)), row.path);
   assert.deepEqual(row.harness, ["assert.js", "sta.js"], row.path);
   assert.deepEqual(row.includes, [], row.path);
   assert.ok(row.modes.every(m => m === "strict" || m === "sloppy"), row.path);
-  assert.equal(row.type, profile === "parse" ? "SyntaxError" : null, row.path);
+  assert.equal(row.type, row.phase === "parse" ? "SyntaxError" : null, row.path);
 }
 
 function inputs(inventory, targets) {
   const cases = [], visited = new Set();
-  assert.deepEqual(Object.keys(targets).sort(), ["parse", "positive"]);
+  assert.deepEqual(Object.keys(targets).sort(), Object.keys(profiles).sort());
   for (const [profile, paths] of Object.entries(targets)) {
     assert.deepEqual(paths, paths.toSorted(), "sort " + profile + " targets");
     for (const path of paths) {
@@ -63,7 +73,15 @@ function batch({ dir, lean, src }, cases, offset) {
       const code = src("test262/Negative.lean").split("\n").filter(line =>
         !["sloppy", "strict"].some(m => !row.modes.includes(m) &&
           (line.startsWith("theorem " + m + " ") || line === "#print axioms Case0." + m)));
-      statements.push(code.join("\n").replaceAll("Case0", id));
+      // A proven violation in the unmodified Script also witnesses a
+      // violation after insertion of the strict directive. Strict-only
+      // cases still require an independent check of the effective text.
+      let template = code.join("\n");
+      if (row.modes.length === 2) {
+        template = template.replace("true raw := Negative.rejects_sound (by rfl)", "true raw := sloppy.strict");
+      }
+      statements.push(template.replaceAll("Case0", id)
+        .replaceAll("Negative.", profiles[profile].namespace + "."));
       audits.push(row.modes.map(m => id + "." + m));
     }
   }

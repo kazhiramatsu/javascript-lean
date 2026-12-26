@@ -1,5 +1,7 @@
 import Test262Positive
 import TestNegativeControls
+import TestNegativeStrict
+import TestNegativeTargetsStrict
 import Lean.Elab.Term
 
 set_option Elab.async false
@@ -12,7 +14,7 @@ open JsProof.Test262 JsProof.Values
 -- Proposal only. A separate kernel equality is required for each stage.
 elab "snapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
-  let .ok ts := Source.lexAll body | throwError "unsupported token"
+  let .ok ts := Lex.lexAll body | throwError "unsupported token"
   let some ss := Positive.parse ts | throwError "unsupported statement"
   return Lean.toExpr (ts, ss)
 

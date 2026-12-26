@@ -11,12 +11,12 @@ jq -e '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 53 and .summary.totals.provedVariants >= 100
+  and .summary.totals.proved >= 393 and .summary.totals.provedVariants >= 741
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
   and ([.proofs[].path] | unique | length) == (.proofs | length)
-  and (.audit | length) >= 55
+  and (.audit | length) >= 156
   and all(.audit[], .proofs[].audit[]; . == [] or . == ["propext"])
   and all(.proofs[]; (.audit | length) >= 1)
   and all(.timingsMs[]; . >= 0)

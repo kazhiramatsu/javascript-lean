@@ -42,6 +42,9 @@ test("bare CR frontmatter and harness order leave the source intact", () => {
 test("unmodeled metadata cannot enter a proof", () => {
   route(row, "positive");
   route(file("", syntax).row, "parse");
+  route(file("", syntax).row, "assignment");
+  assert.throws(() => route(row, "assignment"));
+  assert.throws(() => route(row, "unrecognized"));
   for (const key of ["flags: [module]", "flags: [async]", "flags: [raw]",
     "includes: [propertyHelper.js]", "flags: [CanBlockIsFalse]"]) {
     assert.throws(() => route(file("", key).row, "positive"));

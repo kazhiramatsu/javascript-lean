@@ -14,6 +14,12 @@
       "proved": 53,
       "provedVariants": 100,
       "digest": "db901fd7ad43d3a6b639340f8bd7b053b0a391387e10469b79278410649c0f10"
+    },
+    {
+      "label": "Assignment targets and decimals",
+      "proved": 393,
+      "provedVariants": 741,
+      "digest": "c62008c25b3f2fda4a62bfde55c4f8f2b565557d8e08747f6bd1d56b844e2dea"
     }
   ]
 }

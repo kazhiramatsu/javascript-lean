@@ -32,6 +32,7 @@ theorem Predicate.exact (p : Predicate) (x : Datum) : p.apply x = true ↔ p.spe
 
 inductive Evaluates : Expr → Datum → Prop
   | literal (x) : Evaluates (.literal x) x.value
+  | binary64 (x) : Evaluates (.binary64 x) (.number x)
   | predicate {e v p b} : Evaluates e v → (b = true ↔ Predicate.spec p v) →
       Evaluates (.number p e) (.flag b)
   | objectIs {e f x y b} : Evaluates e x → Evaluates f y → (b = true ↔ x = y) →
@@ -42,6 +43,7 @@ inductive Evaluates : Expr → Datum → Prop
 
 def Expr.eval : Expr → Datum
   | .literal x => x.value
+  | .binary64 x => .number x
   | .number p e => .flag (p.apply e.eval)
   | .objectIs e f => .flag (decide (e.eval = f.eval))
   | .boolean e => .flag e.eval.truth
@@ -51,6 +53,7 @@ def Expr.eval : Expr → Datum
 theorem Expr.evaluates (e : Expr) : Evaluates e e.eval := by
   induction e with
   | literal x => exact .literal x
+  | binary64 x => exact .binary64 x
   | number p e ih => exact .predicate ih (p.exact _)
   | objectIs e f ie jf => exact .objectIs ie jf decide_eq_true_iff
   | boolean _ ih => exact .boolean ih
@@ -59,7 +62,7 @@ theorem Expr.evaluates (e : Expr) : Evaluates e e.eval := by
 
 theorem Evaluates.unique {e v} (h : Evaluates e v) : e.eval = v := by
   induction h with
-  | literal => rfl
+  | literal | binary64 => rfl
   | predicate _ h ih =>
     rw [Expr.eval, ih]
     exact congrArg Datum.flag (Bool.eq_iff_iff.mpr ((Predicate.exact _ _).trans h.symm))
@@ -96,13 +99,13 @@ theorem completes_iff (ss : List Statement) :
     exact ⟨fun ⟨a,b⟩ => .step a b, fun h => by cases h; exact ⟨by assumption,by assumption⟩⟩
 
 def Pass (strict : Bool) (effective : String) : Prop :=
-  ∃ ts ss, Lexed strict effective ts ∧ parse ts = some ss ∧ ss ≠ [] ∧ Completes ss
+  ∃ ts ss, LexedWith Lex.lexAll strict effective ts ∧ parse ts = some ss ∧ ss ≠ [] ∧ Completes ss
 
-theorem pass {src header body : String} {ts : Values.Source.Tokens} {ss : List Statement}
+theorem pass {src header body : String} {ts : Lex.Tokens} {ss : List Statement}
     (bind : src = header ++ body) (comment : headerOK header = true)
-    (tokens : Values.Source.lexAll body = .ok ts) (parsed : parse ts = some ss)
+    (tokens : Lex.lexAll body = .ok ts) (parsed : parse ts = some ss)
     (nonempty : ss ≠ []) (ok : ss.all Statement.check = true) (strict : Bool) :
     Pass strict (script strict src) :=
-  ⟨ts,ss,lexed bind comment tokens strict,parsed,nonempty,(completes_iff ss).mp ok⟩
+  ⟨ts,ss,lexedWith Lex.lexAll bind comment tokens strict,parsed,nonempty,(completes_iff ss).mp ok⟩
 
 end JsProof.Test262.Positive
