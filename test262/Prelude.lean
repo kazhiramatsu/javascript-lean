@@ -95,9 +95,11 @@ elab "asyncSnapshot%" filename:str : term => do
 
 elab "assignArraySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
+  let some stripped := Assignments.stripComments body | throwError "invalid comment"
+  let some rewritten := Arrow.prepare stripped | throwError "invalid arrow"
   let .ok ts := ArrayAssignments.lexAll body | throwError "unsupported token"
   let some ss := ArrayAssignments.parse ts | throwError "unsupported assignment program"
-  return Lean.toExpr (ts, ss)
+  return Lean.toExpr (stripped, rewritten, ts, ss)
 
 elab "assignProxySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString

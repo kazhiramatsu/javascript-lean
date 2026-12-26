@@ -32,7 +32,7 @@ private def erase : Nat → Trivia → List Char → List Char → Option String
       erase n .code rest ((cs.take (cs.length - rest.length)).reverse ++ c :: acc)
     else erase n .code cs (c :: acc)
 
-private def sameLine : Source.Tokens → Bool
+def sameLine : Source.Tokens → Bool
   | [] => true
   | ⟨.word "throw",_,_⟩ :: ⟨_,_,true⟩ :: _ => false
   | _ :: ts => sameLine ts
@@ -44,6 +44,34 @@ def lexAll (body : String) : Result Source.Tokens := do
   let ts ← Arrow.lexAll cleaned
   if !sameLine ts then reject "syntax" "line break after throw"
   return ts
+
+-- Expose the existing scans separately so large source files need only
+-- one scan per kernel reduction. All three scans consume exactly
+-- the output of the preceding pass.
+def stripComments (body : String) : Option String :=
+  let cs := bytes body
+  erase cs.length .code cs []
+
+theorem lex_stages {body stripped rewritten : String} {ts : Source.Tokens}
+    (ascii : (bytes body).all (fun c => c.toNat < 128) = true)
+    (clean : stripComments body = some stripped)
+    (rewrite : Arrow.prepare stripped = some rewritten)
+    (scan : Source.lexAll rewritten = .ok ts)
+    (arrows : ts.all Arrow.adjacent = true)
+    (throws : sameLine ts = true) : lexAll body = .ok ts := by
+  have arrow : Arrow.lexAll stripped = .ok ts := by
+    unfold Arrow.lexAll
+    rw [rewrite]
+    simp only [scan, arrows, ite_true]
+  unfold lexAll
+  change (if !((bytes body).all (fun c => c.toNat < 128)) then _ else _) = _
+  rw [ascii]
+  unfold stripComments at clean
+  rw [clean]
+  change (Arrow.lexAll stripped >>= _) = _
+  rw [arrow]
+  simp only [bind, Except.bind, throws]
+  rfl
 
 inductive Atom where
   | constant (v : Datum)

@@ -41,7 +41,7 @@ inductive Statement where
 
 -- The assignment lexer replaces '=' by '>' while preserving byte offsets.
 -- Distinct comparisons must use all three contiguous characters of !==.
-private def boundaries : Source.Tokens → Bool
+def boundaries : Source.Tokens → Bool
   | [] => true
   | ⟨.word "return",_,_⟩ :: ⟨_,_,true⟩ :: _ => false
   | ⟨.bang,i,_⟩ :: ⟨.gt,j,_⟩ :: ⟨.gt,k,_⟩ :: ts =>
@@ -53,6 +53,14 @@ def lexAll (body : String) : Result Source.Tokens := do
   let ts ← Assignments.lexAll body
   if !boundaries ts then reject "syntax" "invalid return or strict inequality"
   return ts
+
+theorem lex_stages {body : String} {ts : Source.Tokens}
+    (scan : Assignments.lexAll body = .ok ts)
+    (lines : boundaries ts = true) : lexAll body = .ok ts := by
+  unfold lexAll
+  rw [scan]
+  simp only [bind, Except.bind, lines]
+  rfl
 
 namespace Parser
 open Assignments.Parser
