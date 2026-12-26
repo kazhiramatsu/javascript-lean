@@ -1,0 +1,16 @@
+/target/
+/.work/
+/artifacts/
+*.olean
+*.olean.*
+*.ilean
+/report.json
+/m0.json
+/observations.json
+/verify.json
+/replay.json
+/suite.json
+/proof/
+
+/javascript-lean-starter.zip
+.DS_Store

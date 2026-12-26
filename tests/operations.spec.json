@@ -1,0 +1,19 @@
+{
+  "schema": "js-lean.contract/1",
+  "module": "operations.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {"name":"id", "args":{"x":"bigint"}, "pre":true, "post":{"return":"$x"}},
+    {"name":"fixed", "args":{}, "pre":true, "post":{"return":"2n"}},
+    {"name":"pick", "args":{"b":"bigint","a":"bigint"}, "pre":true, "post":{"return":"$a"}},
+    {"name":"choose", "args":{"x":"bigint"}, "pre":true,
+     "post":{"return":["if",["ne","$x","0n"],"$x","2n"]}},
+    {"name":"orElse", "args":{"x":"bigint"}, "pre":true,
+     "post":{"return":["if",["ne","$x","0n"],"$x","2n"]}},
+    {"name":"arithmetic", "args":{"x":"bigint"}, "pre":true, "post":{"return":"$x"}},
+    {"name":"lastThrows", "args":{"x":"bigint"}, "pre":["ne","$x","0n"], "post":{"return":"$x"}},
+    {"name":"firstThrows", "args":{"x":"bigint"}, "pre":["ne","$x","0n"],
+     "post":{"return":["truncDiv","1n","$x"]}},
+    {"name":"both", "args":{"x":"bigint"}, "pre":true, "post":{"return":"$x"}}
+  ]
+}

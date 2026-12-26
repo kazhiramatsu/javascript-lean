@@ -1,0 +1,14 @@
+{
+  "schema": "js-lean.suite/1",
+  "id": "pure-bigint-v1.1",
+  "cases": [
+    {
+      "path": "guarded.case.json",
+      "declarations": [
+        { "name": "quotient", "offset": 0, "exported": false },
+        { "name": "guarded", "offset": 44, "exported": true },
+        { "name": "eager", "offset": 103, "exported": true }
+      ]
+    }
+  ]
+}
