@@ -1,3 +1,4 @@
+import Test262Reflexivity
 import Test262Positive
 import TestNegativeControls
 import TestNegativeStrict
@@ -5,6 +6,8 @@ import TestNegativeTargetsStrict
 import TestNegativeNames
 import TestNegativeNumerics
 import Test262Methods
+import Test262Constructors
+import TestNegativeStrings
 import Lean.Elab.Term
 
 set_option Elab.async false
@@ -27,6 +30,12 @@ elab "propertySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Source.lexAll body | throwError "unsupported token"
   let some ss := Properties.parse ts | throwError "unsupported descriptor assertion"
+  return Lean.toExpr (ts, ss)
+
+elab "constructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Arrow.lexAll body | throwError "unsupported token"
+  let some ss := Constructors.parse ts | throwError "unsupported constructor assertion"
   return Lean.toExpr (ts, ss)
 
 def echo (source : String) : IO Unit :=

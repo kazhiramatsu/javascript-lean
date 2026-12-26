@@ -57,7 +57,11 @@ test("unmodeled metadata cannot enter a proof", () => {
 test("only the declared profile can use its exact ordered helper list", () => {
   const prop = file("", "includes: [propertyHelper.js]").row;
   route(prop, "properties");
-  for (const profile of ["names", "numerics"]) {
+  const ctor = file("", "includes: [isConstructor.js]").row;
+  route(ctor, "constructors");
+  assert.throws(() => route(ctor, "properties"));
+  assert.throws(() => route(prop, "constructors"));
+  for (const profile of ["names", "numerics", "strings"]) {
     route(file("", syntax).row, profile);
     assert.throws(() => route(prop, profile));
     assert.throws(() => route(file("", syntax + "\rincludes: [propertyHelper.js]").row, profile));

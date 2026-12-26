@@ -1,4 +1,4 @@
-# assignment · 1–336 of 336
+# assignment · 1–340 of 340
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
@@ -340,3 +340,7 @@
 | [<code>language/expressions/prefix-increment/arguments.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/prefix-increment/arguments.js) | Syntax or early error | strict |
 | [<code>language/expressions/prefix-increment/eval.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/prefix-increment/eval.js) | Syntax or early error | strict |
 | [<code>language/expressions/prefix-increment/this.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/prefix-increment/this.js) | Syntax or early error | sloppy, strict |
+| [<code>language/expressions/this/S11.1.1_A1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/this/S11.1.1_A1.js) | Syntax or early error | sloppy, strict |
+| [<code>language/types/boolean/S8.3_A2.1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/types/boolean/S8.3_A2.1.js) | Syntax or early error | sloppy, strict |
+| [<code>language/types/boolean/S8.3_A2.2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/types/boolean/S8.3_A2.2.js) | Syntax or early error | sloppy, strict |
+| [<code>language/types/reference/S8.7.2_A1_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/types/reference/S8.7.2_A1_T2.js) | Syntax or early error | sloppy, strict |

@@ -1,4 +1,4 @@
-# names · 1–265 of 265
+# names · 1–273 of 273
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
@@ -269,3 +269,11 @@
 | [<code>language/reserved-words/label-ident-null.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/reserved-words/label-ident-null.js) | Syntax or early error | sloppy, strict |
 | [<code>language/reserved-words/label-ident-true-escaped.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/reserved-words/label-ident-true-escaped.js) | Syntax or early error | sloppy, strict |
 | [<code>language/reserved-words/label-ident-true.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/reserved-words/label-ident-true.js) | Syntax or early error | sloppy, strict |
+| [<code>language/statements/variable/12.2.1-4gs.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/variable/12.2.1-4gs.js) | Syntax or early error | strict |
+| [<code>language/statements/variable/arguments-strict-single-init.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/variable/arguments-strict-single-init.js) | Syntax or early error | strict |
+| [<code>language/statements/variable/arguments-strict-single.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/variable/arguments-strict-single.js) | Syntax or early error | strict |
+| [<code>language/statements/variable/eval-strict-single-init.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/variable/eval-strict-single-init.js) | Syntax or early error | strict |
+| [<code>language/statements/variable/eval-strict-single.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/variable/eval-strict-single.js) | Syntax or early error | strict |
+| [<code>language/statements/variable/id-arguments-strict.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/variable/id-arguments-strict.js) | Syntax or early error | strict |
+| [<code>language/statements/variable/id-eval-strict.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/variable/id-eval-strict.js) | Syntax or early error | strict |
+| [<code>language/types/null/S8.2_A2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/types/null/S8.2_A2.js) | Syntax or early error | sloppy, strict |

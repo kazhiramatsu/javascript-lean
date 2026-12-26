@@ -26,6 +26,12 @@
       "proved": 1544,
       "provedVariants": 2998,
       "digest": "f842d72c10520d3bb1100747d4ff780289a891a740a7397d9dd51c5947c1faeb"
+    },
+    {
+      "label": "Constructors and string escapes",
+      "proved": 1925,
+      "provedVariants": 3738,
+      "digest": "c9fba0bd4c6fcaab8bf67a55114dd7e49af15d127348c5c7102721fe272b0801"
     }
   ]
 }

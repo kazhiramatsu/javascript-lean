@@ -5,11 +5,11 @@ def header := include_str "Case0.header"
 def body := include_str "Case0.body"
 def proposal : Lex.Tokens × List Positive.Statement := snapshot% "Case0.body"
 
-theorem bind : raw = header ++ body := by rfl
-theorem comment : headerOK header = true := by rfl
-theorem lex : Lex.lexAll body = .ok proposal.1 := by rfl
-theorem parse : Positive.parse proposal.1 = some proposal.2 := by decide +kernel
-theorem evaluated : proposal.2.all Positive.Statement.check = true := by rfl
+theorem bind : raw = header ++ body := by kernel_rfl
+theorem comment : headerOK header = true := by kernel_rfl
+theorem lex : Lex.lexAll body = .ok proposal.1 := by kernel_rfl
+theorem parse : Positive.parse proposal.1 = some proposal.2 := by kernel_rfl
+theorem evaluated : proposal.2.all Positive.Statement.check = true := by kernel_rfl
 theorem proved : ∀ strict, Positive.Pass strict (script strict raw) :=
   Positive.pass bind comment lex parse (by intro e; cases e) evaluated
 

@@ -6,23 +6,27 @@ import { compareObjects } from "../tests/compare-objects.mjs";
 import { axiomList, check } from "../tests/lean.mjs";
 
 const modules = [
-  "Syntax", "TextValue", "ValueLogic", "ValueInput", "ValueSource",
+  "Test262Reflexivity", "Syntax", "TextValue", "ValueLogic", "ValueInput", "ValueSource",
   "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain",
   "Test262DecimalGrid", "Test262DecimalRound", "Test262Decimal", "Test262Lex", "Test262LexFacts",
   "Test262Source", "Test262Syntax", "Test262Assert", "Test262Number", "Test262Positive",
   "TestNegativeGrammar", "TestNegativeLex", "TestNegative", "TestNegativeControls", "TestNegativeStrict",
   "TestNegativeTargetsLex", "TestNegativeTargetsGrammar", "TestNegativeTargetsRead",
   "TestNegativeTargets", "TestNegativeTargetsStrict", "TestNegativeNames", "TestNegativeNumerics",
+  "TestNegativeHeader", "TestNegativeStrings",
   "ObjectModel", "ObjectKeys", "ObjectAccess", "ObjectRules", "ObjectBounds", "ObjectEffects", "ObjectFrame",
   "Test262PropertySyntax", "Test262PropertyHelper", "Test262PropertySites", "Test262Properties",
   "Test262PropertyResults", "Test262Methods", "Test262DecimalEquiv",
+  "Test262Arrow", "Test262ConstructorSyntax", "Test262ConstructorValues", "Test262ConstructorCalls", "Test262Constructors",
 ];
-const checks = ["Test262Tests", "Test262NumberTests", "TestNegativeTests", "TestNegativeTargetsTests",
+const checks = ["Test262ReflexivityTests", "Test262Tests", "Test262NumberTests", "TestNegativeTests", "TestNegativeTargetsTests",
   "Test262DecimalTests", "Test262LexTests", "Test262DecimalExtraTests", "TestNegativeNamesTests", "TestNegativeNumericsTests",
-  "Test262PropertyTests", "ObjectTests"];
+  "Test262PropertyTests", "ObjectTests", "TestNegativeStringsTests", "Test262ConstructorTests"];
 const profiles = {
   positive: { phase: "positive", template: "Positive" },
   properties: { phase: "positive", template: "Properties", includes: ["propertyHelper.js"] },
+  constructors: { phase: "positive", template: "Constructors", includes: ["isConstructor.js"] },
+  strings: { phase: "parse", namespace: "Negative.Strings" },
   numerics: { phase: "parse", namespace: "Negative.Numerics" },
   names: { phase: "parse", namespace: "Negative.Names" },
   parse: { phase: "parse", namespace: "Negative" },
@@ -87,7 +91,7 @@ function batch({ dir, lean, src }, cases, offset) {
       // cases still require an independent check of the effective text.
       let template = code.join("\n");
       if (row.modes.length === 2) {
-        template = template.replace("true raw := Negative.rejects_sound (by rfl)", "true raw := sloppy.strict");
+        template = template.replace("true raw := Negative.rejects_sound (by kernel_rfl)", "true raw := sloppy.strict");
       }
       statements.push(template.replaceAll("Case0", id)
         .replaceAll("Negative.", profiles[profile].namespace + "."));
@@ -175,13 +179,16 @@ export function suggest(inventory) {
     if (!["parse", "positive"].includes(row.phase)) continue;
     const negative = row.phase === "parse";
     if (negative && row.type !== "SyntaxError") continue;
-    const descriptor = !negative && row.includes.length === 1 && row.includes[0] === "propertyHelper.js";
-    if (row.includes.length && !descriptor) continue;
+    if (negative && row.includes.length) continue;
+    const kind = negative ? row.modes[0] : Object.keys(profiles).find(name => {
+      const { phase, includes = [] } = profiles[name];
+      return phase === "positive" && includes.length === row.includes.length &&
+        includes.every((x, i) => x === row.includes[i]);
+    });
+    if (!kind) continue;
     const [header, body] = split(inventory.read(row));
-    const kind = negative ? row.modes[0] : descriptor ? "properties" : "positive";
-    if (negative || (descriptor ? body.includes("verifyProperty") : /^\s*assert\b/.test(body))) {
-      candidates.push(JSON.stringify([row.path, kind, header, body]));
-    }
+    if (kind === "positive" && !/^\s*assert\b/.test(body)) continue;
+    candidates.push(JSON.stringify([row.path, kind, header, body]));
   }
   const result = check({ modules }, ({ lean }) => {
     const out = lean("candidates", ["--run", "test262/Suggest.lean"], candidates.join("\n") + "\n");
