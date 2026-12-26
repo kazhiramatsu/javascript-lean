@@ -1,4 +1,5 @@
 mod bench;
+mod descent;
 mod diff;
 mod inputs;
 mod lean;
@@ -6,6 +7,7 @@ mod profile;
 mod report;
 mod suite;
 mod values;
+mod whole_file;
 
 use inputs::Snapshot;
 use lean::Build;
@@ -27,6 +29,10 @@ js-proof values verify MODULE.mjs --spec CONTRACT.json [--bundle DIR] [--budget 
 js-proof values replay DIR [--source MODULE.mjs --spec CONTRACT.json]
 js-proof values suite --manifest examples/value-cases.json [--json]
 js-proof values bench MODULE.mjs --spec CONTRACT.json [--iterations 20]
+js-proof descent verify MODULE.mjs --spec CONTRACT.json [--bundle DIR]
+js-proof descent replay DIR [--source MODULE.mjs --spec CONTRACT.json]
+js-proof descent suite --manifest examples/descent-cases.json [--json]
+js-proof descent bench MODULE.mjs --spec CONTRACT.json [--iterations 20]
 Options: --timeout-ms N (each child, default 90000), --json (default)
 Exit: 0 proved, 1 checked counterexample, 2 unsupported, unknown or error";
 
@@ -128,6 +134,12 @@ fn dispatch(profile: Profile, command: &str, mut args: Vec<String>) -> Result<Re
             let spec = argument(&mut args, "--spec")?.ok_or_else(|| Error::new("usage", HELP))?;
             let bundle = argument(&mut args, "--bundle")?;
             let budget = if args.iter().any(|arg| arg == "--budget") {
+                if profile == Profile::Descent {
+                    return Err(Error::new(
+                        "usage",
+                        "descent has a depth-dependent cost and accepts no uniform --budget",
+                    ));
+                }
                 Some(number(&mut args, "--budget", 128, 0, MAX_BUDGET)?)
             } else {
                 None
@@ -166,10 +178,10 @@ fn dispatch(profile: Profile, command: &str, mut args: Vec<String>) -> Result<Re
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
     let first = args.next().unwrap_or_default();
-    let (profile, cmd) = if first == "values" {
-        (Profile::Values, args.next().unwrap_or_default())
-    } else {
-        (Profile::BigInt, first)
+    let (profile, cmd) = match first.as_str() {
+        "values" => (Profile::Values, args.next().unwrap_or_default()),
+        "descent" => (Profile::Descent, args.next().unwrap_or_default()),
+        _ => (Profile::BigInt, first),
     };
     if matches!(cmd.as_str(), "help" | "--help" | "-h") {
         println!("{HELP}");
@@ -186,5 +198,7 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod acceptance;
+#[cfg(test)]
+mod descent_tests;
 #[cfg(test)]
 mod value_tests;

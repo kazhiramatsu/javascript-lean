@@ -4,12 +4,13 @@ Verify every function in a small JavaScript module against a separate contract i
 
 [Example module](examples/guarded.mjs) · [Contract](examples/guarded.spec.json) · [Design and roadmap](docs/design/javascript-lean/README.md) · [CI workflow](.github/workflows/proof.yml)
 
-Choose the command that matches your module. Both check every declaration, including unexported helpers.
+Choose the command that matches your module. Each profile checks every declaration, including unexported helpers.
 
 | Command | Supported code | Example |
 | --- | --- | --- |
 | `js-proof verify` | BigInt arithmetic, booleans, local constants and acyclic calls | [Division by zero](examples/guarded.mjs) |
 | `js-proof values verify` | Unary expressions over Numbers, UTF-16 strings, BigInts, booleans, `null` and `undefined` | [Nullish defaults and signed zero](examples/values.mjs) |
+| `js-proof descent verify` | A recursive BigInt sum over an arithmetic progression | [Stride of three](examples/stride.mjs) |
 
 ## Test262 proof coverage
 
@@ -98,6 +99,17 @@ In [values.mjs](examples/values.mjs), `x ?? "missing"` satisfies the [contract](
 [guarded-values.mjs](examples/guarded-values.mjs) passes all six [contracts](examples/guarded-values.spec.json), including a conditional `TypeError`. The [blocked example](examples/blocked-values.mjs) shows why an unguarded string index can invoke an inherited getter. A possible prototype lookup and an empty input domain each produce `unknown` with a distinct reason.
 
 The [M2 guide](docs/design/javascript-lean/values.md) explains the grammar, proof of coverage, assumption of standard intrinsics, and minimum step budget. The guarantee covers the selected fragment. General objects, mutation and asynchronous execution are outside both commands.
+
+## Recursion over an arithmetic progression
+
+The [stride example](examples/stride.mjs) returns `5n` at `2n`. Otherwise it adds its argument and recurses on the argument minus `3n`. For all inputs of the form `2 + 3k` with natural `k`, Lean proves that it returns `y` with `6y = x² + 3x + 20` in exactly `18k + 8` machine transitions. The semantics assumes unbounded stack and BigInt capacity.
+
+```sh
+./js-proof descent verify examples/stride.mjs --spec examples/stride.descent.json
+./js-proof descent suite --manifest examples/descent-cases.json
+```
+
+The [alternative contract](examples/stride.bad.descent.json) agrees at the first two inputs. Its first failure is at `8n`. The [recursion guide](docs/design/javascript-lean/descent.md) explains the proof of minimality, the domain of termination and the limits of this profile.
 
 ## Reproduce the checks
 

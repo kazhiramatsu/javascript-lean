@@ -110,3 +110,37 @@ jq -e '
   and .steps.directCompletions == 285 and .steps.prototypeBoundaries == 75 and .steps.typeErrors == 4
   and (.controls.rules | length) == 10 and all(.timingsMs[]; . >= 0)
 ' "$artifacts/values.json"
+
+# Additive BigInt recurrences. Rejecting an unsupported operation never
+# counts as a refutation of its postcondition.
+./js-proof descent suite --manifest examples/descent-cases.json > "$artifacts/descent.json"
+jq -e '
+  .schema == "js-lean.suite-report/1" and .suite == "bigint-descent-v1.1" and .ok
+  and .decidedRate == 1 and (.cases | length) == 4
+  and .kpi == {"declared":4,"proved":2,"refuted":2,"unknown":0,"missing":0,"duplicates":0,
+    "unexpected":0,"expectedPositive":2,"positiveMatches":2,"expectedRefutation":2,
+    "refutationMatches":2,"falseAccepts":0,"replayed":4,"filesProved":2,"filesUnclassified":0}
+  and all(.cases[]; .ok and .replayed and (.report |
+    .profile == "bigint-descent-v1" and .run.threads == 1 and .errors == [] and .observations == []
+    and .proofAudit.kernel and .proofAudit.axioms == ["propext"]
+    and .proofAudit.goal == "CheckedDescent.module_claims"
+    and .proofAudit.fileTheorem == "CheckedDescent.file_result"
+    and (.proofAudit.theorems | unique | length) == 36
+    and .claims[0].stepBound == {"constant":8,"perCall":18}
+    and all(.claims[]; .evidence == "lean-full-source" and all(.checks[]; . == true))))
+  and [.cases[].report.status] == ["proved","refuted","proved","refuted"]
+  and [.cases[].report.claims[0].witness | select(.)] == [
+    {"args":["8n"],"depth":2,"steps":44,"completion":{"return":"18n"},"lhs":"45n","rhs":"54n","minimal":true},
+    {"args":["2n"],"depth":2,"steps":44,"completion":{"return":"3n"},"lhs":"2n","rhs":"3n","minimal":true}]
+' "$artifacts/descent.json"
+
+node tests/descent.mjs > "$artifacts/descent-model.json"
+jq -e '
+  .schema == "js-lean.descent-model/1" and .ok and .threads == 1
+  and .lean == "4.37.1" and .node == "v25.2.1"
+  and (.audit | length) == 97 and all(.audit[]; . == [] or . == ["propext"])
+  and .source == {"unsupported":46,"invalid":23}
+  and .execution == {"modules":81,"values":2025,"insufficient":2025,"surplus":2025,"prefixes":135}
+  and .quadratic == {"proved":82,"refuted":161,"firstFailures":[102,29,30],
+                     "compared":6075,"unsupported":486}
+' "$artifacts/descent-model.json"

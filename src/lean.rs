@@ -150,7 +150,11 @@ pub fn execute(cmd: &mut Command, cwd: &Path, timeout: Duration, stage: &str) ->
     if !status.success() || !err.is_empty() {
         let code = if status.code().is_none() {
             "interrupted"
-        } else if matches!(stage, "Replay" | "Individual" | "ValueReplay") && err.is_empty() {
+        } else if matches!(
+            stage,
+            "Replay" | "Individual" | "ValueReplay" | "DescentReplay"
+        ) && err.is_empty()
+        {
             "proof-unchecked"
         } else {
             "tool-failure"

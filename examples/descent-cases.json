@@ -1,0 +1,46 @@
+{
+  "schema": "js-lean.suite/1",
+  "id": "bigint-descent-v1.1",
+  "cases": [
+    {
+      "path": "sum.descent.case.json",
+      "declarations": [
+        {
+          "name": "f",
+          "offset": 0,
+          "exported": false
+        }
+      ]
+    },
+    {
+      "path": "sum.bad.descent.case.json",
+      "declarations": [
+        {
+          "name": "f",
+          "offset": 0,
+          "exported": false
+        }
+      ]
+    },
+    {
+      "path": "stride.descent.case.json",
+      "declarations": [
+        {
+          "name": "stride",
+          "offset": 0,
+          "exported": true
+        }
+      ]
+    },
+    {
+      "path": "stride.bad.descent.case.json",
+      "declarations": [
+        {
+          "name": "stride",
+          "offset": 0,
+          "exported": true
+        }
+      ]
+    }
+  ]
+}

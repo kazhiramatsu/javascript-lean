@@ -1,0 +1,13 @@
+{
+  "schema": "js-lean.case/1",
+  "id": "descent.sum",
+  "profile": "bigint-descent-v1",
+  "source": "sum.mjs",
+  "contract": "sum.descent.json",
+  "expect": [
+    {
+      "name": "f",
+      "verdict": "proved"
+    }
+  ]
+}

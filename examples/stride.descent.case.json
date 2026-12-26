@@ -1,0 +1,13 @@
+{
+  "schema": "js-lean.case/1",
+  "id": "descent.stride",
+  "profile": "bigint-descent-v1",
+  "source": "stride.mjs",
+  "contract": "stride.descent.json",
+  "expect": [
+    {
+      "name": "stride",
+      "verdict": "proved"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "js-lean.descent/1",
+  "module": "sum.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "f",
+      "args": {
+        "n": "bigint"
+      },
+      "pre": {
+        "base": "0n",
+        "stride": "1n"
+      },
+      "post": {
+        "square": "1n",
+        "linear": "1n",
+        "constant": "0n",
+        "scale": "2n"
+      }
+    }
+  ]
+}

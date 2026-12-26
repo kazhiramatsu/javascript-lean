@@ -1,6 +1,6 @@
 //! End-to-end checks with an audited common build and fresh jobs. These
 //! tests never use the suite manifest to select a claim or verdict.
-use crate::{Profile, Result, Snapshot, inputs, values};
+use crate::{Profile, Result, Snapshot, inputs, values::Values, whole_file::WholeFile};
 use serde_json::json;
 use std::{fs, path::Path, time::Duration};
 
@@ -13,11 +13,11 @@ fn sample(stem: &str) -> Result<Snapshot> {
 
 #[test]
 fn values_replay_binds_every_ticket_and_both_inputs() -> Result<()> {
-    let build = values::build(Duration::from_secs(90))?;
+    let build = Values::build(Duration::from_secs(90))?;
     let dir = tempfile::tempdir()?;
     let bundle = dir.path().join("proof");
     let input = sample("values")?;
-    let result = values::verify(&build, &input, "case", None, Some(&bundle))?;
+    let result = Values::verify(&build, &input, "case", None, Some(&bundle))?;
     assert_eq!(result.code, 1, "{}", result.json);
     assert_eq!(
         result.json["summary"],
@@ -41,7 +41,7 @@ fn values_replay_binds_every_ticket_and_both_inputs() -> Result<()> {
     assert_eq!(result.json["resources"]["minimumSteps"], 4);
     assert!(inputs::load(&bundle, None).is_err());
     let (original, mut tickets, digest) = Profile::Values.load(&bundle, None)?;
-    assert!(result.same_evidence(&values::replay(
+    assert!(result.same_evidence(&Values::replay(
         &build, &original, "case", &tickets, &digest
     )?));
 
@@ -58,9 +58,9 @@ fn values_replay_binds_every_ticket_and_both_inputs() -> Result<()> {
     // canonical manifest with the correct digests but a forged signed zero.
     tickets[3]["actual"]["return"]["bits"] = json!("8000000000000000");
     let forged = dir.path().join("forged");
-    inputs::save_with(&forged, &input, &tickets, values::identity())?;
+    inputs::save_with(&forged, &input, &tickets, Values::identity())?;
     let (same, changed, hash) = Profile::Values.load(&forged, None)?;
-    let error = values::replay(&build, &same, "case", &changed, &hash)
+    let error = Values::replay(&build, &same, "case", &changed, &hash)
         .err()
         .unwrap();
     assert_eq!(error.code, "invalid-proof");
@@ -69,11 +69,11 @@ fn values_replay_binds_every_ticket_and_both_inputs() -> Result<()> {
 
 #[test]
 fn values_keep_blocked_empty_and_low_fuel_distinct() -> Result<()> {
-    let build = values::build(Duration::from_secs(90))?;
+    let build = Values::build(Duration::from_secs(90))?;
     let dir = tempfile::tempdir()?;
     let bundle = dir.path().join("proof");
     let input = sample("blocked-values")?;
-    let result = values::verify(&build, &input, "unknown", None, Some(&bundle))?;
+    let result = Values::verify(&build, &input, "unknown", None, Some(&bundle))?;
     assert_eq!(result.code, 2, "{}", result.json);
     assert_eq!(result.json["errors"], json!([]));
     let rows = &result.json["claims"];
@@ -84,7 +84,7 @@ fn values_keep_blocked_empty_and_low_fuel_distinct() -> Result<()> {
     assert!(rows[1].get("preWitness").is_none());
     assert_eq!(rows[2]["verdict"], "proved");
     let (same, tickets, hash) = Profile::Values.load(&bundle, None)?;
-    let replay = values::replay(&build, &same, "unknown", &tickets, &hash)?;
+    let replay = Values::replay(&build, &same, "unknown", &tickets, &hash)?;
     assert_eq!(replay.code, 2);
     for k in [
         "claims",
@@ -98,7 +98,7 @@ fn values_keep_blocked_empty_and_low_fuel_distinct() -> Result<()> {
 
     let valid = sample("guarded-values")?;
     let low = dir.path().join("low");
-    let result = values::verify(&build, &valid, "low", Some(3), Some(&low))?;
+    let result = Values::verify(&build, &valid, "low", Some(3), Some(&low))?;
     assert_eq!(result.code, 2);
     assert_eq!(result.json["summary"]["proved"], 5);
     assert_eq!(result.json["summary"]["refuted"], 0);
@@ -110,13 +110,13 @@ fn values_keep_blocked_empty_and_low_fuel_distinct() -> Result<()> {
     assert_eq!(result.json["claims"][5]["stepBound"], 3);
     assert_eq!(result.json["claims"][5]["verdict"], "proved");
     assert!(!low.exists());
-    let enough = values::verify(&build, &valid, "enough", Some(4), None)?;
+    let enough = Values::verify(&build, &valid, "enough", Some(4), None)?;
     assert_eq!(enough.code, 0, "{}", enough.json);
     assert_eq!(enough.json["summary"]["proved"], 6);
 
     let mut invalid = valid.clone();
     invalid.spec = invalid.spec.replacen("strictLength", "maybeLength", 1);
-    let duplicate = values::verify(&build, &invalid, "dup", None, None)?;
+    let duplicate = Values::verify(&build, &invalid, "dup", None, None)?;
     assert_eq!(duplicate.code, 2);
     assert_eq!(duplicate.json["errors"][0]["code"], "duplicate-contract");
     assert_eq!(duplicate.json["summary"]["unknown"], 6);
@@ -125,11 +125,11 @@ fn values_keep_blocked_empty_and_low_fuel_distinct() -> Result<()> {
     invalid
         .source
         .push_str("export function extra(s){return s;}");
-    let missing = values::verify(&build, &invalid, "missing", None, None)?;
+    let missing = Values::verify(&build, &invalid, "missing", None, None)?;
     assert_eq!(missing.json["errors"][0]["code"], "missing-contract");
     assert_eq!(missing.json["summary"]["unknown"], 7);
     invalid.source.push('!');
-    let syntax = values::verify(&build, &invalid, "syntax", None, None)?;
+    let syntax = Values::verify(&build, &invalid, "syntax", None, None)?;
     assert_eq!(syntax.code, 2);
     assert_eq!(syntax.json["summary"]["declarations"], json!(null));
     assert_eq!(syntax.json["summary"]["unclassifiedFiles"], 1);

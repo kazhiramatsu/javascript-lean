@@ -1,0 +1,26 @@
+{
+  "schema": "js-lean.case/1",
+  "id": "descent.stride.bad",
+  "profile": "bigint-descent-v1",
+  "source": "stride.mjs",
+  "contract": "stride.bad.descent.json",
+  "expect": [
+    {
+      "name": "stride",
+      "verdict": "refuted",
+      "witness": {
+        "args": [
+          "8n"
+        ],
+        "depth": 2,
+        "steps": 44,
+        "completion": {
+          "return": "18n"
+        },
+        "lhs": "45n",
+        "rhs": "54n",
+        "minimal": true
+      }
+    }
+  ]
+}

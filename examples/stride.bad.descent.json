@@ -1,0 +1,23 @@
+{
+  "schema": "js-lean.descent/1",
+  "module": "stride.mjs",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "stride",
+      "args": {
+        "x": "bigint"
+      },
+      "pre": {
+        "base": "2n",
+        "stride": "3n"
+      },
+      "post": {
+        "square": "0n",
+        "linear": "5n",
+        "constant": "5n",
+        "scale": "3n"
+      }
+    }
+  ]
+}

@@ -1,6 +1,9 @@
 //! A profile is chosen at the command line. Neither the program, an
 //! expectation file nor a saved proof can switch the trusted checker.
-use crate::{Build, PROFILE, Report, Result, Snapshot, inputs, report, values};
+use crate::{
+    Build, PROFILE, Report, Result, Snapshot, descent::Descent, inputs, report, values::Values,
+    whole_file::WholeFile,
+};
 use serde_json::Value;
 use std::{path::Path, time::Duration};
 
@@ -8,20 +11,23 @@ use std::{path::Path, time::Duration};
 pub enum Profile {
     BigInt,
     Values,
+    Descent,
 }
 
 impl Profile {
     pub fn name(self) -> &'static str {
         match self {
             Self::BigInt => PROFILE,
-            Self::Values => values::PROFILE,
+            Self::Values => Values::PROFILE,
+            Self::Descent => Descent::PROFILE,
         }
     }
 
     pub fn build(self, timeout: Duration) -> Result<Build> {
         match self {
             Self::BigInt => Build::new(timeout),
-            Self::Values => values::build(timeout),
+            Self::Values => Values::build(timeout),
+            Self::Descent => Descent::build(timeout),
         }
     }
 
@@ -35,7 +41,8 @@ impl Profile {
     ) -> Result<Report> {
         match self {
             Self::BigInt => report::verify(build, input, case, budget.unwrap_or(128), dir),
-            Self::Values => values::verify(build, input, case, budget, dir),
+            Self::Values => Values::verify(build, input, case, budget, dir),
+            Self::Descent => Descent::verify(build, input, case, budget, dir),
         }
     }
 
@@ -46,7 +53,8 @@ impl Profile {
     ) -> Result<(Snapshot, Vec<Value>, String)> {
         match self {
             Self::BigInt => inputs::load(path, overrides),
-            Self::Values => inputs::load_with(path, overrides, values::identity()),
+            Self::Values => inputs::load_with(path, overrides, Values::identity()),
+            Self::Descent => inputs::load_with(path, overrides, Descent::identity()),
         }
     }
 
@@ -60,7 +68,8 @@ impl Profile {
     ) -> Result<Report> {
         match self {
             Self::BigInt => report::replay(build, input, case, tickets, digest),
-            Self::Values => values::replay(build, input, case, tickets, digest),
+            Self::Values => Values::replay(build, input, case, tickets, digest),
+            Self::Descent => Descent::replay(build, input, case, tickets, digest),
         }
     }
 }

@@ -1,0 +1,26 @@
+{
+  "schema": "js-lean.case/1",
+  "id": "descent.sum.bad",
+  "profile": "bigint-descent-v1",
+  "source": "sum.mjs",
+  "contract": "sum.bad.descent.json",
+  "expect": [
+    {
+      "name": "f",
+      "verdict": "refuted",
+      "witness": {
+        "args": [
+          "2n"
+        ],
+        "depth": 2,
+        "steps": 44,
+        "completion": {
+          "return": "3n"
+        },
+        "lhs": "2n",
+        "rhs": "3n",
+        "minimal": true
+      }
+    }
+  ]
+}

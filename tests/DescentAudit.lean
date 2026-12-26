@@ -1,0 +1,46 @@
+import DescentSum
+import DescentSource
+
+#print axioms JsProof.Descent.calculate_iff
+#print axioms JsProof.Descent.Arithmetic.result
+#print axioms JsProof.Descent.tick_iff
+#print axioms JsProof.Descent.deterministic
+#print axioms JsProof.Descent.Steps.chain
+#print axioms JsProof.Descent.Steps.prefix
+#print axioms JsProof.Descent.Steps.budget
+#print axioms JsProof.Descent.Steps.unique
+#print axioms JsProof.Descent.run_done_iff
+#print axioms JsProof.Descent.Diverges.exhausted
+#print axioms JsProof.Descent.Diverges.no_result
+#print axioms JsProof.Descent.Diverges.refutes
+#print axioms JsProof.Descent.Counterexample.refutes
+#print axioms JsProof.Descent.Scheme.decreases
+#print axioms JsProof.Descent.Scheme.execution
+#print axioms JsProof.Descent.Scheme.exact_steps
+#print axioms JsProof.Descent.Scheme.reaches_exec
+#print axioms JsProof.Descent.Scheme.diverges
+#print axioms JsProof.Descent.Scheme.below_base
+#print axioms JsProof.Descent.Scheme.diverges_iff
+#print axioms JsProof.Descent.Scheme.exec_iff
+#print axioms JsProof.Descent.Scheme.run_exact
+#print axioms JsProof.Descent.Scheme.induction_on
+#print axioms JsProof.Descent.Scheme.fold_step
+#print axioms JsProof.Descent.Scheme.certify
+#print axioms JsProof.Descent.Scheme.total_iff
+#print axioms JsProof.Descent.sum_formula
+#print axioms JsProof.Descent.sum_exec
+#print axioms JsProof.Descent.sum_exec_iff
+#print axioms JsProof.Descent.sum_run
+#print axioms JsProof.Descent.sum_minimal
+#print axioms JsProof.Descent.sum_diverges
+#print axioms JsProof.Descent.sum_correct
+#print axioms JsProof.Descent.wrong_formula
+#print axioms JsProof.Descent.wrong_formula_refuted
+#print axioms JsProof.Descent.wrong_domain
+#print axioms JsProof.Descent.Source.parseOne
+#print axioms JsProof.Descent.Source.Corresponds
+#print axioms JsProof.Descent.Source.Corresponds.unique
+#print axioms JsProof.Descent.Source.Corresponds.executes_iff
+#print axioms JsProof.Descent.Source.Corresponds.divergent_iff
+#print axioms JsProof.Descent.Source.Corresponds.satisfies_iff
+#print axioms JsProof.Descent.Source.Corresponds.refuted
