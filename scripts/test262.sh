@@ -188,6 +188,11 @@ jq -e '
   and .profiles.assignmentOrderWith.files >= 1 and .profiles.assignmentOrderWith.variants == .profiles.assignmentOrderWith.files
   and .profiles.assignmentPattern.files >= 1 and .profiles.assignmentPattern.variants == 2 * .profiles.assignmentPattern.files
   and .profiles.stringHook.files >= 9 and .profiles.stringHook.variants == 2 * .profiles.stringHook.files
+  and .profiles.deleteReference.files >= 10 and .profiles.deleteReference.variants == 2 * .profiles.deleteReference.files
+  and .profiles.deleteOrdinary.files >= 7 and .profiles.deleteOrdinary.variants == 2 * .profiles.deleteOrdinary.files
+  and .profiles.deleteOrdinarySloppy.files >= 12 and .profiles.deleteOrdinarySloppy.variants == .profiles.deleteOrdinarySloppy.files
+  and .profiles.deleteOrdinaryStrict.files >= 2 and .profiles.deleteOrdinaryStrict.variants == .profiles.deleteOrdinaryStrict.files
+  and .profiles.stringSplitOrder.files >= 6 and .profiles.stringSplitOrder.variants == 2 * .profiles.stringSplitOrder.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -200,6 +205,7 @@ jq -e '
   and .profiles.compoundPrivate.files >= 67 and .profiles.compoundPrivate.variants == 2 * .profiles.compoundPrivate.files
   and .profiles.compoundAccess.files >= 36 and .profiles.compoundAccess.variants == 2 * .profiles.compoundAccess.files
   and .profiles.unicodeBindings.files >= 32 and .profiles.unicodeBindings.variants == 2 * .profiles.unicodeBindings.files
+  and .profiles.classSets.files >= 108 and .profiles.classSets.variants == 2 * .profiles.classSets.files
   and .profiles.propertyEscapes.files >= 362 and .profiles.propertyEscapes.variants == 2 * .profiles.propertyEscapes.files
   and .profiles.unicodeDeclarations.files >= 112 and .profiles.unicodeDeclarations.variants == 2 * .profiles.unicodeDeclarations.files
   and .profiles.compoundMissing.files >= 34 and .profiles.compoundMissing.variants == 2 * .profiles.compoundMissing.files

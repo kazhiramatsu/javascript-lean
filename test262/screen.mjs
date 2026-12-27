@@ -91,10 +91,11 @@ async function screen(input, path, jobs) {
       const { checkCatalogue } = await import("./property-cross-check.mjs");
       checkCatalogue();
     }
-    const { prepare, probe } = await import("./check.mjs");
+    const { prepare, probe, engineReview } = await import("./check.mjs");
     const work = prepare(inventory(), json("targets"), json("divergences"));
     const closure = (roots, groups) => screenBuilds(roots, groups, read, sourceFor);
-    const report = await probe(work, names, closure, jobs);
+    const report = names[0] === "Engines" ? engineReview(work,names.slice(1))
+      : await probe(work, names, closure, jobs);
     console.log(JSON.stringify(report));
     writeFileSync(path, JSON.stringify({ ...report, revision: pin.revision }, null, 2) + "\n");
     return;

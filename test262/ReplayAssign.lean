@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262DeleteOrdinary
+import Test262Delete
 import Test262AssignmentPattern
 import Test262AssignmentOrder
 import Test262AssignmentClose
@@ -195,4 +197,28 @@ elab "assignmentPatternSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AssignmentPattern.lexAll body | throwError "unsupported assignmentPattern token"
   let some p := AssignmentPattern.parse ts | throwError "unsupported assignmentPattern script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteReferenceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Delete.lexAll body | throwError "unsupported deleteReference token"
+  let some p := Delete.parse ts | throwError "unsupported deleteReference script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteOrdinarySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteOrdinary.lexAll body | throwError "unsupported deleteOrdinary token"
+  let some p := DeleteOrdinary.parse ts | throwError "unsupported deleteOrdinary script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteOrdinarySloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteOrdinary.lexAll body | throwError "unsupported deleteOrdinarySloppy token"
+  let some p := DeleteOrdinary.parse ts | throwError "unsupported deleteOrdinarySloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteOrdinaryStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteOrdinary.lexAll body | throwError "unsupported deleteOrdinaryStrict token"
+  let some p := DeleteOrdinary.parse ts | throwError "unsupported deleteOrdinaryStrict script"
   return Lean.toExpr (ts,p)
