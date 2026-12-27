@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createContext, Script } from "node:vm";
 import { setImmediate } from "node:timers/promises";
+import { evalDefaultProfile, evalDefaultMetadata, evalDefaultStrings,
+  monitorEvalDefault } from "./eval-default.mjs";
 import { yieldMethodMetadata, monitorYieldMethod } from "./yield-method.mjs";
 import { monitorYieldTicks } from "./yield-ticks.mjs";
 import { yieldIdentifierProfile, yieldIdentifierMetadata, monitorYieldIdentifier } from "./yield-identifier.mjs";
@@ -76,6 +78,7 @@ export function observeAsync(cases, harness) {
     if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
     return { path: row.path, modes: row.modes, extras: row.includes, source, named, mask,
+      defaults: evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null,
       yieldMethod: profile === "asyncYieldMethod" ? yieldMethodMetadata(row) : null,
       yieldIdentifier, yieldFlow, yieldTicks: profile === "asyncYieldTicks",
       directEval, construct, forbidden, fromSync, fromHelpers, reentry };
@@ -173,7 +176,8 @@ async function drain(test, mode, init) {
   const ctx = createContext({ report: unexpected, assertionFailure: unexpected }, {
     microtaskMode: "afterEvaluate",
     codeGeneration: {
-      strings: test.directEval === true || test.construct === true || test.named?.strings === true,
+      strings: evalDefaultStrings(test.path,test.source,test.defaults) ||
+        test.directEval === true || test.construct === true || test.named?.strings === true,
       wasm: false,
     },
   });
@@ -181,12 +185,14 @@ async function drain(test, mode, init) {
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
   const label = test.path + " (" + mode + ")";
   const check = test.named ? completionMonitor(ctx,label,false,test.named.checks,true,true)
+    : test.defaults ? completionMonitor(ctx,label,false,test.defaults.checks,true,true)
     : test.yieldMethod ? completionMonitor(ctx,label,false,test.yieldMethod.checks,true,true)
     : test.yieldTicks ? completionMonitor(ctx,label,false,0,true,true)
     : test.yieldIdentifier ? completionMonitor(ctx,label,false,test.yieldIdentifier.checks,true,true)
     : test.yieldFlow ? completionMonitor(ctx,label,false,test.yieldFlow.count,true,true)
     : test.mask ? completionMonitor(ctx,label,false,test.mask.checks,false,true)
     : completionMonitor(ctx,label);
+  const verifyDefault = test.defaults ? monitorEvalDefault(ctx,test.path,test.defaults) : null;
   const verifyMethod = test.yieldMethod ? monitorYieldMethod(ctx,test.path) : null;
   const verifyTicks = test.yieldTicks ? monitorYieldTicks(ctx,test.path) : null;
   const verifyId = test.yieldIdentifier ? monitorYieldIdentifier(ctx,test.path,test.yieldIdentifier) : null;
@@ -202,6 +208,7 @@ async function drain(test, mode, init) {
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
   const result = body.runInContext(ctx, { timeout: 1000 });
   await check();
+  verifyDefault?.(result);
   verifyMethod?.(result);
   verifyTicks?.(result);
   verifyId?.(result);

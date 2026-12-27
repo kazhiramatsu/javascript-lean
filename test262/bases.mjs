@@ -43,6 +43,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayInvocation: [
+    "EvalDefaultSloppy", "AsyncEvalDefaultSloppy",
     "AsyncYieldMethod",
     "AsyncYieldTicks",
     "YieldIdentifierSloppy", "AsyncYieldIdentifierSloppy",
@@ -184,6 +185,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassDynamicProperties",
+    "ClassDynamic",
     "ClassAccessorKeys",
     "ClassDescriptorProperties",
     "ClassDescriptor",

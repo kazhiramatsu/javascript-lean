@@ -2,7 +2,7 @@
 
 ![File counts by milestone and section](progress.svg)
 
-Lean and Node.js agreed in every required mode for **30,380 of 54,112 files** (56.1428%). The 23,732 remaining files include unselected tests and unsupported features.
+Lean and Node.js agreed in every required mode for **30,770 of 54,112 files** (56.8635%). The 23,342 remaining files include unselected tests and unsupported features.
 
 The [pinned suite](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test) includes staging and Intl402. 314 fixtures are dependencies. Node observations do not earn proof credit. See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.
 
@@ -10,23 +10,23 @@ The [pinned suite](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc6
 
 | Section | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 10,217 | 13,791 | 24,008 | 42.5566% | 20,371 | 47,703 |
-| [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 20,109 | 3,879 | 23,988 | 83.8294% | 38,267 | 45,017 |
+| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 10,386 | 13,622 | 24,008 | 43.2606% | 20,709 | 47,703 |
+| [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 20,330 | 3,658 | 23,988 | 84.7507% | 38,709 | 45,017 |
 | [intl402](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402) | 7 | 3,429 | 3,436 | 0.2037% | 14 | 6,872 |
 | [staging](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging) | 22 | 1,465 | 1,487 | 1.4795% | 35 | 2,791 |
 | [annexB](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB) | 15 | 1,059 | 1,074 | 1.3966% | 25 | 1,353 |
 | [harness](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/harness) | 10 | 109 | 119 | 8.4034% | 20 | 236 |
-| **All files** | 30,380 | 23,732 | 54,112 | 56.1428% | 58,732 | 103,972 |
+| **All files** | 30,770 | 23,342 | 54,112 | 56.8635% | 59,512 | 103,972 |
 
 ## Expected outcomes
 
 ![Proved share of files by expected outcome](outcomes.svg)
 
-Lean checked **30,766 files** (59,296 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
+Lean checked **31,156 files** (60,076 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
 
 | Outcome | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Normal completion | 25,554 | 23,671 | 49,225 | 51.9126% | 49,775 | 94,907 |
+| Normal completion | 25,944 | 23,281 | 49,225 | 52.7049% | 50,555 | 94,907 |
 | Syntax or early error | 4,754 | 59 | 4,813 | 98.7742% | 8,859 | 8,965 |
 | Resolution error | 33 | 1 | 34 | 97.0588% | 33 | 34 |
 | Runtime exception | 39 | 1 | 40 | 97.5000% | 65 | 66 |
@@ -35,8 +35,8 @@ Lean checked **30,766 files** (59,296 mode variants) including those with a miss
 
 | Mode | Proved | Remaining | Required |
 | --- | ---: | ---: | ---: |
-| sloppy | 29,215 | 23,337 | 52,552 |
-| strict | 28,808 | 21,735 | 50,543 |
+| sloppy | 29,605 | 22,947 | 52,552 |
+| strict | 29,198 | 21,345 | 50,543 |
 | raw | 25 | 5 | 30 |
 | module | 684 | 163 | 847 |
 
@@ -46,9 +46,9 @@ The first matching group determines the row. A test can require more than one ne
 
 | Group | Files |
 | --- | ---: |
-| Synchronous script | 15,027 |
-| Additional harness | 7,520 |
-| Async completion | 547 |
+| Synchronous script | 14,745 |
+| Additional harness | 7,423 |
+| Async completion | 536 |
 | Engine disagreement | 381 |
 | Module | 156 |
 | Unhandled rejection | 49 |
@@ -88,6 +88,7 @@ The graph uses milestone order. The initial point records the empty set before t
 | 13 | Dynamic imports and Promise diagnostics | 26,421 | 51,202 |
 | 14 | Super + RegExp + numeric literals | 29,617 | 57,310 |
 | 15 | Binary + iterator + class semantics | 30,380 | 58,732 |
+| 16 | Unicode and async functions | 30,770 | 59,512 |
 
 ## Proved files
 
@@ -191,11 +192,14 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | asyncGen | [1–388](proved-asyncGen-1.md) | 388 | 776 |
 | asyncGeneratorAwaitRequests | [1–1](proved-asyncGeneratorAwaitRequests-1.md) | 1 | 2 |
 | asyncGeneratorBrand | [1–6](proved-asyncGeneratorBrand-1.md) | 6 | 12 |
+| asyncGeneratorConstruct | [1–6](proved-asyncGeneratorConstruct-1.md) | 6 | 12 |
 | asyncGeneratorGetter | [1–3](proved-asyncGeneratorGetter-1.md) | 3 | 6 |
 | asyncGeneratorQueue | [1–17](proved-asyncGeneratorQueue-1.md) | 17 | 34 |
+| asyncGeneratorReentry | [1–5](proved-asyncGeneratorReentry-1.md) | 5 | 10 |
 | asyncGeneratorRequests | [1–3](proved-asyncGeneratorRequests-1.md) | 3 | 6 |
 | asyncHead | [1–1](proved-asyncHead-1.md) | 1 | 2 |
 | asyncMissing | [1–16](proved-asyncMissing-1.md) | 16 | 32 |
+| asyncNativeError | [1–5](proved-asyncNativeError-1.md) | 5 | 10 |
 | asyncNull | [1–1](proved-asyncNull-1.md) | 1 | 2 |
 | asyncParams | [1–129](proved-asyncParams-1.md) | 129 | 258 |
 | asyncPromiseCapability | [1–9](proved-asyncPromiseCapability-1.md) | 9 | 18 |
@@ -221,6 +225,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | asyncPromiseTryArgs | [1–1](proved-asyncPromiseTryArgs-1.md) | 1 | 2 |
 | asyncReject | [1–84](proved-asyncReject-1.md) | 84 | 168 |
 | asyncReturned | [1–66](proved-asyncReturned-1.md) | 66 | 132 |
+| asyncSourceDynamic | [1–4](proved-asyncSourceDynamic-1.md) | 4 | 8 |
+| asyncSourceText | [1–51](proved-asyncSourceText-1.md) | 51 | 102 |
 | asyncSpace | [1–49](proved-asyncSpace-1.md) | 49 | 98 |
 | asyncSpaceSloppy | [1–8](proved-asyncSpaceSloppy-1.md) | 8 | 8 |
 | asyncSpaceStrict | [1–8](proved-asyncSpaceStrict-1.md) | 8 | 8 |
@@ -237,7 +243,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | bigIntMethodRealm | [1–1](proved-bigIntMethodRealm-1.md) | 1 | 2 |
 | bigIntWidth | [1–20](proved-bigIntWidth-1.md) | 20 | 40 |
 | binary | [1–400](proved-binary-1.md) | 400 | 800 |
-| binary | [401–508](proved-binary-2.md) | 108 | 216 |
+| binary | [401–636](proved-binary-2.md) | 236 | 472 |
+| binaryEffects | [1–18](proved-binaryEffects-1.md) | 18 | 36 |
 | binarySloppy | [1–19](proved-binarySloppy-1.md) | 19 | 19 |
 | binding | [1–400](proved-binding-1.md) | 400 | 800 |
 | binding | [401–800](proved-binding-2.md) | 400 | 800 |
@@ -259,6 +266,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | blocks | [1–310](proved-blocks-1.md) | 310 | 596 |
 | boxedMethod | [1–21](proved-boxedMethod-1.md) | 21 | 42 |
 | callbackBranch | [1–315](proved-callbackBranch-1.md) | 315 | 630 |
+| classAsi | [1–8](proved-classAsi-1.md) | 8 | 16 |
 | classBindings | [1–25](proved-classBindings-1.md) | 25 | 50 |
 | classComputed | [1–400](proved-classComputed-1.md) | 400 | 800 |
 | classComputed | [401–525](proved-classComputed-2.md) | 125 | 250 |
@@ -275,11 +283,18 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | classGrammar | [1–38](proved-classGrammar-1.md) | 38 | 76 |
 | classGrammarProperties | [1–6](proved-classGrammarProperties-1.md) | 6 | 12 |
 | classOverride | [1–5](proved-classOverride-1.md) | 5 | 10 |
+| classPrivateBase | [1–2](proved-classPrivateBase-1.md) | 2 | 4 |
 | classPrivateEval | [1–20](proved-classPrivateEval-1.md) | 20 | 40 |
+| classPrivateFields | [1–9](proved-classPrivateFields-1.md) | 9 | 18 |
+| classPrivateMembers | [1–9](proved-classPrivateMembers-1.md) | 9 | 18 |
+| classPrivateOrder | [1–9](proved-classPrivateOrder-1.md) | 9 | 18 |
 | classProperties | [1–400](proved-classProperties-1.md) | 400 | 800 |
 | classProperties | [401–638](proved-classProperties-2.md) | 238 | 476 |
 | classReturn | [1–24](proved-classReturn-1.md) | 24 | 48 |
+| classSchedule | [1–4](proved-classSchedule-1.md) | 4 | 8 |
+| classScheduleProperties | [1–10](proved-classScheduleProperties-1.md) | 10 | 20 |
 | classSets | [1–108](proved-classSets-1.md) | 108 | 216 |
+| classShape | [1–12](proved-classShape-1.md) | 12 | 24 |
 | classStamp | [1–33](proved-classStamp-1.md) | 33 | 66 |
 | classStampLog | [1–3](proved-classStampLog-1.md) | 3 | 6 |
 | classStatic | [1–9](proved-classStatic-1.md) | 9 | 18 |
@@ -364,6 +379,18 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | functionOrigin3 | [1–2](proved-functionOrigin3-1.md) | 2 | 4 |
 | functionOrigin4 | [1–2](proved-functionOrigin4-1.md) | 2 | 4 |
 | functions | [1–274](proved-functions-1.md) | 274 | 475 |
+| generatorAsyncFactory | [1–8](proved-generatorAsyncFactory-1.md) | 8 | 16 |
+| generatorAsyncFactoryDynamic | [1–2](proved-generatorAsyncFactoryDynamic-1.md) | 2 | 4 |
+| generatorAsyncFactoryIntrinsic | [1–1](proved-generatorAsyncFactoryIntrinsic-1.md) | 1 | 2 |
+| generatorAsyncFactoryProperty | [1–6](proved-generatorAsyncFactoryProperty-1.md) | 6 | 12 |
+| generatorAsyncFactoryRealm | [1–1](proved-generatorAsyncFactoryRealm-1.md) | 1 | 2 |
+| generatorAsyncFactoryStar | [1–1](proved-generatorAsyncFactoryStar-1.md) | 1 | 2 |
+| generatorAsyncMeta | [1–4](proved-generatorAsyncMeta-1.md) | 4 | 8 |
+| generatorAsyncMetaDynamic | [1–2](proved-generatorAsyncMetaDynamic-1.md) | 2 | 4 |
+| generatorAsyncMetaDynamicProperty | [1–3](proved-generatorAsyncMetaDynamicProperty-1.md) | 3 | 6 |
+| generatorAsyncMetaProperty | [1–20](proved-generatorAsyncMetaProperty-1.md) | 20 | 40 |
+| generatorConstructRealm | [1–1](proved-generatorConstructRealm-1.md) | 1 | 2 |
+| generatorConstructRealms | [1–1](proved-generatorConstructRealms-1.md) | 1 | 2 |
 | generatorControl | [1–33](proved-generatorControl-1.md) | 33 | 66 |
 | generatorEvalParams | [1–16](proved-generatorEvalParams-1.md) | 16 | 16 |
 | generatorMeta | [1–42](proved-generatorMeta-1.md) | 42 | 84 |
@@ -373,6 +400,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | generatorParamThrow | [1–24](proved-generatorParamThrow-1.md) | 24 | 48 |
 | generatorPatternThrow | [1–400](proved-generatorPatternThrow-1.md) | 400 | 800 |
 | generatorPatternThrow | [401–416](proved-generatorPatternThrow-2.md) | 16 | 32 |
+| generatorSyncPromise | [1–2](proved-generatorSyncPromise-1.md) | 2 | 4 |
 | heritage | [1–98](proved-heritage-1.md) | 98 | 196 |
 | imports | [1–335](proved-imports-1.md) | 335 | 639 |
 | inheritedCallback | [1–72](proved-inheritedCallback-1.md) | 72 | 144 |
@@ -435,6 +463,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | objectLocaleStrict | [1–2](proved-objectLocaleStrict-1.md) | 2 | 2 |
 | objectTag | [1–37](proved-objectTag-1.md) | 37 | 74 |
 | operatorGroups | [1–39](proved-operatorGroups-1.md) | 39 | 78 |
+| operatorSequence | [1–12](proved-operatorSequence-1.md) | 12 | 24 |
 | ownCheck | [1–100](proved-ownCheck-1.md) | 100 | 200 |
 | parameterScope | [1–40](proved-parameterScope-1.md) | 40 | 80 |
 | parse | [1–23](proved-parse-1.md) | 23 | 40 |
@@ -497,10 +526,16 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | searchEffects | [1–149](proved-searchEffects-1.md) | 149 | 298 |
 | spread | [1–72](proved-spread-1.md) | 72 | 144 |
 | stringBuild | [1–28](proved-stringBuild-1.md) | 28 | 56 |
+| stringCallable | [1–1](proved-stringCallable-1.md) | 1 | 2 |
 | stringCallback | [1–3](proved-stringCallback-1.md) | 3 | 6 |
 | stringCallbackLog | [1–2](proved-stringCallbackLog-1.md) | 2 | 4 |
 | stringCalls | [1–91](proved-stringCalls-1.md) | 91 | 182 |
+| stringCase | [1–6](proved-stringCase-1.md) | 6 | 12 |
+| stringCaseChecks | [1–4](proved-stringCaseChecks-1.md) | 4 | 8 |
+| stringCaseEval | [1–2](proved-stringCaseEval-1.md) | 2 | 4 |
+| stringCaseLegacy | [1–16](proved-stringCaseLegacy-1.md) | 16 | 32 |
 | stringCast | [1–6](proved-stringCast-1.md) | 6 | 12 |
+| stringEntrance | [1–9](proved-stringEntrance-1.md) | 9 | 18 |
 | stringExpression | [1–12](proved-stringExpression-1.md) | 12 | 24 |
 | stringFlags | [1–4](proved-stringFlags-1.md) | 4 | 8 |
 | stringForm | [1–129](proved-stringForm-1.md) | 129 | 258 |
@@ -513,6 +548,10 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | stringMethod | [1–6](proved-stringMethod-1.md) | 6 | 12 |
 | stringMethodRealm | [1–2](proved-stringMethodRealm-1.md) | 2 | 4 |
 | stringNonCallable | [1–1](proved-stringNonCallable-1.md) | 1 | 2 |
+| stringNormalize | [1–3](proved-stringNormalize-1.md) | 3 | 6 |
+| stringNullMatch | [1–2](proved-stringNullMatch-1.md) | 2 | 4 |
+| stringNullReplace | [1–2](proved-stringNullReplace-1.md) | 2 | 4 |
+| stringNullSplit | [1–1](proved-stringNullSplit-1.md) | 1 | 2 |
 | stringObserver | [1–2](proved-stringObserver-1.md) | 2 | 4 |
 | stringPoison | [1–7](proved-stringPoison-1.md) | 7 | 14 |
 | stringPosition | [1–33](proved-stringPosition-1.md) | 33 | 66 |

@@ -15,6 +15,8 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { evalDefaultProfile, evalDefaultFor, evalDefaultMetadata, evalDefaultStrings,
+  monitorEvalDefault } from "./eval-default.mjs";
 import { yieldMethodFor, yieldMethodMetadata } from "./yield-method.mjs";
 import { yieldTicksFor, yieldTicksMetadata } from "./yield-ticks.mjs";
 import { yieldIdentifierFor, yieldIdentifierMetadata, yieldIdentifierProfile, monitorYieldIdentifier } from "./yield-identifier.mjs";
@@ -1383,8 +1385,17 @@ const modules = [
   "Test262StringAnnexSubstrRead", "Test262StringAnnexSubstr",
   "Test262StringAnnexProperties",
   "Test262StringAnnexConstructor",
+  "Test262AsyncEvalDefaultInner", "Test262AsyncEvalDefaultScope", "Test262AsyncEvalDefaultSlots",
+  "Test262AsyncEvalDefaultInvoke", "Test262AsyncEvalDefaultQueue", "Test262AsyncEvalDefaultPost",
+  "Test262AsyncEvalDefaultRead", "Test262AsyncEvalDefaultClient", "Test262AsyncEvalDefault",
+  "Test262ClassDynamicSyntax", "Test262ClassDynamicRead", "Test262ClassDynamicCompile",
+  "Test262ClassDynamicRealm", "Test262ClassDynamicCreate", "Test262ClassDynamicShape",
+  "Test262ClassDynamicConstruct", "Test262ClassDynamicProbe", "Test262ClassDynamicBody",
+  "Test262ClassDynamicGenerator", "Test262ClassDynamicSteps", "Test262ClassDynamic",
 ];
 const checks = [
+  "Test262ClassDynamicTests",
+  "Test262AsyncEvalDefaultTests",
   "Test262LongLiteralTests",
   "Test262StringAnnexConstructorAudit", "Test262StringAnnexConstructorValue",
   "Test262StringAnnexConstructorErrors", "Test262StringAnnexConstructorBoundary",
@@ -2521,6 +2532,10 @@ const profiles = {
   stringAnnexSubstr: { phase: "positive", template: "StringAnnexSubstr" },
   stringAnnexProperties: { phase: "positive", template: "StringAnnexProperties", includes: ["propertyHelper.js"] },
   stringAnnexConstructor: { phase: "positive", template: "StringAnnexConstructor", includes: ["isConstructor.js"] },
+  evalDefaultSloppy: { phase: "positive", template: "EvalDefaultSloppy" },
+  asyncEvalDefaultSloppy: { phase: "positive", template: "AsyncEvalDefaultSloppy" },
+  classDynamic: { phase: "positive", template: "ClassDynamic" },
+  classDynamicProperties: { phase: "positive", template: "ClassDynamicProperties", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2604,6 +2619,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (evalDefaultProfile(profile)) return evalDefaultMetadata(row,profile);
   if (profile === "asyncYieldMethod") return yieldMethodMetadata(row);
   if (profile === "asyncYieldTicks") return yieldTicksMetadata(row);
   if (yieldIdentifierProfile(profile)) return yieldIdentifierMetadata(row,profile);
@@ -2691,7 +2707,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,profile === "classFieldTrapStrict" ? ["onlyStrict"] : [],row.path);
     assert.ok(!row.features.includes("cross-realm"),row.path);
   }
-  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classDescriptor" || profile === "classDescriptorProperties" || profile === "classAccessorKeys" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classDescriptor" || profile === "classDescriptorProperties" || profile === "classAccessorKeys" || profile === "classDynamic" || profile === "classDynamicProperties" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -3140,6 +3156,7 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedArrayDeleteDetach";
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
+  const defaults = evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null;
   const identifier = yieldIdentifierProfile(profile) ? yieldIdentifierMetadata(row,profile) : null;
   const mask = withMaskProfile(profile) ? withMaskMetadata(row,profile) : null;
   const scope = namedScopeProfile(profile) ? namedScopeMetadata(row,profile) : null;
@@ -3148,7 +3165,8 @@ export function observe({ row, source, profile }, harness) {
   if (needsDetach || visits || syncAdapter || generatorSync) route(row, profile);
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
-    const ctx = scriptContext(scope ? { codeGeneration: { strings: scope.strings, wasm: false } }
+    const ctx = scriptContext(defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
+      : scope ? { codeGeneration: { strings: scope.strings, wasm: false } }
       : syncAdapter || generatorSync ? { microtaskMode: "afterEvaluate" }
       : sourceText ? { codeGeneration: { strings: profile === "asyncSourceDynamic", wasm: false } } : undefined);
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
@@ -3181,6 +3199,7 @@ export function observe({ row, source, profile }, harness) {
         const inspect = profile === "unicodeDeclarations"
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
+        const verifyDefault = defaults ? monitorEvalDefault(ctx,row.path,defaults) : null;
         const verifyConstruct = profile === "generatorConstructRealm" || profile === "generatorConstructRealms"
           ? monitorConstruct(ctx,row.path,profile) : null;
         const verifyReentry = generatorSync ? monitorReentry(ctx,row.path,false) : null;
@@ -3193,6 +3212,7 @@ export function observe({ row, source, profile }, harness) {
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        verifyDefault?.(result);
         verifyId?.(result);
         verifyMask?.(result);
         verifyScope?.(result);
@@ -3695,7 +3715,7 @@ export function suggest(inventory) {
     }
     const scope = namedScopeFor(row.path) ?? withMaskFor(row.path)
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
-      ?? yieldMethodFor(row.path);
+      ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path);
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));
