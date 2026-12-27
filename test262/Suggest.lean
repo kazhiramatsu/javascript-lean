@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringMatcher
 import Test262SuperCalls
 import Test262RegexpFlagWrite
 import Test262SuperErrors
@@ -2477,7 +2478,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringFlags.parse ts
           guard (StringFlags.check p)
           return "stringFlags"
-        return ← receiver <|> hook <|> flags <|> do
+        let matcher : Option String := do
+          let .ok ts := StringMatcher.lexAll body | none
+          let p ← StringMatcher.parse ts
+          guard (StringMatcher.check p)
+          return "stringMatcher"
+        return ← receiver <|> hook <|> flags <|> matcher <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

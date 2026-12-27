@@ -51,7 +51,11 @@ const groups = {
     "GeneratorEvalParams",
     "AsyncReturned",
   ],
-  ReplayOrdinary: [
+  ReplayBox: [
+    "ObjectBox",
+  ],
+  ReplayPatterns: [
+    "StringMatcher",
     "RegexpFlagWrite",
     "RegexpFlagRealm",
     "RegexpFlagAccess",
@@ -68,6 +72,8 @@ const groups = {
     "StringSplit",
     "StringEdition",
     "StringReplace",
+  ],
+  ReplayOrdinary: [
     "StringObserver",
     "StringBuild",
     "StringExpression",
@@ -88,7 +94,6 @@ const groups = {
     "ObjectCreateTail",
     "ObjectCreate",
     "ObjectLineage",
-    "ObjectBox",
     "PrimitiveDescriptor",
     "PrimitiveProto",
     "PrimitiveConstructor",

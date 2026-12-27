@@ -1145,8 +1145,12 @@ const modules = [
   "Test262SuperCallsSyntax", "Test262SuperCallsRead", "Test262SuperCallsRun",
   "Test262SuperCallsEntry", "Test262SuperCallsFailure", "Test262SuperCallsStages",
   "Test262SuperCallsForward", "Test262SuperCallsForeign", "Test262SuperCalls",
+  "ObjectStringDispatchReturn", "Test262StringMatcherCapture", "Test262StringMatcherDispatch",
+  "Test262StringMatcherRun", "Test262StringMatcherRead", "Test262StringMatcher",
 ];
 const checks = [
+  "Test262StringMatcherAudit", "Test262StringMatcherBoundary", "Test262StringMatcherAbrupt",
+  "Test262StringMatcherSave",
   "Test262SuperCallsTests",
   "Test262RegexpFlagWriteAudit", "Test262RegexpFlagWriteBoundary", "Test262RegexpFlagWriteField",
   "Test262RegexpFlagWriteEcho",
@@ -2053,6 +2057,7 @@ const profiles = {
   regexpFlagWrite: { phase: "positive", template: "RegexpFlagWrite", includes: ["propertyHelper.js"] },
   superCalls: { phase: "positive", template: "SuperCalls" },
   superCallsRealm: { phase: "positive", template: "SuperCalls", hosts: 1 },
+  stringMatcher: { phase: "positive", template: "StringMatcher" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2191,7 +2196,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2972,7 +2977,7 @@ export function engineReview(work, names) {
   const selected = names.length ? new Set(names) : null;
   if (selected) {
     const profiles = new Set([...groups.keys(), ...work.separate.map(c => c.profile), ...work.diagnostics.map(c => c.profile)]);
-    for (const p of selected) assert.ok(profiles.has(p),"unknown profile " + p);
+    for (const p of selected) assert.ok(p === "Controls" || profiles.has(p),"unknown profile " + p);
   }
   function review(profile, run) {
     if (selected && !selected.has(profile)) return;
@@ -2982,6 +2987,14 @@ export function engineReview(work, names) {
       console.error("Engine review failed", profile, error.message);
     }
   }
+  let controls;
+  review("Controls", () => {
+    const { assignmentChecks, flagOrderChecks } = compareAssignments(work.inventory.harness);
+    const proxyChecks = compareProxies();
+    const moduleChecks = compareModules(work.inventory.harness);
+    controls = { assignmentChecks, flagOrderChecks, proxyChecks, moduleChecks };
+    console.error("Control comparisons", controls);
+  });
   let matched = 0, disagreements = 0, findings = 0;
   for (const [profile,cases] of groups) review(profile,() => {
     const result = compareCases({ cases, inventory: work.inventory },true);
@@ -3000,7 +3013,7 @@ export function engineReview(work, names) {
   });
   console.error("Finished observations",matched,disagreements,findings,"failures",failures.length);
   if (failures.length) throw new AggregateError(failures,"Engine review failed");
-  return { schema:"js-lean.engine-review/1", names, matched, disagreements, findings };
+  return { schema:"js-lean.engine-review/1", names, matched, disagreements, findings, controls };
 }
 
 // A developer can check just a family on a hosted runner before a
@@ -3072,10 +3085,10 @@ export function verify(work, parts) {
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
   const proxyChecks = compareProxies();
   const moduleChecks = compareModules(work.inventory.harness);
-  const assignmentChecks = compareAssignments(work.inventory.harness);
+  const { assignmentChecks, flagOrderChecks } = compareAssignments(work.inventory.harness);
   const observations = compareCases(work);
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
-  return { ...result, globals, ...observations, assignmentChecks, proxyChecks,
+  return { ...result, globals, ...observations, assignmentChecks, flagOrderChecks, proxyChecks,
     moduleChecks, engineMs: Math.round(performance.now() - start) };
 }
 
