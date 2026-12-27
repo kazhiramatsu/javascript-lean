@@ -1151,8 +1151,13 @@ const modules = [
   "Test262SuperKey",
   "ObjectStringDispatchInvalid", "Test262StringNonCallableSetup", "Test262StringNonCallableReadback",
   "Test262StringNonCallableRun", "Test262StringNonCallableRead", "Test262StringNonCallable",
+  "Test262DynamicCoveredHeap",
+  "Test262DynamicCoveredScript",
+  "Test262DynamicCoveredRead",
+  "Test262DynamicCovered",
 ];
 const checks = [
+  "Test262DynamicCoveredTests",
   "Test262StringNonCallableAudit", "Test262StringNonCallableGetter",
   "Test262StringNonCallableBoundary",
   "Test262SuperKeyTests",
@@ -1654,7 +1659,7 @@ const checks = [
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
-  cycleProfile, metaProfile, "dynamicUnaryRejected",
+  cycleProfile, metaProfile, "dynamicUnaryRejected", "dynamicCoveredRejected",
   ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
   "dynamicOptionOrder", "dynamicInvoke", "dynamicLeaf", "dynamicLeafSloppy", "dynamicDiagnostic", "dynamicDiagnosticSloppy",

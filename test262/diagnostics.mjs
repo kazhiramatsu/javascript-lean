@@ -22,6 +22,7 @@ assert.equal(records.length, byPath.size);
 export const diagnosticTemplates = Object.freeze({
   stringEdition: "StringEdition",
   stringEditionArray: "StringEdition",
+  dynamicCoveredRejected: "DynamicCoveredRejected",
   dynamicUnaryRejected: "DynamicUnaryRejected",
   dynamicDiagnostic: "DynamicDiagnostic",
   dynamicDiagnosticSloppy: "DynamicDiagnosticSloppy",

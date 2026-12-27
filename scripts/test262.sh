@@ -498,7 +498,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 48
+  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 49
+  and ([.diagnostics.proofs[] | select(.profile == "dynamicCoveredRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "stringEdition")] | length) == 12
   and ([.diagnostics.proofs[] | select(.profile == "stringEditionArray")] | length) == 11
@@ -512,6 +513,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+     elif .profile == "dynamicCoveredRejected" then
+       (.path | endswith("/new-covered-expression-is-valid.js")) and .modes == ["sloppy","strict"] and .dependencies == []
      elif .profile == "dynamicUnaryRejected" then
        (.path | endswith("/assignment-expression/unary-expr.js")) and .modes == ["sloppy","strict"] and .dependencies == []
      elif (.profile | startswith("dynamicDiagnostic")) then

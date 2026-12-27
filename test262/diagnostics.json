@@ -385,6 +385,11 @@
     "sha256": "de3a43bb515481c7aecae5e24f64482a6f4358637d8d8068e52d0d3ffd9bea80"
   },
   {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/new-covered-expression-is-valid.js",
+    "profile": "dynamicCoveredRejected",
+    "sha256": "d56a222e2ac0cb546eeeb3da69ba8494786f031d3d29d32cf341e5a72478e370"
+  },
+  {
     "path": "test/language/expressions/dynamic-import/syntax/valid/top-level-empty-str-is-valid-assign-expr.js",
     "profile": "dynamicDiagnostic",
     "sha256": "fa2edf62bc74e3bb8f25236b685c70e180a1c7a469bb56d7f5a03bda922650b3"

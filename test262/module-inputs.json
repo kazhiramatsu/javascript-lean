@@ -880,6 +880,7 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-with-script-code-valid.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/new-covered-expression-is-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/top-level-empty-str-is-valid-assign-expr.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/top-level-import-attributes-trailing-comma-first.js": [
     "./empty_FIXTURE.js"

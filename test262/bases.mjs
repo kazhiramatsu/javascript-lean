@@ -9,6 +9,7 @@ const groups = {
   ReplayEscapes: ["PropertyEscapes"],
   ReplayIdentifiers: ["UnicodeDeclarations", "UnicodeBindings"],
   ReplayDynamic: [
+    "DynamicCoveredRejected",
     "DynamicUnaryRejected",
     "ModuleAsyncDynamicMeta",
     "AsyncDynamicThis",
