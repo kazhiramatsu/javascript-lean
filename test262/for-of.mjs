@@ -10,12 +10,13 @@ import { observer as forOfArray } from "./for-of-array.mjs";
 import { forOfScope, forOfScopeSloppy, forOfScopeEval } from "./for-of-scope.mjs";
 import { observer as forOfValues } from "./for-of-values.mjs";
 import { observer as forOfAssign } from "./for-of-assign.mjs";
+import { observer as forOfResize, verifyResizeHarness } from "./for-of-resize.mjs";
 import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
 const observers = { forOfScope, forOfScopeSloppy, forOfScopeEval,
-  forOfAbrupt, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
+  forOfAbrupt, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
   for (const path of observer.paths) {
@@ -34,19 +35,22 @@ export function forOfMetadata(row,profile) {
   const spec = observers[profile].get(path);
   assert.equal(row.sha256,spec.sha256,path);
   const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval"].includes(profile);
+  const includes = profile === "forOfResize" ? ["compareArray.js","resizableArrayBufferUtils.js"] : [];
   assert.deepEqual([row.phase,row.type,row.flags,row.includes,row.modes,row.harness],
-    ["positive",null,sloppy ? ["noStrict"] : [],[],sloppy ? ["sloppy"] : ["sloppy","strict"],
-      ["assert.js","sta.js"]],path);
+    ["positive",null,sloppy ? ["noStrict"] : [],includes,sloppy ? ["sloppy"] : ["sloppy","strict"],
+      ["assert.js","sta.js",...includes]],path);
   return spec;
 }
 
-export function forOfPlan(row,source,profile) {
+export function forOfPlan(row,source,profile,harness) {
   const spec = forOfMetadata(row,profile);
   assert.equal(createHash("sha256").update(source).digest("hex"),spec.sha256,row.path);
   const observe = (ctx,mode) => observers[profile].monitor(ctx,row,mode,spec);
-  // This fixed Script is the only loop in the index with direct eval.
-  // The digest above authenticates its original bytes before this grant.
-  observe.strings = profile === "forOfScopeEval" &&
-    row.path === "test/language/statements/for-of/scope-head-var-none.js";
+  // One fixed Script uses direct eval. A separate pinned helper creates
+  // the TypedArray subclass constructors with Function. Authenticate its
+  // entire ordered harness before creating a realm that permits strings.
+  observe.strings = (profile === "forOfScopeEval" &&
+    row.path === "test/language/statements/for-of/scope-head-var-none.js") ||
+    (profile === "forOfResize" && verifyResizeHarness(row,harness));
   return observe;
 }

@@ -1583,8 +1583,18 @@ const modules = [
   "Test262TemporalTextRun", "Test262TemporalText",
   "Test262RegExpWordBinding", "Test262RegExpWordReload", "Test262RegExpWordProjection",
   "Test262RegExpWordFallbackRun", "Test262RegExpWordFallbackRead", "Test262RegExpWordFallback",
+  "Test262ForOfResizeCodec", "Test262ForOfResizeSeed", "Test262ForOfResizeCopy",
+  "Test262ForOfResizeIteration", "Test262ForOfResizeWitness", "Test262ForOfResizeTransfer",
+  "Test262ForOfResizeTrace", "Test262ForOfResizeRun", "Test262ForOfResizeChecks",
+  "Test262ForOfResizeLex", "Test262ForOfResizeSyntax", "Test262ForOfResizeRead",
+  "Test262ForOfResizeScript", "Test262ForOfResize",
+  "Test262KeyedShapeSyntax", "Test262KeyedShapeRead", "Test262KeyedShapeRealm",
+  "Test262KeyedShapeHelper", "Test262KeyedShapeAccessor", "Test262KeyedShapeConstruction",
+  "Test262KeyedShape",
 ];
 const checks = [
+  "Test262KeyedShapeTests",
+  "Test262ForOfResizeTests",
   "Test262RegExpWordFallbackAudit", "Test262RegExpWordFallbackFallback",
   "Test262RegExpWordFallbackBad", "Test262RegExpWordFallbackBoundary",
   "Test262TemporalTextTests",
@@ -2912,6 +2922,10 @@ const profiles = {
   keyedAdder: { phase: "positive", template: "KeyedAdder" },
   keyedAdderArray: { phase: "positive", template: "KeyedAdderArray", includes: ["compareArray.js"] },
   regExpWordFallback: { phase: "positive", template: "RegExpWordFallback", includes: ["compareArray.js", "compareIterator.js", "regExpUtils.js"] },
+  forOfResize: { phase: "positive", template: "ForOfResize", includes: ["compareArray.js", "resizableArrayBufferUtils.js"] },
+  keyedShape: { phase: "positive", template: "KeyedShape" },
+  keyedShapeProperties: { phase: "positive", template: "KeyedShapeProperties", includes: ["propertyHelper.js"] },
+  keyedShapeConstructors: { phase: "positive", template: "KeyedShapeConstructors", includes: ["isConstructor.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -3081,7 +3095,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "keyedIterator", "keyedEach", "keyedRecord", "keyedCombine", "keyedCombineArray", "keyedLike", "keyedLikeArray", "keyedEffects", "keyedEffectsArray", "keyedConstructor", "keyedAdder", "keyedAdderArray", "keyedTable", "keyedBrand", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCreation", "stringMutation", "stringSurface", "stringSurfaceHelper", "stringIntrinsic", "stringGate", "stringHint", "stringOverride", "stringCustom", "stringGlobal", "stringEvalVar", "stringTrimBox", "stringTrimJoin", "stringTrimTypes", "stringTrimCallable", "protocolProperty", "protocolConstructor", "stringIteration", "stringIterationError", "iteratorBrand", "iteratorProperty", "iteratorLineage", "arrayIteratorTag", "arrayIteratorProperty", "regExpWordIterator", "regExpWordFallback", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "keyedIterator", "keyedEach", "keyedRecord", "keyedCombine", "keyedCombineArray", "keyedLike", "keyedLikeArray", "keyedEffects", "keyedEffectsArray", "keyedConstructor", "keyedAdder", "keyedAdderArray", "keyedShape", "keyedShapeProperties", "keyedShapeConstructors", "keyedTable", "keyedBrand", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCreation", "stringMutation", "stringSurface", "stringSurfaceHelper", "stringIntrinsic", "stringGate", "stringHint", "stringOverride", "stringCustom", "stringGlobal", "stringEvalVar", "stringTrimBox", "stringTrimJoin", "stringTrimTypes", "stringTrimCallable", "protocolProperty", "protocolConstructor", "stringIteration", "stringIterationError", "iteratorBrand", "iteratorProperty", "iteratorLineage", "arrayIteratorTag", "arrayIteratorProperty", "regExpWordIterator", "regExpWordFallback", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "stringExotic", "stringExoticProperties", "stringExoticPower", "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberFormat", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3547,7 +3561,7 @@ export function observe({ row, source, profile }, harness) {
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const control = flowProfile(profile) ? flowPlan(row,source,profile) : null;
-  const loop = forOfProfile(profile) ? forOfPlan(row,source,profile) : null;
+  const loop = forOfProfile(profile) ? forOfPlan(row,source,profile,harness) : null;
   const draft = profile === "completionUsingDraft" ? usingDraftPlan(row,source) : null;
   const declarations = profile === "completionDeclarations" ? flatCompletionPlan(row,source) : null;
   const defaults = evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null;
@@ -4058,34 +4072,59 @@ export function verify(work, parts) {
     moduleChecks, engineMs: Math.round(performance.now() - start) };
 }
 
-// Long runs of the Lean interpreter can retain enough memory to hit the
-// replay limit. Bound each invocation independently and require a result
-// to name a unique source from its own input. Discovery assigns no credit.
-export function scanCandidates(candidates, lean) {
-  const hits = [];
-  const seen = new Set();
-  for (let start = 0; start < candidates.length;) {
-    let end = start, bytes = 0;
-    const batch = new Set();
-    do {
-      const line = candidates[end++];
-      const [path] = JSON.parse(line);
-      assert.ok(!seen.has(path), "duplicate input " + path);
-      seen.add(path);
-      batch.add(path);
-      bytes += Buffer.byteLength(line) + 1;
-    } while (end < candidates.length && end - start < 2048 && bytes < 2 * 1024 * 1024);
-    const input = candidates.slice(start, end).join("\n") + "\n";
-    const out = lean("candidates-" + start, ["--run", "test262/Suggest.lean"], input);
-    for (const line of out.trimEnd().split("\n").filter(Boolean)) {
-      const hit = JSON.parse(line);
-      assert.ok(Array.isArray(hit) && hit.length === 2 && hit.every(x => typeof x === "string"));
-      assert.ok(batch.delete(hit[1]), "unexpected or repeated candidate " + hit[1]);
-      hits.push(hit);
-    }
-    start = end;
+// Closed, single-tag routes have no fallback into the general selector.
+// Compound tags must stay together because their alternatives have a
+// precedence. A source can select only one of these two fixed programs.
+export function selectorFor(kind) {
+  return temporalProfile(kind) || forOfProfile(kind) ||
+    ["protocolProperty","protocolConstructor","iteratorBrand","iteratorLineage",
+      "iteratorProperty","arrayIteratorTag","arrayIteratorProperty",
+      "regExpWordIterator","regExpWordFallback"].includes(kind)
+    ? "test262/SuggestDirect.lean" : "test262/Suggest.lean";
+}
+
+export function selectorGroups(candidates) {
+  const groups = new Map(), seen = new Set();
+  for (const [index,line] of candidates.entries()) {
+    const [path,kind] = JSON.parse(line);
+    assert.ok(!seen.has(path), "duplicate input " + path);
+    seen.add(path);
+    const name = selectorFor(kind);
+    if (!groups.has(name)) groups.set(name,[]);
+    groups.get(name).push({ path, line, index });
   }
-  return hits;
+  return groups;
+}
+
+// Bound interpreter lifetime and require a result to name a source from
+// its own input. Restore source order across independent selector runs.
+// Discovery assigns no credit.
+export function scanCandidates(candidates, lean) {
+  const hits = new Array(candidates.length);
+  let offset = 0;
+  for (const [name,group] of selectorGroups(candidates)) {
+    for (let start = 0; start < group.length;) {
+      let end = start, bytes = 0;
+      const batch = new Map();
+      do {
+        const { path,line,index } = group[end++];
+        batch.set(path,index);
+        bytes += Buffer.byteLength(line) + 1;
+      } while (end < group.length && end - start < 2048 && bytes < 2 * 1024 * 1024);
+      const input = group.slice(start,end).map(item => item.line).join("\n") + "\n";
+      const out = lean("candidates-" + offset, ["--run",name], input);
+      for (const line of out.trimEnd().split("\n").filter(Boolean)) {
+        const hit = JSON.parse(line);
+        assert.ok(Array.isArray(hit) && hit.length === 2 && hit.every(x => typeof x === "string"));
+        const index = batch.get(hit[1]);
+        assert.ok(batch.delete(hit[1]), "unexpected or repeated candidate " + hit[1]);
+        hits[index] = hit;
+      }
+      offset += end - start;
+      start = end;
+    }
+  }
+  return hits.filter(Boolean);
 }
 
 // Neither the computed-member nor the default-parameter grammar can
@@ -4168,6 +4207,13 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/(?:RegExp)?StringIteratorPrototype\/next\//.test(row.path) &&
         row.phase === "positive" && !row.flags.length && !row.includes.length && !row.features.includes("cross-realm")) {
       candidates.push(JSON.stringify([row.path,"iteratorBrand",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.phase === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
+        /^test\/built-ins\/(?:Weak)?(?:Map|Set)\/(?:Symbol\.species\/[^/]+|prototype\/(?:Symbol\.iterator(?:\/not-a-constructor)?|size\/[^/]+)|is-a-constructor)\.js$/.test(row.path) &&
+        row.includes.length === 1 && ["propertyHelper.js","isConstructor.js"].includes(row.includes[0])) {
+      const kind = row.includes[0] === "propertyHelper.js" ? "keyedShapeProperties" : "keyedShapeConstructors";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/(?:Weak)?(?:Map|Set)\/[^/]+\.js$/.test(row.path) &&

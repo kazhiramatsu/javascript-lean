@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ForOfResize
 import Test262ForOfAssign
 import Test262ForOfValues
 import Test262ForOfScope
@@ -94,4 +95,10 @@ elab "forOfAssign%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ForOf.Target.lex body | throwError "unsupported head target token"
   let some p := ForOf.Target.read ts | throwError "invalid head assignment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfResize%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.Resize.lex body | throwError "unsupported resize token"
+  let some p := ForOf.Resize.parse ts | throwError "invalid resize test syntax"
   return Lean.toExpr (ts,p)

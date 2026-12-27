@@ -51,64 +51,37 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
-import Test262RegExpWordFallback
-import Test262TemporalText
+import Test262KeyedShape
 import Test262KeyedAdder
-import Test262RegExpWordIterator
-import Test262ArrayIteratorProperty
-import Test262ArrayIteratorTag
 import Test262KeyedConstructor
-import Test262ForOfAssign
-import Test262IteratorLineage
-import Test262IteratorProperty
-import Test262IteratorBrand
-import Test262ForOfValues
 import Test262StringIterationError
 import Test262KeyedEffects
-import Test262ForOfScope
 import Test262StringIteration
-import Test262ProtocolConstructor
-import Test262ProtocolProperty
 import Test262KeyedLike
-import Test262TemporalInvalid
-import Test262ForOfArray
 import Test262StringTrimCallable
 import Test262KeyedCombine
-import Test262ForOfArguments
 import Test262StringTrimTypes
 import Test262StringTrimJoin
-import Test262ForOfLive
 import Test262StringTrimBox
 import Test262KeyedRecord
 import Test262StringEvalVar
-import Test262ForOfTyped
 import Test262StringGlobal
 import Test262StringWith
 import Test262KeyedEach
 import Test262StringCustom
 import Test262StringOverride
-import Test262ForOfSuspend
-import Test262TemporalBrand
 import Test262StringHint
-import Test262ForOfResult
-import Test262ForOfClose
 import Test262StringIntrinsic
 import Test262StringGate
 import Test262KeyedIterator
-import Test262TemporalBuiltin
 import Test262KeyedTable
 import Test262StringSurfaceHelper
 import Test262StringSurface
-import Test262ForOfRead
-import Test262TemporalSurfaceRead
 import Test262StringMutation
 import Test262UsingDraft
-import Test262TemporalGetter
 import Test262StringCreation
 import Test262KeyedBrand
 import Test262CompletionFlow
-import Test262TemporalNew
-import Test262TemporalProperty
 import Test262NumberFormat
 import Test262StringPrimitiveGuard
 import Test262CompletionsFlatRead
@@ -851,6 +824,30 @@ private def keyedAdderArrayCandidate (body : String) : Bool :=
     | some p => p.helpers
     | none => false
 
+private def keyedShapeCandidate (body : String) : Bool :=
+  match KeyedShape.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedShape.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedShapePropertiesCandidate (body : String) : Bool :=
+  match KeyedShape.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedShape.parse ts with
+    | some p => p.helpers
+    | none => false
+
+private def keyedShapeConstructorsCandidate (body : String) : Bool :=
+  match KeyedShape.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedShape.parse ts with
+    | some p => p.constructors
+    | none => false
+
 private def keyedTableCandidate (body : String) : Bool :=
   match KeyedTable.lexAll body with
   | .error _ => false
@@ -865,78 +862,6 @@ private def keyedBrandCandidate (body : String) : Bool :=
   | .ok ts =>
     match KeyedBrand.parse ts with
     | some p => p.both
-    | none => false
-
-private def forOfCandidate {α β : Type} (d : ForOf.Profile α β) (body : String) : Bool :=
-  match ForOf.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match d.read ts with
-    | some p => d.check p
-    | none => false
-
-private def forOfResultCandidate (body : String) : Bool :=
-  match ForOf.ResultAccess.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match ForOf.ResultAccess.read ts with
-    | some p => ForOf.ResultAccess.check p
-    | none => false
-
-private def forOfLiveCandidate (body : String) : Bool :=
-  match ForOf.Live.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match ForOf.Live.read ts with
-    | some p => ForOf.Live.check p
-    | none => false
-
-private def forOfArgumentsCandidate (body : String) : Bool :=
-  match ForOf.Arguments.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match ForOf.Arguments.read ts with
-    | some p => ForOf.Arguments.check p
-    | none => false
-
-private def forOfArrayCandidate (body : String) : Bool :=
-  match ForOf.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match ForOf.Sparse.read ts with
-    | some p => ForOf.Sparse.check p
-    | none => false
-
-private def forOfScopeCandidate (body : String) : Bool :=
-  match ForOf.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match ForOf.Lexical.read .both ts with
-    | some p => ForOf.Lexical.check p
-    | none => false
-
-private def forOfScopeSloppyCandidate (body : String) : Bool :=
-  match ForOf.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match ForOf.Lexical.read .sloppy ts with
-    | some p => ForOf.Lexical.check p
-    | none => false
-
-private def forOfScopeEvalCandidate (body : String) : Bool :=
-  match ForOf.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match ForOf.Lexical.read .eval ts with
-    | some p => ForOf.Lexical.check p
-    | none => false
-
-private def forOfAssignCandidate (body : String) : Bool :=
-  match ForOf.Target.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match ForOf.Target.read ts with
-    | some p => ForOf.Target.check p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2485,58 +2410,6 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (flowCandidate (kind == "completionFlowSloppy") body)
     return kind
-  | ["forOfClose"] => do
-    guard (headerOK header)
-    guard (forOfCandidate ForOf.Close.profile body)
-    return kind
-  | ["forOfResult"] => do
-    guard (headerOK header)
-    guard (forOfResultCandidate body)
-    return kind
-  | ["forOfSuspend"] => do
-    guard (headerOK header)
-    guard (forOfCandidate ForOf.Suspend.profile body)
-    return kind
-  | ["forOfTyped"] => do
-    guard (headerOK header)
-    guard (forOfCandidate ForOf.Typed.profile body)
-    return kind
-  | ["forOfLive"] => do
-    guard (headerOK header)
-    guard (forOfLiveCandidate body)
-    return kind
-  | ["forOfArguments"] => do
-    guard (headerOK header)
-    guard (forOfArgumentsCandidate body)
-    return kind
-  | ["forOfArray"] => do
-    guard (headerOK header)
-    guard (forOfArrayCandidate body)
-    return kind
-  | ["forOfScope"] => do
-    guard (headerOK header)
-    guard (forOfScopeCandidate body)
-    return kind
-  | ["forOfScopeSloppy"] => do
-    guard (headerOK header)
-    guard (forOfScopeSloppyCandidate body)
-    return kind
-  | ["forOfScopeEval"] => do
-    guard (headerOK header)
-    guard (forOfScopeEvalCandidate body)
-    return kind
-  | ["forOfValues"] => do
-    guard (headerOK header)
-    guard (forOfCandidate ForOf.Sequence.profile body)
-    return kind
-  | ["forOfAssign"] => do
-    guard (headerOK header)
-    guard (forOfAssignCandidate body)
-    return kind
-  | ["forOfAbrupt"] => do
-    guard (headerOK header)
-    guard (forOfCandidate ForOf.abrupt body)
-    return kind
   | ["completionUsingDraft"] => do
     guard (headerOK header)
     guard (completionCandidate Completions.UsingDraft.driver false body)
@@ -2581,109 +2454,17 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (asyncYieldFlowCandidate (kind == "asyncYieldFlowConstructor") body)
     return kind
-  | ["temporalProperty"] => do
-    guard (headerOK header)
-    if let .ok ts := TemporalSurface.lexAll body then
-      if let some p := TemporalSurface.parse ts then
-        if TemporalSurface.check p then return "temporalSurface"
-    let .ok ts := Source.lexAll body | none
-    let p ← TemporalMetadata.parse ts
-    guard (TemporalMetadata.check p)
-    return kind
-  | ["temporalConstructor"] => do
-    guard (headerOK header)
-    let .ok ts := Arrow.lexAll body | none
-    let p ← TemporalNew.parse ts
-    guard (TemporalNew.check p)
-    return kind
-  | ["temporalGetter"] => do
-    guard (headerOK header)
-    let .ok ts := TemporalGetter.lexAll body | none
-    let p ← TemporalGetter.parse ts
-    guard (TemporalGetter.check p)
-    return kind
-  | ["temporalSurface"] => do
-    guard (headerOK header)
-    let .ok ts := TemporalSurface.lexAll body | none
-    let p ← TemporalSurface.parse ts
-    guard (TemporalSurface.check p)
-    return kind
-  | ["temporalBuiltin"] => do
-    guard (headerOK header)
-    let .ok ts := TemporalBuiltin.lexAll body | none
-    let p ← TemporalBuiltin.parse ts
-    guard (TemporalBuiltin.check p)
-    return kind
-  | ["protocolProperty"] => do
-    guard (headerOK header)
-    let .ok ts := ProtocolProperty.lexAll body | none
-    let program ← ProtocolProperty.parse ts
-    guard (ProtocolProperty.check program)
-    return kind
-  | ["protocolConstructor"] => do
-    guard (headerOK header)
-    let .ok ts := ProtocolConstructor.lexAll body | none
-    let program ← ProtocolConstructor.parse ts
-    guard (ProtocolConstructor.check program)
-    return kind
-  | ["iteratorBrand"] => do
-    guard (headerOK header)
-    if let .ok ts := StringIteration.lexAll body then
-      if let some p := StringIteration.parse ts then
-        if StringIteration.check p then return "stringIteration"
-    let .ok ts := IteratorBrand.lexAll body | none
-    let program ← IteratorBrand.parse ts
-    guard (IteratorBrand.check program)
-    return kind
-  | ["iteratorProperty"] => do
-    guard (headerOK header)
-    let .ok ts := IteratorProperty.lexAll body | none
-    let program ← IteratorProperty.parse ts
-    guard (IteratorProperty.check program)
-    return kind
-  | ["iteratorLineage"] => do
-    guard (headerOK header)
-    let .ok ts := IteratorLineage.lexAll body | none
-    let program ← IteratorLineage.parse ts
-    guard (IteratorLineage.check program)
-    return kind
-  | ["arrayIteratorTag"] => do
-    guard (headerOK header)
-    let .ok ts := ArrayIteratorTag.lexAll body | none
-    let program ← ArrayIteratorTag.parse ts
-    guard (ArrayIteratorTag.check program)
-    return kind
-  | ["arrayIteratorProperty"] => do
-    guard (headerOK header)
-    let .ok ts := ArrayIteratorProperty.lexAll body | none
-    let program ← ArrayIteratorProperty.parse ts
-    guard (ArrayIteratorProperty.check program)
-    return kind
-  | ["regExpWordIterator"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpWordIterator.lexAll body | none
-    if let some p := RegExpWordFallback.parse ts then
-      if RegExpWordFallback.check p then return "regExpWordFallback"
-    let program ← RegExpWordIterator.parse ts
-    guard (RegExpWordIterator.check program)
-    return kind
-  | ["regExpWordFallback"] => do
-    guard (headerOK header)
-    let .ok ts := RegExpWordFallback.lexAll body | none
-    let program ← RegExpWordFallback.parse ts
-    guard (RegExpWordFallback.check program)
-    return kind
   | ["stringIntrinsic"] => do
     guard (headerOK header)
     let .ok ts := StringIntrinsic.lexAll body | none
     let p ← StringIntrinsic.parse ts
     guard (StringIntrinsic.check p)
     return kind
-  | ["temporalBrand"] => do
-    guard (headerOK header)
-    let .ok ts := TemporalLex.lexAll body | none
-    let p ← TemporalBrand.parse ts
-    guard (TemporalBrand.check p)
+  | ["keyedShapeProperties"] => do
+    guard (headerOK header && keyedShapePropertiesCandidate body)
+    return kind
+  | ["keyedShapeConstructors"] => do
+    guard (headerOK header && keyedShapeConstructorsCandidate body)
     return kind
   | ["keyedAdderArray"] => do
     guard (headerOK header && keyedAdderArrayCandidate body)
@@ -2705,24 +2486,6 @@ private def primary (kind header body : String) : Option String :=
     let .ok ts := StringWith.lexAll body | none
     let p ← StringWith.parse ts
     guard (StringWith.check p)
-    return kind
-  | ["temporalInvalid"] => do
-    guard (headerOK header)
-    let .ok ts := TemporalInvalid.lexAll body | none
-    let p ← TemporalInvalid.parse ts
-    guard (TemporalInvalid.check p)
-    return kind
-  | ["temporalText"] => do
-    guard (headerOK header)
-    let .ok ts := TemporalText.lexAll body | none
-    let p ← TemporalText.parse ts
-    guard (TemporalText.check false p)
-    return kind
-  | ["temporalTextHelper"] => do
-    guard (headerOK header)
-    let .ok ts := TemporalText.lexAll body | none
-    let p ← TemporalText.parse ts
-    guard (TemporalText.check true p)
     return kind
   | ["numberFormat"] => do
     guard (headerOK header)
@@ -3058,6 +2821,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         if keyedEffectsCandidate body then return "keyedEffects"
         if keyedConstructorCandidate body then return "keyedConstructor"
         if keyedAdderCandidate body then return "keyedAdder"
+        if keyedShapeCandidate body then return "keyedShape"
         if keyedTableCandidate body then return "keyedTable"
         guard (keyedBrandCandidate body)
         return tag

@@ -35090,5 +35090,44 @@
   ],
   "regExpWordFallback": [
     "test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-not-callable.js"
+  ],
+  "forOfResize": [
+    "test/language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-before-end.js",
+    "test/language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-mid-iteration.js",
+    "test/language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-mid-iteration.js",
+    "test/language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-to-zero-mid-iteration.js",
+    "test/language/statements/for-of/typedarray-backed-by-resizable-buffer.js"
+  ],
+  "keyedShape": [
+    "test/built-ins/Map/Symbol.species/return-value.js",
+    "test/built-ins/Map/Symbol.species/symbol-species-name.js",
+    "test/built-ins/Map/undefined-newtarget.js",
+    "test/built-ins/Set/Symbol.species/return-value.js",
+    "test/built-ins/Set/Symbol.species/symbol-species-name.js",
+    "test/built-ins/Set/set-undefined-newtarget.js",
+    "test/built-ins/WeakMap/undefined-newtarget.js",
+    "test/built-ins/WeakSet/undefined-newtarget.js"
+  ],
+  "keyedShapeProperties": [
+    "test/built-ins/Map/Symbol.species/length.js",
+    "test/built-ins/Map/Symbol.species/symbol-species.js",
+    "test/built-ins/Map/prototype/Symbol.iterator.js",
+    "test/built-ins/Map/prototype/size/length.js",
+    "test/built-ins/Map/prototype/size/name.js",
+    "test/built-ins/Map/prototype/size/size.js",
+    "test/built-ins/Set/Symbol.species/length.js",
+    "test/built-ins/Set/Symbol.species/symbol-species.js",
+    "test/built-ins/Set/prototype/Symbol.iterator.js",
+    "test/built-ins/Set/prototype/size/length.js",
+    "test/built-ins/Set/prototype/size/name.js",
+    "test/built-ins/Set/prototype/size/size.js"
+  ],
+  "keyedShapeConstructors": [
+    "test/built-ins/Map/is-a-constructor.js",
+    "test/built-ins/Map/prototype/Symbol.iterator/not-a-constructor.js",
+    "test/built-ins/Set/is-a-constructor.js",
+    "test/built-ins/Set/prototype/Symbol.iterator/not-a-constructor.js",
+    "test/built-ins/WeakMap/is-a-constructor.js",
+    "test/built-ins/WeakSet/is-a-constructor.js"
   ]
 }
