@@ -28,12 +28,12 @@ if (discover) {
 } else {
   const work = prepare(corpus, json("targets"), differences, count);
   if (worker) {
-    const result = prove(work, Number(item), ({ stage, completed, batches }) => {
+    const result = await prove(work, Number(item), ({ stage, completed, batches }) => {
       console.error("Test262", completed + "/" + batches, stage);
-    });
+    }, process.env.TEST262_JOBS);
     mkdirSync(out, { recursive: true });
     writeFileSync(join(out, "worker-" + result.worker + ".json"), JSON.stringify(result) + "\n");
-    console.log(JSON.stringify({ worker: result.worker, count, batches: result.batches.length,
+    console.log(JSON.stringify({ worker: result.worker, count, jobs: result.jobs, batches: result.batches.length,
       totalMs: result.totalMs, inventoryMs }));
   } else {
     // Previews use the same full verification as collection. A draft
@@ -49,7 +49,7 @@ if (discover) {
       if (code && last) draw({ ...last, stage: "Stopped before publication",
         ms: Math.round(performance.now() - start) });
     });
-    const parts = collect ? receive(resolve(item), count) : [prove(work, 0, draw)];
+    const parts = collect ? receive(resolve(item), count) : [await prove(work, 0, draw)];
     if (last) draw({ ...last, stage: "Comparing with Node.js", ms: Math.round(performance.now() - start) });
     const result = verify(work, parts);
     const metrics = coverage(corpus, result.proofs, result.differences.proofs, result.kernelOnly.proofs,

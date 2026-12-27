@@ -19,7 +19,8 @@ import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, scri
 import { asyncAndCompare, compareAndSequence, observeAsync } from "./jobs.mjs";
 import { compareProxies } from "../tests/proxy-controls.mjs";
 import { compareObjects } from "../tests/compare-objects.mjs";
-import { axiomList, check } from "../tests/lean.mjs";
+import { axiomList, check, checkScheduled } from "../tests/lean.mjs";
+import { schedule, slots } from "../tests/lean-schedule.mjs";
 
 const graphInputs = JSON.parse(readFileSync(new URL("module-inputs.json", import.meta.url)));
 const modules = [
@@ -1474,7 +1475,7 @@ function compilePrelude(tools) {
 
 // Only numeric indices and fixed, locally versioned templates enter Lean code.
 // Each theorem checks bytes from separate data files, including the comments.
-function batch({ dir, lean, src }, cases, offset, prelude) {
+async function batch({ dir, child, src }, cases, offset, prelude) {
   const profile = cases[0].profile;
   assert.ok(cases.every(c => c.profile === profile), "mixed replay profiles");
   const statements = [prelude(templateFor(profile))];
@@ -1551,8 +1552,10 @@ function batch({ dir, lean, src }, cases, offset, prelude) {
       audits.push(row.modes.map(m => id + "." + m));
     }
   }
-  writeFileSync(join(dir, "Replay.lean"), statements.join("\n"));
-  const output = lean("batch-" + offset, ["./Replay.lean"], "", dir).trimEnd().split("\n");
+  // Offsets and Case IDs are unique across all lanes in the worker.
+  const file = "Replay" + offset + ".lean";
+  writeFileSync(join(dir, file), statements.join("\n"));
+  const output = (await child("batch-" + offset, ["./" + file], dir)).trimEnd().split("\n");
   return receipts(cases, audits, output);
 }
 
@@ -1807,36 +1810,40 @@ export function prepare(inventory, targets, manifest, workers = 1) {
     environment: environment(modules, checks) };
 }
 
-export function prove(work, worker = 0, onProgress = () => {}) {
+export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
+  jobs = slots(jobs);
   const start = performance.now();
   const assigned = assignment(work.schedule, worker);
   const progress = meter(assigned, onProgress);
   const share = auditShare(work.environment, worker, work.schedule.workers);
-  const result = check({ modules, checks: share.checks, onReady: progress.preparing, measure: true }, tools => {
+  const config = { modules, checks: share.checks, onReady: progress.preparing, measure: true };
+  const result = await checkScheduled(config, jobs, async tools => {
     const harnessProofs = needsConversions(assigned)
       ? proveConversions({ ...tools, harness: work.inventory.harness }) : undefined;
     const prelude = compilePrelude(tools);
+    // Prepare all used imports before launching independent batches.
+    for (const task of assigned) prelude(templateFor(task.profile));
     if (assigned.length) progress.stage("Replaying " + assigned[0].profile);
-    const batches = [];
-    for (const [i, task] of assigned.entries()) {
+    const batches = await schedule(assigned, jobs, async task => {
       try {
-        const proofs = batch(tools, task.cases, task.offset, prelude);
-        batches.push({ offset: task.offset, proofs });
+        const proofs = await batch(tools, task.cases, task.offset, prelude);
+        return { offset: task.offset, proofs };
       } catch (error) {
         console.error("Failed proof batch", task.profile, task.cases.map(c => c.row.path));
         throw error;
       }
+    }, { commit(task, _, i) {
       progress.checked(task);
       if (assigned[i+1]?.profile !== task.profile || assigned[i+1]?.lane !== task.lane) {
         console.error("Checked", task.lane === "review" ? task.profile : task.lane,
           "through batch", i+1, "of", assigned.length);
       }
-    }
+    } });
     const objectChecks = compareObjects(tools.run, work.inventory.dir);
     const realmNames = tools.run("RealmInventory", []);
     compareIntrinsicNames(tools.run("IntrinsicInventory", []));
     const numberChecks = compareNumbers(tools.lean, worker, work.schedule.workers);
-    return { batches, objectChecks, realmNames, numberChecks, harnessProofs };
+    return { jobs, batches, objectChecks, realmNames, numberChecks, harnessProofs };
   });
   for (const b of result.batches) b.replayMs = result.timingsMs["batch-" + b.offset];
   const part = { worker, workers: work.schedule.workers, environment: work.environment, ...result,
