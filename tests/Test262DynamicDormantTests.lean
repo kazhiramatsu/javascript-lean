@@ -21,6 +21,9 @@ theorem called : check (code ++ " f();") = false := by kernel_rfl
 theorem function_value : (decode false "(async () => await import(''));").map
     (fun p => p.value false) = some (some (.function 0)) := by kernel_rfl
 
+theorem missing_paren : check "(async () => await import('');" = false := by kernel_rfl
+theorem double_paren : check "(async () => await import('')));" = false := by kernel_rfl
+
 theorem no_split_return :
     check "function fn() { return\nimport('unused') }" = false := by kernel_rfl
 
@@ -116,6 +119,8 @@ end JsProof.Test262.DynamicDormant.Tests
 #print axioms JsProof.Test262.DynamicDormant.Tests.inactive
 #print axioms JsProof.Test262.DynamicDormant.Tests.called
 #print axioms JsProof.Test262.DynamicDormant.Tests.function_value
+#print axioms JsProof.Test262.DynamicDormant.Tests.missing_paren
+#print axioms JsProof.Test262.DynamicDormant.Tests.double_paren
 #print axioms JsProof.Test262.DynamicDormant.Tests.no_split_return
 #print axioms JsProof.Test262.DynamicDormant.Tests.no_split_arrow
 #print axioms JsProof.Test262.DynamicDormant.Tests.no_spread

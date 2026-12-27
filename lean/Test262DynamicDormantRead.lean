@@ -42,7 +42,10 @@ def asyncArrow (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := 
   let t ← arrow (← take [.lp,.rp] (← onLine (← take [.word "async"] ts)))
   let (form,expr,t) ←
     if let ⟨.lc,_⟩ :: t := t then block .asyncArrowBlock (← take [.word "await"] t)
-    else do return (.asyncArrowExpr,← request (← take [.word "await"] t))
+    else do
+      -- Keep the closing parenthesis common to both arrow forms.
+      let (expr,rest) ← request (← take [.word "await"] t)
+      pure (.asyncArrowExpr,expr,rest)
   return (form,expr,← take [.rp] t)
 
 def ordinary (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do

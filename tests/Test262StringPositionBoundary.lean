@@ -29,7 +29,7 @@ theorem duplicate_hook : accepted "assert.sameValue(\"abc\".charAt({valueOf(){re
 
 theorem immutable : accepted "const n=0; let p={valueOf(){n++;return 1;}}; assert.sameValue(\"abc\".at(p),\"b\");" = false := by kernel_rfl
 
-theorem postfix : accepted "let n=0; let p={valueOf(){n\n++;return 1;}}; assert.sameValue(\"abc\".at(p),\"b\");" = false := by kernel_rfl
+theorem postfixBreak : accepted "let n=0; let p={valueOf(){n\n++;return 1;}}; assert.sameValue(\"abc\".at(p),\"b\");" = false := by kernel_rfl
 
 theorem throw_line : accepted "let p={valueOf(){throw/*\n*/new Test262Error();}}; assert.throws(Test262Error,()=>{\"abc\".at(p);});" = false := by kernel_rfl
 
@@ -49,7 +49,7 @@ end JsProof.Test262.StringPosition.Boundary
 #print axioms JsProof.Test262.StringPosition.Boundary.unsupported
 #print axioms JsProof.Test262.StringPosition.Boundary.duplicate_hook
 #print axioms JsProof.Test262.StringPosition.Boundary.immutable
-#print axioms JsProof.Test262.StringPosition.Boundary.postfix
+#print axioms JsProof.Test262.StringPosition.Boundary.postfixBreak
 #print axioms JsProof.Test262.StringPosition.Boundary.throw_line
 #print axioms JsProof.Test262.StringPosition.Boundary.return_line
 #print axioms JsProof.Test262.StringPosition.Boundary.tail
