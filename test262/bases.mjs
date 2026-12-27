@@ -96,6 +96,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringBorrowed",
     "StringCharLoop",
     "StringIndexLoop",
     "StringConcatEffect",
@@ -173,6 +174,9 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassFieldTrapStrict",
+    "ClassFieldTrapLog",
+    "ClassFieldTrap",
     "ClassPrivateClosedStrict",
     "ClassFieldKeysLog",
     "ClassFieldKeys",

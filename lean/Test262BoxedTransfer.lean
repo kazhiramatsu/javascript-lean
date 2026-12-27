@@ -15,11 +15,54 @@ inductive Mode where
   | assign | define
   deriving Repr, Lean.ToExpr, DecidableEq
 
+/-- Only the receiver check is needed for borrowed Number.prototype.toString.
+The continuation handles radix conversion and formatting on success. -/
+inductive Borrowed where
+  | ordinary (m : Method)
+  | numberText
+  deriving Repr, Lean.ToExpr
+
+def Borrowed.family : Borrowed → Family
+  | .ordinary m => m.family
+  | .numberText => .number
+
+def Borrowed.name : Borrowed → String
+  | .ordinary m => m.name
+  | .numberText => "toString"
+
+def Borrowed.id : Borrowed → ObjectId
+  | .ordinary m => m.id
+  | .numberText => 10
+
+theorem Borrowed.own (m : Borrowed) :
+    (familyNode m.family).own (PrimitiveHome.key m.name) = some (link m.id) := by
+  cases m with
+  | ordinary m => exact BoxedBrand.own m
+  | numberText => rfl
+
+abbrev Format := Number → List Objects.Value → Objects.Completion Objects.Value
+
+def Borrowed.call (m : Borrowed) (ss : Slots) (v : Objects.Value)
+    (args : List Objects.Value) (format : Format) : Objects.Completion Objects.Value :=
+  match m with
+  | .ordinary f => invoke f ss v args
+  | .numberText =>
+    match unbox .number ss v with
+    | some (.number n) => format n args
+    | _ => .typeError
+
+theorem Borrowed.rejected {m : Borrowed} {ss : Slots} {v : Objects.Value}
+    (wrong : unbox m.family ss v = none) (args : List Objects.Value) (format : Format) :
+    m.call ss v args format = .typeError := by
+  cases m with
+  | ordinary f => rw [call,invoke,show unbox f.family ss v = none from wrong]
+  | numberText => rw [call,show unbox .number ss v = none from wrong]
+
 structure Transfer where
   receiver : Receiver
   mode : Mode
   name : String
-  method : Method
+  method : Borrowed
   deriving Repr, Lean.ToExpr
 
 def Transfer.key (x : Transfer) := PrimitiveHome.key x.name
@@ -126,15 +169,15 @@ theorem unchanged (x : Transfer) (now : Number) (m : Method) (args : List Object
   rw [(transfer_frame x now).1,clock_free x.receiver now .posZero]
 
 theorem source {h : World} (preserve : ∀ i o, initial.node i = some o → h.node i = some o)
-    (m : Method) :
+    (m : Borrowed) :
     Reads h 1 m.family.name m.family.ctor ∧ Reads h m.family.ctor "prototype" m.family.proto ∧
     Reads h m.family.proto m.name m.id := by
   have keepGlobal := preserve 1 globalNode rfl
   have keepCtor := preserve m.family.ctor (constructorNode m.family.proto)
-    (by cases m <;> rfl)
-  exact ⟨fun _ => ⟨_,.own (d:=link m.family.ctor) keepGlobal (by cases m <;> rfl),.data⟩,
+    (by cases m.family <;> rfl)
+  exact ⟨fun _ => ⟨_,.own (d:=link m.family.ctor) keepGlobal (by cases m.family <;> rfl),.data⟩,
     fun _ => ⟨_,.own (d:=.data (.object m.family.proto) false false false) keepCtor rfl,.data⟩,
-    fun _ => ⟨_,.own (preserve _ _ (home m.family)) (own m),.data⟩⟩
+    fun _ => ⟨_,.own (preserve _ _ (home m.family)) (m.own),.data⟩⟩
 
 theorem live (x : Transfer) (now : Number) :
     Reads (x.receiver.heap now) 1 x.method.family.name x.method.family.ctor ∧

@@ -27911,6 +27911,11 @@
     "test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T3.js",
     "test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T4.js",
     "test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T5.js",
+    "test/built-ins/Number/prototype/toString/S15.7.4.2_A4_T01.js",
+    "test/built-ins/Number/prototype/toString/S15.7.4.2_A4_T02.js",
+    "test/built-ins/Number/prototype/toString/S15.7.4.2_A4_T03.js",
+    "test/built-ins/Number/prototype/toString/S15.7.4.2_A4_T04.js",
+    "test/built-ins/Number/prototype/toString/S15.7.4.2_A4_T05.js",
     "test/built-ins/Number/prototype/valueOf/S15.7.4.4_A1_T01.js",
     "test/built-ins/Number/prototype/valueOf/S15.7.4.4_A1_T02.js",
     "test/built-ins/Number/prototype/valueOf/S15.7.4.4_A2_T01.js",
@@ -32144,5 +32149,19 @@
     "test/language/expressions/object/method-definition/async-gen-yield-identifier-spread-non-strict.js",
     "test/language/statements/async-generator/yield-identifier-non-strict.js",
     "test/language/statements/async-generator/yield-identifier-spread-non-strict.js"
+  ],
+  "classFieldTrap": [
+    "test/language/statements/class/elements/public-class-field-initialization-is-visible-to-proxy.js"
+  ],
+  "classFieldTrapLog": [
+    "test/language/statements/class/elements/class-field-is-observable-by-proxy.js"
+  ],
+  "classFieldTrapStrict": [
+    "test/language/statements/class/elements/class-field-on-frozen-objects.js"
+  ],
+  "stringBorrowed": [
+    "test/built-ins/String/prototype/charCodeAt/S15.5.4.5_A1_T1.js",
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A4_T3.js",
+    "test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A4_T3.js"
   ]
 }

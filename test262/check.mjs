@@ -1343,8 +1343,17 @@ const modules = [
   "Test262AsyncYieldIdentifierClients", "Test262AsyncYieldIdentifierQueue",
   "Test262AsyncYieldIdentifierPost", "Test262AsyncYieldIdentifierHeader",
   "Test262AsyncYieldIdentifierRead", "Test262AsyncYieldIdentifier",
+  "ObjectClassProxy", "Test262ClassFieldTrapSyntax", "Test262ClassFieldTrapRead",
+  "Test262ClassFieldTrapFreeze", "Test262ClassFieldTrapReflect", "Test262ClassFieldTrapLog",
+  "Test262ClassFieldTrapRoute", "Test262ClassFieldTrapSteps", "Test262ClassFieldTrapBuild",
+  "Test262ClassFieldTrapDerived", "Test262ClassFieldTrapThrow", "Test262ClassFieldTrapObserve",
+  "Test262ClassFieldTrap",
+  "Test262StringBorrowedRun", "Test262StringBorrowedRead", "Test262StringBorrowed",
 ];
 const checks = [
+  "Test262StringBorrowedAudit", "Test262StringBorrowedValue", "Test262StringBorrowedErrors",
+  "Test262StringBorrowedBoundary",
+  "Test262ClassFieldTrapTests",
   "Test262AsyncYieldIdentifierTests",
   "Test262StringCharLoopAudit", "Test262StringCharLoopValue", "Test262StringCharLoopErrors",
   "Test262StringCharLoopBoundary",
@@ -1566,7 +1575,7 @@ const checks = [
   "Test262AsyncGeneratorGetterTests",
   "Test262ObjectTagTests",
   "Test262BoxedMethodAssign", "Test262BoxedMethodAudit", "Test262BoxedMethodBoundary",
-  "Test262BoxedMethodDefine", "Test262BoxedMethodDirect",
+  "Test262BoxedMethodDefine", "Test262BoxedMethodDirect", "Test262BoxedMethodNumber",
   "Test262SymbolConversionAudit", "Test262SymbolConversionBoundary", "Test262SymbolConversionErrors",
   "Test262SymbolConversionOrder",
   "Test262SymbolInstanceAudit", "Test262SymbolInstanceBoundary", "Test262SymbolInstanceProbe",
@@ -2437,6 +2446,10 @@ const profiles = {
   stringCharLoop: { phase: "positive", template: "StringCharLoop" },
   yieldIdentifierSloppy: { phase: "positive", template: "YieldIdentifierSloppy" },
   asyncYieldIdentifierSloppy: { phase: "positive", template: "AsyncYieldIdentifierSloppy" },
+  classFieldTrap: { phase: "positive", template: "ClassFieldTrap" },
+  classFieldTrapLog: { phase: "positive", template: "ClassFieldTrapLog", includes: ["compareArray.js"] },
+  classFieldTrapStrict: { phase: "positive", template: "ClassFieldTrapStrict" },
+  stringBorrowed: { phase: "positive", template: "StringBorrowed" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2596,10 +2609,14 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "radixAlphabet", "numberRadix", "operatorTables", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
+  }
+  if (["classFieldTrap","classFieldTrapLog","classFieldTrapStrict"].includes(profile)) {
+    assert.deepEqual(row.flags,profile === "classFieldTrapStrict" ? ["onlyStrict"] : [],row.path);
+    assert.ok(!row.features.includes("cross-realm"),row.path);
   }
   if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
@@ -3585,6 +3602,13 @@ export function suggest(inventory) {
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === uninitializedDelete || isPropertyScript(row.path)) continue;
+    if (row.phase === "positive" && row.path.startsWith("test/language/statements/class/elements/") &&
+        row.features.includes("class-fields-public") && !row.features.includes("cross-realm") &&
+        [["",""],["","compareArray.js"],["onlyStrict",""]].some(([f,h]) =>
+          row.flags.join() === f && row.includes.join() === h)) {
+      const kind = row.flags.length ? "classFieldTrapStrict" : row.includes.length ? "classFieldTrapLog" : "classFieldTrap";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+    }
     if (row.phase === "positive" && row.flags.join() === "generated" &&
         row.includes.join() === "propertyHelper.js,compareArray.js" &&
         /^test\/language\/(?:expressions|statements)\/class\//.test(row.path)) {

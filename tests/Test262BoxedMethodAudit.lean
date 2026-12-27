@@ -32,6 +32,8 @@ namespace JsProof.Test262.BoxedBrand
 #print axioms JsProof.Test262.BoxedBrand.defined
 #print axioms JsProof.Test262.BoxedBrand.installed
 #print axioms JsProof.Test262.BoxedBrand.unchanged
+#print axioms JsProof.Test262.BoxedBrand.Borrowed.own
+#print axioms JsProof.Test262.BoxedBrand.Borrowed.rejected
 #print axioms JsProof.Test262.BoxedBrand.source
 #print axioms JsProof.Test262.BoxedBrand.live
 end JsProof.Test262.BoxedBrand

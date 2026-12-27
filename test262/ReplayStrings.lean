@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringBorrowed
 import Test262StringCharLoop
 import Test262StringIndexLoop
 import Test262StringConcatEffect
@@ -256,3 +257,10 @@ elab "stringCharLoopSnapshot%" filename:str : term => do
   let some ss := StringCharLoop.parse ts | throwError "unsupported Integer charAt and substring script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringBorrowedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringBorrowed.lexAll body | throwError "unsupported token"
+  let some ss := StringBorrowed.parse ts | throwError "unsupported Borrowed String operation script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,TypedArrayConversionScan.first a,TypedArrayConversionScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
