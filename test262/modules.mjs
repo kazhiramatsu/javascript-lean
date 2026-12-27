@@ -78,9 +78,13 @@ export function dependenciesFor(inventory, row, names, profile) {
     assert.deepEqual(names, [], row.path);
   }
   assert.ok(Array.isArray(names), "missing input manifest for " + row.path);
-  // Computed import operands consume dependencies in call order.
-  // The other graph profiles have a canonical lexicographic manifest.
-  if (argumentScripts.includes(profile)) {
+  // A stream's checked graph follows its profile's role order, including
+  // nested imports. Computed import operands use first request order.
+  // All remaining graphs use canonical lexicographic order.
+  if (streamProfiles.includes(profile)) {
+    assert.equal(names.length, new Set(names).size, row.path);
+    validateStream(row, profile, names.map(specifier => ({ specifier })));
+  } else if (argumentScripts.includes(profile)) {
     assert.equal(names.length, new Set(names).size, row.path);
     assert.ok(names.length > 0 && names.length <= 2, row.path);
   } else assert.deepEqual(names, [...new Set(names)].sort(), row.path);
