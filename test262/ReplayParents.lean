@@ -1,0 +1,169 @@
+import ReplayBasis
+import Test262ClassStatic
+import Test262ClassExtends
+import Test262ClassOverride
+import Test262ClassSuper
+import Test262ClassDefault
+import Test262SuperPoison
+import Test262SuperKey
+import Test262SuperCalls
+import Test262SuperErrors
+import Test262SuperMethod
+import Test262SuperUnbound
+import Test262DeleteFinal
+import Test262DeleteScript
+import Test262DeleteArgs
+import Test262DeleteOrdinary
+import Test262Delete
+import Test262DeleteRedirect
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 32000
+set_option exponentiation.threshold 4096
+open JsProof.Test262 JsProof.Values
+
+elab "superUnboundSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperUnbound.lexAll body | throwError "unsupported superUnbound token"
+  let some p := SuperUnbound.parse ts | throwError "unsupported superUnbound script"
+  return Lean.toExpr (ts,p)
+
+elab "superMethodSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperMethod.lexAll body | throwError "unsupported superMethod token"
+  let some p := SuperMethod.parse ts | throwError "unsupported superMethod script"
+  return Lean.toExpr (ts,p)
+
+elab "superErrorsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrors token"
+  let some p := SuperErrors.parse ts | throwError "unsupported superErrors script"
+  return Lean.toExpr (ts,p)
+
+elab "superErrorsSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrorsSloppy token"
+  let some p := SuperErrors.parse ts | throwError "unsupported superErrorsSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "superErrorsStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrorsStrict token"
+  let some p := SuperErrors.parse ts | throwError "unsupported superErrorsStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "superCallsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperCalls.lexAll body | throwError "unsupported superCalls token"
+  let some p := SuperCalls.parse ts | throwError "unsupported superCalls script"
+  return Lean.toExpr (ts,p)
+
+elab "superKeySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperKey.lexAll body | throwError "unsupported superKey token"
+  let some p := SuperKey.parse ts | throwError "unsupported superKey script"
+  return Lean.toExpr (ts,p)
+
+elab "superPoisonSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperPoison.lexAll body | throwError "unsupported superPoison token"
+  let some p := SuperPoison.parse ts | throwError "unsupported superPoison script"
+  return Lean.toExpr (ts,p)
+
+elab "classDefaultSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassDefault.lexAll body | throwError "unsupported classDefault token"
+  let some p := ClassDefault.parse ts | throwError "unsupported classDefault script"
+  return Lean.toExpr (ts,p)
+
+elab "classSuperSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassSuper.lexAll body | throwError "unsupported classSuper token"
+  let some p := ClassSuper.parse ts | throwError "unsupported classSuper script"
+  return Lean.toExpr (ts,p)
+
+elab "classOverrideSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassOverride.lexAll body | throwError "unsupported classOverride token"
+  let some p := ClassOverride.parse ts | throwError "unsupported classOverride script"
+  return Lean.toExpr (ts,p)
+
+elab "classExtendsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassExtends.lexAll body | throwError "unsupported classExtends token"
+  let some p := ClassExtends.parse ts | throwError "unsupported classExtends script"
+  return Lean.toExpr (ts,p)
+
+elab "classStaticSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassStatic.lexAll body | throwError "unsupported classStatic token"
+  let some p := ClassStatic.parse ts | throwError "unsupported classStatic script"
+  return Lean.toExpr (ts,p)
+
+elab "classStaticOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassStatic.lexAll body | throwError "unsupported classStaticOrder token"
+  let some p := ClassStatic.parse ts | throwError "unsupported classStaticOrder script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteReferenceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Delete.lexAll body | throwError "unsupported deleteReference token"
+  let some p := Delete.parse ts | throwError "unsupported deleteReference script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteOrdinarySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteOrdinary.lexAll body | throwError "unsupported deleteOrdinary token"
+  let some p := DeleteOrdinary.parse ts | throwError "unsupported deleteOrdinary script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteOrdinarySloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteOrdinary.lexAll body | throwError "unsupported deleteOrdinarySloppy token"
+  let some p := DeleteOrdinary.parse ts | throwError "unsupported deleteOrdinarySloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteOrdinaryStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteOrdinary.lexAll body | throwError "unsupported deleteOrdinaryStrict token"
+  let some p := DeleteOrdinary.parse ts | throwError "unsupported deleteOrdinaryStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteArgsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteArgs.lexAll body | throwError "unsupported deleteArgs token"
+  let some p := DeleteArgs.parse ts | throwError "unsupported deleteArgs script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteArgsSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteArgs.lexAll body | throwError "unsupported deleteArgsSloppy token"
+  let some p := DeleteArgs.parse ts | throwError "unsupported deleteArgsSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteScriptSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteScript.lexAll body | throwError "unsupported deleteScript token"
+  let some p := DeleteScript.parse ts | throwError "unsupported deleteScript script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteScriptSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteScript.lexAll body | throwError "unsupported deleteScriptSloppy token"
+  let some p := DeleteScript.parse ts | throwError "unsupported deleteScriptSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteFinalSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteFinal.lexAll body | throwError "unsupported deleteFinal token"
+  let some p := DeleteFinal.parse ts | throwError "unsupported deleteFinal script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteFinalStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteFinal.lexAll body | throwError "unsupported deleteFinalStrict token"
+  let some p := DeleteFinal.parse ts | throwError "unsupported deleteFinalStrict script"
+  return Lean.toExpr (ts,p)

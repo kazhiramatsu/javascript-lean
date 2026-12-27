@@ -296,7 +296,7 @@ function runModules(cases, harness, controlsOnly) {
 
 function run(tests, helpers) {
   let flags = args;
-  const refusal = t => ["nested", "empty", "unary"].includes(t.active);
+  const refusal = t => ["nested", "empty", "unary", "covered"].includes(t.active);
   if (tests.some(refusal)) {
     assert.ok(tests.every(refusal));
     flags = ["--experimental-vm-modules", "--unhandled-rejections=throw", entry];

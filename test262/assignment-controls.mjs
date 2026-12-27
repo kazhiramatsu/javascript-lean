@@ -51,11 +51,22 @@ export function compareAssignments(harness) {
     ["Test262StringSplitProbeArgument", 7], ["Test262StringSplitProbeSample", 9],
     ["Test262StringFlagsOrder", 9], ["Test262StringFlagsHook", 7],
     ["Test262StringPoisonFlags", 9], ["Test262StringPoisonHook", 8],
+    ["Test262BinaryArithmeticControls", 8],
+    ["Test262BinaryBigControls", 12],
+    ["Test262BinaryComparisonControls", 11],
+    ["Test262BinaryEffectsControls", 11],
     ["Test262NumeralTests", 15],
     ["Test262RegexpFlagDescriptorAttrs", 4], ["Test262RegexpFlagDescriptorControl", 7],
     ["Test262RegexpFlagAccessDirect", 8], ["Test262RegexpFlagAccessCall", 9],
     ["Test262RegexpFlagRealmLocal", 4], ["Test262RegexpFlagRealmRemote", 4],
     ["Test262RegexpFlagWriteField", 6], ["Test262RegexpFlagWriteEcho", 5],
+    ["Test262StringNonCallableGetter", 8],
+    ["Test262StringCastNormal", 8], ["Test262StringCastAbrupt", 6],
+    ["Test262StringCallbackAbrupt", 6], ["Test262StringCallbackNormal", 6],
+    ["Test262StringCallbackLogRecords", 4], ["Test262StringCallbackLogGaps", 4],
+    ["Test262StringReplacerBoxed", 6], ["Test262StringReplacerShared", 5],
+    ["Test262StringMatchIteratorLiteral", 7], ["Test262StringMatchIteratorEmpty", 6],
+    ["Test262StringMatchCreationCapture", 4], ["Test262StringMatchCreationReturns", 5],
     ["Test262StringMatcherAbrupt", 6], ["Test262StringMatcherSave", 4],
     ["Test262RegexpFlagsData", 8], ["Test262RegexpFlagsEffects", 6],
     ["Test262RegexpFlagPropertyFunction", 8], ["Test262RegexpFlagPropertyHolder", 6],
@@ -63,15 +74,24 @@ export function compareAssignments(harness) {
   ]) {
     const arrays = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
     const arrayCases = [...arrays.matchAll(/theorem (\w+) : (?:checked|probe) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
-    assert.equal(arrayCases.length, total, file);
+    if (file === "Test262StringReplacerBoxed" || file === "Test262StringReplacerShared") {
+      const fmt = [...arrays.matchAll(/theorem (\w+) : diagnostic r#"((?:(?!"#)[\s\S])*)"# = some \(\(JsProof\.bytes "([a-z]+)"\)\.map Char\.toNat,(\d+),(\d+)\) := by kernel_rfl/g)];
+      assert.equal(fmt.length,1,file);
+      const [,id,source,reason,poisoned,called] = fmt[0];
+      cases.push([null,id,"format",source,{reason,poisoned:+poisoned,called:+called}]);
+      assert.equal(arrayCases.length + 1,total,file);
+    } else assert.equal(arrayCases.length, total, file);
     for (const [, id, source, valid] of arrayCases) {
       if (file === "Test262RegexpFlagsEffects" && (id === "effects_order" || id === "effects_order_bad")) {
         getterOrder.push({ id, source, valid });
         continue;
       }
-      const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort")) &&
+      const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
+        file.startsWith("Test262StringCallbackLog")) &&
         source.includes("compareArray");
       const helpers = /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
+        : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
+        : file.startsWith("Test262StringMatchIterator") ? "iterator"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);
       cases.push([null, id, helpers, source, valid]);
     }
@@ -154,6 +174,7 @@ export function compareAssignments(harness) {
       const helpers = ["assert.js", "sta.js"];
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
       if (compare === "true") helpers.push("compareArray.js");
+      if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
       if (compare === "properties") helpers.push("propertyHelper.js");
       for (const name of helpers) {
         new Script(harness.get(name), { filename: name }).runInContext(ctx, { timeout: 1000 });
@@ -182,6 +203,13 @@ export function compareAssignments(harness) {
             assert.ok(reports[0]?.constructor === error && reports[0] instanceof error, id);
             assert.match(prints[0], /^Test262:AsyncTestFailure:/, id);
           }
+        } else if (compare === "format") {
+          // An assertion failure formats the actual object first. Its
+          // own toString can throw before any Test262Error is created.
+          assert.throws(run, error => error === valid.reason, id);
+          assert.equal(ctx.count,valid.called,id);
+          assert.equal(Object.hasOwn(ctx,"uses") ? ctx.uses : 0,valid.poisoned,id);
+          assert.equal(ctx.result,undefined,id);
         } else if (valid === "true") assert.doesNotThrow(run, id);
         else {
           const constructor = valid === "reference" ? "ReferenceError" :

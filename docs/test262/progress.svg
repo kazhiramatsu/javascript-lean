@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="848" height="572" viewBox="0 0 848 572" role="img" aria-labelledby="title desc">
 <title id="title">Test262 proof coverage</title>
-<desc id="desc">Lean proofs cover 29617 of 54112 files and 57310 of 103972 required variants. The line shows completed file counts by milestone. Section bars share a count scale.</desc>
+<desc id="desc">Lean proofs cover 30380 of 54112 files and 58732 of 103972 required variants. The line shows completed file counts by milestone. Section bars share a count scale.</desc>
 <style>
     svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
     @media(prefers-color-scheme: dark) {
@@ -19,65 +19,65 @@
 <text x="30" y="32" class="heading" text-anchor="start">Test262 proof coverage</text>
 <text x="816" y="32" class="label" text-anchor="end">tc39/test262  ·  3bdf15a6e2</text>
 <text x="30" y="69" class="label" text-anchor="start">Files proved in every required mode</text>
-<text x="30" y="104" class="number" text-anchor="start">29,617 / 54,112</text>
-<text x="400" y="103" class="green" text-anchor="end">54.7328%</text>
+<text x="30" y="104" class="number" text-anchor="start">30,380 / 54,112</text>
+<text x="400" y="103" class="green" text-anchor="end">56.1428%</text>
 <text x="446" y="69" class="label" text-anchor="start">Mode variants proved</text>
-<text x="446" y="104" class="number" text-anchor="start">57,310 / 103,972</text>
-<text x="816" y="103" class="blue" text-anchor="end">55.1206%</text>
+<text x="446" y="104" class="number" text-anchor="start">58,732 / 103,972</text>
+<text x="816" y="103" class="blue" text-anchor="end">56.4883%</text>
 <path class="grid" d="M30 126 H816"/>
 <text x="30" y="156" class="heading" text-anchor="start">Files proved by milestone</text>
-<text x="816" y="156" class="label" text-anchor="end">Latest  ·  Super + RegExp + numeric literals</text>
+<text x="816" y="156" class="label" text-anchor="end">Latest  ·  Binary + iterator + class semantics</text>
 <text x="64" y="281" class="label" text-anchor="end">0</text>
 <path class="grid" d="M78 276 H816"/>
 <text x="64" y="238" class="label" text-anchor="end">20,000</text>
 <path class="grid" d="M78 233 H816"/>
 <text x="64" y="195" class="label" text-anchor="end">40,000</text>
 <path class="grid" d="M78 190 H816"/>
-<polyline fill="none" stroke="var(--green)" stroke-width="3" points="80,273 145,272 209,266 274,264 338,261 403,247 467,243 532,232 596,223 661,220 725,219 790,212"/>
-<circle class="green" cx="80" cy="273" r="4"><title>Methods and early errors · 1544</title></circle>
-<text x="80" y="301" class="label" text-anchor="middle">#3</text>
-<circle class="green" cx="145" cy="272" r="4"><title>Constructors and string escapes · 1925</title></circle>
-<text x="145" y="301" class="label" text-anchor="middle">#4</text>
-<circle class="green" cx="209" cy="266" r="4"><title>Classes and early errors · 4487</title></circle>
-<text x="209" y="301" class="label" text-anchor="middle">#5</text>
-<circle class="green" cx="274" cy="264" r="4"><title>Promises and object effects · 5650</title></circle>
-<text x="274" y="301" class="label" text-anchor="middle">#6</text>
-<circle class="green" cx="338" cy="261" r="4"><title>Module resolution and async iteration · 7187</title></circle>
-<text x="338" y="301" class="label" text-anchor="middle">#7</text>
-<circle class="green" cx="403" cy="247" r="4"><title>Binding patterns and error coverage · 13561</title></circle>
-<text x="403" y="301" class="label" text-anchor="middle">#8</text>
-<circle class="green" cx="467" cy="243" r="4"><title>Assignment targets and Promise methods · 15514</title></circle>
-<text x="467" y="301" class="label" text-anchor="middle">#9</text>
-<circle class="green" cx="532" cy="232" r="4"><title>Generators and array callbacks · 20249</title></circle>
-<text x="532" y="301" class="label" text-anchor="middle">#10</text>
-<circle class="green" cx="596" cy="223" r="4"><title>Live modules and async control flow · 24728</title></circle>
-<text x="596" y="301" class="label" text-anchor="middle">#11</text>
-<circle class="green" cx="661" cy="220" r="4"><title>Async module graphs and intrinsic properties · 25840</title></circle>
-<text x="661" y="301" class="label" text-anchor="middle">#12</text>
-<circle class="green" cx="725" cy="219" r="4"><title>Dynamic imports and Promise diagnostics · 26421</title></circle>
-<text x="725" y="301" class="label" text-anchor="middle">#13</text>
-<circle class="green" cx="790" cy="212" r="4"><title>Super + RegExp + numeric literals · 29617</title></circle>
-<text x="790" y="301" class="label" text-anchor="middle">#14</text>
-<text x="790" y="201" class="green" text-anchor="middle">29,617</text>
+<polyline fill="none" stroke="var(--green)" stroke-width="3" points="80,272 145,266 209,264 274,261 338,247 403,243 467,232 532,223 596,220 661,219 725,212 790,211"/>
+<circle class="green" cx="80" cy="272" r="4"><title>Constructors and string escapes · 1925</title></circle>
+<text x="80" y="301" class="label" text-anchor="middle">#4</text>
+<circle class="green" cx="145" cy="266" r="4"><title>Classes and early errors · 4487</title></circle>
+<text x="145" y="301" class="label" text-anchor="middle">#5</text>
+<circle class="green" cx="209" cy="264" r="4"><title>Promises and object effects · 5650</title></circle>
+<text x="209" y="301" class="label" text-anchor="middle">#6</text>
+<circle class="green" cx="274" cy="261" r="4"><title>Module resolution and async iteration · 7187</title></circle>
+<text x="274" y="301" class="label" text-anchor="middle">#7</text>
+<circle class="green" cx="338" cy="247" r="4"><title>Binding patterns and error coverage · 13561</title></circle>
+<text x="338" y="301" class="label" text-anchor="middle">#8</text>
+<circle class="green" cx="403" cy="243" r="4"><title>Assignment targets and Promise methods · 15514</title></circle>
+<text x="403" y="301" class="label" text-anchor="middle">#9</text>
+<circle class="green" cx="467" cy="232" r="4"><title>Generators and array callbacks · 20249</title></circle>
+<text x="467" y="301" class="label" text-anchor="middle">#10</text>
+<circle class="green" cx="532" cy="223" r="4"><title>Live modules and async control flow · 24728</title></circle>
+<text x="532" y="301" class="label" text-anchor="middle">#11</text>
+<circle class="green" cx="596" cy="220" r="4"><title>Async module graphs and intrinsic properties · 25840</title></circle>
+<text x="596" y="301" class="label" text-anchor="middle">#12</text>
+<circle class="green" cx="661" cy="219" r="4"><title>Dynamic imports and Promise diagnostics · 26421</title></circle>
+<text x="661" y="301" class="label" text-anchor="middle">#13</text>
+<circle class="green" cx="725" cy="212" r="4"><title>Super + RegExp + numeric literals · 29617</title></circle>
+<text x="725" y="301" class="label" text-anchor="middle">#14</text>
+<circle class="green" cx="790" cy="211" r="4"><title>Binary + iterator + class semantics · 30380</title></circle>
+<text x="790" y="301" class="label" text-anchor="middle">#15</text>
+<text x="790" y="200" class="green" text-anchor="middle">30,380</text>
 <text x="30" y="341" class="label" text-anchor="start">Section</text>
-<text x="154" y="341" class="label" text-anchor="start">Proved files (0–19,402)</text>
+<text x="154" y="341" class="label" text-anchor="start">Proved files (0–20,109)</text>
 <text x="436" y="341" class="label" text-anchor="end">Proved</text>
 <text x="562" y="341" class="label" text-anchor="end">Remaining</text>
 <text x="682" y="341" class="label" text-anchor="end">Total</text>
 <text x="816" y="341" class="label" text-anchor="end">Coverage</text>
 <path class="grid" d="M30 352 H816"/>
 <text x="30" y="377" class="" text-anchor="start">built-ins</text>
-<rect class="green" x="154" y="366" width="102.65" height="11"/>
-<text x="436" y="377" class="green" text-anchor="end">10,161</text>
-<text x="562" y="377" class="" text-anchor="end">13,847</text>
+<rect class="green" x="154" y="366" width="99.58" height="11"/>
+<text x="436" y="377" class="green" text-anchor="end">10,217</text>
+<text x="562" y="377" class="" text-anchor="end">13,791</text>
 <text x="682" y="377" class="" text-anchor="end">24,008</text>
-<text x="816" y="377" class="" text-anchor="end">42.3234%</text>
+<text x="816" y="377" class="" text-anchor="end">42.5566%</text>
 <text x="30" y="411" class="" text-anchor="start">language</text>
 <rect class="green" x="154" y="400" width="196.00" height="11"/>
-<text x="436" y="411" class="green" text-anchor="end">19,402</text>
-<text x="562" y="411" class="" text-anchor="end">4,586</text>
+<text x="436" y="411" class="green" text-anchor="end">20,109</text>
+<text x="562" y="411" class="" text-anchor="end">3,879</text>
 <text x="682" y="411" class="" text-anchor="end">23,988</text>
-<text x="816" y="411" class="" text-anchor="end">80.8821%</text>
+<text x="816" y="411" class="" text-anchor="end">83.8294%</text>
 <text x="30" y="445" class="" text-anchor="start">intl402</text>
 <rect class="green" x="154" y="434" width="0.07" height="11"/>
 <text x="436" y="445" class="green" text-anchor="end">7</text>
@@ -85,7 +85,7 @@
 <text x="682" y="445" class="" text-anchor="end">3,436</text>
 <text x="816" y="445" class="" text-anchor="end">0.2037%</text>
 <text x="30" y="479" class="" text-anchor="start">staging</text>
-<rect class="green" x="154" y="468" width="0.22" height="11"/>
+<rect class="green" x="154" y="468" width="0.21" height="11"/>
 <text x="436" y="479" class="green" text-anchor="end">22</text>
 <text x="562" y="479" class="" text-anchor="end">1,465</text>
 <text x="682" y="479" class="" text-anchor="end">1,487</text>

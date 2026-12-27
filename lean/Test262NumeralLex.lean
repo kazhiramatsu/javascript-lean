@@ -55,20 +55,26 @@ def read (line : Bool) (c : Char) (cs : Input) : Option (Runtime.Lex.Part × Inp
     | '!', '=' :: '=' :: rest => some (.symbol (.word "!=="),rest)
     | _, _ => Runtime.Lex.read false line c cs
 
+namespace Stream
+
+variable (readPart : Bool → Char → Input → Option (Runtime.Lex.Part × Input))
+
 def scan : Nat → Bool → Input → Option Tokens
   | 0, _, _ => none
   | _+1, _, [] => some []
   | fuel+1, line, c :: cs => do
-    let (part,rest) ← read line c cs
+    let (part,rest) ← readPart line c cs
     return part.emit line (← scan fuel part.after rest)
 
 inductive Scanned : Bool → Input → Tokens → Prop where
   | done (line) : Scanned line [] []
-  | step {line c cs part rest ts} (token : read line c cs = some (part,rest))
+  | step {line c cs part rest ts} (token : readPart line c cs = some (part,rest))
       (more : Scanned part.after rest ts) : Scanned line (c :: cs) (part.emit line ts)
 
+variable {readPart : Bool → Char → Input → Option (Runtime.Lex.Part × Input)}
+
 theorem sound {fuel : Nat} {line : Bool} {cs : Input} {ts : Tokens}
-    (h : scan fuel line cs = some ts) : Scanned line cs ts := by
+    (h : scan readPart fuel line cs = some ts) : Scanned readPart line cs ts := by
   induction fuel generalizing line cs ts with
   | zero => cases h
   | succ n ih =>
@@ -76,15 +82,15 @@ theorem sound {fuel : Nat} {line : Bool} {cs : Input} {ts : Tokens}
     | nil => cases h; exact .done _
     | cons c cs =>
       rw [scan] at h
-      cases first : read line c cs with
+      cases first : readPart line c cs with
       | none => rw [first] at h; cases h
       | some pair =>
         obtain ⟨part,rest⟩ := pair
         rw [first] at h
         change (do
-          let more ← scan n part.after rest
+          let more ← scan readPart n part.after rest
           some (part.emit line more)) = some ts at h
-        cases next : scan n part.after rest with
+        cases next : scan readPart n part.after rest with
         | none => rw [next] at h; cases h
         | some more =>
           rw [next] at h
@@ -92,7 +98,7 @@ theorem sound {fuel : Nat} {line : Bool} {cs : Input} {ts : Tokens}
           exact .step first (ih next)
 
 theorem Scanned.unique {line cs ts us}
-    (a : Scanned line cs ts) (b : Scanned line cs us) : ts = us := by
+    (a : Scanned readPart line cs ts) (b : Scanned readPart line cs us) : ts = us := by
   induction a generalizing us with
   | done => cases b; rfl
   | step h _ ih =>
@@ -101,6 +107,17 @@ theorem Scanned.unique {line cs ts us}
       rw [h] at h'
       cases h'
       rw [ih b]
+
+end Stream
+
+abbrev scan := Stream.scan read
+abbrev Scanned := Stream.Scanned read
+
+theorem sound {fuel line cs ts} (h : scan fuel line cs = some ts) :
+    Scanned line cs ts := Stream.sound h
+
+theorem Scanned.unique {line cs ts us} (a : Scanned line cs ts) (b : Scanned line cs us) :
+    ts = us := Stream.Scanned.unique a b
 
 end Scanner
 
