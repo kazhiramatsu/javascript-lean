@@ -1,19 +1,4 @@
 import ReplayBasis
-import Test262ClassOverride
-import Test262ClassSuper
-import Test262ClassDefault
-import Test262SuperPoison
-import Test262SuperKey
-import Test262SuperCalls
-import Test262SuperErrors
-import Test262SuperMethod
-import Test262SuperUnbound
-import Test262DeleteFinal
-import Test262DeleteScript
-import Test262DeleteArgs
-import Test262DeleteOrdinary
-import Test262Delete
-import Test262DeleteRedirect
 import Test262AssignmentPattern
 import Test262AssignmentOrder
 import Test262AssignmentClose
@@ -272,70 +257,4 @@ elab "deleteFinalStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := DeleteFinal.lexAll body | throwError "unsupported deleteFinalStrict token"
   let some p := DeleteFinal.parse ts | throwError "unsupported deleteFinalStrict script"
-  return Lean.toExpr (ts,p)
-
-elab "superUnboundSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := SuperUnbound.lexAll body | throwError "unsupported superUnbound token"
-  let some p := SuperUnbound.parse ts | throwError "unsupported superUnbound script"
-  return Lean.toExpr (ts,p)
-
-elab "superMethodSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := SuperMethod.lexAll body | throwError "unsupported superMethod token"
-  let some p := SuperMethod.parse ts | throwError "unsupported superMethod script"
-  return Lean.toExpr (ts,p)
-
-elab "superErrorsSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrors token"
-  let some p := SuperErrors.parse ts | throwError "unsupported superErrors script"
-  return Lean.toExpr (ts,p)
-
-elab "superErrorsSloppySnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrorsSloppy token"
-  let some p := SuperErrors.parse ts | throwError "unsupported superErrorsSloppy script"
-  return Lean.toExpr (ts,p)
-
-elab "superErrorsStrictSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrorsStrict token"
-  let some p := SuperErrors.parse ts | throwError "unsupported superErrorsStrict script"
-  return Lean.toExpr (ts,p)
-
-elab "superCallsSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := SuperCalls.lexAll body | throwError "unsupported superCalls token"
-  let some p := SuperCalls.parse ts | throwError "unsupported superCalls script"
-  return Lean.toExpr (ts,p)
-
-elab "superKeySnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := SuperKey.lexAll body | throwError "unsupported superKey token"
-  let some p := SuperKey.parse ts | throwError "unsupported superKey script"
-  return Lean.toExpr (ts,p)
-
-elab "superPoisonSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := SuperPoison.lexAll body | throwError "unsupported superPoison token"
-  let some p := SuperPoison.parse ts | throwError "unsupported superPoison script"
-  return Lean.toExpr (ts,p)
-
-elab "classDefaultSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := ClassDefault.lexAll body | throwError "unsupported classDefault token"
-  let some p := ClassDefault.parse ts | throwError "unsupported classDefault script"
-  return Lean.toExpr (ts,p)
-
-elab "classSuperSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := ClassSuper.lexAll body | throwError "unsupported classSuper token"
-  let some p := ClassSuper.parse ts | throwError "unsupported classSuper script"
-  return Lean.toExpr (ts,p)
-
-elab "classOverrideSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := ClassOverride.lexAll body | throwError "unsupported classOverride token"
-  let some p := ClassOverride.parse ts | throwError "unsupported classOverride script"
   return Lean.toExpr (ts,p)

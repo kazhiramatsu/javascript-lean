@@ -7,9 +7,18 @@ export function operatorGroups(body, target = 1400) {
   const groups = [];
   let start = 0;
   for (const { index } of body.matchAll(/\n(?=[ \t]*(?:if\s*\(|assert[.(]))/g)) {
-    if (index - start < target) continue;
-    groups.push(body.slice(start,index));
-    start = index;
+    // Keep any line comment with its newline. Otherwise an arbitrary
+    // continuation could still be part of that comment.
+    let end = index;
+    while (end > start) {
+      const begin = body.lastIndexOf("\n",end-1)+1;
+      if (!body.slice(begin,end).trimStart().startsWith("//")) break;
+      if (!begin) { end = 0; break; }
+      end = begin-1;
+    }
+    if (end - start < target) continue;
+    groups.push(body.slice(start,end));
+    start = end;
   }
   groups.push(body.slice(start));
   assert.equal(groups.join(""),body);
@@ -25,7 +34,8 @@ export function operatorReplay(template,id,body,save) {
     return "a" + i;
   });
   const defs = frames.map((name,i) =>
-    "def " + name + ' : BinaryScript.Block.Frame := binaryBlockSnapshot% "Case0.group' + i + '"');
+    "def " + name + ' : BinaryScript.Block.Frame := { (binaryBlockSnapshot% "Case0.group' + i +
+      '") with text := include_str "Case0.group' + i + '" }');
   const checks = frames.map((name,i) => {
     const before = i ? frames[i-1] + ".after" : "false";
     const next = i+1 < frames.length ? "(some " + frames[i+1] + ".first)" : "none";

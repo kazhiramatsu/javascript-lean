@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassExtends
 import Test262AsyncFromSync
 import Test262StringCallbackLog
 import Test262StringCallback
@@ -2316,7 +2317,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassOverride.parse ts
           guard p.both
           return "classOverride"
-        return ← proto <|> shadow <|> do
+        let base : Option String := do
+          let .ok ts := ClassExtends.lexAll body | none
+          let p ← ClassExtends.parse ts
+          guard p.both
+          return "classExtends"
+        return ← proto <|> shadow <|> base <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both

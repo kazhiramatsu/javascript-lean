@@ -31267,5 +31267,20 @@
   ],
   "syncAdapterPromise": [
     "test/built-ins/AsyncFromSyncIteratorPrototype/next/return-promise.js"
+  ],
+  "classExtends": [
+    "test/language/expressions/class/heritage-arrow-function.js",
+    "test/language/expressions/class/heritage-async-arrow-function.js",
+    "test/language/statements/class/definition/constructable-but-no-prototype.js",
+    "test/language/statements/class/definition/invalid-extends.js",
+    "test/language/statements/class/definition/prototype-getter.js",
+    "test/language/statements/class/definition/prototype-setter.js",
+    "test/language/statements/class/definition/side-effects-in-extends.js",
+    "test/language/statements/class/subclass/builtin-objects/Proxy/no-prototype-throws.js",
+    "test/language/statements/class/subclass/superclass-arrow-function.js",
+    "test/language/statements/class/subclass/superclass-async-function.js",
+    "test/language/statements/class/subclass/superclass-async-generator-function.js",
+    "test/language/statements/class/subclass/superclass-bound-function.js",
+    "test/language/statements/class/subclass/superclass-generator-function.js"
   ]
 }

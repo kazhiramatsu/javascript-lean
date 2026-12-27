@@ -808,3 +808,19 @@ Test262 では区切り文字や指数記号の位置自体も検査対象にな
 [JSCert の for-in](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2384-L2388) は未実装なので、正規表現のフラグが列挙されないことは [プロパティ記述子と列挙の関係](../../../lean/Test262RegexpFlagDescriptorRun.lean) から示した。対象は途中に変更がない通常の列挙に限る。ゲッターを取り出した呼出しは [call の引数の転送](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3895-L3907)を参考にし、内部スロットをもつインスタンスと組み込みプロトタイプとそれ以外を区別する。
 
 [単項演算子の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1121-L1246)に沿って参照の削除と値への delete を分け、[動的 import の要求名](../../../lean/Test262DynamicUnaryOperand.lean)を求める。すべての要求を別々のエラーで拒否するホストでは、[拒否の到着順を任意にしても](../../../lean/Test262DynamicUnaryDelivery.lean)未処理の Promise が8件残る。要求名が同じものはエラーと Promise の同一性で区別する。これはホストの条件に依存する診断である。
+
+## 二項演算子と分割した証明
+
+[JSCert の抽象等価比較と大小比較](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1556-L1655)では、比較の向きとオペランドをプリミティブに変換する順序を分けている。[Lean の比較規則](../../../lean/ObjectRelational.lean)も左の変換が終わったヒープで右を変換する。たとえば `x > y` の判定に `y < x` を使っても、副作用を起こす変換の順序は変わらない。左で例外になれば右を変換しない。双方の式を評価する順序は[別の規則](../../../lean/Test262BinaryEval.lean)で決まる。
+
+ES5 の範囲を越える [Number と BigInt の比較](../../../lean/Test262BinaryOrder.lean)では、有限値を最小の正の非正規化数の整数倍で表して比較する。文字列と BigInt の比較で数値として読めない場合と、変換自体が例外で終わる場合を分ける。NaN を含む大小比較は四つの演算子のいずれでも偽になる。[符号付きビット演算](../../../lean/Test262BinaryBits.lean)は任意の桁について符号拡張も含めて示す。
+
+数百のシフト式を並べた Script の検査では、字句解析後のバイト列と構文解析後のトークン列が、次の区間に渡す入力と一致することを各区間で確認する。次の文の先頭と改行情報を保つため、末尾に `else` があるときに条件文を誤って切り離せない。[結合定理](../../../lean/Test262BinaryFrame.lean)は仮の境界をまたいだ宣言の初期化と実行の履歴を復元する。各区間が同じ初期状態に戻るという仮定をカーネルが検査できる場合に限定し、通常の Script と同じ `BinaryScript.Pass` を得る。
+
+## 継承と例外の優先順位
+
+[束縛されたコンストラクター](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1105-L1113)の引数列を手がかりに、[暗黙の派生コンストラクター](../../../lean/Test262ClassDefault.lean)では最終的な引数と `newTarget` を追跡する。クラスの既定の引数転送では配列のイテレーターを呼ばない。[継承元](../../../lean/ObjectClassHeritage.lean)が構築できない関数であれば、`prototype` の取得まで進まない。通常の代入なら継承した setter に届く状態でも、[メンバーの定義](../../../lean/ObjectClassDefine.lean)は自身のプロパティを作る。
+
+[JSCert の finally](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L690-L731)は後始末に入る前の完了とその時点の状態を保つ。[IteratorClose](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-iteratorclose)には投げられた例外を優先する規則がある。[同期から非同期への変換](../../../lean/Test262AsyncFromSyncAdapter.lean)では `done`、`value` の取得、値の Promise への変換と拒否時の処理を分ける。返る値に対する後続の反応と委譲先の再開は、それぞれ該当するジョブを取り出してから実行する。
+
+[while の処理](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2079-L2097)に従って、ループから抜けたときにも最後の代入を保持する。[時刻を読むモジュール](../../../lean/Test262DynamicClock.lean)では、読み値が有界かつ単調なとき、正常に終了することと、経過時間がいずれ 100 ミリ秒を超えることの同値を示す。読み値が固定された場合の非終了と、後退した場合に検査が失敗する例も区別する。この証明はホストの時計に条件を置くため、通常の達成件数から外している。
