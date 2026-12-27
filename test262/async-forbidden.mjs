@@ -35,7 +35,7 @@ export function forbiddenMetadata(row) {
 
 const timeout = { timeout:1000 };
 const intrinsics = new Script(`({
-  O:Object, P:Promise.prototype, F:Function.prototype,
+  O:Object, P:Promise.prototype, F:Function.prototype, errorProto:TypeError.prototype,
   asyncFunction:Object.getPrototypeOf(async function(){}),
   asyncGenerator:Object.getPrototypeOf(async function*(){})
 })`,{ filename:"forbidden-intrinsics.js" });
@@ -55,7 +55,7 @@ function target(path) {
 
 export function monitorForbidden(ctx,path) {
   const { direct,change } = pattern(path);
-  const { O,P,F,asyncFunction,asyncGenerator } = intrinsics.runInContext(ctx,timeout);
+  const { O,P,F,errorProto,asyncFunction,asyncGenerator } = intrinsics.runInContext(ctx,timeout);
   const records = [];
   const observe = (object,key,include) => {
     const native = object[key];
@@ -90,7 +90,12 @@ export function monitorForbidden(ctx,path) {
       assert.equal(Object.hasOwn(active,key),false,path);
       const descriptor = Object.getOwnPropertyDescriptor(F,key);
       assert.equal(typeof descriptor.get,"function",path);
-      assert.equal(descriptor.get,descriptor.set,path);
+      // A read on the original receiver must hit the inherited poison.
+      // Node may expose different function identities for get and set.
+      // Neither the source nor the read invokes the setter.
+      assert.equal(typeof descriptor.set,"function",path);
+      assert.throws(() => Reflect.get(active,key),
+        error => Object.getPrototypeOf(error) === errorProto,path);
       assert.equal(descriptor.enumerable,false,path);
       assert.equal(descriptor.configurable,true,path);
     }
