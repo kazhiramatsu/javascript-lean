@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringIterationError
 import Test262StringIteration
 import Test262ProtocolConstructor
 import Test262ProtocolProperty
@@ -156,5 +157,12 @@ elab "stringIterationSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringIteration.lexAll body | throwError "unsupported token"
   let some ss := StringIteration.parse ts | throwError "unsupported String iterator script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringIterationErrorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringIterationError.lexAll body | throwError "unsupported token"
+  let some ss := StringIterationError.parse ts | throwError "unsupported String iterator conversion failure script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

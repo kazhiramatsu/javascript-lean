@@ -117,6 +117,7 @@ export function compareAssignments(harness) {
     ["Test262ProtocolPropertyText", 3], ["Test262ProtocolPropertyRegexp", 4], ["Test262ProtocolPropertyWrong", 4],
     ["Test262ProtocolConstructorOwn", 2], ["Test262ProtocolConstructorInstance", 3], ["Test262ProtocolConstructorBad", 2],
     ["Test262StringIterationSteps", 4], ["Test262StringIterationBad", 5],
+    ["Test262StringIterationErrorEffects", 4], ["Test262StringIterationErrorBad", 3],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],

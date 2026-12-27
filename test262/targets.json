@@ -34819,5 +34819,28 @@
   ],
   "forOfScopeEval": [
     "test/language/statements/for-of/scope-head-var-none.js"
+  ],
+  "keyedEffects": [
+    "test/built-ins/Set/prototype/isDisjointFrom/set-like-iter-return.js",
+    "test/built-ins/Set/prototype/isSupersetOf/set-like-iter-return.js"
+  ],
+  "keyedEffectsArray": [
+    "test/built-ins/Set/prototype/difference/set-like-class-mutation.js",
+    "test/built-ins/Set/prototype/difference/set-like-class-order.js",
+    "test/built-ins/Set/prototype/intersection/set-like-class-mutation.js",
+    "test/built-ins/Set/prototype/intersection/set-like-class-order.js",
+    "test/built-ins/Set/prototype/isDisjointFrom/set-like-class-mutation.js",
+    "test/built-ins/Set/prototype/isDisjointFrom/set-like-class-order.js",
+    "test/built-ins/Set/prototype/isSubsetOf/set-like-class-mutation.js",
+    "test/built-ins/Set/prototype/isSubsetOf/set-like-class-order.js",
+    "test/built-ins/Set/prototype/isSupersetOf/set-like-class-mutation.js",
+    "test/built-ins/Set/prototype/isSupersetOf/set-like-class-order.js",
+    "test/built-ins/Set/prototype/symmetricDifference/set-like-class-mutation.js",
+    "test/built-ins/Set/prototype/symmetricDifference/set-like-class-order.js",
+    "test/built-ins/Set/prototype/union/set-like-class-mutation.js",
+    "test/built-ins/Set/prototype/union/set-like-class-order.js"
+  ],
+  "stringIterationError": [
+    "test/built-ins/String/prototype/Symbol.iterator/this-val-to-str-err.js"
   ]
 }

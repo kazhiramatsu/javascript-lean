@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262KeyedEffects
 import Test262KeyedLike
 import Test262KeyedCombine
 import Test262KeyedRecord
@@ -78,4 +79,16 @@ elab "keyedLikeArraySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := KeyedLike.lexAll body | throwError "unsupported keyedLikeArray token"
   let some p := KeyedLike.parse ts | throwError "unsupported keyedLikeArray script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedEffectsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedEffects.lexAll body | throwError "unsupported keyedEffects token"
+  let some p := KeyedEffects.parse ts | throwError "unsupported keyedEffects script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedEffectsArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedEffects.lexAll body | throwError "unsupported keyedEffectsArray token"
+  let some p := KeyedEffects.parse ts | throwError "unsupported keyedEffectsArray script"
   return Lean.toExpr (ts,p)
