@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 import { declarations, inspectBindings, inspectDeclarations, validateUnicode } from "./identifiers.mjs";
+import extra from "./identifier-additions.json" with { type: "json" };
 import { ranges, tables } from "./identifier-ucd.mjs";
 import { scriptContext } from "./realm.mjs";
 import { sha256 } from "./inventory.mjs";
@@ -18,11 +19,25 @@ function intervals(property) {
   return result;
 }
 
-test("all Unicode 17 ID_Start and ID_Continue intervals agree with the pinned engine", () => {
-  assert.equal(process.versions.unicode, "17.0");
+function extend(previous, extra) {
+  const ranges = [];
+  for (const [lo, hi] of [...previous, ...extra].sort(([a],[b]) => a - b)) {
+    const last = ranges.at(-1);
+    assert.ok(lo <= hi && (!last || last[1] < lo));
+    if (last?.[1] + 1 === lo) last[1] = hi;
+    else ranges.push([lo, hi]);
+  }
+  return ranges;
+}
+
+test("Unicode 16 engine intervals and the pinned additions reproduce both Unicode 17 ID properties", () => {
+  assert.equal(process.versions.unicode, "16.0");
   const src = readFileSync(new URL("../lean/Test262UnicodeData.lean", import.meta.url), "utf8");
   const actual = src.slice(src.indexOf("def idStart"), src.indexOf("\nend JsProof.Test262.Unicode"));
-  const reference = tables(intervals(/\p{ID_Start}/u), intervals(/\p{ID_Continue}/u));
+  const start = intervals(/\p{ID_Start}/u), part = intervals(/\p{ID_Continue}/u);
+  assert.equal(sha256(tables(start, part)), extra.baseline, "engine differs from Unicode 16.0");
+  assert.ok(src.includes("SHA256 " + extra.id));
+  const reference = tables(extend(start, extra.start), extend(part, extra.part));
   assert.equal(sha256(actual), sha256(reference));
 });
 

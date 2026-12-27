@@ -2552,6 +2552,15 @@ export async function probe(work, names, closure, jobs) {
     for (const p of matches) selected.add(p);
   }
   const cases = work.cases.filter(c => selected.has(c.profile));
+  // Report every parse mismatch up front in this manual job. These
+  // diagnostics have no effect on proof or observation acceptance.
+  for (const { row, source } of cases) {
+    if (row.phase !== "positive" || row.flags.includes("module")) continue;
+    for (const mode of row.modes) {
+      try { new Script((mode === "strict" ? '"use strict";\n' : "") + source, { filename: row.path }); }
+      catch (error) { console.error("Script diagnostic:", row.path, mode, error.name, error.message); }
+    }
+  }
   const tasks = plan(cases, [], 1).batches;
   const roots = new Set(["Prelude", ...cases.map(c => basisFor(templateFor(c.profile)))]);
   if (needsConversions(tasks)) roots.add("ByteConversionValues");

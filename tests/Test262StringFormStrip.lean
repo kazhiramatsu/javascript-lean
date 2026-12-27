@@ -25,7 +25,7 @@ theorem strip_empty : checked r#"assert.sameValue("\u2028\u2029\uFEFF\t".trim(),
 
 theorem strip_preserved : checked r#"assert.sameValue("\u0085Z\u200B".trim(),"\u0085Z\u200B");"# = some true := by kernel_rfl
 
-theorem strip_asi : checked r#"var s=' x y ' 
+theorem strip_asi : checked r#"var s=' x y '
 assert.sameValue(s.trim(),'x y');"# = some true := by kernel_rfl
 
 theorem strip_alias : checked r#"var clean=String.prototype.trimEnd

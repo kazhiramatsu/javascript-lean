@@ -722,3 +722,19 @@ ES5 の[数値への変換](https://github.com/jscert/jscert/blob/891828c1130835
 [JSCert の短絡と複合代入](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1455-L1534) を参照し、左辺参照を保持する段階と代入後に値を返す段階を分ける。動的 import の引数には代入式、短絡、限られたプロトタイプ変更、await と yield による中断も許す。各要求は独立した閉じたモジュールを一つだけ使い、呼び出し側の中断後にホストが応答する。競合する別のジョブはない。
 
 [Lean の証明](../../../lean/Test262DynamicArgument.lean) は要求順で依存ファイルを消費し、自己再エクスポートを含むリンクとライブ束縛の読み取りを行う。最後に全 capability の履行、通知一回、空のキューと未処理拒否なしを確認する。VM は同じモジュールをリンク前に登録し、自己参照したレコードの同一性を検査する。呼び出し元から受けた動的な要求、ロード、評価を区別し、要求順が異なる場合や使われなかった依存がある場合は失敗になる。
+
+### 前置・後置更新と論理代入
+
+[JSCert の更新規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1090-L1118) は値の読み取りと書き込みで同じ参照を使う。現行の [Lean モデル](../../../lean/ObjectUpdateOrder.lean) は ToNumeric の結果に応じて Number と BigInt に分岐する。同じ入力で前置と後置の終状態は一致し、例外の場合には例外自体も一致する。後置が古い値を返すためにも書き込み成功が必要である。論理代入では短絡しなかったときだけ [NamedEvaluation](../../../lean/Test262CompoundName.lean) によって無名の関数やクラスに識別子名を付ける。
+
+### 文字列の変換、getter と不正なサロゲート
+
+[JSCert の通常変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1924-L1964) を参考に、[変換メソッドの検索](../../../lean/Test262StringGetterOrder.lean) と取得した関数の呼び出しを分ける。最初に @@toPrimitive を調べる。通常変換の二番目の取得は最初の呼び出しで更新された状態から始める。途中の getter が投げた場合は以後のアクセスを行わず、実行済みの副作用を維持する。SameValue の第 2 引数が変数なら第 1 引数の評価後にその変数を読む。
+
+文字列データには孤立した UTF-16 サロゲートも許す。[修復の帰納的関係](../../../lean/ObjectStringUnicode.lean) に対して実装との同値性、長さの保存、正しい対の保存、修復後の整形式と冪等性を示す。trim 系は空白と行終端の判定を数値変換と共有し、サロゲートを削除しない。
+
+### import の第 2 引数
+
+[JSCert の引数評価](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1012-L1034) と [プロパティ取得](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1754-L1775) で状態の受け渡しを確認した。[EvaluateImportCall](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-evaluate-import-call) に従い、引数の評価中に中断したときと Promise を作った後で設定の検査に失敗したときを分ける。どちらもホストを呼ばない。拒否後の処理は複数のプログラム点で同一エラーの参照、集約 Promise のインデックス、通知と全ジョブの消化を確認する。
+
+属性リストの構築では Proxy が返す ownKeys の順に、文字列キーの記述子を取得して列挙可能なものの値だけを読む。[同一ファイルの二つの要求](../../../lean/Test262DynamicOptionPair.lean) は独立の Promise を返すが、評価と名前空間は共有する。二つの解決順と最初の要素のジョブに対する二番目の応答の前後を扱う。JavaScript と JSON の依存名は対象の原文が使う二つに限定し、汎用の相対パス解決は広げない。

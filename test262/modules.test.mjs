@@ -338,6 +338,42 @@ const asyncHelpers = new Map([
   ["compareArray.js", "assert.compareArray = function () { throw new Error(); };"],
 ]);
 
+test("numeric-leading dependencies are private to the import option profiles", () => {
+  const prefix = "test/language/expressions/dynamic-import/import-attributes/";
+  const profile = "asyncDynamicOptionLoad";
+  const make = (name, json, body) => {
+    const source = "/*---\nfeatures: [dynamic-import, import-attributes" +
+      (json ? ", json-modules, Symbol, Proxy" : "") + "]\nflags: [async]\n---*/\n" + body;
+    const row = metadata(source, prefix + name + ".js");
+    route(row, profile);
+    const file = "2nd-param_FIXTURE." + (json ? "json" : "js");
+    const text = json ? "262" : "export default 262;";
+    const path = prefix + file;
+    const input = { files: new Map(), read: r => r.source, auxiliary: new Map([
+      [path, { path, source: text, sha256: sha256(text) }],
+    ]) };
+    assert.throws(() => dependenciesFor(input, row, ["./" + file], "asyncDynamic"));
+    for (const bad of ["./2nd-param_FIXTURE.mjs", "../" + file, "./0.js", "./other.js"]) {
+      assert.throws(() => dependenciesFor(input, row, [bad], profile));
+    }
+    const dependencies = dependenciesFor(input, row, ["./" + file], profile);
+    return { source, row, profile, dependencies };
+  };
+  const pair = make("2nd-param-with-undefined", false,
+    "Promise.all([import('./2nd-param_FIXTURE.js',{}),import('./2nd-param_FIXTURE.js',{with:undefined})])" +
+    ".then(([a,b])=>{assert.sameValue(a.default,262);assert.sameValue(b.default,262);}).then($DONE,$DONE);");
+  const json = make("2nd-param-with-enumeration-enumerable", true,
+    "var log=[];var withObj={get type(){log.push('type');return 'json';}};" +
+    "import('./2nd-param_FIXTURE.json',{with:withObj}).then(m=>assert.sameValue(m.default,262)).then($DONE,$DONE);" +
+    "assert.sameValue(log.length,1);assert.sameValue(log[0],'type');");
+  assert.equal(observeImportScripts([pair,json], asyncHelpers), 4);
+  for (const [item, source] of [
+    [json,json.source.replace("'json';", "'text';")], [json,json.source + "Promise.resolve()"],
+    [pair,pair.source.replace("import('./2nd-param_FIXTURE.js',{})", "Promise.resolve({default:262})")],
+    [pair,pair.source.replace("{with:undefined}", "{with:{kind:'x'}}")],
+  ]) assert.throws(() => observeImportScripts([{ ...item, source }], asyncHelpers));
+});
+
 test("an interrupted operand or invalid options never reach the loader", () => {
   const local = new Map(asyncHelpers);
   local.set("assert.js", local.get("assert.js") +

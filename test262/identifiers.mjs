@@ -76,7 +76,8 @@ export function inspectBindings(ctx, row, body, mode) {
   if (expected.length) {
     ctx.assert.sameValue = new Proxy(ctx.assert.sameValue, {
       apply(target, receiver, args) {
-        seen.push(args);
+        // Normalize only the realm of the argument list. Preserve each value.
+        seen.push(Array.from(args));
         return Reflect.apply(target, receiver, args);
       },
     });
