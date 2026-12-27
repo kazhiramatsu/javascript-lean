@@ -1497,8 +1497,50 @@ const modules = [
   "Test262StringGlobal",
   "Test262ForOfTypedBytes", "Test262ForOfTypedImage", "Test262ForOfTypedLoop",
   "Test262ForOfTypedRun", "Test262ForOfTypedRead", "Test262ForOfTyped",
+  "Test262StringEvalVarInner", "Test262StringEvalVarEnv", "Test262StringEvalVarCall",
+  "Test262StringEvalVarRun", "Test262StringEvalVarRead", "Test262StringEvalVar",
+  "ObjectKeyedRecord", "ObjectKeyedRecordLaws", "Test262KeyedScan", "Test262KeyedRecordSyntax",
+  "Test262KeyedRecordScript", "Test262KeyedRecordRealm", "Test262KeyedRecordConversion",
+  "Test262KeyedRecordValues", "Test262KeyedRecordRoute", "Test262KeyedRecordInspect",
+  "Test262KeyedRecordCommands", "Test262KeyedRecord",
+  "Test262StringTrimRealm", "Test262StringTrimApply", "Test262StringTrimTerms",
+  "Test262StringTrimBoxRun", "Test262StringTrimBoxRead", "Test262StringTrimBox",
+  "Test262ForOfLiveData", "Test262ForOfLiveScan", "Test262ForOfLiveRun", "Test262ForOfLiveSyntax",
+  "Test262ForOfLiveRead", "Test262ForOfLiveEffects", "Test262ForOfLive",
+  "ObjectStringPlus", "Test262StringPlus", "Test262StringTrimJoinRun", "Test262StringTrimJoinRead",
+  "Test262StringTrimJoin",
+  "ObjectErrorField", "ObjectErrorText", "Test262StringTrimHook", "Test262StringTrimReceiver",
+  "Test262StringTrimCoercion", "Test262StringTrimTypesRun", "Test262StringTrimTypesRead",
+  "Test262StringTrimTypes",
+  "Test262ForOfArgumentsFrame", "Test262ForOfArgumentsProduct", "Test262ForOfArgumentsBody",
+  "Test262ForOfArgumentsRun", "Test262ForOfArgumentsAliasing", "Test262ForOfArgumentsChecks",
+  "Test262ForOfArgumentsRead", "Test262ForOfArguments",
+  "ObjectKeyedCombine", "ObjectKeyedCombineRules", "ObjectKeyedCombineInvariant",
+  "Test262KeyedCombineSyntax", "Test262KeyedCombineScript", "Test262KeyedCombineNative",
+  "Test262KeyedCombineNativeLaws", "Test262KeyedCombineExecute", "Test262KeyedCombineOverrides",
+  "Test262KeyedCombineValues", "Test262KeyedCombineObserve", "Test262KeyedCombineCommands",
+  "Test262KeyedCombine",
+  "Test262StringFunctionText", "Test262StringTrimCallableRun", "Test262StringTrimCallableRead",
+  "Test262StringTrimCallable",
+  "Test262ForOfArrayRealm", "Test262ForOfArrayNext", "Test262ForOfArraySteps",
+  "Test262ForOfArrayWalk", "Test262ForOfArrayRead", "Test262ForOfArray",
 ];
 const checks = [
+  "Test262ForOfArrayTests",
+  "Test262StringTrimCallableAudit", "Test262StringTrimCallableType", "Test262StringTrimCallableBad",
+  "Test262StringTrimCallableBoundary",
+  "Test262KeyedCombineTests",
+  "Test262ForOfArgumentsTests",
+  "Test262StringTrimTypesAudit", "Test262StringTrimTypesTags", "Test262StringTrimTypesBad",
+  "Test262StringTrimTypesBoundary",
+  "Test262StringTrimJoinAudit", "Test262StringTrimJoinSum", "Test262StringTrimJoinBad",
+  "Test262StringTrimJoinBoundary",
+  "Test262ForOfLiveTests",
+  "Test262StringTrimBoxAudit", "Test262StringTrimBoxValue", "Test262StringTrimBoxBad",
+  "Test262StringTrimBoxBoundary",
+  "Test262KeyedRecordTests",
+  "Test262StringEvalVarAudit", "Test262StringEvalVarEval", "Test262StringEvalVarBad",
+  "Test262StringEvalVarBoundary",
   "Test262ForOfTypedTests",
   "Test262StringGlobalAudit", "Test262StringGlobalHost", "Test262StringGlobalBad",
   "Test262StringGlobalBoundary",
@@ -2742,6 +2784,17 @@ const profiles = {
   stringWith: { phase: "positive", template: "StringWith" },
   stringGlobal: { phase: "positive", template: "StringGlobal" },
   forOfTyped: { phase: "positive", template: "ForOfTyped" },
+  stringEvalVar: { phase: "positive", template: "StringEvalVar" },
+  keyedRecord: { phase: "positive", template: "KeyedRecord" },
+  stringTrimBox: { phase: "positive", template: "StringTrimBox" },
+  forOfLive: { phase: "positive", template: "ForOfLive" },
+  stringTrimJoin: { phase: "positive", template: "StringTrimJoin" },
+  stringTrimTypes: { phase: "positive", template: "StringTrimTypes" },
+  forOfArguments: { phase: "positive", template: "ForOfArguments" },
+  keyedCombine: { phase: "positive", template: "KeyedCombine" },
+  keyedCombineArray: { phase: "positive", template: "KeyedCombineArray", includes: ["compareArray.js"] },
+  stringTrimCallable: { phase: "positive", template: "StringTrimCallable" },
+  forOfArray: { phase: "positive", template: "ForOfArray" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2911,7 +2964,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "keyedIterator", "keyedEach", "keyedTable", "keyedBrand", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCreation", "stringMutation", "stringSurface", "stringSurfaceHelper", "stringIntrinsic", "stringGate", "stringHint", "stringOverride", "stringCustom", "stringGlobal", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "keyedIterator", "keyedEach", "keyedRecord", "keyedCombine", "keyedCombineArray", "keyedTable", "keyedBrand", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCreation", "stringMutation", "stringSurface", "stringSurfaceHelper", "stringIntrinsic", "stringGate", "stringHint", "stringOverride", "stringCustom", "stringGlobal", "stringEvalVar", "stringTrimBox", "stringTrimJoin", "stringTrimTypes", "stringTrimCallable", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "stringExotic", "stringExoticProperties", "stringExoticPower", "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberFormat", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3963,6 +4016,11 @@ export function suggestionInputs(inventory) {
         (/^test\/built-ins\/Number\/prototype\/(?:toExponential|toFixed|toPrecision)\//.test(row.path) ||
           row.path.startsWith("test/language/statements/class/subclass/builtin-objects/Number/"))) {
       candidates.push(JSON.stringify([row.path,"numberFormat",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Set/prototype/") && row.phase === "positive" &&
+        !row.flags.length && row.includes.join(",") === "compareArray.js" && !row.features.includes("cross-realm")) {
+      candidates.push(JSON.stringify([row.path,"keyedCombineArray",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/(?:Map|Set)\/prototype\/forEach\//.test(row.path) &&

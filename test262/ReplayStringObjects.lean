@@ -1,4 +1,9 @@
 import ReplayBasis
+import Test262StringTrimCallable
+import Test262StringTrimTypes
+import Test262StringTrimJoin
+import Test262StringTrimBox
+import Test262StringEvalVar
 import Test262StringGlobal
 import Test262StringWith
 import Test262StringCustom
@@ -92,5 +97,40 @@ elab "stringGlobalSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringGlobal.lexAll body | throwError "unsupported token"
   let some ss := StringGlobal.parse ts | throwError "unsupported Global String conversion hook script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringEvalVarSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringEvalVar.lexAll body | throwError "unsupported token"
+  let some ss := StringEvalVar.parse ts | throwError "unsupported Direct eval of a var declaration script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringTrimBoxSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringTrimBox.lexAll body | throwError "unsupported token"
+  let some ss := StringTrimBox.parse ts | throwError "unsupported String trim on primitives and wrappers script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringTrimJoinSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringTrimJoin.lexAll body | throwError "unsupported token"
+  let some ss := StringTrimJoin.parse ts | throwError "unsupported Mixed addition and trim script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringTrimTypesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringTrimTypes.lexAll body | throwError "unsupported token"
+  let some ss := StringTrimTypes.parse ts | throwError "unsupported Trim conversion through error text and arguments tags script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringTrimCallableSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringTrimCallable.lexAll body | throwError "unsupported token"
+  let some ss := StringTrimCallable.parse ts | throwError "unsupported Trim on an arbitrary function source script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

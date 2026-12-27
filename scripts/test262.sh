@@ -412,6 +412,17 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.stringWith.files >= 1 and .profiles.stringWith.variants == .profiles.stringWith.files
   and .profiles.stringGlobal.files >= 1 and .profiles.stringGlobal.variants == 2 * .profiles.stringGlobal.files
   and .profiles.forOfTyped.files >= 18 and .profiles.forOfTyped.variants == 2 * .profiles.forOfTyped.files
+  and .profiles.stringEvalVar.files >= 1 and .profiles.stringEvalVar.variants == 2 * .profiles.stringEvalVar.files
+  and .profiles.keyedRecord.files >= 56 and .profiles.keyedRecord.variants == 2 * .profiles.keyedRecord.files
+  and .profiles.stringTrimBox.files >= 3 and .profiles.stringTrimBox.variants == 2 * .profiles.stringTrimBox.files
+  and .profiles.forOfLive.files >= 14 and .profiles.forOfLive.variants == 2 * .profiles.forOfLive.files
+  and .profiles.stringTrimJoin.files >= 1 and .profiles.stringTrimJoin.variants == 2 * .profiles.stringTrimJoin.files
+  and .profiles.stringTrimTypes.files >= 2 and .profiles.stringTrimTypes.variants == 2 * .profiles.stringTrimTypes.files
+  and .profiles.forOfArguments.files >= 6 and .profiles.forOfArguments.variants == .profiles.forOfArguments.files
+  and .profiles.keyedCombine.files >= 18 and .profiles.keyedCombine.variants == 2 * .profiles.keyedCombine.files
+  and .profiles.keyedCombineArray.files >= 41 and .profiles.keyedCombineArray.variants == 2 * .profiles.keyedCombineArray.files
+  and .profiles.stringTrimCallable.files >= 1 and .profiles.stringTrimCallable.variants == 2 * .profiles.stringTrimCallable.files
+  and .profiles.forOfArray.files >= 5 and .profiles.forOfArray.variants == 2 * .profiles.forOfArray.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -738,7 +749,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5877 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5945 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
