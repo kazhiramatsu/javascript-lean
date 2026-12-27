@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262DeleteOrdinary
 import Test262Delete
+import Test262DeleteRedirect
 import Test262AssignmentPattern
 import Test262AssignmentOrder
 import Test262AssignmentClose

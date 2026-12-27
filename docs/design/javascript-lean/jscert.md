@@ -784,3 +784,13 @@ Unicode 17.0 の表自体は証明の前提である。固定した版の UCD �
 [JSCert の配列要素の評価](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L815-L845)は左から順に状態を渡す。[for-await の検証](../../../lean/Test262DynamicStreams.lean)では配列の構築時に開始した読込みと、ループで結果を受け取った範囲とを区別する。途中で失敗すると、後続の読込みが完了しても要素を消費しない。非同期ジェネレータが二つある場合は要求の順序を各利用者について保ち、利用者間の順序は固定しない。[評価済みの失敗](../../../lean/Test262DynamicErrored.lean)は同じ例外を再利用する。
 
 [ES2025 §8.2.3](https://tc39.es/ecma262/2025/multipage/syntax-directed-operations.html#sec-static-semantics-isconstantdeclaration) に従い、既定エクスポートの式には変更可能な内部束縛を用意する。[初期化の定理](../../../lean/Test262LiveEnv.lean)は、初期化前の ReferenceError、初期化後の読み取りとインポート名への書き込みの TypeError を同じ状態遷移から導く。[既定エクスポートが import 式の場合](../../../lean/Test262DynamicIndirect.lean)は公開された Promise と外側の読込みを区別する。ホストがいつ処理を完了させるかについて、実時間の上限は仮定しない。
+
+## 文字集合と文字列集合
+
+[Warblre の文字集合のコンパイル](https://github.com/LindenRegex/Warblre/blob/d4b0e226464650d6854987f6d64364a301659ea0/mechanization/spec/Semantics.v#L313-L359) を出発点にした。[CompileToCharSet](https://tc39.es/ecma262/2025/multipage/text-processing.html#sec-runtime-semantics-compiletocharset) で v フラグの文字列集合を扱うときは、集合演算の要素が符号位置の列になる。例えばキーキャップから数字を引いても、数字を先頭に含むキーキャップは残る。[Lean の集合演算](../../../lean/RegExpClassSet.lean)は単独の文字と [3 符号位置のキーキャップ](https://www.unicode.org/Public/17.0.0/emoji/emoji-sequences.txt) を区別する。[照合の同値性](../../../lean/RegExpClassMatch.lean)は長い候補から試し、後続の照合が失敗すると短い候補に戻る。末尾まで分割できることと照合器が成功することを両方向で証明している。
+
+## getter で消える参照と super の削除
+
+[JSCert の更新式](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1695-L1722)は左辺の参照を保持する。[差の検証](../../../lean/Test262EnvRedirect.lean)では getter が元のプロパティを削除した場合と、直接 eval が新しい束縛を作った場合を扱う。計算直後の状態を共通にし、書き込み前に再び名前を解決する仮定の下で、別の対象への書き込みと最初の観測差を導く。
+
+[ES5 の削除](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L697-L745)を参考に通常オブジェクトと環境の処理を分けた。super は [ES2025 の評価順](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-super-keyword-runtime-semantics-evaluation) を使う。[未初期化の this](../../../lean/ObjectDeleteSuper.lean) で失敗すると、添字式に含まれる親コンストラクタの呼び出しを実行できない。初期化済みの this でも、super 参照の削除時にはオブジェクト化やキー変換より先に ReferenceError が発生する。

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { Script } from "node:vm";
 
 export const uninitializedDelete = "test/language/expressions/delete/super-property-uninitialized-this.js";
+export const constructorMessage = "base constructor called";
 export const deleteMessage = "Expected a ReferenceError but got a Test262Error";
 
 export function validateDeleteDifference(row) {
@@ -12,6 +13,14 @@ export function validateDeleteDifference(row) {
   assert.deepEqual(row.modes,["sloppy","strict"]);
   assert.deepEqual(row.harness,["assert.js","sta.js"]);
   assert.deepEqual(row.includes,[]);
+}
+
+export function deleteReplay(template,row) {
+  validateDeleteDifference(row);
+  assert.equal(template.split("__REGISTERED_CONSTRUCTOR_MESSAGE__").length,2);
+  assert.equal(template.split("__REGISTERED_ASSERTION_MESSAGE__").length,2);
+  return template.replace("__REGISTERED_CONSTRUCTOR_MESSAGE__",constructorMessage)
+    .replace("__REGISTERED_ASSERTION_MESSAGE__",deleteMessage);
 }
 
 export function observeDeleteDifference(row,source,fresh) {
@@ -42,7 +51,7 @@ export function observeDeleteDifference(row,source,fresh) {
       if (inspect) {
         assert.equal(checks,1,filename);
         assert.ok(original instanceof failure && original.constructor === failure,filename);
-        assert.equal(original.message,"base constructor called",filename);
+        assert.equal(original.message,constructorMessage,filename);
       }
     }
   }

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
-import { uninitializedDelete, deleteMessage, observeDeleteDifference } from "./delete-reference.mjs";
+import { uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
 import { classSetCase, validateClassSets, observeClassSets } from "./class-sets.mjs";
 import { changedProperty, isPropertyScript, propertyReplay, validateProperty,
   observePropertyDifference, propertyFiles } from "./property-proof.mjs";
@@ -1049,6 +1049,7 @@ const modules = [
   "Test262AssignmentDescriptor",
   "Test262AssignmentEnvCounterResolve", "Test262AssignmentEnvCounterMessage",
   "Test262AssignmentEnvCounter",
+  "Test262DeleteRedirectConstruct", "Test262DeleteRedirectOrder", "Test262DeleteRedirect",
   "Test262EnvRedirect", "Test262CompoundEnvCounter", "Test262UpdateEnvRedirect",
   "Test262DynamicErroredError", "Test262DynamicErroredHelper", "Test262DynamicErroredCache",
   "Test262DynamicErroredSeries", "Test262DynamicErroredRead", "Test262DynamicErrored",
@@ -1104,7 +1105,7 @@ const checks = [
   "Test262StringProtocolUnrelatedBoundary", "Test262StringProtocolUnrelatedArray",
   "Test262StringProtocolUnrelatedDirect",
   "Test262DynamicErroredTests",
-  "Test262AssignmentEnvCounterTests", "Test262EnvRedirectTests",
+  "Test262AssignmentEnvCounterTests", "Test262DeleteRedirectTests", "Test262EnvRedirectTests",
   "Test262AssignmentDescriptorTests",
   "Test262StringSplitAudit", "Test262StringSplitBoundary", "Test262StringSplitPlain",
   "Test262StringSplitTransfer", "Test262StringSplitRegular",
@@ -2386,12 +2387,14 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       writeFileSync(join(dir, id + ".header"), header);
       writeFileSync(join(dir, id + ".body"), body);
       const change = environmentProfile(row.path);
-      const name = change === "compoundEnv" ? "CompoundEnvCounter"
+      const name = row.path === uninitializedDelete ? "DeleteRedirect"
+        : change === "compoundEnv" ? "CompoundEnvCounter"
         : change === "updateEnv" ? "UpdateEnvRedirect" : templateFor(profile);
       const template = src("test262/" + name + ".lean");
       const saveSlice = (path,slice) => writeFileSync(join(dir,path),slice);
       const code = profile === "unicodeDeclarations" ? unicodeReplay(template, id, row, body, saveSlice)
         : profile === "propertyEscapes" ? propertyReplay(template, id, row, body, saveSlice)
+        : row.path === uninitializedDelete ? deleteReplay(template,row)
         : change ? environmentReplay(template,row,profile) : template;
       statements.push(code.replaceAll("Case0", id)
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
