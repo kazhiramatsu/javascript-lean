@@ -34346,5 +34346,41 @@
     "test/built-ins/Set/prototype/union/receiver-not-set.js",
     "test/built-ins/Set/prototype/union/require-internal-slot.js",
     "test/built-ins/Set/prototype/union/size-is-a-number.js"
+  ],
+  "stringTrimBox": [
+    "test/built-ins/String/prototype/trim/15.5.4.20-1-6.js",
+    "test/built-ins/String/prototype/trim/15.5.4.20-1-8.js",
+    "test/built-ins/String/prototype/trim/15.5.4.20-1-9.js"
+  ],
+  "forOfLive": [
+    "test/language/statements/for-of/array-contract-expand.js",
+    "test/language/statements/for-of/array-contract.js",
+    "test/language/statements/for-of/array-expand-contract.js",
+    "test/language/statements/for-of/array-expand.js",
+    "test/language/statements/for-of/map-contract-expand.js",
+    "test/language/statements/for-of/map-contract.js",
+    "test/language/statements/for-of/map-expand-contract.js",
+    "test/language/statements/for-of/map-expand.js",
+    "test/language/statements/for-of/map.js",
+    "test/language/statements/for-of/set-contract-expand.js",
+    "test/language/statements/for-of/set-contract.js",
+    "test/language/statements/for-of/set-expand-contract.js",
+    "test/language/statements/for-of/set-expand.js",
+    "test/language/statements/for-of/set.js"
+  ],
+  "stringTrimJoin": [
+    "test/built-ins/String/prototype/trim/15.5.4.20-2-45.js"
+  ],
+  "stringTrimTypes": [
+    "test/built-ins/String/prototype/trim/15.5.4.20-2-50.js",
+    "test/built-ins/String/prototype/trim/15.5.4.20-2-51.js"
+  ],
+  "forOfArguments": [
+    "test/language/statements/for-of/arguments-mapped-aliasing.js",
+    "test/language/statements/for-of/arguments-mapped-mutation.js",
+    "test/language/statements/for-of/arguments-mapped.js",
+    "test/language/statements/for-of/arguments-unmapped-aliasing.js",
+    "test/language/statements/for-of/arguments-unmapped-mutation.js",
+    "test/language/statements/for-of/arguments-unmapped.js"
   ]
 }

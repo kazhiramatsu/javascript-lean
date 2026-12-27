@@ -63,6 +63,8 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ForOfArguments",
+    "ForOfLive",
     "ForOfAbrupt",
     "ForOfClose",
     "ForOfResult",
@@ -132,6 +134,9 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "StringTrimTypes",
+    "StringTrimJoin",
+    "StringTrimBox",
     "StringEvalVar",
     "StringCreation",
     "StringMutation",
