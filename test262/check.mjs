@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { asyncFactoryMetadata, monitorAsyncFactory } from "./async-factory.mjs";
 import { constructMetadata, monitorConstruct } from "./async-construct.mjs";
 import { reentryMetadata, monitorReentry } from "./reentry.mjs";
 import { fromHelpersMetadata } from "./from-helpers.mjs";
@@ -1264,8 +1265,19 @@ const modules = [
   "Test262StringCaseLegacyRead", "Test262StringCaseLegacy",
   "Test262ClassPrivateBaseSyntax", "Test262ClassPrivateBaseBrand", "Test262ClassPrivateBasePrepare",
   "Test262ClassPrivateBaseCatch", "Test262ClassPrivateBaseRun", "Test262ClassPrivateBase",
+  "Test262AsyncIntrinsic",
+  "Test262AsyncFactoryObject", "Test262AsyncFactoryDynamic", "Test262AsyncFactoryForeign",
+  "Test262AsyncFactoryCommands", "Test262AsyncFactoryProgram", "Test262AsyncFactorySyntax",
+  "Test262AsyncFactoryRead", "Test262AsyncFactory",
+  "Test262ClassPrivateMembersSyntax", "Test262ClassPrivateMembersRead",
+  "Test262ClassPrivateMembersObserve", "Test262ClassPrivateMembersInstall",
+  "Test262ClassPrivateMembersSetter", "Test262ClassPrivateMembersExercise",
+  "Test262ClassPrivateMembers",
 ];
 const checks = [
+  "Test262AsyncIntrinsicTests",
+  "Test262ClassPrivateMembersTests",
+  "Test262AsyncFactoryTests",
   "Test262ClassPrivateBaseTests",
   "Test262StringCaseLegacyAudit", "Test262StringCaseLegacyDirect", "Test262StringCaseLegacyLoan",
   "Test262StringCaseLegacyBoundary",
@@ -2278,6 +2290,13 @@ const profiles = {
   stringCase: { phase: "positive", template: "StringCase" },
   stringCaseLegacy: { phase: "positive", template: "StringCaseLegacy" },
   classPrivateBase: { phase: "positive", template: "ClassPrivateBase" },
+  generatorAsyncFactoryDynamic: { phase: "positive", template: "GeneratorAsyncFactoryDynamic" },
+  generatorAsyncFactory: { phase: "positive", template: "GeneratorAsyncFactory" },
+  generatorAsyncFactoryProperty: { phase: "positive", template: "GeneratorAsyncFactoryProperty", includes: ["propertyHelper.js"] },
+  generatorAsyncFactoryIntrinsic: { phase: "positive", template: "GeneratorAsyncFactoryIntrinsic", includes: ["isConstructor.js", "wellKnownIntrinsicObjects.js"] },
+  generatorAsyncFactoryStar: { phase: "positive", template: "GeneratorAsyncFactoryStar", includes: ["isConstructor.js", "wellKnownIntrinsicObjects.js"] },
+  generatorAsyncFactoryRealm: { phase: "positive", template: "GeneratorAsyncFactoryRealm", hosts: 1 },
+  classPrivateMembers: { phase: "positive", template: "ClassPrivateMembers" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2366,6 +2385,7 @@ export function route(row, profile) {
     return constructMetadata(row,profile);
   if (profile === "asyncGeneratorReentry" || profile === "generatorSyncPromise")
     return reentryMetadata(row,profile === "asyncGeneratorReentry");
+  if (profile.startsWith("generatorAsyncFactory")) return asyncFactoryMetadata(row,profile);
   if (profile.startsWith("generatorAsyncMeta")) return asyncMetaMetadata(row,profile);
   if (profile === "asyncFromHelpers") return fromHelpersMetadata(row);
   if (profile === "asyncFromSync" || profile === "syncAdapterPromise")
@@ -2434,7 +2454,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
-  if (profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -2919,8 +2939,10 @@ export function observe({ row, source, profile }, harness) {
           ? monitorConstruct(ctx,row.path,profile) : null;
         const verifyReentry = generatorSync ? monitorReentry(ctx,row.path,false) : null;
         const verifyPromise = syncAdapter ? monitorFromSync(ctx,row.path,false) : null;
+        const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        verifyFactory?.(result);
         verifyMeta?.(result);
         verifyConstruct?.(result);
         verifyReentry?.(result);
@@ -3592,6 +3614,14 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (!row.flags.length && row.path.startsWith("test/built-ins/AsyncGeneratorFunction/") &&
+        kind === "generatorAsyncFactoryIntrinsic") specialized = "generatorAsyncFactoryIntrinsic/";
+    if (!row.flags.length && row.path.startsWith("test/built-ins/AsyncFunction/")) {
+      if (kind === "positive") specialized = row.features.includes("cross-realm")
+        ? "generatorAsyncFactoryRealm/" : "generatorAsyncFactory/";
+      if (kind === "properties") specialized = "generatorAsyncFactoryProperty/";
+      if (kind === "generatorAsyncFactoryIntrinsic") specialized = "generatorAsyncFactoryIntrinsic/";
+    }
     if (kind === "positive" && !row.flags.length && row.features.includes("cross-realm") &&
         row.path.startsWith("test/built-ins/AsyncGeneratorFunction/")) specialized = "generatorConstructRealm/";
     if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/AsyncFromSyncIteratorPrototype/"))

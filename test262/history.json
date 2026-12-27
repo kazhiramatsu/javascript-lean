@@ -92,6 +92,12 @@
       "proved": 29617,
       "provedVariants": 57310,
       "digest": "b2651acdb84ccb8b623400b46dca874b0427dfdf49ff684f6eed1cc45d528f62"
+    },
+    {
+      "label": "Binary + iterator + class semantics",
+      "proved": 30380,
+      "provedVariants": 58732,
+      "digest": "8587aa60941d7737651316f932e6f049d757864ad130d502ad69c7734698583b"
     }
   ]
 }
