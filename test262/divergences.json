@@ -639,6 +639,16 @@
         "test/language/expressions/prefix-increment/S11.4.4_A5_T2.js",
         "test/language/expressions/prefix-increment/S11.4.4_A5_T3.js"
       ]
+    },
+    {
+      "profile": "deleteReference",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected a ReferenceError but got a Test262Error",
+      "files": [
+        "test/language/expressions/delete/super-property-uninitialized-this.js"
+      ]
     }
   ],
   "noDiagnostic": [

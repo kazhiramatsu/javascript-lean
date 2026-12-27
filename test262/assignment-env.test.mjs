@@ -21,6 +21,9 @@ test("a second resolution has a fixed predicted value and diagnostic in the kern
   assert.equal(environmentReplay(template,row),'.undef / "#1: scope.x === 2. Actual: undefined"');
   assert.equal(environmentReplay(template,{...row,path:environmentPaths[3]}),
     'GeneratorMeta.num 1 / "#1: innerX === undefined. Actual: 1"');
+  const shadow = { ...row,path:"test/language/expressions/compound-assignment/S11.13.2_A6.1_T1.js" };
+  assert.equal(environmentReplay(template,shadow,"compoundEnv"),'GeneratorMeta.num 12 / "#1: innerX === 2. Actual: 12"');
+  assert.throws(() => environmentReplay(template,shadow,"updateEnv"));
   assert.throws(() => environmentReplay(template + template,row));
   assert.throws(() => environmentReplay(template,{ ...row,path: row.path + "x" }));
 });

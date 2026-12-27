@@ -188,7 +188,8 @@ jq -e '
   and .profiles.assignmentOrderWith.files >= 1 and .profiles.assignmentOrderWith.variants == .profiles.assignmentOrderWith.files
   and .profiles.assignmentPattern.files >= 1 and .profiles.assignmentPattern.variants == 2 * .profiles.assignmentPattern.files
   and .profiles.stringHook.files >= 9 and .profiles.stringHook.variants == 2 * .profiles.stringHook.files
-  and .profiles.deleteReference.files >= 10 and .profiles.deleteReference.variants == 2 * .profiles.deleteReference.files
+  and ([.differences.proofs[] | select(.profile == "deleteReference")] | length) == 1
+  and .profiles.deleteReference.files >= 9 and .profiles.deleteReference.variants == 2 * .profiles.deleteReference.files
   and .profiles.deleteOrdinary.files >= 7 and .profiles.deleteOrdinary.variants == 2 * .profiles.deleteOrdinary.files
   and .profiles.deleteOrdinarySloppy.files >= 12 and .profiles.deleteOrdinarySloppy.variants == .profiles.deleteOrdinarySloppy.files
   and .profiles.deleteOrdinaryStrict.files >= 2 and .profiles.deleteOrdinaryStrict.variants == .profiles.deleteOrdinaryStrict.files
@@ -502,7 +503,7 @@ jq -e '
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))

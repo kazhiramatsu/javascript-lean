@@ -30128,7 +30128,6 @@
     "test/language/expressions/delete/super-property-method.js",
     "test/language/expressions/delete/super-property-null-base.js",
     "test/language/expressions/delete/super-property-topropertykey.js",
-    "test/language/expressions/delete/super-property-uninitialized-this.js",
     "test/language/expressions/delete/super-property.js"
   ],
   "deleteOrdinary": [

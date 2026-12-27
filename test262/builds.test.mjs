@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { distribute } from "./builds.mjs";
+import { batchCost, distribute } from "./builds.mjs";
 import { assignment, collect, plan, theoremNames, validate } from "./parts.mjs";
 import { numberShare } from "./number-strings.mjs";
 
@@ -51,6 +51,16 @@ function sample() {
   });
   return { draft, work, parts };
 }
+
+test("placement charges for proof work independently of the lane and diagnostic outcome", () => {
+  const tasks = plan(sources,[],1).batches;
+  const sample = tasks[0];
+  const cost = (profile,lane = "review") => batchCost({...sample,profile,lane});
+  assert.ok(cost("binding") > cost("bindings"));
+  assert.equal(cost("asyncElements"),cost("asyncElements","differences"));
+  assert.ok(cost("newFamily") > 0);
+  assert.ok(batchCost({...sample,cases:sample.cases.slice(1)}) < batchCost(sample));
+});
 
 test("model and audit commands cannot share a timing key", () => {
   const collision = { ...env, groups: [{ ...env.groups[0], name: "Left" }, env.groups[1]] };

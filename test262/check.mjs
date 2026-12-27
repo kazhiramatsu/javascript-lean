@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
+import { uninitializedDelete, deleteMessage, observeDeleteDifference } from "./delete-reference.mjs";
 import { classSetCase, validateClassSets, observeClassSets } from "./class-sets.mjs";
 import { changedProperty, isPropertyScript, propertyReplay, validateProperty,
   observePropertyDifference, propertyFiles } from "./property-proof.mjs";
@@ -1048,6 +1049,7 @@ const modules = [
   "Test262AssignmentDescriptor",
   "Test262AssignmentEnvCounterResolve", "Test262AssignmentEnvCounterMessage",
   "Test262AssignmentEnvCounter",
+  "Test262EnvRedirect", "Test262CompoundEnvCounter", "Test262UpdateEnvRedirect",
   "Test262DynamicErroredError", "Test262DynamicErroredHelper", "Test262DynamicErroredCache",
   "Test262DynamicErroredSeries", "Test262DynamicErroredRead", "Test262DynamicErrored",
   "ObjectStringProtocolAbsence", "Test262StringUnrelatedReadV", "Test262StringUnrelatedRun",
@@ -1102,7 +1104,7 @@ const checks = [
   "Test262StringProtocolUnrelatedBoundary", "Test262StringProtocolUnrelatedArray",
   "Test262StringProtocolUnrelatedDirect",
   "Test262DynamicErroredTests",
-  "Test262AssignmentEnvCounterTests",
+  "Test262AssignmentEnvCounterTests", "Test262EnvRedirectTests",
   "Test262AssignmentDescriptorTests",
   "Test262StringSplitAudit", "Test262StringSplitBoundary", "Test262StringSplitPlain",
   "Test262StringSplitTransfer", "Test262StringSplitRegular",
@@ -2383,11 +2385,14 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       const [header, body] = split(source);
       writeFileSync(join(dir, id + ".header"), header);
       writeFileSync(join(dir, id + ".body"), body);
-      const template = src("test262/" + templateFor(profile) + ".lean");
+      const change = environmentProfile(row.path);
+      const name = change === "compoundEnv" ? "CompoundEnvCounter"
+        : change === "updateEnv" ? "UpdateEnvRedirect" : templateFor(profile);
+      const template = src("test262/" + name + ".lean");
       const saveSlice = (path,slice) => writeFileSync(join(dir,path),slice);
       const code = profile === "unicodeDeclarations" ? unicodeReplay(template, id, row, body, saveSlice)
         : profile === "propertyEscapes" ? propertyReplay(template, id, row, body, saveSlice)
-        : profile === "assignmentEnv" ? environmentReplay(template,row) : template;
+        : change ? environmentReplay(template,row,profile) : template;
       statements.push(code.replaceAll("Case0", id)
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
         .replaceAll("REQUIRED", patternModes(row))
@@ -2572,6 +2577,7 @@ export function disagreements(inventory, cases, manifest) {
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
+      deleteReference: ["positive", null, "Test262Error"],
       assignmentEnv: ["positive", null, "Test262Error"],
       compoundEnv: ["positive", null, "Test262Error"],
       updateEnv: ["positive", null, "Test262Error"],
@@ -2600,6 +2606,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
+    } else if (profile === "deleteReference") {
+      assert.equal(message,deleteMessage);
+      assert.deepEqual(files,[uninitializedDelete]);
     } else if (["assignmentEnv","compoundEnv","updateEnv"].includes(profile)) {
       assert.equal(message,undefined);
       assert.deepEqual(files,environmentFiles(profile));
@@ -2636,6 +2645,7 @@ export function disagreements(inventory, cases, manifest) {
 export function observeDisagreement({ row, source, profile, dependencies }, harness) {
   route(row, profile);
   assert.ok(!noDiagnostic.includes(row.path), row.path);
+  if (profile === "deleteReference") return observeDeleteDifference(row,source,() => realm(row,harness));
   if (evalProfile(profile)) return observeEvalDifference({ row, source, profile }, harness);
   if (profile === "proxyWith" || profile === "proxyWithLog") {
     return observeWithDifference(realm(row, harness), row, source, profile);
@@ -2987,7 +2997,7 @@ export function suggest(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
-    if (isPropertyScript(row.path)) continue;
+    if (row.path === uninitializedDelete || isPropertyScript(row.path)) continue;
     if (classSetCase(row.path)) {
       validateClassSets(row);
       candidates.push(JSON.stringify([row.path,"classSets",...split(inventory.read(row))]));

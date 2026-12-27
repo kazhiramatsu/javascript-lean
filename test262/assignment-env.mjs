@@ -59,17 +59,17 @@ function firstGuard({ access,expected,actual }) {
   return "#1: " + access + " === " + expected + ". Actual: " + actual;
 }
 
-// Both expressions are drawn only from the six fixed observations above.
+// Generate only a numeric literal or undefined from the fixed records.
 // The proof independently reconstructs the first guard from the source.
-export function environmentReplay(template,row) {
-  validateEnvironment(row);
+export function environmentReplay(template,row,profile = "assignmentEnv") {
+  validateEnvironment(row,profile);
   const data = environmentChange(row.path);
   const message = firstGuard(data);
-  assert.match(message,/^#1: [A-Za-z.]+ === (?:undefined|2)\. Actual: (?:undefined|1)$/);
-  assert.ok(data.actual === undefined || data.actual === 1);
+  assert.match(message,/^#1: [A-Za-z.]+ === (?:undefined|[0-9]{1,2})\. Actual: (?:undefined|[0-9]{1,2})$/);
+  assert.ok(data.actual === undefined || (Number.isSafeInteger(data.actual) && data.actual >= 1 && data.actual <= 12));
   assert.equal(template.split("OBSERVED_VALUE").length,2);
   assert.equal(template.split("OBSERVED_MESSAGE").length,2);
-  return template.replace("OBSERVED_VALUE",data.actual === undefined ? ".undef" : "GeneratorMeta.num 1")
+  return template.replace("OBSERVED_VALUE",data.actual === undefined ? ".undef" : "GeneratorMeta.num " + data.actual)
     .replace("OBSERVED_MESSAGE",JSON.stringify(message));
 }
 

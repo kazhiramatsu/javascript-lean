@@ -11,6 +11,8 @@ import Test262AssignmentGlobal
 import Test262AssignmentVariable
 import Test262AssignmentEnv
 import Test262AssignmentEnvCounter
+import Test262CompoundEnvCounter
+import Test262UpdateEnvRedirect
 import Test262AssignmentProperty
 import Test262MemberIdentifier
 import Test262UpdateCoerce
