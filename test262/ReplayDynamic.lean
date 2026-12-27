@@ -1,4 +1,11 @@
 import ReplayBasis
+import Test262DynamicEval
+import Test262DynamicIndirect
+import Test262DynamicCoerce
+import Test262DynamicErrored
+import Test262DynamicStreams
+import Test262DynamicOnce
+import Test262DynamicIntrinsic
 import Test262DynamicArgumentAbrupt
 import Test262DynamicReuse
 import Test262DynamicInvoke

@@ -82,6 +82,10 @@ inductive Declaration where
   | definition (display : String) (kind : Callable) (hoisted : Bool)
   deriving Repr, DecidableEq
 
+-- §8.2.3 and §16.2.1.7.3.1. The internal name of a default
+-- expression is inaccessible to source assignments. It is not const.
+def Declaration.defaultExpr (rhs : Expr) : Declaration := .lexical false rhs
+
 inductive Cmd where
   | declaration (x : String) (decl : Declaration)
   | request (r : Request) (kind : Modules.ImportKind)

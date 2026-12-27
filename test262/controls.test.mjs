@@ -37,6 +37,13 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path, { ...row, path: f.path, sha256: f.sha256, features: ["dynamic-import"],
         flags: sloppy ? ["generated","noStrict"] : ["generated"], modes: sloppy ? ["sloppy"] : ["sloppy","strict"] }];
     }
+    if (f.profile.startsWith("stringEdition")) {
+      const method = f.path.split("/").at(-2);
+      const includes = f.profile === "stringEditionArray" ? ["compareArray.js"] : [];
+      const feature = "Symbol." + (method === "replaceAll" ? "replace" : method);
+      return [f.path,{ ...row, path: f.path, sha256: f.sha256, features: [feature],
+        includes, harness: [...row.harness,...includes] }];
+    }
     if (f.profile === "moduleOrderEdition") return [f.path, {
       ...row, path: f.path, sha256: f.sha256, flags: ["module", "async"], modes: ["module"],
       features: ["top-level-await", "promise-with-resolvers"], includes: ["compareArray.js"],
@@ -54,12 +61,13 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 56, variants: 107 });
-  assert.equal(summary.pending["Edition difference"], 9);
+  assert.deepEqual(summary.findings, { files: 79, variants: 153 });
+  assert.equal(summary.pending["Edition difference"], 32);
   assert.equal(summary.pending["Unhandled rejection"], 47);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.equal(notes.match(/Symbol\.(?:match|replace|search|split)/g).length,23);
   assert.equal(notes.match(/TypeError after detachment/g).length, 2);
   assert.equal(notes.match(/TypeError on an attached/g).length, 4);
   assert.match(notes, /rejection-order\.js/);
@@ -278,6 +286,11 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     ["stringExpression", "", "includes: [propertyHelper.js]"],
     ["stringGetter", "", "includes: [propertyHelper.js]"],
     ["stringObserver", "", "includes: [propertyHelper.js]"],
+    ["stringSplit", "", "includes: [propertyHelper.js]"],
+    ["assignmentDescriptor", "", "includes: [propertyHelper.js]"],
+    ["stringReplace", "", "includes: [propertyHelper.js]"],
+    ["assignmentProperty", "", "includes: [propertyHelper.js]"],
+    ["assignmentVariable", "", "includes: [propertyHelper.js]"],
     ["stringBuild", "", "includes: [propertyHelper.js]"],
     ["updateCoerce", "", "includes: [propertyHelper.js]"],
     ["updateAccess", "", "includes: [propertyHelper.js]"],
@@ -320,6 +333,18 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     assert.throws(() => route(file("", wrong).row, profile));
     assert.throws(() => route(file("", yaml + "\rflags: [onlyStrict]").row, profile));
   }
+});
+
+test("generated identifier references preserve the noStrict distinction", () => {
+  const path = "test/language/expressions/assignmenttargettype/simple-basic-identifierreference-";
+  const a = { ...file("", "flags: [generated]").row, path: path + "await.js" };
+  const b = { ...file("", "flags: [generated, noStrict]").row, path: path + "eval.js" };
+  route(a,"assignmentVariable");
+  route(b,"assignmentGlobal");
+  assert.throws(() => route(a,"assignmentGlobal"));
+  assert.throws(() => route(b,"assignmentVariable"));
+  assert.throws(() => route({ ...a, flags: [] },"assignmentVariable"));
+  assert.throws(() => route({ ...b, flags: ["noStrict"] },"assignmentGlobal"));
 });
 
 test("generated member assignments require both Script modes and just the default harness", () => {
@@ -679,6 +704,19 @@ test("locale and assignment profiles enforce the actual language modes", () => {
   assert.throws(() => route(single, "update"));
   assert.throws(() => route(strict, "updateEnv"));
   assert.throws(() => route(file("").row, "updateEnv"));
+  route(strict,"assignmentReadonly");
+  assert.throws(() => route(single,"assignmentReadonly"));
+  assert.throws(() => route(file("").row,"assignmentReadonly"));
+  for (const profile of ["assignmentGlobal", "assignmentSilent", "assignmentDeleted"]) {
+    route(single, profile);
+    assert.throws(() => route(strict, profile));
+    assert.throws(() => route(file("").row, profile));
+    assert.throws(() => route(file("", "flags: [noStrict]\rincludes: [propertyHelper.js]").row, profile));
+  }
+  for (const profile of ["assignmentVariable","assignmentProperty","assignmentDescriptor","stringReplace","stringSplit"]) {
+    assert.throws(() => route(single,profile));
+    assert.throws(() => route(strict,profile));
+  }
   route(single, "compoundEnv");
   assert.throws(() => route(strict, "compoundEnv"));
   assert.throws(() => route(single, "compound"));

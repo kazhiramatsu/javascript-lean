@@ -27,7 +27,7 @@ export function ranges(source, property) {
   return result;
 }
 
-function tree(r, indent) {
+export function tree(r, indent) {
   if (!r.length) return ".empty";
   const mid = Math.floor(r.length / 2);
   const [lo, hi] = r[mid];

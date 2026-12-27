@@ -3,13 +3,27 @@
 import assert from "node:assert/strict";
 import { importNames, imports } from "../tests/lean-schedule.mjs";
 
-// Approximate relative costs from the first 25,840-file CI run.
-// A 40-batch stripe keeps the largest families spread over all 16
-// machines. None of these choices affect proof names or obligations.
-const stripe = 40;
-const perBatch = 4;
-const bytesPerModule = 768;
+// Relative CPU costs in units of one Lean module. Use the 16 worker
+// reports from run 52134049893, scaled by each runner's binding replays.
+// Coarse buckets keep placement deterministic across machines. No clocks,
+// cached results or proof outcomes are inputs to a new run.
+const stripe = 800;
+const bytesPerModule = 512;
 const auditImportWeight = 6;
+const rates = new Map();
+for (const [rate,profiles] of [
+  [1, ["assignment","bindings","blocks","classErrors","control","functions","imports","iterations",
+    "moduleErrors","names","properties","regexp","unicodeDeclarations"]],
+  [3, ["descriptor","descriptorProperties","arrayCallback","asyncGen","generatorPatternThrow","callbackBranch","compound","classes"]],
+  [4, ["binding","asyncBinding","asyncDelegate","asyncForBinding","bindingProperties"]],
+  [5, ["classProperties","fieldProperties","arrayEdit"]],
+  [6, ["dataViewBytes","asyncSpace"]], [7, ["asyncElements"]], [8, ["asyncClassAll"]],
+  [9, ["withScope"]], [18, ["asyncYieldStar"]],
+]) for (const profile of profiles) rates.set(profile,rate);
+
+export function batchCost(task) {
+  return 2 + (rates.get(task.profile) ?? 2) * task.cases.length;
+}
 
 const shared = [
   "test262/Prelude", "test262/NumberStrings", "test262/ByteConversionValues",
@@ -50,8 +64,7 @@ function install(state, roots) {
 }
 
 // Weights only guide placement. They neither skip work nor set limits.
-// Roughly one source per module build plus four sources of startup cost
-// per batch. Charge each missing module once. For short audit files,
+// Charge for each missing module on the current worker. For short audits,
 // prefer reusing existing imports before evening out the remaining work.
 function allocate(states, count, roots, priority, requireBatch = false) {
   for (const state of states) {
@@ -91,18 +104,26 @@ export function distribute(plan, environment, basis, read) {
   }
   // Stripe large families across the pool. Keep small families together
   // so their parsers and heap models need fewer independent rebuilds.
-  const families = [...byUnit].sort((a,b) => b[1].length - a[1].length);
+  const families = [...byUnit].map(([unit,tasks]) => ({
+    unit, tasks, cost: tasks.reduce((sum,t) => sum + batchCost(t),0),
+  })).sort((a,b) => b.cost - a.cost);
   let inactive = workers;
-  for (const [unit, tasks] of families) {
+  for (const { unit,tasks,cost } of families) {
     const fill = Math.min(inactive, tasks.length);
-    const width = Math.min(workers, Math.max(Math.ceil(tasks.length / stripe), fill));
+    const width = Math.min(workers, tasks.length, Math.max(Math.ceil(cost / stripe),fill));
     const pool = allocate(states, width, deps.files(["test262/" + unit]), 1, true);
-    for (const [i, task] of tasks.entries()) {
-      const state = pool[i % pool.length];
+    // Each selected worker takes at least one whole batch. Schedule the
+    // expensive tasks first, without changing the original replay order.
+    const load = pool.map(() => 0);
+    for (const task of tasks.toSorted((a,b) => batchCost(b) - batchCost(a))) {
+      const i = load.indexOf(Math.min(...load));
+      const state = pool[i];
       if (!state.active) inactive--;
       state.active = true;
       task.worker = state.id;
-      state.work += perBatch + task.cases.length;
+      const weight = batchCost(task);
+      state.work += weight;
+      load[i] += weight;
     }
   }
   assert.equal(inactive, 0, "empty worker");

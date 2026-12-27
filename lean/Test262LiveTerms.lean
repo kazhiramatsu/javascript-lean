@@ -19,6 +19,13 @@ abbrev Reader (α : Type) := Runtime.Parse.Reader α
 def allowed (x : String) : Bool :=
   identifier x && !["assert","ReferenceError","TypeError","undefined"].contains x
 
+theorem default_not_assignable {x : String} (ok : allowed x = true) : x ≠ "*default*" := by
+  intro same
+  subst x
+  have excluded : allowed "*default*" = false := by decide
+  rw [excluded] at ok
+  cases ok
+
 def binding : Reader String
   | ⟨.word x,_⟩ :: rest => do guard (allowed x); return (x,rest)
   | _ => none

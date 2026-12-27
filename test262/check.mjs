@@ -4,14 +4,22 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
+import { uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
+import { classSetCase, validateClassSets, observeClassSets } from "./class-sets.mjs";
+import { changedProperty, isPropertyScript, propertyReplay, validateProperty,
+  observePropertyDifference, propertyFiles } from "./property-proof.mjs";
 import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode,
   unicodeGap, unicodeError, observeUnicodeGap, unicodeReplay } from "./identifiers.mjs";
 import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptions, optionScripts, optionScript } from "./import-options.mjs";
+import { environmentFiles, environmentProfile, environmentChange, validateEnvironment, observeEnvironment, environmentReplay } from "./assignment-env.mjs";
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
+import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
+import { streamProfile, streamProfiles, validateStream } from "./import-streams.mjs";
+import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseProfile, validateReuse } from "./import-reuse.mjs";
 import { activeImport, activeProfile, importRefusal, refusalKind, validateActive } from "./dynamic-script.mjs";
 import { validateOrder } from "./module-order.mjs";
-import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics } from "./diagnostics.mjs";
+import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics, observeDiagnosticSelection } from "./diagnostics.mjs";
 import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { distribute } from "./builds.mjs";
 import { assignment, buildFor, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
@@ -995,8 +1003,126 @@ const modules = [
   "Test262DynamicArgumentAbruptGet", "Test262DynamicArgumentAbruptRun",
   "Test262DynamicArgumentAbrupt",
   "ObjectCompoundPower",
+  "RegExpProperty", "RegExpPropertyRanges", "RegExpPropertyBlocks",
+  "RegExpPropertyIndex", "RegExpPropertyData0", "RegExpPropertyData1",
+  "RegExpPropertyData2", "RegExpPropertyData3", "RegExpPropertyData4",
+  "RegExpPropertyData5", "RegExpPropertyData6", "RegExpPropertyData7",
+  "RegExpPropertyData8", "RegExpPropertyData9", "RegExpPropertyData10",
+  "RegExpPropertyData", "RegExpPropertySpelling", "Test262PropertyEscapes",
+  "Test262PropertyProposal",
+  "ObjectAssignmentSuper", "Test262AssignmentPropertyRead", "Test262AssignmentPropertyRealm",
+  "Test262AssignmentPropertyErrors", "Test262AssignmentPropertyCount",
+  "Test262AssignmentPropertyKey", "Test262AssignmentProperty",
+  "ObjectAssignmentEnv", "Test262AssignmentEnvRead", "Test262AssignmentEnvEffect",
+  "Test262AssignmentEnvPlan", "Test262AssignmentEnvRules", "Test262AssignmentEnv",
+  "Test262AssignmentVariableSyntax", "Test262AssignmentVariableRead",
+  "Test262AssignmentVariableRealm", "Test262AssignmentVariableChain",
+  "Test262AssignmentVariableFault", "Test262AssignmentVariableSteps", "Test262AssignmentVariable",
+  "Test262AssignmentGlobalRead", "Test262AssignmentGlobalWrite", "Test262AssignmentGlobalObserve",
+  "Test262AssignmentGlobal",
+  "ObjectStringReplacePositions", "ObjectStringReplaceOrder", "ObjectStringTemplate",
+  "ObjectStringReplace", "Test262StringReplaceLibrary", "Test262StringReplaceRun",
+  "Test262StringReplaceRead", "Test262StringReplace",
+  "Test262DynamicIntrinsicRealm", "Test262DynamicIntrinsicProbe", "Test262DynamicIntrinsicRead",
+  "Test262DynamicIntrinsic",
+  "Test262DynamicOncePromise", "Test262DynamicOnceReaction", "Test262DynamicOnceCounter",
+  "Test262DynamicOnceBody", "Test262DynamicOnceRead", "Test262DynamicOnceCache",
+  "Test262DynamicOnceInterleave", "Test262DynamicOnceGraph", "Test262DynamicOnce",
+  "Test262AssignmentReadonlyRead", "Test262AssignmentReadonlyRealm",
+  "Test262AssignmentReadonlyRules", "Test262AssignmentReadonly",
+  "ObjectStringDispatchMethod", "ObjectStringDispatch", "ObjectStringDispatchLaws",
+  "Test262StringEditionRealm", "Test262StringEditionReadV", "Test262StringEditionEffects",
+  "ObjectStringLiteralPattern", "ObjectStringSplit", "Test262StringEditionFallback",
+  "Test262StringEditionRun", "Test262StringEditionInputs", "Test262StringEditionRead",
+  "Test262StringEdition",
+  "Test262AssignmentDeletedRead", "Test262AssignmentDeletedDelete", "Test262AssignmentDeleted",
+  "Test262DynamicStreamsPort", "Test262DynamicStreamsLoad", "Test262DynamicStreamsPull",
+  "Test262DynamicStreamsLoop", "Test262DynamicStreamsStream", "Test262DynamicStreamsWatch",
+  "Test262DynamicStreamsSyntax", "Test262DynamicStreamsRead", "Test262DynamicStreamsProgram",
+  "Test262DynamicStreams",
+  "ObjectStringSplitPattern", "ObjectStringSplitSticky", "ObjectStringSplitConversion",
+  "Test262StringSplitRealm", "Test262StringSplitApply", "Test262StringSplitArray",
+  "Test262StringSplitRun", "Test262StringSplitScan", "Test262StringSplitInput",
+  "Test262StringSplitObserve", "Test262StringSplitRead", "Test262StringSplit",
+  "Test262AssignmentDescriptorRead", "Test262AssignmentDescriptorRealm",
+  "Test262AssignmentDescriptorChange", "Test262AssignmentDescriptorLoop",
+  "Test262AssignmentDescriptor",
+  "Test262AssignmentEnvCounterResolve", "Test262AssignmentEnvCounterMessage",
+  "Test262AssignmentEnvCounter",
+  "Test262DeleteRedirectConstruct", "Test262DeleteRedirectOrder", "Test262DeleteRedirect",
+  "Test262EnvRedirect", "Test262CompoundEnvCounter", "Test262UpdateEnvRedirect",
+  "Test262DynamicErroredError", "Test262DynamicErroredHelper", "Test262DynamicErroredCache",
+  "Test262DynamicErroredSeries", "Test262DynamicErroredRead", "Test262DynamicErrored",
+  "ObjectStringProtocolAbsence", "Test262StringUnrelatedReadV", "Test262StringUnrelatedRun",
+  "Test262StringProtocolUnrelated",
+  "ObjectAssignmentClose", "Test262AssignmentCloseRead", "Test262AssignmentCloseRealm",
+  "Test262AssignmentCloseStep", "Test262AssignmentCloseFailure", "Test262AssignmentCloseLoop",
+  "Test262AssignmentClose",
+  "ObjectStringRequire", "Test262StringGuardRealm", "Test262StringGuardRun",
+  "Test262StringGuardRead", "Test262StringGuard",
+  "Test262DynamicAwaitLiteral", "Test262DynamicCoerceLive", "Test262DynamicCoerceMethods",
+  "Test262DynamicCoerceConvert", "Test262DynamicCoerceRead", "Test262DynamicCoerceRun",
+  "Test262DynamicCoerce",
+  "Test262AssignmentOrderSyntax", "Test262AssignmentOrderRead", "Test262AssignmentOrderLog",
+  "Test262AssignmentOrderRealm", "Test262AssignmentOrderCursor", "Test262AssignmentOrderBinding",
+  "Test262AssignmentOrderEvaluate", "Test262AssignmentOrderLaws", "Test262AssignmentOrder",
+  "Test262AssignmentPatternRead", "Test262AssignmentPatternRun", "Test262AssignmentPatternLaws",
+  "Test262AssignmentPattern",
+  "Test262StringHookArguments", "Test262StringHookBody", "Test262StringHookProperty",
+  "Test262StringHookDispatch", "Test262StringHookRun", "Test262StringHookInputs",
+  "Test262StringHookObserve", "Test262StringHookRead", "Test262StringHook",
+  "Test262DynamicNativePromise", "Test262DynamicIndirectExport", "Test262DynamicIndirectLink",
+  "Test262DynamicIndirectJobs", "Test262DynamicIndirectReport", "Test262DynamicIndirectRead",
+  "Test262DynamicIndirect",
+  "Test262DynamicHandledThen", "Test262DynamicEvalFrame", "Test262DynamicEvalObserve",
+  "Test262DynamicEvalRead", "Test262DynamicEval",
+  "RegExpClassSet", "RegExpClassMatch", "RegExpClassInputs", "Test262ClassSets", "Test262ClassSetsRead",
+  "ObjectDelete", "ObjectDeleteOperator", "ObjectDeleteSuper", "Test262DeleteRead",
+  "Test262DeleteConstruct", "Test262DeleteRun", "Test262DeleteLaws", "Test262Delete",
+  "Test262DeleteOrdinarySyntax", "Test262DeleteOrdinaryRead", "Test262DeleteOrdinaryRealm",
+  "Test262DeleteOrdinaryBinding", "Test262DeleteOrdinaryObserve", "Test262DeleteOrdinary",
+  "ObjectStringSplitPlan", "ObjectStringSplitOrder", "Test262StringSplitObject",
+  "Test262StringSplitEffect", "Test262StringSplitOrderRun", "Test262StringSplitOrderTerms",
+  "Test262StringSplitOrderRead", "Test262StringSplitOrder",
 ];
 const checks = [
+  "Test262StringSplitOrderAudit", "Test262StringSplitOrderBoundary", "Test262StringSplitOrderFields",
+  "Test262StringSplitOrderAbrupt",
+  "Test262DeleteOrdinaryTests",
+  "Test262DeleteTests",
+  "Test262ClassSetsTests",
+  "Test262DynamicEvalTests",
+  "Test262DynamicIndirectTests",
+  "Test262StringHookAudit", "Test262StringHookBoundary", "Test262StringHookRecord",
+  "Test262StringHookThrow",
+  "Test262AssignmentPatternTests",
+  "Test262AssignmentOrderTests",
+  "Test262DynamicCoerceTests",
+  "Test262StringGuardAudit", "Test262StringGuardBoundary", "Test262StringGuardDirect",
+  "Test262StringGuardAlias",
+  "Test262AssignmentCloseTests",
+  "Test262StringProtocolUnrelatedAudit", "Test262StringProtocolUnrelatedSelection",
+  "Test262StringProtocolUnrelatedBoundary", "Test262StringProtocolUnrelatedArray",
+  "Test262StringProtocolUnrelatedDirect",
+  "Test262DynamicErroredTests",
+  "Test262AssignmentEnvCounterTests", "Test262DeleteRedirectTests", "Test262EnvRedirectTests",
+  "Test262AssignmentDescriptorTests",
+  "Test262StringSplitAudit", "Test262StringSplitBoundary", "Test262StringSplitPlain",
+  "Test262StringSplitTransfer", "Test262StringSplitRegular",
+  "Test262DynamicStreamsTests",
+  "Test262AssignmentDeletedTests",
+  "Test262StringEditionAudit", "Test262StringEditionBoundary", "Test262StringEditionArray",
+  "Test262StringEditionDirect",
+  "Test262AssignmentReadonlyTests",
+  "Test262DynamicOnceTests",
+  "Test262DynamicIntrinsicTests",
+  "Test262StringReplaceAudit", "Test262StringReplaceBoundary", "Test262StringReplacePositions",
+  "Test262StringReplaceTemplate",
+  "Test262AssignmentGlobalTests",
+  "Test262AssignmentVariableTests",
+  "Test262AssignmentEnvTests",
+  "Test262AssignmentPropertyTests",
+  "Test262PropertyEscapesTests",
   "ObjectCompoundPowerTests",
   "Test262DynamicArgumentAbruptTests",
   "Test262StringObserverAudit", "Test262StringObserverBoundary", "Test262StringObserverOrder",
@@ -1422,8 +1548,9 @@ const checks = [
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
   "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
-const importScripts = new Set([...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
+const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
+  ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
   "dynamicOptionOrder", "dynamicInvoke", "dynamicLeaf", "dynamicLeafSloppy", "dynamicDiagnostic", "dynamicDiagnosticSloppy",
   "moduleAsyncOrder", "moduleOrderEdition",
@@ -1730,6 +1857,8 @@ const profiles = {
   compound: { phase: "positive", template: "Compound" },
   stringPosition: { phase: "positive", template: "StringPosition" },
   compoundAccess: { phase: "positive", template: "CompoundAccess" },
+  classSets: { phase: "positive", template: "ClassSets", includes: ["regExpUtils.js"] },
+  propertyEscapes: { phase: "positive", template: "PropertyEscapes", includes: ["regExpUtils.js"] },
   unicodeDeclarations: { phase: "positive", template: "UnicodeDeclarations" },
   stringSearch: { phase: "positive", template: "StringSearch" },
   dynamicLeaf: { phase: "positive", template: "DynamicLeaf" },
@@ -1767,6 +1896,39 @@ const profiles = {
   memberIdentifier: { phase: "positive", template: "MemberIdentifier" },
   stringObserver: { phase: "positive", template: "StringObserver" },
   dynamicArgumentAbrupt: { phase: "positive", template: "DynamicArgumentAbrupt" },
+  assignmentProperty: { phase: "positive", template: "AssignmentProperty" },
+  assignmentEnv: { phase: "positive", template: "AssignmentEnv" },
+  assignmentVariable: { phase: "positive", template: "AssignmentVariable" },
+  assignmentGlobal: { phase: "positive", template: "AssignmentGlobal" },
+  stringReplace: { phase: "positive", template: "StringReplace" },
+  dynamicIntrinsic: { phase: "positive", template: "DynamicIntrinsic", includes: ["fnGlobalObject.js"] },
+  asyncDynamicOnce: { phase: "positive", template: "AsyncDynamicOnce", includes: ["fnGlobalObject.js"] },
+  moduleAsyncDynamicOnce: { phase: "positive", template: "ModuleAsyncDynamicOnce", includes: ["fnGlobalObject.js"] },
+  asyncDynamicOnceScript: { phase: "positive", template: "AsyncDynamicOnceScript", includes: ["fnGlobalObject.js"] },
+  assignmentReadonly: { phase: "positive", template: "AssignmentReadonly" },
+  assignmentSilent: { phase: "positive", template: "AssignmentSilent" },
+  assignmentDeleted: { phase: "positive", template: "AssignmentDeleted" },
+  asyncDynamicForAwait: { phase: "positive", template: "AsyncDynamicForAwait", includes: ["compareArray.js"] },
+  asyncDynamicForAwaitGenerator: { phase: "positive", template: "AsyncDynamicForAwaitGenerator", includes: ["asyncHelpers.js"] },
+  asyncDynamicYieldPair: { phase: "positive", template: "AsyncDynamicYieldPair", includes: ["asyncHelpers.js"] },
+  stringSplit: { phase: "positive", template: "StringSplit" },
+  assignmentDescriptor: { phase: "positive", template: "AssignmentDescriptor" },
+  asyncDynamicErrored: { phase: "positive", template: "AsyncDynamicErrored", includes: ["asyncHelpers.js"] },
+  stringProtocolUnrelated: { phase: "positive", template: "StringProtocolUnrelated", includes: ["compareArray.js"] },
+  assignmentClose: { phase: "positive", template: "AssignmentClose" },
+  stringGuard: { phase: "positive", template: "StringGuard" },
+  asyncDynamicCoerce: { phase: "positive", template: "AsyncDynamicCoerce", includes: ["asyncHelpers.js"] },
+  assignmentOrder: { phase: "positive", template: "AssignmentOrder", includes: ["compareArray.js"] },
+  assignmentOrderWith: { phase: "positive", template: "AssignmentOrderWith", includes: ["compareArray.js"] },
+  assignmentPattern: { phase: "positive", template: "AssignmentPattern" },
+  stringHook: { phase: "positive", template: "StringHook" },
+  asyncDynamicIndirect: { phase: "positive", template: "AsyncDynamicIndirect" },
+  asyncDynamicEval: { phase: "positive", template: "AsyncDynamicEval" },
+  deleteReference: { phase: "positive", template: "Delete" },
+  deleteOrdinary: { phase: "positive", template: "DeleteOrdinary" },
+  deleteOrdinarySloppy: { phase: "positive", template: "DeleteOrdinarySloppy" },
+  deleteOrdinaryStrict: { phase: "positive", template: "DeleteOrdinaryStrict" },
+  stringSplitOrder: { phase: "positive", template: "StringSplitOrder" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -1864,6 +2026,10 @@ export function route(row, profile) {
       "arraySpeciesEditRealm", "arraySpeciesEditProperty", "arraySpeciesProbe", "arraySpeciesCapture"].includes(profile)) {
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
+  if (profile === "stringProtocolUnrelated") return validateUnrelated(row);
+  if (profile === "assignmentEnv" || environmentProfile(row.path)) return validateEnvironment(row,profile);
+  if (profile === "classSets") return validateClassSets(row);
+  if (profile === "propertyEscapes") return validateProperty(row);
   if (profile === "unicodeDeclarations") return validateUnicode(row);
   if (profile === "unicodeBindings") {
     assert.deepEqual(row.flags, [], row.path);
@@ -1872,6 +2038,8 @@ export function route(row, profile) {
   if (optionScripts.includes(profile)) { loadOptions(row, profile); return; }
   if (noRequest(profile) || synchronousOptions(profile)) return validateOptions(row, profile);
   if (argumentScripts.includes(profile)) return validateArgument(row, profile);
+  if (streamProfiles.includes(profile)) return validateStream(row,profile);
+  if (isOnce(profile)) return validateOnce(row,profile);
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
   if (dormant(profile)) return validateDormant(row);
@@ -1879,15 +2047,21 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["generated"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (profile === "compoundEnv" || profile === "updateEnv") {
+  if (profile === "assignmentGlobal" || profile === "assignmentVariable") {
+    const generated = row.path.startsWith("test/language/expressions/assignmenttargettype/");
+    const sloppy = profile === "assignmentGlobal";
+    assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
+    assert.deepEqual(row.features,[],row.path);
+  }
+  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (profile === "objectLocaleStrict" || profile === "compoundMissingStrict" || profile === "compoundWrite") {
+  if (["objectLocaleStrict", "compoundMissingStrict", "compoundWrite", "deleteOrdinaryStrict", "assignmentReadonly"].includes(profile)) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "stringSplitOrder", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2133,6 +2307,8 @@ function inputs(inventory, targets) {
       assert.ok(!noDiagnostic.includes(path), "missing engine result for " + path);
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
       assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
+      assert.ok(!changedProperty(path), "reserved UCD property change " + path);
+      assert.ok(!environmentChange(path),"reserved captured-reference disagreement " + path);
       assert.ok(!keyProfile(path), "reserved computed-key disagreement " + path);
       assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
       assert.ok(!visited.has(path), "duplicate target " + path);
@@ -2210,10 +2386,16 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       const [header, body] = split(source);
       writeFileSync(join(dir, id + ".header"), header);
       writeFileSync(join(dir, id + ".body"), body);
-      const template = src("test262/" + templateFor(profile) + ".lean");
-      const code = profile === "unicodeDeclarations"
-        ? unicodeReplay(template, id, row, body, (path, slice) => writeFileSync(join(dir, path), slice))
-        : template;
+      const change = environmentProfile(row.path);
+      const name = row.path === uninitializedDelete ? "DeleteRedirect"
+        : change === "compoundEnv" ? "CompoundEnvCounter"
+        : change === "updateEnv" ? "UpdateEnvRedirect" : templateFor(profile);
+      const template = src("test262/" + name + ".lean");
+      const saveSlice = (path,slice) => writeFileSync(join(dir,path),slice);
+      const code = profile === "unicodeDeclarations" ? unicodeReplay(template, id, row, body, saveSlice)
+        : profile === "propertyEscapes" ? propertyReplay(template, id, row, body, saveSlice)
+        : row.path === uninitializedDelete ? deleteReplay(template,row)
+        : change ? environmentReplay(template,row,profile) : template;
       statements.push(code.replaceAll("Case0", id)
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
         .replaceAll("REQUIRED", patternModes(row))
@@ -2312,6 +2494,8 @@ function requireCallerFeature() {
 export function observe({ row, source, profile }, harness) {
   assert.ok(!noDiagnostic.includes(row.path), row.path);
   assert.ok(!row.flags.includes("async") && !row.flags.includes("module"), row.path);
+  if (profile === "classSets") observeClassSets(row,source,harness);
+  if (profile === "stringProtocolUnrelated") observeUnrelated(row,source,harness);
   if (profile === "legacyCaller") {
     route(row, profile);
     requireCallerFeature();
@@ -2396,8 +2580,13 @@ export function disagreements(inventory, cases, manifest) {
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
+      deleteReference: ["positive", null, "Test262Error"],
+      assignmentEnv: ["positive", null, "Test262Error"],
+      compoundEnv: ["positive", null, "Test262Error"],
+      updateEnv: ["positive", null, "Test262Error"],
       compoundAccess: ["positive", null, "Test262Error"],
       updateAccess: ["positive", null, "Test262Error"],
+      propertyEscapes: ["positive", null, observed === "parse SyntaxError" ? observed : "Test262Error"],
     };
     assert.ok(Object.hasOwn(supported, profile));
     assert.deepEqual([phase, expected, observed], supported[profile]);
@@ -2420,9 +2609,18 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
+    } else if (profile === "deleteReference") {
+      assert.equal(message,deleteMessage);
+      assert.deepEqual(files,[uninitializedDelete]);
+    } else if (["assignmentEnv","compoundEnv","updateEnv"].includes(profile)) {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,environmentFiles(profile));
     } else if (Object.hasOwn(keyDiagnostics, profile)) {
       assert.equal(message, keyDiagnostics[profile]);
       assert.deepEqual(files, keyFiles(profile));
+    } else if (profile === "propertyEscapes") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,propertyFiles(observed));
     } else if (profile === "unicodeDeclarations") {
       assert.equal(message, unicodeError);
       assert.deepEqual(files, unicodeGap);
@@ -2450,6 +2648,7 @@ export function disagreements(inventory, cases, manifest) {
 export function observeDisagreement({ row, source, profile, dependencies }, harness) {
   route(row, profile);
   assert.ok(!noDiagnostic.includes(row.path), row.path);
+  if (profile === "deleteReference") return observeDeleteDifference(row,source,() => realm(row,harness));
   if (evalProfile(profile)) return observeEvalDifference({ row, source, profile }, harness);
   if (profile === "proxyWith" || profile === "proxyWithLog") {
     return observeWithDifference(realm(row, harness), row, source, profile);
@@ -2472,8 +2671,14 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     }
     return row.modes.length;
   }
+  if (["assignmentEnv","compoundEnv","updateEnv"].includes(profile)) {
+    return observeEnvironment(row,source,realm(row,harness),profile);
+  }
   if (Object.hasOwn(keyDiagnostics, profile)) {
     return observeKeyDifference(row, source, profile, () => realm(row, harness));
+  }
+  if (profile === "propertyEscapes") {
+    return observePropertyDifference(row,source,() => realm(row,harness));
   }
   if (profile === "unicodeDeclarations") return observeUnicodeGap(row, source);
   if (profile === "classElements") {
@@ -2599,8 +2804,9 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 
 function compareCases(work, diagnose = false) {
   const failures = [];
-  const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module") && !isReuse(c.profile));
-  const reused = observeReuse(work.cases.filter(c => isReuse(c.profile) && !c.row.flags.includes("module")), work.inventory.harness);
+  const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
+  const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module") && !usesCache(c));
+  const reused = observeReuse(work.cases.filter(c => usesCache(c) && !c.row.flags.includes("module")), work.inventory.harness);
   const asyncObservations = reused.async + observeAsync(pending.filter(c => !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
     + observeOptions(pending.filter(c => noRequest(c.profile)), work.inventory.harness)
     + observeImportScripts(pending.filter(c => importScripts.has(c.profile)), work.inventory.harness);
@@ -2613,7 +2819,7 @@ function compareCases(work, diagnose = false) {
   const optionObservations = observeOptions(work.cases.filter(c => synchronousOptions(c.profile)), work.inventory.harness);
   let observations = asyncObservations + moduleObservations + dormantObservations + activeObservations + optionObservations;
   for (const c of work.cases) {
-    if (!dormant(c.profile) && !isReuse(c.profile) && !activeImport(c.profile) && !synchronousOptions(c.profile) && !c.row.flags.some(f => f === "module" || f === "async")) {
+    if (!dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) && !c.row.flags.some(f => f === "module" || f === "async")) {
       try { observations += observe(c, work.inventory.harness); }
       catch (error) {
         if (!diagnose) throw error;
@@ -2627,10 +2833,49 @@ function compareCases(work, diagnose = false) {
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
+// This report contains engine observations only. Independent families
+// keep running after an error so a single stopped assertion cannot hide
+// the other disagreements until the next kernel replay.
+export function engineReview(work, names) {
+  const failures = [], groups = Map.groupBy(work.cases,c => c.profile);
+  const selected = names.length ? new Set(names) : null;
+  if (selected) {
+    const profiles = new Set([...groups.keys(), ...work.separate.map(c => c.profile), ...work.diagnostics.map(c => c.profile)]);
+    for (const p of selected) assert.ok(profiles.has(p),"unknown profile " + p);
+  }
+  function review(profile, run) {
+    if (selected && !selected.has(profile)) return;
+    try { run(); }
+    catch (error) {
+      failures.push(error);
+      console.error("Engine review failed", profile, error.message);
+    }
+  }
+  let matched = 0, disagreements = 0, findings = 0;
+  for (const [profile,cases] of groups) review(profile,() => {
+    const result = compareCases({ cases, inventory: work.inventory },true);
+    assert.equal(result.observations,cases.reduce((n,c) => n + c.row.modes.length,0));
+    matched += result.observations;
+  });
+  for (const c of work.separate) review(c.profile,() => {
+    const n = observeDisagreement(c,work.inventory.harness);
+    assert.equal(n,c.row.modes.length,c.row.path);
+    disagreements += n;
+  });
+  for (const [profile,cases] of Map.groupBy(work.diagnostics,c => c.profile)) review(profile,() => {
+    const n = observeDiagnosticSelection(cases,work.inventory.harness);
+    assert.equal(n,cases.reduce((sum,c) => sum + c.row.modes.length,0));
+    findings += n;
+  });
+  console.error("Finished observations",matched,disagreements,findings,"failures",failures.length);
+  if (failures.length) throw new AggregateError(failures,"Engine review failed");
+  return { schema:"js-lean.engine-review/1", names, matched, disagreements, findings };
+}
+
 // A developer can check just a family on a hosted runner before a
 // full submission. Never return a worker payload to the caller.
 export async function probe(work, names, closure, jobs) {
-  const profiles = new Set([...work.cases, ...work.separate].map(c => c.profile));
+  const profiles = new Set([...work.cases, ...work.separate, ...work.diagnostics].map(c => c.profile));
   const selected = new Set();
   for (const name of names) {
     const matches = [...profiles].filter(p => p === name || basisFor(templateFor(p)) === name);
@@ -2648,12 +2893,13 @@ export async function probe(work, names, closure, jobs) {
     }
   }
   const separate = work.separate.filter(c => selected.has(c.profile));
-  const tasks = plan(cases, separate, 1).batches;
-  const roots = new Set(["Prelude", ...[...cases, ...separate].map(c => basisFor(templateFor(c.profile)))]);
+  const diagnostics = work.diagnostics.filter(c => selected.has(c.profile));
+  const tasks = plan(cases, separate, 1, [], diagnostics).batches;
+  const roots = new Set(["Prelude", ...[...cases, ...separate, ...diagnostics].map(c => basisFor(templateFor(c.profile)))]);
   if (needsConversions(tasks)) roots.add("ByteConversionValues");
-  const modules = closure([...roots]);
-  console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules");
-  await checkScheduled({ modules, collectFailures: true }, jobs, async tools => {
+  const { modules, checks } = closure([...roots], work.environment.groups);
+  console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules,", checks.length, "audits");
+  await checkScheduled({ modules, checks, collectFailures: true }, jobs, async tools => {
     if (needsConversions(tasks)) proveConversions({ ...tools, harness: work.inventory.harness });
     const prelude = compilePrelude(tools);
     for (const task of tasks) prelude(templateFor(task.profile));
@@ -2681,8 +2927,10 @@ export async function probe(work, names, closure, jobs) {
   }
   if (failures.length) throw new AggregateError(failures, "Disagreement checks failed");
   assert.equal(disagreements, separate.reduce((n,c) => n + c.row.modes.length, 0));
-  return { schema: "js-lean.probe/1", disagreements, profiles: [...selected].sort(),
-    files: cases.length, batches: tasks.length, modules: modules.length, ...summary };
+  const findings = observeDiagnosticSelection(diagnostics,work.inventory.harness);
+  assert.equal(findings,diagnostics.reduce((n,c) => n + c.row.modes.length,0));
+  return { schema: "js-lean.probe/1", disagreements, findings, profiles: [...selected].sort(),
+    files: cases.length, batches: tasks.length, modules: modules.length, checks: checks.length, ...summary };
 }
 
 export function verify(work, parts) {
@@ -2751,7 +2999,13 @@ export function arrayInitializer(body) {
 export function suggest(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path)) continue;
+    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
+    if (row.path === uninitializedDelete || isPropertyScript(row.path)) continue;
+    if (classSetCase(row.path)) {
+      validateClassSets(row);
+      candidates.push(JSON.stringify([row.path,"classSets",...split(inventory.read(row))]));
+      continue;
+    }
     if (row.path.startsWith("test/language/identifiers/") && !unicodeShape(row)
         && !row.includes.length && !row.flags.length && !row.features.length && row.phase === "positive") {
       candidates.push(JSON.stringify([row.path, "unicodeBindings", ...split(inventory.read(row))]));
@@ -2819,7 +3073,7 @@ export function suggest(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = reuseProfile(row.path) ?? (row.phase === "positive"
+      const profile = streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("import-attributes") ? optionScript(row)
@@ -2938,6 +3192,26 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/language/expressions/delete/")) {
+      if (!row.flags.length) specialized = "deleteReference/";
+      if (row.flags.join(",") === "noStrict") specialized = "deleteOrdinarySloppy/";
+      if (row.flags.join(",") === "onlyStrict") specialized = "deleteOrdinaryStrict/";
+    }
+    if (kind === "assignCompare" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/language/expressions/assignment/destructuring/")) {
+      if (!row.flags.length) specialized = "assignmentOrder/";
+      if (row.flags.join(",") === "noStrict") specialized = "assignmentOrderWith/";
+    }
+    if (kind === "assignCompare" && !row.flags.length && row.features.join() === "Symbol.matchAll" &&
+        row.path.startsWith("test/built-ins/String/prototype/matchAll/"))
+      specialized = "stringProtocolUnrelated/";
+    if (kind === "positive" && !row.features.includes("cross-realm") &&
+        /^test\/language\/expressions\/(?:assignment|assignmenttargettype)\//.test(row.path)) {
+      if (!row.flags.length) specialized = "assignmentProperty/";
+      if (row.flags.join(",") === "noStrict") specialized = "assignmentEnv/";
+      if (row.flags.join(",") === "onlyStrict") specialized = "assignmentReadonly/";
+    }
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm")) {
       if (/^test\/built-ins\/String\/prototype\/(?:trim|trimStart|trimEnd|isWellFormed|toWellFormed)\//.test(row.path))
         specialized = "stringForm/";
@@ -2952,6 +3226,10 @@ export function suggest(inventory) {
     if (kind === "positive" && row.flags.join(",") === "generated" &&
         /^test\/language\/expressions\/(?:assignment|assignmenttargettype)\//.test(row.path))
       specialized = "memberIdentifier/";
+    if (kind === "positive" && row.path.startsWith("test/language/expressions/assignmenttargettype/simple-basic-identifierreference-")) {
+      if (row.flags.join(",") === "generated") specialized = "assignmentProperty/";
+      if (row.flags.join(",") === "generated,noStrict") specialized = "assignmentEnv/";
+    }
     if (kind === "positive" && row.flags.join(",") === "generated" &&
         row.path.startsWith("test/language/expressions/compound-assignment/")) specialized = "compoundPrivate/";
     if (kind === "positive" && row.flags.join(",") === "onlyStrict" &&
@@ -2967,6 +3245,13 @@ export function suggest(inventory) {
         /^test\/language\/expressions\/(?:compound-assignment|logical-assignment(?:-operators)?)\//.test(row.path)) specialized = "compound/";
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
         /^test\/built-ins\/String\/prototype\/[^/]+\/S15\.5\.4\./.test(row.path)) specialized = "stringCalls/";
+    if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
+        /^test\/built-ins\/String\/prototype\/(?:replace|replaceAll)\//.test(row.path))
+      specialized = "stringReplace/";
+    if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/built-ins/String/prototype/split/")) specialized = "stringSplit/";
+    if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/built-ins/String/prototype/")) specialized = "stringGuard/" + specialized;
     if (row.path.startsWith("test/built-ins/Object/prototype/toLocaleString/") && !row.features.includes("cross-realm")) {
       if (kind === "positive" && !row.flags.length) specialized = "objectLocale/";
       if (kind === "positive" && row.flags.join(",") === "onlyStrict") specialized = "objectLocaleStrict/";
@@ -3001,7 +3286,8 @@ export function suggest(inventory) {
       specialized = "wrapperConversion/" + specialized;
     }
     if (!row.flags.length && !row.features.includes("cross-realm") &&
-        /^test\/built-ins\/(?:String|RegExp|Function|Object)\/.*\/S15\./.test(row.path)) {
+        (/^test\/built-ins\/(?:String|RegExp|Function|Object)\/.*\/S15\./.test(row.path) ||
+          row.path.startsWith("test/built-ins/String/prototype/split/checking-"))) {
       if (kind === "positive") specialized = "methodTraits/" + specialized;
       if (kind === "properties") specialized = "methodReadonly/" + specialized;
     }
@@ -3157,7 +3443,7 @@ export function suggest(inventory) {
     if (kind === "assignCompare" && row.features.includes("class-fields-public")) kind = "classElements";
     if (kind === "assignCompare" && /\b(?:at|copyWithin|fill|reverse|toReversed|toSpliced|with)\b/.test(body) &&
         !/\bObject\s*\.\s*assign\b/.test(body)) kind = "arrayRangeCompare";
-    if (kind === "assignCompare" && !enumeration && !/\bObject\s*\.\s*assign\b/.test(body)) continue;
+    if (kind === "assignCompare" && !specialized && !enumeration && !/\bObject\s*\.\s*assign\b/.test(body)) continue;
     if (kind === "positive" && body.includes("...") && !/\bclass\b/.test(body)) kind = "spread";
     if (kind === "positive" && !/\bclass\b/.test(body) && (/\b(?:Array|includes|indexOf|lastIndexOf|find|findIndex|findLast|findLastIndex|map|every|filter|some|forEach|reduce|reduceRight)\b/.test(body) ||
         (/^\s*(?:var|try|assert|Function)\b/.test(body) && body.includes("[")))) kind = "arrayScript";

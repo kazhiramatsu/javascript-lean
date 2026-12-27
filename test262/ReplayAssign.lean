@@ -1,4 +1,20 @@
 import ReplayBasis
+import Test262DeleteOrdinary
+import Test262Delete
+import Test262DeleteRedirect
+import Test262AssignmentPattern
+import Test262AssignmentOrder
+import Test262AssignmentClose
+import Test262AssignmentDescriptor
+import Test262AssignmentDeleted
+import Test262AssignmentReadonly
+import Test262AssignmentGlobal
+import Test262AssignmentVariable
+import Test262AssignmentEnv
+import Test262AssignmentEnvCounter
+import Test262CompoundEnvCounter
+import Test262UpdateEnvRedirect
+import Test262AssignmentProperty
 import Test262MemberIdentifier
 import Test262UpdateCoerce
 import Test262UpdateAccess
@@ -112,4 +128,100 @@ elab "memberIdentifierSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := MemberIdentifier.lexAll body | throwError "unsupported memberIdentifier token"
   let some p := MemberIdentifier.parse ts | throwError "unsupported memberIdentifier script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentPropertySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentProperty.lexAll body | throwError "unsupported assignmentProperty token"
+  let some p := AssignmentProperty.parse ts | throwError "unsupported assignmentProperty script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentEnvSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentEnv.lexAll body | throwError "unsupported assignmentEnv token"
+  let some p := AssignmentEnv.parse ts | throwError "unsupported assignmentEnv script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentVariableSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentVariable.lexAll body | throwError "unsupported assignmentVariable token"
+  let some p := AssignmentVariable.parse ts | throwError "unsupported assignmentVariable script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentGlobalSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentGlobal.lexAll body | throwError "unsupported assignmentGlobal token"
+  let some p := AssignmentGlobal.parse ts | throwError "unsupported assignmentGlobal script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentReadonlySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentReadonly.lexAll body | throwError "unsupported assignmentReadonly token"
+  let some p := AssignmentReadonly.parse ts | throwError "unsupported assignmentReadonly script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentSilentSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentReadonly.lexAll body | throwError "unsupported assignmentSilent token"
+  let some p := AssignmentReadonly.parse ts | throwError "unsupported assignmentSilent script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentDeletedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentDeleted.lexAll body | throwError "unsupported assignmentDeleted token"
+  let some p := AssignmentDeleted.parse ts | throwError "unsupported assignmentDeleted script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentDescriptorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentDescriptor.lexAll body | throwError "unsupported assignmentDescriptor token"
+  let some p := AssignmentDescriptor.parse ts | throwError "unsupported assignmentDescriptor script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentCloseSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentClose.lexAll body | throwError "unsupported assignmentClose token"
+  let some p := AssignmentClose.parse ts | throwError "unsupported assignmentClose script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentOrder.lexAll body | throwError "unsupported assignmentOrder token"
+  let some p := AssignmentOrder.parse ts | throwError "unsupported assignmentOrder script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentOrderWithSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentOrder.lexAll body | throwError "unsupported assignmentOrderWith token"
+  let some p := AssignmentOrder.parse ts | throwError "unsupported assignmentOrderWith script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentPatternSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentPattern.lexAll body | throwError "unsupported assignmentPattern token"
+  let some p := AssignmentPattern.parse ts | throwError "unsupported assignmentPattern script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteReferenceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Delete.lexAll body | throwError "unsupported deleteReference token"
+  let some p := Delete.parse ts | throwError "unsupported deleteReference script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteOrdinarySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteOrdinary.lexAll body | throwError "unsupported deleteOrdinary token"
+  let some p := DeleteOrdinary.parse ts | throwError "unsupported deleteOrdinary script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteOrdinarySloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteOrdinary.lexAll body | throwError "unsupported deleteOrdinarySloppy token"
+  let some p := DeleteOrdinary.parse ts | throwError "unsupported deleteOrdinarySloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteOrdinaryStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteOrdinary.lexAll body | throwError "unsupported deleteOrdinaryStrict token"
+  let some p := DeleteOrdinary.parse ts | throwError "unsupported deleteOrdinaryStrict script"
   return Lean.toExpr (ts,p)

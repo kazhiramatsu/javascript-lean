@@ -32,7 +32,7 @@ def number (source : String) : Format → Option Number
     return n
 
 def sourceCode (name : String) (n : Number) : ModuleLive.UnitSource :=
-  ⟨name,[.declaration "*default*" (.lexical true (.literal (.number n))),
+  ⟨name,[.declaration "*default*" (.defaultExpr (.literal (.number n))),
     .publish "*default*" "default"]⟩
 
 def database (kind : Format) (src : ModuleLive.UnitSource) : Modules.Table :=

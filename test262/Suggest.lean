@@ -51,6 +51,32 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringSplitOrder
+import Test262DeleteOrdinary
+import Test262Delete
+import Test262ClassSetsRead
+import Test262DynamicEval
+import Test262DynamicIndirect
+import Test262StringHook
+import Test262AssignmentPattern
+import Test262AssignmentOrder
+import Test262DynamicCoerce
+import Test262StringGuard
+import Test262AssignmentClose
+import Test262StringProtocolUnrelated
+import Test262DynamicErrored
+import Test262AssignmentDescriptor
+import Test262StringSplit
+import Test262DynamicStreams
+import Test262AssignmentDeleted
+import Test262AssignmentReadonly
+import Test262DynamicOnce
+import Test262DynamicIntrinsic
+import Test262StringReplace
+import Test262AssignmentGlobal
+import Test262AssignmentVariable
+import Test262AssignmentEnv
+import Test262AssignmentProperty
 import Test262DynamicArgumentAbrupt
 import Test262StringObserver
 import Test262MemberIdentifier
@@ -773,6 +799,14 @@ private def graph (kind name body : String) : Bool := Id.run do
   if kind = "asyncDynamic" then return name.isEmpty && ModuleDynamic.check (.script false) none files.toList
   if kind = "asyncMissing" then
     return name.isEmpty && ModuleDynamic.check (.script false) (some "./THIS_FILE_DOES_NOT_EXIST.js") files.toList
+  if kind == "asyncDynamicErrored" then return name.isEmpty && DynamicErrored.check files.toList
+  if kind == "asyncDynamicForAwait" then return name.isEmpty && DynamicStreams.check .loop files.toList
+  if kind == "asyncDynamicForAwaitGenerator" then return name.isEmpty && DynamicStreams.check .generator files.toList
+  if kind == "asyncDynamicYieldPair" then return name.isEmpty && DynamicStreams.check .paired files.toList
+  if kind == "dynamicIntrinsic" then return name.isEmpty && DynamicIntrinsic.check files.toList
+  if kind == "asyncDynamicOnce" then return name.isEmpty && DynamicOnce.check .dependency files.toList
+  if kind == "moduleAsyncDynamicOnce" then return name.isEmpty && DynamicOnce.check .moduleSelf files.toList
+  if kind == "asyncDynamicOnceScript" then return name.isEmpty && DynamicOnce.check .scriptSelf files.toList
   if kind == "dynamicFresh" then return name.isEmpty && DynamicReuse.check .identity files.toList
   if kind == "asyncDynamicReuse" then return name.isEmpty && DynamicReuse.check .sameNamespace files.toList
   if kind == "moduleAsyncReuse" then return name.isEmpty && DynamicReuse.moduleCheck files.toList
@@ -1182,6 +1216,8 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if graph "moduleNames" header body then some "moduleNames"
     else if graph "moduleBindings" header body then some "moduleBindings"
     else none
+  | "classSets" =>
+    if headerOK header && ClassSets.candidate body then some kind else none
   | "unicodeBindings" =>
     if headerOK header && Unicode.Read.candidate body then some kind else none
   | "unicodeDeclarations" =>
@@ -1195,6 +1231,8 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else none
   | "dynamicOptionOrder" | "asyncDynamicOptionLoad" | "asyncDynamicOptionLoadSloppy"
   | "asyncDynamicArgument" | "asyncDynamicArgumentSloppy"
+  | "asyncDynamicErrored" | "asyncDynamicForAwait" | "asyncDynamicForAwaitGenerator" | "asyncDynamicYieldPair"
+  | "dynamicIntrinsic" | "asyncDynamicOnce" | "moduleAsyncDynamicOnce" | "asyncDynamicOnceScript"
   | "dynamicFresh" | "asyncDynamicReuse" | "moduleAsyncReuse"
   | "dynamicInvoke" | "dynamicLeaf" | "dynamicLeafSloppy" | "moduleAsyncOrder" =>
     if graph kind header body then some kind else none
@@ -2130,7 +2168,9 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
-      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
+      "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
+      "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
     let tag :: parts := kind.splitOn "/" | none
@@ -2194,6 +2234,113 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← UpdateCoerce.parse ts
           guard p.check
           return "updateCoerce"
+      if tag == "assignmentOrder" || tag == "assignmentOrderWith" then
+        let .ok ts := AssignmentOrder.lexAll body | none
+        let p ← AssignmentOrder.parse ts
+        guard (if tag == "assignmentOrder" then p.both else p.withScope)
+        return tag
+      if tag == "deleteReference" || tag == "deleteOrdinarySloppy" || tag == "deleteOrdinaryStrict" then
+        let ordinary : Option String := do
+          let .ok ts := DeleteOrdinary.lexAll body | none
+          let p ← DeleteOrdinary.parse ts
+          if tag == "deleteOrdinarySloppy" then
+            guard p.sloppy
+            return tag
+          if tag == "deleteOrdinaryStrict" then
+            guard p.strictOnly
+            return tag
+          guard p.both
+          return "deleteOrdinary"
+        return ← ordinary <|> do
+          guard (tag == "deleteReference")
+          let .ok ts := Delete.lexAll body | none
+          let p ← Delete.parse ts
+          guard p.both
+          return tag
+      if tag == "assignmentProperty" then
+        let property : Option String := do
+          let .ok ts := AssignmentProperty.lexAll body | none
+          let p ← AssignmentProperty.parse ts
+          guard p.both
+          return tag
+        let descriptor : Option String := do
+          let .ok ts := AssignmentDescriptor.lexAll body | none
+          let p ← AssignmentDescriptor.parse ts
+          guard p.both
+          return "assignmentDescriptor"
+        let close : Option String := do
+          let .ok ts := AssignmentClose.lexAll body | none
+          let p ← AssignmentClose.parse ts
+          guard p.both
+          return "assignmentClose"
+        let pattern : Option String := do
+          let .ok ts := AssignmentPattern.lexAll body | none
+          let p ← AssignmentPattern.parse ts
+          guard p.both
+          return "assignmentPattern"
+        return ← property <|> descriptor <|> close <|> pattern <|> do
+          let .ok ts := AssignmentVariable.lexAll body | none
+          let p ← AssignmentVariable.parse ts
+          guard p.both
+          return "assignmentVariable"
+      if tag == "assignmentEnv" then
+        let env : Option String := do
+          let .ok ts := AssignmentEnv.lexAll body | none
+          let p ← AssignmentEnv.parse ts
+          guard p.check
+          return tag
+        let globalCase : Option String := do
+          let .ok ts := AssignmentGlobal.lexAll body | none
+          let p ← AssignmentGlobal.parse ts
+          guard p.check
+          return "assignmentGlobal"
+        let erased : Option String := do
+          let .ok ts := AssignmentDeleted.lexAll body | none
+          let p ← AssignmentDeleted.parse ts
+          guard p.check
+          return "assignmentDeleted"
+        return ← env <|> globalCase <|> erased <|> do
+          let .ok ts := AssignmentReadonly.lexAll body | none
+          let p ← AssignmentReadonly.parse ts
+          guard (p.check false)
+          return "assignmentSilent"
+      if tag == "assignmentReadonly" then
+        let .ok ts := AssignmentReadonly.lexAll body | none
+        let p ← AssignmentReadonly.parse ts
+        guard (p.check true)
+        return tag
+      if tag == "stringProtocolUnrelated" then
+        let .ok ts := StringProtocolUnrelated.lexAll body | none
+        let p ← StringProtocolUnrelated.parse ts
+        guard (StringProtocolUnrelated.check p)
+        return tag
+      if tag == "stringSplit" then
+        let simple : Option String := do
+          let .ok ts := StringSplit.lexAll body | none
+          let p ← StringSplit.parse ts
+          guard (StringSplit.check p)
+          return tag
+        return ← simple <|> do
+          let .ok ts := StringSplitOrder.lexAll body | none
+          let p ← StringSplitOrder.parse ts
+          guard (StringSplitOrder.check p)
+          return "stringSplitOrder"
+      if tag == "stringGuard" then
+        let receiver : Option String := do
+          let .ok ts := StringGuard.lexAll body | none
+          let p ← StringGuard.parse ts
+          guard (StringGuard.check p)
+          return tag
+        return ← receiver <|> do
+          let .ok ts := StringHook.lexAll body | none
+          let p ← StringHook.parse ts
+          guard (StringHook.check p)
+          return "stringHook"
+      if tag == "stringReplace" then
+        let .ok ts := StringReplace.lexAll body | none
+        let p ← StringReplace.parse ts
+        guard (StringReplace.check p)
+        return tag
       if tag == "memberIdentifier" then
         let .ok ts := MemberIdentifier.lexAll body | none
         let p ← MemberIdentifier.parse ts

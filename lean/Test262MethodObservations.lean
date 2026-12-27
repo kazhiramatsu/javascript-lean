@@ -88,7 +88,9 @@ def handler (alias instanceName : String) : Reader Handler
     guard (Realm.scriptIdentifier caught ∧ caught ≠ alias ∧ caught ≠ instanceName)
     match xs with
     | .word "if" :: .lp :: .word name :: .word "instanceof" :: .word "Test262Error" ::
-        .rp :: .word "throw" :: .word repeated :: .semi :: .rc :: rest =>
+        .rp :: .word "throw" :: .word repeated :: .semi :: .rc :: rest
+    | .word "if" :: .lp :: .word name :: .word "instanceof" :: .word "Test262Error" ::
+        .rp :: .lc :: .word "throw" :: .word repeated :: .semi :: .rc :: .rc :: rest =>
       guard (name = caught ∧ repeated = caught)
       return (.rethrowHarness,rest)
     | _ =>
@@ -113,7 +115,13 @@ def construct (alias : String) : Reader Program := fun ts => do
   let tail ← match xs with
     | .semi :: more | .lp :: .rp :: .semi :: more => some more
     | _ => none
-  let (handling,rest) ← handler alias instanceName (← throwMessage tail)
+  -- The method has no [[Construct]]. The failure sentinel following the
+  -- initializer is unreachable. Still require a complete harness call.
+  let caught ← match tail with
+    | .word "Test262Error" :: .dot :: .word "thrower" :: .lp :: .text _ :: .rp ::
+        .semi :: .rc :: more => some more
+    | _ => throwMessage tail
+  let (handling,rest) ← handler alias instanceName caught
   return (⟨p,.construct alias handling⟩,rest)
 
 def observe : Reader Program

@@ -165,6 +165,121 @@
     "sha256": "bbcb3cb7f9c20c7042e85b28a5c12d02f16d61e17d47cddbb401e12c31f37342"
   },
   {
+    "path": "test/built-ins/String/prototype/match/cstm-matcher-on-bigint-primitive.js",
+    "profile": "stringEditionArray",
+    "sha256": "e4655ab8abca63f765cc6e78c2daf672de85cb752dbb05b8d5512d6ca16b52ec"
+  },
+  {
+    "path": "test/built-ins/String/prototype/match/cstm-matcher-on-boolean-primitive.js",
+    "profile": "stringEditionArray",
+    "sha256": "a5ad19dc8ea1c07a94a155432320a3c83d6d25f73aa17b2ef100fecc121f0885"
+  },
+  {
+    "path": "test/built-ins/String/prototype/match/cstm-matcher-on-number-primitive.js",
+    "profile": "stringEditionArray",
+    "sha256": "12206e93ad42429c054063b92f0e290bb628781fc7f49924054d617fc31e6760"
+  },
+  {
+    "path": "test/built-ins/String/prototype/match/cstm-matcher-on-string-primitive.js",
+    "profile": "stringEditionArray",
+    "sha256": "b3cd13354f0acec6305838e7d2c7f7ea4d777f1e1fe21e7e751fe2c89938b9dc"
+  },
+  {
+    "path": "test/built-ins/String/prototype/matchAll/cstm-matchall-on-bigint-primitive.js",
+    "profile": "stringEditionArray",
+    "sha256": "96a48e61317a227e1c899fa33a8aba1e623e1b816e7fd9eda3c891c9c266132e"
+  },
+  {
+    "path": "test/built-ins/String/prototype/matchAll/cstm-matchall-on-number-primitive.js",
+    "profile": "stringEditionArray",
+    "sha256": "3755c553685f05b0312a579bc0a74627a77c556af7bafbbde5383a60307d437a"
+  },
+  {
+    "path": "test/built-ins/String/prototype/matchAll/cstm-matchall-on-string-primitive.js",
+    "profile": "stringEditionArray",
+    "sha256": "c4e0436bc2a415ddcd1e63682b52b20b51774d5b53b8cad8306685cf2c2ec7cb"
+  },
+  {
+    "path": "test/built-ins/String/prototype/replace/cstm-replace-on-bigint-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "2ec6f82e7035232ef94a3e1534c7f0ae4b4a83a84536eaf33c4cb5f8900d7db4"
+  },
+  {
+    "path": "test/built-ins/String/prototype/replace/cstm-replace-on-boolean-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "401e59ac140885b6de9e2c3477edeb4ea9c066091150704d2e515ae8ca561be3"
+  },
+  {
+    "path": "test/built-ins/String/prototype/replace/cstm-replace-on-number-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "8df1406a794e599595e2b091efc1abade921e575a97ffd659be388726ec4b0e0"
+  },
+  {
+    "path": "test/built-ins/String/prototype/replace/cstm-replace-on-string-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "0a420cf20f677d99593d3b1d7fca7570ddc62cd3d49cfa6299d1f1cc9fa55ba0"
+  },
+  {
+    "path": "test/built-ins/String/prototype/replaceAll/cstm-replaceall-on-bigint-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "0fed78f6097fd082ec1379f87b1a27c4b32acf5eeb2008acd696336ab59a6cee"
+  },
+  {
+    "path": "test/built-ins/String/prototype/replaceAll/cstm-replaceall-on-boolean-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "ce5489c9b34b765d8da2a7db4359b933cbc8a972d69510a701bda9ea79006c41"
+  },
+  {
+    "path": "test/built-ins/String/prototype/replaceAll/cstm-replaceall-on-number-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "de8ff1154ebb4930aeea535ed9694b710012f9cef821f2c5df39288c4fbd29ac"
+  },
+  {
+    "path": "test/built-ins/String/prototype/replaceAll/cstm-replaceall-on-string-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "59863f8b464475ba19a1bbf67b54c75a61c19ee87651b37a1167c1d68b2d1d32"
+  },
+  {
+    "path": "test/built-ins/String/prototype/search/cstm-search-on-bigint-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "e5ac0819bf8c7bd3a8d989694dc70d383728419c3ae756812723bdaec7dc6493"
+  },
+  {
+    "path": "test/built-ins/String/prototype/search/cstm-search-on-boolean-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "cbae2aea722e36b5ea93be76d80e5cca2c2158170c90b60d62adfe6be3da1d41"
+  },
+  {
+    "path": "test/built-ins/String/prototype/search/cstm-search-on-number-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "e7d894dd30502f2ab1f965f0d92f88e0143a55ace9e23b51da6e6bd3cf2ad448"
+  },
+  {
+    "path": "test/built-ins/String/prototype/search/cstm-search-on-string-primitive.js",
+    "profile": "stringEdition",
+    "sha256": "6d7ded07a14a3846286bd37f8fc02e5b43a176f590dd4b32e5421d46f5941d1b"
+  },
+  {
+    "path": "test/built-ins/String/prototype/split/cstm-split-on-bigint-primitive.js",
+    "profile": "stringEditionArray",
+    "sha256": "09d7daa9e37a5d745fbcaafe7ae92bff7ce683843cfea9650e18f6a10badc619"
+  },
+  {
+    "path": "test/built-ins/String/prototype/split/cstm-split-on-boolean-primitive.js",
+    "profile": "stringEditionArray",
+    "sha256": "b8b8cc3eb66bcf9f98d68796bdc26744cb095e280d628f162081e476292f3483"
+  },
+  {
+    "path": "test/built-ins/String/prototype/split/cstm-split-on-number-primitive.js",
+    "profile": "stringEditionArray",
+    "sha256": "6fc9c40ff15cf24ada079789fb40e9ff6f83811a68b7b3b9007ee51575f6cfb7"
+  },
+  {
+    "path": "test/built-ins/String/prototype/split/cstm-split-on-string-primitive.js",
+    "profile": "stringEditionArray",
+    "sha256": "6a72aa469045685b7ebf49a27f1b260f7eaff95a6ab6a1b02799acdb7de4a2f1"
+  },
+  {
     "path": "test/language/expressions/dynamic-import/syntax/valid/nested-block-empty-str-is-valid-assign-expr.js",
     "profile": "dynamicDiagnostic",
     "sha256": "f0761897cf2cefbec2d772b112efa71ec94858b7f442ddb3f0b74a37b5ae0f44"

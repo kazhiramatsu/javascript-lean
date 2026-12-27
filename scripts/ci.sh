@@ -6,6 +6,7 @@ export LEAN_NUM_THREADS=1 RUST_TEST_THREADS=1 CARGO_BUILD_JOBS=1
 artifacts=${1:-artifacts}
 mkdir -p "$artifacts"
 cmp lean-toolchain seed/lean-toolchain
+node test262/property-cross-check.mjs
 
 node --test --test-concurrency=1 seed/measure.test.mjs
 node seed/check.mjs > "$artifacts/m0.json"

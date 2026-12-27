@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { concatLimit, project } from "./inventory.mjs";
+import { stringDiagnostic } from "./string-edition.mjs";
+import { changedProperty, propertyObservation } from "./property-proof.mjs";
+import { environmentChange } from "./assignment-env.mjs";
 import { keyProfile } from "./key-conversion.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
@@ -212,6 +215,18 @@ export function differences(summary, rows) {
       "| [`arg-length-near-integer-limit.js`](" + link + concatLimit + ") | " + limit[0].modes.join(", ") +
       " | Normal completion after catching the getter exception | Test262Error from assert.throws |");
   }
+  const environments = normal.filter(r => environmentChange(r.path));
+  if (environments.length) {
+    lines.push("", "## Assignment references across changes to scope", "",
+      "The reference captures its environment before the right operand deletes or inserts a property, " +
+      "or evaluates a declaration. The engine reaches the first failing guard in every case.", "",
+      "| Upstream source | Read | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of environments) {
+      const { access,expected,actual } = environmentChange(r.path);
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | `" + access +
+        "` | `" + expected + "` | `" + actual + "` |");
+    }
+  }
   const keys = normal.filter(r => keyProfile(r.path));
   if (keys.length) {
     lines.push("", "## Computed property keys", "",
@@ -224,6 +239,17 @@ export function differences(summary, rows) {
       const reason = keyProfile(r.path) === "updateAccess" ? "Second call throws" : "Counter is 2";
       lines.push("| [`" + name + "`](" + link + r.path + ") | " +
         r.modes.join(", ") + " | One conversion | " + reason + " |");
+    }
+  }
+  const properties = normal.filter(r => changedProperty(r.path));
+  if (properties.length) {
+    lines.push("", "## Unicode property escapes", "",
+      "The model uses Unicode 17.0. The pinned engine uses Unicode 16.0. " +
+        "New scripts fail during parsing. Changed sets fail on the first affected symbol in harness order.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of properties) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | Normal completion | " + propertyObservation(r.path) + " |");
     }
   }
   const unicode = normal.filter(r => unicodeGap.includes(r.path));
@@ -243,7 +269,8 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === concatLimit || keyProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+    if (r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
+        unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -303,7 +330,7 @@ export function differences(summary, rows) {
         : r.path.endsWith("/rejection-order.js") ? "Parent before leaf in the Module goal (ES2025)"
         : r.path.endsWith("/detached-buffer.js") ? "TypeError after detachment, buffer identity preserved"
         : r.path.includes("/DataView/") ? "TypeError on an attached, out-of-bounds view"
-        : "A new promise wraps the callback result";
+        : stringDiagnostic(r.path) ?? "A new promise wraps the callback result";
       lines.push("| [`" + r.path.replace(/^test\/(?:built-ins\/)?/, "") + "`](" + link + r.path + ") | " +
         r.reason + " | " + finding + " |");
     }

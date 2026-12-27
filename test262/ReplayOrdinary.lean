@@ -1,4 +1,11 @@
 import ReplayBasis
+import Test262StringSplitOrder
+import Test262StringHook
+import Test262StringGuard
+import Test262StringProtocolUnrelated
+import Test262StringSplit
+import Test262StringEdition
+import Test262StringReplace
 import Test262StringObserver
 import Test262StringBuild
 import Test262StringExpression
@@ -236,5 +243,61 @@ elab "stringObserverSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringObserver.lexAll body | throwError "unsupported token"
   let some ss := StringObserver.parse ts | throwError "unsupported String conversion observer script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringReplaceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringReplace.lexAll body | throwError "unsupported token"
+  let some ss := StringReplace.parse ts | throwError "unsupported String replacement script"
+  -- Pick a proposal boundary only. Kernel replay verifies the full
+  -- source concatenation and byte offsets on each side of the cut.
+  let chars := body.toList
+  let half := chars.length / 2
+  let next := (chars.drop half).takeWhile (fun c => c != '\n' && c != '\r')
+  let boundary := half + next.length
+  let a := String.ofList (chars.take boundary)
+  let b := String.ofList (chars.drop boundary)
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringEditionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringEdition.lexAll body | throwError "unsupported token"
+  let some ss := StringEdition.parse ts | throwError "unsupported string protocol edition script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringSplitSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringSplit.lexAll body | throwError "unsupported token"
+  let some ss := StringSplit.parse ts | throwError "unsupported String split script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringSplitScan.first a,StringSplitScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringProtocolUnrelatedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringProtocolUnrelated.lexAll body | throwError "unsupported token"
+  let some ss := StringProtocolUnrelated.parse ts | throwError "unsupported Unrelated String protocol script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringGuardSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringGuard.lexAll body | throwError "unsupported token"
+  let some ss := StringGuard.parse ts | throwError "unsupported String receiver script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringRegExpScan.first a,StringRegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringHookSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringHook.lexAll body | throwError "unsupported token"
+  let some ss := StringHook.parse ts | throwError "unsupported String protocol hook script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringSplitOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringSplitOrder.lexAll body | throwError "unsupported token"
+  let some ss := StringSplitOrder.parse ts | throwError "unsupported String split conversion script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
