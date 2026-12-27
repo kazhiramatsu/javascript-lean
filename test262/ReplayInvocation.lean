@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncYieldTicks
 import Test262AsyncYieldIdentifier
 import Test262AsyncYieldFlow
 import Test262AsyncWithMask
@@ -94,4 +95,10 @@ elab "asyncYieldIdentifierSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncYieldIdentifier.lexAll body | throwError "unsupported asyncYieldIdentifier token"
   let some p := AsyncYieldIdentifier.parse ts | throwError "unsupported asyncYieldIdentifier script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncYieldTicksSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncYieldTicks.lexAll body | throwError "unsupported asyncYieldTicks token"
+  let some p := AsyncYieldTicks.parse ts | throwError "unsupported asyncYieldTicks script"
   return Lean.toExpr (ts,p)

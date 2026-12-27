@@ -11,7 +11,7 @@ theorem swapped : probe r#"for(let r=14;r<=16;r++){for(let j=11;j<r;j++){assert.
 
 theorem offByOne : probe r#"for(let r=14;r<=16;r++){for(let j=11;j<=r;j++){assert.sameValue(j.toString(r),String.fromCharCode(j+87));}}"# = none := by kernel_rfl
 
-theorem postfix : probe r#"for(let r=14;r<=16;r++){for(let j=11;j<r;j
+theorem split_increment : probe r#"for(let r=14;r<=16;r++){for(let j=11;j<r;j
 ++){assert.sameValue(j.toString(r),String.fromCharCode(j+87));}}"# = none := by kernel_rfl
 
 theorem duplicate : probe r#"for(let r=14;r<=16;r++){for(let r=11;r<r;r++){assert.sameValue(r.toString(r),String.fromCharCode(r+87));}}"# = none := by kernel_rfl
@@ -32,7 +32,7 @@ end JsProof.Test262.NumberRadix.Alphabet.Boundary
 
 #print axioms JsProof.Test262.NumberRadix.Alphabet.Boundary.swapped
 #print axioms JsProof.Test262.NumberRadix.Alphabet.Boundary.offByOne
-#print axioms JsProof.Test262.NumberRadix.Alphabet.Boundary.postfix
+#print axioms JsProof.Test262.NumberRadix.Alphabet.Boundary.split_increment
 #print axioms JsProof.Test262.NumberRadix.Alphabet.Boundary.duplicate
 #print axioms JsProof.Test262.NumberRadix.Alphabet.Boundary.shadow
 #print axioms JsProof.Test262.NumberRadix.Alphabet.Boundary.decimal

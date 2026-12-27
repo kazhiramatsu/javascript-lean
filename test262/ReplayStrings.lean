@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringOwnMethod
 import Test262StringBorrowed
 import Test262StringCharLoop
 import Test262StringIndexLoop
@@ -264,3 +265,10 @@ elab "stringBorrowedSnapshot%" filename:str : term => do
   let some ss := StringBorrowed.parse ts | throwError "unsupported Borrowed String operation script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,TypedArrayConversionScan.first a,TypedArrayConversionScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringOwnMethodSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringOwnMethod.lexAll body | throwError "unsupported token"
+  let some ss := StringOwnMethod.parse ts | throwError "unsupported String method on a literal script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

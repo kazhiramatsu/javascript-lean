@@ -326,6 +326,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.classFieldKeysLog.files >= 4 and .profiles.classFieldKeysLog.variants == 2 * .profiles.classFieldKeysLog.files
   and .profiles.asyncYieldFlow.files >= 7 and .profiles.asyncYieldFlow.variants == 2 * .profiles.asyncYieldFlow.files
   and .profiles.asyncYieldFlowConstructor.files >= 2 and .profiles.asyncYieldFlowConstructor.variants == 2 * .profiles.asyncYieldFlowConstructor.files
+  and ([.proofs[] | select(.path | startswith("test/built-ins/Number/prototype/toString/"))] |
+    length == 90 and ([.[].modes | length] | add) == 180)
   and .profiles.numberRadix.files >= 79 and .profiles.numberRadix.variants == 2 * .profiles.numberRadix.files
   and .profiles.stringIndexLoop.files >= 6 and .profiles.stringIndexLoop.variants == 2 * .profiles.stringIndexLoop.files
   and .profiles.radixAlphabet.files >= 1 and .profiles.radixAlphabet.variants == 2 * .profiles.radixAlphabet.files
@@ -336,6 +338,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.classFieldTrapLog.files >= 1 and .profiles.classFieldTrapLog.variants == 2 * .profiles.classFieldTrapLog.files
   and .profiles.classFieldTrapStrict.files >= 1 and .profiles.classFieldTrapStrict.variants == .profiles.classFieldTrapStrict.files
   and .profiles.stringBorrowed.files >= 3 and .profiles.stringBorrowed.variants == 2 * .profiles.stringBorrowed.files
+  and .profiles.radixPoison.files >= 1 and .profiles.radixPoison.variants == 2 * .profiles.radixPoison.files
+  and .profiles.stringOwnMethod.files >= 2 and .profiles.stringOwnMethod.variants == 2 * .profiles.stringOwnMethod.files
+  and .profiles.asyncYieldTicks.files >= 3 and .profiles.asyncYieldTicks.variants == 2 * .profiles.asyncYieldTicks.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -661,7 +666,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5436 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5468 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

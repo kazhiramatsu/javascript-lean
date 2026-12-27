@@ -32163,5 +32163,17 @@
     "test/built-ins/String/prototype/charCodeAt/S15.5.4.5_A1_T1.js",
     "test/built-ins/String/prototype/indexOf/S15.5.4.7_A4_T3.js",
     "test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A4_T3.js"
+  ],
+  "radixPoison": [
+    "test/built-ins/Number/prototype/toString/numeric-literal-tostring-radix-poisoned.js"
+  ],
+  "stringOwnMethod": [
+    "test/built-ins/String/prototype/charAt/S15.5.4.4_A5.js",
+    "test/built-ins/String/prototype/charCodeAt/S15.5.4.5_A4.js"
+  ],
+  "asyncYieldTicks": [
+    "test/language/statements/async-generator/return-undefined-implicit-and-explicit.js",
+    "test/language/statements/async-generator/yield-return-then-getter-ticks.js",
+    "test/language/statements/async-generator/yield-star-return-then-getter-ticks.js"
   ]
 }
