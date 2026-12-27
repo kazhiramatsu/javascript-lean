@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { conversionReceipt, proveConversions } from "./harness-proofs.mjs";
-import { basisFor, prepareBases } from "./bases.mjs";
+import { basisFor, prepareBases, proofTemplates } from "./bases.mjs";
 
 test("conversion table replay checks the digest before compilation and compares the exact echo", () => {
   const body = "a\nb\n";
@@ -33,6 +33,26 @@ test("only known template names select a proof prelude", () => {
   assert.notEqual(basisFor("ArraySearch"), basisFor("Descriptor"));
   assert.notEqual(basisFor("ClassSuper"), basisFor("UpdateCoerce"));
   assert.notEqual(basisFor("StringObserver"), basisFor("BigIntWidth"));
+});
+
+test("each template's snapshot elaborator belongs to its assigned replay prelude", () => {
+  const sources = new Map();
+  const source = name => {
+    if (!sources.has(name)) {
+      sources.set(name, readFileSync(new URL("./" + name + ".lean", import.meta.url), "utf8"));
+    }
+    return sources.get(name);
+  };
+  const mismatches = [];
+  for (const template of proofTemplates()) {
+    const prelude = basisFor(template);
+    for (const [term] of source(template).matchAll(/\b\w+Snapshot%/g)) {
+      if (!source(prelude).includes('elab "' + term + '"')) {
+        mismatches.push({ template, prelude, term });
+      }
+    }
+  }
+  assert.deepEqual(mismatches, []);
 });
 
 function worker(fn) {

@@ -363,6 +363,10 @@ for (const [name, templates] of Object.entries(groups)) {
   }
 }
 
+export function proofTemplates() {
+  return [...units.keys()];
+}
+
 export function basisFor(template) {
   assert.ok(units.has(template), "missing proof prelude for " + template);
   return units.get(template);
