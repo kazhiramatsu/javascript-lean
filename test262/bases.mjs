@@ -91,6 +91,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringCaseChecks",
+    "StringNormalize",
     "StringCaseLegacy",
     "StringCase",
     "StringObserver",
@@ -156,6 +158,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassPrivateFields",
     "ClassPrivateMembers",
     "ClassPrivateBase",
     "ClassPrivateOrder",

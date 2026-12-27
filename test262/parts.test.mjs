@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { auditShare } from "./audits.mjs";
 import test from "node:test";
 import { numberShare } from "./number-strings.mjs";
-import { assignment, collect, plan, theoremNames, validate } from "./parts.mjs";
+import { assignment, collect, isolateBatches, plan, theoremNames, validate } from "./parts.mjs";
 
 function sample(id, phase, profile) {
   return { profile, row: { path: "test/language/" + id + ".js", phase, sha256: "source-" + id,
@@ -13,6 +13,18 @@ const cases = [
   ...Array.from({length: 14}, (_,i) => sample(i+19,"parse","assignment")),
 ];
 const separate = [sample(33,"parse","imports"),sample(34,"parse","imports")];
+
+test("isolated probes retain identities and all lanes without changing the production plan", () => {
+  const { batches } = plan(cases,separate,2,[sample(35,"parse","imports")],[sample(36,"positive","diagnostic")]);
+  const before = structuredClone(batches);
+  const isolated = isolateBatches(batches);
+  assert.deepEqual(batches,before);
+  assert.equal(isolated.length,37);
+  for (const [offset,task] of isolated.entries()) {
+    const original = before.findLast(b => b.offset <= offset);
+    assert.deepEqual(task,{...original,offset,cases:[original.cases[offset-original.offset]]});
+  }
+});
 const env = { implementation: "abc", revision: "suite", lean: "4.37.1", node: process.version,
   modules: ["A", "B"], audit: ["A.first", "B.second"],
   groups: [{ name: "CheckA", start: 0, end: 1, bytes: 2 }, { name: "CheckB", start: 1, end: 2, bytes: 1 }] };

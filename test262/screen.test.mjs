@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
 
 test("probe accepts only distinct names and never arbitrary paths", () => {
+  assert.deepEqual(probeNames("probe/Isolate,stringCaseLegacy"), ["Isolate","stringCaseLegacy"]);
   assert.deepEqual(probeNames("probe/ReplayDynamic,stringPosition"), ["ReplayDynamic", "stringPosition"]);
   for (const arg of ["probe/", "probe/X,Y,X", "probe/x/", "probe/x,y,", "probe/x\n", "screen/x"]) {
     assert.throws(() => probeNames(arg));
