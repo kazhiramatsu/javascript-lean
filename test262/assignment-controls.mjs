@@ -10,6 +10,10 @@ export function compareAssignments(harness) {
   const cases = [...text.matchAll(/theorem (\w+) : checked (true|false) r#"((?:(?!"#)[\s\S])*)"# = (true|false) := by kernel_rfl/g)];
   assert.equal(cases.length, 20);
   const getterOrder = [];
+  const substr = readFileSync(new URL("../tests/Test262StringSubstrReferenceValue.lean",import.meta.url),"utf8");
+  const staged = [...substr.matchAll(/namespace (value_\w+)\s*def header[^\n]*\ndef body := r#"((?:(?!"#)[\s\S])*)"#/g)];
+  assert.equal(staged.length,2,"substr reference controls");
+  for (const [,id,source] of staged) cases.push([null,id,"false",source,"true"]);
   const speciesProbes = [
     "PropertyFilter", "PropertyFlat", "PropertyFlatMap", "PropertyMap",
     "EditPropertySlice", "EditPropertySplice", "EditPropertyConcat", "EditPropertySpread",

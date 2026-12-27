@@ -357,6 +357,13 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncEvalDefaultSloppy.files >= 5 and .profiles.asyncEvalDefaultSloppy.variants == .profiles.asyncEvalDefaultSloppy.files
   and .profiles.classDynamic.files >= 3 and .profiles.classDynamic.variants == 2 * .profiles.classDynamic.files
   and .profiles.classDynamicProperties.files >= 5 and .profiles.classDynamicProperties.variants == 2 * .profiles.classDynamicProperties.files
+  and .profiles.classArray.files >= 2 and .profiles.classArray.variants == 2 * .profiles.classArray.files
+  and .profiles.classArrayCompare.files >= 2 and .profiles.classArrayCompare.variants == 2 * .profiles.classArrayCompare.files
+  and .profiles.stringSubstrReference.files >= 1 and .profiles.stringSubstrReference.variants == 2 * .profiles.stringSubstrReference.files
+  and .profiles.activationImmediate.files >= 2 and .profiles.activationImmediate.variants == 2 * .profiles.activationImmediate.files
+  and .profiles.asyncActivation.files >= 3 and .profiles.asyncActivation.variants == 2 * .profiles.asyncActivation.files
+  and .profiles.asyncActivationSloppy.files >= 1 and .profiles.asyncActivationSloppy.variants == .profiles.asyncActivationSloppy.files
+  and .profiles.asyncActivationHelper.files >= 1 and .profiles.asyncActivationHelper.variants == .profiles.asyncActivationHelper.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -640,7 +647,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Host assumption"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncDynamicClock")] | length) == 1
-  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 49
+  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 50
+  and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicCoveredRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "stringEdition")] | length) == 12
@@ -682,7 +690,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5574 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5578 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

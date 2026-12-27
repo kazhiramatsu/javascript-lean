@@ -43,6 +43,8 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayInvocation: [
+    "ActivationFault",
+    "ActivationImmediate", "AsyncActivation", "AsyncActivationSloppy", "AsyncActivationHelper",
     "EvalDefaultSloppy", "AsyncEvalDefaultSloppy",
     "AsyncYieldMethod",
     "AsyncYieldTicks",
@@ -99,6 +101,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringSubstrReference",
     "StringAnnexConstructor",
     "StringAnnexProperties",
     "StringAnnexSubstr",
@@ -185,6 +188,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassArrayCompare",
+    "ClassArray",
     "ClassDynamicProperties",
     "ClassDynamic",
     "ClassAccessorKeys",

@@ -32578,5 +32578,31 @@
     "test/language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-length.js",
     "test/language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-name.js",
     "test/language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-prototype.js"
+  ],
+  "classArray": [
+    "test/language/statements/class/subclass/builtin-objects/Array/contructor-calls-super-single-argument.js",
+    "test/language/statements/class/subclass/builtin-objects/Array/length.js"
+  ],
+  "classArrayCompare": [
+    "test/language/statements/class/subclass/builtin-objects/Array/contructor-calls-super-multiple-arguments.js",
+    "test/language/statements/class/subclass/builtin-objects/Array/regular-subclassing.js"
+  ],
+  "stringSubstrReference": [
+    "test/built-ins/String/prototype/substr/start-and-length-as-numbers.js"
+  ],
+  "activationImmediate": [
+    "test/language/expressions/async-function/expression-returns-promise.js",
+    "test/language/statements/async-function/declaration-returns-promise.js"
+  ],
+  "asyncActivation": [
+    "test/language/statements/async-function/evaluation-default-that-throws.js",
+    "test/language/statements/async-function/evaluation-this-value-passed.js",
+    "test/language/statements/async-function/evaluation-unmapped-arguments.js"
+  ],
+  "asyncActivationSloppy": [
+    "test/language/statements/async-function/evaluation-mapped-arguments.js"
+  ],
+  "asyncActivationHelper": [
+    "test/language/statements/async-function/evaluation-this-value-global.js"
   ]
 }

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassArray
 import Test262ClassDynamic
 import Test262ClassAccessorKeys
 import Test262ClassDescriptor
@@ -320,4 +321,16 @@ elab "classDynamicPropertiesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassDynamic.lexAll body | throwError "unsupported classDynamicProperties token"
   let some p := ClassDynamic.parse ts | throwError "unsupported classDynamicProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "classArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassArray.lexAll body | throwError "unsupported classArray token"
+  let some p := ClassArray.parse ts | throwError "unsupported classArray script"
+  return Lean.toExpr (ts,p)
+
+elab "classArrayCompareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassArray.lexAll body | throwError "unsupported classArrayCompare token"
+  let some p := ClassArray.parse ts | throwError "unsupported classArrayCompare script"
   return Lean.toExpr (ts,p)

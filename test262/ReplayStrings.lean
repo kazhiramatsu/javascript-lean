@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringSubstrBatch
 import Test262StringAnnexConstructor
 import Test262StringAnnexProperties
 import Test262StringAnnexSubstr
@@ -318,3 +319,10 @@ elab "stringAnnexConstructorSnapshot%" filename:str : term => do
   let .ok ts := StringAnnexConstructor.lexAll body | throwError "unsupported token"
   let some ss := StringAnnexConstructor.parse ts | throwError "unsupported Annex B statement"
   return Lean.toExpr (ts, ss)
+
+elab "stringSubstrReferenceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringSubstrReference.lexAll body | throwError "unsupported token"
+  let some ss := StringSubstrReference.parse ts | throwError "unsupported Annex B substr reference script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringSubstrScan.first a,StringSubstrScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
