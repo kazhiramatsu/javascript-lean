@@ -1147,8 +1147,15 @@ const modules = [
   "Test262SuperCallsForward", "Test262SuperCallsForeign", "Test262SuperCalls",
   "ObjectStringDispatchReturn", "Test262StringMatcherCapture", "Test262StringMatcherDispatch",
   "Test262StringMatcherRun", "Test262StringMatcherRead", "Test262StringMatcher",
+  "ObjectSuperOrder", "Test262SuperKeyRead", "Test262SuperKeyRealm", "Test262SuperKeyAction",
+  "Test262SuperKey",
+  "ObjectStringDispatchInvalid", "Test262StringNonCallableSetup", "Test262StringNonCallableReadback",
+  "Test262StringNonCallableRun", "Test262StringNonCallableRead", "Test262StringNonCallable",
 ];
 const checks = [
+  "Test262StringNonCallableAudit", "Test262StringNonCallableGetter",
+  "Test262StringNonCallableBoundary",
+  "Test262SuperKeyTests",
   "Test262StringMatcherAudit", "Test262StringMatcherBoundary", "Test262StringMatcherAbrupt",
   "Test262StringMatcherSave",
   "Test262SuperCallsTests",
@@ -2058,6 +2065,8 @@ const profiles = {
   superCalls: { phase: "positive", template: "SuperCalls" },
   superCallsRealm: { phase: "positive", template: "SuperCalls", hosts: 1 },
   stringMatcher: { phase: "positive", template: "StringMatcher" },
+  superKey: { phase: "positive", template: "SuperKey" },
+  stringNonCallable: { phase: "positive", template: "StringNonCallable" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2196,7 +2205,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);

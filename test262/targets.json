@@ -30517,5 +30517,14 @@
     "test/built-ins/String/prototype/matchAll/regexp-prototype-get-matchAll-throws.js",
     "test/built-ins/String/prototype/matchAll/regexp-prototype-matchAll-invocation.js",
     "test/built-ins/String/prototype/matchAll/regexp-prototype-matchAll-throws.js"
+  ],
+  "superKey": [
+    "test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-getvalue.js",
+    "test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue-compound-assign.js",
+    "test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue-increment.js",
+    "test/language/expressions/super/prop-expr-getsuperbase-before-topropertykey-putvalue.js"
+  ],
+  "stringNonCallable": [
+    "test/built-ins/String/prototype/matchAll/regexp-matchAll-not-callable.js"
   ]
 }

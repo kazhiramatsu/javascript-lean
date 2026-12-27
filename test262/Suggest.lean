@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringNonCallable
+import Test262SuperKey
 import Test262StringMatcher
 import Test262SuperCalls
 import Test262RegexpFlagWrite
@@ -2289,7 +2291,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← SuperErrors.parse ts
           guard p.both
           return "superErrors"
-        return ← primary <|> method <|> errors <|> do
+        let keyRead : Option String := do
+          let .ok ts := SuperKey.lexAll body | none
+          let p ← SuperKey.parse ts
+          guard p.both
+          return "superKey"
+        return ← primary <|> method <|> errors <|> keyRead <|> do
           let .ok ts := SuperCalls.lexAll body | none
           let p ← SuperCalls.parse ts
           if let .otherRealm _ := p then none
@@ -2483,7 +2490,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringMatcher.parse ts
           guard (StringMatcher.check p)
           return "stringMatcher"
-        return ← receiver <|> hook <|> flags <|> matcher <|> do
+        let invalid : Option String := do
+          let .ok ts := StringNonCallable.lexAll body | none
+          let p ← StringNonCallable.parse ts
+          guard (StringNonCallable.check p)
+          return "stringNonCallable"
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

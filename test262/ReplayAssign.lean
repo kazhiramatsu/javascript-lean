@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262SuperKey
 import Test262SuperCalls
 import Test262SuperErrors
 import Test262SuperMethod
@@ -303,4 +304,10 @@ elab "superCallsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := SuperCalls.lexAll body | throwError "unsupported superCalls token"
   let some p := SuperCalls.parse ts | throwError "unsupported superCalls script"
+  return Lean.toExpr (ts,p)
+
+elab "superKeySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperKey.lexAll body | throwError "unsupported superKey token"
+  let some p := SuperKey.parse ts | throwError "unsupported superKey script"
   return Lean.toExpr (ts,p)
