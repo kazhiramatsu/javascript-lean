@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { concatLimit, project } from "./inventory.mjs";
+import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
 import { throwTypeDiagnostics } from "./throw-type.mjs";
 import { linkDiagnostics, superPath, superMessage } from "./modules.mjs";
@@ -210,12 +211,24 @@ export function differences(summary, rows) {
       "| [`arg-length-near-integer-limit.js`](" + link + concatLimit + ") | " + limit[0].modes.join(", ") +
       " | Normal completion after catching the getter exception | Test262Error from assert.throws |");
   }
+  const unicode = normal.filter(r => unicodeGap.includes(r.path));
+  if (unicode.length) {
+    lines.push("", "## Unicode versions", "",
+      "Lean checks identifiers against Unicode 17.0. The pinned engine uses Unicode 16.0. " +
+        "Each source contains at least one new ID_Start or ID_Continue code point. " +
+        "Node.js rejects both Script modes before execution.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of unicode) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | Normal completion | SyntaxError during parsing |");
+    }
+  }
   lines.push("", "## Class fields", "",
     "Test262 expects an escaped field name followed by another class element. " +
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === concatLimit || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+    if (r.path === concatLimit || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

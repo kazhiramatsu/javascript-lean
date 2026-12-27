@@ -738,3 +738,9 @@ ES5 の[数値への変換](https://github.com/jscert/jscert/blob/891828c1130835
 [JSCert の引数評価](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1012-L1034) と [プロパティ取得](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1754-L1775) で状態の受け渡しを確認した。[EvaluateImportCall](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-evaluate-import-call) に従い、引数の評価中に中断したときと Promise を作った後で設定の検査に失敗したときを分ける。どちらもホストを呼ばない。拒否後の処理は複数のプログラム点で同一エラーの参照、集約 Promise のインデックス、通知と全ジョブの消化を確認する。
 
 属性リストの構築では Proxy が返す ownKeys の順に、文字列キーの記述子を取得して列挙可能なものの値だけを読む。[同一ファイルの二つの要求](../../../lean/Test262DynamicOptionPair.lean) は独立の Promise を返すが、評価と名前空間は共有する。二つの解決順と最初の要素のジョブに対する二番目の応答の前後を扱う。JavaScript と JSON の依存名は対象の原文が使う二つに限定し、汎用の相対パス解決は広げない。
+
+## 長い識別子列と Unicode の版
+
+宣言の登録規則を適用する前に、[字句の復元](../../../lean/Test262UnicodeSpelling.lean)で原文と復号後の名前を結びつける。長い列は宣言単位で分け、各断片の文字列が区間の展開結果に一致することを証明する。結合の定理は任意の二つの区間列に成り立つ。宣言全体で順序を検査するため、断片の境界に重複があっても拒否する。ヘッダー、区切り、末尾も含め、断片から再構成した文字列をハーネスが原文と照合する。
+
+Node.js の Unicode 16.0 と Lean 側の 17.0 は、追加された文字で結果が分かれる。8 ファイルで新規の符号位置を確認し、両モードの構文エラーを独立に記録する。この差はエンジンと一致した件数から除く。

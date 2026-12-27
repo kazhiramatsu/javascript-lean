@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { unicodeGap, validateUnicode } from "./identifiers.mjs";
 import { diagnosticReason, isDiagnostic, validateDiagnostic } from "./diagnostics.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { evalDifferences, evalMetadata, evalPaths, evalProfile } from "./eval-arguments.mjs";
@@ -108,6 +109,9 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       assert.equal(row.path, concatLimit);
       assert.deepEqual([row.phase, row.type, row.includes, row.modes],
         ["positive", null, [], ["sloppy", "strict"]]);
+    } else if (proof.profile === "unicodeDeclarations") {
+      assert.ok(unicodeGap.includes(row.path), row.path);
+      validateUnicode(row);
     } else if (proof.profile === "classElements") {
       assert.deepEqual([row.phase, row.type, row.includes, row.modes],
         ["positive", null, ["compareArray.js"], ["sloppy", "strict"]]);

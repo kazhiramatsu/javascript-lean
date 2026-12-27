@@ -39,14 +39,66 @@ def declarations (form : Form) : List Nat → List Char → List Char
     if form.part then spell form.escapes n rest
     else lead form.fields (spell form.escapes n (';' :: '\n' :: rest))
 
+def opening (f : Form) :=
+  let head := if f.fields then "\n\nclass _ {\n" else "\n\n"
+  if f.part then head ++ (if f.fields then "  #_" else "var _") else head
+
+def closing (f : Form) :=
+  (if f.part then ";\n" else "") ++ (if f.fields then "};\n" else "")
+
+def middle (f : Form) (ns : List Nat) := String.ofList (declarations f ns [])
+
 def render (f : Form) (ns : List Nat) : String :=
-  let close := if f.fields then ['}', ';', '\n'] else []
-  let body := if f.part then
-      lead f.fields ('_' :: declarations f ns (';' :: '\n' :: close))
-    else declarations f ns close
-  String.ofList ('\n' :: '\n' ::
-    if f.fields then 'c' :: 'l' :: 'a' :: 's' :: 's' :: ' ' :: '_' :: ' ' :: '{' :: '\n' :: body
-    else body)
+  opening f ++ (middle f ns ++ closing f)
+
+/-- The spelling of one declaration only prepends characters. The continuation
+    may itself be a further sequence of declarations or the closing delimiter. -/
+private theorem next_tail (f : Form) (n : Nat) (a b : List Char) :
+    (if f.part then spell f.escapes n (a ++ b)
+     else lead f.fields (spell f.escapes n (';' :: '\n' :: (a ++ b)))) =
+    (if f.part then spell f.escapes n a
+     else lead f.fields (spell f.escapes n (';' :: '\n' :: a))) ++ b := by
+  obtain ⟨fields,part,escapes⟩ := f
+  cases fields <;> cases part <;> cases escapes <;>
+    simp only [spell, hex4, lead, Bool.false_eq_true, ite_false, ite_true] <;>
+    repeat' first | rfl | split
+
+private theorem chain (f : Form) (ns ms : List Nat) :
+    declarations f (ns ++ ms) [] = declarations f ns [] ++ declarations f ms [] := by
+  induction ns with
+  | nil => rfl
+  | cons n tail ih =>
+    simp only [List.cons_append, declarations, ih]
+    exact next_tail ..
+
+private theorem consecutive_append (a len : Nat) (tail rest : List Nat) :
+    consecutive a len (tail ++ rest) = consecutive a len tail ++ rest := by
+  induction len generalizing a with
+  | zero => rfl
+  | succ len ih => rw [consecutive, consecutive, ih, List.cons_append]
+
+private theorem expand_append (left right : Runs) :
+    expand (left ++ right) = expand left ++ expand right := by
+  induction left with
+  | nil => rfl
+  | cons pair tail ih =>
+    obtain ⟨a,d⟩ := pair
+    simp only [List.cons_append, expand, ih, consecutive_append]
+
+/-- A certificate over slices retains the single, unsplit grammar. Only the
+    individual slice proofs expand runs to literal characters in the kernel. -/
+theorem join {f : Form} {a b : String} {left right : Runs}
+    (first : a = middle f (expand left)) (last : b = middle f (expand right)) :
+    a ++ b = middle f (expand (left ++ right)) := by
+  rw [first,last,expand_append]
+  unfold middle
+  rw [chain,String.ofList_append]
+
+theorem frame {f : Form} {head body tail : String} {runs : Runs}
+    (a : head = opening f) (b : body = middle f (expand runs)) (c : tail = closing f) :
+    head ++ (body ++ tail) = render f (expand runs) := by
+  rw [a,b,c]
+  rfl
 
 structure Proposal where
   form : Form

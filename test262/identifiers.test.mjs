@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
-import { declarations, inspectBindings, inspectDeclarations, validateUnicode } from "./identifiers.mjs";
+import { declarations, inspectBindings, inspectDeclarations, validateUnicode,
+  unicodeGap, unicodeReplay, observeUnicodeGap } from "./identifiers.mjs";
 import extra from "./identifier-additions.json" with { type: "json" };
 import { ranges, tables } from "./identifier-ucd.mjs";
 import { scriptContext } from "./realm.mjs";
@@ -110,4 +111,35 @@ test("binding observer rejects duplicate, missing, shadowed and altered observat
   assert.throws(() => inspectBindings(scriptContext(), meta, "var a;\nvar \\u0061;", "sloppy"));
   assert.throws(() => inspectBindings(scriptContext(), meta, "var Array;", "sloppy"));
   assert.throws(() => inspectBindings(scriptContext(), meta, "var \\u200c;", "sloppy"));
+});
+
+test("Unicode slices are literal, lossless and outside the Lean program", () => {
+  const template = readFileSync(new URL("UnicodeDeclarations.lean", import.meta.url), "utf8");
+  for (const [kind, source, n] of [
+    ["start-unicode-8.0.0", "\n\n" + "var Α;\n".repeat(385), 3],
+    ["part-unicode-8.0.0-class", "\n\nclass _ {\n  #_Β;\n};\n", 1],
+    ["start-unicode-7.0.0-escaped", "\n\nvar \\u{10400};\n", 1],
+  ]) {
+    const slices = new Map();
+    const result = unicodeReplay(template, "Case41", row(kind), source, (k,v) => slices.set(k,v));
+    assert.equal(slices.size, n + 2);
+    assert.equal(result.match(/theorem agrees/g).length, n);
+    assert.equal(result.match(/Unicode\.join/g)?.length ?? 0, n - 1);
+    const words = Array.from({ length: n }, (_,i) => slices.get("Case41." + i + ".slice"));
+    assert.equal(slices.get("Case41.first") + words.join("") + slices.get("Case41.last"), source);
+    assert.doesNotMatch(result, /Α|Β|10400|SEGMENTS|PROOF|TEXT|RUNS/);
+    assert.throws(() => unicodeReplay(template, "Case41\ndef", row(kind), source, () => {}));
+    assert.throws(() => unicodeReplay(template, "Case41", row(kind), source + "x", () => {}));
+  }
+});
+
+test("Unicode version disagreements need the pinned shape, a new code point and both parse errors", () => {
+  assert.equal(unicodeGap.length, 8);
+  const info = row("start-unicode-17.0.0");
+  const sample = "var " + String.fromCodePoint(extra.start[0][0]) + ";\n";
+  assert.equal(observeUnicodeGap(info, sample), 2);
+  assert.throws(() => observeUnicodeGap(row("start-unicode-16.0.0"), sample));
+  assert.throws(() => observeUnicodeGap(info, "var Α;\nvar !;\n"));
+  assert.throws(() => observeUnicodeGap(info, "/*\n" + sample + "*/"));
+  assert.throws(() => observeUnicodeGap({ ...info, modes: ["sloppy"] }, sample));
 });

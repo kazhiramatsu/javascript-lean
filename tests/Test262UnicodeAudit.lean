@@ -41,7 +41,24 @@ theorem noExtraStatement : (literal.text == "\n\nvar Α;\nvar Β;\nvar 𐐀;\nth
 theorem privatePrefix : (escaped.text == "\n\nclass _ {\n  Α;\n  Β;\n  𐐀;\n};\n") = false :=
   by kernel_rfl
 
+theorem twoSlices :
+    "var Α;\n" ++ "var Β;\nvar 𐐀;\n" =
+      middle literal.form (expand ([(0x391,0)] ++ [(0x392,0),(0x10400,0)])) :=
+  Unicode.join (left := [(0x391,0)]) (right := [(0x392,0),(0x10400,0)])
+    (by kernel_rfl) (by kernel_rfl)
+
+theorem splitOverlap : (Proposal.mk literal.form
+    ([(0x391,1)] ++ [(0x392,0),(0x10400,0)])).ok = false := by kernel_rfl
+
 end JsProof.Test262.Unicode.Controls
+
+#print axioms JsProof.Test262.Unicode.opening
+#print axioms JsProof.Test262.Unicode.closing
+#print axioms JsProof.Test262.Unicode.middle
+#print axioms JsProof.Test262.Unicode.join
+#print axioms JsProof.Test262.Unicode.frame
+#print axioms JsProof.Test262.Unicode.Controls.twoSlices
+#print axioms JsProof.Test262.Unicode.Controls.splitOverlap
 
 #print axioms JsProof.Test262.Unicode.Ranges.contains
 #print axioms JsProof.Test262.Unicode.Ranges.covers

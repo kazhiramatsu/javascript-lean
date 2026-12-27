@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
+import extra from "./identifier-additions.json" with { type: "json" };
 
 export const unicodeShape = row =>
   /^test\/language\/identifiers\/(?:part|start)-unicode-\d+\.\d+\.\d+(-class)?(?:-escaped)?\.js$/.exec(row.path);
@@ -109,4 +110,69 @@ export function inspectDeclarations(ctx, row, body, mode) {
     }
     check();
   };
+}
+
+// Source text is never interpolated in a term. Each leaf is a literal slice
+// from the file, including all its punctuation and line endings. The kernel
+// identifies it with a run spelling. A balanced proof composes the slices.
+export function unicodeReplay(template, id, row, body, save) {
+  assert.ok(typeof id === "string" && /^Case[0-9]+$/.test(id));
+  validateUnicode(row);
+  const fields = Boolean(unicodeShape(row)[1]);
+  const part = row.path.includes("/part-unicode-");
+  const head = (fields ? "\n\nclass _ {\n" : "\n\n") + (part ? fields ? "  #_" : "var _" : "");
+  const tail = (part ? ";\n" : "") + (fields ? "};\n" : "");
+  assert.ok(body.startsWith(head) && body.endsWith(tail), row.path);
+  const middle = body.slice(head.length, body.length - tail.length);
+  assert.ok(middle.length, row.path);
+  const pieces = part ? [middle] : middle.match(/(?:[^\n]*\n){1,192}/gu);
+  assert.ok(pieces?.length && head + pieces.join("") + tail === body, row.path);
+  save(id + ".first", head);
+  save(id + ".last", tail);
+  const leaves = pieces.map((text, i) => {
+    const path = id + "." + i + ".slice";
+    save(path, text);
+    return [
+      'def segment' + i + ' := include_str "' + path + '"',
+      'def points' + i + ' := Unicode.Proposal.runs (unicodeSnapshot% "' + path + '")',
+      "theorem agrees" + i + " : segment" + i +
+        " = Unicode.middle form (Unicode.expand points" + i + ") := by kernel_rfl",
+    ].join("\n");
+  });
+  function tree(key, lo, hi) {
+    if (hi - lo === 1) return key + lo;
+    const k = Math.floor((lo + hi) / 2);
+    const a = tree(key, lo, k), b = tree(key, k, hi);
+    return key === "agrees" ? "(Unicode.join " + a + " " + b + ")" : "(" + a + " ++ " + b + ")";
+  }
+  return template.replace("SEGMENTS", leaves.join("\n"))
+    .replace("TEXT", tree("segment", 0, pieces.length)).replace("RUNS", tree("points", 0, pieces.length))
+    .replace("PROOF", tree("agrees", 0, pieces.length));
+}
+
+export const unicodeGap = ["start", "part"].flatMap(kind =>
+  ["", "-class", "-escaped", "-class-escaped"].map(suffix =>
+    "test/language/identifiers/" + kind + "-unicode-17.0.0" + suffix + ".js")).sort();
+
+export const unicodeError = "Invalid or unexpected token";
+
+export function observeUnicodeGap(row, source) {
+  validateUnicode(row);
+  assert.ok(unicodeGap.includes(row.path), row.path);
+  assert.equal(process.versions.unicode, "16.0");
+  const part = row.path.includes("/part-unicode-");
+  const additions = part ? extra.part : extra.start;
+  const pattern = unicodeShape(row)[1] ? /^  #([^;\r\n]+);$/gmu : /^var ([^;\r\n]+);$/gmu;
+  const names = Array.from(source.matchAll(pattern), ([, word]) => spelling(word));
+  assert.ok(names.some(name => [...name].some(c => {
+    const cp = c.codePointAt(0);
+    return additions.some(([lo, hi]) => lo <= cp && cp <= hi);
+  })), "no Unicode 17 addition in " + row.path);
+  for (const mode of row.modes) {
+    const text = (mode === "strict" ? '"use strict";\n' : "") + source;
+    assert.throws(() => new Script(text, { filename: row.path }),
+      e => e?.constructor === SyntaxError && e.name === "SyntaxError" && e.message === unicodeError,
+      "unexpected engine change for " + row.path + " in " + mode);
+  }
+  return row.modes.length;
 }

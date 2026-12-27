@@ -57,8 +57,13 @@ theorem once (p : Program) (strict : Bool) :
 theorem finished (p : Program) (strict : Bool) (ok : p.allowed strict = true) :
     p.script strict = some (p.snapshot strict) := by
   rw [Program.allowed,Bool.and_eq_true] at ok
-  rw [Program.script,ok.1]
-  simp only [Bind.bind,Option.bind,guard,once,with_ok p.form ok.2]
+  unfold Program.script
+  refine Objects.Assign.bind_some_iff.mpr ⟨(),?_,?_⟩
+  · rw [ok.1]; rfl
+  refine Objects.Assign.bind_some_iff.mpr ⟨_,once p strict,?_⟩
+  refine Objects.Assign.bind_some_iff.mpr ⟨_,with_ok p.form ok.2,?_⟩
+  refine Objects.Assign.bind_some_iff.mpr ⟨(),?_,?_⟩
+  · rw [alwaysChecked]; rfl
   obtain ⟨duplicate,form,expr⟩ := p
   cases form <;> rfl
 

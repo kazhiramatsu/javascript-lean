@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
-import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode } from "./identifiers.mjs";
+import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode,
+  unicodeGap, unicodeError, observeUnicodeGap, unicodeReplay } from "./identifiers.mjs";
 import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptions, optionScripts, optionScript } from "./import-options.mjs";
 import { activeImport, activeProfile, importRefusal, refusalKind, validateActive } from "./dynamic-script.mjs";
 import { validateOrder } from "./module-order.mjs";
@@ -2087,6 +2088,7 @@ function inputs(inventory, targets) {
       assert.ok(!noDiagnostic.includes(path), "missing engine result for " + path);
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
       assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
+      assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
       assert.ok(!visited.has(path), "duplicate target " + path);
       visited.add(path);
       route(row, profile);
@@ -2162,7 +2164,10 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       const [header, body] = split(source);
       writeFileSync(join(dir, id + ".header"), header);
       writeFileSync(join(dir, id + ".body"), body);
-      const code = src("test262/" + templateFor(profile) + ".lean");
+      const template = src("test262/" + templateFor(profile) + ".lean");
+      const code = profile === "unicodeDeclarations"
+        ? unicodeReplay(template, id, row, body, (path, slice) => writeFileSync(join(dir, path), slice))
+        : template;
       statements.push(code.replaceAll("Case0", id)
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
         .replaceAll("REQUIRED", patternModes(row))
@@ -2344,6 +2349,7 @@ export function disagreements(inventory, cases, manifest) {
       throwType: ["positive", null, "Test262Error"],
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
+      unicodeDeclarations: ["positive", null, "parse SyntaxError"],
     };
     assert.ok(Object.hasOwn(supported, profile));
     assert.deepEqual([phase, expected, observed], supported[profile]);
@@ -2366,6 +2372,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
+    } else if (profile === "unicodeDeclarations") {
+      assert.equal(message, unicodeError);
+      assert.deepEqual(files, unicodeGap);
     } else if (profile === "classElements") {
       assert.equal(message, escapedFieldError);
       assert.equal(files.length, 20);
@@ -2412,6 +2421,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     }
     return row.modes.length;
   }
+  if (profile === "unicodeDeclarations") return observeUnicodeGap(row, source);
   if (profile === "classElements") {
     assert.match(row.path, escapedFieldPaths);
     assert.deepEqual(row.modes, ["sloppy", "strict"]);
@@ -2558,7 +2568,7 @@ function compareCases(work) {
 // A developer can check just a family on a hosted runner before a
 // full submission. Never return a worker payload to the caller.
 export async function probe(work, names, closure, jobs) {
-  const profiles = new Set(work.cases.map(c => c.profile));
+  const profiles = new Set([...work.cases, ...work.separate].map(c => c.profile));
   const selected = new Set();
   for (const name of names) {
     const matches = [...profiles].filter(p => p === name || basisFor(templateFor(p)) === name);
@@ -2575,11 +2585,12 @@ export async function probe(work, names, closure, jobs) {
       catch (error) { console.error("Script diagnostic:", row.path, mode, error.name, error.message); }
     }
   }
-  const tasks = plan(cases, [], 1).batches;
-  const roots = new Set(["Prelude", ...cases.map(c => basisFor(templateFor(c.profile)))]);
+  const separate = work.separate.filter(c => selected.has(c.profile));
+  const tasks = plan(cases, separate, 1).batches;
+  const roots = new Set(["Prelude", ...[...cases, ...separate].map(c => basisFor(templateFor(c.profile)))]);
   if (needsConversions(tasks)) roots.add("ByteConversionValues");
   const modules = closure([...roots]);
-  console.error("Focused replay:", cases.length, "files,", tasks.length, "batches,", modules.length, "modules");
+  console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules");
   await checkScheduled({ modules, collectFailures: true }, jobs, async tools => {
     if (needsConversions(tasks)) proveConversions({ ...tools, harness: work.inventory.harness });
     const prelude = compilePrelude(tools);
@@ -2597,7 +2608,9 @@ export async function probe(work, names, closure, jobs) {
   });
   const summary = compareCases({ cases, inventory: work.inventory });
   assert.equal(summary.observations, cases.reduce((n,c) => n + c.row.modes.length, 0));
-  return { schema: "js-lean.probe/1", profiles: [...selected].sort(),
+  const disagreements = separate.reduce((n,c) => n + observeDisagreement(c, work.inventory.harness), 0);
+  assert.equal(disagreements, separate.reduce((n,c) => n + c.row.modes.length, 0));
+  return { schema: "js-lean.probe/1", disagreements, profiles: [...selected].sort(),
     files: cases.length, batches: tasks.length, modules: modules.length, ...summary };
 }
 
@@ -2667,7 +2680,7 @@ export function arrayInitializer(body) {
 export function suggest(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path)) continue;
+    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path)) continue;
     if (row.path.startsWith("test/language/identifiers/") && !unicodeShape(row)
         && !row.includes.length && !row.flags.length && !row.features.length && row.phase === "positive") {
       candidates.push(JSON.stringify([row.path, "unicodeBindings", ...split(inventory.read(row))]));
