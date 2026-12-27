@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringPrimitiveGuard
+import Test262CompletionsFlatRead
 import Test262StringVisit
 import Test262StringRoundMV
 import Test262AsyncGenEnter
@@ -669,6 +671,15 @@ private def asyncGenEnterCandidate (profile : AsyncGenEnter.Profile) (body : Str
   | .ok ts =>
     match AsyncGenEnter.parse ts with
     | some p => AsyncGenEnter.check profile p
+    | none => false
+
+private def completionCandidate {α : Type} (d : Completions.Driver α) (sloppy : Bool)
+    (body : String) : Bool :=
+  match Completions.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Completions.parse ts with
+    | some xs => if sloppy then Completions.check d false xs else Completions.both d xs
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2213,6 +2224,10 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (asyncGenEnterCandidate .otherFallback body)
     return kind
+  | ["completionDeclarations"] => do
+    guard (headerOK header)
+    guard (completionCandidate Completions.flat false body)
+    return kind
   | ["activationImmediate"] => do
     guard (headerOK header)
     guard (asyncActivationCandidate .immediate body)
@@ -3144,6 +3159,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringVisit.parse ts
           guard (StringVisit.check p)
           return "stringVisit"
+        let primitiveGuard : Option String := do
+          let .ok ts := StringPrimitiveGuard.lexAll body | none
+          let p ← StringPrimitiveGuard.parse ts
+          guard (StringPrimitiveGuard.check p)
+          return "stringPrimitiveGuard"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -3159,7 +3179,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

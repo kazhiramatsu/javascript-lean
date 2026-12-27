@@ -1,0 +1,5 @@
+{
+  "prefixes": ["test/built-ins/Temporal/"],
+  "flags": [],
+  "includes": ["propertyHelper.js"]
+}

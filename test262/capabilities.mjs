@@ -14,14 +14,14 @@ const source = `
   }
   const temporal = new Script('typeof Temporal !== "object" ? null : Object.getOwnPropertyNames(Temporal)').runInContext(context);
   console.log(JSON.stringify({
-    temporal, module: parses("export {};"),
+    node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
   }));
 `;
 
-function probe(flags) {
-  const child = spawnSync(process.execPath, [...flags, "--experimental-vm-modules", "-e", source],
+function probe(flags, executable = process.execPath) {
+  const child = spawnSync(executable, [...flags, "--experimental-vm-modules", "-e", source],
     { encoding: "utf8", timeout: 10_000 });
   if (child.error) throw child.error;
   if (child.status !== 0) return { flags, error: child.stderr.trim().slice(0,256), signal: child.signal };
@@ -32,8 +32,7 @@ export function capabilities() {
   const standard = probe([]);
   if (standard.module !== true) throw new Error("Missing SourceTextModule in the standard environment");
   const alternatives = [];
-  if (!standard.temporal) alternatives.push(probe(["--harmony-temporal"]));
-  if (!standard.deferred) alternatives.push(probe(["--js-defer-import-eval"]));
+  if (process.env.TEST262_TEMPORAL_NODE) alternatives.push(probe([],process.env.TEST262_TEMPORAL_NODE));
   return { schema: "js-lean.capabilities/1", node: process.versions.node, v8: process.versions.v8,
     standard, alternatives };
 }

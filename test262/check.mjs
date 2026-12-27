@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { flatCompletionFor, flatCompletionPlan, flatCompletionMetadata, monitorFlatCompletion } from "./completion-flat.mjs";
 import { generatorEnterProfile, generatorEnterMetadata, generatorEnterFor, monitorGeneratorEnter } from "./generator-enter.mjs";
 import { activationProfile, activationMetadata, activationFor, monitorActivation } from "./activation.mjs";
 import { evalDefaultProfile, evalDefaultFor, evalDefaultMetadata, evalDefaultStrings,
@@ -1416,8 +1417,18 @@ const modules = [
   "Test262StringVisitMethods", "Test262StringVisitHistory", "Test262StringVisitObject",
   "Test262StringVisitSetup", "Test262StringVisitRun", "Test262StringVisitFields",
   "Test262StringVisitRead", "Test262StringVisit",
+  "Test262CompletionsValue", "Test262CompletionsScope", "Test262CompletionsLex",
+  "Test262CompletionsOuter", "Test262CompletionsDriver", "Test262CompletionsSequence",
+  "Test262CompletionsFlat", "Test262CompletionsFlatRead",
+  "ObjectStringPrimitiveForm", "Test262StringPrimitiveGuardInstall",
+  "Test262StringPrimitiveGuardInputs", "Test262StringPrimitiveGuardRun",
+  "Test262StringPrimitiveGuardRows", "Test262StringPrimitiveGuardRead",
+  "Test262StringPrimitiveGuard",
 ];
 const checks = [
+  "Test262StringPrimitiveGuardAudit", "Test262StringPrimitiveGuardValue",
+  "Test262StringPrimitiveGuardErrors", "Test262StringPrimitiveGuardBoundary",
+  "Test262CompletionsTests",
   "Test262StringVisitAudit", "Test262StringVisitValue", "Test262StringVisitThrown",
   "Test262StringVisitErrors", "Test262StringVisitBoundary",
   "Test262StringRoundMVAudit", "Test262StringRoundMVValue", "Test262StringRoundMVErrors",
@@ -2589,6 +2600,8 @@ const profiles = {
   generatorInit: { phase: "positive", template: "GeneratorInit" },
   stringRoundMV: { phase: "positive", template: "StringRoundMV" },
   stringVisit: { phase: "positive", template: "StringVisit" },
+  completionDeclarations: { phase: "positive", template: "CompletionDeclarations" },
+  stringPrimitiveGuard: { phase: "positive", template: "StringPrimitiveGuard" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2672,6 +2685,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (profile === "completionDeclarations") return flatCompletionMetadata(row);
   if (generatorEnterProfile(profile)) return generatorEnterMetadata(row,profile);
   if (activationProfile(profile)) return activationMetadata(row,profile);
   if (evalDefaultProfile(profile)) return evalDefaultMetadata(row,profile);
@@ -2753,7 +2767,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "stringExotic", "stringExoticProperties", "stringExoticPower", "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3213,6 +3227,7 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedArrayDeleteDetach";
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
+  const declarations = profile === "completionDeclarations" ? flatCompletionPlan(row,source) : null;
   const defaults = evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null;
   const identifier = yieldIdentifierProfile(profile) ? yieldIdentifierMetadata(row,profile) : null;
   const mask = withMaskProfile(profile) ? withMaskMetadata(row,profile) : null;
@@ -3222,7 +3237,8 @@ export function observe({ row, source, profile }, harness) {
   if (needsDetach || visits || syncAdapter || generatorSync) route(row, profile);
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
-    const ctx = scriptContext(defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
+    const ctx = scriptContext(declarations ? { codeGeneration: { strings: declarations.strings, wasm: false } }
+      : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
       : scope ? { codeGeneration: { strings: scope.strings, wasm: false } }
       : syncAdapter || generatorSync ? { microtaskMode: "afterEvaluate" }
       : sourceText ? { codeGeneration: { strings: profile === "asyncSourceDynamic", wasm: false } } : undefined);
@@ -3261,6 +3277,7 @@ export function observe({ row, source, profile }, harness) {
           const result = new Script("Math.pow(2,32)").runInContext(ctx,{timeout:1000});
           assert.equal(result,4294967296,row.path);
         }
+        const verifyFlat = declarations ? monitorFlatCompletion(ctx,row,mode,declarations) : null;
         const verifyEnter = generatorEnterProfile(profile) ? monitorGeneratorEnter(ctx,row,profile) : null;
         const verifyActivation = profile === "activationImmediate" ? monitorActivation(ctx,row.path,activationMetadata(row,profile)) : null;
         const verifyDefault = defaults ? monitorEvalDefault(ctx,row.path,defaults) : null;
@@ -3276,6 +3293,7 @@ export function observe({ row, source, profile }, harness) {
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        verifyFlat?.(result);
         verifyEnter?.(result);
         verifyActivation?.(result);
         verifyDefault?.(result);
@@ -3781,7 +3799,8 @@ export function suggest(inventory) {
     }
     const scope = namedScopeFor(row.path) ?? withMaskFor(row.path)
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
-      ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path);
+      ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path)
+      ?? flatCompletionFor(row.path);
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));

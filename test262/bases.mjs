@@ -43,6 +43,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayInvocation: [
+    "CompletionDeclarations",
     "GeneratorFallback", "GeneratorRealm", "GeneratorInit",
     "ActivationFault",
     "ActivationImmediate", "AsyncActivation", "AsyncActivationSloppy", "AsyncActivationHelper",
@@ -102,6 +103,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringPrimitiveGuard",
     "StringVisit",
     "StringRoundMV",
     "StringSubstrReference",
