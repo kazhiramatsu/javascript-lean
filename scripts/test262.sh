@@ -26,7 +26,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 30380 and .summary.totals.provedVariants >= 58732
+  and .summary.totals.proved >= 30700 and .summary.totals.provedVariants >= 59372
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -233,7 +233,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncForbidden.files >= 85 and .profiles.asyncForbidden.variants == .profiles.asyncForbidden.files
   and .profiles.classDefault.files >= 11 and .profiles.classDefault.variants == 2 * .profiles.classDefault.files
   and .profiles.stringMatchIterator.files >= 2 and .profiles.stringMatchIterator.variants == 2 * .profiles.stringMatchIterator.files
-  and .profiles.binary.files >= 508 and .profiles.binary.variants == 2 * .profiles.binary.files
+  and .profiles.binary.files >= 636 and .profiles.binary.variants == 2 * .profiles.binary.files
   and .profiles.binarySloppy.files >= 19 and .profiles.binarySloppy.variants == .profiles.binarySloppy.files
   and .profiles.stringReplacer.files >= 2 and .profiles.stringReplacer.variants == 2 * .profiles.stringReplacer.files
   and .profiles.classSuper.files >= 8 and .profiles.classSuper.variants == 2 * .profiles.classSuper.files
@@ -250,6 +250,43 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.stringCast.files >= 6 and .profiles.stringCast.variants == 2 * .profiles.stringCast.files
   and .profiles.classStatic.files >= 9 and .profiles.classStatic.variants == 2 * .profiles.classStatic.files
   and .profiles.classStaticOrder.files >= 2 and .profiles.classStaticOrder.variants == 2 * .profiles.classStaticOrder.files
+  and .profiles.stringNullReplace.files >= 2 and .profiles.stringNullReplace.variants == 2 * .profiles.stringNullReplace.files
+  and .profiles.stringNullSplit.files >= 1 and .profiles.stringNullSplit.variants == 2 * .profiles.stringNullSplit.files
+  and .profiles.stringNullMatch.files >= 2 and .profiles.stringNullMatch.variants == 2 * .profiles.stringNullMatch.files
+  and .profiles.classSchedule.files >= 4 and .profiles.classSchedule.variants == 2 * .profiles.classSchedule.files
+  and .profiles.classScheduleProperties.files >= 10 and .profiles.classScheduleProperties.variants == 2 * .profiles.classScheduleProperties.files
+  and .profiles.generatorAsyncMeta.files >= 4 and .profiles.generatorAsyncMeta.variants == 2 * .profiles.generatorAsyncMeta.files
+  and .profiles.generatorAsyncMetaDynamic.files >= 2 and .profiles.generatorAsyncMetaDynamic.variants == 2 * .profiles.generatorAsyncMetaDynamic.files
+  and .profiles.generatorAsyncMetaDynamicProperty.files >= 3 and .profiles.generatorAsyncMetaDynamicProperty.variants == 2 * .profiles.generatorAsyncMetaDynamicProperty.files
+  and .profiles.generatorAsyncMetaProperty.files >= 20 and .profiles.generatorAsyncMetaProperty.variants == 2 * .profiles.generatorAsyncMetaProperty.files
+  and .profiles.stringCallable.files >= 1 and .profiles.stringCallable.variants == 2 * .profiles.stringCallable.files
+  and .profiles.classShape.files >= 12 and .profiles.classShape.variants == 2 * .profiles.classShape.files
+  and ([.proofs[] | select(.path | startswith("test/built-ins/AsyncGeneratorFunction/"))] |
+    length == 23 and ([.[].modes | length] | add) == 46)
+  and ([.proofs[] | select(.path | startswith("test/built-ins/AsyncFunction/"))] |
+    length == 18 and ([.[].modes | length] | add) == 36)
+  and ([.proofs[] | select(.path | startswith("test/built-ins/AsyncGeneratorPrototype/"))] |
+    length == 48 and ([.[].modes | length] | add) == 96)
+  and .profiles.asyncGeneratorReentry.files >= 5 and .profiles.asyncGeneratorReentry.variants == 2 * .profiles.asyncGeneratorReentry.files
+  and .profiles.generatorSyncPromise.files >= 2 and .profiles.generatorSyncPromise.variants == 2 * .profiles.generatorSyncPromise.files
+  and .profiles.classAsi.files >= 8 and .profiles.classAsi.variants == 2 * .profiles.classAsi.files
+  and .profiles.stringEntrance.files >= 9 and .profiles.stringEntrance.variants == 2 * .profiles.stringEntrance.files
+  and .profiles.binaryEffects.files >= 18 and .profiles.binaryEffects.variants == 2 * .profiles.binaryEffects.files
+  and .profiles.asyncGeneratorConstruct.files >= 6 and .profiles.asyncGeneratorConstruct.variants == 2 * .profiles.asyncGeneratorConstruct.files
+  and .profiles.generatorConstructRealm.files >= 1 and .profiles.generatorConstructRealm.variants == 2 * .profiles.generatorConstructRealm.files
+  and .profiles.generatorConstructRealms.files >= 1 and .profiles.generatorConstructRealms.variants == 2 * .profiles.generatorConstructRealms.files
+  and .profiles.classPrivateOrder.files >= 9 and .profiles.classPrivateOrder.variants == 2 * .profiles.classPrivateOrder.files
+  and .profiles.stringCase.files >= 6 and .profiles.stringCase.variants == 2 * .profiles.stringCase.files
+  and .profiles.operatorSequence.files >= 12 and .profiles.operatorSequence.variants == 2 * .profiles.operatorSequence.files
+  and .profiles.stringCaseLegacy.files >= 24 and .profiles.stringCaseLegacy.variants == 2 * .profiles.stringCaseLegacy.files
+  and .profiles.classPrivateBase.files >= 2 and .profiles.classPrivateBase.variants == 2 * .profiles.classPrivateBase.files
+  and .profiles.generatorAsyncFactory.files >= 8 and .profiles.generatorAsyncFactory.variants == 2 * .profiles.generatorAsyncFactory.files
+  and .profiles.generatorAsyncFactoryDynamic.files >= 2 and .profiles.generatorAsyncFactoryDynamic.variants == 2 * .profiles.generatorAsyncFactoryDynamic.files
+  and .profiles.generatorAsyncFactoryProperty.files >= 6 and .profiles.generatorAsyncFactoryProperty.variants == 2 * .profiles.generatorAsyncFactoryProperty.files
+  and .profiles.generatorAsyncFactoryIntrinsic.files >= 1 and .profiles.generatorAsyncFactoryIntrinsic.variants == 2 * .profiles.generatorAsyncFactoryIntrinsic.files
+  and .profiles.generatorAsyncFactoryRealm.files >= 1 and .profiles.generatorAsyncFactoryRealm.variants == 2 * .profiles.generatorAsyncFactoryRealm.files
+  and .profiles.classPrivateMembers.files >= 9 and .profiles.classPrivateMembers.variants == 2 * .profiles.classPrivateMembers.files
+  and .profiles.generatorAsyncFactoryStar.files >= 1 and .profiles.generatorAsyncFactoryStar.variants == 2 * .profiles.generatorAsyncFactoryStar.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -565,7 +602,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4742 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5050 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

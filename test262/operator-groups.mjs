@@ -25,7 +25,7 @@ export function operatorGroups(body, target = 1400) {
   return groups;
 }
 
-export function operatorReplay(template,id,body,save) {
+export function operatorReplay(template,id,body,save,sequence = false) {
   assert.match(id,/^Case[0-9]+$/);
   const groups = operatorGroups(body);
   assert.ok(groups.length >= 1 && groups.length <= 256);
@@ -33,19 +33,26 @@ export function operatorReplay(template,id,body,save) {
     save(id + ".group" + i,text);
     return "a" + i;
   });
+  // Stateful programs need only syntax checkpoints. Each mode must
+  // produce exactly the program we pass to the single whole-script run.
+  const ns = sequence ? "BinaryScript.Sequence" : "BinaryScript.Block";
+  const type = ns + (sequence ? ".Part" : ".Frame");
+  const snapshot = sequence ? "binarySequenceSnapshot%" : "binaryBlockSnapshot%";
   const defs = frames.map((name,i) =>
-    "def " + name + ' : BinaryScript.Block.Frame := { (binaryBlockSnapshot% "Case0.group' + i +
+    "def " + name + " : " + type + " := { (" + snapshot + ' "Case0.group' + i +
       '") with text := include_str "Case0.group' + i + '" }');
-  const checks = frames.map((name,i) => {
+  const checks = frames.flatMap((name,i) => {
     const before = i ? frames[i-1] + ".after" : "false";
     const next = i+1 < frames.length ? "(some " + frames[i+1] + ".first)" : "none";
-    return "theorem checked" + i + " : " + name + ".Verified " + before + " " + next
-      + " := by\n  unfold BinaryScript.Block.Frame.Verified\n  kernel_rfl";
+    return (sequence ? ["false","true"] : [""]).map(mode =>
+      "theorem checked" + i + mode + " : " + name + ".Verified " + before + " " + next
+      + (mode ? " " + mode : "") + " := by\n  unfold " + type + ".Verified\n  kernel_rfl");
   });
-  const proof = frames.reduceRight((rest,_,i) =>
-    "BinaryScript.Block.Frame.join checked" + i + " (" + rest + ")", "BinaryScript.Block.empty _");
+  const proof = frames.reduceRight((rest,_,i) => type + ".join checked" + i +
+    (sequence ? "false checked" + i + "true" : "") + " (" + rest + ")", ns + ".empty _");
   return template.replace("GROUP_DEFINITIONS",defs.join("\n"))
     .replace("GROUP_BODY",frames.reduceRight((s,name) => name + ".text ++ (" + s + ")", '""'))
+    .replace("GROUP_PROGRAM",frames.reduceRight((s,name) => name + ".program ++ (" + s + ")", "[]"))
     .replace("GROUP_CHECKS",checks.join("\n"))
     .replace("GROUP_CHAIN",proof);
 }

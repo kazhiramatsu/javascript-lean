@@ -54,12 +54,17 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOperators: [
-    "Binary", "BinarySloppy", "OperatorGroups",
+    "Binary", "BinarySloppy", "OperatorGroups", "OperatorSequence",
   ],
   ReplayBox: [
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringEntrance",
+    "StringCallable",
+    "StringNullMatch",
+    "StringNullSplit",
+    "StringNullReplace",
     "StringCast",
     "StringCallbackLog",
     "StringCallback",
@@ -86,6 +91,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringCaseLegacy",
+    "StringCase",
     "StringObserver",
     "StringBuild",
     "StringExpression",
@@ -149,6 +156,13 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassPrivateMembers",
+    "ClassPrivateBase",
+    "ClassPrivateOrder",
+    "ClassAsi",
+    "ClassShape",
+    "ClassScheduleProperties",
+    "ClassSchedule",
     "ClassStaticOrder",
     "ClassStatic",
     "ClassExtends",
@@ -225,6 +239,8 @@ const groups = {
     "PrivateScope",
   ],
   ReplayAsync: [
+    "AsyncGeneratorConstruct", "GeneratorConstructRealm", "GeneratorConstructRealms",
+    "AsyncGeneratorReentry", "GeneratorSyncPromise",
     "AsyncFromHelpers",
     "AsyncFromSync", "SyncAdapterPromise",
     "AsyncForbidden",
@@ -249,6 +265,10 @@ const groups = {
     "ArraySearch", "SearchEffects", "Sort", "SortCompare",
   ],
   ReplayGenerators: [
+    "GeneratorAsyncFactoryStar",
+    "GeneratorAsyncFactoryDynamic", "GeneratorAsyncFactory", "GeneratorAsyncFactoryProperty", "GeneratorAsyncFactoryIntrinsic", "GeneratorAsyncFactoryRealm",
+    "GeneratorAsyncMeta", "GeneratorAsyncMetaProperty", "GeneratorAsyncMetaDynamic",
+    "GeneratorAsyncMetaDynamicProperty",
     "ErrorFamily",
     "GeneratorControl", "GeneratorMeta", "GeneratorMethod", "YieldDelegate", "YieldSpread",
   ],

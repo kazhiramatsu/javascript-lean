@@ -1,4 +1,5 @@
 import Test262BinaryOrder
+import Test262BinaryConversion
 
 /-!
 ECMA-262 2025 §§7.2.13–14. Two references compare by identity.
@@ -12,7 +13,6 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 open NumberOps (scale numerator)
 open Objects.Compound (chain)
@@ -53,13 +53,11 @@ theorem number_big_eq (n : Number) (i : Int) :
   change some (sameInteger i n) = some true ↔ _
   rw [Option.some.injEq, sameInteger_iff]
 
-abbrev Run := Option (Objects.Outcome State V)
-
 def coerce (h : World) (hint : Option Conversion.Hint) (x : V) : Run :=
-  Conversion.Exotic.run Compound.conversion Compound.arithmetic.symbol h hint x
+  Conversion.Exotic.run conversion arithmetic.symbol h hint x
 
 abbrev Coerced (h : World) (hint : Option Conversion.Hint) (v : V) :=
-  Conversion.Exotic.Converts Compound.conversion Compound.arithmetic.symbol h hint v
+  Conversion.Exotic.Converts conversion arithmetic.symbol h hint v
 
 theorem coerce_iff : coerce h hint v = some out ↔ Coerced h hint v out :=
   Conversion.Exotic.run_iff

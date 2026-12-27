@@ -1,4 +1,4 @@
-import Test262NumeralLex
+import Test262BinarySource
 import Test262GlobalNames
 
 /-!
@@ -23,6 +23,12 @@ def punct (s : String) (rest : Input) : Option (Part × Input) :=
 
 def read (line : Bool) (c : Char) (cs : Input) : Option (Part × Input) :=
   match c,cs with
+  | 'f', 'u'::'n'::'c'::'t'::'i'::'o'::'n'::tail =>
+    -- Annotate the keyword only. Parsing still receives all the
+    -- original tokens that follow it, with their line terminators.
+    match Numeral.Scanner.read line c cs with
+    | some (.symbol (.word "function"),rest) => punct (FunctionText.token tail) rest
+    | other => other
   | '/', '/' :: _ | '/', '*' :: _ => Runtime.Lex.read false line c cs
   | '<', '!' :: '-' :: '-' :: _ => none
   | '>', '>' :: '=' :: _ | '<', '<' :: '=' :: _ => none

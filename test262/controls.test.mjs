@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { cyclePath, cycleProfile, cycleTargets } from "./import-cycle.mjs";
 import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
@@ -37,6 +38,21 @@ test("operator groups preserve comments, lookahead and every original byte", () 
   assert.doesNotMatch(code,/GROUP_|Test262Error/);
   assert.match(code,/a0\.Verified false \(some a1.first\)/);
   assert.match(code,/Frame.join checked0/);
+});
+
+test("stateful operator programs check both parsers before evaluating one program", () => {
+  const body = "function a() {return 1;}" + "\nassert.sameValue(a(),1);".repeat(120);
+  const saved = [];
+  const code = operatorReplay(readFileSync(new URL("./OperatorSequence.lean",import.meta.url),"utf8"),
+    "Case42",body,(name,s) => { assert.equal(name,"Case42.group"+saved.length); saved.push(s); },true);
+  assert.ok(saved.length > 1);
+  assert.equal(saved.join(""),body);
+  assert.doesNotMatch(code,/GROUP_|assert.sameValue/);
+  assert.match(code,/a0\.Verified false \(some a1.first\) true/);
+  assert.match(code,/Part.join checked0false checked0true/);
+  assert.match(code,/a0\.program \+\+ \(a1\.program/);
+  assert.match(code,/BinaryScript.check false program/);
+  assert.match(code,/BinaryScript.check true program/);
 });
 
 const path = "test/language/expressions/a.js";

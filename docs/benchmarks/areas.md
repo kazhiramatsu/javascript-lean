@@ -6,31 +6,31 @@
 
 ## Latest changes
 
-At milestone #14 (Super + RegExp + numeric literals), **29,617 of 54,112 files** matched in all required modes. Change is the difference from #13. Files left include engine differences, missing diagnostics and cases without a proof.
+At milestone #15 (Binary + iterator + class semantics), **30,380 of 54,112 files** matched in all required modes. Change is the difference from #14. Files left include engine differences, missing diagnostics and cases without a proof.
 
 | Area | Matched | Change | Left | Total | Share |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Expected errors | 4,826 | 0 | 61 | 4,887 | 98.75% |
 | Destructuring | 6,885 | 0 | 22 | 6,907 | 99.68% |
-| Class syntax | 3,333 | +128 | 361 | 3,694 | 90.23% |
-| Function syntax | 750 | +39 | 650 | 1,400 | 53.57% |
-| Other expressions | 1,824 | +958 | 1,638 | 3,462 | 52.69% |
+| Class syntax | 3,423 | +90 | 271 | 3,694 | 92.66% |
+| Function syntax | 785 | +35 | 615 | 1,400 | 56.07% |
+| Other expressions | 2,406 | +582 | 1,056 | 3,462 | 69.50% |
 | Other statements | 1,289 | 0 | 764 | 2,053 | 62.79% |
-| Modules and imports | 383 | +25 | 129 | 512 | 74.80% |
-| Other language | 330 | +318 | 961 | 1,291 | 25.56% |
-| Object and Reflect | 2,815 | +320 | 753 | 3,568 | 78.90% |
+| Modules and imports | 383 | 0 | 129 | 512 | 74.80% |
+| Other language | 330 | 0 | 961 | 1,291 | 25.56% |
+| Object and Reflect | 2,815 | 0 | 753 | 3,568 | 78.90% |
 | Proxy | 258 | 0 | 53 | 311 | 82.96% |
-| Array | 2,393 | +2 | 701 | 3,094 | 77.34% |
-| Buffers and typed data | 1,428 | +19 | 2,124 | 3,552 | 40.20% |
-| String | 717 | +602 | 521 | 1,238 | 57.92% |
-| RegExp | 589 | +574 | 1,116 | 1,705 | 34.55% |
+| Array | 2,393 | 0 | 701 | 3,094 | 77.34% |
+| Buffers and typed data | 1,428 | 0 | 2,124 | 3,552 | 40.20% |
+| String | 735 | +18 | 503 | 1,238 | 59.37% |
+| RegExp | 589 | 0 | 1,116 | 1,705 | 34.55% |
 | Promise | 619 | 0 | 117 | 736 | 84.10% |
-| Iterators | 54 | +1 | 794 | 848 | 6.37% |
-| Map and Set families | 164 | +19 | 653 | 817 | 20.07% |
+| Iterators | 92 | +38 | 756 | 848 | 10.85% |
+| Map and Set families | 164 | 0 | 653 | 817 | 20.07% |
 | Temporal | 0 | 0 | 4,628 | 4,628 | 0.00% |
-| Date | 192 | +1 | 422 | 614 | 31.27% |
-| Number, BigInt and Math | 308 | +66 | 436 | 744 | 41.40% |
-| Other built-ins | 432 | +124 | 1,529 | 1,961 | 22.03% |
+| Date | 192 | 0 | 422 | 614 | 31.27% |
+| Number, BigInt and Math | 308 | 0 | 436 | 744 | 41.40% |
+| Other built-ins | 432 | 0 | 1,529 | 1,961 | 22.03% |
 | Internationalization | 7 | 0 | 3,429 | 3,436 | 0.20% |
 | Annex B | 0 | 0 | 1,059 | 1,059 | 0.00% |
 | Staging and harness | 21 | 0 | 1,574 | 1,595 | 1.32% |
@@ -39,33 +39,33 @@ At milestone #14 (Super + RegExp + numeric literals), **29,617 of 54,112 files**
 
 The horizontal axis advances by milestone. The time between milestones varies. A shared semantic rule can cover thousands of related inputs at once, so the rate can change sharply.
 
-| Area | #0 | #1 | #2 | #3 | #4 | #5 | #6 | #7 | #8 | #9 | #10 | #11 | #12 | #13 | #14 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Expected errors | 0 | 23 | 359 | 719 | 782 | 2,638 | 3,484 | 4,538 | 4,826 | 4,826 | 4,826 | 4,826 | 4,826 | 4,826 | 4,826 |
-| Destructuring | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5,922 | 6,317 | 6,469 | 6,885 | 6,885 | 6,885 | 6,885 |
-| Class syntax | 0 | 0 | 0 | 0 | 0 | 571 | 810 | 810 | 810 | 1,224 | 2,519 | 3,205 | 3,205 | 3,205 | 3,333 |
-| Function syntax | 0 | 0 | 0 | 0 | 0 | 0 | 32 | 32 | 32 | 32 | 308 | 711 | 711 | 711 | 750 |
-| Other expressions | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 166 | 351 | 439 | 628 | 634 | 866 | 1,824 |
-| Other statements | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 392 | 392 | 933 | 1,144 | 1,170 | 1,289 | 1,289 | 1,289 |
-| Modules and imports | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 327 | 358 | 358 | 383 |
-| Other language | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 8 | 12 | 12 | 330 |
-| Object and Reflect | 0 | 8 | 8 | 124 | 165 | 166 | 200 | 202 | 202 | 202 | 1,583 | 2,015 | 2,392 | 2,495 | 2,815 |
-| Proxy | 0 | 0 | 0 | 2 | 3 | 6 | 6 | 6 | 6 | 6 | 6 | 107 | 258 | 258 | 258 |
-| Array | 0 | 0 | 0 | 75 | 115 | 119 | 119 | 207 | 207 | 564 | 1,885 | 2,351 | 2,351 | 2,391 | 2,393 |
-| Buffers and typed data | 0 | 0 | 0 | 101 | 143 | 180 | 180 | 180 | 180 | 180 | 180 | 1,115 | 1,340 | 1,409 | 1,428 |
-| String | 0 | 0 | 0 | 61 | 97 | 98 | 98 | 98 | 98 | 98 | 98 | 99 | 99 | 115 | 717 |
-| RegExp | 0 | 0 | 0 | 6 | 10 | 11 | 11 | 11 | 11 | 11 | 11 | 12 | 12 | 15 | 589 |
-| Promise | 0 | 0 | 0 | 26 | 36 | 40 | 50 | 50 | 50 | 108 | 108 | 407 | 605 | 619 | 619 |
-| Iterators | 0 | 0 | 0 | 35 | 35 | 39 | 39 | 39 | 39 | 39 | 39 | 40 | 40 | 53 | 54 |
-| Map and Set families | 0 | 0 | 0 | 48 | 78 | 93 | 93 | 93 | 93 | 93 | 93 | 97 | 97 | 145 | 164 |
-| Temporal | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Date | 0 | 0 | 0 | 133 | 179 | 183 | 183 | 183 | 183 | 183 | 183 | 186 | 186 | 191 | 192 |
-| Number, BigInt and Math | 0 | 12 | 16 | 164 | 217 | 230 | 230 | 230 | 230 | 230 | 230 | 231 | 231 | 242 | 308 |
-| Other built-ins | 0 | 5 | 5 | 38 | 53 | 101 | 103 | 103 | 103 | 103 | 105 | 281 | 281 | 308 | 432 |
-| Internationalization | 0 | 0 | 0 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 |
-| Annex B | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Staging and harness | 0 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 7 | 11 | 20 | 21 | 21 | 21 |
-| **All areas** | 0 | 53 | 393 | 1,544 | 1,925 | 4,487 | 5,650 | 7,187 | 13,561 | 15,514 | 20,249 | 24,728 | 25,840 | 26,421 | 29,617 |
+| Area | #0 | #1 | #2 | #3 | #4 | #5 | #6 | #7 | #8 | #9 | #10 | #11 | #12 | #13 | #14 | #15 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Expected errors | 0 | 23 | 359 | 719 | 782 | 2,638 | 3,484 | 4,538 | 4,826 | 4,826 | 4,826 | 4,826 | 4,826 | 4,826 | 4,826 | 4,826 |
+| Destructuring | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5,922 | 6,317 | 6,469 | 6,885 | 6,885 | 6,885 | 6,885 | 6,885 |
+| Class syntax | 0 | 0 | 0 | 0 | 0 | 571 | 810 | 810 | 810 | 1,224 | 2,519 | 3,205 | 3,205 | 3,205 | 3,333 | 3,423 |
+| Function syntax | 0 | 0 | 0 | 0 | 0 | 0 | 32 | 32 | 32 | 32 | 308 | 711 | 711 | 711 | 750 | 785 |
+| Other expressions | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 2 | 166 | 351 | 439 | 628 | 634 | 866 | 1,824 | 2,406 |
+| Other statements | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 392 | 392 | 933 | 1,144 | 1,170 | 1,289 | 1,289 | 1,289 | 1,289 |
+| Modules and imports | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 327 | 358 | 358 | 383 | 383 |
+| Other language | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 8 | 12 | 12 | 330 | 330 |
+| Object and Reflect | 0 | 8 | 8 | 124 | 165 | 166 | 200 | 202 | 202 | 202 | 1,583 | 2,015 | 2,392 | 2,495 | 2,815 | 2,815 |
+| Proxy | 0 | 0 | 0 | 2 | 3 | 6 | 6 | 6 | 6 | 6 | 6 | 107 | 258 | 258 | 258 | 258 |
+| Array | 0 | 0 | 0 | 75 | 115 | 119 | 119 | 207 | 207 | 564 | 1,885 | 2,351 | 2,351 | 2,391 | 2,393 | 2,393 |
+| Buffers and typed data | 0 | 0 | 0 | 101 | 143 | 180 | 180 | 180 | 180 | 180 | 180 | 1,115 | 1,340 | 1,409 | 1,428 | 1,428 |
+| String | 0 | 0 | 0 | 61 | 97 | 98 | 98 | 98 | 98 | 98 | 98 | 99 | 99 | 115 | 717 | 735 |
+| RegExp | 0 | 0 | 0 | 6 | 10 | 11 | 11 | 11 | 11 | 11 | 11 | 12 | 12 | 15 | 589 | 589 |
+| Promise | 0 | 0 | 0 | 26 | 36 | 40 | 50 | 50 | 50 | 108 | 108 | 407 | 605 | 619 | 619 | 619 |
+| Iterators | 0 | 0 | 0 | 35 | 35 | 39 | 39 | 39 | 39 | 39 | 39 | 40 | 40 | 53 | 54 | 92 |
+| Map and Set families | 0 | 0 | 0 | 48 | 78 | 93 | 93 | 93 | 93 | 93 | 93 | 97 | 97 | 145 | 164 | 164 |
+| Temporal | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Date | 0 | 0 | 0 | 133 | 179 | 183 | 183 | 183 | 183 | 183 | 183 | 186 | 186 | 191 | 192 | 192 |
+| Number, BigInt and Math | 0 | 12 | 16 | 164 | 217 | 230 | 230 | 230 | 230 | 230 | 230 | 231 | 231 | 242 | 308 | 308 |
+| Other built-ins | 0 | 5 | 5 | 38 | 53 | 101 | 103 | 103 | 103 | 103 | 105 | 281 | 281 | 308 | 432 | 432 |
+| Internationalization | 0 | 0 | 0 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 | 7 |
+| Annex B | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Staging and harness | 0 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 7 | 11 | 20 | 21 | 21 | 21 | 21 |
+| **All areas** | 0 | 53 | 393 | 1,544 | 1,925 | 4,487 | 5,650 | 7,187 | 13,561 | 15,514 | 20,249 | 24,728 | 25,840 | 26,421 | 29,617 | 30,380 |
 
 - #0 Before Test262
 - #1 Primitives and syntax errors
@@ -82,6 +82,7 @@ The horizontal axis advances by milestone. The time between milestones varies. A
 - #12 Async module graphs and intrinsic properties
 - #13 Dynamic imports and Promise diagnostics
 - #14 Super + RegExp + numeric literals
+- #15 Binary + iterator + class semantics
 
 ## How files are grouped
 
