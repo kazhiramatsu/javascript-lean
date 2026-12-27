@@ -169,6 +169,8 @@ jq -e '
   and .profiles.stringMethod.files >= 6 and .profiles.stringMethod.variants == 2 * .profiles.stringMethod.files
   and .profiles.methodTraits.files >= 95 and .profiles.methodTraits.variants == 2 * .profiles.methodTraits.files
   and .profiles.methodReadonly.files >= 20 and .profiles.methodReadonly.variants == 2 * .profiles.methodReadonly.files
+  and .profiles.stringExpression.files >= 12 and .profiles.stringExpression.variants == 2 * .profiles.stringExpression.files
+  and .profiles.updateEnv.files >= 28 and .profiles.updateEnv.variants == .profiles.updateEnv.files
   and .profiles.stringGetter.files >= 12 and .profiles.stringGetter.variants == 2 * .profiles.stringGetter.files
   and .profiles.stringForm.files >= 129 and .profiles.stringForm.variants == 2 * .profiles.stringForm.files
   and .profiles.update.files >= 56 and .profiles.update.variants == 2 * .profiles.update.files
@@ -343,7 +345,7 @@ jq -e '
   and .profiles.resolution.files == 33 and .profiles.moduleRuntime.files == 8
   and all(.proofs[], .differences.proofs[];
     if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree" or .profile == "moduleAsyncDynamic" or .profile == "asyncDynamic" or .profile == "asyncMissing" or .profile == "moduleAsyncThen" or .profile == "asyncThen" or .profile == "asyncThenGlobal"
-        or .profile == "dynamicLeaf" or .profile == "dynamicLeafSloppy"
+        or .profile == "dynamicOptionOrder" or .profile == "dynamicLeaf" or .profile == "dynamicLeafSloppy"
         or .profile == "asyncDynamicOptionLoad" or .profile == "asyncDynamicOptionLoadSloppy"
         or .profile == "asyncDynamicArgument" or .profile == "asyncDynamicArgumentSloppy"
         or .profile == "moduleAsyncOrder" or .profile == "moduleAsyncKeys" or .profile == "moduleAsyncJSON" or .profile == "moduleAsyncSpace" or .profile == "asyncSpace" or .profile == "asyncSpaceStrict" or .profile == "asyncSpaceSloppy") then
@@ -357,7 +359,8 @@ jq -e '
   and .profiles.moduleJSON.files >= 6 and .profiles.moduleJSON.variants == .profiles.moduleJSON.files
   and .profiles.moduleJSONProperty.files >= 3 and .profiles.moduleJSONProperty.variants == .profiles.moduleJSONProperty.files
   and .profiles.dynamicOptionAbrupt.files >= 2 and .profiles.dynamicOptionAbrupt.variants == 2 * .profiles.dynamicOptionAbrupt.files
-  and .optionObservations == .profiles.dynamicOptionAbrupt.variants
+  and .profiles.dynamicOptionOrder.files == 1 and .profiles.dynamicOptionOrder.variants == 2
+  and .optionObservations == (.profiles.dynamicOptionAbrupt.variants + .profiles.dynamicOptionOrder.variants)
   and .profiles.asyncDynamicOptionFault.files >= 8 and .profiles.asyncDynamicOptionFault.variants == 2 * .profiles.asyncDynamicOptionFault.files
   and .profiles.dynamicDormant.files >= 40 and .profiles.dynamicDormant.variants == 2 * .profiles.dynamicDormant.files
   and .profiles.dynamicClosure.files >= 10 and .profiles.dynamicClosure.variants == 2 * .profiles.dynamicClosure.files

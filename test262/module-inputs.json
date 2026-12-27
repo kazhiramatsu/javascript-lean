@@ -451,6 +451,7 @@
   "test/language/expressions/dynamic-import/import-attributes/2nd-param-await-ident.js": [
     "./2nd-param_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-evaluation-sequence.js": [],
   "test/language/expressions/dynamic-import/import-attributes/2nd-param-in.js": [
     "./2nd-param_FIXTURE.js"
   ],

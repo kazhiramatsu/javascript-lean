@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262UpdateEnv
 import Test262Update
 import Test262CompoundName
 import Test262CompoundPrivate
@@ -84,4 +85,10 @@ elab "updateSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Update.lexAll body | throwError "unsupported update token"
   let some p := Update.parse ts | throwError "unsupported update script"
+  return Lean.toExpr (ts,p)
+
+elab "updateEnvSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := UpdateEnv.lexAll body | throwError "unsupported updateEnv token"
+  let some p := UpdateEnv.parse ts | throwError "unsupported updateEnv script"
   return Lean.toExpr (ts,p)

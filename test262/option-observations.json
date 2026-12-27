@@ -19,6 +19,10 @@
     "sameValue": 2,
     "throws": 1
   },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-evaluation-sequence.js": {
+    "sameValue": 3,
+    "throws": 0
+  },
   "test/language/expressions/dynamic-import/import-attributes/2nd-param-get-with-error.js": {
     "sameValue": 1,
     "throws": 0

@@ -392,7 +392,16 @@ test("an interrupted operand or invalid options never reach the loader", () => {
     "assert.sameValue(i,1);assert.sameValue(i,1);");
   const later = make("2nd-param-get-with-error", true,
     "var x={};import('./target.js',{get with(){throw x;}}).catch(e=>assert.sameValue(e,x)).then($DONE,$DONE);");
-  assert.equal(observeOptions([early,later], local), 4);
+  const both = make("2nd-param-evaluation-sequence", false,
+    "var log=[]; import(log.push('first'),(log.push('second'),undefined)).then(null,function(){});" +
+    "assert.sameValue(log.length,2);assert.sameValue(log[0],'first');assert.sameValue(log[1],'second');");
+  both.profile = "dynamicOptionOrder";
+  both.dependencies = [];
+  route(both.row, both.profile);
+  assert.equal(observeOptions([early,later,both], local), 6);
+  assert.throws(() => observeOptions([{ ...both, dependencies: undefined }], local));
+  assert.throws(() => observeOptions([{ ...both, source: both.source.replace("import(log", "import(1+log") }], local));
+  assert.throws(() => observeOptions([{ ...both, source: both.source.replace(".then(null,function(){})", "") }], local));
   assert.throws(() => route(early.row, later.profile));
   assert.throws(() => route({ ...later.row, features: ["dynamic-import"] }, later.profile));
   assert.throws(() => observeOptions([{ ...later, dependencies: [] }], local));

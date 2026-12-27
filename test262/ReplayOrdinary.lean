@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringExpression
 import Test262StringGetter
 import Test262StringForm
 import Test262MethodReadonly
@@ -207,3 +208,17 @@ elab "stringGetterSnapshot%" filename:str : term => do
   let some ss := StringGetter.parse ts | throwError "unsupported String getter order script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringExpressionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringExpression.lexAll body | throwError "unsupported token"
+  let some ss := StringExpression.parse ts | throwError "unsupported String expression script"
+  -- Pick a proposal boundary only. Kernel replay verifies the full
+  -- source concatenation and byte offsets on each side of the cut.
+  let chars := body.toList
+  let half := chars.length / 2
+  let next := (chars.drop half).takeWhile (fun c => c != '\n' && c != '\r')
+  let boundary := half + next.length
+  let a := String.ofList (chars.take boundary)
+  let b := String.ofList (chars.drop boundary)
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

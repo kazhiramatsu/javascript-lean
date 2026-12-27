@@ -275,6 +275,7 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     ["methodReadonly", "includes: [propertyHelper.js]", ""],
     ["compoundMissing", "", "includes: [propertyHelper.js]"],
     ["update", "", "includes: [propertyHelper.js]"],
+    ["stringExpression", "", "includes: [propertyHelper.js]"],
     ["stringGetter", "", "includes: [propertyHelper.js]"],
     ["stringForm", "", "includes: [propertyHelper.js]"],
     ["compoundName", "", "includes: [propertyHelper.js]"],
@@ -661,6 +662,10 @@ test("locale and assignment profiles enforce the actual language modes", () => {
   route(file("", "flags: [generated]").row, "compoundPrivate");
   assert.throws(() => route(file("").row, "compoundPrivate"));
   assert.throws(() => route(file("", "flags: [generated]\rincludes: [propertyHelper.js]").row, "compoundPrivate"));
+  route(single, "updateEnv");
+  assert.throws(() => route(single, "update"));
+  assert.throws(() => route(strict, "updateEnv"));
+  assert.throws(() => route(file("").row, "updateEnv"));
   route(single, "compoundEnv");
   assert.throws(() => route(strict, "compoundEnv"));
   assert.throws(() => route(single, "compound"));
