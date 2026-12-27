@@ -25,10 +25,6 @@ export function deleteReplay(template,row) {
 
 export function observeDeleteDifference(row,source,fresh) {
   validateDeleteDifference(row);
-  return observeUninitializedThis(row,source,fresh,constructorMessage);
-}
-
-export function observeUninitializedThis(row,source,fresh,message) {
   const filename = row.path;
   for (const mode of row.modes) {
     const text = (mode === "strict" ? '"use strict";\n' : "") + source;
@@ -55,7 +51,7 @@ export function observeUninitializedThis(row,source,fresh,message) {
       if (inspect) {
         assert.equal(checks,1,filename);
         assert.ok(original instanceof failure && original.constructor === failure,filename);
-        assert.equal(original.message,message,filename);
+        assert.equal(original.message,constructorMessage,filename);
       }
     }
   }

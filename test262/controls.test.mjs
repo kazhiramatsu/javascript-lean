@@ -33,6 +33,8 @@ const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
+    if (f.profile === "dynamicUnaryRejected")
+      return [f.path, { ...row, path: f.path, sha256: f.sha256, features: ["dynamic-import"] }];
     if (f.profile.startsWith("dynamicDiagnostic")) {
       const sloppy = f.profile.endsWith("Sloppy");
       return [f.path, { ...row, path: f.path, sha256: f.sha256, features: ["dynamic-import"],
@@ -62,9 +64,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 79, variants: 153 });
+  assert.deepEqual(summary.findings, { files: 80, variants: 155 });
   assert.equal(summary.pending["Edition difference"], 32);
-  assert.equal(summary.pending["Unhandled rejection"], 47);
+  assert.equal(summary.pending["Unhandled rejection"], 48);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
@@ -75,6 +77,14 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.match(notes, /Parent before leaf/);
   assert.equal(notes.match(/Two unhandled import rejections/g).length, 11);
   assert.equal(notes.match(/One unhandled import rejection/g).length, 11);
+  assert.equal(notes.match(/Eight unhandled import rejections/g).length, 1);
+  const unary = reports.find(f => f.profile === "dynamicUnaryRejected");
+  for (const patch of [{ flags:["generated"] }, { features:[] }, { includes:["compareArray.js"] },
+    { modes:["strict","sloppy"] }, { harness:[] }]) {
+    const changed = new Map(files);
+    changed.set(unary.path, { ...files.get(unary.path), ...patch });
+    assert.throws(() => coverage({ ...corpus, files:changed }, [], [], [], reports));
+  }
   const order = reports.find(f => f.profile === "moduleOrderEdition");
   for (const patch of [{ modes: ["strict","sloppy"] }, { features: ["top-level-await"] },
     { flags: ["async"] }, { includes: [] }, { harness: row.harness }]) {

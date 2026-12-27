@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
 import { uninitializedDelete, deleteMessage } from "./delete-reference.mjs";
+import { unaryPath } from "./import-unary.mjs";
 import { cyclePath } from "./import-cycle.mjs";
 import { concatLimit, project } from "./inventory.mjs";
 import { stringDiagnostic } from "./string-edition.mjs";
@@ -359,6 +360,7 @@ export function differences(summary, rows) {
     for (const r of findings) {
       const finding = r.path.endsWith("-nested-imports.js") ? "Two unhandled import rejections after Promise conversion"
         : r.path.endsWith("-empty-str-is-valid-assign-expr.js") ? "One unhandled import rejection for an empty specifier"
+        : r.path === unaryPath ? "Eight unhandled import rejections from unary expressions"
         : r.reason === "Unhandled rejection" ? "One unhandled rejection remains"
         : r.path.endsWith("/rejection-order.js") ? "Parent before leaf in the Module goal (ES2025)"
         : r.path.endsWith("/detached-buffer.js") ? "TypeError after detachment, buffer identity preserved"

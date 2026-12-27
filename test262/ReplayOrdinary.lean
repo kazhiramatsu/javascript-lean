@@ -1,4 +1,11 @@
 import ReplayBasis
+import Test262StringMatcher
+import Test262RegexpFlagWrite
+import Test262RegexpFlagRealm
+import Test262RegexpFlagAccess
+import Test262RegexpFlagDescriptor
+import Test262RegexpFlagProperty
+import Test262RegexpFlags
 import Test262StringPoison
 import Test262StringFlags
 import Test262StringSplitProbe
@@ -323,5 +330,54 @@ elab "stringPoisonSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringPoison.lexAll body | throwError "unsupported token"
   let some ss := StringPoison.parse ts | throwError "unsupported replaceAll preflight script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regexpFlagsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegexpFlags.lexAll body | throwError "unsupported token"
+  let some ss := RegexpFlags.parse ts | throwError "unsupported RegExp flags script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regexpFlagPropertySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegexpFlagProperty.lexAll body | throwError "unsupported token"
+  let some ss := RegexpFlagProperty.parse ts | throwError "unsupported RegExp getter property script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regexpFlagDescriptorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegexpFlagDescriptor.lexAll body | throwError "unsupported token"
+  let some ss := RegexpFlagDescriptor.parse ts | throwError "unsupported RegExp descriptors script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regexpFlagAccessSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegexpFlagAccess.lexAll body | throwError "unsupported token"
+  let some ss := RegexpFlagAccess.parse ts | throwError "unsupported RegExp flag accesses script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regexpFlagRealmSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegexpFlagRealm.lexAll body | throwError "unsupported token"
+  let some ss := RegexpFlagRealm.parse ts | throwError "unsupported RegExp getter realms script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regexpFlagWriteSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegexpFlagWrite.lexAll body | throwError "unsupported token"
+  let some ss := RegexpFlagWrite.parse ts | throwError "unsupported inherited flag writes script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegexpTermScan.first a,RegexpTermScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringMatcherSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringMatcher.lexAll body | throwError "unsupported token"
+  let some ss := StringMatcher.parse ts | throwError "unsupported inherited matcher script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

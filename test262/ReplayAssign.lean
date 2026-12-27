@@ -1,4 +1,9 @@
 import ReplayBasis
+import Test262SuperCalls
+import Test262SuperErrors
+import Test262SuperMethod
+import Test262SuperUnbound
+import Test262DeleteFinal
 import Test262DeleteScript
 import Test262DeleteArgs
 import Test262DeleteOrdinary
@@ -250,4 +255,52 @@ elab "deleteScriptSloppySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := DeleteScript.lexAll body | throwError "unsupported deleteScriptSloppy token"
   let some p := DeleteScript.parse ts | throwError "unsupported deleteScriptSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteFinalSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteFinal.lexAll body | throwError "unsupported deleteFinal token"
+  let some p := DeleteFinal.parse ts | throwError "unsupported deleteFinal script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteFinalStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteFinal.lexAll body | throwError "unsupported deleteFinalStrict token"
+  let some p := DeleteFinal.parse ts | throwError "unsupported deleteFinalStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "superUnboundSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperUnbound.lexAll body | throwError "unsupported superUnbound token"
+  let some p := SuperUnbound.parse ts | throwError "unsupported superUnbound script"
+  return Lean.toExpr (ts,p)
+
+elab "superMethodSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperMethod.lexAll body | throwError "unsupported superMethod token"
+  let some p := SuperMethod.parse ts | throwError "unsupported superMethod script"
+  return Lean.toExpr (ts,p)
+
+elab "superErrorsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrors token"
+  let some p := SuperErrors.parse ts | throwError "unsupported superErrors script"
+  return Lean.toExpr (ts,p)
+
+elab "superErrorsSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrorsSloppy token"
+  let some p := SuperErrors.parse ts | throwError "unsupported superErrorsSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "superErrorsStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrorsStrict token"
+  let some p := SuperErrors.parse ts | throwError "unsupported superErrorsStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "superCallsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperCalls.lexAll body | throwError "unsupported superCalls token"
+  let some p := SuperCalls.parse ts | throwError "unsupported superCalls script"
   return Lean.toExpr (ts,p)

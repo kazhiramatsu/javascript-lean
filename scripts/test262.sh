@@ -22,11 +22,11 @@ if [[ ${1:-} == --preview ]]; then
   test -s "$TEST262_OUT/proposal/docs/test262/coverage.md"
   test -s "$TEST262_OUT/proposal/docs/benchmarks/areas.json"
 fi
-jq -e '
+jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 29475 and .summary.totals.provedVariants >= 57033
+  and .summary.totals.proved >= 29617 and .summary.totals.provedVariants >= 57310
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -207,6 +207,23 @@ jq -e '
   and .profiles.numeral.files >= 98 and .profiles.numeral.variants == 2 * .profiles.numeral.files
   and .profiles.numeralSloppy.files >= 2 and .profiles.numeralSloppy.variants == .profiles.numeralSloppy.files
   and .profiles.numeralEval.files >= 1 and .profiles.numeralEval.variants == .profiles.numeralEval.files
+  and .profiles.deleteFinal.files >= 1 and .profiles.deleteFinal.variants == 2 * .profiles.deleteFinal.files
+  and .profiles.deleteFinalStrict.files >= 2 and .profiles.deleteFinalStrict.variants == .profiles.deleteFinalStrict.files
+  and .profiles.regexpFlags.files >= 13 and .profiles.regexpFlags.variants == 2 * .profiles.regexpFlags.files
+  and .profiles.regexpFlagProperty.files >= 22 and .profiles.regexpFlagProperty.variants == 2 * .profiles.regexpFlagProperty.files
+  and .profiles.superUnbound.files >= 4 and .profiles.superUnbound.variants == 2 * .profiles.superUnbound.files
+  and .profiles.moduleAsyncDynamicMeta.files >= 1 and .profiles.moduleAsyncDynamicMeta.variants == .profiles.moduleAsyncDynamicMeta.files
+  and .profiles.regexpFlagDescriptor.files >= 11 and .profiles.regexpFlagDescriptor.variants == 2 * .profiles.regexpFlagDescriptor.files
+  and .profiles.superMethod.files >= 17 and .profiles.superMethod.variants == 2 * .profiles.superMethod.files
+  and .profiles.regexpFlagAccess.files >= 30 and .profiles.regexpFlagAccess.variants == 2 * .profiles.regexpFlagAccess.files
+  and .profiles.regexpFlagRealm.files >= 8 and .profiles.regexpFlagRealm.variants == 2 * .profiles.regexpFlagRealm.files
+  and .profiles.superErrors.files >= 14 and .profiles.superErrors.variants == 2 * .profiles.superErrors.files
+  and .profiles.superErrorsStrict.files >= 2 and .profiles.superErrorsStrict.variants == .profiles.superErrorsStrict.files
+  and .profiles.superErrorsSloppy.files >= 2 and .profiles.superErrorsSloppy.variants == .profiles.superErrorsSloppy.files
+  and .profiles.regexpFlagWrite.files >= 3 and .profiles.regexpFlagWrite.variants == 2 * .profiles.regexpFlagWrite.files
+  and .profiles.superCalls.files >= 7 and .profiles.superCalls.variants == 2 * .profiles.superCalls.files
+  and .profiles.superCallsRealm.files >= 1 and .profiles.superCallsRealm.variants == 2 * .profiles.superCallsRealm.files
+  and .profiles.stringMatcher.files >= 3 and .profiles.stringMatcher.variants == 2 * .profiles.stringMatcher.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -392,9 +409,9 @@ jq -e '
     if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree" or .profile == "moduleAsyncDynamic" or .profile == "asyncDynamic" or .profile == "asyncMissing" or .profile == "moduleAsyncThen" or .profile == "asyncThen" or .profile == "asyncThenGlobal"
         or .profile == "asyncDynamicForAwait" or .profile == "asyncDynamicForAwaitGenerator"
         or .profile == "asyncDynamicYieldPair" or .profile == "asyncDynamicErrored"
-        or .profile == "asyncDynamicCoerce" or .profile == "asyncDynamicUpdate" or .profile == "asyncDynamicIndirect" or .profile == "asyncDynamicEval"
+        or .profile == "asyncDynamicCoerce" or .profile == "asyncDynamicThis" or .profile == "asyncDynamicUpdate" or .profile == "asyncDynamicIndirect" or .profile == "asyncDynamicEval"
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
-        or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
+        or .profile == "moduleAsyncDynamicMeta" or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
         or .profile == "dynamicInvoke" or .profile == "dynamicOptionOrder" or .profile == "dynamicLeaf" or .profile == "dynamicLeafSloppy"
         or .profile == "asyncDynamicOptionLoad" or .profile == "asyncDynamicOptionLoadSloppy"
@@ -422,6 +439,7 @@ jq -e '
   and .profiles.asyncDynamicForAwaitGenerator.files == 1 and .profiles.asyncDynamicForAwaitGenerator.variants == 2
   and .profiles.asyncDynamicEval.files == 1 and .profiles.asyncDynamicEval.variants == 2
   and (.profiles | has("asyncDynamicCycle") | not)
+  and .profiles.asyncDynamicThis.files == 1 and .profiles.asyncDynamicThis.variants == 2
   and .profiles.asyncDynamicUpdate.files == 1 and .profiles.asyncDynamicUpdate.variants == 2
   and .profiles.asyncDynamicIndirect.files == 1 and .profiles.asyncDynamicIndirect.variants == 2
   and .profiles.asyncDynamicCoerce.files == 1 and .profiles.asyncDynamicCoerce.variants == 2
@@ -473,10 +491,13 @@ jq -e '
   and .globals == (.realmNames | length) and .globals == 125
   and .timing.batches == ([.timingsMs | keys[] | select(test("^[0-9]+/batch-[0-9]+$"))] | length)
   and .timing.sum == (.replayMs + .differences.replayMs + .kernelOnly.replayMs + .diagnostics.replayMs)
-  and .summary.findings == {"files":56,"variants":107}
+  and (.summary.findings.files == ($findings[0] | length))
+  and (.summary.findings.variants == ([.diagnostics.proofs[].modes | length] | add))
+  and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 47
+  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 48
+  and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "stringEdition")] | length) == 12
   and ([.diagnostics.proofs[] | select(.profile == "stringEditionArray")] | length) == 11
   and ([.diagnostics.proofs[] | select(.profile == "promiseTailRejected")] | length) == 1
@@ -489,6 +510,8 @@ jq -e '
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+     elif .profile == "dynamicUnaryRejected" then
+       (.path | endswith("/assignment-expression/unary-expr.js")) and .modes == ["sloppy","strict"] and .dependencies == []
      elif (.profile | startswith("dynamicDiagnostic")) then
       (.modes == (if .profile == "dynamicDiagnosticSloppy" then ["sloppy"] else ["sloppy","strict"] end))
       and (.dependencies | type) == "array"
@@ -507,7 +530,7 @@ jq -e '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4342 and .proxyChecks == 69
+  and .assignmentChecks == 4512 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

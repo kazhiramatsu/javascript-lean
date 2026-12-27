@@ -14,6 +14,7 @@ import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptio
 import { environmentFiles, environmentProfile, environmentChange, validateEnvironment, observeEnvironment, environmentReplay } from "./assignment-env.mjs";
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
+import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { streamProfile, streamProfiles, validateStream } from "./import-streams.mjs";
 import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.mjs";
@@ -1109,8 +1110,67 @@ const modules = [
   "Test262StringPoisonRead", "Test262StringPoison",
   "Test262NumeralSeparator", "Test262NumeralValue", "Test262NumeralLex", "Test262NumeralRead",
   "Test262NumeralCompare", "Test262Numeral", "Test262NumeralEval",
+  "ObjectDeleteWalk", "ObjectDeleteNames", "Test262DeleteFinalRead", "Test262DeleteFinalPrevent",
+  "Test262DeleteFinalRegExp", "Test262DeleteFinal",
+  "Test262RegexpFlagsRealm", "Test262RegexpFlagsAllocation", "Test262RegexpFlagsInvocation",
+  "Test262RegexpFlagsRun", "Test262RegexpFlagsLiteral", "Test262RegexpFlagsRead",
+  "Test262RegexpFlags",
+  "Test262DynamicThisReceiver", "Test262DynamicThisRead", "Test262DynamicThisClient",
+  "Test262DynamicThis",
+  "Test262RegexpFlagSite", "Test262RegexpFlagProbes", "Test262RegexpFlagPropertyCheck",
+  "Test262RegexpFlagPropertyRead", "Test262RegexpFlagProperty",
+  "ObjectSuperReference", "ObjectSuperStore", "Test262SuperUnboundRead", "Test262SuperUnboundRun",
+  "Test262SuperUnbound",
+  "Test262DynamicMetaPrimitive", "Test262DynamicMetaReject", "Test262DynamicMetaJobs",
+  "Test262DynamicMetaRead", "Test262DynamicMetaModule", "Test262DynamicMeta",
+  "Test262RegexpFlagDescriptorRun", "Test262RegexpFlagDescriptorInput",
+  "Test262RegexpFlagDescriptorRead", "Test262RegexpFlagDescriptor",
+  "Test262SuperMethodSyntax", "Test262SuperMethodRead", "Test262SuperMethodScope",
+  "Test262SuperMethodGet", "Test262SuperMethodLookup", "Test262SuperMethodReceiver",
+  "Test262SuperMethod",
+  "Test262RegexpFlagInstance", "Test262RegexpFlagCall", "Test262RegexpFlagAccessRun",
+  "Test262RegexpFlagAccessInput", "Test262RegexpFlagAccessRead", "Test262RegexpFlagAccess",
+  "Test262DynamicUnaryDelivery",
+  "Test262DynamicUnaryOperand",
+  "Test262DynamicUnaryRead",
+  "Test262DynamicUnaryScript",
+  "Test262DynamicUnary",
+  "Test262RegexpFlagRealmWorld", "Test262RegexpFlagRealmCapture", "Test262RegexpFlagRealmError",
+  "Test262RegexpFlagRealmRun", "Test262RegexpFlagRealmRead", "Test262RegexpFlagRealm",
+  "Test262SuperErrorsRead", "Test262SuperErrorsRealm", "Test262SuperErrorsKey",
+  "Test262SuperErrorsWrite", "Test262SuperErrorsFreeze", "Test262SuperErrorsUnbound",
+  "Test262SuperErrors",
+  "Test262RegexpTermScan", "Test262RegexpTerm", "Test262RegexpFlagWriteProbe",
+  "Test262RegexpFlagWriteRun", "Test262RegexpFlagWriteRead", "Test262RegexpFlagWrite",
+  "Test262SuperCallsSyntax", "Test262SuperCallsRead", "Test262SuperCallsRun",
+  "Test262SuperCallsEntry", "Test262SuperCallsFailure", "Test262SuperCallsStages",
+  "Test262SuperCallsForward", "Test262SuperCallsForeign", "Test262SuperCalls",
+  "ObjectStringDispatchReturn", "Test262StringMatcherCapture", "Test262StringMatcherDispatch",
+  "Test262StringMatcherRun", "Test262StringMatcherRead", "Test262StringMatcher",
 ];
 const checks = [
+  "Test262StringMatcherAudit", "Test262StringMatcherBoundary", "Test262StringMatcherAbrupt",
+  "Test262StringMatcherSave",
+  "Test262SuperCallsTests",
+  "Test262RegexpFlagWriteAudit", "Test262RegexpFlagWriteBoundary", "Test262RegexpFlagWriteField",
+  "Test262RegexpFlagWriteEcho",
+  "Test262SuperErrorsTests",
+  "Test262RegexpFlagRealmAudit", "Test262RegexpFlagRealmLocal", "Test262RegexpFlagRealmRemote",
+  "Test262RegexpFlagRealmBoundary",
+  "Test262DynamicUnaryTests",
+  "Test262RegexpFlagAccessAudit", "Test262RegexpFlagAccessBoundary", "Test262RegexpFlagAccessCall",
+  "Test262RegexpFlagAccessDirect",
+  "Test262SuperMethodTests",
+  "Test262RegexpFlagDescriptorAudit", "Test262RegexpFlagDescriptorAttrs",
+  "Test262RegexpFlagDescriptorControl", "Test262RegexpFlagDescriptorBoundary",
+  "Test262DynamicMetaTests",
+  "Test262SuperUnboundTests",
+  "Test262RegexpFlagPropertyAudit", "Test262RegexpFlagPropertyBoundary",
+  "Test262RegexpFlagPropertyFunction", "Test262RegexpFlagPropertyHolder",
+  "Test262DynamicThisTests",
+  "Test262RegexpFlagsAudit", "Test262RegexpFlagsBoundary", "Test262RegexpFlagsData",
+  "Test262RegexpFlagsEffects",
+  "Test262DeleteFinalTests",
   "Test262NumeralTests",
   "Test262StringPoisonAudit", "Test262StringPoisonBoundary", "Test262StringPoisonFlags",
   "Test262StringPoisonHook",
@@ -1587,7 +1647,7 @@ const checks = [
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
-  cycleProfile,
+  cycleProfile, metaProfile, "dynamicUnaryRejected",
   ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
   "dynamicOptionOrder", "dynamicInvoke", "dynamicLeaf", "dynamicLeafSloppy", "dynamicDiagnostic", "dynamicDiagnosticSloppy",
@@ -1980,6 +2040,24 @@ const profiles = {
   numeral: { phase: "positive", template: "Numeral" },
   numeralSloppy: { phase: "positive", template: "NumeralSloppy" },
   numeralEval: { phase: "positive", template: "NumeralEval" },
+  deleteFinal: { phase: "positive", template: "DeleteFinal" },
+  deleteFinalStrict: { phase: "positive", template: "DeleteFinalStrict" },
+  regexpFlags: { phase: "positive", template: "RegexpFlags" },
+  asyncDynamicThis: { phase: "positive", template: "AsyncDynamicThis" },
+  regexpFlagProperty: { phase: "positive", template: "RegexpFlagProperty", includes: ["propertyHelper.js"] },
+  superUnbound: { phase: "positive", template: "SuperUnbound" },
+  moduleAsyncDynamicMeta: { phase: "positive", template: "ModuleAsyncDynamicMeta", asyncModule: true },
+  regexpFlagDescriptor: { phase: "positive", template: "RegexpFlagDescriptor" },
+  superMethod: { phase: "positive", template: "SuperMethod" },
+  regexpFlagAccess: { phase: "positive", template: "RegexpFlagAccess" },
+  regexpFlagRealm: { phase: "positive", template: "RegexpFlagRealm", hosts: 1 },
+  superErrors: { phase: "positive", template: "SuperErrors" },
+  superErrorsSloppy: { phase: "positive", template: "SuperErrorsSloppy" },
+  superErrorsStrict: { phase: "positive", template: "SuperErrorsStrict" },
+  regexpFlagWrite: { phase: "positive", template: "RegexpFlagWrite", includes: ["propertyHelper.js"] },
+  superCalls: { phase: "positive", template: "SuperCalls" },
+  superCallsRealm: { phase: "positive", template: "SuperCalls", hosts: 1 },
+  stringMatcher: { phase: "positive", template: "StringMatcher" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2093,6 +2171,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,profile === "numeral" ? [] : [profile === "numeralSloppy" ? "noStrict" : "onlyStrict"],row.path);
     assert.ok(row.features.every(f => f === "numeric-separator-literal"),row.path);
   }
+  if (profile === metaProfile) return validateMeta(row);
   if (profile === cycleProfile) return validateCycle(row);
   if (streamProfiles.includes(profile)) return validateStream(row,profile);
   if (isOnce(profile)) return validateOnce(row,profile);
@@ -2109,15 +2188,15 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "assignmentSilent"].includes(profile)) {
+  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "superErrorsSloppy", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocaleStrict", "compoundMissingStrict", "compoundWrite", "deleteOrdinaryStrict", "assignmentReadonly"].includes(profile)) {
+  if (["objectLocaleStrict", "compoundMissingStrict", "compoundWrite", "deleteOrdinaryStrict", "deleteFinalStrict", "superErrorsStrict", "assignmentReadonly"].includes(profile)) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2898,7 +2977,7 @@ export function engineReview(work, names) {
   const selected = names.length ? new Set(names) : null;
   if (selected) {
     const profiles = new Set([...groups.keys(), ...work.separate.map(c => c.profile), ...work.diagnostics.map(c => c.profile)]);
-    for (const p of selected) assert.ok(profiles.has(p),"unknown profile " + p);
+    for (const p of selected) assert.ok(p === "Controls" || profiles.has(p),"unknown profile " + p);
   }
   function review(profile, run) {
     if (selected && !selected.has(profile)) return;
@@ -2908,6 +2987,14 @@ export function engineReview(work, names) {
       console.error("Engine review failed", profile, error.message);
     }
   }
+  let controls;
+  review("Controls", () => {
+    const assignmentChecks = compareAssignments(work.inventory.harness);
+    const proxyChecks = compareProxies();
+    const moduleChecks = compareModules(work.inventory.harness);
+    controls = { assignmentChecks, proxyChecks, moduleChecks };
+    console.error("Control comparisons", controls);
+  });
   let matched = 0, disagreements = 0, findings = 0;
   for (const [profile,cases] of groups) review(profile,() => {
     const result = compareCases({ cases, inventory: work.inventory },true);
@@ -2926,7 +3013,7 @@ export function engineReview(work, names) {
   });
   console.error("Finished observations",matched,disagreements,findings,"failures",failures.length);
   if (failures.length) throw new AggregateError(failures,"Engine review failed");
-  return { schema:"js-lean.engine-review/1", names, matched, disagreements, findings };
+  return { schema:"js-lean.engine-review/1", names, matched, disagreements, findings, controls };
 }
 
 // A developer can check just a family on a hosted runner before a
@@ -3136,7 +3223,7 @@ export function suggest(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+      const profile = row.path === metaPath ? metaProfile : streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("import-attributes") ? optionScript(row)
@@ -3255,6 +3342,19 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/language/expressions/super/")) {
+      if (!row.flags.length) specialized = "superUnbound/";
+      if (row.flags.join(",") === "noStrict") specialized = "superErrorsSloppy/";
+      if (row.flags.join(",") === "onlyStrict") specialized = "superErrorsStrict/";
+    }
+    if (kind === "positive" && !row.flags.length && row.features.includes("cross-realm") &&
+        row.path.startsWith("test/language/expressions/super/"))
+      specialized = "superCallsRealm/";
+    if (kind === "properties" && !row.flags.length && row.path.startsWith("test/built-ins/RegExp/prototype/"))
+      specialized = "regexpFlagProperty/";
+    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/RegExp/prototype/"))
+      specialized = row.features.includes("cross-realm") ? "regexpFlagRealm/" : "regexpFlags/";
     if (kind === "positive" && row.path.startsWith("test/language/literals/numeric/")) {
       if (!row.flags.length) specialized = "numeral/";
       if (row.flags.join(",") === "noStrict") specialized = "numeralSloppy/";

@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262DynamicUnary
+import Test262DynamicMeta
+import Test262DynamicThis
 import Test262DynamicYieldStar
 import Test262DynamicCycle
 import Test262DynamicUpdate
