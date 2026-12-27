@@ -2378,6 +2378,7 @@ const profiles = {
   asyncForbidden: { phase: "positive", template: "AsyncForbidden" },
   classDefault: { phase: "positive", template: "ClassDefault" },
   stringMatchIterator: { phase: "positive", template: "StringMatchIterator", includes: ["compareArray.js", "compareIterator.js", "regExpUtils.js"] },
+  valueScripts: { phase: "positive", template: "Binary" },
   binary: { phase: "positive", template: "Binary" },
   binaryEffects: { phase: "positive", template: "Binary" },
   operatorSequence: { phase: "positive", template: "OperatorSequence" },
@@ -2625,7 +2626,7 @@ export function route(row, profile) {
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
   if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
-      "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberRadix", "operatorTables", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
+      "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
@@ -3617,13 +3618,12 @@ export function suggest(inventory) {
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === uninitializedDelete || isPropertyScript(row.path)) continue;
-    if (row.phase === "positive" && row.path.startsWith("test/language/statements/class/elements/") &&
+    const trap = row.phase === "positive" && row.path.startsWith("test/language/statements/class/elements/") &&
         row.features.includes("class-fields-public") && !row.features.includes("cross-realm") &&
         [["",""],["","compareArray.js"],["onlyStrict",""]].some(([f,h]) =>
-          row.flags.join() === f && row.includes.join() === h)) {
-      const kind = row.flags.length ? "classFieldTrapStrict" : row.includes.length ? "classFieldTrapLog" : "classFieldTrap";
-      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
-    }
+          row.flags.join() === f && row.includes.join() === h)
+      ? row.flags.length ? "classFieldTrapStrict/" : row.includes.length ? "classFieldTrapLog/" : "classFieldTrap/"
+      : "";
     if (row.phase === "positive" && row.flags.join() === "generated" &&
         row.includes.join() === "propertyHelper.js,compareArray.js" &&
         /^test\/language\/(?:expressions|statements)\/class\//.test(row.path)) {
@@ -4006,10 +4006,13 @@ export function suggest(inventory) {
       if (kind === "positive") specialized = "methodTraits/" + specialized;
       if (kind === "properties") specialized = "methodReadonly/" + specialized;
     }
+    const values = kind === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
+      !specialized && /^(?:test\/language\/(?:types|literals|expressions)|test\/built-ins\/(?:Boolean|String|Number|Math|BigInt|Infinity|NaN|isNaN|isFinite|undefined))\//.test(row.path);
     const offer = primary => {
       const candidate = intrinsicType ? "intrinsicType/" + extra + primary
         : intrinsicVerify ? "intrinsicVerify/" + primary : extra + primary;
-      candidates.push(JSON.stringify([row.path, specialized + surface + candidate, header, body]));
+      const prefix = trap || (values ? "valueScripts/" : "");
+      candidates.push(JSON.stringify([row.path, prefix + specialized + surface + candidate, header, body]));
     };
     let generatorMeta;
     if (kind === "positive" && row.path.startsWith("test/built-ins/Proxy/") &&
@@ -4166,7 +4169,7 @@ export function suggest(inventory) {
       if (/\bclass\b/.test(body)) {
         kind = row.features.includes("cross-realm") ? "classFactoryRealm" : "classes/" + patternModes(row);
       } else if (/\bvar\b/.test(body) && body.includes("{")) kind = "classComputed";
-      else if (!specialized && !descriptors && !generators && !generatorMeta && !intrinsicType && !enumeration) continue;
+      else if (!values && !trap && !specialized && !descriptors && !generators && !generatorMeta && !intrinsicType && !enumeration) continue;
     }
     if (kind === "classComputed" && arrayInitializer(body) && !descriptors && !intrinsicType && !enumeration) continue;
     if (descriptors && ["positive","properties","classComputed","arrayScript","spread"].includes(kind)) {

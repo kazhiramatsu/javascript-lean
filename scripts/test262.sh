@@ -287,7 +287,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.generatorConstructRealms.files >= 1 and .profiles.generatorConstructRealms.variants == 2 * .profiles.generatorConstructRealms.files
   and .profiles.classPrivateOrder.files >= 9 and .profiles.classPrivateOrder.variants == 2 * .profiles.classPrivateOrder.files
   and .profiles.stringCase.files >= 6 and .profiles.stringCase.variants == 2 * .profiles.stringCase.files
-  and .profiles.operatorSequence.files >= 12 and .profiles.operatorSequence.variants == 2 * .profiles.operatorSequence.files
+  and .profiles.operatorSequence.files >= 14 and .profiles.operatorSequence.variants == 2 * .profiles.operatorSequence.files
   and .profiles.stringCaseLegacy.files >= 16 and .profiles.stringCaseLegacy.variants == 2 * .profiles.stringCaseLegacy.files
   and .profiles.classPrivateBase.files >= 2 and .profiles.classPrivateBase.variants == 2 * .profiles.classPrivateBase.files
   and .profiles.generatorAsyncFactory.files >= 8 and .profiles.generatorAsyncFactory.variants == 2 * .profiles.generatorAsyncFactory.files
@@ -341,6 +341,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.radixPoison.files >= 1 and .profiles.radixPoison.variants == 2 * .profiles.radixPoison.files
   and .profiles.stringOwnMethod.files >= 2 and .profiles.stringOwnMethod.variants == 2 * .profiles.stringOwnMethod.files
   and .profiles.asyncYieldTicks.files >= 3 and .profiles.asyncYieldTicks.variants == 2 * .profiles.asyncYieldTicks.files
+  and .profiles.valueScripts.files >= 296 and .profiles.valueScripts.variants == 2 * .profiles.valueScripts.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

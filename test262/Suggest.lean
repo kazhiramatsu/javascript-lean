@@ -3121,7 +3121,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
       symbolCandidate (tag == "symbolShared") body
   else chooseSurface kind header body
 
-private def choose (kind header body : String) : Option String :=
+private def chooseExisting (kind header body : String) : Option String :=
   if kind.startsWith "methodTraits/" || kind.startsWith "methodReadonly/" then do
     let tag :: parts := kind.splitOn "/" | none
     chooseSymbol (String.intercalate "/" parts) header body <|> do
@@ -3144,6 +3144,22 @@ private def choose (kind header body : String) : Option String :=
       guard (WrapperConversion.check p)
       return "wrapperConversion"
   else chooseSymbol kind header body
+
+private def choose (kind header body : String) : Option String := do
+  let tag :: parts := kind.splitOn "/" | none
+  if tag == "valueScripts" then
+    chooseExisting (String.intercalate "/" parts) header body <|> do
+      guard (headerOK header)
+      let .ok ts := BinaryScript.lexAll body | none
+      let p ← BinaryScript.parse false ts
+      guard (BinaryScript.check false p)
+      let q ← BinaryScript.parse true ts
+      guard (BinaryScript.check true q)
+      if body.utf8ByteSize > 5000 then return "operatorSequence"
+      return tag
+  else if ["classFieldTrap", "classFieldTrapLog", "classFieldTrapStrict"].contains tag then
+    primary tag header body <|> chooseExisting (String.intercalate "/" parts) header body
+  else chooseExisting kind header body
 
 def main : IO Unit := do
   let stdin ← IO.getStdin
