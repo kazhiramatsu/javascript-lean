@@ -93,6 +93,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringConcat",
     "StringAbrupt",
     "StringCaseProjection",
     "StringCaseFallback",
@@ -164,6 +165,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassSpecialProperties",
+    "ClassSpecial",
     "ClassFieldValue",
     "ClassPrivateShared",
     "ClassPrivateFields",

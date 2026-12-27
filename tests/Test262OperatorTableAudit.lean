@@ -4,6 +4,8 @@ import Test262OperatorTables
 #print axioms JsProof.Test262.OperatorTable.preserves
 #print axioms JsProof.Test262.OperatorTable.length_after
 #print axioms JsProof.Test262.OperatorTable.setup_iff
+#print axioms JsProof.Test262.OperatorTable.count_exact
+#print axioms JsProof.Test262.OperatorTable.Limit.scalar_exact
 #print axioms JsProof.Test262.OperatorTable.Loop.size
 #print axioms JsProof.Test262.OperatorTable.Loop.counter
 #print axioms JsProof.Test262.OperatorTable.boundLength_iff

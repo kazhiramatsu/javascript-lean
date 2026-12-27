@@ -30,12 +30,19 @@ def expression : Tokens → Option (Ref × Ref × Tokens)
   | t => operation t
 
 def message : Reader Message
-  | ⟨.comma,_⟩ :: ⟨.str text,_⟩ :: t => some (.literal text,t)
-  | ⟨.comma,_⟩ :: t => do
+  | ⟨.comma,_⟩ :: ⟨.str before,_⟩ :: ⟨.plus,_⟩ :: t => do
     let (a,t) ← ref t
     let ⟨.plus,_⟩ :: ⟨.str sep,_⟩ :: ⟨.plus,_⟩ :: t := t | none
     let (b,t) ← ref t
-    return (.pair a sep b,t)
+    let ⟨.plus,_⟩ :: ⟨.str after,_⟩ :: t := t | none
+    return (.pair before a sep b after,t)
+  | ⟨.comma,_⟩ :: ⟨.str text,_⟩ :: t => some (.literal text,t)
+  | ⟨.comma,_⟩ :: t => do
+    let (a,t) ← ref t
+    if let ⟨.rp,_⟩ :: _ := t then return (.numeric a,t)
+    let ⟨.plus,_⟩ :: ⟨.str sep,_⟩ :: ⟨.plus,_⟩ :: t := t | none
+    let (b,t) ← ref t
+    return (.pair [] a sep b [],t)
   | t => some (.omitted,t)
 
 def assertion (ts : Tokens) : Option (Trial × Tokens) := do

@@ -69,6 +69,8 @@ def init : Reader Setup
     let (x,t) ← localName ts
     let t ← take [.eq] t
     if let some t := take [.lb,.rb] t then return (.array x,← endStmt t)
+    if let some t := take [.word "new",.word "Array",.lp,.rp] t then
+      return (.array x,← endStmt t)
     let (n,t) ← value t
     return (.scalar x n,← endStmt t)
   | ts => do
@@ -89,8 +91,11 @@ def initial : Nat → Reader (List Setup)
 def loop (ts : Tokens) : Option (Loop × Tokens) := do
   let (i,t) ← localName (← take [.word "for",.lp,.word "var"] ts)
   let (x,t) ← localName (← take [.eq,.word "0",.semi,.word i,.word "<"] t)
-  let ⟨.increment,false⟩ :: t ← take [.dot,.word "length",.semi,.word i] t | none
-  return (⟨i,x⟩,← take [.rp,.lc] t)
+  let (limit,t) := match take [.dot,.word "length"] t with
+    | some rest => (Limit.length x,rest)
+    | none => (Limit.variable x,t)
+  let ⟨.increment,false⟩ :: t ← take [.semi,.word i] t | none
+  return (⟨i,limit⟩,← take [.rp,.lc] t)
 
 def ref (ts : Tokens) : Option (Ref × Tokens) := do
   let (x,t) ← localName ts

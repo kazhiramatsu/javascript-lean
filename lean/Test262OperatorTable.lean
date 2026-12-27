@@ -106,9 +106,14 @@ theorem setup_iff : setup p s = some u ↔ Initialized p s u := by
     | done => rfl
     | next head _ tail => rw [setup,head]; exact tail
 
+inductive Limit where
+  | length (name : String)
+  | variable (name : String)
+  deriving Lean.ToExpr
+
 structure Loop where
   index : String
-  source : String
+  source : Limit
   deriving Lean.ToExpr
 
 def boundLength (n : Nat) : Option Nat :=
@@ -120,20 +125,58 @@ theorem boundLength_iff : boundLength k = some n ↔ (0 < k ∧ k ≤ 64) ∧ k 
   · next h => exact ⟨fun e => ⟨h,Option.some.inj e⟩,fun p => congrArg some p.2⟩
   · next h => exact ⟨(fun e => by cases e),fun p => False.elim (h p.1)⟩
 
+-- A separately initialized bound may differ from every table length.
+-- Read it on its own merits. Reject fractions instead of truncating.
+def count (n : Number) : Option Nat := do
+  let some (false,u) := n.finiteUnits | none
+  let k := u / 2^1074
+  if n = Number.ofNat k then some k else none
+
+theorem count_exact {x : Number} (ok : count x = some n) : x = Number.ofNat n := by
+  unfold count at ok
+  cases e : x.finiteUnits with
+  | none => rw [e] at ok; cases ok
+  | some p =>
+    obtain ⟨b,u⟩ := p
+    cases b
+    · rw [e] at ok
+      change (if x = Number.ofNat (u / 2^1074) then some (u / 2^1074) else none) = some n at ok
+      split at ok
+      next eq => cases ok; exact eq
+      · cases ok
+    · rw [e] at ok; cases ok
+
+def Limit.read (s : Store) : Limit → Option Nat
+  | .length name => (array s name).map Table.length
+  | .variable name => do
+    let .scalar n ← find name s | none
+    count n
+
+theorem Limit.scalar_exact {name : String} (ok : Limit.read s (.variable name) = some k) :
+    find name s = some (.scalar (.ofNat k)) := by
+  rw [Limit.read] at ok
+  cases e : find name s with
+  | none => rw [e] at ok; cases ok
+  | some b =>
+    rw [e] at ok
+    cases b with
+    | array => cases ok
+    | scalar x =>
+      rw [count_exact (show count x = some k from ok)]
+
 def Loop.bound (loop : Loop) (s : Store) (c : Counters) : Option Nat := do
   guard (fresh s loop.index && (find loop.index c).isNone)
-  let a ← array s loop.source
-  boundLength a.length
+  boundLength (← loop.source.read s)
 
 theorem Loop.size {loop : Loop} (bound : loop.bound s c = some n) : 0 < n ∧ n ≤ 64 := by
   unfold Loop.bound at bound
   cases f : fresh s loop.index && (find loop.index c).isNone <;> rw [f] at bound
   · cases bound
-  cases a : array s loop.source <;> rw [a] at bound
+  cases a : loop.source.read s <;> rw [a] at bound
   · cases bound
   next t =>
     obtain ⟨size,rfl⟩ := boundLength_iff.mp
-      (show boundLength t.length = some n from bound)
+      (show boundLength t = some n from bound)
     exact size
 
 theorem Loop.counter {loop : Loop} (bound : loop.bound s c = some n) (active : i < n) :

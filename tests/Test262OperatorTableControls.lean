@@ -32,7 +32,20 @@ theorem negativeOdd : probe r#"var t=[];t[0]=-5;t[1]=-9;var x=-Infinity;for(var 
 
 theorem nanGuard : probe r#"var t=[];t[0]=NaN;var y=1;for(var i=0;i<t.length;i++){if(t[i]**y!==NaN){throw new Test262Error("NaN !== NaN");}}"# = some false := by kernel_rfl
 
+theorem scalarLimit : probe r#"var a=new Array();a[0]=-0;a[1]=0;var n=2;var b=2;for(var i=0;i<n;i++){assert.sameValue(Math.pow(a[i],b),+0,a[i]);}"# = some true := by kernel_rfl
+
+theorem narrow : probe r#"var a=new Array();a[0]=-0;a[1]=-Infinity;var n=1;var b=3;for(var i=0;i<n;i++){assert.sameValue(Math.pow(a[i],b),-0,"["+a[i]+":"+b+"]");}"# = some true := by kernel_rfl
+
+theorem widen : probe r#"var a=new Array();a[0]=-0;a[1]=-Infinity;var n=2;var b=3;for(var i=0;i<n;i++){assert.sameValue(Math.pow(a[i],b),-0,"["+a[i]+":"+b+"]");}"# = some false := by kernel_rfl
+
+theorem overlapZero : probe r#"var a=new Array();a[0]=-0;a[1]=0;var n=2;var b=3;for(var i=0;i<n;i++){assert.sameValue(Math.pow(a[i],b),+0,a[i]);}"# = some false := by kernel_rfl
+
 end JsProof.Test262.OperatorTable.Controls
+
+#print axioms JsProof.Test262.OperatorTable.Controls.scalarLimit
+#print axioms JsProof.Test262.OperatorTable.Controls.narrow
+#print axioms JsProof.Test262.OperatorTable.Controls.widen
+#print axioms JsProof.Test262.OperatorTable.Controls.overlapZero
 
 #print axioms JsProof.Test262.OperatorTable.Controls.odd
 #print axioms JsProof.Test262.OperatorTable.Controls.product
