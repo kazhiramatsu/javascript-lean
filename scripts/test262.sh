@@ -224,6 +224,10 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.superCalls.files >= 7 and .profiles.superCalls.variants == 2 * .profiles.superCalls.files
   and .profiles.superCallsRealm.files >= 1 and .profiles.superCallsRealm.variants == 2 * .profiles.superCallsRealm.files
   and .profiles.stringMatcher.files >= 3 and .profiles.stringMatcher.variants == 2 * .profiles.stringMatcher.files
+  and .profiles.superKey.files >= 4 and .profiles.superKey.variants == 2 * .profiles.superKey.files
+  and .profiles.stringNonCallable.files >= 1 and .profiles.stringNonCallable.variants == 2 * .profiles.stringNonCallable.files
+  and .profiles.superPoison.files >= 4 and .profiles.superPoison.variants == 2 * .profiles.superPoison.files
+  and .profiles.stringMatchCreation.files >= 2 and .profiles.stringMatchCreation.variants == 2 * .profiles.stringMatchCreation.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -496,7 +500,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 48
+  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 49
+  and ([.diagnostics.proofs[] | select(.profile == "dynamicCoveredRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "stringEdition")] | length) == 12
   and ([.diagnostics.proofs[] | select(.profile == "stringEditionArray")] | length) == 11
@@ -510,6 +515,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+     elif .profile == "dynamicCoveredRejected" then
+       (.path | endswith("/new-covered-expression-is-valid.js")) and .modes == ["sloppy","strict"] and .dependencies == []
      elif .profile == "dynamicUnaryRejected" then
        (.path | endswith("/assignment-expression/unary-expr.js")) and .modes == ["sloppy","strict"] and .dependencies == []
      elif (.profile | startswith("dynamicDiagnostic")) then
@@ -530,7 +537,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4508 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 4542 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

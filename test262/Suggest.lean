@@ -51,6 +51,10 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringMatchCreation
+import Test262SuperPoison
+import Test262StringNonCallable
+import Test262SuperKey
 import Test262StringMatcher
 import Test262SuperCalls
 import Test262RegexpFlagWrite
@@ -2201,7 +2205,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
-      "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
+      "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
       "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
@@ -2273,6 +2277,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "superPoison" then
+        let .ok ts := SuperPoison.lexAll body | none
+        let p ← SuperPoison.parse ts
+        guard p.both
+        return tag
       if tag == "superUnbound" then
         let primary : Option String := do
           let .ok ts := SuperUnbound.lexAll body | none
@@ -2289,7 +2298,17 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← SuperErrors.parse ts
           guard p.both
           return "superErrors"
-        return ← primary <|> method <|> errors <|> do
+        let keyRead : Option String := do
+          let .ok ts := SuperKey.lexAll body | none
+          let p ← SuperKey.parse ts
+          guard p.both
+          return "superKey"
+        let poison : Option String := do
+          let .ok ts := SuperPoison.lexAll body | none
+          let p ← SuperPoison.parse ts
+          guard p.both
+          return "superPoison"
+        return ← primary <|> method <|> errors <|> keyRead <|> poison <|> do
           let .ok ts := SuperCalls.lexAll body | none
           let p ← SuperCalls.parse ts
           if let .otherRealm _ := p then none
@@ -2483,7 +2502,17 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringMatcher.parse ts
           guard (StringMatcher.check p)
           return "stringMatcher"
-        return ← receiver <|> hook <|> flags <|> matcher <|> do
+        let invalid : Option String := do
+          let .ok ts := StringNonCallable.lexAll body | none
+          let p ← StringNonCallable.parse ts
+          guard (StringNonCallable.check p)
+          return "stringNonCallable"
+        let created : Option String := do
+          let .ok ts := StringMatchCreation.lexAll body | none
+          let p ← StringMatchCreation.parse ts
+          guard (StringMatchCreation.check p)
+          return "stringMatchCreation"
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

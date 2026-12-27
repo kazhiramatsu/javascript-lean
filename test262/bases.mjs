@@ -9,6 +9,7 @@ const groups = {
   ReplayEscapes: ["PropertyEscapes"],
   ReplayIdentifiers: ["UnicodeDeclarations", "UnicodeBindings"],
   ReplayDynamic: [
+    "DynamicCoveredRejected",
     "DynamicUnaryRejected",
     "ModuleAsyncDynamicMeta",
     "AsyncDynamicThis",
@@ -55,6 +56,8 @@ const groups = {
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringMatchCreation",
+    "StringNonCallable",
     "StringMatcher",
     "RegexpFlagWrite",
     "RegexpFlagRealm",
@@ -135,6 +138,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "SuperPoison",
+    "SuperKey",
     "SuperCalls",
     "SuperErrorsStrict",
     "SuperErrorsSloppy",
