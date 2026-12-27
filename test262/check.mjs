@@ -1123,8 +1123,26 @@ const modules = [
   "Test262SuperUnbound",
   "Test262DynamicMetaPrimitive", "Test262DynamicMetaReject", "Test262DynamicMetaJobs",
   "Test262DynamicMetaRead", "Test262DynamicMetaModule", "Test262DynamicMeta",
+  "Test262RegexpFlagDescriptorRun", "Test262RegexpFlagDescriptorInput",
+  "Test262RegexpFlagDescriptorRead", "Test262RegexpFlagDescriptor",
+  "Test262SuperMethodSyntax", "Test262SuperMethodRead", "Test262SuperMethodScope",
+  "Test262SuperMethodGet", "Test262SuperMethodLookup", "Test262SuperMethodReceiver",
+  "Test262SuperMethod",
+  "Test262RegexpFlagInstance", "Test262RegexpFlagCall", "Test262RegexpFlagAccessRun",
+  "Test262RegexpFlagAccessInput", "Test262RegexpFlagAccessRead", "Test262RegexpFlagAccess",
+  "Test262DynamicUnaryDelivery",
+  "Test262DynamicUnaryOperand",
+  "Test262DynamicUnaryRead",
+  "Test262DynamicUnaryScript",
+  "Test262DynamicUnary",
 ];
 const checks = [
+  "Test262DynamicUnaryTests",
+  "Test262RegexpFlagAccessAudit", "Test262RegexpFlagAccessBoundary", "Test262RegexpFlagAccessCall",
+  "Test262RegexpFlagAccessDirect",
+  "Test262SuperMethodTests",
+  "Test262RegexpFlagDescriptorAudit", "Test262RegexpFlagDescriptorAttrs",
+  "Test262RegexpFlagDescriptorControl", "Test262RegexpFlagDescriptorBoundary",
   "Test262DynamicMetaTests",
   "Test262SuperUnboundTests",
   "Test262RegexpFlagPropertyAudit", "Test262RegexpFlagPropertyBoundary",
@@ -1609,7 +1627,7 @@ const checks = [
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
-  cycleProfile, metaProfile,
+  cycleProfile, metaProfile, "dynamicUnaryRejected",
   ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
   "dynamicOptionOrder", "dynamicInvoke", "dynamicLeaf", "dynamicLeafSloppy", "dynamicDiagnostic", "dynamicDiagnosticSloppy",
@@ -2009,6 +2027,9 @@ const profiles = {
   regexpFlagProperty: { phase: "positive", template: "RegexpFlagProperty", includes: ["propertyHelper.js"] },
   superUnbound: { phase: "positive", template: "SuperUnbound" },
   moduleAsyncDynamicMeta: { phase: "positive", template: "ModuleAsyncDynamicMeta", asyncModule: true },
+  regexpFlagDescriptor: { phase: "positive", template: "RegexpFlagDescriptor" },
+  superMethod: { phase: "positive", template: "SuperMethod" },
+  regexpFlagAccess: { phase: "positive", template: "RegexpFlagAccess" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2147,7 +2168,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "regexpFlags", "regexpFlagProperty", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "regexpFlags", "regexpFlagProperty", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3289,7 +3310,7 @@ export function suggest(inventory) {
       specialized = "superUnbound/";
     if (kind === "properties" && !row.flags.length && row.path.startsWith("test/built-ins/RegExp/prototype/"))
       specialized = "regexpFlagProperty/";
-    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/RegExp/prototype/flags/"))
+    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/RegExp/prototype/"))
       specialized = "regexpFlags/";
     if (kind === "positive" && row.path.startsWith("test/language/literals/numeric/")) {
       if (!row.flags.length) specialized = "numeral/";

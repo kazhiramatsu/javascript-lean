@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262RegexpFlagAccess
+import Test262SuperMethod
+import Test262RegexpFlagDescriptor
 import Test262DynamicMeta
 import Test262SuperUnbound
 import Test262RegexpFlagProperty
@@ -2265,20 +2268,37 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
       if tag == "superUnbound" then
-        let .ok ts := SuperUnbound.lexAll body | none
-        let p ← SuperUnbound.parse ts
-        guard p.check
-        return tag
+        let primary : Option String := do
+          let .ok ts := SuperUnbound.lexAll body | none
+          let p ← SuperUnbound.parse ts
+          guard p.check
+          return tag
+        return ← primary <|> do
+          let .ok ts := SuperMethod.lexAll body | none
+          let p ← SuperMethod.parse ts
+          guard p.both
+          return "superMethod"
       if tag == "regexpFlagProperty" then
         let .ok ts := RegexpFlagProperty.lexAll body | none
         let p ← RegexpFlagProperty.parse ts
         guard (RegexpFlagProperty.check p)
         return tag
       if tag == "regexpFlags" then
-        let .ok ts := RegexpFlags.lexAll body | none
-        let p ← RegexpFlags.parse ts
-        guard (RegexpFlags.check p)
-        return tag
+        let primary : Option String := do
+          let .ok ts := RegexpFlags.lexAll body | none
+          let p ← RegexpFlags.parse ts
+          guard (RegexpFlags.check p)
+          return tag
+        let descriptor : Option String := do
+          let .ok ts := RegexpFlagDescriptor.lexAll body | none
+          let p ← RegexpFlagDescriptor.parse ts
+          guard (RegexpFlagDescriptor.check p)
+          return "regexpFlagDescriptor"
+        return ← primary <|> descriptor <|> do
+          let .ok ts := RegexpFlagAccess.lexAll body | none
+          let p ← RegexpFlagAccess.parse ts
+          guard (RegexpFlagAccess.check p)
+          return "regexpFlagAccess"
       if tag == "numeral" || tag == "numeralSloppy" || tag == "numeralEval" then
         let .ok ts := Numeral.lexAll body | none
         if tag == "numeralEval" then

@@ -280,6 +280,11 @@
     "sha256": "6a72aa469045685b7ebf49a27f1b260f7eaff95a6ab6a1b02799acdb7de4a2f1"
   },
   {
+    "path": "test/language/expressions/dynamic-import/assignment-expression/unary-expr.js",
+    "profile": "dynamicUnaryRejected",
+    "sha256": "48c178f53f697d173631217a0fd5fe1c6cd67f1b52bb3a68d12b3466f22dc72c"
+  },
+  {
     "path": "test/language/expressions/dynamic-import/syntax/valid/nested-block-empty-str-is-valid-assign-expr.js",
     "profile": "dynamicDiagnostic",
     "sha256": "f0761897cf2cefbec2d772b112efa71ec94858b7f442ddb3f0b74a37b5ae0f44"

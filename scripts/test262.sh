@@ -22,7 +22,7 @@ if [[ ${1:-} == --preview ]]; then
   test -s "$TEST262_OUT/proposal/docs/test262/coverage.md"
   test -s "$TEST262_OUT/proposal/docs/benchmarks/areas.json"
 fi
-jq -e '
+jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
@@ -213,6 +213,9 @@ jq -e '
   and .profiles.regexpFlagProperty.files >= 22 and .profiles.regexpFlagProperty.variants == 2 * .profiles.regexpFlagProperty.files
   and .profiles.superUnbound.files >= 4 and .profiles.superUnbound.variants == 2 * .profiles.superUnbound.files
   and .profiles.moduleAsyncDynamicMeta.files >= 1 and .profiles.moduleAsyncDynamicMeta.variants == .profiles.moduleAsyncDynamicMeta.files
+  and .profiles.regexpFlagDescriptor.files >= 11 and .profiles.regexpFlagDescriptor.variants == 2 * .profiles.regexpFlagDescriptor.files
+  and .profiles.superMethod.files >= 17 and .profiles.superMethod.variants == 2 * .profiles.superMethod.files
+  and .profiles.regexpFlagAccess.files >= 30 and .profiles.regexpFlagAccess.variants == 2 * .profiles.regexpFlagAccess.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -480,10 +483,13 @@ jq -e '
   and .globals == (.realmNames | length) and .globals == 125
   and .timing.batches == ([.timingsMs | keys[] | select(test("^[0-9]+/batch-[0-9]+$"))] | length)
   and .timing.sum == (.replayMs + .differences.replayMs + .kernelOnly.replayMs + .diagnostics.replayMs)
-  and .summary.findings == {"files":56,"variants":107}
+  and (.summary.findings.files == ($findings[0] | length))
+  and (.summary.findings.variants == ([.diagnostics.proofs[].modes | length] | add))
+  and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 47
+  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 48
+  and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "stringEdition")] | length) == 12
   and ([.diagnostics.proofs[] | select(.profile == "stringEditionArray")] | length) == 11
   and ([.diagnostics.proofs[] | select(.profile == "promiseTailRejected")] | length) == 1
@@ -496,6 +502,8 @@ jq -e '
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+     elif .profile == "dynamicUnaryRejected" then
+       (.path | endswith("/assignment-expression/unary-expr.js")) and .modes == ["sloppy","strict"] and .dependencies == []
      elif (.profile | startswith("dynamicDiagnostic")) then
       (.modes == (if .profile == "dynamicDiagnosticSloppy" then ["sloppy"] else ["sloppy","strict"] end))
       and (.dependencies | type) == "array"
@@ -514,7 +522,7 @@ jq -e '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4398 and .proxyChecks == 69
+  and .assignmentChecks == 4454 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

@@ -4,17 +4,19 @@ import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
 import { types } from "node:util";
 import vm from "node:vm";
+import { unaryPath, unaryProfile, validateUnary, unaryRefusal } from "./import-unary.mjs";
 
 export const fixture = "./empty_FIXTURE.js";
 const converted = "[object Promise]";
 const leaf = ["dynamicLeaf", "dynamicLeafSloppy", "dynamicInvoke"];
 const invokeRoot = "test/language/expressions/dynamic-import/syntax/valid/callexpression-";
 const invokes = new Map([[invokeRoot + "arguments.js", 4], [invokeRoot + "templateliteral.js", 3]]);
-const refusal = ["dynamicDiagnostic", "dynamicDiagnosticSloppy"];
+const refusal = [unaryProfile, "dynamicDiagnostic", "dynamicDiagnosticSloppy"];
 export const activeImport = profile => leaf.includes(profile);
 export const importRefusal = profile => refusal.includes(profile);
 
 export function refusalKind(path) {
+  if (path === unaryPath) return "unary";
   if (path.endsWith("-nested-imports.js")) return "nested";
   assert.ok(path.endsWith("-empty-str-is-valid-assign-expr.js"), path);
   return "empty";
@@ -27,6 +29,8 @@ export function activeProfile(row) {
 
 export function validateActive(row, profile) {
   assert.ok(activeImport(profile) || importRefusal(profile), row.path);
+  assert.equal(profile === unaryProfile, row.path === unaryPath, row.path);
+  if (profile === unaryProfile) return validateUnary(row);
   const oneMode = profile.endsWith("Sloppy");
   assert.deepEqual([row.phase, row.type], ["positive", null], row.path);
   const invoked = profile === "dynamicInvoke";
@@ -50,7 +54,7 @@ export function activeTests(cases, diagnostics) {
     assert.equal(importRefusal(profile), diagnostics, row.path);
     const kind = diagnostics ? refusalKind(row.path) : profile === "dynamicInvoke" ? "invoke" : "leaf";
     const scope = row.path.split("/").at(-1).startsWith("nested-with-expression-");
-    assert.deepEqual(dependencies.map(d => d.specifier), kind === "empty" ? [] : [fixture], row.path);
+    assert.deepEqual(dependencies.map(d => d.specifier), kind === "empty" || kind === "unary" ? [] : [fixture], row.path);
     for (const mode of row.modes) {
       tests.push({ active: kind, scope, mode, source, dependencies, path: row.path, harness: row.harness });
     }
@@ -62,6 +66,7 @@ export function activeTests(cases, diagnostics) {
 // In the refusal lane no observer ever handles a rejected import promise.
 export async function checkActive(ctx, test) {
   const { active: kind, path, scope, mode, dependencies } = test;
+  if (kind === "unary") return unaryRefusal(ctx, test);
   if (kind === "invoke") return checkInvoked(ctx, test);
   const rejected = kind !== "leaf";
   const expected = kind === "empty" ? [""] : kind === "nested" ? [fixture, converted, converted] : [fixture];
