@@ -51,6 +51,11 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AsyncYieldTicks
+import Test262StringOwnMethod
+import Test262RadixPoisonRead
+import Test262StringBorrowed
+import Test262ClassFieldTrap
 import Test262AsyncYieldIdentifier
 import Test262StringCharLoop
 import Test262RadixAlphabetRead
@@ -586,6 +591,14 @@ private def asyncYieldIdentifierCandidate (asyn : Bool) (body : String) : Bool :
   | .ok ts =>
     match AsyncYieldIdentifier.parse ts with
     | some p => AsyncYieldIdentifier.check asyn p
+    | none => false
+
+private def asyncYieldTicksCandidate (body : String) : Bool :=
+  match AsyncYieldTicks.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncYieldTicks.parse ts with
+    | some p => AsyncYieldTicks.check p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2116,6 +2129,10 @@ private def primary (kind header body : String) : Option String :=
     else if objectBoxCandidate body then some kind
     else if objectLineageCandidate body then some "objectLineage"
     else candidate "positive" header body
+  | ["asyncYieldTicks"] => do
+    guard (headerOK header)
+    guard (asyncYieldTicksCandidate body)
+    return kind
   | ["yieldIdentifierSloppy"] | ["asyncYieldIdentifierSloppy"] => do
     guard (headerOK header)
     guard (asyncYieldIdentifierCandidate (kind == "asyncYieldIdentifierSloppy") body)
@@ -2126,12 +2143,26 @@ private def primary (kind header body : String) : Option String :=
     return kind
   | ["numberRadix"] => do
     guard (headerOK header)
+    if let .ok ts := BoxedMethod.lexAll body then
+      if let some p := BoxedMethod.parse ts then
+        if BoxedMethod.check p then return "boxedMethod"
     let .ok ts := NumberRadix.lexAll body | none
+    if let some p := NumberRadix.Poison.parse ts then
+      guard (NumberRadix.Poison.check p)
+      return "radixPoison"
     if let some p := NumberRadix.Alphabet.parse ts then
       guard (NumberRadix.Alphabet.check p)
       return "radixAlphabet"
     let p ← NumberRadix.parse ts
     guard (NumberRadix.check p)
+    return kind
+  | ["classFieldTrap"] | ["classFieldTrapLog"] | ["classFieldTrapStrict"] => do
+    guard (headerOK header)
+    let .ok ts := ClassFieldTrap.lexAll body | none
+    let p ← ClassFieldTrap.parse ts
+    let mode := if kind == "classFieldTrapLog" then ClassFieldTrap.Mode.log
+      else if kind == "classFieldTrapStrict" then .frozen else .trap
+    guard (p.accept mode)
     return kind
   | ["classFieldKeysLog"] => do
     guard (headerOK header)
@@ -2923,6 +2954,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCharLoop.parse ts
           guard (StringCharLoop.check p)
           return "stringCharLoop"
+        let loanLiteral : Option String := do
+          let .ok ts := StringBorrowed.lexAll body | none
+          let p ← StringBorrowed.parse ts
+          guard (StringBorrowed.check p)
+          return "stringBorrowed"
+        let ownForward : Option String := do
+          let .ok ts := StringOwnMethod.lexAll body | none
+          let p ← StringOwnMethod.parse ts
+          guard (StringOwnMethod.check p)
+          return "stringOwnMethod"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -2938,7 +2979,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

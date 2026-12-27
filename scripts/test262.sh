@@ -175,7 +175,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.objectLocale.files >= 7 and .profiles.objectLocale.variants == 2 * .profiles.objectLocale.files
   and .profiles.objectLocaleHelper.files >= 1 and .profiles.objectLocaleHelper.variants == 2 * .profiles.objectLocaleHelper.files
   and .profiles.objectLocaleStrict.files >= 2 and .profiles.objectLocaleStrict.variants == .profiles.objectLocaleStrict.files
-  and .profiles.boxedMethod.files >= 21 and .profiles.boxedMethod.variants == 2 * .profiles.boxedMethod.files
+  and .profiles.boxedMethod.files >= 26 and .profiles.boxedMethod.variants == 2 * .profiles.boxedMethod.files
   and .profiles.objectTag.files >= 37 and .profiles.objectTag.variants == 2 * .profiles.objectTag.files
   and .profiles.stringMethodRealm.files >= 2 and .profiles.stringMethodRealm.variants == 2 * .profiles.stringMethodRealm.files
   and .profiles.stringMethod.files >= 6 and .profiles.stringMethod.variants == 2 * .profiles.stringMethod.files
@@ -326,12 +326,21 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.classFieldKeysLog.files >= 4 and .profiles.classFieldKeysLog.variants == 2 * .profiles.classFieldKeysLog.files
   and .profiles.asyncYieldFlow.files >= 7 and .profiles.asyncYieldFlow.variants == 2 * .profiles.asyncYieldFlow.files
   and .profiles.asyncYieldFlowConstructor.files >= 2 and .profiles.asyncYieldFlowConstructor.variants == 2 * .profiles.asyncYieldFlowConstructor.files
+  and ([.proofs[] | select(.path | startswith("test/built-ins/Number/prototype/toString/"))] |
+    length == 90 and ([.[].modes | length] | add) == 180)
   and .profiles.numberRadix.files >= 79 and .profiles.numberRadix.variants == 2 * .profiles.numberRadix.files
   and .profiles.stringIndexLoop.files >= 6 and .profiles.stringIndexLoop.variants == 2 * .profiles.stringIndexLoop.files
   and .profiles.radixAlphabet.files >= 1 and .profiles.radixAlphabet.variants == 2 * .profiles.radixAlphabet.files
   and .profiles.stringCharLoop.files >= 3 and .profiles.stringCharLoop.variants == 2 * .profiles.stringCharLoop.files
   and .profiles.yieldIdentifierSloppy.files >= 8 and .profiles.yieldIdentifierSloppy.variants == .profiles.yieldIdentifierSloppy.files
   and .profiles.asyncYieldIdentifierSloppy.files >= 8 and .profiles.asyncYieldIdentifierSloppy.variants == .profiles.asyncYieldIdentifierSloppy.files
+  and .profiles.classFieldTrap.files >= 1 and .profiles.classFieldTrap.variants == 2 * .profiles.classFieldTrap.files
+  and .profiles.classFieldTrapLog.files >= 1 and .profiles.classFieldTrapLog.variants == 2 * .profiles.classFieldTrapLog.files
+  and .profiles.classFieldTrapStrict.files >= 1 and .profiles.classFieldTrapStrict.variants == .profiles.classFieldTrapStrict.files
+  and .profiles.stringBorrowed.files >= 3 and .profiles.stringBorrowed.variants == 2 * .profiles.stringBorrowed.files
+  and .profiles.radixPoison.files >= 1 and .profiles.radixPoison.variants == 2 * .profiles.radixPoison.files
+  and .profiles.stringOwnMethod.files >= 2 and .profiles.stringOwnMethod.variants == 2 * .profiles.stringOwnMethod.files
+  and .profiles.asyncYieldTicks.files >= 3 and .profiles.asyncYieldTicks.variants == 2 * .profiles.asyncYieldTicks.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -452,7 +461,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncBinding.files >= 1368 and .profiles.asyncBindingCompare.files >= 24
   and .profiles.asyncBindingProperties.files >= 72
   and .profiles.asyncForBinding.files >= 504 and .profiles.asyncForBindingProperties.files >= 36
-  and ([.profiles | to_entries[] | select(.key | startswith("async")) | .value.variants] | add) == .asyncObservations
+  and .summary.asyncVariants.scripts == .asyncObservations
   and .profiles.arrayScript.files >= 64 and .profiles.isArrayScript.files >= 26
   and .profiles.arrayLiteral.files >= 10 and .profiles.arraySearch.files >= 212
   and .profiles.searchEffects.files >= 149
@@ -597,7 +606,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.moduleAsyncTree.files >= 6 and .profiles.moduleAsyncTree.variants == .profiles.moduleAsyncTree.files
   and .profiles.moduleAsyncLoop.files >= 1 and .profiles.moduleAsyncLoop.variants == .profiles.moduleAsyncLoop.files
   and .profiles.moduleAsync.files >= 13 and .profiles.moduleAsync.variants == .profiles.moduleAsync.files
-  and ([.profiles | to_entries[] | select(.key | startswith("moduleAsync")) | .value.files] | add) == .asyncModuleObservations
+  and .summary.asyncVariants.modules == .asyncModuleObservations
   and .profiles.moduleAwait.files >= 204 and .profiles.moduleAwait.variants >= 204
   and all(.proofs[]; if .profile == "moduleLocal" or (.profile | startswith("moduleAsync")) or .profile == "moduleAwait" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" then .modes == ["module"] else true end)
   and .profiles.moduleErrors.files == 205 and .moduleObservations == .summary.modes.module.proved
@@ -657,7 +666,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5356 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5468 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

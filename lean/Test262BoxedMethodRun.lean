@@ -88,7 +88,7 @@ def Loan.argsOf (q : Loan) := q.args.map Objects.Value.primitive
 def Loan.check (q : Loan) :=
   let x := q.transfer
   (x.valid && decide (q.expected = .typeError)) &&
-    decide (invoke x.method (x.receiver.heap .posZero).extra.slots (.object freshId) q.argsOf = .typeError)
+    (unbox x.method.family (x.receiver.heap .posZero).extra.slots (.object freshId)).isNone
 
 def Committed (x : Transfer) (now : Number) : Prop :=
   match x.mode with
@@ -120,16 +120,25 @@ structure Rejected (x : Transfer) (args : List Objects.Value) (handler : Handler
   frame : (x.after now).extra = (x.receiver.heap now).extra ∧
     ∀ i, i ≠ freshId → (x.after now).node i = (x.before now).node i
   wrong : ∀ d, ¬ThisValue x.method.family (x.after now).extra.slots (.object freshId) d
-  observed : Recognized handler expected (invoke x.method (x.after now).extra.slots (.object freshId) args)
+  observed : ∀ format, Recognized handler expected
+    (x.method.call (x.after now).extra.slots (.object freshId) args format)
 
 theorem rejected {q : Loan} (ok : q.check = true) (now : Number) :
     Rejected q.transfer q.argsOf q.handler q.expected now := by
   dsimp only [Loan.check] at ok
-  rw [Bool.and_eq_true,Bool.and_eq_true,decide_eq_true_eq,decide_eq_true_eq] at ok
+  rw [Bool.and_eq_true,Bool.and_eq_true,decide_eq_true_eq,Option.isNone_iff_eq_none] at ok
   obtain ⟨a,b,c⟩ := live q.transfer now
-  have throws := (unchanged q.transfer now q.transfer.method q.argsOf).trans ok.2
-  refine ⟨a,b,c,committed ok.1.1 now,installed _ _,transfer_frame _ _,rejected_iff.mp throws,?_⟩
-  rw [ok.1.2,throws]
+  have missing : unbox q.transfer.method.family (q.transfer.after now).extra.slots
+      (.object freshId) = none := by
+    rw [(transfer_frame q.transfer now).1,clock_free q.transfer.receiver now .posZero]
+    exact ok.2
+  refine ⟨a,b,c,committed ok.1.1 now,installed _ _,transfer_frame _ _,?_,?_⟩
+  · intro d yes
+    have conflict := unbox_iff.mpr yes
+    rw [missing] at conflict
+    cases conflict
+  intro format
+  rw [ok.1.2,Borrowed.rejected missing]
   cases q.handler
   · exact .throws
   · exact .caught type_error_instance

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassFieldTrap
 import Test262ClassPrivateClosed
 import Test262ClassFieldKeys
 import Test262ClassSpecial
@@ -268,4 +269,22 @@ elab "classPrivateClosedStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassPrivateClosed.lexAll body | throwError "unsupported classPrivateClosedStrict token"
   let some p := ClassPrivateClosed.parse ts | throwError "unsupported classPrivateClosedStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "classFieldTrapSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassFieldTrap.lexAll body | throwError "unsupported classFieldTrap token"
+  let some p := ClassFieldTrap.parse ts | throwError "unsupported classFieldTrap script"
+  return Lean.toExpr (ts,p)
+
+elab "classFieldTrapLogSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassFieldTrap.lexAll body | throwError "unsupported classFieldTrapLog token"
+  let some p := ClassFieldTrap.parse ts | throwError "unsupported classFieldTrapLog script"
+  return Lean.toExpr (ts,p)
+
+elab "classFieldTrapStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassFieldTrap.lexAll body | throwError "unsupported classFieldTrapStrict token"
+  let some p := ClassFieldTrap.parse ts | throwError "unsupported classFieldTrapStrict script"
   return Lean.toExpr (ts,p)
