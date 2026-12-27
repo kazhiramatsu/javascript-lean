@@ -35,6 +35,7 @@ inductive Operator where
 
 inductive FieldValue where
   | constant (v : V)
+  | emptyObject
   | method (c : Closure)
   | variableRef (name : String)
   deriving Repr, Lean.ToExpr
@@ -48,6 +49,8 @@ inductive Expr where
   | closure (body : Closure)
   | object (fields : Fields)
   | call (name : String)
+  | immediate (trace : String × Text) (field : Key) (c : Closure)
+  | immediateThrow (trace : String × Text) (result : Delivery)
   | group (term : Expr)
   | unary (op : Unary) (term : Expr)
   | binary (op : Operator) (left right : Expr)
@@ -56,11 +59,13 @@ inductive Expr where
   deriving Repr, Lean.ToExpr
 
 inductive Statement where
+  | hoisted (x : String) (c : Closure)
   | declare (x : String) (init : Option Expr)
   | evaluate (expr : Expr)
   | rejectIf (condition message : Expr)
   | same (positive : Bool) (a b : Expr)
   | check (expr : Expr)
+  | raisesUser (ctor : String) (expr : Expr)
   | raises (kind : Fault) (expr : Expr)
   | tolerated (kind : Fault) (expr alternate : Expr) (binder : String)
   | caught (kind : Fault) (expr message alternate : Expr) (binder : String)
@@ -69,7 +74,7 @@ inductive Statement where
 abbrev Program := List Statement
 
 def Statement.assertion : Statement → Bool
-  | .declare .. | .evaluate .. => false
+  | .hoisted .. | .declare .. | .evaluate .. => false
   | _ => true
 
 def Operator.power : Operator → Nat

@@ -18,12 +18,17 @@ inductive Delivery where
   | value (v : V)
   | emptyObject
   | freshSymbol
+  | boxed (v : V)
+  | construct (name : String)
+  | harnessError
+  | emptyBody
   | receiver
   deriving Repr, Lean.ToExpr
 
 structure Closure where
   throws : Bool
   result : Delivery
+  update : Option (String × Text) := none
   deriving Repr, Lean.ToExpr
 
 structure Call where

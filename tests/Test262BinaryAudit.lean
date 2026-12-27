@@ -43,6 +43,16 @@ import Test262BinaryFrame
 #print axioms JsProof.Test262.BinaryScript.property_order
 #print axioms JsProof.Test262.BinaryScript.stops_before_right
 #print axioms JsProof.Test262.BinaryScript.stops_before_conversion
+#print axioms JsProof.Test262.BinaryScript.writes
+#print axioms JsProof.Test262.BinaryScript.reads_back
+#print axioms JsProof.Test262.BinaryScript.constructor_call
+#print axioms JsProof.Test262.BinaryScript.trace_throw
+#print axioms JsProof.Test262.BinaryScript.skipped_poison
+#print axioms JsProof.Test262.BinaryScript.before_throw
+#print axioms JsProof.Test262.BinaryScript.before_object
+#print axioms JsProof.Test262.BinaryScript.expectUser_iff
+#print axioms JsProof.Test262.BinaryScript.thrown_iff
+#print axioms JsProof.Test262.BinaryScript.ExpectedUser.constructor_read
 #print axioms JsProof.Test262.BinaryScript.textLess_iff
 #print axioms JsProof.Test262.BinaryScript.mixed_left
 #print axioms JsProof.Test262.BinaryScript.mixed_right

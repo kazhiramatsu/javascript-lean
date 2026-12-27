@@ -55,6 +55,8 @@ export function compareAssignments(harness) {
     ["Test262BinaryBigControls", 12],
     ["Test262BinaryComparisonControls", 11],
     ["Test262BinaryEffectsControls", 11],
+    ["Test262BinaryTraceControls", 8],
+    ["Test262BinaryConstructorsControls", 8],
     ["Test262BinaryCoercionControls", 12],
     ["Test262BinaryObjectControls", 12],
     ["Test262NumeralTests", 15],

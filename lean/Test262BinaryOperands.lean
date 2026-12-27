@@ -96,6 +96,8 @@ def call (recur : Nat → Reader Expr) (ctor : Bool) (name : Builtin) : Reader E
 
 def atom (strict : Bool) (recur : Nat → Reader Expr) : Reader Expr
   | ⟨.lp,_⟩ :: t => do
+    if let ⟨.word "function",_⟩ :: _ := t then
+      if let some out := immediate strict t then return out
     let (expr,t) ← recur 1 t
     let ⟨.rp,_⟩ :: rest := t | none
     return (.group expr,rest)

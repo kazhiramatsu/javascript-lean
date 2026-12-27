@@ -1,4 +1,4 @@
-import Test262BinaryRealm
+import Test262BinaryBody
 
 /-!
 An ordinary conversion follows the same heap as the source expression.
@@ -13,21 +13,6 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-
-abbrev Run := Option (Objects.Outcome State V)
-
-def record (h : World) (id : ObjectId) (receiver : V) (args : List V) : World :=
-  {h with extra := {h.extra with calls := ⟨id,receiver,args⟩ :: h.extra.calls}}
-
-def deliver (h : World) (receiver : V) : Delivery → V × World
-  | .value v => (v,h)
-  | .emptyObject => makeObject h []
-  | .freshSymbol => freshSymbol h
-  | .receiver => (receiver,h)
-
-def Closure.run (c : Closure) (receiver : V) (h : World) : Objects.Outcome State V :=
-  let (v,t) := deliver h receiver c.result
-  (if c.throws then .throwValue v else .normal v,t)
 
 def ordinaryTag (h : World) (i : ObjectId) : Run := do
   let receiver ← h.node i
@@ -46,7 +31,7 @@ def builtinCall (h : World) (id : ObjectId) (receiver : V) (args : List V) : Run
 def execute (h : World) (id : ObjectId) (receiver : V) (args : List V) : Run :=
   let t := record h id receiver args
   match findBody h id with
-  | some c => some (c.run receiver t)
+  | some c => c.run receiver t
   | none => builtinCall t id receiver args
 
 def conversion : Conversion.Operations State where
@@ -61,16 +46,16 @@ def arithmetic : Objects.Compound.Arithmetic State :=
    compute := Compound.compute}
 
 theorem executes (body : findBody h i = some c) (receiver : V) (args : List V) :
-    execute h i receiver args = some (c.run receiver (record h i receiver args)) := by
+    execute h i receiver args = c.run receiver (record h i receiver args) := by
   rw [execute]
   dsimp only
   rw [body]
 
-theorem user_throw (body : findBody h i = some ⟨true,.value v⟩) :
+theorem user_throw (body : findBody h i = some ⟨true,.value v,none⟩) :
     execute h i r args = some (.throwValue v,record h i r args) :=
   executes body r args
 
-theorem user_identity (body : findBody h i = some ⟨false,.receiver⟩) :
+theorem user_identity (body : findBody h i = some ⟨false,.receiver,none⟩) :
     execute h i r args = some (.normal r,record h i r args) :=
   executes body r args
 
@@ -79,7 +64,7 @@ theorem valueOf_self (h : World) (i : ObjectId) :
       some (.normal (.object i),h) := rfl
 
 theorem fresh_result (h : World) (self : V) :
-    (Closure.run ⟨false,.emptyObject⟩ self h).1 = .normal (.object h.nodes.length) := rfl
+    (Closure.run ⟨false,.emptyObject,none⟩ self h).map Prod.fst = some (.normal (.object h.nodes.length)) := rfl
 
 theorem opaque_wrapper {h : World} {id : ObjectId} {receiver : V} {out : Outcome State V}
     (notSelf : (id == ObjectBox.Brand.ordinary.method) = false)
