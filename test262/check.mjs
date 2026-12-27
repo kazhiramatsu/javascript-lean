@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
-import { uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
+import { observeUninitializedThis, uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
 import { classSetCase, validateClassSets, observeClassSets } from "./class-sets.mjs";
 import { changedProperty, isPropertyScript, propertyReplay, validateProperty,
   observePropertyDifference, propertyFiles } from "./property-proof.mjs";
@@ -2884,6 +2884,24 @@ function compareCases(work, diagnose = false) {
 // keep running after an error so a single stopped assertion cannot hide
 // the other disagreements until the next kernel replay.
 export function engineReview(work, names) {
+  if (names.length === 1 && names[0] === "SuperOperand") {
+    const results = {};
+    for (const kind of ["getvalue","putvalue","putvalue-compound-assign","putvalue-increment"]) {
+      const row = work.inventory.files.get("test/language/expressions/super/prop-expr-uninitialized-this-" + kind + ".js");
+      assert.deepEqual([row.phase,row.type,row.flags,row.features,row.includes,row.modes],
+        ["positive",null,[],[],[],["sloppy","strict"]]);
+      const source = work.inventory.read(row);
+      try {
+        observe({row,source},work.inventory.harness);
+        results[kind] = "as expected";
+      } catch (error) {
+        observeUninitializedThis(row,source,() => realm(row,work.inventory.harness),"base constructor");
+        results[kind] = "constructor before ReferenceError";
+      }
+      console.log(kind,results[kind]);
+    }
+    return { schema:"js-lean.observation-study/1",results };
+  }
   const failures = [], groups = Map.groupBy(work.cases,c => c.profile);
   const selected = names.length ? new Set(names) : null;
   if (selected) {
