@@ -24,7 +24,7 @@ import { asyncAndCompare, compareAndSequence, observeAsync } from "./jobs.mjs";
 import { compareProxies } from "../tests/proxy-controls.mjs";
 import { compareObjects } from "../tests/compare-objects.mjs";
 import { axiomList, check, checkScheduled } from "../tests/lean.mjs";
-import { schedule, slots } from "../tests/lean-schedule.mjs";
+import { slots } from "../tests/lean-schedule.mjs";
 
 const graphInputs = JSON.parse(readFileSync(new URL("module-inputs.json", import.meta.url)));
 const modules = [
@@ -2346,7 +2346,8 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
   const assigned = assignment(work.schedule, worker);
   const progress = meter(assigned, onProgress);
   const share = buildFor(work.schedule, work.environment, worker);
-  const config = { modules: share.modules, checks: share.checks, onReady: progress.preparing, measure: true };
+  const config = { modules: share.modules, checks: share.checks, onReady: progress.preparing, measure: true,
+    collectFailures: process.env.TEST262_REVIEW === "1" };
   const result = await checkScheduled(config, jobs, async tools => {
     const harnessProofs = needsConversions(assigned)
       ? proveConversions({ ...tools, harness: work.inventory.harness }) : undefined;
@@ -2354,7 +2355,7 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
     // Prepare all used imports before launching independent batches.
     for (const task of assigned) prelude(templateFor(task.profile));
     if (assigned.length) progress.stage("Replaying " + assigned[0].profile);
-    const batches = await schedule(assigned, jobs, async task => {
+    const batches = await tools.review.run(assigned, jobs, async task => {
       try {
         const proofs = await batch(tools, task.cases, task.offset, prelude);
         return { offset: task.offset, proofs };
@@ -2363,12 +2364,14 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
         throw error;
       }
     }, { commit(task, _, i) {
+      if (tools.review.failed()) return;
       progress.checked(task);
       if (assigned[i+1]?.profile !== task.profile || assigned[i+1]?.lane !== task.lane) {
         console.error("Checked", task.lane === "review" ? task.profile : task.lane,
           "through batch", i+1, "of", assigned.length);
       }
     } });
+    tools.review.requireSuccess();
     const objectChecks = compareObjects(tools.run, work.inventory.dir);
     const realmNames = tools.run("RealmInventory", []);
     compareIntrinsicNames(tools.run("IntrinsicInventory", []));

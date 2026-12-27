@@ -2,7 +2,7 @@
 // responses. No cached object files, sorry, native_decide or custom axioms.
 import assert from "node:assert/strict";
 import { resourceMeter } from "./lean-resources.mjs";
-import { imports, schedule } from "./lean-schedule.mjs";
+import { imports, schedule, independentChecks } from "./lean-schedule.mjs";
 import { execFile, execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -23,13 +23,16 @@ function failed(error, name) {
   if (error instanceof assert.AssertionError) throw error;
   if (error.stdout) {
     const diagnostics = error.stdout.split("\n").filter(line => !line.startsWith("source "));
-    console.error(diagnostics.filter(line => /error:|warning:/.test(line)).slice(0, 10).join("\n")
-      || diagnostics.join("\n").slice(-2000));
+    const start = diagnostics.findIndex(line => /error:|warning:/.test(line));
+    // Include the expected/actual terms below a kernel error, with bounds
+    // for a batch containing a very long source or many diagnostics.
+    console.error(start < 0 ? diagnostics.join("\n").slice(-2000)
+      : diagnostics.slice(start, start + 24).join("\n").slice(0, 3000));
   }
   throw new Error("Lean failed in " + name + " (" + (error.signal ?? error.code ?? error.status) + ")");
 }
 
-function session({ modules, tests = [], checks = [], onReady, measure = false }) {
+function session({ modules, tests = [], checks = [], onReady, measure = false, collectFailures = false }) {
   const timings = {};
   const axioms = new Map();
   const version = src("lean-toolchain").trim().split(":v").at(-1);
@@ -134,8 +137,16 @@ function session({ modules, tests = [], checks = [], onReady, measure = false })
         const output = await child(name, build(name));
         assert.equal(output, "", name);
       }, { dependencies, commit: (name, _, i) => built(name, "", i) });
-      await schedule(checks, jobs, name => child(name, ["tests/" + name + ".lean"]), { commit: audited });
-      return result(await observe({ ...tools, child }));
+      const review = independentChecks(collectFailures);
+      await review.run(checks, jobs, name => child(name, ["tests/" + name + ".lean"]), {
+        commit(name, output, i) {
+          audit(name, output);
+          if (!review.failed()) onReady?.("audits", i + 1, checks.length);
+        },
+      });
+      const extra = await observe({ ...tools, child, review });
+      review.requireSuccess();
+      return result(extra);
     },
   };
 }

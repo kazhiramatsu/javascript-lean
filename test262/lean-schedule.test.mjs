@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate as next } from "node:timers/promises";
-import { imports, schedule, slots } from "../tests/lean-schedule.mjs";
+import { imports, independentChecks, schedule, slots } from "../tests/lean-schedule.mjs";
 
 test("only earlier project imports become scheduling edges", () => {
   const files = { A: "import Lean\n", B: "import A\r\nimport A\n", C: "import Lean.Elab.Term\nimport B\nimport A\n" };
@@ -59,4 +59,41 @@ test("out of range job limits and invalid dependencies fail before any work", as
   await assert.rejects(schedule([0], 4, () => assert.fail(), { dependencies: [[1]] }),
     /invalid Lean dependency/);
   assert.deepEqual(await schedule([], 1, () => assert.fail()), []);
+});
+
+test("preview diagnostics retain execution and audit failures across independent groups", async () => {
+  const messages = [], ran = [], ready = [];
+  const review = independentChecks(true, message => messages.push(message));
+  await review.run(["One","Two","Three"], 2, async item => {
+    ran.push(item);
+    if (item === "One") { await next(); throw Error("bad declaration"); }
+    return item;
+  }, { commit(item) {
+    if (item === "Two") throw Error("forbidden axiom");
+    if (!review.failed()) ready.push(item);
+  } });
+  await review.run([{ offset: 5 }, { offset: 7 }], 1, ({ offset }) => {
+    ran.push(offset);
+    if (offset === 5) throw Error("bad source");
+  });
+  assert.deepEqual(ran, ["One","Two","Three",5,7]);
+  assert.deepEqual(ready, []);
+  assert.deepEqual(messages, ["Failed One — bad declaration", "Failed Two — forbidden axiom",
+    "Failed batch-5 — bad source"]);
+  assert.throws(() => review.requireSuccess(), e => e instanceof AggregateError && e.errors.length === 3);
+  await assert.rejects(review.run(["One"], 1, () => {}, { dependencies: [[]] }), /cannot depend/);
+});
+
+test("successful previews have identical output and ordinary failures still stop", async () => {
+  for (const preview of [true,false]) {
+    const review = independentChecks(preview);
+    assert.deepEqual(await review.run([2,5], 2, n => n*2), [4,10]);
+    review.requireSuccess();
+  }
+  const seen = [];
+  await assert.rejects(independentChecks().run([1,2], 1, x => {
+    seen.push(x);
+    throw Error("stop at one");
+  }), /stop at one/);
+  assert.deepEqual(seen, [1]);
 });

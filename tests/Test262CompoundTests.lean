@@ -96,6 +96,15 @@ theorem reject_split :
 theorem reject_newline :
     accepted "var n = 4; n -= 2; if (n !== 2) {throw/*\n*/new Test262Error('unused');}" = false := by kernel_rfl
 
+theorem constant_sum :
+    accepted "var n=5; n+=3; if ('q'+4 !== 'q4') {throw new Test262Error('unused');}" = true := by kernel_rfl
+
+theorem wrong_sum :
+    accepted "var n=5; n+=3; if ('q'+4 !== 'q5') {throw new Test262Error('wrong');}" = false := by kernel_rfl
+
+theorem dynamic_sum :
+    accepted "var n=5; n+=3; if ('q'+n !== 'q8') {throw new Test262Error('unused');}" = false := by kernel_rfl
+
 theorem reject_shadow :
     accepted "var Number = 4; Number -= 2; assert.sameValue(Number,2);" = false := by kernel_rfl
 end JsProof.Test262.Compound
