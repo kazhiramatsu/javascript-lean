@@ -51,6 +51,14 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ForOfTyped
+import Test262StringGlobal
+import Test262StringWith
+import Test262KeyedEach
+import Test262StringCustom
+import Test262StringOverride
+import Test262ForOfSuspend
+import Test262TemporalBrand
 import Test262StringHint
 import Test262ForOfResult
 import Test262ForOfClose
@@ -719,6 +727,14 @@ private def keyedIteratorCandidate (body : String) : Bool :=
   | .error _ => false
   | .ok ts =>
     match KeyedIterator.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedEachCandidate (body : String) : Bool :=
+  match KeyedEach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedEach.parse ts with
     | some p => p.both
     | none => false
 
@@ -2308,6 +2324,14 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (forOfResultCandidate body)
     return kind
+  | ["forOfSuspend"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Suspend.profile body)
+    return kind
+  | ["forOfTyped"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Typed.profile body)
+    return kind
   | ["forOfAbrupt"] => do
     guard (headerOK header)
     guard (forOfCandidate ForOf.abrupt body)
@@ -2394,6 +2418,24 @@ private def primary (kind header body : String) : Option String :=
     let .ok ts := StringIntrinsic.lexAll body | none
     let p ← StringIntrinsic.parse ts
     guard (StringIntrinsic.check p)
+    return kind
+  | ["temporalBrand"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← TemporalBrand.parse ts
+    guard (TemporalBrand.check p)
+    return kind
+  | ["keyedEachSloppy"] | ["keyedEachStrict"] => do
+    guard (headerOK header)
+    let .ok ts := KeyedEach.lexAll body | none
+    let p ← KeyedEach.parse ts
+    guard (if kind == "keyedEachStrict" then p.strictOnly else p.sloppy)
+    return kind
+  | ["stringWith"] => do
+    guard (headerOK header)
+    let .ok ts := StringWith.lexAll body | none
+    let p ← StringWith.parse ts
+    guard (StringWith.check p)
     return kind
   | ["numberFormat"] => do
     guard (headerOK header)
@@ -2722,6 +2764,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         return tag
       if tag == "keyedBrand" then
         if keyedIteratorCandidate body then return "keyedIterator"
+        if keyedEachCandidate body then return "keyedEach"
         if keyedTableCandidate body then return "keyedTable"
         guard (keyedBrandCandidate body)
         return tag
@@ -3329,6 +3372,21 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringHint.parse ts
           guard (StringHint.check p)
           return "stringHint"
+        let candidateOverride : Option String := do
+          let .ok ts := StringOverride.lexAll body | none
+          let p ← StringOverride.parse ts
+          guard (StringOverride.check p)
+          return "stringOverride"
+        let candidateCustom : Option String := do
+          let .ok ts := StringCustom.lexAll body | none
+          let p ← StringCustom.parse ts
+          guard (StringCustom.check p)
+          return "stringCustom"
+        let candidateGlobal : Option String := do
+          let .ok ts := StringGlobal.lexAll body | none
+          let p ← StringGlobal.parse ts
+          guard (StringGlobal.check p)
+          return "stringGlobal"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -3344,7 +3402,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> mutateString <|> surfaceString <|> gateString <|> candidateHint <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> mutateString <|> surfaceString <|> gateString <|> candidateHint <|> candidateOverride <|> candidateCustom <|> candidateGlobal <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
@@ -3560,6 +3618,15 @@ private def choose (kind header body : String) : Option String := do
       if let .ok ts := StringHint.lexAll body then
         if let some p := StringHint.parse ts then
           if StringHint.check p then return "stringHint"
+      if let .ok ts := StringOverride.lexAll body then
+        if let some p := StringOverride.parse ts then
+          if StringOverride.check p then return "stringOverride"
+      if let .ok ts := StringCustom.lexAll body then
+        if let some p := StringCustom.parse ts then
+          if StringCustom.check p then return "stringCustom"
+      if let .ok ts := StringGlobal.lexAll body then
+        if let some p := StringGlobal.parse ts then
+          if StringGlobal.check p then return "stringGlobal"
       if let .ok ts := StringGate.lexAll body then
         if let some p := StringGate.parse ts then
           if StringGate.check p then return "stringGate"

@@ -13,6 +13,7 @@ const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
   temporalGetter: [],
+  temporalBrand: [],
   temporalBuiltin: [],
   temporalSurface: ["propertyHelper.js"],
   temporalProperty: ["propertyHelper.js"],
@@ -25,9 +26,11 @@ export function temporalMetadata(row,profile) {
   assert.ok(temporalProfile(profile),path);
   assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
   const helpers = profiles[profile];
+  if (profile === "temporalBrand") assert.deepEqual(row.features,["Symbol","Temporal"],path);
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
+    (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
 

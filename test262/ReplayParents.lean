@@ -1,6 +1,4 @@
 import ReplayBasis
-import Test262KeyedIterator
-import Test262KeyedTable
 import Test262ClassBoxed
 import Test262ClassArray
 import Test262ClassDynamic
@@ -348,16 +346,4 @@ elab "classBoxedPropertiesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassBoxed.lexAll body | throwError "unsupported classBoxedProperties token"
   let some p := ClassBoxed.parse ts | throwError "unsupported classBoxedProperties script"
-  return Lean.toExpr (ts,p)
-
-elab "keyedTableSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := KeyedTable.lexAll body | throwError "unsupported keyedTable token"
-  let some p := KeyedTable.parse ts | throwError "unsupported keyedTable script"
-  return Lean.toExpr (ts,p)
-
-elab "keyedIteratorSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := KeyedIterator.lexAll body | throwError "unsupported keyedIterator token"
-  let some p := KeyedIterator.parse ts | throwError "unsupported keyedIterator script"
   return Lean.toExpr (ts,p)

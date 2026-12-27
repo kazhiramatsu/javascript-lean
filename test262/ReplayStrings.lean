@@ -1,11 +1,4 @@
 import ReplayBasis
-import Test262StringHint
-import Test262StringIntrinsic
-import Test262StringGate
-import Test262StringSurfaceHelper
-import Test262StringSurface
-import Test262StringMutation
-import Test262StringCreation
 import Test262StringPrimitiveGuard
 import Test262StringVisit
 import Test262StringRoundMV
@@ -357,52 +350,3 @@ elab "stringPrimitiveGuardSnapshot%" filename:str : term => do
   let some ss := StringPrimitiveGuard.parse ts | throwError "unsupported String prototype replacement script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringSubstrScan.first a,StringSubstrScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
-
-elab "stringCreationSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := StringCreation.lexAll body | throwError "unsupported token"
-  let some ss := StringCreation.parse ts | throwError "unsupported String creation script"
-  let (a,b) := ArrayScan.chunks body
-  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
-
-elab "stringMutationSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := StringMutation.lexAll body | throwError "unsupported token"
-  let some ss := StringMutation.parse ts | throwError "unsupported String mutation script"
-  let (a,b) := ArrayScan.chunks body
-  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
-
-elab "stringSurfaceSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := StringSurface.lexAll body | throwError "unsupported token"
-  let some ss := StringSurface.parse ts | throwError "unsupported String descriptors script"
-  let (a,b) := ArrayScan.chunks body
-  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
-
-elab "stringSurfaceHelperSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := StringSurfaceHelper.lexAll body | throwError "unsupported token"
-  let some ss := StringSurfaceHelper.parse ts | throwError "unsupported String wrapper probes script"
-  let (a,b) := ArrayScan.chunks body
-  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
-
-elab "stringGateSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := StringGate.lexAll body | throwError "unsupported token"
-  let some ss := StringGate.parse ts | throwError "unsupported String call capability script"
-  let (a,b) := ArrayScan.chunks body
-  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
-
-elab "stringIntrinsicSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := StringIntrinsic.lexAll body | throwError "unsupported token"
-  let some ss := StringIntrinsic.parse ts | throwError "unsupported String intrinsic script"
-  let (a,b) := ArrayScan.chunks body
-  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
-
-elab "stringHintSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := StringHint.lexAll body | throwError "unsupported token"
-  let some ss := StringHint.parse ts | throwError "unsupported String conversion hint script"
-  let (a,b) := ArrayScan.chunks body
-  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
