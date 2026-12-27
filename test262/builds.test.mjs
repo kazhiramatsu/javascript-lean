@@ -1,8 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { auditCost, batchCost, distribute } from "./builds.mjs";
-import { assignment, collect, plan, theoremNames, validate } from "./parts.mjs";
+import { assignment, collect, plan, requireLocalImports, theoremNames, validate } from "./parts.mjs";
 import { numberShare } from "./number-strings.mjs";
+
+test("local imports must be registered before worker distribution", () => {
+  const local = new Set(["A.lean", "B.lean"]);
+  const registered = new Set(["A"]);
+  const text = "import Lean.Elab.Term\nimport A\nimport B\r\n";
+  for (const path of ["lean/C.lean", "test262/ReplayC.lean", "tests/CheckC.lean"]) {
+    assert.throws(() => requireLocalImports(path, text, local, registered),
+      { message: path + " imports unregistered module B" });
+    requireLocalImports(path, text, local, new Set(["A", "B"]));
+  }
+});
 
 const env = {
   node: process.version, lean: "4.37.1",
@@ -68,6 +79,9 @@ test("long operator placement uses source bytes independently of split hints or 
   const text = "x".repeat(3072);
   assert.ok(cost(text) > cost("x"));
   assert.equal(cost(text), cost("é".repeat(1536)));
+  assert.equal(cost("x".repeat(640 * 3)), 2 + 3);
+  assert.equal(cost("x".repeat(640 * 3 + 1)), 2 + 4);
+  assert.equal(batchCost({ profile: "operatorSequence", cases: [{ source: text }] }),cost(text));
   assert.equal(cost(text), cost(text, "differences", { groups: ["x"], modes: ["strict"] }));
   assert.equal(batchCost({ profile: "operatorGroups", cases: [{ source: text }, { source: "x" }] }),
     cost(text) + cost("x") - 2);

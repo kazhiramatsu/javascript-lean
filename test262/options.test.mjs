@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { options } from "./options.mjs";
+import { options, testShard } from "./options.mjs";
+
+test("each worker requests a distinct one-based Node test shard", () => {
+  for (const count of [1, 4, 16, 128]) {
+    for (let i = 0; i < count; i++) {
+      assert.equal(testShard(["--worker",String(i),String(count)]), (i+1) + "/" + count);
+    }
+  }
+  for (const args of [[], ["--worker","-1","2"], ["--worker","1","1"], ["--worker","0","0"],
+      ["--worker","00","16"], ["--collect","dir","3"]]) assert.throws(() => testShard(args));
+});
 
 test("preview and ordinary collection cannot overwrite the tracked milestones", () => {
   const preview = options(["--preview", "results", "16", "Proof candidate"]);

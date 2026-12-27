@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { cyclePath, cycleProfile, cycleTargets } from "./import-cycle.mjs";
 import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
@@ -39,6 +40,21 @@ test("operator groups preserve comments, lookahead and every original byte", () 
   assert.match(code,/Frame.join checked0/);
 });
 
+test("stateful operator programs check both parsers before evaluating one program", () => {
+  const body = "function a() {return 1;}" + "\nassert.sameValue(a(),1);".repeat(120);
+  const saved = [];
+  const code = operatorReplay(readFileSync(new URL("./OperatorSequence.lean",import.meta.url),"utf8"),
+    "Case42",body,(name,s) => { assert.equal(name,"Case42.group"+saved.length); saved.push(s); },true);
+  assert.ok(saved.length > 1);
+  assert.equal(saved.join(""),body);
+  assert.doesNotMatch(code,/GROUP_|assert.sameValue/);
+  assert.match(code,/a0\.Verified false \(some a1.first\) true/);
+  assert.match(code,/Part.join checked0false checked0true/);
+  assert.match(code,/a0\.program \+\+ \(a1\.program/);
+  assert.match(code,/BinaryScript.check false program/);
+  assert.match(code,/BinaryScript.check true program/);
+});
+
 const path = "test/language/expressions/a.js";
 function file(body = "assert(true);", yaml = "") {
   const source = "/*---\rdescription: test\r" + yaml + "\r---*/\r" + body;
@@ -48,6 +64,20 @@ function file(body = "assert(true);", yaml = "") {
 const { row, source } = file();
 const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
+test("async totals follow each proved execution's flags, including Modules", () => {
+  const files = new Map(), proofs = [];
+  for (const [profile,flags] of [["asyncSourceText",[]], ["plain",["async"]],
+    ["sloppy",["async","noStrict"]], ["module",["module","async"]], ["pending",["async"]]]) {
+    const path = "test/language/" + profile + ".js";
+    const item = { ...row, path, flags, modes: modes(flags) };
+    files.set(path,item);
+    if (profile !== "pending") proofs.push({ ...proof, path, profile, modes: item.modes });
+  }
+  const { summary } = coverage({ ...corpus, files },proofs);
+  assert.deepEqual(summary.asyncVariants,{ scripts: 3, modules: 1 });
+  assert.equal(summary.totals.provedVariants,6);
+});
+
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
     if (f.profile === "asyncDynamicClock") return [f.path, {

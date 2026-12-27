@@ -11,7 +11,6 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 namespace Block
 open JsProof.Test262.Runtime (Input Token)

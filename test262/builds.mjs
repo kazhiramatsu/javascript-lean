@@ -26,10 +26,11 @@ for (const [rate,profiles] of [
 
 export function batchCost(task) {
   // One long operator script can require dozens of separate kernel
-  // reductions. Count the raw UTF-8 bytes, independently of split hints.
-  if (task.profile === "operatorGroups") {
+  // reductions. Run 52153219081 used about one module of CPU time per
+  // 659 bytes. Use fixed UTF-8 byte weights independent of split hints.
+  if (task.profile === "operatorGroups" || task.profile === "operatorSequence") {
     return 2 + task.cases.reduce((cost, c) =>
-      cost + Math.max(2, Math.ceil(Buffer.byteLength(c.source) / 192)), 0);
+      cost + Math.max(2, Math.ceil(Buffer.byteLength(c.source) / 640)), 0);
   }
   return 2 + (rates.get(task.profile) ?? 2) * task.cases.length;
 }

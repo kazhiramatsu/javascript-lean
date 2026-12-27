@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262AsyncNative
+import Test262AsyncSourceText
 import Test262ArgumentDefaults
 import Test262ParameterScope
 import Test262ScopeEval
@@ -47,4 +49,16 @@ elab "functionForbiddenSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := FunctionRestricted.lexAll body | throwError "unsupported functionForbidden token"
   let some p := FunctionRestricted.parse ts | throwError "unsupported functionForbidden script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncSourceTextSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncSourceText.lexAll body | throwError "unsupported asyncSourceText token"
+  let some p := AsyncSourceText.parse ts | throwError "unsupported asyncSourceText script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncNativeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncNative.lexAll body | throwError "unsupported asyncNative token"
+  let some p := AsyncNative.parse ts | throwError "unsupported asyncNative script"
   return Lean.toExpr (ts,p)

@@ -1,4 +1,8 @@
 import Test262BinaryFrame
+import Test262BinarySequence
+
+#print axioms JsProof.Test262.BinaryScript.Sequence.Part.join
+#print axioms JsProof.Test262.BinaryScript.Sequence.pass
 
 #print axioms JsProof.Test262.BinaryScript.Block.bytes_append
 #print axioms JsProof.Test262.BinaryScript.Block.combine
@@ -18,6 +22,48 @@ import Test262BinaryFrame
 #print axioms JsProof.Objects.Relational.run_iff
 #print axioms JsProof.Objects.Relational.ordered
 #print axioms JsProof.Objects.Relational.greater
+#print axioms JsProof.Test262.BinaryScript.project_restore
+#print axioms JsProof.Test262.BinaryScript.restore_project
+#print axioms JsProof.Test262.BinaryScript.applyObject_origin
+#print axioms JsProof.Test262.BinaryScript.generation
+#print axioms JsProof.Test262.BinaryScript.inherited_method
+#print axioms JsProof.Test262.BinaryScript.executes
+#print axioms JsProof.Test262.BinaryScript.user_throw
+#print axioms JsProof.Test262.BinaryScript.user_identity
+#print axioms JsProof.Test262.BinaryScript.valueOf_self
+#print axioms JsProof.Test262.BinaryScript.fresh_result
+#print axioms JsProof.Test262.BinaryScript.opaque_wrapper
+#print axioms JsProof.Test262.BinaryScript.data_get
+#print axioms JsProof.Test262.BinaryScript.data_set
+#print axioms JsProof.Test262.BinaryScript.captured
+#print axioms JsProof.Test262.BinaryScript.failed_rhs
+#print axioms JsProof.Test262.BinaryScript.Read.computed_name
+#print axioms JsProof.Test262.BinaryScript.Read.restricted_return
+#print axioms JsProof.Test262.BinaryScript.initialized
+#print axioms JsProof.Test262.BinaryScript.Initialized.run
+#print axioms JsProof.Test262.BinaryScript.initialized_iff
+#print axioms JsProof.Test262.BinaryScript.Read.ordered_guard
+#print axioms JsProof.Test262.BinaryScript.tolerate_iff
+#print axioms JsProof.Test262.BinaryScript.property_order
+#print axioms JsProof.Test262.BinaryScript.stops_before_right
+#print axioms JsProof.Test262.BinaryScript.stops_before_conversion
+#print axioms JsProof.Test262.BinaryScript.writes
+#print axioms JsProof.Test262.BinaryScript.reads_back
+#print axioms JsProof.Test262.BinaryScript.constructor_call
+#print axioms JsProof.Test262.BinaryScript.trace_throw
+#print axioms JsProof.Test262.BinaryScript.skipped_poison
+#print axioms JsProof.Test262.BinaryScript.before_throw
+#print axioms JsProof.Test262.BinaryScript.before_object
+#print axioms JsProof.Test262.BinaryScript.expectUser_iff
+#print axioms JsProof.Test262.BinaryScript.thrown_iff
+#print axioms JsProof.Test262.BinaryScript.ExpectedUser.constructor_read
+#print axioms JsProof.Test262.BinaryScript.FunctionText.captured
+#print axioms JsProof.Test262.BinaryScript.FunctionText.Slice.read
+#print axioms JsProof.Test262.BinaryScript.FunctionText.Slice.verbatim
+#print axioms JsProof.Test262.BinaryScript.FunctionText.token_origin
+#print axioms JsProof.Test262.BinaryScript.retained
+#print axioms JsProof.Test262.BinaryScript.unavailable
+#print axioms JsProof.Test262.BinaryScript.stringify_receiver
 #print axioms JsProof.Test262.BinaryScript.textLess_iff
 #print axioms JsProof.Test262.BinaryScript.mixed_left
 #print axioms JsProof.Test262.BinaryScript.mixed_right

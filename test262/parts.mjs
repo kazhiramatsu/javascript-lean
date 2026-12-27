@@ -1,7 +1,7 @@
 // A CI worker proves disjoint, whole batches. Number the cases before
 // partitioning so serial and distributed replays have identical names.
 import assert from "node:assert/strict";
-import { slots } from "../tests/lean-schedule.mjs";
+import { importNames, slots } from "../tests/lean-schedule.mjs";
 import { auditManifest, auditShare, mergeAudits } from "./audits.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -13,6 +13,16 @@ import { pin, project, sha256 } from "./inventory.mjs";
 const read = file => readFileSync(join(project, file), "utf8");
 const schema = "js-lean.test262-worker/3";
 
+// Focused replay follows Lean sources on disk. A distributed worker
+// can only follow imports registered in its module manifest. Catch any
+// difference before building, while reading the files for the digest.
+export function requireLocalImports(path, text, local, registered) {
+  for (const dependency of importNames(text)) {
+    if (local.has(dependency + ".lean"))
+      assert.ok(registered.has(dependency), path + " imports unregistered module " + dependency);
+  }
+}
+
 export function environment(modules, checks) {
   const paths = [
     "lean-toolchain", "scripts/test262.sh", "tests/lean.mjs", "tests/lean-resources.mjs", "tests/lean-schedule.mjs",
@@ -23,7 +33,13 @@ export function environment(modules, checks) {
     ...readdirSync(join(project, "test262")).filter(f => /\.(lean|json|mjs)$/.test(f) &&
       !["history.json", "controls.test.mjs"].includes(f)).sort().map(f => "test262/" + f),
   ];
-  const files = paths.map(f => [f, sha256(read(f))]);
+  const local = new Set(readdirSync(join(project, "lean")));
+  const registered = new Set(modules);
+  const files = paths.map(path => {
+    const text = read(path);
+    if (path.endsWith(".lean")) requireLocalImports(path, text, local, registered);
+    return [path, sha256(text)];
+  });
   const { groups, audit } = auditManifest(checks, read);
   return { schema, revision: pin.revision, implementation: sha256(JSON.stringify(files)),
     lean: read("lean-toolchain").trim().split(":v").at(-1), node: process.version, modules, groups, audit };
@@ -33,7 +49,7 @@ export function environment(modules, checks) {
 // tree in one process. Give those cases the entire kernel memory budget.
 function solo({ profile, row, source }) {
   // Array traces and object literals retain snapshots of the evolving heap.
-  const limit = ["binary", "binarySloppy", "searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare",
+  const limit = ["binary", "binaryEffects", "operatorSequence", "binarySloppy", "searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare",
     "objectLiteral", "objectLiteralProperties"].includes(profile) ? 1536 : 4096;
   return row.phase === "positive" && typeof source === "string" && Buffer.byteLength(source) >= limit;
 }
@@ -60,6 +76,15 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
   }
   assert.ok(batches.length >= workers, "empty worker");
   return { workers, batches };
+}
+
+// Manual probes can isolate elaboration errors to a single source.
+// Preserve the case numbers and lanes for diagnostics. Receipt-producing
+// workers and the collector always use the original plan.
+export function isolateBatches(batches) {
+  return batches.flatMap(task => task.cases.map((item,i) => ({
+    ...task, offset: task.offset + i, cases: [item],
+  })));
 }
 
 export function assignment(plan, worker) {

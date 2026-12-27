@@ -1,0 +1,16 @@
+# classScheduleProperties · 1–10 of 10
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>language/expressions/class/elements/init-value-defined-after-class.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/class/elements/init-value-defined-after-class.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/class/elements/init-value-incremental.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/class/elements/init-value-incremental.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/class/elements/intercalated-static-non-static-computed-fields.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/class/elements/intercalated-static-non-static-computed-fields.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/class/elements/fields-computed-name-static-computed-var-propname-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/fields-computed-name-static-computed-var-propname-constructor.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/class/elements/fields-computed-name-static-propname-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/fields-computed-name-static-propname-constructor.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/class/elements/fields-hash-constructor-is-a-valid-name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/fields-hash-constructor-is-a-valid-name.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/class/elements/init-value-defined-after-class.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/init-value-defined-after-class.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/class/elements/init-value-incremental.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/init-value-incremental.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/class/elements/intercalated-static-non-static-computed-fields.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/intercalated-static-non-static-computed-fields.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/class/elements/public-class-field-initialization-on-super-class-with-setter.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/public-class-field-initialization-on-super-class-with-setter.js) | Normal completion | sloppy, strict |

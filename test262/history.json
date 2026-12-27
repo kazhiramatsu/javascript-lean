@@ -98,6 +98,12 @@
       "proved": 30380,
       "provedVariants": 58732,
       "digest": "8587aa60941d7737651316f932e6f049d757864ad130d502ad69c7734698583b"
+    },
+    {
+      "label": "Unicode and async functions",
+      "proved": 30770,
+      "provedVariants": 59512,
+      "digest": "85ba62f044e974f2dfeebcfb390dcf3d7e8bf929b39fb25dae69ce91c352307b"
     }
   ]
 }

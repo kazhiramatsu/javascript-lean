@@ -1,4 +1,11 @@
 import ReplayBasis
+import Test262ClassPrivateFields
+import Test262ClassPrivateMembers
+import Test262ClassPrivateBase
+import Test262ClassPrivateOrder
+import Test262ClassAsi
+import Test262ClassShape
+import Test262ClassSchedule
 import Test262ClassStatic
 import Test262ClassExtends
 import Test262ClassOverride
@@ -166,4 +173,52 @@ elab "deleteFinalStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := DeleteFinal.lexAll body | throwError "unsupported deleteFinalStrict token"
   let some p := DeleteFinal.parse ts | throwError "unsupported deleteFinalStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "classScheduleSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassSchedule.lexAll body | throwError "unsupported classSchedule token"
+  let some p := ClassSchedule.parse ts | throwError "unsupported classSchedule script"
+  return Lean.toExpr (ts,p)
+
+elab "classSchedulePropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassSchedule.lexAll body | throwError "unsupported classScheduleProperties token"
+  let some p := ClassSchedule.parse ts | throwError "unsupported classScheduleProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "classShapeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassShape.lexAll body | throwError "unsupported classShape token"
+  let some p := ClassShape.parse ts | throwError "unsupported classShape script"
+  return Lean.toExpr (ts,p)
+
+elab "classAsiSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassAsi.lexAll body | throwError "unsupported classAsi token"
+  let some p := ClassAsi.parse ts | throwError "unsupported classAsi script"
+  return Lean.toExpr (ts,p)
+
+elab "classPrivateOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassPrivateOrder.lexAll body | throwError "unsupported classPrivateOrder token"
+  let some p := ClassPrivateOrder.parse ts | throwError "unsupported classPrivateOrder script"
+  return Lean.toExpr (ts,p)
+
+elab "classPrivateBaseSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassPrivateBase.lexAll body | throwError "unsupported classPrivateBase token"
+  let some p := ClassPrivateBase.parse ts | throwError "unsupported classPrivateBase script"
+  return Lean.toExpr (ts,p)
+
+elab "classPrivateMembersSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassPrivateMembers.lexAll body | throwError "unsupported classPrivateMembers token"
+  let some p := ClassPrivateMembers.parse ts | throwError "unsupported classPrivateMembers script"
+  return Lean.toExpr (ts,p)
+
+elab "classPrivateFieldsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassPrivateFields.lexAll body | throwError "unsupported classPrivateFields token"
+  let some p := ClassPrivateFields.parse ts | throwError "unsupported classPrivateFields script"
   return Lean.toExpr (ts,p)

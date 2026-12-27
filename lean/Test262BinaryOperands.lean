@@ -1,4 +1,4 @@
-import Test262BinarySyntax
+import Test262BinaryMethods
 
 /-!
 Require the entire digit string to belong to the selected radix. Decode
@@ -13,7 +13,6 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 open JsProof.Test262.Runtime (Lexeme Token)
 
@@ -95,15 +94,23 @@ def call (recur : Nat → Reader Expr) (ctor : Bool) (name : Builtin) : Reader E
     return (.invoke ctor name (some arg),rest)
   | rest => if ctor then some (.invoke true name none,rest) else none
 
-def atom (strict : Bool) (recur : Nat → Reader Expr) : Reader Expr
+def primary (strict : Bool) (recur : Nat → Reader Expr) : Reader Expr
   | ⟨.lp,_⟩ :: t => do
+    if let ⟨.word kw,_⟩ :: _ := t then
+      if FunctionText.recognizes kw then
+        if let some out := immediate strict t then return out
     let (expr,t) ← recur 1 t
     let ⟨.rp,_⟩ :: rest := t | none
     return (.group expr,rest)
   | ⟨.word "eval",_⟩ :: ⟨.lp,_⟩ :: ⟨.str body,_⟩ :: ⟨.rp,_⟩ :: rest => do
-    let (expr,t) ← recur 1 (← evalTokens body)
+    let inner ← evalTokens body
+    guard (statementStart inner)
+    let (expr,t) ← recur 1 inner
     guard (t.isEmpty || t matches [⟨.semi,_⟩])
     return (.direct expr,rest)
+  | ⟨.lc,_⟩ :: t => do
+    let (fs,t) ← fields strict (t.length+1) t
+    return (.object fs,t)
   | ⟨.word "new",_⟩ :: ⟨.word name,_⟩ :: t => do
     let which ← builtin name
     call recur true which t
@@ -116,9 +123,22 @@ def atom (strict : Bool) (recur : Nat → Reader Expr) : Reader Expr
       let (arg,t) ← recur 14 t
       return (.unary op arg,t)
     let .word name := x | none
+    if FunctionText.recognizes name then
+      let (c,rest) ← method strict (⟨.word name,false⟩::t)
+      return (.closure c,rest)
     if let some which := builtin name then return ← call recur false which t
-    return (← word strict name,t)
+    let v ← word strict name
+    if let .name x := v then
+      if let some out := referenceTail x t then return out
+    return (v,t)
   | [] => none
+
+def atom (strict : Bool) (recur : Nat → Reader Expr) (ts : Tokens) : Option (Expr × Tokens) := do
+  let (x,t) ← primary strict recur ts
+  match t with
+  | ⟨.dot,_⟩ :: ⟨.word "toString",_⟩ :: ⟨.lp,_⟩ :: ⟨.rp,_⟩ :: rest =>
+    return (.stringify x,rest)
+  | _ => return (x,t)
 
 end Read
 

@@ -1,5 +1,7 @@
 import ReplayBasis
+import Test262Binary
 import Test262BinaryFrame
+import Test262BinarySequence
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -44,3 +46,10 @@ elab "binaryBlockSnapshot%" filename:str : term => do
   -- An invalid boundary or line bit can only invalidate the proposal.
   let some frame := operatorPiece text false | throwError "unsupported operator group"
   return Lean.toExpr frame
+
+elab "binarySequenceSnapshot%" filename:str : term => do
+  let text ← IO.FS.readFile filename.getString
+  let some frame := operatorPiece text false | throwError "unsupported operator segment"
+  let .ok ts := BinaryScript.lexAll text | throwError "unsupported operator tokens"
+  let some p := BinaryScript.parse false ts | throwError "unsupported operator program"
+  return Lean.toExpr (BinaryScript.Sequence.Part.mk frame p)

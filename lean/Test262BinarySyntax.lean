@@ -15,7 +15,6 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 open JsProof.Test262.Runtime (Lexeme)
 
@@ -34,30 +33,49 @@ inductive Operator where
   | and | or | sequence | set
   deriving Repr, Lean.ToExpr
 
+inductive FieldValue where
+  | constant (v : V)
+  | emptyObject
+  | method (c : Closure)
+  | variableRef (name : String)
+  deriving Repr, Lean.ToExpr
+
+abbrev Fields := List (Key × FieldValue)
+
 inductive Expr where
   | literal (v : V)
   | name (x : String)
+  | property (x field : String)
+  | closure (body : Closure)
+  | object (fields : Fields)
+  | call (name : String)
+  | immediate (trace : String × Text) (field : Key) (c : Closure)
+  | immediateThrow (trace : String × Text) (result : Delivery)
   | group (term : Expr)
   | unary (op : Unary) (term : Expr)
   | binary (op : Operator) (left right : Expr)
   | invoke (ctor : Bool) (method : Builtin) (arg : Option Expr)
   | direct (body : Expr)
+  | stringify (receiver : Expr)
   deriving Repr, Lean.ToExpr
 
 inductive Statement where
+  | hoisted (x : String) (c : Closure)
   | declare (x : String) (init : Option Expr)
   | evaluate (expr : Expr)
   | rejectIf (condition message : Expr)
   | same (positive : Bool) (a b : Expr)
   | check (expr : Expr)
+  | raisesUser (ctor : String) (expr : Expr)
   | raises (kind : Fault) (expr : Expr)
+  | tolerated (kind : Fault) (expr alternate : Expr) (binder : String)
   | caught (kind : Fault) (expr message alternate : Expr) (binder : String)
   deriving Repr, Lean.ToExpr
 
 abbrev Program := List Statement
 
 def Statement.assertion : Statement → Bool
-  | .declare .. | .evaluate .. => false
+  | .hoisted .. | .declare .. | .evaluate .. => false
   | _ => true
 
 def Operator.power : Operator → Nat
@@ -82,7 +100,7 @@ def Operator.right : Operator → Nat
 
 def Operator.build (op : Operator) (a b : Expr) : Option Expr := do
   match op,a with
-  | .set,.name _ => pure ()
+  | .set,.name _ | .set,.property .. => pure ()
   | .set,_ | .numeric .exp,.unary .. => none
   | _,_ => pure ()
   return .binary op a b

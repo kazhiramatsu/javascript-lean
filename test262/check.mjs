@@ -15,7 +15,13 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { asyncSourceTextMetadata, monitorAsyncSourceText } from "./async-source-text.mjs";
+import { asyncNativeErrorMetadata, monitorAsyncNativeError } from "./async-native-error.mjs";
+import { asyncFactoryMetadata, monitorAsyncFactory } from "./async-factory.mjs";
+import { constructMetadata, monitorConstruct } from "./async-construct.mjs";
+import { reentryMetadata, monitorReentry } from "./reentry.mjs";
 import { fromHelpersMetadata } from "./from-helpers.mjs";
+import { asyncMetaMetadata, monitorAsyncMeta } from "./generator-async-meta.mjs";
 import { fromSyncMetadata, monitorFromSync } from "./from-sync.mjs";
 import { forbiddenMetadata } from "./async-forbidden.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
@@ -28,7 +34,7 @@ import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics,
 import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { distribute } from "./builds.mjs";
 import { operatorReplay } from "./operator-groups.mjs";
-import { assignment, buildFor, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
+import { assignment, buildFor, collect, dependencyReceipts, environment, isolateBatches, plan, validate } from "./parts.mjs";
 import { liveReplay } from "./live-replay.mjs";
 import { basisFor, prepareBases } from "./bases.mjs";
 import { observeWithDifference, proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
@@ -49,7 +55,7 @@ import { slots } from "../tests/lean-schedule.mjs";
 const graphInputs = JSON.parse(readFileSync(new URL("module-inputs.json", import.meta.url)));
 const modules = [
   "Test262Reflexivity", "Syntax", "Test262RealmNames", "TextValue", "ValueLogic", "ValueInput", "ValueSource",
-  "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain",
+  "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain", "ValueMachine", "ValueModel",
   "Test262DecimalGrid", "Test262DecimalRound", "Test262Decimal", "Test262Lex", "Test262LexFacts",
   "Test262NumericText", "Test262NumericTextRules",
   "Test262Source", "Test262Syntax", "Test262Assert", "Test262Number", "Test262Positive",
@@ -918,7 +924,8 @@ const modules = [
   "Test262ObjectLocale", "Test262ObjectLocaleReceivers",
   "Test262DynamicImport", "Test262DynamicImportRead", "Test262DynamicDormantRead",
   "Test262DynamicDormantMachine", "Test262DynamicDormantProof", "Test262DynamicDormant",
-  "ObjectCompound", "ObjectCompoundOrder", "ObjectCompoundBinary", "Test262CompoundNumbers",
+  "ObjectCompound", "ObjectCompoundOrder", "ObjectCompoundBinary", "Test262NumberExponent",
+  "Test262CompoundNumbers",
   "Test262CompoundArithmetic", "Test262CompoundLex", "Test262CompoundSyntax", "Test262CompoundRead",
   "Test262CompoundRun", "Test262CompoundStep", "Test262Compound",
   "ObjectStringIndex", "ObjectStringSegment", "ObjectStringConversion", "ObjectStringPlan",
@@ -1173,11 +1180,14 @@ const modules = [
   "ObjectStringRegExpNext", "ObjectStringRegExpIteration", "Test262StringMatchIteratorRealm",
   "Test262StringMatchIteratorClone", "Test262StringMatchIteratorRun",
   "Test262StringMatchIteratorRead", "Test262StringMatchIterator",
-  "ObjectRelational", "Test262BinaryOrder", "Test262BinaryEquality", "Test262BinaryBits",
-  "Test262BinaryBig", "Test262BinaryArithmetic", "Test262BinaryLex", "Test262BinarySyntax",
-  "Test262BinaryOperands", "Test262BinaryExpr", "Test262BinaryCalls", "Test262BinaryEval",
-  "Test262BinaryRead", "Test262BinaryRun", "Test262Binary",
-  "Test262BinaryBlock", "Test262BinaryFrame",
+  "ObjectRelational", "Test262BinaryOrder", "Test262BinaryRealm", "Test262BinaryBody",
+  "Test262BinaryConversion",
+  "Test262BinaryEquality", "Test262BinaryBits",
+  "Test262BinaryBig", "Test262BinaryArithmetic", "Test262BinarySource", "Test262BinaryLex", "Test262BinarySyntax",
+  "Test262BinaryMethods", "Test262BinaryOperands", "Test262BinaryExpr", "Test262BinaryCalls",
+  "Test262BinaryStore", "Test262BinaryLiteral", "Test262BinaryEval", "Test262BinaryStatement",
+  "Test262BinaryRead", "Test262BinaryException", "Test262BinaryRun", "Test262Binary",
+  "Test262BinaryBlock", "Test262BinaryFrame", "Test262BinarySequence",
   "Test262StringReplacerProperty", "Test262StringReplacerPrepare", "Test262StringReplacerBody",
   "Test262StringReplacerRun", "Test262StringReplacerInput", "Test262StringReplacerRead",
   "Test262StringReplacer", "Test262StringReplacerFormat",
@@ -1218,8 +1228,107 @@ const modules = [
   "ObjectClassStatic", "Test262ClassStaticSyntax", "Test262ClassStaticRead",
   "Test262ClassStaticSetup", "Test262ClassStaticLocked", "Test262ClassStaticOrder",
   "Test262ClassStaticValue", "Test262ClassStatic",
+  "Test262StringNullHookRealm", "Test262StringNullHookLookup", "Test262StringNullHookInput",
+  "Test262StringNullReplaceRun", "Test262StringNullReplaceRead", "Test262StringNullReplace",
+  "Test262StringNullSplitRun", "Test262StringNullSplitRead", "Test262StringNullSplit",
+  "ObjectStringFirstPattern", "ObjectStringFirstPatternLaws", "Test262StringNullMatchRealm",
+  "Test262StringNullMatchArray", "Test262StringNullMatchNative", "Test262StringNullMatchRun",
+  "Test262StringNullMatchRead", "Test262StringNullMatch",
+  "ObjectClassSchedule", "ObjectClassFill", "Test262ClassScheduleSyntax", "Test262ClassScheduleRead",
+  "Test262ClassScheduleEffects", "Test262ClassScheduleRealm", "Test262ClassScheduleObserve",
+  "Test262ClassScheduleReplay", "Test262ClassScheduleError", "Test262ClassSchedule",
+  "Test262AsyncMetaRealm", "Test262AsyncMetaBody", "Test262AsyncMetaLaws", "Test262AsyncMetaProbe",
+  "Test262AsyncMetaLex", "Test262AsyncMetaTerms", "Test262AsyncMetaSyntax", "Test262AsyncMeta",
+  "Test262StringCallableDescriptor", "Test262StringCallableTrace", "Test262StringCallableRun",
+  "Test262StringCallableRead", "Test262StringCallable",
+  "Test262ClassShapeSyntax", "Test262ClassShapeDeclaration", "Test262ClassShapeRead",
+  "Test262ClassShapeInstall", "Test262ClassShapeScope", "Test262ClassShapeCalls",
+  "Test262ClassShapeReference", "Test262ClassShapeSnapshot", "Test262ClassShapeObserve",
+  "Test262ClassShape",
+  "Test262AsyncReentryObject", "Test262AsyncReentryState", "Test262AsyncReentryQueue",
+  "Test262AsyncReentryStart", "Test262AsyncReentryJobs", "Test262AsyncReentryObserve",
+  "Test262AsyncReentryRead", "Test262AsyncReentry",
+  "Test262ClassProcess", "Test262ClassAsiSyntax", "Test262ClassAsiRead", "Test262ClassAsiEffect",
+  "Test262ClassAsiObserve", "Test262ClassAsi",
+  "ObjectStringNormalizationForm", "ObjectStringEntrance", "Test262StringEntranceRun",
+  "Test262StringEntranceSteps", "Test262StringEntranceRead", "Test262StringEntrance",
+  "Test262AsyncConstructDynamic", "Test262AsyncConstructCreate", "Test262AsyncConstructQueue",
+  "Test262AsyncConstructJobs", "Test262AsyncConstructRead", "Test262AsyncConstruct",
+  "Test262AsyncConstructRealm", "Test262AsyncConstructForeign", "Test262AsyncConstructCounter",
+  "Test262AsyncConstructRealmRead", "Test262AsyncConstructRealmScript",
+  "Test262ClassPrivateOrderSyntax", "Test262ClassPrivateOrderRead", "Test262ClassPrivateOrderTarget",
+  "Test262ClassPrivateOrderRealm", "Test262ClassPrivateOrderAdopt", "Test262ClassPrivateOrderGetter",
+  "Test262ClassPrivateOrderSingle", "Test262ClassPrivateOrderOneLaws",
+  "Test262ClassPrivateOrderRest", "Test262ClassPrivateOrderResult", "Test262ClassPrivateOrder",
+  "ObjectStringCaseTable", "ObjectStringCaseData", "ObjectStringCaseChecked",
+  "ObjectStringCasePoints", "ObjectStringCaseContext", "ObjectStringCase", "ObjectStringCaseLaws",
+  "Test262StringCaseRead", "Test262StringCase",
+  "Test262StringMethodLoan", "Test262StringCaseLegacyRun", "Test262StringCaseLegacySteps",
+  "Test262StringCaseLegacyRead", "Test262StringCaseLegacy",
+  "Test262ClassPrivateBaseSyntax", "Test262ClassPrivateBaseBrand", "Test262ClassPrivateBasePrepare",
+  "Test262ClassPrivateBaseCatch", "Test262ClassPrivateBaseRun", "Test262ClassPrivateBase",
+  "Test262AsyncIntrinsic",
+  "Test262AsyncFactoryObject", "Test262AsyncFactoryDynamic", "Test262AsyncFactoryForeign",
+  "Test262AsyncFactoryCommands", "Test262AsyncFactoryProgram", "Test262AsyncFactorySyntax",
+  "Test262AsyncFactoryRead", "Test262AsyncFactory",
+  "Test262ClassPrivateMembersSyntax", "Test262ClassPrivateMembersRead",
+  "Test262ClassPrivateMembersObserve", "Test262ClassPrivateMembersInstall",
+  "Test262ClassPrivateMembersSetter", "Test262ClassPrivateMembersExercise",
+  "Test262ClassPrivateMembers",
+  "ObjectStringNormalizeCanonical", "ObjectStringNormalizeCompatibility",
+  "ObjectStringNormalizeCombining", "ObjectStringNormalizePrimary", "ObjectStringNormalizeHangul",
+  "ObjectStringNormalizeLookup", "ObjectStringNormalizeDecomposition",
+  "ObjectStringNormalizeOrdering", "ObjectStringNormalizeComposition", "ObjectStringNormalize",
+  "ObjectStringNormalizeLaws", "Test262StringNormalizeRun", "Test262StringNormalizeSteps",
+  "Test262StringNormalizeRead", "Test262StringNormalize",
+  "Test262ClassPrivateFieldsSyntax", "Test262ClassPrivateFieldsRead",
+  "Test262ClassPrivateFieldsReady", "Test262ClassPrivateFieldsOptional",
+  "Test262ClassPrivateFieldsChain", "Test262ClassPrivateFieldsRatio", "Test262ClassPrivateFieldsKey",
+  "Test262ClassPrivateFieldsEarly", "Test262ClassPrivateFields",
+  "Test262StringUnitLoop", "Test262StringCaseFields", "Test262StringCaseCatch",
+  "Test262StringCaseCheckGuard", "Test262StringCaseChecksRead", "Test262StringCaseChecks",
+  "Test262AsyncSourceTextLex", "Test262AsyncSourceTextModel", "Test262AsyncSourceTextRead",
+  "Test262AsyncSourceTextMember", "Test262AsyncSourceTextClass", "Test262AsyncSourceText",
+  "Test262AsyncNativeModel", "Test262AsyncNative",
+  "Test262LiteralEval", "Test262StringCaseEvalRun", "Test262StringCaseEvalRead",
+  "Test262StringCaseEval",
 ];
 const checks = [
+  "Test262StringCaseEvalAudit", "Test262StringCaseEvalLiteral", "Test262StringCaseEvalErrors",
+  "Test262StringCaseEvalBoundary",
+  "Test262AsyncNativeTests",
+  "Test262AsyncSourceTextTests",
+  "Test262StringCaseChecksAudit", "Test262StringCaseChecksUnits", "Test262StringCaseChecksCaught",
+  "Test262StringCaseChecksBoundary",
+  "Test262ClassPrivateFieldsTests",
+  "ObjectStringNormalizeAudit", "ObjectStringNormalizeTests", "Test262StringNormalizeAudit",
+  "Test262StringNormalizeForms", "Test262StringNormalizeCoercion", "Test262StringNormalizeBoundary",
+  "Test262AsyncIntrinsicTests",
+  "Test262ClassPrivateMembersTests",
+  "Test262AsyncFactoryTests",
+  "Test262ClassPrivateBaseTests",
+  "Test262StringCaseLegacyAudit", "Test262StringCaseLegacyDirect", "Test262StringCaseLegacyLoan",
+  "Test262StringCaseLegacyBoundary",
+  "ObjectStringCaseAudit", "ObjectStringCaseTests", "ObjectStringCaseProperties",
+  "Test262StringCaseDirect", "Test262StringCaseErrors", "Test262StringCaseBoundary",
+  "Test262StringCaseAudit",
+  "Test262ClassPrivateOrderTests",
+  "Test262AsyncConstructTests",
+  "Test262StringEntranceAudit", "Test262StringEntranceBoundary", "Test262StringEntranceReceiver",
+  "Test262StringEntranceForm",
+  "Test262ClassAsiTests",
+  "Test262AsyncReentryTests",
+  "Test262ClassShapeTests",
+  "Test262StringCallableAudit", "Test262StringCallableBoundary", "Test262StringCallableCalls",
+  "Test262StringCallableFault",
+  "Test262AsyncMetaTests",
+  "Test262ClassScheduleTests",
+  "Test262StringNullMatchMatch", "Test262StringNullMatchSearch", "Test262StringNullMatchBoundary",
+  "Test262StringNullMatchAudit",
+  "Test262StringNullSplitDirect", "Test262StringNullSplitLimit", "Test262StringNullSplitBoundary",
+  "Test262StringNullSplitAudit",
+  "Test262StringNullReplaceOnce", "Test262StringNullReplaceAll", "Test262StringNullReplaceBoundary",
+  "Test262StringNullReplaceAudit",
   "Test262ClassStaticTests",
   "Test262StringCastAudit", "Test262StringCastBoundary", "Test262StringCastNormal",
   "Test262StringCastAbrupt",
@@ -1236,6 +1345,12 @@ const checks = [
   "Test262StringReplacerAudit", "Test262StringReplacerBoundary", "Test262StringReplacerBoxed",
   "Test262StringReplacerShared",
   "Test262BinaryAudit", "Test262BinaryArithmeticControls", "Test262BinaryBigControls",
+  "Test262BinaryObjectControls",
+  "Test262BinaryCoercionControls",
+  "Test262BinaryConstructorsControls",
+  "Test262BinaryTraceControls",
+  "Test262BinarySpellingControls",
+  "Test262BinaryExponentControls",
   "Test262BinaryComparisonControls", "Test262BinaryEffectsControls",
   "Test262StringMatchIteratorAudit", "Test262StringMatchIteratorBoundary",
   "Test262StringMatchIteratorLiteral", "Test262StringMatchIteratorEmpty",
@@ -2165,6 +2280,8 @@ const profiles = {
   classDefault: { phase: "positive", template: "ClassDefault" },
   stringMatchIterator: { phase: "positive", template: "StringMatchIterator", includes: ["compareArray.js", "compareIterator.js", "regExpUtils.js"] },
   binary: { phase: "positive", template: "Binary" },
+  binaryEffects: { phase: "positive", template: "Binary" },
+  operatorSequence: { phase: "positive", template: "OperatorSequence" },
   operatorGroups: { phase: "positive", template: "OperatorGroups" },
   binarySloppy: { phase: "positive", template: "BinarySloppy" },
   stringReplacer: { phase: "positive", template: "StringReplacer" },
@@ -2179,6 +2296,42 @@ const profiles = {
   stringCast: { phase: "positive", template: "StringCast" },
   classStatic: { phase: "positive", template: "ClassStatic" },
   classStaticOrder: { phase: "positive", template: "ClassStaticOrder", includes: ["compareArray.js"] },
+  stringNullReplace: { phase: "positive", template: "StringNullReplace" },
+  stringNullSplit: { phase: "positive", template: "StringNullSplit", includes: ["compareArray.js"] },
+  stringNullMatch: { phase: "positive", template: "StringNullMatch" },
+  classSchedule: { phase: "positive", template: "ClassSchedule" },
+  classScheduleProperties: { phase: "positive", template: "ClassScheduleProperties", includes: ["propertyHelper.js"] },
+  generatorAsyncMeta: { phase: "positive", template: "GeneratorAsyncMeta" },
+  generatorAsyncMetaDynamic: { phase: "positive", template: "GeneratorAsyncMetaDynamic" },
+  generatorAsyncMetaDynamicProperty: { phase: "positive", template: "GeneratorAsyncMetaDynamicProperty", includes: ["propertyHelper.js"] },
+  generatorAsyncMetaProperty: { phase: "positive", template: "GeneratorAsyncMetaProperty", includes: ["propertyHelper.js"] },
+  stringCallable: { phase: "positive", template: "StringCallable" },
+  classShape: { phase: "positive", template: "ClassShape" },
+  asyncGeneratorReentry: { phase: "positive", template: "AsyncGeneratorReentry" },
+  generatorSyncPromise: { phase: "positive", template: "GeneratorSyncPromise" },
+  classAsi: { phase: "positive", template: "ClassAsi" },
+  stringEntrance: { phase: "positive", template: "StringEntrance" },
+  asyncGeneratorConstruct: { phase: "positive", template: "AsyncGeneratorConstruct" },
+  generatorConstructRealm: { phase: "positive", template: "GeneratorConstructRealm", hosts: 1 },
+  generatorConstructRealms: { phase: "positive", template: "GeneratorConstructRealms", hosts: 2 },
+  classPrivateOrder: { phase: "positive", template: "ClassPrivateOrder" },
+  stringCase: { phase: "positive", template: "StringCase" },
+  stringCaseLegacy: { phase: "positive", template: "StringCaseLegacy" },
+  classPrivateBase: { phase: "positive", template: "ClassPrivateBase" },
+  generatorAsyncFactoryDynamic: { phase: "positive", template: "GeneratorAsyncFactoryDynamic" },
+  generatorAsyncFactory: { phase: "positive", template: "GeneratorAsyncFactory" },
+  generatorAsyncFactoryProperty: { phase: "positive", template: "GeneratorAsyncFactoryProperty", includes: ["propertyHelper.js"] },
+  generatorAsyncFactoryIntrinsic: { phase: "positive", template: "GeneratorAsyncFactoryIntrinsic", includes: ["isConstructor.js", "wellKnownIntrinsicObjects.js"] },
+  generatorAsyncFactoryStar: { phase: "positive", template: "GeneratorAsyncFactoryStar", includes: ["isConstructor.js", "wellKnownIntrinsicObjects.js"] },
+  generatorAsyncFactoryRealm: { phase: "positive", template: "GeneratorAsyncFactoryRealm", hosts: 1 },
+  classPrivateMembers: { phase: "positive", template: "ClassPrivateMembers" },
+  stringNormalize: { phase: "positive", template: "StringNormalize" },
+  classPrivateFields: { phase: "positive", template: "ClassPrivateFields" },
+  stringCaseChecks: { phase: "positive", template: "StringCaseChecks" },
+  asyncSourceText: { phase: "positive", template: "AsyncSourceText", includes: ["nativeFunctionMatcher.js"] },
+  asyncSourceDynamic: { phase: "positive", template: "AsyncSourceDynamic", includes: ["nativeFunctionMatcher.js"] },
+  asyncNativeError: { phase: "positive", template: "AsyncNativeError" },
+  stringCaseEval: { phase: "positive", template: "StringCaseEval" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2263,6 +2416,15 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (evalProfile(profile)) return evalMetadata(row, profile);
+  if (profile === "asyncGeneratorConstruct" || profile === "generatorConstructRealm" || profile === "generatorConstructRealms")
+    return constructMetadata(row,profile);
+  if (profile === "asyncGeneratorReentry" || profile === "generatorSyncPromise")
+    return reentryMetadata(row,profile === "asyncGeneratorReentry");
+  if (profile === "asyncSourceText" || profile === "asyncSourceDynamic")
+    return asyncSourceTextMetadata(row,profile);
+  if (profile === "asyncNativeError") return asyncNativeErrorMetadata(row,profile);
+  if (profile.startsWith("generatorAsyncFactory")) return asyncFactoryMetadata(row,profile);
+  if (profile.startsWith("generatorAsyncMeta")) return asyncMetaMetadata(row,profile);
   if (profile === "asyncFromHelpers") return fromHelpersMetadata(row);
   if (profile === "asyncFromSync" || profile === "syncAdapterPromise")
     return fromSyncMetadata(row,profile === "asyncFromSync");
@@ -2325,10 +2487,14 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classOverride", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
-      "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "operatorGroups"].includes(profile)) {
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+      "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
+  }
+  if (profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+    assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
+    assert.ok(!row.features.includes("cross-realm"), row.path);
   }
   if (profile === "proxyOrigin" || profile === "proxyOriginRealm") {
     assert.deepEqual(row.flags, [], row.path);
@@ -2657,7 +2823,8 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       const template = src("test262/" + name + ".lean");
       const saveSlice = (path,slice) => writeFileSync(join(dir,path),slice);
       const code = profile === "unicodeDeclarations" ? unicodeReplay(template, id, row, body, saveSlice)
-        : profile === "operatorGroups" ? operatorReplay(template,id,body,saveSlice)
+        : profile === "operatorGroups" || profile === "operatorSequence"
+          ? operatorReplay(template,id,body,saveSlice,profile === "operatorSequence")
         : profile === "propertyEscapes" ? propertyReplay(template, id, row, body, saveSlice)
         : row.path === uninitializedDelete ? deleteReplay(template,row)
         : change ? environmentReplay(template,row,profile) : template;
@@ -2772,9 +2939,12 @@ export function observe({ row, source, profile }, harness) {
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const syncAdapter = profile === "syncAdapterPromise";
-  if (needsDetach || visits || syncAdapter) route(row, profile);
+  const generatorSync = profile === "generatorSyncPromise";
+  if (needsDetach || visits || syncAdapter || generatorSync) route(row, profile);
   for (const mode of row.modes) {
-    const ctx = scriptContext(syncAdapter ? { microtaskMode: "afterEvaluate" } : undefined);
+    const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
+    const ctx = scriptContext(syncAdapter || generatorSync ? { microtaskMode: "afterEvaluate" }
+      : sourceText ? { codeGeneration: { strings: profile === "asyncSourceDynamic", wasm: false } } : undefined);
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
     const arrays = visits?.(ctx);
     realm(row, harness, ctx);
@@ -2805,8 +2975,21 @@ export function observe({ row, source, profile }, harness) {
         const inspect = profile === "unicodeDeclarations"
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
+        const verifyConstruct = profile === "generatorConstructRealm" || profile === "generatorConstructRealms"
+          ? monitorConstruct(ctx,row.path,profile) : null;
+        const verifyReentry = generatorSync ? monitorReentry(ctx,row.path,false) : null;
         const verifyPromise = syncAdapter ? monitorFromSync(ctx,row.path,false) : null;
+        const verifySource = sourceText ? monitorAsyncSourceText(ctx,row,profile) : null;
+        const verifyNativeError = profile === "asyncNativeError" ? monitorAsyncNativeError(ctx,row) : null;
+        const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
+        const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        verifySource?.(result);
+        verifyNativeError?.(result);
+        verifyFactory?.(result);
+        verifyMeta?.(result);
+        verifyConstruct?.(result);
+        verifyReentry?.(result);
         verifyPromise?.(result);
         inspect?.(result);
         checkRealms?.();
@@ -3151,7 +3334,8 @@ export function engineReview(work, names) {
 
 // A developer can check just a family on a hosted runner before a
 // full submission. Never return a worker payload to the caller.
-export async function probe(work, names, closure, jobs) {
+export async function probe(work, names, closure, jobs, isolate = false) {
+  assert.ok(names.length, "a proof probe needs at least one family");
   const profiles = new Set([...work.cases, ...work.separate, ...work.kernelOnly, ...work.diagnostics].map(c => c.profile));
   const selected = new Set();
   for (const name of names) {
@@ -3172,7 +3356,8 @@ export async function probe(work, names, closure, jobs) {
   const separate = work.separate.filter(c => selected.has(c.profile));
   const diagnostics = work.diagnostics.filter(c => selected.has(c.profile));
   const kernelOnly = work.kernelOnly.filter(c => selected.has(c.profile));
-  const tasks = plan(cases, separate, 1, kernelOnly, diagnostics).batches;
+  const { batches } = plan(cases, separate, 1, kernelOnly, diagnostics);
+  const tasks = isolate ? isolateBatches(batches) : batches;
   const roots = new Set(["Prelude", ...[...cases, ...separate, ...kernelOnly, ...diagnostics].map(c => basisFor(templateFor(c.profile)))]);
   if (needsConversions(tasks)) roots.add("ByteConversionValues");
   const { modules, checks } = closure([...roots], work.environment.groups);
@@ -3475,8 +3660,29 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (!row.flags.length && row.path.startsWith("test/built-ins/Function/prototype/toString/")) {
+      if (kind === "asyncSourceText") specialized = "asyncSourceText/";
+      if (kind === "positive") specialized = "asyncNativeError/";
+    }
+    if (!row.flags.length && row.path.startsWith("test/built-ins/AsyncGeneratorFunction/") &&
+        kind === "generatorAsyncFactoryIntrinsic") specialized = "generatorAsyncFactoryIntrinsic/";
+    if (!row.flags.length && row.path.startsWith("test/built-ins/AsyncFunction/")) {
+      if (kind === "positive") specialized = row.features.includes("cross-realm")
+        ? "generatorAsyncFactoryRealm/" : "generatorAsyncFactory/";
+      if (kind === "properties") specialized = "generatorAsyncFactoryProperty/";
+      if (kind === "generatorAsyncFactoryIntrinsic") specialized = "generatorAsyncFactoryIntrinsic/";
+    }
+    if (kind === "positive" && !row.flags.length && row.features.includes("cross-realm") &&
+        row.path.startsWith("test/built-ins/AsyncGeneratorFunction/")) specialized = "generatorConstructRealm/";
     if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/AsyncFromSyncIteratorPrototype/"))
       specialized = "syncAdapterPromise/";
+    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/AsyncGeneratorPrototype/"))
+      specialized = "generatorSyncPromise/";
+    if (!row.flags.length && row.features.includes("async-iteration") && !row.features.includes("cross-realm") &&
+        /^test\/built-ins\/(?:AsyncGeneratorFunction|AsyncGeneratorPrototype|AsyncIteratorPrototype)\//.test(row.path)) {
+      if (kind === "positive" && !specialized) specialized = "generatorAsyncMeta/";
+      if (kind === "properties") specialized = "generatorAsyncMetaProperty/";
+    }
     if (kind === "positive" && !row.features.includes("cross-realm") &&
         /^test\/language\/expressions\/(?:addition|bitwise-and|bitwise-or|bitwise-xor|division|does-not-equals|equals|exponentiation|greater-than-or-equal|greater-than|left-shift|less-than-or-equal|less-than|modulus|multiplication|right-shift|strict-does-not-equals|strict-equals|subtraction|unsigned-right-shift)\//.test(row.path)) {
       if (!row.flags.length) specialized = "binary/";
@@ -3485,6 +3691,11 @@ export function suggest(inventory) {
     if (kind === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
         /^test\/language\/(?:expressions|statements)\/class\//.test(row.path))
       specialized = "classDefault/";
+    if ((!row.flags.length || row.flags.join() === "generated") && !row.features.includes("cross-realm") &&
+        /^test\/language\/(?:expressions|statements)\/class\//.test(row.path)) {
+      if (kind === "properties") specialized = "classScheduleProperties/";
+      if (kind === "positive" && row.flags.length) specialized = "classSchedule/";
+    }
     if (kind === "assignCompare" && !row.flags.length && !row.features.includes("cross-realm") &&
         /^test\/language\/(?:expressions|statements)\/class\//.test(row.path))
       specialized = "classStaticOrder/";
@@ -3572,6 +3783,8 @@ export function suggest(inventory) {
       specialized = "stringCallbackLog/";
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
         row.path.startsWith("test/built-ins/String/prototype/split/")) specialized = "stringSplit/";
+    if (!row.flags.length && kind === "assignCompare" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/built-ins/String/prototype/split/")) specialized = "stringNullSplit/";
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
         row.path.startsWith("test/built-ins/String/prototype/")) specialized = "stringGuard/" + specialized;
     if (row.path.startsWith("test/built-ins/Object/prototype/toLocaleString/") && !row.features.includes("cross-realm")) {

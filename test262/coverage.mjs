@@ -150,6 +150,9 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   }
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);
   const totals = empty(), sections = {}, phases = {}, pending = {}, modes = {};
+  // A synchronous Script can examine an async function's source or properties.
+  // Count the requested executions independently of the proof profile's name.
+  const asyncVariants = { scripts: 0, modules: 0 };
   for (const row of inventory.files.values()) {
     const proof = byPath.get(row.path);
     const status = proof ? "proved" : "pending";
@@ -163,6 +166,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       const entry = modes[mode] ??= { required: 0, proved: 0 };
       entry.required++;
       if (proof) entry.proved++;
+      if (proof && row.flags.includes("async")) {
+        if (mode === "module") asyncVariants.modules++;
+        else asyncVariants.scripts++;
+      }
     }
     rows.push({ ...row, status, reason });
   }
@@ -173,7 +180,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const digest = sha256(JSON.stringify(proofs.map(({ path, sha256, profile, modes, dependencies }) =>
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
-    helpers: inventory.helpers, totals, sections, phases, modes, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, asyncVariants, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

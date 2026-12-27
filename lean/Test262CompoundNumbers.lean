@@ -1,5 +1,5 @@
 import ObjectCompoundBinary
-import Test262ObjectBoxNumbers
+import Test262NumberExponent
 import Test262NumericText
 import Test262ObjectBoxRealm
 
@@ -106,11 +106,7 @@ def run (x y : Number) : Binary → Option Number
   | .band => some (.ofInt (signed (bitwise (· && ·) 32 (unsigned x) (unsigned y))))
   | .bxor => some (.ofInt (signed (bitwise (· != ·) 32 (unsigned x) (unsigned y))))
   | .bor => some (.ofInt (signed (bitwise (· || ·) 32 (unsigned x) (unsigned y))))
-  | .exp =>
-    if y.isNaN then some .nan
-    else if y.isZero then some (.ofNat 1)
-    else if x.isNaN then some .nan
-    else none
+  | .exp => NumberExponent.run x y
 
 variable {x y out : Number} {n d : Int}
 
@@ -142,9 +138,9 @@ theorem remainder_rounded (xnum : numerator (.number x) = some n)
 theorem shift_bound (y : Number) : unsigned y % 32 < 32 :=
   Nat.mod_lt _ (by decide)
 
-theorem no_approximation (base exponent : Number) (n : exponent.isNaN = false)
-    (nz : exponent.isZero = false) (b : base.isNaN = false) :
-    run base exponent .exp = none := by
-  rw [run,n,nz,b]; rfl
+theorem no_approximation (base exponent : Number) :
+    run base exponent .exp = none ↔ NumberExponent.Approximation base exponent :=
+  NumberExponent.unsupported base exponent
+
 end ArithmeticNumber
 end JsProof.Test262.Compound
