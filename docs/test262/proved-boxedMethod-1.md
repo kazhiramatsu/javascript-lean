@@ -1,4 +1,4 @@
-# boxedMethod · 1–21 of 21
+# boxedMethod · 1–26 of 26
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
@@ -18,6 +18,11 @@
 | [<code>built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T3.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T4.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T5.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T5.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Number/prototype/toString/S15.7.4.2_A4_T01.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Number/prototype/toString/S15.7.4.2_A4_T01.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Number/prototype/toString/S15.7.4.2_A4_T02.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Number/prototype/toString/S15.7.4.2_A4_T02.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Number/prototype/toString/S15.7.4.2_A4_T03.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Number/prototype/toString/S15.7.4.2_A4_T03.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Number/prototype/toString/S15.7.4.2_A4_T04.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Number/prototype/toString/S15.7.4.2_A4_T04.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Number/prototype/toString/S15.7.4.2_A4_T05.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Number/prototype/toString/S15.7.4.2_A4_T05.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Number/prototype/valueOf/S15.7.4.4_A1_T01.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Number/prototype/valueOf/S15.7.4.4_A1_T01.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Number/prototype/valueOf/S15.7.4.4_A1_T02.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Number/prototype/valueOf/S15.7.4.4_A1_T02.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/Number/prototype/valueOf/S15.7.4.4_A2_T01.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Number/prototype/valueOf/S15.7.4.4_A2_T01.js) | Normal completion | sloppy, strict |

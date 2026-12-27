@@ -23,6 +23,27 @@ test("with resolves a var initializer against an object after reserving its glob
     { value: "set in with", writable: true, enumerable: true, configurable: true });
 });
 
+import { literalReplay } from "./long-literal.mjs";
+
+test("long repeated literals bind all bytes and share only the payload", () => {
+  const text = 'a"b'.repeat(400), a = "var line = ", b = ";\r\nif (line !== ", c = ") throw new Test262Error('bad');";
+  const body = a+"'"+text+"'"+b+"'"+text+"'"+c;
+  const saved = new Map();
+  const code = literalReplay(readFileSync(new URL("./LongLiteral.lean",import.meta.url),"utf8"),
+    "Case24",body,(name,s) => saved.set(name,s));
+  const chunks = [...saved.values()].slice(3);
+  assert.deepEqual([...saved.values()].slice(0,3),[a,b,c]);
+  assert.equal(chunks.join(""),text);
+  assert.deepEqual(chunks.map(s => s.length),[512,512,176]);
+  assert.doesNotMatch(code,/LITERAL_|Test262Error|if \(line/);
+  assert.match(code,/def payload := piece0 \+\+ \(piece1 \+\+ \(piece2\)\)/);
+  assert.match(code,/BinaryScript\.LongLiteral\.append clean0 \(BinaryScript\.LongLiteral\.append clean1 \(clean2\)\)/);
+  for (const source of [body.replace(text,"other"),body.replaceAll(text,"\\n"),
+    body.replaceAll(text,"𝄞"),body.replaceAll(text,"\r"),body.replaceAll(text,""),"var x = 1;"]) {
+    assert.throws(() => literalReplay("","Case1",source,() => {}));
+  }
+});
+
 import { operatorGroups, operatorReplay } from "./operator-groups.mjs";
 
 test("operator groups preserve comments, lookahead and every original byte", () => {
@@ -80,6 +101,14 @@ test("async totals follow each proved execution's flags, including Modules", () 
 
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
+    if (f.profile === "classPrivateClosedStrict") return [f.path, {
+      ...row, path: f.path, sha256: f.sha256, flags: ["onlyStrict"], modes: ["strict"],
+      features: ["class","class-fields-private","class-fields-public","nonextensible-applies-to-private"],
+    }];
+    if (f.profile === "asyncRendering") return [f.path, {
+      ...row, path: f.path, sha256: f.sha256, includes: ["nativeFunctionMatcher.js"],
+      harness: [...row.harness, "nativeFunctionMatcher.js"],
+    }];
     if (f.profile === "asyncDynamicClock") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["async"], features:["dynamic-import"],
       harness:[...row.harness,"doneprintHandle.js"],
@@ -115,13 +144,31 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 82, variants: 159 });
+  assert.deepEqual(summary.findings, { files: 96, variants: 185 });
+  assert.equal(summary.pending["Proposal difference"], 2);
+  assert.equal(summary.pending["Implementation-defined rendering"], 12);
   assert.equal(summary.pending["Host assumption"], 1);
   assert.equal(summary.pending["Edition difference"], 32);
   assert.equal(summary.pending["Unhandled rejection"], 49);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.equal(notes.match(/another permitted NativeFunction spelling/g).length, 12);
+  assert.equal(notes.match(/Private field installed on a nonextensible receiver/g).length, 2);
+  const closed = reports.find(f => f.profile === "classPrivateClosedStrict");
+  for (const patch of [{ modes: ["sloppy"] }, { flags: [] }, { features: ["class"] },
+    { includes: ["propertyHelper.js"] }]) {
+    const changed = new Map(files);
+    changed.set(closed.path, { ...files.get(closed.path), ...patch });
+    assert.throws(() => coverage({ ...corpus, files: changed }, [], [], [], reports));
+  }
+  const rendering = reports.find(f => f.profile === "asyncRendering");
+  for (const patch of [{ flags: ["async"] }, { includes: [] }, { harness: row.harness },
+    { modes: ["strict"] }, { phase: "runtime" }]) {
+    const changed = new Map(files);
+    changed.set(rendering.path, { ...files.get(rendering.path), ...patch });
+    assert.throws(() => coverage({ ...corpus, files: changed }, [], [], [], reports));
+  }
   assert.match(notes, /Successful with bounded monotone readings that advance beyond 100 ms/);
   assert.equal(notes.match(/Symbol\.(?:match|replace|search|split)/g).length,23);
   assert.equal(notes.match(/TypeError after detachment/g).length, 2);
@@ -158,7 +205,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     assert.throws(() => route(files.get(f.path), "positive"));
     assert.throws(() => coverage(inventory, [{ ...f, profile: "positive" }]));
     assert.throws(() => coverage(inventory, [], [f]));
-    for (const patch of [{ profile: "positive" }, { sha256: "forged" }, { modes: ["strict"] }]) {
+    const wrongModes = f.modes.length === 1 && f.modes[0] === "strict" ? ["sloppy"] : ["strict"];
+    for (const patch of [{ profile: "positive" }, { sha256: "forged" }, { modes: wrongModes }]) {
       assert.throws(() => coverage(inventory, [], [], [], [{ ...f, ...patch }]));
     }
   }

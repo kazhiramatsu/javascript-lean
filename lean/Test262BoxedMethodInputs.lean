@@ -96,16 +96,23 @@ def keyName (text : Text) : Option String :=
   if text = Assignments.ascii "valueOf" then some "valueOf"
   else if text = Assignments.ascii "toString" then some "toString" else none
 
+def borrowed : Reader Borrowed
+  | .word "Number" :: .dot :: .word "prototype" :: .dot :: .word "toString" :: xs =>
+    some (.numberText,xs)
+  | xs => do
+    let (m,rest) ← reference xs
+    return (.ordinary m,rest)
+
 def setup (name : String) (r : Receiver) : Reader Transfer
   | .word "Object" :: .dot :: .word "defineProperty" :: .lp :: .word base :: .comma ::
     .text text :: .comma :: .lc :: .word "value" :: .colon :: xs => do
     guard (base = name)
     let key ← keyName text
-    let (m,.rc :: .rp :: .semi :: tail) ← reference xs | none
+    let (m,.rc :: .rp :: .semi :: tail) ← borrowed xs | none
     return (⟨r,.define,key,m⟩,tail)
   | .word base :: .dot :: .word key :: .gt :: xs => do
     guard (base = name ∧ allowed key)
-    let (m,.semi :: tail) ← reference xs | none
+    let (m,.semi :: tail) ← borrowed xs | none
     return (⟨r,.assign,key,m⟩,tail)
   | _ => none
 

@@ -1,4 +1,13 @@
 import ReplayBasis
+import Test262ClassDynamic
+import Test262ClassAccessorKeys
+import Test262ClassDescriptor
+import Test262ClassFieldTrap
+import Test262ClassPrivateClosed
+import Test262ClassFieldKeys
+import Test262ClassSpecial
+import Test262ClassFieldValue
+import Test262ClassPrivateShared
 import Test262ClassPrivateFields
 import Test262ClassPrivateMembers
 import Test262ClassPrivateBase
@@ -221,4 +230,94 @@ elab "classPrivateFieldsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassPrivateFields.lexAll body | throwError "unsupported classPrivateFields token"
   let some p := ClassPrivateFields.parse ts | throwError "unsupported classPrivateFields script"
+  return Lean.toExpr (ts,p)
+
+elab "classPrivateSharedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassPrivateShared.lexAll body | throwError "unsupported classPrivateShared token"
+  let some p := ClassPrivateShared.parse ts | throwError "unsupported classPrivateShared script"
+  return Lean.toExpr (ts,p)
+
+elab "classFieldValueSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassFieldValue.lexAll body | throwError "unsupported classFieldValue token"
+  let some p := ClassFieldValue.parse ts | throwError "unsupported classFieldValue script"
+  return Lean.toExpr (ts,p)
+
+elab "classSpecialSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassSpecial.lexAll body | throwError "unsupported classSpecial token"
+  let some p := ClassSpecial.parse ts | throwError "unsupported classSpecial script"
+  return Lean.toExpr (ts,p)
+
+elab "classSpecialPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassSpecial.lexAll body | throwError "unsupported classSpecialProperties token"
+  let some p := ClassSpecial.parse ts | throwError "unsupported classSpecialProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "classFieldKeysSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassFieldKeys.lexAll body | throwError "unsupported classFieldKeys token"
+  let some p := ClassFieldKeys.parse ts | throwError "unsupported classFieldKeys script"
+  return Lean.toExpr (ts,p)
+
+elab "classFieldKeysLogSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassFieldKeys.lexAll body | throwError "unsupported classFieldKeysLog token"
+  let some p := ClassFieldKeys.parse ts | throwError "unsupported classFieldKeysLog script"
+  return Lean.toExpr (ts,p)
+
+elab "classPrivateClosedStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassPrivateClosed.lexAll body | throwError "unsupported classPrivateClosedStrict token"
+  let some p := ClassPrivateClosed.parse ts | throwError "unsupported classPrivateClosedStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "classFieldTrapSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassFieldTrap.lexAll body | throwError "unsupported classFieldTrap token"
+  let some p := ClassFieldTrap.parse ts | throwError "unsupported classFieldTrap script"
+  return Lean.toExpr (ts,p)
+
+elab "classFieldTrapLogSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassFieldTrap.lexAll body | throwError "unsupported classFieldTrapLog token"
+  let some p := ClassFieldTrap.parse ts | throwError "unsupported classFieldTrapLog script"
+  return Lean.toExpr (ts,p)
+
+elab "classFieldTrapStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassFieldTrap.lexAll body | throwError "unsupported classFieldTrapStrict token"
+  let some p := ClassFieldTrap.parse ts | throwError "unsupported classFieldTrapStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "classDescriptorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassDescriptor.lexAll body | throwError "unsupported classDescriptor token"
+  let some p := ClassDescriptor.parse ts | throwError "unsupported classDescriptor script"
+  return Lean.toExpr (ts,p)
+
+elab "classDescriptorPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassDescriptor.lexAll body | throwError "unsupported classDescriptorProperties token"
+  let some p := ClassDescriptor.parse ts | throwError "unsupported classDescriptorProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "classAccessorKeysSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassAccessorKeys.lexAll body | throwError "unsupported classAccessorKeys token"
+  let some p := ClassAccessorKeys.parse ts | throwError "unsupported classAccessorKeys script"
+  return Lean.toExpr (ts,p)
+
+elab "classDynamicSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassDynamic.lexAll body | throwError "unsupported classDynamic token"
+  let some p := ClassDynamic.parse ts | throwError "unsupported classDynamic script"
+  return Lean.toExpr (ts,p)
+
+elab "classDynamicPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassDynamic.lexAll body | throwError "unsupported classDynamicProperties token"
+  let some p := ClassDynamic.parse ts | throwError "unsupported classDynamicProperties script"
   return Lean.toExpr (ts,p)

@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262LongLiteral
+import Test262OperatorTables
 import Test262Binary
 import Test262BinaryFrame
 import Test262BinarySequence
@@ -53,3 +55,27 @@ elab "binarySequenceSnapshot%" filename:str : term => do
   let .ok ts := BinaryScript.lexAll text | throwError "unsupported operator tokens"
   let some p := BinaryScript.parse false ts | throwError "unsupported operator program"
   return Lean.toExpr (BinaryScript.Sequence.Part.mk frame p)
+
+elab "operatorTablesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := OperatorTable.lexAll body | throwError "unsupported numeric table token"
+  let some p := OperatorTable.parse ts | throwError "unsupported numeric table loop"
+  return Lean.toExpr (ts,p)
+
+private def literalPart (text : String) : Option BinaryScript.LongLiteral.Prefix := do
+  let cs := JsProof.bytes text
+  let (ticks,after) ← operatorTicks (text.utf8ByteSize+1) false cs
+  let some (ts,_,[]) := Block.scan ticks false cs | none
+  return ⟨text,ticks,ts,after⟩
+
+elab "longLiteralSnapshot%" filename:str : term => do
+  let some a := literalPart (← IO.FS.readFile (filename.getString ++ ".front"))
+    | throwError "unsupported first string prefix"
+  let some b := literalPart (← IO.FS.readFile (filename.getString ++ ".middle"))
+    | throwError "unsupported second string prefix"
+  let .ok ts := BinaryScript.lexAll (← IO.FS.readFile (filename.getString ++ ".suffix"))
+    | throwError "unsupported string suffix"
+  let tokens := LongLiteral.insert a [] (LongLiteral.insert b [] ts)
+  let some [.declare x _,.rejectIf _ message] := BinaryScript.parse false tokens
+    | throwError "unsupported comparison"
+  return Lean.toExpr (a,b,ts,x,message)
