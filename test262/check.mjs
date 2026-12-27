@@ -1164,8 +1164,17 @@ const modules = [
   "Test262AsyncForbiddenRestricted", "Test262AsyncForbiddenSyntax", "Test262AsyncForbiddenRead",
   "Test262AsyncForbiddenJobs", "Test262AsyncForbiddenLaunch", "Test262AsyncForbiddenTrace",
   "Test262AsyncForbiddenChecks", "Test262AsyncForbidden",
+  "Test262ClassDefaultSyntax", "Test262ClassDefaultRead", "Test262ClassDefaultBase",
+  "Test262ClassDefaultDerived", "Test262ClassDefaultTrace", "Test262ClassDefaultRealm",
+  "Test262ClassDefaultObserve", "Test262ClassDefaultExec", "Test262ClassDefault",
+  "ObjectStringRegExpNext", "ObjectStringRegExpIteration", "Test262StringMatchIteratorRealm",
+  "Test262StringMatchIteratorClone", "Test262StringMatchIteratorRun",
+  "Test262StringMatchIteratorRead", "Test262StringMatchIterator",
 ];
 const checks = [
+  "Test262StringMatchIteratorAudit", "Test262StringMatchIteratorBoundary",
+  "Test262StringMatchIteratorLiteral", "Test262StringMatchIteratorEmpty",
+  "Test262ClassDefaultTests",
   "Test262AsyncForbiddenTests",
   "Test262StringMatchCreationAudit", "Test262StringMatchCreationBoundary",
   "Test262StringMatchCreationCapture", "Test262StringMatchCreationReturns",
@@ -2088,6 +2097,8 @@ const profiles = {
   superPoison: { phase: "positive", template: "SuperPoison" },
   stringMatchCreation: { phase: "positive", template: "StringMatchCreation" },
   asyncForbidden: { phase: "positive", template: "AsyncForbidden" },
+  classDefault: { phase: "positive", template: "ClassDefault" },
+  stringMatchIterator: { phase: "positive", template: "StringMatchIterator", includes: ["compareArray.js", "compareIterator.js", "regExpUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2227,7 +2238,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classDefault", "stringMatchIterator", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3373,6 +3384,11 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
+        /^test\/language\/(?:expressions|statements)\/class\//.test(row.path))
+      specialized = "classDefault/";
+    if (kind === "stringMatchIterator" && !row.flags.length && !row.features.includes("cross-realm"))
+      specialized = "stringMatchIterator/";
     if (kind === "positive" && !row.features.includes("cross-realm") &&
         row.path.startsWith("test/language/expressions/super/")) {
       if (!row.flags.length) specialized = "superUnbound/";

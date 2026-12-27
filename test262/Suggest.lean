@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringMatchIterator
+import Test262ClassDefault
 import Test262AsyncForbidden
 import Test262StringMatchCreation
 import Test262SuperPoison
@@ -2215,7 +2217,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
-      "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
+      "classDefault/", "stringMatchIterator/", "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
       "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
@@ -2286,6 +2288,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let .ok ts := AssignmentOrder.lexAll body | none
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
+        return tag
+      if tag == "classDefault" then
+        let .ok ts := ClassDefault.lexAll body | none
+        let p ← ClassDefault.parse ts
+        guard p.both
+        return tag
+      if tag == "stringMatchIterator" then
+        let .ok ts := StringMatchIterator.lexAll body | none
+        let p ← StringMatchIterator.parse ts
+        guard (StringMatchIterator.check p)
         return tag
       if tag == "superPoison" then
         let .ok ts := SuperPoison.lexAll body | none

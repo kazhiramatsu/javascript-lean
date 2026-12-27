@@ -30623,5 +30623,22 @@
     "test/language/statements/class/async-method/forbidden-ext/b2/cls-decl-async-meth-forbidden-ext-indirect-access-own-prop-caller-get.js",
     "test/language/statements/class/async-method/forbidden-ext/b2/cls-decl-async-meth-forbidden-ext-indirect-access-own-prop-caller-value.js",
     "test/language/statements/class/async-method/forbidden-ext/b2/cls-decl-async-meth-forbidden-ext-indirect-access-prop-caller.js"
+  ],
+  "classDefault": [
+    "test/language/statements/class/arguments/default-constructor.js",
+    "test/language/statements/class/definition/basics.js",
+    "test/language/statements/class/definition/constructor-property.js",
+    "test/language/statements/class/definition/constructor.js",
+    "test/language/statements/class/definition/implicit-constructor.js",
+    "test/language/statements/class/definition/prototype-property.js",
+    "test/language/statements/class/definition/prototype-wiring.js",
+    "test/language/statements/class/subclass/class-definition-evaluation-empty-constructor-heritage-present.js",
+    "test/language/statements/class/subclass/default-constructor-2.js",
+    "test/language/statements/class/subclass/default-constructor-spread-override.js",
+    "test/language/statements/class/subclass/default-constructor.js"
+  ],
+  "stringMatchIterator": [
+    "test/built-ins/String/prototype/matchAll/regexp-is-null.js",
+    "test/built-ins/String/prototype/matchAll/regexp-is-undefined.js"
   ]
 }

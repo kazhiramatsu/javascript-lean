@@ -56,6 +56,7 @@ const groups = {
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringMatchIterator",
     "StringMatchCreation",
     "StringNonCallable",
     "StringMatcher",
@@ -138,6 +139,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "ClassDefault",
     "SuperPoison",
     "SuperKey",
     "SuperCalls",
