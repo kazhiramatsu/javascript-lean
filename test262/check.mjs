@@ -986,8 +986,22 @@ const modules = [
   "Test262DynamicInvokeScan", "Test262DynamicInvokeRead", "Test262DynamicInvoke",
   "Test262DynamicReuseGraph", "Test262DynamicReuseCapabilities", "Test262DynamicReuseFresh",
   "Test262DynamicReuseObserve", "Test262DynamicReuseRead", "Test262DynamicReuse",
+  "ObjectAssignment", "ObjectAssignmentProperty", "Test262MemberIdentifierLex",
+  "Test262MemberIdentifierRead", "Test262MemberIdentifierRun", "Test262MemberIdentifierFacts",
+  "Test262MemberIdentifier",
+  "ObjectPrimitiveTransition", "ObjectStringTransition", "Test262StringObserverState",
+  "Test262StringObserverRealm", "Test262StringObserverExpected", "Test262StringObserverRun",
+  "Test262StringObserverRead", "Test262StringObserver",
+  "Test262DynamicArgumentAbruptGet", "Test262DynamicArgumentAbruptRun",
+  "Test262DynamicArgumentAbrupt",
+  "ObjectCompoundPower",
 ];
 const checks = [
+  "ObjectCompoundPowerTests",
+  "Test262DynamicArgumentAbruptTests",
+  "Test262StringObserverAudit", "Test262StringObserverBoundary", "Test262StringObserverOrder",
+  "Test262StringObserverWrites",
+  "Test262MemberIdentifierTests",
   "Test262DynamicReuseTests",
   "Test262DynamicInvokeTests",
   "Test262StringBuildAudit", "Test262StringBuildBoundary", "Test262StringBuildConcat",
@@ -1750,6 +1764,9 @@ const profiles = {
   dynamicFresh: { phase: "positive", template: "DynamicFresh" },
   asyncDynamicReuse: { phase: "positive", template: "AsyncDynamicReuse" },
   moduleAsyncReuse: { phase: "positive", template: "ModuleDynamicReuse" },
+  memberIdentifier: { phase: "positive", template: "MemberIdentifier" },
+  stringObserver: { phase: "positive", template: "StringObserver" },
+  dynamicArgumentAbrupt: { phase: "positive", template: "DynamicArgumentAbrupt" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -1870,7 +1887,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "stringBuild", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "memberIdentifier", "updateAccess", "updateCoerce", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2775,6 +2792,11 @@ export function suggest(inventory) {
       candidates.push(JSON.stringify([row.path, "syncEvalParams", ...split(inventory.read(row))]));
       continue;
     }
+    if (row.path === "test/language/expressions/dynamic-import/assign-expr-get-value-abrupt-throws.js") {
+      route(row, "dynamicArgumentAbrupt");
+      candidates.push(JSON.stringify([row.path, "dynamicArgumentAbrupt", "", inventory.read(row)]));
+      continue;
+    }
     if (row.phase === "positive" && !row.includes.length && ["", "async"].includes(row.flags.join(",")) &&
         row.path.startsWith("test/language/expressions/dynamic-import/import-attributes/") &&
         !Object.hasOwn(graphInputs, row.path) && row.features.includes("import-attributes")) {
@@ -2919,6 +2941,8 @@ export function suggest(inventory) {
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm")) {
       if (/^test\/built-ins\/String\/prototype\/(?:trim|trimStart|trimEnd|isWellFormed|toWellFormed)\//.test(row.path))
         specialized = "stringForm/";
+      if (/^test\/language\/expressions\/(?:assignment|assignmenttargettype)\//.test(row.path))
+        specialized = "memberIdentifier/";
       if (/^test\/built-ins\/String\/prototype\/(?:concat|repeat|padStart|padEnd)\//.test(row.path))
         specialized = "stringBuild/";
       if (/^test\/language\/expressions\/(?:pre|post)fix-(?:increment|decrement)\//.test(row.path))

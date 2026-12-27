@@ -277,6 +277,8 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     ["update", "", "includes: [propertyHelper.js]"],
     ["stringExpression", "", "includes: [propertyHelper.js]"],
     ["stringGetter", "", "includes: [propertyHelper.js]"],
+    ["stringObserver", "", "includes: [propertyHelper.js]"],
+    ["memberIdentifier", "", "includes: [propertyHelper.js]"],
     ["stringBuild", "", "includes: [propertyHelper.js]"],
     ["updateCoerce", "", "includes: [propertyHelper.js]"],
     ["updateAccess", "", "includes: [propertyHelper.js]"],

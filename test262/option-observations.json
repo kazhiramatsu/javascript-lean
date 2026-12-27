@@ -1,4 +1,8 @@
 {
+  "test/language/expressions/dynamic-import/assign-expr-get-value-abrupt-throws.js": {
+    "sameValue": 0,
+    "throws": 2
+  },
   "test/language/expressions/dynamic-import/import-attributes/2nd-param-await-expr.js": {
     "sameValue": 1,
     "throws": 0,

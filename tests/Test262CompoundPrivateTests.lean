@@ -102,11 +102,11 @@ theorem binary_shift : accepted (build "#field=0b01101;" "field>>>=0B10"
 theorem binary_wrong_value : accepted (data "|=0b1" ++ first "14") = false := by kernel_rfl
 
 theorem binary_bound :
-    Compound.Scanner.binary (bytes "11111111111111111111111111111111111111111111111111111;") =
+    Compound.Scanner.prefixed 2 (bytes "11111111111111111111111111111111111111111111111111111;") =
       some ([.number 9007199254740991],[';']) := by kernel_rfl
 
 theorem binary_too_long :
-    Compound.Scanner.binary (bytes "111111111111111111111111111111111111111111111111111111") =
+    Compound.Scanner.prefixed 2 (bytes "111111111111111111111111111111111111111111111111111111") =
       none := by kernel_rfl
 
 theorem malformed_binary :
@@ -114,4 +114,28 @@ theorem malformed_binary :
       (fun s => (Compound.Scanner.scan (s.utf8ByteSize+1) false (bytes s)).isNone) = true := by
   kernel_rfl
 
+theorem hexadecimal_xor : accepted (build "#field=0xAbCd;" "field^=0X0f0F"
+    "fieldValue(){return this.#field;}" ++ first "42178" ++
+    "assert.sameValue(o.fieldValue(),0xa4C2);") = true := by kernel_rfl
+
+theorem octal_boundary :
+    Compound.Scanner.prefixed 8 (bytes "377);") = some ([.number 255],[')', ';']) := by kernel_rfl
+
+theorem exact_maximum :
+    Compound.Scanner.prefixed 16 (bytes "1fffffffffffff;") = some ([.number 9007199254740991],[';']) :=
+  by kernel_rfl
+
+theorem radix_reject :
+    ["0o08","0O_3","0O8","0x","0xg","0x5$","0x1n","0x1Z","0x1_0","0x20000000000000"].all
+      (fun s => (Compound.Scanner.scan (s.utf8ByteSize+1) false (bytes s)).isNone) = true := by
+  kernel_rfl
+
 end JsProof.Test262.CompoundPrivate
+
+#print axioms JsProof.Test262.Compound.Scanner.magnitude
+#print axioms JsProof.Test262.Compound.Scanner.prefixed
+#print axioms JsProof.Test262.Compound.Scanner.numeric
+#print axioms JsProof.Test262.CompoundPrivate.hexadecimal_xor
+#print axioms JsProof.Test262.CompoundPrivate.octal_boundary
+#print axioms JsProof.Test262.CompoundPrivate.exact_maximum
+#print axioms JsProof.Test262.CompoundPrivate.radix_reject

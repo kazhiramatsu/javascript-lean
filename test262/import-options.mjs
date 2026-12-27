@@ -7,8 +7,9 @@ import { Script } from "node:vm";
 import { completionMonitor } from "./jobs.mjs";
 import counts from "./option-observations.json" with { type: "json" };
 
-export const noRequest = p => p === "dynamicOptionAbrupt" || p === "asyncDynamicOptionFault";
-export const synchronousOptions = p => p === "dynamicOptionAbrupt" || p === "dynamicOptionOrder";
+const argumentError = "test/language/expressions/dynamic-import/assign-expr-get-value-abrupt-throws.js";
+export const noRequest = p => p === "dynamicArgumentAbrupt" || p === "dynamicOptionAbrupt" || p === "asyncDynamicOptionFault";
+export const synchronousOptions = p => p === "dynamicArgumentAbrupt" || p === "dynamicOptionAbrupt" || p === "dynamicOptionOrder";
 export const optionCounts = Object.freeze(counts);
 
 export const optionScripts = Object.freeze(["asyncDynamicOptionLoad", "asyncDynamicOptionLoadSloppy"]);
@@ -77,6 +78,11 @@ export function validateOptions(row, profile) {
   assert.deepEqual(row.flags, async ? ["async"] : [], row.path);
   assert.deepEqual(row.includes, [], row.path);
   assert.deepEqual(row.harness, ["assert.js", "sta.js", ...(async ? ["doneprintHandle.js"] : [])], row.path);
+  if (profile === "dynamicArgumentAbrupt") {
+    assert.equal(row.path, argumentError);
+    assert.deepEqual(row.features, ["dynamic-import"], row.path);
+    return;
+  }
   assert.deepEqual(row.features.slice(0,2), ["dynamic-import", "import-attributes"], row.path);
   if (async) assert.ok(["", "Symbol,BigInt", "Proxy"].includes(row.features.slice(2).join(",")), row.path);
   else assert.equal(row.features.length, 2, row.path);
@@ -88,10 +94,12 @@ export function optionCases(cases) {
     const handled = profile === "dynamicOptionOrder";
     assert.deepEqual(dependencies, handled ? [] : undefined, row.path);
     const expected = optionCounts[row.path];
-    assert.ok(expected && expected.sameValue > 0 && [0,1].includes(expected.throws), row.path);
+    const argument = profile === "dynamicArgumentAbrupt";
+    if (argument) assert.deepEqual(expected, { sameValue: 0, throws: 2 }, row.path);
+    else assert.ok(expected && expected.sameValue > 0 && [0,1].includes(expected.throws), row.path);
     return row.modes.map(mode => ({
       path: row.path, mode, source, harness: row.harness,
-      options: expected, handled, asynchronous: profile === "asyncDynamicOptionFault",
+      options: expected, handled, argument, asynchronous: profile === "asyncDynamicOptionFault",
     }));
   });
 }
@@ -106,6 +114,7 @@ export async function checkOptions(ctx, test) {
         const value = Reflect.apply(target, receiver, args);
         observed[key]++;
         if (test.handled && key === "sameValue") values.push([args[0], args[1]]);
+        if (test.argument && key === "throws") values.push(args[0]);
         return value;
       },
     });
@@ -120,6 +129,7 @@ export async function checkOptions(ctx, test) {
     },
   });
   const result = script.runInContext(ctx, { timeout: 1000 });
+  if (test.argument) assert.deepEqual(values, [ctx.Test262Error,ctx.ReferenceError], path);
   if (test.handled) {
     assert.deepEqual(requests.map(r => r.name), ["1"], path);
     assert.equal(requests[0].referrer, script, path);

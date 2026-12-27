@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262MemberIdentifier
 import Test262UpdateCoerce
 import Test262UpdateAccess
 import Test262UpdateEnv
@@ -105,4 +106,10 @@ elab "updateCoerceSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := UpdateCoerce.lexAll body | throwError "unsupported updateCoerce token"
   let some p := UpdateCoerce.parse ts | throwError "unsupported updateCoerce script"
+  return Lean.toExpr (ts,p)
+
+elab "memberIdentifierSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := MemberIdentifier.lexAll body | throwError "unsupported memberIdentifier token"
+  let some p := MemberIdentifier.parse ts | throwError "unsupported memberIdentifier script"
   return Lean.toExpr (ts,p)

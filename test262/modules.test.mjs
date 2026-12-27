@@ -426,6 +426,25 @@ test("numeric-leading dependencies are private to the import option profiles", (
   ]) assert.throws(() => observeImportScripts([{ ...item, source }], asyncHelpers));
 });
 
+test("abrupt GetValue precedes import creation and requires both original error constructors", () => {
+  const harness = new Map(asyncHelpers);
+  harness.set("sta.js", "class Test262Error extends Error {} globalThis.Test262Error = Test262Error;");
+  harness.set("assert.js", harness.get("assert.js") +
+    " assert.throws=function(C,fn){try{fn();}catch(e){if(e.constructor===C)return;}throw Error();};");
+  const source = "/*---\nfeatures: [dynamic-import]\n---*/\n" +
+    "var x={get key(){throw new Test262Error()}};" +
+    "assert.throws(Test262Error,()=>import(x.key));assert.throws(ReferenceError,()=>import(absent));";
+  const row = metadata(source, "test/language/expressions/dynamic-import/assign-expr-get-value-abrupt-throws.js");
+  const item = { source, row, profile: "dynamicArgumentAbrupt" };
+  route(row, item.profile);
+  assert.equal(observeOptions([item], harness), 2);
+  assert.throws(() => route({ ...row, path: row.path + "x" }, item.profile));
+  for (const changed of [source.replaceAll("Test262Error", "TypeError"),
+    source + "import('forbidden').catch(()=>{});void 0;", source + "42;"]) {
+    assert.throws(() => observeOptions([{ ...item, source: changed }], harness));
+  }
+});
+
 test("an interrupted operand or invalid options never reach the loader", () => {
   const local = new Map(asyncHelpers);
   local.set("assert.js", local.get("assert.js") +

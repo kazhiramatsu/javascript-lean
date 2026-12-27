@@ -169,6 +169,8 @@ jq -e '
   and .profiles.stringMethod.files >= 6 and .profiles.stringMethod.variants == 2 * .profiles.stringMethod.files
   and .profiles.methodTraits.files >= 95 and .profiles.methodTraits.variants == 2 * .profiles.methodTraits.files
   and .profiles.methodReadonly.files >= 20 and .profiles.methodReadonly.variants == 2 * .profiles.methodReadonly.files
+  and .profiles.stringObserver.files >= 2 and .profiles.stringObserver.variants == 2 * .profiles.stringObserver.files
+  and .profiles.memberIdentifier.files >= 49 and .profiles.memberIdentifier.variants == 2 * .profiles.memberIdentifier.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -364,7 +366,8 @@ jq -e '
   and .profiles.moduleJSONProperty.files >= 3 and .profiles.moduleJSONProperty.variants == .profiles.moduleJSONProperty.files
   and .profiles.dynamicOptionAbrupt.files >= 2 and .profiles.dynamicOptionAbrupt.variants == 2 * .profiles.dynamicOptionAbrupt.files
   and .profiles.dynamicOptionOrder.files == 1 and .profiles.dynamicOptionOrder.variants == 2
-  and .optionObservations == (.profiles.dynamicOptionAbrupt.variants + .profiles.dynamicOptionOrder.variants)
+  and .profiles.dynamicArgumentAbrupt.files == 1 and .profiles.dynamicArgumentAbrupt.variants == 2
+  and .optionObservations == (.profiles.dynamicOptionAbrupt.variants + .profiles.dynamicOptionOrder.variants + .profiles.dynamicArgumentAbrupt.variants)
   and .profiles.asyncDynamicOptionFault.files >= 8 and .profiles.asyncDynamicOptionFault.variants == 2 * .profiles.asyncDynamicOptionFault.files
   and .profiles.dynamicDormant.files >= 40 and .profiles.dynamicDormant.variants == 2 * .profiles.dynamicDormant.files
   and .profiles.dynamicClosure.files >= 10 and .profiles.dynamicClosure.variants == 2 * .profiles.dynamicClosure.files

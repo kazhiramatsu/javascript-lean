@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262DynamicArgumentAbrupt
+import Test262StringObserver
+import Test262MemberIdentifier
 import Test262DynamicReuse
 import Test262DynamicInvoke
 import Test262StringBuild
@@ -1183,6 +1186,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     if headerOK header && Unicode.Read.candidate body then some kind else none
   | "unicodeDeclarations" =>
     if headerOK header && Unicode.candidate body then some kind else none
+  | "dynamicArgumentAbrupt" => if DynamicArgumentAbrupt.check body then some kind else none
   | "dynamicOptionAbrupt" => if DynamicOption.Abrupt.check body then some kind else none
   | "asyncDynamicOptionFault" => if DynamicOption.Fault.check body then some kind else none
   | "dynamicDormant" =>
@@ -2126,7 +2130,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
-      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
     let tag :: parts := kind.splitOn "/" | none
@@ -2190,11 +2194,22 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← UpdateCoerce.parse ts
           guard p.check
           return "updateCoerce"
-      if tag == "stringBuild" then
-        let .ok ts := StringBuild.lexAll body | none
-        let p ← StringBuild.parse ts
-        guard (StringBuild.check p)
+      if tag == "memberIdentifier" then
+        let .ok ts := MemberIdentifier.lexAll body | none
+        let p ← MemberIdentifier.parse ts
+        guard p.both
         return tag
+      if tag == "stringBuild" then
+        let simple : Option String := do
+          let .ok ts := StringBuild.lexAll body | none
+          let p ← StringBuild.parse ts
+          guard (StringBuild.check p)
+          return tag
+        return ← simple <|> do
+          let .ok ts := StringObserver.lexAll body | none
+          let p ← StringObserver.parse ts
+          guard (StringObserver.check p)
+          return "stringObserver"
       if tag == "stringForm" then
         let simple : Option String := do
           let .ok ts := StringForm.lexAll body | none

@@ -35,18 +35,32 @@ def punctuator : List Char → Option (String × List Char)
   | '|'::'='::rest => some ("|=",rest)
   | _ => none
 
-/-- Exact unsuffixed BinaryIntegerLiteral. Keep the identifier boundary
-    explicit even when an invalid digit follows a valid binary prefix. -/
-def binary (cs : List Char) : Option (List Runtime.Lexeme × List Char) := do
-  let (digits,tail) := ObjectBox.Scanner.digits cs
-  guard (!digits.isEmpty && digits.length ≤ 53 &&
-    digits.all (fun c => c == '0' || c == '1') && !tail.head?.any idPart)
-  let n := digits.foldl (fun n c => 2*n + if c == '1' then 1 else 0) 0
+/-- Read the remaining digits without rounding a Number literal. The budget
+    bounds reduction. Only values with at most 53 significant bits enter
+    the exact fragment. An out-of-radix digit cannot terminate the token. -/
+def magnitude (base budget value : Nat) : List Char → Option (Nat × List Char)
+  | [] => some (value,[])
+  | c::cs => do
+    match NumericText.digit base c.toNat with
+    | some d =>
+      guard (0 < budget)
+      magnitude base (budget - 1) (base * value + d) cs
+    | none =>
+      guard (!idPart c)
+      return (value,c::cs)
+
+def prefixed (base : Nat) (cs : List Char) : Option (List Runtime.Lexeme × List Char) := do
+  let c :: rest := cs | none
+  let d ← NumericText.digit base c.toNat
+  let (n,tail) ← magnitude base 52 d rest
+  guard (n < 9007199254740992)
   return ([.number n],tail)
 
 def numeric (c : Char) (cs : List Char) : Option (List Runtime.Lexeme × List Char) :=
   match c, cs with
-  | '0', 'b'::tail | '0', 'B'::tail => binary tail
+  | '0', 'b'::tail | '0', 'B'::tail => prefixed 2 tail
+  | '0', 'o'::tail | '0', 'O'::tail => prefixed 8 tail
+  | '0', 'x'::tail | '0', 'X'::tail => prefixed 16 tail
   | _, _ => ObjectBox.Scanner.numeric c cs
 
 def scan : Nat → Bool → List Char → Option Tokens

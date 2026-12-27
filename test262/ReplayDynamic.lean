@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262DynamicArgumentAbrupt
 import Test262DynamicReuse
 import Test262DynamicInvoke
 import Test262DynamicOptionOrder
