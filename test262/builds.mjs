@@ -68,8 +68,15 @@ function allocate(states, count, roots, priority, requireBatch = false) {
 
 export function distribute(plan, environment, basis, read) {
   const { workers } = plan;
-  if (workers <= 2) return plan;
   const { modules, groups, audit } = environment;
+  // The timing and usage receipts both use the basename as the key.
+  // Reject collisions before the first compiler process is launched.
+  const commands = new Set(modules);
+  for (const { name } of groups) {
+    assert.ok(!commands.has(name), "duplicate Lean command " + name);
+    commands.add(name);
+  }
+  if (workers <= 2) return plan;
   const deps = dependencies(modules, read);
   const common = deps.files(shared);
   const states = Array.from({ length: workers }, (_, id) => ({

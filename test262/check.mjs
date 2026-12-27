@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
+import { validateOrder } from "./module-order.mjs";
 import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics } from "./diagnostics.mjs";
 import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { distribute } from "./builds.mjs";
@@ -626,6 +627,9 @@ const modules = [
   "Test262ModuleTreeSyntax", "Test262ModuleTreeTerms", "Test262ModuleTreeRead",
   "Test262ModuleTreeWorld", "Test262ModuleTreeJobs", "Test262ModuleTreeExecute",
   "Test262ModuleTreeDrive", "Test262ModuleTreeOutcome", "Test262ModuleTree",
+  "Test262ModuleSettlement", "Test262ModuleOrderSyntax", "Test262ModuleOrderRead",
+  "Test262ModuleOrderLink", "Test262ModuleOrderState", "Test262ModuleOrderPropagate",
+  "Test262ModuleOrderJobs", "Test262ModuleOrder",
   "Test262ModuleDynamicSyntax", "Test262ModuleDynamicTerms", "Test262ModuleDynamicRead",
   "Test262ModuleDynamicLoad", "Test262ModuleDynamicEvidence", "Test262ModuleDynamicJobs",
   "Test262ModuleDynamicTrace", "Test262ModuleDynamic",
@@ -858,8 +862,52 @@ const modules = [
   "Test262SymbolInstance",
   "Test262PrimitivePair", "Test262PrimitivePairLaws", "Test262SymbolConversionRun",
   "Test262SymbolConversionRead", "Test262SymbolConversion",
+  "Test262BoxedBrand", "Test262BoxedRealm", "Test262BoxedReceiver", "Test262BoxedTransfer",
+  "Test262BoxedMethodRun", "Test262BoxedMethodInputs", "Test262BoxedMethodRead",
+  "Test262BoxedMethod",
+  "ObjectTag", "ObjectTagProxy", "ObjectTagEffects", "ObjectTagBound", "Test262ObjectTagSyntax",
+  "Test262ObjectTagTerms", "Test262ObjectTagRead", "Test262ObjectTagRealm",
+  "Test262ObjectTagBindings", "Test262ObjectTagHooks", "Test262ObjectTagValues",
+  "Test262ObjectTagEval", "Test262ObjectTagRun", "Test262ObjectTagCalls", "Test262ObjectTagErrors",
+  "Test262ObjectTagCommands", "Test262ObjectTag", "Test262ObjectTagFacts",
+  "Test262AsyncGeneratorGetterSyntax", "Test262AsyncGeneratorGetterRead",
+  "Test262AsyncGeneratorGetterCompleted", "Test262AsyncGeneratorGetterCatch",
+  "Test262AsyncGeneratorGetterParse", "Test262AsyncGeneratorGetterObject",
+  "Test262AsyncGeneratorGetterLookup", "Test262AsyncGeneratorGetterTask",
+  "Test262AsyncGeneratorGetterAssert", "Test262AsyncGeneratorGetterLaunch",
+  "Test262AsyncGeneratorGetterEngine", "Test262AsyncGeneratorGetterAdvance",
+  "Test262AsyncGeneratorGetterEffects", "Test262AsyncGeneratorGetterSnapshot",
+  "Test262AsyncGeneratorGetterBarrier", "Test262AsyncGeneratorGetterAdoption",
+  "Test262AsyncGeneratorGetterAfter", "Test262AsyncGeneratorGetterSteps",
+  "Test262AsyncGeneratorGetterCases", "Test262AsyncGeneratorGetterSuccess",
+  "Test262AsyncGeneratorGetterProgram", "Test262AsyncGeneratorGetterProof",
+  "Test262AsyncGeneratorGetter",
+  "Test262StringHome", "Test262StringBorrow", "Test262StringOperators", "Test262StringMethodRun",
+  "Test262StringMethodInputs", "Test262StringMethodRead", "Test262StringMethod",
+  "Test262StringMethodRealm",
+  "Test262AsyncGeneratorBrandSyntax", "Test262AsyncGeneratorBrandRead",
+  "Test262AsyncGeneratorBrandParse", "Test262AsyncGeneratorBrandRealm",
+  "Test262AsyncGeneratorBrandSlots", "Test262AsyncGeneratorBrandCall",
+  "Test262AsyncGeneratorBrandBatch", "Test262AsyncGeneratorBrandTask",
+  "Test262AsyncGeneratorBrandEngine", "Test262AsyncGeneratorBrandBudget",
+  "Test262AsyncGeneratorBrandVisits", "Test262AsyncGeneratorBrandLaunch",
+  "Test262AsyncGeneratorBrandPrefix", "Test262AsyncGeneratorBrandJobs",
+  "Test262AsyncGeneratorBrandEvidence", "Test262AsyncGeneratorBrand",
+  "ObjectInvoke", "Test262ObjectLocaleSyntax", "Test262ObjectLocaleRead", "Test262ObjectLocaleRealm",
+  "Test262ObjectLocaleRun", "Test262ObjectLocaleEffects", "Test262ObjectLocaleCommands",
+  "Test262ObjectLocale", "Test262ObjectLocaleReceivers",
 ];
 const checks = [
+  "Test262ObjectLocaleTests",
+  "Test262AsyncGeneratorBrandTests",
+  "Test262StringMethodRealmAudit", "Test262StringMethodRealmBorrow",
+  "Test262StringMethodRealmBoundary", "Test262StringMethodRealmOperator",
+  "Test262StringMethodAudit", "Test262StringMethodBoundary", "Test262StringMethodBrand",
+  "Test262StringMethodText",
+  "Test262AsyncGeneratorGetterTests",
+  "Test262ObjectTagTests",
+  "Test262BoxedMethodAssign", "Test262BoxedMethodAudit", "Test262BoxedMethodBoundary",
+  "Test262BoxedMethodDefine", "Test262BoxedMethodDirect",
   "Test262SymbolConversionAudit", "Test262SymbolConversionBoundary", "Test262SymbolConversionErrors",
   "Test262SymbolConversionOrder",
   "Test262SymbolInstanceAudit", "Test262SymbolInstanceBoundary", "Test262SymbolInstanceProbe",
@@ -909,7 +957,7 @@ const checks = [
   "Test262AsyncYieldStarTests",
   "Test262BigIntWidthAudit", "Test262BigIntWidthBoundary", "Test262BigIntWidthRange",
   "Test262BigIntWidthBits", "Test262BigIntWidthInteger", "Test262BigIntWidthBoxes",
-  "Test262BigIntWidthHooks", "Test262BigIntWidthEffects",
+  "Test262BigIntWidthHookCases", "Test262BigIntWidthEffects",
   "Test262EnumerateTrapsTests",
   "Test262TypedArrayBigConversionAudit", "Test262TypedArrayBigConversionBoundary",
   "Test262TypedArrayBigConversionBytes", "Test262TypedArrayBigConversionErrors",
@@ -964,6 +1012,7 @@ const checks = [
   "Test262ModuleImportSpaceBoundary",
   "Test262ModuleThenAudit", "Test262ModuleThenControls0", "Test262ModuleThenBoundary",
   "Test262ModuleDynamicAudit", "Test262ModuleDynamicControls0", "Test262ModuleDynamicBoundary",
+  "Test262ModuleOrderAudit", "Test262ModuleOrderBoundary",
   "Test262ModuleTreeAudit", "Test262ModuleTreeControls0", "Test262ModuleTreeBoundary",
   "Test262WithScopeTests",
   "Test262TypedArrayConversionAudit", "Test262TypedArrayConversionBoundary",
@@ -1232,6 +1281,7 @@ const checks = [
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const importScripts = new Set([...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
+  "moduleAsyncOrder", "moduleOrderEdition",
   ...importScripts, "moduleAsyncSpace", "moduleAsyncDynamic", "moduleAsyncThen",
   "moduleJSON", "moduleJSONProperty", "moduleAsyncJSON", "moduleAsyncKeys",
   "moduleBindings", "moduleHashbang",
@@ -1521,6 +1571,15 @@ const profiles = {
   legacyAccessorsHelper: { phase: "positive", template: "LegacyAccessors", includes: ["propertyHelper.js"] },
   symbolInstance: { phase: "positive", template: "SymbolInstance" },
   symbolConversion: { phase: "positive", template: "SymbolConversion" },
+  boxedMethod: { phase: "positive", template: "BoxedMethod" },
+  objectTag: { phase: "positive", template: "ObjectTag" },
+  asyncGeneratorGetter: { phase: "positive", template: "AsyncGeneratorGetter" },
+  stringMethod: { phase: "positive", template: "StringMethod" },
+  stringMethodRealm: { phase: "positive", template: "StringMethodRealm", hosts: 1 },
+  asyncGeneratorBrand: { phase: "positive", template: "AsyncGeneratorBrand" },
+  objectLocale: { phase: "positive", template: "ObjectLocale" },
+  objectLocaleHelper: { phase: "positive", template: "ObjectLocale", includes: ["propertyHelper.js"] },
+  objectLocaleStrict: { phase: "positive", template: "ObjectLocaleStrict" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -1560,6 +1619,7 @@ const profiles = {
   moduleAsyncThen: { phase: "positive", template: "ModuleThen", asyncModule: true },
   asyncThen: { phase: "positive", template: "AsyncThen" },
   asyncThenGlobal: { phase: "positive", template: "AsyncThenGlobal", includes: ["fnGlobalObject.js"] },
+  moduleAsyncOrder: { phase: "positive", template: "ModuleOrder", asyncModule: true, includes: ["compareArray.js"] },
   moduleAsyncTree: { phase: "positive", template: "ModuleTree", asyncModule: true },
   moduleAsyncTicks: { phase: "positive", template: "ModuleJobs", asyncModule: true, includes: ["compareArray.js"] },
   moduleAsyncLoop: { phase: "positive", template: "ModuleJobs", asyncModule: true },
@@ -1617,7 +1677,11 @@ export function route(row, profile) {
       "arraySpeciesEditRealm", "arraySpeciesEditProperty", "arraySpeciesProbe", "arraySpeciesCapture"].includes(profile)) {
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
-  if (["symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (profile === "objectLocaleStrict") {
+    assert.deepEqual(row.flags, ["onlyStrict"], row.path);
+    assert.ok(!row.features.includes("cross-realm"), row.path);
+  }
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -1692,10 +1756,10 @@ export function route(row, profile) {
   if (profile === "typedArrayDeleteSloppy") assert.deepEqual(row.flags, ["noStrict"], row.path);
   if (profile === "typedArrayConversion") assert.deepEqual(row.flags, [], row.path);
   if (profile === "letLoop") assert.deepEqual(row.flags, ["noStrict"], row.path);
-  if (profile === "asyncGeneratorRequests" || profile === "asyncGeneratorAwaitRequests") {
+  if (profile === "asyncGeneratorGetter" || profile === "asyncGeneratorBrand" || profile === "asyncGeneratorRequests" || profile === "asyncGeneratorAwaitRequests") {
     assert.deepEqual(row.features, ["async-iteration"], row.path);
   }
-  if (profile === "asyncGeneratorRequests" || profile === "asyncGeneratorAwaitRequests" ||
+  if (profile === "asyncGeneratorGetter" || profile === "asyncGeneratorBrand" || profile === "asyncGeneratorRequests" || profile === "asyncGeneratorAwaitRequests" ||
       profile === "asyncGeneratorQueue" || profile === "asyncHead" || profile === "asyncNull" ||
       profile === "asyncPromiseIter" ||
       profile === "asyncPromiseInvoke" || profile === "asyncPromiseDispatch" ||
@@ -1763,6 +1827,7 @@ export function route(row, profile) {
     assert.deepEqual(row.features, ["computed-property-names", "top-level-await",
       ...(row.features.includes("class-fields-public") ? ["class-fields-public", "class-static-fields-public"] : [])], row.path);
   }
+  if (profile === "moduleAsyncOrder") return validateOrder(row);
   if (profiles[profile].asyncModule) {
     const extra = profiles[profile].includes ?? [];
     assert.equal(row.type, null, row.path);
@@ -1812,7 +1877,7 @@ export function route(row, profile) {
     return;
   }
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
-    "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
+    "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
     "AsyncClassAll", "AsyncClassBare", "AsyncArgumentCalls", "AsyncHead", "AsyncNull", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
@@ -1905,7 +1970,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         if (j) writeFileSync(join(dir, stem + ".raw"), text);
         return '⟨include_str "' + stem + '.name", include_str "' + (j ? stem : id) + '.raw"⟩';
       });
-      let template = src("test262/" + profiles[profile].template + ".lean").replaceAll("Case0", id);
+      let template = src("test262/" + templateFor(profile) + ".lean").replaceAll("Case0", id);
       if (profile === "moduleAsyncKeys") {
         const [header, body] = split(source);
         writeFileSync(join(dir, id + ".header"), header);
@@ -1920,7 +1985,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       if (row.phase === "positive") {
         statements.push(profile === "moduleLive" ? liveReplay(template, id, files.length)
           : template.replace("GRAPH", files.join(",\n  ")));
-        audits.push([id + ".proved"]);
+        audits.push([id + (Object.hasOwn(diagnosticTemplates, profile) ? ".diagnostic" : ".proved")]);
       } else {
         const expected = profile === "resolution" ? ".resolution" : "(.runtime ." + errors[row.type] + ")";
         statements.push(template.replace("EXPECTED", expected).replace("GRAPH", files.join(",\n  ")));
@@ -2237,13 +2302,13 @@ export function prepare(inventory, targets, manifest, workers = 1) {
     assert.deepEqual(row.modes, ["sloppy", "strict"]);
     return { row, profile: "resourceErrors", source: inventory.read(row) };
   });
-  const graphs = [...cases, ...separate].filter(c =>
+  const diagnostics = diagnosticCases(inventory);
+  const graphs = [...cases, ...separate, ...diagnostics].filter(c =>
     moduleGraphs.has(c.profile));
   assert.deepEqual(Object.keys(graphInputs), graphs.map(c => c.row.path).sort(), "incomplete graph list");
   assert.deepEqual(Object.keys(assertionCounts), graphs.filter(c => namespaceGraph(c.profile))
     .map(c => c.row.path).sort(), "incomplete assertion count list");
   for (const c of graphs) c.dependencies = dependenciesFor(inventory, c.row, graphInputs[c.row.path], c.profile);
-  const diagnostics = diagnosticCases(inventory);
   for (const c of diagnostics) basisFor(templateFor(c.profile));
   const env = environment(modules, checks);
   const schedule = distribute(plan(cases, separate, workers, kernelOnly, diagnostics), env,
@@ -2369,7 +2434,7 @@ export function arrayInitializer(body) {
 export function suggest(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (noDiagnostic.includes(row.path)) continue;
+    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path)) continue;
     if (row.phase === "positive" && row.flags.length === 1 && row.flags[0] === "noStrict" &&
         (row.path.startsWith("test/built-ins/Proxy/has/") ||
          row.path.startsWith("test/language/statements/with/"))) {
@@ -2413,6 +2478,7 @@ export function suggest(inventory) {
           : row.includes.includes("fnGlobalObject.js") ? "asyncThenGlobal"
           : row.flags.join(",") !== "generated,async" || row.features.some(f => !["dynamic-import", "async-iteration"].includes(f))
           ? namespaceScript(row) : "asyncDynamic")
+          : row.features.includes("promise-with-resolvers") && row.flags.includes("async") ? "moduleAsyncOrder"
           : row.features.includes("computed-property-names") && row.flags.includes("async") ? "moduleAsyncKeys"
           : row.features.includes("json-modules") ? (row.flags.includes("async") ? "moduleAsyncJSON"
               : row.includes.includes("propertyHelper.js") ? "moduleJSONProperty" : "moduleJSON")
@@ -2522,6 +2588,19 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (row.path.startsWith("test/built-ins/Object/prototype/toLocaleString/") && !row.features.includes("cross-realm")) {
+      if (kind === "positive" && !row.flags.length) specialized = "objectLocale/";
+      if (kind === "positive" && row.flags.join(",") === "onlyStrict") specialized = "objectLocaleStrict/";
+      if (kind === "properties" && !row.flags.length) specialized = "objectLocaleHelper/";
+    }
+    if (!row.flags.length && kind === "positive" && row.features.includes("cross-realm") &&
+        /^test\/built-ins\/String\/prototype\/(?:toString|valueOf)\//.test(row.path)) specialized = "stringMethodRealm/";
+    if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
+        /^test\/built-ins\/String\/prototype\/(?:toString|valueOf)\//.test(row.path)) specialized = "stringMethod/";
+    if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/built-ins/Object/prototype/toString/")) specialized = "objectTag/";
+    if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
+        /^test\/built-ins\/(?:Boolean|Number)\/prototype\/(?:toString|valueOf)\//.test(row.path)) specialized = "boxedMethod/";
     if (kind === "positive" && row.path.startsWith("test/built-ins/Symbol/") &&
         row.flags.length === 1 && !row.features.includes("cross-realm")) {
       if (row.flags[0] === "onlyStrict") specialized = "symbolWriteStrict/";

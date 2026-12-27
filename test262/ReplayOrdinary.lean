@@ -1,4 +1,9 @@
 import ReplayBasis
+import Test262ObjectLocale
+import Test262StringMethodRealm
+import Test262StringMethod
+import Test262ObjectTag
+import Test262BoxedMethod
 import Test262LegacyAccessors
 import Test262ObjectCreateTail
 import Test262ObjectCreate
@@ -104,4 +109,37 @@ elab "legacyAccessorsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := LegacyAccessors.lexAll body | throwError "unsupported legacyAccessors token"
   let some p := LegacyAccessors.parse ts | throwError "unsupported legacyAccessors script"
+  return Lean.toExpr (ts,p)
+
+elab "boxedMethodSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BoxedMethod.lexAll body | throwError "unsupported token"
+  let some ss := BoxedMethod.parse ts | throwError "unsupported boxed method script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "objectTagSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ObjectTag.lexAll body | throwError "unsupported prototype token"
+  let some p := ObjectTag.parse ts | throwError "unsupported prototype script"
+  return Lean.toExpr (ts,p)
+
+elab "stringMethodSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringMethod.lexAll body | throwError "unsupported token"
+  let some ss := StringMethod.parse ts | throwError "unsupported string method script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringMethodRealmSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringMethodRealm.lexAll body | throwError "unsupported token"
+  let some ss := StringMethodRealm.parse ts | throwError "unsupported cross-realm string script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "objectLocaleSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ObjectLocale.lexAll body | throwError "unsupported objectLocale token"
+  let some p := ObjectLocale.parse ts | throwError "unsupported objectLocale script"
   return Lean.toExpr (ts,p)

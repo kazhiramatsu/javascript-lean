@@ -300,6 +300,20 @@ ES5 の静的な名前を評価する段階を、[Lean の実行規則](../../..
 Promise が保留中で、新しい Promise と番号を共有しないことを保証する。
 最後の比較で失敗すると、catch でのエラー報告と末尾の完了通知の両方が観測される。
 
+## 非同期ジェネレーターの return と Promise の getter
+
+[JSRef のアクセサ呼び出し](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1754-L1778)
+は元の受け手で取得処理を実行する。[Lean の return](../../../lean/Test262AsyncGeneratorGetter.lean)
+は PromiseResolve が constructor を読むときの例外を、未開始と完了後では要求の拒否に変える。
+yield の途中なら本体の catch がその例外を受け取れる。
+
+## 非同期ジェネレーターの受け手
+
+[JSRef の Function.prototype.call](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2941-L2952) は第1引数を受け手にする。
+[非同期ジェネレーター](../../../lean/Test262AsyncGeneratorBrand.lean) は内部状態とブランドを検査する。
+呼び出しに失敗すると TypeError を理由とする Promise の拒否が発生する。
+複数の呼び出しについてエラーの同一性と反応の順序を確認する。
+
 ## 非同期ジェネレーターへの再入
 
 [JSCert の呼び出し規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1012-L1057)
@@ -349,6 +363,33 @@ ES2025 の Symbol.toPrimitive を先に取得して、null や undefined なら�
 [二つのヒントの簡約規則](../../../lean/Test262PrimitivePairLaws.lean) と通常のヒープ上の実行が一致することを示した。
 引数そのものが undefined の場合は説明を持たず、オブジェクトの変換で undefined が返る場合は文字列 "undefined" を説明とする。
 
+## プリミティブの getter とメソッドの呼び出し
+
+[JSRef の GetValue](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L2331-L2338)
+は一時オブジェクトでプロパティを探しても元の値を受け手に渡す。
+[Invoke の規則](../../../lean/ObjectInvoke.lean) を使い、toLocaleString が取得した関数にも同じ値を渡す。
+getter とその戻り値の関数それぞれの厳格性が、内部の this に影響する。
+
+## 借りたメソッドと内部スロット
+
+[JSRef の組み込みメソッド](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2728-L2803)
+が見るクラスとプリミティブ値を [Lean の内部スロット検査](../../../lean/Test262BoxedBrand.lean) に置き換えた。
+[代入や定義によるメソッドの移動](../../../lean/Test262BoxedTransfer.lean) は属性を変えても対象の内部データを変えない。
+呼び出し時に Boolean や Number のデータを持たなければ TypeError が発生する。
+
+## Object.prototype.toString とプロキシ
+
+[JSRef の toString](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3752-L3773)
+では内部クラスを読む。ES2025 では [IsArray と内部スロットによる分類](../../../lean/ObjectTag.lean) が
+Symbol.toStringTag の取得に先行する。[プロキシを通る取得](../../../lean/ObjectTagProxy.lean)
+の途中でプロキシを無効にしても先に決まった配列の分類が残る。実行後のヒープには無効化の効果が残る。
+
+## String のメソッドと例外の所属
+
+[JSRef の Function.prototype.call](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3898-L3907) は呼び出し先へ受け手を渡す。
+[文字列のメソッド](../../../lean/Test262StringBorrow.lean) はその受け手の StringData を確認し、
+[別の Realm から借りた場合](../../../lean/Test262StringMethodRealm.lean) はメソッド側の TypeError を使う。
+
 ## プリミティブの呼び出しと構築
 
 [JSRef の呼び出しと構築](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1996-L2047)
@@ -364,6 +405,18 @@ ES2025 の Symbol.toPrimitive を先に取得して、null や undefined なら�
 [Lean のモデル](../../../lean/Test262SymbolWriteLaws.lean) は ES2025 に従い、プロパティの探索で
 ラッパーを使っても、書き込みの受け手として元の Symbol を渡す。
 書き込めなかったときは PutValue が厳格性に応じて正常終了と TypeError を選ぶ。
+
+## 動的 import と拒否の順序
+
+JSRef は [引数の評価と呼び出し](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1996-L2013) と
+[finally に渡す完了](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2197-L2212) を分離する。
+Promise やモジュールは ES5 の範囲外なので、[Lean のジョブ列](../../../lean/Test262ModuleOrderJobs.lean)
+で finally が返した値の処理と元の完了の復元を追跡する。
+[ES2025](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-async-module-execution-rejected) と
+[ES2026](https://tc39.es/ecma262/2026/multipage/ecmascript-language-scripts-and-modules.html#sec-async-module-execution-rejected)
+では拒否の再帰と自分の Promise を拒否する順序が逆になる。
+[依存関係の鎖の証明](../../../lean/Test262ModuleSettlement.lean) は親の本体が空で各親の未解決依存先が一つという条件のもと、
+既存の待ち行列を保ちながら、各 Promise の処理がどの順に追加されるかを示す。
 
 ## 非同期のモジュールとテストの完了
 

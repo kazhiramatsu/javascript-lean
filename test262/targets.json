@@ -27895,5 +27895,111 @@
   ],
   "symbolConversion": [
     "test/built-ins/Symbol/desc-to-string.js"
+  ],
+  "boxedMethod": [
+    "test/built-ins/Boolean/prototype/toString/S15.6.4.2_A1_T1.js",
+    "test/built-ins/Boolean/prototype/toString/S15.6.4.2_A1_T2.js",
+    "test/built-ins/Boolean/prototype/toString/S15.6.4.2_A2_T1.js",
+    "test/built-ins/Boolean/prototype/toString/S15.6.4.2_A2_T2.js",
+    "test/built-ins/Boolean/prototype/toString/S15.6.4.2_A2_T3.js",
+    "test/built-ins/Boolean/prototype/toString/S15.6.4.2_A2_T4.js",
+    "test/built-ins/Boolean/prototype/toString/S15.6.4.2_A2_T5.js",
+    "test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A1_T1.js",
+    "test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A1_T2.js",
+    "test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T1.js",
+    "test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T2.js",
+    "test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T3.js",
+    "test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T4.js",
+    "test/built-ins/Boolean/prototype/valueOf/S15.6.4.3_A2_T5.js",
+    "test/built-ins/Number/prototype/valueOf/S15.7.4.4_A1_T01.js",
+    "test/built-ins/Number/prototype/valueOf/S15.7.4.4_A1_T02.js",
+    "test/built-ins/Number/prototype/valueOf/S15.7.4.4_A2_T01.js",
+    "test/built-ins/Number/prototype/valueOf/S15.7.4.4_A2_T02.js",
+    "test/built-ins/Number/prototype/valueOf/S15.7.4.4_A2_T03.js",
+    "test/built-ins/Number/prototype/valueOf/S15.7.4.4_A2_T04.js",
+    "test/built-ins/Number/prototype/valueOf/S15.7.4.4_A2_T05.js"
+  ],
+  "objectTag": [
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-arguments.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-array.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-bigint.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-boolean.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-date.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-error.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-function.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-null.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-number.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-object.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-regexp.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-string.js",
+    "test/built-ins/Object/prototype/toString/Object.prototype.toString.call-undefined.js",
+    "test/built-ins/Object/prototype/toString/direct-invocation.js",
+    "test/built-ins/Object/prototype/toString/get-symbol-tag-err.js",
+    "test/built-ins/Object/prototype/toString/no-prototype-property.js",
+    "test/built-ins/Object/prototype/toString/proxy-array.js",
+    "test/built-ins/Object/prototype/toString/proxy-function-async.js",
+    "test/built-ins/Object/prototype/toString/proxy-function.js",
+    "test/built-ins/Object/prototype/toString/proxy-revoked-during-get-call.js",
+    "test/built-ins/Object/prototype/toString/proxy-revoked.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-array-builtin.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-generators-builtin.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-map-builtin.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-non-str-bigint.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-non-str-builtin.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-non-str-proxy-function.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-non-str.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-override-bigint.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-override-instances.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-override-primitives.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-promise-builtin.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-set-builtin.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-str.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-string-builtin.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-weakmap-builtin.js",
+    "test/built-ins/Object/prototype/toString/symbol-tag-weakset-builtin.js"
+  ],
+  "asyncGeneratorGetter": [
+    "test/built-ins/AsyncGeneratorPrototype/return/return-state-completed-broken-promise.js",
+    "test/built-ins/AsyncGeneratorPrototype/return/return-suspendedStart-broken-promise.js",
+    "test/built-ins/AsyncGeneratorPrototype/return/return-suspendedYield-broken-promise-try-catch.js"
+  ],
+  "moduleAsyncOrder": [
+    "test/language/module-code/top-level-await/fulfillment-order.js"
+  ],
+  "stringMethod": [
+    "test/built-ins/String/prototype/toString/non-generic.js",
+    "test/built-ins/String/prototype/toString/string-object.js",
+    "test/built-ins/String/prototype/toString/string-primitive.js",
+    "test/built-ins/String/prototype/valueOf/non-generic.js",
+    "test/built-ins/String/prototype/valueOf/string-object.js",
+    "test/built-ins/String/prototype/valueOf/string-primitive.js"
+  ],
+  "stringMethodRealm": [
+    "test/built-ins/String/prototype/toString/non-generic-realm.js",
+    "test/built-ins/String/prototype/valueOf/non-generic-realm.js"
+  ],
+  "asyncGeneratorBrand": [
+    "test/built-ins/AsyncGeneratorPrototype/next/this-val-not-async-generator.js",
+    "test/built-ins/AsyncGeneratorPrototype/next/this-val-not-object.js",
+    "test/built-ins/AsyncGeneratorPrototype/return/this-val-not-async-generator.js",
+    "test/built-ins/AsyncGeneratorPrototype/return/this-val-not-object.js",
+    "test/built-ins/AsyncGeneratorPrototype/throw/this-val-not-async-generator.js",
+    "test/built-ins/AsyncGeneratorPrototype/throw/this-val-not-object.js"
+  ],
+  "objectLocale": [
+    "test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A1.js",
+    "test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A11.js",
+    "test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A12.js",
+    "test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A13.js",
+    "test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A6.js",
+    "test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A8.js",
+    "test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A9.js"
+  ],
+  "objectLocaleHelper": [
+    "test/built-ins/Object/prototype/toLocaleString/S15.2.4.3_A10.js"
+  ],
+  "objectLocaleStrict": [
+    "test/built-ins/Object/prototype/toLocaleString/primitive_this_value.js",
+    "test/built-ins/Object/prototype/toLocaleString/primitive_this_value_getter.js"
   ]
 }

@@ -32,6 +32,11 @@ const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
+    if (f.profile === "moduleOrderEdition") return [f.path, {
+      ...row, path: f.path, sha256: f.sha256, flags: ["module", "async"], modes: ["module"],
+      features: ["top-level-await", "promise-with-resolvers"], includes: ["compareArray.js"],
+      harness: [...row.harness,"doneprintHandle.js","compareArray.js"],
+    }];
     const includes = f.profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
     const asyncTest = f.profile === "promiseTailAsyncRejected";
     const flags = asyncTest ? ["async"] : [];
@@ -39,19 +44,28 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     return [f.path, { ...row, path: f.path, sha256: f.sha256, flags, includes, harness: [...row.harness, ...extra] }];
   }));
   const inventory = { ...corpus, files };
-  const reports = findings.map(f => ({ ...f, modes: ["sloppy", "strict"] }));
+  const reports = findings.map(f => ({ ...f, modes: files.get(f.path).modes }));
   const { summary, rows } = coverage(inventory, [], [], [], reports);
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 33, variants: 66 });
-  assert.equal(summary.pending["Edition difference"], 8);
+  assert.deepEqual(summary.findings, { files: 34, variants: 67 });
+  assert.equal(summary.pending["Edition difference"], 9);
   assert.equal(summary.pending["Unhandled rejection"], 25);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
   assert.equal(notes.match(/TypeError after detachment/g).length, 2);
   assert.equal(notes.match(/TypeError on an attached/g).length, 4);
+  assert.match(notes, /rejection-order\.js/);
+  assert.match(notes, /Parent before leaf/);
+  const order = reports.find(f => f.profile === "moduleOrderEdition");
+  for (const patch of [{ modes: ["strict","sloppy"] }, { features: ["top-level-await"] },
+    { flags: ["async"] }, { includes: [] }, { harness: row.harness }]) {
+    const corrupted = new Map(files);
+    corrupted.set(order.path, { ...files.get(order.path), ...patch });
+    assert.throws(() => coverage({ ...corpus, files: corrupted }, [], [], [], reports));
+  }
   const detached = reports.find(f => f.profile === "dataViewDetachEdition");
   for (const patch of [{ includes: [] }, { harness: row.harness }]) {
     const corrupted = new Map(files);
@@ -202,7 +216,7 @@ test("primitive Symbol writes and async generator queues use the requested modes
 
 test("concurrent generator clients require async-iteration and the matching helper", () => {
   const base = "flags: [async]\rfeatures: [async-iteration]";
-  for (const [profile, extra] of [["asyncGeneratorRequests", ""],
+  for (const [profile, extra] of [["asyncGeneratorGetter", ""], ["asyncGeneratorBrand", ""], ["asyncGeneratorRequests", ""],
       ["asyncGeneratorAwaitRequests", "\rincludes: [asyncHelpers.js]"]]) {
     route(file("", base + extra).row, profile);
     for (const wrong of [base.replace("async-iteration", "generators") + extra,
@@ -245,6 +259,11 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     ["symbolDescriptor", "includes: [propertyHelper.js]", ""],
     ["symbolRegistry", "", "includes: [propertyHelper.js]"],
     ["wrapperConversion", "", "includes: [propertyHelper.js]"],
+    ["objectLocale", "", "includes: [propertyHelper.js]"],
+    ["objectLocaleHelper", "includes: [propertyHelper.js]", ""],
+    ["boxedMethod", "", "includes: [propertyHelper.js]"],
+    ["objectTag", "", "includes: [propertyHelper.js]"],
+    ["stringMethod", "", "includes: [propertyHelper.js]"],
     ["symbolConversion", "", "includes: [propertyHelper.js]"],
     ["symbolInstance", "", "includes: [propertyHelper.js]"],
     ["symbolMethod", "", "includes: [propertyHelper.js]"],
@@ -614,6 +633,29 @@ test("symbol identity and registry sharing require one same-agent realm", () => 
     assert.throws(() => observe({ ...item, source: "" }, helpers));
     assert.throws(() => observe({ ...item, source: item.source + "; $262.createRealm();" }, helpers));
   }
+});
+
+test("strict primitive receivers require the strict-only locale profile", () => {
+  const strict = file("", "flags: [onlyStrict]").row;
+  route(strict, "objectLocaleStrict");
+  assert.throws(() => route(strict, "objectLocale"));
+  assert.throws(() => route(file("").row, "objectLocaleStrict"));
+  assert.throws(() => route({ ...strict, modes: ["sloppy"] }, "objectLocaleStrict"));
+});
+
+test("a borrowed String method creates errors in its own realm", () => {
+  const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
+  const item = { ...file(`
+    const f = $262.createRealm().global;
+    let error;
+    try { f.String.prototype.valueOf.call({}); } catch (e) { error = e; }
+    if (error.constructor !== f.TypeError || error instanceof TypeError) throw Error("wrong realm");
+  `, "features: [cross-realm]"), profile: "stringMethodRealm" };
+  route(item.row, item.profile);
+  assert.equal(observe(item, helpers), 2);
+  assert.throws(() => route(file("").row, item.profile));
+  assert.throws(() => route(item.row, "stringMethod"));
+  assert.throws(() => observe({ ...item, source: "" }, helpers));
 });
 
 test("a BigInt wrapper uses one distinct realm and retains its own slot", () => {

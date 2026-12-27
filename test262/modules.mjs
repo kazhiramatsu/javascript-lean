@@ -8,6 +8,7 @@ import { basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { completionMonitor } from "./jobs.mjs";
+import { orderMonitor, validateOrder } from "./module-order.mjs";
 import { scriptContext } from "./realm.mjs";
 import counts from "./module-observations.json" with { type: "json" };
 
@@ -147,6 +148,8 @@ function runModules(cases, harness, controlsOnly) {
     assert.deepEqual(row.modes, ["module"]);
     assert.ok(row.flags.includes("module"));
     const asynchronous = row.flags.includes("async");
+    const order = profile === "moduleOrderEdition" || profile === "moduleAsyncOrder";
+    if (order) validateOrder(row);
     if (profile === "moduleAsyncSpace" && !controlsOnly) validateNamespace(row, profile);
     if (asynchronous) {
       if (controlsOnly && row.phase === "runtime") {
@@ -165,6 +168,7 @@ function runModules(cases, harness, controlsOnly) {
     for (const name of row.harness) helpers[name] = harness.get(name);
     return { path: row.path, source, phase: row.phase, type: row.type,
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
+      order, rejectedOrder: profile === "moduleOrderEdition",
       computedKeys: profile === "moduleAsyncKeys",
       jsonModules: ["moduleJSON", "moduleJSONProperty", "moduleAsyncJSON"].includes(profile),
       controlsOnly, localBindings: profile === "moduleBindings", namespace: profile === "moduleAsyncSpace", rejection: profile === "moduleAsyncDynamic",
@@ -174,7 +178,12 @@ function runModules(cases, harness, controlsOnly) {
 }
 
 function run(tests, helpers) {
-  const output = execFileSync(process.execPath, args, {
+  let flags = args;
+  if (tests.some(t => t.rejectedOrder)) {
+    assert.equal(tests.length, 1);
+    flags = ["--experimental-vm-modules", "--unhandled-rejections=throw", entry];
+  }
+  const output = execFileSync(process.execPath, flags, {
     input: JSON.stringify({ tests, helpers }), stdio: "pipe", encoding: "utf8", timeout: 90000,
   });
   assert.equal(output, String(tests.length) + "\n");
@@ -332,6 +341,22 @@ function graph(context, test) {
     return child;
   }
   function verifyRequests() {
+    if (test.order) {
+      const tag = test.rejectedOrder ? "rejection" : "fulfillment";
+      assert.deepEqual(requests, ["b", "a"].map(k => "./" + tag + "-order_" + k + "_FIXTURE.js"), test.path);
+      assert.equal(test.dependencies.length, 5, test.path);
+      assert.deepEqual([...opened].sort(), test.dependencies.map(d => d.specifier).sort(), test.path);
+      const [leaf, parent] = requests.map(k => modules.get(k));
+      for (const name of opened) {
+        const failed = test.rejectedOrder && requests.includes(name);
+        assert.equal(modules.get(name).status, failed ? "errored" : "evaluated", test.path);
+      }
+      if (test.rejectedOrder) {
+        assert.equal(leaf.error, parent.error, test.path);
+        assert.deepEqual(Array.from(leaf.error), [undefined, undefined], test.path);
+      }
+      return;
+    }
     if (test.computedKeys) {
       assert.deepEqual(test.dependencies, [], test.path);
       assert.deepEqual(requests, [], test.path);
@@ -476,7 +501,7 @@ async function check(test, helpers) {
       assert.ok(comparisons, test.path);
     }
     const failure = test.computedKeys && test.failedReaction ? "catch-then-done" : test.failedReaction;
-    const completed = test.asynchronous
+    const completed = test.order ? orderMonitor(ctx, test.path, test.rejectedOrder) : test.asynchronous
       ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace) : null;
     if (test.mode) {
       const body = (test.mode === "strict" ? '"use strict";\n' : "") + test.source;

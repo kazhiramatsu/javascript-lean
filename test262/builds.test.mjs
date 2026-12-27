@@ -52,6 +52,15 @@ function sample() {
   return { draft, work, parts };
 }
 
+test("model and audit commands cannot share a timing key", () => {
+  const collision = { ...env, groups: [{ ...env.groups[0], name: "Left" }, env.groups[1]] };
+  for (const workers of [1, 2, 5]) {
+    const draft = plan(sources, [], workers);
+    assert.throws(() => distribute(draft, collision, unit, () => assert.fail("read before validation")),
+      /duplicate Lean command Left/);
+  }
+});
+
 test("build placement retains original offsets, imports, and two independent copies", () => {
   const { draft, work, parts } = sample();
   assert.deepEqual(work, distribute(draft,env,unit,read));

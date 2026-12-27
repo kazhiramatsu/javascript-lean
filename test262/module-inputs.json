@@ -1382,6 +1382,13 @@
   "test/language/module-code/top-level-await/await-dynamic-import-rejection.js": [
     "./module-import-rejection-body_FIXTURE.js"
   ],
+  "test/language/module-code/top-level-await/fulfillment-order.js": [
+    "./fulfillment-order_a-sentinel_FIXTURE.js",
+    "./fulfillment-order_a_FIXTURE.js",
+    "./fulfillment-order_b-sentinel_FIXTURE.js",
+    "./fulfillment-order_b_FIXTURE.js",
+    "./fulfillment-order_setup_FIXTURE.js"
+  ],
   "test/language/module-code/top-level-await/module-async-import-async-resolution-ticks.js": [
     "./module-import-resolution_FIXTURE.js"
   ],
@@ -1403,6 +1410,13 @@
   "test/language/module-code/top-level-await/module-self-import-async-resolution-ticks.js": [],
   "test/language/module-code/top-level-await/module-sync-import-async-resolution-ticks.js": [
     "./module-import-resolution_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/rejection-order.js": [
+    "./rejection-order_a-sentinel_FIXTURE.js",
+    "./rejection-order_a_FIXTURE.js",
+    "./rejection-order_b-sentinel_FIXTURE.js",
+    "./rejection-order_b_FIXTURE.js",
+    "./rejection-order_setup_FIXTURE.js"
   ],
   "test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-await-expression.js": [],
   "test/language/statements/class/cpn-class-decl-computed-property-name-from-await-expression.js": [],

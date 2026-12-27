@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262AsyncGeneratorBrand
+import Test262AsyncGeneratorGetter
 import Test262AsyncGeneratorRequests
 import Test262AsyncGeneratorQueue
 import Test262SyncEvalParams
@@ -52,4 +54,16 @@ elab "asyncGeneratorAwaitRequestsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncGeneratorRequests.lexAll body | throwError "unsupported token"
   let some p := AsyncGeneratorRequests.parse true ts | throwError "unsupported async generator client"
+  return Lean.toExpr (ts, p)
+
+elab "asyncGeneratorGetterSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncGeneratorGetter.lexAll body | throwError "unsupported token"
+  let some p := AsyncGeneratorGetter.parse ts | throwError "unsupported async generator client"
+  return Lean.toExpr (ts, p)
+
+elab "asyncGeneratorBrandSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncGeneratorBrand.lexAll body | throwError "unsupported token"
+  let some p := AsyncGeneratorBrand.parse ts | throwError "unsupported async generator client"
   return Lean.toExpr (ts, p)

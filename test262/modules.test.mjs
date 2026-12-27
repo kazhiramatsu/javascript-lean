@@ -17,6 +17,21 @@ function positive(body) {
   return { row: metadata(source, "test/language/module/root.js"), source };
 }
 
+test("two dynamic imports require the Module and async goals and the exact array helper", () => {
+  const src = `/*---
+flags: [module, async]
+features: [top-level-await, promise-with-resolvers]
+includes: [compareArray.js]
+---*/`;
+  const row = metadata(src, "test/language/module-code/order.js");
+  route(row, "moduleAsyncOrder");
+  for (const patch of [{ flags: ["async"] }, { flags: ["module"] }, { modes: ["strict"] },
+    { features: ["top-level-await"] }, { includes: [] }, { harness: ["assert.js", "sta.js"] }]) {
+    assert.throws(() => route({ ...row, ...patch }, "moduleAsyncOrder"));
+  }
+  assert.throws(() => route(row, "moduleOrderEdition"));
+});
+
 test("the module global helper captures this realm and cannot silently add more properties", () => {
   const source = `/*---
 flags: [module]

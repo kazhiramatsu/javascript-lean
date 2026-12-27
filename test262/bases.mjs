@@ -6,6 +6,8 @@ import { join } from "node:path";
 // name or source text from the corpus is used to construct an import.
 const groups = {
   ReplayInvocation: [
+    "AsyncGeneratorBrand",
+    "AsyncGeneratorGetter",
     "AsyncGeneratorAwaitRequests",
     "AsyncGeneratorRequests",
     "AsyncGeneratorQueue",
@@ -15,6 +17,11 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOrdinary: [
+    "ObjectLocale", "ObjectLocaleStrict",
+    "StringMethodRealm",
+    "StringMethod",
+    "ObjectTag",
+    "BoxedMethod",
     "LegacyAccessors",
     "ObjectCreateTail",
     "ObjectCreate",
@@ -51,6 +58,7 @@ const groups = {
   ReplayLive: ["ModuleLive"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayModules: [
+    "ModuleOrder", "ModuleOrderEdition",
     "ModuleJSON", "ModuleJSONProperty", "ModuleAsyncJSON",
     "ModuleBindings", "ModuleHashbang",
     "ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy",

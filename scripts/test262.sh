@@ -160,6 +160,13 @@ jq -e '
   and .profiles.symbolDescriptor.files >= 4 and .profiles.symbolDescriptor.variants == 2 * .profiles.symbolDescriptor.files
   and .profiles.objectCreate.files >= 66 and .profiles.objectCreate.variants == 2 * .profiles.objectCreate.files
   and .profiles.wrapperConversion.files >= 2 and .profiles.wrapperConversion.variants == 2 * .profiles.wrapperConversion.files
+  and .profiles.objectLocale.files >= 7 and .profiles.objectLocale.variants == 2 * .profiles.objectLocale.files
+  and .profiles.objectLocaleHelper.files >= 1 and .profiles.objectLocaleHelper.variants == 2 * .profiles.objectLocaleHelper.files
+  and .profiles.objectLocaleStrict.files >= 2 and .profiles.objectLocaleStrict.variants == .profiles.objectLocaleStrict.files
+  and .profiles.boxedMethod.files >= 21 and .profiles.boxedMethod.variants == 2 * .profiles.boxedMethod.files
+  and .profiles.objectTag.files >= 37 and .profiles.objectTag.variants == 2 * .profiles.objectTag.files
+  and .profiles.stringMethodRealm.files >= 2 and .profiles.stringMethodRealm.variants == 2 * .profiles.stringMethodRealm.files
+  and .profiles.stringMethod.files >= 6 and .profiles.stringMethod.variants == 2 * .profiles.stringMethod.files
   and .profiles.symbolConversion.files >= 1 and .profiles.symbolConversion.variants == 2 * .profiles.symbolConversion.files
   and .profiles.symbolInstance.files >= 2 and .profiles.symbolInstance.variants == 2 * .profiles.symbolInstance.files
   and .profiles.symbolMethod.files >= 16 and .profiles.symbolMethod.variants == 2 * .profiles.symbolMethod.files
@@ -302,6 +309,8 @@ jq -e '
   and .profiles.generatorPatternThrow.files >= 416 and .profiles.generatorPatternThrow.variants >= 832
   and .profiles.generatorParamThrow.files >= 24 and .profiles.generatorParamThrow.variants >= 48
   and .profiles.asyncReject.files >= 84 and .profiles.asyncReject.variants >= 168
+  and .profiles.asyncGeneratorGetter.files >= 3 and .profiles.asyncGeneratorGetter.variants == 2 * .profiles.asyncGeneratorGetter.files
+  and .profiles.asyncGeneratorBrand.files >= 6 and .profiles.asyncGeneratorBrand.variants == 2 * .profiles.asyncGeneratorBrand.files
   and .profiles.asyncGeneratorRequests.files >= 3 and .profiles.asyncGeneratorRequests.variants == 2 * .profiles.asyncGeneratorRequests.files
   and .profiles.asyncGeneratorAwaitRequests.files >= 1 and .profiles.asyncGeneratorAwaitRequests.variants == 2 * .profiles.asyncGeneratorAwaitRequests.files
   and .profiles.asyncGeneratorQueue.files >= 17 and .profiles.asyncGeneratorQueue.variants == 2 * .profiles.asyncGeneratorQueue.files
@@ -315,7 +324,7 @@ jq -e '
   and .profiles.resolution.files == 33 and .profiles.moduleRuntime.files == 8
   and all(.proofs[], .differences.proofs[];
     if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree" or .profile == "moduleAsyncDynamic" or .profile == "asyncDynamic" or .profile == "asyncMissing" or .profile == "moduleAsyncThen" or .profile == "asyncThen" or .profile == "asyncThenGlobal"
-        or .profile == "moduleAsyncKeys" or .profile == "moduleAsyncJSON" or .profile == "moduleAsyncSpace" or .profile == "asyncSpace" or .profile == "asyncSpaceStrict" or .profile == "asyncSpaceSloppy") then
+        or .profile == "moduleAsyncOrder" or .profile == "moduleAsyncKeys" or .profile == "moduleAsyncJSON" or .profile == "moduleAsyncSpace" or .profile == "asyncSpace" or .profile == "asyncSpaceStrict" or .profile == "asyncSpaceSloppy") then
       (.dependencies | type) == "array" and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
     else .dependencies == null end)
   and .profiles.moduleLocal.files >= 4 and .moduleChecks == 556
@@ -325,6 +334,7 @@ jq -e '
   and .profiles.moduleGlobal.files >= 19 and .profiles.moduleGlobal.variants == .profiles.moduleGlobal.files
   and .profiles.moduleJSON.files >= 6 and .profiles.moduleJSON.variants == .profiles.moduleJSON.files
   and .profiles.moduleJSONProperty.files >= 3 and .profiles.moduleJSONProperty.variants == .profiles.moduleJSONProperty.files
+  and .profiles.moduleAsyncOrder.files >= 1 and .profiles.moduleAsyncOrder.variants == .profiles.moduleAsyncOrder.files
   and .profiles.moduleAsyncKeys.files >= 9 and .profiles.moduleAsyncKeys.variants == .profiles.moduleAsyncKeys.files
   and .profiles.moduleAsyncJSON.files >= 1 and .profiles.moduleAsyncJSON.variants == .profiles.moduleAsyncJSON.files
   and .profiles.moduleBindings.files >= 14 and .profiles.moduleBindings.variants == .profiles.moduleBindings.files
@@ -356,15 +366,19 @@ jq -e '
   and .globals == (.realmNames | length) and .globals == 125
   and .timing.batches == ([.timingsMs | keys[] | select(test("^[0-9]+/batch-[0-9]+$"))] | length)
   and .timing.sum == (.replayMs + .differences.replayMs + .kernelOnly.replayMs + .diagnostics.replayMs)
-  and .summary.findings == {"files":33,"variants":66}
-  and .summary.pending["Edition difference"] == 8 and .summary.pending["Unhandled rejection"] == 25
+  and .summary.findings == {"files":34,"variants":67}
+  and .summary.pending["Edition difference"] == 9 and .summary.pending["Unhandled rejection"] == 25
   and ([.diagnostics.proofs[] | select(.profile == "promiseTailRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "promiseTailAsyncRejected")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "promiseIdentityRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "promiseFlowRejected")] | length) == 18
   and .diagnostics.observations == .summary.findings.variants
   and (.diagnostics.proofs | length) == .summary.findings.files
-  and all(.diagnostics.proofs[]; .modes == ["sloppy","strict"]
+  and ([.diagnostics.proofs[] | select(.profile == "moduleOrderEdition")] | length) == 1
+  and all(.diagnostics.proofs[];
+    (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
+      and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+     else .modes == ["sloppy","strict"] and .dependencies == null end)
     and (.audit | keys | length) == 1 and (.audit | keys[0] | endswith(".diagnostic")))
   and .timing.median <= .timing.p95 and .timing.p95 <= .timing.longest
   and .timing.throughput > 0

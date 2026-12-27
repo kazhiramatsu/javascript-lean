@@ -7,6 +7,7 @@ import Test262TlaPass
 import Test262ModuleAsync
 import Test262ModuleJobs
 import Test262ModuleTree
+import Test262ModuleOrder
 import Test262ModuleDynamic
 import Test262ModuleThen
 import Test262ModuleImportSpace

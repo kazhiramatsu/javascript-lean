@@ -28,6 +28,7 @@ import Test262TlaPass
 import Test262ModuleAsync
 import Test262ModuleJobs
 import Test262ModuleTree
+import Test262ModuleOrder
 import Test262ModuleDynamic
 import Test262ModuleThen
 import Test262ModuleImportSpace
@@ -48,6 +49,13 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ObjectLocale
+import Test262AsyncGeneratorBrand
+import Test262StringMethodRealm
+import Test262StringMethod
+import Test262AsyncGeneratorGetter
+import Test262ObjectTag
+import Test262BoxedMethod
 import Test262SymbolConversion
 import Test262SymbolInstance
 import Test262LegacyAccessors
@@ -730,6 +738,7 @@ private def graph (kind name body : String) : Bool := Id.run do
   if kind = "asyncDynamic" then return name.isEmpty && ModuleDynamic.check (.script false) none files.toList
   if kind = "asyncMissing" then
     return name.isEmpty && ModuleDynamic.check (.script false) (some "./THIS_FILE_DOES_NOT_EXIST.js") files.toList
+  if kind = "moduleAsyncOrder" then return name.isEmpty && ModuleOrder.check false files.toList
   if kind = "moduleAsyncTree" then return name.isEmpty && ModuleTree.check files.toList
   if kind = "moduleNames" then return name.isEmpty && ModuleNames.check files.toList
   if kind = "moduleMeta" then return name.isEmpty && ModuleMeta.check files.toList
@@ -907,6 +916,16 @@ private def promiseTry (helper : Bool) (body : String) : Bool := Id.run do
   let some p := AsyncPromiseTry.parse helper ts | return false
   return p.check
 
+private def asyncGeneratorGetter (body : String) : Bool := Id.run do
+  let .ok ts := AsyncGeneratorGetter.lexAll body | return false
+  let some p := AsyncGeneratorGetter.parse ts | return false
+  return p.check
+
+private def asyncGeneratorBrand (body : String) : Bool := Id.run do
+  let .ok ts := AsyncGeneratorBrand.lexAll body | return false
+  let some p := AsyncGeneratorBrand.parse ts | return false
+  return p.check
+
 private def asyncGeneratorRequests (helper : Bool) (body : String) : Bool := Id.run do
   let .ok ts := AsyncGeneratorRequests.lexAll body | return false
   let some p := AsyncGeneratorRequests.parse helper ts | return false
@@ -940,6 +959,8 @@ private def chooseAsync (kind mode header body : String) : Option String := do
     if asyncGen body then return "asyncGen"
     if mode == "both" && asyncSpread false body then return "asyncSpread"
     if mode == "both" && asyncYieldStar body then return "asyncYieldStar"
+    if mode == "both" && asyncGeneratorGetter body then return "asyncGeneratorGetter"
+    if mode == "both" && asyncGeneratorBrand body then return "asyncGeneratorBrand"
     if mode == "both" && asyncGeneratorRequests false body then return "asyncGeneratorRequests"
     if mode == "both" && asyncGeneratorQueue body then return "asyncGeneratorQueue"
     if mode == "both" && asyncReturned body then return "asyncReturned"
@@ -1113,6 +1134,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if graph "moduleNames" header body then some "moduleNames"
     else if graph "moduleBindings" header body then some "moduleBindings"
     else none
+  | "moduleAsyncOrder" => if graph kind header body then some kind else none
   | "moduleAsyncTree" =>
     if graph kind header body then some kind
     else if graph "moduleAsyncDynamic" header body then some "moduleAsyncDynamic"
@@ -2027,13 +2049,51 @@ private def symbolCandidate (shared : Bool) (body : String) : Option String := d
   guard (SymbolRegistry.check p)
   return "symbolRegistry"
 
+private def objectLocaleCandidate (helper : Bool) (body : String) : Bool :=
+  match ObjectLocale.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ObjectLocale.parse ts with
+    | some p => p.both helper
+    | none => false
+
+private def objectLocaleStrictCandidate (body : String) : Bool :=
+  match ObjectLocale.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ObjectLocale.parse ts with
+    | some p => p.check false true
+    | none => false
+
 private def chooseSymbol (kind header body : String) : Option String :=
-  if ["legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+  if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
+      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
     let tag :: parts := kind.splitOn "/" | none
     chooseSurface (String.intercalate "/" parts) header body <|> do
       guard (headerOK header)
+      if tag == "objectLocaleStrict" then
+        guard (objectLocaleStrictCandidate body)
+        return tag
+      if tag == "objectLocale" || tag == "objectLocaleHelper" then
+        guard (objectLocaleCandidate (tag == "objectLocaleHelper") body)
+        return tag
+      if tag == "boxedMethod" then
+        let .ok ts := BoxedMethod.lexAll body | none
+        let p ← BoxedMethod.parse ts
+        guard (BoxedMethod.check p)
+        return tag
+      if tag == "objectTag" then
+        let .ok ts := ObjectTag.lexAll body | none
+        let p ← ObjectTag.parse ts
+        guard p.check
+        return tag
+      if tag == "stringMethod" || tag == "stringMethodRealm" then
+        let .ok ts := StringMethod.lexAll body | none
+        let p ← StringMethod.read (tag == "stringMethodRealm") ts
+        guard (StringMethod.check p)
+        return tag
       if tag == "legacyAccessors" || tag == "legacyAccessorsHelper" then
         guard (legacyAccessorsCandidate (tag == "legacyAccessorsHelper") body)
         return tag
