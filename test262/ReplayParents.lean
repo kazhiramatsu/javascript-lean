@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassPrivateClosed
 import Test262ClassFieldKeys
 import Test262ClassSpecial
 import Test262ClassFieldValue
@@ -261,4 +262,10 @@ elab "classFieldKeysLogSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassFieldKeys.lexAll body | throwError "unsupported classFieldKeysLog token"
   let some p := ClassFieldKeys.parse ts | throwError "unsupported classFieldKeysLog script"
+  return Lean.toExpr (ts,p)
+
+elab "classPrivateClosedStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassPrivateClosed.lexAll body | throwError "unsupported classPrivateClosedStrict token"
+  let some p := ClassPrivateClosed.parse ts | throwError "unsupported classPrivateClosedStrict script"
   return Lean.toExpr (ts,p)

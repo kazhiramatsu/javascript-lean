@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringIndexLoop
 import Test262StringConcatEffect
 import Test262StringConcat
 import Test262StringAbrupt
@@ -238,5 +239,12 @@ elab "stringConcatEffectSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringConcatEffect.lexAll body | throwError "unsupported token"
   let some ss := StringConcatEffect.parse ts | throwError "unsupported String concat effects script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringIndexLoopSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringIndexLoop.lexAll body | throwError "unsupported token"
+  let some ss := StringIndexLoop.parse ts | throwError "unsupported Consecutive code-unit searches script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

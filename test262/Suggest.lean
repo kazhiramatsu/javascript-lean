@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringIndexLoop
+import Test262RadixScript
 import Test262AsyncYieldFlow
 import Test262ClassFieldKeys
 import Test262StringConcatEffect
@@ -2107,6 +2109,12 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (asyncYieldFlowCandidate (kind == "asyncYieldFlowConstructor") body)
     return kind
+  | ["numberRadix"] => do
+    guard (headerOK header)
+    let .ok ts := NumberRadix.lexAll body | none
+    let p ← NumberRadix.parse ts
+    guard (NumberRadix.check p)
+    return kind
   | ["classFieldKeysLog"] => do
     guard (headerOK header)
     let .ok ts := ClassFieldKeys.lexAll body | none
@@ -2887,6 +2895,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringConcatEffect.parse ts
           guard (StringConcatEffect.check p)
           return "stringConcatEffect"
+        let indexLoop : Option String := do
+          let .ok ts := StringIndexLoop.lexAll body | none
+          let p ← StringIndexLoop.parse ts
+          guard (StringIndexLoop.check p)
+          return "stringIndexLoop"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -2902,7 +2915,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

@@ -95,6 +95,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringIndexLoop",
     "StringConcatEffect",
     "StringConcat",
     "StringAbrupt",
@@ -121,6 +122,7 @@ const groups = {
     "StringMethod",
   ],
   ReplayOrdinary: [
+    "NumberRadix",
     "ObjectTag",
     "BoxedMethod",
     "LegacyAccessors",
@@ -168,6 +170,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassPrivateClosedStrict",
     "ClassFieldKeysLog",
     "ClassFieldKeys",
     "ClassSpecialProperties",

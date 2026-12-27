@@ -7,6 +7,7 @@ import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { promiseHooks } from "node:v8";
+import { closedProfile, validateClosed, observeClosed } from "./private-closed.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
 import { observeActive, observeModules, observeImportScripts } from "./modules.mjs";
@@ -22,6 +23,7 @@ const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 export const diagnosticTemplates = Object.freeze({
+  [closedProfile]: "ClassPrivateClosedStrict",
   [renderingProfile]: "AsyncRendering",
   [clockProfile]: "AsyncDynamicClock",
   stringEdition: "StringEdition",
@@ -43,6 +45,7 @@ export const diagnosticTemplates = Object.freeze({
 
 export function diagnosticReason(profile) {
   assert.ok(Object.hasOwn(diagnosticTemplates, profile));
+  if (profile === closedProfile) return "Proposal difference";
   if (profile === renderingProfile) return "Implementation-defined rendering";
   if (profile === clockProfile) return "Host assumption";
   return (importRefusal(profile) || profile.endsWith("Rejected")) ? "Unhandled rejection" : "Edition difference";
@@ -55,6 +58,7 @@ export function validateDiagnostic(row, profile) {
   assert.ok(item && Object.hasOwn(diagnosticTemplates, profile), row.path);
   assert.equal(item.profile, profile, row.path);
   assert.equal(row.sha256, item.sha256, row.path);
+  if (profile === closedProfile) return validateClosed(row);
   if (profile === renderingProfile) return validateRendering(row,profile);
   if (profile === clockProfile) return validateClock(row);
   if (importRefusal(profile)) return validateActive(row, profile);
@@ -80,7 +84,7 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
-  c.profile !== renderingProfile && c.profile !== clockProfile &&
+  c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
   c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
@@ -95,6 +99,7 @@ export function observeDiagnosticSelection(all,harness) {
   const extra = (modules.length ? observeModules(modules,harness) : 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
+    + observeClosed(all.filter(c => c.profile === closedProfile),harness)
     + observeRendering(all.filter(c => c.profile === renderingProfile),harness)
     + observeStringEdition(all.filter(c => stringEdition(c.profile)),harness);
   const cases = all.filter(promiseOrEdition);

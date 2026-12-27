@@ -66,6 +66,10 @@ const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
+    if (f.profile === "classPrivateClosedStrict") return [f.path, {
+      ...row, path: f.path, sha256: f.sha256, flags: ["onlyStrict"], modes: ["strict"],
+      features: ["class","class-fields-private","class-fields-public","nonextensible-applies-to-private"],
+    }];
     if (f.profile === "asyncRendering") return [f.path, {
       ...row, path: f.path, sha256: f.sha256, includes: ["nativeFunctionMatcher.js"],
       harness: [...row.harness, "nativeFunctionMatcher.js"],
@@ -105,7 +109,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 94, variants: 183 });
+  assert.deepEqual(summary.findings, { files: 96, variants: 185 });
+  assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 12);
   assert.equal(summary.pending["Host assumption"], 1);
   assert.equal(summary.pending["Edition difference"], 32);
@@ -114,6 +119,14 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
   assert.equal(notes.match(/another permitted NativeFunction spelling/g).length, 12);
+  assert.equal(notes.match(/Private field installed on a nonextensible receiver/g).length, 2);
+  const closed = reports.find(f => f.profile === "classPrivateClosedStrict");
+  for (const patch of [{ modes: ["sloppy"] }, { flags: [] }, { features: ["class"] },
+    { includes: ["propertyHelper.js"] }]) {
+    const changed = new Map(files);
+    changed.set(closed.path, { ...files.get(closed.path), ...patch });
+    assert.throws(() => coverage({ ...corpus, files: changed }, [], [], [], reports));
+  }
   const rendering = reports.find(f => f.profile === "asyncRendering");
   for (const patch of [{ flags: ["async"] }, { includes: [] }, { harness: row.harness },
     { modes: ["strict"] }, { phase: "runtime" }]) {

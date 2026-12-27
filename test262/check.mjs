@@ -33,6 +33,7 @@ import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.m
 import { isReuse, reuseProfile, validateReuse } from "./import-reuse.mjs";
 import { activeImport, activeProfile, importRefusal, refusalKind, validateActive } from "./dynamic-script.mjs";
 import { validateOrder } from "./module-order.mjs";
+import { closedMessage } from "./private-closed.mjs";
 import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics, observeDiagnosticSelection } from "./diagnostics.mjs";
 import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { distribute } from "./builds.mjs";
@@ -1327,8 +1328,19 @@ const modules = [
   "Test262AsyncYieldFlowSyntax", "Test262AsyncYieldFlowSchedule", "Test262AsyncYieldFlowEngine",
   "Test262AsyncYieldFlowPost", "Test262AsyncYieldFlowClients", "Test262AsyncYieldFlowRead",
   "Test262AsyncYieldFlow",
+  "Test262RadixDigit", "Test262RadixCall", "Test262RadixRead", "Test262RadixScript",
+  "Test262ClassPrivateClosedSyntax", "Test262ClassPrivateClosedRead",
+  "Test262ClassPrivateClosedSlots", "Test262ClassPrivateClosedReceiver",
+  "Test262ClassPrivateClosedConstruct", "Test262ClassPrivateClosed",
+  "ObjectStringSeries", "ObjectStringSeriesSearch", "ObjectStringSeriesUnits",
+  "Test262StringIndexLoopRealm", "Test262StringIndexLoopStep", "Test262StringIndexLoopRun",
+  "Test262StringIndexLoopTerms", "Test262StringIndexLoopRead", "Test262StringIndexLoop",
 ];
 const checks = [
+  "Test262StringIndexLoopAudit", "Test262StringIndexLoopWindow", "Test262StringIndexLoopErrors",
+  "Test262StringIndexLoopBoundary",
+  "Test262ClassPrivateClosedTests",
+  "Test262RadixAudit", "Test262RadixControls", "Test262RadixBoundary",
   "Test262AsyncYieldFlowTests",
   "Test262ClassFieldKeysTests",
   "Test262StringConcatEffectAudit", "Test262StringConcatEffectRetain",
@@ -2407,6 +2419,8 @@ const profiles = {
   classFieldKeysLog: { phase: "positive", template: "ClassFieldKeysLog", includes: ["propertyHelper.js", "compareArray.js"] },
   asyncYieldFlow: { phase: "positive", template: "AsyncYieldFlow" },
   asyncYieldFlowConstructor: { phase: "positive", template: "AsyncYieldFlowConstructor", includes: ["isConstructor.js"] },
+  numberRadix: { phase: "positive", template: "NumberRadix" },
+  stringIndexLoop: { phase: "positive", template: "StringIndexLoop" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2565,8 +2579,8 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
-      "primitiveProto", "primitiveDescriptor", "objectBox", "operatorTables", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+      "primitiveProto", "primitiveDescriptor", "objectBox", "numberRadix", "operatorTables", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
@@ -2907,6 +2921,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         : row.path === uninitializedDelete ? deleteReplay(template,row)
         : change ? environmentReplay(template,row,profile) : template;
       statements.push(code.replaceAll("Case0", id)
+        .replaceAll("OBSERVED_MESSAGE", JSON.stringify(closedMessage))
         .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
         .replaceAll("REQUIRED", patternModes(row))
@@ -3554,6 +3569,11 @@ export function suggest(inventory) {
         row.includes.join() === "propertyHelper.js,compareArray.js" &&
         /^test\/language\/(?:expressions|statements)\/class\//.test(row.path)) {
       candidates.push(JSON.stringify([row.path,"classFieldKeysLog",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.phase === "positive" && !row.flags.length && !row.includes.length &&
+        row.path.startsWith("test/built-ins/Number/prototype/toString/")) {
+      candidates.push(JSON.stringify([row.path,"numberRadix",...split(inventory.read(row))]));
       continue;
     }
     const scope = namedScopeFor(row.path) ?? withMaskFor(row.path) ?? yieldFlowFor(row.path);
