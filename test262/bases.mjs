@@ -9,6 +9,8 @@ const groups = {
   ReplayEscapes: ["PropertyEscapes"],
   ReplayIdentifiers: ["UnicodeDeclarations", "UnicodeBindings"],
   ReplayDynamic: [
+    "AsyncDynamicClock",
+    "DynamicCoveredRejected",
     "DynamicUnaryRejected",
     "ModuleAsyncDynamicMeta",
     "AsyncDynamicThis",
@@ -51,10 +53,20 @@ const groups = {
     "GeneratorEvalParams",
     "AsyncReturned",
   ],
+  ReplayOperators: [
+    "Binary", "BinarySloppy", "OperatorGroups",
+  ],
   ReplayBox: [
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringCast",
+    "StringCallbackLog",
+    "StringCallback",
+    "StringReplacer",
+    "StringMatchIterator",
+    "StringMatchCreation",
+    "StringNonCallable",
     "StringMatcher",
     "RegexpFlagWrite",
     "RegexpFlagRealm",
@@ -73,7 +85,7 @@ const groups = {
     "StringEdition",
     "StringReplace",
   ],
-  ReplayOrdinary: [
+  ReplayStrings: [
     "StringObserver",
     "StringBuild",
     "StringExpression",
@@ -88,6 +100,8 @@ const groups = {
     "ObjectLocale", "ObjectLocaleStrict",
     "StringMethodRealm",
     "StringMethod",
+  ],
+  ReplayOrdinary: [
     "ObjectTag",
     "BoxedMethod",
     "LegacyAccessors",
@@ -134,7 +148,15 @@ const groups = {
     "ModuleDynamic", "AsyncDynamic", "AsyncMissing", "ModuleThen", "AsyncThen", "AsyncThenGlobal",
     "ModuleGlobal", "ModuleLocal",
   ],
-  ReplayAssign: [
+  ReplayParents: [
+    "ClassStaticOrder",
+    "ClassStatic",
+    "ClassExtends",
+    "ClassOverride",
+    "ClassSuper",
+    "ClassDefault",
+    "SuperPoison",
+    "SuperKey",
     "SuperCalls",
     "SuperErrorsStrict",
     "SuperErrorsSloppy",
@@ -151,6 +173,8 @@ const groups = {
     "DeleteOrdinarySloppy",
     "DeleteOrdinary",
     "Delete",
+  ],
+  ReplayAssign: [
     "AssignmentPattern",
     "AssignmentOrderWith",
     "AssignmentOrder",
@@ -201,6 +225,9 @@ const groups = {
     "PrivateScope",
   ],
   ReplayAsync: [
+    "AsyncFromHelpers",
+    "AsyncFromSync", "SyncAdapterPromise",
+    "AsyncForbidden",
     "AsyncYieldStar",
     "AsyncSpread", "AsyncSpreadCompare",
     "Async", "AsyncClose", "AsyncForYield", "AsyncGen", "AsyncHead", "AsyncLet", "AsyncNull",
@@ -212,11 +239,14 @@ const groups = {
   ReplayIteration: [
     "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
   ],
+  ReplayDescriptor: [
+    "Descriptor",
+  ],
   ReplaySearch: [
     "ThrowType",
     "ArgumentContext", "ArgumentEscape", "ArgumentProbe", "Arguments", "EvalErrors",
     "LegacyCaller", "Unmapped",
-    "ArraySearch", "Descriptor", "SearchEffects", "Sort", "SortCompare",
+    "ArraySearch", "SearchEffects", "Sort", "SortCompare",
   ],
   ReplayGenerators: [
     "ErrorFamily",

@@ -22,6 +22,23 @@ test("with resolves a var initializer against an object after reserving its glob
     { value: "set in with", writable: true, enumerable: true, configurable: true });
 });
 
+import { operatorGroups, operatorReplay } from "./operator-groups.mjs";
+
+test("operator groups preserve comments, lookahead and every original byte", () => {
+  const a = "\r\nif (false) {throw new Test262Error('a');} ";
+  const b = "\n// tag\n// more\nassert.sameValue(2*4,8);\n";
+  assert.deepEqual(operatorGroups(a+b,10),[a,b]);
+  const source = (a+b).repeat(30);
+  const saved = [];
+  const code = operatorReplay("GROUP_DEFINITIONS\nGROUP_CHECKS\nGROUP_CHAIN\nGROUP_BODY","Case9",source,
+    (name,s) => { assert.equal(name,"Case9.group"+saved.length); saved.push(s); });
+  assert.ok(saved.length > 1);
+  assert.equal(saved.join(""),source);
+  assert.doesNotMatch(code,/GROUP_|Test262Error/);
+  assert.match(code,/a0\.Verified false \(some a1.first\)/);
+  assert.match(code,/Frame.join checked0/);
+});
+
 const path = "test/language/expressions/a.js";
 function file(body = "assert(true);", yaml = "") {
   const source = "/*---\rdescription: test\r" + yaml + "\r---*/\r" + body;
@@ -33,7 +50,11 @@ const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
-    if (f.profile === "dynamicUnaryRejected")
+    if (f.profile === "asyncDynamicClock") return [f.path, {
+      ...row, path:f.path, sha256:f.sha256, flags:["async"], features:["dynamic-import"],
+      harness:[...row.harness,"doneprintHandle.js"],
+    }];
+    if (f.profile === "dynamicUnaryRejected" || f.profile === "dynamicCoveredRejected")
       return [f.path, { ...row, path: f.path, sha256: f.sha256, features: ["dynamic-import"] }];
     if (f.profile.startsWith("dynamicDiagnostic")) {
       const sloppy = f.profile.endsWith("Sloppy");
@@ -64,12 +85,14 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 80, variants: 155 });
+  assert.deepEqual(summary.findings, { files: 82, variants: 159 });
+  assert.equal(summary.pending["Host assumption"], 1);
   assert.equal(summary.pending["Edition difference"], 32);
-  assert.equal(summary.pending["Unhandled rejection"], 48);
+  assert.equal(summary.pending["Unhandled rejection"], 49);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.match(notes, /Successful with bounded monotone readings that advance beyond 100 ms/);
   assert.equal(notes.match(/Symbol\.(?:match|replace|search|split)/g).length,23);
   assert.equal(notes.match(/TypeError after detachment/g).length, 2);
   assert.equal(notes.match(/TypeError on an attached/g).length, 4);
@@ -78,12 +101,15 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(notes.match(/Two unhandled import rejections/g).length, 11);
   assert.equal(notes.match(/One unhandled import rejection/g).length, 11);
   assert.equal(notes.match(/Eight unhandled import rejections/g).length, 1);
-  const unary = reports.find(f => f.profile === "dynamicUnaryRejected");
-  for (const patch of [{ flags:["generated"] }, { features:[] }, { includes:["compareArray.js"] },
-    { modes:["strict","sloppy"] }, { harness:[] }]) {
-    const changed = new Map(files);
-    changed.set(unary.path, { ...files.get(unary.path), ...patch });
-    assert.throws(() => coverage({ ...corpus, files:changed }, [], [], [], reports));
+  assert.equal(notes.match(/Three unhandled import rejections/g).length, 1);
+  for (const profile of ["dynamicUnaryRejected", "dynamicCoveredRejected"]) {
+    const item = reports.find(f => f.profile === profile);
+    for (const patch of [{ flags:["generated"] }, { features:[] }, { includes:["compareArray.js"] },
+      { modes:["strict","sloppy"] }, { harness:[] }]) {
+      const changed = new Map(files);
+      changed.set(item.path, { ...files.get(item.path), ...patch });
+      assert.throws(() => coverage({ ...corpus, files:changed }, [], [], [], reports));
+    }
   }
   const order = reports.find(f => f.profile === "moduleOrderEdition");
   for (const patch of [{ modes: ["strict","sloppy"] }, { features: ["top-level-await"] },

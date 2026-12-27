@@ -26,7 +26,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 29617 and .summary.totals.provedVariants >= 57310
+  and .summary.totals.proved >= 30380 and .summary.totals.provedVariants >= 58732
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -224,6 +224,32 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.superCalls.files >= 7 and .profiles.superCalls.variants == 2 * .profiles.superCalls.files
   and .profiles.superCallsRealm.files >= 1 and .profiles.superCallsRealm.variants == 2 * .profiles.superCallsRealm.files
   and .profiles.stringMatcher.files >= 3 and .profiles.stringMatcher.variants == 2 * .profiles.stringMatcher.files
+  and ([.proofs[] | select(.path | startswith("test/language/expressions/super/"))] |
+    length == 94 and ([.[].modes | length] | add) == 184)
+  and .profiles.superKey.files >= 4 and .profiles.superKey.variants == 2 * .profiles.superKey.files
+  and .profiles.stringNonCallable.files >= 1 and .profiles.stringNonCallable.variants == 2 * .profiles.stringNonCallable.files
+  and .profiles.superPoison.files >= 4 and .profiles.superPoison.variants == 2 * .profiles.superPoison.files
+  and .profiles.stringMatchCreation.files >= 2 and .profiles.stringMatchCreation.variants == 2 * .profiles.stringMatchCreation.files
+  and .profiles.asyncForbidden.files >= 85 and .profiles.asyncForbidden.variants == .profiles.asyncForbidden.files
+  and .profiles.classDefault.files >= 11 and .profiles.classDefault.variants == 2 * .profiles.classDefault.files
+  and .profiles.stringMatchIterator.files >= 2 and .profiles.stringMatchIterator.variants == 2 * .profiles.stringMatchIterator.files
+  and .profiles.binary.files >= 508 and .profiles.binary.variants == 2 * .profiles.binary.files
+  and .profiles.binarySloppy.files >= 19 and .profiles.binarySloppy.variants == .profiles.binarySloppy.files
+  and .profiles.stringReplacer.files >= 2 and .profiles.stringReplacer.variants == 2 * .profiles.stringReplacer.files
+  and .profiles.classSuper.files >= 8 and .profiles.classSuper.variants == 2 * .profiles.classSuper.files
+  and .profiles.operatorGroups.files >= 39 and .profiles.operatorGroups.variants == 2 * .profiles.operatorGroups.files
+  and .profiles.classOverride.files >= 5 and .profiles.classOverride.variants == 2 * .profiles.classOverride.files
+  and .profiles.stringCallback.files >= 3 and .profiles.stringCallback.variants == 2 * .profiles.stringCallback.files
+  and .profiles.stringCallbackLog.files >= 2 and .profiles.stringCallbackLog.variants == 2 * .profiles.stringCallbackLog.files
+  and ([.proofs[] | select(.path | startswith("test/built-ins/AsyncFromSyncIteratorPrototype/"))] |
+    length == 38 and ([.[].modes | length] | add) == 76)
+  and .profiles.asyncFromSync.files >= 20 and .profiles.asyncFromSync.variants == 2 * .profiles.asyncFromSync.files
+  and .profiles.syncAdapterPromise.files >= 1 and .profiles.syncAdapterPromise.variants == 2 * .profiles.syncAdapterPromise.files
+  and .profiles.classExtends.files >= 13 and .profiles.classExtends.variants == 2 * .profiles.classExtends.files
+  and .profiles.asyncFromHelpers.files >= 17 and .profiles.asyncFromHelpers.variants == 2 * .profiles.asyncFromHelpers.files
+  and .profiles.stringCast.files >= 6 and .profiles.stringCast.variants == 2 * .profiles.stringCast.files
+  and .profiles.classStatic.files >= 9 and .profiles.classStatic.variants == 2 * .profiles.classStatic.files
+  and .profiles.classStaticOrder.files >= 2 and .profiles.classStaticOrder.variants == 2 * .profiles.classStaticOrder.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -496,7 +522,10 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 48
+  and .summary.pending["Host assumption"] == 1
+  and ([.diagnostics.proofs[] | select(.profile == "asyncDynamicClock")] | length) == 1
+  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 49
+  and ([.diagnostics.proofs[] | select(.profile == "dynamicCoveredRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "stringEdition")] | length) == 12
   and ([.diagnostics.proofs[] | select(.profile == "stringEditionArray")] | length) == 11
@@ -510,6 +539,12 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+     elif .profile == "asyncDynamicClock" then
+       (.path | endswith("/await-import-evaluation.js")) and .modes == ["sloppy","strict"]
+       and (.dependencies | length) == 1 and .dependencies[0].specifier == "./await-import-evaluation_FIXTURE.js"
+       and (.dependencies[0].sha256 | test("^[a-f0-9]{64}$"))
+     elif .profile == "dynamicCoveredRejected" then
+       (.path | endswith("/new-covered-expression-is-valid.js")) and .modes == ["sloppy","strict"] and .dependencies == []
      elif .profile == "dynamicUnaryRejected" then
        (.path | endswith("/assignment-expression/unary-expr.js")) and .modes == ["sloppy","strict"] and .dependencies == []
      elif (.profile | startswith("dynamicDiagnostic")) then
@@ -530,7 +565,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4508 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 4742 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

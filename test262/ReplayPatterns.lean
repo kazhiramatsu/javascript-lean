@@ -1,4 +1,11 @@
 import ReplayBasis
+import Test262StringCast
+import Test262StringCallbackLog
+import Test262StringCallback
+import Test262StringReplacer
+import Test262StringMatchIterator
+import Test262StringMatchCreation
+import Test262StringNonCallable
 import Test262StringMatcher
 import Test262RegexpFlagWrite
 import Test262RegexpFlagRealm
@@ -149,3 +156,52 @@ elab "stringMatcherSnapshot%" filename:str : term => do
   let some ss := StringMatcher.parse ts | throwError "unsupported inherited matcher script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringNonCallableSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringNonCallable.lexAll body | throwError "unsupported token"
+  let some ss := StringNonCallable.parse ts | throwError "unsupported non-callable String hooks script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringMatchCreationSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringMatchCreation.lexAll body | throwError "unsupported token"
+  let some ss := StringMatchCreation.parse ts | throwError "unsupported matchAll creation script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringMatchIteratorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringMatchIterator.lexAll body | throwError "unsupported token"
+  let some ss := StringMatchIterator.parse ts | throwError "unsupported String match iterator script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringReplacerSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringReplacer.lexAll body | throwError "unsupported token"
+  let some ss := StringReplacer.parse ts | throwError "unsupported String replacer script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringCallbackSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCallback.lexAll body | throwError "unsupported token"
+  let some ss := StringCallback.parse ts | throwError "unsupported String replacement callback script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringCallbackLogSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCallbackLog.lexAll body | throwError "unsupported token"
+  let some ss := StringCallbackLog.parse ts | throwError "unsupported String replacement calls script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringCastSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCast.lexAll body | throwError "unsupported token"
+  let some ss := StringCast.parse ts | throwError "unsupported String replacement conversion script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

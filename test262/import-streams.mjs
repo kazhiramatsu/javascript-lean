@@ -1,6 +1,7 @@
 // The two generator clients may interleave. They use the same three
 // module records, while their import promises and pending pulls differ.
 import assert from "node:assert/strict";
+import { clockPath, clockProfile, validateClock, clockResults, clockAssertions } from "./import-clock.mjs";
 import { receiverPath, receiverProfile, validateReceiver, receiverResults, receiverAssertions } from "./import-this.mjs";
 import { updatePath, updateTargets, updateAssertions, updateResults } from "./import-update.mjs";
 import { evalPath, evalTarget, evaluatedLoad, indirectPath, indirectTargets, indirectLoad, indirectAssertions } from "./import-indirect.mjs";
@@ -15,6 +16,7 @@ const clients = new Map([
   ["-agen-yield","asyncDynamicYieldPair"],
 ].map(([s,p]) => ["test/language/expressions/dynamic-import/" + stem + s + ".js",p]));
 clients.set(receiverPath,receiverProfile);
+clients.set(clockPath,clockProfile);
 clients.set(updatePath,"asyncDynamicUpdate");
 clients.set(evalPath,"asyncDynamicEval");
 clients.set(indirectPath,"asyncDynamicIndirect");
@@ -29,6 +31,7 @@ export function validateStream(row,profile,deps) {
   const { path } = row;
   assert.ok(streamProfiles.includes(profile),path);
   assert.equal(streamProfile(path),profile,path);
+  if (profile === clockProfile) return validateClock(row,deps);
   if (profile === receiverProfile) return validateReceiver(row,deps);
   const loop = profile === "asyncDynamicForAwait", pair = profile === "asyncDynamicYieldPair";
   const errored = profile === "asyncDynamicErrored", coerce = profile === "asyncDynamicCoerce";
@@ -95,6 +98,7 @@ function conversionResults(path,requests,modules,evaluations,replies) {
 
 export function streamResults(test,requests,modules,evaluations,replies,referrers) {
   const { path, stream } = test;
+  if (stream.clock) return clockResults(path,requests,modules,evaluations,replies,referrers);
   if (stream.receiver) return receiverResults(path,requests,modules,evaluations,replies,referrers);
   if (stream.update) return updateResults(path,requests,modules,evaluations,replies,referrers);
   if (stream.directEval) return evaluatedLoad(path,requests,modules,evaluations,replies);
@@ -131,6 +135,7 @@ export function streamResults(test,requests,modules,evaluations,replies,referrer
 }
 
 export function streamAssertions(ctx,test,timeline) {
+  if (test.stream.clock) return clockAssertions(ctx,test.path,timeline);
   if (test.stream.receiver) return receiverAssertions(ctx,test.path,timeline);
   if (test.stream.update) return updateAssertions(ctx,test.path,timeline);
   if (test.stream.indirect || test.stream.directEval) return indirectAssertions(ctx,test);

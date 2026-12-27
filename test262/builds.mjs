@@ -3,24 +3,34 @@
 import assert from "node:assert/strict";
 import { importNames, imports } from "../tests/lean-schedule.mjs";
 
-// Relative CPU costs in units of one Lean module. Use the 16 worker
-// reports from runs 52134049893 and 52140074867, normalized by runner.
-// Coarse buckets keep placement deterministic across machines. No clocks,
-// cached results or proof outcomes are inputs to a new run.
-const stripe = 650;
+// Relative CPU costs in units of one Lean module. The reference for
+// run 52146040272 is the median across workers for each common module.
+// Use fixed weights so clocks, cache hits and outcomes are never inputs.
+// A larger stripe limits repeated imports as the set of preludes grows.
+const stripe = 1000;
 const auditImportWeight = 4;
 const rates = new Map();
 for (const [rate,profiles] of [
-  [1, ["assignment","bindings","blocks","classErrors","control","functions","imports","iterations",
-    "moduleErrors","names","properties","regexp","unicodeDeclarations","propertyEscapes","classComputed","constructors"]],
-  [3, ["binding","asyncBinding","asyncDelegate","asyncForBinding","bindingProperties","arrayEdit",
-    "defaults","methodTraits","argumentMapProperties"]],
-  [4, ["classProperties","fieldProperties","dataViewBytes","privateGeneratorProperties"]],
-  [5, ["asyncClassAll","asyncElements"]], [6, ["withScope"]], [7, ["bigIntWidth"]],
-  [13, ["asyncYieldStar"]],
+  [0.5, ["classErrors","imports","properties"]],
+  [0.75, ["bindings"]],
+  [1, ["assignment","blocks","control","functions","iterations","moduleErrors","names","regexp",
+    "unicodeDeclarations","propertyEscapes","classComputed","constructors","intrinsicOwn"]],
+  [1.5, ["arrayCallback","arrayCallbackFrames","write","arraySearch","moduleAwait"]],
+  [2.5, ["binding","asyncBinding","asyncForBinding","asyncForWrite","arrayEdit","callbackBranch"]],
+  [3, ["asyncDelegate","bindingProperties","defaults","methodTraits","argumentMapProperties"]],
+  [3.5, ["classProperties","fieldProperties"]],
+  [4, ["privateGeneratorProperties"]],
+  [4.5, ["asyncElements","asyncSpace","dataViewBytes"]],
+  [5, ["asyncClassAll"]], [6, ["withScope"]], [7, ["bigIntWidth"]], [13, ["asyncYieldStar"]],
 ]) for (const profile of profiles) rates.set(profile,rate);
 
 export function batchCost(task) {
+  // One long operator script can require dozens of separate kernel
+  // reductions. Count the raw UTF-8 bytes, independently of split hints.
+  if (task.profile === "operatorGroups") {
+    return 2 + task.cases.reduce((cost, c) =>
+      cost + Math.max(2, Math.ceil(Buffer.byteLength(c.source) / 192)), 0);
+  }
   return 2 + (rates.get(task.profile) ?? 2) * task.cases.length;
 }
 

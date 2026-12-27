@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262AsyncFromHelpers
+import Test262AsyncFromSync
+import Test262AsyncForbidden
 import Test262AsyncYieldStar
 import Test262AsyncSpread
 import Test262Async
@@ -115,3 +118,21 @@ elab "asyncYieldStarSnapshot%" filename:str : term => do
     pieces := pieces.push ⟨text,ticks,atLine,tokens⟩
   let [c0,c1,c2,c3] := pieces.toList | throwError "missing checkpoint"
   return Lean.toExpr (YieldStarChunks.mk c0 c1 c2 c3 p)
+
+elab "asyncForbiddenSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncForbidden.lexAll body | throwError "unsupported asyncForbidden token"
+  let some p := AsyncForbidden.parse ts | throwError "unsupported asyncForbidden script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncFromSyncSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported asyncFromSync token"
+  let some p := AsyncFromSync.parse ts | throwError "unsupported asyncFromSync script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncFromHelpersSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromHelpers.lexAll body | throwError "unsupported asyncFromHelpers token"
+  let some p := AsyncFromHelpers.parse ts | throwError "unsupported asyncFromHelpers script"
+  return Lean.toExpr (ts,p)

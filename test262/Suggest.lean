@@ -51,6 +51,24 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassStatic
+import Test262StringCast
+import Test262AsyncFromHelpers
+import Test262ClassExtends
+import Test262AsyncFromSync
+import Test262StringCallbackLog
+import Test262StringCallback
+import Test262ClassOverride
+import Test262ClassSuper
+import Test262StringReplacer
+import Test262Binary
+import Test262StringMatchIterator
+import Test262ClassDefault
+import Test262AsyncForbidden
+import Test262StringMatchCreation
+import Test262SuperPoison
+import Test262StringNonCallable
+import Test262SuperKey
 import Test262StringMatcher
 import Test262SuperCalls
 import Test262RegexpFlagWrite
@@ -434,6 +452,30 @@ private def classStampCandidate (helpers : Bool) (body : String) : Bool :=
   | .ok ts =>
     match Classes.Stamp.parse ts with
     | some p => p.check helpers
+    | none => false
+
+private def asyncFromHelpersCandidate (body : String) : Bool :=
+  match AsyncFromHelpers.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncFromHelpers.parse ts with
+    | some p => p.check
+    | none => false
+
+private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
+  match AsyncFromSync.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncFromSync.parse ts with
+    | some p => AsyncFromSync.checkFor asyncFlag p
+    | none => false
+
+private def asyncForbiddenCandidate (body : String) : Bool :=
+  match AsyncForbidden.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncForbidden.parse ts with
+    | some p => p.check
     | none => false
 
 private def functionForbiddenCandidate (body : String) : Bool :=
@@ -1066,6 +1108,8 @@ private def chooseAsync (kind mode header body : String) : Option String := do
   guard (headerOK header)
   let helper := kind == "asyncBindingProperties"
   if !helper then
+    if mode == "both" && asyncFromSyncCandidate true body then return "asyncFromSync"
+    if mode == "sloppy" && asyncForbiddenCandidate body then return "asyncForbidden"
     if asynchronous body then return "async"
     if asyncGen body then return "asyncGen"
     if mode == "both" && asyncSpread false body then return "asyncSpread"
@@ -1307,6 +1351,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     if headerOK header && promiseTry true body then some kind else none
   | "asyncNull" =>
     if !headerOK header then none
+    else if asyncFromHelpersCandidate body then some "asyncFromHelpers"
     else if admitsAsyncNull body then some kind
     else if asyncGeneratorRequests true body then some "asyncGeneratorAwaitRequests"
     else if promiseTry false body then some "asyncPromiseTry"
@@ -2201,10 +2246,10 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
-      "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
-      "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
+      "classDefault/", "classStaticOrder/", "stringMatchIterator/", "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
+      "syncAdapterPromise/", "binary/", "binarySloppy/", "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
-      "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+      "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringCallbackLog/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
     let tag :: parts := kind.splitOn "/" | none
@@ -2273,6 +2318,47 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "classStaticOrder" then
+        let .ok ts := ClassStatic.lexAll body | none
+        let p ← ClassStatic.parse ts
+        guard p.arrays
+        return tag
+      if tag == "classDefault" then
+        let proto : Option String := do
+          let .ok ts := ClassSuper.lexAll body | none
+          let p ← ClassSuper.parse ts
+          guard p.both
+          return "classSuper"
+        let shadow : Option String := do
+          let .ok ts := ClassOverride.lexAll body | none
+          let p ← ClassOverride.parse ts
+          guard p.both
+          return "classOverride"
+        let base : Option String := do
+          let .ok ts := ClassExtends.lexAll body | none
+          let p ← ClassExtends.parse ts
+          guard p.both
+          return "classExtends"
+        let fixed : Option String := do
+          let .ok ts := ClassStatic.lexAll body | none
+          let p ← ClassStatic.parse ts
+          guard p.both
+          return "classStatic"
+        return ← proto <|> shadow <|> base <|> fixed <|> do
+          let .ok ts := ClassDefault.lexAll body | none
+          let p ← ClassDefault.parse ts
+          guard p.both
+          return tag
+      if tag == "stringMatchIterator" then
+        let .ok ts := StringMatchIterator.lexAll body | none
+        let p ← StringMatchIterator.parse ts
+        guard (StringMatchIterator.check p)
+        return tag
+      if tag == "superPoison" then
+        let .ok ts := SuperPoison.lexAll body | none
+        let p ← SuperPoison.parse ts
+        guard p.both
+        return tag
       if tag == "superUnbound" then
         let primary : Option String := do
           let .ok ts := SuperUnbound.lexAll body | none
@@ -2289,7 +2375,17 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← SuperErrors.parse ts
           guard p.both
           return "superErrors"
-        return ← primary <|> method <|> errors <|> do
+        let keyRead : Option String := do
+          let .ok ts := SuperKey.lexAll body | none
+          let p ← SuperKey.parse ts
+          guard p.both
+          return "superKey"
+        let poison : Option String := do
+          let .ok ts := SuperPoison.lexAll body | none
+          let p ← SuperPoison.parse ts
+          guard p.both
+          return "superPoison"
+        return ← primary <|> method <|> errors <|> keyRead <|> poison <|> do
           let .ok ts := SuperCalls.lexAll body | none
           let p ← SuperCalls.parse ts
           if let .otherRealm _ := p then none
@@ -2338,6 +2434,17 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← RegexpFlagAccess.parse ts
           guard (RegexpFlagAccess.check p)
           return "regexpFlagAccess"
+      if tag == "syncAdapterPromise" then
+        guard (asyncFromSyncCandidate false body)
+        return tag
+      if tag == "binary" || tag == "binarySloppy" then
+        let .ok ts := BinaryScript.lexAll body | none
+        let p ← BinaryScript.parse false ts
+        guard (BinaryScript.check false p)
+        if tag == "binary" then
+          let q ← BinaryScript.parse true ts
+          guard (BinaryScript.check true q)
+        return tag
       if tag == "numeral" || tag == "numeralSloppy" || tag == "numeralEval" then
         let .ok ts := Numeral.lexAll body | none
         if tag == "numeralEval" then
@@ -2483,16 +2590,47 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringMatcher.parse ts
           guard (StringMatcher.check p)
           return "stringMatcher"
-        return ← receiver <|> hook <|> flags <|> matcher <|> do
+        let invalid : Option String := do
+          let .ok ts := StringNonCallable.lexAll body | none
+          let p ← StringNonCallable.parse ts
+          guard (StringNonCallable.check p)
+          return "stringNonCallable"
+        let created : Option String := do
+          let .ok ts := StringMatchCreation.lexAll body | none
+          let p ← StringMatchCreation.parse ts
+          guard (StringMatchCreation.check p)
+          return "stringMatchCreation"
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
           return "stringPoison"
-      if tag == "stringReplace" then
-        let .ok ts := StringReplace.lexAll body | none
-        let p ← StringReplace.parse ts
-        guard (StringReplace.check p)
+      if tag == "stringCallbackLog" then
+        let .ok ts := StringCallbackLog.lexAll body | none
+        let p ← StringCallbackLog.parse ts
+        guard (StringCallbackLog.check p)
         return tag
+      if tag == "stringReplace" then
+        let custom : Option String := do
+          let .ok ts := StringReplacer.lexAll body | none
+          let p ← StringReplacer.parse ts
+          guard (StringReplacer.check p)
+          return "stringReplacer"
+        let functional : Option String := do
+          let .ok ts := StringCallback.lexAll body | none
+          let p ← StringCallback.parse ts
+          guard (StringCallback.check p)
+          return "stringCallback"
+        let conversion : Option String := do
+          let .ok ts := StringCast.lexAll body | none
+          let p ← StringCast.parse ts
+          guard (StringCast.check p)
+          return "stringCast"
+        return ← custom <|> functional <|> conversion <|> do
+          let .ok ts := StringReplace.lexAll body | none
+          let p ← StringReplace.parse ts
+          guard (StringReplace.check p)
+          return tag
       if tag == "memberIdentifier" then
         let .ok ts := MemberIdentifier.lexAll body | none
         let p ← MemberIdentifier.parse ts

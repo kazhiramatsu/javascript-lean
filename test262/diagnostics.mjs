@@ -1,5 +1,5 @@
-// These are proofs of a mismatch or residual effect. None claims the
-// expected outcome of a conformance test. Keep them out of the targets.
+// Diagnostics prove a mismatch, residual effect, or a statement with
+// host assumptions. None earns unconditional conformance coverage.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -7,7 +7,8 @@ import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { promiseHooks } from "node:v8";
-import { observeActive, observeModules } from "./modules.mjs";
+import { clockProfile, validateClock } from "./import-clock.mjs";
+import { observeActive, observeModules, observeImportScripts } from "./modules.mjs";
 import { importRefusal, validateActive } from "./dynamic-script.mjs";
 import { stringEdition, validateStringEdition, observeStringEdition } from "./string-edition.mjs";
 import { validateOrder } from "./module-order.mjs";
@@ -20,8 +21,10 @@ const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 export const diagnosticTemplates = Object.freeze({
+  [clockProfile]: "AsyncDynamicClock",
   stringEdition: "StringEdition",
   stringEditionArray: "StringEdition",
+  dynamicCoveredRejected: "DynamicCoveredRejected",
   dynamicUnaryRejected: "DynamicUnaryRejected",
   dynamicDiagnostic: "DynamicDiagnostic",
   dynamicDiagnosticSloppy: "DynamicDiagnosticSloppy",
@@ -38,6 +41,7 @@ export const diagnosticTemplates = Object.freeze({
 
 export function diagnosticReason(profile) {
   assert.ok(Object.hasOwn(diagnosticTemplates, profile));
+  if (profile === clockProfile) return "Host assumption";
   return (importRefusal(profile) || profile.endsWith("Rejected")) ? "Unhandled rejection" : "Edition difference";
 }
 
@@ -48,6 +52,7 @@ export function validateDiagnostic(row, profile) {
   assert.ok(item && Object.hasOwn(diagnosticTemplates, profile), row.path);
   assert.equal(item.profile, profile, row.path);
   assert.equal(row.sha256, item.sha256, row.path);
+  if (profile === clockProfile) return validateClock(row);
   if (importRefusal(profile)) return validateActive(row, profile);
   if (stringEdition(profile)) return validateStringEdition(row,profile);
   if (profile === "moduleOrderEdition") return validateOrder(row);
@@ -71,7 +76,7 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
-  c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile);
+  c.profile !== clockProfile && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
   assert.deepEqual(all.map(c => c.row.path), records.map(r => r.path));
@@ -83,6 +88,7 @@ export function observeDiagnosticSelection(all,harness) {
   assert.deepEqual(all.map(c => c.row.path), records.filter(r => profiles.has(r.profile)).map(r => r.path));
   const modules = all.filter(c => c.profile === "moduleOrderEdition");
   const extra = (modules.length ? observeModules(modules,harness) : 0)
+    + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
     + observeStringEdition(all.filter(c => stringEdition(c.profile)),harness);
   const cases = all.filter(promiseOrEdition);
