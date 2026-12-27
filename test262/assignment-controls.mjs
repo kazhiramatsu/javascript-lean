@@ -1,16 +1,40 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
+import { factoryHost, scriptContext } from "./realm.mjs";
 
 // The controls are the very same strings that Lean checks. Count the
 // observations separately so that they cannot contribute to coverage.
 export function compareAssignments(harness) {
   const text = readFileSync(new URL("../tests/Test262AssignControls.lean", import.meta.url), "utf8");
-  const cases = [...text.matchAll(/theorem (\w+) : checked (true|false) r#"([\s\S]*?)"# = (true|false) := by kernel_rfl/g)];
+  const cases = [...text.matchAll(/theorem (\w+) : checked (true|false) r#"((?:(?!"#)[\s\S])*)"# = (true|false) := by kernel_rfl/g)];
   assert.equal(cases.length, 20);
+  const speciesProbes = [
+    "PropertyFilter", "PropertyFlat", "PropertyFlatMap", "PropertyMap",
+    "EditPropertySlice", "EditPropertySplice", "EditPropertyConcat", "EditPropertySpread",
+  ];
+  for (const method of speciesProbes) {
+    const tests = readFileSync(new URL("../tests/Test262Species" + method + ".lean", import.meta.url), "utf8");
+    const probes = [...tests.matchAll(/theorem (\w+) : checked r#"((?:(?!"#)[\s\S])*)"# = some \.(accepted|helperRejected|typeError) := by kernel_rfl/g)];
+    assert.equal(probes.length, 16, method);
+    for (const [, id, source, outcome] of probes) {
+      const expected = outcome === "typeError" ? "typeError" : String(outcome === "accepted");
+      cases.push([null, id, "properties", source, expected]);
+    }
+  }
+  for (const [file, count] of [["Controls", 76], ["EditConcat", 48], ["EditSlice", 48], ["EditSplice", 48]]) {
+    const species = readFileSync(new URL("../tests/Test262Species" + file + ".lean", import.meta.url), "utf8");
+    const allocations = [...species.matchAll(/theorem (\w+) : checked (true|false) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
+    assert.equal(allocations.length, count, file);
+    for (const [, id, cross, source, valid] of allocations) {
+      cases.push([null, id, cross === "true" ? "realm" : "false", source, valid]);
+    }
+  }
   for (const [file, total] of [
     ["Test262AssignArrayControls", 26],
     ["Test262ArrayControls", 32],
+    ["Test262SortControls", 44], ["Test262SortAccessorControls", 38],
+    ["Test262SortSetterControls", 36], ["Test262SortFailureControls", 34],
     ["Test262JoinControls", 46], ["Test262JoinHookControls", 48], ["Test262JoinDispatchControls", 46],
     ["Test262ConcatControls", 50], ["Test262ConcatCopyControls", 50],
     ["Test262IsArrayControls", 24],
@@ -21,60 +45,104 @@ export function compareAssignments(harness) {
     ["Test262CallbackControls", 66],
     ["Test262CallbackBranchControls", 42],
     ["Test262InheritedControls", 40],
+    ["Test262ArgumentEscapeControls", 14],
+    ["Test262AccessorControls", 50], ["Test262SetterControls", 40],
     ["Test262YieldControls", 24],
   ]) {
     const arrays = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
-    const arrayCases = [...arrays.matchAll(/theorem (\w+) : (?:checked|probe) r#"([\s\S]*?)"# = some (true|false) := by kernel_rfl/g)];
+    const arrayCases = [...arrays.matchAll(/theorem (\w+) : (?:checked|probe) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
     assert.equal(arrayCases.length, total, file);
     for (const [, id, source, valid] of arrayCases) {
-      const compare = file.startsWith("Test262Concat") && source.includes("compareArray");
+      const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort")) &&
+        source.includes("compareArray");
       cases.push([null, id, String(compare), source, valid]);
     }
   }
   for (const [file, total] of [["Test262CopyControls", 36], ["Test262SuperControls", 26]]) {
     const copies = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
-    const copyCases = [...copies.matchAll(/theorem (\w+) : checked (?:\(\.record )?\.(items|plain|properties|compare)\)? r#"([\s\S]*?)"# = some (true|false) := by kernel_rfl/g)];
+    const copyCases = [...copies.matchAll(/theorem (\w+) : checked (?:\(\.record )?\.(items|plain|properties|compare)\)? r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
     assert.equal(copyCases.length, total, file);
     for (const [, id, mode, source, valid] of copyCases) {
       cases.push([null, id, mode === "compare" ? "true" : mode, source, valid]);
     }
   }
+  for (const i of [1, 2]) {
+    const calls = readFileSync(new URL("../tests/Test262ArgumentCallsControls" + i + ".lean", import.meta.url), "utf8");
+    const pairs = [...calls.matchAll(/theorem (\w+) : accepted (true|false) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
+    assert.equal(pairs.length, 18);
+    for (const [, id, asyncFlag, source, valid] of pairs) {
+      cases.push([null, id, asyncFlag === "true" ? "notify" : "false", source, valid]);
+    }
+  }
+  for (const [group, total, separate] of [["Frame", 102, 22], ["Forward", 44, 10]]) {
+    const read = name => readFileSync(new URL("../tests/Test262" + group + name + ".lean", import.meta.url), "utf8");
+    const pairs = [...read("Controls").matchAll(/theorem (\w+) : checked r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
+    assert.equal(pairs.length, total, group);
+    for (const [, id, source, valid] of pairs) cases.push([null, id, "false", source, valid]);
+    const modes = [...read("Modes").matchAll(/theorem (\w+) : verdicts r#"((?:(?!"#)[\s\S])*)"# = some \((true|false),(true|false),false\) := by kernel_rfl/g)];
+    assert.equal(modes.length, separate, group);
+    for (const [, id, source, loose, strict] of modes) {
+      cases.push([null, id, "false", source, loose, "sloppy"], [null, id, "false", source, strict, "strict"]);
+    }
+  }
   const bindings = readFileSync(new URL("../tests/Test262BindingControls.lean", import.meta.url), "utf8");
-  const bindingCases = [...bindings.matchAll(/theorem (\w+) : checked (true|false) r#"([\s\S]*?)"# = some (true|false) := by kernel_rfl/g)];
+  const bindingCases = [...bindings.matchAll(/theorem (\w+) : checked (true|false) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
   assert.equal(bindingCases.length, 41);
   for (const [, id, helpers, source, valid] of bindingCases) {
     cases.push([null, id, helpers === "true" ? "properties" : "false", source, valid]);
   }
   const closures = readFileSync(new URL("../tests/Test262BindingClosures.lean", import.meta.url), "utf8");
-  const captures = [...closures.matchAll(/theorem (\w+) : accepted (true|false) r#"([\s\S]*?)"# = some false := by kernel_rfl/g)];
+  const captures = [...closures.matchAll(/theorem (\w+) : accepted (true|false) r#"((?:(?!"#)[\s\S])*)"# = some false := by kernel_rfl/g)];
   assert.equal(captures.length, 8);
   for (const [, id, async, source] of captures) {
     cases.push([null, id, async === "true" ? "async" : "false", source, "reference"]);
   }
   for (const [file,total] of [
     ["Test262WriteControls",60], ["Test262IteratorControls",36],
+    ["Test262ArgumentProbeControls1",18], ["Test262ArgumentProbeControls2",16],
+    ["Test262ArgumentContextControls",18], ["Test262EvalErrorsControls",24],
+    ["Test262IntegrityControls",24], ["Test262IntegrityProjectionControls",24],
+    ["Test262ScopeEvalTests",21],
+    ["Test262UnmappedControls",24], ["Test262LogicalControls",18],
+    ["Test262ArgumentsControls3",22], ["Test262ArgumentsControls4",22],
+    ["Test262ArgumentsControls1",22], ["Test262ArgumentsControls2",22],
+    ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],
     ["Test262DescriptorControls6",22], ["Test262DescriptorControls7",22],
     ["Test262DescriptorControls4",22], ["Test262DescriptorControls5",22],
     ["Test262DescriptorControls1",22], ["Test262DescriptorControls2",22], ["Test262DescriptorControls3",18],
   ]) {
     const writes = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
-    const writeCases = [...writes.matchAll(/theorem (\w+) : checked \.(both|sloppy|strict) (true|false) r#"([\s\S]*?)"# = some (true|false) := by kernel_rfl/g)];
+    const writeCases = [...writes.matchAll(/theorem (\w+) : checked \.(both|sloppy|strict) (true|false) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
     assert.equal(writeCases.length, total, file);
     for (const [, id, mode, helpers, source, valid] of writeCases) {
-      cases.push([null, id, helpers === "true" ? "properties" : "false", source, valid, mode]);
+      const directEval = ["Test262ArgumentContextControls", "Test262EvalErrorsControls", "Test262ScopeEvalTests"]
+        .includes(file) && helpers === "false";
+      const kind = directEval ? "eval" : helpers === "true" ? "properties" : "false";
+      cases.push([null, id, kind, source, valid, mode]);
     }
   }
   let count = 0;
   for (const [, id, compare, source, valid, mode = "both"] of cases) {
     for (const strict of mode === "both" ? [false, true] : [mode === "strict"]) {
-      const ctx = createContext({}, { codeGeneration: { strings: false, wasm: false } });
+      const reports = [], prints = [];
+      const asyncCall = compare === "notify";
+      const codeGeneration = { strings: compare === "eval", wasm: false };
+      const ctx = asyncCall ? createContext({
+        print: value => prints.push(value),
+        record: result => reports.push(result),
+      }, { codeGeneration, microtaskMode: "afterEvaluate" }) : scriptContext({ codeGeneration });
+      const checkRealms = compare === "realm" ? factoryHost(ctx, 1) : undefined;
       const helpers = ["assert.js", "sta.js"];
-      if (compare === "async") helpers.push("doneprintHandle.js");
+      if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
       if (compare === "true") helpers.push("compareArray.js");
       if (compare === "properties") helpers.push("propertyHelper.js");
       for (const name of helpers) {
         new Script(harness.get(name), { filename: name }).runInContext(ctx, { timeout: 1000 });
+      }
+      if (asyncCall) {
+        new Script("$DONE = (done => value => { record(value); return done(value); })($DONE);")
+          .runInContext(ctx, { timeout: 1000 });
       }
       const text = (strict ? '"use strict";\n' : "") + source;
       const parse = () => new Script(text, { filename: id });
@@ -84,12 +152,27 @@ export function compareAssignments(harness) {
       } else {
         const script = parse();
         const run = () => script.runInContext(ctx, { timeout: 1000 });
-        if (valid === "true") assert.doesNotThrow(run, id);
+        if (asyncCall) {
+          assert.doesNotThrow(run, id);
+          assert.equal(reports.length, 1, id);
+          assert.equal(prints.length, 1, id);
+          if (valid === "true") {
+            assert.equal(reports[0], undefined, id);
+            assert.equal(prints[0], "Test262:AsyncTestComplete", id);
+          } else {
+            const error = new Script("Test262Error").runInContext(ctx);
+            assert.ok(reports[0]?.constructor === error && reports[0] instanceof error, id);
+            assert.match(prints[0], /^Test262:AsyncTestFailure:/, id);
+          }
+        } else if (valid === "true") assert.doesNotThrow(run, id);
         else {
-          const expected = new Script(valid === "reference" ? "ReferenceError" : "Test262Error").runInContext(ctx);
+          const constructor = valid === "reference" ? "ReferenceError" :
+            valid === "typeError" ? "TypeError" : "Test262Error";
+          const expected = new Script(constructor).runInContext(ctx);
           assert.throws(run, e => e?.constructor === expected && e instanceof expected, id);
         }
       }
+      checkRealms?.();
       count++;
     }
   }

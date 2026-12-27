@@ -155,7 +155,7 @@ theorem strict_rejection {v value : V} {i : ObjectId} {k : Key}
   constructor <;> exact Assign.bind_some_iff.mpr ⟨i,rfl,Assign.bind_some_iff.mpr ⟨_,reject,rfl⟩⟩
 
 theorem bad_call {f : ObjectId} {v : V} {args : List V}
-    (unsupported : (functionAt h f).bind (runBody h args) = none) :
+    (unsupported : (functionAt h f).bind (runBodyAt h v args) = none) :
     (invoke f v args h).2.extra.invalid = true := by
   rw [invoke,unsupported]
 

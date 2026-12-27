@@ -11,9 +11,35 @@ open Objects Values
 
 variable {strict helper : Bool} {h t : Store} {s : Statement}
 
-theorem range_iff {a : Action} :
-    performStep strict helper h (.invocation true a) = some t ↔
-      StatementRule strict helper h (.invocation true a) t := by
+theorem deleteTest_iff {obj key : Expr} {expected : Bool} :
+    performStep strict helper h (.deleteTest obj key expected) = some t ↔
+      StatementRule strict helper h (.deleteTest obj key expected) t := by
+  rw [performStep,StatementRule]
+  constructor
+  · intro ok
+    obtain ⟨⟨result,mid⟩,first,last⟩ := Assign.bind_some_iff.mp ok
+    cases result with
+    | normal v =>
+      cases v with
+      | primitive d =>
+        cases d with
+        | flag flag =>
+          obtain ⟨matchFlag,eq⟩ := guard_then.mp last
+          change some mid = some t at eq
+          have same : flag = expected := eq_of_beq matchFlag
+          cases eq
+          cases same
+          exact first
+        | _ => cases last
+      | _ => cases last
+    | _ => cases last
+  · intro ok
+    rw [ok]
+    cases expected <;> rfl
+
+theorem range_iff {a : Action} {arrow directive : Bool} :
+    performStep strict helper h (.invocation true arrow directive a) = some t ↔
+      StatementRule strict helper h (.invocation true arrow directive a) t := by
   rw [performStep,StatementRule]
   constructor
   · intro ok
@@ -41,6 +67,11 @@ theorem stepRule_iff :
   | assign => exact bound_iff
   | enumerate => rfl
   | same => exact same_iff
+  | probe =>
+    rw [performStep,StatementRule]
+    cases helper
+    · exact ⟨fun eq => (by cases eq),fun h => (by cases h.1)⟩
+    · exact ⟨fun eq => ⟨rfl,eq⟩,fun h => h.2⟩
   | verify => exact verify_iff
   | act a =>
     rw [performStep,StatementRule]
@@ -54,7 +85,8 @@ theorem stepRule_iff :
       rw [ok]
       rfl
   | caught => exact protectedStep_iff
-  | invocation range a =>
+  | deleteTest => exact deleteTest_iff
+  | invocation range arrow directive a =>
     cases range
     · rw [performStep,StatementRule]
       constructor

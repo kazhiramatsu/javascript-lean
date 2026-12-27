@@ -9,14 +9,14 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-const MAX_INPUT: u64 = 64 * 1024;
-const MAX_CERT: u64 = 1 << 20;
+pub(crate) const MAX_INPUT: u64 = 64 * 1024;
+pub(crate) const MAX_CERT: u64 = 1 << 20;
 
 pub fn read(path: &Path) -> Result<String> {
     read_limited(path, MAX_INPUT)
 }
 
-fn read_limited(path: &Path, limit: u64) -> Result<String> {
+pub(crate) fn read_limited(path: &Path, limit: u64) -> Result<String> {
     let meta = path.symlink_metadata()?;
     if !meta.is_file() {
         return Err(Error::new(
@@ -100,7 +100,7 @@ impl References {
     }
 }
 
-fn valid_module(name: &str) -> bool {
+pub(crate) fn valid_module(name: &str) -> bool {
     // All three Lean contract readers require the exact file name and
     // mode "strict-module". The host's JS loader is not consulted.
     let Some(stem) = name

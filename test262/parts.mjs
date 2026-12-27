@@ -15,7 +15,7 @@ export function environment(modules, checks) {
   const paths = [
     "lean-toolchain", "scripts/test262.sh", "tests/lean.mjs", "tests/lean-resources.mjs",
     "tests/compare-objects.mjs",
-    "tests/RealmInventory.lean", "tests/object-test262.json", "tests/ObjectCases.lean", "tests/proxy-controls.mjs",
+    "tests/IntrinsicInventory.lean", "tests/RealmInventory.lean", "tests/object-test262.json", "tests/ObjectCases.lean", "tests/proxy-controls.mjs",
     ...modules.map(m => "lean/" + m + ".lean"),
     ...checks.map(c => "tests/" + c + ".lean"),
     ...readdirSync(join(project, "test262")).filter(f => /\.(lean|json|mjs)$/.test(f) &&
@@ -30,9 +30,9 @@ export function environment(modules, checks) {
 // Large positive proofs materialize the source, tokens and a full syntax
 // tree in one process. Give those cases the entire kernel memory budget.
 function solo({ profile, row, source }) {
-  // Searches with coercion hooks and array edits retain extra traces of
-  // the transformed source or a checkpoint of the evolving heap.
-  const limit = ["searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare"].includes(profile) ? 1536 : 4096;
+  // Array traces and object literals retain snapshots of the evolving heap.
+  const limit = ["searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare",
+    "objectLiteral", "objectLiteralProperties"].includes(profile) ? 1536 : 4096;
   return row.phase === "positive" && typeof source === "string" && Buffer.byteLength(source) >= limit;
 }
 

@@ -46,13 +46,18 @@ def StatementRule (strict helper : Bool) (h : Store) (s : Statement) (t : Store)
   | .declare x (some e) | .assign x e => Bound h x e t
   | .act a => ∃ v, perform strict h a = some (.normal v,t)
   | .caught required a => Protected strict required h a t
-  | .invocation false a => perform strict h a = some (.typeError,t)
-  | .invocation true a => ∃ i, perform strict h a = some (.throwValue (.object i),t) ∧
+  | .deleteTest obj key expected =>
+    perform strict h (.delete obj key) = some (.normal (boolean expected),t)
+  | .invocation false _ directive a =>
+    perform (strict || directive) h a = some (.typeError,t)
+  | .invocation true _ directive a =>
+    ∃ i, perform (strict || directive) h a = some (.throwValue (.object i),t) ∧
       t.extra.rangeErrors.contains i = true
   | .check e => eval h e = some (.normal (boolean true),t)
   | .same negate left right =>
     ∃ a mid b, eval h left = some (.normal a,mid) ∧ eval mid right = some (.normal b,t) ∧
       (if negate then a ≠ b else a = b)
+  | .probe op obj key arg extra => helper = true ∧ runProbe h op obj key arg extra = some t
   | .verify obj key expected undo => helper = true ∧ Verified h obj key expected undo t
   | .enumerate x obj name flag => enumerate h x obj name flag = some t
 

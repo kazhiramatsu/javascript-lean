@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262FunctionOrigin
+import Test262ProtoRealm
 import Test262ClassPrivateEval
 import Test262ClassFactory
 import Test262ClassEval
@@ -82,4 +84,16 @@ elab "classPrivateEvalSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Classes.PrivateEval.lexAll body | throwError "unsupported classPrivateEval token"
   let some p := Classes.PrivateEval.parse ts | throwError "unsupported classPrivateEval script"
+  return Lean.toExpr (ts,p)
+
+elab "protoRealmSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ProtoRealm.lexAll body | throwError "unsupported protoRealm token"
+  let some p := ProtoRealm.parse ts | throwError "unsupported protoRealm script"
+  return Lean.toExpr (ts,p)
+
+elab "functionOriginSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := FunctionOrigin.lexAll body | throwError "unsupported functionOrigin token"
+  let some p := FunctionOrigin.parse ts | throwError "unsupported functionOrigin script"
   return Lean.toExpr (ts,p)

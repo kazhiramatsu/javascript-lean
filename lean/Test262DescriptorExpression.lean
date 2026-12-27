@@ -57,7 +57,11 @@ def expression : Nat → Reader Expr
   | 0, _ => none
   | n+1, xs => do
     let (v,tail) ← unary (expression n) xs
-    compareWith (expression n) v tail
+    let (first,more) ← compareWith (expression n) v tail
+    if let .logical .andOp :: rest := more then
+      let (other,tail) ← expression n rest
+      return (.logicalAnd first other,tail)
+    return (first,more)
 
 def expr (ts : Tokens) : Option (Expr × Tokens) := expression ts.length ts
 

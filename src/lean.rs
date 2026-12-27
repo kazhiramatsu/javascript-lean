@@ -190,7 +190,7 @@ impl Build {
         timeout: Duration,
         modules: &'static [(&'static str, &'static str)],
         audit_source: &'static str,
-        gates: &'static [&'static str],
+        gates: &[&str],
     ) -> Result<Self> {
         let start = Instant::now();
         if modules.is_empty() || audit_source.trim().is_empty() || gates.is_empty() {

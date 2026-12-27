@@ -137,6 +137,58 @@
       "files": [
         "test/built-ins/Array/prototype/concat/arg-length-near-integer-limit.js"
       ]
+    },
+    {
+      "profile": "moduleLive",
+      "phase": "positive",
+      "expected": null,
+      "observed": "resolution SyntaxError",
+      "files": [
+        "test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-export-star-as-from-and-import-star-as-and-export.js",
+        "test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-export-star-as-from.js",
+        "test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-star-as-and-export.js",
+        "test/language/module-code/instn-star-iee-multi-cycle-same-name.js"
+      ]
+    },
+    {
+      "profile": "throwTypeHelper",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Function.prototype.arguments property getter/setter are the same function Expected SameValue(«function get arguments() { [native code] }», «function set arguments() { [native code] }») to be true",
+      "files": [
+        "test/built-ins/Function/prototype/arguments/prop-desc.js"
+      ]
+    },
+    {
+      "profile": "throwType",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Function.prototype.arguments and Function.prototype.caller accessor functions should match (%ThrowTypeError%) Expected SameValue(«function get caller() { [native code] }», «function get arguments() { [native code] }») to be true",
+      "files": [
+        "test/built-ins/Function/prototype/caller-arguments/accessor-properties.js"
+      ]
+    },
+    {
+      "profile": "throwTypeHelper",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Caller property getter/setter are the same function Expected SameValue(«function get caller() { [native code] }», «function set caller() { [native code] }») to be true",
+      "files": [
+        "test/built-ins/Function/prototype/caller/prop-desc.js"
+      ]
+    },
+    {
+      "profile": "moduleNamespace",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected a ReferenceError but got a TypeError",
+      "files": [
+        "test/language/module-code/namespace/internals/super-access-to-tdz-binding.js"
+      ]
     }
   ],
   "noDiagnostic": [

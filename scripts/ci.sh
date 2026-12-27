@@ -22,6 +22,36 @@ cargo fmt --check
 cargo clippy --locked --jobs 1 --all-targets -- -D warnings
 cargo test --locked --jobs 1 -- --test-threads=1
 
+# The example uses the actual Node ESM loader. The proof uses the
+# explicitly supplied source graph and has no Node loader dependency.
+node --input-type=module <<'JS'
+import { strictEqual, throws } from "node:assert/strict";
+let seen = 0;
+globalThis.assert = {
+  sameValue(a, b) { strictEqual(a, b); seen++; },
+  throws(error, body) { throws(body, error); seen++; },
+};
+await import("./examples/esm/live/entry.js");
+strictEqual(seen, 8);
+JS
+graph_root=$(mktemp -d)
+trap 'rm -rf "$graph_root"' EXIT
+./js-proof modules verify examples/esm/live/{entry.js,store.js,public.mjs} \
+  --bundle "$graph_root/proof" > "$artifacts/modules.json"
+./js-proof modules replay "$graph_root/proof" --source examples/esm/live/{entry.js,public.mjs,store.js} \
+  > "$artifacts/modules-replay.json"
+jq -se '
+  length == 2 and [.[].command] == ["verify","replay"]
+  and (.[0].certificateSha256 == .[1].certificateSha256)
+  and (.[0].inputs == .[1].inputs)
+  and all(.[]; .schema == "js-lean.module-report/1" and .ok and .mode == "strict-module"
+    and .profile == "synchronous-modules-v1" and .run.threads == 1 and .assertions == 8
+    and .evaluationOrder == ["./store.js","./public.mjs","./entry.js"]
+    and .proofAudit == {"ClosedGraph.checked":["propext"]}
+    and (.modelAudit | has("JsProof.Test262.ModuleLive.Claim.executed"))
+    and all(.modelAudit[]; . == [] or . == ["propext"]))
+' "$artifacts/modules.json" "$artifacts/modules-replay.json"
+
 ./js-proof suite --manifest examples/cases.json --json > "$artifacts/m1.json"
 jq -e '
   .schema == "js-lean.suite-report/1" and .suite == "pure-bigint-v1.1" and .ok

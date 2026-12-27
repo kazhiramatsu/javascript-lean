@@ -51,8 +51,9 @@ test("a large positive source gets a separate process and keeps its case number"
   }
 });
 
-test("large array traces split on UTF-8 byte length without affecting adjacent proofs", () => {
-  for (const profile of ["searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare"]) {
+test("large evaluation traces split on UTF-8 byte length without affecting adjacent proofs", () => {
+  for (const profile of ["searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare",
+    "objectLiteral", "objectLiteralProperties"]) {
     const inputs = [1535, 1535, 1536, 1535, 1535].map((size,i) => ({
       ...sample(i, "positive", profile), source: "é" + "a".repeat(size - 2),
     }));

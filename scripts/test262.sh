@@ -26,14 +26,16 @@ jq -e '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 20249 and .summary.totals.provedVariants >= 39636
+  and .summary.totals.proved >= 24728 and .summary.totals.provedVariants >= 48042
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
   and ([.proofs[].path] | unique | length) == (.proofs | length)
-  and (.audit | length) >= 7865
+  and (.audit | length) >= 17438
   and .workers >= 1 and (.workerMs | length) == .workers
-  and .summary.divergences.files == 78 and .summary.divergences.variants == 142
+  and .summary.divergences.files == 86 and .summary.divergences.variants == 153
+  and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 1
+  and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
   and .summary.unobserved.files == 4 and .summary.unobserved.variants == 8
   and (.kernelOnly.proofs | length) == .summary.unobserved.files
   and ([.kernelOnly.proofs[].modes | length] | add) == .summary.unobserved.variants
@@ -51,7 +53,56 @@ jq -e '
   and .profiles.write.files >= 428 and .profiles.writeProperties.files >= 52
   and .profiles.writeCompareProperties.files >= 6 and .profiles.writeCompare.files >= 2
   and .profiles.yieldAssignment.files >= 48 and .profiles.loopExit.files >= 12
+  and .profiles.arrayCallbackFrames.files >= 229 and .profiles.arrayCallbackFrames.variants >= 458
+  and .profiles.arraySpeciesProbe.files >= 5 and .profiles.arraySpeciesProbe.variants >= 10
+  and .profiles.arraySpeciesCapture.files >= 7 and .profiles.arraySpeciesCapture.variants >= 14
+  and .profiles.objectLiteral.files >= 36 and .profiles.objectLiteral.variants >= 72
+  and .profiles.generatorMethod.files >= 68 and .profiles.generatorMethod.variants >= 127
+  and .profiles.typedArrayConstructor.files >= 33 and .profiles.typedArrayConstructor.variants >= 66
+  and .profiles.typedArrayInheritance.files >= 86 and .profiles.typedArrayInheritance.variants >= 172
+  and .profiles.typedArrayConcrete.files >= 22 and .profiles.typedArrayConcrete.variants >= 44
+  and .profiles.typedArrayConcreteProperty.files >= 38 and .profiles.typedArrayConcreteProperty.variants >= 76
+  and .profiles.typedArrayConcreteConstructor.files >= 11 and .profiles.typedArrayConcreteConstructor.variants >= 22
+  and .profiles.dataViewBrand.files >= 48 and .profiles.dataViewBrand.variants >= 96
+  and .profiles.dataViewRange.files >= 140 and .profiles.dataViewRange.variants >= 280
+  and .profiles.dataViewDetach.files >= 74 and .profiles.dataViewDetach.variants >= 148
+  and .profiles.dataViewResize.files >= 22 and .profiles.dataViewResize.variants >= 44
+  and .profiles.typedArrayDetach.files >= 62 and .profiles.typedArrayDetach.variants >= 124
+  and .profiles.typedArrayResize.files >= 50 and .profiles.typedArrayResize.variants >= 100
+  and .profiles.protoRealm.files >= 38 and .profiles.protoRealm.variants >= 76
+  and .profiles.proxyOrigin.files >= 65 and .profiles.proxyOrigin.variants >= 130
+  and .profiles.proxyOriginRealm.files >= 32 and .profiles.proxyOriginRealm.variants >= 64
+  and .profiles.functionOrigin1.files >= 1 and .profiles.functionOrigin1.variants >= 2
+  and .profiles.functionOrigin2.files >= 2 and .profiles.functionOrigin2.variants >= 4
+  and .profiles.functionOrigin3.files >= 2 and .profiles.functionOrigin3.variants >= 4
+  and .profiles.functionOrigin4.files >= 2 and .profiles.functionOrigin4.variants >= 4
+  and .profiles.dataViewBytes.files >= 90 and .profiles.dataViewBytes.variants >= 180
+  and .profiles.yieldDelegate.files >= 39 and .profiles.yieldDelegate.variants >= 78
+  and .profiles.yieldSpread.files >= 24 and .profiles.yieldSpread.variants >= 48
+  and .profiles.yieldSpreadCompare.files >= 12 and .profiles.yieldSpreadCompare.variants >= 24
+  and .profiles.generatorControl.files >= 33 and .profiles.generatorControl.variants >= 66
+  and .profiles.generatorMeta.files >= 42 and .profiles.generatorMeta.variants >= 84
+  and .profiles.generatorMetaProperty.files >= 23 and .profiles.generatorMetaProperty.variants >= 46
+  and .profiles.generatorMetaConstructor.files >= 3 and .profiles.generatorMetaConstructor.variants >= 6
+  and .profiles.errorFamily.files >= 47 and .profiles.errorFamily.variants >= 94
+  and .profiles.errorFamilyProperty.files >= 35 and .profiles.errorFamilyProperty.variants >= 70
+  and .profiles.errorFamilyConstructor.files >= 7 and .profiles.errorFamilyConstructor.variants >= 14
+  and .profiles.typedArrayBrand.files >= 133 and .profiles.typedArrayBrand.variants >= 266
+  and .profiles.typedArrayProperty.files >= 119 and .profiles.typedArrayProperty.variants >= 238
+  and .profiles.typedArrayPropertyReverse.files >= 3 and .profiles.typedArrayPropertyReverse.variants >= 6
+  and .profiles.objectLiteralProperties.files >= 3 and .profiles.objectLiteralProperties.variants >= 6
+  and .profiles.arraySpeciesEdit.files >= 28 and .profiles.arraySpeciesEdit.variants >= 56
+  and .profiles.arraySpeciesEditRealm.files >= 6 and .profiles.arraySpeciesEditRealm.variants >= 12
+  and .profiles.arraySpeciesEditProperty.files >= 4 and .profiles.arraySpeciesEditProperty.variants >= 8
+  and .profiles.arraySpeciesProperty.files >= 4 and .profiles.arraySpeciesProperty.variants >= 8
+  and .profiles.arraySpecies.files >= 27 and .profiles.arraySpecies.variants >= 54
+  and .profiles.arraySpeciesRealm.files >= 4 and .profiles.arraySpeciesRealm.variants >= 8
+  and .profiles.arraySetter.files >= 9 and .profiles.arraySetter.variants >= 18
+  and .profiles.arrayAccessor.files >= 60 and .profiles.arrayAccessor.variants >= 120
+  and .profiles.arrayForward.files >= 40 and .profiles.arrayForward.variants >= 80
   and .profiles.inheritedCallback.files >= 72
+  and .profiles.arraySort.files >= 27 and .profiles.arraySort.variants >= 54
+  and .profiles.arraySortCompare.files >= 10 and .profiles.arraySortCompare.variants >= 20
   and .profiles.arrayJoin.files >= 17 and .profiles.arrayJoin.variants >= 34
   and .profiles.arrayConcat.files >= 26 and .profiles.arrayConcatCompare.files >= 7
   and .profiles.arrayRange.files >= 37 and .profiles.arrayRangeCompare.files >= 50
@@ -59,8 +110,8 @@ jq -e '
   and .profiles.privateGenerator.files >= 8 and .profiles.privateGeneratorProperties.files >= 44
   and .profiles.letLoop.files >= 2 and .profiles.letLoop.variants >= 2
   and .profiles.asyncHead.files >= 1 and .profiles.asyncNull.files >= 1
-  and .profiles.descriptor.files >= 1030 and .profiles.descriptor.variants >= 2050
-  and .profiles.descriptorProperties.files >= 372 and .profiles.descriptorProperties.variants >= 744
+  and .profiles.descriptor.files >= 1197 and .profiles.descriptor.variants >= 2378
+  and .profiles.descriptorProperties.files >= 578 and .profiles.descriptorProperties.variants >= 1154
   and .profiles.classFactory.files >= 28 and .profiles.classFactory.variants >= 42
   and .profiles.classFactoryRealm.files >= 10 and .profiles.classFactoryRealm.variants >= 13
   and .profiles.classPrivateEval.files >= 20 and .profiles.classPrivateEval.variants >= 40
@@ -70,16 +121,64 @@ jq -e '
   and .profiles.asyncForYield.files >= 14 and .profiles.privateScope.files >= 95
   and .profiles.asyncForWrite.files >= 148 and .profiles.asyncForWriteProperties.files >= 40
   and .profiles.async.files >= 42 and .profiles.asyncTicks.files >= 4
+  and .profiles.asyncPromiseResolve.files >= 19 and .profiles.asyncPromiseResolve.variants >= 38
+  and .profiles.asyncPromiseResolveHelper.files >= 4 and .profiles.asyncPromiseResolveHelper.variants >= 8
+  and .profiles.asyncPromiseOrder.files >= 20 and .profiles.asyncPromiseOrder.variants >= 40
+  and .profiles.asyncPromiseOrderCompare.files >= 2 and .profiles.asyncPromiseOrderCompare.variants >= 4
+  and .profiles.asyncPromisePrototype.files >= 6 and .profiles.asyncPromisePrototype.variants >= 12
+  and .profiles.asyncPromiseFinally.files >= 5 and .profiles.asyncPromiseFinally.variants >= 10
+  and .profiles.asyncPromiseFinallyConstructor.files >= 4 and .profiles.asyncPromiseFinallyConstructor.variants >= 8
+  and .profiles.asyncPromiseCapability.files >= 9 and .profiles.asyncPromiseCapability.variants >= 18
+  and .profiles.asyncPromiseReaction.files >= 9 and .profiles.asyncPromiseReaction.variants >= 14
+  and .profiles.asyncPromiseReactionHelper.files >= 4 and .profiles.asyncPromiseReactionHelper.variants >= 8
+  and .profiles.asyncPromiseInputs.files >= 21 and .profiles.asyncPromiseInputs.variants >= 42
+  and .profiles.asyncPromiseInputsHelper.files >= 5 and .profiles.asyncPromiseInputsHelper.variants >= 10
+  and .profiles.asyncPromiseMixed.files >= 4 and .profiles.asyncPromiseMixed.variants >= 8
+  and .profiles.asyncPromiseMixedHelper.files >= 1 and .profiles.asyncPromiseMixedHelper.variants >= 2
+  and .profiles.asyncPromiseTry.files >= 3 and .profiles.asyncPromiseTry.variants >= 6
+  and .profiles.asyncPromiseTryArgs.files >= 1 and .profiles.asyncPromiseTryArgs.variants >= 2
+  and .profiles.promiseTry.files >= 5 and .profiles.promiseTry.variants >= 10
+  and .profiles.asyncThenable.files >= 26 and .profiles.asyncThenable.variants >= 52
+  and .profiles.asyncThenableHelper.files >= 2 and .profiles.asyncThenableHelper.variants >= 4
+  and .profiles.asyncPromiseDispatch.files >= 18 and .profiles.asyncPromiseDispatch.variants >= 36
+  and .profiles.asyncPromiseInvoke.files >= 30 and .profiles.asyncPromiseInvoke.variants >= 60
+  and .profiles.asyncPromiseIter.files >= 100 and .profiles.asyncPromiseIter.variants >= 200
   and .profiles.asyncPromiseMethod.files >= 48 and .profiles.asyncPromiseSequence.files >= 10
   and .profiles.asyncBinding.files >= 1368 and .profiles.asyncBindingCompare.files >= 24
   and .profiles.asyncBindingProperties.files >= 72
   and .profiles.asyncForBinding.files >= 504 and .profiles.asyncForBindingProperties.files >= 36
   and ([.profiles | to_entries[] | select(.key | startswith("async")) | .value.variants] | add) == .asyncObservations
   and .profiles.arrayScript.files >= 64 and .profiles.isArrayScript.files >= 26
-  and .profiles.arrayLiteral.files >= 10 and .profiles.arraySearch.files >= 211
+  and .profiles.arrayLiteral.files >= 10 and .profiles.arraySearch.files >= 212
   and .profiles.searchEffects.files >= 149
   and .profiles.arrayCallback.files >= 664 and .profiles.callbackBranch.files >= 315
   and .profiles.heritage.files >= 98 and .profiles.fieldProperties.files >= 142
+  and .profiles.argumentMap.files >= 38 and .profiles.argumentMap.variants >= 46
+  and .profiles.scopeEval.files >= 23 and .profiles.scopeEval.variants >= 23
+  and .profiles.evalErrors.files >= 31 and .profiles.evalErrors.variants >= 32
+  and .profiles.parameterScope.files >= 40 and .profiles.parameterScope.variants >= 80
+  and .profiles.argumentDefaults.files >= 28 and .profiles.argumentDefaults.variants >= 56
+  and .profiles.argumentEscape.files >= 2 and .profiles.argumentEscape.variants >= 4
+  and .profiles.legacyCaller.files == 2 and .profiles.legacyCaller.variants == 2
+  and .profiles.argumentContexts.files >= 4 and .profiles.argumentContexts.variants >= 4
+  and .profiles.argumentContextsProperties.files >= 3 and .profiles.argumentContextsProperties.variants >= 5
+  and .profiles.argumentProbes.files >= 18 and .profiles.argumentProbes.variants >= 27
+  and .profiles.argumentProbesProperties.files >= 1 and .profiles.argumentProbesProperties.variants >= 2
+  and ([.proofs[].path | select(startswith("test/language/arguments-object/"))] | length) == 263
+  and .profiles.unmapped.files >= 4 and .profiles.unmapped.variants >= 7
+  and .profiles.unmappedProperties.files >= 1 and .profiles.unmappedProperties.variants >= 1
+  and ([.proofs[].path | select(startswith("test/language/arguments-object/unmapped/"))] | length) == 5
+  and .profiles.argumentMapProperties.files >= 85 and .profiles.argumentMapProperties.variants >= 143
+  and ([.proofs[].path | select(startswith("test/language/arguments-object/mapped/"))] | length) == 43
+  and .profiles.objectDefaults.files >= 18 and .profiles.objectDefaults.variants >= 36
+  and .profiles.functionMetadata.files >= 69 and .profiles.functionMetadata.variants >= 138
+  and .profiles.functionForbidden.files >= 25 and .profiles.functionForbidden.variants >= 25
+  and .profiles.classForbidden.files >= 50 and .profiles.classForbidden.variants >= 50
+  and .profiles.classBindings.files >= 25 and .profiles.classBindings.variants >= 50
+  and .profiles.classReturn.files >= 24 and .profiles.classReturn.variants >= 48
+  and .profiles.classGrammar.files >= 38 and .profiles.classGrammar.variants >= 76
+  and .profiles.classGrammarProperties.files >= 6 and .profiles.classGrammarProperties.variants >= 12
+  and .profiles.computedAbrupt.files >= 29 and .profiles.computedAbrupt.variants >= 58
   and .profiles.computedYield.files >= 9 and .profiles.computedYield.variants >= 18
   and .profiles.computedDecimal.files >= 19 and .profiles.computedDecimal.variants >= 38
   and .profiles.classComputed.files >= 525 and .profiles.classElements.files >= 64
@@ -87,7 +186,13 @@ jq -e '
   and .profiles.copyProperty.files >= 12 and .profiles.copyCompare.files >= 3
   and .profiles.superItems.files >= 24 and .profiles.superCopy.files >= 12
   and .profiles.superProperty.files >= 4 and .profiles.superCompare.files >= 1
+  and .profiles.argumentCalls.files >= 110 and .profiles.argumentCalls.variants >= 220
+  and .profiles.asyncArgumentCalls.files >= 60 and .profiles.asyncArgumentCalls.variants >= 120
+  and .profiles.asyncClassBare.files >= 16 and .profiles.asyncClassBare.variants >= 32
+  and .profiles.asyncClassAll.files >= 120 and .profiles.asyncClassAll.variants >= 240
+  and .profiles.asyncElements.files >= 288 and .profiles.asyncElements.variants >= 576
   and .profiles.asyncParams.files >= 129 and .profiles.asyncParams.variants >= 258
+  and .profiles.generatorPatternThrow.files >= 416 and .profiles.generatorPatternThrow.variants >= 832
   and .profiles.generatorParamThrow.files >= 24 and .profiles.generatorParamThrow.variants >= 48
   and .profiles.asyncReject.files >= 84 and .profiles.asyncReject.variants >= 168
   and .profiles.asyncDelegate.files >= 588 and .profiles.asyncDelegate.variants >= 1176
@@ -95,9 +200,17 @@ jq -e '
   and .profiles.asyncGen.files >= 388 and .profiles.assignArray.files >= 1
   and .profiles.resolution.files == 33 and .profiles.moduleRuntime.files == 8
   and all(.proofs[], .differences.proofs[];
-    if (.profile == "resolution" or .profile == "moduleRuntime") then
+    if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace") then
       (.dependencies | type) == "array" and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
     else .dependencies == null end)
+  and .profiles.moduleLocal.files >= 4 and .moduleChecks == 236
+  and .profiles.moduleNamespace.files >= 32 and .profiles.moduleNamespace.variants == .profiles.moduleNamespace.files
+  and .profiles.moduleGlobal.files >= 19 and .profiles.moduleGlobal.variants == .profiles.moduleGlobal.files
+  and .profiles.moduleLive.files >= 69 and .profiles.moduleLive.variants == .profiles.moduleLive.files
+  and ([.differences.proofs[] | select(.profile == "moduleLive")] | length) == 4
+  and ([.differences.proofs[] | select(.profile == "moduleNamespace")] | length) == 1
+  and .profiles.moduleAwait.files >= 204 and .profiles.moduleAwait.variants >= 204
+  and all(.proofs[]; if .profile == "moduleLocal" or .profile == "moduleAwait" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" then .modes == ["module"] else true end)
   and .profiles.moduleErrors.files == 205 and .moduleObservations == .summary.modes.module.proved
   and .globals == (.realmNames | length) and .globals == 125
   and .timing.batches == ([.timingsMs | keys[] | select(test("^[0-9]+/batch-[0-9]+$"))] | length)
@@ -112,14 +225,18 @@ jq -e '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 2054 and .proxyChecks == 21
+  and .assignmentChecks == 4214 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "classElements")] | length) == 20
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
-    if (.profile == "classElements" or .profile == "arrayConcat") then .modes == ["sloppy","strict"] and (.audit | length) == 1
-    else (.modes | length) == (.audit | length) end)
+    (if (.profile == "classElements" or .profile == "arrayConcat" or
+         .profile == "throwType" or .profile == "throwTypeHelper") then
+       .modes == ["sloppy","strict"] and (.audit | length) == 1 and
+         (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
+     else (.modes | length) == (.audit | length) end)
+    or error("unexpected disagreement audit for " + .profile + " in " + .path))
   and all(.profiles[]; .files > 0 and .variants >= .files and .replayMs >= 0)
   and ([.profiles[].files] | add) == .summary.totals.proved
   and ([.profiles[].variants] | add) == .observations

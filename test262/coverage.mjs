@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { throwTypeProfile } from "./throw-type.mjs";
+import { linkDiagnostics, superPath } from "./modules.mjs";
 import { concatLimit, noDiagnostic, pin, sha256 } from "./inventory.mjs";
 
 export const format = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -66,6 +68,16 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = []) {
     const row = inventory.files.get(proof.path);
     if (proof.profile === "resolution") {
       assert.deepEqual([row.phase, row.type, row.modes], ["resolution", "SyntaxError", ["module"]]);
+    } else if (proof.profile === "moduleLive" || proof.profile === "moduleNamespace") {
+      if (proof.profile === "moduleLive") assert.ok(linkDiagnostics.has(row.path));
+      else assert.equal(row.path, superPath);
+      assert.deepEqual([row.phase, row.type, row.includes, row.modes],
+        ["positive", null, [], ["module"]]);
+    } else if (proof.profile === "throwType" || proof.profile === "throwTypeHelper") {
+      assert.equal(throwTypeProfile(row.path), proof.profile);
+      const extra = proof.profile === "throwTypeHelper" ? ["propertyHelper.js", "wellKnownIntrinsicObjects.js"] : [];
+      assert.deepEqual([row.phase, row.type, row.includes, row.modes],
+        ["positive", null, extra, ["sloppy", "strict"]]);
     } else if (proof.profile === "arrayConcat") {
       assert.equal(row.path, concatLimit);
       assert.deepEqual([row.phase, row.type, row.includes, row.modes],

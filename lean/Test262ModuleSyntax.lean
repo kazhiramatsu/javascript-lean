@@ -119,7 +119,8 @@ def relative (s : String) : Bool :=
 def fileFormat (name : String) : Option Format :=
   if !relative name then none
   else match (bytes name).reverse with
-    | 's' :: 'j' :: '.' :: _ => some .javascript
+    | 's' :: 'j' :: '.' :: _
+    | 's' :: 'j' :: 'm' :: '.' :: _ => some .javascript
     | 'n' :: 'o' :: 's' :: 'j' :: '.' :: _ => some .json
     | _ => none
 

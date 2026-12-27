@@ -60,6 +60,18 @@ theorem cycleWithoutBinding :
       .resolution = true := by kernel_rfl
 theorem simpleCycle : status (input "import './a.js';" [⟨"./a.js", "import './main.js';"⟩]) =
     some .ready := by kernel_rfl
+theorem mjsDependency : status (input "import {x} from './a.mjs';"
+    [⟨"./a.mjs", "export const x = 1;"⟩]) = some .ready := by kernel_rfl
+theorem mjsCycle : status (input "import './a.mjs';"
+    [⟨"./a.mjs", "import './main.js';"⟩]) = some .ready := by kernel_rfl
+theorem mjsRoot : (table [⟨"./root.mjs", "import './a.js';"⟩, ⟨"./a.js", ""⟩]).bind
+    (fun db => link db "./root.mjs") = some .ready := by kernel_rfl
+theorem mjsWrongType : status (input "import './a.mjs' with { type: 'json' };"
+    [⟨"./a.mjs", ""⟩]) = none := by kernel_rfl
+theorem cjsUnmodeled : status (input "import './a.cjs';" [⟨"./a.cjs", ""⟩]) = none :=
+  by kernel_rfl
+theorem escapingPath : status (input "import '../a.mjs';" [⟨"../a.mjs", ""⟩]) = none :=
+  by kernel_rfl
 theorem nameButNoBinding : status (input "export {x};") = none := by kernel_rfl
 
 def abruptGraph := input "import './a.js';import './b.js';throw new RangeError();"
@@ -158,6 +170,12 @@ end JsProof.Test262.ModuleControls
 #print axioms JsProof.Test262.ModuleControls.noDefault
 #print axioms JsProof.Test262.ModuleControls.cycleWithoutBinding
 #print axioms JsProof.Test262.ModuleControls.simpleCycle
+#print axioms JsProof.Test262.ModuleControls.mjsDependency
+#print axioms JsProof.Test262.ModuleControls.mjsCycle
+#print axioms JsProof.Test262.ModuleControls.mjsRoot
+#print axioms JsProof.Test262.ModuleControls.mjsWrongType
+#print axioms JsProof.Test262.ModuleControls.cjsUnmodeled
+#print axioms JsProof.Test262.ModuleControls.escapingPath
 #print axioms JsProof.Test262.ModuleControls.nameButNoBinding
 #print axioms JsProof.Test262.ModuleControls.first
 #print axioms JsProof.Test262.ModuleControls.later

@@ -19,6 +19,40 @@ function script(source, flags = "async", includes = "") {
   return { source: text, row: metadata(text, "test/language/async.js") };
 }
 
+test("Promise.try argument checks require asyncHelpers then compareArray in each mode", () => {
+  const profile = "asyncPromiseTryArgs";
+  const source = "asyncTest(async () => { if (typeof assert.compareArray !== 'function') throw Error(); });";
+  const item = { ...script(source, "async", "asyncHelpers.js, compareArray.js"), profile };
+  route(item.row, profile);
+  assert.equal(observeAsync([item], harness), 2);
+  route(script("$DONE();", "async", "asyncHelpers.js").row, "asyncPromiseTry");
+  assert.throws(() => route(item.row, "asyncPromiseTry"));
+  assert.throws(() => observeAsync([{ ...item, profile: "asyncPromiseTry" }], harness));
+  for (const c of [script(source), script(source, "async", "compareArray.js, asyncHelpers.js"),
+    script(source, "async", "asyncHelpers.js"), script(source, "async, onlyStrict", "asyncHelpers.js, compareArray.js")]) {
+    assert.throws(() => route(c.row, profile));
+    assert.throws(() => observeAsync([{ ...c, profile }], harness));
+  }
+});
+
+test("only the async finally constructor profile can load isConstructor", () => {
+  const profile = "asyncPromiseFinallyConstructor";
+  const item = { ...script("if (isConstructor(function(){})) $DONE();", "async", "isConstructor.js"), profile };
+  const extra = new Map([...harness, ["isConstructor.js", "function isConstructor() { return true; }"]]);
+  route(item.row, profile);
+  assert.equal(observeAsync([item], extra), 2);
+  for (const kind of ["asyncPromiseCapability","asyncPromiseFinally","async"]) {
+    assert.throws(() => route(item.row, kind));
+    assert.throws(() => observeAsync([{ ...item, profile: kind }], extra));
+    route(script("$DONE();").row, kind);
+  }
+  for (const c of [script("$DONE();"), script("$DONE();", "async", "propertyHelper.js"),
+    script("$DONE();", "async, onlyStrict", "isConstructor.js")]) {
+    assert.throws(() => route(c.row, profile));
+    assert.throws(() => observeAsync([{ ...c, profile }], extra));
+  }
+});
+
 test("async selection requires the async Script bindings in each requested mode", () => {
   const valid = script("$DONE();");
   route(valid.row, "async");
@@ -53,6 +87,13 @@ test("each async realm observes exactly its selected helpers and reports suppres
   assert.throws(() => route(sequence.row, "asyncPromiseMethod"));
   assert.throws(() => route(plain.row, "asyncPromiseSequence"));
   assert.equal(observeAsync([sequence, plain], harness), 4);
+  const pair = script("checkSequence(typeof assert.compareArray === 'function'); $DONE();",
+    "async", "compareArray.js, promiseHelper.js");
+  route(sequence.row, "asyncPromiseOrder");
+  route(pair.row, "asyncPromiseOrderCompare");
+  assert.throws(() => route(pair.row, "asyncPromiseOrder"));
+  assert.throws(() => route(sequence.row, "asyncPromiseOrderCompare"));
+  assert.equal(observeAsync([pair, plain], harness), 4);
   const withProperties = script("verifyProperty(true); $DONE();", "async", "propertyHelper.js");
   const noProperties = script("if (typeof verifyProperty === 'undefined') $DONE();", "async");
   route(withProperties.row, "asyncBindingProperties");
@@ -67,6 +108,10 @@ test("each async realm observes exactly its selected helpers and reports suppres
     ["try { verifyProperty(false); } catch {} $DONE();", "propertyHelper.js"],
     ["try { assert.compareArray(); } catch {} $DONE();", "compareArray.js"],
     ["$DONE();", "propertyHelper.js, compareArray.js"],
+    ["$DONE();", "promiseHelper.js, compareArray.js"],
+    ["$DONE();", "compareArray.js, compareArray.js"],
+    ["try { checkSequence(false); } catch {} $DONE();", "compareArray.js, promiseHelper.js"],
+    ["try { assert.compareArray(); } catch {} $DONE();", "compareArray.js, promiseHelper.js"],
     ["$DONE();", "isConstructor.js"],
   ]) assert.throws(() => observeAsync([script(source, "async", extra)], harness));
   assert.throws(() => observeAsync([withProperties], new Map()));

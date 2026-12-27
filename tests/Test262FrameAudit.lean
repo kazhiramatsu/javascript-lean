@@ -1,0 +1,56 @@
+import Test262FrameWitness
+
+namespace JsProof.Test262.FrameScripts
+#print axioms JsProof.Test262.FrameScripts.intrinsic
+#print axioms JsProof.Test262.FrameScripts.installed
+#print axioms JsProof.Test262.FrameScripts.branded_prototypes
+#print axioms JsProof.Test262.FrameScripts.fresh_arguments
+#print axioms JsProof.Test262.FrameScripts.enter_iff
+#print axioms JsProof.Test262.FrameScripts.Enters.recorded
+#print axioms JsProof.Test262.FrameScripts.read_get
+#print axioms JsProof.Test262.FrameScripts.wrapper_added
+#print axioms JsProof.Test262.FrameScripts.primitive_valueOf
+#print axioms JsProof.Test262.FrameScripts.wrapped_valueOf
+#print axioms JsProof.Test262.FrameScripts.bound_valueOf
+#print axioms JsProof.Test262.FrameScripts.short_circuit
+#print axioms JsProof.Test262.FrameScripts.Runs.result
+#print axioms JsProof.Test262.FrameScripts.eval_iff
+#print axioms JsProof.Test262.FrameScripts.Runs.deterministic
+#print axioms JsProof.Test262.FrameScripts.apply_iff
+#print axioms JsProof.Test262.FrameScripts.Applied.deterministic
+#print axioms JsProof.Test262.FrameScripts.Allocation.preserved
+#print axioms JsProof.Test262.FrameScripts.update_history
+#print axioms JsProof.Test262.FrameScripts.ResultExpr.preserved
+#print axioms JsProof.Test262.FrameScripts.Runs.preserved
+#print axioms JsProof.Test262.FrameScripts.this_history
+#print axioms JsProof.Test262.FrameScripts.Enters.logged
+#print axioms JsProof.Test262.FrameScripts.Applied.logged
+#print axioms JsProof.Test262.FrameScripts.visited
+#print axioms JsProof.Test262.FrameScripts.call_iff
+#print axioms JsProof.Test262.FrameScripts.ordered
+#print axioms JsProof.Test262.FrameScripts.expr_iff
+#print axioms JsProof.Test262.FrameScripts.step_iff
+#print axioms JsProof.Test262.FrameScripts.execute_iff
+#print axioms JsProof.Test262.FrameScripts.Sequence.deterministic
+#print axioms JsProof.Test262.FrameScripts.inMode_iff
+#print axioms JsProof.Test262.FrameScripts.check_iff
+#print axioms JsProof.Test262.FrameScripts.pass_cut
+#print axioms JsProof.Test262.FrameScripts.incoming_global
+#print axioms JsProof.Test262.FrameScripts.binding_preserves
+#print axioms JsProof.Test262.FrameScripts.Enters.preserves
+#print axioms JsProof.Test262.FrameScripts.Enters.fresh
+#print axioms JsProof.Test262.FrameScripts.Enters.distinct
+#print axioms JsProof.Test262.FrameScripts.Enters.separate
+#print axioms JsProof.Test262.FrameScripts.guard_local
+#print axioms JsProof.Test262.FrameScripts.found_own
+#print axioms JsProof.Test262.FrameScripts.read_own
+#print axioms JsProof.Test262.FrameScripts.Enters.length
+#print axioms JsProof.Test262.FrameScripts.Enters.argument
+#print axioms JsProof.Test262.FrameScripts.Enters.valueOf
+#print axioms JsProof.Test262.FrameScripts.Enters.mode
+#print axioms JsProof.Test262.FrameScripts.Allocation.node
+#print axioms JsProof.Test262.FrameScripts.ResultExpr.node
+#print axioms JsProof.Test262.FrameScripts.Runs.node
+#print axioms JsProof.Test262.FrameScripts.Applied.preserves
+#print axioms JsProof.Test262.FrameScripts.Applied.retained
+end JsProof.Test262.FrameScripts

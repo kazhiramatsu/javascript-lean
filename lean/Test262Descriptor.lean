@@ -9,7 +9,7 @@ namespace JsProof.Test262.DescriptorScripts
 open Objects Values
 
 def Completes (strict helper : Bool) (p : List Statement) : Prop :=
-  p.any observes = true ∧ ∃ final, Sequence strict helper (initial p) p final
+  obligation p = true ∧ ∃ final, Sequence strict helper (initial p) p final
 
 theorem accepts_iff {strict helper : Bool} {p : List Statement} :
     accepts strict helper p = true ↔ ∃ final, Sequence strict helper (initial p) p final := by

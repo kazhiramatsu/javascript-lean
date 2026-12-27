@@ -28,6 +28,7 @@ import Test262Descriptor
 #print axioms JsProof.Test262.DescriptorScripts.compare_iff
 #print axioms JsProof.Test262.DescriptorScripts.same_iff
 #print axioms JsProof.Test262.DescriptorScripts.verify_iff
+#print axioms JsProof.Test262.DescriptorScripts.deleteTest_iff
 #print axioms JsProof.Test262.DescriptorScripts.range_iff
 #print axioms JsProof.Test262.DescriptorScripts.stepRule_iff
 #print axioms JsProof.Test262.DescriptorScripts.step_iff

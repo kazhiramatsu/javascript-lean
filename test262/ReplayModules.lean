@@ -1,5 +1,9 @@
 import ReplayBasis
 import Test262Module
+import Test262ModuleLocal
+import Test262LiveRun
+import Test262ModuleGlobalPass
+import Test262TlaPass
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -7,6 +11,18 @@ set_option maxHeartbeats 6000000
 set_option maxRecDepth 32000
 set_option exponentiation.threshold 4096
 open JsProof.Test262 JsProof.Values
+
+elab "moduleLocalSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ModuleLocal.lexAll body | throwError "unsupported module token"
+  let some program := ModuleLocal.parse ts | throwError "unsupported module declaration"
+  return Lean.toExpr (ts, program)
+
+elab "moduleAwaitSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ModuleAwait.lexAll body | throwError "unsupported module token"
+  let some program := ModuleAwait.parse ts | throwError "unsupported top-level await statement"
+  return Lean.toExpr (ts, program)
 
 def echoGraph (files : List Modules.File) : IO Unit := do
   let data := files.toArray.map fun f => Lean.Json.arr #[.str f.name, .str f.source]
