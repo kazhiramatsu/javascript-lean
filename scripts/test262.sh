@@ -235,6 +235,10 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.binarySloppy.files >= 19 and .profiles.binarySloppy.variants == .profiles.binarySloppy.files
   and .profiles.stringReplacer.files >= 2 and .profiles.stringReplacer.variants == 2 * .profiles.stringReplacer.files
   and .profiles.classSuper.files >= 8 and .profiles.classSuper.variants == 2 * .profiles.classSuper.files
+  and .profiles.operatorGroups.files >= 39 and .profiles.operatorGroups.variants == 2 * .profiles.operatorGroups.files
+  and .profiles.classOverride.files >= 5 and .profiles.classOverride.variants == 2 * .profiles.classOverride.files
+  and .profiles.stringCallback.files >= 3 and .profiles.stringCallback.variants == 2 * .profiles.stringCallback.files
+  and .profiles.stringCallbackLog.files >= 2 and .profiles.stringCallbackLog.variants == 2 * .profiles.stringCallbackLog.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -550,7 +554,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4674 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 4714 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

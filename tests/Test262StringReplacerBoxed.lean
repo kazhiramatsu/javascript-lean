@@ -1,4 +1,4 @@
-import Test262StringReplacer
+import Test262StringReplacerFormat
 import Test262Reflexivity
 
 /-! Independent programs including deliberately wrong postconditions.
@@ -21,7 +21,7 @@ theorem boxed_right : checked r#"var count=0;var rx=/q/ig;Object.defineProperty(
 
 theorem boxed_undefined : checked r#"var count=0;var rx=/q/ig;Object.defineProperty(rx,Symbol.replace,{value:function(item,sub){assert.sameValue(this,rx);assert.sameValue(item,boxed,'receiver');assert.sameValue(sub,swap,'substitution');assert.sameValue(arguments.length,2);count+=1;return undefined;}});Object.defineProperty(rx,'toString',{value:function(){throw 'pattern'}});var boxed=new String('abc');var swap={};var result=boxed.replaceAll(rx,swap);assert.sameValue(result,undefined);assert.sameValue(count,1);"# = some true := by kernel_rfl
 
-theorem boxed_this : checked r#"var count=0;var rx=/q/ig;Object.defineProperty(rx,Symbol.replace,{value:function(item,sub){assert.sameValue(this,boxed);assert.sameValue(item,boxed,'receiver');assert.sameValue(sub,swap,'substitution');assert.sameValue(arguments.length,2);count+=1;return 11;}});Object.defineProperty(rx,'toString',{value:function(){throw 'pattern'}});var boxed=new String('abc');var swap={};var result=boxed.replaceAll(rx,swap);assert.sameValue(result,11);assert.sameValue(count,1);"# = some false := by kernel_rfl
+theorem boxed_this : diagnostic r#"var count=0;var rx=/q/ig;Object.defineProperty(rx,Symbol.replace,{value:function(item,sub){assert.sameValue(this,boxed);assert.sameValue(item,boxed,'receiver');assert.sameValue(sub,swap,'substitution');assert.sameValue(arguments.length,2);count+=1;return 11;}});Object.defineProperty(rx,'toString',{value:function(){throw 'pattern'}});var boxed=new String('abc');var swap={};var result=boxed.replaceAll(rx,swap);assert.sameValue(result,11);assert.sameValue(count,1);"# = some ((JsProof.bytes "pattern").map Char.toNat,0,0) := by kernel_rfl
 
 theorem boxed_receiver : checked r#"var count=0;var rx=/q/ig;Object.defineProperty(rx,Symbol.replace,{value:function(item,sub){assert.sameValue(this,rx);assert.sameValue(item,swap,'receiver');assert.sameValue(sub,swap,'substitution');assert.sameValue(arguments.length,2);count+=1;return 11;}});Object.defineProperty(rx,'toString',{value:function(){throw 'pattern'}});var boxed=new String('abc');var swap={};var result=boxed.replaceAll(rx,swap);assert.sameValue(result,11);assert.sameValue(count,1);"# = some false := by kernel_rfl
 
@@ -31,6 +31,11 @@ theorem boxed_result : checked r#"var count=0;var rx=/q/ig;Object.defineProperty
 
 end JsProof.Test262.StringReplacer.Controls
 
+#print axioms JsProof.Test262.StringReplacer.failure_not_normal
+#print axioms JsProof.Test262.StringReplacer.conflict
+#print axioms JsProof.Test262.StringReplacer.escaped
+#print axioms JsProof.Test262.StringReplacer.diagnosed
+#print axioms JsProof.Test262.StringReplacer.diagnostic_sound
 #print axioms JsProof.Test262.StringReplacer.Controls.boxed_right
 #print axioms JsProof.Test262.StringReplacer.Controls.boxed_undefined
 #print axioms JsProof.Test262.StringReplacer.Controls.boxed_this

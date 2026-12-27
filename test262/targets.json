@@ -31185,5 +31185,62 @@
     "test/language/statements/class/super/in-static-getter.js",
     "test/language/statements/class/super/in-static-methods.js",
     "test/language/statements/class/super/in-static-setter.js"
+  ],
+  "operatorGroups": [
+    "test/language/expressions/addition/bigint-arithmetic.js",
+    "test/language/expressions/bitwise-and/bigint.js",
+    "test/language/expressions/bitwise-or/bigint.js",
+    "test/language/expressions/bitwise-xor/bigint.js",
+    "test/language/expressions/division/bigint-arithmetic.js",
+    "test/language/expressions/does-not-equals/bigint-and-bigint.js",
+    "test/language/expressions/does-not-equals/bigint-and-number-extremes.js",
+    "test/language/expressions/equals/bigint-and-bigint.js",
+    "test/language/expressions/equals/bigint-and-number-extremes.js",
+    "test/language/expressions/exponentiation/bigint-arithmetic.js",
+    "test/language/expressions/greater-than-or-equal/bigint-and-bigint.js",
+    "test/language/expressions/greater-than/bigint-and-bigint.js",
+    "test/language/expressions/left-shift/S11.7.1_A4_T1.js",
+    "test/language/expressions/left-shift/S11.7.1_A4_T2.js",
+    "test/language/expressions/left-shift/S11.7.1_A4_T3.js",
+    "test/language/expressions/left-shift/S11.7.1_A4_T4.js",
+    "test/language/expressions/left-shift/S11.7.1_A5.2_T1.js",
+    "test/language/expressions/left-shift/bigint.js",
+    "test/language/expressions/less-than-or-equal/bigint-and-bigint.js",
+    "test/language/expressions/less-than/bigint-and-bigint.js",
+    "test/language/expressions/modulus/bigint-arithmetic.js",
+    "test/language/expressions/multiplication/bigint-arithmetic.js",
+    "test/language/expressions/right-shift/S11.7.2_A4_T1.js",
+    "test/language/expressions/right-shift/S11.7.2_A4_T2.js",
+    "test/language/expressions/right-shift/S11.7.2_A4_T3.js",
+    "test/language/expressions/right-shift/S11.7.2_A4_T4.js",
+    "test/language/expressions/right-shift/S11.7.2_A5.2_T1.js",
+    "test/language/expressions/right-shift/bigint.js",
+    "test/language/expressions/strict-does-not-equals/bigint-and-bigint.js",
+    "test/language/expressions/strict-does-not-equals/bigint-and-number-extremes.js",
+    "test/language/expressions/strict-equals/bigint-and-bigint.js",
+    "test/language/expressions/strict-equals/bigint-and-number-extremes.js",
+    "test/language/expressions/subtraction/bigint-arithmetic.js",
+    "test/language/expressions/unsigned-right-shift/S11.7.3_A4_T1.js",
+    "test/language/expressions/unsigned-right-shift/S11.7.3_A4_T2.js",
+    "test/language/expressions/unsigned-right-shift/S11.7.3_A4_T3.js",
+    "test/language/expressions/unsigned-right-shift/S11.7.3_A4_T4.js",
+    "test/language/expressions/unsigned-right-shift/S11.7.3_A5.2_T1.js",
+    "test/language/expressions/unsigned-right-shift/bigint.js"
+  ],
+  "classOverride": [
+    "test/language/statements/class/subclass/builtin-objects/Object/replacing-prototype.js",
+    "test/language/statements/class/subclass/class-definition-parent-proto-null.js",
+    "test/language/statements/class/subclass/superclass-prototype-setter-constructor.js",
+    "test/language/statements/class/subclass/superclass-prototype-setter-method-override.js",
+    "test/language/statements/class/subclass/superclass-static-method-override.js"
+  ],
+  "stringCallback": [
+    "test/built-ins/String/prototype/replaceAll/replaceValue-call-abrupt.js",
+    "test/built-ins/String/prototype/replaceAll/replaceValue-call-skip-no-match.js",
+    "test/built-ins/String/prototype/replaceAll/replaceValue-call-tostring-abrupt.js"
+  ],
+  "stringCallbackLog": [
+    "test/built-ins/String/prototype/replaceAll/replaceValue-call-each-match-position.js",
+    "test/built-ins/String/prototype/replaceAll/replaceValue-call-matching-empty.js"
   ]
 }

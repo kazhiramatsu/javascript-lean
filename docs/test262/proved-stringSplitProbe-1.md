@@ -1,0 +1,15 @@
+# stringSplitProbe · 1–9 of 9
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/String/prototype/split/argument-is-null-and-instance-is-function-call-that-returned-string.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/argument-is-null-and-instance-is-function-call-that-returned-string.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/split/argument-is-void-0-and-instance-is-string-object-object-have-overrided-to-string-function.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/argument-is-void-0-and-instance-is-string-object-object-have-overrided-to-string-function.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/split/arguments-are-boolean-expression-function-call-and-null-and-instance-is-boolean.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/arguments-are-boolean-expression-function-call-and-null-and-instance-is-boolean.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/split/call-split-instance-is-string-one-two-three.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/call-split-instance-is-string-one-two-three.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/split/call-split-void-0-instance-is-thisundefinedisundefinedaundefinedstringundefinedobject.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/call-split-void-0-instance-is-thisundefinedisundefinedaundefinedstringundefinedobject.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/split/instance-is-number-1e21.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/instance-is-number-1e21.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/split/separator-override-valueof.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/separator-override-valueof.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/split/separator-string-instance-is-empty-string-object.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/separator-string-instance-is-empty-string-object.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/split/separator-undef.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/separator-undef.js) | Normal completion | sloppy, strict |

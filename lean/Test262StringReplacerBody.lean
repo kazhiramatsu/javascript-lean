@@ -45,12 +45,44 @@ def expect (x : Context) (b : Body) :=
 
 instance : Decidable (expect x b) := by unfold expect; infer_instance
 
+/-- The helper compares this, the two arguments, then the arity.
+On a failed object comparison it tries to print the actual value first.
+A string thrown by that conversion has no TypeError name. It escapes
+before formatting the expected value or constructing a Test262Error. -/
+def mismatch (x : Context) (b : Body) (this : Objects.Value)
+    (args : List Objects.Value) : Option Objects.Value :=
+  if this ≠ x.resolve b.this then some this
+  else match args with
+    | [a,c] =>
+      if a ≠ x.resolve b.first then some a
+      else if c ≠ x.resolve b.second then some c
+      else none
+    | _ => none
+
+def abruptFormat (x : Context) (h : World) (v : Objects.Value) : Option (Values.Text × World) :=
+  match Strings.toText (StringPoison.ops x.frame).strings h v with
+  | some (.throwValue (.primitive (.text why)),t) => some (why,t)
+  | _ => none
+
+/-- The final branch models rejection without claiming a specific
+diagnostic when the first conversion did not throw a string. -/
+def failure (x : Context) (b : Body) (t : World) (this : Objects.Value)
+    (args : List Objects.Value) : Outcome State Objects.Value :=
+  match (mismatch x b this args).bind (abruptFormat x t) with
+  | some (why,u) => (.throwValue (.primitive (.text why)),u)
+  | none => StringScripts.raiseError t
+
+theorem failure_not_normal {x b t this args v u} :
+    failure x b t this args ≠ (.normal v,u) := by
+  rw [failure]
+  split <;> intro h <;> cases h
+
 def applyBody (x : Context) (b : Body) (h : World) (this : Objects.Value)
     (args : List Objects.Value) : Outcome State Objects.Value :=
   let t := (h.allocate (StringHook.object args)).2
   if this = x.resolve b.this ∧ args = [x.resolve b.first,x.resolve b.second] ∧
       args.length = b.length then (.normal (.primitive b.result),StringFlags.tick t)
-  else StringScripts.raiseError t
+  else failure x b t this args
 
 def ops (x : Context) (b : Body) : Strings.Protocol.Ops State :=
   let base := StringPoison.ops x.frame
@@ -77,7 +109,7 @@ theorem body_iff {x : Context} {b : Body} {h : World} :
     exact ⟨fun _ => ⟨recv,first,(List.cons.inj tail).1,size⟩,fun _ => rfl⟩
   next bad =>
     constructor
-    · intro impossible; cases impossible
+    · intro impossible; exact False.elim (failure_not_normal impossible)
     · rintro ⟨recv,first,second,size⟩
       apply False.elim
       apply bad

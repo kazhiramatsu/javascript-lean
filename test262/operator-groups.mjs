@@ -1,0 +1,41 @@
+// Splitting is an untrusted performance hint. The kernel checks original
+// bytes and both lookaheads, including whether a newline occurred.
+// Only generated file names and numeric indices appear in Lean syntax.
+import assert from "node:assert/strict";
+
+export function operatorGroups(body, target = 1400) {
+  const groups = [];
+  let start = 0;
+  for (const { index } of body.matchAll(/\n(?=[ \t]*(?:if\s*\(|assert[.(]))/g)) {
+    if (index - start < target) continue;
+    groups.push(body.slice(start,index));
+    start = index;
+  }
+  groups.push(body.slice(start));
+  assert.equal(groups.join(""),body);
+  return groups;
+}
+
+export function operatorReplay(template,id,body,save) {
+  assert.match(id,/^Case[0-9]+$/);
+  const groups = operatorGroups(body);
+  assert.ok(groups.length >= 1 && groups.length <= 256);
+  const frames = groups.map((text,i) => {
+    save(id + ".group" + i,text);
+    return "a" + i;
+  });
+  const defs = frames.map((name,i) =>
+    "def " + name + ' : BinaryScript.Block.Frame := binaryBlockSnapshot% "Case0.group' + i + '"');
+  const checks = frames.map((name,i) => {
+    const before = i ? frames[i-1] + ".after" : "false";
+    const next = i+1 < frames.length ? "(some " + frames[i+1] + ".first)" : "none";
+    return "theorem checked" + i + " : " + name + ".Verified " + before + " " + next
+      + " := by\n  unfold BinaryScript.Block.Frame.Verified\n  kernel_rfl";
+  });
+  const proof = frames.reduceRight((rest,_,i) =>
+    "BinaryScript.Block.Frame.join checked" + i + " (" + rest + ")", "BinaryScript.Block.empty _");
+  return template.replace("GROUP_DEFINITIONS",defs.join("\n"))
+    .replace("GROUP_BODY",frames.reduceRight((s,name) => name + ".text ++ (" + s + ")", '""'))
+    .replace("GROUP_CHECKS",checks.join("\n"))
+    .replace("GROUP_CHAIN",proof);
+}

@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringCallbackLog
+import Test262StringCallback
+import Test262ClassOverride
 import Test262ClassSuper
 import Test262StringReplacer
 import Test262Binary
@@ -2223,7 +2226,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
       "classDefault/", "stringMatchIterator/", "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
       "binary/", "binarySloppy/", "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
-      "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+      "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringCallbackLog/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
     let tag :: parts := kind.splitOn "/" | none
@@ -2298,7 +2301,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassSuper.parse ts
           guard p.both
           return "classSuper"
-        return ← proto <|> do
+        let shadow : Option String := do
+          let .ok ts := ClassOverride.lexAll body | none
+          let p ← ClassOverride.parse ts
+          guard p.both
+          return "classOverride"
+        return ← proto <|> shadow <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -2556,13 +2564,23 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
           return "stringPoison"
+      if tag == "stringCallbackLog" then
+        let .ok ts := StringCallbackLog.lexAll body | none
+        let p ← StringCallbackLog.parse ts
+        guard (StringCallbackLog.check p)
+        return tag
       if tag == "stringReplace" then
         let custom : Option String := do
           let .ok ts := StringReplacer.lexAll body | none
           let p ← StringReplacer.parse ts
           guard (StringReplacer.check p)
           return "stringReplacer"
-        return ← custom <|> do
+        let functional : Option String := do
+          let .ok ts := StringCallback.lexAll body | none
+          let p ← StringCallback.parse ts
+          guard (StringCallback.check p)
+          return "stringCallback"
+        return ← custom <|> functional <|> do
           let .ok ts := StringReplace.lexAll body | none
           let p ← StringReplace.parse ts
           guard (StringReplace.check p)

@@ -1,0 +1,21 @@
+# stringGuard · 1–15 of 15
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/String/prototype/Symbol.iterator/this-val-non-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/Symbol.iterator/this-val-non-obj-coercible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/localeCompare/this-value-not-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/localeCompare/this-value-not-obj-coercible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/match/this-value-not-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/match/this-value-not-obj-coercible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/matchAll/this-val-non-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/matchAll/this-val-non-obj-coercible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/normalize/this-is-null-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/normalize/this-is-null-throws.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/normalize/this-is-undefined-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/normalize/this-is-undefined-throws.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/replace/this-value-not-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/replace/this-value-not-obj-coercible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/replaceAll/this-is-null-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/replaceAll/this-is-null-throws.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/replaceAll/this-is-undefined-throws.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/replaceAll/this-is-undefined-throws.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/search/this-value-not-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/search/this-value-not-obj-coercible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/split/this-value-not-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/this-value-not-obj-coercible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/toLocaleLowerCase/this-value-not-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toLocaleLowerCase/this-value-not-obj-coercible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/toLocaleUpperCase/this-value-not-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toLocaleUpperCase/this-value-not-obj-coercible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/toLowerCase/this-value-not-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toLowerCase/this-value-not-obj-coercible.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/toUpperCase/this-value-not-obj-coercible.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toUpperCase/this-value-not-obj-coercible.js) | Normal completion | sloppy, strict |

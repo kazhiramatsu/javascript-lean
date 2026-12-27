@@ -54,12 +54,14 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOperators: [
-    "Binary", "BinarySloppy",
+    "Binary", "BinarySloppy", "OperatorGroups",
   ],
   ReplayBox: [
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringCallbackLog",
+    "StringCallback",
     "StringReplacer",
     "StringMatchIterator",
     "StringMatchCreation",
@@ -144,6 +146,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "ClassOverride",
     "ClassSuper",
     "ClassDefault",
     "SuperPoison",

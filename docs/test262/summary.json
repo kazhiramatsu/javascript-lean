@@ -1,14 +1,14 @@
 {
   "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
-  "digest": "bb606df88c3798d6ac730c3975643fac5411ed2b472b78fb1b5275d708f68a9d",
+  "digest": "b2651acdb84ccb8b623400b46dca874b0427dfdf49ff684f6eed1cc45d528f62",
   "fixtures": 314,
   "helpers": 44,
   "totals": {
     "files": 54112,
-    "proved": 26421,
-    "remaining": 27691,
+    "proved": 29617,
+    "remaining": 24495,
     "variants": 103972,
-    "provedVariants": 51202
+    "provedVariants": 57310
   },
   "sections": {
     "annexB": {
@@ -20,10 +20,10 @@
     },
     "built-ins": {
       "files": 24008,
-      "proved": 8433,
-      "remaining": 15575,
+      "proved": 10161,
+      "remaining": 13847,
       "variants": 47703,
-      "provedVariants": 16809
+      "provedVariants": 20259
     },
     "harness": {
       "files": 119,
@@ -41,10 +41,10 @@
     },
     "language": {
       "files": 23988,
-      "proved": 17934,
-      "remaining": 6054,
+      "proved": 19402,
+      "remaining": 4586,
       "variants": 45017,
-      "provedVariants": 34299
+      "provedVariants": 36957
     },
     "staging": {
       "files": 1487,
@@ -57,10 +57,10 @@
   "phases": {
     "positive": {
       "files": 49225,
-      "proved": 21595,
-      "remaining": 27630,
+      "proved": 24791,
+      "remaining": 24434,
       "variants": 94907,
-      "provedVariants": 42245
+      "provedVariants": 48353
     },
     "runtime": {
       "files": 40,
@@ -87,11 +87,11 @@
   "modes": {
     "sloppy": {
       "required": 52552,
-      "proved": 25373
+      "proved": 28452
     },
     "strict": {
       "required": 50543,
-      "proved": 25160
+      "proved": 28149
     },
     "raw": {
       "required": 30,
@@ -99,40 +99,40 @@
     },
     "module": {
       "required": 847,
-      "proved": 644
+      "proved": 684
     }
   },
   "pending": {
-    "Synchronous script": 18101,
-    "Additional harness": 8206,
-    "Async completion": 1043,
-    "Module": 196,
-    "Engine disagreement": 93,
+    "Synchronous script": 15663,
+    "Additional harness": 7526,
+    "Async completion": 670,
+    "Module": 156,
+    "Engine disagreement": 381,
     "Agent blocking policy": 9,
-    "Edition difference": 8,
-    "Unhandled rejection": 25,
-    "Raw source": 6,
-    "No engine result": 4
+    "Edition difference": 32,
+    "Unhandled rejection": 48,
+    "Raw source": 5,
+    "No engine result": 5
   },
   "divergences": {
-    "files": 93,
-    "variants": 160
+    "files": 381,
+    "variants": 554
   },
   "unobserved": {
-    "files": 4,
-    "variants": 8
+    "files": 5,
+    "variants": 10
   },
   "findings": {
-    "files": 33,
-    "variants": 66
+    "files": 80,
+    "variants": 155
   },
   "kernel": {
-    "files": 26518,
-    "variants": 51370,
+    "files": 30003,
+    "variants": 57874,
     "phases": {
       "positive": {
-        "files": 21631,
-        "variants": 42305
+        "files": 25116,
+        "variants": 48809
       },
       "parse": {
         "files": 4813,
