@@ -55,6 +55,10 @@ test("discovery only builds the transitive selector dependencies", () => {
   const deps = { A: "import B\nimport C", B: "import D", C: "import D", D: "import Lean", E: "" };
   assert.deepEqual(screenImports("import A", k => deps[k]), ["D","B","C","A"]);
   assert.throws(() => screenImports("import X", () => "import X"));
+  for (const name of ["ObjectResult","Test262Program","TestNegativeCheck"]) {
+    assert.throws(() => screenImports("import A", k => k === "A" ? "import "+name : undefined),
+      { message:"missing model module " + name });
+  }
 });
 
 test("focused probes run the relevant audits including test-only dependencies", () => {

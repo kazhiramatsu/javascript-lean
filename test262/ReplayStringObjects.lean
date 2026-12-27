@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262IteratorProperty
+import Test262IteratorBrand
 import Test262StringIterationError
 import Test262StringIteration
 import Test262ProtocolConstructor
@@ -166,3 +168,17 @@ elab "stringIterationErrorSnapshot%" filename:str : term => do
   let some ss := StringIterationError.parse ts | throwError "unsupported String iterator conversion failure script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "iteratorBrandSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorBrand.lexAll body | throwError "unsupported token"
+  let some ss := IteratorBrand.parse ts | throwError "unsupported Generator identity checking script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringRegExpScan.first a,StringRegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "iteratorPropertySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorProperty.lexAll body | throwError "unsupported token"
+  let some ss := IteratorProperty.parse ts | throwError "unsupported Iterator metadata script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringRegExpScan.first a,StringRegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

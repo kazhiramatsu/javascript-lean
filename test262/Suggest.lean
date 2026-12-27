@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262IteratorProperty
+import Test262IteratorBrand
 import Test262ForOfValues
 import Test262StringIterationError
 import Test262KeyedEffects
@@ -2578,6 +2580,21 @@ private def primary (kind header body : String) : Option String :=
     let .ok ts := ProtocolConstructor.lexAll body | none
     let program ← ProtocolConstructor.parse ts
     guard (ProtocolConstructor.check program)
+    return kind
+  | ["iteratorBrand"] => do
+    guard (headerOK header)
+    if let .ok ts := StringIteration.lexAll body then
+      if let some p := StringIteration.parse ts then
+        if StringIteration.check p then return "stringIteration"
+    let .ok ts := IteratorBrand.lexAll body | none
+    let program ← IteratorBrand.parse ts
+    guard (IteratorBrand.check program)
+    return kind
+  | ["iteratorProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorProperty.lexAll body | none
+    let program ← IteratorProperty.parse ts
+    guard (IteratorProperty.check program)
     return kind
   | ["stringIntrinsic"] => do
     guard (headerOK header)

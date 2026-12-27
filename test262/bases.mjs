@@ -144,6 +144,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "IteratorProperty",
+    "IteratorBrand",
     "StringIterationError",
     "StringIteration",
     "ProtocolConstructor",

@@ -34850,5 +34850,19 @@
     "test/language/statements/for-of/string-astral-truncated.js",
     "test/language/statements/for-of/string-astral.js",
     "test/language/statements/for-of/string-bmp.js"
+  ],
+  "iteratorBrand": [
+    "test/built-ins/RegExpStringIteratorPrototype/next/next-missing-internal-slots.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/this-is-not-object-throws.js",
+    "test/built-ins/StringIteratorPrototype/next/next-missing-internal-slots.js"
+  ],
+  "iteratorProperty": [
+    "test/built-ins/RegExpStringIteratorPrototype/Symbol.toStringTag.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/length.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/name.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/prop-desc.js",
+    "test/built-ins/StringIteratorPrototype/Symbol.toStringTag.js",
+    "test/built-ins/StringIteratorPrototype/next/length.js",
+    "test/built-ins/StringIteratorPrototype/next/name.js"
   ]
 }
