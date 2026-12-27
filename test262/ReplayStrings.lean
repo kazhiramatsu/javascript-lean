@@ -1,4 +1,19 @@
 import ReplayBasis
+import Test262StringAnnexConstructor
+import Test262StringAnnexProperties
+import Test262StringAnnexSubstr
+import Test262StringPrimitiveCall
+import Test262StringEvalCall
+import Test262StringFactory
+import Test262StringOwnMethod
+import Test262StringBorrowed
+import Test262StringCharLoop
+import Test262StringIndexLoop
+import Test262StringConcatEffect
+import Test262StringConcat
+import Test262StringAbrupt
+import Test262StringCaseProjection
+import Test262StringCaseFallback
 import Test262StringCaseEval
 import Test262StringCaseChecks
 import Test262StringNormalize
@@ -200,3 +215,106 @@ elab "stringCaseEvalSnapshot%" filename:str : term => do
   let some ss := StringCaseEval.parse ts | throwError "unsupported Direct eval and casing script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringCaseFallbackSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCaseFallback.lexAll body | throwError "unsupported token"
+  let some ss := StringCaseFallback.parse ts | throwError "unsupported String fallback script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringCaseProjectionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCaseProjection.lexAll body | throwError "unsupported token"
+  let some ss := StringCaseProjection.parse ts | throwError "unsupported String casing and property access script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringAbruptSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringAbrupt.lexAll body | throwError "unsupported token"
+  let some ss := StringAbrupt.parse ts | throwError "unsupported Abrupt String conversions script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringConcatSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringConcat.lexAll body | throwError "unsupported token"
+  let some ss := StringConcat.parse ts | throwError "unsupported Borrowed String concat script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringConcatEffectSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringConcatEffect.lexAll body | throwError "unsupported token"
+  let some ss := StringConcatEffect.parse ts | throwError "unsupported String concat effects script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringIndexLoopSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringIndexLoop.lexAll body | throwError "unsupported token"
+  let some ss := StringIndexLoop.parse ts | throwError "unsupported Consecutive code-unit searches script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringCharLoopSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCharLoop.lexAll body | throwError "unsupported token"
+  let some ss := StringCharLoop.parse ts | throwError "unsupported Integer charAt and substring script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringBorrowedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringBorrowed.lexAll body | throwError "unsupported token"
+  let some ss := StringBorrowed.parse ts | throwError "unsupported Borrowed String operation script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,TypedArrayConversionScan.first a,TypedArrayConversionScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringOwnMethodSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringOwnMethod.lexAll body | throwError "unsupported token"
+  let some ss := StringOwnMethod.parse ts | throwError "unsupported String method on a literal script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringFactorySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringFactory.lexAll body | throwError "unsupported token"
+  let some ss := StringFactory.parse ts | throwError "unsupported Local constructor and borrowed String method script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringEvalCallSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringEvalCall.lexAll body | throwError "unsupported token"
+  let some ss := StringEvalCall.parse ts | throwError "unsupported Borrowed method literal eval script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringPrimitiveCallSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringPrimitiveCall.lexAll body | throwError "unsupported token"
+  let some ss := StringPrimitiveCall.parse ts | throwError "unsupported String position and argument conversion script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringAnnexSubstrSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringAnnexSubstr.lexAll body | throwError "unsupported token"
+  let some ss := StringAnnexSubstr.parse ts | throwError "unsupported Annex B substr script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringAnnexPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringAnnexProperties.lexAll body | throwError "unsupported token"
+  let some ss := StringAnnexProperties.parse ts | throwError "unsupported Annex B statement"
+  return Lean.toExpr (ts, ss)
+
+elab "stringAnnexConstructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringAnnexConstructor.lexAll body | throwError "unsupported token"
+  let some ss := StringAnnexConstructor.parse ts | throwError "unsupported Annex B statement"
+  return Lean.toExpr (ts, ss)

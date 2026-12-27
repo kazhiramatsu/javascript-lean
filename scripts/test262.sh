@@ -36,7 +36,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 30770 and .summary.totals.provedVariants >= 59512
+  and .summary.totals.proved >= 31460 and .summary.totals.provedVariants >= 60811
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -175,7 +175,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.objectLocale.files >= 7 and .profiles.objectLocale.variants == 2 * .profiles.objectLocale.files
   and .profiles.objectLocaleHelper.files >= 1 and .profiles.objectLocaleHelper.variants == 2 * .profiles.objectLocaleHelper.files
   and .profiles.objectLocaleStrict.files >= 2 and .profiles.objectLocaleStrict.variants == .profiles.objectLocaleStrict.files
-  and .profiles.boxedMethod.files >= 21 and .profiles.boxedMethod.variants == 2 * .profiles.boxedMethod.files
+  and .profiles.boxedMethod.files >= 26 and .profiles.boxedMethod.variants == 2 * .profiles.boxedMethod.files
   and .profiles.objectTag.files >= 37 and .profiles.objectTag.variants == 2 * .profiles.objectTag.files
   and .profiles.stringMethodRealm.files >= 2 and .profiles.stringMethodRealm.variants == 2 * .profiles.stringMethodRealm.files
   and .profiles.stringMethod.files >= 6 and .profiles.stringMethod.variants == 2 * .profiles.stringMethod.files
@@ -306,6 +306,57 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncSourceDynamic.files >= 4 and .profiles.asyncSourceDynamic.variants == 2 * .profiles.asyncSourceDynamic.files
   and .profiles.asyncNativeError.files >= 5 and .profiles.asyncNativeError.variants == 2 * .profiles.asyncNativeError.files
   and .profiles.stringCaseEval.files >= 2 and .profiles.stringCaseEval.variants == 2 * .profiles.stringCaseEval.files
+  and .profiles.stringCaseFallback.files >= 4 and .profiles.stringCaseFallback.variants == 2 * .profiles.stringCaseFallback.files
+  and .profiles.classPrivateShared.files >= 18 and .profiles.classPrivateShared.variants == 2 * .profiles.classPrivateShared.files
+  and .profiles.stringCaseProjection.files >= 2 and .profiles.stringCaseProjection.variants == 2 * .profiles.stringCaseProjection.files
+  and .profiles.operatorTables.files >= 46 and .profiles.operatorTables.variants == 2 * .profiles.operatorTables.files
+  and .profiles.classFieldValue.files >= 14 and .profiles.classFieldValue.variants == 2 * .profiles.classFieldValue.files
+  and .profiles.asyncNamedScopeSloppy.files >= 6 and .profiles.asyncNamedScopeSloppy.variants == .profiles.asyncNamedScopeSloppy.files
+  and .profiles.asyncNamedScopeStrict.files >= 6 and .profiles.asyncNamedScopeStrict.variants == .profiles.asyncNamedScopeStrict.files
+  and .profiles.namedScopeSloppy.files >= 6 and .profiles.namedScopeSloppy.variants == .profiles.namedScopeSloppy.files
+  and .profiles.namedScopeStrict.files >= 6 and .profiles.namedScopeStrict.variants == .profiles.namedScopeStrict.files
+  and .profiles.stringAbrupt.files >= 12 and .profiles.stringAbrupt.variants == 2 * .profiles.stringAbrupt.files
+  and .profiles.stringConcat.files >= 11 and .profiles.stringConcat.variants == 2 * .profiles.stringConcat.files
+  and .profiles.classSpecial.files >= 8 and .profiles.classSpecial.variants == 2 * .profiles.classSpecial.files
+  and .profiles.classSpecialProperties.files >= 4 and .profiles.classSpecialProperties.variants == 2 * .profiles.classSpecialProperties.files
+  and .profiles.withMaskSloppy.files >= 10 and .profiles.withMaskSloppy.variants == .profiles.withMaskSloppy.files
+  and .profiles.asyncWithMaskSloppy.files >= 14 and .profiles.asyncWithMaskSloppy.variants == .profiles.asyncWithMaskSloppy.files
+  and .profiles.stringConcatEffect.files >= 2 and .profiles.stringConcatEffect.variants == 2 * .profiles.stringConcatEffect.files
+  and .profiles.classFieldKeys.files >= 4 and .profiles.classFieldKeys.variants == 2 * .profiles.classFieldKeys.files
+  and .profiles.classFieldKeysLog.files >= 4 and .profiles.classFieldKeysLog.variants == 2 * .profiles.classFieldKeysLog.files
+  and .profiles.asyncYieldFlow.files >= 7 and .profiles.asyncYieldFlow.variants == 2 * .profiles.asyncYieldFlow.files
+  and .profiles.asyncYieldFlowConstructor.files >= 2 and .profiles.asyncYieldFlowConstructor.variants == 2 * .profiles.asyncYieldFlowConstructor.files
+  and ([.proofs[] | select(.path | startswith("test/built-ins/Number/prototype/toString/"))] |
+    length == 90 and ([.[].modes | length] | add) == 180)
+  and .profiles.numberRadix.files >= 79 and .profiles.numberRadix.variants == 2 * .profiles.numberRadix.files
+  and .profiles.stringIndexLoop.files >= 6 and .profiles.stringIndexLoop.variants == 2 * .profiles.stringIndexLoop.files
+  and .profiles.radixAlphabet.files >= 1 and .profiles.radixAlphabet.variants == 2 * .profiles.radixAlphabet.files
+  and .profiles.stringCharLoop.files >= 3 and .profiles.stringCharLoop.variants == 2 * .profiles.stringCharLoop.files
+  and .profiles.yieldIdentifierSloppy.files >= 8 and .profiles.yieldIdentifierSloppy.variants == .profiles.yieldIdentifierSloppy.files
+  and .profiles.asyncYieldIdentifierSloppy.files >= 8 and .profiles.asyncYieldIdentifierSloppy.variants == .profiles.asyncYieldIdentifierSloppy.files
+  and .profiles.classFieldTrap.files >= 1 and .profiles.classFieldTrap.variants == 2 * .profiles.classFieldTrap.files
+  and .profiles.classFieldTrapLog.files >= 1 and .profiles.classFieldTrapLog.variants == 2 * .profiles.classFieldTrapLog.files
+  and .profiles.classFieldTrapStrict.files >= 1 and .profiles.classFieldTrapStrict.variants == .profiles.classFieldTrapStrict.files
+  and .profiles.stringBorrowed.files >= 3 and .profiles.stringBorrowed.variants == 2 * .profiles.stringBorrowed.files
+  and .profiles.radixPoison.files >= 1 and .profiles.radixPoison.variants == 2 * .profiles.radixPoison.files
+  and .profiles.stringOwnMethod.files >= 2 and .profiles.stringOwnMethod.variants == 2 * .profiles.stringOwnMethod.files
+  and .profiles.asyncYieldTicks.files >= 3 and .profiles.asyncYieldTicks.variants == 2 * .profiles.asyncYieldTicks.files
+  and .profiles.valueScripts.files >= 296 and .profiles.valueScripts.variants == 2 * .profiles.valueScripts.files
+  and .profiles.stringFactory.files >= 6 and .profiles.stringFactory.variants == 2 * .profiles.stringFactory.files
+  and .profiles.stringEvalCall.files >= 3 and .profiles.stringEvalCall.variants == 2 * .profiles.stringEvalCall.files
+  and .profiles.classDescriptor.files >= 3 and .profiles.classDescriptor.variants == 2 * .profiles.classDescriptor.files
+  and .profiles.classDescriptorProperties.files >= 2 and .profiles.classDescriptorProperties.variants == 2 * .profiles.classDescriptorProperties.files
+  and .profiles.asyncYieldMethod.files >= 8 and .profiles.asyncYieldMethod.variants == 2 * .profiles.asyncYieldMethod.files
+  and .profiles.stringPrimitiveCall.files >= 3 and .profiles.stringPrimitiveCall.variants == 2 * .profiles.stringPrimitiveCall.files
+  and .profiles.classAccessorKeys.files >= 10 and .profiles.classAccessorKeys.variants == 2 * .profiles.classAccessorKeys.files
+  and .profiles.stringAnnexSubstr.files >= 10 and .profiles.stringAnnexSubstr.variants == 2 * .profiles.stringAnnexSubstr.files
+  and .profiles.stringAnnexProperties.files >= 3 and .profiles.stringAnnexProperties.variants == 2 * .profiles.stringAnnexProperties.files
+  and .profiles.stringAnnexConstructor.files >= 1 and .profiles.stringAnnexConstructor.variants == 2 * .profiles.stringAnnexConstructor.files
+  and .profiles.longLiteral.files >= 2 and .profiles.longLiteral.variants == 2 * .profiles.longLiteral.files
+  and .profiles.evalDefaultSloppy.files >= 11 and .profiles.evalDefaultSloppy.variants == .profiles.evalDefaultSloppy.files
+  and .profiles.asyncEvalDefaultSloppy.files >= 5 and .profiles.asyncEvalDefaultSloppy.variants == .profiles.asyncEvalDefaultSloppy.files
+  and .profiles.classDynamic.files >= 3 and .profiles.classDynamic.variants == 2 * .profiles.classDynamic.files
+  and .profiles.classDynamicProperties.files >= 5 and .profiles.classDynamicProperties.variants == 2 * .profiles.classDynamicProperties.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -331,7 +382,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.stringRegExp.files >= 6 and .profiles.stringRegExp.variants == 2 * .profiles.stringRegExp.files
   and .profiles.compound.files >= 210 and .profiles.compound.variants == 2 * .profiles.compound.files
   and .profiles.stringPosition.files >= 33 and .profiles.stringPosition.variants == 2 * .profiles.stringPosition.files
-  and .profiles.stringSearch.files >= 55 and .profiles.stringSearch.variants == 2 * .profiles.stringSearch.files
+  and .profiles.stringSearch.files >= 66 and .profiles.stringSearch.variants == 2 * .profiles.stringSearch.files
   and .profiles.symbolConversion.files >= 1 and .profiles.symbolConversion.variants == 2 * .profiles.symbolConversion.files
   and .profiles.symbolInstance.files >= 2 and .profiles.symbolInstance.variants == 2 * .profiles.symbolInstance.files
   and .profiles.symbolMethod.files >= 16 and .profiles.symbolMethod.variants == 2 * .profiles.symbolMethod.files
@@ -550,6 +601,11 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncSpace.files >= 49 and .profiles.asyncSpace.variants == (2 * .profiles.asyncSpace.files)
   and .profiles.asyncSpaceSloppy.files >= 8 and .profiles.asyncSpaceSloppy.files == .profiles.asyncSpaceSloppy.variants
   and .profiles.asyncSpaceStrict.files >= 8 and .profiles.asyncSpaceStrict.files == .profiles.asyncSpaceStrict.variants
+  and all(.proofs[];
+    if .profile == "withMaskSloppy" or .profile == "asyncWithMaskSloppy" or
+      .profile == "namedScopeSloppy" or .profile == "asyncNamedScopeSloppy" then .modes == ["sloppy"]
+    elif .profile == "namedScopeStrict" or .profile == "asyncNamedScopeStrict" then .modes == ["strict"]
+    else true end)
   and all(.proofs[]; if .profile == "asyncSpaceSloppy" then .modes == ["sloppy"]
       elif .profile == "asyncSpaceStrict" then .modes == ["strict"]
       elif .profile == "asyncSpace" then .modes == ["sloppy","strict"] else true end)
@@ -578,6 +634,10 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
+  and .summary.pending["Proposal difference"] == 2
+  and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
+  and .summary.pending["Implementation-defined rendering"] == 12
+  and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Host assumption"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncDynamicClock")] | length) == 1
   and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 49
@@ -595,6 +655,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+     elif .profile == "classPrivateClosedStrict" then .modes == ["strict"] and .dependencies == null
      elif .profile == "asyncDynamicClock" then
        (.path | endswith("/await-import-evaluation.js")) and .modes == ["sloppy","strict"]
        and (.dependencies | length) == 1 and .dependencies[0].specifier == "./await-import-evaluation_FIXTURE.js"
@@ -621,7 +682,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5122 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5574 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

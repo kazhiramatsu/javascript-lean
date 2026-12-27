@@ -8,6 +8,14 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createContext, Script } from "node:vm";
 import { setImmediate } from "node:timers/promises";
+import { evalDefaultProfile, evalDefaultMetadata, evalDefaultStrings,
+  monitorEvalDefault } from "./eval-default.mjs";
+import { yieldMethodMetadata, monitorYieldMethod } from "./yield-method.mjs";
+import { monitorYieldTicks } from "./yield-ticks.mjs";
+import { yieldIdentifierProfile, yieldIdentifierMetadata, monitorYieldIdentifier } from "./yield-identifier.mjs";
+import { yieldFlowProfile, yieldFlowMetadata, monitorYieldFlow } from "./async-yield-flow.mjs";
+import { withMaskProfile, withMaskMetadata, monitorWithMask } from "./with-mask.mjs";
+import { namedScopeProfile, namedScopeMetadata, monitorNamedScope } from "./named-scope.mjs";
 import { constructMetadata, monitorConstruct } from "./async-construct.mjs";
 import { reentryMetadata, monitorReentry } from "./reentry.mjs";
 import { fromHelpersMetadata, monitorFromHelpers } from "./from-helpers.mjs";
@@ -38,7 +46,9 @@ export function observeAsync(cases, harness) {
       assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
       assert.ok(asyncAndCompare(row.includes), row.path);
     }
-    const constructorProbe = profile === "asyncPromiseFinallyConstructor";
+    const yieldIdentifier = yieldIdentifierProfile(profile) ? yieldIdentifierMetadata(row,profile) : null;
+    const yieldFlow = yieldFlowProfile(profile) ? yieldFlowMetadata(row,profile) : null;
+    const constructorProbe = profile === "asyncPromiseFinallyConstructor" || profile === "asyncYieldFlowConstructor";
     if (constructorProbe) {
       assert.deepEqual(row.flags, ["async"], row.path);
       assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
@@ -53,6 +63,8 @@ export function observeAsync(cases, harness) {
     assert.ok(row.flags.includes("async"));
     assert.ok(row.modes.every(m => m === "sloppy" || m === "strict"));
     expected += row.modes.length;
+    const mask = withMaskProfile(profile) ? withMaskMetadata(row,profile) : null;
+    const named = namedScopeProfile(profile) ? namedScopeMetadata(row,profile) : null;
     const directEval = profile === "asyncEvalParams";
     const construct = profile === "asyncGeneratorConstruct";
     if (construct) constructMetadata(row,profile);
@@ -65,7 +77,11 @@ export function observeAsync(cases, harness) {
     const forbidden = profile === "asyncForbidden";
     if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
-    return { path: row.path, modes: row.modes, extras: row.includes, source, directEval, construct, forbidden, fromSync, fromHelpers, reentry };
+    return { path: row.path, modes: row.modes, extras: row.includes, source, named, mask,
+      defaults: evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null,
+      yieldMethod: profile === "asyncYieldMethod" ? yieldMethodMetadata(row) : null,
+      yieldIdentifier, yieldFlow, yieldTicks: profile === "asyncYieldTicks",
+      directEval, construct, forbidden, fromSync, fromHelpers, reentry };
   });
   // Let late unhandled rejections fail this child before reading the
   // count. No process-wide exception handler is added to the driver.
@@ -155,13 +171,34 @@ async function drain(test, mode, init) {
   // Only the private closure can report a successful call.
   const unexpected = () => { throw new Error("unexpected host call in " + test.path); };
   // A blanket ban would replace a parameter-scope SyntaxError with a
-  // host EvalError. Only the reviewed direct-eval client uses strings.
+  // host EvalError. Enable strings only for reviewed eval and dynamic
+  // constructor cases. Direct eval must retain the intrinsic identity.
   const ctx = createContext({ report: unexpected, assertionFailure: unexpected }, {
-    microtaskMode: "afterEvaluate", codeGeneration: { strings: test.directEval === true || test.construct === true, wasm: false },
+    microtaskMode: "afterEvaluate",
+    codeGeneration: {
+      strings: evalDefaultStrings(test.path,test.source,test.defaults) ||
+        test.directEval === true || test.construct === true || test.named?.strings === true,
+      wasm: false,
+    },
   });
   if (test.directEval) assert.equal("arguments" in ctx, false, test.path);
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
-  const check = completionMonitor(ctx, test.path + " (" + mode + ")");
+  const label = test.path + " (" + mode + ")";
+  const check = test.named ? completionMonitor(ctx,label,false,test.named.checks,true,true)
+    : test.defaults ? completionMonitor(ctx,label,false,test.defaults.checks,true,true)
+    : test.yieldMethod ? completionMonitor(ctx,label,false,test.yieldMethod.checks,true,true)
+    : test.yieldTicks ? completionMonitor(ctx,label,false,0,true,true)
+    : test.yieldIdentifier ? completionMonitor(ctx,label,false,test.yieldIdentifier.checks,true,true)
+    : test.yieldFlow ? completionMonitor(ctx,label,false,test.yieldFlow.count,true,true)
+    : test.mask ? completionMonitor(ctx,label,false,test.mask.checks,false,true)
+    : completionMonitor(ctx,label);
+  const verifyDefault = test.defaults ? monitorEvalDefault(ctx,test.path,test.defaults) : null;
+  const verifyMethod = test.yieldMethod ? monitorYieldMethod(ctx,test.path) : null;
+  const verifyTicks = test.yieldTicks ? monitorYieldTicks(ctx,test.path) : null;
+  const verifyId = test.yieldIdentifier ? monitorYieldIdentifier(ctx,test.path,test.yieldIdentifier) : null;
+  const verifyFlow = test.yieldFlow ? monitorYieldFlow(ctx,test.path,test.yieldFlow) : null;
+  const verifyMask = test.mask ? monitorWithMask(ctx,test.path,test.mask) : null;
+  const verifyScope = test.named ? monitorNamedScope(ctx,test.path,test.named) : null;
   const text = (mode === "strict" ? '"use strict";\n' : "") + test.source;
   const body = new Script(text, { filename: test.path });
   const verifyConstruct = test.construct ? monitorConstruct(ctx,test.path,"asyncGeneratorConstruct") : null;
@@ -171,6 +208,13 @@ async function drain(test, mode, init) {
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
   const result = body.runInContext(ctx, { timeout: 1000 });
   await check();
+  verifyDefault?.(result);
+  verifyMethod?.(result);
+  verifyTicks?.(result);
+  verifyId?.(result);
+  verifyFlow?.(result);
+  verifyMask?.(result);
+  verifyScope?.(result);
   verifyConstruct?.(result);
   verifyReentry?.(result);
   verifyFromHelpers?.(result);

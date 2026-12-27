@@ -817,6 +817,10 @@ ES5 の範囲を越える [Number と BigInt の比較](../../../lean/Test262Bin
 
 数百のシフト式を並べた Script の検査では、字句解析後のバイト列と構文解析後のトークン列が、次の区間に渡す入力と一致することを各区間で確認する。次の文の先頭と改行情報を保つため、末尾に `else` があるときに条件文を誤って切り離せない。[結合定理](../../../lean/Test262BinaryFrame.lean)は仮の境界をまたいだ宣言の初期化と実行の履歴を復元する。各区間が同じ初期状態に戻るという仮定をカーネルが検査できる場合に限定し、通常の Script と同じ `BinaryScript.Pass` を得る。
 
+### 同じ長い文字列を比較する場合
+
+JSCert の[厳密等価](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPreliminary.v#L154-L163)は型を比べた後に同じ型同士の比較を呼び、[厳密不等価](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1681-L1685)は結果を反転する。[Lean の証明](../../../lean/Test262LongLiteral.lean)では、二つのリテラルを同じ文字列から復元できることを原文全体の等式で検査する。単一引用符と逆斜線、改行を含まない ASCII 部分は 512 バイトごとに検査し、連結しても字句の値が変わらないことを示す。続く文字と改行の情報は境界を越えて渡す。任意の UTF-16 列を穴に置いても同じ式が構文解析でき、その列を代入後に読み戻すと厳密不等価が偽になることを示す。ハッシュの一致を文字列の等価性の根拠には使わない。
+
 ## 継承と例外の優先順位
 
 [束縛されたコンストラクター](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1105-L1113)の引数列を手がかりに、[暗黙の派生コンストラクター](../../../lean/Test262ClassDefault.lean)では最終的な引数と `newTarget` を追跡する。クラスの既定の引数転送では配列のイテレーターを呼ばない。[継承元](../../../lean/ObjectClassHeritage.lean)が構築できない関数であれば、`prototype` の取得まで進まない。通常の代入なら継承した setter に届く状態でも、[メンバーの定義](../../../lean/ObjectClassDefine.lean)は自身のプロパティを作る。
@@ -844,3 +848,21 @@ ES5 の範囲を越える [Number と BigInt の比較](../../../lean/Test262Bin
 [Number の累乗](https://tc39.es/ecma262/2025/multipage/ecmascript-data-types-and-values.html#sec-numeric-types-number-exponentiate)は、符号付きゼロ、無限大、NaN、負の底と非整数の指数など、仕様が結果を固定する場合を扱う。[判定の同値性](../../../lean/Test262NumberExponent.lean)は、結果が得られない入力が仕様の近似処理に渡る領域と一致することを示す。奇数かどうかは有限値の共通分母を用いて判定し、負の奇数も含む。
 
 [文字列への変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1616-L1625)が正常に終わった後の大文字と小文字の写像には [Unicode 17 の既定の変換](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/)を使う。ギリシャ語のシグマの形を選ぶときは、[変換前の列](../../../lean/ObjectStringCaseContext.lean)を両側にたどる。写像を与える UCD の内容は前提とし、圧縮区間の整合性、UTF-16 の復元、出力長の条件を Lean 側で検査する。
+
+## 数値への変換と基数
+
+[JSCert の ToNumber](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L287-L294) は、オブジェクトを数値ヒントでプリミティブにした後、[文字列の場合](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPreliminary.v#L87-L94)に [JsNumber.from_string](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsNumber.v#L33) を呼ぶ。ここでは [StringNumericLiteral の規則](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-tonumber-applied-to-the-string-type)を [UTF-16 列に対する判定](../../../lean/Test262NumericTextRules.lean)として持ち、[式の評価](../../../lean/Test262BinaryNumericInput.lean)と結び付ける。ソースの `1_000` は区切りを取り除ける。文字列中の U+005F は空白除去、符号、小数点、基数接頭辞、指数部のどれを通っても残る。[変換を拒否する文字の定理](../../../lean/Test262NumericInvalid.lean)により、U+005F や U+180E を含む文字列は数値として解釈できない。1,024 コード単位以内なら、任意の開始ヒープで `Number(s)` と `+s` が NaN になり、`isNaN(s)` は true になる。変換の予算外では判定を保留する。
+
+[JSCert の Number.prototype の証明分岐](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L5483-L5498)で `toString` は成功した実行を持たず、`valueOf` は受け手を調べる。[借用メソッドの検証](../../../lean/Test262BoxedTransfer.lean)では、代入または `Object.defineProperty` で関数の参照を移した後、受け手に必要な内部スロットがなければ、任意の後続処理に対して TypeError を示す。
+
+[基数の検証](https://tc39.es/ecma262/2025/multipage/numbers-and-dates.html#sec-number.prototype.tostring)は値の表記に先立つ。[数値の一桁表記](../../../lean/Test262RadixDigit.lean)では正の整数が基数より小さいときの最小桁数を示す。[二重ループ](../../../lean/Test262RadixAlphabet.lean)の内側の上限は外側の基数に依存する。基数 11 から 36 に対する英字の全 351 組で、文字列との一致はコード単位に足す差が 87 であることと同値になる。
+
+[ES5 の変換順](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L276)に [Symbol.toPrimitive の検索](../../../lean/ObjectExoticPrimitive.lean)を加えた。[例外を投げる引数](../../../lean/Test262RadixPoison.lean)では値がゼロ、NaN、無限大でも同じ順で `valueOf` に到達する。同じオブジェクトを再利用する列では、成功した各例外検査につきヒープに一つ新しい例外オブジェクトが増え、変換の記録に読み出し二回と呼び出し一回が加わる。前の例外や引数は残り、例外のコンストラクターは継承を通じて読める。
+
+## フィールドと公開プロパティの境界
+
+[JSCert のプロパティ定義](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L404-L446)を起点に、[公開フィールド](../../../lean/ObjectClassProxy.lean)では通常オブジェクトと Proxy に対する定義を分ける。トラップの受け取る記述子、対象の変更、戻り値の検査を順に扱い、途中で投げられた場合も先行する変更を保持する。一方、[非拡張オブジェクトへの private フィールド追加](../../../lean/Test262ClassPrivateClosed.lean)は [ES2025 の PrivateFieldAdd](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-privatefieldadd) に従う。固定した二つの原文は後の提案に対応するため、最初の例外検査が失敗する根拠を記録し、進捗の分子から外す。
+
+## ジェネレーターと Promise 反応の順序
+
+[非同期ジェネレーターの検査](../../../lean/Test262AsyncYieldTicksPost.lean)では、比較する配列を任意に変えても比較反応の直前までの履歴が同じであることを示す。通常の終了と明示した `return undefined`、`yield` と `yield*` で読み取る `then` と `return` の順を検査する。Node.js 側は比較の瞬間と完了通知を観測する。ジョブ数は Lean のキューの実行から導く。

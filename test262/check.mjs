@@ -15,6 +15,14 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { evalDefaultProfile, evalDefaultFor, evalDefaultMetadata, evalDefaultStrings,
+  monitorEvalDefault } from "./eval-default.mjs";
+import { yieldMethodFor, yieldMethodMetadata } from "./yield-method.mjs";
+import { yieldTicksFor, yieldTicksMetadata } from "./yield-ticks.mjs";
+import { yieldIdentifierFor, yieldIdentifierMetadata, yieldIdentifierProfile, monitorYieldIdentifier } from "./yield-identifier.mjs";
+import { yieldFlowFor, yieldFlowMetadata, yieldFlowProfile } from "./async-yield-flow.mjs";
+import { withMaskFor, withMaskProfile, withMaskMetadata, monitorWithMask } from "./with-mask.mjs";
+import { namedScopeFor, namedScopeProfile, namedScopeMetadata, namedScopeEval, monitorNamedScope } from "./named-scope.mjs";
 import { asyncSourceTextMetadata, monitorAsyncSourceText } from "./async-source-text.mjs";
 import { asyncNativeErrorMetadata, monitorAsyncNativeError } from "./async-native-error.mjs";
 import { asyncFactoryMetadata, monitorAsyncFactory } from "./async-factory.mjs";
@@ -30,9 +38,11 @@ import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.m
 import { isReuse, reuseProfile, validateReuse } from "./import-reuse.mjs";
 import { activeImport, activeProfile, importRefusal, refusalKind, validateActive } from "./dynamic-script.mjs";
 import { validateOrder } from "./module-order.mjs";
+import { closedMessage } from "./private-closed.mjs";
 import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics, observeDiagnosticSelection } from "./diagnostics.mjs";
 import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { distribute } from "./builds.mjs";
+import { literalReplay } from "./long-literal.mjs";
 import { operatorReplay } from "./operator-groups.mjs";
 import { assignment, buildFor, collect, dependencyReceipts, environment, isolateBatches, plan, validate } from "./parts.mjs";
 import { liveReplay } from "./live-replay.mjs";
@@ -58,6 +68,7 @@ const modules = [
   "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain", "ValueMachine", "ValueModel",
   "Test262DecimalGrid", "Test262DecimalRound", "Test262Decimal", "Test262Lex", "Test262LexFacts",
   "Test262NumericText", "Test262NumericTextRules",
+  "Test262NumericForbidden", "Test262NumericInvalid",
   "Test262Source", "Test262Syntax", "Test262Assert", "Test262Number", "Test262Positive",
   "TestNegativeGrammar", "TestNegativeLex", "TestNegative", "TestNegativeControls", "TestNegativeStrict",
   "TestNegativeTargetsLex", "TestNegativeTargetsGrammar", "TestNegativeTargetsRead",
@@ -1185,9 +1196,10 @@ const modules = [
   "Test262BinaryEquality", "Test262BinaryBits",
   "Test262BinaryBig", "Test262BinaryArithmetic", "Test262BinarySource", "Test262BinaryLex", "Test262BinarySyntax",
   "Test262BinaryMethods", "Test262BinaryOperands", "Test262BinaryExpr", "Test262BinaryCalls",
+  "Test262BinaryNumericInput",
   "Test262BinaryStore", "Test262BinaryLiteral", "Test262BinaryEval", "Test262BinaryStatement",
   "Test262BinaryRead", "Test262BinaryException", "Test262BinaryRun", "Test262Binary",
-  "Test262BinaryBlock", "Test262BinaryFrame", "Test262BinarySequence",
+  "Test262BinaryBlock", "Test262LongLiteral", "Test262BinaryFrame", "Test262BinarySequence",
   "Test262StringReplacerProperty", "Test262StringReplacerPrepare", "Test262StringReplacerBody",
   "Test262StringReplacerRun", "Test262StringReplacerInput", "Test262StringReplacerRead",
   "Test262StringReplacer", "Test262StringReplacerFormat",
@@ -1292,8 +1304,151 @@ const modules = [
   "Test262AsyncNativeModel", "Test262AsyncNative",
   "Test262LiteralEval", "Test262StringCaseEvalRun", "Test262StringCaseEvalRead",
   "Test262StringCaseEval",
+  "Test262StringFallbackOrder", "Test262StringCaseFallbackCall", "Test262StringCaseFallbackRun",
+  "Test262StringCaseFallbackRead", "Test262StringCaseFallback",
+  "Test262ClassPrivateSharedSyntax", "Test262ClassPrivateSharedRead",
+  "Test262ClassPrivateSharedInstall", "Test262ClassPrivateSharedAccess",
+  "Test262ClassPrivateSharedInvoke", "Test262ClassPrivateSharedTitle",
+  "Test262ClassPrivateSharedCheck", "Test262ClassPrivateSharedObserve",
+  "Test262ClassPrivateSharedRun", "Test262ClassPrivateSharedFields", "Test262ClassPrivateShared",
+  "Test262AsyncRenderingMatcher", "Test262AsyncRenderingClassify", "Test262AsyncRendering",
+  "Test262StringIndexRead", "Test262StringCaseProjectionRun", "Test262StringCaseProjectionRead",
+  "Test262StringCaseProjection",
+  "Test262OperatorTable", "Test262OperatorTrial", "Test262OperatorLoop", "Test262OperatorTableRead",
+  "Test262OperatorTables",
+  "Test262ClassFieldValueSyntax", "Test262ClassFieldValueRead", "Test262ClassFieldValueState",
+  "Test262ClassFieldValueCall", "Test262ClassFieldValueInput", "Test262ClassFieldValueInitialize",
+  "Test262ClassFieldValueObserve", "Test262ClassFieldValueMetadata", "Test262ClassFieldValue",
+  "Test262AsyncNamedScopeCell", "Test262AsyncNamedScopeRun", "Test262AsyncNamedScopeTrace",
+  "Test262AsyncNamedScopeFacts", "Test262AsyncNamedScopeRead", "Test262AsyncNamedScope",
+  "ObjectStringAbrupt", "Test262StringCoercionScope", "Test262StringCoercionInput",
+  "Test262StringAbruptCall", "Test262StringAbruptRead", "Test262StringAbrupt",
+  "Test262StringLoanChecks", "Test262StringLoanRead", "Test262StringConcatRun",
+  "Test262StringConcatRead", "Test262StringConcat",
+  "Test262ClassSpecialSyntax", "Test262ClassSpecialInstall", "Test262ClassSpecial",
+  "Test262AsyncWithMaskHeap", "Test262AsyncWithMaskBody", "Test262AsyncWithMaskRun",
+  "Test262AsyncWithMaskFacts", "Test262AsyncWithMaskRead", "Test262AsyncWithMask",
+  "ObjectStringConcatThrow", "Test262StringConcatBox", "Test262StringConcatForward",
+  "Test262StringConcatEffectRead", "Test262StringConcatEffect",
+  "Test262ClassFieldKeysSyntax", "Test262ClassFieldKeysRead", "Test262ClassFieldKeysRealm",
+  "Test262ClassFieldKeysConversion", "Test262ClassFieldKeysHelper", "Test262ClassFieldKeysProbe",
+  "Test262ClassFieldKeysLog", "Test262ClassFieldKeys",
+  "Test262AsyncYieldFlowSyntax", "Test262AsyncYieldFlowSchedule", "Test262AsyncYieldFlowEngine",
+  "Test262AsyncYieldFlowPost", "Test262AsyncYieldFlowClients", "Test262AsyncYieldFlowRead",
+  "Test262AsyncYieldFlow",
+  "Test262RadixDigit", "Test262RadixCall", "Test262RadixRead", "Test262RadixScript",
+  "Test262ClassPrivateClosedSyntax", "Test262ClassPrivateClosedRead",
+  "Test262ClassPrivateClosedSlots", "Test262ClassPrivateClosedReceiver",
+  "Test262ClassPrivateClosedConstruct", "Test262ClassPrivateClosed",
+  "ObjectStringSeries", "ObjectStringSeriesSearch", "ObjectStringSeriesUnits",
+  "Test262StringIndexLoopRealm", "Test262StringIndexLoopStep", "Test262StringIndexLoopRun",
+  "Test262StringIndexLoopTerms", "Test262StringIndexLoopRead", "Test262StringIndexLoop",
+  "Test262RadixAlphabet", "Test262RadixAlphabetRead",
+  "ObjectStringSingleUnit", "Test262StringCharLoopCalls", "Test262StringCharLoopRun",
+  "Test262StringCharLoopRead", "Test262StringCharLoop",
+  "Test262AsyncYieldIdentifierSpread", "Test262AsyncYieldIdentifierMachine",
+  "Test262AsyncYieldIdentifierClients", "Test262AsyncYieldIdentifierQueue",
+  "Test262AsyncYieldIdentifierPost", "Test262AsyncYieldIdentifierHeader",
+  "Test262AsyncYieldIdentifierRead", "Test262AsyncYieldIdentifier",
+  "ObjectClassProxy", "Test262ClassFieldTrapSyntax", "Test262ClassFieldTrapRead",
+  "Test262ClassFieldTrapFreeze", "Test262ClassFieldTrapReflect", "Test262ClassFieldTrapLog",
+  "Test262ClassFieldTrapRoute", "Test262ClassFieldTrapSteps", "Test262ClassFieldTrapBuild",
+  "Test262ClassFieldTrapDerived", "Test262ClassFieldTrapThrow", "Test262ClassFieldTrapObserve",
+  "Test262ClassFieldTrap",
+  "Test262StringBorrowedRun", "Test262StringBorrowedRead", "Test262StringBorrowed",
+  "Test262RadixPoison", "Test262RadixPoisonRun", "Test262RadixPoisonRead",
+  "ObjectStringMember", "Test262StringMember", "Test262StringCaught", "Test262StringOwnMethodRun",
+  "Test262StringOwnMethodRead", "Test262StringOwnMethod",
+  "Test262AsyncYieldTicksGetter", "Test262AsyncYieldTicksSetup", "Test262AsyncYieldTicksQueue",
+  "Test262AsyncYieldTicksBefore", "Test262AsyncYieldTicksAfter", "Test262AsyncYieldTicksPost",
+  "Test262AsyncYieldTicksRead", "Test262AsyncYieldTicks",
+  "ObjectStringFactory", "Test262StringFactoryMethod", "Test262StringFactoryBody",
+  "Test262StringFactoryStart", "Test262StringFactoryRun", "Test262StringFactoryInputs",
+  "Test262StringFactoryRead", "Test262StringFactory",
+  "Test262LiteralEvalInput", "Test262StringEvalArgs", "Test262StringEvalCallRun",
+  "Test262StringEvalCallRead", "Test262StringEvalCall",
+  "Test262ClassDescriptorSyntax", "Test262ClassDescriptorRead", "Test262ClassDescriptorInstall",
+  "Test262ClassDescriptorCall", "Test262ClassDescriptorReference", "Test262ClassDescriptorEvaluate",
+  "Test262ClassDescriptorSnapshot", "Test262ClassDescriptorTest", "Test262ClassDescriptorInspect",
+  "Test262ClassDescriptorSteps", "Test262ClassDescriptor",
+  "Test262AsyncYieldMethodPrefix", "Test262AsyncYieldMethodObject", "Test262AsyncYieldMethodArray",
+  "Test262AsyncYieldMethodTransfer", "Test262AsyncYieldMethodQueue", "Test262AsyncYieldMethodBegin",
+  "Test262AsyncYieldMethodObserve", "Test262AsyncYieldMethodBefore", "Test262AsyncYieldMethodAfter",
+  "Test262AsyncYieldMethodPost", "Test262AsyncYieldMethodRead", "Test262AsyncYieldMethodAdapter",
+  "Test262AsyncYieldMethodClient", "Test262AsyncYieldMethod",
+  "Test262StringPrimitiveCallRun", "Test262StringPrimitiveCallRead", "Test262StringPrimitiveCall",
+  "Test262ClassAccessorKeysSyntax", "Test262ClassAccessorKeysRead", "Test262ClassAccessorKeysStage",
+  "Test262ClassAccessorKeysResume", "Test262ClassAccessorKeysExpression",
+  "Test262ClassAccessorKeysCalls", "Test262ClassAccessorKeysObserve", "Test262ClassAccessorKeysLoop",
+  "Test262ClassAccessorKeysFrame", "Test262ClassAccessorKeys",
+  "ObjectStringSubstr", "ObjectStringSubstrPlan", "Test262StringAnnexSubstrRun",
+  "Test262StringAnnexSubstrRead", "Test262StringAnnexSubstr",
+  "Test262StringAnnexProperties",
+  "Test262StringAnnexConstructor",
+  "Test262AsyncEvalDefaultInner", "Test262AsyncEvalDefaultScope", "Test262AsyncEvalDefaultSlots",
+  "Test262AsyncEvalDefaultInvoke", "Test262AsyncEvalDefaultQueue", "Test262AsyncEvalDefaultPost",
+  "Test262AsyncEvalDefaultRead", "Test262AsyncEvalDefaultClient", "Test262AsyncEvalDefault",
+  "Test262ClassDynamicSyntax", "Test262ClassDynamicRead", "Test262ClassDynamicCompile",
+  "Test262ClassDynamicRealm", "Test262ClassDynamicCreate", "Test262ClassDynamicShape",
+  "Test262ClassDynamicConstruct", "Test262ClassDynamicProbe", "Test262ClassDynamicBody",
+  "Test262ClassDynamicGenerator", "Test262ClassDynamicSteps", "Test262ClassDynamic",
 ];
 const checks = [
+  "Test262ClassDynamicTests",
+  "Test262AsyncEvalDefaultTests",
+  "Test262LongLiteralTests",
+  "Test262StringAnnexConstructorAudit", "Test262StringAnnexConstructorValue",
+  "Test262StringAnnexConstructorErrors", "Test262StringAnnexConstructorBoundary",
+  "Test262StringAnnexPropertiesAudit", "Test262StringAnnexPropertiesValue",
+  "Test262StringAnnexPropertiesErrors", "Test262StringAnnexPropertiesBoundary",
+  "Test262StringAnnexSubstrAudit", "Test262StringAnnexSubstrValue",
+  "Test262StringAnnexSubstrEffects", "Test262StringAnnexSubstrErrors",
+  "Test262StringAnnexSubstrBoundary",
+  "Test262ClassAccessorKeysTests",
+  "Test262StringPrimitiveCallAudit", "Test262StringPrimitiveCallValue",
+  "Test262StringPrimitiveCallErrors", "Test262StringPrimitiveCallBoundary",
+  "Test262AsyncYieldMethodTests",
+  "Test262BinaryNumericInputAudit",
+  "Test262ClassDescriptorTests",
+  "Test262StringEvalCallAudit", "Test262StringEvalCallValue", "Test262StringEvalCallErrors",
+  "Test262StringEvalCallBoundary",
+  "Test262StringFactoryAudit", "Test262StringFactoryValue", "Test262StringFactoryErrors",
+  "Test262StringFactoryBoundary",
+  "Test262AsyncYieldTicksTests",
+  "Test262StringOwnMethodAudit", "Test262StringOwnMethodValue", "Test262StringOwnMethodErrors",
+  "Test262StringOwnMethodBoundary",
+  "Test262RadixPoisonAudit", "Test262RadixPoisonControls", "Test262RadixPoisonBoundary",
+  "Test262StringBorrowedAudit", "Test262StringBorrowedValue", "Test262StringBorrowedErrors",
+  "Test262StringBorrowedBoundary",
+  "Test262ClassFieldTrapTests",
+  "Test262AsyncYieldIdentifierTests",
+  "Test262StringCharLoopAudit", "Test262StringCharLoopValue", "Test262StringCharLoopErrors",
+  "Test262StringCharLoopBoundary",
+  "Test262RadixAlphabetAudit", "Test262RadixAlphabetControls", "Test262RadixAlphabetBoundary",
+  "Test262StringIndexLoopAudit", "Test262StringIndexLoopWindow", "Test262StringIndexLoopErrors",
+  "Test262StringIndexLoopBoundary",
+  "Test262ClassPrivateClosedTests",
+  "Test262RadixAudit", "Test262RadixControls", "Test262RadixBoundary",
+  "Test262AsyncYieldFlowTests",
+  "Test262ClassFieldKeysTests",
+  "Test262StringConcatEffectAudit", "Test262StringConcatEffectRetain",
+  "Test262StringConcatEffectForward", "Test262StringConcatEffectErrors",
+  "Test262StringConcatEffectBoundary",
+  "Test262AsyncWithMaskTests",
+  "Test262ClassSpecialTests",
+  "Test262StringConcatAudit", "Test262StringConcatDirect", "Test262StringConcatLoan",
+  "Test262StringConcatErrors", "Test262StringConcatBoundary",
+  "Test262StringAbruptAudit", "Test262StringAbruptSearch", "Test262StringAbruptRange",
+  "Test262StringAbruptErrors", "Test262StringAbruptBoundary",
+  "Test262AsyncNamedScopeTests",
+  "Test262ClassFieldValueTests",
+  "Test262OperatorTableAudit", "Test262OperatorTableControls", "Test262OperatorTableBoundary",
+  "Test262StringCaseProjectionAudit", "Test262StringCaseProjectionDirect",
+  "Test262StringCaseProjectionErrors", "Test262StringCaseProjectionBoundary",
+  "Test262AsyncRenderingTests",
+  "Test262ClassPrivateSharedTests",
+  "Test262StringCaseFallbackAudit", "Test262StringCaseFallbackValue",
+  "Test262StringCaseFallbackCaught", "Test262StringCaseFallbackBoundary",
   "Test262StringCaseEvalAudit", "Test262StringCaseEvalLiteral", "Test262StringCaseEvalErrors",
   "Test262StringCaseEvalBoundary",
   "Test262AsyncNativeTests",
@@ -1487,7 +1642,7 @@ const checks = [
   "Test262AsyncGeneratorGetterTests",
   "Test262ObjectTagTests",
   "Test262BoxedMethodAssign", "Test262BoxedMethodAudit", "Test262BoxedMethodBoundary",
-  "Test262BoxedMethodDefine", "Test262BoxedMethodDirect",
+  "Test262BoxedMethodDefine", "Test262BoxedMethodDirect", "Test262BoxedMethodNumber",
   "Test262SymbolConversionAudit", "Test262SymbolConversionBoundary", "Test262SymbolConversionErrors",
   "Test262SymbolConversionOrder",
   "Test262SymbolInstanceAudit", "Test262SymbolInstanceBoundary", "Test262SymbolInstanceProbe",
@@ -2279,8 +2434,10 @@ const profiles = {
   asyncForbidden: { phase: "positive", template: "AsyncForbidden" },
   classDefault: { phase: "positive", template: "ClassDefault" },
   stringMatchIterator: { phase: "positive", template: "StringMatchIterator", includes: ["compareArray.js", "compareIterator.js", "regExpUtils.js"] },
+  valueScripts: { phase: "positive", template: "Binary" },
   binary: { phase: "positive", template: "Binary" },
   binaryEffects: { phase: "positive", template: "Binary" },
+  longLiteral: { phase: "positive", template: "LongLiteral" },
   operatorSequence: { phase: "positive", template: "OperatorSequence" },
   operatorGroups: { phase: "positive", template: "OperatorGroups" },
   binarySloppy: { phase: "positive", template: "BinarySloppy" },
@@ -2332,6 +2489,53 @@ const profiles = {
   asyncSourceDynamic: { phase: "positive", template: "AsyncSourceDynamic", includes: ["nativeFunctionMatcher.js"] },
   asyncNativeError: { phase: "positive", template: "AsyncNativeError" },
   stringCaseEval: { phase: "positive", template: "StringCaseEval" },
+  stringCaseFallback: { phase: "positive", template: "StringCaseFallback" },
+  classPrivateShared: { phase: "positive", template: "ClassPrivateShared" },
+  stringCaseProjection: { phase: "positive", template: "StringCaseProjection" },
+  operatorTables: { phase: "positive", template: "OperatorTables" },
+  classFieldValue: { phase: "positive", template: "ClassFieldValue" },
+  asyncNamedScopeSloppy: { phase: "positive", template: "AsyncNamedScopeSloppy", includes: ["asyncHelpers.js"] },
+  asyncNamedScopeStrict: { phase: "positive", template: "AsyncNamedScopeStrict", includes: ["asyncHelpers.js"] },
+  namedScopeSloppy: { phase: "positive", template: "NamedScopeSloppy" },
+  namedScopeStrict: { phase: "positive", template: "NamedScopeStrict" },
+  stringAbrupt: { phase: "positive", template: "StringAbrupt" },
+  stringConcat: { phase: "positive", template: "StringConcat" },
+  classSpecial: { phase: "positive", template: "ClassSpecial" },
+  classSpecialProperties: { phase: "positive", template: "ClassSpecialProperties", includes: ["propertyHelper.js"] },
+  withMaskSloppy: { phase: "positive", template: "WithMaskSloppy" },
+  asyncWithMaskSloppy: { phase: "positive", template: "AsyncWithMaskSloppy" },
+  stringConcatEffect: { phase: "positive", template: "StringConcatEffect" },
+  classFieldKeys: { phase: "positive", template: "ClassFieldKeys", includes: ["propertyHelper.js"] },
+  classFieldKeysLog: { phase: "positive", template: "ClassFieldKeysLog", includes: ["propertyHelper.js", "compareArray.js"] },
+  asyncYieldFlow: { phase: "positive", template: "AsyncYieldFlow" },
+  asyncYieldFlowConstructor: { phase: "positive", template: "AsyncYieldFlowConstructor", includes: ["isConstructor.js"] },
+  numberRadix: { phase: "positive", template: "NumberRadix" },
+  stringIndexLoop: { phase: "positive", template: "StringIndexLoop" },
+  radixAlphabet: { phase: "positive", template: "RadixAlphabet" },
+  stringCharLoop: { phase: "positive", template: "StringCharLoop" },
+  yieldIdentifierSloppy: { phase: "positive", template: "YieldIdentifierSloppy" },
+  asyncYieldIdentifierSloppy: { phase: "positive", template: "AsyncYieldIdentifierSloppy" },
+  classFieldTrap: { phase: "positive", template: "ClassFieldTrap" },
+  classFieldTrapLog: { phase: "positive", template: "ClassFieldTrapLog", includes: ["compareArray.js"] },
+  classFieldTrapStrict: { phase: "positive", template: "ClassFieldTrapStrict" },
+  stringBorrowed: { phase: "positive", template: "StringBorrowed" },
+  radixPoison: { phase: "positive", template: "RadixPoison" },
+  stringOwnMethod: { phase: "positive", template: "StringOwnMethod" },
+  asyncYieldTicks: { phase: "positive", template: "AsyncYieldTicks", includes: ["compareArray.js"] },
+  stringFactory: { phase: "positive", template: "StringFactory" },
+  stringEvalCall: { phase: "positive", template: "StringEvalCall" },
+  classDescriptor: { phase: "positive", template: "ClassDescriptor" },
+  classDescriptorProperties: { phase: "positive", template: "ClassDescriptorProperties", includes: ["propertyHelper.js"] },
+  asyncYieldMethod: { phase: "positive", template: "AsyncYieldMethod" },
+  stringPrimitiveCall: { phase: "positive", template: "StringPrimitiveCall" },
+  classAccessorKeys: { phase: "positive", template: "ClassAccessorKeys" },
+  stringAnnexSubstr: { phase: "positive", template: "StringAnnexSubstr" },
+  stringAnnexProperties: { phase: "positive", template: "StringAnnexProperties", includes: ["propertyHelper.js"] },
+  stringAnnexConstructor: { phase: "positive", template: "StringAnnexConstructor", includes: ["isConstructor.js"] },
+  evalDefaultSloppy: { phase: "positive", template: "EvalDefaultSloppy" },
+  asyncEvalDefaultSloppy: { phase: "positive", template: "AsyncEvalDefaultSloppy" },
+  classDynamic: { phase: "positive", template: "ClassDynamic" },
+  classDynamicProperties: { phase: "positive", template: "ClassDynamicProperties", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2415,6 +2619,13 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (evalDefaultProfile(profile)) return evalDefaultMetadata(row,profile);
+  if (profile === "asyncYieldMethod") return yieldMethodMetadata(row);
+  if (profile === "asyncYieldTicks") return yieldTicksMetadata(row);
+  if (yieldIdentifierProfile(profile)) return yieldIdentifierMetadata(row,profile);
+  if (yieldFlowProfile(profile)) return yieldFlowMetadata(row,profile);
+  if (withMaskProfile(profile)) return withMaskMetadata(row,profile);
+  if (namedScopeProfile(profile)) return namedScopeMetadata(row,profile);
   if (evalProfile(profile)) return evalMetadata(row, profile);
   if (profile === "asyncGeneratorConstruct" || profile === "generatorConstructRealm" || profile === "generatorConstructRealms")
     return constructMetadata(row,profile);
@@ -2487,12 +2698,16 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
-      "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+      "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
-  if (profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (["classFieldTrap","classFieldTrapLog","classFieldTrapStrict"].includes(profile)) {
+    assert.deepEqual(row.flags,profile === "classFieldTrapStrict" ? ["onlyStrict"] : [],row.path);
+    assert.ok(!row.features.includes("cross-realm"),row.path);
+  }
+  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classDescriptor" || profile === "classDescriptorProperties" || profile === "classAccessorKeys" || profile === "classDynamic" || profile === "classDynamicProperties" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -2823,12 +3038,15 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       const template = src("test262/" + name + ".lean");
       const saveSlice = (path,slice) => writeFileSync(join(dir,path),slice);
       const code = profile === "unicodeDeclarations" ? unicodeReplay(template, id, row, body, saveSlice)
+        : profile === "longLiteral" ? literalReplay(template,id,body,saveSlice)
         : profile === "operatorGroups" || profile === "operatorSequence"
           ? operatorReplay(template,id,body,saveSlice,profile === "operatorSequence")
         : profile === "propertyEscapes" ? propertyReplay(template, id, row, body, saveSlice)
         : row.path === uninitializedDelete ? deleteReplay(template,row)
         : change ? environmentReplay(template,row,profile) : template;
       statements.push(code.replaceAll("Case0", id)
+        .replaceAll("OBSERVED_MESSAGE", JSON.stringify(closedMessage))
+        .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
         .replaceAll("REQUIRED", patternModes(row))
         .replaceAll("VIEW_HELPER", profile === "dataViewHelpersDetach" ? ".detach"
@@ -2938,12 +3156,18 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedArrayDeleteDetach";
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
+  const defaults = evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null;
+  const identifier = yieldIdentifierProfile(profile) ? yieldIdentifierMetadata(row,profile) : null;
+  const mask = withMaskProfile(profile) ? withMaskMetadata(row,profile) : null;
+  const scope = namedScopeProfile(profile) ? namedScopeMetadata(row,profile) : null;
   const syncAdapter = profile === "syncAdapterPromise";
   const generatorSync = profile === "generatorSyncPromise";
   if (needsDetach || visits || syncAdapter || generatorSync) route(row, profile);
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
-    const ctx = scriptContext(syncAdapter || generatorSync ? { microtaskMode: "afterEvaluate" }
+    const ctx = scriptContext(defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
+      : scope ? { codeGeneration: { strings: scope.strings, wasm: false } }
+      : syncAdapter || generatorSync ? { microtaskMode: "afterEvaluate" }
       : sourceText ? { codeGeneration: { strings: profile === "asyncSourceDynamic", wasm: false } } : undefined);
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
     const arrays = visits?.(ctx);
@@ -2975,15 +3199,23 @@ export function observe({ row, source, profile }, harness) {
         const inspect = profile === "unicodeDeclarations"
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
+        const verifyDefault = defaults ? monitorEvalDefault(ctx,row.path,defaults) : null;
         const verifyConstruct = profile === "generatorConstructRealm" || profile === "generatorConstructRealms"
           ? monitorConstruct(ctx,row.path,profile) : null;
         const verifyReentry = generatorSync ? monitorReentry(ctx,row.path,false) : null;
         const verifyPromise = syncAdapter ? monitorFromSync(ctx,row.path,false) : null;
+        const verifyId = identifier ? monitorYieldIdentifier(ctx,row.path,identifier) : null;
+        const verifyMask = mask ? monitorWithMask(ctx,row.path,mask) : null;
+        const verifyScope = scope ? monitorNamedScope(ctx,row.path,scope) : null;
         const verifySource = sourceText ? monitorAsyncSourceText(ctx,row,profile) : null;
         const verifyNativeError = profile === "asyncNativeError" ? monitorAsyncNativeError(ctx,row) : null;
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        verifyDefault?.(result);
+        verifyId?.(result);
+        verifyMask?.(result);
+        verifyScope?.(result);
         verifySource?.(result);
         verifyNativeError?.(result);
         verifyFactory?.(result);
@@ -3464,6 +3696,31 @@ export function suggest(inventory) {
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === uninitializedDelete || isPropertyScript(row.path)) continue;
+    const trap = row.phase === "positive" && row.path.startsWith("test/language/statements/class/elements/") &&
+        row.features.includes("class-fields-public") && !row.features.includes("cross-realm") &&
+        [["",""],["","compareArray.js"],["onlyStrict",""]].some(([f,h]) =>
+          row.flags.join() === f && row.includes.join() === h)
+      ? row.flags.length ? "classFieldTrapStrict/" : row.includes.length ? "classFieldTrapLog/" : "classFieldTrap/"
+      : "";
+    if (row.phase === "positive" && row.flags.join() === "generated" &&
+        row.includes.join() === "propertyHelper.js,compareArray.js" &&
+        /^test\/language\/(?:expressions|statements)\/class\//.test(row.path)) {
+      candidates.push(JSON.stringify([row.path,"classFieldKeysLog",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.phase === "positive" && !row.flags.length && !row.includes.length &&
+        row.path.startsWith("test/built-ins/Number/prototype/toString/")) {
+      candidates.push(JSON.stringify([row.path,"numberRadix",...split(inventory.read(row))]));
+      continue;
+    }
+    const scope = namedScopeFor(row.path) ?? withMaskFor(row.path)
+      ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
+      ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path);
+    if (scope) {
+      route(row,scope);
+      candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));
+      continue;
+    }
     if (classSetCase(row.path)) {
       validateClassSets(row);
       candidates.push(JSON.stringify([row.path,"classSets",...split(inventory.read(row))]));
@@ -3660,6 +3917,8 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/Math/pow/"))
+      specialized = "binary/";
     if (!row.flags.length && row.path.startsWith("test/built-ins/Function/prototype/toString/")) {
       if (kind === "asyncSourceText") specialized = "asyncSourceText/";
       if (kind === "positive") specialized = "asyncNativeError/";
@@ -3826,10 +4085,13 @@ export function suggest(inventory) {
       if (kind === "positive") specialized = "methodTraits/" + specialized;
       if (kind === "properties") specialized = "methodReadonly/" + specialized;
     }
+    const values = kind === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
+      !specialized && /^(?:test\/language\/(?:types|literals|expressions)|test\/built-ins\/(?:Boolean|String|Number|Math|BigInt|Infinity|NaN|isNaN|isFinite|undefined))\//.test(row.path);
     const offer = primary => {
       const candidate = intrinsicType ? "intrinsicType/" + extra + primary
         : intrinsicVerify ? "intrinsicVerify/" + primary : extra + primary;
-      candidates.push(JSON.stringify([row.path, specialized + surface + candidate, header, body]));
+      const prefix = trap || (values ? "valueScripts/" : "");
+      candidates.push(JSON.stringify([row.path, prefix + specialized + surface + candidate, header, body]));
     };
     let generatorMeta;
     if (kind === "positive" && row.path.startsWith("test/built-ins/Proxy/") &&
@@ -3986,7 +4248,7 @@ export function suggest(inventory) {
       if (/\bclass\b/.test(body)) {
         kind = row.features.includes("cross-realm") ? "classFactoryRealm" : "classes/" + patternModes(row);
       } else if (/\bvar\b/.test(body) && body.includes("{")) kind = "classComputed";
-      else if (!specialized && !descriptors && !generators && !generatorMeta && !intrinsicType && !enumeration) continue;
+      else if (!values && !trap && !specialized && !descriptors && !generators && !generatorMeta && !intrinsicType && !enumeration) continue;
     }
     if (kind === "classComputed" && arrayInitializer(body) && !descriptors && !intrinsicType && !enumeration) continue;
     if (descriptors && ["positive","properties","classComputed","arrayScript","spread"].includes(kind)) {

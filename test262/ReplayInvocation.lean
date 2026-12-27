@@ -1,4 +1,11 @@
 import ReplayBasis
+import Test262AsyncEvalDefault
+import Test262AsyncYieldMethod
+import Test262AsyncYieldTicks
+import Test262AsyncYieldIdentifier
+import Test262AsyncYieldFlow
+import Test262AsyncWithMask
+import Test262AsyncNamedScope
 import Test262AsyncGeneratorBrand
 import Test262AsyncGeneratorGetter
 import Test262AsyncGeneratorRequests
@@ -67,3 +74,51 @@ elab "asyncGeneratorBrandSnapshot%" filename:str : term => do
   let .ok ts := AsyncGeneratorBrand.lexAll body | throwError "unsupported token"
   let some p := AsyncGeneratorBrand.parse ts | throwError "unsupported async generator client"
   return Lean.toExpr (ts, p)
+
+elab "asyncNamedScopeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncNamedScope.lexAll body | throwError "unsupported asyncNamedScope token"
+  let some p := AsyncNamedScope.parse ts | throwError "unsupported asyncNamedScope script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncWithMaskSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncWithMask.lexAll body | throwError "unsupported asyncWithMask token"
+  let some p := AsyncWithMask.parse ts | throwError "unsupported asyncWithMask script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncYieldFlowSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncYieldFlow.lexAll body | throwError "unsupported asyncYieldFlow token"
+  let some p := AsyncYieldFlow.parse ts | throwError "unsupported asyncYieldFlow script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncYieldIdentifierSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncYieldIdentifier.lexAll body | throwError "unsupported asyncYieldIdentifier token"
+  let some p := AsyncYieldIdentifier.parse ts | throwError "unsupported asyncYieldIdentifier script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncYieldTicksSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncYieldTicks.lexAll body | throwError "unsupported asyncYieldTicks token"
+  let some p := AsyncYieldTicks.parse ts | throwError "unsupported asyncYieldTicks script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncYieldMethodSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncYieldMethod.lexAll body | throwError "unsupported asyncYieldMethod token"
+  let some p := AsyncYieldMethod.parse ts | throwError "unsupported asyncYieldMethod script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncEvalDefaultThrow%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncEvalDefault.lexAll body | throwError "unsupported asyncEvalDefault token"
+  let some p := AsyncEvalDefault.parse false ts | throwError "unsupported asyncEvalDefault script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncEvalDefaultReject%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncEvalDefault.lexAll body | throwError "unsupported asyncEvalDefault token"
+  let some p := AsyncEvalDefault.parse true ts | throwError "unsupported asyncEvalDefault script"
+  return Lean.toExpr (ts,p)

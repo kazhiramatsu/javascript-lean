@@ -30,6 +30,66 @@
     "sha256": "551d072893e24fb1f02b47e8d7bbdae384a23eda7e04898cd67e1bce0f0ad7d4"
   },
   {
+    "path": "test/built-ins/Function/prototype/toString/bound-function.js",
+    "profile": "asyncRendering",
+    "sha256": "b5ec76054aacafc24f8d86fa5f10565be3938d94a3903b0b2603791a9b04fd14"
+  },
+  {
+    "path": "test/built-ins/Function/prototype/toString/proxy-arrow-function.js",
+    "profile": "asyncRendering",
+    "sha256": "edf647e1538d6ccc6291b4f69954d0b21b1a0e13466746336387f8674c3b9a3b"
+  },
+  {
+    "path": "test/built-ins/Function/prototype/toString/proxy-async-function.js",
+    "profile": "asyncRendering",
+    "sha256": "a2b38b0548459d344b2f3688b5190044ef844c71da91d8b5ba8f392065f6da32"
+  },
+  {
+    "path": "test/built-ins/Function/prototype/toString/proxy-async-generator-function.js",
+    "profile": "asyncRendering",
+    "sha256": "cc04cff8cad42d8564858c1b304c5ced9e212676e3a1f9a7c29c36b92b2a8805"
+  },
+  {
+    "path": "test/built-ins/Function/prototype/toString/proxy-async-generator-method-definition.js",
+    "profile": "asyncRendering",
+    "sha256": "9d1d131cf9330b94566184a5f3276c633cc36ba90c5cbef88ba61998ee21d0d5"
+  },
+  {
+    "path": "test/built-ins/Function/prototype/toString/proxy-async-method-definition.js",
+    "profile": "asyncRendering",
+    "sha256": "6b853a0e11d69b2f54b6cba7868bb224ba0e35a9ce026f84435c632440344c5b"
+  },
+  {
+    "path": "test/built-ins/Function/prototype/toString/proxy-bound-function.js",
+    "profile": "asyncRendering",
+    "sha256": "362bfcb98de66a6be13f7198afcb1bae9433dbfaa478bede7e0d90fe2d7eaa74"
+  },
+  {
+    "path": "test/built-ins/Function/prototype/toString/proxy-class.js",
+    "profile": "asyncRendering",
+    "sha256": "85f6829f92b0a37cca0e01024047e1c1ac3a5b04e543260178fdab28039efe9b"
+  },
+  {
+    "path": "test/built-ins/Function/prototype/toString/proxy-function-expression.js",
+    "profile": "asyncRendering",
+    "sha256": "9070c6be3d3d25a1e6e37e4d10bd83edf374ed9681529ab28f4139847c56ced9"
+  },
+  {
+    "path": "test/built-ins/Function/prototype/toString/proxy-generator-function.js",
+    "profile": "asyncRendering",
+    "sha256": "2c33314f9c4f567d49d1f66183531a9cb6696cab1583eb091795db34598c2142"
+  },
+  {
+    "path": "test/built-ins/Function/prototype/toString/proxy-method-definition.js",
+    "profile": "asyncRendering",
+    "sha256": "16ee1af4fea6da30f21c07ad10ac9f59b685401170f3e69047070ef885a0cfc8"
+  },
+  {
+    "path": "test/built-ins/Function/prototype/toString/symbol-named-builtins.js",
+    "profile": "asyncRendering",
+    "sha256": "830da0b8e0f7c57912295b05d49cc57fd17a417850752131be8e157df7edf610"
+  },
+  {
     "path": "test/built-ins/Promise/all/capability-resolve-throws-no-close.js",
     "profile": "promiseFlowRejected",
     "sha256": "eac369f30599620b7372127f745c8eb183efa84d51cdf4297e779225ae2b1601"
@@ -408,5 +468,15 @@
     "path": "test/language/module-code/top-level-await/rejection-order.js",
     "profile": "moduleOrderEdition",
     "sha256": "a9d6eec9f4cae9d833c95f230c86a89ae1c3d2393b190d40e14909ad2d91b5a3"
+  },
+  {
+    "path": "test/language/statements/class/elements/private-class-field-on-nonextensible-objects.js",
+    "profile": "classPrivateClosedStrict",
+    "sha256": "c0bc302c4567735414ab7b0a2aa5dfc119fd60162dcf751a56b9ef5ab4e97071"
+  },
+  {
+    "path": "test/language/statements/class/subclass/private-class-field-on-nonextensible-return-override.js",
+    "profile": "classPrivateClosedStrict",
+    "sha256": "d4b35df3aefd6ac46617714d48ec063b0002676783f8a697a8f202c785676b84"
   }
 ]

@@ -350,7 +350,7 @@ export function differences(summary, rows) {
   }
   if (summary.findings?.files) {
     const findings = rows.filter(r => r.status === "pending" &&
-      ["Edition difference", "Unhandled rejection", "Host assumption"].includes(r.reason));
+      ["Edition difference", "Unhandled rejection", "Host assumption", "Proposal difference", "Implementation-defined rendering"].includes(r.reason));
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
     lines.push("", "## Separate diagnostics", "",
@@ -363,6 +363,8 @@ export function differences(summary, rows) {
         : r.path.endsWith("-empty-str-is-valid-assign-expr.js") ? "One unhandled import rejection for an empty specifier"
         : r.path === coveredPath ? "Three unhandled import rejections after parenthesized new operands"
         : r.path === unaryPath ? "Eight unhandled import rejections from unary expressions"
+        : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
+        : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.reason === "Unhandled rejection" ? "One unhandled rejection remains"
         : r.path.endsWith("/rejection-order.js") ? "Parent before leaf in the Module goal (ES2025)"

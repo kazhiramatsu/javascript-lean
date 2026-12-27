@@ -55,7 +55,11 @@ export function compareAssignments(harness) {
     ["Test262BinaryBigControls", 12],
     ["Test262BinaryComparisonControls", 11],
     ["Test262BinaryEffectsControls", 11],
-    ["Test262BinaryExponentControls", 14],
+    ["Test262BoxedMethodAssign", 6], ["Test262BoxedMethodDefine", 4],
+    ["Test262BoxedMethodDirect", 10], ["Test262BoxedMethodNumber", 8],
+    ["Test262RadixPoisonControls", 6],
+    ["Test262RadixControls", 14], ["Test262RadixAlphabetControls", 5],
+    ["Test262BinaryExponentControls", 14], ["Test262OperatorTableControls", 16],
     ["Test262BinarySpellingControls", 10],
     ["Test262BinaryTraceControls", 8],
     ["Test262BinaryConstructorsControls", 8],
@@ -74,6 +78,19 @@ export function compareAssignments(harness) {
     ["Test262StringCaseLegacyDirect", 6], ["Test262StringCaseLegacyLoan", 8],
     ["Test262StringNormalizeForms", 8], ["Test262StringNormalizeCoercion", 6],
     ["Test262StringCaseChecksUnits", 7], ["Test262StringCaseChecksCaught", 6],
+    ["Test262StringCaseFallbackValue", 6], ["Test262StringCaseFallbackCaught", 4],
+    ["Test262StringCaseProjectionDirect", 6], ["Test262StringCaseProjectionErrors", 4],
+    ["Test262StringAbruptSearch", 6], ["Test262StringAbruptRange", 4], ["Test262StringAbruptErrors", 4],
+    ["Test262StringConcatDirect", 6], ["Test262StringConcatLoan", 6], ["Test262StringConcatErrors", 4],
+    ["Test262StringConcatEffectRetain", 4], ["Test262StringConcatEffectForward", 4], ["Test262StringConcatEffectErrors", 4],
+    ["Test262StringIndexLoopWindow", 6], ["Test262StringIndexLoopErrors", 3],
+    ["Test262StringCharLoopValue", 7], ["Test262StringCharLoopErrors", 4],
+    ["Test262StringBorrowedValue", 7], ["Test262StringBorrowedErrors", 5],
+    ["Test262StringOwnMethodValue", 6], ["Test262StringOwnMethodErrors", 4],
+    ["Test262StringFactoryValue", 9], ["Test262StringFactoryErrors", 5],
+    ["Test262StringEvalCallValue", 7], ["Test262StringEvalCallErrors", 4],
+    ["Test262StringPrimitiveCallValue", 9], ["Test262StringPrimitiveCallErrors", 5],
+    ["Test262StringAnnexSubstrValue", 9], ["Test262StringAnnexSubstrErrors", 5],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -106,7 +123,7 @@ export function compareAssignments(harness) {
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
-        : file.startsWith("Test262StringCaseEval") ? "eval"
+        : /^(Test262StringCaseEval|Test262StringEvalCall)/.test(file) ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : file.startsWith("Test262StringMatchIterator") ? "iterator"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);
