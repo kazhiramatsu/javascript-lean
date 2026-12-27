@@ -1,0 +1,49 @@
+// Run a small set of fixed feature probes in disposable processes. These
+// describe the development environment only. They cannot produce a receipt.
+import { spawnSync } from "node:child_process";
+
+const source = `
+  const { Script, SourceTextModule, constants, createContext } = require("node:vm");
+  const context = createContext(constants.DONT_CONTEXTIFY);
+  function parses(source) {
+    try { new SourceTextModule(source, { context }); return true; }
+    catch (error) {
+      if (error.name !== "SyntaxError") throw error;
+      return false;
+    }
+  }
+  const temporal = new Script('typeof Temporal !== "object" ? null : Object.getOwnPropertyNames(Temporal)').runInContext(context);
+  function fresh(external) {
+    const values = new Set();
+    for (let i=0; i<2; i++) {
+      const ctx = createContext(constants.DONT_CONTEXTIFY);
+      if (external) void ctx.Temporal;
+      const refs = new Script("[Temporal, Temporal.Duration, Temporal.Duration.compare]").runInContext(ctx);
+      for (const ref of refs) values.add(ref);
+    }
+    return values.size === 6;
+  }
+  const temporalIsolation = temporal && { hostFirst:fresh(true), scriptFirst:fresh(false) };
+  console.log(JSON.stringify({
+    temporalIsolation, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    deferred: parses('import defer * as ns from "./dep.js";'),
+    source: parses('import source value from "./dep.js";')
+  }));
+`;
+
+function probe(flags, executable = process.execPath) {
+  const child = spawnSync(executable, [...flags, "--experimental-vm-modules", "-e", source],
+    { encoding: "utf8", timeout: 10_000 });
+  if (child.error) throw child.error;
+  if (child.status !== 0) return { flags, error: child.stderr.trim().slice(0,256), signal: child.signal };
+  return { flags, ...JSON.parse(child.stdout) };
+}
+
+export function capabilities() {
+  const standard = probe([]);
+  if (standard.module !== true) throw new Error("Missing SourceTextModule in the standard environment");
+  const alternatives = [];
+  if (process.env.TEST262_TEMPORAL_NODE) alternatives.push(probe([],process.env.TEST262_TEMPORAL_NODE));
+  return { schema: "js-lean.capabilities/1", node: process.versions.node, v8: process.versions.v8,
+    standard, alternatives };
+}

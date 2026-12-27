@@ -1,6 +1,7 @@
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { temporalMetadata, observeTemporal } from "./temporal.mjs";
 import { cyclePath, cycleProfile, cycleTargets } from "./import-cycle.mjs";
 import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
 import { coverage, history, queue } from "./coverage.mjs";
@@ -85,6 +86,29 @@ function file(body = "assert(true);", yaml = "") {
 const { row, source } = file();
 const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
+test("Temporal requires its own Script lane and the pinned helper in both modes", () => {
+  for (const [profile,helper] of [["temporalProperty","propertyHelper.js"],["temporalConstructor","isConstructor.js"]]) {
+    const testFile = file("assert(true);", "features: [Temporal]\rincludes: ["+helper+"]");
+    const row = { ...testFile.row, path:"test/built-ins/Temporal/Instant/sample.js" };
+    const item = { row, source:testFile.source, profile };
+    route(row,profile);
+    const inventory = { files:new Map([[row.path,row]]), helpers:3, fixtures:0 };
+    const evidence = { path:row.path, sha256:row.sha256, modes:row.modes, profile };
+    assert.deepEqual(coverage(inventory,[evidence]).summary.temporal,
+      { node:"v26.15.1", files:1, observations:2 });
+    assert.throws(() => coverage(inventory,[{ ...evidence,profile:"properties" }]));
+    assert.throws(() => route(testFile.row,profile));
+    assert.throws(() => route(row,profile === "temporalConstructor" ? "constructors" : "properties"));
+    assert.throws(() => observe(item,new Map()),/native runtime/);
+    for (const change of [{phase:"runtime"},{type:"TypeError"},{flags:["module"]},{modes:["sloppy"]},
+        {features:[]},{features:["Temporal","cross-realm"]},{includes:[]},{harness:[]}]) {
+      assert.throws(() => temporalMetadata({ ...row, ...change },profile));
+      assert.throws(() => route({ ...row, ...change },profile));
+    }
+  }
+  assert.equal(observeTemporal([],new Map()),null);
+});
+
 test("async totals follow each proved execution's flags, including Modules", () => {
   const files = new Map(), proofs = [];
   for (const [profile,flags] of [["asyncSourceText",[]], ["plain",["async"]],
@@ -144,15 +168,16 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 96, variants: 185 });
+  assert.deepEqual(summary.findings, { files: 97, variants: 187 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 12);
   assert.equal(summary.pending["Host assumption"], 1);
   assert.equal(summary.pending["Edition difference"], 32);
-  assert.equal(summary.pending["Unhandled rejection"], 49);
+  assert.equal(summary.pending["Unhandled rejection"], 50);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.match(notes, /Missing Promise executor leaves a TypeError rejection/);
   assert.equal(notes.match(/another permitted NativeFunction spelling/g).length, 12);
   assert.equal(notes.match(/Private field installed on a nonextensible receiver/g).length, 2);
   const closed = reports.find(f => f.profile === "classPrivateClosedStrict");

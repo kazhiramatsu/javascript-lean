@@ -87,6 +87,14 @@ function sourceFor(name) {
 async function screen(input, path, jobs) {
   if (input.startsWith("probe/")) {
     const names = probeNames(input);
+    if (names[0] === "Capabilities") {
+      assert.equal(names.length, 1);
+      const { capabilities } = await import("./capabilities.mjs");
+      const report = capabilities();
+      console.log(JSON.stringify(report));
+      writeFileSync(path, JSON.stringify(report, null, 2) + "\n");
+      return;
+    }
     if (names.includes("propertyEscapes") || names.includes("ReplayEscapes")) {
       const { checkCatalogue } = await import("./property-cross-check.mjs");
       checkCatalogue();

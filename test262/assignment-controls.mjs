@@ -10,6 +10,10 @@ export function compareAssignments(harness) {
   const cases = [...text.matchAll(/theorem (\w+) : checked (true|false) r#"((?:(?!"#)[\s\S])*)"# = (true|false) := by kernel_rfl/g)];
   assert.equal(cases.length, 20);
   const getterOrder = [];
+  const substr = readFileSync(new URL("../tests/Test262StringSubstrReferenceValue.lean",import.meta.url),"utf8");
+  const staged = [...substr.matchAll(/namespace (value_\w+)\s*def header[^\n]*\ndef body := r#"((?:(?!"#)[\s\S])*)"#/g)];
+  assert.equal(staged.length,2,"substr reference controls");
+  for (const [,id,source] of staged) cases.push([null,id,"false",source,"true"]);
   const speciesProbes = [
     "PropertyFilter", "PropertyFlat", "PropertyFlatMap", "PropertyMap",
     "EditPropertySlice", "EditPropertySplice", "EditPropertyConcat", "EditPropertySpread",
@@ -91,6 +95,11 @@ export function compareAssignments(harness) {
     ["Test262StringEvalCallValue", 7], ["Test262StringEvalCallErrors", 4],
     ["Test262StringPrimitiveCallValue", 9], ["Test262StringPrimitiveCallErrors", 5],
     ["Test262StringAnnexSubstrValue", 9], ["Test262StringAnnexSubstrErrors", 5],
+    ["Test262StringExoticControls", 13], ["Test262StringExoticHelper", 4],
+    ["Test262StringRoundMVValue", 6], ["Test262StringRoundMVErrors", 4],
+    ["Test262StringVisitValue", 6], ["Test262StringVisitThrown", 4], ["Test262StringVisitErrors", 4],
+    ["Test262StringPrimitiveGuardValue", 4], ["Test262StringPrimitiveGuardErrors", 2],
+    ["Test262StringCreationBox", 7], ["Test262StringCreationCall", 10],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -122,8 +131,10 @@ export function compareAssignments(harness) {
       const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
-      const helpers = /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
+      const helpers = file === "Test262StringExoticHelper" ? "properties"
+        : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
         : /^(Test262StringCaseEval|Test262StringEvalCall)/.test(file) ? "eval"
+        : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : file.startsWith("Test262StringMatchIterator") ? "iterator"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);

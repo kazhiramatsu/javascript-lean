@@ -36,8 +36,12 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 31460 and .summary.totals.provedVariants >= 60811
+  and .summary.totals.proved >= 32444 and .summary.totals.provedVariants >= 62775
   and .summary.totals.proved == (.proofs | length)
+  and .temporal.node == "v26.15.1"
+  and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/"))] | length)
+  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalGetter.files)
+  and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
   and ([.proofs[].path] | unique | length) == (.proofs | length)
@@ -357,6 +361,34 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncEvalDefaultSloppy.files >= 5 and .profiles.asyncEvalDefaultSloppy.variants == .profiles.asyncEvalDefaultSloppy.files
   and .profiles.classDynamic.files >= 3 and .profiles.classDynamic.variants == 2 * .profiles.classDynamic.files
   and .profiles.classDynamicProperties.files >= 5 and .profiles.classDynamicProperties.variants == 2 * .profiles.classDynamicProperties.files
+  and .profiles.classArray.files >= 2 and .profiles.classArray.variants == 2 * .profiles.classArray.files
+  and .profiles.classArrayCompare.files >= 2 and .profiles.classArrayCompare.variants == 2 * .profiles.classArrayCompare.files
+  and .profiles.stringSubstrReference.files >= 1 and .profiles.stringSubstrReference.variants == 2 * .profiles.stringSubstrReference.files
+  and .profiles.activationImmediate.files >= 2 and .profiles.activationImmediate.variants == 2 * .profiles.activationImmediate.files
+  and .profiles.asyncActivation.files >= 3 and .profiles.asyncActivation.variants == 2 * .profiles.asyncActivation.files
+  and .profiles.asyncActivationSloppy.files >= 1 and .profiles.asyncActivationSloppy.variants == .profiles.asyncActivationSloppy.files
+  and .profiles.asyncActivationHelper.files >= 1 and .profiles.asyncActivationHelper.variants == .profiles.asyncActivationHelper.files
+  and .profiles.classBoxed.files >= 4 and .profiles.classBoxed.variants == 2 * .profiles.classBoxed.files
+  and .profiles.classBoxedProperties.files >= 1 and .profiles.classBoxedProperties.variants == 2 * .profiles.classBoxedProperties.files
+  and .profiles.stringExotic.files >= 12 and .profiles.stringExotic.variants == 2 * .profiles.stringExotic.files
+  and .profiles.stringExoticProperties.files >= 1 and .profiles.stringExoticProperties.variants == 2 * .profiles.stringExoticProperties.files
+  and .profiles.stringExoticPower.files >= 2 and .profiles.stringExoticPower.variants == 2 * .profiles.stringExoticPower.files
+  and .profiles.generatorInit.files >= 4 and .profiles.generatorInit.variants == 2 * .profiles.generatorInit.files
+  and .profiles.generatorFallback.files >= 1 and .profiles.generatorFallback.variants == 2 * .profiles.generatorFallback.files
+  and .profiles.generatorRealm.files >= 1 and .profiles.generatorRealm.variants == 2 * .profiles.generatorRealm.files
+  and .profiles.stringRoundMV.files >= 4 and .profiles.stringRoundMV.variants == 2 * .profiles.stringRoundMV.files
+  and .profiles.stringVisit.files >= 4 and .profiles.stringVisit.variants == 2 * .profiles.stringVisit.files
+  and .profiles.completionDeclarations.files >= 8 and .profiles.completionDeclarations.variants == 2 * .profiles.completionDeclarations.files
+  and .profiles.stringPrimitiveGuard.files >= 2 and .profiles.stringPrimitiveGuard.variants == 2 * .profiles.stringPrimitiveGuard.files
+  and .profiles.numberFormat.files >= 37 and .profiles.numberFormat.variants == 2 * .profiles.numberFormat.files
+  and .profiles.temporalProperty.files >= 397 and .profiles.temporalProperty.variants == 2 * .profiles.temporalProperty.files
+  and .profiles.temporalConstructor.files >= 123 and .profiles.temporalConstructor.variants == 2 * .profiles.temporalConstructor.files
+  and .profiles.completionFlow.files >= 65 and .profiles.completionFlow.variants == 2 * .profiles.completionFlow.files
+  and .profiles.completionFlowSloppy.files >= 2 and .profiles.completionFlowSloppy.variants == .profiles.completionFlowSloppy.files
+  and .profiles.keyedBrand.files >= 187 and .profiles.keyedBrand.variants == 2 * .profiles.keyedBrand.files
+  and .profiles.stringCreation.files >= 17 and .profiles.stringCreation.variants == 2 * .profiles.stringCreation.files
+  and .profiles.temporalGetter.files >= 99 and .profiles.temporalGetter.variants == 2 * .profiles.temporalGetter.files
+  and .profiles.completionUsingDraft.files >= 1 and .profiles.completionUsingDraft.variants == 2 * .profiles.completionUsingDraft.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -640,7 +672,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Host assumption"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncDynamicClock")] | length) == 1
-  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 49
+  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 50
+  and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicCoveredRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "stringEdition")] | length) == 12
@@ -682,7 +715,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5574 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5706 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

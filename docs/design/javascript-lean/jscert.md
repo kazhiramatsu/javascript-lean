@@ -866,3 +866,13 @@ JSCert の[厳密等価](https://github.com/jscert/jscert/blob/891828c1130835083
 ## ジェネレーターと Promise 反応の順序
 
 [非同期ジェネレーターの検査](../../../lean/Test262AsyncYieldTicksPost.lean)では、比較する配列を任意に変えても比較反応の直前までの履歴が同じであることを示す。通常の終了と明示した `return undefined`、`yield` と `yield*` で読み取る `then` と `return` の順を検査する。Node.js 側は比較の瞬間と完了通知を観測する。ジョブ数は Lean のキューの実行から導く。
+
+## 文字列の添字と通常のプロパティ
+
+[JSCert の String 用 GetOwnProperty](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1401-L1422) は通常のプロパティを先に調べ、見つからないときに文字列の添字を解釈する。添字には当時の ToInt32 と絶対値を使っていた。[2025 年版の StringGetOwnProperty](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-stringgetownproperty) は [CanonicalNumericIndexString](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-canonicalnumericindexstring) を使う。
+
+[Lean の添字規則](../../../lean/ObjectStringExotic.lean)では、長さが 2³²−1 以下なら範囲内の非負整数の十進表記に一致することと、添字の判定が成功することの同値性を示す。負のゼロの数値をキーに変換すると `"0"` になる。文字列 `"-0"` は添字から外れる。添字が指すのは UTF-16 の 1 符号単位で、読み出した値は列挙可能、書き換えと削除は不可となる。[通常のプロパティと共存する場合の証明](../../../lean/ObjectStringEntries.lean)で、既存のヒープ表現に接続した。
+
+## Temporal の関数とコンストラクター
+
+[JSCert の組み込み関数の初期化](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInit.v#L84-L101)は呼び出し専用の関数と構築可能な関数を分けている。[Temporal の初期表](../../../lean/Test262TemporalAPI.lean)もこの区別を保つ。引数の個数は [TC39 の仕様](https://tc39.es/proposal-temporal/)で最初の任意引数より前にある仮引数から求める。`isConstructor` の内部で行う Reflect.construct と直接の `new` では、どの引数の構築可能性を調べるかが異なる。[証明](../../../lean/Test262TemporalNew.lean)では両方を同じメソッド表に対して個別に解決した。呼び出しと構築のどちらも対象メソッドの本体には入らない。

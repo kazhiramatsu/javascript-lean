@@ -7,6 +7,7 @@ import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { promiseHooks } from "node:v8";
+import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
 import { closedProfile, validateClosed, observeClosed } from "./private-closed.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
@@ -37,6 +38,7 @@ export const diagnosticTemplates = Object.freeze({
   dataViewEdition: "DataViewEdition",
   promiseTryEdition: "PromiseTryEdition",
   promiseStaticRejected: "PromiseStaticRejected",
+  activationRejected: "ActivationFault",
   promiseFlowRejected: "PromiseFlowRejected",
   promiseIdentityRejected: "PromiseIdentityRejected",
   promiseTailRejected: "PromiseTailRejected",
@@ -168,11 +170,15 @@ async function compare({ cases, helpers }) {
         const stop = promiseHooks.createHook({ init(p, parent) { made.push([p, parent]); } });
         try { run(script, path); } finally { stop(); }
         await completed();
+      } else if (profile === "activationRejected") {
+        runActivationFault(context,run,script,path);
       } else {
         run(script, path);
       }
       await setImmediate();
-      if (profile === "promiseFlowRejected") {
+      if (profile === "activationRejected") {
+        checkActivationFault(events,run,path);
+      } else if (profile === "promiseFlowRejected") {
         assert.equal(events.length, 1, path);
         const [{ reason, promise }] = events.splice(0);
         assert.equal(Object.getPrototypeOf(promise), run("Promise.prototype"), path);
