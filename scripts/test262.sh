@@ -239,6 +239,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.classOverride.files >= 5 and .profiles.classOverride.variants == 2 * .profiles.classOverride.files
   and .profiles.stringCallback.files >= 3 and .profiles.stringCallback.variants == 2 * .profiles.stringCallback.files
   and .profiles.stringCallbackLog.files >= 2 and .profiles.stringCallbackLog.variants == 2 * .profiles.stringCallbackLog.files
+  and .profiles.asyncFromSync.files >= 20 and .profiles.asyncFromSync.variants == 2 * .profiles.asyncFromSync.files
+  and .profiles.syncAdapterPromise.files >= 1 and .profiles.syncAdapterPromise.variants == 2 * .profiles.syncAdapterPromise.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

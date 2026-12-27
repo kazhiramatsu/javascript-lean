@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { fromSyncMetadata, monitorFromSync } from "./from-sync.mjs";
 import { forbiddenMetadata } from "./async-forbidden.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { streamProfile, streamProfiles, validateStream } from "./import-streams.mjs";
@@ -1195,8 +1196,14 @@ const modules = [
   "ObjectStringCallbackRest", "ObjectStringCallbackPush", "Test262StringCallbackLogFrame",
   "Test262StringCallbackLogSetup", "Test262StringCallbackLogObserve", "Test262StringCallbackLogRun",
   "Test262StringCallbackLogInput", "Test262StringCallbackLogRead", "Test262StringCallbackLog",
+  "Test262AsyncFromSyncAdapter", "Test262AsyncFromSyncAdapterLaws", "Test262AsyncFromSyncDelegate",
+  "Test262AsyncFromSyncJobs", "Test262AsyncFromSyncJobLaws", "Test262AsyncFromSyncObserve",
+  "Test262AsyncFromSyncClient", "Test262AsyncFromSyncCheck", "Test262AsyncFromSyncSyntax",
+  "Test262AsyncFromSyncIterator", "Test262AsyncFromSyncAssertions", "Test262AsyncFromSyncRead",
+  "Test262AsyncFromSync",
 ];
 const checks = [
+  "Test262AsyncFromSyncTests",
   "Test262StringCallbackLogAudit", "Test262StringCallbackLogBoundary",
   "Test262StringCallbackLogRecords", "Test262StringCallbackLogGaps",
   "Test262StringCallbackAudit", "Test262StringCallbackBoundary", "Test262StringCallbackNormal",
@@ -2143,6 +2150,8 @@ const profiles = {
   classOverride: { phase: "positive", template: "ClassOverride" },
   stringCallback: { phase: "positive", template: "StringCallback" },
   stringCallbackLog: { phase: "positive", template: "StringCallbackLog", includes: ["compareArray.js"] },
+  asyncFromSync: { phase: "positive", template: "AsyncFromSync" },
+  syncAdapterPromise: { phase: "positive", template: "SyncAdapterPromise" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2227,6 +2236,8 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (evalProfile(profile)) return evalMetadata(row, profile);
+  if (profile === "asyncFromSync" || profile === "syncAdapterPromise")
+    return fromSyncMetadata(row,profile === "asyncFromSync");
   if (profile === "asyncForbidden") return forbiddenMetadata(row);
   if (profile === "generatorParamThrow" || profile === "generatorPatternThrow" || profile === "argumentCalls") {
     assert.deepEqual(row.flags, ["generated"], row.path);
@@ -2732,9 +2743,10 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedArrayDeleteDetach";
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
-  if (needsDetach || visits) route(row, profile);
+  const syncAdapter = profile === "syncAdapterPromise";
+  if (needsDetach || visits || syncAdapter) route(row, profile);
   for (const mode of row.modes) {
-    const ctx = scriptContext();
+    const ctx = scriptContext(syncAdapter ? { microtaskMode: "afterEvaluate" } : undefined);
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
     const arrays = visits?.(ctx);
     realm(row, harness, ctx);
@@ -2765,7 +2777,9 @@ export function observe({ row, source, profile }, harness) {
         const inspect = profile === "unicodeDeclarations"
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
+        const verifyPromise = syncAdapter ? monitorFromSync(ctx,row.path,false) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        verifyPromise?.(result);
         inspect?.(result);
         checkRealms?.();
         checkDetach?.();
@@ -3433,6 +3447,8 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/AsyncFromSyncIteratorPrototype/"))
+      specialized = "syncAdapterPromise/";
     if (kind === "positive" && !row.features.includes("cross-realm") &&
         /^test\/language\/expressions\/(?:addition|bitwise-and|bitwise-or|bitwise-xor|division|does-not-equals|equals|exponentiation|greater-than-or-equal|greater-than|left-shift|less-than-or-equal|less-than|modulus|multiplication|right-shift|strict-does-not-equals|strict-equals|subtraction|unsigned-right-shift)\//.test(row.path)) {
       if (!row.flags.length) specialized = "binary/";

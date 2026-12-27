@@ -31242,5 +31242,30 @@
   "stringCallbackLog": [
     "test/built-ins/String/prototype/replaceAll/replaceValue-call-each-match-position.js",
     "test/built-ins/String/prototype/replaceAll/replaceValue-call-matching-empty.js"
+  ],
+  "asyncFromSync": [
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-poisoned-done.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-poisoned-value.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-prototype.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-rejected.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-unwrap-promise.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/iterator-result-poisoned-done.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/iterator-result-poisoned-value.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/iterator-result-unwrap-promise.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/iterator-result.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/poisoned-get-return.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/poisoned-return.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/result-object-error.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/return-undefined.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result-poisoned-done.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result-poisoned-value.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result-unwrap-promise.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/poisoned-get-throw.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/poisoned-throw.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/result-object-error.js"
+  ],
+  "syncAdapterPromise": [
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/return-promise.js"
   ]
 }
