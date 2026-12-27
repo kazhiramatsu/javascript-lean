@@ -1640,8 +1640,10 @@ const modules = [
   "Test262AsyncOptionalAwaitMachine", "Test262AsyncOptionalAwaitQueue",
   "Test262AsyncOptionalAwaitTotal", "Test262AsyncOptionalAwaitExact",
   "Test262AsyncOptionalAwaitRead", "Test262AsyncOptionalAwait",
+  "Test262TemporalWallRead", "Test262TemporalWallBlocks", "Test262TemporalWall",
 ];
 const checks = [
+  "Test262TemporalWallTests",
   "Test262AsyncOptionalAwaitTests",
   "Test262KeyedValidTests",
   "Test262RegExpMatchPoisonAudit", "Test262RegExpMatchPoisonSilent", "Test262RegExpMatchPoisonBad",
@@ -2931,6 +2933,7 @@ const profiles = {
   temporalOffset: { phase: "positive", template: "TemporalOffset" },
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
+  temporalWall: { phase: "positive", template: "TemporalWall" },
   temporalGetter: { phase: "positive", template: "TemporalGetter" },
   temporalProperty: { phase: "positive", template: "TemporalProperty", includes: ["propertyHelper.js"] },
   temporalConstructor: { phase: "positive", template: "TemporalConstructor", includes: ["isConstructor.js"] },
@@ -4429,7 +4432,8 @@ export function suggestionInputs(inventory) {
     }
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/argument-string-limits.js") &&
         row.phase === "positive" && !row.flags.length && !row.includes.length) {
-      candidates.push(JSON.stringify([row.path,"temporalLimits",...split(inventory.read(row))]));
+      const name = row.path.includes("/ZonedDateTime/from/") ? "temporalWall" : "temporalLimits";
+      candidates.push(JSON.stringify([row.path,name,...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/prop-desc.js") &&

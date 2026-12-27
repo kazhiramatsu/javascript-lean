@@ -35,6 +35,18 @@ inductive Calls (strict : Bool) (r : Realm) (s : Site) (b : Option Fixture)
       Calls strict r s b i x success z as t →
       Calls strict r s b i x success w (a::as) t
 
+/-- Object literal shorthand captures the current iteration binding.
+    A subsequent ordinary Get returns exactly that mode, with no
+    opportunity for an inherited option to change the conversion. -/
+theorem option_read {u : World S} {mode : Text}
+    (hit : Invoked r s i x w (.offset mode) u) :
+    w.heap.node w.heap.nodes.length = none ∧
+    IntrinsicOwn.Reads u.heap w.heap.nodes.length (GeneratorMeta.key "offset")
+      (.primitive (.text mode)) := by
+  cases hit
+  obtain ⟨fresh,node,_⟩ := World.push_state w (TemporalInvalid.options r mode) none
+  exact ⟨fresh,IntrinsicOwn.reads (w := true) (e := true) (c := true) node (Object.own_put _ _ _)⟩
+
 theorem run (strict : Bool) (pre : Live r s w) (stored : Bound r w s b i)
     (ok : calls.all (expect s b x success) = true) :
     ∃ t, Calls strict r s b i x success w calls t ∧ w.extendsHeap t := by

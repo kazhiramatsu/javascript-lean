@@ -68,6 +68,8 @@ end JsProof.Test262.TemporalLimits.Controls
 #print axioms JsProof.Test262.TemporalLimits.tail
 #print axioms JsProof.Test262.TemporalLimits.finish
 #print axioms JsProof.Test262.TemporalLimits.delivered
+#print axioms JsProof.Objects.Temporal.ISO.Bounds.first_day_required
+#print axioms JsProof.Test262.TemporalLimits.option_read
 #print axioms JsProof.Test262.TemporalLimits.run
 #print axioms JsProof.Test262.TemporalLimits.loop
 #print axioms JsProof.Test262.TemporalLimits.again

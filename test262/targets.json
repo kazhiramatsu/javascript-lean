@@ -35290,5 +35290,8 @@
   ],
   "asyncOptionalAwait": [
     "test/language/expressions/optional-chaining/iteration-statement-for-await-of.js"
+  ],
+  "temporalWall": [
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-string-limits.js"
   ]
 }

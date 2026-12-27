@@ -32,6 +32,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalWall",
     "TemporalLimits",
     "TemporalOffsetHelper",
     "TemporalOffset",

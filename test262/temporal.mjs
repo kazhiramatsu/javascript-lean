@@ -13,6 +13,7 @@ const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
   temporalGetter: [],
+  temporalWall: [],
   temporalLimits: [],
   temporalOffset: [],
   temporalOffsetHelper: ["temporalHelpers.js"],
