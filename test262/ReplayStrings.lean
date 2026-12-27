@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringCreation
 import Test262StringPrimitiveGuard
 import Test262StringVisit
 import Test262StringRoundMV
@@ -350,3 +351,10 @@ elab "stringPrimitiveGuardSnapshot%" filename:str : term => do
   let some ss := StringPrimitiveGuard.parse ts | throwError "unsupported String prototype replacement script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringSubstrScan.first a,StringSubstrScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringCreationSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCreation.lexAll body | throwError "unsupported token"
+  let some ss := StringCreation.parse ts | throwError "unsupported String creation script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

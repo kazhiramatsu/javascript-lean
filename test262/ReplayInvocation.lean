@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262CompletionFlow
 import Test262CompletionsFlatRead
 import Test262AsyncGenEnter
 import Test262AsyncActivation
