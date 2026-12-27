@@ -25,7 +25,7 @@ export function requireLocalImports(path, text, local, registered) {
 
 export function environment(modules, checks) {
   const paths = [
-    "lean-toolchain", "scripts/test262.sh", "tests/lean.mjs", "tests/lean-resources.mjs", "tests/lean-schedule.mjs",
+    "lean-toolchain", "scripts/test262.sh", "scripts/temporal-node.sh", "tests/lean.mjs", "tests/lean-resources.mjs", "tests/lean-schedule.mjs",
     "tests/compare-objects.mjs",
     "tests/IntrinsicInventory.lean", "tests/RealmInventory.lean", "tests/object-test262.json", "tests/ObjectCases.lean", "tests/proxy-controls.mjs",
     ...modules.map(m => "lean/" + m + ".lean"),
@@ -49,7 +49,7 @@ export function environment(modules, checks) {
 // tree in one process. Give those cases the entire kernel memory budget.
 function solo({ profile, row, source }) {
   // Array traces and object literals retain snapshots of the evolving heap.
-  const limit = ["binary", "binaryEffects", "operatorSequence", "operatorTables", "binarySloppy", "searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare",
+  const limit = ["numberFormat", "binary", "binaryEffects", "operatorSequence", "operatorTables", "binarySloppy", "searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare",
     "objectLiteral", "objectLiteralProperties"].includes(profile) ? 1536 : 4096;
   return row.phase === "positive" && typeof source === "string" && Buffer.byteLength(source) >= limit;
 }

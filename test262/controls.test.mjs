@@ -1,6 +1,7 @@
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { temporalMetadata, observeTemporal } from "./temporal.mjs";
 import { cyclePath, cycleProfile, cycleTargets } from "./import-cycle.mjs";
 import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
 import { coverage, history, queue } from "./coverage.mjs";
@@ -85,6 +86,24 @@ function file(body = "assert(true);", yaml = "") {
 const { row, source } = file();
 const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
+test("Temporal requires its own Script lane and the pinned helper in both modes", () => {
+  for (const [profile,helper] of [["temporalProperty","propertyHelper.js"],["temporalConstructor","isConstructor.js"]]) {
+    const testFile = file("assert(true);", "features: [Temporal]\rincludes: ["+helper+"]");
+    const row = { ...testFile.row, path:"test/built-ins/Temporal/Instant/sample.js" };
+    const item = { row, source:testFile.source, profile };
+    route(row,profile);
+    assert.throws(() => route(testFile.row,profile));
+    assert.throws(() => route(row,profile === "temporalConstructor" ? "constructors" : "properties"));
+    assert.throws(() => observe(item,new Map()),/native runtime/);
+    for (const change of [{phase:"runtime"},{type:"TypeError"},{flags:["module"]},{modes:["sloppy"]},
+        {features:[]},{features:["Temporal","cross-realm"]},{includes:[]},{harness:[]}]) {
+      assert.throws(() => temporalMetadata({ ...row, ...change },profile));
+      assert.throws(() => route({ ...row, ...change },profile));
+    }
+  }
+  assert.equal(observeTemporal([],new Map()),null);
+});
+
 test("async totals follow each proved execution's flags, including Modules", () => {
   const files = new Map(), proofs = [];
   for (const [profile,flags] of [["asyncSourceText",[]], ["plain",["async"]],

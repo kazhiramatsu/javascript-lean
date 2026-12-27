@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262TemporalNew
+import Test262TemporalProperty
+import Test262NumberFormat
 import Test262StringPrimitiveGuard
 import Test262CompletionsFlatRead
 import Test262StringVisit
@@ -680,6 +683,14 @@ private def completionCandidate {α : Type} (d : Completions.Driver α) (sloppy 
   | .ok ts =>
     match Completions.parse ts with
     | some xs => if sloppy then Completions.check d false xs else Completions.both d xs
+    | none => false
+
+def numberFormatCandidate (body : String) : Bool :=
+  match NumberFormat.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match NumberFormat.parse ts with
+    | some p => p.both
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2263,6 +2274,22 @@ private def primary (kind header body : String) : Option String :=
   | ["asyncYieldFlow"] | ["asyncYieldFlowConstructor"] => do
     guard (headerOK header)
     guard (asyncYieldFlowCandidate (kind == "asyncYieldFlowConstructor") body)
+    return kind
+  | ["temporalProperty"] => do
+    guard (headerOK header)
+    let .ok ts := Source.lexAll body | none
+    let p ← TemporalMetadata.parse ts
+    guard (TemporalMetadata.check p)
+    return kind
+  | ["temporalConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := Arrow.lexAll body | none
+    let p ← TemporalNew.parse ts
+    guard (TemporalNew.check p)
+    return kind
+  | ["numberFormat"] => do
+    guard (headerOK header)
+    guard (numberFormatCandidate body)
     return kind
   | ["numberRadix"] => do
     guard (headerOK header)
