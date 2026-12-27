@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkScheduled } from "../tests/lean.mjs";
-import { importNames, slots } from "../tests/lean-schedule.mjs";
+import { importNames, modelImport, slots } from "../tests/lean-schedule.mjs";
 import { inventory, pin, project, sha256 } from "./inventory.mjs";
 
 const read = name => readFileSync(join(project, name), "utf8");
@@ -32,7 +32,10 @@ export function screenImports(text, source) {
   function visit(name) {
     if (seen.has(name)) return;
     const file = source(name);
-    if (file === undefined) return;
+    if (file === undefined) {
+      assert.ok(!modelImport(name),"missing model module " + name);
+      return;
+    }
     assert.ok(!active.has(name), "cyclic import " + name);
     active.add(name);
     for (const other of importNames(file)) visit(other);

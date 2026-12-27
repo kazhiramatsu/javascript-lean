@@ -1,0 +1,24 @@
+# keyedCombine · 1–18 of 18
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/Set/prototype/isDisjointFrom/compares-Map.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isDisjointFrom/compares-Map.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isDisjointFrom/compares-empty-sets.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isDisjointFrom/compares-empty-sets.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isDisjointFrom/compares-itself.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isDisjointFrom/compares-itself.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isDisjointFrom/compares-same-sets.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isDisjointFrom/compares-same-sets.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isDisjointFrom/compares-sets.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isDisjointFrom/compares-sets.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isDisjointFrom/subclass-receiver-methods.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isDisjointFrom/subclass-receiver-methods.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSubsetOf/compares-Map.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSubsetOf/compares-Map.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSubsetOf/compares-empty-sets.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSubsetOf/compares-empty-sets.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSubsetOf/compares-itself.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSubsetOf/compares-itself.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSubsetOf/compares-same-sets.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSubsetOf/compares-same-sets.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSubsetOf/compares-sets.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSubsetOf/compares-sets.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSubsetOf/subclass-receiver-methods.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSubsetOf/subclass-receiver-methods.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSupersetOf/compares-Map.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSupersetOf/compares-Map.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSupersetOf/compares-empty-sets.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSupersetOf/compares-empty-sets.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSupersetOf/compares-itself.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSupersetOf/compares-itself.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSupersetOf/compares-same-sets.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSupersetOf/compares-same-sets.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSupersetOf/compares-sets.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSupersetOf/compares-sets.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/isSupersetOf/subclass-receiver-methods.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/isSupersetOf/subclass-receiver-methods.js) | Normal completion | sloppy, strict |

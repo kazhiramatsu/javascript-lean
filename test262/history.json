@@ -122,6 +122,12 @@
       "proved": 33122,
       "provedVariants": 64126,
       "digest": "0562a09ea5db3e79d8ed4f686448d7a0512dd1de6c63aa218ff01bcf3c0b4ea8"
+    },
+    {
+      "label": "ISO errors and live Set operations",
+      "proved": 33592,
+      "provedVariants": 65056,
+      "digest": "95b2d527f0cddbee6183561a996ab0d93da1c43d75b06c2cd0548cf3e775a667"
     }
   ]
 }

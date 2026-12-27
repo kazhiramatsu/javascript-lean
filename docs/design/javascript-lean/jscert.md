@@ -882,3 +882,11 @@ JSCert の[厳密等価](https://github.com/jscert/jscert/blob/891828c1130835083
 [JSCert の String.prototype.valueOf の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L4487-L4501)と[実行器](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2728-L2742)は、受け手がプリミティブかオブジェクトかを分け、後者では内部クラスを確認する。Temporal は ES5 より後の機能であり、[TC39 の仕様](https://tc39.es/proposal-temporal/)にある初期化済みの内部スロットを[受け手自身の ID で調べる](../../../lean/ObjectTemporal.lean)。同じ名前の通常のプロパティや親の内部スロットは結果に影響しない。
 
 [仕様の抽出器](../../../test262/temporal-api.mjs)は、2026 年 12 月 21 日版の 193 個の手続きが引数処理より先に受け手を検査し、8 個の `valueOf` が無条件に TypeError を返すことを確認する。仕様本文とモデルを結び付けるこの検査は JavaScript で行う。Lean が証明するのは、[宣言と関数取得](../../../lean/Test262TemporalBrandRealm.lean)から[引数の評価と配列の読み出し](../../../lean/Test262TemporalBrandArgument.lean)を経て、[呼び出し列](../../../lean/Test262TemporalBrandCalls.lean)が定められた順で例外を起こすことである。受け手の検査時点のヒープは保持され、先に作成したオブジェクトが消えない。例外を投げる段階を取り違えないよう、生成時にエラーとなる入力は対象から除く。
+
+## ISO 文字列と RangeError の観測
+
+JSCert の [build_error と run_error](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L79-L88) は、新しいオブジェクトを割り当て、その場所を例外として返す。[プロトタイプへの探索](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L214-L229) は自身のプロパティがないときに続く。Test262 の [assert.throws](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/harness/assert.js#L111-L137) が例外の constructor を比較するため、[例外の証明](../../../lean/Test262TemporalInvalidRealm.lean) は両者をつなぎ、同じ実行環境の RangeError が継承した読み取りで返ることを示す。メッセージとスタックは観測対象に含めない。
+
+ES5 にない日時の変換は [Temporal の文法と ParseISODateTime](https://tc39.es/proposal-temporal/#sec-temporal-parseisodatetime) に従う。注釈の外側で数えた小数桁数、符号、負の拡張年ゼロ、タイムゾーンとカレンダーの注釈、UTC 指示子の許可を[必要条件](../../../lean/ObjectTemporalParse.lean)として表現した。条件違反なら、それ以降の処理を表す任意の継続に対して例外が先に確定する。成功する文字列の十分条件はこの定理からは得られない。
+
+[比較の評価順序](../../../lean/Test262TemporalInvalidOperand.lean) は、引数式の評価と、呼び出し先での左から右への変換を区別する。正常な値が第一引数の場合は、その変換が正常終了した後に第二引数のエラーを検証する。テストの説明文と式が矛盾した場合も実際の式を用いる。補足用の対照例は Test262 の網羅率に加算しない。

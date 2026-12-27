@@ -15,6 +15,12 @@ export function importNames(text) {
   return Array.from(text.matchAll(/^import ([A-Za-z0-9_]+)[ \t]*\r?$/gm), match => match[1]);
 }
 
+// These roots belong to the model. A missing file here cannot be
+// satisfied by Lean's libraries or by the generated ReplayBasis.
+export function modelImport(name) {
+  return /^(?:Object|Test262|TestNegative)[A-Z]/.test(name);
+}
+
 export function imports(names, source) {
   const index = new Map(names.map((name, i) => [name, i]));
   assert.equal(index.size, names.length, "duplicate Lean module");
