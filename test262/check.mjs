@@ -5,8 +5,8 @@ import { Script } from "node:vm";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
 import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics } from "./diagnostics.mjs";
 import { needsConversions, proveConversions } from "./harness-proofs.mjs";
-import { auditShare } from "./audits.mjs";
-import { assignment, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
+import { distribute } from "./builds.mjs";
+import { assignment, buildFor, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
 import { liveReplay } from "./live-replay.mjs";
 import { basisFor, prepareBases } from "./bases.mjs";
 import { observeWithDifference, proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
@@ -1910,9 +1910,10 @@ export function prepare(inventory, targets, manifest, workers = 1) {
   for (const c of graphs) c.dependencies = dependenciesFor(inventory, c.row, graphInputs[c.row.path], c.profile);
   const diagnostics = diagnosticCases(inventory);
   for (const c of diagnostics) basisFor(templateFor(c.profile));
-  return { inventory, cases, separate, kernelOnly, diagnostics,
-    schedule: plan(cases, separate, workers, kernelOnly, diagnostics),
-    environment: environment(modules, checks) };
+  const env = environment(modules, checks);
+  const schedule = distribute(plan(cases, separate, workers, kernelOnly, diagnostics), env,
+    profile => basisFor(templateFor(profile)), path => readFileSync(new URL("../" + path, import.meta.url), "utf8"));
+  return { inventory, cases, separate, kernelOnly, diagnostics, schedule, environment: env };
 }
 
 export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
@@ -1920,8 +1921,8 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
   const start = performance.now();
   const assigned = assignment(work.schedule, worker);
   const progress = meter(assigned, onProgress);
-  const share = auditShare(work.environment, worker, work.schedule.workers);
-  const config = { modules, checks: share.checks, onReady: progress.preparing, measure: true };
+  const share = buildFor(work.schedule, work.environment, worker);
+  const config = { modules: share.modules, checks: share.checks, onReady: progress.preparing, measure: true };
   const result = await checkScheduled(config, jobs, async tools => {
     const harnessProofs = needsConversions(assigned)
       ? proveConversions({ ...tools, harness: work.inventory.harness }) : undefined;
