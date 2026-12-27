@@ -18,6 +18,19 @@ def accepted (mode : Mode) (src : String) : Bool :=
 
 
 
+def statementVar (order : String) :=
+  "var probeBefore=function(){return x;};var " ++ order ++ ",probeBody;var x=3;" ++
+  "for(let [_,__=probeDecl=function(){return x;}] of " ++
+  "[[probeExpr=function(){return x;}]]) var x=7,___=probeBody=function(){return x;};" ++
+  "assert.sameValue(probeBefore(),7,'reference preceding statement');" ++
+  "assert.sameValue(probeExpr(),7,'reference from AssignmentExpression');" ++
+  "assert.sameValue(probeDecl(),7,'reference from ForDelaration');" ++
+  "assert.sameValue(probeBody(),7,'reference from statement body');" ++
+  "assert.sameValue(x,7,'reference following statement');"
+
+example : accepted .both (statementVar "probeExpr,probeDecl") = true := by kernel_rfl
+example : accepted .both (statementVar "probeExpr,probeExpr") = false := by kernel_rfl
+
 def firstLast (ret expected : String) :=
   "let x=5;var probeFirst,probeSecond;for(let x of [7,9])" ++
   "if(!probeFirst)probeFirst=function(){return" ++ ret ++ "x;};" ++

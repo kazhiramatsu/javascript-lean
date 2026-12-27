@@ -890,3 +890,11 @@ JSCert の [build_error と run_error](https://github.com/jscert/jscert/blob/891
 ES5 にない日時の変換は [Temporal の文法と ParseISODateTime](https://tc39.es/proposal-temporal/#sec-temporal-parseisodatetime) に従う。注釈の外側で数えた小数桁数、符号、負の拡張年ゼロ、タイムゾーンとカレンダーの注釈、UTC 指示子の許可を[必要条件](../../../lean/ObjectTemporalParse.lean)として表現した。条件違反なら、それ以降の処理を表す任意の継続に対して例外が先に確定する。成功する文字列の十分条件はこの定理からは得られない。
 
 [比較の評価順序](../../../lean/Test262TemporalInvalidOperand.lean) は、引数式の評価と、呼び出し先での左から右への変換を区別する。正常な値が第一引数の場合は、その変換が正常終了した後に第二引数のエラーを検証する。テストの説明文と式が矛盾した場合も実際の式を用いる。補足用の対照例は Test262 の網羅率に加算しない。
+
+## 反復中の記憶域の変更
+
+JSCert では [配列の長さを短くする操作](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L357-L403)が添字プロパティを順に削除する。可変長バッファーには、バイト列と同じバッファーを参照する複数のビューがある。[Lean の反復規則](../../../lean/Test262ForOfResize.lean)は伸縮のたびに残る接頭部とゼロ初期化される範囲を記録し、次の要素を取り出す直前にビューの状態を読み直す。範囲外のビューに対する TypeError と、長さがゼロのまま正常に終了する場合を区別する。
+
+## 反復ごとの環境と解放
+
+JSCert の [環境レコードの読取り](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L758-L771)は宣言済みで未初期化の束縛を区別する。[現在の字句環境](../../../lean/Test262ForOfUsingIteration.lean)では初期化前の読取りは通常の Script でも ReferenceError になる。2026 年 12 月 23 日の草案に基づく [リソースの解放](../../../lean/Test262ForOfUsingDispose.lean)では、各周回で作る新しい束縛、メソッドの呼出しと待機、次の周回への遷移を逐次記録する。[非同期の観測](../../../test262/for-of-using-draft.mjs)で外部から確認できる回数と、Lean の履歴に残る内部の呼出し回数を分ける。

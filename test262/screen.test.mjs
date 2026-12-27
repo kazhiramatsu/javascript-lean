@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { scanCandidates, selectorFor } from "./check.mjs";
+import { readFileSync } from "node:fs";
 import { memoryLimit } from "../tests/lean.mjs";
 import { selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
 
 test("only the stand-alone selector can use the larger memory allowance", () => {
   assert.equal(memoryLimit(["--run","test262/Suggest.lean"]),"-M4096");
-  for (const args of [["test262/Suggest.lean"],["--run","tests/Suggest.lean"],
+  for (const args of [["test262/Suggest.lean"],["--run","tests/Suggest.lean"],["--run","test262/SuggestDirect.lean"],
       ["--run","test262/Suggest.lean","input"],["--run","test262/ReplayBasis.lean"],
       ["tests/Check.lean"],["--root=lean","-o","app.olean","lean/App.lean"]]) {
     assert.equal(memoryLimit(args),"-M1300");
@@ -80,4 +82,34 @@ test("the output has one known decision per input and cannot carry proof receipt
   const rows = [{ path: "x", modes: ["strict"], sha256: "d", audit: 1 }];
   assert.deepEqual(screenOutput(rows, "selected\n"), [{ path: "x", modes: ["strict"], sha256: "d", status: "selected" }]);
   for (const out of ["", "selected", "lex\nlex\n", "proved\n"]) assert.throws(() => screenOutput(rows, out));
+});
+
+test("closed selector handles only the single-tag routes it declares", () => {
+  const file = "test262/SuggestDirect.lean";
+  const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
+  const tags = [...text.matchAll(/^  \| \["(\w+)"\] => do$/gm)].map(m => m[1]);
+  assert.ok(tags.length >= 32);
+  assert.equal(new Set(tags).size,tags.length);
+  for (const tag of tags) {
+    assert.equal(selectorFor(tag),file);
+    assert.equal(selectorFor(tag+"/positive"),"test262/Suggest.lean");
+  }
+  for (const kind of ["__proto__","constructor","../file","temporalUnknown","forOfUnknown"])
+    assert.equal(selectorFor(kind),"test262/Suggest.lean");
+});
+
+test("mixed discovery preserves order and rejects cross-selector and duplicate input", () => {
+  const input = ["temporalGetter","positive","forOfResize","binary/positive","iteratorBrand"]
+    .map((kind,i) => JSON.stringify(["s"+i,kind,"",""]));
+  const calls = [];
+  const hits = scanCandidates(input,(name,args,lines) => {
+    const rows = lines.trimEnd().split("\n").map(line => JSON.parse(line));
+    calls.push([name,args[1],rows.length]);
+    return rows.reverse().filter(([id]) => id !== "s1").map(([id,k]) => JSON.stringify([k,id])).join("\n");
+  });
+  assert.deepEqual(calls,[["candidates-0","test262/SuggestDirect.lean",3],
+    ["candidates-3","test262/Suggest.lean",2]]);
+  assert.deepEqual(hits.map(h => h[1]),["s0","s2","s3","s4"]);
+  assert.throws(() => scanCandidates(input,() => '["positive","s1"]'));
+  assert.throws(() => scanCandidates([...input,JSON.stringify(["s0","positive","",""])],() => ""));
 });

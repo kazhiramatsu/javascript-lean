@@ -116,40 +116,4 @@ def Goal.allowsZ : Goal → Bool
   | .instant | .zonedDateTime => true
   | _ => false
 
-def inspectFor (g : Goal) (s : Text) : Except Fault State :=
-  if !g.allowsZ && zulu s then .error .utcDesignator else inspect s
-
-def rejects (g : Goal) (s : Text) : Bool :=
-  match inspectFor g s with
-  | .ok _ => false
-  | .error _ => true
-
-def Permitted (g : Goal) (s : Text) (ns : List Note) (t : State) : Prop :=
-  (g.allowsZ = true ∨ zulu s = false) ∧ Possible s ns t
-
-theorem permitted {g s ns t} (h : Permitted g s ns t) : inspectFor g s = .ok t := by
-  obtain ⟨allowed,parsed⟩ := h
-  rw [inspectFor,possible parsed]
-  rcases allowed with ok|ok
-  · rw [ok]; rfl
-  · simp only [ok,Bool.and_false,Bool.false_eq_true,ite_false]
-
-def Blocked (g : Goal) (s : Text) : Prop :=
-  ∃ e, inspectFor g s = .error e ∧ (∀ ns t, ¬ Permitted g s ns t) ∧
-    (Refused s ∨ (g.allowsZ = false ∧ zulu s = true))
-
-theorem blocked {g s} (ok : rejects g s = true) : Blocked g s := by
-  rw [rejects] at ok
-  cases hit : inspectFor g s with
-  | ok _ => rw [hit] at ok; cases ok
-  | error e =>
-    refine ⟨e,hit,?_,?_⟩
-    · intro ns t parsed
-      rw [permitted parsed] at hit
-      cases hit
-    · unfold inspectFor at hit
-      split at hit
-      · next h => exact .inr (by simpa only [Bool.and_eq_true,Bool.not_eq_true'] using h)
-      · exact .inl (refused ((rejected_iff _).mpr ⟨e,hit⟩))
-
 end JsProof.Objects.Temporal.ISO
