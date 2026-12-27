@@ -43,7 +43,7 @@ theorem unknown_var : accepted "var a={toString(){return {};},valueOf(){throw 'l
 
 theorem hoist : accepted "var a={toString(){return {};},valueOf(){throw 'left';}};var b={valueOf(){throw 'right';}};Read.prototype.indexOf=String.prototype.indexOf;var sample=new Read(7);try{var Read=sample.indexOf(a,b);throw new Test262Error('normal');}catch(t){if(t!=='left'){throw new Test262Error('throw '+t);}}\nfunction Read(x){this.value=x;this.toString=function(){return new Number;};this.valueOf=function(){return this.value+''};}" = false := by kernel_rfl
 
-theorem private : accepted "var a={toString(){return {};},valueOf(){throw 'left';}};var b={valueOf(){throw 'right';}};Read.prototype.indexOf=String.prototype.indexOf;var sample=new Read(7);try{var r=sample.indexOf(a,b);throw new Test262Error('normal');}catch(t){if(t!=='left'){throw new Test262Error('throw '+t);}}\nfunction Read(x){this.value=x;this.toString=function(){return new Number;};this.valueOf=()=>function(){return this.value+''};}" = false := by kernel_rfl
+theorem arrow_method : accepted "var a={toString(){return {};},valueOf(){throw 'left';}};var b={valueOf(){throw 'right';}};Read.prototype.indexOf=String.prototype.indexOf;var sample=new Read(7);try{var r=sample.indexOf(a,b);throw new Test262Error('normal');}catch(t){if(t!=='left'){throw new Test262Error('throw '+t);}}\nfunction Read(x){this.value=x;this.toString=function(){return new Number;};this.valueOf=()=>function(){return this.value+''};}" = false := by kernel_rfl
 
 theorem different_base : accepted "var a={toString(){return {};},valueOf(){throw 'left';}};var b={valueOf(){throw 'right';}};Other.prototype.indexOf=String.prototype.indexOf;var sample=new Read(7);try{var r=sample.indexOf(a,b);throw new Test262Error('normal');}catch(t){if(t!=='left'){throw new Test262Error('throw '+t);}}\nfunction Read(x){this.value=x;this.toString=function(){return new Number;};this.valueOf=function(){return this.value+''};}" = false := by kernel_rfl
 
@@ -68,7 +68,7 @@ end JsProof.Test262.StringFactory.Boundary
 #print axioms JsProof.Test262.StringFactory.Boundary.brace
 #print axioms JsProof.Test262.StringFactory.Boundary.unknown_var
 #print axioms JsProof.Test262.StringFactory.Boundary.hoist
-#print axioms JsProof.Test262.StringFactory.Boundary.private
+#print axioms JsProof.Test262.StringFactory.Boundary.arrow_method
 #print axioms JsProof.Test262.StringFactory.Boundary.different_base
 #print axioms JsProof.Test262.StringFactory.Boundary.free_late
 #print axioms JsProof.Test262.StringFactory.Boundary.same_source

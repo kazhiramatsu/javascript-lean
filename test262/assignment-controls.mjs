@@ -89,6 +89,8 @@ export function compareAssignments(harness) {
     ["Test262StringOwnMethodValue", 6], ["Test262StringOwnMethodErrors", 4],
     ["Test262StringFactoryValue", 9], ["Test262StringFactoryErrors", 5],
     ["Test262StringEvalCallValue", 7], ["Test262StringEvalCallErrors", 4],
+    ["Test262StringPrimitiveCallValue", 9], ["Test262StringPrimitiveCallErrors", 5],
+    ["Test262StringAnnexSubstrValue", 9], ["Test262StringAnnexSubstrErrors", 5],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],

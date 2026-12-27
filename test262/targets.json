@@ -32497,5 +32497,52 @@
   "classDescriptorProperties": [
     "test/language/statements/class/definition/getters-prop-desc.js",
     "test/language/statements/class/definition/setters-prop-desc.js"
+  ],
+  "asyncYieldMethod": [
+    "test/language/expressions/async-generator/yield-star-getiter-async-return-method-is-null.js",
+    "test/language/expressions/async-generator/yield-star-getiter-async-throw-method-is-null.js",
+    "test/language/statements/async-generator/yield-star-async-from-sync-iterator-inaccessible.js",
+    "test/language/statements/async-generator/yield-star-normal-notdone-iter-value-throws.js",
+    "test/language/statements/async-generator/yield-star-promise-not-unwrapped.js",
+    "test/language/statements/async-generator/yield-star-return-missing-value-is-awaited.js",
+    "test/language/statements/async-generator/yield-star-return-notdone-iter-value-throws.js",
+    "test/language/statements/async-generator/yield-star-throw-notdone-iter-value-throws.js"
+  ],
+  "stringPrimitiveCall": [
+    "test/built-ins/String/prototype/charAt/S9.4_A1.js",
+    "test/built-ins/String/prototype/charAt/S9.4_A2.js",
+    "test/built-ins/String/prototype/indexOf/searchstring-tostring.js"
+  ],
+  "classAccessorKeys": [
+    "test/language/expressions/class/accessor-name-inst-computed-in.js",
+    "test/language/expressions/class/accessor-name-inst-computed-yield-expr.js",
+    "test/language/expressions/class/accessor-name-inst/computed.js",
+    "test/language/expressions/class/accessor-name-static-computed-in.js",
+    "test/language/expressions/class/accessor-name-static-computed-yield-expr.js",
+    "test/language/expressions/class/accessor-name-static/computed.js",
+    "test/language/statements/class/accessor-name-inst-computed-yield-expr.js",
+    "test/language/statements/class/accessor-name-inst/computed.js",
+    "test/language/statements/class/accessor-name-static-computed-yield-expr.js",
+    "test/language/statements/class/accessor-name-static/computed.js"
+  ],
+  "stringAnnexSubstr": [
+    "test/built-ins/String/prototype/substr/length-falsey.js",
+    "test/built-ins/String/prototype/substr/length-negative.js",
+    "test/built-ins/String/prototype/substr/length-positive.js",
+    "test/built-ins/String/prototype/substr/length-to-int-err.js",
+    "test/built-ins/String/prototype/substr/length-undef.js",
+    "test/built-ins/String/prototype/substr/start-negative.js",
+    "test/built-ins/String/prototype/substr/start-to-int-err.js",
+    "test/built-ins/String/prototype/substr/surrogate-pairs.js",
+    "test/built-ins/String/prototype/substr/this-non-obj-coerce.js",
+    "test/built-ins/String/prototype/substr/this-to-str-err.js"
+  ],
+  "stringAnnexProperties": [
+    "test/built-ins/String/prototype/substr/B.2.3.js",
+    "test/built-ins/String/prototype/substr/length.js",
+    "test/built-ins/String/prototype/substr/name.js"
+  ],
+  "stringAnnexConstructor": [
+    "test/built-ins/String/prototype/substr/not-a-constructor.js"
   ]
 }

@@ -346,6 +346,12 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.stringEvalCall.files >= 3 and .profiles.stringEvalCall.variants == 2 * .profiles.stringEvalCall.files
   and .profiles.classDescriptor.files >= 3 and .profiles.classDescriptor.variants == 2 * .profiles.classDescriptor.files
   and .profiles.classDescriptorProperties.files >= 2 and .profiles.classDescriptorProperties.variants == 2 * .profiles.classDescriptorProperties.files
+  and .profiles.asyncYieldMethod.files >= 8 and .profiles.asyncYieldMethod.variants == 2 * .profiles.asyncYieldMethod.files
+  and .profiles.stringPrimitiveCall.files >= 3 and .profiles.stringPrimitiveCall.variants == 2 * .profiles.stringPrimitiveCall.files
+  and .profiles.classAccessorKeys.files >= 10 and .profiles.classAccessorKeys.variants == 2 * .profiles.classAccessorKeys.files
+  and .profiles.stringAnnexSubstr.files >= 10 and .profiles.stringAnnexSubstr.variants == 2 * .profiles.stringAnnexSubstr.files
+  and .profiles.stringAnnexProperties.files >= 3 and .profiles.stringAnnexProperties.variants == 2 * .profiles.stringAnnexProperties.files
+  and .profiles.stringAnnexConstructor.files >= 1 and .profiles.stringAnnexConstructor.variants == 2 * .profiles.stringAnnexConstructor.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -671,7 +677,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5518 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5574 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

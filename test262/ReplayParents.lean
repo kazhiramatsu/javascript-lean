@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassAccessorKeys
 import Test262ClassDescriptor
 import Test262ClassFieldTrap
 import Test262ClassPrivateClosed
@@ -300,4 +301,10 @@ elab "classDescriptorPropertiesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassDescriptor.lexAll body | throwError "unsupported classDescriptorProperties token"
   let some p := ClassDescriptor.parse ts | throwError "unsupported classDescriptorProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "classAccessorKeysSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassAccessorKeys.lexAll body | throwError "unsupported classAccessorKeys token"
+  let some p := ClassAccessorKeys.parse ts | throwError "unsupported classAccessorKeys script"
   return Lean.toExpr (ts,p)

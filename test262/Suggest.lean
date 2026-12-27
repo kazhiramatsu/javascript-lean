@@ -51,6 +51,12 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringAnnexConstructor
+import Test262StringAnnexProperties
+import Test262StringAnnexSubstr
+import Test262ClassAccessorKeys
+import Test262StringPrimitiveCall
+import Test262AsyncYieldMethod
 import Test262ClassDescriptor
 import Test262StringEvalCall
 import Test262StringFactory
@@ -411,6 +417,16 @@ private def positive (body : String) : Bool := Id.run do
   let some ss := Positive.parse ts | return false
   return !ss.isEmpty && ss.all Positive.Statement.check
 
+private def stringAnnexProperties (body : String) : Bool := Id.run do
+  let .ok ts := StringAnnexProperties.lexAll body | return false
+  let some p := StringAnnexProperties.parse ts | return false
+  return !p.isEmpty && StringAnnexProperties.check p
+
+private def stringAnnexConstructor (body : String) : Bool := Id.run do
+  let .ok ts := StringAnnexConstructor.lexAll body | return false
+  let some p := StringAnnexConstructor.parse ts | return false
+  return !p.isEmpty && StringAnnexConstructor.check p
+
 private def properties (body : String) : Bool := Id.run do
   let .ok ts := Source.lexAll body | return false
   let some ss := Properties.parse ts | return false
@@ -602,6 +618,14 @@ private def asyncYieldTicksCandidate (body : String) : Bool :=
   | .ok ts =>
     match AsyncYieldTicks.parse ts with
     | some p => AsyncYieldTicks.check p
+    | none => false
+
+private def asyncYieldMethodCandidate (body : String) : Bool :=
+  match AsyncYieldMethod.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncYieldMethod.parse ts with
+    | some p => AsyncYieldMethod.check p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -1669,11 +1693,13 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
   | "constructors" =>
     if !headerOK header then none
     else if constructors body then some kind
+    else if stringAnnexConstructor body then some "stringAnnexConstructor"
     else if arraySpeciesProbe body then some "arraySpeciesProbe"
     else none
   | "properties" =>
     if !headerOK header then none
     else if properties body then some kind
+    else if stringAnnexProperties body then some "stringAnnexProperties"
     else if arraySpeciesProperty body then some "arraySpeciesProperty"
     else if arraySpeciesEditProperty body then some "arraySpeciesEditProperty"
     else if constants body then some "constants"
@@ -2132,6 +2158,10 @@ private def primary (kind header body : String) : Option String :=
     else if objectBoxCandidate body then some kind
     else if objectLineageCandidate body then some "objectLineage"
     else candidate "positive" header body
+  | ["asyncYieldMethod"] => do
+    guard (headerOK header)
+    guard (asyncYieldMethodCandidate body)
+    return kind
   | ["asyncYieldTicks"] => do
     guard (headerOK header)
     guard (asyncYieldTicksCandidate body)
@@ -2564,6 +2594,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← ClassDescriptor.parse ts
         guard p.both
         return "classDescriptor"
+      let accessorKeys : Option String := do
+        let .ok ts := ClassAccessorKeys.lexAll body | none
+        let p ← ClassAccessorKeys.parse ts
+        guard p.both
+        return "classAccessorKeys"
       let privateFields : Option String := do
         let .ok ts := ClassPrivateFields.lexAll body | none
         let p ← ClassPrivateFields.parse ts
@@ -2580,7 +2615,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard p.both
         return "classAsi"
       if tag == "classSchedule" then
-        if let some profile := (asi <|> privateMembers <|> privateFields <|> descriptor <|> fieldValue <|> privateShared) then return profile
+        if let some profile := (asi <|> privateMembers <|> privateFields <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared) then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
         if tag == "classScheduleProperties" then
           if let .ok ts := ClassDescriptor.lexAll body then
@@ -2643,7 +2678,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> descriptor <|> fieldValue <|> privateShared <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -2985,6 +3020,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEvalCall.parse ts
           guard (StringEvalCall.check p)
           return "stringEvalCall"
+        let primitiveCalls : Option String := do
+          let .ok ts := StringPrimitiveCall.lexAll body | none
+          let p ← StringPrimitiveCall.parse ts
+          guard (StringPrimitiveCall.check p)
+          return "stringPrimitiveCall"
+        let annexSubstr : Option String := do
+          let .ok ts := StringAnnexSubstr.lexAll body | none
+          let p ← StringAnnexSubstr.parse ts
+          guard (StringAnnexSubstr.check p)
+          return "stringAnnexSubstr"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -3000,7 +3045,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

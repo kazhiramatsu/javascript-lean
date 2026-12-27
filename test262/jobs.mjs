@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createContext, Script } from "node:vm";
 import { setImmediate } from "node:timers/promises";
+import { yieldMethodMetadata, monitorYieldMethod } from "./yield-method.mjs";
 import { monitorYieldTicks } from "./yield-ticks.mjs";
 import { yieldIdentifierProfile, yieldIdentifierMetadata, monitorYieldIdentifier } from "./yield-identifier.mjs";
 import { yieldFlowProfile, yieldFlowMetadata, monitorYieldFlow } from "./async-yield-flow.mjs";
@@ -75,6 +76,7 @@ export function observeAsync(cases, harness) {
     if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
     return { path: row.path, modes: row.modes, extras: row.includes, source, named, mask,
+      yieldMethod: profile === "asyncYieldMethod" ? yieldMethodMetadata(row) : null,
       yieldIdentifier, yieldFlow, yieldTicks: profile === "asyncYieldTicks",
       directEval, construct, forbidden, fromSync, fromHelpers, reentry };
   });
@@ -179,11 +181,13 @@ async function drain(test, mode, init) {
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
   const label = test.path + " (" + mode + ")";
   const check = test.named ? completionMonitor(ctx,label,false,test.named.checks,true,true)
+    : test.yieldMethod ? completionMonitor(ctx,label,false,test.yieldMethod.checks,true,true)
     : test.yieldTicks ? completionMonitor(ctx,label,false,0,true,true)
     : test.yieldIdentifier ? completionMonitor(ctx,label,false,test.yieldIdentifier.checks,true,true)
     : test.yieldFlow ? completionMonitor(ctx,label,false,test.yieldFlow.count,true,true)
     : test.mask ? completionMonitor(ctx,label,false,test.mask.checks,false,true)
     : completionMonitor(ctx,label);
+  const verifyMethod = test.yieldMethod ? monitorYieldMethod(ctx,test.path) : null;
   const verifyTicks = test.yieldTicks ? monitorYieldTicks(ctx,test.path) : null;
   const verifyId = test.yieldIdentifier ? monitorYieldIdentifier(ctx,test.path,test.yieldIdentifier) : null;
   const verifyFlow = test.yieldFlow ? monitorYieldFlow(ctx,test.path,test.yieldFlow) : null;
@@ -198,6 +202,7 @@ async function drain(test, mode, init) {
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
   const result = body.runInContext(ctx, { timeout: 1000 });
   await check();
+  verifyMethod?.(result);
   verifyTicks?.(result);
   verifyId?.(result);
   verifyFlow?.(result);
