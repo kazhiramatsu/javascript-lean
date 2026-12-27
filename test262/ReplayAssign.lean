@@ -1,9 +1,11 @@
 import ReplayBasis
+import Test262AssignmentDescriptor
 import Test262AssignmentDeleted
 import Test262AssignmentReadonly
 import Test262AssignmentGlobal
 import Test262AssignmentVariable
 import Test262AssignmentEnv
+import Test262AssignmentEnvCounter
 import Test262AssignmentProperty
 import Test262MemberIdentifier
 import Test262UpdateCoerce
@@ -160,4 +162,10 @@ elab "assignmentDeletedSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AssignmentDeleted.lexAll body | throwError "unsupported assignmentDeleted token"
   let some p := AssignmentDeleted.parse ts | throwError "unsupported assignmentDeleted script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentDescriptorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentDescriptor.lexAll body | throwError "unsupported assignmentDescriptor token"
+  let some p := AssignmentDescriptor.parse ts | throwError "unsupported assignmentDescriptor script"
   return Lean.toExpr (ts,p)

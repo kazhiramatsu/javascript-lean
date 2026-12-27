@@ -29849,14 +29849,6 @@
     "test/language/expressions/assignment/target-super-computed-reference.js",
     "test/language/expressions/assignment/target-super-identifier-reference-null.js"
   ],
-  "assignmentEnv": [
-    "test/language/expressions/assignment/S11.13.1_A5_T1.js",
-    "test/language/expressions/assignment/S11.13.1_A5_T2.js",
-    "test/language/expressions/assignment/S11.13.1_A5_T3.js",
-    "test/language/expressions/assignment/S11.13.1_A6_T1.js",
-    "test/language/expressions/assignment/S11.13.1_A6_T2.js",
-    "test/language/expressions/assignment/S11.13.1_A6_T3.js"
-  ],
   "assignmentVariable": [
     "test/language/expressions/assignment/11.13.1-1-6-s.js",
     "test/language/expressions/assignment/S11.13.1_A2.1_T1.js",
@@ -29916,5 +29908,19 @@
   "assignmentDeleted": [
     "test/language/expressions/assignment/assignment-operator-calls-putvalue-lref--rval--1.js",
     "test/language/expressions/assignment/assignment-operator-calls-putvalue-lref--rval-.js"
+  ],
+  "asyncDynamicForAwait": [
+    "test/language/expressions/dynamic-import/for-await-resolution-and-error.js"
+  ],
+  "asyncDynamicForAwaitGenerator": [
+    "test/language/expressions/dynamic-import/for-await-resolution-and-error-agen.js"
+  ],
+  "asyncDynamicYieldPair": [
+    "test/language/expressions/dynamic-import/for-await-resolution-and-error-agen-yield.js"
+  ],
+  "assignmentDescriptor": [
+    "test/language/expressions/assignment/8.12.5-3-b_1.js",
+    "test/language/expressions/assignment/8.12.5-3-b_2.js",
+    "test/language/expressions/assignment/8.12.5-5-b_1.js"
   ]
 }

@@ -190,11 +190,6 @@
     "sha256": "96a48e61317a227e1c899fa33a8aba1e623e1b816e7fd9eda3c891c9c266132e"
   },
   {
-    "path": "test/built-ins/String/prototype/matchAll/cstm-matchall-on-boolean-primitive.js",
-    "profile": "stringEditionArray",
-    "sha256": "20e5c3c445ef99a50132c687273a0bf574e60d1b41cbceaf4411526b4508e422"
-  },
-  {
     "path": "test/built-ins/String/prototype/matchAll/cstm-matchall-on-number-primitive.js",
     "profile": "stringEditionArray",
     "sha256": "3755c553685f05b0312a579bc0a74627a77c556af7bafbbde5383a60307d437a"

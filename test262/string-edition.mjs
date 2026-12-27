@@ -19,6 +19,9 @@ const entries = new Map();
 for (const [method,[test,symbol,assertions]] of Object.entries(methods)) {
   const array = assertions > 1;
   for (const [primitive,constructor] of Object.entries(families)) {
+    // That input defines Symbol.match and then calls matchAll. The
+    // changed lookup concerns Symbol.matchAll, so both editions agree.
+    if (method === "matchAll" && primitive === "boolean") continue;
     const path = root + method + "/cstm-" + test + "-on-" + primitive + "-primitive.js";
     entries.set(path, { method, primitive, constructor, symbol, assertions,
       calls: method === "split" ? 2 : 1, profile: array ? "stringEditionArray" : "stringEdition",

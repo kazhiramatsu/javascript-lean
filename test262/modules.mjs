@@ -11,6 +11,7 @@ import vm from "node:vm";
 import { checkOptions, optionCases, loadOptions, optionAssertions, optionScripts, optionFixture } from "./import-options.mjs";
 import { completionMonitor } from "./jobs.mjs";
 import { orderMonitor, validateOrder } from "./module-order.mjs";
+import { streamAssertions, streamProfiles, streamResults, validateStream } from "./import-streams.mjs";
 import { isOnce, onceAssertions, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
@@ -193,21 +194,22 @@ export function observeImportScripts(cases, harness) {
   if (!cases.length) return 0;
   const helpers = {}, tests = [];
   for (const { row, source, dependencies, profile } of cases) {
+    const stream = streamProfiles.includes(profile) ? validateStream(row,profile,dependencies) : null;
     const namespace = namespaceScripts.includes(profile);
     const argument = argumentScripts.includes(profile);
     const load = optionScripts.includes(profile) ? loadOptions(row, profile) : undefined;
     if (load) assert.deepEqual(dependencies.map(d => d.specifier), [load.fixture], row.path);
-    const fulfillment = Boolean(load) || argument || namespace || profile === "asyncThen" || profile === "asyncThenGlobal";
+    const fulfillment = Boolean(load || stream) || argument || namespace || profile === "asyncThen" || profile === "asyncThenGlobal";
     assert.ok(fulfillment || profile === "asyncDynamic" || profile === "asyncMissing", row.path);
     assert.equal(row.phase, "positive");
     assert.equal(row.type, null);
     if (argument) validateArgument(row, profile);
     else if (namespace) validateNamespace(row, profile);
-    else if (!load) {
+    else if (!load && !stream) {
       assert.deepEqual(row.flags, ["generated", "async"], row.path);
       assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
     }
-    const includes = argument ? ["asyncHelpers.js"] : profile === "asyncThenGlobal" ? ["fnGlobalObject.js"] : [];
+    const includes = stream ? [stream.helper] : argument ? ["asyncHelpers.js"] : profile === "asyncThenGlobal" ? ["fnGlobalObject.js"] : [];
     assert.deepEqual(row.includes, includes, row.path);
     assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js", ...includes], row.path);
     for (const name of row.harness) helpers[name] = harness.get(name);
@@ -215,7 +217,7 @@ export function observeImportScripts(cases, harness) {
     if (profile === "asyncMissing") assert.deepEqual(dependencies, []);
     for (const mode of row.modes) {
       tests.push({ path: row.path, source, phase: row.phase, type: null, mode, harness: row.harness,
-        dependencies, namespace, argument, load, asynchronous: true, rejection: !fulfillment, fulfillment, absent: profile === "asyncMissing" });
+        dependencies, namespace, argument, load, stream, asynchronous: true, rejection: !fulfillment, fulfillment, absent: profile === "asyncMissing" });
     }
   }
   return run(tests, helpers);
@@ -428,7 +430,7 @@ function graph(context, test) {
     catch (error) { reject(error); }
     return promise;
   }
-  const requests = [], opened = new Set(), returned = [], referrers = [];
+  const requests = [], opened = new Set(), returned = [], referrers = [], replies = [];
   let unavailable = false;
   async function dynamic(name, _referrer, attrs) {
     requests.push(name);
@@ -447,12 +449,19 @@ function graph(context, test) {
       assert.equal(child.status, "evaluated", test.path);
     } else {
       if (child.status === "unlinked") link(child);
-      await evaluate(child);
+      try {
+        await evaluate(child);
+        if (test.stream) replies.push({ name, failed: false, result: child.namespace });
+      } catch (error) {
+        if (test.stream) replies.push({ name, failed: true, result: error });
+        throw error;
+      }
     }
     if (test.load || test.reuse || test.once) returned.push(child.namespace);
     return child;
   }
   function verifyRequests() {
+    if (test.stream) return streamResults(test,requests,modules,evaluations,replies);
     if (test.once) {
       const { target, intrinsic, module, dual, requests: count } = test.once;
       assert.deepEqual(requests,Array(count).fill(target),test.path);
@@ -587,7 +596,7 @@ function graph(context, test) {
   const parseJSON = vm.runInContext("JSON.parse", context);
   const json = new Map();
   function load(specifier, attributes) {
-    if (test.argument || test.reuse || test.once) assert.deepEqual(Reflect.ownKeys(attributes), [], test.path);
+    if (test.argument || test.reuse || test.once || test.stream) assert.deepEqual(Reflect.ownKeys(attributes), [], test.path);
     if (test.load) {
       assert.equal(specifier, test.load.fixture, test.path);
       assert.deepEqual(Reflect.ownKeys(attributes), test.load.json ? ["type"] : [], test.path);
@@ -690,7 +699,8 @@ async function check(test, helpers) {
   const { parse, link, evaluate, dynamic, verifyRequests } = graph(ctx, test);
   if (test.phase === "positive") {
     let comparisons = test.rejection ? 1 : undefined;
-    if (test.once) comparisons = test.once.assertions;
+    if (test.stream) comparisons = test.stream.same;
+    else if (test.once) comparisons = test.once.assertions;
     else if (test.reuse) comparisons = test.reuse.assertions;
     else if (test.load) comparisons = test.load.sameValue;
     else if (test.computedKeys || (test.jsonModules && test.asynchronous)) {
@@ -712,17 +722,18 @@ async function check(test, helpers) {
     }
     const failure = test.computedKeys && test.failedReaction ? "catch-then-done" : test.failedReaction;
     const completed = test.order ? orderMonitor(ctx, test.path, test.rejectedOrder) : test.asynchronous
-      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.argument || Boolean(test.load || test.reuse || test.once)) : null;
+      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.argument || Boolean(test.load || test.reuse || test.once || test.stream)) : null;
     const record = test.load ? optionAssertions(ctx, test) : null;
     const verifyReuse = test.reuse ? reuseAssertions(ctx, test) : null;
     const verifyOnce = test.once ? onceAssertions(ctx,test) : null;
+    const verifyStream = test.stream ? streamAssertions(ctx,test) : null;
     let settled, result;
     if (test.mode) {
       const body = (test.mode === "strict" ? '"use strict";\n' : "") + test.source;
       const script = new vm.Script(body, {
         filename: test.path,
         importModuleDynamically(name, referrer, attrs) {
-          if (test.argument || test.load || test.reuse || test.once) assert.equal(referrer, script, test.path);
+          if (test.argument || test.load || test.reuse || test.once || test.stream) assert.equal(referrer, script, test.path);
           return dynamic(name, referrer, attrs);
         },
       });
@@ -741,6 +752,7 @@ async function check(test, helpers) {
     const namespace = verifyRequests();
     if (verifyReuse) await verifyReuse(result, namespace);
     if (verifyOnce) await verifyOnce(result, namespace);
+    if (verifyStream) await verifyStream(result);
     return;
   }
   assert.ok(["SyntaxError", "TypeError", "RangeError", "ReferenceError", "Test262Error"].includes(test.type));

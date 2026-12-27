@@ -61,13 +61,13 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 80, variants: 155 });
-  assert.equal(summary.pending["Edition difference"], 33);
+  assert.deepEqual(summary.findings, { files: 79, variants: 153 });
+  assert.equal(summary.pending["Edition difference"], 32);
   assert.equal(summary.pending["Unhandled rejection"], 47);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
-  assert.equal(notes.match(/Symbol\.(?:match|replace|search|split)/g).length,24);
+  assert.equal(notes.match(/Symbol\.(?:match|replace|search|split)/g).length,23);
   assert.equal(notes.match(/TypeError after detachment/g).length, 2);
   assert.equal(notes.match(/TypeError on an attached/g).length, 4);
   assert.match(notes, /rejection-order\.js/);
@@ -286,6 +286,8 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     ["stringExpression", "", "includes: [propertyHelper.js]"],
     ["stringGetter", "", "includes: [propertyHelper.js]"],
     ["stringObserver", "", "includes: [propertyHelper.js]"],
+    ["stringSplit", "", "includes: [propertyHelper.js]"],
+    ["assignmentDescriptor", "", "includes: [propertyHelper.js]"],
     ["stringReplace", "", "includes: [propertyHelper.js]"],
     ["assignmentProperty", "", "includes: [propertyHelper.js]"],
     ["assignmentVariable", "", "includes: [propertyHelper.js]"],
@@ -705,13 +707,13 @@ test("locale and assignment profiles enforce the actual language modes", () => {
   route(strict,"assignmentReadonly");
   assert.throws(() => route(single,"assignmentReadonly"));
   assert.throws(() => route(file("").row,"assignmentReadonly"));
-  for (const profile of ["assignmentEnv", "assignmentGlobal", "assignmentSilent", "assignmentDeleted"]) {
+  for (const profile of ["assignmentGlobal", "assignmentSilent", "assignmentDeleted"]) {
     route(single, profile);
     assert.throws(() => route(strict, profile));
     assert.throws(() => route(file("").row, profile));
     assert.throws(() => route(file("", "flags: [noStrict]\rincludes: [propertyHelper.js]").row, profile));
   }
-  for (const profile of ["assignmentVariable","assignmentProperty","stringReplace"]) {
+  for (const profile of ["assignmentVariable","assignmentProperty","assignmentDescriptor","stringReplace","stringSplit"]) {
     assert.throws(() => route(single,profile));
     assert.throws(() => route(strict,profile));
   }

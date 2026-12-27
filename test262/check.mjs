@@ -9,7 +9,9 @@ import { changedProperty, isPropertyScript, propertyReplay, validateProperty,
 import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode,
   unicodeGap, unicodeError, observeUnicodeGap, unicodeReplay } from "./identifiers.mjs";
 import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptions, optionScripts, optionScript } from "./import-options.mjs";
+import { environmentPaths, environmentChange, validateEnvironment, observeEnvironment, environmentReplay } from "./assignment-env.mjs";
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
+import { streamProfile, streamProfiles, validateStream } from "./import-streams.mjs";
 import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseProfile, validateReuse } from "./import-reuse.mjs";
 import { activeImport, activeProfile, importRefusal, refusalKind, validateActive } from "./dynamic-script.mjs";
@@ -1031,8 +1033,26 @@ const modules = [
   "Test262StringEditionRun", "Test262StringEditionInputs", "Test262StringEditionRead",
   "Test262StringEdition",
   "Test262AssignmentDeletedRead", "Test262AssignmentDeletedDelete", "Test262AssignmentDeleted",
+  "Test262DynamicStreamsPort", "Test262DynamicStreamsLoad", "Test262DynamicStreamsPull",
+  "Test262DynamicStreamsLoop", "Test262DynamicStreamsStream", "Test262DynamicStreamsWatch",
+  "Test262DynamicStreamsSyntax", "Test262DynamicStreamsRead", "Test262DynamicStreamsProgram",
+  "Test262DynamicStreams",
+  "ObjectStringSplitPattern", "ObjectStringSplitSticky", "ObjectStringSplitConversion",
+  "Test262StringSplitRealm", "Test262StringSplitApply", "Test262StringSplitArray",
+  "Test262StringSplitRun", "Test262StringSplitScan", "Test262StringSplitInput",
+  "Test262StringSplitObserve", "Test262StringSplitRead", "Test262StringSplit",
+  "Test262AssignmentDescriptorRead", "Test262AssignmentDescriptorRealm",
+  "Test262AssignmentDescriptorChange", "Test262AssignmentDescriptorLoop",
+  "Test262AssignmentDescriptor",
+  "Test262AssignmentEnvCounterResolve", "Test262AssignmentEnvCounterMessage",
+  "Test262AssignmentEnvCounter",
 ];
 const checks = [
+  "Test262AssignmentEnvCounterTests",
+  "Test262AssignmentDescriptorTests",
+  "Test262StringSplitAudit", "Test262StringSplitBoundary", "Test262StringSplitPlain",
+  "Test262StringSplitTransfer", "Test262StringSplitRegular",
+  "Test262DynamicStreamsTests",
   "Test262AssignmentDeletedTests",
   "Test262StringEditionAudit", "Test262StringEditionBoundary", "Test262StringEditionArray",
   "Test262StringEditionDirect",
@@ -1471,7 +1491,7 @@ const checks = [
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
   "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
-const importScripts = new Set([...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
+const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
   ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
@@ -1830,6 +1850,11 @@ const profiles = {
   assignmentReadonly: { phase: "positive", template: "AssignmentReadonly" },
   assignmentSilent: { phase: "positive", template: "AssignmentSilent" },
   assignmentDeleted: { phase: "positive", template: "AssignmentDeleted" },
+  asyncDynamicForAwait: { phase: "positive", template: "AsyncDynamicForAwait", includes: ["compareArray.js"] },
+  asyncDynamicForAwaitGenerator: { phase: "positive", template: "AsyncDynamicForAwaitGenerator", includes: ["asyncHelpers.js"] },
+  asyncDynamicYieldPair: { phase: "positive", template: "AsyncDynamicYieldPair", includes: ["asyncHelpers.js"] },
+  stringSplit: { phase: "positive", template: "StringSplit" },
+  assignmentDescriptor: { phase: "positive", template: "AssignmentDescriptor" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -1927,6 +1952,7 @@ export function route(row, profile) {
       "arraySpeciesEditRealm", "arraySpeciesEditProperty", "arraySpeciesProbe", "arraySpeciesCapture"].includes(profile)) {
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
+  if (profile === "assignmentEnv") return validateEnvironment(row);
   if (profile === "propertyEscapes") return validateProperty(row);
   if (profile === "unicodeDeclarations") return validateUnicode(row);
   if (profile === "unicodeBindings") {
@@ -1936,6 +1962,7 @@ export function route(row, profile) {
   if (optionScripts.includes(profile)) { loadOptions(row, profile); return; }
   if (noRequest(profile) || synchronousOptions(profile)) return validateOptions(row, profile);
   if (argumentScripts.includes(profile)) return validateArgument(row, profile);
+  if (streamProfiles.includes(profile)) return validateStream(row,profile);
   if (isOnce(profile)) return validateOnce(row,profile);
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
@@ -1950,7 +1977,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["compoundEnv", "updateEnv", "assignmentEnv", "assignmentDeleted", "assignmentSilent"].includes(profile)) {
+  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -1958,7 +1985,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentDescriptor", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2205,6 +2232,7 @@ function inputs(inventory, targets) {
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
       assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
       assert.ok(!changedProperty(path), "reserved UCD property change " + path);
+      assert.ok(!environmentChange(path),"reserved captured-reference disagreement " + path);
       assert.ok(!keyProfile(path), "reserved computed-key disagreement " + path);
       assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
       assert.ok(!visited.has(path), "duplicate target " + path);
@@ -2285,7 +2313,8 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       const template = src("test262/" + templateFor(profile) + ".lean");
       const saveSlice = (path,slice) => writeFileSync(join(dir,path),slice);
       const code = profile === "unicodeDeclarations" ? unicodeReplay(template, id, row, body, saveSlice)
-        : profile === "propertyEscapes" ? propertyReplay(template, id, row, body, saveSlice) : template;
+        : profile === "propertyEscapes" ? propertyReplay(template, id, row, body, saveSlice)
+        : profile === "assignmentEnv" ? environmentReplay(template,row) : template;
       statements.push(code.replaceAll("Case0", id)
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
         .replaceAll("REQUIRED", patternModes(row))
@@ -2468,6 +2497,7 @@ export function disagreements(inventory, cases, manifest) {
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
+      assignmentEnv: ["positive", null, "Test262Error"],
       compoundAccess: ["positive", null, "Test262Error"],
       updateAccess: ["positive", null, "Test262Error"],
       propertyEscapes: ["positive", null, observed === "parse SyntaxError" ? observed : "Test262Error"],
@@ -2493,6 +2523,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
+    } else if (profile === "assignmentEnv") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,environmentPaths);
     } else if (Object.hasOwn(keyDiagnostics, profile)) {
       assert.equal(message, keyDiagnostics[profile]);
       assert.deepEqual(files, keyFiles(profile));
@@ -2548,6 +2581,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     }
     return row.modes.length;
   }
+  if (profile === "assignmentEnv") return observeEnvironment(row,source,realm(row,harness));
   if (Object.hasOwn(keyDiagnostics, profile)) {
     return observeKeyDifference(row, source, profile, () => realm(row, harness));
   }
@@ -2834,7 +2868,7 @@ export function arrayInitializer(body) {
 export function suggest(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path)) continue;
+    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (isPropertyScript(row.path)) continue;
     if (row.path.startsWith("test/language/identifiers/") && !unicodeShape(row)
         && !row.includes.length && !row.flags.length && !row.features.length && row.phase === "positive") {
@@ -2903,7 +2937,7 @@ export function suggest(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+      const profile = streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("import-attributes") ? optionScript(row)
@@ -3064,6 +3098,8 @@ export function suggest(inventory) {
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
         /^test\/built-ins\/String\/prototype\/(?:replace|replaceAll)\//.test(row.path))
       specialized = "stringReplace/";
+    if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/built-ins/String/prototype/split/")) specialized = "stringSplit/";
     if (row.path.startsWith("test/built-ins/Object/prototype/toLocaleString/") && !row.features.includes("cross-realm")) {
       if (kind === "positive" && !row.flags.length) specialized = "objectLocale/";
       if (kind === "positive" && row.flags.join(",") === "onlyStrict") specialized = "objectLocaleStrict/";

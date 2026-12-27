@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262DynamicStreams
 import Test262DynamicOnce
 import Test262DynamicIntrinsic
 import Test262DynamicArgumentAbrupt

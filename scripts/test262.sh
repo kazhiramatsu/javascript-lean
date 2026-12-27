@@ -36,7 +36,7 @@ jq -e '
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 318 and .summary.divergences.variants == 490
+  and .summary.divergences.files == 324 and .summary.divergences.variants == 496
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -172,13 +172,14 @@ jq -e '
   and .profiles.stringObserver.files >= 2 and .profiles.stringObserver.variants == 2 * .profiles.stringObserver.files
   and .profiles.memberIdentifier.files >= 49 and .profiles.memberIdentifier.variants == 2 * .profiles.memberIdentifier.files
   and .profiles.assignmentProperty.files >= 9 and .profiles.assignmentProperty.variants == 2 * .profiles.assignmentProperty.files
-  and .profiles.assignmentEnv.files >= 6 and .profiles.assignmentEnv.variants == .profiles.assignmentEnv.files
+  and ([.differences.proofs[] | select(.profile == "assignmentEnv")] | length) == 6
   and .profiles.assignmentVariable.files >= 13 and .profiles.assignmentVariable.variants == 2 * .profiles.assignmentVariable.files
   and .profiles.assignmentGlobal.files >= 4 and .profiles.assignmentGlobal.variants == .profiles.assignmentGlobal.files
   and .profiles.stringReplace.files >= 8 and .profiles.stringReplace.variants == 2 * .profiles.stringReplace.files
   and .profiles.assignmentReadonly.files >= 7 and .profiles.assignmentReadonly.variants == .profiles.assignmentReadonly.files
   and .profiles.assignmentSilent.files >= 2 and .profiles.assignmentSilent.variants == .profiles.assignmentSilent.files
   and .profiles.assignmentDeleted.files >= 2 and .profiles.assignmentDeleted.variants == .profiles.assignmentDeleted.files
+  and .profiles.assignmentDescriptor.files >= 3 and .profiles.assignmentDescriptor.variants == 2 * .profiles.assignmentDescriptor.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -359,6 +360,8 @@ jq -e '
   and .profiles.resolution.files == 33 and .profiles.moduleRuntime.files == 8
   and all(.proofs[], .differences.proofs[];
     if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree" or .profile == "moduleAsyncDynamic" or .profile == "asyncDynamic" or .profile == "asyncMissing" or .profile == "moduleAsyncThen" or .profile == "asyncThen" or .profile == "asyncThenGlobal"
+        or .profile == "asyncDynamicForAwait" or .profile == "asyncDynamicForAwaitGenerator"
+        or .profile == "asyncDynamicYieldPair"
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
@@ -384,6 +387,9 @@ jq -e '
   and .profiles.dynamicClosure.files >= 10 and .profiles.dynamicClosure.variants == 2 * .profiles.dynamicClosure.files
   and .profiles.dynamicLeaf.files >= 27 and .profiles.dynamicLeaf.variants == 2 * .profiles.dynamicLeaf.files
   and .profiles.dynamicLeafSloppy.files >= 6 and .profiles.dynamicLeafSloppy.variants == .profiles.dynamicLeafSloppy.files
+  and .profiles.asyncDynamicForAwait.files == 1 and .profiles.asyncDynamicForAwait.variants == 2
+  and .profiles.asyncDynamicForAwaitGenerator.files == 1 and .profiles.asyncDynamicForAwaitGenerator.variants == 2
+  and .profiles.asyncDynamicYieldPair.files == 1 and .profiles.asyncDynamicYieldPair.variants == 2
   and .profiles.dynamicIntrinsic.files == 1 and .profiles.dynamicIntrinsic.variants == 2
   and .profiles.asyncDynamicOnce.files == 1 and .profiles.asyncDynamicOnce.variants == 2
   and .profiles.asyncDynamicOnceScript.files == 1 and .profiles.asyncDynamicOnceScript.variants == 2
@@ -433,9 +439,9 @@ jq -e '
   and .summary.findings == {"files":56,"variants":107}
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Edition difference"] == 33 and .summary.pending["Unhandled rejection"] == 47
+  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 47
   and ([.diagnostics.proofs[] | select(.profile == "stringEdition")] | length) == 12
-  and ([.diagnostics.proofs[] | select(.profile == "stringEditionArray")] | length) == 12
+  and ([.diagnostics.proofs[] | select(.profile == "stringEditionArray")] | length) == 11
   and ([.diagnostics.proofs[] | select(.profile == "promiseTailRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "promiseTailAsyncRejected")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "promiseIdentityRejected")] | length) == 1
@@ -479,7 +485,7 @@ jq -e '
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
-     elif (.profile == "asyncEvalParams" or .profile == "generatorEvalParams" or .profile == "syncEvalParams") then
+     elif (.profile == "assignmentEnv" or .profile == "asyncEvalParams" or .profile == "generatorEvalParams" or .profile == "syncEvalParams") then
        .modes == ["sloppy"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      else (.modes | length) == (.audit | length) end)

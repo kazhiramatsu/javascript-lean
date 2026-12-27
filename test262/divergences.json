@@ -553,6 +553,20 @@
         "test/built-ins/RegExp/property-escapes/generated/XID_Continue.js",
         "test/built-ins/RegExp/property-escapes/generated/XID_Start.js"
       ]
+    },
+    {
+      "profile": "assignmentEnv",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/language/expressions/assignment/S11.13.1_A5_T1.js",
+        "test/language/expressions/assignment/S11.13.1_A5_T2.js",
+        "test/language/expressions/assignment/S11.13.1_A5_T3.js",
+        "test/language/expressions/assignment/S11.13.1_A6_T1.js",
+        "test/language/expressions/assignment/S11.13.1_A6_T2.js",
+        "test/language/expressions/assignment/S11.13.1_A6_T3.js"
+      ]
     }
   ],
   "noDiagnostic": [

@@ -453,6 +453,21 @@
   ],
   "test/language/expressions/dynamic-import/eval-self-once-module.js": [],
   "test/language/expressions/dynamic-import/eval-self-once-script.js": [],
+  "test/language/expressions/dynamic-import/for-await-resolution-and-error-agen-yield.js": [
+    "./for-await-resolution-and-error-a_FIXTURE.js",
+    "./for-await-resolution-and-error-b_FIXTURE.js",
+    "./for-await-resolution-and-error-poisoned_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/for-await-resolution-and-error-agen.js": [
+    "./for-await-resolution-and-error-a_FIXTURE.js",
+    "./for-await-resolution-and-error-b_FIXTURE.js",
+    "./for-await-resolution-and-error-poisoned_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/for-await-resolution-and-error.js": [
+    "./for-await-resolution-and-error-a_FIXTURE.js",
+    "./for-await-resolution-and-error-b_FIXTURE.js",
+    "./for-await-resolution-and-error-poisoned_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/import-attributes/2nd-param-await-expr.js": [
     "./2nd-param_FIXTURE.js"
   ],

@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AssignmentDescriptor
+import Test262StringSplit
+import Test262DynamicStreams
 import Test262AssignmentDeleted
 import Test262AssignmentReadonly
 import Test262DynamicOnce
@@ -782,6 +785,9 @@ private def graph (kind name body : String) : Bool := Id.run do
   if kind = "asyncDynamic" then return name.isEmpty && ModuleDynamic.check (.script false) none files.toList
   if kind = "asyncMissing" then
     return name.isEmpty && ModuleDynamic.check (.script false) (some "./THIS_FILE_DOES_NOT_EXIST.js") files.toList
+  if kind == "asyncDynamicForAwait" then return name.isEmpty && DynamicStreams.check .loop files.toList
+  if kind == "asyncDynamicForAwaitGenerator" then return name.isEmpty && DynamicStreams.check .generator files.toList
+  if kind == "asyncDynamicYieldPair" then return name.isEmpty && DynamicStreams.check .paired files.toList
   if kind == "dynamicIntrinsic" then return name.isEmpty && DynamicIntrinsic.check files.toList
   if kind == "asyncDynamicOnce" then return name.isEmpty && DynamicOnce.check .dependency files.toList
   if kind == "moduleAsyncDynamicOnce" then return name.isEmpty && DynamicOnce.check .moduleSelf files.toList
@@ -1208,6 +1214,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else none
   | "dynamicOptionOrder" | "asyncDynamicOptionLoad" | "asyncDynamicOptionLoadSloppy"
   | "asyncDynamicArgument" | "asyncDynamicArgumentSloppy"
+  | "asyncDynamicForAwait" | "asyncDynamicForAwaitGenerator" | "asyncDynamicYieldPair"
   | "dynamicIntrinsic" | "asyncDynamicOnce" | "moduleAsyncDynamicOnce" | "asyncDynamicOnceScript"
   | "dynamicFresh" | "asyncDynamicReuse" | "moduleAsyncReuse"
   | "dynamicInvoke" | "dynamicLeaf" | "dynamicLeafSloppy" | "moduleAsyncOrder" =>
@@ -2145,7 +2152,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
-      "assignmentProperty/", "assignmentEnv/", "assignmentReadonly/", "stringReplace/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+      "assignmentProperty/", "assignmentEnv/", "assignmentReadonly/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
     let tag :: parts := kind.splitOn "/" | none
@@ -2215,7 +2222,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← AssignmentProperty.parse ts
           guard p.both
           return tag
-        return ← property <|> do
+        let descriptor : Option String := do
+          let .ok ts := AssignmentDescriptor.lexAll body | none
+          let p ← AssignmentDescriptor.parse ts
+          guard p.both
+          return "assignmentDescriptor"
+        return ← property <|> descriptor <|> do
           let .ok ts := AssignmentVariable.lexAll body | none
           let p ← AssignmentVariable.parse ts
           guard p.both
@@ -2245,6 +2257,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let .ok ts := AssignmentReadonly.lexAll body | none
         let p ← AssignmentReadonly.parse ts
         guard (p.check true)
+        return tag
+      if tag == "stringSplit" then
+        let .ok ts := StringSplit.lexAll body | none
+        let p ← StringSplit.parse ts
+        guard (StringSplit.check p)
         return tag
       if tag == "stringReplace" then
         let .ok ts := StringReplace.lexAll body | none
