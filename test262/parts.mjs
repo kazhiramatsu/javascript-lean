@@ -1,12 +1,13 @@
 // A CI worker proves disjoint, whole batches. Number the cases before
 // partitioning so serial and distributed replays have identical names.
 import assert from "node:assert/strict";
+import { auditManifest, auditShare, mergeAudits } from "./audits.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pin, project, sha256 } from "./inventory.mjs";
 
 const read = file => readFileSync(join(project, file), "utf8");
-const schema = "js-lean.test262-worker/1";
+const schema = "js-lean.test262-worker/2";
 
 export function environment(modules, checks) {
   const paths = [
@@ -19,14 +20,9 @@ export function environment(modules, checks) {
       !["history.json", "controls.test.mjs"].includes(f)).sort().map(f => "test262/" + f),
   ];
   const files = paths.map(f => [f, sha256(read(f))]);
-  const audit = checks.flatMap(name =>
-    Array.from(read("tests/" + name + ".lean").matchAll(/^#print axioms (\S+)$/gm), m => m[1]));
-  // Lean emits the fully qualified declaration even when #print is
-  // issued inside its namespace. Catch shortened names before replay.
-  for (const name of audit) assert.match(name, /^JsProof\./, name);
-  assert.equal(new Set(audit).size, audit.length);
+  const { groups, audit } = auditManifest(checks, read);
   return { schema, revision: pin.revision, implementation: sha256(JSON.stringify(files)),
-    lean: read("lean-toolchain").trim().split(":v").at(-1), node: process.version, modules, audit };
+    lean: read("lean-toolchain").trim().split(":v").at(-1), node: process.version, modules, groups, audit };
 }
 
 export function plan(cases, separate, workers, kernelOnly = []) {
@@ -102,7 +98,7 @@ export function validate(plan, expected, part, worker) {
   assert.ok(Array.isArray(part.realmNames) && part.realmNames.length > 0);
   assert.equal(new Set(part.realmNames).size, part.realmNames.length);
   for (const name of part.realmNames) assert.match(name, /^[a-z_]\w*$/);
-  auditKeys(part.audit, expected.audit);
+  auditKeys(part.audit, auditShare(expected, worker, plan.workers).audit);
   assert.equal(part.batches.length, assigned.length);
   duration(part.totalMs);
   for (const x of Object.values(part.timingsMs)) duration(x);
@@ -133,7 +129,6 @@ export function collect(plan, expected, parts) {
   const usage = first.usage && { system: first.usage.system, arch: first.usage.arch, commands: {} };
   for (const [index, part] of parts.entries()) {
     validate(plan, expected, part, index);
-    assert.deepEqual(part.audit, first.audit, "inconsistent theorem dependencies");
     assert.deepEqual(part.realmNames, first.realmNames, "inconsistent realm names");
     assert.deepEqual(part.objectChecks, first.objectChecks, "inconsistent object comparisons");
     assert.equal(part.usage?.system, usage?.system, "inconsistent process metering");
@@ -169,7 +164,7 @@ export function collect(plan, expected, parts) {
   }
   return {
     ok: true, threads: 1, workers: plan.workers, workerMs,
-    lean: first.lean, node: first.node, modules: first.modules, audit: first.audit,
+    lean: first.lean, node: first.node, modules: first.modules, audit: mergeAudits(expected, parts),
     timingsMs, objectChecks: first.objectChecks, realmNames: first.realmNames, implementation: expected.implementation,
     proofs, differences, kernelOnly, profiles, replayMs, ...(usage ? { usage } : {}),
   };

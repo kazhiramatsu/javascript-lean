@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="848" height="516" viewBox="0 0 848 516" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="552" viewBox="0 0 848 552" role="img" aria-labelledby="title desc">
 <title id="title">Test262 CI performance</title>
-<desc id="desc">91e0993 checked 100 modes with 1 workers at 2.68 modes per second. f1e980e checked 741 modes with 1 workers at 4.43 modes per second. d5b1fbe checked 2998 modes with 1 workers at 3.60 modes per second. 014a283 checked 3738 modes with 1 workers at 4.67 modes per second. 2f3047b checked 8778 modes with 4 workers at 11.07 modes per second. 57aed40 checked 10862 modes with 4 workers at 9.84 modes per second. 0654ace checked 13710 modes with 4 workers at 8.45 modes per second. 751d774 checked 13710 modes with 4 workers at 10.03 modes per second. 12c1535 checked 13710 modes with 4 workers at 10.00 modes per second. 9539993 checked 26427 modes with 10 workers at 14.93 modes per second.</desc>
+<desc id="desc">91e0993 checked 100 modes with 1 workers at 2.68 modes per second. f1e980e checked 741 modes with 1 workers at 4.43 modes per second. d5b1fbe checked 2998 modes with 1 workers at 3.60 modes per second. 014a283 checked 3738 modes with 1 workers at 4.67 modes per second. 2f3047b checked 8778 modes with 4 workers at 11.07 modes per second. 57aed40 checked 10862 modes with 4 workers at 9.84 modes per second. 0654ace checked 13710 modes with 4 workers at 8.45 modes per second. 751d774 checked 13710 modes with 4 workers at 10.03 modes per second. 12c1535 checked 13710 modes with 4 workers at 10.00 modes per second. 9539993 checked 26427 modes with 10 workers at 14.93 modes per second. 9d4caff checked 26427 modes with 10 workers at 13.99 modes per second.</desc>
 <style>
     svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
     @media(prefers-color-scheme: dark) {
@@ -112,10 +112,19 @@
 <text x="244" y="436" class="" text-anchor="end">26,427</text>
 <text x="326" y="436" class="" text-anchor="end">10</text>
 <rect x="351" y="425" width="209" height="11" rx="3" class="track"/>
-<rect x="351" y="425" width="209.00" height="11" rx="3" class="green"/>
-<text x="637" y="436" class="green" text-anchor="end">14.93</text>
+<rect x="351" y="425" width="209.00" height="11" rx="3" class="blue"/>
+<text x="637" y="436" class="blue" text-anchor="end">14.93</text>
 <text x="723" y="436" class="" text-anchor="end">29:31</text>
 <text x="820" y="436" class="" text-anchor="end">1,176</text>
-<path d="M26 463 H820" class="grid"/>
-<text x="26" y="492" class="label" text-anchor="start">One run per commit. Time is minutes and seconds. A dash means peak RSS was not recorded.</text>
+<text x="26" y="472" class="" text-anchor="start">9d4caff</text>
+<text x="165" y="472" class="" text-anchor="end">13,561</text>
+<text x="244" y="472" class="" text-anchor="end">26,427</text>
+<text x="326" y="472" class="" text-anchor="end">10</text>
+<rect x="351" y="461" width="209" height="11" rx="3" class="track"/>
+<rect x="351" y="461" width="195.87" height="11" rx="3" class="green"/>
+<text x="637" y="472" class="green" text-anchor="end">13.99</text>
+<text x="723" y="472" class="" text-anchor="end">31:29</text>
+<text x="820" y="472" class="" text-anchor="end">1,176</text>
+<path d="M26 499 H820" class="grid"/>
+<text x="26" y="528" class="label" text-anchor="start">One run per commit. Time is minutes and seconds. A dash means peak RSS was not recorded.</text>
 </svg>

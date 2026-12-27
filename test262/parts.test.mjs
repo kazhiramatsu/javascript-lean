@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { auditShare } from "./audits.mjs";
 import test from "node:test";
 import { assignment, collect, plan, theoremNames, validate } from "./parts.mjs";
 
@@ -12,12 +13,15 @@ const cases = [
 ];
 const separate = [sample(33,"parse","imports"),sample(34,"parse","imports")];
 const env = { implementation: "abc", revision: "suite", lean: "4.37.1", node: process.version,
-  modules: ["A", "B"], audit: ["A.first", "B.second"] };
+  modules: ["A", "B"], audit: ["A.first", "B.second"],
+  groups: [{ name: "CheckA", start: 0, end: 1, bytes: 2 }, { name: "CheckB", start: 1, end: 2, bytes: 1 }] };
 
 function fixture(workers, kernelOnly = []) {
   const work = plan(cases, separate, workers, kernelOnly);
   const parts = Array.from({length: workers}, (_, worker) => {
     const timingsMs = {};
+    const audit = Object.fromEntries(auditShare(env,worker,workers).audit.map(key =>
+      [key,key === "A.first" ? [] : ["propext"]]));
     const batches = assignment(work,worker).map(({ offset, cases }) => {
       const proofs = cases.map(({row,profile},i) => {
         const { path, sha256, modes } = row;
@@ -28,7 +32,7 @@ function fixture(workers, kernelOnly = []) {
       return { offset, proofs, replayMs: 7 };
     });
     return { worker, workers, environment: env, ok: true, threads: 1, lean: env.lean, node: env.node,
-      modules: env.modules, audit: { "A.first": [], "B.second": ["propext"] }, batches, timingsMs, totalMs: 100,
+      modules: env.modules, audit, batches, timingsMs, totalMs: 100,
       realmNames: ["assert","print"], objectChecks: { matches: 7 } };
   });
   return { work, parts };
@@ -63,6 +67,15 @@ test("serial and striped replay have the same source order, theorem names and mo
   for (const n of [0, -1, 2.1, 7, 129]) assert.throws(() => plan(cases,separate,n));
   const {work} = fixture(3);
   for (const i of [-1, 0.1, 3]) assert.throws(() => assignment(work,i));
+});
+
+test("the collector rejects moving a valid audit receipt between workers", () => {
+  const { work, parts } = fixture(3);
+  const owners = parts.filter(p => Object.hasOwn(p.audit, "A.first"));
+  const other = parts.find(p => !Object.hasOwn(p.audit, "A.first"));
+  other.audit["A.first"] = owners[0].audit["A.first"];
+  delete owners[0].audit["A.first"];
+  assert.throws(() => collect(work,env,parts), /wrong theorem list/);
 });
 
 test("the collector rejects incomplete, duplicate, incompatible and mixed results", () => {

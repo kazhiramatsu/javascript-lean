@@ -18,6 +18,7 @@ Each row records one successful GitHub Actions replay. The chart shows up to twe
 | [751d774](https://github.com/kazhiramatsu/javascript-lean/commit/751d774173b81666e9301beb17a24f950f5d603e) | [52030424253](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52030424253/attempts/1) | 7,187 | 13,710 | 4 | 22:46 | 10.03 | 12.30 s | 925 | 2.36 s | 11.29 s | 1,149 MiB |
 | [12c1535](https://github.com/kazhiramatsu/javascript-lean/commit/12c15359234ba2a95a1a3f4b6514325ee2949e1f) | [52033799251](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52033799251/attempts/1) | 7,187 | 13,710 | 4 | 22:52 | 10.00 | 15.67 s | 925 | 2.40 s | 10.35 s | 1,149 MiB |
 | [9539993](https://github.com/kazhiramatsu/javascript-lean/commit/9539993b86cff75e7c06f96e9048153e7d0307b8) | [52058414127](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52058414127/attempts/1) | 13,561 | 26,427 | 10 | 29:31 | 14.93 | 31.27 s | 1,730 | 4.67 s | 10.76 s | 1,176 MiB |
+| [9d4caff](https://github.com/kazhiramatsu/javascript-lean/commit/9d4caff145cd28220c3e3b2ea0661a001a442f88) | [52061605227](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52061605227/attempts/1) | 13,561 | 26,427 | 10 | 31:29 | 13.99 | 19.81 s | 1,730 | 5.69 s | 11.83 s | 1,176 MiB |
 
 ## Reading the measurements
 

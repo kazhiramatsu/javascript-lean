@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createContext, Script } from "node:vm";
 import { modes, noDiagnostic, pin } from "./inventory.mjs";
+import { auditShare } from "./audits.mjs";
 import { assignment, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
 import { compareAssignments } from "./assignment-controls.mjs";
 import { dependenciesFor, graphSources, observeModules } from "./modules.mjs";
@@ -466,7 +467,8 @@ export function prove(work, worker = 0, onProgress = () => {}) {
   const start = performance.now();
   const assigned = assignment(work.schedule, worker);
   const progress = meter(assigned, onProgress);
-  const result = check({ modules, checks, onReady: progress.preparing, measure: true }, tools => {
+  const share = auditShare(work.environment, worker, work.schedule.workers);
+  const result = check({ modules, checks: share.checks, onReady: progress.preparing, measure: true }, tools => {
     const prelude = compilePrelude(tools);
     if (assigned.length) progress.stage("Replaying " + assigned[0].profile);
     const batches = [];

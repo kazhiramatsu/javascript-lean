@@ -107,6 +107,8 @@ node --input-type=module -e 'import { Script } from "node:vm"; new Script("new i
 
 Local runs check the entire suite serially. In CI each worker gets a disjoint set of whole batches, each with up to eight files. The [collector](parts.mjs) recomputes the inventory and assignments and checks the implementation digest, tools, module list, case numbers, proof names, allowed axioms, paths, input digests and required modes. It replays the engine checks centrally. This relies on trusted CI workers and their artifact transport. The receipts are audit records. A fresh serial run is required to record a point.
 
+Every worker builds the model from source. Each [audit file](audits.mjs) runs once in a serial replay and on two distinct workers in a partitioned replay. The largest files are assigned first, using their UTF-8 sizes. The collector recomputes the assignment, requires both workers to agree on each theorem's allowed axioms and restores the original order. This changes only the distribution of the supporting checks. Each source proof still belongs to exactly one worker.
+
 For a local check of the same partitioned path, start with the dependencies and corpus installed, and run each part in turn.
 
 ```sh
