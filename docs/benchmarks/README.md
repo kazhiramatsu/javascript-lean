@@ -1,6 +1,6 @@
 # Test262 CI performance
 
-[Proof coverage](../test262/coverage.md) · [Measurements](samples.json) · [How to run the harness](../../test262/README.md)
+[Proof coverage](../test262/coverage.md) · [Coverage by area](areas.md) · [Measurements](samples.json) · [How to run the harness](../../test262/README.md)
 
 ![Throughput, processing time and peak memory by commit](performance.svg)
 
@@ -16,6 +16,8 @@ Each row records one successful GitHub Actions replay. The chart shows up to twe
 | [57aed40](https://github.com/kazhiramatsu/javascript-lean/commit/57aed4069dab4cbd2cab665ef60c5905f61a462e) | [52016200146](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52016200146/attempts/1) | 5,650 | 10,862 | 4 | 18:24 | 9.84 | 9.24 s | 725 | 2.97 s | 13.00 s | — |
 | [0654ace](https://github.com/kazhiramatsu/javascript-lean/commit/0654acea9ac68bf794b7212add142382dc90ae32) | [52026931018](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52026931018/attempts/1) | 7,187 | 13,710 | 4 | 27:02 | 8.45 | 15.31 s | 925 | 2.64 s | 9.47 s | — |
 | [751d774](https://github.com/kazhiramatsu/javascript-lean/commit/751d774173b81666e9301beb17a24f950f5d603e) | [52030424253](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52030424253/attempts/1) | 7,187 | 13,710 | 4 | 22:46 | 10.03 | 12.30 s | 925 | 2.36 s | 11.29 s | 1,149 MiB |
+| [12c1535](https://github.com/kazhiramatsu/javascript-lean/commit/12c15359234ba2a95a1a3f4b6514325ee2949e1f) | [52033799251](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52033799251/attempts/1) | 7,187 | 13,710 | 4 | 22:52 | 10.00 | 15.67 s | 925 | 2.40 s | 10.35 s | 1,149 MiB |
+| [9539993](https://github.com/kazhiramatsu/javascript-lean/commit/9539993b86cff75e7c06f96e9048153e7d0307b8) | [52058414127](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52058414127/attempts/1) | 13,561 | 26,427 | 10 | 29:31 | 14.93 | 31.27 s | 1,730 | 4.67 s | 10.76 s | 1,176 MiB |
 
 ## Reading the measurements
 

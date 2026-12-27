@@ -6,6 +6,7 @@ import { prepare, prove, verify, suggest } from "./check.mjs";
 import { receive } from "./parts.mjs";
 import { coverage, history, validateLabel } from "./coverage.mjs";
 import { publish } from "./publish.mjs";
+import { latest, render } from "../scripts/proof-trends.mjs";
 import { performanceGraph, progressGraph, timingStats, writeReplayGraph } from "./replay-graph.mjs";
 
 const args = process.argv.slice(2);
@@ -71,7 +72,9 @@ if (discover) {
     };
     report.timing = timingStats(report);
     const chart = performanceGraph(report);
+    const areas = latest(corpus.files, series, report);
     publish(metrics, series, report, out, Boolean(label));
+    render(areas, series, Boolean(label));
     writeReplayGraph(out, chart);
     last = undefined;
     console.log(JSON.stringify({ ...summary.totals, observations: result.observations,

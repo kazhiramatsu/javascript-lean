@@ -24,7 +24,7 @@ The long-term goal is to prove the expected outcome of every [TC39 Test262](http
 
 During a [local replay](test262/README.md), open `artifacts/test262/replay.svg` to track checked batches. A successful run replaces that view with throughput, median and P95 batch times, and a breakdown of the most expensive profiles. The CI artifact includes the same performance graph.
 
-[CI performance by commit](docs/benchmarks/README.md) compares throughput, worker counts, batch times and peak memory across measured runs.
+[Coverage by area and milestone](docs/benchmarks/areas.md) tracks 24 areas, with counts for each milestone and the remaining files in each area. [CI performance by commit](docs/benchmarks/README.md) compares throughput, worker counts, batch times and peak memory across measured runs.
 
 ## A guard that changes the result
 
@@ -60,6 +60,18 @@ jq '{ok, kpi, decidedRate}' report.json
 ```
 
 The **suite passes** because it expects two proofs and a counterexample. The **file is refuted** because one function violates its contract. Only the suite reads the expected verdicts.
+
+## Choose the module goal
+
+All three contract profiles accept `.mjs` and `.js`. The contract must name the file exactly and specify `"mode": "strict-module"`. Lean checks both fields. The report records the module name and mode. The verifier does not execute the source or infer how an application loads it.
+
+```sh
+./js-proof verify examples/esm/choice.js --spec examples/esm/choice.spec.json
+```
+
+The [example](examples/esm/choice.js) selects one of two BigInts. Its [contract](examples/esm/choice.spec.json) covers every Boolean selector and both BigInt arguments. Its [package metadata](examples/esm/package.json) also selects ES modules for [Node.js](https://nodejs.org/download/release/v25.2.1/docs/api/packages.html#determining-module-system). In a browser, [a module script](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) uses `<script type="module">`. Check that the host uses the same goal as the proof. These contract profiles cover a single module and exclude imports, CommonJS and classic scripts.
+
+The [Test262 runner](test262/README.md) selects the [Module goal](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-parsemodule) from [the test's module flag](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/INTERPRETING.md#L323). Its pinned module tests use the `.js` suffix.
 
 ## Verify a file and replay the proof
 

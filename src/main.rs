@@ -20,19 +20,21 @@ use std::{env, path::Path, process::ExitCode, time::Duration};
 const PROFILE: &str = "pure-bigint-v1";
 const MAX_BUDGET: u32 = 512;
 const HELP: &str = "\
-js-proof verify MODULE.mjs --spec CONTRACT.json [--bundle DIR] [--budget STEPS]
-js-proof replay DIR [--source MODULE.mjs --spec CONTRACT.json]
+js-proof verify MODULE --spec CONTRACT.json [--bundle DIR] [--budget STEPS]
+js-proof replay DIR [--source MODULE --spec CONTRACT.json]
 js-proof suite --manifest examples/cases.json [--json]
 js-proof diff --suite bigint --seed 17
-js-proof bench MODULE.mjs --spec CONTRACT.json [--iterations 20]
-js-proof values verify MODULE.mjs --spec CONTRACT.json [--bundle DIR] [--budget STEPS]
-js-proof values replay DIR [--source MODULE.mjs --spec CONTRACT.json]
+js-proof bench MODULE --spec CONTRACT.json [--iterations 20]
+js-proof values verify MODULE --spec CONTRACT.json [--bundle DIR] [--budget STEPS]
+js-proof values replay DIR [--source MODULE --spec CONTRACT.json]
 js-proof values suite --manifest examples/value-cases.json [--json]
-js-proof values bench MODULE.mjs --spec CONTRACT.json [--iterations 20]
-js-proof descent verify MODULE.mjs --spec CONTRACT.json [--bundle DIR]
-js-proof descent replay DIR [--source MODULE.mjs --spec CONTRACT.json]
+js-proof values bench MODULE --spec CONTRACT.json [--iterations 20]
+js-proof descent verify MODULE --spec CONTRACT.json [--bundle DIR]
+js-proof descent replay DIR [--source MODULE --spec CONTRACT.json]
 js-proof descent suite --manifest examples/descent-cases.json [--json]
-js-proof descent bench MODULE.mjs --spec CONTRACT.json [--iterations 20]
+js-proof descent bench MODULE --spec CONTRACT.json [--iterations 20]
+MODULE accepts .mjs and .js with an explicit strict-module contract.
+The contract selects ES module semantics independently of package.json.
 Options: --timeout-ms N (each child, default 90000), --json (default)
 Exit: 0 proved, 1 checked counterexample, 2 unsupported, unknown or error";
 

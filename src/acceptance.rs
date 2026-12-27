@@ -26,6 +26,38 @@ fn build() -> Result<Build> {
 }
 
 #[test]
+fn js_extension_uses_the_declared_module_goal() -> Result<()> {
+    let build = build()?;
+    let temp = tempfile::tempdir()?;
+    let bundle = temp.path().join("proof");
+    let src = Path::new("examples/esm/choice.js");
+    let spec = Path::new("examples/esm/choice.spec.json");
+    let input = Snapshot::for_bundle(src, spec, Some(&bundle))?;
+    let result = report::verify(&build, &input, "choice", 128, Some(&bundle))?;
+    assert_eq!(result.code, 0, "{}", result.json);
+    assert_eq!(result.json["inputs"][0]["module"], "choice.js");
+    assert_eq!(result.json["inputs"][0]["mode"], "strict-module");
+    let (snapshot, tickets, digest) = inputs::load(&bundle, None)?;
+    let replay = report::replay(&build, &snapshot, "choice", &tickets, &digest)?;
+    assert_eq!(replay.code, 0);
+    assert_eq!(result.json["inputs"], replay.json["inputs"]);
+    assert_eq!(result.json["claims"], replay.json["claims"]);
+
+    // Identical bytes cannot substitute a different source name or goal.
+    let renamed = temp.path().join("choice.mjs");
+    fs::write(&renamed, &input.source)?;
+    let error = inputs::load(&bundle, Some((&renamed, spec))).err().unwrap();
+    assert_eq!(error.code, "input-mismatch");
+    let mut changed = input.clone();
+    changed.module = "choice.mjs".into();
+    rejected(&verify(&build, &changed, 128)?, "module-mismatch");
+    changed = input.clone();
+    changed.spec = input.spec.replace("strict-module", "script");
+    rejected(&verify(&build, &changed, 128)?, "invalid-contract");
+    Ok(())
+}
+
+#[test]
 fn old_certificate_rejects_every_input_mutation() -> Result<()> {
     let build = build()?;
     let input = fixture()?;

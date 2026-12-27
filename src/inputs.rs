@@ -101,8 +101,15 @@ impl References {
 }
 
 fn valid_module(name: &str) -> bool {
-    name.ends_with(".mjs")
-        && name.len() > 4
+    // All three Lean contract readers require the exact file name and
+    // mode "strict-module". The host's JS loader is not consulted.
+    let Some(stem) = name
+        .strip_suffix(".mjs")
+        .or_else(|| name.strip_suffix(".js"))
+    else {
+        return false;
+    };
+    !stem.is_empty()
         && name
             .bytes()
             .all(|c| c.is_ascii_alphanumeric() || b"._-$".contains(&c))
@@ -125,7 +132,7 @@ impl Snapshot {
         if !valid_module(name) || spec.extension().is_none_or(|s| s != "json") {
             return Err(Error::new(
                 "unsupported-extension",
-                "expected ASCII module.mjs and a JSON contract",
+                "expected an ASCII .js or .mjs file and a JSON module contract",
             ));
         }
         Ok(Self {
@@ -270,7 +277,7 @@ pub(crate) fn load_with(
     } else {
         return Err(Error::new(
             "inputs-required",
-            "pass --source MODULE.mjs --spec CONTRACT.json to compare the current inputs",
+            "pass --source MODULE --spec CONTRACT.json to compare the current inputs",
         ));
     };
     if input.module != stored.module || input.source != stored.source || input.spec != stored.spec {
@@ -298,6 +305,18 @@ mod tests {
             profile: "pure-values-v2",
             model: sha256("test model"),
             goal: "CheckedValues.module_claims",
+        }
+    }
+
+    #[test]
+    fn supported_module_names() {
+        for name in ["module.js", "module.mjs", "a.b.js", "_$.js", "x-y.mjs"] {
+            assert!(valid_module(name));
+        }
+        for name in [
+            ".js", ".mjs", "x.cjs", "x.ts", "x.js.map", "x.JS", "../x.js", "a b.js",
+        ] {
+            assert!(!valid_module(name));
         }
     }
 

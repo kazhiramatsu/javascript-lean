@@ -117,7 +117,7 @@ export function chart(samples) {
 export function table(samples) {
   const lines = [
     "# Test262 CI performance", "",
-    "[Proof coverage](../test262/coverage.md) · [Measurements](samples.json) · [How to run the harness](../../test262/README.md)", "",
+    "[Proof coverage](../test262/coverage.md) · [Coverage by area](areas.md) · [Measurements](samples.json) · [How to run the harness](../../test262/README.md)", "",
     "![Throughput, processing time and peak memory by commit](performance.svg)", "",
     "Each row records one successful GitHub Actions replay. The chart shows up to twelve recent measurements. " +
       "Compare the file mix, tool versions and worker count when interpreting a change in throughput.", "",

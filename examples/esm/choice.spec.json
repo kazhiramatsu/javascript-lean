@@ -1,0 +1,13 @@
+{
+  "schema": "js-lean.contract/1",
+  "module": "choice.js",
+  "mode": "strict-module",
+  "functions": [
+    {
+      "name": "choose",
+      "args": { "flag": "boolean", "left": "bigint", "right": "bigint" },
+      "pre": true,
+      "post": { "return": ["if", "$flag", "$left", "$right"] }
+    }
+  ]
+}

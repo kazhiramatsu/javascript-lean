@@ -150,5 +150,43 @@
     "medianMs": 2360,
     "p95Ms": 11295,
     "peakRssBytes": 1204592640
+  },
+  {
+    "run": 52033799251,
+    "attempt": 1,
+    "commit": "12c15359234ba2a95a1a3f4b6514325ee2949e1f",
+    "reportSha256": "35b13d9998486f50dffebddf7fd9c1df2a2e071e7ae217f13c0da3431d46d343",
+    "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
+    "digest": "88900a522c928b4dcfe1be7977010a4c37120a4abe1c2985f86946909eb79c11",
+    "lean": "4.37.1",
+    "node": "v25.2.1",
+    "files": 7187,
+    "modes": 13710,
+    "workers": 4,
+    "totalMs": 1371640,
+    "engineMs": 15666,
+    "batches": 925,
+    "medianMs": 2397,
+    "p95Ms": 10353,
+    "peakRssBytes": 1204580352
+  },
+  {
+    "run": 52058414127,
+    "attempt": 1,
+    "commit": "9539993b86cff75e7c06f96e9048153e7d0307b8",
+    "reportSha256": "067cc88a89dbe1cd17f4784a095e484b709135fcb3deae8d4c15aa57a6f4e159",
+    "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
+    "digest": "e3f22fbf3230da4def8b34dad4830129fc3291d8966fd79b5a43983060cbf218",
+    "lean": "4.37.1",
+    "node": "v25.2.1",
+    "files": 13561,
+    "modes": 26427,
+    "workers": 10,
+    "totalMs": 1770572,
+    "engineMs": 31269,
+    "batches": 1730,
+    "medianMs": 4674,
+    "p95Ms": 10755,
+    "peakRssBytes": 1232986112
   }
 ]
