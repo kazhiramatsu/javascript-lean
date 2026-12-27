@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262StringAnnexConstructor
+import Test262StringAnnexProperties
+import Test262StringAnnexSubstr
 import Test262StringPrimitiveCall
 import Test262StringEvalCall
 import Test262StringFactory
@@ -296,3 +299,22 @@ elab "stringPrimitiveCallSnapshot%" filename:str : term => do
   let some ss := StringPrimitiveCall.parse ts | throwError "unsupported String position and argument conversion script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringAnnexSubstrSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringAnnexSubstr.lexAll body | throwError "unsupported token"
+  let some ss := StringAnnexSubstr.parse ts | throwError "unsupported Annex B substr script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringAnnexPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringAnnexProperties.lexAll body | throwError "unsupported token"
+  let some ss := StringAnnexProperties.parse ts | throwError "unsupported Annex B statement"
+  return Lean.toExpr (ts, ss)
+
+elab "stringAnnexConstructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringAnnexConstructor.lexAll body | throwError "unsupported token"
+  let some ss := StringAnnexConstructor.parse ts | throwError "unsupported Annex B statement"
+  return Lean.toExpr (ts, ss)

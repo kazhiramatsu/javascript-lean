@@ -31649,9 +31649,7 @@
     "test/language/expressions/multiplication/bigint-toprimitive.js",
     "test/language/expressions/right-shift/bigint-toprimitive.js",
     "test/language/expressions/subtraction/bigint-toprimitive.js",
-    "test/language/expressions/unsigned-right-shift/bigint-toprimitive.js",
-    "test/language/types/string/S8.4_A6.1.js",
-    "test/language/types/string/S8.4_A6.2.js"
+    "test/language/expressions/unsigned-right-shift/bigint-toprimitive.js"
   ],
   "stringCaseLegacy": [
     "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T1.js",
@@ -32512,5 +32510,41 @@
     "test/built-ins/String/prototype/charAt/S9.4_A1.js",
     "test/built-ins/String/prototype/charAt/S9.4_A2.js",
     "test/built-ins/String/prototype/indexOf/searchstring-tostring.js"
+  ],
+  "classAccessorKeys": [
+    "test/language/expressions/class/accessor-name-inst-computed-in.js",
+    "test/language/expressions/class/accessor-name-inst-computed-yield-expr.js",
+    "test/language/expressions/class/accessor-name-inst/computed.js",
+    "test/language/expressions/class/accessor-name-static-computed-in.js",
+    "test/language/expressions/class/accessor-name-static-computed-yield-expr.js",
+    "test/language/expressions/class/accessor-name-static/computed.js",
+    "test/language/statements/class/accessor-name-inst-computed-yield-expr.js",
+    "test/language/statements/class/accessor-name-inst/computed.js",
+    "test/language/statements/class/accessor-name-static-computed-yield-expr.js",
+    "test/language/statements/class/accessor-name-static/computed.js"
+  ],
+  "stringAnnexSubstr": [
+    "test/built-ins/String/prototype/substr/length-falsey.js",
+    "test/built-ins/String/prototype/substr/length-negative.js",
+    "test/built-ins/String/prototype/substr/length-positive.js",
+    "test/built-ins/String/prototype/substr/length-to-int-err.js",
+    "test/built-ins/String/prototype/substr/length-undef.js",
+    "test/built-ins/String/prototype/substr/start-negative.js",
+    "test/built-ins/String/prototype/substr/start-to-int-err.js",
+    "test/built-ins/String/prototype/substr/surrogate-pairs.js",
+    "test/built-ins/String/prototype/substr/this-non-obj-coerce.js",
+    "test/built-ins/String/prototype/substr/this-to-str-err.js"
+  ],
+  "stringAnnexProperties": [
+    "test/built-ins/String/prototype/substr/B.2.3.js",
+    "test/built-ins/String/prototype/substr/length.js",
+    "test/built-ins/String/prototype/substr/name.js"
+  ],
+  "stringAnnexConstructor": [
+    "test/built-ins/String/prototype/substr/not-a-constructor.js"
+  ],
+  "longLiteral": [
+    "test/language/types/string/S8.4_A6.1.js",
+    "test/language/types/string/S8.4_A6.2.js"
   ]
 }

@@ -61,7 +61,7 @@ const groups = {
   ],
   ReplayOperators: [
     "OperatorTables",
-    "Binary", "BinarySloppy", "OperatorGroups", "OperatorSequence",
+    "Binary", "BinarySloppy", "OperatorGroups", "OperatorSequence", "LongLiteral",
   ],
   ReplayBox: [
     "ObjectBox",
@@ -98,6 +98,9 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringAnnexConstructor",
+    "StringAnnexProperties",
+    "StringAnnexSubstr",
     "StringPrimitiveCall",
     "StringEvalCall",
     "StringFactory",
@@ -181,6 +184,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassAccessorKeys",
     "ClassDescriptorProperties",
     "ClassDescriptor",
     "ClassFieldTrapStrict",

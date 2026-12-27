@@ -40,6 +40,7 @@ import { closedMessage } from "./private-closed.mjs";
 import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics, observeDiagnosticSelection } from "./diagnostics.mjs";
 import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { distribute } from "./builds.mjs";
+import { literalReplay } from "./long-literal.mjs";
 import { operatorReplay } from "./operator-groups.mjs";
 import { assignment, buildFor, collect, dependencyReceipts, environment, isolateBatches, plan, validate } from "./parts.mjs";
 import { liveReplay } from "./live-replay.mjs";
@@ -1196,7 +1197,7 @@ const modules = [
   "Test262BinaryNumericInput",
   "Test262BinaryStore", "Test262BinaryLiteral", "Test262BinaryEval", "Test262BinaryStatement",
   "Test262BinaryRead", "Test262BinaryException", "Test262BinaryRun", "Test262Binary",
-  "Test262BinaryBlock", "Test262BinaryFrame", "Test262BinarySequence",
+  "Test262BinaryBlock", "Test262LongLiteral", "Test262BinaryFrame", "Test262BinarySequence",
   "Test262StringReplacerProperty", "Test262StringReplacerPrepare", "Test262StringReplacerBody",
   "Test262StringReplacerRun", "Test262StringReplacerInput", "Test262StringReplacerRead",
   "Test262StringReplacer", "Test262StringReplacerFormat",
@@ -1374,8 +1375,25 @@ const modules = [
   "Test262AsyncYieldMethodPost", "Test262AsyncYieldMethodRead", "Test262AsyncYieldMethodAdapter",
   "Test262AsyncYieldMethodClient", "Test262AsyncYieldMethod",
   "Test262StringPrimitiveCallRun", "Test262StringPrimitiveCallRead", "Test262StringPrimitiveCall",
+  "Test262ClassAccessorKeysSyntax", "Test262ClassAccessorKeysRead", "Test262ClassAccessorKeysStage",
+  "Test262ClassAccessorKeysResume", "Test262ClassAccessorKeysExpression",
+  "Test262ClassAccessorKeysCalls", "Test262ClassAccessorKeysObserve", "Test262ClassAccessorKeysLoop",
+  "Test262ClassAccessorKeysFrame", "Test262ClassAccessorKeys",
+  "ObjectStringSubstr", "ObjectStringSubstrPlan", "Test262StringAnnexSubstrRun",
+  "Test262StringAnnexSubstrRead", "Test262StringAnnexSubstr",
+  "Test262StringAnnexProperties",
+  "Test262StringAnnexConstructor",
 ];
 const checks = [
+  "Test262LongLiteralTests",
+  "Test262StringAnnexConstructorAudit", "Test262StringAnnexConstructorValue",
+  "Test262StringAnnexConstructorErrors", "Test262StringAnnexConstructorBoundary",
+  "Test262StringAnnexPropertiesAudit", "Test262StringAnnexPropertiesValue",
+  "Test262StringAnnexPropertiesErrors", "Test262StringAnnexPropertiesBoundary",
+  "Test262StringAnnexSubstrAudit", "Test262StringAnnexSubstrValue",
+  "Test262StringAnnexSubstrEffects", "Test262StringAnnexSubstrErrors",
+  "Test262StringAnnexSubstrBoundary",
+  "Test262ClassAccessorKeysTests",
   "Test262StringPrimitiveCallAudit", "Test262StringPrimitiveCallValue",
   "Test262StringPrimitiveCallErrors", "Test262StringPrimitiveCallBoundary",
   "Test262AsyncYieldMethodTests",
@@ -2408,6 +2426,7 @@ const profiles = {
   valueScripts: { phase: "positive", template: "Binary" },
   binary: { phase: "positive", template: "Binary" },
   binaryEffects: { phase: "positive", template: "Binary" },
+  longLiteral: { phase: "positive", template: "LongLiteral" },
   operatorSequence: { phase: "positive", template: "OperatorSequence" },
   operatorGroups: { phase: "positive", template: "OperatorGroups" },
   binarySloppy: { phase: "positive", template: "BinarySloppy" },
@@ -2498,6 +2517,10 @@ const profiles = {
   classDescriptorProperties: { phase: "positive", template: "ClassDescriptorProperties", includes: ["propertyHelper.js"] },
   asyncYieldMethod: { phase: "positive", template: "AsyncYieldMethod" },
   stringPrimitiveCall: { phase: "positive", template: "StringPrimitiveCall" },
+  classAccessorKeys: { phase: "positive", template: "ClassAccessorKeys" },
+  stringAnnexSubstr: { phase: "positive", template: "StringAnnexSubstr" },
+  stringAnnexProperties: { phase: "positive", template: "StringAnnexProperties", includes: ["propertyHelper.js"] },
+  stringAnnexConstructor: { phase: "positive", template: "StringAnnexConstructor", includes: ["isConstructor.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2659,8 +2682,8 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
-      "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+      "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
@@ -2668,7 +2691,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,profile === "classFieldTrapStrict" ? ["onlyStrict"] : [],row.path);
     assert.ok(!row.features.includes("cross-realm"),row.path);
   }
-  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classDescriptor" || profile === "classDescriptorProperties" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classDescriptor" || profile === "classDescriptorProperties" || profile === "classAccessorKeys" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -2999,6 +3022,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       const template = src("test262/" + name + ".lean");
       const saveSlice = (path,slice) => writeFileSync(join(dir,path),slice);
       const code = profile === "unicodeDeclarations" ? unicodeReplay(template, id, row, body, saveSlice)
+        : profile === "longLiteral" ? literalReplay(template,id,body,saveSlice)
         : profile === "operatorGroups" || profile === "operatorSequence"
           ? operatorReplay(template,id,body,saveSlice,profile === "operatorSequence")
         : profile === "propertyEscapes" ? propertyReplay(template, id, row, body, saveSlice)
