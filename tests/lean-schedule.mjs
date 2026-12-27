@@ -11,12 +11,16 @@ export function slots(value = 1) {
 
 // All project files use one import per line. A successful compilation
 // still requires Lean to resolve every import in a fresh directory.
+export function importNames(text) {
+  return Array.from(text.matchAll(/^import ([A-Za-z0-9_]+)[ \t]*\r?$/gm), match => match[1]);
+}
+
 export function imports(names, source) {
   const index = new Map(names.map((name, i) => [name, i]));
   assert.equal(index.size, names.length, "duplicate Lean module");
   return names.map((name, i) => {
     const deps = new Set();
-    for (const [,dep] of source(name).matchAll(/^import ([A-Za-z0-9_]+)[ \t]*\r?$/gm)) {
+    for (const dep of importNames(source(name))) {
       if (!index.has(dep)) continue; // external library
       const prior = index.get(dep);
       assert.ok(prior < i, name + " must follow " + dep);

@@ -32,6 +32,8 @@ jq -e '
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
   and ([.proofs[].path] | unique | length) == (.proofs | length)
   and (.audit | length) >= 17438
+  and (.moduleBuilds | length) == .workers
+  and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .summary.divergences.files == 93 and .summary.divergences.variants == 160
   and ([.differences.proofs[] | select(.profile == "proxyWith")] | length) == 3

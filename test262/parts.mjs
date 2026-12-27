@@ -11,7 +11,7 @@ import { numberShare } from "./number-strings.mjs";
 import { pin, project, sha256 } from "./inventory.mjs";
 
 const read = file => readFileSync(join(project, file), "utf8");
-const schema = "js-lean.test262-worker/2";
+const schema = "js-lean.test262-worker/3";
 
 export function environment(modules, checks) {
   const paths = [
@@ -67,6 +67,14 @@ export function assignment(plan, worker) {
   return plan.batches.filter(b => b.worker === worker);
 }
 
+export function buildFor(plan, expected, worker) {
+  if (!plan.builds) return { modules: expected.modules, ...auditShare(expected, worker, plan.workers) };
+  assert.equal(plan.builds.length, plan.workers, "wrong build count");
+  const build = plan.builds[worker];
+  assert.ok(build, "missing worker assignment");
+  return build;
+}
+
 export function theoremNames(row, index, lane) {
   const names = lane === "diagnostics" ? ["diagnostic"] : row.phase === "positive" ? ["proved"] : row.modes;
   return names.map(name => "Case" + index + "." + name);
@@ -114,12 +122,24 @@ export function validate(plan, expected, part, worker) {
   assert.equal(slots(part.jobs), part.jobs ?? 1);
   assert.equal(part.lean, expected.lean);
   assert.equal(part.node, expected.node);
-  assert.deepEqual(part.modules, expected.modules);
+  const build = buildFor(plan, expected, worker);
+  assert.deepEqual(part.modules, build.modules, "unexpected Lean module assignment");
+  if (plan.builds) {
+    const selected = new Set(build.modules);
+    for (const name of expected.modules) {
+      assert.equal(Object.hasOwn(part.timingsMs, name), selected.has(name), "wrong build receipt for " + name);
+    }
+    const checked = new Set(build.checks);
+    for (const group of expected.groups) {
+      assert.equal(Object.hasOwn(part.timingsMs, group.name), checked.has(group.name),
+        "wrong audit receipt for " + group.name);
+    }
+  }
   assert.equal(part.numberChecks, numberShare(worker, plan.workers), "missing Number comparisons");
   assert.ok(Array.isArray(part.realmNames) && part.realmNames.length > 0);
   assert.equal(new Set(part.realmNames).size, part.realmNames.length);
   for (const name of part.realmNames) assert.ok(isRealmName(name), "invalid global name");
-  auditKeys(part.audit, auditShare(expected, worker, plan.workers).audit);
+  auditKeys(part.audit, build.audit);
   assert.equal(part.batches.length, assigned.length);
   duration(part.totalMs);
   for (const x of Object.values(part.timingsMs)) duration(x);
@@ -171,6 +191,17 @@ export function collect(plan, expected, parts) {
       byOffset.set(batch.offset, batch);
     }
   }
+  const copies = new Map(expected.modules.map(n => [n,0]));
+  for (const { modules } of parts) {
+    assert.equal(new Set(modules).size, modules.length, "duplicate build receipt");
+    for (const name of modules) {
+      assert.ok(copies.has(name), "unknown module " + name);
+      copies.set(name, copies.get(name) + 1);
+    }
+  }
+  for (const [name, count] of copies) {
+    assert.ok(count >= Math.min(2, plan.workers), "missing independent build of " + name);
+  }
   const proofs = [], differences = { proofs: [], replayMs: 0, observations: 0 }, profiles = {};
   const kernelOnly = { proofs: [], replayMs: 0 };
   const diagnostics = { proofs: [], replayMs: 0, observations: 0 };
@@ -194,7 +225,8 @@ export function collect(plan, expected, parts) {
   }
   return {
     ok: true, threads: 1, jobs: first.jobs ?? 1, workers: plan.workers, workerMs,
-    lean: first.lean, node: first.node, modules: first.modules, audit: mergeAudits(expected, parts),
+    lean: first.lean, node: first.node, modules: expected.modules, audit: mergeAudits(expected, parts),
+    moduleBuilds: parts.map(p => p.modules.length),
     numberChecks: parts.reduce((n,p) => n + p.numberChecks, 0),
     timingsMs, objectChecks: first.objectChecks, realmNames: first.realmNames, implementation: expected.implementation,
     proofs, differences, kernelOnly, diagnostics, profiles, replayMs,
