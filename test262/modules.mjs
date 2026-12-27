@@ -11,6 +11,7 @@ import vm from "node:vm";
 import { checkOptions, optionCases, loadOptions, optionAssertions, optionScripts, optionFixture } from "./import-options.mjs";
 import { completionMonitor } from "./jobs.mjs";
 import { orderMonitor, validateOrder } from "./module-order.mjs";
+import { cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { streamAssertions, streamProfiles, streamResults, validateStream } from "./import-streams.mjs";
 import { isOnce, onceAssertions, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
@@ -81,7 +82,9 @@ export function dependenciesFor(inventory, row, names, profile) {
   // A stream's checked graph follows its profile's role order, including
   // nested imports. Computed import operands use first request order.
   // All remaining graphs use canonical lexicographic order.
-  if (streamProfiles.includes(profile)) {
+  if (profile === cycleProfile) {
+    validateCycle(row, names.map(specifier => ({ specifier })));
+  } else if (streamProfiles.includes(profile)) {
     assert.equal(names.length, new Set(names).size, row.path);
     validateStream(row, profile, names.map(specifier => ({ specifier })));
   } else if (argumentScripts.includes(profile)) {
@@ -130,14 +133,20 @@ export function observeModules(cases, harness) {
   return runModules(cases, harness, false);
 }
 
-export const dormant = profile => profile === "dynamicDormant" || profile === "dynamicClosure";
+export const dormant = profile => ["dynamicDormant","dynamicClosure","dynamicYieldStar"].includes(profile);
 
-export function validateDormant(row) {
+export function validateDormant(row,profile) {
   assert.deepEqual([row.phase,row.type], ["positive",null], row.path);
-  assert.deepEqual(row.flags, ["generated"], row.path);
   assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   assert.deepEqual(row.harness, ["assert.js","sta.js"], row.path);
   assert.deepEqual(row.includes, [], row.path);
+  if (profile === "dynamicYieldStar") {
+    assert.equal(row.path,"test/language/expressions/dynamic-import/assignment-expression/yield-star.js");
+    assert.deepEqual(row.flags,[],row.path);
+    assert.deepEqual(row.features,["dynamic-import"],row.path);
+    return;
+  }
+  assert.deepEqual(row.flags, ["generated"], row.path);
   assert.deepEqual(row.features, [
     ...(row.features.includes("import-attributes") ? ["import-attributes"] : []),
     "dynamic-import",
@@ -150,7 +159,7 @@ export function observeDormant(cases, harness) {
   const tests = [];
   for (const { row, profile, source, dependencies } of cases) {
     assert.ok(dormant(profile), row.path);
-    validateDormant(row);
+    validateDormant(row,profile);
     assert.equal(dependencies, undefined, row.path);
     for (const mode of row.modes) {
       tests.push({ path: row.path, source, mode, harness: row.harness, dormant: true,
@@ -438,7 +447,7 @@ function graph(context, test) {
   let unavailable = false;
   async function dynamic(name, _referrer, attrs) {
     requests.push(name);
-    if (test.once || test.stream?.indirect || test.stream?.update) referrers.push(_referrer);
+    if (test.once || test.stream) referrers.push(_referrer);
     if (test.jsonModules) {
       assert.ok(json.has(name), "expected a static JSON import before the callback");
       assert.equal(modules.get(name)?.status, "evaluated", test.path);

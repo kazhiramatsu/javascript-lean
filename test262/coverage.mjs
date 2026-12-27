@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { uninitializedDelete, validateDeleteDifference } from "./delete-reference.mjs";
 import { changedProperty, validateProperty } from "./property-proof.mjs";
 import { environmentChange, validateEnvironment } from "./assignment-env.mjs";
@@ -79,8 +80,14 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   for (const proof of kernelOnly) {
     const row = inventory.files.get(proof.path);
     assert.ok(noDiagnostic.includes(row.path));
-    assert.deepEqual([proof.profile, row.phase, row.type, row.modes],
-      ["resourceErrors", "parse", "SyntaxError", ["sloppy", "strict"]]);
+    if (row.path === cyclePath) {
+      assert.equal(proof.profile,cycleProfile);
+      assert.ok(Array.isArray(proof.dependencies), row.path);
+      validateCycle(row,proof.dependencies);
+    } else {
+      assert.deepEqual([proof.profile, row.phase, row.type, row.modes],
+        ["resourceErrors", "parse", "SyntaxError", ["sloppy", "strict"]]);
+    }
     byPath.delete(row.path);
     missing.add(row.path);
     unobserved.variants += row.modes.length;

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { cyclePath } from "./import-cycle.mjs";
 import { concatLimit, project } from "./inventory.mjs";
 import { stringDiagnostic } from "./string-edition.mjs";
 import { changedProperty, propertyObservation } from "./property-proof.mjs";
@@ -305,12 +306,14 @@ export function differences(summary, rows) {
   assert.equal(unavailable.length, summary.unobserved.files);
   assert.equal(unavailable.reduce((n,r) => n + r.modes.length, 0), summary.unobserved.variants);
   lines.push("", "## No engine result", "",
-    "The isolated parser checks for these resource declarations returned no usable diagnostic. " +
+    "The engine returned no usable result for four syntax checks and one asynchronous module cycle. " +
       "CI checks the Lean proof only. These entries do not count as engine disagreements.", "",
     "| Upstream source | Expected and proved | Modes |", "| --- | --- | --- |");
   for (const r of unavailable) {
-    assert.equal(r.phase, "parse");
-    lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | SyntaxError | " +
+    const cycle = r.path === cyclePath;
+    assert.equal(r.phase, cycle ? "positive" : "parse");
+    const expected = cycle ? "Both imports reject with the same Error" : "SyntaxError";
+    lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " + expected + " | " +
       r.modes.join(", ") + " |");
   }
   if (summary.findings?.files) {

@@ -51,6 +51,10 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringPoison
+import Test262DeleteScript
+import Test262DynamicYieldStar
+import Test262DynamicCycle
 import Test262StringFlags
 import Test262DynamicUpdate
 import Test262StringSplitProbe
@@ -1229,6 +1233,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
   | "dynamicArgumentAbrupt" => if DynamicArgumentAbrupt.check body then some kind else none
   | "dynamicOptionAbrupt" => if DynamicOption.Abrupt.check body then some kind else none
   | "asyncDynamicOptionFault" => if DynamicOption.Fault.check body then some kind else none
+  | "dynamicYieldStar" => if DynamicYieldStar.check body then some kind else none
   | "dynamicDormant" =>
     if DynamicDormant.predicts body false then some kind
     else if DynamicDormant.predicts body true then some "dynamicClosure"
@@ -2263,7 +2268,15 @@ private def chooseSymbol (kind header body : String) : Option String :=
             return "deleteArgsSloppy"
           guard (tag == "deleteReference" && p.both)
           return "deleteArgs"
-        return ← ordinary <|> mapped <|> do
+        let script : Option String := do
+          let .ok ts := DeleteScript.lexAll body | none
+          let p ← DeleteScript.parse ts
+          if tag == "deleteOrdinarySloppy" then
+            guard p.sloppy
+            return "deleteScriptSloppy"
+          guard (tag == "deleteReference" && p.both)
+          return "deleteScript"
+        return ← ordinary <|> mapped <|> script <|> do
           guard (tag == "deleteReference")
           let .ok ts := Delete.lexAll body | none
           let p ← Delete.parse ts
@@ -2353,11 +2366,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringHook.parse ts
           guard (StringHook.check p)
           return "stringHook"
-        return ← receiver <|> hook <|> do
+        let flags : Option String := do
           let .ok ts := StringFlags.lexAll body | none
           let p ← StringFlags.parse ts
           guard (StringFlags.check p)
           return "stringFlags"
+        return ← receiver <|> hook <|> flags <|> do
+          let .ok ts := StringPoison.lexAll body | none
+          let p ← StringPoison.parse ts
+          guard (StringPoison.check p)
+          return "stringPoison"
       if tag == "stringReplace" then
         let .ok ts := StringReplace.lexAll body | none
         let p ← StringReplace.parse ts

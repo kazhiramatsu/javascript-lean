@@ -45,7 +45,7 @@ def observe (out : Strings.Protocol.Result State) : Expected → Bool
       | _ => false
     | _ => false
   | .typeError => decide (out.1 = .typeError)
-  | .same _ => false
+  | _ => false
 
 inductive Observed (out : Strings.Protocol.Result State) : Expected → Prop where
   | harness : out.1 = .throwValue (.object i) →
@@ -55,7 +55,6 @@ inductive Observed (out : Strings.Protocol.Result State) : Expected → Prop whe
 
 theorem observed (hit : observe out expected = true) : Observed out expected := by
   cases expected with
-  | same => cases hit
   | typeError => exact .error (of_decide_eq_true hit)
   | harness =>
     rw [observe] at hit
@@ -73,6 +72,7 @@ theorem observed (hit : observe out expected = true) : Observed out expected := 
         exact .harness eq step
       next => cases hit
     next => cases hit
+  | _ => cases hit
 
 def dispatch (r : Realm) (a : Input) (expected : Expected) : Option Realm := do
   let out ← Strings.Protocol.run .es2025 (ops r.scope) a r.heap

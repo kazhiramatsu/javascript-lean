@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262DynamicYieldStar
+import Test262DynamicCycle
 import Test262DynamicUpdate
 import Test262DynamicEval
 import Test262DynamicIndirect

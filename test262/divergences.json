@@ -655,6 +655,7 @@
     "test/language/statements/await-using/syntax/await-using-invalid-arraybindingpattern-after-bindingidentifier.js",
     "test/language/statements/await-using/syntax/await-using-invalid-objectbindingpattern-after-bindingidentifier.js",
     "test/language/statements/using/syntax/using-invalid-arraybindingpattern-after-bindingidentifier.js",
-    "test/language/statements/using/syntax/using-invalid-objectbindingpattern-after-bindingidentifier.js"
+    "test/language/statements/using/syntax/using-invalid-objectbindingpattern-after-bindingidentifier.js",
+    "test/language/expressions/dynamic-import/import-fulfilled-member-of-errored-cycle.js"
   ]
 }

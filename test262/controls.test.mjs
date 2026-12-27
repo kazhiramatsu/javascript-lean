@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { cyclePath, cycleProfile, cycleTargets } from "./import-cycle.mjs";
 import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
 import { coverage, history, queue } from "./coverage.mjs";
 import { arrayInitializer, disagreements, observe, observeDisagreement, receipts, route, scanCandidates } from "./check.mjs";
@@ -1132,6 +1133,24 @@ test("source lists partition the exact proof set into bounded pages", () => {
   assert.match(pages[0].body, /a%28x%29\/0\.js/);
   assert.throws(() => sourcePages(summary, rows.slice(1)));
   assert.throws(() => sourcePages(summary, [{ ...rows[0], reason: "../unsafe" }, ...rows.slice(1)]));
+});
+
+test("the unobserved module graph requires five ordered dependencies and receives no credit", () => {
+  const row = { ...file("", "flags: [async]\rfeatures: [top-level-await, dynamic-import]\rincludes: [asyncHelpers.js]").row, path: cyclePath };
+  const inventory = { files: new Map([[cyclePath,row]]) };
+  const dependencies = cycleTargets.map(specifier => ({ specifier }));
+  const proof = { path: cyclePath, profile: cycleProfile, modes: row.modes, sha256: row.sha256, dependencies };
+  route(row,cycleProfile);
+  const { summary } = coverage(inventory,[],[],[proof]);
+  assert.equal(summary.totals.proved,0);
+  assert.equal(summary.divergences.files,0);
+  assert.deepEqual(summary.unobserved,{ files:1,variants:2 });
+  assert.deepEqual(summary.kernel.phases.positive,{ files:1,variants:2 });
+  assert.throws(() => coverage(inventory,[proof]));
+  assert.throws(() => coverage(inventory,[],[proof]));
+  for (const bad of [undefined,dependencies.slice(1),dependencies.toReversed()]) {
+    assert.throws(() => coverage(inventory,[],[],[{ ...proof,dependencies:bad }]));
+  }
 });
 
 test("a proof without a diagnostic has its own pending group and cannot be credited", () => {

@@ -506,6 +506,13 @@
   "test/language/expressions/dynamic-import/import-errored-module.js": [
     "./import-errored-module_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/import-fulfilled-member-of-errored-cycle.js": [
+    "./import-fulfilled-member-of-errored-cycle-main_FIXTURE.js",
+    "./import-fulfilled-member-of-errored-cycle-b_FIXTURE.js",
+    "./import-fulfilled-member-of-errored-cycle-c_FIXTURE.js",
+    "./import-fulfilled-member-of-errored-cycle-a_FIXTURE.js",
+    "./import-fulfilled-member-of-errored-cycle-x_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/imported-self-update.js": [],
   "test/language/expressions/dynamic-import/indirect-resolution.js": [
     "./indirect-resolution-1_FIXTURE.js",

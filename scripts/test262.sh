@@ -52,10 +52,12 @@ jq -e '
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 4 and .summary.unobserved.variants == 8
+  and .summary.unobserved.files == 5 and .summary.unobserved.variants == 10
   and (.kernelOnly.proofs | length) == .summary.unobserved.files
   and ([.kernelOnly.proofs[].modes | length] | add) == .summary.unobserved.variants
-  and all(.kernelOnly.proofs[]; .profile == "resourceErrors" and (.audit | length) == (.modes | length))
+  and ([.kernelOnly.proofs[] | select(.profile == "resourceErrors" and (.audit | length) == 2)] | length) == 4
+  and ([.kernelOnly.proofs[] | select(.profile == "asyncDynamicCycle" and (.audit | length) == 1
+    and (.dependencies | length) == 5 and .modes == ["sloppy","strict"])] | length) == 1
   and .summary.kernel.files == (.summary.totals.proved + .summary.divergences.files + .summary.unobserved.files)
   and .summary.kernel.variants == (.observations + .differences.observations + .summary.unobserved.variants)
   and (.summary | all(["parse", "resolution", "runtime"][] as $p | .kernel.phases[$p].files == .phases[$p].files and .kernel.phases[$p].variants == .phases[$p].variants; .))
@@ -198,6 +200,10 @@ jq -e '
   and .profiles.deleteArgs.files >= 1 and .profiles.deleteArgs.variants == 2 * .profiles.deleteArgs.files
   and .profiles.deleteArgsSloppy.files >= 3 and .profiles.deleteArgsSloppy.variants == .profiles.deleteArgsSloppy.files
   and .profiles.stringFlags.files >= 4 and .profiles.stringFlags.variants == 2 * .profiles.stringFlags.files
+  and .profiles.deleteScript.files >= 13 and .profiles.deleteScript.variants == 2 * .profiles.deleteScript.files
+  and .profiles.deleteScriptSloppy.files >= 10 and .profiles.deleteScriptSloppy.variants == .profiles.deleteScriptSloppy.files
+  and .profiles.stringPoison.files >= 7 and .profiles.stringPoison.variants == 2 * .profiles.stringPoison.files
+  and .profiles.dynamicYieldStar.files >= 1 and .profiles.dynamicYieldStar.variants == 2 * .profiles.dynamicYieldStar.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -412,6 +418,7 @@ jq -e '
   and .profiles.asyncDynamicForAwait.files == 1 and .profiles.asyncDynamicForAwait.variants == 2
   and .profiles.asyncDynamicForAwaitGenerator.files == 1 and .profiles.asyncDynamicForAwaitGenerator.variants == 2
   and .profiles.asyncDynamicEval.files == 1 and .profiles.asyncDynamicEval.variants == 2
+  and (.profiles | has("asyncDynamicCycle") | not)
   and .profiles.asyncDynamicUpdate.files == 1 and .profiles.asyncDynamicUpdate.variants == 2
   and .profiles.asyncDynamicIndirect.files == 1 and .profiles.asyncDynamicIndirect.variants == 2
   and .profiles.asyncDynamicCoerce.files == 1 and .profiles.asyncDynamicCoerce.variants == 2
@@ -426,7 +433,7 @@ jq -e '
   and .profiles.asyncDynamicReuse.files == 2 and .profiles.asyncDynamicReuse.variants == 4
   and .profiles.dynamicInvoke.files == 2 and .profiles.dynamicInvoke.variants == 4
   and .activeObservations == (.profiles.dynamicLeaf.variants + .profiles.dynamicLeafSloppy.variants + .profiles.dynamicInvoke.variants + .profiles.dynamicFresh.variants + .profiles.dynamicIntrinsic.variants)
-  and .dormantObservations == (.profiles.dynamicDormant.variants + .profiles.dynamicClosure.variants)
+  and .dormantObservations == (.profiles.dynamicDormant.variants + .profiles.dynamicClosure.variants + .profiles.dynamicYieldStar.variants)
   and .profiles.moduleAsyncOrder.files >= 1 and .profiles.moduleAsyncOrder.variants == .profiles.moduleAsyncOrder.files
   and .profiles.moduleAsyncKeys.files >= 9 and .profiles.moduleAsyncKeys.variants == .profiles.moduleAsyncKeys.files
   and .profiles.moduleAsyncJSON.files >= 1 and .profiles.moduleAsyncJSON.variants == .profiles.moduleAsyncJSON.files
@@ -497,7 +504,7 @@ jq -e '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4278 and .proxyChecks == 69
+  and .assignmentChecks == 4312 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
