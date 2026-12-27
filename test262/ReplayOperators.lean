@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262Binary
 import Test262BinaryFrame
 
 set_option Elab.async false

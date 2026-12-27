@@ -132,4 +132,84 @@ theorem restricted (tag : ClassStatic.Kind) (world : World)
     IntrinsicOwn.Present pair.2 pair.1 (key field.text) (m.own field) := by
   rw [m.not_own]
   cases tag <;> cases field <;> exact ⟨_,Heap.node_allocate _ _,rfl⟩
+
+/-- This closed dispatch handles the intrinsic side of the operation.
+Resolve the member first and allocate an assignment RHS only on writes. -/
+def Scope.restrictedCalls (s : Scope) : Objects.Calls State := fun fn self args h =>
+  if fn = poison then (.typeError,h) else s.calls fn self args h
+
+def operand (h : World) (write : Bool) : V × World :=
+  if write then ObjectBox.literalObject h [] else (.undef,h)
+
+def Inherited (h : World) (fn : ObjectId) (k : RestrictedKey) :=
+  Search h fn (key k.text) h.nodes.length (some ⟨functionProto,forbiddenDescriptor⟩)
+
+def Throws (s : Scope) (h : World) (fn : ObjectId) (k : RestrictedKey) (write : Bool) (v : V) :=
+  if write then Objects.Set s.restrictedCalls h fn (key k.text) v (.object fn)
+      h.nodes.length (.typeError,h)
+  else Get s.restrictedCalls h fn (key k.text) (.object fn) h.nodes.length (.typeError,h)
+
+theorem inherited_throws {fn : ObjectId} (s : Scope) (found : Inherited h fn k)
+    (write : Bool) (v : V) : Throws s h fn k write v := by
+  have dispatch (inputs : List V) :
+      s.restrictedCalls poison (.object fn) inputs h = (.typeError,h) := by
+    unfold Scope.restrictedCalls
+    rw [ite_eq_left (Eq.refl poison)]
+  cases write with
+  | false =>
+    have read := Objects.Read.getter (call := s.restrictedCalls) (h := h) (this := .object fn)
+      (g := poison) (s := some poison) (e := false) (c := true)
+    rw [dispatch] at read
+    exact ⟨_,found,read⟩
+  | true =>
+    have written := Write.setter (call := s.restrictedCalls) (h := h) (v := v)
+      (this := .object fn) (k := key k.text) (s := poison) (g := some poison)
+      (e := false) (c := true)
+    rw [dispatch] at written
+    exact ⟨_,found,written⟩
+
+def Scope.block (s : Scope) (h : World) (q : Selection) (k : RestrictedKey) (write : Bool) :
+    Option World := do
+  let owner ← ClassDefault.objectId h q.slot
+  let (.object fn,u) ← s.read h owner (key q.name) | none
+  let f ← s.find fn
+  guard (decide (f.kind ≠ .generator))
+  let (_,w) := operand u write
+  let actual ← search w fn (key k.text) w.nodes.length
+  guard (decide (actual = some ⟨functionProto,forbiddenDescriptor⟩))
+  let (err,t) ← SuperErrors.fresh w SuperErrors.typeCtor
+  guard (SuperErrors.byConstructor t err "TypeError")
+  return t
+
+def Blocked (s : Scope) (h : World) (q : Selection) (k : RestrictedKey) (write : Bool) (t : World) :=
+  ∃ owner fn u f err, ClassDefault.objectId h q.slot = some owner ∧
+    Access s h owner (key q.name) (.object fn) u ∧ s.find fn = some f ∧ f.kind ≠ .generator ∧
+    let pair := operand u write
+    Inherited pair.2 fn k ∧ Throws s pair.2 fn k write pair.1 ∧
+    SuperErrors.fresh pair.2 SuperErrors.typeCtor = some (err,t) ∧
+    SuperErrors.byConstructor t err "TypeError" = true
+
+theorem block_iff {write : Bool} :
+    s.block h target k write = some t ↔ Blocked s h target k write t := by
+  constructor
+  · intro ok
+    obtain ⟨_,owner,ok⟩ := unpack ok
+    obtain ⟨⟨v,_⟩,read,ok⟩ := unpack ok
+    cases v <;> try cases ok
+    obtain ⟨_,fn,ok⟩ := unpack ok
+    obtain ⟨_,kind,ok⟩ := unpack ok
+    obtain ⟨_,hit,ok⟩ := unpack ok
+    obtain ⟨_,found,ok⟩ := unpack ok
+    obtain ⟨⟨_,_⟩,error,ok⟩ := unpack ok
+    obtain ⟨_,caught,done⟩ := unpack ok
+    cases done
+    rw [of_decide_eq_true (guarded found)] at hit
+    have inherited := search_iff.mpr hit
+    exact ⟨_,_,_,_,_,owner,read_iff.mp read,fn,of_decide_eq_true (guarded kind),inherited,
+      inherited_throws s inherited _ _,error,guarded caught⟩
+  · rintro ⟨_,_,_,_,_,owner,read,fn,kind,hit,_,error,caught⟩
+    refine repack owner (repack (read_iff.mpr read) (repack fn ?_))
+    refine repack (by rw [decide_eq_true kind];rfl) (repack (search_iff.mp hit) ?_)
+    refine repack (by rw [decide_eq_true (Eq.refl _)];rfl) (repack error ?_)
+    exact repack (by rw [caught];rfl) rfl
 end JsProof.Test262.ClassShape

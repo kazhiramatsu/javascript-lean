@@ -38,6 +38,7 @@ def Scope.observe (s : Scope) (h : World) : Query → Option World
     s.applySetter t id k (num value)
   | .inspect name => s.inspect h name
   | .own target k b => s.inspectOwn h target k b
+  | .throws target k b => s.block h target k b
 
 def Observed (s : Scope) (h : World) : Query → World → Prop
   | .binding x expected,t => s.binding h x = some (.primitive (.text expected)) ∧ h = t
@@ -51,6 +52,7 @@ def Observed (s : Scope) (h : World) : Query → World → Prop
     ∃ id k u, Reference s h site id k u ∧ Assigned s u id k (num value) t
   | .inspect name,t => Inspected s h name t
   | .own target k b,t => InspectedOwn s h target k b t
+  | .throws target k b,t => Blocked s h target k b t
 
 def run (s : Scope) (h : World) : List Query → Option World
   | [] => some h
@@ -123,6 +125,7 @@ theorem observe_iff : s.observe h q = some t ↔ Observed s h q t := by
       exact repack (reference_iff.mpr left) (setter_iff.mpr set)
   | inspect => exact inspect_iff
   | own => exact inspect_own_iff
+  | throws => exact block_iff
 
 theorem executed_iff : run s h qs = some t ↔ Executed s h qs t := by
   constructor

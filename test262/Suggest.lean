@@ -51,6 +51,11 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassPrivateOrder
+import Test262AsyncConstruct
+import Test262AsyncConstructRealmScript
+import Test262ClassPrivateOrder
+import Test262StringCase
 import Test262StringEntrance
 import Test262ClassAsi
 import Test262AsyncReentry
@@ -478,6 +483,25 @@ private def asyncReentryCandidate (asyncFlag : Bool) (body : String) : Bool :=
   | .ok ts =>
     match AsyncReentry.parse ts with
     | some p => AsyncReentry.checkFor asyncFlag p
+    | none => false
+
+
+private def asyncConstructCandidate (body : String) : Bool :=
+  match AsyncConstruct.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncConstruct.parse ts with
+    | some p => AsyncConstruct.checked p
+    | none => false
+
+
+
+private def foreignConstructCandidate (count : Nat) (body : String) : Bool :=
+  match AsyncConstruct.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncConstruct.Foreign.parseSource ts with
+    | some p => AsyncConstruct.Foreign.checkedFor count p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -1126,6 +1150,7 @@ private def chooseAsync (kind mode header body : String) : Option String := do
   guard (headerOK header)
   let helper := kind == "asyncBindingProperties"
   if !helper then
+    if mode == "both" && asyncConstructCandidate body then return "asyncGeneratorConstruct"
     if mode == "both" && asyncReentryCandidate true body then return "asyncGeneratorReentry"
     if mode == "both" && asyncFromSyncCandidate true body then return "asyncFromSync"
     if mode == "sloppy" && asyncForbiddenCandidate body then return "asyncForbidden"
@@ -2275,7 +2300,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
       "generatorAsyncMeta/", "generatorAsyncMetaProperty/", "classSchedule/", "classScheduleProperties/", "stringNullSplit/",
       "classDefault/", "classStaticOrder/", "stringMatchIterator/", "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
-      "generatorSyncPromise/", "syncAdapterPromise/", "binary/", "binarySloppy/", "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
+      "generatorConstructRealm/", "generatorSyncPromise/", "syncAdapterPromise/", "binary/", "binarySloppy/", "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringCallbackLog/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
@@ -2346,6 +2371,10 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "generatorConstructRealm" then
+        if foreignConstructCandidate 1 body then return "generatorConstructRealm"
+        guard (foreignConstructCandidate 2 body)
+        return "generatorConstructRealms"
       if tag == "generatorSyncPromise" && asyncReentryCandidate false body then return tag
       if tag == "generatorAsyncMeta" || tag == "generatorAsyncMetaProperty" || tag == "generatorSyncPromise" then
         let helpers := tag == "generatorAsyncMetaProperty"
@@ -2396,12 +2425,17 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassSchedule.parse ts
           guard p.both
           return "classSchedule"
+        let privateOrder : Option String := do
+          let .ok ts := ClassPrivateOrder.lexAll body | none
+          let p ← ClassPrivateOrder.parse ts
+          guard p.both
+          return "classPrivateOrder"
         let shape : Option String := do
           let .ok ts := ClassShape.lexAll body | none
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -2668,12 +2702,17 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringNullMatch.parse ts
           guard (StringNullMatch.check p)
           return "stringNullMatch"
+        let casing : Option String := do
+          let .ok ts := StringCase.lexAll body | none
+          let p ← StringCase.parse ts
+          guard (StringCase.check p)
+          return "stringCase"
         let entrance : Option String := do
           let .ok ts := StringEntrance.lexAll body | none
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

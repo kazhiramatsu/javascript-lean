@@ -15,6 +15,9 @@ set_option Elab.async false
 set_option maxHeartbeats 3500000
 set_option exponentiation.threshold 4096
 
+#print axioms JsProof.Test262.ClassShape.protected_slot
+#print axioms JsProof.Test262.ClassShape.inherited_throws
+#print axioms JsProof.Test262.ClassShape.block_iff
 #print axioms JsProof.Test262.ClassShape.parse
 #print axioms JsProof.Test262.ClassShape.Program.both
 #print axioms JsProof.Test262.ClassShape.resolve_iff
@@ -122,4 +125,17 @@ def descriptor (read b : String) :=
 theorem separated : accepted (descriptor "get accessor(){}" "false") = true := by kernel_rfl
 theorem no_getter : accepted (descriptor "" "false") = false := by kernel_rfl
 theorem inherited_only : accepted (descriptor "get accessor(){}" "true") = false := by kernel_rfl
+def raises (name body : String) := "assert.throws(" ++ name ++ ",function(){" ++ body ++ ";});"
+def probe := descriptor "get accessor(){}" "false"
+
+theorem inherited_read_write : accepted (probe ++
+    raises "TypeError" "return accessor.set.caller" ++
+    raises "TypeError" "instance.method.arguments={}" ++
+    raises "TypeError" "accessor.get.caller={}") = true := by kernel_rfl
+theorem return_asi : accepted (probe ++
+    raises "TypeError" "return\ninstance.method.caller") = false := by kernel_rfl
+theorem wrong_error : accepted (probe ++
+    raises "ReferenceError" "return accessor.get.caller") = false := by kernel_rfl
+theorem unrelated_property : accepted (probe ++
+    raises "TypeError" "return accessor.get.length") = false := by kernel_rfl
 end JsProof.Test262.ClassShape

@@ -63,6 +63,19 @@ def restricted (t : Tokens) : Option (Query × Tokens) := do
   let (b,t) ← boolean (← take [.rp,.comma] t)
   return (.own q k b,← assertionEnd t)
 
+def throws (t : Tokens) : Option (Query × Tokens) := do
+  let t ← take [.word "assert",.dot,.word "throws",.lp,.word "TypeError",.comma,
+      .word "function",.lp,.rp,.lc] t
+  let ret := take [.word "return"] t
+  let (q,t) ← if let some rest := ret then do
+      sameLine rest
+      target rest
+    else target t
+  let (name,t) ← wordOf ["caller","arguments"] (← take [.dot] t)
+  let k := if name = "caller" then RestrictedKey.caller else RestrictedKey.arguments
+  let t ← if ret.isSome then some t else take [.eq,.lc,.rc] t
+  return (.throws q k ret.isNone,← assertionEnd (← take [.semi,.rc] t))
+
 def check (t : Tokens) : Option (Query × Tokens) := do
   let t ← same t
   if let some t := take [.word "typeof"] t then
@@ -90,7 +103,7 @@ def queries : Nat → Tokens → Option (List Query)
   | 0,_ => none
   | _+1,[] => some []
   | fuel+1,t => do
-    let (q,t) ← inspected t <|> check t <|> assign t
+    let (q,t) ← inspected t <|> throws t <|> check t <|> assign t
     return q::(← queries fuel t)
 
 def start (t : Tokens) : Option (Nat × Tokens) := do

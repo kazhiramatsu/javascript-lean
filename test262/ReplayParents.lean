@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassPrivateOrder
 import Test262ClassAsi
 import Test262ClassShape
 import Test262ClassSchedule
@@ -193,4 +194,10 @@ elab "classAsiSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassAsi.lexAll body | throwError "unsupported classAsi token"
   let some p := ClassAsi.parse ts | throwError "unsupported classAsi script"
+  return Lean.toExpr (ts,p)
+
+elab "classPrivateOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassPrivateOrder.lexAll body | throwError "unsupported classPrivateOrder token"
+  let some p := ClassPrivateOrder.parse ts | throwError "unsupported classPrivateOrder script"
   return Lean.toExpr (ts,p)

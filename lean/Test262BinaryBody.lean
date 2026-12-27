@@ -41,13 +41,13 @@ theorem reads_back (h : World) (x : String) (v : V) : lookup (put h x v) x = som
 
 def constructEmpty (h : World) (name : String) : Option (V × World) := do
   let .object fn ← lookup h name | none
-  let some ⟨false,.emptyBody,none⟩ := findBody h fn | none
+  let some ⟨false,.emptyBody,none,_⟩ := findBody h fn | none
   let .object proto ← ObjectBox.read (project h) fn (key "prototype") | none
   let (i,t) := h.allocate {prototype := some proto}
   return (.object i,record t fn (.object i) [])
 
 theorem constructor_call (bound : lookup h name = some (.object f))
-    (empty : findBody h f = some ⟨false,.emptyBody,none⟩)
+    (empty : findBody h f = some ⟨false,.emptyBody,none,source⟩)
     (parent : ObjectBox.read (project h) f (key "prototype") = some (.object proto)) :
     constructEmpty h name =
       some (.object h.nodes.length,record (h.allocate {prototype := some proto}).2
@@ -75,12 +75,12 @@ def Closure.run (c : Closure) (receiver : V) (h : World) : Run := do
   return (if c.throws then .throwValue v else .normal v,t)
 
 theorem trace_throw (bound : lookup h x = some (.primitive (.text old))) :
-    Closure.run ⟨true,.value v,some (x,more)⟩ self h =
+    Closure.run ⟨true,.value v,some (x,more),source⟩ self h =
       some (.throwValue v,put h x (.primitive (.text (old ++ more)))) := by
   rw [Closure.run,beforeResult,writes bound]
   rfl
 
 theorem skipped_poison (receiver : V) (h : World) :
-    Closure.run ⟨true,.harnessError,none⟩ receiver h = none := rfl
+    Closure.run ⟨true,.harnessError,none,none⟩ receiver h = none := rfl
 
 end JsProof.Test262.BinaryScript

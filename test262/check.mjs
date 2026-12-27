@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { constructMetadata, monitorConstruct } from "./async-construct.mjs";
 import { reentryMetadata, monitorReentry } from "./reentry.mjs";
 import { fromHelpersMetadata } from "./from-helpers.mjs";
 import { asyncMetaMetadata, monitorAsyncMeta } from "./generator-async-meta.mjs";
@@ -1178,7 +1179,7 @@ const modules = [
   "ObjectRelational", "Test262BinaryOrder", "Test262BinaryRealm", "Test262BinaryBody",
   "Test262BinaryConversion",
   "Test262BinaryEquality", "Test262BinaryBits",
-  "Test262BinaryBig", "Test262BinaryArithmetic", "Test262BinaryLex", "Test262BinarySyntax",
+  "Test262BinaryBig", "Test262BinaryArithmetic", "Test262BinarySource", "Test262BinaryLex", "Test262BinarySyntax",
   "Test262BinaryMethods", "Test262BinaryOperands", "Test262BinaryExpr", "Test262BinaryCalls",
   "Test262BinaryStore", "Test262BinaryLiteral", "Test262BinaryEval", "Test262BinaryStatement",
   "Test262BinaryRead", "Test262BinaryException", "Test262BinaryRun", "Test262Binary",
@@ -1247,8 +1248,24 @@ const modules = [
   "Test262ClassAsiObserve", "Test262ClassAsi",
   "ObjectStringNormalizationForm", "ObjectStringEntrance", "Test262StringEntranceRun",
   "Test262StringEntranceSteps", "Test262StringEntranceRead", "Test262StringEntrance",
+  "Test262AsyncConstructDynamic", "Test262AsyncConstructCreate", "Test262AsyncConstructQueue",
+  "Test262AsyncConstructJobs", "Test262AsyncConstructRead", "Test262AsyncConstruct",
+  "Test262AsyncConstructRealm", "Test262AsyncConstructForeign", "Test262AsyncConstructCounter",
+  "Test262AsyncConstructRealmRead", "Test262AsyncConstructRealmScript",
+  "Test262ClassPrivateOrderSyntax", "Test262ClassPrivateOrderRead", "Test262ClassPrivateOrderTarget",
+  "Test262ClassPrivateOrderRealm", "Test262ClassPrivateOrderAdopt", "Test262ClassPrivateOrderGetter",
+  "Test262ClassPrivateOrderSingle", "Test262ClassPrivateOrderOneLaws",
+  "Test262ClassPrivateOrderRest", "Test262ClassPrivateOrderResult", "Test262ClassPrivateOrder",
+  "ObjectStringCaseTable", "ObjectStringCaseData", "ObjectStringCaseChecked",
+  "ObjectStringCasePoints", "ObjectStringCaseContext", "ObjectStringCase", "ObjectStringCaseLaws",
+  "Test262StringCaseRead", "Test262StringCase",
 ];
 const checks = [
+  "ObjectStringCaseAudit", "ObjectStringCaseTests", "ObjectStringCaseProperties",
+  "Test262StringCaseDirect", "Test262StringCaseErrors", "Test262StringCaseBoundary",
+  "Test262StringCaseAudit",
+  "Test262ClassPrivateOrderTests",
+  "Test262AsyncConstructTests",
   "Test262StringEntranceAudit", "Test262StringEntranceBoundary", "Test262StringEntranceReceiver",
   "Test262StringEntranceForm",
   "Test262ClassAsiTests",
@@ -1284,6 +1301,7 @@ const checks = [
   "Test262BinaryCoercionControls",
   "Test262BinaryConstructorsControls",
   "Test262BinaryTraceControls",
+  "Test262BinarySpellingControls",
   "Test262BinaryComparisonControls", "Test262BinaryEffectsControls",
   "Test262StringMatchIteratorAudit", "Test262StringMatchIteratorBoundary",
   "Test262StringMatchIteratorLiteral", "Test262StringMatchIteratorEmpty",
@@ -2243,6 +2261,11 @@ const profiles = {
   generatorSyncPromise: { phase: "positive", template: "GeneratorSyncPromise" },
   classAsi: { phase: "positive", template: "ClassAsi" },
   stringEntrance: { phase: "positive", template: "StringEntrance" },
+  asyncGeneratorConstruct: { phase: "positive", template: "AsyncGeneratorConstruct" },
+  generatorConstructRealm: { phase: "positive", template: "GeneratorConstructRealm", hosts: 1 },
+  generatorConstructRealms: { phase: "positive", template: "GeneratorConstructRealms", hosts: 2 },
+  classPrivateOrder: { phase: "positive", template: "ClassPrivateOrder" },
+  stringCase: { phase: "positive", template: "StringCase" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2327,6 +2350,8 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (evalProfile(profile)) return evalMetadata(row, profile);
+  if (profile === "asyncGeneratorConstruct" || profile === "generatorConstructRealm" || profile === "generatorConstructRealms")
+    return constructMetadata(row,profile);
   if (profile === "asyncGeneratorReentry" || profile === "generatorSyncPromise")
     return reentryMetadata(row,profile === "asyncGeneratorReentry");
   if (profile.startsWith("generatorAsyncMeta")) return asyncMetaMetadata(row,profile);
@@ -2392,7 +2417,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "stringCase", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "binaryEffects", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2877,11 +2902,14 @@ export function observe({ row, source, profile }, harness) {
         const inspect = profile === "unicodeDeclarations"
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
+        const verifyConstruct = profile === "generatorConstructRealm" || profile === "generatorConstructRealms"
+          ? monitorConstruct(ctx,row.path,profile) : null;
         const verifyReentry = generatorSync ? monitorReentry(ctx,row.path,false) : null;
         const verifyPromise = syncAdapter ? monitorFromSync(ctx,row.path,false) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
         verifyMeta?.(result);
+        verifyConstruct?.(result);
         verifyReentry?.(result);
         verifyPromise?.(result);
         inspect?.(result);
@@ -3551,6 +3579,8 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && !row.flags.length && row.features.includes("cross-realm") &&
+        row.path.startsWith("test/built-ins/AsyncGeneratorFunction/")) specialized = "generatorConstructRealm/";
     if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/AsyncFromSyncIteratorPrototype/"))
       specialized = "syncAdapterPromise/";
     if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/AsyncGeneratorPrototype/"))

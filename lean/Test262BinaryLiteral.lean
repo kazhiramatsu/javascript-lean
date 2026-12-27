@@ -44,7 +44,7 @@ def immediateObject (h : World) (update : String × Text) (k : Key) (c : Closure
   literal t [(k,.method c)]
 
 def immediateThrow (h : World) (update : String × Text) (v : Delivery) : Step :=
-  lift (Closure.run ⟨true,v,some update⟩ .undef h)
+  lift (Closure.run ⟨true,v,some update,none⟩ .undef h)
 
 theorem before_object (bound : lookup h x = some (.primitive (.text old))) :
     immediateObject h (x,more) k c =

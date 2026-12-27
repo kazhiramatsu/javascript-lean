@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createContext, Script } from "node:vm";
 import { setImmediate } from "node:timers/promises";
+import { constructMetadata, monitorConstruct } from "./async-construct.mjs";
 import { reentryMetadata, monitorReentry } from "./reentry.mjs";
 import { fromHelpersMetadata, monitorFromHelpers } from "./from-helpers.mjs";
 import { fromSyncMetadata, monitorFromSync } from "./from-sync.mjs";
@@ -53,6 +54,8 @@ export function observeAsync(cases, harness) {
     assert.ok(row.modes.every(m => m === "sloppy" || m === "strict"));
     expected += row.modes.length;
     const directEval = profile === "asyncEvalParams";
+    const construct = profile === "asyncGeneratorConstruct";
+    if (construct) constructMetadata(row,profile);
     const reentry = profile === "asyncGeneratorReentry";
     if (reentry) reentryMetadata(row,true);
     const fromHelpers = profile === "asyncFromHelpers";
@@ -62,7 +65,7 @@ export function observeAsync(cases, harness) {
     const forbidden = profile === "asyncForbidden";
     if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
-    return { path: row.path, modes: row.modes, extras: row.includes, source, directEval, forbidden, fromSync, fromHelpers, reentry };
+    return { path: row.path, modes: row.modes, extras: row.includes, source, directEval, construct, forbidden, fromSync, fromHelpers, reentry };
   });
   // Let late unhandled rejections fail this child before reading the
   // count. No process-wide exception handler is added to the driver.
@@ -154,19 +157,21 @@ async function drain(test, mode, init) {
   // A blanket ban would replace a parameter-scope SyntaxError with a
   // host EvalError. Only the reviewed direct-eval client uses strings.
   const ctx = createContext({ report: unexpected, assertionFailure: unexpected }, {
-    microtaskMode: "afterEvaluate", codeGeneration: { strings: test.directEval === true, wasm: false },
+    microtaskMode: "afterEvaluate", codeGeneration: { strings: test.directEval === true || test.construct === true, wasm: false },
   });
   if (test.directEval) assert.equal("arguments" in ctx, false, test.path);
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
   const check = completionMonitor(ctx, test.path + " (" + mode + ")");
   const text = (mode === "strict" ? '"use strict";\n' : "") + test.source;
   const body = new Script(text, { filename: test.path });
+  const verifyConstruct = test.construct ? monitorConstruct(ctx,test.path,"asyncGeneratorConstruct") : null;
   const verifyReentry = test.reentry ? monitorReentry(ctx,test.path,true) : null;
   const verifyFromHelpers = test.fromHelpers ? monitorFromHelpers(ctx,test.path) : null;
   const verifyFromSync = test.fromSync ? monitorFromSync(ctx,test.path,true) : null;
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
   const result = body.runInContext(ctx, { timeout: 1000 });
   await check();
+  verifyConstruct?.(result);
   verifyReentry?.(result);
   verifyFromHelpers?.(result);
   verifyFromSync?.(result);

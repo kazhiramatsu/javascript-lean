@@ -1,4 +1,5 @@
 import Test262ClassShapeInstall
+import Test262ThrowTypeRealm
 
 /-!
 A named class expression retains an inner immutable name and exports
@@ -30,10 +31,36 @@ def Scope.localName (s : Scope) : Option String :=
 def Scope.inside (s : Scope) (name : String) : Option V :=
   if s.localName = some name then some (.object s.layout.ctor) else none
 
+def poison := SuperErrors.initial.nodes.length
+
+def poisonBody : Object :=
+  {prototype := some ObjectBox.Brand.function.prototype,extensible := false,
+   properties := [(key "length",.data (num 0) false false false),
+                  (key "name",.data (str "") false false false)]}
+
+def functionProto := ObjectBox.Brand.function.prototype
+
+def protectedProto :=
+  ThrowType.addRestricted (ObjectBox.prototype .function) (ThrowType.standard poison)
+
+def realm : World :=
+  (SuperErrors.initial.allocate poisonBody).2.setNode functionProto protectedProto
+
+def forbiddenDescriptor : Descriptor := .accessor (some poison) (some poison) false true
+
+theorem protected_slot (k : RestrictedKey) :
+    realm.node functionProto = some protectedProto ∧
+    protectedProto.own (key k.text) = some forbiddenDescriptor := by
+  constructor
+  · rfl
+  · cases k with
+    | caller => exact ThrowType.installed _ _ .caller
+    | arguments => exact ThrowType.installed _ _ .arguments
+
 def Program.initial (p : Program) : World :=
   match p.start with
-  | none => SuperErrors.initial
-  | some n => put SuperErrors.initial "x" (num n)
+  | none => realm
+  | some n => put realm "x" (num n)
 
 def parent (h : World) (derived : Bool) : Option (Parent × World) := do
   if derived then

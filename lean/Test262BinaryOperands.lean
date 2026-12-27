@@ -94,10 +94,11 @@ def call (recur : Nat → Reader Expr) (ctor : Bool) (name : Builtin) : Reader E
     return (.invoke ctor name (some arg),rest)
   | rest => if ctor then some (.invoke true name none,rest) else none
 
-def atom (strict : Bool) (recur : Nat → Reader Expr) : Reader Expr
+def primary (strict : Bool) (recur : Nat → Reader Expr) : Reader Expr
   | ⟨.lp,_⟩ :: t => do
-    if let ⟨.word "function",_⟩ :: _ := t then
-      if let some out := immediate strict t then return out
+    if let ⟨.word kw,_⟩ :: _ := t then
+      if FunctionText.recognizes kw then
+        if let some out := immediate strict t then return out
     let (expr,t) ← recur 1 t
     let ⟨.rp,_⟩ :: rest := t | none
     return (.group expr,rest)
@@ -110,9 +111,6 @@ def atom (strict : Bool) (recur : Nat → Reader Expr) : Reader Expr
   | ⟨.lc,_⟩ :: t => do
     let (fs,t) ← fields strict (t.length+1) t
     return (.object fs,t)
-  | ⟨.word "function",line⟩ :: t => do
-    let (c,t) ← method strict (⟨.word "function",line⟩::t)
-    return (.closure c,t)
   | ⟨.word "new",_⟩ :: ⟨.word name,_⟩ :: t => do
     let which ← builtin name
     call recur true which t
@@ -125,12 +123,22 @@ def atom (strict : Bool) (recur : Nat → Reader Expr) : Reader Expr
       let (arg,t) ← recur 14 t
       return (.unary op arg,t)
     let .word name := x | none
+    if FunctionText.recognizes name then
+      let (c,rest) ← method strict (⟨.word name,false⟩::t)
+      return (.closure c,rest)
     if let some which := builtin name then return ← call recur false which t
     let v ← word strict name
     if let .name x := v then
       if let some out := referenceTail x t then return out
     return (v,t)
   | [] => none
+
+def atom (strict : Bool) (recur : Nat → Reader Expr) (ts : Tokens) : Option (Expr × Tokens) := do
+  let (x,t) ← primary strict recur ts
+  match t with
+  | ⟨.dot,_⟩ :: ⟨.word "toString",_⟩ :: ⟨.lp,_⟩ :: ⟨.rp,_⟩ :: rest =>
+    return (.stringify x,rest)
+  | _ => return (x,t)
 
 end Read
 

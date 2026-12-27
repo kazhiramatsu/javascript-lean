@@ -93,11 +93,14 @@ def declare (s : Bool) : Reader Statement
 
 def one (s : Bool) (ts : Tokens) : Option (Program × Tokens) := do
   if let ⟨.word "if",_⟩ :: _ := ts then return ← conditional s ts
+  if let ⟨.word name,_⟩ :: _ := ts then
+    if FunctionText.recognizes name then
+      let (decl,t) ← hoisted s ts
+      return ([decl],t)
   let (st,t) ← match ts with
     | ⟨.word "try",_⟩ :: _ => caught s ts
     | ⟨.word "assert",_⟩ :: _ => assertion s ts
     | ⟨.word "var",_⟩ :: _ => declare s ts
-    | ⟨.word "function",_⟩ :: _ => hoisted s ts
     | ⟨.str _,_⟩ :: _ => none
     | _ => do
       guard (statementStart ts)

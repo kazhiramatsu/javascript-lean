@@ -80,6 +80,7 @@ inductive Query where
   | assign (site : Site) (value : Nat)
   | slot (x : String) (expected : Nat)
   | inspect (name : String)
+  | throws (target : Selection) (k : RestrictedKey) (write : Bool)
   | own (target : Selection) (k : RestrictedKey) (present : Bool)
   deriving Repr, Lean.ToExpr
 
