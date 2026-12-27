@@ -1,4 +1,8 @@
 import Test262BinaryFrame
+import Test262BinarySequence
+
+#print axioms JsProof.Test262.BinaryScript.Sequence.Part.join
+#print axioms JsProof.Test262.BinaryScript.Sequence.pass
 
 #print axioms JsProof.Test262.BinaryScript.Block.bytes_append
 #print axioms JsProof.Test262.BinaryScript.Block.combine

@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringCaseLegacy
 import Test262ClassPrivateOrder
 import Test262AsyncConstruct
 import Test262AsyncConstructRealmScript
@@ -2535,7 +2536,8 @@ private def chooseSymbol (kind header body : String) : Option String :=
         if tag == "binary" then
           let q ← BinaryScript.parse true ts
           guard (BinaryScript.check true q)
-          if p.any (fun st => st matches .hoisted ..) then return "binaryEffects"
+          if p.any (fun st => st matches .hoisted ..) then
+            return if body.utf8ByteSize > 5000 then "operatorSequence" else "binaryEffects"
         return tag
       if tag == "numeral" || tag == "numeralSloppy" || tag == "numeralEval" then
         let .ok ts := Numeral.lexAll body | none
@@ -2702,6 +2704,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringNullMatch.parse ts
           guard (StringNullMatch.check p)
           return "stringNullMatch"
+        let borrowedCase : Option String := do
+          let .ok ts := StringCaseLegacy.lexAll body | none
+          let p ← StringCaseLegacy.parse ts
+          guard (StringCaseLegacy.check p)
+          return "stringCaseLegacy"
         let casing : Option String := do
           let .ok ts := StringCase.lexAll body | none
           let p ← StringCase.parse ts
@@ -2712,7 +2719,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
