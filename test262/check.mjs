@@ -1875,7 +1875,7 @@ export function route(row, profile) {
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
   if (dormant(profile)) return validateDormant(row);
-  if (profile === "compoundPrivate") {
+  if (profile === "compoundPrivate" || profile === "memberIdentifier") {
     assert.deepEqual(row.flags, ["generated"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -1887,7 +1887,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "memberIdentifier", "updateAccess", "updateCoerce", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2941,8 +2941,6 @@ export function suggest(inventory) {
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm")) {
       if (/^test\/built-ins\/String\/prototype\/(?:trim|trimStart|trimEnd|isWellFormed|toWellFormed)\//.test(row.path))
         specialized = "stringForm/";
-      if (/^test\/language\/expressions\/(?:assignment|assignmenttargettype)\//.test(row.path))
-        specialized = "memberIdentifier/";
       if (/^test\/built-ins\/String\/prototype\/(?:concat|repeat|padStart|padEnd)\//.test(row.path))
         specialized = "stringBuild/";
       if (/^test\/language\/expressions\/(?:pre|post)fix-(?:increment|decrement)\//.test(row.path))
@@ -2951,6 +2949,9 @@ export function suggest(inventory) {
     if (kind === "positive" && row.flags.join(",") === "noStrict" &&
         /^test\/language\/expressions\/(?:pre|post)fix-(?:increment|decrement)\//.test(row.path))
       specialized = "updateEnv/";
+    if (kind === "positive" && row.flags.join(",") === "generated" &&
+        /^test\/language\/expressions\/(?:assignment|assignmenttargettype)\//.test(row.path))
+      specialized = "memberIdentifier/";
     if (kind === "positive" && row.flags.join(",") === "generated" &&
         row.path.startsWith("test/language/expressions/compound-assignment/")) specialized = "compoundPrivate/";
     if (kind === "positive" && row.flags.join(",") === "onlyStrict" &&

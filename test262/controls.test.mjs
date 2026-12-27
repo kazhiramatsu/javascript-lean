@@ -278,7 +278,6 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     ["stringExpression", "", "includes: [propertyHelper.js]"],
     ["stringGetter", "", "includes: [propertyHelper.js]"],
     ["stringObserver", "", "includes: [propertyHelper.js]"],
-    ["memberIdentifier", "", "includes: [propertyHelper.js]"],
     ["stringBuild", "", "includes: [propertyHelper.js]"],
     ["updateCoerce", "", "includes: [propertyHelper.js]"],
     ["updateAccess", "", "includes: [propertyHelper.js]"],
@@ -320,6 +319,15 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     route(file("", yaml).row, profile);
     assert.throws(() => route(file("", wrong).row, profile));
     assert.throws(() => route(file("", yaml + "\rflags: [onlyStrict]").row, profile));
+  }
+});
+
+test("generated member assignments require both Script modes and just the default harness", () => {
+  const row = file("", "flags: [generated]").row;
+  route(row, "memberIdentifier");
+  for (const change of [{flags: []}, {flags: ["generated","onlyStrict"]}, {includes: ["propertyHelper.js"]},
+    {modes: ["sloppy"]}, {features: ["cross-realm"]}]) {
+    assert.throws(() => route({ ...row, ...change }, "memberIdentifier"));
   }
 });
 
