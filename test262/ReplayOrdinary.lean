@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegexpFlagWrite
 import Test262RegexpFlagRealm
 import Test262RegexpFlagAccess
 import Test262RegexpFlagDescriptor
@@ -365,3 +366,10 @@ elab "regexpFlagRealmSnapshot%" filename:str : term => do
   let some ss := RegexpFlagRealm.parse ts | throwError "unsupported RegExp getter realms script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regexpFlagWriteSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegexpFlagWrite.lexAll body | throwError "unsupported token"
+  let some ss := RegexpFlagWrite.parse ts | throwError "unsupported inherited flag writes script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegexpTermScan.first a,RegexpTermScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

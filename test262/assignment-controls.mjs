@@ -54,6 +54,7 @@ export function compareAssignments(harness) {
     ["Test262RegexpFlagDescriptorAttrs", 4], ["Test262RegexpFlagDescriptorControl", 7],
     ["Test262RegexpFlagAccessDirect", 8], ["Test262RegexpFlagAccessCall", 9],
     ["Test262RegexpFlagRealmLocal", 4], ["Test262RegexpFlagRealmRemote", 4],
+    ["Test262RegexpFlagWriteField", 6], ["Test262RegexpFlagWriteEcho", 5],
     ["Test262RegexpFlagsData", 8], ["Test262RegexpFlagsEffects", 6],
     ["Test262RegexpFlagPropertyFunction", 8], ["Test262RegexpFlagPropertyHolder", 6],
     ["Test262YieldControls", 24],
@@ -64,7 +65,7 @@ export function compareAssignments(harness) {
     for (const [, id, source, valid] of arrayCases) {
       const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort")) &&
         source.includes("compareArray");
-      const helpers = file.startsWith("Test262RegexpFlagProperty") ? "properties"
+      const helpers = /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);
       cases.push([null, id, helpers, source, valid]);
     }

@@ -30495,5 +30495,22 @@
   "superErrorsStrict": [
     "test/language/expressions/super/prop-dot-obj-ref-strict.js",
     "test/language/expressions/super/prop-expr-obj-ref-strict.js"
+  ],
+  "regexpFlagWrite": [
+    "test/built-ins/RegExp/prototype/global/S15.10.7.2_A10.js",
+    "test/built-ins/RegExp/prototype/ignoreCase/S15.10.7.3_A10.js",
+    "test/built-ins/RegExp/prototype/multiline/S15.10.7.4_A10.js"
+  ],
+  "superCalls": [
+    "test/language/expressions/super/call-arg-evaluation-err.js",
+    "test/language/expressions/super/call-bind-this-value-twice.js",
+    "test/language/expressions/super/call-bind-this-value.js",
+    "test/language/expressions/super/call-construct-error.js",
+    "test/language/expressions/super/call-construct-invocation.js",
+    "test/language/expressions/super/call-expr-value.js",
+    "test/language/expressions/super/call-proto-not-ctor.js"
+  ],
+  "superCallsRealm": [
+    "test/language/expressions/super/realm.js"
   ]
 }
