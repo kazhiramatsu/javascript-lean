@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalLimits
 import Test262TemporalOffset
 import Test262TemporalText
 import Test262TemporalInvalid
@@ -80,4 +81,10 @@ elab "temporalOffsetHelperSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalOffset.lexAll body | throwError "unsupported temporalOffsetHelper token"
   let some p := TemporalOffset.parse ts | throwError "unsupported temporalOffsetHelper program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalLimitsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalLimits.lexAll body | throwError "unsupported temporalLimits token"
+  let some p := TemporalLimits.parse ts | throwError "unsupported temporalLimits program"
   return Lean.toExpr (ts,p)

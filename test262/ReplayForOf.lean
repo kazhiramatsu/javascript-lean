@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncOptionalAwait
 import Test262AsyncInterleaved
 import Test262ForOfUsing
 import Test262ForOfResize
@@ -127,4 +128,10 @@ elab "asyncInterleaved%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Interleaved.lex body | throwError "unsupported async interleaving token"
   let some p := Interleaved.parse ts | throwError "invalid async interleaving test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "asyncOptionalAwait%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Optional.lex body | throwError "unsupported optional iteration token"
+  let some p := OptionalAwait.parse ts | throwError "invalid optional iteration test syntax"
   return Lean.toExpr (ts,p)

@@ -108,20 +108,29 @@ export function compareSuggestions(expected, hits) {
 }
 
 async function probeSuggestions(profiles,jobs) {
-  const { scanCandidates, selectorGroups, suggestionInputs, route } = await import("./check.mjs");
+  const { selectorPasses, suggestionInputs, route } = await import("./check.mjs");
   const corpus = inventory();
   const { expected, rows } = selection(corpus.files,json("targets"),profiles);
   const candidates = suggestionInputs({ ...corpus, files:rows });
-  const selectors = [...selectorGroups(candidates).keys()];
-  const program = selectors.map(read).join("\n");
-  const modules = screenImports(program,sourceFor);
   assert.ok(candidates.length,"no selectable inputs");
-  console.error("Checking discovery for",rows.size,"sources using",modules.length,"modules");
-  const report = await checkScheduled({ modules }, jobs, ({ lean }) => {
-    const hits = scanCandidates(candidates,lean);
-    for (const [profile,path] of hits) route(rows.get(path),profile);
-    return { results:compareSuggestions(expected,hits) };
-  });
+  const selectors = [], plan = selectorPasses(candidates);
+  let pass = plan.next(), version;
+  while (!pass.done) {
+    const {name,size} = pass.value;
+    selectors.push(name);
+    const modules = screenImports(read(name),sourceFor);
+    console.error("Checking",name,"for",size,"sources using",modules.length,"modules");
+    const result = await checkScheduled({ modules }, jobs, ({ lean }) => {
+      pass = plan.next(lean);
+      return {};
+    });
+    version ??= result.lean;
+    assert.equal(version,result.lean);
+  }
+  const program = selectors.map(read).join("\n");
+  const hits = pass.value;
+  for (const [profile,path] of hits) route(rows.get(path),profile);
+  const report = { results:compareSuggestions(expected,hits), lean:version };
   const changed = report.results.filter(row => row.selected !== row.profile);
   console.error("Discovery matched",rows.size - changed.length,"of",rows.size,"profiles");
   return { schema:"js-lean.selection/1", profiles, tested:rows.size, inputs:candidates.length,

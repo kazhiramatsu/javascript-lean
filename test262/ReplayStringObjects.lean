@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpMatchPoison
+import Test262RegExpMatchError
 import Test262RegExpMatchReject
 import Test262RegExpExecArguments
 import Test262RegExpExecReuse
@@ -254,3 +256,17 @@ elab "regExpMatchRejectSnapshot%" filename:str : term => do
   let some ss := RegExpMatchReject.parse ts | throwError "unsupported RegExp matchAll early rejection script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpWordScan.first a,RegExpWordScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpMatchErrorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpMatchError.lexAll body | throwError "unsupported token"
+  let some ss := RegExpMatchError.parse ts | throwError "unsupported RegExp matchAll abrupt completion script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpMatchScan.first a,RegExpMatchScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpMatchPoisonSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpMatchPoison.lexAll body | throwError "unsupported token"
+  let some ss := RegExpMatchPoison.parse ts | throwError "unsupported RegExp matchAll unobserved flag script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpMatchScan.first a,RegExpMatchScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
