@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262DynamicOnce
+import Test262DynamicIntrinsic
 import Test262DynamicArgumentAbrupt
 import Test262DynamicReuse
 import Test262DynamicInvoke

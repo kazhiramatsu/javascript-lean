@@ -51,6 +51,14 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AssignmentReadonly
+import Test262DynamicOnce
+import Test262DynamicIntrinsic
+import Test262StringReplace
+import Test262AssignmentGlobal
+import Test262AssignmentVariable
+import Test262AssignmentEnv
+import Test262AssignmentProperty
 import Test262DynamicArgumentAbrupt
 import Test262StringObserver
 import Test262MemberIdentifier
@@ -773,6 +781,10 @@ private def graph (kind name body : String) : Bool := Id.run do
   if kind = "asyncDynamic" then return name.isEmpty && ModuleDynamic.check (.script false) none files.toList
   if kind = "asyncMissing" then
     return name.isEmpty && ModuleDynamic.check (.script false) (some "./THIS_FILE_DOES_NOT_EXIST.js") files.toList
+  if kind == "dynamicIntrinsic" then return name.isEmpty && DynamicIntrinsic.check files.toList
+  if kind == "asyncDynamicOnce" then return name.isEmpty && DynamicOnce.check .dependency files.toList
+  if kind == "moduleAsyncDynamicOnce" then return name.isEmpty && DynamicOnce.check .moduleSelf files.toList
+  if kind == "asyncDynamicOnceScript" then return name.isEmpty && DynamicOnce.check .scriptSelf files.toList
   if kind == "dynamicFresh" then return name.isEmpty && DynamicReuse.check .identity files.toList
   if kind == "asyncDynamicReuse" then return name.isEmpty && DynamicReuse.check .sameNamespace files.toList
   if kind == "moduleAsyncReuse" then return name.isEmpty && DynamicReuse.moduleCheck files.toList
@@ -1195,6 +1207,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else none
   | "dynamicOptionOrder" | "asyncDynamicOptionLoad" | "asyncDynamicOptionLoadSloppy"
   | "asyncDynamicArgument" | "asyncDynamicArgumentSloppy"
+  | "dynamicIntrinsic" | "asyncDynamicOnce" | "moduleAsyncDynamicOnce" | "asyncDynamicOnceScript"
   | "dynamicFresh" | "asyncDynamicReuse" | "moduleAsyncReuse"
   | "dynamicInvoke" | "dynamicLeaf" | "dynamicLeafSloppy" | "moduleAsyncOrder" =>
     if graph kind header body then some kind else none
@@ -2130,7 +2143,8 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
-      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
+      "assignmentProperty/", "assignmentEnv/", "assignmentReadonly/", "stringReplace/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
     let tag :: parts := kind.splitOn "/" | none
@@ -2194,6 +2208,43 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← UpdateCoerce.parse ts
           guard p.check
           return "updateCoerce"
+      if tag == "assignmentProperty" then
+        let property : Option String := do
+          let .ok ts := AssignmentProperty.lexAll body | none
+          let p ← AssignmentProperty.parse ts
+          guard p.both
+          return tag
+        return ← property <|> do
+          let .ok ts := AssignmentVariable.lexAll body | none
+          let p ← AssignmentVariable.parse ts
+          guard p.both
+          return "assignmentVariable"
+      if tag == "assignmentEnv" then
+        let env : Option String := do
+          let .ok ts := AssignmentEnv.lexAll body | none
+          let p ← AssignmentEnv.parse ts
+          guard p.check
+          return tag
+        let globalCase : Option String := do
+          let .ok ts := AssignmentGlobal.lexAll body | none
+          let p ← AssignmentGlobal.parse ts
+          guard p.check
+          return "assignmentGlobal"
+        return ← env <|> globalCase <|> do
+          let .ok ts := AssignmentReadonly.lexAll body | none
+          let p ← AssignmentReadonly.parse ts
+          guard (p.check false)
+          return "assignmentSilent"
+      if tag == "assignmentReadonly" then
+        let .ok ts := AssignmentReadonly.lexAll body | none
+        let p ← AssignmentReadonly.parse ts
+        guard (p.check true)
+        return tag
+      if tag == "stringReplace" then
+        let .ok ts := StringReplace.lexAll body | none
+        let p ← StringReplace.parse ts
+        guard (StringReplace.check p)
+        return tag
       if tag == "memberIdentifier" then
         let .ok ts := MemberIdentifier.lexAll body | none
         let p ← MemberIdentifier.parse ts

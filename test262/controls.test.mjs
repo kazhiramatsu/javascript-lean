@@ -278,6 +278,9 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     ["stringExpression", "", "includes: [propertyHelper.js]"],
     ["stringGetter", "", "includes: [propertyHelper.js]"],
     ["stringObserver", "", "includes: [propertyHelper.js]"],
+    ["stringReplace", "", "includes: [propertyHelper.js]"],
+    ["assignmentProperty", "", "includes: [propertyHelper.js]"],
+    ["assignmentVariable", "", "includes: [propertyHelper.js]"],
     ["stringBuild", "", "includes: [propertyHelper.js]"],
     ["updateCoerce", "", "includes: [propertyHelper.js]"],
     ["updateAccess", "", "includes: [propertyHelper.js]"],
@@ -679,6 +682,19 @@ test("locale and assignment profiles enforce the actual language modes", () => {
   assert.throws(() => route(single, "update"));
   assert.throws(() => route(strict, "updateEnv"));
   assert.throws(() => route(file("").row, "updateEnv"));
+  route(strict,"assignmentReadonly");
+  assert.throws(() => route(single,"assignmentReadonly"));
+  assert.throws(() => route(file("").row,"assignmentReadonly"));
+  for (const profile of ["assignmentEnv", "assignmentGlobal", "assignmentSilent"]) {
+    route(single, profile);
+    assert.throws(() => route(strict, profile));
+    assert.throws(() => route(file("").row, profile));
+    assert.throws(() => route(file("", "flags: [noStrict]\rincludes: [propertyHelper.js]").row, profile));
+  }
+  for (const profile of ["assignmentVariable","assignmentProperty","stringReplace"]) {
+    assert.throws(() => route(single,profile));
+    assert.throws(() => route(strict,profile));
+  }
   route(single, "compoundEnv");
   assert.throws(() => route(strict, "compoundEnv"));
   assert.throws(() => route(single, "compound"));

@@ -29837,5 +29837,80 @@
     "test/built-ins/RegExp/property-escapes/generated/Terminal_Punctuation.js",
     "test/built-ins/RegExp/property-escapes/generated/Variation_Selector.js",
     "test/built-ins/RegExp/property-escapes/generated/White_Space.js"
+  ],
+  "assignmentProperty": [
+    "test/language/expressions/assignment/S11.13.1_A7_T4.js",
+    "test/language/expressions/assignment/target-member-computed-reference-null.js",
+    "test/language/expressions/assignment/target-member-computed-reference-undefined.js",
+    "test/language/expressions/assignment/target-member-computed-reference.js",
+    "test/language/expressions/assignment/target-member-identifier-reference-null.js",
+    "test/language/expressions/assignment/target-member-identifier-reference-undefined.js",
+    "test/language/expressions/assignment/target-super-computed-reference-null.js",
+    "test/language/expressions/assignment/target-super-computed-reference.js",
+    "test/language/expressions/assignment/target-super-identifier-reference-null.js"
+  ],
+  "assignmentEnv": [
+    "test/language/expressions/assignment/S11.13.1_A5_T1.js",
+    "test/language/expressions/assignment/S11.13.1_A5_T2.js",
+    "test/language/expressions/assignment/S11.13.1_A5_T3.js",
+    "test/language/expressions/assignment/S11.13.1_A6_T1.js",
+    "test/language/expressions/assignment/S11.13.1_A6_T2.js",
+    "test/language/expressions/assignment/S11.13.1_A6_T3.js"
+  ],
+  "assignmentVariable": [
+    "test/language/expressions/assignment/11.13.1-1-6-s.js",
+    "test/language/expressions/assignment/S11.13.1_A2.1_T1.js",
+    "test/language/expressions/assignment/S11.13.1_A2.1_T2.js",
+    "test/language/expressions/assignment/S11.13.1_A3.1.js",
+    "test/language/expressions/assignment/S11.13.1_A3.2.js",
+    "test/language/expressions/assignment/S11.13.1_A4_T1.js",
+    "test/language/expressions/assignment/S11.13.1_A4_T2.js",
+    "test/language/expressions/assignment/S8.12.5_A1.js",
+    "test/language/expressions/assignment/S8.12.5_A2.js",
+    "test/language/expressions/assignment/line-terminator.js",
+    "test/language/expressions/assignment/target-cover-id.js",
+    "test/language/expressions/assignment/white-space.js",
+    "test/language/expressions/assignmenttargettype/simple-basic-identifierreference-await.js"
+  ],
+  "assignmentGlobal": [
+    "test/language/expressions/assignment/11.13.1-4-1.js",
+    "test/language/expressions/assignmenttargettype/simple-basic-identifierreference-arguments.js",
+    "test/language/expressions/assignmenttargettype/simple-basic-identifierreference-eval.js",
+    "test/language/expressions/assignmenttargettype/simple-basic-identifierreference-yield.js"
+  ],
+  "stringReplace": [
+    "test/built-ins/String/prototype/replaceAll/getSubstitution-0x0024-0x0024.js",
+    "test/built-ins/String/prototype/replaceAll/getSubstitution-0x0024-0x0026.js",
+    "test/built-ins/String/prototype/replaceAll/getSubstitution-0x0024-0x0027.js",
+    "test/built-ins/String/prototype/replaceAll/getSubstitution-0x0024-0x0060.js",
+    "test/built-ins/String/prototype/replaceAll/getSubstitution-0x0024.js",
+    "test/built-ins/String/prototype/replaceAll/replaceValue-value-replaces-string.js",
+    "test/built-ins/String/prototype/replaceAll/searchValue-empty-string-this-empty-string.js",
+    "test/built-ins/String/prototype/replaceAll/searchValue-empty-string.js"
+  ],
+  "dynamicIntrinsic": [
+    "test/language/expressions/dynamic-import/returns-promise.js"
+  ],
+  "asyncDynamicOnce": [
+    "test/language/expressions/dynamic-import/eval-rqstd-once.js"
+  ],
+  "moduleAsyncDynamicOnce": [
+    "test/language/expressions/dynamic-import/eval-self-once-module.js"
+  ],
+  "asyncDynamicOnceScript": [
+    "test/language/expressions/dynamic-import/eval-self-once-script.js"
+  ],
+  "assignmentReadonly": [
+    "test/language/expressions/assignment/11.13.1-4-14-s.js",
+    "test/language/expressions/assignment/11.13.1-4-27-s.js",
+    "test/language/expressions/assignment/11.13.1-4-28gs.js",
+    "test/language/expressions/assignment/11.13.1-4-29gs.js",
+    "test/language/expressions/assignment/11.13.1-4-3-s.js",
+    "test/language/expressions/assignment/11.13.1-4-6-s.js",
+    "test/language/expressions/assignment/8.14.4-8-b_2.js"
+  ],
+  "assignmentSilent": [
+    "test/language/expressions/assignment/8.14.4-8-b_1.js",
+    "test/language/expressions/assignment/S8.12.4_A1.js"
   ]
 }

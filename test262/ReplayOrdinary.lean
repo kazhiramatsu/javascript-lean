@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringReplace
 import Test262StringObserver
 import Test262StringBuild
 import Test262StringExpression
@@ -238,3 +239,17 @@ elab "stringObserverSnapshot%" filename:str : term => do
   let some ss := StringObserver.parse ts | throwError "unsupported String conversion observer script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringReplaceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringReplace.lexAll body | throwError "unsupported token"
+  let some ss := StringReplace.parse ts | throwError "unsupported String replacement script"
+  -- Pick a proposal boundary only. Kernel replay verifies the full
+  -- source concatenation and byte offsets on each side of the cut.
+  let chars := body.toList
+  let half := chars.length / 2
+  let next := (chars.drop half).takeWhile (fun c => c != '\n' && c != '\r')
+  let boundary := half + next.length
+  let a := String.ofList (chars.take boundary)
+  let b := String.ofList (chars.drop boundary)
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

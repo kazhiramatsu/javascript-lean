@@ -448,6 +448,11 @@
   "test/language/expressions/dynamic-import/eval-export-dflt-expr-gen-anon.js": [],
   "test/language/expressions/dynamic-import/eval-export-dflt-expr-gen-named.js": [],
   "test/language/expressions/dynamic-import/eval-export-dflt-expr-in.js": [],
+  "test/language/expressions/dynamic-import/eval-rqstd-once.js": [
+    "./eval-rqstd-once_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/eval-self-once-module.js": [],
+  "test/language/expressions/dynamic-import/eval-self-once-script.js": [],
   "test/language/expressions/dynamic-import/import-attributes/2nd-param-await-expr.js": [
     "./2nd-param_FIXTURE.js"
   ],
@@ -688,6 +693,9 @@
   ],
   "test/language/expressions/dynamic-import/namespace/promise-then-ns-set-strict.js": [
     "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/returns-promise.js": [
+    "./dynamic-import-module_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/reuse-namespace-object-from-import.js": [
     "./module-code_FIXTURE.js"

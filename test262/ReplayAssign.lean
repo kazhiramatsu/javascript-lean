@@ -1,4 +1,9 @@
 import ReplayBasis
+import Test262AssignmentReadonly
+import Test262AssignmentGlobal
+import Test262AssignmentVariable
+import Test262AssignmentEnv
+import Test262AssignmentProperty
 import Test262MemberIdentifier
 import Test262UpdateCoerce
 import Test262UpdateAccess
@@ -112,4 +117,40 @@ elab "memberIdentifierSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := MemberIdentifier.lexAll body | throwError "unsupported memberIdentifier token"
   let some p := MemberIdentifier.parse ts | throwError "unsupported memberIdentifier script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentPropertySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentProperty.lexAll body | throwError "unsupported assignmentProperty token"
+  let some p := AssignmentProperty.parse ts | throwError "unsupported assignmentProperty script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentEnvSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentEnv.lexAll body | throwError "unsupported assignmentEnv token"
+  let some p := AssignmentEnv.parse ts | throwError "unsupported assignmentEnv script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentVariableSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentVariable.lexAll body | throwError "unsupported assignmentVariable token"
+  let some p := AssignmentVariable.parse ts | throwError "unsupported assignmentVariable script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentGlobalSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentGlobal.lexAll body | throwError "unsupported assignmentGlobal token"
+  let some p := AssignmentGlobal.parse ts | throwError "unsupported assignmentGlobal script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentReadonlySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentReadonly.lexAll body | throwError "unsupported assignmentReadonly token"
+  let some p := AssignmentReadonly.parse ts | throwError "unsupported assignmentReadonly script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentSilentSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentReadonly.lexAll body | throwError "unsupported assignmentSilent token"
+  let some p := AssignmentReadonly.parse ts | throwError "unsupported assignmentSilent script"
   return Lean.toExpr (ts,p)

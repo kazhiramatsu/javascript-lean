@@ -390,6 +390,59 @@ test("two imports create distinct promises and reuse the actual static namespace
   assert.throws(() => observeModules([{ ...staticCase, source: pair(mod, "assert.sameValue(y,x);assert.sameValue(x,y);") }], harness));
 });
 
+test("a changed Promise global cannot replace the intrinsic import promise", () => {
+  const harness = new Map(asyncHelpers);
+  harness.set("fnGlobalObject.js","var __globalObject=globalThis; function fnGlobalObject(){return __globalObject}");
+  const path = "test/language/expressions/dynamic-import/returns-promise.js";
+  const specifier = "./dynamic-import-module_FIXTURE.js";
+  const prefix = "/*---\nfeatures: [dynamic-import]\nincludes: [fnGlobalObject.js]\n---*/\n";
+  const source = prefix + "const C=Promise; fnGlobalObject().Promise=function(){throw Error()};" +
+    "const p=import('" + specifier + "'); assert.sameValue(p.constructor,C);" +
+    "assert.sameValue(Object.getPrototypeOf(p),C.prototype);" +
+    "for (const k of ['then','catch','finally']) assert.sameValue(p[k],C.prototype[k]);" +
+    "for (const k of ['then','catch','finally']) assert.sameValue(Object.hasOwn(p,k),false);";
+  const c = { row: metadata(source,path), source, profile: "dynamicIntrinsic",
+    dependencies: [{ specifier, source: "export const x=1" }] };
+  route(c.row,c.profile);
+  assert.deepEqual(observeReuse([c],harness),{ sync: 2, async: 0 });
+  assert.throws(() => route({ ...c.row, includes: [] },c.profile));
+  assert.throws(() => observeReuse([{ ...c, source: source.replace("p.constructor,C","1,1") }],harness));
+  assert.throws(() => observeReuse([{ ...c, source: source.replace("fnGlobalObject().Promise","globalThis.fake") }],harness));
+});
+
+test("self-import shares a module but retains both Script and Module request streams", () => {
+  const harness = new Map(asyncHelpers);
+  harness.set("fnGlobalObject.js","var __globalObject=globalThis; function fnGlobalObject(){return __globalObject}");
+  const make = (mod,dep) => {
+    const name = dep ? "eval-rqstd-once.js" : mod ? "eval-self-once-module.js" : "eval-self-once-script.js";
+    const path = "test/language/expressions/dynamic-import/" + name;
+    const specifier = dep ? "./eval-rqstd-once_FIXTURE.js" : "./" + name;
+    const flags = mod ? "async, module" : "async";
+    const prefix = "/*---\nfeatures: [dynamic-import]\nflags: [" + flags + "]\nincludes: [fnGlobalObject.js]\n---*/\n";
+    const bump = "var global=fnGlobalObject();var isFirstScript = !global.evaluated;" +
+      "global.evaluated=(global.evaluated||0)+1;";
+    const request = "import('" + specifier + "')";
+    const source = prefix + (dep ? "var global=fnGlobalObject();" : bump) +
+      "var p=Promise.all([" + request + "," + request + "]).then(async()=>{" +
+      "await " + request + ";await " + request + ";assert.sameValue(global." +
+      (dep ? "test262,262" : mod ? "evaluated,1" : "evaluated,2") + ");});" +
+      (dep || mod ? "" : "if(isFirstScript)") + "p.then($DONE,$DONE);";
+    const row = metadata(source,path);
+    const profile = mod ? "moduleAsyncDynamicOnce" : dep ? "asyncDynamicOnce" : "asyncDynamicOnceScript";
+    route(row,profile);
+    return { row, profile, source, dependencies: dep ? [{ specifier, source: "globalThis.test262=262;export default null" }] : [] };
+  };
+  const outer = make(false,true), dual = make(false,false), module = make(true,false);
+  assert.deepEqual(observeReuse([outer,dual],harness),{ sync: 0, async: 4 });
+  assert.equal(observeModules([module],harness),1);
+  assert.throws(() => route({ ...module.row, flags: ["async"] },module.profile));
+  assert.throws(() => route(outer.row,dual.profile));
+  assert.throws(() => observeReuse([{ ...outer, dependencies: [] }],harness));
+  assert.throws(() => observeReuse([{ ...dual, source: dual.source.replace("if(isFirstScript)","") }],harness));
+  assert.throws(() => observeReuse([{ ...dual, source: dual.source.replace(/await import\([^)]+\);/,"") }],harness));
+  assert.throws(() => observeModules([{ ...module, source: module.source.replace("global.evaluated,1","2,2") }],harness));
+});
+
 test("numeric-leading dependencies are private to the import option profiles", () => {
   const prefix = "test/language/expressions/dynamic-import/import-attributes/";
   const profile = "asyncDynamicOptionLoad";

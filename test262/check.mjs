@@ -10,6 +10,7 @@ import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode,
   unicodeGap, unicodeError, observeUnicodeGap, unicodeReplay } from "./identifiers.mjs";
 import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptions, optionScripts, optionScript } from "./import-options.mjs";
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
+import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseProfile, validateReuse } from "./import-reuse.mjs";
 import { activeImport, activeProfile, importRefusal, refusalKind, validateActive } from "./dynamic-script.mjs";
 import { validateOrder } from "./module-order.mjs";
@@ -1004,8 +1005,37 @@ const modules = [
   "RegExpPropertyData8", "RegExpPropertyData9", "RegExpPropertyData10",
   "RegExpPropertyData", "RegExpPropertySpelling", "Test262PropertyEscapes",
   "Test262PropertyProposal",
+  "ObjectAssignmentSuper", "Test262AssignmentPropertyRead", "Test262AssignmentPropertyRealm",
+  "Test262AssignmentPropertyErrors", "Test262AssignmentPropertyCount",
+  "Test262AssignmentPropertyKey", "Test262AssignmentProperty",
+  "ObjectAssignmentEnv", "Test262AssignmentEnvRead", "Test262AssignmentEnvEffect",
+  "Test262AssignmentEnvPlan", "Test262AssignmentEnvRules", "Test262AssignmentEnv",
+  "Test262AssignmentVariableSyntax", "Test262AssignmentVariableRead",
+  "Test262AssignmentVariableRealm", "Test262AssignmentVariableChain",
+  "Test262AssignmentVariableFault", "Test262AssignmentVariableSteps", "Test262AssignmentVariable",
+  "Test262AssignmentGlobalRead", "Test262AssignmentGlobalWrite", "Test262AssignmentGlobalObserve",
+  "Test262AssignmentGlobal",
+  "ObjectStringReplacePositions", "ObjectStringReplaceOrder", "ObjectStringTemplate",
+  "ObjectStringReplace", "Test262StringReplaceLibrary", "Test262StringReplaceRun",
+  "Test262StringReplaceRead", "Test262StringReplace",
+  "Test262DynamicIntrinsicRealm", "Test262DynamicIntrinsicProbe", "Test262DynamicIntrinsicRead",
+  "Test262DynamicIntrinsic",
+  "Test262DynamicOncePromise", "Test262DynamicOnceReaction", "Test262DynamicOnceCounter",
+  "Test262DynamicOnceBody", "Test262DynamicOnceRead", "Test262DynamicOnceCache",
+  "Test262DynamicOnceInterleave", "Test262DynamicOnceGraph", "Test262DynamicOnce",
+  "Test262AssignmentReadonlyRead", "Test262AssignmentReadonlyRealm",
+  "Test262AssignmentReadonlyRules", "Test262AssignmentReadonly",
 ];
 const checks = [
+  "Test262AssignmentReadonlyTests",
+  "Test262DynamicOnceTests",
+  "Test262DynamicIntrinsicTests",
+  "Test262StringReplaceAudit", "Test262StringReplaceBoundary", "Test262StringReplacePositions",
+  "Test262StringReplaceTemplate",
+  "Test262AssignmentGlobalTests",
+  "Test262AssignmentVariableTests",
+  "Test262AssignmentEnvTests",
+  "Test262AssignmentPropertyTests",
   "Test262PropertyEscapesTests",
   "ObjectCompoundPowerTests",
   "Test262DynamicArgumentAbruptTests",
@@ -1434,6 +1464,7 @@ const checks = [
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const importScripts = new Set([...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
+  ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
   "dynamicOptionOrder", "dynamicInvoke", "dynamicLeaf", "dynamicLeafSloppy", "dynamicDiagnostic", "dynamicDiagnosticSloppy",
   "moduleAsyncOrder", "moduleOrderEdition",
@@ -1778,6 +1809,17 @@ const profiles = {
   memberIdentifier: { phase: "positive", template: "MemberIdentifier" },
   stringObserver: { phase: "positive", template: "StringObserver" },
   dynamicArgumentAbrupt: { phase: "positive", template: "DynamicArgumentAbrupt" },
+  assignmentProperty: { phase: "positive", template: "AssignmentProperty" },
+  assignmentEnv: { phase: "positive", template: "AssignmentEnv" },
+  assignmentVariable: { phase: "positive", template: "AssignmentVariable" },
+  assignmentGlobal: { phase: "positive", template: "AssignmentGlobal" },
+  stringReplace: { phase: "positive", template: "StringReplace" },
+  dynamicIntrinsic: { phase: "positive", template: "DynamicIntrinsic", includes: ["fnGlobalObject.js"] },
+  asyncDynamicOnce: { phase: "positive", template: "AsyncDynamicOnce", includes: ["fnGlobalObject.js"] },
+  moduleAsyncDynamicOnce: { phase: "positive", template: "ModuleAsyncDynamicOnce", includes: ["fnGlobalObject.js"] },
+  asyncDynamicOnceScript: { phase: "positive", template: "AsyncDynamicOnceScript", includes: ["fnGlobalObject.js"] },
+  assignmentReadonly: { phase: "positive", template: "AssignmentReadonly" },
+  assignmentSilent: { phase: "positive", template: "AssignmentSilent" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -1884,6 +1926,7 @@ export function route(row, profile) {
   if (optionScripts.includes(profile)) { loadOptions(row, profile); return; }
   if (noRequest(profile) || synchronousOptions(profile)) return validateOptions(row, profile);
   if (argumentScripts.includes(profile)) return validateArgument(row, profile);
+  if (isOnce(profile)) return validateOnce(row,profile);
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
   if (dormant(profile)) return validateDormant(row);
@@ -1891,15 +1934,15 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["generated"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (profile === "compoundEnv" || profile === "updateEnv") {
+  if (["compoundEnv", "updateEnv", "assignmentEnv", "assignmentGlobal", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (profile === "objectLocaleStrict" || profile === "compoundMissingStrict" || profile === "compoundWrite") {
+  if (["objectLocaleStrict", "compoundMissingStrict", "compoundWrite", "assignmentReadonly"].includes(profile)) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentVariable", "assignmentProperty", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2619,8 +2662,9 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 
 function compareCases(work, diagnose = false) {
   const failures = [];
-  const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module") && !isReuse(c.profile));
-  const reused = observeReuse(work.cases.filter(c => isReuse(c.profile) && !c.row.flags.includes("module")), work.inventory.harness);
+  const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
+  const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module") && !usesCache(c));
+  const reused = observeReuse(work.cases.filter(c => usesCache(c) && !c.row.flags.includes("module")), work.inventory.harness);
   const asyncObservations = reused.async + observeAsync(pending.filter(c => !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
     + observeOptions(pending.filter(c => noRequest(c.profile)), work.inventory.harness)
     + observeImportScripts(pending.filter(c => importScripts.has(c.profile)), work.inventory.harness);
@@ -2633,7 +2677,7 @@ function compareCases(work, diagnose = false) {
   const optionObservations = observeOptions(work.cases.filter(c => synchronousOptions(c.profile)), work.inventory.harness);
   let observations = asyncObservations + moduleObservations + dormantObservations + activeObservations + optionObservations;
   for (const c of work.cases) {
-    if (!dormant(c.profile) && !isReuse(c.profile) && !activeImport(c.profile) && !synchronousOptions(c.profile) && !c.row.flags.some(f => f === "module" || f === "async")) {
+    if (!dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) && !c.row.flags.some(f => f === "module" || f === "async")) {
       try { observations += observe(c, work.inventory.harness); }
       catch (error) {
         if (!diagnose) throw error;
@@ -2840,7 +2884,7 @@ export function suggest(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = reuseProfile(row.path) ?? (row.phase === "positive"
+      const profile = onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("import-attributes") ? optionScript(row)
@@ -2959,6 +3003,12 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && !row.features.includes("cross-realm") &&
+        /^test\/language\/expressions\/(?:assignment|assignmenttargettype)\//.test(row.path)) {
+      if (!row.flags.length) specialized = "assignmentProperty/";
+      if (row.flags.join(",") === "noStrict") specialized = "assignmentEnv/";
+      if (row.flags.join(",") === "onlyStrict") specialized = "assignmentReadonly/";
+    }
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm")) {
       if (/^test\/built-ins\/String\/prototype\/(?:trim|trimStart|trimEnd|isWellFormed|toWellFormed)\//.test(row.path))
         specialized = "stringForm/";
@@ -2988,6 +3038,9 @@ export function suggest(inventory) {
         /^test\/language\/expressions\/(?:compound-assignment|logical-assignment(?:-operators)?)\//.test(row.path)) specialized = "compound/";
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
         /^test\/built-ins\/String\/prototype\/[^/]+\/S15\.5\.4\./.test(row.path)) specialized = "stringCalls/";
+    if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
+        /^test\/built-ins\/String\/prototype\/(?:replace|replaceAll)\//.test(row.path))
+      specialized = "stringReplace/";
     if (row.path.startsWith("test/built-ins/Object/prototype/toLocaleString/") && !row.features.includes("cross-realm")) {
       if (kind === "positive" && !row.flags.length) specialized = "objectLocale/";
       if (kind === "positive" && row.flags.join(",") === "onlyStrict") specialized = "objectLocaleStrict/";
