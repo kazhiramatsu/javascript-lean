@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ForOfValues
 import Test262StringIterationError
 import Test262KeyedEffects
 import Test262ForOfScope
@@ -2480,6 +2481,10 @@ private def primary (kind header body : String) : Option String :=
   | ["forOfScopeEval"] => do
     guard (headerOK header)
     guard (forOfScopeEvalCandidate body)
+    return kind
+  | ["forOfValues"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Sequence.profile body)
     return kind
   | ["forOfAbrupt"] => do
     guard (headerOK header)

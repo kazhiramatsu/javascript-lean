@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ForOfValues
 import Test262ForOfScope
 import Test262ForOfArray
 import Test262ForOfArguments
@@ -80,4 +81,10 @@ elab "forOfScopeEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ForOf.lexAll body | throwError "unsupported scope token"
   let some p := ForOf.Lexical.read .eval ts | throwError "invalid lexical iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfValues%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.lexAll body | throwError "unsupported loop token"
+  let some p := ForOf.Sequence.profile.read ts | throwError "invalid loop syntax"
   return Lean.toExpr (ts,p)

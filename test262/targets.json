@@ -34842,5 +34842,13 @@
   ],
   "stringIterationError": [
     "test/built-ins/String/prototype/Symbol.iterator/this-val-to-str-err.js"
+  ],
+  "forOfValues": [
+    "test/language/statements/for-of/generator.js",
+    "test/language/statements/for-of/generic-iterable.js",
+    "test/language/statements/for-of/nested.js",
+    "test/language/statements/for-of/string-astral-truncated.js",
+    "test/language/statements/for-of/string-astral.js",
+    "test/language/statements/for-of/string-bmp.js"
   ]
 }

@@ -8,12 +8,13 @@ import { observer as forOfLive } from "./for-of-live.mjs";
 import { observer as forOfArguments } from "./for-of-arguments.mjs";
 import { observer as forOfArray } from "./for-of-array.mjs";
 import { forOfScope, forOfScopeSloppy, forOfScopeEval } from "./for-of-scope.mjs";
+import { observer as forOfValues } from "./for-of-values.mjs";
 import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
 const observers = { forOfScope, forOfScopeSloppy, forOfScopeEval,
-  forOfAbrupt, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
+  forOfAbrupt, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
   for (const path of observer.paths) {
