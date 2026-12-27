@@ -1,10 +1,12 @@
 import Test262DescriptorRead
+import Test262IntrinsicNames
 import Test262NumberText
 import Test262CallbackValue
 import Test262PropertyHelper
 import ObjectDefineProperties
 import ObjectArrayDescriptor
 import ObjectArrayCreate
+import ObjectArguments
 
 /-! State shared by the object algorithms and Script callbacks. A binding
 lookup always uses the current environment. The inherited methods live on
@@ -24,10 +26,16 @@ structure State where
   boxed : List (ObjectId × Datum) := []
   errors : List ObjectId := []
   errorPrototype : Option ObjectId := none
+  argumentObjects : List ObjectId := []
   inheritsArray : List ObjectId := []
   arrays : List ObjectId := []
   rangeErrors : List ObjectId := []
-  symbols : Nat := 0
+  -- Reserve symbol zero for the well-known iterator identity.
+  symbols : Nat := 1
+  arrayValues : Option ObjectId := none
+  -- Successful seals and freezes also constrain hidden, non-enumerable
+  -- fields. The same id can only gain restrictions later.
+  guarantees : List (ObjectId × Integrity.Level) := []
   invalid : Bool := false
   deriving Repr, Lean.ToExpr
 
@@ -56,7 +64,7 @@ def functionAt (h : Store) (i : ObjectId) : Option Body :=
   h.extra.functions.lookup i
 
 def ordinary (h : Store) (i : ObjectId) : Bool :=
-  !(h.extra.wrappers.contains i || h.extra.arrays.contains i || h.extra.inheritsArray.contains i ||
+  !(h.extra.argumentObjects.contains i || h.extra.wrappers.contains i || h.extra.arrays.contains i || h.extra.inheritsArray.contains i ||
     (functionAt h i).isSome)
 
 def receiver (h : Store) (v : V) : Option ObjectId := do
@@ -64,9 +72,8 @@ def receiver (h : Store) (v : V) : Option ObjectId := do
   guard (i < h.nodes.length)
   return i
 
--- Omitted intrinsic names are non-enumerable. A wrapper, function
--- or array may expose the fresh fields below and numeric properties.
--- A fresh symbol is distinct from every well-known symbol.
+-- Model a subset of the intrinsic properties explicitly. Other
+-- properties can be added if they do not shadow an unmodeled field.
 def carriesLength (h : Store) (i : ObjectId) : Bool :=
   h.extra.arrays.contains i || h.extra.inheritsArray.contains i ||
     match h.extra.boxed.lookup i with
@@ -81,16 +88,19 @@ def functionKey (s : Text) : Bool :=
     (fun name => s == Assignments.ascii name)
 
 def accessible (h : Store) (i : ObjectId) : Key → Bool
+  | .symbol 0 => h.extra.argumentObjects.contains i && h.extra.arrayValues.isSome
   | .symbol _ => true
   | .string s =>
-    ordinary h i || (carriesLength h i && s == Assignments.ascii "length") ||
-    ((functionAt h i).isSome && functionKey s) ||
-    (h.extra.errors.contains i && ["message","name","description"].any
-      (fun name => s == Assignments.ascii name)) ||
-    (!s.isEmpty && s.all (fun c => decide (48 ≤ c ∧ c ≤ 57))) ||
-    ["value","get","set","writable","configurable","enumerable","property","prop","foo","bar",
-      "verifySetFunction","verifySetFunc","setVerifyHelpProp","x","y","a","b","p","data"].any
-        (fun name => s == Assignments.ascii name)
+    if ordinary h i then true
+    else if h.extra.argumentObjects.contains i then
+      ordinaryName s && s != Assignments.ascii "callee"
+    else if let some b := functionAt h i then
+      match b with
+      | .opaqueFunction => false
+      | _ => functionKey s
+    else (carriesLength h i && s == Assignments.ascii "length") ||
+      (h.extra.errors.contains i &&
+        (s == Assignments.ascii "message" || s == Assignments.ascii "name")) || freshField s
 
 def allocate (h : Store) (o : Object) : Outcome State V :=
   let (i,t) := h.allocate o
@@ -98,14 +108,22 @@ def allocate (h : Store) (o : Object) : Outcome State V :=
 
 def prototypeKey := Key.string (Assignments.ascii "prototype")
 
+def functionObject (h : Store) (body : Body) (fn : Object) : Outcome State V :=
+  let (i,t) := h.allocate fn
+  (.normal (.object i), { t with extra := { t.extra with functions := (i,body) :: t.extra.functions } })
+
 -- Ordinary function expressions have an own writable prototype slot.
--- Its initial object's constructor is outside ordinaryName. Replacing
+-- The constructor backlink is counted by integrity checks although
+-- its key is outside ordinaryName. Replacing
 -- the slot affects future instances only.
 def closure (h : Store) (body : Body) : Outcome State V :=
-  let (proto,a) := h.allocate normalObject
-  let fn := normalObject.put prototypeKey (.data (.object proto) true false false)
-  let (i,t) := a.allocate fn
-  (.normal (.object i), { t with extra := { t.extra with functions := (i,body) :: t.extra.functions } })
+  match body with
+  | .arrowConstant _ | .increment _ => functionObject h body normalObject
+  | _ =>
+    let ctor : Descriptor := .data (.object (h.nodes.length + 1)) true false true
+    let (proto,a) := h.allocate (normalObject.put (.string (Assignments.ascii "constructor")) ctor)
+    let fn := normalObject.put prototypeKey (.data (.object proto) true false false)
+    functionObject a body fn
 
 def wrap (h : Store) (o : Object := normalObject) : Outcome State V :=
   let (i,t) := h.allocate o
@@ -153,6 +171,14 @@ def array (h : Store) (items : List (Option Scalar)) : Option (Outcome State V) 
   let (i,t) := h.allocate o
   return (.normal (.object i),{ t with extra := { t.extra with arrays := i :: t.extra.arrays } })
 
+def actuals (h : Store) (args : List V) : Option (Outcome State V) := do
+  guard (args.length ≤ Arrays.maxLength)
+  let (i,t) := h.allocate (Arguments.visible root args)
+  return (.normal (.object i),{ t with extra := { t.extra with
+    argumentObjects := i :: t.extra.argumentObjects } })
+
+def scalarValue (s : Scalar) : Option V := do return .primitive (← s.eval)
+
 def rangeError (h : Store) : Outcome State V :=
   let (i,t) := h.allocate normalObject
   (.throwValue (.object i),{ t with extra := { t.extra with rangeErrors := i :: t.extra.rangeErrors } })
@@ -165,15 +191,28 @@ def extendsRoot (h : Store) (i : ObjectId) : Nat → Bool
     | some parent => extendsRoot h parent n
     | none => false
 
-def runBody (h : Store) (args : List V) : Body → Option (V × Store)
+-- Only accessor invocation supplies an object receiver. A direct
+-- call whose body uses this has no result in this fragment.
+def selectedBase (h : Store) (thisValue : V) (x : String) : Option V :=
+  if x == "this" then some thisValue else lookup h x
+
+def runBodyAt (h : Store) (thisValue : V) (args : List V) : Body → Option (V × Store)
   | .empty => some (.undef,h)
-  | .constant c => do return (.primitive (← c.eval),h)
+  | .constant c | .arrowConstant c => do return (.primitive (← c.eval),h)
+  | .opaqueFunction => none
+  | .returnsArguments => do
+    let (.normal v,t) ← actuals h args | none
+    return (v,t)
+  | .increment x => do
+    let .primitive (.number n) ← lookup h x | none
+    let next ← CallbackScripts.exactAdd n (.ofNat 1)
+    return (.undef,bindName h x (.primitive (.number next)))
   | .read x => do return (← lookup h x,h)
   | .write x => do
     let _ ← lookup h x
     return (.undef,bindName h x (args.head?.getD .undef))
   | .observe x units => do
-    let i ← receiver h (← lookup h x)
+    let i ← receiver h (← selectedBase h thisValue x)
     guard (accessible h i (.string units))
     let hit ← search h i (.string units) h.nodes.length
     match hit.map Found.descriptor with
@@ -181,7 +220,7 @@ def runBody (h : Store) (args : List V) : Body → Option (V × Store)
     | some (.data v ..) => return (v,h)
     | _ => none
   | .store x units => do
-    let i ← receiver h (← lookup h x)
+    let i ← receiver h (← selectedBase h thisValue x)
     let k := Key.string units
     guard (accessible h i k)
     guard (!(h.extra.arrays.contains i && (k == Assign.lengthKey || k.arrayIndex.isSome)))
@@ -192,8 +231,10 @@ def runBody (h : Store) (args : List V) : Body → Option (V × Store)
       return (.undef,t)
     | _ => none
 
-def invoke : Calls State := fun f _ args h =>
-  match (functionAt h f).bind (runBody h args) with
+def runBody (h : Store) (args : List V) := runBodyAt h .undef args
+
+def invoke : Calls State := fun f thisValue args h =>
+  match (functionAt h f).bind (runBodyAt h thisValue args) with
   | some (result,t) => (.normal result,t)
   | none => (.typeError,{ h with extra := { h.extra with invalid := true } })
 

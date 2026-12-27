@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { metadata, sha256 } from "./inventory.mjs";
 import { observe, receipts, route } from "./check.mjs";
-import { dependenciesFor, graphSources, observeModules } from "./modules.mjs";
+import { dependenciesFor, graphSources, linkDiagnostics, observeModules, superMessage, superPath } from "./modules.mjs";
 
 const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
 function sample(phase, body, dependency, type = "SyntaxError") {
@@ -11,6 +11,107 @@ function sample(phase, body, dependency, type = "SyntaxError") {
   const dependencies = dependency === undefined ? [] : [{ specifier: "./a.js", source: dependency }];
   return { row, source, dependencies };
 }
+
+function positive(body) {
+  const source = "/*---\nflags: [module]\n---*/\n" + body;
+  return { row: metadata(source, "test/language/module/root.js"), source };
+}
+
+test("the module global helper captures this realm and cannot silently add more properties", () => {
+  const source = `/*---
+flags: [module]
+includes: [fnGlobalObject.js]
+---*/
+import "./a.js";
+var g = fnGlobalObject();
+var x = 2;
+if (g !== globalThis || g.x !== 7 || this !== undefined || x !== 2) throw new Error();
+`;
+  const row = metadata(source, "test/language/module/root.js");
+  const dependencies = [{ specifier: "./a.js", source: 'Function("return this;")().x = 7;' }];
+  const item = { row, source, dependencies, profile: "moduleGlobal" };
+  const helper = 'var __globalObject=Function("return this;")(); function fnGlobalObject(){return __globalObject;}';
+  const loaded = code => new Map([...helpers, ["fnGlobalObject.js", code]]);
+  route(row, item.profile);
+  assert.equal(observeModules([item], loaded(helper)), 1);
+  for (const code of [
+    helper + " var unexpected = true;",
+    helper + " __globalObject = {};",
+    helper + ' Object.defineProperty(globalThis,"__proto__",{value:null});',
+    helper + ' Object.preventExtensions(globalThis);',
+  ]) assert.throws(() => observeModules([item], loaded(code)));
+  assert.throws(() => observeModules([item], helpers));
+  assert.throws(() => route(row, "moduleLive"));
+  for (const patch of [
+    { flags: ["module", "generated"] }, { flags: [] }, { flags: ["module", "async"] },
+    { modes: ["strict"] }, { includes: [] }, { harness: ["assert.js","sta.js"] },
+  ]) assert.throws(() => route({ ...row, ...patch }, item.profile));
+});
+
+test("module vars shadow inherited names without changing the global object", () => {
+  const base = `
+    const before = Object.getPrototypeOf(globalThis);
+    if (__proto__ !== undefined || this !== undefined) throw Error("module instantiation");
+    var __proto__ = 2;
+    export { __proto__ };
+  `;
+  const code = base + `
+    if (__proto__ !== 2 || globalThis.__proto__ !== before ||
+        Object.getPrototypeOf(globalThis) !== before ||
+        Object.hasOwn(globalThis, "__proto__")) throw Error("module binding");
+  `;
+  assert.equal(observeModules([positive(code)], helpers), 1);
+  for (const body of [base + "if (__proto__ === 2) throw Error();", "var = ;",
+    'import "./missing.js";', "await Promise.reject(new Error());"]) {
+    assert.throws(() => observeModules([positive(body)], helpers));
+  }
+  const item = positive(code);
+  assert.throws(() => observeModules([{ ...item, row: { ...item.row, type: "TypeError" } }], helpers));
+});
+
+test("explicit Module graphs allow .mjs and .js in either direction and preserve live bindings", () => {
+  const main = positive(`
+    import { read } from "./dep.mjs";
+    export let count = 1;
+    if (read() !== 1) throw Error();
+    count++;
+    if (read() !== 2) throw Error();
+  `);
+  const dep = { specifier: "./dep.mjs",
+    source: 'import { count } from "./root.js"; export function read() { return count; }' };
+  const reverse = positive('import {x} from "./dep.js"; if (x !== 1) throw Error();');
+  reverse.row.path = "test/language/module/root.mjs";
+  const ok = { ...main, dependencies: [dep] };
+  assert.equal(observeModules([ok, { ...reverse,
+    dependencies: [{ specifier: "./dep.js", source: "export const x = 1;" }] }], helpers), 2);
+  assert.throws(() => observeModules([{ ...ok, source: main.source.replace("!== 2", "!== 1") }], helpers));
+  for (const specifier of ["./dep.cjs", "./dep.MJS", "../dep.mjs", "./1.mjs", "./a.mjs?q", "./dep.mjs.js/"]) {
+    const bad = { ...positive(`import "${specifier}";`), dependencies: [{ specifier, source: "" }] };
+    assert.throws(() => observeModules([bad], helpers));
+  }
+  const attrs = positive('import "./dep.mjs" with { type: "json" };');
+  assert.throws(() => observeModules([{ ...attrs, dependencies: [{ ...dep, source: "" }] }], helpers));
+});
+
+test("local module proofs require the Module goal and the standard assertion harness", () => {
+  const row = positive("export let x = 1;").row;
+  route(row, "moduleLive");
+  route({ ...row, flags: ["generated", "module"] }, "moduleLive");
+  route(row, "moduleLocal");
+  route(row, "moduleAwait");
+  route({ ...row, flags: ["generated", "module"] }, "moduleAwait");
+  route({ ...row, flags: ["generated", "module"] }, "moduleLocal");
+  for (const mismatch of [
+    { flags: [] }, { flags: ["module", "async"] }, { flags: ["raw", "module"] },
+    { modes: ["strict"] }, { modes: ["sloppy", "strict"] }, { harness: [] },
+    { includes: ["compareArray.js"] }, { phase: "parse" }, { type: "SyntaxError" },
+  ]) {
+    assert.throws(() => route({ ...row, ...mismatch }, "moduleLive"));
+    assert.throws(() => route({ ...row, ...mismatch }, "moduleLocal"));
+    assert.throws(() => route({ ...row, ...mismatch }, "moduleAwait"));
+  }
+  assert.throws(() => route(row, "positive"));
+});
 
 test("module syntax gets its own goal without a Script directive", () => {
   const bad = sample("parse", "class await {}");
@@ -48,9 +149,14 @@ test("dependency lists bind names and exact source bytes to the root and to the 
     return [path, { path, sha256: sha256(text), text }];
   };
   const inventory = {
-    auxiliary: new Map([record("child_FIXTURE.js", "export const y = 1;\r\n")]),
+    auxiliary: new Map([record("child_FIXTURE.js", "export const y = 1;\r\n"),
+      record("child_FIXTURE.mjs", "export const y = 2;"), record("child_FIXTURE.cjs", "")]),
     files: new Map([record("a.js", "export * from './child_FIXTURE.js';")]), read: r => r.text,
   };
+  const [esm] = dependenciesFor(inventory, c.row, ["./child_FIXTURE.mjs"]);
+  assert.equal(esm.source, "export const y = 2;");
+  assert.equal(esm.sha256, sha256(esm.source));
+  assert.throws(() => dependenciesFor(inventory, c.row, ["./child_FIXTURE.cjs"]));
   const names = ["./a.js", "./child_FIXTURE.js"];
   for (const invalid of [undefined, names.toReversed(), [...names, names[1]], ["./root.js"],
     ["../a.js"], ["/a.js"], ["./other.js"], ["./dir/a.js"], ["./a.js\n"], ["a.js"]]) {
@@ -70,6 +176,54 @@ test("dependency lists bind names and exact source bytes to the root and to the 
     [...pairs.slice(0, 2), [names[1], pairs[2][1].replace("\r", "")]], [...pairs, pairs[2]]]) {
     assert.throws(() => check(invalid));
   }
+});
+
+test("a positive graph receipt covers its dependency bytes and uses one proof per entry", () => {
+  const source = 'import {x,update} from "./a.mjs"; update(); if (x !== 4) throw new Error();';
+  const c = { ...positive(source), profile: "moduleLive",
+    dependencies: [{ specifier: "./a.mjs", path: "test/language/module/a.mjs",
+      source: "export let x=2; export function update(){x=4;}" }] };
+  const dep = c.dependencies[0];
+  dep.sha256 = sha256(dep.source);
+  route(c.row, c.profile);
+  assert.equal(observeModules([c], helpers), 1);
+  const lines = files => ["'Case7.proved' depends on axioms: [propext]", "source " + JSON.stringify(files)];
+  const audit = [["Case7.proved"]];
+  const files = graphSources(c);
+  const [proof] = receipts([c], audit, lines(files));
+  assert.equal(proof.dependencies[0].sha256, dep.sha256);
+  assert.deepEqual(Object.keys(proof.audit), audit[0]);
+  assert.throws(() => receipts([c], audit, lines([files[0]])));
+  assert.throws(() => receipts([c], audit, lines([files[0], ["./a.mjs", dep.source + " "]])));
+  assert.throws(() => receipts([c], [["Case7.module"]], lines(files)));
+  assert.throws(() => observeModules([{ ...c, dependencies: [{ ...dep,
+    source: dep.source.replace("x=4", "x=3") }] }], helpers));
+});
+
+test("the namespace receiver discrepancy requires the pinned path, phase, constructor and message", () => {
+  const input = sample("runtime", "throw new Test262Error(" + JSON.stringify(superMessage) + ");",
+    undefined, "Test262Error");
+  const row = { ...input.row, path: superPath };
+  const item = { ...input, row, runtimeMessage: superMessage };
+  const helpers = new Map([["assert.js", ""], ["sta.js", "class Test262Error extends Error {}"]]);
+  assert.equal(observeModules([item], helpers), 1);
+  for (const patch of [{ row: input.row }, { row: { ...row, phase: "resolution" } },
+    { source: "throw new Test262Error('different')" }, { source: "export const x = 1" },
+    { source: "throw new TypeError(" + JSON.stringify(superMessage) + ")" },
+    { source: "import {bad} from './bad.js';" }, { runtimeMessage: "wrong" }]) {
+    assert.throws(() => observeModules([{ ...item, ...patch }], helpers));
+  }
+});
+
+test("a known live-import disagreement requires the exact linking error at its own path", () => {
+  const [path, linkMessage] = linkDiagnostics.entries().next().value;
+  const c = sample("resolution", 'import {missing} from "./a.js";', "export const z=5;");
+  assert.equal(observeModules([c], helpers), 1);
+  assert.throws(() => observeModules([{ ...c, linkMessage }], helpers));
+  c.row.path = path;
+  assert.throws(() => observeModules([{ ...c, linkMessage: linkMessage + "!" }], helpers));
+  // The path matches but the missing-name diagnostic is different.
+  assert.throws(() => observeModules([{ ...c, linkMessage }], helpers));
 });
 
 test("construction, linking and evaluation failures are not interchangeable", () => {

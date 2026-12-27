@@ -57,3 +57,134 @@ run_javascript (runs n) p = result_out o  →  red_javascript p o
 ## M1 への接続
 
 [Embedding.simulate](../../../lean/Embedding.lean) は M0 の導出を任意の継続スタックと既存の内部呼出し履歴の下で M1 の有限ステップ列に移す。`Embedding.iff_exec` はこの方向と M1 の決定性、M0 の全域な評価器から、完了に関する同値を示す。`Embedding.jscert_and` は `JsSeed.Bridge.and_iff` と合成し、JSCert 由来の Lean の短絡規則から M1 の `Exec` に接続する。対象は M0 の埋め込みで表せる両オペランドに限る。新しく導入した関数の呼出し順や前提は [M1 の規則](rules.md) と [個別定理](../../../tests/Guarded.lean) で検査する。
+
+## 意味論で判断に迷ったときの調査手順
+
+1. 最小のプログラムに絞り、読み書きの順序、例外を投げた時点の状態、観測できる値を列挙する。
+2. まず上記コミットの JSCert の規則、JSRef の実装、両者の対応補題を順に読む。補題の仮定と証明の終端を確認する。ES5 に該当機能がない場合は、最も近い操作と、そこで説明できない部分を特定する。
+3. [ECMAScript 2025](https://tc39.es/ecma262/2025/) の該当手順と突き合わせる。版による相違やホスト依存の動作を区別し、Lean で残す状態と必要な前提を決める。
+4. 計算と関係の対応や保存すべき性質を Lean で証明する。成功例に加えて失敗例や境界条件を検査し、独立した実行結果と照合する。対応範囲外の入力は未証明のままにする。
+
+### 作成時の `arguments.caller` と関数の `caller`
+
+[JSCert の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3039-L3073)と [JSRef](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1265-L1282) は strict のとき、`caller` と `callee` の両方に例外を投げるアクセサを定義する。[対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L2966-L2982) は再帰呼出しの正しさを仮定し、参照したファイルでは `Qed` で終わる。
+
+[現行の禁止事項](https://tc39.es/ecma262/2025/multipage/error-handling-and-language-extensions.html#sec-forbidden-extensions)に従い、[unmapped](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-createunmappedargumentsobject) と [mapped](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-createmappedargumentsobject) のどちらにも作成時に固有の `caller` を置かない。[no_caller と HasSlots](../../../lean/Test262ArgumentsCaller.lean) はモデルが扱う任意の長さの引数列について、配列インデックスのキーと `caller` が衝突しないことからこの性質を導く。同じ状態で `callee` と `@@iterator` の記述子も確定する。後続のユーザーコードによるプロパティの追加や継承による読み取りは別の操作となる。
+
+`arguments.callee.caller` の二つ目の読み取りのレシーバは関数である。[JSCert の関数読み取り](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3881-L3893)は通常の読み取り後に[結果が strict 関数かを検査](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCommon.v#L681-L685)する。この手順からアクティブな呼出し元を返す拡張は導けない。[Lean のモデル](../../../lean/Test262LegacyCaller.lean)では [制限付きアクセサ](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-addrestrictedfunctionproperties) での失敗とホストの拡張を分け、後者に依存する原文を `legacyCaller` として集計する。
+
+### 関数の長さと名前
+
+[JSCert](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3100-L3124) と [JSRef](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1141-L1164) の関数生成は仮引数リスト全体から `length` を作る。[対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L2756-L2798) の参照ファイルでは証明の検査を省いている。ES5 にはデフォルト引数や Symbol キーからの名前推論を扱う同等の規則がない。
+
+[SetFunctionLength](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-setfunctionlength) と [SetFunctionName](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-setfunctionname) に合わせ、[Lean の補題](../../../lean/Test262FunctionMetadataFacts.lean)は最初の初期値の手前までを数えること、明示名が推論に優先すること、説明のない Symbol と空文字列の説明が異なる名前を与えることを検査する。プロパティ検査ヘルパーによる削除後のヒープも引き継ぐ。ここで対象とする関数本体は空で、呼出しの一般的な意味論は含まない。
+
+### コンストラクタが `arguments` を返す場合
+
+[JSCert の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3180-L3197) と [JSRef](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1086-L1097) は `prototype` の取得、レシーバの作成、呼出し、結果選択の順に状態を渡す。[対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L2721-L2732) は再帰呼出しの正しさを仮定し、参照版では `Admitted` で終わる。[開発版での検査省略の説明](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/README.org#L146-L175)も参照した。
+
+[現行のコンストラクタ規則](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-ecmascript-function-objects-construct-argumentslist-newtarget)には派生クラス固有の分岐がある。[finishBase](../../../lean/Test262ArgumentEscapeBase.lean) は通常の関数についてオブジェクトの戻り値を優先し、ほかの正常値ならレシーバを選ぶ。例外も含めて呼出し後のストアを保つ。`null` を返す場合、[派生クラス](../../../lean/Test262ClassReturnConstruct.lean)では TypeError になる。
+
+原文の `this.constructor.prototype.arguments = tag` はプロトタイプを書き換える。`return arguments` はローカルの束縛を返す。[Built.marker と Built.escaped](../../../lean/Test262ArgumentEscapeConstruct.lean) は代入後の同じヒープから、書き込んだオブジェクトと返したオブジェクトを区別する。[削除後の定理](../../../lean/Test262ArgumentEscapeLaws.lean) は最後の読み取り後も対象キーがそのオブジェクトに存在しないことを示す。ここでは空の仮引数リストとオブジェクトである `prototype` を扱う。
+
+### ループで返り値を読む場合
+
+[JSCert](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L351-L425)、[JSRef](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2237-L2279)、[対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L5814-L5840)から、条件判定が本文に先行し、本文から例外が出た場合は増分を実行しない点を引き継ぐ。[ForBodyEvaluation](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-forbodyevaluation)のうち単一の `var` カウンタを 1 ずつ増やす形式に限る。[Iterates.every と Iterates.exits](../../../lean/Test262ArgumentEscapeLoop.lean) は成功時にすべての反復で添字を読み、境界で停止したことを示す。[数値と読み取りの補題](../../../lean/Test262ArgumentEscapeIndex.lean) はカウンタに使う範囲での binary64 の正確さと、引数列の参照が実際のオブジェクト読み取りに一致することを示す。反復間でオブジェクト自体は共有しない。空の反復範囲は検査対象から除く。
+
+### ES5 にない機能での利用
+
+- [仮引数の束縛](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L2627-L2654)に初期化式はない。[FunctionDeclarationInstantiation](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-functiondeclarationinstantiation)に従い、初期化式があるときは非 strict でも引数オブジェクトを仮引数から分離する。[初期値の取得](../../../lean/Test262ArgumentDefaultsCall.lean)と[書き込み後の独立性](../../../lean/Test262ArgumentDefaultsEffects.lean)を別に検査する。
+- [通常のプロパティ取得](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1754-L1802)はアクセサを呼ぶレシーバを維持する。[ArraySpeciesCreate](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-arrayspeciescreate)の別 Realm の組込み Array の場合は、`Symbol.species` の取得自体を省く。[生成の導出](../../../lean/ObjectArraySpeciesTrace.lean)はこの分岐を個別に扱う。
+- [完了と状態](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsSyntax.v#L667-L715)と[例外伝播](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L674-L728)の扱いを参考に、Promise を正常に返す操作と後の拒否通知を分ける。[IteratorStepValue](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-iteratorstepvalue) では `value` の取得で例外が起きても完了フラグが立つ。[イテレータの補題](../../../lean/Test262AsyncPromiseIterIterator.lean)はその時点の副作用を維持し、値の取得後に別の操作が失敗する場合と終了処理を区別する。
+
+### 直接呼び出した `eval` が失敗する条件
+
+[JSCert の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3282-L3305)は、文字列をプログラムとして解析できなければ SyntaxError に移る。[JSRef](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1966-L1977)は直接呼出しかつ呼出し元が strict のときに strict フラグを解析へ渡す。[対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L3070-L3097)は参照版では `Admitted` で終わる。[解析関係と選択可能性](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCommon.v#L1360-L1361)自体が公理なので、この手順だけでは特定の文字列に構文違反があることは確認できない。
+
+[PerformEval](https://tc39.es/ecma262/2025/multipage/global-object.html#sec-performeval)と[関数の早期エラー](https://tc39.es/ecma262/2025/multipage/ecmascript-language-functions-and-classes.html#sec-function-definitions-static-semantics-early-errors)に沿い、[外側の構文](../../../lean/Test262EvalErrorsRead.lean)、[評価される文字列](../../../lean/Test262EvalErrorsInner.lean)、[違反の根拠](../../../lean/Test262EvalErrorsRules.lean)を分ける。呼出し元、コールバック、評価文字列、関数本体のどこが strict かを区別する。未消費の入力があれば証明を発行しない。仮引数の重複、制限された識別子の束縛や代入、`with` 文などに対応する必要条件の違反を示す。[例外の伝播](../../../lean/Test262EvalErrors.lean)では、任意のヒープと供給された組込み SyntaxError のプロトタイプに対して新しい例外オブジェクトを作り、後続の文を実行しないことを示す。一般の文字列の評価、間接呼出し、動的コード生成を禁止するホストは対象外。
+
+### 二重の Proxy を配列生成のコンストラクタに指定する場合
+
+空の配列の `constructor[Symbol.species]` に、通常の関数を空のハンドラで二重に包んだ Proxy を指定する。初版の判定では `map` が `TypeError` を送出するという誤った期待値を受理した。V8 では構築に成功する。
+
+[JSCert の new 規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L986-L1012)と [JSRef の判定](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2036-L2046)は内部の構築メソッドの有無を調べる。[対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L3491-L3501)の分岐も参考にした。ES5 には Proxy と `Symbol.species` は登場しない。[現行の ProxyCreate](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-proxycreate) はターゲットが持つ `[[Call]]` と `[[Construct]]` に応じてメソッドを設定する。[ArraySpeciesCreate](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-arrayspeciescreate) では、他のレルムに固有の Array そのものかどうかも別に調べる。
+
+[作成時のメソッド](../../../lean/Test262SpeciesGet.lean)と失効できるターゲット参照を分離した。`nested_constructor` は二重に包んだ場合の構築可能性の保存を示す。失効してもメソッドは残るが、[実際の呼び出しや構築](../../../lean/Test262SpeciesOps.lean)は失敗する。転送の対象は空のハンドラで、関数の `prototype` が自前のデータプロパティかつ本体から `new.target` が観測できない範囲に限定する。[対照例](../../../tests/Test262SpeciesControls.lean)は結果のプロトタイプ、誤った例外、コールバック回数、構築の副作用を検査する。
+
+### 直接 eval で変わる束縛の時点
+
+[JSRef の run_eval](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1966-L2006) はパース結果を受けてレルム内の評価環境を選ぶ。[eval の対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L3070-L3097)と[変数宣言の対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L2843-L2858)はこの版では `Admitted` で終わる。ES5 にはデフォルト引数の環境や `let` がない。
+
+[関数の宣言インスタンス化](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-functiondeclarationinstantiation)と [EvalDeclarationInstantiation](https://tc39.es/ecma262/2025/multipage/global-object.html#sec-evaldeclarationinstantiation) に合わせて、内側の文字列が単一の `var` 宣言として読めることを[別に証明](../../../lean/Test262ScopeEvalInner.lean)する。非 strict の後続の初期化子が導入した束縛を、先に作られたクロージャも参照できる。strict の場合は eval の中で閉じる。[実行順の補題](../../../lean/Test262ScopeEvalFacts.lean)で観測値の予測と外側の値の保存を示す。関数本体の `let` と衝突した場合は、両方のソースが構文検査に成功しても実行時のインスタンス化が失敗する。[その例外](../../../lean/Test262ScopeEvalConflict.lean)と内側のパース失敗を区別する。
+
+### 拡張の禁止、封印、凍結と Proxy
+
+[JSCert の seal と freeze](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3541-L3621) と [JSRef のループ](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2440-L2528) は ES5 に従い、プロパティを処理したあとで拡張を禁止する。[補助ループの対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L4851-L4917)は前提つきで `Qed` まで進んでいる。[組み込み関数の分岐](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L5077-L5134)を含む全体の補題は [Admitted](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L5742) で終わる。
+
+[SetIntegrityLevel](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-setintegritylevel) は拡張の禁止を最初に行う。その後でキー一覧を取得し、封印では各キーの定義へ直接進む。凍結では記述子を再取得し、消滅していれば飛ばす。[TestIntegrityLevel](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-testintegritylevel) は拡張可能な場合や条件を満たさないプロパティを見つけた時点で停止する。プリミティブ値への組み込み関数の扱いも ES5 と違う。
+
+[Lean の操作列](../../../lean/ObjectIntegrityTrace.lean)では結果に例外発生時のヒープまで含めた。[通常オブジェクト](../../../lean/ObjectIntegrityOrdinary.lean)では、キーに重複がない場合に限り一括変換と全ヒープが一致することを示した。既存の [Object.assign と配列編集の処理](../../../lean/Test262IntegrityClients.lean)もこの結果を使える。
+
+[Proxy の拡張禁止](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-proxy-object-internal-methods-and-internal-slots-preventextensions) と [プロパティの定義](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-proxy-object-internal-methods-and-internal-slots-defineownproperty-p-desc) は、トラップ実行後にターゲットの状態を検査する。[Lean での対象範囲](../../../lean/ObjectIntegrityProxy.lean)は通常のターゲットを持つ Proxy で、各メソッドの取得と呼び出しの副作用を区別する。[対照例](../../../tests/ObjectIntegrityProxyControls.lean)では二番目のキーで例外が生じた場合に、一番目の変更と拡張禁止が残ることも [Node](../../../tests/proxy-controls.mjs) で確かめる。
+
+### グローバル変数、モジュールの環境と `__proto__`
+
+[JSCert のコード分類](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsSyntax.v#L754-L757)は関数、グローバル、eval の3種類である。[変数宣言の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L2758-L2777) と [JSRef](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1293-L1305) は環境にすでに束縛があるかを調べる。[オブジェクト環境の検査](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L676-L696)には継承元も含まれる。[対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L2843-L2858)はこの版では `Admitted` で終わる。
+
+ES2025 の [CreateGlobalVarBinding](https://tc39.es/ecma262/2025/multipage/executable-code-and-execution-contexts.html#sec-createglobalvarbinding) はグローバル自身のプロパティを調べる。継承された [`__proto__` アクセサ](https://tc39.es/ecma262/2025/multipage/fundamental-objects.html#sec-object.prototype.__proto__) があっても、拡張可能な通常のグローバルに新しいデータプロパティを作成できる。一方、[モジュールの初期化](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-source-text-module-record-initialize-environment)は `var` をモジュールの環境に作り、値を `undefined` にする。[モジュールの this](https://tc39.es/ecma262/2025/multipage/executable-code-and-execution-contexts.html#sec-module-environment-records-getthisbinding) も `undefined` である。
+
+[Lean の定理](../../../lean/ObjectGlobalBindingRules.lean) `proto_goals` は両モードの Script と Module で同じ名前に任意の値を書き、変数の読み取り結果、グローバル自身の記述子、プロトタイプを比較する。`own_operations` は継承先にどんなフックがあっても自前のデータプロパティが選ばれることを通常の Get と Set の関係で示す。[モジュールの実行規則](../../../lean/Test262ModuleLocalExec.lean)は各遷移でグローバルが保存されることを証明する。[ローカルな export](../../../lean/Test262ModuleLocal.lean) は名前解決で特定した束縛を観測時に読む。
+
+Node 25.2.1 の通常の `vm.createContext({})` では `var __proto__ = 2` の記述子は値 2 を持つが、識別子を読むと宣言前のオブジェクトが返る場合がある。[同期 Script の対照](../../../test262/controls.test.mjs) と [Module の対照](../../../test262/modules.test.mjs)には [`DONT_CONTEXTIFY`](https://nodejs.org/download/release/v25.2.1/docs/api/vm.html#vmconstantsdont_contextify) を使い、宣言前後の自前プロパティとプロトタイプを別々に比較する。
+
+### モジュール直下の await と制御の再開
+
+[JSCert の while](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L280-L343) は条件の評価と分岐、ループ本体の完了を別の段階に分ける。[try の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L685-L730) と [JSRef の run_stat_try](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2197-L2220) は、例外を受け取ったときの状態からハンドラーを実行し、finally の完了が正常なら直前の完了を残す。[run_stat_correct](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L3806-L3895) にはこの場合分けが書かれている。固定した版では末尾が `Admitted` になっている。[JSRef の for-in](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2384-L2388) も未実装であり、モジュールや await は ES5 の範囲外になる。
+
+Lean では [ExecuteModule](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-source-text-module-record-execute-module) の完了通知用 Promise と、[Await](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#await) が扱う値を別々に持つ。既存の FIFO に再開ジョブを登録し、対応するジョブだけを [resume](../../../lean/Test262TlaQueue.lean) が取り出す。[一般定理](../../../lean/Test262TlaLaws.lean) は正常に終わった n 個の await が n 回の配送を伴うことを示す。[終了証明](../../../lean/Test262TlaDelivery.lean) は通知された値が同じモジュールの完了から来たことを示す。未処理の拒否や残ったジョブがあれば成功と数えない。
+
+[反復本体の規則](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-runtime-semantics-forin-div-ofbodyevaluation-lhs-stmt-iterator-lhskind-labelset) と [同期から非同期への変換](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-asyncfromsynciteratorcontinuation) に従い、要素が一つの配列の列挙ではキー `"0"` と要素値を区別する。[非同期反復](../../../lean/Test262TlaIterator.lean) では要素を解決して next の結果を作る。next 自体の拒否と本体が投げた例外では close の有無が異なる。[実行順の対照](../../../tests/Test262TlaTrace.lean) で両方を検査する。
+
+### 循環参照と再エクスポート
+
+[JSCert のコード分類](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsSyntax.v#L754-L757) には Module がない。[JSRef の束縛の読み取り](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L758-L773) では宣言的環境から初期化状態と値を取得する。[値の取得と環境の対応証明](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L1887-L1908) も確認した。モジュールでは、インポート時に値を読んで保存すると循環参照で初期化前の例外が早く起き、後から行った代入も反映されない。
+
+[Module Environment Record](https://tc39.es/ecma262/2025/multipage/executable-code-and-execution-contexts.html#sec-module-environment-records-getbindingvalue-n-s) に従い、[環境](../../../lean/Test262LiveEnv.lean) にモジュール名とローカル名の組を記録する。別名、元の変数、更新前後の値を任意に取っても、更新後の読み取りに新しい値が現れる。名前空間のプロパティの有無と値の取得も[区別する](../../../lean/Test262LiveLaws.lean)。[同期実行順](../../../lean/Test262LiveSchedule.lean) は探索中に訪問済みとし、要求順に依存先の実行を終えてから本体を実行する。探索の上限を含まない判断に対して順序の一意性と十分な探索量での安定性を証明した。
+
+名前空間をインポートしてから公開する場合、[2025 年版](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-parsemodule) ではローカルな公開項目が残る。[現行草案](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html#sec-parsemodule) と固定版の [Test262](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-star-as-and-export.js) に従い、直接公開した場合と同じ参照元までたどる。名前空間専用の内部名は識別子として宣言できず、動的なプロパティの取得や存在判定からも隠す。リンク時に Node.js が拒否したものは [別枠](../../../test262/divergences.json) に記録する。
+
+### DataView の切り離しと別名参照
+
+JSCert の ES5 に DataView はない。[呼び出し規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1735) と [JSRef の組み込み関数の分岐](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2970) を照合すると、通常の呼び出しから組み込み関数に制御を移す入口を再利用できる。[対応する正しさの証明](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L5762) には未証明の箇所があるため、この箇所を Lean の前提にはしていない。
+
+[GetViewValue](https://tc39.es/ecma262/2025/multipage/structured-data.html#sec-getviewvalue) と [SetViewValue](https://tc39.es/ecma262/2025/multipage/structured-data.html#sec-setviewvalue) に合わせ、ビューの識別子、参照先バッファ、引数変換の効果を分ける。[切り離しの規則](../../../lean/Test262DataViewDetach.lean) はバッファの状態を変更し、そのバッファを見るすべてのビューで同じ変更を観測できることを示す。インデックス変換の例外は切り離し判定より早く、要素の範囲検査はそれより遅い。別のバッファへの影響がないことも検証する。
+
+Test262 の [ホスト操作](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/INTERPRETING.md#L52) は専用の経路でだけ導入する。Node 側は各 Realm で取得した [transfer](https://tc39.es/ecma262/2025/multipage/structured-data.html#sec-arraybuffer.prototype.transfer) を使い、戻り値を外部に出さない。Lean では対象の同一性と状態遷移を検査する。
+
+### モジュールの束縛と Realm のグローバルオブジェクト
+
+JSCert は [宣言環境とオブジェクト環境の取得規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L2461-L2488) と [JSRef の書き込み処理](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L873-L885) を分けている。[取得の対応証明](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L1887-L1908) で、宣言環境の未初期化とオブジェクトのプロパティ検索は異なる場合になる。[呼び出し時の this 変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1349-L1362) では非 strict 関数で渡された undefined をグローバルオブジェクトに置き換える。
+
+ES2025 の [モジュール初期化](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-source-text-module-record-initialize-environment) ではグローバル環境を外側に持つモジュール固有の環境を作る。Test262 の [fnGlobalObject.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/harness/fnGlobalObject.js) は動的に作成した通常関数を呼び出す。[OrdinaryCallBindThis](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-ordinarycallbindthis) は呼び出された関数自身の this モードと Realm を使うため、strict なモジュールからも同じグローバルオブジェクトを得られる。
+
+[Lean の実行規則](../../../lean/Test262ModuleGlobalWorld.lean) は、束縛、グローバルのプロパティ、ヘルパーの呼び出し回数を別に保持する。動的な文字列コンパイルを許可する場合だけ、固定した関数本体 `return this;` を扱う。保存したコールバックの参照先は定義モジュールの束縛であり、インポート側から呼び出しても同じ位置を更新する。[一般定理](../../../lean/Test262ModuleGlobalLaws.lean) はローカル処理列がグローバルのプロパティを保つこと、値 undefined を持つ自身のプロパティと欠如の違い、間接参照への更新の反映を示す。継承した `__proto__` などの固有記述子の不在はホストの前提を照合し、通常の取得や書き込みにはこの前提を転用しない。
+
+### 関数オブジェクトの制限付きプロパティ
+
+JSCert の [規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3061) と JSRef の [strict 関数](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1151-L1158)、[strict arguments オブジェクト](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1271-L1278) は、あらかじめ確保した同じ関数を getter と setter に使う。[呼び出し側の対応証明](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L5737-L5738) は TypeError を投げる動作を検証している。
+
+[ES2025 の規則](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-addrestrictedfunctionproperties) に合わせて、関数ごとの固有プロパティだった配置を Function.prototype から継承する形に変更した。関数を呼び出したときの例外が同じでも、記述子で観測できる関数の同一性は独立した性質になる。[原文に対する証明](../../../test262/ThrowType.lean) は同じ Realm 内で共有する場合の正常完了と、Node 25.2.1 のように五つの識別子が異なる場合の失敗を両方検査する。エンジンがどちらの構成かは [同じ Realm の診断](../../../test262/throw-type.mjs) で照合する。
+
+### 別の Realm とコンストラクターの既定プロトタイプ
+
+JSCert の [既定の構築規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3185) と [実行モデル](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1086) は `prototype` の取得、参照かプリミティブかの選択、割当て、呼出しを分ける。[対応する補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L2721) は `Admitted` で終わる。ES5 の単一の `prealloc_object_proto` では複数の Realm を区別できない。
+
+Lean では [GetPrototypeFromConstructor](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-getprototypefromconstructor) に従い、実際のオブジェクトならその同一性を維持する。プリミティブなら、対象の組込み関数が選ぶ種類と `newTarget` の Realm の両方から参照を決める。`ProtoRealm.fallback_all` は全プリミティブを対象にし、`foreign_separate` は現在の Realm の同名の組込みオブジェクトとの取り違えを除外する。動的なトラップを含む Proxy はこの範囲に含めない。
+
+### モジュール名前空間の記述子と super
+
+JSCert にモジュールの規則はない。束縛を通じて値が変わる近い例は arguments の [記述子取得](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L5034-L5058) と [JSRef](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1373-L1401)、[対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L2288-L2296) にある。名前空間では [§10.4.6](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-module-namespace-exotic-objects) に従って、名前だけを確認する操作と、その時点で束縛の値を取得する操作を分ける。`in` が真でも初期化前の `Object.hasOwn` は例外を送出する。列挙順は UTF-16 のコード単位で決め、記述子のスナップショットは後の束縛更新で変化しない。
+
+ES5 の [継承した setter の呼出し](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1859-L1874) と [object_put_complete](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L823-L870) は setter にレシーバーを渡す。通常のデータ書き込みでは探索開始先と書き込み先の選択が現代の super と異なる。[対応補題](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L1833) や [object_put_correct](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L1983-L1991) を移植時の仮定には使わない。[MakeSuperPropertyReference](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-makesuperpropertyreference) の base と this を分け、[OrdinarySetWithOwnDescriptor](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-ordinarysetwithowndescriptor) のデータ分岐で初めてレシーバーの記述子を取得する。これにより `via_accessor` は公開変数の状態を仮定せず、`via_data_uninitialized` はレシーバーの記述子取得に由来する例外を証明する。
+
+[ES5 の凍結処理](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2479-L2503) と [規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3579-L3589) も確認した。現在の [SetIntegrityLevel](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-setintegritylevel) は先に拡張を禁止し、各キーの記述子を取得して変更を試みる。既に拡張不能な名前空間の場合、公開名が空なら成功し、先頭の公開名が初期化済みなら書き込み禁止への変更に失敗する。未初期化なら変更前に例外となる。

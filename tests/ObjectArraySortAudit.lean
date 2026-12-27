@@ -1,0 +1,49 @@
+import ObjectArraySort
+
+namespace JsProof.Objects.ArraySort
+#print axioms JsProof.Objects.ArraySort.lex_total
+#print axioms JsProof.Objects.ArraySort.lex_trans
+#print axioms JsProof.Objects.ArraySort.lex_antisymm
+#print axioms JsProof.Objects.ArraySort.total
+#print axioms JsProof.Objects.ArraySort.trans
+#print axioms JsProof.Objects.ArraySort.antisymm
+#print axioms JsProof.Objects.ArraySort.reflexive
+#print axioms JsProof.Objects.ArraySort.Before.asymm
+#print axioms JsProof.Objects.ArraySort.Before.transitive
+#print axioms JsProof.Objects.ArraySort.insert_perm
+#print axioms JsProof.Objects.ArraySort.order_perm
+#print axioms JsProof.Objects.ArraySort.insert_before
+#print axioms JsProof.Objects.ArraySort.ordered
+#print axioms JsProof.Objects.ArraySort.pairwise_unique
+#print axioms JsProof.Objects.ArraySort.Stable.unique
+#print axioms JsProof.Objects.ArraySort.stable_iff
+#print axioms JsProof.Objects.ArraySort.decorated
+#print axioms JsProof.Objects.ArraySort.sorted_iff
+#print axioms JsProof.Objects.ArraySort.Ordered.unique
+#print axioms JsProof.Objects.ArraySort.values_perm
+#print axioms JsProof.Objects.ArraySort.Ordered.perm
+#print axioms JsProof.Objects.ArraySort.Ordered.length
+#print axioms JsProof.Objects.ArraySort.not_callable
+#print axioms JsProof.Objects.ArraySort.captured
+#print axioms JsProof.Objects.ArraySort.same_receiver
+#print axioms JsProof.Objects.ArraySort.creation_throws
+#print axioms JsProof.Objects.ArraySort.skips_hole
+#print axioms JsProof.Objects.ArraySort.reads_present
+#print axioms JsProof.Objects.ArraySort.reads_through_holes
+#print axioms JsProof.Objects.ArraySort.Visits.run
+#print axioms JsProof.Objects.ArraySort.scan_iff
+#print axioms JsProof.Objects.ArraySort.Visits.deterministic
+#print axioms JsProof.Objects.ArraySort.Visits.bound
+#print axioms JsProof.Objects.ArraySort.Visits.complete
+#print axioms JsProof.Objects.ArraySort.normal_count
+#print axioms JsProof.Objects.ArraySort.scan_monotone
+#print axioms JsProof.Objects.ArraySort.step_size
+#print axioms JsProof.Objects.ArraySort.sizes
+#print axioms JsProof.Objects.ArraySort.put_count
+#print axioms JsProof.Objects.ArraySort.action_count
+#print axioms JsProof.Objects.ArraySort.invoke_iff
+#print axioms JsProof.Objects.ArraySort.Executes.deterministic
+#print axioms JsProof.Objects.ArraySort.normal_result
+#print axioms JsProof.Objects.ArraySort.failed_write
+#print axioms JsProof.Objects.ArraySort.every_budget
+end JsProof.Objects.ArraySort

@@ -33,8 +33,13 @@ def snapshot (h : Store) (base key : V) : Option (Outcome State V) := do
     let k ← propertyKey h key
     let o ← match base with
       | .object i => do
-        guard (accessible h i k)
-        h.node i
+        let obj ← h.node i
+        -- The full call model installs callee. Inspecting its descriptor
+        -- does not invoke the poison-pill accessor on strict arguments.
+        guard (accessible h i k ||
+          (h.extra.argumentObjects.contains i && k == .string (Assignments.ascii "callee")
+            && (obj.own k).isSome))
+        pure obj
       | input => Assign.wrapper (fun _ => some root) input
     match o.own k with
     | some d => return allocate h (attributes d)
@@ -105,6 +110,40 @@ def change (h : Store) (prevent : Bool) (obj : V) : Option (Outcome State V) := 
     return (.normal (boolean o.extensible),h)
   | _ => return (.normal (if prevent then obj else boolean false),h)
 
+/-- Date, RegExp, Error, function and arguments projections may omit
+non-enumerable intrinsic slots. A visible counterexample is sufficient
+for a negative check. A positive check on a projection also requires a
+successful seal or freeze on that very object. -/
+def complete (h : Store) (i : ObjectId) : Bool :=
+  ordinary h i || h.extra.inheritsArray.contains i || (h.extra.boxed.lookup i).isSome
+
+def guaranteed (h : Store) (i : ObjectId) (level : Integrity.Level) : Bool :=
+  h.extra.guarantees.any fun (id,held) => id == i && (level == .sealed || held == .frozen)
+
+def remember (h : Store) (i : ObjectId) (level : Integrity.Level) : Store :=
+  { h with extra := { h.extra with guarantees := (i,level) :: h.extra.guarantees } }
+
+def projected (h : Store) (i : ObjectId) (task : Integrity.Task) : Option (Outcome State V) := do
+  let out ← Integrity.apply Integrity.ordinary h (.object i) task
+  out.bind fun result t =>
+    match task with
+    | .set level => some (.normal result,remember t i level)
+    | .check level => do
+      let .primitive (.flag answer) := result | none
+      guard (!answer || guaranteed t i level)
+      return (.normal result,t)
+
+def integrity (h : Store) (obj : V) (task : Integrity.Task) : Option (Outcome State V) := do
+  match obj with
+  | .object i =>
+    guard (i != root && h.extra.errorPrototype != some i && h.extra.arrayValues != some i &&
+      !h.extra.rangeErrors.contains i)
+    if h.extra.arrays.contains i then
+      Integrity.apply { Integrity.ordinary with define := defineArray } h obj task
+    else if complete h i then Integrity.apply Integrity.ordinary h obj task
+    else projected h i task
+  | _ => Integrity.apply Integrity.ordinary h obj task
+
 def operation (h : Store) (base key attrs : V) : Op → Option (Outcome State V)
   | .define reflect => defineSingle h reflect base key attrs
   | .defineMany => defineSeveral h base key
@@ -112,8 +151,18 @@ def operation (h : Store) (base key attrs : V) : Op → Option (Outcome State V)
   | .create => create h base key
   | .own => inspect h false base key
   | .enumerable => inspect h true base key
+  | .prototype => do
+    -- Only argument frames admit comparison with the pristine root.
+    -- Wrapper and constructor prototype chains are not represented.
+    guard h.extra.arrayValues.isSome
+    let i ← receiver h base
+    guard (h.extra.argumentObjects.contains i || ordinary h i)
+    let o ← h.node i
+    let some parent := o.prototype | none
+    return (.normal (.object parent),h)
   | .extensible => change h false base
   | .prevent => change h true base
+  | .integrity task => integrity h base task
 
 def readValue (h : Store) (obj key : V) : Option (Outcome State V) := do
   let i ← receiver h obj

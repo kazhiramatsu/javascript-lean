@@ -39,12 +39,20 @@ def eval (h : Store) : Expr → Option (Outcome State V)
   | .instance id => construct h id
   | .call id => callNamed h id
   | .name id => do return (.normal (← lookup h id),h)
+  | .iteratorSymbol => do
+    guard h.extra.arrayValues.isSome
+    return (.normal (.symbol 0),h)
+  | .arrayValues => do
+    let f ← h.extra.arrayValues
+    let (.normal _,t) ← array h [] | none
+    return (.normal (.object f),t)
   | .symbol => some (.normal (.symbol h.extra.symbols),
       { h with extra := { h.extra with symbols := h.extra.symbols+1 } })
   | .opaque => some (wrap h)
   | .boxed x => do boxedValue h (← x.eval)
   | .errorBox message => some (errorValue h message)
   | .array items => array h items
+  | .actuals items => do actuals h (← items.mapM scalarValue)
   | .closure body => some (closure h body)
   | .literal => some (allocate h normalObject)
   | .field prior key v => do
@@ -71,6 +79,10 @@ def eval (h : Store) : Expr → Option (Outcome State V)
   | .negative v => do
     let out ← eval h v
     return out.map fun x => boolean (!Objects.Properties.truthy x)
+  | .logicalAnd left right => do
+    let before ← eval h left
+    before.bind fun x t =>
+      if Objects.Properties.truthy x then eval t right else some (.normal x,t)
   | .equal negate x y => do
     let left ← eval h x
     left.bind fun a t => do

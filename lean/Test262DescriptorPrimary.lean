@@ -1,4 +1,4 @@
-import Test262DescriptorSyntax
+import Test262DescriptorArgumentsRead
 
 /-! Literal fields and callbacks. Parameter use and writes to a captured
 Script binding have separate productions. The only wrapped primitives
@@ -10,8 +10,6 @@ namespace JsProof.Test262.DescriptorScripts
 open Objects Values
 
 namespace Parser
-abbrev Tokens := List Lex.Kind
-abbrev Reader (α : Type) := Tokens → Option (α × Tokens)
 
 def fieldKey : Reader Text
   | .word name :: xs => some (Assignments.ascii name,xs)
@@ -21,12 +19,28 @@ def fieldKey : Reader Text
     return ((Nat.toDigits 10 n).map Char.toNat,xs)
   | _ => none
 
+-- A concise method, not an object literal setter. The function becomes
+-- a setter only when ToPropertyDescriptor consumes the "set" field.
+private def memberValue (one : Reader Expr) : Reader (Text × Expr)
+  | .word "set" :: .lp :: .word param :: .rp :: .lc :: .word name ::
+    .sign false :: .gt :: .decimal 1 :: .semi :: .rc :: rest => do
+    guard (localName param && localName name && name != param)
+    return ((Assignments.ascii "set",.closure (.increment name)),rest)
+  | xs => do
+    let (k,.colon :: more) ← fieldKey xs | none
+    guard (ordinaryName k)
+    match more with
+    | .lp :: .rp :: .question :: body => do
+      let (v,tail) ← SearchScripts.Parser.scalar body
+      return ((k,.closure (.arrowConstant v)),tail)
+    | _ => do
+      let (v,tail) ← one more
+      return ((k,v),tail)
+
 private def fields (one : Reader Expr) : Nat → Expr → Reader Expr
   | _, obj, .rc :: xs => some (obj,xs)
   | fuel+1, obj, xs => do
-    let (k,.colon :: more) ← fieldKey xs | none
-    guard (ordinaryName k)
-    let (v,tail) ← one more
+    let ((k,v),tail) ← memberValue one xs
     let updated := Expr.field obj k v
     match tail with
     | .rc :: rest => return (updated,rest)
@@ -39,10 +53,11 @@ private def endBody : Tokens → Option Tokens
   | _ => none
 
 private def getter : Reader Body
+  | .word "return" :: .word "arguments" :: xs => do return (.returnsArguments,← endBody xs)
   | .rc :: xs => some (.empty,xs)
   | .word "return" :: .word x :: .dot :: .word field :: xs => do
     let key := Assignments.ascii field
-    guard (localName x && ordinaryName key)
+    guard ((localName x || x == "this") && ordinaryName key)
     return (.observe x key,← endBody xs)
   | .word "return" :: ts => do
     if let some (v,tail) := SearchScripts.Parser.scalar ts then
@@ -59,11 +74,11 @@ private def setter (param : String) : Reader Body
     return (.write x,← endBody tail)
   | .word x :: .dot :: .word field :: .gt :: .word rhs :: tail => do
     let key := Assignments.ascii field
-    guard (localName x && x != param && rhs == param && ordinaryName key)
+    guard ((localName x || x == "this") && x != param && rhs == param && ordinaryName key)
     return (.store x key,← endBody tail)
   | _ => none
 
-private def functionBody : Reader Body
+def functionBody : Reader Body
   | .lp :: .rp :: .lc :: body => getter body
   | .lp :: .word param :: .rp :: .lc :: body => do
     guard (localName param)
@@ -102,15 +117,21 @@ private def method (name : String) : Option Op :=
   | "defineProperty" => some (.define false)
   | "defineProperties" => some .defineMany
   | "getOwnPropertyDescriptor" => some .descriptor
+  | "getPrototypeOf" => some .prototype
   | "create" => some .create
   | "isExtensible" => some .extensible
   | "preventExtensions" => some .prevent
+  | "seal" => some (.integrity (.set .sealed))
+  | "freeze" => some (.integrity (.set .frozen))
+  | "isSealed" => some (.integrity (.check .sealed))
+  | "isFrozen" => some (.integrity (.check .frozen))
   | _ => none
 
 private def call (one : Reader Expr) (op : Op) (xs : Tokens) : Option (Expr × Tokens) := do
   let (base,more) ← one xs
   match op,more with
-  | .prevent, .rp :: rest | .extensible, .rp :: rest | .create, .rp :: rest =>
+  | .prevent, .rp :: rest | .extensible, .rp :: rest | .create, .rp :: rest
+  | .integrity _, .rp :: rest | .prototype, .rp :: rest =>
     return (.apply op base undef undef,rest)
   | .define _, .comma :: next => do
     let (key,.comma :: tail) ← one next | none
@@ -137,13 +158,18 @@ private def slots : Nat → Reader (List (Option Scalar))
   | 0, _ => none
 
 def primary (one : Reader Expr) : Reader Expr
+  | .lp :: .word "function" :: xs => returnedArguments xs
   | .lp :: xs => do
     let (term,.rp :: rest) ← one xs | none
     return (term,rest)
   | .lc :: xs => fields one xs.length .literal xs
+  | .lb :: .rb :: .lb :: .word "Symbol" :: .dot :: .word "iterator" :: .rb :: rest =>
+    some (.arrayValues,rest)
+  | .word "Symbol" :: .dot :: .word "iterator" :: xs => some (.iteratorSymbol,xs)
   | .lb :: xs => do
     let (items,rest) ← slots xs.length xs
     return (.array items,rest)
+  | .word "arguments" :: xs => some (.name "arguments",xs)
   | .word "new" :: .word ctor :: .lp :: xs => construct ctor xs
   | .word "function" :: xs => do
     let (body,rest) ← functionBody xs

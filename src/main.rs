@@ -3,6 +3,7 @@ mod descent;
 mod diff;
 mod inputs;
 mod lean;
+mod modules;
 mod profile;
 mod report;
 mod suite;
@@ -33,7 +34,10 @@ js-proof descent verify MODULE --spec CONTRACT.json [--bundle DIR]
 js-proof descent replay DIR [--source MODULE --spec CONTRACT.json]
 js-proof descent suite --manifest examples/descent-cases.json [--json]
 js-proof descent bench MODULE --spec CONTRACT.json [--iterations 20]
-MODULE accepts .mjs and .js with an explicit strict-module contract.
+js-proof modules verify ENTRY [DEPENDENCY ...] [--bundle DIR]
+js-proof modules replay DIR [--source ENTRY [DEPENDENCY ...]]
+The modules profile checks a closed synchronous graph with Test262 assertions.
+For contract profiles MODULE accepts .mjs and .js with an explicit strict-module contract.
 The contract selects ES module semantics independently of package.json.
 Options: --timeout-ms N (each child, default 90000), --json (default)
 Exit: 0 proved, 1 checked counterexample, 2 unsupported, unknown or error";
@@ -180,6 +184,14 @@ fn dispatch(profile: Profile, command: &str, mut args: Vec<String>) -> Result<Re
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
     let first = args.next().unwrap_or_default();
+    if first == "modules" {
+        let cmd = args.next().unwrap_or_default();
+        if matches!(cmd.as_str(), "help" | "--help" | "-h") {
+            println!("{HELP}");
+            return ExitCode::SUCCESS;
+        }
+        return print_report(modules::PROFILE, modules::dispatch(&cmd, args.collect()));
+    }
     let (profile, cmd) = match first.as_str() {
         "values" => (Profile::Values, args.next().unwrap_or_default()),
         "descent" => (Profile::Descent, args.next().unwrap_or_default()),
@@ -189,9 +201,13 @@ fn main() -> ExitCode {
         println!("{HELP}");
         return ExitCode::SUCCESS;
     }
-    let report = dispatch(profile, &cmd, args.collect()).unwrap_or_else(|e| {
+    print_report(profile.name(), dispatch(profile, &cmd, args.collect()))
+}
+
+fn print_report(profile: &str, result: Result<Report>) -> ExitCode {
+    let report = result.unwrap_or_else(|e| {
         let mut failed = report::failed(e);
-        failed.json["profile"] = profile.name().into();
+        failed.json["profile"] = profile.into();
         failed
     });
     println!("{}", serde_json::to_string_pretty(&report.json).unwrap());

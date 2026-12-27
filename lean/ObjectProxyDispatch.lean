@@ -19,7 +19,7 @@ inductive Link where
   deriving Repr, DecidableEq
 
 inductive Method where
-  | keys | own | read | write | define | setPrototype
+  | keys | own | read | write | define | setPrototype | preventExtensions | isExtensible
   deriving Repr, DecidableEq
 
 inductive Report where

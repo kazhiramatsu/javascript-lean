@@ -20,13 +20,20 @@ private def finish : Tokens → Option Tokens
   | .comma :: .text _ :: tail => endCall tail
   | xs => endCall xs
 
+private def callback (range arrow : Bool) (xs : Tokens) : Option (Statement × Tokens) := do
+  let (directive,body) := match xs with
+    | .text _ :: .semi :: rest => (true,rest)
+    | _ => (false,xs)
+  if let .text s :: _ := xs then guard (directive && s == Assignments.ascii "use strict")
+  let (a,rest) ← action body
+  match rest with
+  | .semi :: .rc :: tail | .rc :: tail =>
+    return (.invocation range arrow directive a,← finish tail)
+  | _ => none
+
 private def throws (range : Bool) : Reader Statement
-  | .word "function" :: .lp :: .rp :: .lc :: xs
-  | .lp :: .rp :: .question :: .lc :: xs => do
-    let (a,rest) ← action xs
-    match rest with
-    | .semi :: .rc :: tail | .rc :: tail => return (.invocation range a,← finish tail)
-    | _ => none
+  | .word "function" :: .lp :: .rp :: .lc :: xs => callback range false xs
+  | .lp :: .rp :: .question :: .lc :: xs => callback range true xs
   | _ => none
 
 private def assertion : Reader Statement
@@ -35,6 +42,10 @@ private def assertion : Reader Statement
     return (.check condition,← finish tail)
   | .dot :: .word "throws" :: .lp :: .word "TypeError" :: .comma :: xs => throws false xs
   | .dot :: .word "throws" :: .lp :: .word "RangeError" :: .comma :: xs => throws true xs
+  | .dot :: .word "sameValue" :: .lp :: .word "delete" :: xs => do
+    let (.delete obj key,.comma :: .word expected :: tail) ← action (.word "delete" :: xs) | none
+    guard (expected == "true" || expected == "false")
+    return (.deleteTest obj key (expected == "true"),← finish tail)
   | .dot :: .word check :: .lp :: xs => do
     guard (check == "sameValue" || check == "notSameValue")
     let (left,.comma :: more) ← expr xs | none
@@ -50,6 +61,32 @@ private def verify (xs : Tokens) : Option (Statement × Tokens) := do
   | .comma :: .lc :: .word "restore" :: .colon :: .word "true" :: .rc :: rest =>
     return (.verify obj key expected true,← endCall rest)
   | _ => return (.verify obj key expected false,← endCall tail)
+
+private def probeName : String → Option Probe
+  | "verifyEqualTo" => some .equal
+  | "verifyWritable" => some (.writable true)
+  | "verifyNotWritable" => some (.writable false)
+  | "verifyEnumerable" => some (.enumerable true)
+  | "verifyNotEnumerable" => some (.enumerable false)
+  | "verifyConfigurable" => some (.configurable true)
+  | "verifyNotConfigurable" => some (.configurable false)
+  | _ => none
+
+private def probe (op : Probe) (xs : Tokens) : Option (Statement × Tokens) := do
+  let (obj,.comma :: more) ← expr xs | none
+  let (key,rest) ← expr more
+  match op,rest with
+  | .equal, .comma :: args => do
+    let (expected,tail) ← expr args
+    return (.probe op obj key expected none,← endCall tail)
+  | .equal, _ => none
+  | .writable _, .comma :: args => do
+    let (check,tail) ← expr args
+    if let .comma :: values := tail then
+      let (value,done) ← expr values
+      return (.probe op obj key check (some value),← endCall done)
+    return (.probe op obj key check none,← endCall tail)
+  | _,_ => return (.probe op obj key undef none,← endCall rest)
 
 private def testName (name : String) : Reader Text
   | .word id :: .gt :: .gt :: .gt :: .text s :: .rp :: .lc :: xs
@@ -94,12 +131,23 @@ private def protectedAction (xs : Tokens) : Option (Statement × Tokens) := do
   let (_,rest) ← expectedTypeError x body
   return (.caught requireThrow a,rest)
 
+private def actionStatement (xs : Tokens) : Option (Statement × Tokens) := do
+  let (a,rest) ← action xs
+  match rest with
+  | [] => return (.act a,[])
+  | .semi :: tail => return (.act a,tail)
+  | _ => none
+
 def statement : Reader Statement
+  | .lp :: .word "function" :: xs => capturedArguments xs
   | .word "try" :: .lc :: xs => protectedAction xs
   | .word "assert" :: xs => assertion xs
   | .word "verifyProperty" :: .lp :: xs => verify xs
   | .word "for" :: .lp :: .word "var" :: .word x :: .word "in" :: .word obj ::
     .rp :: .lc :: xs => enumerate x obj xs
+  | .word name :: .lp :: xs => do
+    if let some op := probeName name then probe op xs
+    else actionStatement (.word name :: .lp :: xs)
   | .word "var" :: .word x :: .semi :: xs => do
     guard (localName x)
     return (.declare x none,xs)
@@ -111,19 +159,31 @@ def statement : Reader Statement
     guard (localName x)
     let (v,.semi :: rest) ← expr xs | none
     return (.assign x v,rest)
-  | xs => do
-    let (a,rest) ← action xs
-    match rest with
-    | [] => return (.act a,[])
-    | .semi :: tail => return (.act a,tail)
-    | _ => none
+  | xs => actionStatement xs
 
-def statements : Nat → Tokens → Option (List Statement)
-  | _, [] => some []
+-- Instantiate function declarations before executing any Script
+-- statement. Each initializer still executes at its source location.
+def declaration : Reader Statement
+  | .word "function" :: .word name :: xs => do
+    guard (localName name)
+    let (action,rest) ← functionBody xs
+    return (.declare name (some (.closure action)),rest)
+  | _ => none
+
+def collect : Nat → Tokens → Option (List Statement × List Statement)
+  | _, [] => some ([],[])
   | 0, _ => none
   | n+1, xs => do
+    if let some (d,rest) := declaration xs then
+      let (hoist,code) ← collect n rest
+      return (d :: hoist,code)
     let (s,rest) ← statement xs
-    return s :: (← statements n rest)
+    let (hoist,code) ← collect n rest
+    return (hoist,s :: code)
+
+def statements (fuel : Nat) (ts : Tokens) : Option (List Statement) := do
+  let (decls,body) ← collect fuel ts
+  return decls ++ body
 
 end Parser
 

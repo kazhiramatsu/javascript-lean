@@ -13,20 +13,41 @@ const entry = fileURLToPath(import.meta.url);
 const helpers = ["assert.js", "sta.js", "doneprintHandle.js"];
 const extras = ["compareArray.js", "propertyHelper.js", "promiseHelper.js", "asyncHelpers.js"];
 
+export function asyncAndCompare(includes) {
+  return includes.length === 2 && includes[0] === "asyncHelpers.js" && includes[1] === "compareArray.js";
+}
+
+export function compareAndSequence(includes) {
+  return includes.length === 2 && includes[0] === "compareArray.js" && includes[1] === "promiseHelper.js";
+}
+
 export function observeAsync(cases, harness) {
   if (cases.length === 0) return 0;
   let expected = 0;
   const required = new Set(helpers);
-  const tests = cases.map(({ row, source }) => {
-    assert.ok(row.includes.length === 0 ||
-      (row.includes.length === 1 && extras.includes(row.includes[0])), row.path);
+  const tests = cases.map(({ row, source, profile }) => {
+    const tryArgs = profile === "asyncPromiseTryArgs";
+    if (tryArgs) {
+      assert.deepEqual(row.flags, ["async"], row.path);
+      assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
+      assert.ok(asyncAndCompare(row.includes), row.path);
+    }
+    const constructorProbe = profile === "asyncPromiseFinallyConstructor";
+    if (constructorProbe) {
+      assert.deepEqual(row.flags, ["async"], row.path);
+      assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
+      assert.deepEqual(row.includes, ["isConstructor.js"], row.path);
+    }
+    assert.ok(constructorProbe || tryArgs || row.includes.length === 0 ||
+      (row.includes.length === 1 && extras.includes(row.includes[0])) ||
+      compareAndSequence(row.includes), row.path);
     assert.deepEqual(row.harness, [...helpers, ...row.includes], row.path);
     for (const name of row.includes) required.add(name);
     assert.equal(row.phase, "positive");
     assert.ok(row.flags.includes("async"));
     assert.ok(row.modes.every(m => m === "sloppy" || m === "strict"));
     expected += row.modes.length;
-    return { path: row.path, modes: row.modes, extra: row.includes[0], source };
+    return { path: row.path, modes: row.modes, extras: row.includes, source };
   });
   // Let late unhandled rejections fail this child before reading the
   // count. No process-wide exception handler is added to the driver.
@@ -91,7 +112,7 @@ if (process.argv[1] === entry) {
   const base = helpers.map(name => compiled.get(name));
   let count = 0;
   for (const test of tests) for (const mode of test.modes) {
-    const init = test.extra ? [...base, compiled.get(test.extra)] : base;
+    const init = [...base, ...test.extras.map(name => compiled.get(name))];
     await drain(test, mode, [...init, monitor]);
     count++;
   }

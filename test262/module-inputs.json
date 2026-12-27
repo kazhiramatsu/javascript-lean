@@ -8,6 +8,9 @@
   "test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js": [
     "./syntax-error_FIXTURE.js"
   ],
+  "test/language/import/import-defer/syntax/valid-default-binding-named-defer.js": [
+    "./dep_FIXTURE.js"
+  ],
   "test/language/module-code/ambiguous-export-bindings/error-export-from-named-as.js": [
     "./error-export-from-named-1_FIXTURE.js",
     "./error-export-from-named-2_FIXTURE.js",
@@ -28,16 +31,100 @@
     "./error-import-named-2_FIXTURE.js",
     "./error-import-named_FIXTURE.js"
   ],
+  "test/language/module-code/ambiguous-export-bindings/import-and-export-propagates-binding.js": [
+    "./import-and-export-propagates-binding_FIXTURE.js",
+    "./import-and-export-propagates-binding_export-from_FIXTURE.js",
+    "./import-and-export-propagates-binding_import-and-export_FIXTURE.js"
+  ],
+  "test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-export-star-as-from-and-import-star-as-and-export.js": [
+    "./namespace-empty-module_FIXTURE.js",
+    "./namespace-export-star-as-from-1_FIXTURE.js",
+    "./namespace-import-star-as-and-export-1_FIXTURE.js"
+  ],
+  "test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-export-star-as-from.js": [
+    "./namespace-empty-module_FIXTURE.js",
+    "./namespace-export-star-as-from-1_FIXTURE.js",
+    "./namespace-export-star-as-from-2_FIXTURE.js"
+  ],
+  "test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-star-as-and-export.js": [
+    "./namespace-empty-module_FIXTURE.js",
+    "./namespace-import-star-as-and-export-1_FIXTURE.js",
+    "./namespace-import-star-as-and-export-2_FIXTURE.js"
+  ],
+  "test/language/module-code/ambiguous-export-bindings/omitted-from-namespace.js": [
+    "./omitted-from-namespace-1_FIXTURE.js",
+    "./omitted-from-namespace-2_FIXTURE.js",
+    "./omitted-from-namespace_FIXTURE.js"
+  ],
+  "test/language/module-code/eval-export-cls-semi.js": [],
+  "test/language/module-code/eval-export-dflt-cls-anon-semi.js": [],
+  "test/language/module-code/eval-export-dflt-cls-anon.js": [],
+  "test/language/module-code/eval-export-dflt-cls-name-meth.js": [],
+  "test/language/module-code/eval-export-dflt-cls-named-semi.js": [],
+  "test/language/module-code/eval-export-dflt-cls-named.js": [],
+  "test/language/module-code/eval-export-dflt-expr-cls-anon.js": [],
+  "test/language/module-code/eval-export-dflt-expr-cls-name-meth.js": [],
+  "test/language/module-code/eval-export-dflt-expr-cls-named.js": [],
   "test/language/module-code/eval-export-dflt-expr-err-eval.js": [],
   "test/language/module-code/eval-export-dflt-expr-err-get-value.js": [],
+  "test/language/module-code/eval-export-dflt-expr-fn-anon.js": [],
+  "test/language/module-code/eval-export-dflt-expr-fn-named.js": [],
+  "test/language/module-code/eval-export-dflt-expr-gen-anon.js": [],
+  "test/language/module-code/eval-export-dflt-expr-gen-named.js": [],
+  "test/language/module-code/eval-export-dflt-fun-anon-semi.js": [],
+  "test/language/module-code/eval-export-dflt-fun-named-semi.js": [],
+  "test/language/module-code/eval-export-dflt-gen-anon-semi.js": [],
+  "test/language/module-code/eval-export-dflt-gen-named-semi.js": [],
+  "test/language/module-code/eval-export-fun-semi.js": [],
+  "test/language/module-code/eval-export-gen-semi.js": [],
+  "test/language/module-code/eval-gtbndng-indirect-trlng-comma.js": [
+    "./eval-gtbndng-indirect-trlng-comma_FIXTURE.js"
+  ],
+  "test/language/module-code/eval-gtbndng-indirect-update-as.js": [
+    "./eval-gtbndng-indirect-update-as_FIXTURE.js"
+  ],
+  "test/language/module-code/eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/module-code/eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/module-code/eval-gtbndng-local-bndng-cls.js": [],
   "test/language/module-code/eval-rqstd-abrupt.js": [
     "./eval-rqstd-abrupt-err-type_FIXTURE.js",
     "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
   ],
+  "test/language/module-code/eval-rqstd-once.js": [
+    "./eval-rqstd-once_FIXTURE.js"
+  ],
+  "test/language/module-code/eval-rqstd-order.js": [
+    "./eval-rqstd-order-1_FIXTURE.js",
+    "./eval-rqstd-order-2_FIXTURE.js",
+    "./eval-rqstd-order-3_FIXTURE.js",
+    "./eval-rqstd-order-4_FIXTURE.js",
+    "./eval-rqstd-order-5_FIXTURE.js",
+    "./eval-rqstd-order-6_FIXTURE.js",
+    "./eval-rqstd-order-7_FIXTURE.js",
+    "./eval-rqstd-order-8_FIXTURE.js",
+    "./eval-rqstd-order-9_FIXTURE.js"
+  ],
   "test/language/module-code/eval-self-abrupt.js": [],
+  "test/language/module-code/eval-self-once.js": [],
+  "test/language/module-code/export-star-as-dflt.js": [
+    "./export-star-as-dflt_FIXTURE.js"
+  ],
   "test/language/module-code/import-attributes/allow-nlt-before-with.js": [
     "./ensure-linking-error_FIXTURE.js",
     "./import-attribute-1_FIXTURE.js"
+  ],
+  "test/language/module-code/import-attributes/import-attribute-after-newline.js": [
+    "./import-attribute-1_FIXTURE.js",
+    "./import-attribute-3_FIXTURE.js"
+  ],
+  "test/language/module-code/import-attributes/import-attribute-empty.js": [
+    "./import-attribute-1_FIXTURE.js",
+    "./import-attribute-2_FIXTURE.js",
+    "./import-attribute-3_FIXTURE.js"
   ],
   "test/language/module-code/import-attributes/import-attribute-key-identifiername.js": [
     "./ensure-linking-error_FIXTURE.js",
@@ -108,6 +195,44 @@
   "test/language/module-code/instn-iee-err-not-found.js": [
     "./instn-iee-err-not-found-empty_FIXTURE.js"
   ],
+  "test/language/module-code/instn-iee-iee-cycle.js": [
+    "./instn-iee-iee-cycle-2_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-iee-star-cycle.js": [
+    "./instn-iee-star-cycle-2_FIXTURE.js",
+    "./instn-iee-star-cycle-indirect-x_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-iee-trlng-comma.js": [
+    "./instn-iee-trlng-comma_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-local-bndng-cls.js": [],
+  "test/language/module-code/instn-local-bndng-const.js": [],
+  "test/language/module-code/instn-local-bndng-export-cls.js": [],
+  "test/language/module-code/instn-local-bndng-export-const.js": [],
+  "test/language/module-code/instn-local-bndng-export-fun.js": [],
+  "test/language/module-code/instn-local-bndng-export-gen.js": [],
+  "test/language/module-code/instn-local-bndng-export-let.js": [],
+  "test/language/module-code/instn-local-bndng-export-var.js": [],
+  "test/language/module-code/instn-local-bndng-for.js": [],
+  "test/language/module-code/instn-local-bndng-fun.js": [],
+  "test/language/module-code/instn-local-bndng-gen.js": [],
+  "test/language/module-code/instn-local-bndng-let.js": [],
+  "test/language/module-code/instn-local-bndng-var.js": [],
+  "test/language/module-code/instn-named-bndng-cls.js": [],
+  "test/language/module-code/instn-named-bndng-const.js": [],
+  "test/language/module-code/instn-named-bndng-dflt-cls.js": [],
+  "test/language/module-code/instn-named-bndng-dflt-expr.js": [],
+  "test/language/module-code/instn-named-bndng-dflt-fun-anon.js": [],
+  "test/language/module-code/instn-named-bndng-dflt-fun-named.js": [],
+  "test/language/module-code/instn-named-bndng-dflt-gen-anon.js": [],
+  "test/language/module-code/instn-named-bndng-dflt-gen-named.js": [],
+  "test/language/module-code/instn-named-bndng-dflt-named.js": [],
+  "test/language/module-code/instn-named-bndng-dflt-star.js": [],
+  "test/language/module-code/instn-named-bndng-fun.js": [],
+  "test/language/module-code/instn-named-bndng-gen.js": [],
+  "test/language/module-code/instn-named-bndng-let.js": [],
+  "test/language/module-code/instn-named-bndng-trlng-comma.js": [],
+  "test/language/module-code/instn-named-bndng-var.js": [],
   "test/language/module-code/instn-named-err-dflt-thru-star-as.js": [
     "./instn-named-err-dflt-thru-star-dflt_FIXTURE.js",
     "./instn-named-err-dflt-thru-star-int_FIXTURE.js"
@@ -125,6 +250,15 @@
   "test/language/module-code/instn-named-err-not-found.js": [
     "./instn-named-err-not-found-empty_FIXTURE.js"
   ],
+  "test/language/module-code/instn-named-id-name.js": [],
+  "test/language/module-code/instn-named-iee-cycle.js": [
+    "./instn-named-iee-cycle-2_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-named-star-cycle.js": [
+    "./instn-named-star-cycle-2_FIXTURE.js",
+    "./instn-named-star-cycle-indirect-x_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-once.js": [],
   "test/language/module-code/instn-resolve-empty-export.js": [
     "./instn-resolve-empty-export_FIXTURE.js"
   ],
@@ -147,10 +281,115 @@
     "./instn-resolve-order-src-syntax_FIXTURE.js",
     "./instn-resolve-order-src-valid_FIXTURE.js"
   ],
+  "test/language/module-code/instn-same-global.js": [
+    "./instn-same-global-set_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-star-as-props-dflt-skip.js": [
+    "./instn-star-props-dflt-skip-star-as-named-end_FIXTURE.js",
+    "./instn-star-props-dflt-skip-star-as-named_FIXTURE.js",
+    "./instn-star-props-dflt-skip-star-as-prod-end_FIXTURE.js",
+    "./instn-star-props-dflt-skip-star-as-prod_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-star-binding.js": [],
+  "test/language/module-code/instn-star-equality.js": [
+    "./instn-star-equality-other_FIXTURE.js"
+  ],
   "test/language/module-code/instn-star-err-not-found.js": [
     "./instn-star-err-not-found-empty_FIXTURE.js",
     "./instn-star-err-not-found-faulty_FIXTURE.js"
   ],
+  "test/language/module-code/instn-star-id-name.js": [],
+  "test/language/module-code/instn-star-iee-cycle.js": [
+    "./instn-star-iee-cycle-2_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-star-iee-multi-cycle-same-name.js": [
+    "./instn-star-iee-multi-cycle-same-name-a_FIXTURE.js",
+    "./instn-star-iee-multi-cycle-same-name-b_FIXTURE.js",
+    "./instn-star-iee-multi-cycle-same-name-c_FIXTURE.js",
+    "./instn-star-iee-multi-cycle-same-name-d_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-star-iee-single-cycle-same-name.js": [
+    "./instn-star-iee-single-cycle-same-name-a_FIXTURE.js",
+    "./instn-star-iee-single-cycle-same-name-b_FIXTURE.js",
+    "./instn-star-iee-single-cycle-same-name-c_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-star-props-circular.js": [
+    "./instn-star-props-circular-a_FIXTURE.js",
+    "./instn-star-props-circular-b_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-star-props-dflt-keep-indirect.js": [
+    "./instn-star-props-dflt-keep-indirect-def_FIXTURE.js",
+    "./instn-star-props-dflt-keep-indirect-reexport_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-star-props-dflt-keep-local.js": [
+    "./instn-star-props-dflt-keep-local-named_FIXTURE.js",
+    "./instn-star-props-dflt-keep-local-prod_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-star-props-dflt-skip.js": [
+    "./instn-star-props-dflt-skip-named_FIXTURE.js",
+    "./instn-star-props-dflt-skip-prod_FIXTURE.js",
+    "./instn-star-props-dflt-skip-star-named_FIXTURE.js",
+    "./instn-star-props-dflt-skip-star-prod_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-star-props-nrml.js": [
+    "./instn-star-props-nrml-1_FIXTURE.js",
+    "./instn-star-props-nrml-indirect_FIXTURE.js",
+    "./instn-star-props-nrml-star_FIXTURE.js"
+  ],
+  "test/language/module-code/instn-star-star-cycle.js": [
+    "./instn-star-star-cycle-2_FIXTURE.js",
+    "./instn-star-star-cycle-indirect-x_FIXTURE.js"
+  ],
+  "test/language/module-code/namespace/Symbol.iterator.js": [],
+  "test/language/module-code/namespace/Symbol.toStringTag.js": [],
+  "test/language/module-code/namespace/internals/define-own-property.js": [],
+  "test/language/module-code/namespace/internals/delete-exported-init.js": [],
+  "test/language/module-code/namespace/internals/delete-exported-uninit.js": [],
+  "test/language/module-code/namespace/internals/delete-non-exported.js": [],
+  "test/language/module-code/namespace/internals/enumerate-binding-uninit.js": [],
+  "test/language/module-code/namespace/internals/get-nested-namespace-dflt-skip.js": [
+    "./get-nested-namespace-dflt-skip-named-end_FIXTURE.js",
+    "./get-nested-namespace-dflt-skip-named_FIXTURE.js",
+    "./get-nested-namespace-dflt-skip-prod-end_FIXTURE.js",
+    "./get-nested-namespace-dflt-skip-prod_FIXTURE.js"
+  ],
+  "test/language/module-code/namespace/internals/get-nested-namespace-props-nrml.js": [
+    "./get-nested-namespace-props-nrml-1_FIXTURE.js",
+    "./get-nested-namespace-props-nrml-2_FIXTURE.js",
+    "./get-nested-namespace-props-nrml-3_FIXTURE.js"
+  ],
+  "test/language/module-code/namespace/internals/get-own-property-str-found-init.js": [],
+  "test/language/module-code/namespace/internals/get-own-property-str-found-uninit.js": [],
+  "test/language/module-code/namespace/internals/get-own-property-str-not-found.js": [],
+  "test/language/module-code/namespace/internals/get-own-property-sym.js": [],
+  "test/language/module-code/namespace/internals/get-prototype-of.js": [],
+  "test/language/module-code/namespace/internals/get-str-found-init.js": [],
+  "test/language/module-code/namespace/internals/get-str-found-uninit.js": [],
+  "test/language/module-code/namespace/internals/get-str-initialize.js": [],
+  "test/language/module-code/namespace/internals/get-str-not-found.js": [],
+  "test/language/module-code/namespace/internals/get-str-update.js": [],
+  "test/language/module-code/namespace/internals/get-sym-found.js": [],
+  "test/language/module-code/namespace/internals/get-sym-not-found.js": [],
+  "test/language/module-code/namespace/internals/has-property-str-found-init.js": [],
+  "test/language/module-code/namespace/internals/has-property-str-found-uninit.js": [],
+  "test/language/module-code/namespace/internals/has-property-str-not-found.js": [],
+  "test/language/module-code/namespace/internals/has-property-sym-found.js": [],
+  "test/language/module-code/namespace/internals/has-property-sym-not-found.js": [],
+  "test/language/module-code/namespace/internals/is-extensible.js": [],
+  "test/language/module-code/namespace/internals/object-hasOwnProperty-binding-uninit.js": [],
+  "test/language/module-code/namespace/internals/object-keys-binding-uninit.js": [],
+  "test/language/module-code/namespace/internals/object-propertyIsEnumerable-binding-uninit.js": [],
+  "test/language/module-code/namespace/internals/own-property-keys-binding-types.js": [
+    "./own-property-keys-binding-types_FIXTURE.js"
+  ],
+  "test/language/module-code/namespace/internals/own-property-keys-sort.js": [],
+  "test/language/module-code/namespace/internals/prevent-extensions.js": [],
+  "test/language/module-code/namespace/internals/set-prototype-of-null.js": [],
+  "test/language/module-code/namespace/internals/set-prototype-of.js": [],
+  "test/language/module-code/namespace/internals/set.js": [],
+  "test/language/module-code/namespace/internals/super-access-to-tdz-binding.js": [],
+  "test/language/module-code/namespace/internals/super-set-to-tdz-binding-with-accessor.js": [],
+  "test/language/module-code/parse-export-empty.js": [],
   "test/language/module-code/top-level-await/await-dynamic-import-rejection.js": [
     "./module-import-rejection-body_FIXTURE.js"
   ],
@@ -162,5 +401,9 @@
   ],
   "test/language/module-code/top-level-await/module-import-rejection.js": [
     "./module-import-rejection_FIXTURE.js"
+  ],
+  "test/staging/sm/module/bug1488117.js": [
+    "./bug1488117-empty_FIXTURE.js",
+    "./bug1488117-import-namespace_FIXTURE.js"
   ]
 }

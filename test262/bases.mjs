@@ -13,7 +13,7 @@ const groups = {
     "ModuleErrors", "Negative", "RawErrors",
   ],
   ReplayModules: [
-    "Module",
+    "Module", "ModuleAwait", "ModuleGlobal", "ModuleLive", "ModuleLocal",
   ],
   ReplayAssign: [
     "Assign", "AssignArray", "AssignCompare", "AssignProxy", "AssignProxyCompare",
@@ -29,12 +29,14 @@ const groups = {
     "Concat", "ConcatCompare", "Edit", "Join", "Range", "RangeCompare",
   ],
   ReplayCallback: [
-    "Callback", "CallbackBranch",
+    "Callback", "CallbackBranch", "Frame",
   ],
   ReplayBinding: [
     "Binding", "LoopExit", "Write", "Yield",
   ],
   ReplayClass: [
+    "FunctionOrigin",
+    "ProtoRealm",
     "ClassEval", "ClassFactory", "ClassFactoryRealm", "ClassFresh", "ClassPrivateEval",
     "ClassStamp", "Defaults", "FieldProperties", "Heritage", "Inherited", "PrivateGenerator",
     "PrivateScope",
@@ -50,7 +52,68 @@ const groups = {
     "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
   ],
   ReplaySearch: [
-    "ArraySearch", "Descriptor", "SearchEffects",
+    "ThrowType",
+    "ArgumentContext", "ArgumentEscape", "ArgumentProbe", "Arguments", "EvalErrors",
+    "LegacyCaller", "Unmapped",
+    "ArraySearch", "Descriptor", "SearchEffects", "Sort", "SortCompare",
+  ],
+  ReplayGenerators: [
+    "ErrorFamily",
+    "GeneratorControl", "GeneratorMeta", "GeneratorMethod", "YieldDelegate", "YieldSpread",
+  ],
+  ReplayViews: [
+    "DataViewResize",
+    "DataViewBytes",
+    "DataViewBrand", "DataViewDetach", "DataViewRange",
+  ],
+  ReplayTyped: [
+    "TypedArrayResize",
+    "TypedArrayDetach",
+    "TypedArrayBrand", "TypedArrayConcrete", "TypedArrayConstructor", "TypedArrayInheritance",
+    "TypedArrayProperty",
+  ],
+  ReplaySpecies: [
+    "Species", "SpeciesCapture", "SpeciesEdit", "SpeciesEditProperty", "SpeciesEditRealm",
+    "SpeciesProbe", "SpeciesProperty", "SpeciesRealm",
+  ],
+  ReplayExpressions: [
+    "Accessor", "Forward", "ObjectDefaults", "ObjectLiteral", "Setter",
+  ],
+  ReplayFunctions: [
+    "ArgumentCalls", "ArgumentDefaults", "AsyncArgumentCalls", "FunctionForbidden",
+    "FunctionMetadata", "ParameterScope", "ScopeEval",
+  ],
+  ReplayFields: [
+    "ClassBindings", "ClassForbidden", "ClassGrammar", "ClassGrammarProperties", "ClassReturn",
+    "ComputedAbrupt",
+  ],
+  ReplayAsyncFields: [
+    "AsyncClassAll", "AsyncClassBare", "AsyncElements", "AsyncPatternThrow",
+  ],
+  ReplayThenables: [
+    "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
+    "AsyncPromiseResolveHelper", "AsyncThenable", "AsyncThenableHelper",
+  ],
+  ReplayCombinators: [
+    "AsyncPromiseDispatch", "AsyncPromiseInvoke", "AsyncPromiseIter",
+  ],
+  ReplayMixed: [
+    "PromiseTry",
+    "AsyncPromiseTryArgs",
+    "AsyncPromiseTry",
+    "AsyncPromiseMixedHelper",
+    "AsyncPromiseMixed",
+  ],
+  ReplayNamespace: ["ModuleNamespace"],
+  ReplayProxyOrigin: [
+    "ProxyOrigin",
+  ],
+  ReplayPromises: [
+    "AsyncPromiseCapability",
+    "AsyncPromiseFinallyConstructor",
+    "AsyncPromiseFinally",
+    "AsyncPromiseInputs", "AsyncPromiseInputsHelper", "AsyncPromisePrototype",
+    "AsyncPromiseReaction", "AsyncPromiseReactionHelper",
   ],
 };
 

@@ -1,0 +1,61 @@
+import ReplayBasis
+import Test262AsyncPromiseCapability
+import Test262AsyncPromiseFinally
+import Test262AsyncPromisePrototype
+import Test262AsyncPromiseInputs
+import Test262AsyncPromiseReaction
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 32000
+set_option exponentiation.threshold 4096
+open JsProof.Test262 JsProof.Values
+
+elab "asyncPromisePrototypeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncPromisePrototype.lexAll body | throwError "unsupported async token"
+  let some p := AsyncPromisePrototype.parse ts | throwError "unsupported Promise combinator arguments"
+  return Lean.toExpr (ts, p)
+
+elab "asyncPromiseInputsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncPromiseInputs.lexAll body | throwError "unsupported async token"
+  let some p := AsyncPromiseInputs.parse false ts | throwError "unsupported Promise combinator arguments"
+  return Lean.toExpr (ts, p)
+
+elab "asyncPromiseReactionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncPromiseReaction.lexAll body | throwError "unsupported async token"
+  let some p := AsyncPromiseReaction.parse false ts | throwError "unsupported Promise reaction client"
+  return Lean.toExpr (ts, p)
+
+elab "asyncPromiseInputsHelperSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncPromiseInputs.lexAll body | throwError "unsupported async token"
+  let some p := AsyncPromiseInputs.parse true ts | throwError "unsupported Promise combinator arguments"
+  return Lean.toExpr (ts, p)
+
+elab "asyncPromiseReactionHelperSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncPromiseReaction.lexAll body | throwError "unsupported async token"
+  let some p := AsyncPromiseReaction.parse true ts | throwError "unsupported Promise reaction client"
+  return Lean.toExpr (ts, p)
+
+elab "asyncPromiseFinallySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncPromiseFinally.lexAll body | throwError "unsupported async token"
+  let some p := AsyncPromiseFinally.parse false ts | throwError "unsupported Promise cleanup script"
+  return Lean.toExpr (ts, p)
+
+elab "asyncPromiseFinallyConstructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncPromiseFinally.lexAll body | throwError "unsupported async token"
+  let some p := AsyncPromiseFinally.parse true ts | throwError "unsupported Promise cleanup script"
+  return Lean.toExpr (ts, p)
+
+elab "asyncPromiseCapabilitySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncPromiseCapability.lexAll body | throwError "unsupported async token"
+  let some p := AsyncPromiseCapability.parse ts | throwError "unsupported Promise capability"
+  return Lean.toExpr (ts, p)

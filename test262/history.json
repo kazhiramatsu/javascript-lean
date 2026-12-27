@@ -62,6 +62,12 @@
       "proved": 15514,
       "provedVariants": 30236,
       "digest": "4ea0cd25d0bad267e3bf2d14586f0db44c343afd39702a97445be27265a4c26f"
+    },
+    {
+      "label": "Generators and array callbacks",
+      "proved": 20249,
+      "provedVariants": 39636,
+      "digest": "7349f4f5650645cc26d399298c74bbc4483654e1788a180170331aeccd6d3d04"
     }
   ]
 }

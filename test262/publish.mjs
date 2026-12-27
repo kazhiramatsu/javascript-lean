@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { concatLimit, project } from "./inventory.mjs";
+import { throwTypeDiagnostics } from "./throw-type.mjs";
+import { linkDiagnostics, superPath, superMessage } from "./modules.mjs";
 import { format, percent } from "./coverage.mjs";
 import { graph, outcomeGraph, outcomes } from "./graph.mjs";
 
@@ -143,6 +145,41 @@ export function differences(summary, rows) {
     lines.push("| [`import-defer-of-syntax-error-fails.js`](" + link + r.path +
       ") | module | SyntaxError during resolution | SyntaxError during parsing |");
   }
+  const receivers = normal.filter(r => r.path === superPath);
+  if (receivers.length) {
+    assert.equal(receivers.length, 1);
+    lines.push("", "## Namespace as a super assignment receiver", "",
+      "In [this module](" + link + superPath + "), `super.foo = 14` starts at a prototype without a setter. " +
+      "[OrdinarySetWithOwnDescriptor](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-ordinarysetwithowndescriptor) " +
+      "reads the receiver's own descriptor. Lean derives the expected ReferenceError because the export is still uninitialized. " +
+      "The pinned Node.js runtime links successfully and fails the assertion with `" + superMessage + "`.");
+  }
+  const modules = normal.filter(r => r.modes.includes("module") && r.path !== superPath);
+  if (modules.length) {
+    lines.push("", "## Re-exported bindings", "",
+      "Lean resolves these imports to a single binding. Node.js throws a SyntaxError while linking. " +
+      "The namespace cases follow the [current ParseModule rules]" +
+      "(https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html#sec-parsemodule).", "",
+      "| Upstream source | Modes | Expected and proved | Node.js diagnostic |", "| --- | --- | --- | --- |");
+    for (const r of modules) {
+      const message = linkDiagnostics.get(r.path);
+      assert.ok(message);
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
+        ") | module | Normal completion | `" + message + "` |");
+    }
+  }
+  const restrictions = normal.filter(r => throwTypeDiagnostics.has(r.path));
+  if (restrictions.length) {
+    lines.push("", "## Restricted function properties", "",
+      "The [restricted properties](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-addrestrictedfunctionproperties) " +
+      "share one `%ThrowTypeError%` per realm. The four accessors on this Node.js build have " +
+      "different identities. Both modes reach the expected failed comparison.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of restrictions) {
+      lines.push("| [`" + r.path.split("/").slice(-2).join("/") + "`](" + link + r.path +
+        ") | " + r.modes.join(", ") + " | Normal completion with a shared intrinsic | Test262Error from assert.sameValue |");
+    }
+  }
   const limit = normal.filter(r => r.path === concatLimit);
   if (limit.length) {
     assert.equal(limit.length, 1);
@@ -158,7 +195,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === concatLimit) continue;
+    if (r.path === concatLimit || r.modes.includes("module") || throwTypeDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
     lines.push("| [`" + name + "`](" + link + r.path + ") | " + r.modes.join(", ") +
