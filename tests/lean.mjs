@@ -23,7 +23,9 @@ function failed(error, name) {
   if (error instanceof assert.AssertionError) throw error;
   if (error.stdout) {
     const diagnostics = error.stdout.split("\n").filter(line => !line.startsWith("source "));
-    const start = diagnostics.findIndex(line => /error:|warning:/.test(line));
+    // Lean also prints categorized diagnostics such as error(lean.unknownIdentifier).
+    // A long sequence of audit lines can otherwise hide the real error.
+    const start = diagnostics.findIndex(line => /\b(?:error|warning)(?:\([^)]+\))?:/.test(line));
     // Include the expected/actual terms below a kernel error, with bounds
     // for a batch containing a very long source or many diagnostics.
     console.error(start < 0 ? diagnostics.join("\n").slice(-2000)

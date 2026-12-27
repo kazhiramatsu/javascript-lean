@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { yieldFlowFor, yieldFlowMetadata, yieldFlowProfile } from "./async-yield-flow.mjs";
 import { withMaskFor, withMaskProfile, withMaskMetadata, monitorWithMask } from "./with-mask.mjs";
 import { namedScopeFor, namedScopeProfile, namedScopeMetadata, namedScopeEval, monitorNamedScope } from "./named-scope.mjs";
 import { asyncSourceTextMetadata, monitorAsyncSourceText } from "./async-source-text.mjs";
@@ -1318,8 +1319,21 @@ const modules = [
   "Test262ClassSpecialSyntax", "Test262ClassSpecialInstall", "Test262ClassSpecial",
   "Test262AsyncWithMaskHeap", "Test262AsyncWithMaskBody", "Test262AsyncWithMaskRun",
   "Test262AsyncWithMaskFacts", "Test262AsyncWithMaskRead", "Test262AsyncWithMask",
+  "ObjectStringConcatThrow", "Test262StringConcatBox", "Test262StringConcatForward",
+  "Test262StringConcatEffectRead", "Test262StringConcatEffect",
+  "Test262ClassFieldKeysSyntax", "Test262ClassFieldKeysRead", "Test262ClassFieldKeysRealm",
+  "Test262ClassFieldKeysConversion", "Test262ClassFieldKeysHelper", "Test262ClassFieldKeysProbe",
+  "Test262ClassFieldKeysLog", "Test262ClassFieldKeys",
+  "Test262AsyncYieldFlowSyntax", "Test262AsyncYieldFlowSchedule", "Test262AsyncYieldFlowEngine",
+  "Test262AsyncYieldFlowPost", "Test262AsyncYieldFlowClients", "Test262AsyncYieldFlowRead",
+  "Test262AsyncYieldFlow",
 ];
 const checks = [
+  "Test262AsyncYieldFlowTests",
+  "Test262ClassFieldKeysTests",
+  "Test262StringConcatEffectAudit", "Test262StringConcatEffectRetain",
+  "Test262StringConcatEffectForward", "Test262StringConcatEffectErrors",
+  "Test262StringConcatEffectBoundary",
   "Test262AsyncWithMaskTests",
   "Test262ClassSpecialTests",
   "Test262StringConcatAudit", "Test262StringConcatDirect", "Test262StringConcatLoan",
@@ -2388,6 +2402,11 @@ const profiles = {
   classSpecialProperties: { phase: "positive", template: "ClassSpecialProperties", includes: ["propertyHelper.js"] },
   withMaskSloppy: { phase: "positive", template: "WithMaskSloppy" },
   asyncWithMaskSloppy: { phase: "positive", template: "AsyncWithMaskSloppy" },
+  stringConcatEffect: { phase: "positive", template: "StringConcatEffect" },
+  classFieldKeys: { phase: "positive", template: "ClassFieldKeys", includes: ["propertyHelper.js"] },
+  classFieldKeysLog: { phase: "positive", template: "ClassFieldKeysLog", includes: ["propertyHelper.js", "compareArray.js"] },
+  asyncYieldFlow: { phase: "positive", template: "AsyncYieldFlow" },
+  asyncYieldFlowConstructor: { phase: "positive", template: "AsyncYieldFlowConstructor", includes: ["isConstructor.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2471,6 +2490,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (yieldFlowProfile(profile)) return yieldFlowMetadata(row,profile);
   if (withMaskProfile(profile)) return withMaskMetadata(row,profile);
   if (namedScopeProfile(profile)) return namedScopeMetadata(row,profile);
   if (evalProfile(profile)) return evalMetadata(row, profile);
@@ -2545,12 +2565,12 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "operatorTables", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
-  if (profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -3530,7 +3550,13 @@ export function suggest(inventory) {
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === uninitializedDelete || isPropertyScript(row.path)) continue;
-    const scope = namedScopeFor(row.path) ?? withMaskFor(row.path);
+    if (row.phase === "positive" && row.flags.join() === "generated" &&
+        row.includes.join() === "propertyHelper.js,compareArray.js" &&
+        /^test\/language\/(?:expressions|statements)\/class\//.test(row.path)) {
+      candidates.push(JSON.stringify([row.path,"classFieldKeysLog",...split(inventory.read(row))]));
+      continue;
+    }
+    const scope = namedScopeFor(row.path) ?? withMaskFor(row.path) ?? yieldFlowFor(row.path);
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));

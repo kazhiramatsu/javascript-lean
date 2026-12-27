@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AsyncYieldFlow
+import Test262ClassFieldKeys
+import Test262StringConcatEffect
 import Test262AsyncWithMask
 import Test262ClassSpecial
 import Test262StringConcat
@@ -562,6 +565,14 @@ private def asyncWithMaskCandidate (asyn : Bool) (body : String) : Bool :=
   | .ok ts =>
     match AsyncWithMask.parse ts with
     | some p => AsyncWithMask.check asyn p
+    | none => false
+
+private def asyncYieldFlowCandidate (policy : Bool) (body : String) : Bool :=
+  match AsyncYieldFlow.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncYieldFlow.parse ts with
+    | some p => AsyncYieldFlow.check policy p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2092,6 +2103,16 @@ private def primary (kind header body : String) : Option String :=
     else if objectBoxCandidate body then some kind
     else if objectLineageCandidate body then some "objectLineage"
     else candidate "positive" header body
+  | ["asyncYieldFlow"] | ["asyncYieldFlowConstructor"] => do
+    guard (headerOK header)
+    guard (asyncYieldFlowCandidate (kind == "asyncYieldFlowConstructor") body)
+    return kind
+  | ["classFieldKeysLog"] => do
+    guard (headerOK header)
+    let .ok ts := ClassFieldKeys.lexAll body | none
+    let p ← ClassFieldKeys.parse ts
+    guard p.helpers
+    return kind
   | ["withMaskSloppy"] | ["asyncWithMaskSloppy"] => do
     guard (headerOK header)
     guard (asyncWithMaskCandidate (kind == "asyncWithMaskSloppy") body)
@@ -2496,6 +2517,10 @@ private def chooseSymbol (kind header body : String) : Option String :=
       if tag == "classSchedule" then
         if let some profile := (asi <|> privateMembers <|> privateFields <|> fieldValue <|> privateShared) then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
+        if tag == "classScheduleProperties" then
+          if let .ok ts := ClassFieldKeys.lexAll body then
+            if let some p := ClassFieldKeys.parse ts then
+              if p.both then return "classFieldKeys"
         if let .ok ts := ClassSpecial.lexAll body then
           if let some p := ClassSpecial.parse ts then
             if tag == "classScheduleProperties" && p.helpers then return "classSpecialProperties"
@@ -2857,6 +2882,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringConcat.parse ts
           guard (StringConcat.check p)
           return "stringConcat"
+        let concatForward : Option String := do
+          let .ok ts := StringConcatEffect.lexAll body | none
+          let p ← StringConcatEffect.parse ts
+          guard (StringConcatEffect.check p)
+          return "stringConcatEffect"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -2872,7 +2902,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

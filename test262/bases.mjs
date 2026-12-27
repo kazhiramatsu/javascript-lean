@@ -43,6 +43,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayInvocation: [
+    "AsyncYieldFlow", "AsyncYieldFlowConstructor",
     "WithMaskSloppy", "AsyncWithMaskSloppy",
     "AsyncNamedScopeSloppy", "AsyncNamedScopeStrict", "NamedScopeSloppy", "NamedScopeStrict",
     "AsyncGeneratorBrand",
@@ -94,6 +95,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringConcatEffect",
     "StringConcat",
     "StringAbrupt",
     "StringCaseProjection",
@@ -166,6 +168,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassFieldKeysLog",
+    "ClassFieldKeys",
     "ClassSpecialProperties",
     "ClassSpecial",
     "ClassFieldValue",
