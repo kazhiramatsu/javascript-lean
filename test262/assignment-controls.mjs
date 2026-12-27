@@ -51,6 +51,8 @@ export function compareAssignments(harness) {
     ["Test262StringFlagsOrder", 9], ["Test262StringFlagsHook", 7],
     ["Test262StringPoisonFlags", 9], ["Test262StringPoisonHook", 8],
     ["Test262NumeralTests", 15],
+    ["Test262RegexpFlagsData", 8], ["Test262RegexpFlagsEffects", 6],
+    ["Test262RegexpFlagPropertyFunction", 8], ["Test262RegexpFlagPropertyHolder", 6],
     ["Test262YieldControls", 24],
   ]) {
     const arrays = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
@@ -59,7 +61,8 @@ export function compareAssignments(harness) {
     for (const [, id, source, valid] of arrayCases) {
       const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort")) &&
         source.includes("compareArray");
-      cases.push([null, id, String(compare), source, valid]);
+      const helpers = file.startsWith("Test262RegexpFlagProperty") ? "properties" : String(compare);
+      cases.push([null, id, helpers, source, valid]);
     }
   }
   for (const [file, total] of [["Test262CopyControls", 36], ["Test262SuperControls", 26]]) {

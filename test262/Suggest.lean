@@ -51,6 +51,10 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262RegexpFlagProperty
+import Test262DynamicThis
+import Test262RegexpFlags
+import Test262DeleteFinal
 import Test262NumeralEval
 import Test262StringPoison
 import Test262DeleteScript
@@ -2179,7 +2183,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
-      "numeral/", "numeralSloppy/", "numeralEval/",
+      "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
@@ -2250,6 +2254,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "regexpFlagProperty" then
+        let .ok ts := RegexpFlagProperty.lexAll body | none
+        let p ← RegexpFlagProperty.parse ts
+        guard (RegexpFlagProperty.check p)
+        return tag
+      if tag == "regexpFlags" then
+        let .ok ts := RegexpFlags.lexAll body | none
+        let p ← RegexpFlags.parse ts
+        guard (RegexpFlags.check p)
+        return tag
       if tag == "numeral" || tag == "numeralSloppy" || tag == "numeralEval" then
         let .ok ts := Numeral.lexAll body | none
         if tag == "numeralEval" then
@@ -2287,7 +2301,15 @@ private def chooseSymbol (kind header body : String) : Option String :=
             return "deleteScriptSloppy"
           guard (tag == "deleteReference" && p.both)
           return "deleteScript"
-        return ← ordinary <|> mapped <|> script <|> do
+        let final : Option String := do
+          let .ok ts := DeleteFinal.lexAll body | none
+          let p ← DeleteFinal.parse ts
+          if tag == "deleteOrdinaryStrict" then
+            guard p.strictOnly
+            return "deleteFinalStrict"
+          guard (tag == "deleteReference" && p.both)
+          return "deleteFinal"
+        return ← ordinary <|> mapped <|> script <|> final <|> do
           guard (tag == "deleteReference")
           let .ok ts := Delete.lexAll body | none
           let p ← Delete.parse ts

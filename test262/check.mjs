@@ -1109,8 +1109,23 @@ const modules = [
   "Test262StringPoisonRead", "Test262StringPoison",
   "Test262NumeralSeparator", "Test262NumeralValue", "Test262NumeralLex", "Test262NumeralRead",
   "Test262NumeralCompare", "Test262Numeral", "Test262NumeralEval",
+  "ObjectDeleteWalk", "ObjectDeleteNames", "Test262DeleteFinalRead", "Test262DeleteFinalPrevent",
+  "Test262DeleteFinalRegExp", "Test262DeleteFinal",
+  "Test262RegexpFlagsRealm", "Test262RegexpFlagsAllocation", "Test262RegexpFlagsInvocation",
+  "Test262RegexpFlagsRun", "Test262RegexpFlagsLiteral", "Test262RegexpFlagsRead",
+  "Test262RegexpFlags",
+  "Test262DynamicThisReceiver", "Test262DynamicThisRead", "Test262DynamicThisClient",
+  "Test262DynamicThis",
+  "Test262RegexpFlagSite", "Test262RegexpFlagProbes", "Test262RegexpFlagPropertyCheck",
+  "Test262RegexpFlagPropertyRead", "Test262RegexpFlagProperty",
 ];
 const checks = [
+  "Test262RegexpFlagPropertyAudit", "Test262RegexpFlagPropertyBoundary",
+  "Test262RegexpFlagPropertyFunction", "Test262RegexpFlagPropertyHolder",
+  "Test262DynamicThisTests",
+  "Test262RegexpFlagsAudit", "Test262RegexpFlagsBoundary", "Test262RegexpFlagsData",
+  "Test262RegexpFlagsEffects",
+  "Test262DeleteFinalTests",
   "Test262NumeralTests",
   "Test262StringPoisonAudit", "Test262StringPoisonBoundary", "Test262StringPoisonFlags",
   "Test262StringPoisonHook",
@@ -1980,6 +1995,11 @@ const profiles = {
   numeral: { phase: "positive", template: "Numeral" },
   numeralSloppy: { phase: "positive", template: "NumeralSloppy" },
   numeralEval: { phase: "positive", template: "NumeralEval" },
+  deleteFinal: { phase: "positive", template: "DeleteFinal" },
+  deleteFinalStrict: { phase: "positive", template: "DeleteFinalStrict" },
+  regexpFlags: { phase: "positive", template: "RegexpFlags" },
+  asyncDynamicThis: { phase: "positive", template: "AsyncDynamicThis" },
+  regexpFlagProperty: { phase: "positive", template: "RegexpFlagProperty", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2113,11 +2133,11 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocaleStrict", "compoundMissingStrict", "compoundWrite", "deleteOrdinaryStrict", "assignmentReadonly"].includes(profile)) {
+  if (["objectLocaleStrict", "compoundMissingStrict", "compoundWrite", "deleteOrdinaryStrict", "deleteFinalStrict", "assignmentReadonly"].includes(profile)) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "regexpFlags", "regexpFlagProperty", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3255,6 +3275,10 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "properties" && !row.flags.length && row.path.startsWith("test/built-ins/RegExp/prototype/"))
+      specialized = "regexpFlagProperty/";
+    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/RegExp/prototype/flags/"))
+      specialized = "regexpFlags/";
     if (kind === "positive" && row.path.startsWith("test/language/literals/numeric/")) {
       if (!row.flags.length) specialized = "numeral/";
       if (row.flags.join(",") === "noStrict") specialized = "numeralSloppy/";

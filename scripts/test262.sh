@@ -36,7 +36,7 @@ jq -e '
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 324 and .summary.divergences.variants == 496
+  and .summary.divergences.files == 381 and .summary.divergences.variants == 554
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -207,6 +207,10 @@ jq -e '
   and .profiles.numeral.files >= 98 and .profiles.numeral.variants == 2 * .profiles.numeral.files
   and .profiles.numeralSloppy.files >= 2 and .profiles.numeralSloppy.variants == .profiles.numeralSloppy.files
   and .profiles.numeralEval.files >= 1 and .profiles.numeralEval.variants == .profiles.numeralEval.files
+  and .profiles.deleteFinal.files >= 1 and .profiles.deleteFinal.variants == 2 * .profiles.deleteFinal.files
+  and .profiles.deleteFinalStrict.files >= 2 and .profiles.deleteFinalStrict.variants == .profiles.deleteFinalStrict.files
+  and .profiles.regexpFlags.files >= 13 and .profiles.regexpFlags.variants == 2 * .profiles.regexpFlags.files
+  and .profiles.regexpFlagProperty.files >= 22 and .profiles.regexpFlagProperty.variants == 2 * .profiles.regexpFlagProperty.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -392,7 +396,7 @@ jq -e '
     if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree" or .profile == "moduleAsyncDynamic" or .profile == "asyncDynamic" or .profile == "asyncMissing" or .profile == "moduleAsyncThen" or .profile == "asyncThen" or .profile == "asyncThenGlobal"
         or .profile == "asyncDynamicForAwait" or .profile == "asyncDynamicForAwaitGenerator"
         or .profile == "asyncDynamicYieldPair" or .profile == "asyncDynamicErrored"
-        or .profile == "asyncDynamicCoerce" or .profile == "asyncDynamicUpdate" or .profile == "asyncDynamicIndirect" or .profile == "asyncDynamicEval"
+        or .profile == "asyncDynamicCoerce" or .profile == "asyncDynamicThis" or .profile == "asyncDynamicUpdate" or .profile == "asyncDynamicIndirect" or .profile == "asyncDynamicEval"
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
@@ -422,6 +426,7 @@ jq -e '
   and .profiles.asyncDynamicForAwaitGenerator.files == 1 and .profiles.asyncDynamicForAwaitGenerator.variants == 2
   and .profiles.asyncDynamicEval.files == 1 and .profiles.asyncDynamicEval.variants == 2
   and (.profiles | has("asyncDynamicCycle") | not)
+  and .profiles.asyncDynamicThis.files == 1 and .profiles.asyncDynamicThis.variants == 2
   and .profiles.asyncDynamicUpdate.files == 1 and .profiles.asyncDynamicUpdate.variants == 2
   and .profiles.asyncDynamicIndirect.files == 1 and .profiles.asyncDynamicIndirect.variants == 2
   and .profiles.asyncDynamicCoerce.files == 1 and .profiles.asyncDynamicCoerce.variants == 2
@@ -507,7 +512,7 @@ jq -e '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4342 and .proxyChecks == 69
+  and .assignmentChecks == 4398 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

@@ -643,7 +643,7 @@ function graph(context, test) {
     const next = mod.moduleRequests.map(request => {
       assert.equal(request.phase, "evaluation");
       const child = load(request.specifier, request.attributes);
-      if (test.argument || test.stream?.directEval) assert.equal(child, mod, test.path);
+      if (test.argument || test.stream?.directEval || test.stream?.receiver) assert.equal(child, mod, test.path);
       visit(child);
       return child;
     });

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
+import { uninitializedDelete, deleteMessage } from "./delete-reference.mjs";
 import { cyclePath } from "./import-cycle.mjs";
 import { concatLimit, project } from "./inventory.mjs";
 import { stringDiagnostic } from "./string-edition.mjs";
@@ -216,11 +218,38 @@ export function differences(summary, rows) {
       "| [`arg-length-near-integer-limit.js`](" + link + concatLimit + ") | " + limit[0].modes.join(", ") +
       " | Normal completion after catching the getter exception | Test262Error from assert.throws |");
   }
+  const paramEval = normal.filter(r => evalPaths.has(r.path));
+  if (paramEval.length) {
+    const asyncCalls = new Set(evalDifferences("asyncEvalParams"));
+    lines.push("", "## Direct eval in a parameter initializer", "",
+      "A declaration in direct eval conflicts with the implicit arguments binding. " +
+      "The [parameter rules](../../test262/README.md#direct-eval-in-a-parameter-initializer) " +
+      "cover ordinary, generator and async calls. Every source uses sloppy mode.", "",
+      "| Upstream source | Expected and proved | Node.js |", "| --- | --- | --- |");
+    for (const r of paramEval) {
+      const result = asyncCalls.has(r.path)
+        ? "The client calls `$DONE` twice" : "The harness reports a missing SyntaxError";
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
+        ") | SyntaxError during initialization | " + result + " |");
+    }
+  }
+  const uninitialized = normal.filter(r => r.path === uninitializedDelete);
+  if (uninitialized.length) {
+    lines.push("", "## Computed super properties before initialization", "",
+      "GetThisBinding throws before the computed key can call the base constructor. " +
+      "Both Script modes on the pinned engine instead reach the constructor's Test262Error. " +
+      "The harness reports `" + deleteMessage + "`.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of uninitialized) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
+        ") | " + r.modes.join(", ") + " | ReferenceError | Test262Error |");
+    }
+  }
   const environments = normal.filter(r => environmentChange(r.path));
   if (environments.length) {
     lines.push("", "## Assignment references across changes to scope", "",
-      "The reference captures its environment before the right operand deletes or inserts a property, " +
-      "or evaluates a declaration. The engine reaches the first failing guard in every case.", "",
+      "A getter or right operand changes the scope after the reference has captured its environment. " +
+      "The table gives the values at the first failing guard for each Script.", "",
       "| Upstream source | Read | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
     for (const r of environments) {
       const { access,expected,actual } = environmentChange(r.path);
@@ -270,7 +299,8 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
+    if (r.path === uninitializedDelete || evalPaths.has(r.path) ||
+        r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
