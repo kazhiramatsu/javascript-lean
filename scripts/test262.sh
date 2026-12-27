@@ -231,8 +231,12 @@ jq -e '
   and ([.differences.proofs[] | select(.profile == "classElements")] | length) == 20
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
-    if (.profile == "classElements" or .profile == "arrayConcat") then .modes == ["sloppy","strict"] and (.audit | length) == 1
-    else (.modes | length) == (.audit | length) end)
+    (if (.profile == "classElements" or .profile == "arrayConcat" or
+         .profile == "throwType" or .profile == "throwTypeHelper") then
+       .modes == ["sloppy","strict"] and (.audit | length) == 1 and
+         (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
+     else (.modes | length) == (.audit | length) end)
+    or error("unexpected disagreement audit for " + .profile + " in " + .path))
   and all(.profiles[]; .files > 0 and .variants >= .files and .replayMs >= 0)
   and ([.profiles[].files] | add) == .summary.totals.proved
   and ([.profiles[].variants] | add) == .observations
