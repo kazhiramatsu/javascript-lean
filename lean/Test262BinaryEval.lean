@@ -49,8 +49,24 @@ def Expr.identifier : Expr → Option String
   | .group expr => expr.identifier
   | _ => none
 
+def stringify (receiver : V) (h : World) : Step := do
+  let .object i := receiver | none
+  let method ← readData h i Conversion.toStringKey
+  let .object fn := method | fail h .typeError
+  if callable h fn then lift (execute h fn receiver []) else fail h .typeError
+
+theorem stringify_receiver (found : readData h i Conversion.toStringKey = some (.object fn))
+    (ok : callable h fn = true) :
+    stringify (.object i) h = lift (execute h fn (.object i) []) := by
+  dsimp only [stringify]
+  rw [found]
+  dsimp only [Option.bind,Bind.bind]
+  rw [ok]
+  rfl
+
 def evaluate (strict : Bool) : Expr → World → Step
   | .literal v,h => done h v
+  | .stringify expr,h => forward (evaluate strict expr h) stringify
   | .name x,h => reference h x
   | .property x field,h => forward (reference h x) (getField field)
   | .object fields,h => literal h fields

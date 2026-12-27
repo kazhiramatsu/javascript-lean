@@ -53,6 +53,13 @@ import Test262BinaryFrame
 #print axioms JsProof.Test262.BinaryScript.expectUser_iff
 #print axioms JsProof.Test262.BinaryScript.thrown_iff
 #print axioms JsProof.Test262.BinaryScript.ExpectedUser.constructor_read
+#print axioms JsProof.Test262.BinaryScript.FunctionText.captured
+#print axioms JsProof.Test262.BinaryScript.FunctionText.Slice.read
+#print axioms JsProof.Test262.BinaryScript.FunctionText.Slice.verbatim
+#print axioms JsProof.Test262.BinaryScript.FunctionText.token_origin
+#print axioms JsProof.Test262.BinaryScript.retained
+#print axioms JsProof.Test262.BinaryScript.unavailable
+#print axioms JsProof.Test262.BinaryScript.stringify_receiver
 #print axioms JsProof.Test262.BinaryScript.textLess_iff
 #print axioms JsProof.Test262.BinaryScript.mixed_left
 #print axioms JsProof.Test262.BinaryScript.mixed_right

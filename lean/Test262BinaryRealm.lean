@@ -29,6 +29,7 @@ structure Closure where
   throws : Bool
   result : Delivery
   update : Option (String × Text) := none
+  source : Option Text := none
   deriving Repr, Lean.ToExpr
 
 structure Call where
@@ -99,16 +100,21 @@ theorem generation (h : World) (body : Closure) :
   rfl
 
 def stringId := ObjectBox.initial.nodes.length
+def functionStringId := stringId + 1
 
 def initial : World :=
   let h := ObjectBox.initial
   let proto := (ObjectBox.prototype .ordinary).put Conversion.toStringKey
     (.data (.object stringId) true false true)
-  let ready := h.setNode ObjectBox.Brand.ordinary.prototype proto
-  ⟨(ready.allocate (ObjectBox.functionObject 0)).2.nodes,{ toState := { h.extra with symbols := Compound.arithmetic.symbol + 1 } }⟩
+  let fnProto := (ObjectBox.prototype .function).put Conversion.toStringKey
+    (.data (.object functionStringId) true false true)
+  let ready := (h.setNode ObjectBox.Brand.ordinary.prototype proto).setNode
+    ObjectBox.Brand.function.prototype fnProto
+  let withObject := (ready.allocate (ObjectBox.functionObject 0)).2
+  ⟨(withObject.allocate (ObjectBox.functionObject 0)).2.nodes,{ toState := { h.extra with symbols := Compound.arithmetic.symbol + 1 } }⟩
 
 def callable (h : World) (id : ObjectId) : Bool :=
-  id == stringId || ObjectBox.callable (project h) id
+  id == stringId || id == functionStringId || ObjectBox.callable (project h) id
 
 def typeOf (h : World) : V → V
   | .object id => str (if callable h id then "function" else "object")

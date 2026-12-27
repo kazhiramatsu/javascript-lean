@@ -56,6 +56,7 @@ inductive Expr where
   | binary (op : Operator) (left right : Expr)
   | invoke (ctor : Bool) (method : Builtin) (arg : Option Expr)
   | direct (body : Expr)
+  | stringify (receiver : Expr)
   deriving Repr, Lean.ToExpr
 
 inductive Statement where

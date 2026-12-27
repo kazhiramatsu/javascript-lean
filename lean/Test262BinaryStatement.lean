@@ -48,7 +48,10 @@ def endAssertion : Tokens → Option Tokens
   | ts => take [.rp,.semi] ts
 
 def callback (s : Bool) (ts : Tokens) : Option (Expr × Tokens) := do
-  let inner ← (take [.word "function",.lp,.rp,.lc] ts <|> do
+  let inner ← ((do
+    let ⟨.word name,_⟩ :: tail := ts | none
+    guard (FunctionText.recognizes name)
+    take [.lp,.rp,.lc] tail) <|> do
     let ⟨.lp,_⟩ :: ⟨.rp,_⟩ :: ⟨.arrow,false⟩ :: ⟨.lc,_⟩ :: t := ts | none
     return t)
   let start ← match inner with
