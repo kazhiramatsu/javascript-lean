@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpExecError
 import Test262RegExpWordFallback
 import Test262RegExpWordIterator
 import Test262ArrayIteratorProperty
@@ -220,5 +221,12 @@ elab "regExpWordFallbackSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpWordFallback.lexAll body | throwError "unsupported token"
   let some ss := RegExpWordFallback.parse ts | throwError "unsupported Non-callable exec properties script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpWordScan.first a,RegExpWordScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpExecErrorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpExecError.lexAll body | throwError "unsupported token"
+  let some ss := RegExpExecError.parse ts | throwError "unsupported RegExp exec errors script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpWordScan.first a,RegExpWordScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

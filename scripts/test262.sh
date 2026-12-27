@@ -40,7 +40,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .summary.totals.proved == (.proofs | length)
   and .temporal.node == "v26.15.1"
   and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/"))] | length)
-  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalSurface.files)
+  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalSurface.files)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -453,6 +453,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.keyedShape.files >= 8 and .profiles.keyedShape.variants == 2 * .profiles.keyedShape.files
   and .profiles.keyedShapeProperties.files >= 12 and .profiles.keyedShapeProperties.variants == 2 * .profiles.keyedShapeProperties.files
   and .profiles.keyedShapeConstructors.files >= 6 and .profiles.keyedShapeConstructors.variants == 2 * .profiles.keyedShapeConstructors.files
+  and .profiles.temporalOffset.files >= 17 and .profiles.temporalOffset.variants == 2 * .profiles.temporalOffset.files
+  and .profiles.temporalOffsetHelper.files >= 19 and .profiles.temporalOffsetHelper.variants == 2 * .profiles.temporalOffsetHelper.files
+  and .profiles.regExpExecError.files >= 5 and .profiles.regExpExecError.variants == 2 * .profiles.regExpExecError.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -779,7 +782,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6103 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6123 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

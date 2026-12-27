@@ -1,3 +1,4 @@
+import Test262TemporalOffset
 import Test262ForOfResize
 import Test262RegExpWordFallback
 import Test262TemporalText
@@ -28,6 +29,7 @@ import Test262TemporalGetter
 import Test262TemporalNew
 import Test262TemporalProperty
 import Test262StringIteration
+import Test262RegExpExecError
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -226,6 +228,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := StringIteration.lexAll body then
       if let some p := StringIteration.parse ts then
         if StringIteration.check p then return "stringIteration"
+    if let .ok ts := RegExpExecError.lexAll body then
+      if let some p := RegExpExecError.parse ts then
+        if RegExpExecError.check p then return "regExpExecError"
     let .ok ts := IteratorBrand.lexAll body | none
     let program ← IteratorBrand.parse ts
     guard (IteratorBrand.check program)
@@ -291,6 +296,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalText.lexAll body | none
     let p ← TemporalText.parse ts
     guard (TemporalText.check true p)
+    return kind
+  | ["temporalOffset"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOffset.lexAll body | none
+    let p ← TemporalOffset.parse ts
+    guard (TemporalOffset.check false p)
+    return kind
+  | ["temporalOffsetHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOffset.lexAll body | none
+    let p ← TemporalOffset.parse ts
+    guard (TemporalOffset.check true p)
     return kind
   | _ => none
 

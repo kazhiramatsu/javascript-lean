@@ -27,6 +27,8 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalOffsetHelper",
+    "TemporalOffset",
     "TemporalTextHelper",
     "TemporalText",
     "TemporalInvalid",
@@ -154,6 +156,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpExecError",
     "RegExpWordFallback",
     "RegExpWordIterator",
     "ArrayIteratorProperty",
