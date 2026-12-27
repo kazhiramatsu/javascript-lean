@@ -113,6 +113,7 @@ export function compareAssignments(harness) {
     ["Test262StringTrimBoxValue", 5], ["Test262StringTrimBoxBad", 3],
     ["Test262StringTrimJoinSum", 4], ["Test262StringTrimJoinBad", 3],
     ["Test262StringTrimTypesTags", 5], ["Test262StringTrimTypesBad", 3],
+    ["Test262StringTrimCallableType", 3], ["Test262StringTrimCallableBad", 2],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],

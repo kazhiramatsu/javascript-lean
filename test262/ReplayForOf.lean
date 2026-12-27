@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ForOfArray
 import Test262ForOfArguments
 import Test262ForOfLive
 import Test262ForOfTyped
@@ -54,4 +55,10 @@ elab "forOfArguments%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ForOf.Arguments.lex body | throwError "unsupported argument token"
   let some p := ForOf.Arguments.read ts | throwError "invalid arguments iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfArray%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.lexAll body | throwError "unsupported array token"
+  let some p := ForOf.Sparse.read ts | throwError "invalid array iteration test syntax"
   return Lean.toExpr (ts,p)

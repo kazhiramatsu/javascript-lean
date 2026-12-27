@@ -34,6 +34,14 @@ function failed(error, name) {
   throw new Error("Lean failed in " + name + " (" + (error.signal ?? error.code ?? error.status) + ")");
 }
 
+// Discovery loads the entire selector graph in one interpreter after all
+// build jobs have drained. Keep the smaller limit for every proof, audit
+// and parallel build. The selector cannot produce proof receipts.
+export function memoryLimit(args) {
+  return args.length === 2 && args[0] === "--run" && args[1] === "test262/Suggest.lean"
+    ? "-M4096" : "-M1300";
+}
+
 function session({ modules, tests = [], checks = [], onReady, measure = false, collectFailures = false }) {
   const timings = {};
   const axioms = new Map();
@@ -47,7 +55,7 @@ function session({ modules, tests = [], checks = [], onReady, measure = false, c
     const start = performance.now();
     const sample = meter?.sample(name);
     const [bin, ...argv] = [...(sample?.prefix ?? []), "lean",
-      "-j1", "-M1300", "-DwarningAsError=true", ...args];
+      "-j1", memoryLimit(args), "-DwarningAsError=true", ...args];
     const options = {
       cwd, encoding: "utf8", maxBuffer: 16 * 1024 * 1024,
       env: { ...process.env, LEAN_PATH: dir, LEAN_NUM_THREADS: "1" },

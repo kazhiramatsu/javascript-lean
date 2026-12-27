@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { memoryLimit } from "../tests/lean.mjs";
 import { selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
+
+test("only the stand-alone selector can use the larger memory allowance", () => {
+  assert.equal(memoryLimit(["--run","test262/Suggest.lean"]),"-M4096");
+  for (const args of [["test262/Suggest.lean"],["--run","tests/Suggest.lean"],
+      ["--run","test262/Suggest.lean","input"],["--run","test262/ReplayBasis.lean"],
+      ["tests/Check.lean"],["--root=lean","-o","app.olean","lean/App.lean"]]) {
+    assert.equal(memoryLimit(args),"-M1300");
+  }
+});
 
 test("probe accepts only distinct names and never arbitrary paths", () => {
   assert.deepEqual(probeNames("probe/Isolate,stringCaseLegacy"), ["Isolate","stringCaseLegacy"]);

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262KeyedCombine
 import Test262KeyedRecord
 import Test262KeyedEach
 import Test262KeyedIterator
@@ -52,4 +53,16 @@ elab "keyedRecordSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := KeyedRecord.lexAll body | throwError "unsupported keyedRecord token"
   let some p := KeyedRecord.parse ts | throwError "unsupported keyedRecord script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedCombineSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedCombine.lexAll body | throwError "unsupported keyedCombine token"
+  let some p := KeyedCombine.parse ts | throwError "unsupported keyedCombine script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedCombineArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedCombine.lexAll body | throwError "unsupported keyedCombineArray token"
+  let some p := KeyedCombine.parse ts | throwError "unsupported keyedCombineArray script"
   return Lean.toExpr (ts,p)
