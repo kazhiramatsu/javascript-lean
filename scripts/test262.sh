@@ -194,6 +194,10 @@ jq -e '
   and .profiles.deleteOrdinarySloppy.files >= 12 and .profiles.deleteOrdinarySloppy.variants == .profiles.deleteOrdinarySloppy.files
   and .profiles.deleteOrdinaryStrict.files >= 2 and .profiles.deleteOrdinaryStrict.variants == .profiles.deleteOrdinaryStrict.files
   and .profiles.stringSplitOrder.files >= 6 and .profiles.stringSplitOrder.variants == 2 * .profiles.stringSplitOrder.files
+  and .profiles.stringSplitProbe.files >= 9 and .profiles.stringSplitProbe.variants == 2 * .profiles.stringSplitProbe.files
+  and .profiles.deleteArgs.files >= 1 and .profiles.deleteArgs.variants == 2 * .profiles.deleteArgs.files
+  and .profiles.deleteArgsSloppy.files >= 3 and .profiles.deleteArgsSloppy.variants == .profiles.deleteArgsSloppy.files
+  and .profiles.stringFlags.files >= 4 and .profiles.stringFlags.variants == 2 * .profiles.stringFlags.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -379,7 +383,7 @@ jq -e '
     if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree" or .profile == "moduleAsyncDynamic" or .profile == "asyncDynamic" or .profile == "asyncMissing" or .profile == "moduleAsyncThen" or .profile == "asyncThen" or .profile == "asyncThenGlobal"
         or .profile == "asyncDynamicForAwait" or .profile == "asyncDynamicForAwaitGenerator"
         or .profile == "asyncDynamicYieldPair" or .profile == "asyncDynamicErrored"
-        or .profile == "asyncDynamicCoerce" or .profile == "asyncDynamicIndirect" or .profile == "asyncDynamicEval"
+        or .profile == "asyncDynamicCoerce" or .profile == "asyncDynamicCycle" or .profile == "asyncDynamicUpdate" or .profile == "asyncDynamicIndirect" or .profile == "asyncDynamicEval"
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
@@ -408,6 +412,8 @@ jq -e '
   and .profiles.asyncDynamicForAwait.files == 1 and .profiles.asyncDynamicForAwait.variants == 2
   and .profiles.asyncDynamicForAwaitGenerator.files == 1 and .profiles.asyncDynamicForAwaitGenerator.variants == 2
   and .profiles.asyncDynamicEval.files == 1 and .profiles.asyncDynamicEval.variants == 2
+  and .profiles.asyncDynamicCycle.files == 1 and .profiles.asyncDynamicCycle.variants == 2
+  and .profiles.asyncDynamicUpdate.files == 1 and .profiles.asyncDynamicUpdate.variants == 2
   and .profiles.asyncDynamicIndirect.files == 1 and .profiles.asyncDynamicIndirect.variants == 2
   and .profiles.asyncDynamicCoerce.files == 1 and .profiles.asyncDynamicCoerce.variants == 2
   and .profiles.asyncDynamicErrored.files == 1 and .profiles.asyncDynamicErrored.variants == 2
@@ -492,7 +498,7 @@ jq -e '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4214 and .proxyChecks == 69
+  and .assignmentChecks == 4278 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

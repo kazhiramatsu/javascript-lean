@@ -30164,5 +30164,36 @@
     "test/built-ins/String/prototype/split/separator-override-tostring-limit-override-valueof.js",
     "test/built-ins/String/prototype/split/separator-override-tostring-throws-limit-override-valueof-throws.js",
     "test/built-ins/String/prototype/split/valueOf-is-called-for-limit-argument.js"
+  ],
+  "deleteArgs": [
+    "test/language/expressions/delete/11.4.1-4.a-17.js"
+  ],
+  "deleteArgsSloppy": [
+    "test/language/expressions/delete/11.4.1-4.a-11.js",
+    "test/language/expressions/delete/11.4.1-4.a-16.js",
+    "test/language/expressions/delete/11.4.1-5-2.js"
+  ],
+  "stringSplitProbe": [
+    "test/built-ins/String/prototype/split/argument-is-null-and-instance-is-function-call-that-returned-string.js",
+    "test/built-ins/String/prototype/split/argument-is-void-0-and-instance-is-string-object-object-have-overrided-to-string-function.js",
+    "test/built-ins/String/prototype/split/arguments-are-boolean-expression-function-call-and-null-and-instance-is-boolean.js",
+    "test/built-ins/String/prototype/split/call-split-instance-is-string-one-two-three.js",
+    "test/built-ins/String/prototype/split/call-split-void-0-instance-is-thisundefinedisundefinedaundefinedstringundefinedobject.js",
+    "test/built-ins/String/prototype/split/instance-is-number-1e21.js",
+    "test/built-ins/String/prototype/split/separator-override-valueof.js",
+    "test/built-ins/String/prototype/split/separator-string-instance-is-empty-string-object.js",
+    "test/built-ins/String/prototype/split/separator-undef.js"
+  ],
+  "asyncDynamicUpdate": [
+    "test/language/expressions/dynamic-import/update-to-dynamic-import.js"
+  ],
+  "stringFlags": [
+    "test/built-ins/String/prototype/matchAll/flags-nonglobal-throws.js",
+    "test/built-ins/String/prototype/matchAll/flags-undefined-throws.js",
+    "test/built-ins/String/prototype/matchAll/regexp-get-matchAll-throws.js",
+    "test/built-ins/String/prototype/matchAll/regexp-matchAll-throws.js"
+  ],
+  "asyncDynamicCycle": [
+    "test/language/expressions/dynamic-import/import-fulfilled-member-of-errored-cycle.js"
   ]
 }

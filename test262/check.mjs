@@ -1049,7 +1049,6 @@ const modules = [
   "Test262AssignmentDescriptor",
   "Test262AssignmentEnvCounterResolve", "Test262AssignmentEnvCounterMessage",
   "Test262AssignmentEnvCounter",
-  "Test262DeleteRedirectConstruct", "Test262DeleteRedirectOrder", "Test262DeleteRedirect",
   "Test262EnvRedirect", "Test262CompoundEnvCounter", "Test262UpdateEnvRedirect",
   "Test262DynamicErroredError", "Test262DynamicErroredHelper", "Test262DynamicErroredCache",
   "Test262DynamicErroredSeries", "Test262DynamicErroredRead", "Test262DynamicErrored",
@@ -1079,13 +1078,36 @@ const modules = [
   "RegExpClassSet", "RegExpClassMatch", "RegExpClassInputs", "Test262ClassSets", "Test262ClassSetsRead",
   "ObjectDelete", "ObjectDeleteOperator", "ObjectDeleteSuper", "Test262DeleteRead",
   "Test262DeleteConstruct", "Test262DeleteRun", "Test262DeleteLaws", "Test262Delete",
+  "Test262DeleteRedirectConstruct", "Test262DeleteRedirectOrder", "Test262DeleteRedirect",
   "Test262DeleteOrdinarySyntax", "Test262DeleteOrdinaryRead", "Test262DeleteOrdinaryRealm",
   "Test262DeleteOrdinaryBinding", "Test262DeleteOrdinaryObserve", "Test262DeleteOrdinary",
   "ObjectStringSplitPlan", "ObjectStringSplitOrder", "Test262StringSplitObject",
   "Test262StringSplitEffect", "Test262StringSplitOrderRun", "Test262StringSplitOrderTerms",
   "Test262StringSplitOrderRead", "Test262StringSplitOrder",
+  "Test262DeleteArgsRead", "Test262DeleteArgsDelete", "Test262DeleteArgs",
+  "Test262StringSplitProbeArguments", "Test262StringSplitProbeObserve", "Test262StringSplitProbeRun",
+  "Test262StringSplitProbeSyntax", "Test262StringSplitProbeCompare", "Test262StringSplitProbeRead",
+  "Test262StringSplitProbe",
+  "Test262DynamicUpdateCapture", "Test262DynamicUpdateLink", "Test262DynamicUpdateFirst",
+  "Test262DynamicUpdateSecond", "Test262DynamicUpdateRead", "Test262DynamicUpdateAwait",
+  "Test262DynamicUpdate",
+  "ObjectRegExpFlags", "ObjectRegExpFlagsLaws", "ObjectRegExpFlagsAccess", "Test262StringFlagsRealm",
+  "Test262StringFlagsLookup", "Test262StringFlagsProperty", "Test262StringFlagsDispatch",
+  "Test262StringFlagsRun", "Test262StringFlagsScan", "Test262StringFlagsLiteral",
+  "Test262StringFlagsRead", "Test262StringFlags",
+  "Test262DynamicCycleGraph", "Test262DynamicCycleVisit", "Test262DynamicCycleRelease",
+  "Test262DynamicCycleFirst", "Test262DynamicCycleEvaluate", "Test262DynamicCycleAgain",
+  "Test262DynamicCycleFiles", "Test262DynamicCycleRead", "Test262DynamicCycleClient",
+  "Test262DynamicCycle",
 ];
 const checks = [
+  "Test262DynamicCycleTests",
+  "Test262StringFlagsAudit", "Test262StringFlagsBoundary", "Test262StringFlagsOrder",
+  "Test262StringFlagsHook",
+  "Test262DynamicUpdateTests",
+  "Test262StringSplitProbeAudit", "Test262StringSplitProbeBoundary",
+  "Test262StringSplitProbeArgument", "Test262StringSplitProbeSample",
+  "Test262DeleteArgsTests",
   "Test262StringSplitOrderAudit", "Test262StringSplitOrderBoundary", "Test262StringSplitOrderFields",
   "Test262StringSplitOrderAbrupt",
   "Test262DeleteOrdinaryTests",
@@ -1929,6 +1951,12 @@ const profiles = {
   deleteOrdinarySloppy: { phase: "positive", template: "DeleteOrdinarySloppy" },
   deleteOrdinaryStrict: { phase: "positive", template: "DeleteOrdinaryStrict" },
   stringSplitOrder: { phase: "positive", template: "StringSplitOrder" },
+  deleteArgs: { phase: "positive", template: "DeleteArgs" },
+  deleteArgsSloppy: { phase: "positive", template: "DeleteArgsSloppy" },
+  stringSplitProbe: { phase: "positive", template: "StringSplitProbe" },
+  asyncDynamicUpdate: { phase: "positive", template: "AsyncDynamicUpdate", includes: ["asyncHelpers.js"] },
+  stringFlags: { phase: "positive", template: "StringFlags" },
+  asyncDynamicCycle: { phase: "positive", template: "AsyncDynamicCycle", includes: ["asyncHelpers.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2053,7 +2081,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "assignmentSilent"].includes(profile)) {
+  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -2061,7 +2089,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "stringSplitOrder", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);

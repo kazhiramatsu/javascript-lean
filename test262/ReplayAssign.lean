@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262DeleteArgs
 import Test262DeleteOrdinary
 import Test262Delete
 import Test262DeleteRedirect
@@ -224,4 +225,16 @@ elab "deleteOrdinaryStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := DeleteOrdinary.lexAll body | throwError "unsupported deleteOrdinaryStrict token"
   let some p := DeleteOrdinary.parse ts | throwError "unsupported deleteOrdinaryStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteArgsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteArgs.lexAll body | throwError "unsupported deleteArgs token"
+  let some p := DeleteArgs.parse ts | throwError "unsupported deleteArgs script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteArgsSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteArgs.lexAll body | throwError "unsupported deleteArgsSloppy token"
+  let some p := DeleteArgs.parse ts | throwError "unsupported deleteArgsSloppy script"
   return Lean.toExpr (ts,p)

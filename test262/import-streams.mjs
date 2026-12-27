@@ -1,6 +1,8 @@
 // The two generator clients may interleave. They use the same three
 // module records, while their import promises and pending pulls differ.
 import assert from "node:assert/strict";
+import { cyclePath, cycleProfile, validateCycle, cycleAssertions, cycleResults } from "./import-cycle.mjs";
+import { updatePath, updateTargets, updateAssertions, updateResults } from "./import-update.mjs";
 import { evalPath, evalTarget, evaluatedLoad, indirectPath, indirectTargets, indirectLoad, indirectAssertions } from "./import-indirect.mjs";
 import { errorPath, errorTarget, cachedFailure, rejectionAssertions } from "./import-errored.mjs";
 import { types } from "node:util";
@@ -12,6 +14,8 @@ const clients = new Map([
   ["","asyncDynamicForAwait"],["-agen","asyncDynamicForAwaitGenerator"],
   ["-agen-yield","asyncDynamicYieldPair"],
 ].map(([s,p]) => ["test/language/expressions/dynamic-import/" + stem + s + ".js",p]));
+clients.set(cyclePath,cycleProfile);
+clients.set(updatePath,"asyncDynamicUpdate");
 clients.set(evalPath,"asyncDynamicEval");
 clients.set(indirectPath,"asyncDynamicIndirect");
 clients.set(errorPath,"asyncDynamicErrored");
@@ -25,8 +29,10 @@ export function validateStream(row,profile,deps) {
   const { path } = row;
   assert.ok(streamProfiles.includes(profile),path);
   assert.equal(streamProfile(path),profile,path);
+  if (profile === cycleProfile) return validateCycle(row,deps);
   const loop = profile === "asyncDynamicForAwait", pair = profile === "asyncDynamicYieldPair";
   const errored = profile === "asyncDynamicErrored", coerce = profile === "asyncDynamicCoerce";
+  const update = profile === "asyncDynamicUpdate";
   const helper = loop ? "compareArray.js" : "asyncHelpers.js";
   assert.deepEqual([row.phase,row.type,row.flags,row.modes],["positive",null,["async"],["sloppy","strict"]],path);
   if (profile === "asyncDynamicIndirect" || profile === "asyncDynamicEval") {
@@ -37,11 +43,12 @@ export function validateStream(row,profile,deps) {
     if (deps !== undefined) assert.deepEqual(deps.map(d => d.specifier),directEval ? [evalTarget] : indirectTargets,path);
     return { indirect:!directEval, directEval, same:directEval ? 6 : 4 };
   }
-  assert.deepEqual(row.features,loop || errored || coerce ? ["dynamic-import"] : ["dynamic-import","async-iteration"],path);
+  assert.deepEqual(row.features,loop || errored || coerce || update ? ["dynamic-import"] : ["dynamic-import","async-iteration"],path);
   assert.deepEqual(row.includes,[helper],path);
   assert.deepEqual(row.harness,["assert.js","sta.js","doneprintHandle.js",helper],path);
-  const targets = errored ? [errorTarget] : coerce ? conversions : sources;
+  const targets = update ? updateTargets : errored ? [errorTarget] : coerce ? conversions : sources;
   if (deps !== undefined) assert.deepEqual(deps.map(d => d.specifier),targets,path);
+  if (update) return { update,helper,same:3 };
   if (coerce) return { coerce,helper,same: 4 };
   if (errored) return { errored,helper,same: 0 };
   return { loop,pair,helper,same: loop ? 1 : pair ? 6 : 3 };
@@ -88,6 +95,8 @@ function conversionResults(path,requests,modules,evaluations,replies) {
 
 export function streamResults(test,requests,modules,evaluations,replies,referrers) {
   const { path, stream } = test;
+  if (stream.cycle) return cycleResults(path,requests,modules,evaluations,replies,referrers);
+  if (stream.update) return updateResults(path,requests,modules,evaluations,replies,referrers);
   if (stream.directEval) return evaluatedLoad(path,requests,modules,evaluations,replies);
   if (stream.indirect) return indirectLoad(path,requests,modules,evaluations,replies,referrers);
   if (stream.coerce) return conversionResults(path,requests,modules,evaluations,replies);
@@ -121,7 +130,9 @@ export function streamResults(test,requests,modules,evaluations,replies,referrer
   }
 }
 
-export function streamAssertions(ctx,test) {
+export function streamAssertions(ctx,test,timeline) {
+  if (test.stream.cycle) return cycleAssertions(ctx,test.path,timeline);
+  if (test.stream.update) return updateAssertions(ctx,test.path,timeline);
   if (test.stream.indirect || test.stream.directEval) return indirectAssertions(ctx,test);
   if (test.stream.errored) return rejectionAssertions(ctx,test);
   const { path, stream: { loop,pair } } = test;
