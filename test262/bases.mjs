@@ -9,6 +9,7 @@ const groups = {
   ReplayEscapes: ["PropertyEscapes"],
   ReplayIdentifiers: ["UnicodeDeclarations", "UnicodeBindings"],
   ReplayDynamic: [
+    "ModuleAsyncDynamicMeta",
     "AsyncDynamicThis",
     "DynamicYieldStar",
     "AsyncDynamicCycle",
@@ -50,6 +51,8 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOrdinary: [
+    "RegexpFlagAccess",
+    "RegexpFlagDescriptor",
     "RegexpFlagProperty",
     "RegexpFlags",
     "StringPoison",
@@ -124,6 +127,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "SuperMethod",
+    "SuperUnbound",
     "DeleteFinalStrict",
     "DeleteFinal",
     "DeleteScriptSloppy",

@@ -53,6 +53,7 @@
     "./module-code_FIXTURE.js",
     "./module-code-other_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/assignment-expression/import-meta.js": [],
   "test/language/expressions/dynamic-import/assignment-expression/lhs-assign-operator-assign-expr.js": [
     "./module-code_FIXTURE.js",
     "./module-code-other_FIXTURE.js"

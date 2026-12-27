@@ -14,6 +14,7 @@ import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptio
 import { environmentFiles, environmentProfile, environmentChange, validateEnvironment, observeEnvironment, environmentReplay } from "./assignment-env.mjs";
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
+import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { streamProfile, streamProfiles, validateStream } from "./import-streams.mjs";
 import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.mjs";
@@ -1118,8 +1119,26 @@ const modules = [
   "Test262DynamicThis",
   "Test262RegexpFlagSite", "Test262RegexpFlagProbes", "Test262RegexpFlagPropertyCheck",
   "Test262RegexpFlagPropertyRead", "Test262RegexpFlagProperty",
+  "ObjectSuperReference", "ObjectSuperStore", "Test262SuperUnboundRead", "Test262SuperUnboundRun",
+  "Test262SuperUnbound",
+  "Test262DynamicMetaPrimitive", "Test262DynamicMetaReject", "Test262DynamicMetaJobs",
+  "Test262DynamicMetaRead", "Test262DynamicMetaModule", "Test262DynamicMeta",
+  "Test262RegexpFlagDescriptorRun", "Test262RegexpFlagDescriptorInput",
+  "Test262RegexpFlagDescriptorRead", "Test262RegexpFlagDescriptor",
+  "Test262SuperMethodSyntax", "Test262SuperMethodRead", "Test262SuperMethodScope",
+  "Test262SuperMethodGet", "Test262SuperMethodLookup", "Test262SuperMethodReceiver",
+  "Test262SuperMethod",
+  "Test262RegexpFlagInstance", "Test262RegexpFlagCall", "Test262RegexpFlagAccessRun",
+  "Test262RegexpFlagAccessInput", "Test262RegexpFlagAccessRead", "Test262RegexpFlagAccess",
 ];
 const checks = [
+  "Test262RegexpFlagAccessAudit", "Test262RegexpFlagAccessBoundary", "Test262RegexpFlagAccessCall",
+  "Test262RegexpFlagAccessDirect",
+  "Test262SuperMethodTests",
+  "Test262RegexpFlagDescriptorAudit", "Test262RegexpFlagDescriptorAttrs",
+  "Test262RegexpFlagDescriptorControl", "Test262RegexpFlagDescriptorBoundary",
+  "Test262DynamicMetaTests",
+  "Test262SuperUnboundTests",
   "Test262RegexpFlagPropertyAudit", "Test262RegexpFlagPropertyBoundary",
   "Test262RegexpFlagPropertyFunction", "Test262RegexpFlagPropertyHolder",
   "Test262DynamicThisTests",
@@ -1602,7 +1621,7 @@ const checks = [
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
-  cycleProfile,
+  cycleProfile, metaProfile,
   ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
   "dynamicOptionOrder", "dynamicInvoke", "dynamicLeaf", "dynamicLeafSloppy", "dynamicDiagnostic", "dynamicDiagnosticSloppy",
@@ -2000,6 +2019,11 @@ const profiles = {
   regexpFlags: { phase: "positive", template: "RegexpFlags" },
   asyncDynamicThis: { phase: "positive", template: "AsyncDynamicThis" },
   regexpFlagProperty: { phase: "positive", template: "RegexpFlagProperty", includes: ["propertyHelper.js"] },
+  superUnbound: { phase: "positive", template: "SuperUnbound" },
+  moduleAsyncDynamicMeta: { phase: "positive", template: "ModuleAsyncDynamicMeta", asyncModule: true },
+  regexpFlagDescriptor: { phase: "positive", template: "RegexpFlagDescriptor" },
+  superMethod: { phase: "positive", template: "SuperMethod" },
+  regexpFlagAccess: { phase: "positive", template: "RegexpFlagAccess" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2113,6 +2137,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,profile === "numeral" ? [] : [profile === "numeralSloppy" ? "noStrict" : "onlyStrict"],row.path);
     assert.ok(row.features.every(f => f === "numeric-separator-literal"),row.path);
   }
+  if (profile === metaProfile) return validateMeta(row);
   if (profile === cycleProfile) return validateCycle(row);
   if (streamProfiles.includes(profile)) return validateStream(row,profile);
   if (isOnce(profile)) return validateOnce(row,profile);
@@ -2137,7 +2162,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "regexpFlags", "regexpFlagProperty", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "regexpFlags", "regexpFlagProperty", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3156,7 +3181,7 @@ export function suggest(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+      const profile = row.path === metaPath ? metaProfile : streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("import-attributes") ? optionScript(row)
@@ -3275,9 +3300,11 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/language/expressions/super/"))
+      specialized = "superUnbound/";
     if (kind === "properties" && !row.flags.length && row.path.startsWith("test/built-ins/RegExp/prototype/"))
       specialized = "regexpFlagProperty/";
-    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/RegExp/prototype/flags/"))
+    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/RegExp/prototype/"))
       specialized = "regexpFlags/";
     if (kind === "positive" && row.path.startsWith("test/language/literals/numeric/")) {
       if (!row.flags.length) specialized = "numeral/";

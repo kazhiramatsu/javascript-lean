@@ -22,11 +22,11 @@ if [[ ${1:-} == --preview ]]; then
   test -s "$TEST262_OUT/proposal/docs/test262/coverage.md"
   test -s "$TEST262_OUT/proposal/docs/benchmarks/areas.json"
 fi
-jq -e '
+jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 24728 and .summary.totals.provedVariants >= 48042
+  and .summary.totals.proved >= 29475 and .summary.totals.provedVariants >= 57033
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -211,6 +211,11 @@ jq -e '
   and .profiles.deleteFinalStrict.files >= 2 and .profiles.deleteFinalStrict.variants == .profiles.deleteFinalStrict.files
   and .profiles.regexpFlags.files >= 13 and .profiles.regexpFlags.variants == 2 * .profiles.regexpFlags.files
   and .profiles.regexpFlagProperty.files >= 22 and .profiles.regexpFlagProperty.variants == 2 * .profiles.regexpFlagProperty.files
+  and .profiles.superUnbound.files >= 4 and .profiles.superUnbound.variants == 2 * .profiles.superUnbound.files
+  and .profiles.moduleAsyncDynamicMeta.files >= 1 and .profiles.moduleAsyncDynamicMeta.variants == .profiles.moduleAsyncDynamicMeta.files
+  and .profiles.regexpFlagDescriptor.files >= 11 and .profiles.regexpFlagDescriptor.variants == 2 * .profiles.regexpFlagDescriptor.files
+  and .profiles.superMethod.files >= 17 and .profiles.superMethod.variants == 2 * .profiles.superMethod.files
+  and .profiles.regexpFlagAccess.files >= 30 and .profiles.regexpFlagAccess.variants == 2 * .profiles.regexpFlagAccess.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -398,7 +403,7 @@ jq -e '
         or .profile == "asyncDynamicYieldPair" or .profile == "asyncDynamicErrored"
         or .profile == "asyncDynamicCoerce" or .profile == "asyncDynamicThis" or .profile == "asyncDynamicUpdate" or .profile == "asyncDynamicIndirect" or .profile == "asyncDynamicEval"
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
-        or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
+        or .profile == "moduleAsyncDynamicMeta" or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
         or .profile == "dynamicInvoke" or .profile == "dynamicOptionOrder" or .profile == "dynamicLeaf" or .profile == "dynamicLeafSloppy"
         or .profile == "asyncDynamicOptionLoad" or .profile == "asyncDynamicOptionLoadSloppy"
@@ -478,7 +483,9 @@ jq -e '
   and .globals == (.realmNames | length) and .globals == 125
   and .timing.batches == ([.timingsMs | keys[] | select(test("^[0-9]+/batch-[0-9]+$"))] | length)
   and .timing.sum == (.replayMs + .differences.replayMs + .kernelOnly.replayMs + .diagnostics.replayMs)
-  and .summary.findings == {"files":56,"variants":107}
+  and (.summary.findings.files == ($findings[0] | length))
+  and (.summary.findings.variants == ([.diagnostics.proofs[].modes | length] | add))
+  and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
   and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 47
@@ -512,7 +519,7 @@ jq -e '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4398 and .proxyChecks == 69
+  and .assignmentChecks == 4454 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

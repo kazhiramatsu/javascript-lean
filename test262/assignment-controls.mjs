@@ -51,6 +51,8 @@ export function compareAssignments(harness) {
     ["Test262StringFlagsOrder", 9], ["Test262StringFlagsHook", 7],
     ["Test262StringPoisonFlags", 9], ["Test262StringPoisonHook", 8],
     ["Test262NumeralTests", 15],
+    ["Test262RegexpFlagDescriptorAttrs", 4], ["Test262RegexpFlagDescriptorControl", 7],
+    ["Test262RegexpFlagAccessDirect", 8], ["Test262RegexpFlagAccessCall", 9],
     ["Test262RegexpFlagsData", 8], ["Test262RegexpFlagsEffects", 6],
     ["Test262RegexpFlagPropertyFunction", 8], ["Test262RegexpFlagPropertyHolder", 6],
     ["Test262YieldControls", 24],

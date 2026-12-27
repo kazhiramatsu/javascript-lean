@@ -7,6 +7,24 @@ import { evalPaths } from "./eval-arguments.mjs";
 import { uninitializedDelete } from "./delete-reference.mjs";
 import { cyclePath } from "./import-cycle.mjs";
 
+test("the published file gates agree with the manifest before replay starts", () => {
+  const script = readFileSync(new URL("../scripts/test262.sh", import.meta.url), "utf8");
+  const read = name => JSON.parse(readFileSync(new URL(name + ".json", import.meta.url), "utf8"));
+  const { groups, noDiagnostic } = read("divergences");
+  const targets = read("targets");
+  const affected = groups.flatMap(g => g.files);
+  assert.equal(new Set(affected).size,affected.length);
+  for (const [category,files] of [["divergences",affected],["unobserved",noDiagnostic]]) {
+    assert.ok(script.includes(".summary." + category + ".files == " + files.length + " and "),category);
+  }
+  const gates = [...script.matchAll(/[.]profiles[.]([A-Za-z0-9]+)[.]files (>=|==) ([0-9]+)(?![0-9])/g)];
+  assert.ok(gates.length > 100);
+  for (const [,profile,op,n] of gates) {
+    const count = targets[profile]?.length;
+    assert.ok(op === "==" ? count === Number(n) : count >= Number(n), profile + " has " + count + " files");
+  }
+});
+
 test("publication lists each pending eval case, uninitialized receiver and unobserved cycle once", () => {
   const affected = [...evalPaths, uninitializedDelete];
   const rows = [...affected, cyclePath].map(path => ({
