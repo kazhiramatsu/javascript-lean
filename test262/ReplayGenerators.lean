@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncMeta
 import Test262ErrorFamily
 import Test262GeneratorMeta
 import Test262GeneratorControl
@@ -12,6 +13,12 @@ set_option maxHeartbeats 6000000
 set_option maxRecDepth 32000
 set_option exponentiation.threshold 4096
 open JsProof.Test262 JsProof.Values
+
+elab "asyncMetaSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncMeta.lexAll body | throwError "unsupported asyncMeta token"
+  let some p := AsyncMeta.parse ts | throwError "unsupported asyncMeta script"
+  return Lean.toExpr (ts,p)
 
 elab "generatorMetaSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString

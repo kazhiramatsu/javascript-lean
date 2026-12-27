@@ -16,6 +16,7 @@ import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./ke
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { fromHelpersMetadata } from "./from-helpers.mjs";
+import { asyncMetaMetadata, monitorAsyncMeta } from "./generator-async-meta.mjs";
 import { fromSyncMetadata, monitorFromSync } from "./from-sync.mjs";
 import { forbiddenMetadata } from "./async-forbidden.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
@@ -1229,8 +1230,15 @@ const modules = [
   "ObjectClassSchedule", "ObjectClassFill", "Test262ClassScheduleSyntax", "Test262ClassScheduleRead",
   "Test262ClassScheduleEffects", "Test262ClassScheduleRealm", "Test262ClassScheduleObserve",
   "Test262ClassScheduleReplay", "Test262ClassScheduleError", "Test262ClassSchedule",
+  "Test262AsyncMetaRealm", "Test262AsyncMetaBody", "Test262AsyncMetaLaws", "Test262AsyncMetaProbe",
+  "Test262AsyncMetaLex", "Test262AsyncMetaTerms", "Test262AsyncMetaSyntax", "Test262AsyncMeta",
+  "Test262StringCallableDescriptor", "Test262StringCallableTrace", "Test262StringCallableRun",
+  "Test262StringCallableRead", "Test262StringCallable",
 ];
 const checks = [
+  "Test262StringCallableAudit", "Test262StringCallableBoundary", "Test262StringCallableCalls",
+  "Test262StringCallableFault",
+  "Test262AsyncMetaTests",
   "Test262ClassScheduleTests",
   "Test262StringNullMatchMatch", "Test262StringNullMatchSearch", "Test262StringNullMatchBoundary",
   "Test262StringNullMatchAudit",
@@ -2204,6 +2212,11 @@ const profiles = {
   stringNullMatch: { phase: "positive", template: "StringNullMatch" },
   classSchedule: { phase: "positive", template: "ClassSchedule" },
   classScheduleProperties: { phase: "positive", template: "ClassScheduleProperties", includes: ["propertyHelper.js"] },
+  generatorAsyncMeta: { phase: "positive", template: "GeneratorAsyncMeta" },
+  generatorAsyncMetaDynamic: { phase: "positive", template: "GeneratorAsyncMetaDynamic" },
+  generatorAsyncMetaDynamicProperty: { phase: "positive", template: "GeneratorAsyncMetaDynamicProperty", includes: ["propertyHelper.js"] },
+  generatorAsyncMetaProperty: { phase: "positive", template: "GeneratorAsyncMetaProperty", includes: ["propertyHelper.js"] },
+  stringCallable: { phase: "positive", template: "StringCallable" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2288,6 +2301,7 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (evalProfile(profile)) return evalMetadata(row, profile);
+  if (profile.startsWith("generatorAsyncMeta")) return asyncMetaMetadata(row,profile);
   if (profile === "asyncFromHelpers") return fromHelpersMetadata(row);
   if (profile === "asyncFromSync" || profile === "syncAdapterPromise")
     return fromSyncMetadata(row,profile === "asyncFromSync");
@@ -2350,10 +2364,14 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classOverride", "classSchedule", "classScheduleProperties", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classOverride", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
+  }
+  if (profile === "classSchedule" || profile === "classScheduleProperties") {
+    assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
+    assert.ok(!row.features.includes("cross-realm"), row.path);
   }
   if (profile === "proxyOrigin" || profile === "proxyOriginRealm") {
     assert.deepEqual(row.flags, [], row.path);
@@ -2831,7 +2849,9 @@ export function observe({ row, source, profile }, harness) {
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
         const verifyPromise = syncAdapter ? monitorFromSync(ctx,row.path,false) : null;
+        const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        verifyMeta?.(result);
         verifyPromise?.(result);
         inspect?.(result);
         checkRealms?.();
@@ -3502,6 +3522,11 @@ export function suggest(inventory) {
     let specialized = "";
     if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/AsyncFromSyncIteratorPrototype/"))
       specialized = "syncAdapterPromise/";
+    if (!row.flags.length && row.features.includes("async-iteration") && !row.features.includes("cross-realm") &&
+        /^test\/built-ins\/(?:AsyncGeneratorFunction|AsyncGeneratorPrototype|AsyncIteratorPrototype)\//.test(row.path)) {
+      if (kind === "positive") specialized = "generatorAsyncMeta/";
+      if (kind === "properties") specialized = "generatorAsyncMetaProperty/";
+    }
     if (kind === "positive" && !row.features.includes("cross-realm") &&
         /^test\/language\/expressions\/(?:addition|bitwise-and|bitwise-or|bitwise-xor|division|does-not-equals|equals|exponentiation|greater-than-or-equal|greater-than|left-shift|less-than-or-equal|less-than|modulus|multiplication|right-shift|strict-does-not-equals|strict-equals|subtraction|unsigned-right-shift)\//.test(row.path)) {
       if (!row.flags.length) specialized = "binary/";
@@ -3510,9 +3535,11 @@ export function suggest(inventory) {
     if (kind === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
         /^test\/language\/(?:expressions|statements)\/class\//.test(row.path))
       specialized = "classDefault/";
-    if (kind === "properties" && !row.flags.length && !row.features.includes("cross-realm") &&
-        /^test\/language\/(?:expressions|statements)\/class\//.test(row.path))
-      specialized = "classScheduleProperties/";
+    if ((!row.flags.length || row.flags.join() === "generated") && !row.features.includes("cross-realm") &&
+        /^test\/language\/(?:expressions|statements)\/class\//.test(row.path)) {
+      if (kind === "properties") specialized = "classScheduleProperties/";
+      if (kind === "positive" && row.flags.length) specialized = "classSchedule/";
+    }
     if (kind === "assignCompare" && !row.flags.length && !row.features.includes("cross-realm") &&
         /^test\/language\/(?:expressions|statements)\/class\//.test(row.path))
       specialized = "classStaticOrder/";

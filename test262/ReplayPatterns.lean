@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringCallable
 import Test262StringNullMatch
 import Test262StringNullSplit
 import Test262StringNullReplace
@@ -227,5 +228,12 @@ elab "stringNullMatchSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringNullMatch.lexAll body | throwError "unsupported token"
   let some ss := StringNullMatch.parse ts | throwError "unsupported Null match and search hooks script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringCallableSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCallable.lexAll body | throwError "unsupported token"
+  let some ss := StringCallable.parse ts | throwError "unsupported Callable replacement script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

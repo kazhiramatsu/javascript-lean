@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringCallable
 import Test262ClassSchedule
 import Test262StringNullMatch
 import Test262StringNullSplit
@@ -250,6 +251,7 @@ import Test262AsyncPromiseFinally
 import Test262DataViewBytes
 import Test262AsyncPromisePrototype
 import Test262GeneratorMeta
+import Test262AsyncMeta
 import Test262DataViewDetach
 import Test262DataViewRange
 import Test262DataViewBrand
@@ -1874,6 +1876,14 @@ private def generatorControlCandidate (body : String) : Bool := Id.run do
   let some p := GeneratorControl.parse ts | return false
   return p.check
 
+private def asyncMetaCandidate (policy : AsyncMeta.Policy) (body : String) : Bool :=
+  match AsyncMeta.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncMeta.parse ts with
+    | some p => AsyncMeta.check p policy
+    | none => false
+
 private def generatorMetaCandidate (helper : GeneratorMeta.Helpers) (body : String) : Bool :=
   match GeneratorMeta.lexAll body with
   | .error _ => false
@@ -2250,6 +2260,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
+      "generatorAsyncMeta/", "generatorAsyncMetaProperty/", "classSchedule/", "classScheduleProperties/", "stringNullSplit/",
       "classDefault/", "classStaticOrder/", "stringMatchIterator/", "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
       "syncAdapterPromise/", "binary/", "binarySloppy/", "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
@@ -2322,10 +2333,15 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
-      if tag == "classScheduleProperties" then
+      if tag == "generatorAsyncMeta" || tag == "generatorAsyncMetaProperty" then
+        let helpers := tag == "generatorAsyncMetaProperty"
+        if asyncMetaCandidate ⟨helpers,false⟩ body then return tag
+        guard (asyncMetaCandidate ⟨helpers,true⟩ body)
+        return if helpers then "generatorAsyncMetaDynamicProperty" else "generatorAsyncMetaDynamic"
+      if tag == "classScheduleProperties" || tag == "classSchedule" then
         let .ok ts := ClassSchedule.lexAll body | none
         let p ← ClassSchedule.parse ts
-        guard p.helpers
+        guard (if tag == "classScheduleProperties" then p.helpers else p.both)
         return tag
       if tag == "classStaticOrder" then
         let .ok ts := ClassStatic.lexAll body | none
@@ -2655,7 +2671,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringNullReplace.parse ts
           guard (StringNullReplace.check p)
           return "stringNullReplace"
-        return ← custom <|> functional <|> conversion <|> noHook <|> do
+        let callable : Option String := do
+          let .ok ts := StringCallable.lexAll body | none
+          let p ← StringCallable.parse ts
+          guard (StringCallable.check p)
+          return "stringCallable"
+        return ← custom <|> functional <|> conversion <|> noHook <|> callable <|> do
           let .ok ts := StringReplace.lexAll body | none
           let p ← StringReplace.parse ts
           guard (StringReplace.check p)

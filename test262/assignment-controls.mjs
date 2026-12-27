@@ -66,6 +66,7 @@ export function compareAssignments(harness) {
     ["Test262StringNullReplaceOnce", 6], ["Test262StringNullReplaceAll", 6],
     ["Test262StringNullSplitDirect", 7], ["Test262StringNullSplitLimit", 5],
     ["Test262StringNullMatchMatch", 7], ["Test262StringNullMatchSearch", 7],
+    ["Test262StringCallableCalls", 6], ["Test262StringCallableFault", 5],
     ["Test262StringCastNormal", 8], ["Test262StringCastAbrupt", 6],
     ["Test262StringCallbackAbrupt", 6], ["Test262StringCallbackNormal", 6],
     ["Test262StringCallbackLogRecords", 4], ["Test262StringCallbackLogGaps", 4],
