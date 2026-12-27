@@ -54,7 +54,7 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOperators: [
-    "Binary", "BinarySloppy", "OperatorGroups",
+    "Binary", "BinarySloppy", "OperatorGroups", "OperatorSequence",
   ],
   ReplayBox: [
     "ObjectBox",

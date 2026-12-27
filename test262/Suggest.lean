@@ -2535,7 +2535,8 @@ private def chooseSymbol (kind header body : String) : Option String :=
         if tag == "binary" then
           let q ← BinaryScript.parse true ts
           guard (BinaryScript.check true q)
-          if p.any (fun st => st matches .hoisted ..) then return "binaryEffects"
+          if p.any (fun st => st matches .hoisted ..) then
+            return if body.utf8ByteSize > 5000 then "operatorSequence" else "binaryEffects"
         return tag
       if tag == "numeral" || tag == "numeralSloppy" || tag == "numeralEval" then
         let .ok ts := Numeral.lexAll body | none

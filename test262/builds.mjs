@@ -27,7 +27,7 @@ for (const [rate,profiles] of [
 export function batchCost(task) {
   // One long operator script can require dozens of separate kernel
   // reductions. Count the raw UTF-8 bytes, independently of split hints.
-  if (task.profile === "operatorGroups") {
+  if (task.profile === "operatorGroups" || task.profile === "operatorSequence") {
     return 2 + task.cases.reduce((cost, c) =>
       cost + Math.max(2, Math.ceil(Buffer.byteLength(c.source) / 192)), 0);
   }
