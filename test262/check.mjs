@@ -1934,7 +1934,13 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["generated"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["compoundEnv", "updateEnv", "assignmentEnv", "assignmentGlobal", "assignmentSilent"].includes(profile)) {
+  if (profile === "assignmentGlobal" || profile === "assignmentVariable") {
+    const generated = row.path.startsWith("test/language/expressions/assignmenttargettype/");
+    const sloppy = profile === "assignmentGlobal";
+    assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
+    assert.deepEqual(row.features,[],row.path);
+  }
+  if (["compoundEnv", "updateEnv", "assignmentEnv", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -1942,7 +1948,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentVariable", "assignmentProperty", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3023,6 +3029,10 @@ export function suggest(inventory) {
     if (kind === "positive" && row.flags.join(",") === "generated" &&
         /^test\/language\/expressions\/(?:assignment|assignmenttargettype)\//.test(row.path))
       specialized = "memberIdentifier/";
+    if (kind === "positive" && row.path.startsWith("test/language/expressions/assignmenttargettype/simple-basic-identifierreference-")) {
+      if (row.flags.join(",") === "generated") specialized = "assignmentProperty/";
+      if (row.flags.join(",") === "generated,noStrict") specialized = "assignmentEnv/";
+    }
     if (kind === "positive" && row.flags.join(",") === "generated" &&
         row.path.startsWith("test/language/expressions/compound-assignment/")) specialized = "compoundPrivate/";
     if (kind === "positive" && row.flags.join(",") === "onlyStrict" &&

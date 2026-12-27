@@ -325,6 +325,18 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
   }
 });
 
+test("generated identifier references preserve the noStrict distinction", () => {
+  const path = "test/language/expressions/assignmenttargettype/simple-basic-identifierreference-";
+  const a = { ...file("", "flags: [generated]").row, path: path + "await.js" };
+  const b = { ...file("", "flags: [generated, noStrict]").row, path: path + "eval.js" };
+  route(a,"assignmentVariable");
+  route(b,"assignmentGlobal");
+  assert.throws(() => route(a,"assignmentGlobal"));
+  assert.throws(() => route(b,"assignmentVariable"));
+  assert.throws(() => route({ ...a, flags: [] },"assignmentVariable"));
+  assert.throws(() => route({ ...b, flags: ["noStrict"] },"assignmentGlobal"));
+});
+
 test("generated member assignments require both Script modes and just the default harness", () => {
   const row = file("", "flags: [generated]").row;
   route(row, "memberIdentifier");
