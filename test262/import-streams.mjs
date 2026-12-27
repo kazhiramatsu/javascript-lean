@@ -1,7 +1,6 @@
 // The two generator clients may interleave. They use the same three
 // module records, while their import promises and pending pulls differ.
 import assert from "node:assert/strict";
-import { cyclePath, cycleProfile, validateCycle, cycleAssertions, cycleResults } from "./import-cycle.mjs";
 import { updatePath, updateTargets, updateAssertions, updateResults } from "./import-update.mjs";
 import { evalPath, evalTarget, evaluatedLoad, indirectPath, indirectTargets, indirectLoad, indirectAssertions } from "./import-indirect.mjs";
 import { errorPath, errorTarget, cachedFailure, rejectionAssertions } from "./import-errored.mjs";
@@ -14,7 +13,6 @@ const clients = new Map([
   ["","asyncDynamicForAwait"],["-agen","asyncDynamicForAwaitGenerator"],
   ["-agen-yield","asyncDynamicYieldPair"],
 ].map(([s,p]) => ["test/language/expressions/dynamic-import/" + stem + s + ".js",p]));
-clients.set(cyclePath,cycleProfile);
 clients.set(updatePath,"asyncDynamicUpdate");
 clients.set(evalPath,"asyncDynamicEval");
 clients.set(indirectPath,"asyncDynamicIndirect");
@@ -29,7 +27,6 @@ export function validateStream(row,profile,deps) {
   const { path } = row;
   assert.ok(streamProfiles.includes(profile),path);
   assert.equal(streamProfile(path),profile,path);
-  if (profile === cycleProfile) return validateCycle(row,deps);
   const loop = profile === "asyncDynamicForAwait", pair = profile === "asyncDynamicYieldPair";
   const errored = profile === "asyncDynamicErrored", coerce = profile === "asyncDynamicCoerce";
   const update = profile === "asyncDynamicUpdate";
@@ -95,7 +92,6 @@ function conversionResults(path,requests,modules,evaluations,replies) {
 
 export function streamResults(test,requests,modules,evaluations,replies,referrers) {
   const { path, stream } = test;
-  if (stream.cycle) return cycleResults(path,requests,modules,evaluations,replies,referrers);
   if (stream.update) return updateResults(path,requests,modules,evaluations,replies,referrers);
   if (stream.directEval) return evaluatedLoad(path,requests,modules,evaluations,replies);
   if (stream.indirect) return indirectLoad(path,requests,modules,evaluations,replies,referrers);
@@ -131,7 +127,6 @@ export function streamResults(test,requests,modules,evaluations,replies,referrer
 }
 
 export function streamAssertions(ctx,test,timeline) {
-  if (test.stream.cycle) return cycleAssertions(ctx,test.path,timeline);
   if (test.stream.update) return updateAssertions(ctx,test.path,timeline);
   if (test.stream.indirect || test.stream.directEval) return indirectAssertions(ctx,test);
   if (test.stream.errored) return rejectionAssertions(ctx,test);

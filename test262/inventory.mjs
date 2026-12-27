@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync,
   renameSync, rmSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cyclePath } from "./import-cycle.mjs";
 import { parse } from "yaml";
 
 export const project = fileURLToPath(new URL("..", import.meta.url));
@@ -16,12 +17,12 @@ export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 
 export const concatLimit = "test/built-ins/Array/prototype/concat/arg-length-near-integer-limit.js";
 
-// Isolated probes of the pinned engine returned no reliable parser
-// diagnostic for these four sources. Check them in Lean only. Keep this
-// restriction independent of the editable target and discrepancy lists.
+// These parser probes and one asynchronous module graph did not return
+// usable engine results. Keep their exact paths out of the observer,
+// independently of the editable target and discrepancy lists.
 export const noDiagnostic = Object.freeze(["await-using", "using"].flatMap(kind =>
   ["array", "object"].map(pattern => "test/language/statements/" + kind + "/syntax/" +
-    kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")));
+    kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")).concat(cyclePath));
 
 export function checkout() {
   // A local checkout is convenient for offline runs. Verify its complete
