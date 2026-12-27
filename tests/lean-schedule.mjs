@@ -94,3 +94,36 @@ export async function schedule(items, width, execute, { dependencies, commit } =
   assert.equal(completed, items.length, "incomplete Lean schedule");
   return results;
 }
+
+// Only independent audits and replay batches may use this wrapper.
+// A broken import still stops the dependency scheduler. In a preview,
+// collect every independent failure before rejecting the entire worker.
+export function independentChecks(collect = false, report = message => console.error(message)) {
+  const failures = [];
+  const requireSuccess = () => {
+    if (failures.length) {
+      throw new AggregateError(failures, "Failed independent Lean checks (" + failures.length + ")");
+    }
+  };
+  async function run(items, width, execute, { commit, dependencies } = {}) {
+    assert.equal(dependencies, undefined, "independent checks cannot depend on other results");
+    if (!collect) return schedule(items, width, execute, { commit });
+    const outputs = await schedule(items, width, async (item, index) => {
+      try { return { result: await execute(item, index) }; }
+      catch (error) { return { error }; }
+    }, {
+      commit(item, entry, index) {
+        try {
+          if (Object.hasOwn(entry, "error")) throw entry.error;
+          commit?.(item, entry.result, index);
+        } catch (error) {
+          failures.push(error);
+          const label = typeof item === "string" ? item : "batch-" + item.offset;
+          report("Failed " + label + " — " + String(error?.message ?? error).slice(0, 1500));
+        }
+      },
+    });
+    return outputs.map(entry => entry.result);
+  }
+  return { run, requireSuccess, failed: () => failures.length > 0 };
+}

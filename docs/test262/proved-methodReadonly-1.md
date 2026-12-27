@@ -1,0 +1,27 @@
+# methodReadonly · 1–21 of 21
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/Function/prototype/call/S15.3.4.4_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prototype/call/S15.3.4.4_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Function/prototype/toString/S15.3.4.2_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prototype/toString/S15.3.4.2_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/prototype/valueOf/S15.2.4.4_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/prototype/valueOf/S15.2.4.4_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/exec/S15.10.6.2_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/exec/S15.10.6.2_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/test/S15.10.6.3_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/test/S15.10.6.3_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/toString/S15.10.6.4_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/toString/S15.10.6.4_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/charAt/S15.5.4.4_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/charAt/S15.5.4.4_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/charCodeAt/S15.5.4.5_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/charCodeAt/S15.5.4.5_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/concat/S15.5.4.6_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/concat/S15.5.4.6_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/indexOf/S15.5.4.7_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/indexOf/S15.5.4.7_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/lastIndexOf/S15.5.4.8_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/localeCompare/S15.5.4.9_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/localeCompare/S15.5.4.9_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/search/S15.5.4.12_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/search/S15.5.4.12_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/slice/S15.5.4.13_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/slice/S15.5.4.13_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/split/checking-if-varying-the-string-prototype-split-length-property-fails.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/checking-if-varying-the-string-prototype-split-length-property-fails.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/substring/S15.5.4.15_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/substring/S15.5.4.15_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toLocaleLowerCase/S15.5.4.17_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toLocaleUpperCase/S15.5.4.19_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/toLowerCase/S15.5.4.16_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A10.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/String/prototype/toUpperCase/S15.5.4.18_A10.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A10.js) | Normal completion | sloppy, strict |

@@ -1,0 +1,22 @@
+import Test262ModuleBindingsProbe
+#print axioms JsProof.Test262.ModuleBindings.Read.full_source
+#print axioms JsProof.Test262.ModuleBindings.unresolvable
+#print axioms JsProof.Test262.ModuleBindings.absent
+#print axioms JsProof.Test262.ModuleBindings.lexical_dead_zone
+#print axioms JsProof.Test262.ModuleBindings.imported_immutable
+#print axioms JsProof.Test262.ModuleBindings.other_module
+#print axioms JsProof.Test262.ModuleBindings.own_contents
+#print axioms JsProof.Test262.ModuleBindings.by_reference
+#print axioms JsProof.Test262.ModuleBindings.captured
+#print axioms JsProof.Test262.ModuleBindings.observed
+#print axioms JsProof.Test262.ModuleBindings.field_creation
+#print axioms JsProof.Test262.ModuleBindings.created
+#print axioms JsProof.Test262.ModuleBindings.installed
+#print axioms JsProof.Test262.ModuleBindings.attached
+#print axioms JsProof.Test262.ModuleBindings.repeated
+#print axioms JsProof.Test262.ModuleBindings.hoisted
+#print axioms JsProof.Test262.ModuleBindings.membership
+#print axioms JsProof.Test262.ModuleBindings.unique
+#print axioms JsProof.Test262.ModuleBindings.sound
+#print axioms JsProof.Test262.ModuleBindings.raw_sound
+#print axioms JsProof.Test262.ModuleBindings.agrees

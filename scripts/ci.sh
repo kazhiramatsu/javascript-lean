@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# The local and hosted gates must run in the same order.
+# Local and hosted checks share all assertions. Only the hosted job opts into parallel groups.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export LEAN_NUM_THREADS=1 RUST_TEST_THREADS=1 CARGO_BUILD_JOBS=1
 artifacts=${1:-artifacts}
 mkdir -p "$artifacts"
 cmp lean-toolchain seed/lean-toolchain
+node test262/property-cross-check.mjs
 
 node --test --test-concurrency=1 seed/measure.test.mjs
 node seed/check.mjs > "$artifacts/m0.json"
@@ -20,19 +21,20 @@ jq -e '
 
 cargo fmt --check
 cargo clippy --locked --jobs 1 --all-targets -- -D warnings
-cargo test --locked --jobs 1 -- --test-threads=1
 
 # Run each example with the actual Node ESM loader. Lean uses an
 # explicit source graph and has no dependency on the Node loader.
 node --input-type=module <<'JS'
 import { strictEqual, notStrictEqual, throws } from "node:assert/strict";
 let seen = 0;
-globalThis.assert = {
+globalThis.assert = Object.assign(function (result) { strictEqual(result, true); seen++; }, {
   sameValue(a, b) { strictEqual(a, b); seen++; },
   notSameValue(a, b) { notStrictEqual(a, b); seen++; },
   throws(error, body) { throws(body, error); seen++; },
-};
-for (const [name, expected] of [["live/entry.js", 8], ["namespace/entry.mjs", 12], ["meta/entry.mjs", 10]]) {
+});
+for (const [name, expected] of [
+  ["live/entry.js", 8], ["namespace/entry.mjs", 12], ["meta/entry.mjs", 10], ["json/entry.js", 12]
+]) {
   seen = 0;
   await import("./examples/esm/" + name);
   strictEqual(seen, expected);
@@ -56,132 +58,169 @@ check_module_graph() {
       and all(.modelAudit[]; . == [] or . == ["propext"]))
   ' "$artifacts/$label.json" "$artifacts/$label-replay.json"
 }
-check_module_graph modules synchronous-modules-v1 8 '["./store.js","./public.mjs","./entry.js"]' \
-  ModuleLive examples/esm/live/{entry.js,store.js,public.mjs}
-check_module_graph namespace namespace-modules-v1 12 '["./store.js","./entry.mjs"]' \
-  ModuleNamespace examples/esm/namespace/{entry.mjs,store.js}
-check_module_graph meta import-meta-modules-v1 10 '["./owner.js","./entry.mjs"]' \
-  ModuleMeta examples/esm/meta/{entry.mjs,owner.js}
 
-./js-proof suite --manifest examples/cases.json --json > "$artifacts/m1.json"
-jq -e '
-  .schema == "js-lean.suite-report/1" and .suite == "pure-bigint-v1.1" and .ok
-  and .decidedRate == 1 and (.cases | length) == 1
-  and .kpi == {"declared":3,"proved":2,"refuted":1,"unknown":0,"missing":0,"duplicates":0,
-    "unexpected":0,"expectedPositive":2,"positiveMatches":2,"expectedRefutation":1,
-    "refutationMatches":1,"falseAccepts":0,"replayed":3,"filesProved":0,"filesUnclassified":0}
-  and .cases[0].id == "bigint.short-circuit" and .cases[0].ok and .cases[0].replayed
-  and (.cases[0].report |
-    .status == "refuted" and .ok == false and .run.threads == 1 and .errors == []
-    and .observations == [] and .proofAudit.kernel and .proofAudit.axioms == ["propext"]
-    and .proofAudit.goal == "Checked.module_claims"
-    and .proofAudit.fileTheorem == "Checked.file_result"
-    and (.proofAudit.theorems | unique | length) == 26
-    and [.claims[] | [.functionId,.exported,.verdict]] == [
-      ["guarded.mjs:quotient@0",false,"proved"],
-      ["guarded.mjs:guarded@44",true,"proved"],
-      ["guarded.mjs:eager@103",true,"refuted"]]
-    and all(.claims[]; .evidence == "lean-full-source" and all(.checks[]; . == true))
-    and .claims[2].witness == {"args":["0n"],"completion":{"throw":"RangeError"}})
-' "$artifacts/m1.json"
+check_driver() {
+  cargo test --locked --jobs 1 -- --test-threads=1
+}
 
-./js-proof diff --suite bigint --seed 17 > "$artifacts/observations.json"
-jq -e '
-  .schema == "js-lean.differential/1" and .ok and .differences == []
-  and .run.node == "v25.2.1" and .run.seed == 17 and .run.threads == 1
-  and .summary == {"planned":177,"matches":177,"known":0,"new":0,"unsupported":0,"failed":0}
-  and (.rules.exercised | unique | length) == 27
-  and ([.observations[].id] | unique | length) == 177
-  and all(.observations[]; .match and .node == .lean)
-  and [.observations[] | select(.name=="guarded" and .args==["0n"]) | .lean]
-      == [{"completion":{"return":"0n"},"calls":[]}]
-  and [.observations[] | select(.name=="guarded" and .args==["-5n"]) | .lean]
-      == [{"completion":{"return":"-8n"},"calls":[{"name":"quotient","args":["-5n"]}]}]
-  and [.observations[] | select(.name=="choose" and .args==["-5n"]) | .lean.calls]
-      == [[{"name":"id","args":["-5n"]},{"name":"pick","args":["-5n","5n"]}]]
-  and [.observations[] | select(.name=="arithmetic" and .args==["1n"]) | .lean.calls]
-      == [[{"name":"pick","args":["1n","-7n"]}]]
-  and [.observations[] | select(.name=="firstThrows" and .args==["0n"]) | .lean]
-      == [{"completion":{"throw":"RangeError"},"calls":[]}]
-  and [.observations[] | select(.name=="lastThrows" and .args==["0n"]) | .lean]
-      == [{"completion":{"throw":"RangeError"},"calls":[{"name":"id","args":["0n"]}]}]
-' "$artifacts/observations.json"
+check_bindings() {
+  check_module_graph modules synchronous-modules-v1 8 '["./store.js","./public.mjs","./entry.js"]' \
+    ModuleLive examples/esm/live/{entry.js,store.js,public.mjs}
+  check_module_graph namespace namespace-modules-v1 12 '["./store.js","./entry.mjs"]' \
+    ModuleNamespace examples/esm/namespace/{entry.mjs,store.js}
 
-node tests/coverage.mjs "$artifacts/observations.json"
+  ./js-proof suite --manifest examples/cases.json --json > "$artifacts/m1.json"
+  jq -e '
+    .schema == "js-lean.suite-report/1" and .suite == "pure-bigint-v1.1" and .ok
+    and .decidedRate == 1 and (.cases | length) == 1
+    and .kpi == {"declared":3,"proved":2,"refuted":1,"unknown":0,"missing":0,"duplicates":0,
+      "unexpected":0,"expectedPositive":2,"positiveMatches":2,"expectedRefutation":1,
+      "refutationMatches":1,"falseAccepts":0,"replayed":3,"filesProved":0,"filesUnclassified":0}
+    and .cases[0].id == "bigint.short-circuit" and .cases[0].ok and .cases[0].replayed
+    and (.cases[0].report |
+      .status == "refuted" and .ok == false and .run.threads == 1 and .errors == []
+      and .observations == [] and .proofAudit.kernel and .proofAudit.axioms == ["propext"]
+      and .proofAudit.goal == "Checked.module_claims"
+      and .proofAudit.fileTheorem == "Checked.file_result"
+      and (.proofAudit.theorems | unique | length) == 26
+      and [.claims[] | [.functionId,.exported,.verdict]] == [
+        ["guarded.mjs:quotient@0",false,"proved"],
+        ["guarded.mjs:guarded@44",true,"proved"],
+        ["guarded.mjs:eager@103",true,"refuted"]]
+      and all(.claims[]; .evidence == "lean-full-source" and all(.checks[]; . == true))
+      and .claims[2].witness == {"args":["0n"],"completion":{"throw":"RangeError"}})
+  ' "$artifacts/m1.json"
 
-# Check both accepted and refuted files against independent expectations.
-./js-proof values suite --manifest examples/value-cases.json > "$artifacts/m2.json"
-jq -e '
-  .schema == "js-lean.suite-report/1" and .suite == "pure-values-v2.1" and .ok
-  and .decidedRate == 1 and (.cases | length) == 2
-  and .kpi == {"declared":13,"proved":11,"refuted":2,"unknown":0,"missing":0,"duplicates":0,
-    "unexpected":0,"expectedPositive":11,"positiveMatches":11,"expectedRefutation":2,
-    "refutationMatches":2,"falseAccepts":0,"replayed":13,"filesProved":1,"filesUnclassified":0}
-  and all(.cases[]; .ok and .replayed and (.report |
-    .profile == "pure-values-v2" and .run.threads == 1 and .errors == [] and .observations == []
-    and .proofAudit.kernel and .proofAudit.axioms == ["propext"]
-    and .proofAudit.goal == "CheckedValues.module_claims"
-    and .proofAudit.fileTheorem == "CheckedValues.file_result"
-    and (.proofAudit.theorems | unique | length) == 51
-    and (.proofAudit.theorems | index("CheckedValues.minimum")) != null
-    and .resources.minimumSteps == 4
-    and all(.claims[]; .evidence == "lean-full-source" and all(.checks[]; . == true))))
-  and [.cases[].report.status] == ["proved","refuted"]
-  and [.cases[0].report.claims[].stepBound] == [1,1,1,1,4,3]
-  and [.cases[1].report.claims[].stepBound] == [4,4,4,4,4,4,4]
-  and .cases[1].report.claims[1].witness.args == [{"utf16":[]}]
-  and .cases[1].report.claims[3].witness == {"args":[{"bits":"8000000000000000"}],
-    "completion":{"return":{"bits":"0000000000000000"}},"expected":{"return":{"bits":"8000000000000000"}}}
-' "$artifacts/m2.json"
+  ./js-proof diff --suite bigint --seed 17 > "$artifacts/observations.json"
+  jq -e '
+    .schema == "js-lean.differential/1" and .ok and .differences == []
+    and .run.node == "v25.2.1" and .run.seed == 17 and .run.threads == 1
+    and .summary == {"planned":177,"matches":177,"known":0,"new":0,"unsupported":0,"failed":0}
+    and (.rules.exercised | unique | length) == 27
+    and ([.observations[].id] | unique | length) == 177
+    and all(.observations[]; .match and .node == .lean)
+    and [.observations[] | select(.name=="guarded" and .args==["0n"]) | .lean]
+        == [{"completion":{"return":"0n"},"calls":[]}]
+    and [.observations[] | select(.name=="guarded" and .args==["-5n"]) | .lean]
+        == [{"completion":{"return":"-8n"},"calls":[{"name":"quotient","args":["-5n"]}]}]
+    and [.observations[] | select(.name=="choose" and .args==["-5n"]) | .lean.calls]
+        == [[{"name":"id","args":["-5n"]},{"name":"pick","args":["-5n","5n"]}]]
+    and [.observations[] | select(.name=="arithmetic" and .args==["1n"]) | .lean.calls]
+        == [[{"name":"pick","args":["1n","-7n"]}]]
+    and [.observations[] | select(.name=="firstThrows" and .args==["0n"]) | .lean]
+        == [{"completion":{"throw":"RangeError"},"calls":[]}]
+    and [.observations[] | select(.name=="lastThrows" and .args==["0n"]) | .lean]
+        == [{"completion":{"throw":"RangeError"},"calls":[{"name":"id","args":["0n"]}]}]
+  ' "$artifacts/observations.json"
 
-# The comparison runner executes only fixed fixtures and closed generated modules.
-node tests/values.mjs > "$artifacts/values.json"
-jq -e '
-  .schema == "js-lean.value-model/1" and .ok and .threads == 1
-  and .lean == "4.37.1" and .node == "v25.2.1"
-  and (.audit | length) == 504 and all(.audit[]; . == [] or . == ["propext"])
-  and .syntax == 216
-  and .numbers == {"bits":20480,"pair":31296,"integer":444,"matches":52220}
-  and .order == {"bits":25058,"int":961,"nat":256,"matches":26275}
-  and .text == {"sequences":820,"literals":31,"syntaxErrors":25,"malformedUtf8":15,"matches":891}
-  and .controls.inputs == 27 and .controls.functions == 25
-  and .controls.matches == 675 and .controls.inherited == 123 and .controls.thrown == 12
-  and .source == {"modules":774,"inputs":19,"matches":14706,"inherited":2535,"thrown":239}
-  and .steps.functions == 12 and .steps.inputs == 30 and .steps.comparedTraces == 360
-  and .steps.directCompletions == 285 and .steps.prototypeBoundaries == 75 and .steps.typeErrors == 4
-  and (.controls.rules | length) == 10 and all(.timingsMs[]; . >= 0)
-' "$artifacts/values.json"
+  node tests/coverage.mjs "$artifacts/observations.json"
+}
 
-# Additive BigInt recurrences. Rejecting an unsupported operation never
-# counts as a refutation of its postcondition.
-./js-proof descent suite --manifest examples/descent-cases.json > "$artifacts/descent.json"
-jq -e '
-  .schema == "js-lean.suite-report/1" and .suite == "bigint-descent-v1.1" and .ok
-  and .decidedRate == 1 and (.cases | length) == 4
-  and .kpi == {"declared":4,"proved":2,"refuted":2,"unknown":0,"missing":0,"duplicates":0,
-    "unexpected":0,"expectedPositive":2,"positiveMatches":2,"expectedRefutation":2,
-    "refutationMatches":2,"falseAccepts":0,"replayed":4,"filesProved":2,"filesUnclassified":0}
-  and all(.cases[]; .ok and .replayed and (.report |
-    .profile == "bigint-descent-v1" and .run.threads == 1 and .errors == [] and .observations == []
-    and .proofAudit.kernel and .proofAudit.axioms == ["propext"]
-    and .proofAudit.goal == "CheckedDescent.module_claims"
-    and .proofAudit.fileTheorem == "CheckedDescent.file_result"
-    and (.proofAudit.theorems | unique | length) == 36
-    and .claims[0].stepBound == {"constant":8,"perCall":18}
-    and all(.claims[]; .evidence == "lean-full-source" and all(.checks[]; . == true))))
-  and [.cases[].report.status] == ["proved","refuted","proved","refuted"]
-  and [.cases[].report.claims[0].witness | select(.)] == [
-    {"args":["8n"],"depth":2,"steps":44,"completion":{"return":"18n"},"lhs":"45n","rhs":"54n","minimal":true},
-    {"args":["2n"],"depth":2,"steps":44,"completion":{"return":"3n"},"lhs":"2n","rhs":"3n","minimal":true}]
-' "$artifacts/descent.json"
+check_metadata_and_json() {
+  check_module_graph meta import-meta-modules-v1 10 '["./owner.js","./entry.mjs"]' \
+    ModuleMeta examples/esm/meta/{entry.mjs,owner.js}
+  check_module_graph json-modules json-modules-v1 12 '["./catalog.json","./warm.js","./cache.mjs","./entry.js"]' \
+    ModuleJSONCli examples/esm/json/{entry.js,cache.mjs,catalog.json,warm.js}
+}
 
-node tests/descent.mjs > "$artifacts/descent-model.json"
-jq -e '
-  .schema == "js-lean.descent-model/1" and .ok and .threads == 1
-  and .lean == "4.37.1" and .node == "v25.2.1"
-  and (.audit | length) == 97 and all(.audit[]; . == [] or . == ["propext"])
-  and .source == {"unsupported":46,"invalid":23}
-  and .execution == {"modules":81,"values":2025,"insufficient":2025,"surplus":2025,"prefixes":135}
-  and .quadratic == {"proved":82,"refuted":161,"firstFailures":[102,29,30],
-                     "compared":6075,"unsupported":486}
-' "$artifacts/descent-model.json"
+check_values_and_descent() {
+  # Check both accepted and refuted files against independent expectations.
+  ./js-proof values suite --manifest examples/value-cases.json > "$artifacts/m2.json"
+  jq -e '
+    .schema == "js-lean.suite-report/1" and .suite == "pure-values-v2.1" and .ok
+    and .decidedRate == 1 and (.cases | length) == 2
+    and .kpi == {"declared":13,"proved":11,"refuted":2,"unknown":0,"missing":0,"duplicates":0,
+      "unexpected":0,"expectedPositive":11,"positiveMatches":11,"expectedRefutation":2,
+      "refutationMatches":2,"falseAccepts":0,"replayed":13,"filesProved":1,"filesUnclassified":0}
+    and all(.cases[]; .ok and .replayed and (.report |
+      .profile == "pure-values-v2" and .run.threads == 1 and .errors == [] and .observations == []
+      and .proofAudit.kernel and .proofAudit.axioms == ["propext"]
+      and .proofAudit.goal == "CheckedValues.module_claims"
+      and .proofAudit.fileTheorem == "CheckedValues.file_result"
+      and (.proofAudit.theorems | unique | length) == 51
+      and (.proofAudit.theorems | index("CheckedValues.minimum")) != null
+      and .resources.minimumSteps == 4
+      and all(.claims[]; .evidence == "lean-full-source" and all(.checks[]; . == true))))
+    and [.cases[].report.status] == ["proved","refuted"]
+    and [.cases[0].report.claims[].stepBound] == [1,1,1,1,4,3]
+    and [.cases[1].report.claims[].stepBound] == [4,4,4,4,4,4,4]
+    and .cases[1].report.claims[1].witness.args == [{"utf16":[]}]
+    and .cases[1].report.claims[3].witness == {"args":[{"bits":"8000000000000000"}],
+      "completion":{"return":{"bits":"0000000000000000"}},"expected":{"return":{"bits":"8000000000000000"}}}
+  ' "$artifacts/m2.json"
+
+  # The comparison runner executes only fixed fixtures and closed generated modules.
+  node tests/values.mjs > "$artifacts/values.json"
+  jq -e '
+    .schema == "js-lean.value-model/1" and .ok and .threads == 1
+    and .lean == "4.37.1" and .node == "v25.2.1"
+    and (.audit | length) == 504 and all(.audit[]; . == [] or . == ["propext"])
+    and .syntax == 216
+    and .numbers == {"bits":20480,"pair":31296,"integer":444,"matches":52220}
+    and .order == {"bits":25058,"int":961,"nat":256,"matches":26275}
+    and .text == {"sequences":820,"literals":31,"syntaxErrors":25,"malformedUtf8":15,"matches":891}
+    and .controls.inputs == 27 and .controls.functions == 25
+    and .controls.matches == 675 and .controls.inherited == 123 and .controls.thrown == 12
+    and .source == {"modules":774,"inputs":19,"matches":14706,"inherited":2535,"thrown":239}
+    and .steps.functions == 12 and .steps.inputs == 30 and .steps.comparedTraces == 360
+    and .steps.directCompletions == 285 and .steps.prototypeBoundaries == 75 and .steps.typeErrors == 4
+    and (.controls.rules | length) == 10 and all(.timingsMs[]; . >= 0)
+  ' "$artifacts/values.json"
+
+  # Additive BigInt recurrences. Rejecting an unsupported operation never
+  # counts as a refutation of its postcondition.
+  ./js-proof descent suite --manifest examples/descent-cases.json > "$artifacts/descent.json"
+  jq -e '
+    .schema == "js-lean.suite-report/1" and .suite == "bigint-descent-v1.1" and .ok
+    and .decidedRate == 1 and (.cases | length) == 4
+    and .kpi == {"declared":4,"proved":2,"refuted":2,"unknown":0,"missing":0,"duplicates":0,
+      "unexpected":0,"expectedPositive":2,"positiveMatches":2,"expectedRefutation":2,
+      "refutationMatches":2,"falseAccepts":0,"replayed":4,"filesProved":2,"filesUnclassified":0}
+    and all(.cases[]; .ok and .replayed and (.report |
+      .profile == "bigint-descent-v1" and .run.threads == 1 and .errors == [] and .observations == []
+      and .proofAudit.kernel and .proofAudit.axioms == ["propext"]
+      and .proofAudit.goal == "CheckedDescent.module_claims"
+      and .proofAudit.fileTheorem == "CheckedDescent.file_result"
+      and (.proofAudit.theorems | unique | length) == 36
+      and .claims[0].stepBound == {"constant":8,"perCall":18}
+      and all(.claims[]; .evidence == "lean-full-source" and all(.checks[]; . == true))))
+    and [.cases[].report.status] == ["proved","refuted","proved","refuted"]
+    and [.cases[].report.claims[0].witness | select(.)] == [
+      {"args":["8n"],"depth":2,"steps":44,"completion":{"return":"18n"},"lhs":"45n","rhs":"54n","minimal":true},
+      {"args":["2n"],"depth":2,"steps":44,"completion":{"return":"3n"},"lhs":"2n","rhs":"3n","minimal":true}]
+  ' "$artifacts/descent.json"
+
+  node tests/descent.mjs > "$artifacts/descent-model.json"
+  jq -e '
+    .schema == "js-lean.descent-model/1" and .ok and .threads == 1
+    and .lean == "4.37.1" and .node == "v25.2.1"
+    and (.audit | length) == 97 and all(.audit[]; . == [] or . == ["propext"])
+    and .source == {"unsupported":46,"invalid":23}
+    and .execution == {"modules":81,"values":2025,"insufficient":2025,"surplus":2025,"prefixes":135}
+    and .quadratic == {"proved":82,"refuted":161,"firstFailures":[102,29,30],
+                       "compared":6075,"unsupported":486}
+  ' "$artifacts/descent-model.json"
+}
+
+groups_to_run=(check_driver check_bindings check_metadata_and_json check_values_and_descent)
+if [[ ${JS_PROOF_PARALLEL:-0} == 1 ]]; then
+  # Finish the shared Cargo build before launching independent checks.
+  # Each group uses separate proof directories and output file names.
+  cargo build --locked --jobs 1
+  pids=()
+  for group in "${groups_to_run[@]}"; do
+    "$group" &
+    pids+=("$!")
+  done
+  status=0
+  for i in "${!pids[@]}"; do
+    if ! wait "${pids[i]}"; then
+      echo "Failed group ${groups_to_run[i]}" >&2
+      status=1
+    fi
+  done
+  exit "$status"
+fi
+for group in "${groups_to_run[@]}"; do
+  "$group"
+done

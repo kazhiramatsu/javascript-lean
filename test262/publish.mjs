@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
+import { uninitializedDelete, deleteMessage } from "./delete-reference.mjs";
+import { unaryPath } from "./import-unary.mjs";
+import { cyclePath } from "./import-cycle.mjs";
 import { concatLimit, project } from "./inventory.mjs";
+import { stringDiagnostic } from "./string-edition.mjs";
+import { changedProperty, propertyObservation } from "./property-proof.mjs";
+import { environmentChange } from "./assignment-env.mjs";
+import { keyProfile } from "./key-conversion.mjs";
+import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
 import { throwTypeDiagnostics } from "./throw-type.mjs";
 import { linkDiagnostics, superPath, superMessage } from "./modules.mjs";
@@ -210,12 +219,90 @@ export function differences(summary, rows) {
       "| [`arg-length-near-integer-limit.js`](" + link + concatLimit + ") | " + limit[0].modes.join(", ") +
       " | Normal completion after catching the getter exception | Test262Error from assert.throws |");
   }
+  const paramEval = normal.filter(r => evalPaths.has(r.path));
+  if (paramEval.length) {
+    const asyncCalls = new Set(evalDifferences("asyncEvalParams"));
+    lines.push("", "## Direct eval in a parameter initializer", "",
+      "A declaration in direct eval conflicts with the implicit arguments binding. " +
+      "The [parameter rules](../../test262/README.md#direct-eval-in-a-parameter-initializer) " +
+      "cover ordinary, generator and async calls. Every source uses sloppy mode.", "",
+      "| Upstream source | Expected and proved | Node.js |", "| --- | --- | --- |");
+    for (const r of paramEval) {
+      const result = asyncCalls.has(r.path)
+        ? "The client calls `$DONE` twice" : "The harness reports a missing SyntaxError";
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
+        ") | SyntaxError during initialization | " + result + " |");
+    }
+  }
+  const uninitialized = normal.filter(r => r.path === uninitializedDelete);
+  if (uninitialized.length) {
+    lines.push("", "## Computed super properties before initialization", "",
+      "GetThisBinding throws before the computed key can call the base constructor. " +
+      "Both Script modes on the pinned engine instead reach the constructor's Test262Error. " +
+      "The harness reports `" + deleteMessage + "`.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of uninitialized) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
+        ") | " + r.modes.join(", ") + " | ReferenceError | Test262Error |");
+    }
+  }
+  const environments = normal.filter(r => environmentChange(r.path));
+  if (environments.length) {
+    lines.push("", "## Assignment references across changes to scope", "",
+      "A getter or right operand changes the scope after the reference has captured its environment. " +
+      "The table gives the values at the first failing guard for each Script.", "",
+      "| Upstream source | Read | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of environments) {
+      const { access,expected,actual } = environmentChange(r.path);
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | `" + access +
+        "` | `" + expected + "` | `" + actual + "` |");
+    }
+  }
+  const keys = normal.filter(r => keyProfile(r.path));
+  if (keys.length) {
+    lines.push("", "## Computed property keys", "",
+      "Lean retains the key produced by GetValue. The engine asks the key object for its string twice. " +
+        "The assignment cases store the expected value but report two conversions. " +
+        "The update cases throw inside the second conversion before any write.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of keys) {
+      const name = r.path.split("/").slice(-2).join("/");
+      const reason = keyProfile(r.path) === "updateAccess" ? "Second call throws" : "Counter is 2";
+      lines.push("| [`" + name + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | One conversion | " + reason + " |");
+    }
+  }
+  const properties = normal.filter(r => changedProperty(r.path));
+  if (properties.length) {
+    lines.push("", "## Unicode property escapes", "",
+      "The model uses Unicode 17.0. The pinned engine uses Unicode 16.0. " +
+        "New scripts fail during parsing. Changed sets fail on the first affected symbol in harness order.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of properties) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | Normal completion | " + propertyObservation(r.path) + " |");
+    }
+  }
+  const unicode = normal.filter(r => unicodeGap.includes(r.path));
+  if (unicode.length) {
+    lines.push("", "## Unicode versions", "",
+      "Lean checks identifiers against Unicode 17.0. The pinned engine uses Unicode 16.0. " +
+        "Each source contains at least one new ID_Start or ID_Continue code point. " +
+        "Node.js rejects both Script modes before execution.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of unicode) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | Normal completion | SyntaxError during parsing |");
+    }
+  }
   lines.push("", "## Class fields", "",
     "Test262 expects an escaped field name followed by another class element. " +
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === concatLimit || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+    if (r.path === uninitializedDelete || evalPaths.has(r.path) ||
+        r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
+        unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -250,12 +337,14 @@ export function differences(summary, rows) {
   assert.equal(unavailable.length, summary.unobserved.files);
   assert.equal(unavailable.reduce((n,r) => n + r.modes.length, 0), summary.unobserved.variants);
   lines.push("", "## No engine result", "",
-    "The isolated parser checks for these resource declarations returned no usable diagnostic. " +
+    "The engine returned no usable result for four syntax checks and one asynchronous module cycle. " +
       "CI checks the Lean proof only. These entries do not count as engine disagreements.", "",
     "| Upstream source | Expected and proved | Modes |", "| --- | --- | --- |");
   for (const r of unavailable) {
-    assert.equal(r.phase, "parse");
-    lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | SyntaxError | " +
+    const cycle = r.path === cyclePath;
+    assert.equal(r.phase, cycle ? "positive" : "parse");
+    const expected = cycle ? "Both imports reject with the same Error" : "SyntaxError";
+    lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " + expected + " | " +
       r.modes.join(", ") + " |");
   }
   if (summary.findings?.files) {
@@ -267,13 +356,17 @@ export function differences(summary, rows) {
       "These proofs explain an observation outside the set of conformance claims. " +
       "They contribute to neither proof coverage nor the count of engine disagreements. " +
       "See [the assumptions and comparison procedure](../../test262/README.md#separate-diagnostics).", "",
-      "| Upstream source | Reason | Observed in both Script modes |", "| --- | --- | --- |");
+      "| Upstream source | Reason | Observed in the declared modes |", "| --- | --- | --- |");
     for (const r of findings) {
-      const finding = r.reason === "Unhandled rejection" ? "One unhandled rejection remains"
+      const finding = r.path.endsWith("-nested-imports.js") ? "Two unhandled import rejections after Promise conversion"
+        : r.path.endsWith("-empty-str-is-valid-assign-expr.js") ? "One unhandled import rejection for an empty specifier"
+        : r.path === unaryPath ? "Eight unhandled import rejections from unary expressions"
+        : r.reason === "Unhandled rejection" ? "One unhandled rejection remains"
+        : r.path.endsWith("/rejection-order.js") ? "Parent before leaf in the Module goal (ES2025)"
         : r.path.endsWith("/detached-buffer.js") ? "TypeError after detachment, buffer identity preserved"
         : r.path.includes("/DataView/") ? "TypeError on an attached, out-of-bounds view"
-        : "A new promise wraps the callback result";
-      lines.push("| [`" + r.path.slice("test/built-ins/".length) + "`](" + link + r.path + ") | " +
+        : stringDiagnostic(r.path) ?? "A new promise wraps the callback result";
+      lines.push("| [`" + r.path.replace(/^test\/(?:built-ins\/)?/, "") + "`](" + link + r.path + ") | " +
         r.reason + " | " + finding + " |");
     }
   }

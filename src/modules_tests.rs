@@ -92,6 +92,12 @@ fn untrusted_bundles_are_data_only() -> Result<()> {
         Bundle::read(dir, Some(&examples())).unwrap_err().code,
         "input-mismatch"
     );
+    // The earlier model used a const binding for the internal default
+    // expression slot. An otherwise well-formed old ID must fail closed.
+    let old = "e8122992b6c11d83b76775007a724fcad673aa53fa75ce07581aaf1046df4343";
+    bundle.model_sha256 = old.into();
+    fs::write(&path, bundle.encoded()?)?;
+    assert_eq!(Bundle::read(dir, None).unwrap_err().code, "invalid-bundle");
     bundle.model_sha256 = "wrong model".into();
     fs::write(&path, bundle.encoded()?)?;
     assert_eq!(Bundle::read(dir, None).unwrap_err().code, "invalid-bundle");
@@ -144,6 +150,105 @@ fn metadata_prefilter_tracks_word_boundaries() {
     }
 }
 
+fn json_examples() -> Vec<String> {
+    ["entry.js", "warm.js", "catalog.json", "cache.mjs"]
+        .map(|f| format!("examples/esm/json/{f}"))
+        .to_vec()
+}
+
+#[test]
+fn json_is_a_dependency_only() -> Result<()> {
+    assert!(basename("catalog.json").is_ok());
+    assert!(!inputs::valid_module("catalog.json"));
+    for name in [".json", "0.json", "bad.JSON", "a/b.json", "a\n.json"] {
+        assert!(basename(name).is_err(), "{name:?}");
+    }
+    let mut paths = json_examples();
+    let first = load(&paths)?;
+    paths[1..].reverse();
+    assert_eq!(first, load(&paths)?);
+    paths.swap(0, 2);
+    assert_eq!(load(&paths).unwrap_err().code, "invalid-graph");
+    Ok(())
+}
+
+#[test]
+fn kernel_checks_shared_json_identity_and_effect_order() -> Result<()> {
+    let mut build = build(Duration::from_secs(90))?;
+    let mut paths = json_examples();
+    let temp = tempfile::tempdir()?;
+    let dir = temp.path().join("json");
+    let mut bundle = propose(&mut build, load(&paths)?)?;
+    assert_eq!(bundle.profile, Profile::Json);
+    assert_eq!(bundle.evidence.assertions, 12);
+    assert_eq!(
+        bundle.evidence.evaluation_order,
+        ["./catalog.json", "./warm.js", "./cache.mjs", "./entry.js"]
+    );
+    let original = verified(&build, &bundle, "verify", Some(&dir))?;
+    assert!(
+        build
+            .gates
+            .contains_key("JsProof.Test262.ModuleJSONCli.Claim.executed")
+    );
+    assert!(!build.gates.contains_key("JsProof.Test262.ModuleMeta.claim"));
+    paths[1..].reverse();
+    let saved = Bundle::read(&dir, Some(&paths))?;
+    let replay = verified(&build, &saved, "replay", None)?;
+    assert_eq!(
+        original.json["certificateSha256"],
+        replay.json["certificateSha256"]
+    );
+    assert_eq!(
+        replay.json["proofAudit"],
+        json!({"ClosedGraph.checked":["propext"]})
+    );
+
+    // Both schedules end at the entry and mention each input exactly
+    // once. Only the first occurrence of each request sets its order.
+    bundle.evidence.evaluation_order.swap(1, 2);
+    bundle.evidence.positions(&bundle.files)?;
+    assert!(prove(&build, &bundle).is_err());
+    bundle.evidence.evaluation_order.swap(1, 2);
+    bundle.evidence.assertions -= 1;
+    assert!(prove(&build, &bundle).is_err());
+    bundle.evidence.assertions += 1;
+    for (name, from, to) in [
+        ("./catalog.json", "-0", "0"),
+        ("./catalog.json", "10.5", "10.5,"),
+        ("./entry.js", "view.default, catalog", "view, catalog"),
+        ("./entry.js", " with { type: \"json\" }", ""),
+        ("./entry.js", "type: \"json\"", "type: \"text\""),
+    ] {
+        let mut changed = load(&paths)?;
+        let file = changed.iter_mut().find(|f| f.name == name).unwrap();
+        assert!(file.source.contains(from));
+        file.source = file.source.replace(from, to);
+        file.sha256 = sha256(&file.source);
+        validate(&changed)?;
+        assert_eq!(propose(&mut build, changed).unwrap_err().code, "not-proved");
+    }
+
+    let data = bundle
+        .files
+        .iter_mut()
+        .find(|f| f.name == "./catalog.json")
+        .unwrap();
+    data.source = data.source.replace("10.5", "11.5");
+    data.sha256 = sha256(&data.source);
+    fs::write(dir.join("graph.json"), bundle.encoded()?)?;
+    assert_eq!(
+        Bundle::read(&dir, Some(&paths)).unwrap_err().code,
+        "input-mismatch"
+    );
+    assert!(prove(&build, &Bundle::read(&dir, None)?).is_err());
+    bundle.profile = Profile::Live;
+    bundle.model_sha256 = Profile::Live.model_id();
+    fs::write(dir.join("graph.json"), bundle.encoded()?)?;
+    assert_eq!(Bundle::read(&dir, None).unwrap_err().code, "invalid-bundle");
+    Ok(())
+}
+
 #[test]
 fn kernel_checks_inputs_results_and_order() -> Result<()> {
     let mut build = build(Duration::from_secs(90))?;
@@ -158,7 +263,7 @@ fn kernel_checks_inputs_results_and_order() -> Result<()> {
     assert_eq!(bundle.profile, Profile::Live);
     assert_eq!(
         bundle.model_sha256,
-        "e8122992b6c11d83b76775007a724fcad673aa53fa75ce07581aaf1046df4343"
+        "5ec4790975c22e6f5ee933fd29a0fa07ce5cfbe2a38c9f126c19b6cc90d573a8"
     );
     assert!(
         !build

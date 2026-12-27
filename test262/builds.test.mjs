@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { distribute } from "./builds.mjs";
+import { auditCost, batchCost, distribute } from "./builds.mjs";
 import { assignment, collect, plan, theoremNames, validate } from "./parts.mjs";
 import { numberShare } from "./number-strings.mjs";
 
@@ -51,6 +51,35 @@ function sample() {
   });
   return { draft, work, parts };
 }
+
+test("placement charges for proof work independently of the lane and diagnostic outcome", () => {
+  const tasks = plan(sources,[],1).batches;
+  const sample = tasks[0];
+  const cost = (profile,lane = "review") => batchCost({...sample,profile,lane});
+  assert.ok(cost("binding") > cost("bindings"));
+  assert.equal(cost("asyncElements"),cost("asyncElements","differences"));
+  assert.ok(cost("newFamily") > 0);
+  assert.ok(batchCost({...sample,cases:sample.cases.slice(1)}) < batchCost(sample));
+});
+
+test("proof bodies guide placement independently of long import or axiom lists", () => {
+  const pre = "import Shared\n#print axioms JsProof.Example\n".repeat(100);
+  const plain = "theorem example : check = true := by kernel_rfl\n".repeat(40);
+  const raw = 'theorem example : check r#"x"# = true := by kernel_rfl\n'.repeat(40);
+  assert.equal(auditCost("Tiny", pre), 1);
+  assert.equal(auditCost("Tests", pre + plain), auditCost("Tests", plain));
+  assert.ok(auditCost("Tests", raw) > auditCost("Tests", plain));
+  assert.ok(auditCost("Test262AsyncForWriteTests", plain) > auditCost("Tests", plain));
+});
+
+test("model and audit commands cannot share a timing key", () => {
+  const collision = { ...env, groups: [{ ...env.groups[0], name: "Left" }, env.groups[1]] };
+  for (const workers of [1, 2, 5]) {
+    const draft = plan(sources, [], workers);
+    assert.throws(() => distribute(draft, collision, unit, () => assert.fail("read before validation")),
+      /duplicate Lean command Left/);
+  }
+});
 
 test("build placement retains original offsets, imports, and two independent copies", () => {
   const { draft, work, parts } = sample();

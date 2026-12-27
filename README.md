@@ -98,7 +98,7 @@ For namespace objects, use the same commands with the [namespace example](exampl
   examples/esm/namespace/entry.mjs examples/esm/namespace/store.js
 ```
 
-The [store](examples/esm/namespace/store.js) exports a binding named `__proto__` whose value is `7`. Its namespace still has a null prototype. A saved property descriptor retains its value while the live binding changes. The example checks that assignment and repeated freeze attempts throw. The [namespace claim](lean/Test262ModuleNamespaceReport.lean) counts twelve completed checks, including two checks in the first loop and three in the second. Changing the loop bound changes the count and invalidates that certificate. The verifier loads this extension only when the first profile cannot propose an execution. Each bundle identifies the model used for replay.
+The [store](examples/esm/namespace/store.js) exports a binding named `__proto__` whose value is `7`. Its namespace still has a null prototype. A saved property descriptor retains its value while the live binding changes. The example checks that assignment and repeated freeze attempts throw. The [namespace claim](lean/Test262ModuleNamespaceReport.lean) counts twelve completed checks, including two checks in the first loop and three in the second. Changing the loop bound changes the count and invalidates that certificate. The verifier loads this extension only when the first profile cannot propose an execution. Each bundle identifies the model used for replay. The model for default export expressions now uses a mutable internal binding that source assignments cannot name. This change affects the model identifier for all module profiles. To replay a bundle made with an older model, use its original revision or run `modules verify` again on the original inputs to create a new bundle.
 
 The [metadata example](examples/esm/meta/entry.mjs) checks which module owns an `import.meta` object, how property writes behave, and which strings fail to parse inside `eval`.
 
@@ -112,7 +112,19 @@ work=$(mktemp -d)
 
 The [metadata claim](lean/Test262ModuleMetaReport.lean) counts ten completed assertions across the two modules. It requires at least one executed assertion, even when the source contains conditional checks. The model uses the default host hooks. Each module has its own initially empty object with a null prototype. Properties added by specific hosts, such as Node's `url`, are outside that model. The example avoids those properties. A direct call to `eval` in a module still parses a Script.
 
-List the entry first, followed by every dependency in any order. This explicit host accepts regular files in one directory with simple ASCII names starting with a letter, `_` or `$` and ending in `.js` or `.mjs`. The limit is 64 KiB per file and 1 MiB for the encoded bundle. All files use the Module goal and the modeled Test262 `assert` binding. The [supported grammar](test262/README.md#module-graphs) includes synchronous cycles, live imports, selected declarations and simple nullary calls. The profile performs no package lookup or JavaScript execution. Unsupported syntax, missing or extra dependencies and failed assertions leave the claim unproved and exit with code 2.
+The [JSON example](examples/esm/json/entry.js) imports a [catalog](examples/esm/json/catalog.json) directly and through two other modules. The [first module](examples/esm/json/warm.js) is requested twice. Evaluation visits it once, before [the second module](examples/esm/json/cache.mjs). All three readers share one object. A price update through the default import is visible through both the namespace and the saved reference. The catalog's own `"__proto__"` field contains `42` and its prototype remains `Object.prototype`.
+
+```sh
+work=$(mktemp -d)
+./js-proof modules verify examples/esm/json/entry.js examples/esm/json/cache.mjs \
+  examples/esm/json/catalog.json examples/esm/json/warm.js --bundle "$work/json"
+./js-proof modules replay "$work/json" --source examples/esm/json/entry.js \
+  examples/esm/json/warm.js examples/esm/json/catalog.json examples/esm/json/cache.mjs
+```
+
+The [JSON claim](lean/Test262ModuleJSONCliReport.lean) proves the order `catalog.json → warm.js → cache.mjs → entry.js` and twelve completed assertions. Each JSON import needs `with { type: "json" }`. The supported synchronous graph has a JavaScript entry and may include JavaScript dependencies that import JSON and save a reference on a fresh global property. The checker accepts direct, aliased default and namespace imports, data reads, selected writes, and checks of object identity, own-name counts, arrays and prototypes. It requires at least one observation and excludes custom loaders, dynamic imports and awaits.
+
+List the entry first, followed by every dependency in any order. This explicit host accepts regular files in one directory with simple ASCII names starting with a letter, `_` or `$` and ending in `.js` or `.mjs` for source text, or `.json` for data dependencies. The limit is 64 KiB per file and 1 MiB for the encoded bundle. JavaScript files use the Module goal and the modeled Test262 `assert` binding. JSON files use the [JSON grammar](lean/Test262ModuleJSONLex.lean). The [supported grammar](test262/README.md#module-graphs) includes synchronous cycles, live imports, selected declarations and simple nullary calls. The profile performs no package lookup or JavaScript execution. Unsupported syntax, missing or extra dependencies and failed assertions leave the claim unproved and exit with code 2.
 
 ## Verify a file and replay the proof
 

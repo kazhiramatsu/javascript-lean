@@ -1,0 +1,15 @@
+namespace Case0
+
+def graph : List Modules.File := [GRAPH]
+def count : Nat := OBSERVATIONS
+def tokens : ModuleImportSpace.Tokens := importSpaceTokens% "Case0.raw" "script"
+
+theorem scanned : ModuleImportSpace.scanned (.script false) graph = some tokens := by kernel_rfl
+theorem evaluated : ModuleImportSpace.fromCount (.script false) graph tokens count = true := by kernel_rfl
+
+theorem proved : ModuleImportSpace.Observes (.script false) graph count :=
+  ModuleImportSpace.fromCount_sound scanned evaluated
+
+end Case0
+#print axioms Case0.proved
+#eval echoGraph Case0.graph

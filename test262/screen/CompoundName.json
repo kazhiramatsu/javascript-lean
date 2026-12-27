@@ -1,0 +1,8 @@
+{
+  "prefixes": [
+    "test/language/expressions/logical-assignment/",
+    "test/language/expressions/compound-assignment/"
+  ],
+  "flags": [],
+  "includes": []
+}

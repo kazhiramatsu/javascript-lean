@@ -1,0 +1,35 @@
+# primitiveDescriptor · 1–29 of 29
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/AggregateError/prototype/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/AggregateError/prototype/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Array/prototype/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/prototype/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/ArrayBuffer/prototype/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/ArrayBuffer/prototype/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/ArrayBuffer/prototype/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/ArrayBuffer/prototype/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Atomics/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/BigInt/prototype/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/prototype/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/BigInt/prototype/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/BigInt/prototype/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/constructor/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/constructor/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/FinalizationRegistry/prototype/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/FinalizationRegistry/prototype/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/FinalizationRegistry/prototype/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/FinalizationRegistry/prototype/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/JSON/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/JSON/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Map/prototype/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Map/prototype/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Map/prototype/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Math/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Number/prototype/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Number/prototype/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/Symbol.toStringTag/property-descriptor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/Symbol.toStringTag/property-descriptor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Set/prototype/constructor/set-prototype-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Set/prototype/constructor/set-prototype-constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/SharedArrayBuffer/prototype/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/SharedArrayBuffer/prototype/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/SharedArrayBuffer/prototype/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/SharedArrayBuffer/prototype/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Symbol/prototype/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Symbol/prototype/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Symbol/prototype/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Symbol/prototype/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/WeakMap/prototype/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/WeakMap/prototype/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/WeakMap/prototype/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/WeakMap/prototype/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/WeakRef/prototype/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/WeakRef/prototype/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/WeakRef/prototype/constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/WeakRef/prototype/constructor.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/WeakSet/prototype/Symbol.toStringTag.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/WeakSet/prototype/Symbol.toStringTag.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/WeakSet/prototype/constructor/weakset-prototype-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/WeakSet/prototype/constructor/weakset-prototype-constructor.js) | Normal completion | sloppy, strict |

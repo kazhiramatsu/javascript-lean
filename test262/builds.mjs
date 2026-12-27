@@ -3,13 +3,38 @@
 import assert from "node:assert/strict";
 import { importNames, imports } from "../tests/lean-schedule.mjs";
 
-// Approximate relative costs from the first 25,840-file CI run.
-// A 40-batch stripe keeps the largest families spread over all 16
-// machines. None of these choices affect proof names or obligations.
-const stripe = 40;
-const perBatch = 4;
-const bytesPerModule = 768;
-const auditImportWeight = 6;
+// Relative CPU costs in units of one Lean module. Use the 16 worker
+// reports from runs 52134049893 and 52140074867, normalized by runner.
+// Coarse buckets keep placement deterministic across machines. No clocks,
+// cached results or proof outcomes are inputs to a new run.
+const stripe = 650;
+const auditImportWeight = 4;
+const rates = new Map();
+for (const [rate,profiles] of [
+  [1, ["assignment","bindings","blocks","classErrors","control","functions","imports","iterations",
+    "moduleErrors","names","properties","regexp","unicodeDeclarations","propertyEscapes","classComputed","constructors"]],
+  [3, ["binding","asyncBinding","asyncDelegate","asyncForBinding","bindingProperties","arrayEdit",
+    "defaults","methodTraits","argumentMapProperties"]],
+  [4, ["classProperties","fieldProperties","dataViewBytes","privateGeneratorProperties"]],
+  [5, ["asyncClassAll","asyncElements"]], [6, ["withScope"]], [7, ["bigIntWidth"]],
+  [13, ["asyncYieldStar"]],
+]) for (const profile of profiles) rates.set(profile,rate);
+
+export function batchCost(task) {
+  return 2 + (rates.get(task.profile) ?? 2) * task.cases.length;
+}
+
+// Imports are charged by the dependency graph. Long axiom lists are cheap
+// compared with replaying raw JS controls or async iteration examples.
+// This estimate cannot affect which declarations or sources are checked.
+export function auditCost(name, source) {
+  const body = source.split("\n").filter(s => !/^(?:import |#print axioms )/.test(s)).join("\n");
+  const examples = body.match(/:= by kernel_rfl/g)?.length ?? 0;
+  const cost = Buffer.byteLength(body) / (body.includes('r#"') ? 384 : 736);
+  const perExample = name.startsWith("Test262AsyncFor") ? 1 :
+    /^Test262(?:Async|Dynamic|Promise)/.test(name) ? 0 : 1 / 8;
+  return Math.max(1, Math.ceil(cost + examples * perExample));
+}
 
 const shared = [
   "test262/Prelude", "test262/NumberStrings", "test262/ByteConversionValues",
@@ -50,8 +75,7 @@ function install(state, roots) {
 }
 
 // Weights only guide placement. They neither skip work nor set limits.
-// Roughly one source per module build plus four sources of startup cost
-// per batch. Charge each missing module once. For short audit files,
+// Charge for each missing module on the current worker. For short audits,
 // prefer reusing existing imports before evening out the remaining work.
 function allocate(states, count, roots, priority, requireBatch = false) {
   for (const state of states) {
@@ -68,8 +92,15 @@ function allocate(states, count, roots, priority, requireBatch = false) {
 
 export function distribute(plan, environment, basis, read) {
   const { workers } = plan;
-  if (workers <= 2) return plan;
   const { modules, groups, audit } = environment;
+  // The timing and usage receipts both use the basename as the key.
+  // Reject collisions before the first compiler process is launched.
+  const commands = new Set(modules);
+  for (const { name } of groups) {
+    assert.ok(!commands.has(name), "duplicate Lean command " + name);
+    commands.add(name);
+  }
+  if (workers <= 2) return plan;
   const deps = dependencies(modules, read);
   const common = deps.files(shared);
   const states = Array.from({ length: workers }, (_, id) => ({
@@ -84,29 +115,41 @@ export function distribute(plan, environment, basis, read) {
   }
   // Stripe large families across the pool. Keep small families together
   // so their parsers and heap models need fewer independent rebuilds.
-  const families = [...byUnit].sort((a,b) => b[1].length - a[1].length);
+  const families = [...byUnit].map(([unit,tasks]) => ({
+    unit, tasks, cost: tasks.reduce((sum,t) => sum + batchCost(t),0),
+  })).sort((a,b) => b.cost - a.cost);
   let inactive = workers;
-  for (const [unit, tasks] of families) {
+  for (const { unit,tasks,cost } of families) {
     const fill = Math.min(inactive, tasks.length);
-    const width = Math.min(workers, Math.max(Math.ceil(tasks.length / stripe), fill));
+    const width = Math.min(workers, tasks.length, Math.max(Math.ceil(cost / stripe),fill));
     const pool = allocate(states, width, deps.files(["test262/" + unit]), 1, true);
-    for (const [i, task] of tasks.entries()) {
-      const state = pool[i % pool.length];
+    // Each selected worker takes at least one whole batch. Schedule the
+    // expensive tasks first, without changing the original replay order.
+    const load = pool.map(s => s.work + s.modules.size);
+    const sorted = tasks.toSorted((a,b) => batchCost(b) - batchCost(a));
+    for (const [j,task] of sorted.entries()) {
+      const i = j < pool.length ? j : load.indexOf(Math.min(...load));
+      const state = pool[i];
       if (!state.active) inactive--;
       state.active = true;
       task.worker = state.id;
-      state.work += perBatch + task.cases.length;
+      const weight = batchCost(task);
+      state.work += weight;
+      load[i] += weight;
     }
   }
   assert.equal(inactive, 0, "empty worker");
 
   // Allocate both copies at once so they necessarily use distinct workers.
   // Select entire files and retain their original order in the receipt.
-  for (const group of groups.toSorted((a,b) => b.bytes - a.bytes || a.start - b.start)) {
+  const costs = groups.map(group => ({
+    ...group, weight: auditCost(group.name, read("tests/" + group.name + ".lean")),
+  }));
+  for (const group of costs.sort((a,b) => b.weight - a.weight || a.start - b.start)) {
     const roots = deps.files(["tests/" + group.name]);
     for (const state of allocate(states, 2, roots, auditImportWeight)) {
       state.checks.add(group.name);
-      state.work += Math.ceil(group.bytes / bytesPerModule);
+      state.work += group.weight;
     }
   }
   // Also build unused leaves and modules currently needed by just one

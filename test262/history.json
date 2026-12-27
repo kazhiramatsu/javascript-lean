@@ -86,6 +86,12 @@
       "proved": 26421,
       "provedVariants": 51202,
       "digest": "bb606df88c3798d6ac730c3975643fac5411ed2b472b78fb1b5275d708f68a9d"
+    },
+    {
+      "label": "Super + RegExp + numeric literals",
+      "proved": 29617,
+      "provedVariants": 57310,
+      "digest": "b2651acdb84ccb8b623400b46dca874b0427dfdf49ff684f6eed1cc45d528f62"
     }
   ]
 }

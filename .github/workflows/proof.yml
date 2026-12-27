@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       preview:
-        description: "Optional milestone label for a review copy in the artifact"
+        description: "Milestone label, driver for core checks, screen/Name for discovery or probe/profile for focused checks"
         type: string
         required: false
         default: ""
@@ -18,7 +18,37 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  screen:
+    name: Test262 developer checks
+    if: github.event_name == 'workflow_dispatch' && (startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      TEST262_JOBS: "4"
+      LEAN_NUM_THREADS: "1"
+      RUST_TEST_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/lean
+      - name: Screen the pinned inventory without issuing proof receipts
+        env:
+          DISCOVERY: ${{ inputs.preview }}
+        run: |
+          npm ci --prefix test262 --ignore-scripts --no-fund --no-audit
+          node --test --test-concurrency=1 test262/*.test.mjs
+          node test262/screen.mjs "$DISCOVERY" "$RUNNER_TEMP/candidates.json"
+      - name: Save the developer report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: discovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/candidates.json
+          if-no-files-found: error
+          retention-days: 7
+
   proof:
+    if: github.event_name != 'workflow_dispatch' || !(startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Proof and differential
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -32,8 +62,9 @@ jobs:
       - uses: ./.github/actions/lean
       - name: Install Rust for the certificate driver
         run: rustup toolchain install 1.93.0 --profile minimal --component rustfmt --component clippy --no-self-update
-      - name: Serial kernel proofs, replay, negative controls and observations
+      - name: Kernel proofs, replay, negative controls and observations
         env:
+          JS_PROOF_PARALLEL: "1"
           RUSTUP_TOOLCHAIN: "1.93.0"
         run: ./scripts/ci.sh "$RUNNER_TEMP/reports"
       - name: Keep reports even on a failed check
@@ -46,6 +77,7 @@ jobs:
           retention-days: 14
 
   test262-worker:
+    if: github.event_name != 'workflow_dispatch' || !(inputs.preview == 'driver' || startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Test262 worker ${{ matrix.worker }}
     strategy:
       fail-fast: false
@@ -56,6 +88,7 @@ jobs:
     env:
       # Each hosted public runner has four cores. Lean itself stays at -j1.
       TEST262_JOBS: "4"
+      TEST262_REVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview != '' && '1' || '0' }}
       LEAN_NUM_THREADS: "1"
       RUST_TEST_THREADS: "1"
     steps:
@@ -94,6 +127,7 @@ jobs:
           path: ${{ runner.temp }}/parts
       - name: Validate coverage, compare with Node.js and verify the graph
         env:
+          TEST262_EXPECT_JOBS: "4"
           PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview || '' }}
         run: |
           if [[ -n "$PREVIEW" ]]; then

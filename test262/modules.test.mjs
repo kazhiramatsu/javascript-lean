@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { metadata, sha256 } from "./inventory.mjs";
 import { observe, receipts, route } from "./check.mjs";
-import { dependenciesFor, graphSources, linkDiagnostics, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
+import { dependenciesFor, graphSources, linkDiagnostics, observeActive, observeReuse, observeOptions, observeDormant, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 
 const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
 function sample(phase, body, dependency, type = "SyntaxError") {
@@ -16,6 +16,96 @@ function positive(body) {
   const source = "/*---\nflags: [module]\n---*/\n" + body;
   return { row: metadata(source, "test/language/module/root.js"), source };
 }
+
+test("an unopened dynamic import does not call the host and preserves the correct Script value", () => {
+  const make = (profile, body) => {
+    const source = "/*---\nflags: [generated]\nfeatures: [dynamic-import]\n---*/\n" + body;
+    const row = metadata(source, "test/language/expressions/dynamic-import/function.js");
+    route(row, profile);
+    return { row, source, profile };
+  };
+  const decl = make("dynamicDormant", "function fn() { return import(''); }");
+  const expr = make("dynamicClosure", "(async () => import(''));");
+  assert.equal(observeDormant([decl,expr], helpers), 4);
+  for (const change of [{ flags: [] }, { features: ["dynamic-import","source-phase-imports"] },
+    { includes: ["asyncHelpers.js"] }, { modes: ["strict"] }]) {
+    assert.throws(() => route({ ...decl.row, ...change }, decl.profile));
+  }
+  for (const source of ["import('');", "function fn(){}; fn;","(async () => 1)"]) {
+    assert.throws(() => observeDormant([{ ...decl, source }], helpers));
+  }
+  assert.throws(() => observeDormant([{ ...expr, dependencies: [] }], helpers));
+});
+
+test("active scripts isolate fulfilled imports, empty requests and nested refusals", () => {
+  const harness = new Map(helpers);
+  harness.set("assert.js", "var assert={sameValue(a,b){if(a!==b)throw Error('different');}};");
+  function sample(profile, file, body, load = true) {
+    const one = profile.endsWith("Sloppy");
+    const source = "/*---\nflags: [generated" + (one ? ", noStrict" : "") +
+      "]\nfeatures: [dynamic-import]\n---*/\n" + body;
+    const row = metadata(source, "test/language/expressions/dynamic-import/" + file + ".js");
+    const dependencies = load ? [{ specifier: "./empty_FIXTURE.js", source: "// leaf" }] : [];
+    return { row, source, dependencies, profile };
+  }
+  const leaf = sample("dynamicLeaf", "simple", "import('./empty_FIXTURE.js');");
+  const inner = sample("dynamicLeafSloppy", "nested-with-expression-simple",
+    "with(import('./empty_FIXTURE.js')) { assert.sameValue(then, Promise.prototype.then);" +
+    "assert.sameValue(constructor, Promise); }");
+  const empty = sample("dynamicDiagnostic", "block-empty-str-is-valid-assign-expr", "import('');", false);
+  const nested = sample("dynamicDiagnosticSloppy", "nested-with-nested-imports",
+    "with({}) { import(import(import('./empty_FIXTURE.js'))); }");
+  route(leaf.row, leaf.profile);
+  route(inner.row, inner.profile);
+  assert.equal(observeActive([leaf,inner], harness), 3);
+  assert.equal(observeActive([empty,nested], harness, true), 3);
+  assert.throws(() => route(inner.row, leaf.profile));
+  assert.throws(() => observeActive([leaf,empty], harness));
+  assert.throws(() => observeActive([leaf], harness, true));
+  assert.throws(() => observeActive([{ ...leaf, dependencies: [] }], harness));
+  assert.throws(() => observeActive([{ ...leaf, source: "function f(){import('./empty_FIXTURE.js')}" }], harness));
+  assert.throws(() => observeActive([{ ...leaf, dependencies: [{ ...leaf.dependencies[0], source: "export var x;" }] }], harness));
+  assert.throws(() => observeActive([{ ...empty, source: "import('').catch(()=>{});" }], harness, true));
+  assert.throws(() => observeActive([{ ...nested, source: "import(import('./empty_FIXTURE.js'));" }], harness, true));
+});
+
+test("calling and tagging an import result throw synchronously after one fresh request", () => {
+  const harness = new Map(helpers);
+  harness.set("assert.js", "var assert={throws(C,f){try{f()}catch(e){if(e.constructor===C)return;throw e}throw Error()}};");
+  const prefix = "/*---\nfeatures: [dynamic-import]\n---*/\n";
+  const arg = "assert.throws(TypeError,()=>{import('./empty_FIXTURE.js')();});";
+  const tag = arg.replace(")();", ")`x`;");
+  const make = (name, source) => {
+    const path = "test/language/expressions/dynamic-import/syntax/valid/callexpression-" + name + ".js";
+    return { source, row: metadata(source, path), profile: "dynamicInvoke",
+      dependencies: [{ specifier: "./empty_FIXTURE.js", source: "// empty" }] };
+  };
+  const a = make("arguments", prefix + arg.repeat(4));
+  const b = make("templateliteral", prefix + tag.repeat(3));
+  route(a.row, a.profile);
+  assert.equal(observeActive([a,b], harness), 4);
+  assert.throws(() => route({ ...a.row, flags: ["generated"] }, a.profile));
+  assert.throws(() => route({ ...a.row, path: "test/language/fake.js" }, a.profile));
+  for (const source of [a.source + arg, b.source, a.source.replace("TypeError", "RangeError"),
+    a.source.replace("import('./empty_FIXTURE.js')", "null"), a.source + "42;"]) {
+    assert.throws(() => observeActive([{ ...a, source }], harness));
+  }
+});
+
+test("two dynamic imports require the Module and async goals and the exact array helper", () => {
+  const src = `/*---
+flags: [module, async]
+features: [top-level-await, promise-with-resolvers]
+includes: [compareArray.js]
+---*/`;
+  const row = metadata(src, "test/language/module-code/order.js");
+  route(row, "moduleAsyncOrder");
+  for (const patch of [{ flags: ["async"] }, { flags: ["module"] }, { modes: ["strict"] },
+    { features: ["top-level-await"] }, { includes: [] }, { harness: ["assert.js", "sta.js"] }]) {
+    assert.throws(() => route({ ...row, ...patch }, "moduleAsyncOrder"));
+  }
+  assert.throws(() => route(row, "moduleOrderEdition"));
+});
 
 test("the module global helper captures this realm and cannot silently add more properties", () => {
   const source = `/*---
@@ -95,7 +185,7 @@ test("explicit Module graphs allow .mjs and .js in either direction and preserve
 
 test("local module proofs require the Module goal and the standard assertion harness", () => {
   const row = positive("export let x = 1;").row;
-  const profiles = ["moduleLive", "moduleLocal", "moduleAwait", "moduleNamespace", "moduleNames", "moduleMeta"];
+  const profiles = ["moduleLive", "moduleBindings", "moduleLocal", "moduleAwait", "moduleNamespace", "moduleNames", "moduleMeta"];
   for (const profile of profiles) {
     route(row, profile);
     route({ ...row, flags: ["generated", "module"] }, profile);
@@ -108,6 +198,20 @@ test("local module proofs require the Module goal and the standard assertion har
     for (const profile of profiles) assert.throws(() => route({ ...row, ...mismatch }, profile));
   }
   assert.throws(() => route(row, "positive"));
+});
+
+test("raw hashbang modules have no harness and bindings rely on a fresh global", () => {
+  const source = "#!\n/*---\nflags: [module, raw]\nfeatures: [hashbang]\n---*/";
+  const row = metadata(source, "test/language/module/raw.js");
+  route(row, "moduleHashbang");
+  assert.equal(observeModules([{ row, source, profile: "moduleHashbang" }], new Map()), 1);
+  assert.throws(() => route(row, "moduleBindings"));
+  assert.throws(() => route({ ...row, flags: ["raw"] }, "moduleHashbang"));
+  assert.throws(() => route({ ...row, harness: ["assert.js"] }, "moduleHashbang"));
+  assert.throws(() => route({ ...row, features: [] }, "moduleHashbang"));
+  const item = { ...positive("export var A;"), profile: "moduleBindings" };
+  assert.equal(observeModules([item], helpers), 1);
+  assert.throws(() => observeModules([item], new Map(helpers).set("sta.js", "var B;")));
 });
 
 test("module syntax gets its own goal without a Script directive", () => {
@@ -257,6 +361,218 @@ const asyncHelpers = new Map([
   ["compareArray.js", "assert.compareArray = function () { throw new Error(); };"],
 ]);
 
+test("two imports create distinct promises and reuse the actual static namespace", () => {
+  const harness = new Map(asyncHelpers);
+  harness.set("assert.js", harness.get("assert.js") + "assert.notSameValue=(x,y)=>{if(x===y)throw Error()};");
+  const make = (name, flags, profile, text, specifier) => {
+    const path = "test/language/expressions/dynamic-import/" + name + ".js";
+    const source = "/*---\nfeatures: [dynamic-import]\n" + (flags ? "flags: [" + flags + "]\n" : "") + "---*/\n" + text;
+    const row = metadata(source, path);
+    route(row, profile);
+    return { row, profile, source, dependencies: [{ specifier, source: "export const x=1;" }] };
+  };
+  const dep = "./dynamic-import-module_FIXTURE.js", mod = "./module-code_FIXTURE.js";
+  const script = "const make=()=>import('" + dep + "'); const p=make(), q=make();assert.notSameValue(p,q);" +
+    "for(const x of [p,q]) {assert.sameValue(x.constructor, Promise);" +
+    "assert.sameValue(Object.getPrototypeOf(x),Promise.prototype);}";
+  const fresh = make("always-create-new-promise", "", "dynamicFresh", script, dep);
+  const pair = (file, checks) => "Promise.all([import('" + file + "'),import('" + file + "')])" +
+    ".then(([x,y])=>{assert.sameValue(x,y);" + checks + "}).then($DONE,$DONE);";
+  const asyncCase = make("reuse-namespace-object", "async", "asyncDynamicReuse", pair(dep, ""), dep);
+  const staticCase = make("reuse-namespace-object-from-import", "async, module", "moduleAsyncReuse",
+    "import * as ns from '" + mod + "';" + pair(mod,"assert.sameValue(ns,x);assert.sameValue(ns,y);"), mod);
+  assert.deepEqual(observeReuse([fresh,asyncCase], harness), { sync: 2, async: 2 });
+  assert.equal(observeModules([staticCase], harness), 1);
+  assert.throws(() => route({ ...fresh.row, flags: ["generated"] }, fresh.profile));
+  assert.throws(() => observeReuse([{ ...fresh, dependencies: [] }], harness));
+  assert.throws(() => observeReuse([{ ...fresh, source: script.replace("q=make()", "q=p") }], harness));
+  assert.throws(() => observeReuse([{ ...asyncCase, source: asyncCase.source.replace("x,y);", "1,1);") }], harness));
+  assert.throws(() => observeModules([{ ...staticCase, source: pair(mod, "assert.sameValue(y,x);assert.sameValue(x,y);") }], harness));
+});
+
+test("a changed Promise global cannot replace the intrinsic import promise", () => {
+  const harness = new Map(asyncHelpers);
+  harness.set("fnGlobalObject.js","var __globalObject=globalThis; function fnGlobalObject(){return __globalObject}");
+  const path = "test/language/expressions/dynamic-import/returns-promise.js";
+  const specifier = "./dynamic-import-module_FIXTURE.js";
+  const prefix = "/*---\nfeatures: [dynamic-import]\nincludes: [fnGlobalObject.js]\n---*/\n";
+  const source = prefix + "const C=Promise; fnGlobalObject().Promise=function(){throw Error()};" +
+    "const p=import('" + specifier + "'); assert.sameValue(p.constructor,C);" +
+    "assert.sameValue(Object.getPrototypeOf(p),C.prototype);" +
+    "for (const k of ['then','catch','finally']) assert.sameValue(p[k],C.prototype[k]);" +
+    "for (const k of ['then','catch','finally']) assert.sameValue(Object.hasOwn(p,k),false);";
+  const c = { row: metadata(source,path), source, profile: "dynamicIntrinsic",
+    dependencies: [{ specifier, source: "export const x=1" }] };
+  route(c.row,c.profile);
+  assert.deepEqual(observeReuse([c],harness),{ sync: 2, async: 0 });
+  assert.throws(() => route({ ...c.row, includes: [] },c.profile));
+  assert.throws(() => observeReuse([{ ...c, source: source.replace("p.constructor,C","1,1") }],harness));
+  assert.throws(() => observeReuse([{ ...c, source: source.replace("fnGlobalObject().Promise","globalThis.fake") }],harness));
+});
+
+test("self-import shares a module but retains both Script and Module request streams", () => {
+  const harness = new Map(asyncHelpers);
+  harness.set("fnGlobalObject.js","var __globalObject=globalThis; function fnGlobalObject(){return __globalObject}");
+  const make = (mod,dep) => {
+    const name = dep ? "eval-rqstd-once.js" : mod ? "eval-self-once-module.js" : "eval-self-once-script.js";
+    const path = "test/language/expressions/dynamic-import/" + name;
+    const specifier = dep ? "./eval-rqstd-once_FIXTURE.js" : "./" + name;
+    const flags = mod ? "async, module" : "async";
+    const prefix = "/*---\nfeatures: [dynamic-import]\nflags: [" + flags + "]\nincludes: [fnGlobalObject.js]\n---*/\n";
+    const bump = "var global=fnGlobalObject();var isFirstScript = !global.evaluated;" +
+      "global.evaluated=(global.evaluated||0)+1;";
+    const request = "import('" + specifier + "')";
+    const source = prefix + (dep ? "var global=fnGlobalObject();" : bump) +
+      "var p=Promise.all([" + request + "," + request + "]).then(async()=>{" +
+      "await " + request + ";await " + request + ";assert.sameValue(global." +
+      (dep ? "test262,262" : mod ? "evaluated,1" : "evaluated,2") + ");});" +
+      (dep || mod ? "" : "if(isFirstScript)") + "p.then($DONE,$DONE);";
+    const row = metadata(source,path);
+    const profile = mod ? "moduleAsyncDynamicOnce" : dep ? "asyncDynamicOnce" : "asyncDynamicOnceScript";
+    route(row,profile);
+    return { row, profile, source, dependencies: dep ? [{ specifier, source: "globalThis.test262=262;export default null" }] : [] };
+  };
+  const outer = make(false,true), dual = make(false,false), module = make(true,false);
+  assert.deepEqual(observeReuse([outer,dual],harness),{ sync: 0, async: 4 });
+  assert.equal(observeModules([module],harness),1);
+  assert.throws(() => route({ ...module.row, flags: ["async"] },module.profile));
+  assert.throws(() => route(outer.row,dual.profile));
+  assert.throws(() => observeReuse([{ ...outer, dependencies: [] }],harness));
+  assert.throws(() => observeReuse([{ ...dual, source: dual.source.replace("if(isFirstScript)","") }],harness));
+  assert.throws(() => observeReuse([{ ...dual, source: dual.source.replace(/await import\([^)]+\);/,"") }],harness));
+  assert.throws(() => observeModules([{ ...module, source: module.source.replace("global.evaluated,1","2,2") }],harness));
+});
+
+test("numeric-leading dependencies are private to the import option profiles", () => {
+  const prefix = "test/language/expressions/dynamic-import/import-attributes/";
+  const profile = "asyncDynamicOptionLoad";
+  const make = (name, json, body) => {
+    const source = "/*---\nfeatures: [dynamic-import, import-attributes" +
+      (json ? ", json-modules, Symbol, Proxy" : "") + "]\nflags: [async]\n---*/\n" + body;
+    const row = metadata(source, prefix + name + ".js");
+    route(row, profile);
+    const file = "2nd-param_FIXTURE." + (json ? "json" : "js");
+    const text = json ? "262" : "export default 262;";
+    const path = prefix + file;
+    const input = { files: new Map(), read: r => r.source, auxiliary: new Map([
+      [path, { path, source: text, sha256: sha256(text) }],
+    ]) };
+    assert.throws(() => dependenciesFor(input, row, ["./" + file], "asyncDynamic"));
+    for (const bad of ["./2nd-param_FIXTURE.mjs", "../" + file, "./0.js", "./other.js"]) {
+      assert.throws(() => dependenciesFor(input, row, [bad], profile));
+    }
+    const dependencies = dependenciesFor(input, row, ["./" + file], profile);
+    return { source, row, profile, dependencies };
+  };
+  const pair = make("2nd-param-with-undefined", false,
+    "Promise.all([import('./2nd-param_FIXTURE.js',{}),import('./2nd-param_FIXTURE.js',{with:undefined})])" +
+    ".then(([a,b])=>{assert.sameValue(a.default,262);assert.sameValue(b.default,262);}).then($DONE,$DONE);");
+  const json = make("2nd-param-with-enumeration-enumerable", true,
+    "var log=[];var withObj={get type(){log.push('type');return 'json';}};" +
+    "import('./2nd-param_FIXTURE.json',{with:withObj}).then(m=>assert.sameValue(m.default,262)).then($DONE,$DONE);" +
+    "assert.sameValue(log.length,1);assert.sameValue(log[0],'type');");
+  assert.equal(observeImportScripts([pair,json], asyncHelpers), 4);
+  for (const [item, source] of [
+    [json,json.source.replace("'json';", "'text';")], [json,json.source + "Promise.resolve()"],
+    [pair,pair.source.replace("import('./2nd-param_FIXTURE.js',{})", "Promise.resolve({default:262})")],
+    [pair,pair.source.replace("{with:undefined}", "{with:{kind:'x'}}")],
+  ]) assert.throws(() => observeImportScripts([{ ...item, source }], asyncHelpers));
+});
+
+test("abrupt GetValue precedes import creation and requires both original error constructors", () => {
+  const harness = new Map(asyncHelpers);
+  harness.set("sta.js", "class Test262Error extends Error {} globalThis.Test262Error = Test262Error;");
+  harness.set("assert.js", harness.get("assert.js") +
+    " assert.throws=function(C,fn){try{fn();}catch(e){if(e.constructor===C)return;}throw Error();};");
+  const source = "/*---\nfeatures: [dynamic-import]\n---*/\n" +
+    "var x={get key(){throw new Test262Error()}};" +
+    "assert.throws(Test262Error,()=>import(x.key));assert.throws(ReferenceError,()=>import(absent));";
+  const row = metadata(source, "test/language/expressions/dynamic-import/assign-expr-get-value-abrupt-throws.js");
+  const item = { source, row, profile: "dynamicArgumentAbrupt" };
+  route(row, item.profile);
+  assert.equal(observeOptions([item], harness), 2);
+  assert.throws(() => route({ ...row, path: row.path + "x" }, item.profile));
+  for (const changed of [source.replaceAll("Test262Error", "TypeError"),
+    source + "import('forbidden').catch(()=>{});void 0;", source + "42;"]) {
+    assert.throws(() => observeOptions([{ ...item, source: changed }], harness));
+  }
+});
+
+test("an interrupted operand or invalid options never reach the loader", () => {
+  const local = new Map(asyncHelpers);
+  local.set("assert.js", local.get("assert.js") +
+    " assert.throws=function(C,fn){try{fn();}catch(e){if(e.constructor===C)return;}throw Error();};");
+  const prefix = "test/language/expressions/dynamic-import/import-attributes/";
+  const make = (name, async, body) => {
+    const source = "/*---\nfeatures: [dynamic-import, import-attributes]\nflags: [" +
+      (async ? "async" : "") + "]\n---*/\n" + body;
+    const row = metadata(source, prefix + name + ".js");
+    const profile = async ? "asyncDynamicOptionFault" : "dynamicOptionAbrupt";
+    route(row, profile);
+    return { profile, source, row };
+  };
+  const early = make("2nd-param-evaluation-abrupt-throw", false,
+    "var i=0;function fail(){throw Error();} assert.throws(Error,()=>import(i++,fail()));" +
+    "assert.sameValue(i,1);assert.sameValue(i,1);");
+  const later = make("2nd-param-get-with-error", true,
+    "var x={};import('./target.js',{get with(){throw x;}}).catch(e=>assert.sameValue(e,x)).then($DONE,$DONE);");
+  const both = make("2nd-param-evaluation-sequence", false,
+    "var log=[]; import(log.push('first'),(log.push('second'),undefined)).then(null,function(){});" +
+    "assert.sameValue(log.length,2);assert.sameValue(log[0],'first');assert.sameValue(log[1],'second');");
+  both.profile = "dynamicOptionOrder";
+  both.dependencies = [];
+  route(both.row, both.profile);
+  assert.equal(observeOptions([early,later,both], local), 6);
+  assert.throws(() => observeOptions([{ ...both, dependencies: undefined }], local));
+  assert.throws(() => observeOptions([{ ...both, source: both.source.replace("import(log", "import(1+log") }], local));
+  assert.throws(() => observeOptions([{ ...both, source: both.source.replace(".then(null,function(){})", "") }], local));
+  assert.throws(() => route(early.row, later.profile));
+  assert.throws(() => route({ ...later.row, features: ["dynamic-import"] }, later.profile));
+  assert.throws(() => observeOptions([{ ...later, dependencies: [] }], local));
+  for (const source of [
+    later.source + "\n42;", later.source + "\n$DONE();",
+    later.source.replace("assert.sameValue(e,x)", "void 0"),
+    later.source.replace("throw x", "return {}").replace("assert.sameValue(e,x)", "assert.sameValue(x,x)"),
+    later.source.replace(".then($DONE,$DONE)", ".then(()=>$DONE(null),$DONE)"),
+  ]) assert.throws(() => observeOptions([{ ...later, source }], local));
+});
+
+test("computed imports keep request order, self re-exports, and the Script mode", () => {
+  const harness = new Map(asyncHelpers);
+  harness.set("asyncHelpers.js", "function asyncTest(fn) { fn().then(() => $DONE(), $DONE); }");
+  const make = (flags, profile) => {
+    const source = "/*---\nfeatures: [dynamic-import]\nincludes: [asyncHelpers.js]\nflags: [" + flags + "]\n---*/\n" +
+      "async function work(){ const dir='./'; const z=await import(dir+'z.js');" +
+      "assert.sameValue(z.alias, 7); assert.sameValue(z.default, 7);" +
+      "const a=await import(dir+'a.js'); assert.sameValue(a.alias, 9); assert.sameValue(a.default, 9); }\n" +
+      "asyncTest(work);";
+    const row = metadata(source, "test/language/expressions/dynamic-import/order.js");
+    route(row, profile);
+    const names = ["./z.js", "./a.js"];
+    const auxiliary = new Map(names.map((name, i) => {
+      const path = row.path.replace("order.js", name.slice(2));
+      const text = "export var n=" + (7 + 2 * i) + ";export {n as alias} from '" + name + "';export default n;";
+      return [path, { path, source: text, sha256: sha256(text) }];
+    }));
+    const data = { auxiliary, files: new Map(), read: record => record.source };
+    assert.throws(() => dependenciesFor(data, row, names, "asyncDynamic"));
+    assert.throws(() => dependenciesFor(data, row, [names[0],names[0]], profile));
+    return { row, source, profile, dependencies: dependenciesFor(data, row, names, profile) };
+  };
+  const item = make("async", "asyncDynamicArgument");
+  const sloppy = make("async, noStrict", "asyncDynamicArgumentSloppy");
+  assert.equal(observeImportScripts([item, sloppy], harness), 3);
+  for (const change of [{ flags: ["async", "noStrict"] }, { modes: ["strict"] },
+    { features: ["dynamic-import", "import-attributes"] }, { includes: [] }]) {
+    assert.throws(() => route({ ...item.row, ...change }, item.profile));
+  }
+  for (const change of [{ dependencies: item.dependencies.toReversed() },
+    { source: item.source + "\ntrue;" }, { source: item.source + "\n$DONE();" },
+    { source: item.source.replace("assert.sameValue(z.alias, 7);", "") }]) {
+    assert.throws(() => observeImportScripts([{ ...item, ...change }], harness));
+  }
+});
+
 function rejection(body, dependencies = [], profile = "asyncDynamic") {
   const flags = profile.startsWith("moduleAsync") ? "generated, module, async" : "generated, async";
   const source = "/*---\nfeatures: [dynamic-import]\nflags: [" + flags + "]\n---*/\n" + body;
@@ -304,6 +620,41 @@ test("a self import waits for the original evaluation and reuses its binding", (
   assert.equal(observeImportScripts([script], asyncHelpers), 2);
   assert.throws(() => route(script.row, "asyncThenGlobal"));
   assert.throws(() => observeImportScripts([{ ...script, profile: "asyncThenGlobal" }], asyncHelpers));
+});
+
+test("namespace callbacks inherit their caller goal and validate the exact assertion count", () => {
+  const body = "import('./a.js').then(ns=>{assert.sameValue(ns.x,7);}).then($DONE,$DONE).catch($DONE);";
+  const deps = [{ specifier: "./a.js", source: "export const x=7;" }];
+  const item = rejection(body, deps, "asyncSpace");
+  item.row.path = "test/language/expressions/dynamic-import/namespace/await-ns-extensible.js";
+  route(item.row, "asyncSpace");
+  assert.equal(observeImportScripts([item], asyncHelpers), 2);
+  for (const source of [
+    item.source.replace("assert.sameValue(ns.x,7);", ""),
+    item.source.replace("assert.sameValue(ns.x,7);", "assert.sameValue(ns.x,7);assert.sameValue(ns.x,7);"),
+    item.source.replace("ns.x,7", "ns.x,8"),
+  ]) assert.throws(() => observeImportScripts([{ ...item, source }], asyncHelpers));
+  for (const dependencies of [[], [...deps, { specifier: "./b.js", source: "" }],
+    [{ specifier: "./a.js", source: "export const x=7,then=undefined;" }]]) {
+    assert.throws(() => observeImportScripts([{ ...item, dependencies }], asyncHelpers));
+  }
+  for (const [flag, profile, mode] of [
+    ["noStrict", "asyncSpaceSloppy", "sloppy"], ["onlyStrict", "asyncSpaceStrict", "strict"],
+  ]) {
+    const source = item.source.replace("generated, async", "generated, " + flag + ", async");
+    const row = metadata(source, item.row.path);
+    route(row, profile);
+    assert.deepEqual(row.modes, [mode]);
+    assert.equal(observeImportScripts([{ ...item, profile, row, source }], asyncHelpers), 1);
+    assert.throws(() => route(row, "asyncSpace"));
+    assert.throws(() => route({ ...row, modes: ["sloppy","strict"] }, profile));
+  }
+  const mod = rejection(body, deps, "moduleAsyncSpace");
+  mod.row.path = item.row.path;
+  route(mod.row, mod.profile);
+  assert.equal(observeModules([mod], asyncHelpers), 1);
+  assert.throws(() => route(mod.row, "asyncSpace"));
+  assert.throws(() => route({ ...mod.row, features: ["dynamic-import", "import-defer"] }, mod.profile));
 });
 
 test("an unavailable dynamic request needs a checked host absence", () => {
@@ -372,4 +723,55 @@ test("async modules require both evaluation and one successful completion after 
     { flags: ["async", "module", "module"] }, { includes: ["compareArray.js"] },
   ]) assert.throws(() => observeModules([{ ...a, row: { ...a.row, ...patch } }], asyncHelpers));
   assert.throws(() => observeModules([a], helpers));
+});
+
+test("awaited property names require each comparison and one successful report", () => {
+  const header = "/*---\nflags: [generated, async, module]\nfeatures: [computed-property-names, top-level-await]\n---*/\n";
+  const body = "try { let o = { [await 8]: 17 }; assert.sameValue(o[String(await 8)], 17); } catch (e) { $DONE(e); } $DONE();";
+  const source = header + body;
+  const row = metadata(source, "test/language/module/keys.js");
+  const profile = "moduleAsyncKeys";
+  const item = { row, source, profile };
+  route(row, profile);
+  assert.equal(observeModules([item], asyncHelpers), 1);
+  for (const change of [
+    { features: ["top-level-await"] }, { features: [...row.features, "class-static-fields-public"] },
+    { flags: ["async", "module"] }, { includes: ["asyncHelpers.js"] },
+    { modes: ["strict"] }, { harness: ["assert.js", "sta.js"] },
+  ]) assert.throws(() => route({ ...row, ...change }, profile));
+  for (const change of [
+    { source: source.replace("], 17", "], 18") }, { source: source.replace("assert.", "if (false) assert.") },
+    { source: source + "$DONE();" }, { dependencies: [{ specifier: "./spare.js", source: "" }] },
+    { source: header + "$DONE();" }, { failedReaction: true },
+  ]) assert.throws(() => observeModules([{ ...item, ...change }], asyncHelpers));
+});
+
+test("JSON modules bind the attribute, realm, number of exports and every fixture", () => {
+  const header = "/*---\nflags: [module]\nfeatures: [import-attributes, json-modules]\n---*/\n";
+  const source = header + `
+    import value from './lib.json' with {type:'json'};
+    import * as ns from './lib.json' with {type:'json'};
+    if (value !== ns.default || Object.getPrototypeOf(value) !== Object.prototype ||
+        Object.getOwnPropertyNames(ns).length !== 1 || !Object.is(value.zero, -0) ||
+        !Object.hasOwn(value,'__proto__') || value.__proto__.p !== 3) throw Error("wrong JSON module");
+  `;
+  const row = metadata(source, "test/language/module/root.js");
+  const dependencies = [{ specifier: "./lib.json", source: '{"__proto__":{"p":3},"zero":-0}' }];
+  const item = { row, source, dependencies, profile: "moduleJSON" };
+  route(row, item.profile);
+  assert.equal(observeModules([item], helpers), 1);
+  for (const profile of ["moduleJSONProperty", "moduleAsyncJSON"]) assert.throws(() => route(row, profile));
+  for (const patch of [
+    { features: ["json-modules"] }, { flags: ["module", "raw"] },
+    { includes: ["propertyHelper.js"] }, { modes: ["strict"] },
+    { harness: ["assert.js","sta.js","doneprintHandle.js"] },
+  ]) assert.throws(() => route({ ...row, ...patch }, item.profile));
+  for (const change of [
+    { dependencies: [] },
+    { dependencies: [...dependencies, { specifier: "./unused.json", source: "true" }] },
+    { source: source.replace("with {type:'json'}", "") },
+    { source: source.replace("type:'json'", "type:'json',unknown:'key'") },
+    { dependencies: [{ specifier: "./lib.json", source: "{x:1}" }] },
+    { dependencies: [{ ...dependencies[0], source: dependencies[0].source.replace("-0", "0") }] },
+  ]) assert.throws(() => observeModules([{ ...item, ...change }], helpers));
 });

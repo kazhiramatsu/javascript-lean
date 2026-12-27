@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
+import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
+import { uninitializedDelete, validateDeleteDifference } from "./delete-reference.mjs";
+import { changedProperty, validateProperty } from "./property-proof.mjs";
+import { environmentChange, validateEnvironment } from "./assignment-env.mjs";
+import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
+import { unicodeGap, validateUnicode } from "./identifiers.mjs";
 import { diagnosticReason, isDiagnostic, validateDiagnostic } from "./diagnostics.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
+import { evalDifferences, evalMetadata, evalPaths, evalProfile } from "./eval-arguments.mjs";
 import { throwTypeProfile } from "./throw-type.mjs";
 import { linkDiagnostics, superPath } from "./modules.mjs";
 import { concatLimit, noDiagnostic, pin, sha256 } from "./inventory.mjs";
@@ -73,8 +80,14 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   for (const proof of kernelOnly) {
     const row = inventory.files.get(proof.path);
     assert.ok(noDiagnostic.includes(row.path));
-    assert.deepEqual([proof.profile, row.phase, row.type, row.modes],
-      ["resourceErrors", "parse", "SyntaxError", ["sloppy", "strict"]]);
+    if (row.path === cyclePath) {
+      assert.equal(proof.profile,cycleProfile);
+      assert.ok(Array.isArray(proof.dependencies), row.path);
+      validateCycle(row,proof.dependencies);
+    } else {
+      assert.deepEqual([proof.profile, row.phase, row.type, row.modes],
+        ["resourceErrors", "parse", "SyntaxError", ["sloppy", "strict"]]);
+    }
     byPath.delete(row.path);
     missing.add(row.path);
     unobserved.variants += row.modes.length;
@@ -83,7 +96,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const divergences = { files: separate.length, variants: 0 };
   for (const proof of separate) {
     const row = inventory.files.get(proof.path);
-    if (proof.profile === "proxyWith" || proof.profile === "proxyWithLog") {
+    if (evalProfile(proof.profile)) {
+      evalMetadata(row, proof.profile);
+      assert.ok(evalDifferences(proof.profile).includes(row.path));
+    } else if (proof.profile === "proxyWith" || proof.profile === "proxyWithLog") {
       assert.equal(proxyWithProfile(row.path), proof.profile);
       const extra = proof.profile === "proxyWithLog" ? ["compareArray.js", "proxyTrapsHelper.js"] : [];
       assert.deepEqual([row.phase, row.type, row.includes, row.flags, row.modes],
@@ -104,6 +120,18 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       assert.equal(row.path, concatLimit);
       assert.deepEqual([row.phase, row.type, row.includes, row.modes],
         ["positive", null, [], ["sloppy", "strict"]]);
+    } else if (proof.profile === "deleteReference") {
+      validateDeleteDifference(row);
+    } else if (["assignmentEnv","compoundEnv","updateEnv"].includes(proof.profile)) {
+      validateEnvironment(row,proof.profile);
+    } else if (proof.profile === "compoundAccess" || proof.profile === "updateAccess") {
+      validateKeyDifference(row, proof.profile);
+    } else if (proof.profile === "propertyEscapes") {
+      assert.ok(changedProperty(row.path),row.path);
+      validateProperty(row);
+    } else if (proof.profile === "unicodeDeclarations") {
+      assert.ok(unicodeGap.includes(row.path), row.path);
+      validateUnicode(row);
     } else if (proof.profile === "classElements") {
       assert.deepEqual([row.phase, row.type, row.includes, row.modes],
         ["positive", null, ["compareArray.js"], ["sloppy", "strict"]]);
@@ -117,6 +145,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergent.set(row.path, proof);
     divergences.variants += row.modes.length;
   }
+  for (const path of byPath.keys()) {
+    assert.ok(path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
+  }
+  for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);
   const totals = empty(), sections = {}, phases = {}, pending = {}, modes = {};
   for (const row of inventory.files.values()) {
     const proof = byPath.get(row.path);

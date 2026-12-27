@@ -37,6 +37,7 @@ js-proof descent bench MODULE --spec CONTRACT.json [--iterations 20]
 js-proof modules verify ENTRY [DEPENDENCY ...] [--bundle DIR]
 js-proof modules replay DIR [--source ENTRY [DEPENDENCY ...]]
 The modules profile checks a closed synchronous graph with Test262 assertions.
+ENTRY is .js or .mjs. A .json dependency requires an explicit JSON import attribute.
 For contract profiles MODULE accepts .mjs and .js with an explicit strict-module contract.
 The contract selects ES module semantics independently of package.json.
 Options: --timeout-ms N (each child, default 90000), --json (default)

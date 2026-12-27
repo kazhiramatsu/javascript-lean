@@ -172,6 +172,51 @@ const META_AUDIT: &str = concat!(
     "#print axioms JsProof.Test262.ModuleMeta.eval_error\n",
 );
 
+// JSON graphs share the scheduler with the base profile. Keep the
+// asynchronous jobs and the general namespace evaluator out of this build.
+const JSON_MODEL: &[(&str, &str)] = model![
+    Test262ObjectBoxLex,
+    Test262ObjectValues,
+    Test262ModuleNamespaceInternal,
+    Test262ModuleNamespaceKeys,
+    Test262RealmNames,
+    Test262ModuleJSONLex,
+    Test262DecimalEquiv,
+    Test262NumberTextGrid,
+    Test262NumericText,
+    Test262NumberText,
+    Test262ModuleJSONData,
+    Test262ModuleJSONSyntax,
+    Test262ModuleJSONRead,
+    Test262ModuleJSONGraph,
+    ObjectAccess,
+    ObjectRules,
+    Test262PropertyHelper,
+    Test262CopyHelper,
+    Test262ModuleJSONWorld,
+    Test262Number,
+    Test262ObjectBoxNumbers,
+    Test262ModuleJSONEffects,
+    Test262ModuleJSONExecution,
+    Test262ModuleJSONCliReport,
+];
+const JSON_AUDIT: &str = concat!(
+    include_str!("../tests/Test262ModuleJSONCliReportAudit.lean"),
+    "\n#print axioms JsProof.Test262.ModuleJSON.Data.consumed\n",
+    "#print axioms JsProof.Test262.ModuleJSON.Data.proto_is_data\n",
+    "#print axioms JsProof.Test262.ModuleJSON.parsed_json\n",
+    "#print axioms JsProof.Test262.ModuleJSON.arranged\n",
+    "#print axioms JsProof.Test262.ModuleJSON.read_sound\n",
+    "#print axioms JsProof.Test262.ModuleJSON.cache_hit\n",
+    "#print axioms JsProof.Test262.ModuleJSON.identity\n",
+    "#print axioms JsProof.Test262.ModuleJSON.shared\n",
+    "#print axioms JsProof.Test262.ModuleJSON.field_get\n",
+    "#print axioms JsProof.Test262.ModuleJSON.installed\n",
+    "#print axioms JsProof.Test262.ModuleJSON.published\n",
+    "#print axioms JsProof.Test262.ModuleJSON.run_iff\n",
+    "#print axioms JsProof.Test262.ModuleJSON.imports_iff\n",
+);
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 enum Profile {
     #[serde(rename = "synchronous-modules-v1")]
@@ -180,6 +225,8 @@ enum Profile {
     Namespace,
     #[serde(rename = "import-meta-modules-v1")]
     Meta,
+    #[serde(rename = "json-modules-v1")]
+    Json,
 }
 
 struct Extension {
@@ -200,6 +247,13 @@ impl Profile {
                 profile: "namespace-modules-v1",
                 modules: NAMESPACE_MODEL,
                 audit: NAMESPACE_AUDIT,
+            }),
+            Self::Json => Some(Extension {
+                parent: Self::Live,
+                namespace: "ModuleJSONCli",
+                profile: "json-modules-v1",
+                modules: JSON_MODEL,
+                audit: JSON_AUDIT,
             }),
             Self::Meta => Some(Extension {
                 parent: Self::Namespace,
@@ -312,7 +366,7 @@ struct File {
 }
 
 fn basename(name: &str) -> Result<&str> {
-    if inputs::valid_module(name)
+    if (inputs::valid_module(name) || inputs::valid_json_module(name))
         && name
             .as_bytes()
             .first()
@@ -322,7 +376,7 @@ fn basename(name: &str) -> Result<&str> {
     } else {
         Err(Error::new(
             "invalid-module",
-            "expected a simple, case-sensitive .js or .mjs module name",
+            "expected a simple, case-sensitive .js, .mjs or .json module name",
         ))
     }
 }
@@ -366,12 +420,19 @@ fn load(paths: &[String]) -> Result<Vec<File>> {
     Ok(files)
 }
 
+fn has_json(files: &[File]) -> bool {
+    files.iter().any(|f| f.name.ends_with(".json"))
+}
+
 fn validate(files: &[File]) -> Result<()> {
     if files.is_empty() || !files[1..].is_sorted_by(|a, b| a.name < b.name) {
         return Err(Error::new(
             "invalid-graph",
             "missing entry or unordered dependencies",
         ));
+    }
+    if files[0].name.ends_with(".json") {
+        return Err(Error::new("invalid-graph", "expected a .js or .mjs entry"));
     }
     let mut ids = BTreeSet::new();
     for file in files {
@@ -470,6 +531,7 @@ impl Bundle {
         let text = inputs::read_limited(&dir.join("graph.json"), inputs::MAX_CERT)?;
         let bundle: Self = serde_json::from_str(&text)?;
         if bundle.schema != SCHEMA
+            || (bundle.profile == Profile::Json) != has_json(&bundle.files)
             || bundle.model_sha256 != bundle.profile.model_id()
             || text != bundle.encoded()?
         {
@@ -537,7 +599,12 @@ fn may_use_metadata(source: &str) -> bool {
 fn propose(build: &mut Build, files: Vec<File>) -> Result<Bundle> {
     let dir = tempfile::tempdir()?;
     let script = prepare(dir.path(), &files)? + INSPECT;
-    for profile in [Profile::Live, Profile::Namespace, Profile::Meta] {
+    let profiles: &[Profile] = if has_json(&files) {
+        &[Profile::Json]
+    } else {
+        &[Profile::Live, Profile::Namespace, Profile::Meta]
+    };
+    for &profile in profiles {
         // With neither token the metadata fragment has no relevant
         // operation. Only Lean can accept a candidate execution.
         if profile == Profile::Meta && !files.iter().any(|f| may_use_metadata(&f.source)) {
