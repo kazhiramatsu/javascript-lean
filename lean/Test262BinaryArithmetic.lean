@@ -2,9 +2,9 @@ import Test262BinaryBig
 import ObjectRelational
 
 /-!
-Operand conversion uses the compound-assignment rules with no writes.
-The expression fragment can catch TypeError and RangeError by constructor.
-A thrown user value, for which an identity would be needed, is unsupported.
+Operand conversions run in the expression realm and can change its heap.
+Native errors are distinguished by kind. User exceptions carry the
+actual thrown value across the boundary between the two semantics.
 -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 14000
@@ -13,7 +13,6 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 abbrev Step := Option (Except Fault V × World)
 
@@ -52,7 +51,8 @@ theorem forward_iff {first : Step} {k : V → World → Step}
 def lift : Run → Step
   | some (.normal v,t) => done t v
   | some (.typeError,t) => fail t .typeError
-  | _ => none
+  | some (.throwValue v,t) => fail t (.thrown v)
+  | none => none
 
 theorem lift_ok (run : Run) :
     lift run = some (.ok v,h) ↔ run = some (.normal v,h) := by
@@ -90,7 +90,7 @@ def primitive (op : Binary) (h : World) (x y : V) : Step :=
   | _,_,_ => lift ((Compound.compute op x y).map fun r => (r,h))
 
 def converted (op : Binary) (h : World) (v : V) : Step :=
-  lift (Objects.Compound.convert Compound.arithmetic op h v)
+  lift (Objects.Compound.convert arithmetic op h v)
 
 def calculate (op : Binary) (h : World) (x y : V) : Step :=
   forward (converted op h x) fun a t =>
@@ -109,8 +109,8 @@ theorem calculate_iff : calculate op h x y = some r ↔ Calculated op h x y r :=
 
 theorem calculation_order (ok : calculate op h x y = some (.ok v,u)) :
     ∃ a t b w,
-      Objects.Compound.Converted Compound.arithmetic op h x (.normal a,t) ∧
-      Objects.Compound.Converted Compound.arithmetic op t y (.normal b,w) ∧
+      Objects.Compound.Converted arithmetic op h x (.normal a,t) ∧
+      Objects.Compound.Converted arithmetic op t y (.normal b,w) ∧
       primitive op w a b = some (.ok v,u) := by
   cases calculate_iff.mp ok with
   | normal l cont =>
@@ -119,7 +119,7 @@ theorem calculation_order (ok : calculate op h x y = some (.ok v,u)) :
       exact ⟨_,_,_,_,Objects.Compound.convert_iff.mp ((lift_ok _).mp l),
         Objects.Compound.convert_iff.mp ((lift_ok _).mp r), endStep⟩
 
-theorem left_error (stop : Objects.Compound.Converted Compound.arithmetic op h x (.typeError,t)) :
+theorem left_error (stop : Objects.Compound.Converted arithmetic op h x (.typeError,t)) :
     calculate op h x y = fail t .typeError := by
   unfold calculate converted
   rw [Objects.Compound.convert_iff.mpr stop]

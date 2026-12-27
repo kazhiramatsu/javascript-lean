@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassStatic
+import Test262StringCast
+import Test262AsyncFromHelpers
 import Test262ClassExtends
 import Test262AsyncFromSync
 import Test262StringCallbackLog
@@ -449,6 +452,14 @@ private def classStampCandidate (helpers : Bool) (body : String) : Bool :=
   | .ok ts =>
     match Classes.Stamp.parse ts with
     | some p => p.check helpers
+    | none => false
+
+private def asyncFromHelpersCandidate (body : String) : Bool :=
+  match AsyncFromHelpers.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncFromHelpers.parse ts with
+    | some p => p.check
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -1340,6 +1351,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     if headerOK header && promiseTry true body then some kind else none
   | "asyncNull" =>
     if !headerOK header then none
+    else if asyncFromHelpersCandidate body then some "asyncFromHelpers"
     else if admitsAsyncNull body then some kind
     else if asyncGeneratorRequests true body then some "asyncGeneratorAwaitRequests"
     else if promiseTry false body then some "asyncPromiseTry"
@@ -2234,7 +2246,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
-      "classDefault/", "stringMatchIterator/", "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
+      "classDefault/", "classStaticOrder/", "stringMatchIterator/", "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
       "syncAdapterPromise/", "binary/", "binarySloppy/", "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringCallbackLog/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
@@ -2306,6 +2318,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "classStaticOrder" then
+        let .ok ts := ClassStatic.lexAll body | none
+        let p ← ClassStatic.parse ts
+        guard p.arrays
+        return tag
       if tag == "classDefault" then
         let proto : Option String := do
           let .ok ts := ClassSuper.lexAll body | none
@@ -2322,7 +2339,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassExtends.parse ts
           guard p.both
           return "classExtends"
-        return ← proto <|> shadow <|> base <|> do
+        let fixed : Option String := do
+          let .ok ts := ClassStatic.lexAll body | none
+          let p ← ClassStatic.parse ts
+          guard p.both
+          return "classStatic"
+        return ← proto <|> shadow <|> base <|> fixed <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -2599,7 +2621,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCallback.parse ts
           guard (StringCallback.check p)
           return "stringCallback"
-        return ← custom <|> functional <|> do
+        let conversion : Option String := do
+          let .ok ts := StringCast.lexAll body | none
+          let p ← StringCast.parse ts
+          guard (StringCast.check p)
+          return "stringCast"
+        return ← custom <|> functional <|> conversion <|> do
           let .ok ts := StringReplace.lexAll body | none
           let p ← StringReplace.parse ts
           guard (StringReplace.check p)

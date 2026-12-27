@@ -15,7 +15,6 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 open JsProof.Test262.Runtime (Lexeme)
 
@@ -34,9 +33,21 @@ inductive Operator where
   | and | or | sequence | set
   deriving Repr, Lean.ToExpr
 
+inductive FieldValue where
+  | constant (v : V)
+  | method (c : Closure)
+  | variableRef (name : String)
+  deriving Repr, Lean.ToExpr
+
+abbrev Fields := List (Key × FieldValue)
+
 inductive Expr where
   | literal (v : V)
   | name (x : String)
+  | property (x field : String)
+  | closure (body : Closure)
+  | object (fields : Fields)
+  | call (name : String)
   | group (term : Expr)
   | unary (op : Unary) (term : Expr)
   | binary (op : Operator) (left right : Expr)
@@ -51,6 +62,7 @@ inductive Statement where
   | same (positive : Bool) (a b : Expr)
   | check (expr : Expr)
   | raises (kind : Fault) (expr : Expr)
+  | tolerated (kind : Fault) (expr alternate : Expr) (binder : String)
   | caught (kind : Fault) (expr message alternate : Expr) (binder : String)
   deriving Repr, Lean.ToExpr
 
@@ -82,7 +94,7 @@ def Operator.right : Operator → Nat
 
 def Operator.build (op : Operator) (a b : Expr) : Option Expr := do
   match op,a with
-  | .set,.name _ => pure ()
+  | .set,.name _ | .set,.property .. => pure ()
   | .set,_ | .numeric .exp,.unary .. => none
   | _,_ => pure ()
   return .binary op a b

@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { fromHelpersMetadata } from "./from-helpers.mjs";
 import { fromSyncMetadata, monitorFromSync } from "./from-sync.mjs";
 import { forbiddenMetadata } from "./async-forbidden.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
@@ -1172,9 +1173,11 @@ const modules = [
   "ObjectStringRegExpNext", "ObjectStringRegExpIteration", "Test262StringMatchIteratorRealm",
   "Test262StringMatchIteratorClone", "Test262StringMatchIteratorRun",
   "Test262StringMatchIteratorRead", "Test262StringMatchIterator",
-  "ObjectRelational", "Test262BinaryOrder", "Test262BinaryEquality", "Test262BinaryBits",
+  "ObjectRelational", "Test262BinaryOrder", "Test262BinaryRealm", "Test262BinaryConversion",
+  "Test262BinaryEquality", "Test262BinaryBits",
   "Test262BinaryBig", "Test262BinaryArithmetic", "Test262BinaryLex", "Test262BinarySyntax",
-  "Test262BinaryOperands", "Test262BinaryExpr", "Test262BinaryCalls", "Test262BinaryEval",
+  "Test262BinaryMethods", "Test262BinaryOperands", "Test262BinaryExpr", "Test262BinaryCalls",
+  "Test262BinaryStore", "Test262BinaryLiteral", "Test262BinaryEval", "Test262BinaryStatement",
   "Test262BinaryRead", "Test262BinaryRun", "Test262Binary",
   "Test262BinaryBlock", "Test262BinaryFrame",
   "Test262StringReplacerProperty", "Test262StringReplacerPrepare", "Test262StringReplacerBody",
@@ -1206,8 +1209,23 @@ const modules = [
   "Test262ClassExtendsInvalid", "Test262ClassExtendsBound", "Test262ClassExtendsSequence",
   "Test262ClassExtends",
   "Test262SearchTrace",
+  "Test262AsyncFromHelpersEffects", "Test262AsyncFromHelpersProgram", "Test262AsyncFromHelpersJobs",
+  "Test262AsyncFromHelpersClient", "Test262AsyncFromHelpersLaws", "Test262AsyncFromHelpersCheck",
+  "Test262AsyncFromHelpersSyntax", "Test262AsyncFromHelpersProducer", "Test262AsyncFromHelpersLoop",
+  "Test262AsyncFromHelpersRead", "Test262AsyncFromHelpers",
+  "ObjectStringDispatchEffects", "ObjectStringReplaceEffects", "Test262StringCastFunction",
+  "Test262StringCastHistory", "Test262StringCastObject", "Test262StringCastState",
+  "Test262StringCastDispatch", "Test262StringCastRun", "Test262StringCastInput",
+  "Test262StringCastStatement", "Test262StringCastRead", "Test262StringCast",
+  "ObjectClassStatic", "Test262ClassStaticSyntax", "Test262ClassStaticRead",
+  "Test262ClassStaticSetup", "Test262ClassStaticLocked", "Test262ClassStaticOrder",
+  "Test262ClassStaticValue", "Test262ClassStatic",
 ];
 const checks = [
+  "Test262ClassStaticTests",
+  "Test262StringCastAudit", "Test262StringCastBoundary", "Test262StringCastNormal",
+  "Test262StringCastAbrupt",
+  "Test262AsyncFromHelpersTests",
   "Test262ClassExtendsTests",
   "Test262AsyncFromSyncTests",
   "Test262StringCallbackLogAudit", "Test262StringCallbackLogBoundary",
@@ -2159,6 +2177,10 @@ const profiles = {
   asyncFromSync: { phase: "positive", template: "AsyncFromSync" },
   syncAdapterPromise: { phase: "positive", template: "SyncAdapterPromise" },
   classExtends: { phase: "positive", template: "ClassExtends" },
+  asyncFromHelpers: { phase: "positive", template: "AsyncFromHelpers", includes: ["asyncHelpers.js"] },
+  stringCast: { phase: "positive", template: "StringCast" },
+  classStatic: { phase: "positive", template: "ClassStatic" },
+  classStaticOrder: { phase: "positive", template: "ClassStaticOrder", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2243,6 +2265,7 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (evalProfile(profile)) return evalMetadata(row, profile);
+  if (profile === "asyncFromHelpers") return fromHelpersMetadata(row);
   if (profile === "asyncFromSync" || profile === "syncAdapterPromise")
     return fromSyncMetadata(row,profile === "asyncFromSync");
   if (profile === "asyncForbidden") return forbiddenMetadata(row);
@@ -2304,7 +2327,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classExtends", "classOverride", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classOverride", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3464,6 +3487,9 @@ export function suggest(inventory) {
     if (kind === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
         /^test\/language\/(?:expressions|statements)\/class\//.test(row.path))
       specialized = "classDefault/";
+    if (kind === "assignCompare" && !row.flags.length && !row.features.includes("cross-realm") &&
+        /^test\/language\/(?:expressions|statements)\/class\//.test(row.path))
+      specialized = "classStaticOrder/";
     if (kind === "stringMatchIterator" && !row.flags.length && !row.features.includes("cross-realm"))
       specialized = "stringMatchIterator/";
     if (kind === "positive" && !row.features.includes("cross-realm") &&

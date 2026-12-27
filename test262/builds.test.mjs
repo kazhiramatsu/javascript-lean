@@ -62,6 +62,17 @@ test("placement charges for proof work independently of the lane and diagnostic 
   assert.ok(batchCost({...sample,cases:sample.cases.slice(1)}) < batchCost(sample));
 });
 
+test("long operator placement uses source bytes independently of split hints or mode", () => {
+  const cost = (source, lane = "review", extra = {}) =>
+    batchCost({ profile: "operatorGroups", cases: [{ source, ...extra }], lane });
+  const text = "x".repeat(3072);
+  assert.ok(cost(text) > cost("x"));
+  assert.equal(cost(text), cost("é".repeat(1536)));
+  assert.equal(cost(text), cost(text, "differences", { groups: ["x"], modes: ["strict"] }));
+  assert.equal(batchCost({ profile: "operatorGroups", cases: [{ source: text }, { source: "x" }] }),
+    cost(text) + cost("x") - 2);
+});
+
 test("proof bodies guide placement independently of long import or axiom lists", () => {
   const pre = "import Shared\n#print axioms JsProof.Example\n".repeat(100);
   const plain = "theorem example : check = true := by kernel_rfl\n".repeat(40);

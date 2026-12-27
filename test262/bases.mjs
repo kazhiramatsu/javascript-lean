@@ -60,6 +60,7 @@ const groups = {
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringCast",
     "StringCallbackLog",
     "StringCallback",
     "StringReplacer",
@@ -148,6 +149,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassStaticOrder",
+    "ClassStatic",
     "ClassExtends",
     "ClassOverride",
     "ClassSuper",
@@ -222,6 +225,7 @@ const groups = {
     "PrivateScope",
   ],
   ReplayAsync: [
+    "AsyncFromHelpers",
     "AsyncFromSync", "SyncAdapterPromise",
     "AsyncForbidden",
     "AsyncYieldStar",
@@ -357,6 +361,10 @@ for (const [name, templates] of Object.entries(groups)) {
     assert.ok(!units.has(template), "duplicate proof template " + template);
     units.set(template, name);
   }
+}
+
+export function proofTemplates() {
+  return [...units.keys()];
 }
 
 export function basisFor(template) {

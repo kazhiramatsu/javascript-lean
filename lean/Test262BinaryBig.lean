@@ -14,10 +14,10 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 inductive Fault where
   | typeError | rangeError | referenceError
+  | thrown (v : V)
   deriving DecidableEq, Repr, Lean.ToExpr
 
 abbrev Result (α : Type) := Option (Except Fault α)

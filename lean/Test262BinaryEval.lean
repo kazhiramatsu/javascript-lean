@@ -1,4 +1,4 @@
-import Test262BinaryCalls
+import Test262BinaryLiteral
 
 /-!
 Expression evaluation. Resolve a reference before running the RHS.
@@ -13,34 +13,30 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 def applyValues (op : Operator) (x y : V) (h : World) : Step :=
   match op with
   | .numeric b => calculate b h x y
   | .order ord =>
-    let out := Relational.run Compound.conversion Compound.arithmetic.symbol primitiveLess ord h x y
+    let out := Relational.run conversion arithmetic.symbol primitiveLess ord h x y
     lift (out.map (Objects.Outcome.map flag))
   | .equal false inv => lift (loose h inv x y)
   | .equal true inv => done h (flag (ObjectBox.strict x y != inv))
   | .sequence => done h y
   | .set | .and | .or => none
 
-def reference (h : World) (name : String) : Step :=
-  match ObjectBox.lookup h name with
-  | some v => done h v
-  | none => fail h .referenceError
-
 def store (strict bound : Bool) (name : String) (v : V) (h : World) : Step :=
   if strict && !bound then fail h .referenceError
-  else done (ObjectBox.put h name v) v
+  else done (put h name v) v
 
 def binary (strict : Bool) (runLeft runRight : World → Step)
     (h : World) (op : Operator) (left : Expr) : Step :=
   match op with
   | .set =>
     match left with
-    | .name x => forward (runRight h) (store strict (ObjectBox.lookup h x).isSome x)
+    | .property x field =>
+      forward (reference h x) (assignField strict field runRight)
+    | .name x => forward (runRight h) (store strict (lookup h x).isSome x)
     | _ => none
   | .and => forward (runLeft h) fun a t => if ObjectBox.truth a then runRight t else done t a
   | .or => forward (runLeft h) fun a t => if ObjectBox.truth a then done t a else runRight t
@@ -56,10 +52,14 @@ def Expr.identifier : Expr → Option String
 def evaluate (strict : Bool) : Expr → World → Step
   | .literal v,h => done h v
   | .name x,h => reference h x
+  | .property x field,h => forward (reference h x) (getField field)
+  | .object fields,h => literal h fields
+  | .closure c,h => createFunction h c
+  | .call name,h => forward (reference h name) (callFree strict)
   | .group expr,h | .direct expr,h => evaluate strict expr h
   | .unary .typeOf arg,h =>
     match arg.identifier with
-    | some x => done h (ObjectBox.typeof h ((ObjectBox.lookup h x).getD .undef))
+    | some x => done h (typeOf h ((lookup h x).getD .undef))
     | none => forward (evaluate strict arg h) (unary .typeOf)
   | .unary op arg,h => forward (evaluate strict arg h) (unary op)
   | .binary op left right,h =>
@@ -84,16 +84,34 @@ theorem short_or (first : evaluate s x h = some (.ok v,t)) (pos : ObjectBox.trut
 
 theorem set_order (s : Bool) (x : String) (rhs : Expr) (h : World) :
     evaluate s (.binary .set (.name x) rhs) h =
-      forward (evaluate s rhs h) (store s (ObjectBox.lookup h x).isSome x) := by
+      forward (evaluate s rhs h) (store s (lookup h x).isSome x) := by
   rw [evaluate,binary]
 
-theorem set_strict_failure (left : ObjectBox.lookup h x = none)
+theorem property_order (base : lookup h x = some (.object i))
+    (right : evaluate s y h = some (.ok v,t)) :
+    evaluate s (.binary .set (.property x field) y) h = writeField s i field v t := by
+  rw [evaluate,binary,reference,base]
+  exact captured right
+
+theorem stops_before_right (left : evaluate s x h = some (.error e,t)) (op : Binary) :
+    evaluate s (.binary (.numeric op) x rhs) h = fail t e := by
+  rw [evaluate,binary,left]
+  rfl
+
+theorem stops_before_conversion (left : evaluate s x h = some (.ok v,t))
+    (right : evaluate s y t = some (.error e,u)) (op : Binary) :
+    evaluate s (.binary (.numeric op) x y) h = fail u e := by
+  rw [evaluate,binary,left]
+  dsimp only [forward]
+  rw [right]
+
+theorem set_strict_failure (left : lookup h x = none)
     (right : evaluate true y h = some (.ok v,t)) :
     evaluate true (.binary .set (.name x) y) h = fail t .referenceError := by
   rw [set_order,left,right]
   rfl
 
-theorem missing_left (left : ObjectBox.lookup h x = none) (op : Binary) :
+theorem missing_left (left : lookup h x = none) (op : Binary) :
     evaluate s (.binary (.numeric op) (.name x) rhs) h = fail h .referenceError := by
   rw [evaluate,binary,evaluate,reference,left]
   rfl

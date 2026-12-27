@@ -13,7 +13,6 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 def number (n : Number) : V := .primitive (.number n)
 
@@ -45,13 +44,13 @@ def unary (op : Unary) (v : V) (h : World) : Step :=
   match op with
   | .discard => done h .undef
   | .not => done h (flag (!ObjectBox.truth v))
-  | .typeOf => done h (ObjectBox.typeof h v)
+  | .typeOf => done h (typeOf h v)
   | .negative => minus h v
   | .positive => toNumber h false v
   | .complement => complement h v
 
 def boxed (mode : Boxing.Mode) (v : V) (h : World) : Step := do
-  let (object,t) ← ObjectBox.applyObject h mode v
+  let (object,t) ← applyObject h mode v
   done t object
 
 def construct (ctor : Bool) (v : V) (h : World) : Step :=
@@ -82,7 +81,7 @@ def invoke (ctor : Bool) (op : Builtin) (arg : Option V) (h : World) : Step :=
     match v with
     | .symbol _ => fail h .typeError
     | .object _ => none
-    | _ => done (ObjectBox.freshSymbol h).2 (ObjectBox.freshSymbol h).1
+    | _ => done (freshSymbol h).2 (freshSymbol h).1
   | .numberIsNaN => if ctor then fail h .typeError else done h (flag (nanTest v))
   | .isNaN =>
     if ctor then fail h .typeError else
@@ -97,16 +96,16 @@ theorem big_cast (h : World) (i : Int) :
 
 theorem boxed_iff (mode : Boxing.Mode) (v : V) (h : World) :
     boxed mode v h = some (.ok result,t) ↔
-      ObjectBox.applyObject h mode v = some (result,t) := by
+      applyObject h mode v = some (result,t) := by
   unfold boxed
-  cases ObjectBox.applyObject h mode v with
+  cases applyObject h mode v with
   | none => constructor <;> intro ok <;> cases ok
   | some pair =>
     obtain ⟨w,u⟩ := pair
     constructor <;> intro ok <;> cases ok <;> rfl
 
 theorem symbol_ids (h : World) :
-    (ObjectBox.freshSymbol h).1 ≠ (ObjectBox.freshSymbol (ObjectBox.freshSymbol h).2).1 := by
+    (freshSymbol h).1 ≠ (freshSymbol (freshSymbol h).2).1 := by
   intro eq
   exact Nat.ne_of_lt (Nat.lt_succ_self h.extra.symbols) (Objects.Value.symbol.inj eq)
 

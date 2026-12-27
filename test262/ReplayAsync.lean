@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncFromHelpers
 import Test262AsyncFromSync
 import Test262AsyncForbidden
 import Test262AsyncYieldStar
@@ -128,4 +129,10 @@ elab "asyncFromSyncSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported asyncFromSync token"
   let some p := AsyncFromSync.parse ts | throwError "unsupported asyncFromSync script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncFromHelpersSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromHelpers.lexAll body | throwError "unsupported asyncFromHelpers token"
+  let some p := AsyncFromHelpers.parse ts | throwError "unsupported asyncFromHelpers script"
   return Lean.toExpr (ts,p)

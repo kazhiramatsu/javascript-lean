@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringCast
 import Test262StringCallbackLog
 import Test262StringCallback
 import Test262StringReplacer
@@ -195,5 +196,12 @@ elab "stringCallbackLogSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringCallbackLog.lexAll body | throwError "unsupported token"
   let some ss := StringCallbackLog.parse ts | throwError "unsupported String replacement calls script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringCastSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCast.lexAll body | throwError "unsupported token"
+  let some ss := StringCast.parse ts | throwError "unsupported String replacement conversion script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

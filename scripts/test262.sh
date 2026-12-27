@@ -26,7 +26,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 29617 and .summary.totals.provedVariants >= 57310
+  and .summary.totals.proved >= 30380 and .summary.totals.provedVariants >= 58732
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -241,9 +241,15 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.classOverride.files >= 5 and .profiles.classOverride.variants == 2 * .profiles.classOverride.files
   and .profiles.stringCallback.files >= 3 and .profiles.stringCallback.variants == 2 * .profiles.stringCallback.files
   and .profiles.stringCallbackLog.files >= 2 and .profiles.stringCallbackLog.variants == 2 * .profiles.stringCallbackLog.files
+  and ([.proofs[] | select(.path | startswith("test/built-ins/AsyncFromSyncIteratorPrototype/"))] |
+    length == 38 and ([.[].modes | length] | add) == 76)
   and .profiles.asyncFromSync.files >= 20 and .profiles.asyncFromSync.variants == 2 * .profiles.asyncFromSync.files
   and .profiles.syncAdapterPromise.files >= 1 and .profiles.syncAdapterPromise.variants == 2 * .profiles.syncAdapterPromise.files
   and .profiles.classExtends.files >= 13 and .profiles.classExtends.variants == 2 * .profiles.classExtends.files
+  and .profiles.asyncFromHelpers.files >= 17 and .profiles.asyncFromHelpers.variants == 2 * .profiles.asyncFromHelpers.files
+  and .profiles.stringCast.files >= 6 and .profiles.stringCast.variants == 2 * .profiles.stringCast.files
+  and .profiles.classStatic.files >= 9 and .profiles.classStatic.variants == 2 * .profiles.classStatic.files
+  and .profiles.classStaticOrder.files >= 2 and .profiles.classStaticOrder.variants == 2 * .profiles.classStaticOrder.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -559,7 +565,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4714 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 4742 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
