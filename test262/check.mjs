@@ -14,12 +14,14 @@ import { checkSplit, throwTypeDiagnostics, throwTypeProfile } from "./throw-type
 import { meter } from "./replay-graph.mjs";
 import { compareNumbers } from "./number-strings.mjs";
 import { compareAssignments } from "./assignment-controls.mjs";
-import { compareModules, dependenciesFor, graphSources, linkDiagnostics, observeModules, superMessage, superPath } from "./modules.mjs";
-import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, scriptContext } from "./realm.mjs";
+import { absentRequest, compareModules, dependenciesFor, graphSources, linkDiagnostics,
+  observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
+import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, foreignArrayHost, scriptContext } from "./realm.mjs";
 import { asyncAndCompare, compareAndSequence, observeAsync } from "./jobs.mjs";
 import { compareProxies } from "../tests/proxy-controls.mjs";
 import { compareObjects } from "../tests/compare-objects.mjs";
-import { axiomList, check } from "../tests/lean.mjs";
+import { axiomList, check, checkScheduled } from "../tests/lean.mjs";
+import { schedule, slots } from "../tests/lean-schedule.mjs";
 
 const graphInputs = JSON.parse(readFileSync(new URL("module-inputs.json", import.meta.url)));
 const modules = [
@@ -622,6 +624,13 @@ const modules = [
   "Test262ModuleTreeSyntax", "Test262ModuleTreeTerms", "Test262ModuleTreeRead",
   "Test262ModuleTreeWorld", "Test262ModuleTreeJobs", "Test262ModuleTreeExecute",
   "Test262ModuleTreeDrive", "Test262ModuleTreeOutcome", "Test262ModuleTree",
+  "Test262ModuleDynamicSyntax", "Test262ModuleDynamicTerms", "Test262ModuleDynamicRead",
+  "Test262ModuleDynamicLoad", "Test262ModuleDynamicEvidence", "Test262ModuleDynamicJobs",
+  "Test262ModuleDynamicTrace", "Test262ModuleDynamic",
+  "Test262ModuleThenSyntax", "Test262ModuleThenImport", "Test262ModuleThenRead",
+  "Test262ModuleThenFrames", "Test262ModuleThenCaller", "Test262ModuleThenMembership",
+  "Test262ModuleThenLink", "Test262ModuleThenObserve", "Test262ModuleThenJobs",
+  "Test262ModuleThenTrace", "Test262ModuleThenTerminal", "Test262ModuleThen",
   "Test262PromiseFlowSyntax", "Test262PromiseFlowClose", "Test262PromiseFlowStop",
   "Test262PromiseFlowCache", "Test262PromiseFlowQueue", "Test262PromiseFlowOrder",
   "Test262PromiseFlowUser", "Test262PromiseFlowExec", "Test262PromiseFlowPost",
@@ -666,8 +675,62 @@ const modules = [
   "Test262TypedArrayDeleteSetup", "Test262TypedArrayDeleteTrace", "Test262TypedArrayDeleteLoop",
   "Test262TypedArrayDeleteRun", "Test262TypedArrayDeleteSyntax", "Test262TypedArrayDeleteRead",
   "Test262TypedArrayDeleteParse", "Test262TypedArrayDelete", "Test262TypedArrayDeleteFrame",
+  "Test262PromiseBirthSyntax", "Test262PromiseBirthRealm", "Test262PromiseBirthConstruct",
+  "Test262PromiseBirthRules", "Test262PromiseBirthLaws", "Test262PromiseBirthFlow",
+  "Test262PromiseBirthProgram", "Test262PromiseBirthReadTerm", "Test262PromiseBirthRead",
+  "Test262PromiseBirth",
+  "Test262IntrinsicTypeSyntax", "Test262IntrinsicTypeRead", "Test262IntrinsicTypeSites",
+  "Test262IntrinsicTypeRules", "Test262IntrinsicTypeRun", "Test262IntrinsicType",
+  "Test262IntrinsicTypeWitness",
+  "Test262TypedArrayWriteState", "Test262TypedArrayWriteBytes", "Test262TypedArrayWriteElement",
+  "Test262TypedArrayWriteSet", "Test262TypedArrayWriteDefine", "Test262TypedArrayIndexRealmName",
+  "Test262TypedArrayIndexRealmRead", "Test262TypedArrayIndexRealmPlan",
+  "Test262TypedArrayIndexRealmRun", "Test262TypedArrayIndexRealm",
+  "Test262PromiseFollowSyntax", "Test262PromiseFollowProvide", "Test262PromiseFollowInvoke",
+  "Test262PromiseFollowLaws", "Test262PromiseFollowObserve", "Test262PromiseFollowRun",
+  "Test262PromiseFollowReadTerm", "Test262PromiseFollowRead", "Test262PromiseFollow",
+  "Test262IntrinsicVerifySyntax", "Test262IntrinsicVerifyRead", "Test262IntrinsicVerifySites",
+  "Test262IntrinsicVerifyApproval", "Test262IntrinsicVerifyLayout", "Test262IntrinsicVerifyObserve",
+  "Test262IntrinsicVerifyProbe", "Test262IntrinsicVerify", "Test262IntrinsicVerifyShape",
+  "Test262IntrinsicVerifyFixture", "Test262IntrinsicVerifyWitness",
+  "Test262TypedArrayWriteReadback", "Test262TypedArrayWritePath", "Test262TypedArrayDirectReceiver",
+  "Test262TypedArrayDirectResize", "Test262TypedArrayDirectBig", "Test262TypedArrayDirectSyntax",
+  "Test262TypedArrayDirectRead", "Test262TypedArrayDirectWrite", "Test262TypedArrayDirectEffects",
+  "Test262PromiseIdentitySyntax", "Test262PromiseIdentitySelect", "Test262PromiseIdentityContext",
+  "Test262PromiseIdentityCustom", "Test262PromiseIdentityDeferred", "Test262PromiseIdentityHistory",
+  "Test262PromiseIdentityRun", "Test262PromiseIdentityReadContext",
+  "Test262PromiseIdentityReadCustom", "Test262PromiseIdentity",
+  "Test262TypedArrayUpdateImage", "Test262TypedArrayUpdateMatch", "Test262TypedArrayUpdatePut",
+  "Test262TypedArrayUpdateDefine", "Test262TypedArrayUpdateObserve", "Test262TypedArrayUpdateStep",
+  "Test262TypedArrayUpdateStable", "Test262TypedArrayUpdateRun", "Test262TypedArrayUpdateScope",
+  "Test262TypedArrayUpdateFields", "Test262TypedArrayUpdateAction", "Test262TypedArrayUpdateRead",
+  "Test262TypedArrayUpdate",
+  "ObjectEnumerateArray", "ObjectEnumeratePhase", "ObjectEnumerate", "ObjectEnumerateOrder",
+  "ObjectEnumerateResult", "ObjectEnumerateOrdinary", "Test262EnumerateSyntax",
+  "Test262EnumerateTerms", "Test262EnumerateAccess", "Test262EnumerateRead", "Test262EnumerateWorld",
+  "Test262EnumerateInput", "Test262EnumerateGetter", "Test262EnumerateInspect",
+  "Test262EnumerateRun", "Test262Enumerate", "Test262EnumerateClaims",
+  "Test262PromiseTailSyntax", "Test262PromiseTailSpecies", "Test262PromiseTailRegister",
+  "Test262PromiseTailDispatch", "Test262PromiseTailSegment", "Test262PromiseTailRun",
+  "Test262PromiseTailEvidence", "Test262PromiseTailOrder", "Test262PromiseTailRead",
+  "Test262PromiseTailReadJobs", "Test262PromiseTail",
 ];
 const checks = [
+  "Test262PromiseTailTests",
+  "Test262EnumerateTests",
+  "Test262TypedArrayUpdateAudit", "Test262TypedArrayUpdateBoundary", "Test262TypedArrayUpdateCells",
+  "Test262TypedArrayUpdateDesc", "Test262TypedArrayUpdateFlags", "Test262TypedArrayUpdateOrder",
+  "Test262PromiseIdentityTests",
+  "Test262TypedArrayDirectWriteAudit", "Test262TypedArrayDirectWriteBoundary",
+  "Test262TypedArrayDirectWriteForward", "Test262TypedArrayDirectWriteSize",
+  "Test262TypedArrayDirectWriteWide",
+  "Test262IntrinsicVerifyTests",
+  "Test262PromiseFollowTests",
+  "Test262TypedArrayIndexRealmAudit", "Test262TypedArrayIndexRealmBoundary",
+  "Test262TypedArrayIndexRealmErrors", "Test262TypedArrayIndexRealmNumeric",
+  "Test262TypedArrayIndexRealmStores", "Test262TypedArrayWriteCases",
+  "Test262IntrinsicTypeTests",
+  "Test262PromiseBirthTests",
   "Test262TypedArrayDeleteAudit", "Test262TypedArrayDeleteBoundary",
   "Test262TypedArrayDeleteNumeric", "Test262TypedArrayDeleteEdge", "Test262TypedArrayDeletePoison",
   "Test262TypedArrayDeleteNamed", "Test262TypedArrayDeleteSweep", "Test262TypedArrayDeleteHost",
@@ -690,6 +753,8 @@ const checks = [
   "Test262ModuleAsyncBoundary",
   "Test262ModuleJobsAudit", "Test262ModuleJobsTicks", "Test262ModuleJobsLoops",
   "Test262ModuleJobsBoundary",
+  "Test262ModuleThenAudit", "Test262ModuleThenControls0", "Test262ModuleThenBoundary",
+  "Test262ModuleDynamicAudit", "Test262ModuleDynamicControls0", "Test262ModuleDynamicBoundary",
   "Test262ModuleTreeAudit", "Test262ModuleTreeControls0", "Test262ModuleTreeBoundary",
   "Test262WithScopeTests",
   "Test262TypedArrayConversionAudit", "Test262TypedArrayConversionBoundary",
@@ -956,7 +1021,9 @@ const checks = [
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
   "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
+const importScripts = new Set(["asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
+  ...importScripts, "moduleAsyncDynamic", "moduleAsyncThen",
   "resolution", "moduleRuntime", "moduleLive", "moduleGlobal", "moduleNamespace", "moduleMeta", "moduleNames", "moduleAsyncTree",
 ]);
 
@@ -1190,6 +1257,17 @@ const profiles = {
   typedArrayDeleteDetach: { phase: "positive", template: "TypedArrayDeleteDetach", includes: ["testTypedArray.js", "detachArrayBuffer.js"] },
   typedArrayDeleteStrict: { phase: "positive", template: "TypedArrayDeleteStrict", includes: ["testTypedArray.js"] },
   typedArrayDeleteSloppy: { phase: "positive", template: "TypedArrayDeleteSloppy", includes: ["testTypedArray.js"] },
+  promiseBirth: { phase: "positive", template: "PromiseBirth" },
+  intrinsicType: { phase: "positive", template: "IntrinsicType" },
+  typedArrayIndexRealm: { phase: "positive", template: "TypedArrayIndexRealm", includes: ["testTypedArray.js", "detachArrayBuffer.js"] },
+  promiseFollow: { phase: "positive", template: "PromiseFollow" },
+  intrinsicVerify: { phase: "positive", template: "IntrinsicVerify", includes: ["propertyHelper.js"] },
+  typedArrayDirectWrite: { phase: "positive", template: "TypedArrayDirectWrite" },
+  promiseIdentity: { phase: "positive", template: "PromiseIdentity" },
+  typedArrayUpdate: { phase: "positive", template: "TypedArrayUpdate", includes: ["testTypedArray.js"] },
+  enumerate: { phase: "positive", template: "Enumerate" },
+  enumerateCompare: { phase: "positive", template: "Enumerate", includes: ["compareArray.js"] },
+  promiseTail: { phase: "positive", template: "PromiseTail" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -1219,6 +1297,12 @@ const profiles = {
   moduleRuntime: { phase: "runtime", template: "Module" },
   moduleLocal: { phase: "positive", template: "ModuleLocal" },
   moduleAsync: { phase: "positive", template: "ModuleAsync", asyncModule: true },
+  moduleAsyncDynamic: { phase: "positive", template: "ModuleDynamic", asyncModule: true },
+  asyncDynamic: { phase: "positive", template: "AsyncDynamic" },
+  asyncMissing: { phase: "positive", template: "AsyncMissing" },
+  moduleAsyncThen: { phase: "positive", template: "ModuleThen", asyncModule: true },
+  asyncThen: { phase: "positive", template: "AsyncThen" },
+  asyncThenGlobal: { phase: "positive", template: "AsyncThenGlobal", includes: ["fnGlobalObject.js"] },
   moduleAsyncTree: { phase: "positive", template: "ModuleTree", asyncModule: true },
   moduleAsyncTicks: { phase: "positive", template: "ModuleJobs", asyncModule: true, includes: ["compareArray.js"] },
   moduleAsyncLoop: { phase: "positive", template: "ModuleJobs", asyncModule: true },
@@ -1281,8 +1365,9 @@ export function route(row, profile) {
     assert.ok(row.flags.every(f => f === "onlyStrict" || f === "noStrict"), row.path);
   }
   if (["promiseTry", "promiseStatic", "promiseLift", "promiseLiftConstructor",
-      "promiseSurface", "promiseSurfaceHelper", "promiseSurfaceConstructor",
-      "ownCheck", "intrinsicOwn", "intrinsicIntegrity", "dataViewDirect"].includes(profile)) {
+      "promiseSurface", "promiseSurfaceHelper", "promiseSurfaceConstructor", "promiseFollow", "promiseIdentity", "promiseTail",
+      "ownCheck", "intrinsicOwn", "intrinsicIntegrity", "intrinsicType", "intrinsicVerify",
+      "typedArrayDirectWrite", "enumerate", "enumerateCompare", "dataViewDirect"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
   }
   if (profile === "protoRealm" || profiles[profile].template === "FunctionOrigin") {
@@ -1315,7 +1400,8 @@ export function route(row, profile) {
       profile === "dataViewDetach" || profile === "typedArrayDetach" ||
       profile === "typedArrayIndex" || profile === "typedArrayIndexDetach" ||
       profile === "typedArrayOrdinary" || profile === "typedArrayOrdinaryDetach" ||
-      profile === "typedArrayDelete" || profile === "typedArrayDeleteDetach") {
+      profile === "typedArrayDelete" || profile === "typedArrayDeleteDetach" ||
+      profile === "typedArrayIndexRealm" || profile === "typedArrayUpdate") {
     assert.deepEqual(row.flags, [], row.path);
   }
   if (profile === "asyncPromiseReaction") {
@@ -1323,6 +1409,7 @@ export function route(row, profile) {
       row.path);
   }
   if (profile === "withScope" || profile === "withScopeTail") assert.deepEqual(row.flags, ["noStrict"], row.path);
+  if (profile === "promiseBirth") assert.ok(row.flags.every(x => ["onlyStrict", "noStrict"].includes(x)), row.path);
   if (profile === "typedArrayDeleteStrict") assert.deepEqual(row.flags, ["onlyStrict"], row.path);
   if (profile === "typedArrayDeleteSloppy") assert.deepEqual(row.flags, ["noStrict"], row.path);
   if (profile === "typedArrayConversion") assert.deepEqual(row.flags, [], row.path);
@@ -1348,6 +1435,21 @@ export function route(row, profile) {
     assert.deepEqual(row.modes, ["module"], row.path);
     assert.equal(row.type, null);
     return;
+  }
+  if (profile === "moduleAsyncDynamic" || profile === "moduleAsyncThen" || importScripts.has(profile)) {
+    assert.ok(row.features.includes("dynamic-import"), row.path);
+    const features = profile === "moduleAsyncThen" ? ["dynamic-import", "generators"]
+      : ["dynamic-import", "async-iteration"];
+    assert.ok(row.features.every(f => features.includes(f)), row.path);
+    if (importScripts.has(profile)) {
+      assert.equal(row.type, null, row.path);
+      assert.deepEqual(row.flags, ["generated", "async"], row.path);
+      const includes = profiles[profile].includes ?? [];
+      assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js", ...includes], row.path);
+      assert.deepEqual(row.includes, includes, row.path);
+      assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
+      return;
+    }
   }
   if (profiles[profile].asyncModule) {
     const extra = profiles[profile].includes ?? [];
@@ -1474,7 +1576,7 @@ function compilePrelude(tools) {
 
 // Only numeric indices and fixed, locally versioned templates enter Lean code.
 // Each theorem checks bytes from separate data files, including the comments.
-function batch({ dir, lean, src }, cases, offset, prelude) {
+async function batch({ dir, child, src }, cases, offset, prelude) {
   const profile = cases[0].profile;
   assert.ok(cases.every(c => c.profile === profile), "mixed replay profiles");
   const statements = [prelude(templateFor(profile))];
@@ -1551,8 +1653,10 @@ function batch({ dir, lean, src }, cases, offset, prelude) {
       audits.push(row.modes.map(m => id + "." + m));
     }
   }
-  writeFileSync(join(dir, "Replay.lean"), statements.join("\n"));
-  const output = lean("batch-" + offset, ["./Replay.lean"], "", dir).trimEnd().split("\n");
+  // Offsets and Case IDs are unique across all lanes in the worker.
+  const file = "Replay" + offset + ".lean";
+  writeFileSync(join(dir, file), statements.join("\n"));
+  const output = (await child("batch-" + offset, ["./" + file], dir)).trimEnd().split("\n");
   return receipts(cases, audits, output);
 }
 
@@ -1610,11 +1714,14 @@ export function observe({ row, source, profile }, harness) {
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
     profile === "typedArrayDeleteDetach";
-  if (needsDetach) route(row, profile);
+  const needsForeign = profile === "typedArrayIndexRealm";
+  if (needsDetach || needsForeign) route(row, profile);
   for (const mode of row.modes) {
     const ctx = scriptContext();
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
+    const foreign = needsForeign ? foreignArrayHost(ctx) : undefined;
     realm(row, harness, ctx);
+    foreign?.observe();
     let checkRealms;
     const hosts = profiles[profile]?.hosts;
     if (hosts !== undefined) {
@@ -1641,6 +1748,7 @@ export function observe({ row, source, profile }, harness) {
         script.runInContext(ctx, { timeout: 1000 });
         checkRealms?.();
         checkDetach?.();
+        foreign?.check();
       }
     }
   }
@@ -1799,7 +1907,7 @@ export function prepare(inventory, targets, manifest, workers = 1) {
   const graphs = [...cases, ...separate].filter(c =>
     moduleGraphs.has(c.profile));
   assert.deepEqual(Object.keys(graphInputs), graphs.map(c => c.row.path).sort(), "incomplete graph list");
-  for (const c of graphs) c.dependencies = dependenciesFor(inventory, c.row, graphInputs[c.row.path]);
+  for (const c of graphs) c.dependencies = dependenciesFor(inventory, c.row, graphInputs[c.row.path], c.profile);
   const diagnostics = diagnosticCases(inventory);
   for (const c of diagnostics) basisFor(templateFor(c.profile));
   return { inventory, cases, separate, kernelOnly, diagnostics,
@@ -1807,36 +1915,40 @@ export function prepare(inventory, targets, manifest, workers = 1) {
     environment: environment(modules, checks) };
 }
 
-export function prove(work, worker = 0, onProgress = () => {}) {
+export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
+  jobs = slots(jobs);
   const start = performance.now();
   const assigned = assignment(work.schedule, worker);
   const progress = meter(assigned, onProgress);
   const share = auditShare(work.environment, worker, work.schedule.workers);
-  const result = check({ modules, checks: share.checks, onReady: progress.preparing, measure: true }, tools => {
+  const config = { modules, checks: share.checks, onReady: progress.preparing, measure: true };
+  const result = await checkScheduled(config, jobs, async tools => {
     const harnessProofs = needsConversions(assigned)
       ? proveConversions({ ...tools, harness: work.inventory.harness }) : undefined;
     const prelude = compilePrelude(tools);
+    // Prepare all used imports before launching independent batches.
+    for (const task of assigned) prelude(templateFor(task.profile));
     if (assigned.length) progress.stage("Replaying " + assigned[0].profile);
-    const batches = [];
-    for (const [i, task] of assigned.entries()) {
+    const batches = await schedule(assigned, jobs, async task => {
       try {
-        const proofs = batch(tools, task.cases, task.offset, prelude);
-        batches.push({ offset: task.offset, proofs });
+        const proofs = await batch(tools, task.cases, task.offset, prelude);
+        return { offset: task.offset, proofs };
       } catch (error) {
         console.error("Failed proof batch", task.profile, task.cases.map(c => c.row.path));
         throw error;
       }
+    }, { commit(task, _, i) {
       progress.checked(task);
       if (assigned[i+1]?.profile !== task.profile || assigned[i+1]?.lane !== task.lane) {
         console.error("Checked", task.lane === "review" ? task.profile : task.lane,
           "through batch", i+1, "of", assigned.length);
       }
-    }
+    } });
     const objectChecks = compareObjects(tools.run, work.inventory.dir);
     const realmNames = tools.run("RealmInventory", []);
     compareIntrinsicNames(tools.run("IntrinsicInventory", []));
     const numberChecks = compareNumbers(tools.lean, worker, work.schedule.workers);
-    return { batches, objectChecks, realmNames, numberChecks, harnessProofs };
+    return { jobs, batches, objectChecks, realmNames, numberChecks, harnessProofs };
   });
   for (const b of result.batches) b.replayMs = result.timingsMs["batch-" + b.offset];
   const part = { worker, workers: work.schedule.workers, environment: work.environment, ...result,
@@ -1854,7 +1966,8 @@ export function verify(work, parts) {
   const moduleChecks = compareModules(work.inventory.harness);
   const assignmentChecks = compareAssignments(work.inventory.harness);
   const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module"));
-  const asyncObservations = observeAsync(pending, work.inventory.harness);
+  const asyncObservations = observeAsync(pending.filter(c => !importScripts.has(c.profile)), work.inventory.harness)
+    + observeImportScripts(pending.filter(c => importScripts.has(c.profile)), work.inventory.harness);
   const modules = work.cases.filter(c => c.row.flags.includes("module"));
   const moduleObservations = observeModules(modules, work.inventory.harness);
   // Each asynchronous module accounts for one Module observation.
@@ -1943,13 +2056,16 @@ export function suggest(inventory) {
       continue;
     }
     if (Object.hasOwn(graphInputs, row.path)) {
+      const source = inventory.read(row);
       const profile = row.phase === "positive"
-        ? (row.flags.includes("async") ? "moduleAsyncTree"
+        ? (!row.flags.includes("module") ? (source.includes(absentRequest) ? "asyncMissing"
+          : row.includes.includes("fnGlobalObject.js") ? "asyncThenGlobal" : "asyncDynamic")
+          : row.flags.includes("async") ? "moduleAsyncTree"
           : row.includes.includes("fnGlobalObject.js") ? "moduleGlobal" : "moduleLive")
         : row.phase === "resolution" ? "resolution" : "moduleRuntime";
       route(row, profile);
-      const dependencies = dependenciesFor(inventory, row, graphInputs[row.path]);
-      const graph = graphSources({ row, source: inventory.read(row), dependencies });
+      const dependencies = dependenciesFor(inventory, row, graphInputs[row.path], profile);
+      const graph = graphSources({ row, source, dependencies });
       candidates.push(JSON.stringify([row.path, profile, row.type ?? "", JSON.stringify(graph)]));
       continue;
     }
@@ -2037,54 +2153,71 @@ export function suggest(inventory) {
     }
     const literal = body.includes("{") && (row.path.startsWith("test/language/expressions/object/") ||
       /^\s*(?:void\s*\{|eval\s*\(\s*["']\s*\(\s*\{)/.test(body));
+    const intrinsicType = kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/") &&
+      /\btypeof\b|\.\s*length\b/.test(body);
+    const intrinsicVerify = kind === "properties" && !row.flags.length && row.path.startsWith("test/built-ins/") &&
+      /\btypeof\b/.test(body) && /\bverify(?:Primordial)?Property\b/.test(body);
+    const enumeration = !row.flags.length && ["positive", "assignCompare"].includes(kind) &&
+      /^test\/built-ins\/(?:Object\/(?:keys|values|entries|getOwnPropertyNames|getOwnPropertySymbols)|Reflect\/ownKeys)\//.test(row.path);
+    const extra = enumeration ? (kind === "positive" ? "enumerate/" : "enumerateCompare/") : "";
+    const offer = primary => {
+      const candidate = intrinsicType ? "intrinsicType/" + extra + primary
+        : intrinsicVerify ? "intrinsicVerify/" + primary : extra + primary;
+      candidates.push(JSON.stringify([row.path, candidate, header, body]));
+    };
     let generatorMeta;
     if (kind === "positive" && row.path.startsWith("test/built-ins/Proxy/") &&
         row.flags.every(f => f === "onlyStrict" || f === "noStrict")) {
       const probe = row.features.includes("cross-realm") ? "proxyOriginRealm" : "proxyEffects/" + patternModes(row);
       if (probe !== "proxyOriginRealm" || !row.flags.length) {
-        candidates.push(JSON.stringify([row.path, probe, header, body]));
+        offer(probe);
         continue;
       }
     }
+    if (kind === "positive" && /^test\/built-ins\/Promise\/[^/]+\.js$/.test(row.path) &&
+        row.flags.length === 1 && ["onlyStrict", "noStrict"].includes(row.flags[0])) {
+      offer("promiseBirth/" + patternModes(row));
+      continue;
+    }
     if (!negative && row.flags.length === 0) {
       if (row.path.startsWith("test/built-ins/Proxy/") && ["properties", "constructors"].includes(kind)) {
-        candidates.push(JSON.stringify([row.path, "proxyCreate/" + kind, header, body]));
+        offer("proxyCreate/" + kind);
         continue;
       }
       if (kind === "positive" && row.path.startsWith("test/built-ins/Promise/try/")) {
-        candidates.push(JSON.stringify([row.path, "promiseTry", header, body]));
+        offer("promiseTry");
         continue;
       }
       if (kind === "proxyCallHelper" && row.path.startsWith("test/built-ins/Proxy/")) {
-        candidates.push(JSON.stringify([row.path, kind, header, body]));
+        offer(kind);
         continue;
       }
       if (row.includes.length === 1 && row.includes[0] === "promiseHelper.js" &&
           row.path.startsWith("test/built-ins/Promise/")) {
-        candidates.push(JSON.stringify([row.path, "promiseBarrierHelper", header, body]));
+        offer("promiseBarrierHelper");
         continue;
       }
       if (["positive", "properties", "constructors"].includes(kind) && !row.features.includes("cross-realm") &&
           row.path.startsWith("test/built-ins/Promise/")) {
-        candidates.push(JSON.stringify([row.path, "promiseStatic/" + kind, header, body]));
+        offer("promiseStatic/" + kind);
         continue;
       }
       if (kind === "positive" && row.features.includes("cross-realm") &&
           /\b(?:Reflect\s*\.\s*construct|Array\s*\.\s*(?:of|from)|eval|(?:Generator)?Function)\b/.test(body)) {
-        candidates.push(JSON.stringify([row.path, "protoRealm", header, body]));
+        offer("protoRealm");
         continue;
       }
       if (kind === "positive" &&
           /^test\/built-ins\/Object\/(?:hasOwn|prototype\/(?:hasOwnProperty|propertyIsEnumerable))\//.test(row.path)) {
-        candidates.push(JSON.stringify([row.path, "ownCheck", header, body]));
+        offer("ownCheck");
         continue;
       }
       if (kind === "positive" && row.path.startsWith("test/built-ins/Object/getOwnPropertyDescriptor/")) {
-        candidates.push(JSON.stringify([row.path, "intrinsicOwn", header, body]));
+        offer("intrinsicOwn");
         continue;
       }
       if (kind === "positive" && /^test\/built-ins\/Object\/(?:isExtensible|isSealed|isFrozen)\//.test(row.path)) {
-        candidates.push(JSON.stringify([row.path, "intrinsicIntegrity", header, body]));
+        offer("intrinsicIntegrity");
         continue;
       }
       const gen = /^test\/built-ins\/Generator(?:Function|Prototype)\//.test(row.path) ||
@@ -2094,19 +2227,19 @@ export function suggest(inventory) {
         row.path.startsWith("test/built-ins/NativeErrors/") ||
         row.path.startsWith("test/language/statements/class/subclass/builtin-objects/");
       if (errors && ["positive", "properties", "constructors"].includes(kind)) {
-        candidates.push(JSON.stringify([row.path, "errorFamily/" + kind, header, body]));
+        offer("errorFamily/" + kind);
         continue;
       }
       const typed = row.path.startsWith("test/built-ins/TypedArrayConstructors/");
       const view = row.path.startsWith("test/built-ins/DataView/");
       if ((view || typed) && ["positive","properties","constructors"].includes(kind)) {
-        candidates.push(JSON.stringify([row.path, (view ? "view/" : "concrete/") + kind, header, body]));
+        offer((view ? "view/" : "concrete/") + kind);
         continue;
       }
     }
     if (kind === "assignCompare" && row.features.includes("generators") && body.includes("...") &&
         row.flags.length === 1 && row.flags[0] === "generated") {
-      candidates.push(JSON.stringify([row.path, "yieldSpreadCompare", header, body]));
+      offer("yieldSpreadCompare");
       continue;
     }
     const generators = kind === "positive" && row.features.includes("generators");
@@ -2151,7 +2284,7 @@ export function suggest(inventory) {
     if (kind === "assignCompare" && row.features.includes("class-fields-public")) kind = "classElements";
     if (kind === "assignCompare" && /\b(?:at|copyWithin|fill|reverse|toReversed|toSpliced|with)\b/.test(body) &&
         !/\bObject\s*\.\s*assign\b/.test(body)) kind = "arrayRangeCompare";
-    if (kind === "assignCompare" && !/\bObject\s*\.\s*assign\b/.test(body)) continue;
+    if (kind === "assignCompare" && !enumeration && !/\bObject\s*\.\s*assign\b/.test(body)) continue;
     if (kind === "positive" && body.includes("...") && !/\bclass\b/.test(body)) kind = "spread";
     if (kind === "positive" && !/\bclass\b/.test(body) && (/\b(?:Array|includes|indexOf|lastIndexOf|find|findIndex|findLast|findLastIndex|map|every|filter|some|forEach|reduce|reduceRight)\b/.test(body) ||
         (/^\s*(?:var|try|assert|Function)\b/.test(body) && body.includes("[")))) kind = "arrayScript";
@@ -2159,15 +2292,15 @@ export function suggest(inventory) {
       if (/\bclass\b/.test(body)) {
         kind = row.features.includes("cross-realm") ? "classFactoryRealm" : "classes/" + patternModes(row);
       } else if (/\bvar\b/.test(body) && body.includes("{")) kind = "classComputed";
-      else if (!descriptors && !generators && !generatorMeta) continue;
+      else if (!descriptors && !generators && !generatorMeta && !intrinsicType && !enumeration) continue;
     }
-    if (kind === "classComputed" && arrayInitializer(body) && !descriptors) continue;
+    if (kind === "classComputed" && arrayInitializer(body) && !descriptors && !intrinsicType && !enumeration) continue;
     if (descriptors && ["positive","properties","classComputed","arrayScript","spread"].includes(kind)) {
       kind += "/descriptor/" + patternModes(row);
     }
     if (generators) kind += "/generator/" + patternModes(row);
     if (generatorMeta) kind += "/generatorMeta/" + generatorMeta;
-    candidates.push(JSON.stringify([row.path, kind, header, body]));
+    offer(kind);
   }
   const result = check({ modules }, ({ lean }) => {
     const paths = Object.fromEntries(Object.keys(profiles).map(p => [p, []]));

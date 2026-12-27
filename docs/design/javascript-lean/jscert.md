@@ -413,3 +413,56 @@ isSealed と isFrozen の結果が確定する。
 [検査例](../../../tests/Test262ModuleTreeControls0.lean) には名前を変えた import、
 自己参照の初期化前後、export した Promise を受け取った側の catch も含む。
 複数のモジュールをまたぐ循環や多段の待機はこの証明の対象外である。
+
+## Promise 構築時の検査順序
+
+[JSRef の関数の開始処理](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1342-L1362)
+にある厳格モードと受け手の規則を、[Promise の executor](../../../lean/Test262PromiseBirth.lean)
+に適用する。NewTarget がない、または executor を呼び出せないときは、
+コンストラクタの prototype を読む前に失敗する。
+
+### 組み込み値の `typeof` と関数の `length`
+
+[JSCert の run_typeof_value](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1704-L1755) はオブジェクトの呼び出し可能性を調べる。ここでは ES2025 の [typeof](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-typeof-operator) に従い、解決された参照の [[Call]]、Symbol 値、数値を区別する。関数の `length` は自身のデータプロパティを通常の [[Get]] で読む。別名に代入したときも参照先と記述子が保存されることを示す。
+
+`IntrinsicType` の対象は両モードで同じ検査を行う64原文。`Atomics.waitAsync` では呼び出し可能性のみを確認し、スレッド間の同期はモデル化しない。必要なスロットと呼び出し可能性の仮定を満たす任意のヒープについて証明し、その仮定の具体例も構成する。証明に必要なスロットだけを構成するため、完全な Realm の初期化は範囲外である。
+
+### 別 Realm の TypedArray と書き込みの順序
+
+[JSCert の通常の Get](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1754-L1778) と [Put](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1829-L1882) でプロトタイプと受け手を区別する。単一の大域オブジェクトを前提とした ES5 のモデルには、別 Realm の TypedArray の内部スロットはない。[ES2025 の整数インデックス付きオブジェクト](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-typedarray-objects) に合わせ、コンストラクタ名と Realm、バッファの同一性、切り離し後の長さを保持する。
+
+`TypedArrayIndexRealm` の12原文では、呼び出し側のホストが作成先のバッファを切り離す。コンストラクタの種類は実際のヘルパー呼び出しから決める。別途 `TypedArrayWrite` の規則では、数値変換がバッファを変更した場合と例外を投げた場合、受け手が異なる場合のそれぞれで有効性判定の順序を追う。原文の証明はスカラー値の書き込みに限定し、並行するエージェントによる変更を仮定しない。
+
+### ユーザーが提供した Promise の解決関数
+
+[JSCert の Function.prototype.call](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2941-L2951) が先頭の引数と残りを分け、[通常の関数呼び出し](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1120-L1132) に渡す流れを参考にした。ES2025 の [NewPromiseCapability](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-newpromisecapability) が保持する二つの関数を区別し、`Promise.resolve.call` と `Promise.reject.call` が対応する関数を呼び出す過程を追う。
+
+`PromiseFollow` は受け手の補正、引数の個数と先頭の値、呼び出し回数、明示的に返した Promise と暗黙のコンストラクタ結果、送出されたオブジェクトの同一性を扱う。任意の thenable の展開や未観測の arguments オブジェクトの性質は仮定に含めない。
+
+### import() の拒否とホストの境界
+
+[JSCert の run_eval](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1966-L1989) と [対応する規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3282-L3314) で、文字列を解析する段階、実行コンテキスト、異常完了の伝播を確認した。ES5 の eval には Module のリンクも Promise の反応ジョブもない。[EvaluateImportCall](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-evaluateimportcall) と [ContinueDynamicImport](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-ContinueDynamicImport) に合わせ、`ModuleDynamic` は呼び出し側の Script / Module と読み込み先の Module を分離する。
+
+文字列変換中の送出はホスト呼び出しに至らない。指定ファイルが存在しない場合はホストの明示的な仮定を置き、原文一覧にも補助ファイル一覧にも存在しないことを照合する。構文エラー、循環・曖昧な再エクスポートのリンク失敗、評価時に投げたエラーにはそれぞれ別の証拠を要求する。反応ジョブは読み込み失敗の通知がハンドラー登録の前と後のどちらでも、元の拒否理由、検査回数、再開、完了通知、未処理の拒否の有無が一致する。独立した複数の読み込みやホストの経過時間の観測はこの範囲に入らない。
+
+### 組み込みプロパティ検査と TypedArray の書き込み
+
+[JSCert の Put](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L823-L876) と通常の削除を手掛かりに、`IntrinsicVerify` は読み書き、値の復元、削除を同じヒープで追う。組み込み関数の同一性と呼び出し可能性を固定し、`propertyHelper.js` の副作用が想定どおりになることを検査する。
+
+`TypedArrayDirectWrite` では継承先の受け手に書く場合と、同じビューに書く場合で数値変換が起こるかどうかを区別する。バッファの伸長を含む変換は成功する私有メモリ確保を前提に、変換後の容量で添字の有効性を判定する。BigInt の連続書き込みは毎回直前のバイト列を引き継ぎ、両バイト順の値を照合する。
+
+### Promise.resolve と constructor の上書き
+
+[JSCert のプロパティ読み出し](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L214-L222) が更新後の自身のプロパティを読むことを出発点に、[PromiseResolve](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-promise-resolve) の同一性判定を構成した。カスタム then が設定された Promise をそのまま返す場合と、constructor の値が null であるため別の Promise を作る場合を分離する。後者では同一性の検査を通過した後、ジョブが TypeError を投げる。返した Promise への未処理の拒否として診断に残す。
+
+### 自己インポートと名前空間の解決
+
+[JSCert の通常の関数呼び出しと構築](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1086-L1150) が保持する環境に加え、`ModuleThen` はモジュール環境内の束縛への参照を保持する。無名の既定エクスポートの [NamedEvaluation](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-exports-runtime-semantics-evaluation)、明示名、静的 name メソッドを別々に追う。呼び出した関数が自分自身を数値で上書きする場合も、次の名前空間の読み出しは同じアドレスを再度参照する。
+
+[Promise の解決関数](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-promise-resolve-functions) が then を参照するため、名前空間の then が undefined となることを検証する。実行中のモジュールが自分自身を要求するときは、ホスト側で最初の評価の Promise を共有する。VM の実行を同じモジュールについて再度開始すると ERR_VM_MODULE_STATUS が発生する。非同期ジェネレーターの return 時の追加の await と、イテレーターの値の取り出しもジョブ列に含める。
+
+### キー列挙、添字更新と独立した反応
+
+[JSCert のキー一覧](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCommon.v#L352-L367) は順序を特定しない。ES2025 の [EnumerableOwnProperties](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-enumerableownproperties) に合わせ、`Enumerate` は並べたキーと個々の現在の記述子を区別する。`TypedArrayUpdate` は取得済みの記述子を保持しつつ、書き込み後に観測する要素の値を両バイト順の状態に結び付ける。
+
+[JSCert の try](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2197-L2225) を手掛かりに、`PromiseTail` は最初の結果と後始末が生む結果を区別する。別の反応が同じ Promise に登録済みなら、先のハンドラーが投げても次のジョブは残る。次の反応から完了が通知された場合も、先の子 Promise の未処理の拒否を診断として残す。

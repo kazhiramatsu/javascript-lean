@@ -1,14 +1,14 @@
 {
   "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
-  "digest": "085b9832df5523e86141fb207d1a59967a7245b6c42bbb5a4dd5c0c9b879680d",
+  "digest": "bb606df88c3798d6ac730c3975643fac5411ed2b472b78fb1b5275d708f68a9d",
   "fixtures": 314,
   "helpers": 44,
   "totals": {
     "files": 54112,
-    "proved": 25840,
-    "remaining": 28272,
+    "proved": 26421,
+    "remaining": 27691,
     "variants": 103972,
-    "provedVariants": 50070
+    "provedVariants": 51202
   },
   "sections": {
     "annexB": {
@@ -20,10 +20,10 @@
     },
     "built-ins": {
       "files": 24008,
-      "proved": 8084,
-      "remaining": 15924,
+      "proved": 8433,
+      "remaining": 15575,
       "variants": 47703,
-      "provedVariants": 16113
+      "provedVariants": 16809
     },
     "harness": {
       "files": 119,
@@ -41,10 +41,10 @@
     },
     "language": {
       "files": 23988,
-      "proved": 17702,
-      "remaining": 6286,
+      "proved": 17934,
+      "remaining": 6054,
       "variants": 45017,
-      "provedVariants": 33863
+      "provedVariants": 34299
     },
     "staging": {
       "files": 1487,
@@ -57,10 +57,10 @@
   "phases": {
     "positive": {
       "files": 49225,
-      "proved": 21014,
-      "remaining": 28211,
+      "proved": 21595,
+      "remaining": 27630,
       "variants": 94907,
-      "provedVariants": 41113
+      "provedVariants": 42245
     },
     "runtime": {
       "files": 40,
@@ -87,11 +87,11 @@
   "modes": {
     "sloppy": {
       "required": 52552,
-      "proved": 24821
+      "proved": 25373
     },
     "strict": {
       "required": 50543,
-      "proved": 24608
+      "proved": 25160
     },
     "raw": {
       "required": 30,
@@ -99,18 +99,18 @@
     },
     "module": {
       "required": 847,
-      "proved": 616
+      "proved": 644
     }
   },
   "pending": {
-    "Synchronous script": 18243,
-    "Additional harness": 8415,
-    "Async completion": 1249,
-    "Module": 224,
+    "Synchronous script": 18101,
+    "Additional harness": 8206,
+    "Async completion": 1043,
+    "Module": 196,
     "Engine disagreement": 93,
     "Agent blocking policy": 9,
     "Edition difference": 8,
-    "Unhandled rejection": 21,
+    "Unhandled rejection": 25,
     "Raw source": 6,
     "No engine result": 4
   },
@@ -123,16 +123,16 @@
     "variants": 8
   },
   "findings": {
-    "files": 29,
-    "variants": 58
+    "files": 33,
+    "variants": 66
   },
   "kernel": {
-    "files": 25937,
-    "variants": 50238,
+    "files": 26518,
+    "variants": 51370,
     "phases": {
       "positive": {
-        "files": 21050,
-        "variants": 41173
+        "files": 21631,
+        "variants": 42305
       },
       "parse": {
         "files": 4813,

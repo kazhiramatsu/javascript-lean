@@ -33,6 +33,7 @@ export function sample(bytes, commit, run, attempt = 1) {
   assert.equal(r.observations, summary.totals.provedVariants);
   assert.equal(r.observations, proofs.reduce((n,p) => n + p.modes.length, 0));
   const workers = r.workers ?? 1;
+  if (r.jobs !== undefined) assert.ok(positive(r.jobs) && r.jobs <= 4);
   if (r.workers !== undefined) {
     assert.equal(r.workerMs.length, workers);
     assert.equal(r.totalMs, r.controllerMs + Math.max(...r.workerMs));
@@ -48,7 +49,7 @@ export function sample(bytes, commit, run, attempt = 1) {
   return {
     run, attempt, commit, reportSha256: sha256(bytes),
     revision: summary.revision, digest: summary.digest, lean: r.lean, node: r.node,
-    files: proofs.length, modes: r.observations, workers, totalMs: r.totalMs,
+    files: proofs.length, modes: r.observations, workers, ...(r.jobs === undefined ? {} : { jobs: r.jobs }), totalMs: r.totalMs,
     engineMs: r.engineMs, batches: times.length,
     medianMs: times[Math.ceil(.5 * times.length) - 1], p95Ms: times[Math.ceil(.95 * times.length) - 1],
     peakRssBytes: r.timing?.usage?.peakRssBytes ?? null,
@@ -72,6 +73,7 @@ export function validate(samples, coverage) {
     assert.ok([s.engineMs,s.medianMs,s.p95Ms].every(n => Number.isSafeInteger(n) && n >= 0));
     assert.ok(s.engineMs <= s.totalMs && s.medianMs <= s.p95Ms && s.p95Ms <= s.totalMs);
     assert.ok(s.peakRssBytes === null || positive(s.peakRssBytes));
+    if (s.jobs !== undefined) assert.ok(positive(s.jobs) && s.jobs <= 4);
     assert.match(s.lean, /^\d+\.\d+\.\d+$/);
     assert.match(s.node, /^v\d+\.\d+\.\d+$/);
   }
@@ -84,17 +86,18 @@ export function chart(samples) {
     `<svg xmlns="http://www.w3.org/2000/svg" width="848" height="${height}" viewBox="0 0 848 ${height}" role="img" aria-labelledby="title desc">`,
     "<title id=\"title\">Test262 CI performance</title>",
     "<desc id=\"desc\">" + xml(rows.map(s => s.commit.slice(0,7) + " checked " + s.modes +
-      " modes with " + s.workers + " workers at " + rate(s).toFixed(2) + " modes per second").join(". ")) +
+      " modes with " + s.workers + " workers and up to " + (s.jobs ?? 1) +
+      " Lean processes per worker at " + rate(s).toFixed(2) + " modes per second").join(". ")) +
       ".</desc>", style, '<rect width="100%" height="100%" fill="var(--bg)"/>',
   ];
   const text = (x, y, value, cls = "", edge = "start") =>
     lines.push(`<text x="${x}" y="${y}" class="${cls}" text-anchor="${edge}">${xml(value)}</text>`);
   const bar = (x,y,w,cls) => lines.push(`<rect x="${x}" y="${y}" width="${w}" height="11" rx="3" class="${cls}"/>`);
   text(26, 34, "Test262 CI performance", "heading");
-  text(820, 34, "Suite " + latest.revision.slice(0,9) + " · Lean -j1 per worker", "label", "end");
+  text(820, 34, "Suite " + latest.revision.slice(0,9) + " · Lean -j1 per process", "label", "end");
   lines.push('<path d="M26 51 H820" class="grid"/>');
   text(26, 78, "Commit", "label");
-  for (const [x, title] of [[165,"Files"],[244,"Modes"],[326,"Workers"],[637,"Modes / s"],[723,"Time"],[820,"RSS MiB"]]) {
+  for (const [x, title] of [[165,"Files"],[244,"Modes"],[364,"Workers × jobs"],[637,"Modes / s"],[723,"Time"],[820,"RSS MiB"]]) {
     text(x, 78, title, "label", "end");
   }
   for (const [n,s] of rows.entries()) {
@@ -102,9 +105,9 @@ export function chart(samples) {
     text(26, y, s.commit.slice(0,7));
     text(165, y, format(s.files), "", "end");
     text(244, y, format(s.modes), "", "end");
-    text(326, y, s.workers, "", "end");
-    bar(351, y-11, 209, "track");
-    bar(351, y-11, (rate(s)*209/max).toFixed(2), cls);
+    text(364, y, s.workers + " × " + (s.jobs ?? 1), "", "end");
+    bar(383, y-11, 177, "track");
+    bar(383, y-11, (rate(s)*177/max).toFixed(2), cls);
     text(637, y, rate(s).toFixed(2), cls, "end");
     text(723, y, duration(s.totalMs), "", "end");
     text(820, y, peak(s), "", "end");
@@ -120,20 +123,21 @@ export function table(samples) {
     "[Proof coverage](../test262/coverage.md) · [Coverage by area](areas.md) · [Measurements](samples.json) · [How to run the harness](../../test262/README.md)", "",
     "![Throughput, processing time and peak memory by commit](performance.svg)", "",
     "Each row records one successful GitHub Actions replay. The chart shows up to twelve recent measurements. " +
-      "Compare the file mix, tool versions and worker count when interpreting a change in throughput.", "",
-    "| Commit | CI run | Files | Modes | Workers | Time | Modes/s | Engine | Batches | Median | P95 | Peak RSS |",
-    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+      "Compare the file mix, tool versions, worker count and process limits when interpreting a change in throughput.", "",
+    "| Commit | CI run | Files | Modes | Workers | Jobs per worker | Time | Modes/s | Engine | Batches | Median | P95 | Peak RSS |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
   ];
   const seconds = ms => (ms / 1000).toFixed(2) + " s";
   for (const s of samples) lines.push("| [" + s.commit.slice(0,7) + "](" + repo + "/commit/" + s.commit +
     ") | [" + s.run + "](" + repo + "/actions/runs/" + s.run + "/attempts/" + s.attempt + ") | " +
-    [format(s.files),format(s.modes),s.workers,duration(s.totalMs),rate(s).toFixed(2),seconds(s.engineMs),
+    [format(s.files),format(s.modes),s.workers,s.jobs ?? 1,duration(s.totalMs),rate(s).toFixed(2),seconds(s.engineMs),
       format(s.batches),seconds(s.medianMs),seconds(s.p95Ms),s.peakRssBytes ? peak(s) + " MiB" : "—"].join(" | ") + " |");
   lines.push("", "## Reading the measurements", "",
     "- Files and modes count only proofs with matching engine results. Modes/s divides those modes by processing time.",
+    "- Workers run on separate machines. Jobs per worker is the maximum number of concurrent Lean processes on one machine. Each process runs with `-j1`. Earlier reports used one process per worker.",
     "- For a single serial process, time covers the entire harness. Distributed runs add controller time to the longest worker time. This excludes CI queues, artifact transfers and tool installation.",
     "- Engine time covers the controller’s engine checks. Batch quantiles use the nearest rank over all measured Lean replay batches, including held files. Batch sizes and proof obligations vary.",
-    "- Peak RSS is the largest resident set of one measured process. A dash denotes an unavailable sample. Worker memory is measured separately.",
+    "- Peak RSS is the largest resident set of one measured process. A dash denotes an unavailable sample. Peak RSS does not measure the combined memory of overlapping jobs.",
     "- The samples retain the report hash, coverage digest, upstream revision and tool versions. They are historical measurements. Coverage is recomputed independently on every run.", "",
     "## Recording a sample", "",
     "Download the successful run’s Test262 artifact. Check the head commit, run ID and attempt on GitHub, then run these commands from the repository root.", "",

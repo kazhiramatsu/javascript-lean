@@ -3,6 +3,678 @@
   "test/language/eval-code/direct/import.js": [],
   "test/language/eval-code/indirect/export.js": [],
   "test/language/eval-code/indirect/import.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-await-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-await-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-await-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-await-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-await-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-await-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-await-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-await-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-await-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-await-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-await-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-await-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-block-import-catch-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-import-catch-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-import-catch-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-block-import-catch-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-import-catch-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-import-catch-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-block-labeled-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-labeled-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-labeled-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-labeled-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-block-labeled-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-labeled-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-labeled-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-do-while-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-do-while-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-do-while-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-do-while-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-do-while-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-do-while-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-do-while-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-else-import-catch-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-else-import-catch-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-else-import-catch-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-else-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-else-import-catch-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-else-import-catch-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-else-import-catch-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-function-import-catch-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-function-import-catch-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-function-import-catch-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-function-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-function-import-catch-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-function-import-catch-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-function-import-catch-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-if-import-catch-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-if-import-catch-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-if-import-catch-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-if-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-if-import-catch-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-if-import-catch-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-if-import-catch-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-while-import-catch-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-while-import-catch-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-while-import-catch-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-while-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-while-import-catch-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-while-import-catch-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-while-import-catch-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/top-level-import-catch-eval-rqstd-abrupt-typeerror.js": [
+    "./eval-rqstd-abrupt-err-type_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/top-level-import-catch-eval-rqstd-abrupt-urierror.js": [
+    "./eval-rqstd-abrupt-err-uri_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/top-level-import-catch-eval-script-code-target.js": [
+    "./script-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/top-level-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/top-level-import-catch-instn-iee-err-ambiguous-import.js": [
+    "./instn-iee-err-ambiguous-1_FIXTURE.js",
+    "./instn-iee-err-ambiguous-2_FIXTURE.js",
+    "./instn-iee-err-ambiguous-export_FIXTURE.js",
+    "./instn-iee-err-ambiguous_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/top-level-import-catch-instn-iee-err-circular.js": [
+    "./instn-iee-err-circular-1_FIXTURE.js",
+    "./instn-iee-err-circular-2_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/top-level-import-catch-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/eval-export-dflt-cls-anon.js": [],
+  "test/language/expressions/dynamic-import/eval-export-dflt-cls-name-meth.js": [],
+  "test/language/expressions/dynamic-import/eval-export-dflt-cls-named.js": [],
+  "test/language/expressions/dynamic-import/eval-export-dflt-expr-cls-anon.js": [],
+  "test/language/expressions/dynamic-import/eval-export-dflt-expr-cls-name-meth.js": [],
+  "test/language/expressions/dynamic-import/eval-export-dflt-expr-cls-named.js": [],
+  "test/language/expressions/dynamic-import/eval-export-dflt-expr-fn-anon.js": [],
+  "test/language/expressions/dynamic-import/eval-export-dflt-expr-fn-named.js": [],
+  "test/language/expressions/dynamic-import/eval-export-dflt-expr-gen-anon.js": [],
+  "test/language/expressions/dynamic-import/eval-export-dflt-expr-gen-named.js": [],
+  "test/language/expressions/dynamic-import/eval-export-dflt-expr-in.js": [],
+  "test/language/expressions/dynamic-import/imported-self-update.js": [],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-assignment-expression-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-assignment-expression-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-assignment-expression-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-assignment-expression-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-assignment-expression-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-assignment-expression-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-import-then-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-import-then-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-import-then-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-import-then-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-import-then-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-arrow-import-then-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-await-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-await-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-await-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-await-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-await-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-await-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-return-await-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-return-await-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-return-await-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-return-await-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-return-await-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-arrow-function-return-await-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-await-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-await-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-await-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-await-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-await-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-await-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-return-await-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-return-await-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-return-await-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-return-await-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-return-await-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-return-await-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-function-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-await-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-await-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-await-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-await-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-await-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-await-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-return-await-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-return-await-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-return-await-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-return-await-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-return-await-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-async-gen-return-await-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-block-import-then-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-block-import-then-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-block-import-then-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-block-import-then-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-block-import-then-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-block-import-then-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-do-while-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-do-while-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-do-while-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-do-while-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-do-while-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-do-while-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-else-import-then-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-else-import-then-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-else-import-then-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-else-import-then-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-else-import-then-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-else-import-then-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-function-import-then-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-function-import-then-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-function-import-then-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-function-import-then-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-function-import-then-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-function-import-then-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-braceless-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-braceless-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-braceless-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-braceless-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-braceless-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-braceless-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-import-then-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-import-then-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-import-then-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-import-then-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-import-then-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-if-import-then-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-while-import-then-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-while-import-then-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-while-import-then-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-while-import-then-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-while-import-then-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/nested-while-import-then-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/syntax-nested-block-labeled-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/syntax-nested-block-labeled-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/syntax-nested-block-labeled-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/syntax-nested-block-labeled-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/syntax-nested-block-labeled-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/syntax-nested-block-labeled-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/top-level-import-then-eval-gtbndng-indirect-update-dflt.js": [
+    "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/top-level-import-then-eval-gtbndng-indirect-update.js": [
+    "./eval-gtbndng-indirect-update_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/top-level-import-then-eval-script-code-host-resolves-module-code.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/top-level-import-then-is-call-expression-square-brackets.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/top-level-import-then-returns-thenable.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/usage/top-level-import-then-specifier-tostring.js": [
+    "./module-code_FIXTURE.js"
+  ],
   "test/language/expressions/import.meta/distinct-for-each-module.js": [
     "./distinct-for-each-module_FIXTURE.js"
   ],

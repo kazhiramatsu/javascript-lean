@@ -72,6 +72,9 @@ jq -e '
   and .profiles.dataViewDetach.files >= 74 and .profiles.dataViewDetach.variants >= 148
   and .profiles.dataViewResize.files >= 22 and .profiles.dataViewResize.variants >= 44
   and .profiles.typedArrayDelete.files >= 1 and .profiles.typedArrayDelete.variants >= 2
+  and .profiles.typedArrayDirectWrite.files >= 7 and .profiles.typedArrayDirectWrite.variants >= 14
+  and .profiles.typedArrayUpdate.files >= 47 and .profiles.typedArrayUpdate.variants >= 94
+  and .profiles.typedArrayIndexRealm.files >= 12 and .profiles.typedArrayIndexRealm.variants >= 24
   and .profiles.typedArrayDeleteDetach.files >= 5 and .profiles.typedArrayDeleteDetach.variants >= 10
   and .profiles.typedArrayDeleteStrict.files >= 12 and .profiles.typedArrayDeleteStrict.variants == .profiles.typedArrayDeleteStrict.files
   and .profiles.typedArrayDeleteSloppy.files >= 12 and .profiles.typedArrayDeleteSloppy.variants == .profiles.typedArrayDeleteSloppy.files
@@ -101,6 +104,10 @@ jq -e '
   and .profiles.promiseExecutor.files >= 18 and .profiles.promiseExecutor.variants >= 36
   and .profiles.promiseBarrier.files >= 19 and .profiles.promiseBarrier.variants >= 38
   and .profiles.promiseBarrierHelper.files >= 9 and .profiles.promiseBarrierHelper.variants >= 18
+  and .profiles.promiseTail.files >= 1 and .profiles.promiseTail.variants >= 2
+  and .profiles.promiseIdentity.files >= 2 and .profiles.promiseIdentity.variants >= 4
+  and .profiles.promiseFollow.files >= 4 and .profiles.promiseFollow.variants >= 8
+  and .profiles.promiseBirth.files >= 7 and .profiles.promiseBirth.variants >= 12
   and .profiles.promiseSurface.files >= 12 and .profiles.promiseSurface.variants >= 24
   and .profiles.promiseSurfaceHelper.files >= 8 and .profiles.promiseSurfaceHelper.variants >= 16
   and .profiles.promiseSurfaceConstructor.files >= 1 and .profiles.promiseSurfaceConstructor.variants >= 2
@@ -119,6 +126,10 @@ jq -e '
   and .profiles.proxyWith.files >= 17 and .profiles.proxyWith.variants >= 17
   and .profiles.proxyWithLog.files >= 2 and .profiles.proxyWithLog.variants >= 2
   and .profiles.proxyWithProperty.files >= 1 and .profiles.proxyWithProperty.variants >= 1
+  and .profiles.intrinsicType.files >= 64 and .profiles.intrinsicType.variants >= 128
+  and .profiles.enumerate.files >= 55 and .profiles.enumerate.variants >= 110
+  and .profiles.enumerateCompare.files >= 21 and .profiles.enumerateCompare.variants >= 42
+  and .profiles.intrinsicVerify.files >= 129 and .profiles.intrinsicVerify.variants >= 258
   and .profiles.intrinsicIntegrity.files >= 74 and .profiles.intrinsicIntegrity.variants >= 148
   and .profiles.intrinsicOwn.files >= 203 and .profiles.intrinsicOwn.variants >= 406
   and .profiles.ownCheck.files >= 100 and .profiles.ownCheck.variants >= 200
@@ -255,10 +266,10 @@ jq -e '
   and .profiles.asyncGen.files >= 388 and .profiles.assignArray.files >= 1
   and .profiles.resolution.files == 33 and .profiles.moduleRuntime.files == 8
   and all(.proofs[], .differences.proofs[];
-    if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree") then
+    if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree" or .profile == "moduleAsyncDynamic" or .profile == "asyncDynamic" or .profile == "asyncMissing" or .profile == "moduleAsyncThen" or .profile == "asyncThen" or .profile == "asyncThenGlobal") then
       (.dependencies | type) == "array" and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
     else .dependencies == null end)
-  and .profiles.moduleLocal.files >= 4 and .moduleChecks == 436
+  and .profiles.moduleLocal.files >= 4 and .moduleChecks == 476
   and .profiles.moduleNames.files >= 10 and .profiles.moduleNames.variants == .profiles.moduleNames.files
   and .profiles.moduleMeta.files >= 10 and .profiles.moduleMeta.variants == .profiles.moduleMeta.files
   and .profiles.moduleNamespace.files >= 32 and .profiles.moduleNamespace.variants == .profiles.moduleNamespace.files
@@ -267,6 +278,12 @@ jq -e '
   and ([.differences.proofs[] | select(.profile == "moduleLive")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "moduleNamespace")] | length) == 1
   and .profiles.moduleAsyncTicks.files >= 2 and .profiles.moduleAsyncTicks.variants == .profiles.moduleAsyncTicks.files
+  and .profiles.moduleAsyncThen.files >= 12 and .profiles.moduleAsyncThen.variants == .profiles.moduleAsyncThen.files
+  and .profiles.asyncThen.files >= 90 and .profiles.asyncThen.variants >= 180
+  and .profiles.asyncThenGlobal.files >= 18 and .profiles.asyncThenGlobal.variants >= 36
+  and .profiles.moduleAsyncDynamic.files >= 16 and .profiles.moduleAsyncDynamic.variants == .profiles.moduleAsyncDynamic.files
+  and .profiles.asyncDynamic.files >= 80 and .profiles.asyncDynamic.variants >= 160
+  and .profiles.asyncMissing.files >= 16 and .profiles.asyncMissing.variants >= 32
   and .profiles.moduleAsyncTree.files >= 6 and .profiles.moduleAsyncTree.variants == .profiles.moduleAsyncTree.files
   and .profiles.moduleAsyncLoop.files >= 1 and .profiles.moduleAsyncLoop.variants == .profiles.moduleAsyncLoop.files
   and .profiles.moduleAsync.files >= 13 and .profiles.moduleAsync.variants == .profiles.moduleAsync.files
@@ -277,8 +294,11 @@ jq -e '
   and .globals == (.realmNames | length) and .globals == 125
   and .timing.batches == ([.timingsMs | keys[] | select(test("^[0-9]+/batch-[0-9]+$"))] | length)
   and .timing.sum == (.replayMs + .differences.replayMs + .kernelOnly.replayMs + .diagnostics.replayMs)
-  and .summary.findings == {"files":29,"variants":58}
-  and .summary.pending["Edition difference"] == 8 and .summary.pending["Unhandled rejection"] == 21
+  and .summary.findings == {"files":33,"variants":66}
+  and .summary.pending["Edition difference"] == 8 and .summary.pending["Unhandled rejection"] == 25
+  and ([.diagnostics.proofs[] | select(.profile == "promiseTailRejected")] | length) == 1
+  and ([.diagnostics.proofs[] | select(.profile == "promiseTailAsyncRejected")] | length) == 2
+  and ([.diagnostics.proofs[] | select(.profile == "promiseIdentityRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "promiseFlowRejected")] | length) == 18
   and .diagnostics.observations == .summary.findings.variants
   and (.diagnostics.proofs | length) == .summary.findings.files

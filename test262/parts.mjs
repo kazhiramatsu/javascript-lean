@@ -1,6 +1,7 @@
 // A CI worker proves disjoint, whole batches. Number the cases before
 // partitioning so serial and distributed replays have identical names.
 import assert from "node:assert/strict";
+import { slots } from "../tests/lean-schedule.mjs";
 import { auditManifest, auditShare, mergeAudits } from "./audits.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -14,7 +15,7 @@ const schema = "js-lean.test262-worker/2";
 
 export function environment(modules, checks) {
   const paths = [
-    "lean-toolchain", "scripts/test262.sh", "tests/lean.mjs", "tests/lean-resources.mjs",
+    "lean-toolchain", "scripts/test262.sh", "tests/lean.mjs", "tests/lean-resources.mjs", "tests/lean-schedule.mjs",
     "tests/compare-objects.mjs",
     "tests/IntrinsicInventory.lean", "tests/RealmInventory.lean", "tests/object-test262.json", "tests/ObjectCases.lean", "tests/proxy-controls.mjs",
     ...modules.map(m => "lean/" + m + ".lean"),
@@ -110,6 +111,7 @@ export function validate(plan, expected, part, worker) {
   assert.deepEqual(part.environment, expected, "wrong implementation, revision or toolchain");
   assert.equal(part.ok, true);
   assert.equal(part.threads, 1);
+  assert.equal(slots(part.jobs), part.jobs ?? 1);
   assert.equal(part.lean, expected.lean);
   assert.equal(part.node, expected.node);
   assert.deepEqual(part.modules, expected.modules);
@@ -150,6 +152,7 @@ export function collect(plan, expected, parts) {
   let harnessProofs;
   for (const [index, part] of parts.entries()) {
     validate(plan, expected, part, index);
+    assert.equal(part.jobs, first.jobs, "inconsistent worker concurrency");
     if (part.harnessProofs) {
       harnessProofs ??= part.harnessProofs;
       assert.deepEqual(part.harnessProofs, harnessProofs, "inconsistent helper proofs");
@@ -190,7 +193,7 @@ export function collect(plan, expected, parts) {
     replayMs += batch.replayMs;
   }
   return {
-    ok: true, threads: 1, workers: plan.workers, workerMs,
+    ok: true, threads: 1, jobs: first.jobs ?? 1, workers: plan.workers, workerMs,
     lean: first.lean, node: first.node, modules: first.modules, audit: mergeAudits(expected, parts),
     numberChecks: parts.reduce((n,p) => n + p.numberChecks, 0),
     timingsMs, objectChecks: first.objectChecks, realmNames: first.realmNames, implementation: expected.implementation,

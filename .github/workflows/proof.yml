@@ -54,6 +54,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
+      # Each hosted public runner has four cores. Lean itself stays at -j1.
+      TEST262_JOBS: "4"
       LEAN_NUM_THREADS: "1"
       RUST_TEST_THREADS: "1"
     steps:

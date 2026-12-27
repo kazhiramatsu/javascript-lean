@@ -1,0 +1,21 @@
+import Test262ModuleDynamic
+#print axioms JsProof.Test262.ModuleDynamic.Goal.scanned
+#print axioms JsProof.Test262.ModuleDynamic.count_once
+#print axioms JsProof.Test262.ModuleDynamic.branch_taken
+#print axioms JsProof.Test262.ModuleDynamic.decoded
+#print axioms JsProof.Test262.ModuleDynamic.strict_lex
+#print axioms JsProof.Test262.ModuleDynamic.collision_reason
+#print axioms JsProof.Test262.ModuleDynamic.evaluated
+#print axioms JsProof.Test262.ModuleDynamic.requested
+#print axioms JsProof.Test262.ModuleDynamic.rejected
+#print axioms JsProof.Test262.ModuleDynamic.driven
+#print axioms JsProof.Test262.ModuleDynamic.Drives.unique
+#print axioms JsProof.Test262.ModuleDynamic.Drives.stops
+#print axioms JsProof.Test262.ModuleDynamic.settled_result
+#print axioms JsProof.Test262.ModuleDynamic.delivered
+#print axioms JsProof.Test262.ModuleDynamic.Success.unique
+#print axioms JsProof.Test262.ModuleDynamic.Success.no_more_jobs
+#print axioms JsProof.Test262.ModuleDynamic.Success.same_observations
+#print axioms JsProof.Test262.ModuleDynamic.accepted
+#print axioms JsProof.Test262.ModuleDynamic.sound
+#print axioms JsProof.Test262.ModuleDynamic.both

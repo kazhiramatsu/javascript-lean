@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262TypedArrayUpdate
+import Test262TypedArrayDirectWrite
+import Test262TypedArrayIndexRealm
 import Test262TypedArrayDelete
 import Test262TypedArrayOrdinary
 import Test262TypedArrayIndex
@@ -83,5 +86,26 @@ elab "typedArrayDeleteSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedArrayDelete.lexAll body | throwError "unsupported token"
   let some ss := TypedArrayDelete.parse ts | throwError "unsupported typed-array delete script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,TypedArrayResizeScan.first a,TypedArrayResizeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "typedArrayIndexRealmSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedArrayIndexRealm.lexAll body | throwError "unsupported token"
+  let some ss := TypedArrayIndexRealm.parse ts | throwError "unsupported cross-realm typed array script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,TypedArrayResizeScan.first a,TypedArrayResizeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "typedArrayDirectWriteSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedArrayDirectWrite.lexAll body | throwError "unsupported token"
+  let some ss := TypedArrayDirectWrite.parse ts | throwError "unsupported direct typed array write script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,TypedArrayResizeScan.first a,TypedArrayResizeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "typedArrayUpdateSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedArrayUpdate.lexAll body | throwError "unsupported token"
+  let some ss := TypedArrayUpdate.parse ts | throwError "unsupported typed array update script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,TypedArrayResizeScan.first a,TypedArrayResizeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
