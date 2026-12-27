@@ -1,6 +1,7 @@
 // The two generator clients may interleave. They use the same three
 // module records, while their import promises and pending pulls differ.
 import assert from "node:assert/strict";
+import { errorPath, errorTarget, cachedFailure, rejectionAssertions } from "./import-errored.mjs";
 import { types } from "node:util";
 import { Script } from "node:vm";
 import { setImmediate } from "node:timers/promises";
@@ -10,6 +11,7 @@ const clients = new Map([
   ["","asyncDynamicForAwait"],["-agen","asyncDynamicForAwaitGenerator"],
   ["-agen-yield","asyncDynamicYieldPair"],
 ].map(([s,p]) => ["test/language/expressions/dynamic-import/" + stem + s + ".js",p]));
+clients.set(errorPath,"asyncDynamicErrored");
 const sources = ["a","b","poisoned"].map(s => "./" + stem + "-" + s + "_FIXTURE.js");
 export const streamProfiles = Object.freeze([...clients.values()]);
 export const streamProfile = path => clients.get(path);
@@ -19,12 +21,14 @@ export function validateStream(row,profile,deps) {
   assert.ok(streamProfiles.includes(profile),path);
   assert.equal(streamProfile(path),profile,path);
   const loop = profile === "asyncDynamicForAwait", pair = profile === "asyncDynamicYieldPair";
+  const errored = profile === "asyncDynamicErrored";
   const helper = loop ? "compareArray.js" : "asyncHelpers.js";
   assert.deepEqual([row.phase,row.type,row.flags,row.modes],["positive",null,["async"],["sloppy","strict"]],path);
-  assert.deepEqual(row.features,loop ? ["dynamic-import"] : ["dynamic-import","async-iteration"],path);
+  assert.deepEqual(row.features,loop || errored ? ["dynamic-import"] : ["dynamic-import","async-iteration"],path);
   assert.deepEqual(row.includes,[helper],path);
   assert.deepEqual(row.harness,["assert.js","sta.js","doneprintHandle.js",helper],path);
-  if (deps !== undefined) assert.deepEqual(deps.map(d => d.specifier),sources,path);
+  if (deps !== undefined) assert.deepEqual(deps.map(d => d.specifier),errored ? [errorTarget] : sources,path);
+  if (errored) return { errored,helper,same: 0 };
   return { loop,pair,helper,same: loop ? 1 : pair ? 6 : 3 };
 }
 
@@ -43,6 +47,7 @@ export function streamOrder(stream,requests,path) {
 
 export function streamResults(test,requests,modules,evaluations,replies) {
   const { path, stream } = test;
+  if (stream.errored) return cachedFailure(path,requests,modules,evaluations,replies);
   streamOrder(stream,requests,path);
   assert.deepEqual([...modules.keys()],sources,path);
   assert.equal(evaluations.size,3,path);
@@ -73,6 +78,7 @@ export function streamResults(test,requests,modules,evaluations,replies) {
 }
 
 export function streamAssertions(ctx,test) {
+  if (test.stream.errored) return rejectionAssertions(ctx,test);
   const { path, stream: { loop,pair } } = test;
   const actual = [], expected = loop ? [[42,39],"foo"]
     : pair ? [42,39,"foo",42,39,"foo"] : [42,39,"foo"];

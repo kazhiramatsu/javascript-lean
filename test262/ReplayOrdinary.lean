@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262StringGuard
+import Test262StringProtocolUnrelated
 import Test262StringSplit
 import Test262StringEdition
 import Test262StringReplace
@@ -269,3 +271,17 @@ elab "stringSplitSnapshot%" filename:str : term => do
   let some ss := StringSplit.parse ts | throwError "unsupported String split script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringSplitScan.first a,StringSplitScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringProtocolUnrelatedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringProtocolUnrelated.lexAll body | throwError "unsupported token"
+  let some ss := StringProtocolUnrelated.parse ts | throwError "unsupported Unrelated String protocol script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringGuardSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringGuard.lexAll body | throwError "unsupported token"
+  let some ss := StringGuard.parse ts | throwError "unsupported String receiver script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringRegExpScan.first a,StringRegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

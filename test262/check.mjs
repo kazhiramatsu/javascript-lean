@@ -11,6 +11,7 @@ import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode,
 import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptions, optionScripts, optionScript } from "./import-options.mjs";
 import { environmentPaths, environmentChange, validateEnvironment, observeEnvironment, environmentReplay } from "./assignment-env.mjs";
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
+import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { streamProfile, streamProfiles, validateStream } from "./import-streams.mjs";
 import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseProfile, validateReuse } from "./import-reuse.mjs";
@@ -1046,8 +1047,24 @@ const modules = [
   "Test262AssignmentDescriptor",
   "Test262AssignmentEnvCounterResolve", "Test262AssignmentEnvCounterMessage",
   "Test262AssignmentEnvCounter",
+  "Test262DynamicErroredError", "Test262DynamicErroredHelper", "Test262DynamicErroredCache",
+  "Test262DynamicErroredSeries", "Test262DynamicErroredRead", "Test262DynamicErrored",
+  "ObjectStringProtocolAbsence", "Test262StringUnrelatedReadV", "Test262StringUnrelatedRun",
+  "Test262StringProtocolUnrelated",
+  "ObjectAssignmentClose", "Test262AssignmentCloseRead", "Test262AssignmentCloseRealm",
+  "Test262AssignmentCloseStep", "Test262AssignmentCloseFailure", "Test262AssignmentCloseLoop",
+  "Test262AssignmentClose",
+  "ObjectStringRequire", "Test262StringGuardRealm", "Test262StringGuardRun",
+  "Test262StringGuardRead", "Test262StringGuard",
 ];
 const checks = [
+  "Test262StringGuardAudit", "Test262StringGuardBoundary", "Test262StringGuardDirect",
+  "Test262StringGuardAlias",
+  "Test262AssignmentCloseTests",
+  "Test262StringProtocolUnrelatedAudit", "Test262StringProtocolUnrelatedSelection",
+  "Test262StringProtocolUnrelatedBoundary", "Test262StringProtocolUnrelatedArray",
+  "Test262StringProtocolUnrelatedDirect",
+  "Test262DynamicErroredTests",
   "Test262AssignmentEnvCounterTests",
   "Test262AssignmentDescriptorTests",
   "Test262StringSplitAudit", "Test262StringSplitBoundary", "Test262StringSplitPlain",
@@ -1855,6 +1872,10 @@ const profiles = {
   asyncDynamicYieldPair: { phase: "positive", template: "AsyncDynamicYieldPair", includes: ["asyncHelpers.js"] },
   stringSplit: { phase: "positive", template: "StringSplit" },
   assignmentDescriptor: { phase: "positive", template: "AssignmentDescriptor" },
+  asyncDynamicErrored: { phase: "positive", template: "AsyncDynamicErrored", includes: ["asyncHelpers.js"] },
+  stringProtocolUnrelated: { phase: "positive", template: "StringProtocolUnrelated", includes: ["compareArray.js"] },
+  assignmentClose: { phase: "positive", template: "AssignmentClose" },
+  stringGuard: { phase: "positive", template: "StringGuard" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -1952,6 +1973,7 @@ export function route(row, profile) {
       "arraySpeciesEditRealm", "arraySpeciesEditProperty", "arraySpeciesProbe", "arraySpeciesCapture"].includes(profile)) {
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
+  if (profile === "stringProtocolUnrelated") return validateUnrelated(row);
   if (profile === "assignmentEnv") return validateEnvironment(row);
   if (profile === "propertyEscapes") return validateProperty(row);
   if (profile === "unicodeDeclarations") return validateUnicode(row);
@@ -1985,7 +2007,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentDescriptor", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentClose", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2413,6 +2435,7 @@ function requireCallerFeature() {
 export function observe({ row, source, profile }, harness) {
   assert.ok(!noDiagnostic.includes(row.path), row.path);
   assert.ok(!row.flags.includes("async") && !row.flags.includes("module"), row.path);
+  if (profile === "stringProtocolUnrelated") observeUnrelated(row,source,harness);
   if (profile === "legacyCaller") {
     route(row, profile);
     requireCallerFeature();
@@ -2766,9 +2789,9 @@ export async function probe(work, names, closure, jobs) {
   const tasks = plan(cases, separate, 1, [], diagnostics).batches;
   const roots = new Set(["Prelude", ...[...cases, ...separate, ...diagnostics].map(c => basisFor(templateFor(c.profile)))]);
   if (needsConversions(tasks)) roots.add("ByteConversionValues");
-  const modules = closure([...roots]);
-  console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules");
-  await checkScheduled({ modules, collectFailures: true }, jobs, async tools => {
+  const { modules, checks } = closure([...roots], work.environment.groups);
+  console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules,", checks.length, "audits");
+  await checkScheduled({ modules, checks, collectFailures: true }, jobs, async tools => {
     if (needsConversions(tasks)) proveConversions({ ...tools, harness: work.inventory.harness });
     const prelude = compilePrelude(tools);
     for (const task of tasks) prelude(templateFor(task.profile));
@@ -2799,7 +2822,7 @@ export async function probe(work, names, closure, jobs) {
   const findings = observeDiagnosticSelection(diagnostics,work.inventory.harness);
   assert.equal(findings,diagnostics.reduce((n,c) => n + c.row.modes.length,0));
   return { schema: "js-lean.probe/1", disagreements, findings, profiles: [...selected].sort(),
-    files: cases.length, batches: tasks.length, modules: modules.length, ...summary };
+    files: cases.length, batches: tasks.length, modules: modules.length, checks: checks.length, ...summary };
 }
 
 export function verify(work, parts) {
@@ -3056,6 +3079,9 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "assignCompare" && !row.flags.length && row.features.join() === "Symbol.matchAll" &&
+        row.path.startsWith("test/built-ins/String/prototype/matchAll/"))
+      specialized = "stringProtocolUnrelated/";
     if (kind === "positive" && !row.features.includes("cross-realm") &&
         /^test\/language\/expressions\/(?:assignment|assignmenttargettype)\//.test(row.path)) {
       if (!row.flags.length) specialized = "assignmentProperty/";
@@ -3100,6 +3126,8 @@ export function suggest(inventory) {
       specialized = "stringReplace/";
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
         row.path.startsWith("test/built-ins/String/prototype/split/")) specialized = "stringSplit/";
+    if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/built-ins/String/prototype/")) specialized = "stringGuard/" + specialized;
     if (row.path.startsWith("test/built-ins/Object/prototype/toLocaleString/") && !row.features.includes("cross-realm")) {
       if (kind === "positive" && !row.flags.length) specialized = "objectLocale/";
       if (kind === "positive" && row.flags.join(",") === "onlyStrict") specialized = "objectLocaleStrict/";
@@ -3134,7 +3162,8 @@ export function suggest(inventory) {
       specialized = "wrapperConversion/" + specialized;
     }
     if (!row.flags.length && !row.features.includes("cross-realm") &&
-        /^test\/built-ins\/(?:String|RegExp|Function|Object)\/.*\/S15\./.test(row.path)) {
+        (/^test\/built-ins\/(?:String|RegExp|Function|Object)\/.*\/S15\./.test(row.path) ||
+          row.path.startsWith("test/built-ins/String/prototype/split/checking-"))) {
       if (kind === "positive") specialized = "methodTraits/" + specialized;
       if (kind === "properties") specialized = "methodReadonly/" + specialized;
     }

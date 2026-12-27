@@ -30005,5 +30005,34 @@
     "test/built-ins/String/prototype/split/separator-empty-string-instance-is-string.js",
     "test/built-ins/String/prototype/split/separator-regexp-comma-instance-is-string-one-1-two-2-four-4.js"
   ],
-  "assignmentEnv": []
+  "asyncDynamicErrored": [
+    "test/language/expressions/dynamic-import/import-errored-module.js"
+  ],
+  "assignmentEnv": [],
+  "stringProtocolUnrelated": [
+    "test/built-ins/String/prototype/matchAll/cstm-matchall-on-boolean-primitive.js"
+  ],
+  "assignmentClose": [
+    "test/language/expressions/assignment/destructuring/default-expr-throws-iterator-return-get-throws.js",
+    "test/language/expressions/assignment/destructuring/default-expr-throws-iterator-return-is-not-callable.js",
+    "test/language/expressions/assignment/destructuring/target-assign-throws-iterator-return-get-throws.js",
+    "test/language/expressions/assignment/destructuring/target-assign-throws-iterator-return-is-not-callable.js"
+  ],
+  "stringGuard": [
+    "test/built-ins/String/prototype/Symbol.iterator/this-val-non-obj-coercible.js",
+    "test/built-ins/String/prototype/localeCompare/this-value-not-obj-coercible.js",
+    "test/built-ins/String/prototype/match/this-value-not-obj-coercible.js",
+    "test/built-ins/String/prototype/matchAll/this-val-non-obj-coercible.js",
+    "test/built-ins/String/prototype/normalize/this-is-null-throws.js",
+    "test/built-ins/String/prototype/normalize/this-is-undefined-throws.js",
+    "test/built-ins/String/prototype/replace/this-value-not-obj-coercible.js",
+    "test/built-ins/String/prototype/replaceAll/this-is-null-throws.js",
+    "test/built-ins/String/prototype/replaceAll/this-is-undefined-throws.js",
+    "test/built-ins/String/prototype/search/this-value-not-obj-coercible.js",
+    "test/built-ins/String/prototype/split/this-value-not-obj-coercible.js",
+    "test/built-ins/String/prototype/toLocaleLowerCase/this-value-not-obj-coercible.js",
+    "test/built-ins/String/prototype/toLocaleUpperCase/this-value-not-obj-coercible.js",
+    "test/built-ins/String/prototype/toLowerCase/this-value-not-obj-coercible.js",
+    "test/built-ins/String/prototype/toUpperCase/this-value-not-obj-coercible.js"
+  ]
 }

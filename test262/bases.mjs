@@ -8,6 +8,7 @@ const groups = {
   ReplayEscapes: ["PropertyEscapes"],
   ReplayIdentifiers: ["UnicodeDeclarations", "UnicodeBindings"],
   ReplayDynamic: [
+    "AsyncDynamicErrored",
     "AsyncDynamicYieldPair",
     "AsyncDynamicForAwaitGenerator",
     "AsyncDynamicForAwait",
@@ -41,6 +42,8 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOrdinary: [
+    "StringGuard",
+    "StringProtocolUnrelated",
     "StringSplit",
     "StringEdition",
     "StringReplace",
@@ -105,6 +108,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "AssignmentClose",
     "AssignmentDescriptor",
     "AssignmentDeleted",
     "AssignmentSilent",

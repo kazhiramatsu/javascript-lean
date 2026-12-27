@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AssignmentClose
 import Test262AssignmentDescriptor
 import Test262AssignmentDeleted
 import Test262AssignmentReadonly
@@ -168,4 +169,10 @@ elab "assignmentDescriptorSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AssignmentDescriptor.lexAll body | throwError "unsupported assignmentDescriptor token"
   let some p := AssignmentDescriptor.parse ts | throwError "unsupported assignmentDescriptor script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentCloseSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentClose.lexAll body | throwError "unsupported assignmentClose token"
+  let some p := AssignmentClose.parse ts | throwError "unsupported assignmentClose script"
   return Lean.toExpr (ts,p)

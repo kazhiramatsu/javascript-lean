@@ -499,6 +499,9 @@
   "test/language/expressions/dynamic-import/import-attributes/trailing-comma-fulfill.js": [
     "./2nd-param_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/import-errored-module.js": [
+    "./import-errored-module_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/imported-self-update.js": [],
   "test/language/expressions/dynamic-import/namespace/await-ns-Symbol-toStringTag.js": [
     "./module-code_FIXTURE.js"

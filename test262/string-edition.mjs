@@ -98,6 +98,31 @@ function install(ctx, info, path) {
   return seen;
 }
 
+export function validateUnrelated(row) {
+  assert.equal(row.path,root + "matchAll/cstm-matchall-on-boolean-primitive.js");
+  assert.deepEqual([row.phase,row.type,row.features,row.flags,row.modes],
+    ["positive",null,["Symbol.matchAll"],[],["sloppy","strict"]],row.path);
+  assert.deepEqual(row.includes,["compareArray.js"],row.path);
+  assert.deepEqual(row.harness,["assert.js","sta.js","compareArray.js"],row.path);
+}
+
+// A separate run with counters complements the unmodified Script.
+// The test metadata names matchAll, but the getter is actually on match.
+export function observeUnrelated(row,source,harness) {
+  validateUnrelated(row);
+  const info = { symbol: "match", method: "matchAll", primitive: "boolean", constructor: "Boolean" };
+  for (const mode of row.modes) {
+    const ctx = scriptContext();
+    for (const name of row.harness) {
+      new Script(harness.get(name),{filename:name}).runInContext(ctx,{timeout:1000});
+    }
+    const seen = install(ctx,info,row.path);
+    const text = (mode === "strict" ? '"use strict";\n' : "") + source;
+    new Script(text,{filename:row.path}).runInContext(ctx,{timeout:1000});
+    assert.deepEqual(seen,{ definitions: 1, reads: 0, calls: 1, returns: 1, assertions: 7 },row.path);
+  }
+}
+
 export function observeStringEdition(cases,harness) {
   let total = 0;
   const problems = [];

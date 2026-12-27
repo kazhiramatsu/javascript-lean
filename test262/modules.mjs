@@ -752,7 +752,7 @@ async function check(test, helpers) {
     const namespace = verifyRequests();
     if (verifyReuse) await verifyReuse(result, namespace);
     if (verifyOnce) await verifyOnce(result, namespace);
-    if (verifyStream) await verifyStream(result);
+    if (verifyStream) await verifyStream(result,namespace);
     return;
   }
   assert.ok(["SyntaxError", "TypeError", "RangeError", "ReferenceError", "Test262Error"].includes(test.type));

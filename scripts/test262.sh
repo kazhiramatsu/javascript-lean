@@ -167,8 +167,8 @@ jq -e '
   and .profiles.objectTag.files >= 37 and .profiles.objectTag.variants == 2 * .profiles.objectTag.files
   and .profiles.stringMethodRealm.files >= 2 and .profiles.stringMethodRealm.variants == 2 * .profiles.stringMethodRealm.files
   and .profiles.stringMethod.files >= 6 and .profiles.stringMethod.variants == 2 * .profiles.stringMethod.files
-  and .profiles.methodTraits.files >= 95 and .profiles.methodTraits.variants == 2 * .profiles.methodTraits.files
-  and .profiles.methodReadonly.files >= 20 and .profiles.methodReadonly.variants == 2 * .profiles.methodReadonly.files
+  and .profiles.methodTraits.files >= 100 and .profiles.methodTraits.variants == 2 * .profiles.methodTraits.files
+  and .profiles.methodReadonly.files >= 21 and .profiles.methodReadonly.variants == 2 * .profiles.methodReadonly.files
   and .profiles.stringObserver.files >= 2 and .profiles.stringObserver.variants == 2 * .profiles.stringObserver.files
   and .profiles.memberIdentifier.files >= 49 and .profiles.memberIdentifier.variants == 2 * .profiles.memberIdentifier.files
   and .profiles.assignmentProperty.files >= 9 and .profiles.assignmentProperty.variants == 2 * .profiles.assignmentProperty.files
@@ -180,6 +180,10 @@ jq -e '
   and .profiles.assignmentSilent.files >= 2 and .profiles.assignmentSilent.variants == .profiles.assignmentSilent.files
   and .profiles.assignmentDeleted.files >= 2 and .profiles.assignmentDeleted.variants == .profiles.assignmentDeleted.files
   and .profiles.assignmentDescriptor.files >= 3 and .profiles.assignmentDescriptor.variants == 2 * .profiles.assignmentDescriptor.files
+  and .profiles.stringSplit.files >= 74 and .profiles.stringSplit.variants == 2 * .profiles.stringSplit.files
+  and .profiles.stringProtocolUnrelated.files >= 1 and .profiles.stringProtocolUnrelated.variants == 2 * .profiles.stringProtocolUnrelated.files
+  and .profiles.assignmentClose.files >= 4 and .profiles.assignmentClose.variants == 2 * .profiles.assignmentClose.files
+  and .profiles.stringGuard.files >= 15 and .profiles.stringGuard.variants == 2 * .profiles.stringGuard.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -361,7 +365,7 @@ jq -e '
   and all(.proofs[], .differences.proofs[];
     if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree" or .profile == "moduleAsyncDynamic" or .profile == "asyncDynamic" or .profile == "asyncMissing" or .profile == "moduleAsyncThen" or .profile == "asyncThen" or .profile == "asyncThenGlobal"
         or .profile == "asyncDynamicForAwait" or .profile == "asyncDynamicForAwaitGenerator"
-        or .profile == "asyncDynamicYieldPair"
+        or .profile == "asyncDynamicYieldPair" or .profile == "asyncDynamicErrored"
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
@@ -389,6 +393,7 @@ jq -e '
   and .profiles.dynamicLeafSloppy.files >= 6 and .profiles.dynamicLeafSloppy.variants == .profiles.dynamicLeafSloppy.files
   and .profiles.asyncDynamicForAwait.files == 1 and .profiles.asyncDynamicForAwait.variants == 2
   and .profiles.asyncDynamicForAwaitGenerator.files == 1 and .profiles.asyncDynamicForAwaitGenerator.variants == 2
+  and .profiles.asyncDynamicErrored.files == 1 and .profiles.asyncDynamicErrored.variants == 2
   and .profiles.asyncDynamicYieldPair.files == 1 and .profiles.asyncDynamicYieldPair.variants == 2
   and .profiles.dynamicIntrinsic.files == 1 and .profiles.dynamicIntrinsic.variants == 2
   and .profiles.asyncDynamicOnce.files == 1 and .profiles.asyncDynamicOnce.variants == 2

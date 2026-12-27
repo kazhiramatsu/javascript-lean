@@ -44,6 +44,22 @@ export function screenImports(text, source) {
   return ordered;
 }
 
+// Include the audits of the modules named by each selected replay basis.
+// Their tests can require extra imports, outside the proof batch itself.
+export function screenBuilds(roots, groups, read, source) {
+  const texts = roots.map(name => read("test262/" + name + ".lean"));
+  const direct = new Set(texts.flatMap((text, i) => roots[i] === "Prelude" ? [] : importNames(text))
+    .filter(name => name !== "Test262Reflexivity" && source(name) !== undefined));
+  const checks = [];
+  for (const { name } of groups) {
+    const text = read("tests/" + name + ".lean");
+    if (!importNames(text).some(dep => direct.has(dep))) continue;
+    checks.push(name);
+    texts.push(text);
+  }
+  return { modules: screenImports(texts.join("\n"), source), checks };
+}
+
 export function screenOutput(rows, output) {
   const statuses = output.split("\n");
   assert.equal(statuses.pop(), "");
@@ -77,7 +93,7 @@ async function screen(input, path, jobs) {
     }
     const { prepare, probe } = await import("./check.mjs");
     const work = prepare(inventory(), json("targets"), json("divergences"));
-    const closure = roots => screenImports(roots.map(r => read("test262/" + r + ".lean")).join("\n"), sourceFor);
+    const closure = (roots, groups) => screenBuilds(roots, groups, read, sourceFor);
     const report = await probe(work, names, closure, jobs);
     console.log(JSON.stringify(report));
     writeFileSync(path, JSON.stringify({ ...report, revision: pin.revision }, null, 2) + "\n");

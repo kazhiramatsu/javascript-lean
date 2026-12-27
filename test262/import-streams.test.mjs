@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { errorPath, errorTarget } from "./import-errored.mjs";
 import { validateStream, streamOrder, streamResults } from "./import-streams.mjs";
 
 const stem = "for-await-resolution-and-error";
@@ -47,5 +48,25 @@ test("a second request must see the cached namespace or the same failed evaluati
   assert.throws(check);
   replies[5].result = "foo";
   replies[3].result = {x:42};
+  assert.throws(check);
+});
+
+test("a failed evaluation preserves the original exception identity on both requests", () => {
+  const file = { ...row, path:errorPath, features:["dynamic-import"] };
+  const inputs = [{specifier:errorTarget}];
+  const stream = validateStream(file,"asyncDynamicErrored",inputs);
+  assert.throws(() => validateStream(file,"asyncDynamicErrored",deps));
+  const requests = [errorTarget,errorTarget], error = new Error("boom");
+  const record = {status:"errored", error, moduleRequests:[]};
+  const replies = requests.map(name => ({name, failed:true, result:error}));
+  const modules = new Map([[errorTarget,record]]), evaluations = new Set([record]);
+  const check = () => streamResults({path:errorPath,stream},requests,modules,evaluations,replies);
+  assert.equal(check(),error);
+  replies[1].result = new Error("boom");
+  assert.throws(check);
+  replies[1].result = error;
+  evaluations.add({...record});
+  assert.throws(check);
+  evaluations.delete(record);
   assert.throws(check);
 });
