@@ -1,5 +1,5 @@
 import Test262TemporalInvalidLex
-import ObjectTemporalParse
+import ObjectTemporalGuard
 import ObjectArrayCreate
 
 /-!

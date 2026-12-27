@@ -1,3 +1,4 @@
+import Test262TemporalOffset
 import Test262ForOfResize
 import Test262RegExpWordFallback
 import Test262TemporalText
@@ -28,6 +29,9 @@ import Test262TemporalGetter
 import Test262TemporalNew
 import Test262TemporalProperty
 import Test262StringIteration
+import Test262RegExpExecError
+import Test262ForOfUsing
+import Test262RegExpExecReuse
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -118,6 +122,30 @@ private def forOfResizeCandidate (body : String) : Bool :=
     | some p => ForOf.Resize.check p
     | none => false
 
+private def forOfUsingDraftCandidate (body : String) : Bool :=
+  match AsyncFromSync.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Using.parse .ordinary ts with
+    | some p => ForOf.Using.check .ordinary p
+    | none => false
+
+private def asyncForOfUsingDraftCandidate (body : String) : Bool :=
+  match AsyncFromSync.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Using.parse .asyncScript ts with
+    | some p => ForOf.Using.check .asyncScript p
+    | none => false
+
+private def moduleAsyncForOfUsingDraftCandidate (body : String) : Bool :=
+  match AsyncFromSync.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Using.parse .asyncModule ts with
+    | some p => ForOf.Using.check .asyncModule p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["forOfClose"] => do
@@ -171,6 +199,15 @@ private def choose (kind header body : String) : Option String :=
   | ["forOfResize"] => do
     guard (headerOK header)
     guard (forOfResizeCandidate body)
+    return kind
+  | ["forOfUsingDraft"] => do
+    guard (headerOK header && forOfUsingDraftCandidate body)
+    return kind
+  | ["asyncForOfUsingDraft"] => do
+    guard (headerOK header && asyncForOfUsingDraftCandidate body)
+    return kind
+  | ["moduleAsyncForOfUsingDraft"] => do
+    guard (headerOK header && moduleAsyncForOfUsingDraftCandidate body)
     return kind
   | ["forOfAbrupt"] => do
     guard (headerOK header)
@@ -226,6 +263,12 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := StringIteration.lexAll body then
       if let some p := StringIteration.parse ts then
         if StringIteration.check p then return "stringIteration"
+    if let .ok ts := RegExpExecError.lexAll body then
+      if let some p := RegExpExecError.parse ts then
+        if RegExpExecError.check p then return "regExpExecError"
+    if let .ok ts := RegExpExecReuse.lexAll body then
+      if let some p := RegExpExecReuse.parse ts then
+        if RegExpExecReuse.check p then return "regExpExecReuse"
     let .ok ts := IteratorBrand.lexAll body | none
     let program ← IteratorBrand.parse ts
     guard (IteratorBrand.check program)
@@ -291,6 +334,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalText.lexAll body | none
     let p ← TemporalText.parse ts
     guard (TemporalText.check true p)
+    return kind
+  | ["temporalOffset"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOffset.lexAll body | none
+    let p ← TemporalOffset.parse ts
+    guard (TemporalOffset.check false p)
+    return kind
+  | ["temporalOffsetHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOffset.lexAll body | none
+    let p ← TemporalOffset.parse ts
+    guard (TemporalOffset.check true p)
     return kind
   | _ => none
 

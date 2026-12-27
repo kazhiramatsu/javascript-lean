@@ -11,12 +11,13 @@ import { forOfScope, forOfScopeSloppy, forOfScopeEval } from "./for-of-scope.mjs
 import { observer as forOfValues } from "./for-of-values.mjs";
 import { observer as forOfAssign } from "./for-of-assign.mjs";
 import { observer as forOfResize, verifyResizeHarness } from "./for-of-resize.mjs";
+import { observer as forOfUsingDraft, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
 import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
 const observers = { forOfScope, forOfScopeSloppy, forOfScopeEval,
-  forOfAbrupt, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
+  forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
   for (const path of observer.paths) {
@@ -34,6 +35,7 @@ export function forOfMetadata(row,profile) {
   assert.equal(loopProfileFor(path),profile,path);
   const spec = observers[profile].get(path);
   assert.equal(row.sha256,spec.sha256,path);
+  if (profile === "forOfUsingDraft") forOfUsingDraftMetadata(row,profile);
   const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval"].includes(profile);
   const includes = profile === "forOfResize" ? ["compareArray.js","resizableArrayBufferUtils.js"] : [];
   assert.deepEqual([row.phase,row.type,row.flags,row.includes,row.modes,row.harness],

@@ -17,7 +17,7 @@ open Values
 
 inductive Fault where
   | character | negativeYearZero | fraction | brackets | key | zoneOrder
-  | criticalUnknown | criticalDuplicate | utcDesignator
+  | criticalUnknown | criticalDuplicate | utcDesignator | dateSuffix
   deriving Repr, DecidableEq, Lean.ToExpr
 
 inductive Note where

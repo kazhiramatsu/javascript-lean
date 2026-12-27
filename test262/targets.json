@@ -35129,5 +35129,65 @@
     "test/built-ins/Set/prototype/Symbol.iterator/not-a-constructor.js",
     "test/built-ins/WeakMap/is-a-constructor.js",
     "test/built-ins/WeakSet/is-a-constructor.js"
+  ],
+  "temporalOffset": [
+    "test/built-ins/Temporal/Instant/compare/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/Instant/from/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDate/compare/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainTime/compare/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-string-date-with-utc-offset.js"
+  ],
+  "temporalOffsetHelper": [
+    "test/built-ins/Temporal/Instant/prototype/since/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/Instant/prototype/until/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDate/from/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-string-date-with-utc-offset.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-string-date-with-utc-offset.js"
+  ],
+  "regExpExecError": [
+    "test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-call-throws.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-get-throws.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-match-get-0-throws.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-match-get-0-tostring-throws.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/regexp-tolength-lastindex-throws.js"
+  ],
+  "forOfUsingDraft": [
+    "test/language/statements/for-of/head-using-bound-names-fordecl-tdz.js",
+    "test/language/statements/for-of/head-using-fresh-binding-per-iteration.js"
+  ],
+  "asyncForOfUsingDraft": [
+    "test/language/statements/for-of/head-await-using-bound-names-fordecl-tdz.js"
+  ],
+  "moduleAsyncForOfUsingDraft": [
+    "test/language/statements/for-of/head-await-using-fresh-binding-per-iteration.js"
+  ],
+  "regExpExecReuse": [
+    "test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-match-get-0-tostring.js"
   ]
 }
