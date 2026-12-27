@@ -188,6 +188,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassBoxedProperties",
+    "ClassBoxed",
     "ClassArrayCompare",
     "ClassArray",
     "ClassDynamicProperties",

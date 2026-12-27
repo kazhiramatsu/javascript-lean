@@ -144,15 +144,16 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 96, variants: 185 });
+  assert.deepEqual(summary.findings, { files: 97, variants: 187 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 12);
   assert.equal(summary.pending["Host assumption"], 1);
   assert.equal(summary.pending["Edition difference"], 32);
-  assert.equal(summary.pending["Unhandled rejection"], 49);
+  assert.equal(summary.pending["Unhandled rejection"], 50);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.match(notes, /Missing Promise executor leaves a TypeError rejection/);
   assert.equal(notes.match(/another permitted NativeFunction spelling/g).length, 12);
   assert.equal(notes.match(/Private field installed on a nonextensible receiver/g).length, 2);
   const closed = reports.find(f => f.profile === "classPrivateClosedStrict");

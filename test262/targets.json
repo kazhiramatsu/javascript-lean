@@ -32604,5 +32604,14 @@
   ],
   "asyncActivationHelper": [
     "test/language/statements/async-function/evaluation-this-value-global.js"
+  ],
+  "classBoxed": [
+    "test/language/statements/class/subclass/builtin-objects/Boolean/regular-subclassing.js",
+    "test/language/statements/class/subclass/builtin-objects/Object/regular-subclassing.js",
+    "test/language/statements/class/subclass/builtin-objects/String/regular-subclassing.js",
+    "test/language/statements/class/subclass/builtin-objects/Symbol/symbol-valid-as-extends-value.js"
+  ],
+  "classBoxedProperties": [
+    "test/language/statements/class/subclass/builtin-objects/String/length.js"
   ]
 }

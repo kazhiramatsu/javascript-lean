@@ -364,6 +364,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncActivation.files >= 3 and .profiles.asyncActivation.variants == 2 * .profiles.asyncActivation.files
   and .profiles.asyncActivationSloppy.files >= 1 and .profiles.asyncActivationSloppy.variants == .profiles.asyncActivationSloppy.files
   and .profiles.asyncActivationHelper.files >= 1 and .profiles.asyncActivationHelper.variants == .profiles.asyncActivationHelper.files
+  and .profiles.classBoxed.files >= 4 and .profiles.classBoxed.variants == 2 * .profiles.classBoxed.files
+  and .profiles.classBoxedProperties.files >= 1 and .profiles.classBoxedProperties.variants == 2 * .profiles.classBoxedProperties.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

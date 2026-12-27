@@ -366,6 +366,8 @@ export function differences(summary, rows) {
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
+        : r.path === "test/language/statements/async-function/evaluation-body.js"
+          ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
         : r.reason === "Unhandled rejection" ? "One unhandled rejection remains"
         : r.path.endsWith("/rejection-order.js") ? "Parent before leaf in the Module goal (ES2025)"
         : r.path.endsWith("/detached-buffer.js") ? "TypeError after detachment, buffer identity preserved"

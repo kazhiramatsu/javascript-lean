@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassBoxed
 import Test262AsyncActivation
 import Test262StringSubstrBatch
 import Test262ClassArray
@@ -2659,6 +2660,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← ClassArray.parse ts
         guard p.both
         return "classArray"
+      let boxed : Option String := do
+        let .ok ts := ClassBoxed.lexAll body | none
+        let p ← ClassBoxed.parse ts
+        guard p.both
+        return "classBoxed"
       let privateFields : Option String := do
         let .ok ts := ClassPrivateFields.lexAll body | none
         let p ← ClassPrivateFields.parse ts
@@ -2675,9 +2681,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard p.both
         return "classAsi"
       if tag == "classSchedule" then
-        if let some profile := (asi <|> privateMembers <|> privateFields <|> array <|> dynamic <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared) then return profile
+        if let some profile := (asi <|> privateMembers <|> privateFields <|> boxed <|> array <|> dynamic <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared) then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
         if tag == "classScheduleProperties" then
+          if let .ok ts := ClassBoxed.lexAll body then
+            if let some p := ClassBoxed.parse ts then
+              if p.helpers then return "classBoxedProperties"
           if let .ok ts := ClassDynamic.lexAll body then
             if let some p := ClassDynamic.parse ts then
               if p.helpers then return "classDynamicProperties"
@@ -2744,7 +2753,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> array <|> dynamic <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> boxed <|> array <|> dynamic <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both

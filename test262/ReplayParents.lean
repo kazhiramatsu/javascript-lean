@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassBoxed
 import Test262ClassArray
 import Test262ClassDynamic
 import Test262ClassAccessorKeys
@@ -333,4 +334,16 @@ elab "classArrayCompareSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassArray.lexAll body | throwError "unsupported classArrayCompare token"
   let some p := ClassArray.parse ts | throwError "unsupported classArrayCompare script"
+  return Lean.toExpr (ts,p)
+
+elab "classBoxedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassBoxed.lexAll body | throwError "unsupported classBoxed token"
+  let some p := ClassBoxed.parse ts | throwError "unsupported classBoxed script"
+  return Lean.toExpr (ts,p)
+
+elab "classBoxedPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassBoxed.lexAll body | throwError "unsupported classBoxedProperties token"
+  let some p := ClassBoxed.parse ts | throwError "unsupported classBoxedProperties script"
   return Lean.toExpr (ts,p)
