@@ -17,6 +17,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalInvalid",
     "TemporalBrand",
     "TemporalBuiltin",
     "TemporalSurface",

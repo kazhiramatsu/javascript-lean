@@ -1524,8 +1524,14 @@ const modules = [
   "Test262StringTrimCallable",
   "Test262ForOfArrayRealm", "Test262ForOfArrayNext", "Test262ForOfArraySteps",
   "Test262ForOfArrayWalk", "Test262ForOfArrayRead", "Test262ForOfArray",
+  "ObjectTemporalAnnotations", "ObjectTemporalParse", "Test262TemporalInvalidLex",
+  "Test262TemporalInvalidSyntax", "Test262TemporalInvalidRead", "Test262TemporalInvalidProgram",
+  "Test262TemporalInvalidRealm", "Test262TemporalInvalidOperand", "Test262TemporalInvalidInvoke",
+  "Test262TemporalInvalidRun", "Test262TemporalInvalidRows", "Test262TemporalInvalidArray",
+  "Test262TemporalInvalid",
 ];
 const checks = [
+  "Test262TemporalInvalidTests",
   "Test262ForOfArrayTests",
   "Test262StringTrimCallableAudit", "Test262StringTrimCallableType", "Test262StringTrimCallableBad",
   "Test262StringTrimCallableBoundary",
@@ -2756,6 +2762,7 @@ const profiles = {
   temporalSurface: { phase: "positive", template: "TemporalSurface", includes: ["propertyHelper.js"] },
   temporalBuiltin: { phase: "positive", template: "TemporalBuiltin" },
   temporalBrand: { phase: "positive", template: "TemporalBrand" },
+  temporalInvalid: { phase: "positive", template: "TemporalInvalid" },
   temporalGetter: { phase: "positive", template: "TemporalGetter" },
   temporalProperty: { phase: "positive", template: "TemporalProperty", includes: ["propertyHelper.js"] },
   temporalConstructor: { phase: "positive", template: "TemporalConstructor", includes: ["isConstructor.js"] },
@@ -4059,6 +4066,12 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/branding.js") &&
         row.phase === "positive" && !row.flags.length && !row.includes.length) {
       candidates.push(JSON.stringify([row.path,"temporalBrand",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Temporal/") &&
+        /\/(?:argument-string-calendar-annotation-invalid-key|argument-string-critical-unknown-annotation|argument-string-minus-sign|argument-string-multiple-calendar|argument-string-multiple-time-zone|argument-string-too-many-decimals|year-zero)\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && !row.includes.length) {
+      candidates.push(JSON.stringify([row.path,"temporalInvalid",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/prop-desc.js") &&

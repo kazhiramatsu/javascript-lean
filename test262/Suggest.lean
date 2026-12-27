@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262TemporalInvalid
 import Test262ForOfArray
 import Test262StringTrimCallable
 import Test262KeyedCombine
@@ -2510,6 +2511,12 @@ private def primary (kind header body : String) : Option String :=
     let .ok ts := StringWith.lexAll body | none
     let p ← StringWith.parse ts
     guard (StringWith.check p)
+    return kind
+  | ["temporalInvalid"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalInvalid.lexAll body | none
+    let p ← TemporalInvalid.parse ts
+    guard (TemporalInvalid.check p)
     return kind
   | ["numberFormat"] => do
     guard (headerOK header)
