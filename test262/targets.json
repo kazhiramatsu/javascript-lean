@@ -31226,5 +31226,46 @@
     "test/language/expressions/unsigned-right-shift/S11.7.3_A4_T4.js",
     "test/language/expressions/unsigned-right-shift/S11.7.3_A5.2_T1.js",
     "test/language/expressions/unsigned-right-shift/bigint.js"
+  ],
+  "classOverride": [
+    "test/language/statements/class/subclass/builtin-objects/Object/replacing-prototype.js",
+    "test/language/statements/class/subclass/class-definition-parent-proto-null.js",
+    "test/language/statements/class/subclass/superclass-prototype-setter-constructor.js",
+    "test/language/statements/class/subclass/superclass-prototype-setter-method-override.js",
+    "test/language/statements/class/subclass/superclass-static-method-override.js"
+  ],
+  "stringCallback": [
+    "test/built-ins/String/prototype/replaceAll/replaceValue-call-abrupt.js",
+    "test/built-ins/String/prototype/replaceAll/replaceValue-call-skip-no-match.js",
+    "test/built-ins/String/prototype/replaceAll/replaceValue-call-tostring-abrupt.js"
+  ],
+  "stringCallbackLog": [
+    "test/built-ins/String/prototype/replaceAll/replaceValue-call-each-match-position.js",
+    "test/built-ins/String/prototype/replaceAll/replaceValue-call-matching-empty.js"
+  ],
+  "asyncFromSync": [
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-poisoned-done.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-poisoned-value.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-prototype.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-rejected.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/iterator-result-unwrap-promise.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/iterator-result-poisoned-done.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/iterator-result-poisoned-value.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/iterator-result-unwrap-promise.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/iterator-result.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/poisoned-get-return.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/poisoned-return.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/result-object-error.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/return/return-undefined.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result-poisoned-done.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result-poisoned-value.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result-unwrap-promise.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/iterator-result.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/poisoned-get-throw.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/poisoned-throw.js",
+    "test/built-ins/AsyncFromSyncIteratorPrototype/throw/result-object-error.js"
+  ],
+  "syncAdapterPromise": [
+    "test/built-ins/AsyncFromSyncIteratorPrototype/next/return-promise.js"
   ]
 }

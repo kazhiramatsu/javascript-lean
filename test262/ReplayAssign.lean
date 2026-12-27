@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassOverride
 import Test262ClassSuper
 import Test262ClassDefault
 import Test262SuperPoison
@@ -331,4 +332,10 @@ elab "classSuperSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassSuper.lexAll body | throwError "unsupported classSuper token"
   let some p := ClassSuper.parse ts | throwError "unsupported classSuper script"
+  return Lean.toExpr (ts,p)
+
+elab "classOverrideSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassOverride.lexAll body | throwError "unsupported classOverride token"
+  let some p := ClassOverride.parse ts | throwError "unsupported classOverride script"
   return Lean.toExpr (ts,p)

@@ -1,4 +1,4 @@
-import Test262StringReplacer
+import Test262StringReplacerFormat
 import Test262Reflexivity
 
 /-! Independent programs including deliberately wrong postconditions.
@@ -25,7 +25,7 @@ theorem shared_length : checked r#"var count=0;var rx=/q/ig;Object.definePropert
 
 theorem shared_call : checked r#"var count=0;var rx=/q/ig;Object.defineProperty(rx,Symbol.replace,{value:function(item,sub){assert.sameValue(this,rx);assert.sameValue(item,both,'receiver');assert.sameValue(sub,both,'substitution');assert.sameValue(arguments.length,2);count+=1;return 'ok';}});Object.defineProperty(rx,'toString',{value:function(){throw 'pattern'}});var uses=0;var both={toString(){uses++;throw 'denied';}};var result='x'.replaceAll.call(both,rx,both);assert.sameValue(result,'ok');assert.sameValue(count,0);assert.sameValue(uses,0);"# = some false := by kernel_rfl
 
-theorem shared_symbol : checked r#"var count=0;var rx=/q/ig;Object.defineProperty(rx,Symbol.replace,{value:function(item,sub){assert.sameValue(this,rx);assert.sameValue(item,rx,'receiver');assert.sameValue(sub,both,'substitution');assert.sameValue(arguments.length,2);count+=1;return 'ok';}});Object.defineProperty(rx,'toString',{value:function(){throw 'pattern'}});var uses=0;var both={toString(){uses++;throw 'denied';}};var result='x'.replaceAll.call(both,rx,both);assert.sameValue(result,'ok');assert.sameValue(count,1);assert.sameValue(uses,0);"# = some false := by kernel_rfl
+theorem shared_symbol : diagnostic r#"var count=0;var rx=/q/ig;Object.defineProperty(rx,Symbol.replace,{value:function(item,sub){assert.sameValue(this,rx);assert.sameValue(item,rx,'receiver');assert.sameValue(sub,both,'substitution');assert.sameValue(arguments.length,2);count+=1;return 'ok';}});Object.defineProperty(rx,'toString',{value:function(){throw 'pattern'}});var uses=0;var both={toString(){uses++;throw 'denied';}};var result='x'.replaceAll.call(both,rx,both);assert.sameValue(result,'ok');assert.sameValue(count,1);assert.sameValue(uses,0);"# = some ((JsProof.bytes "denied").map Char.toNat,1,0) := by kernel_rfl
 
 end JsProof.Test262.StringReplacer.Controls
 
