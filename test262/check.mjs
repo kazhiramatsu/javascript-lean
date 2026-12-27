@@ -55,7 +55,7 @@ import { slots } from "../tests/lean-schedule.mjs";
 const graphInputs = JSON.parse(readFileSync(new URL("module-inputs.json", import.meta.url)));
 const modules = [
   "Test262Reflexivity", "Syntax", "Test262RealmNames", "TextValue", "ValueLogic", "ValueInput", "ValueSource",
-  "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain",
+  "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain", "ValueMachine", "ValueModel",
   "Test262DecimalGrid", "Test262DecimalRound", "Test262Decimal", "Test262Lex", "Test262LexFacts",
   "Test262NumericText", "Test262NumericTextRules",
   "Test262Source", "Test262Syntax", "Test262Assert", "Test262Number", "Test262Positive",
