@@ -32475,5 +32475,42 @@
     "test/language/types/string/S8.4_A5.js",
     "test/language/types/string/S8.4_A8.js",
     "test/language/types/undefined/S8.1_A2_T1.js"
+  ],
+  "stringFactory": [
+    "test/built-ins/String/prototype/charAt/S15.5.4.4_A2.js",
+    "test/built-ins/String/prototype/charCodeAt/S15.5.4.5_A2.js",
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A4_T5.js",
+    "test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A4_T5.js",
+    "test/built-ins/String/prototype/slice/S15.5.4.13_A3_T4.js",
+    "test/built-ins/String/prototype/substring/S15.5.4.15_A3_T10.js"
+  ],
+  "stringEvalCall": [
+    "test/built-ins/String/prototype/charAt/S15.5.4.4_A1.1.js",
+    "test/built-ins/String/prototype/charCodeAt/S15.5.4.5_A1.1.js",
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A3_T2.js"
+  ],
+  "classDescriptor": [
+    "test/language/statements/class/definition/accessors.js",
+    "test/language/statements/class/definition/methods.js",
+    "test/language/statements/class/definition/numeric-property-names.js"
+  ],
+  "classDescriptorProperties": [
+    "test/language/statements/class/definition/getters-prop-desc.js",
+    "test/language/statements/class/definition/setters-prop-desc.js"
+  ],
+  "asyncYieldMethod": [
+    "test/language/expressions/async-generator/yield-star-getiter-async-return-method-is-null.js",
+    "test/language/expressions/async-generator/yield-star-getiter-async-throw-method-is-null.js",
+    "test/language/statements/async-generator/yield-star-async-from-sync-iterator-inaccessible.js",
+    "test/language/statements/async-generator/yield-star-normal-notdone-iter-value-throws.js",
+    "test/language/statements/async-generator/yield-star-promise-not-unwrapped.js",
+    "test/language/statements/async-generator/yield-star-return-missing-value-is-awaited.js",
+    "test/language/statements/async-generator/yield-star-return-notdone-iter-value-throws.js",
+    "test/language/statements/async-generator/yield-star-throw-notdone-iter-value-throws.js"
+  ],
+  "stringPrimitiveCall": [
+    "test/built-ins/String/prototype/charAt/S9.4_A1.js",
+    "test/built-ins/String/prototype/charAt/S9.4_A2.js",
+    "test/built-ins/String/prototype/indexOf/searchstring-tostring.js"
   ]
 }

@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { yieldMethodFor, yieldMethodMetadata } from "./yield-method.mjs";
 import { yieldTicksFor, yieldTicksMetadata } from "./yield-ticks.mjs";
 import { yieldIdentifierFor, yieldIdentifierMetadata, yieldIdentifierProfile, monitorYieldIdentifier } from "./yield-identifier.mjs";
 import { yieldFlowFor, yieldFlowMetadata, yieldFlowProfile } from "./async-yield-flow.mjs";
@@ -64,6 +65,7 @@ const modules = [
   "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain", "ValueMachine", "ValueModel",
   "Test262DecimalGrid", "Test262DecimalRound", "Test262Decimal", "Test262Lex", "Test262LexFacts",
   "Test262NumericText", "Test262NumericTextRules",
+  "Test262NumericForbidden", "Test262NumericInvalid",
   "Test262Source", "Test262Syntax", "Test262Assert", "Test262Number", "Test262Positive",
   "TestNegativeGrammar", "TestNegativeLex", "TestNegative", "TestNegativeControls", "TestNegativeStrict",
   "TestNegativeTargetsLex", "TestNegativeTargetsGrammar", "TestNegativeTargetsRead",
@@ -1191,6 +1193,7 @@ const modules = [
   "Test262BinaryEquality", "Test262BinaryBits",
   "Test262BinaryBig", "Test262BinaryArithmetic", "Test262BinarySource", "Test262BinaryLex", "Test262BinarySyntax",
   "Test262BinaryMethods", "Test262BinaryOperands", "Test262BinaryExpr", "Test262BinaryCalls",
+  "Test262BinaryNumericInput",
   "Test262BinaryStore", "Test262BinaryLiteral", "Test262BinaryEval", "Test262BinaryStatement",
   "Test262BinaryRead", "Test262BinaryException", "Test262BinaryRun", "Test262Binary",
   "Test262BinaryBlock", "Test262BinaryFrame", "Test262BinarySequence",
@@ -1356,8 +1359,32 @@ const modules = [
   "Test262AsyncYieldTicksGetter", "Test262AsyncYieldTicksSetup", "Test262AsyncYieldTicksQueue",
   "Test262AsyncYieldTicksBefore", "Test262AsyncYieldTicksAfter", "Test262AsyncYieldTicksPost",
   "Test262AsyncYieldTicksRead", "Test262AsyncYieldTicks",
+  "ObjectStringFactory", "Test262StringFactoryMethod", "Test262StringFactoryBody",
+  "Test262StringFactoryStart", "Test262StringFactoryRun", "Test262StringFactoryInputs",
+  "Test262StringFactoryRead", "Test262StringFactory",
+  "Test262LiteralEvalInput", "Test262StringEvalArgs", "Test262StringEvalCallRun",
+  "Test262StringEvalCallRead", "Test262StringEvalCall",
+  "Test262ClassDescriptorSyntax", "Test262ClassDescriptorRead", "Test262ClassDescriptorInstall",
+  "Test262ClassDescriptorCall", "Test262ClassDescriptorReference", "Test262ClassDescriptorEvaluate",
+  "Test262ClassDescriptorSnapshot", "Test262ClassDescriptorTest", "Test262ClassDescriptorInspect",
+  "Test262ClassDescriptorSteps", "Test262ClassDescriptor",
+  "Test262AsyncYieldMethodPrefix", "Test262AsyncYieldMethodObject", "Test262AsyncYieldMethodArray",
+  "Test262AsyncYieldMethodTransfer", "Test262AsyncYieldMethodQueue", "Test262AsyncYieldMethodBegin",
+  "Test262AsyncYieldMethodObserve", "Test262AsyncYieldMethodBefore", "Test262AsyncYieldMethodAfter",
+  "Test262AsyncYieldMethodPost", "Test262AsyncYieldMethodRead", "Test262AsyncYieldMethodAdapter",
+  "Test262AsyncYieldMethodClient", "Test262AsyncYieldMethod",
+  "Test262StringPrimitiveCallRun", "Test262StringPrimitiveCallRead", "Test262StringPrimitiveCall",
 ];
 const checks = [
+  "Test262StringPrimitiveCallAudit", "Test262StringPrimitiveCallValue",
+  "Test262StringPrimitiveCallErrors", "Test262StringPrimitiveCallBoundary",
+  "Test262AsyncYieldMethodTests",
+  "Test262BinaryNumericInputAudit",
+  "Test262ClassDescriptorTests",
+  "Test262StringEvalCallAudit", "Test262StringEvalCallValue", "Test262StringEvalCallErrors",
+  "Test262StringEvalCallBoundary",
+  "Test262StringFactoryAudit", "Test262StringFactoryValue", "Test262StringFactoryErrors",
+  "Test262StringFactoryBoundary",
   "Test262AsyncYieldTicksTests",
   "Test262StringOwnMethodAudit", "Test262StringOwnMethodValue", "Test262StringOwnMethodErrors",
   "Test262StringOwnMethodBoundary",
@@ -2465,6 +2492,12 @@ const profiles = {
   radixPoison: { phase: "positive", template: "RadixPoison" },
   stringOwnMethod: { phase: "positive", template: "StringOwnMethod" },
   asyncYieldTicks: { phase: "positive", template: "AsyncYieldTicks", includes: ["compareArray.js"] },
+  stringFactory: { phase: "positive", template: "StringFactory" },
+  stringEvalCall: { phase: "positive", template: "StringEvalCall" },
+  classDescriptor: { phase: "positive", template: "ClassDescriptor" },
+  classDescriptorProperties: { phase: "positive", template: "ClassDescriptorProperties", includes: ["propertyHelper.js"] },
+  asyncYieldMethod: { phase: "positive", template: "AsyncYieldMethod" },
+  stringPrimitiveCall: { phase: "positive", template: "StringPrimitiveCall" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2548,6 +2581,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (profile === "asyncYieldMethod") return yieldMethodMetadata(row);
   if (profile === "asyncYieldTicks") return yieldTicksMetadata(row);
   if (yieldIdentifierProfile(profile)) return yieldIdentifierMetadata(row,profile);
   if (yieldFlowProfile(profile)) return yieldFlowMetadata(row,profile);
@@ -2625,7 +2659,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2634,7 +2668,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,profile === "classFieldTrapStrict" ? ["onlyStrict"] : [],row.path);
     assert.ok(!row.features.includes("cross-realm"),row.path);
   }
-  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classDescriptor" || profile === "classDescriptorProperties" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -3636,7 +3670,8 @@ export function suggest(inventory) {
       continue;
     }
     const scope = namedScopeFor(row.path) ?? withMaskFor(row.path)
-      ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path);
+      ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
+      ?? yieldMethodFor(row.path);
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));

@@ -87,6 +87,9 @@ export function compareAssignments(harness) {
     ["Test262StringCharLoopValue", 7], ["Test262StringCharLoopErrors", 4],
     ["Test262StringBorrowedValue", 7], ["Test262StringBorrowedErrors", 5],
     ["Test262StringOwnMethodValue", 6], ["Test262StringOwnMethodErrors", 4],
+    ["Test262StringFactoryValue", 9], ["Test262StringFactoryErrors", 5],
+    ["Test262StringEvalCallValue", 7], ["Test262StringEvalCallErrors", 4],
+    ["Test262StringPrimitiveCallValue", 9], ["Test262StringPrimitiveCallErrors", 5],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -119,7 +122,7 @@ export function compareAssignments(harness) {
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
-        : file.startsWith("Test262StringCaseEval") ? "eval"
+        : /^(Test262StringCaseEval|Test262StringEvalCall)/.test(file) ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : file.startsWith("Test262StringMatchIterator") ? "iterator"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);

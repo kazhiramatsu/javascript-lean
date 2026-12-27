@@ -51,6 +51,11 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringPrimitiveCall
+import Test262AsyncYieldMethod
+import Test262ClassDescriptor
+import Test262StringEvalCall
+import Test262StringFactory
 import Test262AsyncYieldTicks
 import Test262StringOwnMethod
 import Test262RadixPoisonRead
@@ -599,6 +604,14 @@ private def asyncYieldTicksCandidate (body : String) : Bool :=
   | .ok ts =>
     match AsyncYieldTicks.parse ts with
     | some p => AsyncYieldTicks.check p
+    | none => false
+
+private def asyncYieldMethodCandidate (body : String) : Bool :=
+  match AsyncYieldMethod.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncYieldMethod.parse ts with
+    | some p => AsyncYieldMethod.check p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2129,6 +2142,10 @@ private def primary (kind header body : String) : Option String :=
     else if objectBoxCandidate body then some kind
     else if objectLineageCandidate body then some "objectLineage"
     else candidate "positive" header body
+  | ["asyncYieldMethod"] => do
+    guard (headerOK header)
+    guard (asyncYieldMethodCandidate body)
+    return kind
   | ["asyncYieldTicks"] => do
     guard (headerOK header)
     guard (asyncYieldTicksCandidate body)
@@ -2556,6 +2573,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← ClassFieldValue.parse ts
         guard p.both
         return "classFieldValue"
+      let descriptor : Option String := do
+        let .ok ts := ClassDescriptor.lexAll body | none
+        let p ← ClassDescriptor.parse ts
+        guard p.both
+        return "classDescriptor"
       let privateFields : Option String := do
         let .ok ts := ClassPrivateFields.lexAll body | none
         let p ← ClassPrivateFields.parse ts
@@ -2572,9 +2594,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard p.both
         return "classAsi"
       if tag == "classSchedule" then
-        if let some profile := (asi <|> privateMembers <|> privateFields <|> fieldValue <|> privateShared) then return profile
+        if let some profile := (asi <|> privateMembers <|> privateFields <|> descriptor <|> fieldValue <|> privateShared) then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
         if tag == "classScheduleProperties" then
+          if let .ok ts := ClassDescriptor.lexAll body then
+            if let some p := ClassDescriptor.parse ts then
+              if p.helpers then return "classDescriptorProperties"
           if let .ok ts := ClassFieldKeys.lexAll body then
             if let some p := ClassFieldKeys.parse ts then
               if p.both then return "classFieldKeys"
@@ -2632,7 +2657,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> fieldValue <|> privateShared <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> descriptor <|> fieldValue <|> privateShared <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -2964,6 +2989,21 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringOwnMethod.parse ts
           guard (StringOwnMethod.check p)
           return "stringOwnMethod"
+        let factoryString : Option String := do
+          let .ok ts := StringFactory.lexAll body | none
+          let p ← StringFactory.parse ts
+          guard (StringFactory.check p)
+          return "stringFactory"
+        let evalArgs : Option String := do
+          let .ok ts := StringEvalCall.lexAll body | none
+          let p ← StringEvalCall.parse ts
+          guard (StringEvalCall.check p)
+          return "stringEvalCall"
+        let primitiveCalls : Option String := do
+          let .ok ts := StringPrimitiveCall.lexAll body | none
+          let p ← StringPrimitiveCall.parse ts
+          guard (StringPrimitiveCall.check p)
+          return "stringPrimitiveCall"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -2979,7 +3019,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

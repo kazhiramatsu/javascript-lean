@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassDescriptor
 import Test262ClassFieldTrap
 import Test262ClassPrivateClosed
 import Test262ClassFieldKeys
@@ -287,4 +288,16 @@ elab "classFieldTrapStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassFieldTrap.lexAll body | throwError "unsupported classFieldTrapStrict token"
   let some p := ClassFieldTrap.parse ts | throwError "unsupported classFieldTrapStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "classDescriptorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassDescriptor.lexAll body | throwError "unsupported classDescriptor token"
+  let some p := ClassDescriptor.parse ts | throwError "unsupported classDescriptor script"
+  return Lean.toExpr (ts,p)
+
+elab "classDescriptorPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassDescriptor.lexAll body | throwError "unsupported classDescriptorProperties token"
+  let some p := ClassDescriptor.parse ts | throwError "unsupported classDescriptorProperties script"
   return Lean.toExpr (ts,p)
