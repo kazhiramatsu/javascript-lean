@@ -43,6 +43,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayInvocation: [
+    "EvalDefaultSloppy", "AsyncEvalDefaultSloppy",
     "AsyncYieldMethod",
     "AsyncYieldTicks",
     "YieldIdentifierSloppy", "AsyncYieldIdentifierSloppy",
@@ -61,7 +62,7 @@ const groups = {
   ],
   ReplayOperators: [
     "OperatorTables",
-    "Binary", "BinarySloppy", "OperatorGroups", "OperatorSequence",
+    "Binary", "BinarySloppy", "OperatorGroups", "OperatorSequence", "LongLiteral",
   ],
   ReplayBox: [
     "ObjectBox",

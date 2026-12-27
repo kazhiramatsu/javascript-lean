@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AsyncEvalDefault
 import Test262StringAnnexConstructor
 import Test262StringAnnexProperties
 import Test262StringAnnexSubstr
@@ -118,6 +119,7 @@ import Test262ClassOverride
 import Test262ClassSuper
 import Test262StringReplacer
 import Test262Binary
+import Test262LongLiteral
 import Test262StringMatchIterator
 import Test262ClassDefault
 import Test262AsyncForbidden
@@ -626,6 +628,14 @@ private def asyncYieldMethodCandidate (body : String) : Bool :=
   | .ok ts =>
     match AsyncYieldMethod.parse ts with
     | some p => AsyncYieldMethod.check p
+    | none => false
+
+private def asyncEvalDefaultCandidate (asyn : Bool) (body : String) : Bool :=
+  match AsyncEvalDefault.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncEvalDefault.parse asyn ts with
+    | some p => AsyncEvalDefault.check asyn p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2158,6 +2168,10 @@ private def primary (kind header body : String) : Option String :=
     else if objectBoxCandidate body then some kind
     else if objectLineageCandidate body then some "objectLineage"
     else candidate "positive" header body
+  | ["evalDefaultSloppy"] | ["asyncEvalDefaultSloppy"] => do
+    guard (headerOK header)
+    guard (asyncEvalDefaultCandidate (kind == "asyncEvalDefaultSloppy") body)
+    return kind
   | ["asyncYieldMethod"] => do
     guard (headerOK header)
     guard (asyncYieldMethodCandidate body)
@@ -3211,6 +3225,13 @@ private def chooseExisting (kind header body : String) : Option String :=
       return "wrapperConversion"
   else chooseSymbol kind header body
 
+private def repeatedLiteral (body : String) (p : BinaryScript.Program) : Bool := Id.run do
+  let [.declare x (some (.literal (.primitive (.text _)))),
+       .rejectIf (.binary (.equal true true) (.name y) (.literal (.primitive (.text _)))) _] := p
+    | return false
+  let _ :: a :: _ :: b :: _ :: _ := body.splitOn "'" | return false
+  return x == y && a == b && !a.isEmpty && (JsProof.bytes a).all BinaryScript.LongLiteral.plainByte
+
 private def choose (kind header body : String) : Option String := do
   let tag :: parts := kind.splitOn "/" | none
   if tag == "valueScripts" then
@@ -3221,7 +3242,9 @@ private def choose (kind header body : String) : Option String := do
       guard (BinaryScript.check false p)
       let q ← BinaryScript.parse true ts
       guard (BinaryScript.check true q)
-      if body.utf8ByteSize > 5000 then return "operatorSequence"
+      if body.utf8ByteSize > 5000 then
+        if repeatedLiteral body p then return "longLiteral"
+        return "operatorSequence"
       return tag
   else if ["classFieldTrap", "classFieldTrapLog", "classFieldTrapStrict"].contains tag then
     primary tag header body <|> chooseExisting (String.intercalate "/" parts) header body

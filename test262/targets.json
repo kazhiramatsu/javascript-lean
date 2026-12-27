@@ -31649,9 +31649,7 @@
     "test/language/expressions/multiplication/bigint-toprimitive.js",
     "test/language/expressions/right-shift/bigint-toprimitive.js",
     "test/language/expressions/subtraction/bigint-toprimitive.js",
-    "test/language/expressions/unsigned-right-shift/bigint-toprimitive.js",
-    "test/language/types/string/S8.4_A6.1.js",
-    "test/language/types/string/S8.4_A6.2.js"
+    "test/language/expressions/unsigned-right-shift/bigint-toprimitive.js"
   ],
   "stringCaseLegacy": [
     "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T1.js",
@@ -32544,5 +32542,29 @@
   ],
   "stringAnnexConstructor": [
     "test/built-ins/String/prototype/substr/not-a-constructor.js"
+  ],
+  "longLiteral": [
+    "test/language/types/string/S8.4_A6.1.js",
+    "test/language/types/string/S8.4_A6.2.js"
+  ],
+  "evalDefaultSloppy": [
+    "test/language/expressions/arrow-function/eval-var-scope-syntax-err.js",
+    "test/language/expressions/async-generator/eval-var-scope-syntax-err.js",
+    "test/language/expressions/async-generator/named-eval-var-scope-syntax-err.js",
+    "test/language/expressions/function/eval-var-scope-syntax-err.js",
+    "test/language/expressions/generators/eval-var-scope-syntax-err.js",
+    "test/language/expressions/object/method-definition/async-gen-meth-eval-var-scope-syntax-err.js",
+    "test/language/expressions/object/method-definition/gen-meth-eval-var-scope-syntax-err.js",
+    "test/language/expressions/object/method-definition/meth-eval-var-scope-syntax-err.js",
+    "test/language/statements/async-generator/eval-var-scope-syntax-err.js",
+    "test/language/statements/function/eval-var-scope-syntax-err.js",
+    "test/language/statements/generators/eval-var-scope-syntax-err.js"
+  ],
+  "asyncEvalDefaultSloppy": [
+    "test/language/expressions/async-arrow-function/eval-var-scope-syntax-err.js",
+    "test/language/expressions/async-function/named-eval-var-scope-syntax-err.js",
+    "test/language/expressions/async-function/nameless-eval-var-scope-syntax-err.js",
+    "test/language/expressions/object/method-definition/async-meth-eval-var-scope-syntax-err.js",
+    "test/language/statements/async-function/eval-var-scope-syntax-err.js"
   ]
 }

@@ -23,6 +23,26 @@ test("with resolves a var initializer against an object after reserving its glob
     { value: "set in with", writable: true, enumerable: true, configurable: true });
 });
 
+import { literalReplay } from "./long-literal.mjs";
+
+test("long repeated literals bind all bytes and share only the payload", () => {
+  const text = 'a"b'.repeat(400), a = "var line = ", b = ";\r\nif (line !== ", c = ") throw new Test262Error('bad');";
+  const body = a+"'"+text+"'"+b+"'"+text+"'"+c;
+  const saved = new Map();
+  const code = literalReplay(readFileSync(new URL("./LongLiteral.lean",import.meta.url),"utf8"),
+    "Case24",body,(name,s) => saved.set(name,s));
+  const chunks = [...saved.values()].slice(3);
+  assert.deepEqual([...saved.values()].slice(0,3),[a,b,c]);
+  assert.equal(chunks.join(""),text);
+  assert.deepEqual(chunks.map(s => s.length),[512,512,176]);
+  assert.doesNotMatch(code,/LITERAL_|Test262Error|if \(line/);
+  assert.match(code,/LongLiteral\.append clean0 \(LongLiteral\.append clean1 \(clean2\)\)/);
+  for (const source of [body.replace(text,"other"),body.replaceAll(text,"\\n"),
+    body.replaceAll(text,"𝄞"),body.replaceAll(text,"\r"),body.replaceAll(text,""),"var x = 1;"]) {
+    assert.throws(() => literalReplay("","Case1",source,() => {}));
+  }
+});
+
 import { operatorGroups, operatorReplay } from "./operator-groups.mjs";
 
 test("operator groups preserve comments, lookahead and every original byte", () => {

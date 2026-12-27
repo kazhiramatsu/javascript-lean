@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncEvalDefault
 import Test262AsyncYieldMethod
 import Test262AsyncYieldTicks
 import Test262AsyncYieldIdentifier
@@ -108,4 +109,16 @@ elab "asyncYieldMethodSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncYieldMethod.lexAll body | throwError "unsupported asyncYieldMethod token"
   let some p := AsyncYieldMethod.parse ts | throwError "unsupported asyncYieldMethod script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncEvalDefaultThrow%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncEvalDefault.lexAll body | throwError "unsupported asyncEvalDefault token"
+  let some p := AsyncEvalDefault.parse false ts | throwError "unsupported asyncEvalDefault script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncEvalDefaultReject%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncEvalDefault.lexAll body | throwError "unsupported asyncEvalDefault token"
+  let some p := AsyncEvalDefault.parse true ts | throwError "unsupported asyncEvalDefault script"
   return Lean.toExpr (ts,p)
