@@ -5,6 +5,7 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
+  ReplayEscapes: ["PropertyEscapes"],
   ReplayIdentifiers: ["UnicodeDeclarations", "UnicodeBindings"],
   ReplayDynamic: [
     "DynamicArgumentAbrupt",

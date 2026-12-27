@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
+import { changedProperty, isPropertyScript, propertyReplay, validateProperty } from "./property-proof.mjs";
 import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode,
   unicodeGap, unicodeError, observeUnicodeGap, unicodeReplay } from "./identifiers.mjs";
 import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptions, optionScripts, optionScript } from "./import-options.mjs";
@@ -995,8 +996,16 @@ const modules = [
   "Test262DynamicArgumentAbruptGet", "Test262DynamicArgumentAbruptRun",
   "Test262DynamicArgumentAbrupt",
   "ObjectCompoundPower",
+  "RegExpProperty", "RegExpPropertyRanges", "RegExpPropertyBlocks",
+  "RegExpPropertyIndex", "RegExpPropertyData0", "RegExpPropertyData1",
+  "RegExpPropertyData2", "RegExpPropertyData3", "RegExpPropertyData4",
+  "RegExpPropertyData5", "RegExpPropertyData6", "RegExpPropertyData7",
+  "RegExpPropertyData8", "RegExpPropertyData9", "RegExpPropertyData10",
+  "RegExpPropertyData", "RegExpPropertySpelling", "Test262PropertyEscapes",
+  "Test262PropertyProposal",
 ];
 const checks = [
+  "Test262PropertyEscapesTests",
   "ObjectCompoundPowerTests",
   "Test262DynamicArgumentAbruptTests",
   "Test262StringObserverAudit", "Test262StringObserverBoundary", "Test262StringObserverOrder",
@@ -1730,6 +1739,7 @@ const profiles = {
   compound: { phase: "positive", template: "Compound" },
   stringPosition: { phase: "positive", template: "StringPosition" },
   compoundAccess: { phase: "positive", template: "CompoundAccess" },
+  propertyEscapes: { phase: "positive", template: "PropertyEscapes", includes: ["regExpUtils.js"] },
   unicodeDeclarations: { phase: "positive", template: "UnicodeDeclarations" },
   stringSearch: { phase: "positive", template: "StringSearch" },
   dynamicLeaf: { phase: "positive", template: "DynamicLeaf" },
@@ -1864,6 +1874,7 @@ export function route(row, profile) {
       "arraySpeciesEditRealm", "arraySpeciesEditProperty", "arraySpeciesProbe", "arraySpeciesCapture"].includes(profile)) {
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
+  if (profile === "propertyEscapes") return validateProperty(row);
   if (profile === "unicodeDeclarations") return validateUnicode(row);
   if (profile === "unicodeBindings") {
     assert.deepEqual(row.flags, [], row.path);
@@ -2133,6 +2144,7 @@ function inputs(inventory, targets) {
       assert.ok(!noDiagnostic.includes(path), "missing engine result for " + path);
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
       assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
+      assert.ok(!changedProperty(path), "reserved UCD property change " + path);
       assert.ok(!keyProfile(path), "reserved computed-key disagreement " + path);
       assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
       assert.ok(!visited.has(path), "duplicate target " + path);
@@ -2211,9 +2223,9 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       writeFileSync(join(dir, id + ".header"), header);
       writeFileSync(join(dir, id + ".body"), body);
       const template = src("test262/" + templateFor(profile) + ".lean");
-      const code = profile === "unicodeDeclarations"
-        ? unicodeReplay(template, id, row, body, (path, slice) => writeFileSync(join(dir, path), slice))
-        : template;
+      const saveSlice = (path,slice) => writeFileSync(join(dir,path),slice);
+      const code = profile === "unicodeDeclarations" ? unicodeReplay(template, id, row, body, saveSlice)
+        : profile === "propertyEscapes" ? propertyReplay(template, id, row, body, saveSlice) : template;
       statements.push(code.replaceAll("Case0", id)
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
         .replaceAll("REQUIRED", patternModes(row))
@@ -2752,6 +2764,7 @@ export function suggest(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path)) continue;
+    if (isPropertyScript(row.path)) continue;
     if (row.path.startsWith("test/language/identifiers/") && !unicodeShape(row)
         && !row.includes.length && !row.flags.length && !row.features.length && row.phase === "positive") {
       candidates.push(JSON.stringify([row.path, "unicodeBindings", ...split(inventory.read(row))]));
