@@ -1273,8 +1273,21 @@ const modules = [
   "Test262ClassPrivateMembersObserve", "Test262ClassPrivateMembersInstall",
   "Test262ClassPrivateMembersSetter", "Test262ClassPrivateMembersExercise",
   "Test262ClassPrivateMembers",
+  "ObjectStringNormalizeCanonical", "ObjectStringNormalizeCompatibility",
+  "ObjectStringNormalizeCombining", "ObjectStringNormalizePrimary", "ObjectStringNormalizeHangul",
+  "ObjectStringNormalizeLookup", "ObjectStringNormalizeDecomposition",
+  "ObjectStringNormalizeOrdering", "ObjectStringNormalizeComposition", "ObjectStringNormalize",
+  "ObjectStringNormalizeLaws", "Test262StringNormalizeRun", "Test262StringNormalizeSteps",
+  "Test262StringNormalizeRead", "Test262StringNormalize",
+  "Test262ClassPrivateFieldsSyntax", "Test262ClassPrivateFieldsRead",
+  "Test262ClassPrivateFieldsReady", "Test262ClassPrivateFieldsOptional",
+  "Test262ClassPrivateFieldsChain", "Test262ClassPrivateFieldsRatio", "Test262ClassPrivateFieldsKey",
+  "Test262ClassPrivateFieldsEarly", "Test262ClassPrivateFields",
 ];
 const checks = [
+  "Test262ClassPrivateFieldsTests",
+  "ObjectStringNormalizeAudit", "ObjectStringNormalizeTests", "Test262StringNormalizeAudit",
+  "Test262StringNormalizeForms", "Test262StringNormalizeCoercion", "Test262StringNormalizeBoundary",
   "Test262AsyncIntrinsicTests",
   "Test262ClassPrivateMembersTests",
   "Test262AsyncFactoryTests",
@@ -2297,6 +2310,8 @@ const profiles = {
   generatorAsyncFactoryStar: { phase: "positive", template: "GeneratorAsyncFactoryStar", includes: ["isConstructor.js", "wellKnownIntrinsicObjects.js"] },
   generatorAsyncFactoryRealm: { phase: "positive", template: "GeneratorAsyncFactoryRealm", hosts: 1 },
   classPrivateMembers: { phase: "positive", template: "ClassPrivateMembers" },
+  stringNormalize: { phase: "positive", template: "StringNormalize" },
+  classPrivateFields: { phase: "positive", template: "ClassPrivateFields" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2449,12 +2464,12 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseLegacy", "stringCase", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
-  if (profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }

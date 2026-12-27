@@ -51,12 +51,13 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassPrivateFields
+import Test262StringNormalize
 import Test262ClassPrivateMembers
 import Test262AsyncFactory
 import Test262AsyncIntrinsic
 import Test262ClassPrivateBase
 import Test262StringCaseLegacy
-import Test262ClassPrivateOrder
 import Test262AsyncConstruct
 import Test262AsyncConstructRealmScript
 import Test262ClassPrivateOrder
@@ -2407,6 +2408,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           return if helpers then "generatorAsyncMetaProperty" else "generatorAsyncMeta"
         guard (asyncMetaCandidate ⟨helpers,true⟩ body)
         return if helpers then "generatorAsyncMetaDynamicProperty" else "generatorAsyncMetaDynamic"
+      let privateFields : Option String := do
+        let .ok ts := ClassPrivateFields.lexAll body | none
+        let p ← ClassPrivateFields.parse ts
+        guard p.both
+        return "classPrivateFields"
       let privateMembers : Option String := do
         let .ok ts := ClassPrivateMembers.lexAll body | none
         let p ← ClassPrivateMembers.parse ts
@@ -2418,7 +2424,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard p.both
         return "classAsi"
       if tag == "classSchedule" then
-        if let some profile := asi <|> privateMembers then return profile
+        if let some profile := (asi <|> privateMembers <|> privateFields) then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
         let .ok ts := ClassSchedule.lexAll body | none
         let p ← ClassSchedule.parse ts
@@ -2470,7 +2476,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -2743,6 +2749,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCaseLegacy.parse ts
           guard (StringCaseLegacy.check p)
           return "stringCaseLegacy"
+        let normalForm : Option String := do
+          let .ok ts := StringNormalize.lexAll body | none
+          let p ← StringNormalize.parse ts
+          guard (StringNormalize.check p)
+          return "stringNormalize"
         let casing : Option String := do
           let .ok ts := StringCase.lexAll body | none
           let p ← StringCase.parse ts
@@ -2753,7 +2764,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

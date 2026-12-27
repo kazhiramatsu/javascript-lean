@@ -31706,5 +31706,21 @@
   ],
   "generatorAsyncFactoryStar": [
     "test/built-ins/AsyncGeneratorFunction/is-a-constructor.js"
+  ],
+  "stringNormalize": [
+    "test/built-ins/String/prototype/normalize/return-normalized-string-from-coerced-form.js",
+    "test/built-ins/String/prototype/normalize/return-normalized-string-using-default-parameter.js",
+    "test/built-ins/String/prototype/normalize/return-normalized-string.js"
+  ],
+  "classPrivateFields": [
+    "test/language/expressions/class/elements/grammar-private-field-optional-chaining.js",
+    "test/language/expressions/class/elements/private-field-after-optional-chain.js",
+    "test/language/statements/class/elements/grammar-private-field-optional-chaining.js",
+    "test/language/statements/class/elements/private-accessor-is-visible-in-computed-properties.js",
+    "test/language/statements/class/elements/private-field-after-optional-chain.js",
+    "test/language/statements/class/elements/private-field-is-not-clobbered-by-computed-property.js",
+    "test/language/statements/class/elements/private-field-is-visible-in-computed-properties.js",
+    "test/language/statements/class/elements/private-field-with-initialized-id-is-visible-in-computed-properties.js",
+    "test/language/statements/class/elements/private-method-is-visible-in-computed-properties.js"
   ]
 }
