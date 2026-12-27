@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262OperatorTables
 import Test262Binary
 import Test262BinaryFrame
 import Test262BinarySequence
@@ -53,3 +54,9 @@ elab "binarySequenceSnapshot%" filename:str : term => do
   let .ok ts := BinaryScript.lexAll text | throwError "unsupported operator tokens"
   let some p := BinaryScript.parse false ts | throwError "unsupported operator program"
   return Lean.toExpr (BinaryScript.Sequence.Part.mk frame p)
+
+elab "operatorTablesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := OperatorTable.lexAll body | throwError "unsupported numeric table token"
+  let some p := OperatorTable.parse ts | throwError "unsupported numeric table loop"
+  return Lean.toExpr (ts,p)

@@ -31816,5 +31816,34 @@
     "test/language/statements/class/elements/private-static-async-generator-method-name.js",
     "test/language/statements/class/elements/private-static-async-method-name.js",
     "test/language/statements/class/elements/private-static-generator-method-name.js"
+  ],
+  "stringCaseProjection": [
+    "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T4.js",
+    "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T4.js"
+  ],
+  "operatorTables": [
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A1.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A10.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A11.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A12.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A13.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A14.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A15.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A16.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A17.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A18.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A19.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A2.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A20.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A21.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A22.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A23.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A3.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A4.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A5.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A6.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A7.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A8.js",
+    "test/language/expressions/exponentiation/applying-the-exp-operator_A9.js"
   ]
 }
