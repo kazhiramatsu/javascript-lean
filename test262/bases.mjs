@@ -56,6 +56,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayInvocation: [
+    "ForOfResult",
     "ForOfClose",
     "ForOfAbrupt",
     "CompletionUsingDraft",
@@ -120,6 +121,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringHint",
     "StringIntrinsic",
     "StringGate",
     "StringSurfaceHelper",

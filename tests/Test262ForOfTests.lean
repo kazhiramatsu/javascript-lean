@@ -50,19 +50,19 @@ theorem body_effects :
     let p : Loop := ⟨⟨[.num 13,.num 25],some .ordinary,false⟩,.direct,body,1⟩
     p.eval.map (fun r => (r.state.localState.events,r.state.generator.returns,
         r.state.generator.pull.1)) =
-        some ([.assign (.num 13),.increment 0],1,.done) := by kernel_rfl
+        some ([.assign (.num 13),.increment 0],1,.done) := by rfl
 
 theorem natural_exhaustion :
     let body := Region.direct (.count (.next none none) (.test none))
     let p : Loop := ⟨⟨[.num 13,.num 25],none,false⟩,.direct,body,2⟩
     p.eval.map (fun r => (r.why,r.state.generator.returns,r.state.localState.i)) =
-        some (.exhausted,0,2) := by kernel_rfl
+        some (.exhausted,0,2) := by rfl
 
 theorem next_throws :
     let body := Region.direct (.count (.next none none) (.test none))
     let p : Loop := ⟨⟨[.num 13],some .ordinary,false⟩,.direct,body,1⟩
     p.eval.map (fun r => (r.why,r.state.generator.returns,r.exit)) =
-        some (.protocol .ordinary,0,.raised .ordinary) := by kernel_rfl
+        some (.protocol .ordinary,0,.raised .ordinary) := by rfl
 
 def failClose : Cleanup Nat :=
   ⟨fun s => (.callable,s+2),fun t => (.thrown .typeError,t+3)⟩

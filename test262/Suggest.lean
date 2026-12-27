@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringHint
+import Test262ForOfResult
 import Test262ForOfClose
 import Test262StringIntrinsic
 import Test262StringGate
@@ -742,6 +744,14 @@ private def forOfCandidate {α β : Type} (d : ForOf.Profile α β) (body : Stri
   | .ok ts =>
     match d.read ts with
     | some p => d.check p
+    | none => false
+
+private def forOfResultCandidate (body : String) : Bool :=
+  match ForOf.ResultAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.ResultAccess.read ts with
+    | some p => ForOf.ResultAccess.check p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2294,6 +2304,10 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (forOfCandidate ForOf.Close.profile body)
     return kind
+  | ["forOfResult"] => do
+    guard (headerOK header)
+    guard (forOfResultCandidate body)
+    return kind
   | ["forOfAbrupt"] => do
     guard (headerOK header)
     guard (forOfCandidate ForOf.abrupt body)
@@ -3310,6 +3324,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringGate.parse ts
           guard (StringGate.check p)
           return "stringGate"
+        let candidateHint : Option String := do
+          let .ok ts := StringHint.lexAll body | none
+          let p ← StringHint.parse ts
+          guard (StringHint.check p)
+          return "stringHint"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -3325,7 +3344,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> mutateString <|> surfaceString <|> gateString <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> mutateString <|> surfaceString <|> gateString <|> candidateHint <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
@@ -3538,6 +3557,9 @@ private def choose (kind header body : String) : Option String := do
         let p ← StringSurfaceHelper.parse ts
         guard (StringSurfaceHelper.check p)
         return "stringSurfaceHelper"
+      if let .ok ts := StringHint.lexAll body then
+        if let some p := StringHint.parse ts then
+          if StringHint.check p then return "stringHint"
       if let .ok ts := StringGate.lexAll body then
         if let some p := StringGate.parse ts then
           if StringGate.check p then return "stringGate"
