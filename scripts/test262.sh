@@ -267,6 +267,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.generatorSyncPromise.files >= 2 and .profiles.generatorSyncPromise.variants == 2 * .profiles.generatorSyncPromise.files
   and .profiles.classAsi.files >= 8 and .profiles.classAsi.variants == 2 * .profiles.classAsi.files
   and .profiles.stringEntrance.files >= 9 and .profiles.stringEntrance.variants == 2 * .profiles.stringEntrance.files
+  and .profiles.binaryEffects.files >= 30 and .profiles.binaryEffects.variants == 2 * .profiles.binaryEffects.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

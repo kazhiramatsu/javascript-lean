@@ -2213,6 +2213,7 @@ const profiles = {
   classDefault: { phase: "positive", template: "ClassDefault" },
   stringMatchIterator: { phase: "positive", template: "StringMatchIterator", includes: ["compareArray.js", "compareIterator.js", "regExpUtils.js"] },
   binary: { phase: "positive", template: "Binary" },
+  binaryEffects: { phase: "positive", template: "Binary" },
   operatorGroups: { phase: "positive", template: "OperatorGroups" },
   binarySloppy: { phase: "positive", template: "BinarySloppy" },
   stringReplacer: { phase: "positive", template: "StringReplacer" },
@@ -2392,7 +2393,7 @@ export function route(row, profile) {
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
   if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
-      "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "operatorGroups"].includes(profile)) {
+      "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "binaryEffects", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
