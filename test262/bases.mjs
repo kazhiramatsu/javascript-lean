@@ -206,6 +206,7 @@ const groups = {
     "PrivateScope",
   ],
   ReplayAsync: [
+    "AsyncForbidden",
     "AsyncYieldStar",
     "AsyncSpread", "AsyncSpreadCompare",
     "Async", "AsyncClose", "AsyncForYield", "AsyncGen", "AsyncHead", "AsyncLet", "AsyncNull",

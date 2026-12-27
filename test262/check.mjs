@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { forbiddenMetadata } from "./async-forbidden.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { streamProfile, streamProfiles, validateStream } from "./import-streams.mjs";
 import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.mjs";
@@ -1160,8 +1161,12 @@ const modules = [
   "ObjectStringMatchAllNull", "Test262StringMatchFallback", "Test262StringMatchCreationSetup",
   "Test262StringMatchCreationInvoke", "Test262StringMatchCreationRun",
   "Test262StringMatchCreationInput", "Test262StringMatchCreationRead", "Test262StringMatchCreation",
+  "Test262AsyncForbiddenRestricted", "Test262AsyncForbiddenSyntax", "Test262AsyncForbiddenRead",
+  "Test262AsyncForbiddenJobs", "Test262AsyncForbiddenLaunch", "Test262AsyncForbiddenTrace",
+  "Test262AsyncForbiddenChecks", "Test262AsyncForbidden",
 ];
 const checks = [
+  "Test262AsyncForbiddenTests",
   "Test262StringMatchCreationAudit", "Test262StringMatchCreationBoundary",
   "Test262StringMatchCreationCapture", "Test262StringMatchCreationReturns",
   "Test262SuperPoisonTests",
@@ -2082,6 +2087,7 @@ const profiles = {
   stringNonCallable: { phase: "positive", template: "StringNonCallable" },
   superPoison: { phase: "positive", template: "SuperPoison" },
   stringMatchCreation: { phase: "positive", template: "StringMatchCreation" },
+  asyncForbidden: { phase: "positive", template: "AsyncForbidden" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2166,6 +2172,7 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (evalProfile(profile)) return evalMetadata(row, profile);
+  if (profile === "asyncForbidden") return forbiddenMetadata(row);
   if (profile === "generatorParamThrow" || profile === "generatorPatternThrow" || profile === "argumentCalls") {
     assert.deepEqual(row.flags, ["generated"], row.path);
   }

@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AsyncForbidden
 import Test262StringMatchCreation
 import Test262SuperPoison
 import Test262StringNonCallable
@@ -438,6 +439,14 @@ private def classStampCandidate (helpers : Bool) (body : String) : Bool :=
   | .ok ts =>
     match Classes.Stamp.parse ts with
     | some p => p.check helpers
+    | none => false
+
+private def asyncForbiddenCandidate (body : String) : Bool :=
+  match AsyncForbidden.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncForbidden.parse ts with
+    | some p => p.check
     | none => false
 
 private def functionForbiddenCandidate (body : String) : Bool :=
@@ -1070,6 +1079,7 @@ private def chooseAsync (kind mode header body : String) : Option String := do
   guard (headerOK header)
   let helper := kind == "asyncBindingProperties"
   if !helper then
+    if mode == "sloppy" && asyncForbiddenCandidate body then return "asyncForbidden"
     if asynchronous body then return "async"
     if asyncGen body then return "asyncGen"
     if mode == "both" && asyncSpread false body then return "asyncSpread"

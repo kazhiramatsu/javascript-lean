@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createContext, Script } from "node:vm";
 import { setImmediate } from "node:timers/promises";
+import { forbiddenMetadata, monitorForbidden } from "./async-forbidden.mjs";
 import { evalMetadata } from "./eval-arguments.mjs";
 
 const entry = fileURLToPath(import.meta.url);
@@ -49,8 +50,10 @@ export function observeAsync(cases, harness) {
     assert.ok(row.modes.every(m => m === "sloppy" || m === "strict"));
     expected += row.modes.length;
     const directEval = profile === "asyncEvalParams";
+    const forbidden = profile === "asyncForbidden";
+    if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
-    return { path: row.path, modes: row.modes, extras: row.includes, source, directEval };
+    return { path: row.path, modes: row.modes, extras: row.includes, source, directEval, forbidden };
   });
   // Let late unhandled rejections fail this child before reading the
   // count. No process-wide exception handler is added to the driver.
@@ -149,8 +152,10 @@ async function drain(test, mode, init) {
   const check = completionMonitor(ctx, test.path + " (" + mode + ")");
   const text = (mode === "strict" ? '"use strict";\n' : "") + test.source;
   const body = new Script(text, { filename: test.path });
-  body.runInContext(ctx, { timeout: 1000 });
+  const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
+  const result = body.runInContext(ctx, { timeout: 1000 });
   await check();
+  if (verifyForbidden) verifyForbidden(result);
 }
 
 if (process.argv[1] === entry) {
