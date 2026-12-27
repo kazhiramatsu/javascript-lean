@@ -30,6 +30,9 @@ test("only known template names select a proof prelude", () => {
   }
   assert.notEqual(basisFor("ArrayScript"), basisFor("ArraySearch"));
   assert.notEqual(basisFor("ArraySearch"), basisFor("Negative"));
+  assert.notEqual(basisFor("ArraySearch"), basisFor("Descriptor"));
+  assert.notEqual(basisFor("ClassSuper"), basisFor("UpdateCoerce"));
+  assert.notEqual(basisFor("StringObserver"), basisFor("BigIntWidth"));
 });
 
 function worker(fn) {

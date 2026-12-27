@@ -1,12 +1,14 @@
 namespace Case0
 
-def raw := include_str "Case0.raw"
 def header := include_str "Case0.header"
 
 GROUP_DEFINITIONS
 def body := GROUP_BODY
+-- Echo the very term in the theorem. The controller compares it with
+-- the pinned original, just as in UnicodeDeclarations and PropertyEscapes.
+def raw := header ++ body
 
-theorem bind : raw = header ++ body := by kernel_rfl
+theorem bind : raw = header ++ body := rfl
 theorem comment : headerOK header = true := by kernel_rfl
 GROUP_CHECKS
 

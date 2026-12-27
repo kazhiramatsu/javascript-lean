@@ -61,6 +61,7 @@ export function compareAssignments(harness) {
     ["Test262RegexpFlagRealmLocal", 4], ["Test262RegexpFlagRealmRemote", 4],
     ["Test262RegexpFlagWriteField", 6], ["Test262RegexpFlagWriteEcho", 5],
     ["Test262StringNonCallableGetter", 8],
+    ["Test262StringCastNormal", 8], ["Test262StringCastAbrupt", 6],
     ["Test262StringCallbackAbrupt", 6], ["Test262StringCallbackNormal", 6],
     ["Test262StringCallbackLogRecords", 4], ["Test262StringCallbackLogGaps", 4],
     ["Test262StringReplacerBoxed", 6], ["Test262StringReplacerShared", 5],

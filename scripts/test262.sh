@@ -224,6 +224,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.superCalls.files >= 7 and .profiles.superCalls.variants == 2 * .profiles.superCalls.files
   and .profiles.superCallsRealm.files >= 1 and .profiles.superCallsRealm.variants == 2 * .profiles.superCallsRealm.files
   and .profiles.stringMatcher.files >= 3 and .profiles.stringMatcher.variants == 2 * .profiles.stringMatcher.files
+  and ([.proofs[] | select(.path | startswith("test/language/expressions/super/"))] |
+    length == 94 and ([.[].modes | length] | add) == 184)
   and .profiles.superKey.files >= 4 and .profiles.superKey.variants == 2 * .profiles.superKey.files
   and .profiles.stringNonCallable.files >= 1 and .profiles.stringNonCallable.variants == 2 * .profiles.stringNonCallable.files
   and .profiles.superPoison.files >= 4 and .profiles.superPoison.variants == 2 * .profiles.superPoison.files
@@ -241,6 +243,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.stringCallbackLog.files >= 2 and .profiles.stringCallbackLog.variants == 2 * .profiles.stringCallbackLog.files
   and .profiles.asyncFromSync.files >= 20 and .profiles.asyncFromSync.variants == 2 * .profiles.asyncFromSync.files
   and .profiles.syncAdapterPromise.files >= 1 and .profiles.syncAdapterPromise.variants == 2 * .profiles.syncAdapterPromise.files
+  and .profiles.classExtends.files >= 13 and .profiles.classExtends.variants == 2 * .profiles.classExtends.files
+  and .profiles.asyncFromHelpers.files >= 17 and .profiles.asyncFromHelpers.variants == 2 * .profiles.asyncFromHelpers.files
+  and .profiles.stringCast.files >= 6 and .profiles.stringCast.variants == 2 * .profiles.stringCast.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -556,7 +561,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4714 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 4742 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

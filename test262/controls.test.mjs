@@ -22,6 +22,23 @@ test("with resolves a var initializer against an object after reserving its glob
     { value: "set in with", writable: true, enumerable: true, configurable: true });
 });
 
+import { operatorGroups, operatorReplay } from "./operator-groups.mjs";
+
+test("operator groups preserve comments, lookahead and every original byte", () => {
+  const a = "\r\nif (false) {throw new Test262Error('a');} ";
+  const b = "\n// tag\n// more\nassert.sameValue(2*4,8);\n";
+  assert.deepEqual(operatorGroups(a+b,10),[a,b]);
+  const source = (a+b).repeat(30);
+  const saved = [];
+  const code = operatorReplay("GROUP_DEFINITIONS\nGROUP_CHECKS\nGROUP_CHAIN\nGROUP_BODY","Case9",source,
+    (name,s) => { assert.equal(name,"Case9.group"+saved.length); saved.push(s); });
+  assert.ok(saved.length > 1);
+  assert.equal(saved.join(""),source);
+  assert.doesNotMatch(code,/GROUP_|Test262Error/);
+  assert.match(code,/a0\.Verified false \(some a1.first\)/);
+  assert.match(code,/Frame.join checked0/);
+});
+
 const path = "test/language/expressions/a.js";
 function file(body = "assert(true);", yaml = "") {
   const source = "/*---\rdescription: test\r" + yaml + "\r---*/\r" + body;
@@ -75,7 +92,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
-  assert.match(notes, /Monotone clock and eventual progress past 100 ms required/);
+  assert.match(notes, /Successful with bounded monotone readings that advance beyond 100 ms/);
   assert.equal(notes.match(/Symbol\.(?:match|replace|search|split)/g).length,23);
   assert.equal(notes.match(/TypeError after detachment/g).length, 2);
   assert.equal(notes.match(/TypeError on an attached/g).length, 4);
