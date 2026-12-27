@@ -79,6 +79,51 @@ export function probeNames(input) {
   return names;
 }
 
+// Compare the ordinary discovery route with a selection of registered
+// sources. This intentionally produces no proof receipts or coverage.
+export function selection(files, targets, profiles) {
+  assert.ok(profiles.length, "select at least one registered profile");
+  const expected = new Map(), rows = new Map();
+  for (const name of profiles) {
+    assert.ok(Object.hasOwn(targets,name) && targets[name].length,"unknown or empty profile " + name);
+    for (const path of targets[name]) {
+      assert.ok(files.has(path) && !rows.has(path),path);
+      rows.set(path,files.get(path));
+      expected.set(path,name);
+    }
+  }
+  return { expected, rows };
+}
+
+export function compareSuggestions(expected, hits) {
+  const actual = new Map();
+  for (const [profile,path] of hits) {
+    assert.ok(expected.has(path) && !actual.has(path),path);
+    actual.set(path,profile);
+  }
+  return [...expected].map(([path,profile]) => ({ path, profile, selected:actual.get(path) ?? null }));
+}
+
+async function probeSuggestions(profiles,jobs) {
+  const { scanCandidates, suggestionInputs, route } = await import("./check.mjs");
+  const corpus = inventory();
+  const { expected, rows } = selection(corpus.files,json("targets"),profiles);
+  const program = read("test262/Suggest.lean");
+  const modules = screenImports(program,sourceFor);
+  const candidates = suggestionInputs({ ...corpus, files:rows });
+  assert.ok(candidates.length,"no selectable inputs");
+  console.error("Checking discovery for",rows.size,"sources using",modules.length,"modules");
+  const report = await checkScheduled({ modules }, jobs, ({ lean }) => {
+    const hits = scanCandidates(candidates,lean);
+    for (const [profile,path] of hits) route(rows.get(path),profile);
+    return { results:compareSuggestions(expected,hits) };
+  });
+  const changed = report.results.filter(row => row.selected !== row.profile);
+  console.error("Discovery matched",rows.size - changed.length,"of",rows.size,"profiles");
+  return { schema:"js-lean.selection/1", profiles, tested:rows.size, inputs:candidates.length,
+    changed, revision:pin.revision, selectorSha256:sha256(program), lean:report.lean, jobs };
+}
+
 function sourceFor(name) {
   const file = "lean/" + name + ".lean";
   return existsSync(join(project, file)) ? read(file) : undefined;
@@ -87,6 +132,11 @@ function sourceFor(name) {
 async function screen(input, path, jobs) {
   if (input.startsWith("probe/")) {
     const names = probeNames(input);
+    if (names[0] === "Suggest") {
+      const report = await probeSuggestions(names.slice(1),jobs);
+      writeFileSync(path,JSON.stringify(report,null,2)+"\n");
+      return;
+    }
     if (names[0] === "Capabilities") {
       assert.equal(names.length, 1);
       const { capabilities } = await import("./capabilities.mjs");

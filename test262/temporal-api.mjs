@@ -52,6 +52,40 @@ export function signatures(html) {
   return rows;
 }
 
+// The proof for failed calls depends on the *first* abrupt operation.
+// If a new draft starts processing options first, we must revisit the
+// model even when none of the function signatures have changed.
+export function validateReceivers(html, rows) {
+  const needed = new Set();
+  for (const [owner,row] of rows) {
+    for (const key of row.getters) needed.add("get Temporal."+owner+".prototype."+key);
+    for (const [group,keys] of row.methods)
+      if (group.startsWith("instance ")) for (const key of keys)
+        needed.add("Temporal."+owner+".prototype."+key);
+  }
+  const total = needed.size;
+  let unconditional = 0;
+  const clauses = /<h1><span class="secnum">(?:[2-9]|10)\.[0-9.]+<\/span> ((?:get )?Temporal\.(\w+)\.prototype\.(\w+).*?)<\/h1>([\s\S]*?)<\/emu-clause>/g;
+  for (const [,heading,owner,key,body] of html.matchAll(clauses)) {
+    const path = heading.replace(/<[^>]*>/g,"").split(" (")[0];
+    if (!heading.startsWith("get ") && !heading.includes("(")) continue;
+    assert.ok(needed.delete(path),path);
+    const algorithm = body.match(/<emu-alg(?:\s[^>]*)?>([\s\S]*?)<\/emu-alg>/)?.[1];
+    assert.ok(algorithm,path);
+    const steps = algorithm.replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
+    if (key === "valueOf") {
+      assert.ok(!path.startsWith("get "),path);
+      assert.match(steps,/^Throw a TypeError exception\.$/,path);
+      unconditional++;
+    } else {
+      const start = steps.match(/^Let (\w+) be the this value\.Perform \? RequireInternalSlot\(\1, \[\[InitializedTemporal(\w+)\]\]\)\./);
+      assert.equal(start?.[2],owner.replace(/^Plain/,""),path);
+    }
+  }
+  assert.deepEqual([...needed],[]);
+  return { checked:total-unconditional, unconditional };
+}
+
 function batches(names) {
   const chunks = [];
   for (let i = 0; i < names.length; i += 5) chunks.push(JSON.stringify(names.slice(i,i+5)));
@@ -97,5 +131,7 @@ export function emit(rows) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const html = readFileSync(process.argv[2]);
   assert.equal(createHash("sha256").update(html).digest("hex"),digest,"unexpected draft");
-  process.stdout.write(emit(signatures(html.toString())));
+  const rows = signatures(html.toString());
+  assert.deepEqual(validateReceivers(html.toString(),rows),{ checked:193, unconditional:8 });
+  process.stdout.write(emit(rows));
 }

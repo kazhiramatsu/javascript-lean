@@ -1,0 +1,23 @@
+# forOfClose · 1–17 of 17
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>language/statements/for-of/generator-close-via-break.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/generator-close-via-break.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/generator-close-via-continue.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/generator-close-via-continue.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/generator-close-via-return.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/generator-close-via-return.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/generator-close-via-throw.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/generator-close-via-throw.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/generator-next-error.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/generator-next-error.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-close-non-object.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-close-non-object.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-close-non-throw-get-method-abrupt.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-close-non-throw-get-method-abrupt.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-close-non-throw-get-method-is-null.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-close-non-throw-get-method-is-null.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-close-non-throw-get-method-non-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-close-non-throw-get-method-non-callable.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-close-throw-get-method-abrupt.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-close-throw-get-method-abrupt.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-close-throw-get-method-non-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-close-throw-get-method-non-callable.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-close-via-break.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-close-via-break.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-close-via-continue.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-close-via-continue.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-close-via-return.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-close-via-return.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-close-via-throw.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-close-via-throw.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-next-error.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-next-error.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/for-of/iterator-next-result-value-attr-error.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/iterator-next-result-value-attr-error.js) | Normal completion | sloppy, strict |
