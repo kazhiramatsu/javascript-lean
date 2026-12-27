@@ -55,7 +55,7 @@ def literalObject (ts : Tokens) : Option (Literal × Tokens) := do
   return (⟨x,query,d⟩,← take [.word "in",.word x,.semi] t)
 
 def membershipCode (x : Literal) : ModuleLive.Code :=
-  ModuleLive.Parse.declare .primary "*default*" (.lexical true (.literal (.flag x.own)))
+  ModuleLive.Parse.declare .primary "*default*" (.defaultExpr (.literal (.flag x.own)))
 
 def contains (ts : Tokens) : Option (ModuleLive.Code × Program) := do
   let (x,t) ← literalObject ts

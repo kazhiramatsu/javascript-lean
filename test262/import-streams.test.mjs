@@ -79,3 +79,45 @@ test("the primitive conversion client requires both namespaces in await order", 
   assert.throws(() => validateStream(file,"asyncDynamicCoerce",inputs.slice(1)));
   assert.throws(() => validateStream(file,"asyncDynamicErrored",inputs));
 });
+
+test("indirect resolution separates request order, settlement order and referrers", () => {
+  const path = "test/language/expressions/dynamic-import/indirect-resolution.js";
+  const file = { ...row, path, features:["dynamic-import"], includes:[], harness:row.harness.slice(0,3) };
+  const requests = ["./indirect-resolution-1_FIXTURE.js","./indirect-resolution-2_FIXTURE.js"];
+  const inputs = requests.map(specifier => ({specifier}));
+  const stream = validateStream(file,"asyncDynamicIndirect",inputs);
+  assert.throws(() => validateStream(file,"asyncDynamicIndirect",inputs.toReversed()));
+  const leaf = {default:42}, imported = Promise.resolve(leaf);
+  const records = [{default:imported},leaf].map(namespace => ({namespace,status:"evaluated",moduleRequests:[]}));
+  const modules = new Map(requests.map((name,i) => [name,records[i]])), evaluations = new Set(records);
+  const replies = requests.map((name,i) => ({name,failed:false,result:records[i].namespace}));
+  const refs = [{},records[0]];
+  const check = () => streamResults({path,stream},requests,modules,evaluations,replies,refs);
+  assert.equal(check().imported,imported);
+  replies.reverse();
+  assert.equal(check().target,leaf);
+  refs[1] = refs[0];
+  assert.throws(check);
+  refs[1] = records[0];
+  replies[0].result = {default:42};
+  assert.throws(check);
+});
+
+test("a direct eval request depends on the same self-re-exporting module", () => {
+  const path = "test/language/expressions/dynamic-import/usage-from-eval.js";
+  const file = { ...row, path, features:["dynamic-import"], includes:[], harness:row.harness.slice(0,3) };
+  const name = "./module-code_FIXTURE.js", inputs = [{specifier:name}];
+  const stream = validateStream(file,"asyncDynamicEval",inputs);
+  assert.throws(() => validateStream(file,"asyncDynamicEval",[]));
+  const result = {default:42,indirect:"Test262",local1:"Test262",renamed:"TC39"};
+  const mod = {namespace:result,status:"evaluated",moduleRequests:inputs};
+  const modules = new Map([[name,mod]]), evaluations = new Map([[mod,{}]]);
+  const replies = [{name,failed:false,result}];
+  const check = () => streamResults({path,stream},[name],modules,evaluations,replies);
+  assert.equal(check().target,result);
+  mod.moduleRequests = [];
+  assert.throws(check);
+  mod.moduleRequests = inputs;
+  result.indirect = 42;
+  assert.throws(check);
+});

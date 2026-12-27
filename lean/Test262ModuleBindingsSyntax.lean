@@ -50,7 +50,7 @@ inductive Action where
 def Action.project : Action → Cmd
   | .core cmd => cmd
   | .log x => .declaration x (.lexical true (.literal .undef))
-  | .ownKey x => .declaration "*default*" (.lexical true (.literal (.flag x.own)))
+  | .ownKey x => .declaration "*default*" (.defaultExpr (.literal (.flag x.own)))
   | .callable x k => .declaration x (.definition x k.body true)
   | _ => .empty
 

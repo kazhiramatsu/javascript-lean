@@ -54,8 +54,15 @@ def initializeValue (s : Env) (key : Location) (v : V) : Option Env := do
 def initial (key : Location) : Declaration → Slot
   | .variable _ => .direct true (some undef)
   | .lexical immutable _ => .direct (!immutable) none
-  | .definition display kind hoisted => .direct (key.localName != "*default*")
+  | .definition display kind hoisted => .direct true
       (if hoisted then some (.callable key display kind) else none)
+
+theorem default_expression_slot (owner : String) (rhs : Expr) :
+    initial ⟨owner,"*default*"⟩ (.defaultExpr rhs) = .direct true none := rfl
+
+theorem definition_slot (key : Location) (display : String) (kind : Callable) (hoisted : Bool) :
+    initial key (.definition display kind hoisted) =
+      .direct true (if hoisted then some (.callable key display kind) else none) := rfl
 
 def introduce (db : Modules.Table) (owner : String) (s : Env) : Cmd → Option Env
   | .declaration x d =>
@@ -128,5 +135,34 @@ theorem before_initialization {s key target writable}
   unfold localRead
   rw [source]
   rfl
+
+-- An import acquires its value through the owner. Initialization changes
+-- only the owner, even for an internal default name that cannot be spelled.
+theorem initialize_import {s key target writable}
+    (link : slot key s = some (.indirect target))
+    (source : slot target s = some (.direct writable none)) (v replacement : V) :
+    ∃ after, get s key = some (.raised .reference) ∧
+      initializeValue s target v = some after ∧
+      slot target after = some (.direct writable (some v)) ∧
+      slot key after = some (.indirect target) ∧
+      get after key = some (.value v) ∧
+      setValue after key replacement = some (.raised .typeError,after) := by
+  have ne : key ≠ target := by
+    intro same
+    subst key
+    rw [source] at link
+    cases link
+  let value := Slot.direct writable (some v)
+  let after := put s target value
+  have kept : slot key after = some (.indirect target) := (elsewhere s ne value).trans link
+  refine ⟨after,before_initialization link source,?_,here s target value,kept,?_,
+    immutable_import kept replacement⟩
+  · unfold initializeValue
+    rw [source]
+    rfl
+  · rw [reads_owner kept]
+    unfold localRead after
+    rw [here]
+    rfl
 
 end JsProof.Test262.ModuleLive

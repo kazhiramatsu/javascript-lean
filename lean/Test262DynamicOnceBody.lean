@@ -43,7 +43,7 @@ def counted (name key : String) (guarded : Bool) : Body :=
 -- call obtaining the global object and two guarding branches. Both
 -- branch conditions must be false for ordinary evaluation to complete.
 def fixture (key : String) (expected : Nat) : List ModuleGlobal.Action :=
-  [.core (.declaration "*default*" (.lexical true (.literal .null))),
+  [.core (.declaration "*default*" (.defaultExpr (.literal .null))),
    .core (.publish "*default*" "default"),.capture "global" .functionCall,
    .test (.alias "global") key .falsy,
    .write (.alias "global") key (.literal (number expected)),

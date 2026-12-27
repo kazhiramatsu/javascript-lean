@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262AssignmentPattern
+import Test262AssignmentOrder
 import Test262AssignmentClose
 import Test262AssignmentDescriptor
 import Test262AssignmentDeleted
@@ -175,4 +177,22 @@ elab "assignmentCloseSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AssignmentClose.lexAll body | throwError "unsupported assignmentClose token"
   let some p := AssignmentClose.parse ts | throwError "unsupported assignmentClose script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentOrder.lexAll body | throwError "unsupported assignmentOrder token"
+  let some p := AssignmentOrder.parse ts | throwError "unsupported assignmentOrder script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentOrderWithSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentOrder.lexAll body | throwError "unsupported assignmentOrderWith token"
+  let some p := AssignmentOrder.parse ts | throwError "unsupported assignmentOrderWith script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentPatternSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentPattern.lexAll body | throwError "unsupported assignmentPattern token"
+  let some p := AssignmentPattern.parse ts | throwError "unsupported assignmentPattern script"
   return Lean.toExpr (ts,p)

@@ -111,7 +111,7 @@ def primary : Reader Code
   | ts => do
     if let some parsed := definition .primary false ts then return parsed
     let (expr,tail) ← expression ts
-    return (declare .primary "*default*" (.lexical true expr),← terminate tail)
+    return (declare .primary "*default*" (.defaultExpr expr),← terminate tail)
 
 end Parse
 

@@ -1059,8 +1059,27 @@ const modules = [
   "Test262DynamicAwaitLiteral", "Test262DynamicCoerceLive", "Test262DynamicCoerceMethods",
   "Test262DynamicCoerceConvert", "Test262DynamicCoerceRead", "Test262DynamicCoerceRun",
   "Test262DynamicCoerce",
+  "Test262AssignmentOrderSyntax", "Test262AssignmentOrderRead", "Test262AssignmentOrderLog",
+  "Test262AssignmentOrderRealm", "Test262AssignmentOrderCursor", "Test262AssignmentOrderBinding",
+  "Test262AssignmentOrderEvaluate", "Test262AssignmentOrderLaws", "Test262AssignmentOrder",
+  "Test262AssignmentPatternRead", "Test262AssignmentPatternRun", "Test262AssignmentPatternLaws",
+  "Test262AssignmentPattern",
+  "Test262StringHookArguments", "Test262StringHookBody", "Test262StringHookProperty",
+  "Test262StringHookDispatch", "Test262StringHookRun", "Test262StringHookInputs",
+  "Test262StringHookObserve", "Test262StringHookRead", "Test262StringHook",
+  "Test262DynamicNativePromise", "Test262DynamicIndirectExport", "Test262DynamicIndirectLink",
+  "Test262DynamicIndirectJobs", "Test262DynamicIndirectReport", "Test262DynamicIndirectRead",
+  "Test262DynamicIndirect",
+  "Test262DynamicHandledThen", "Test262DynamicEvalFrame", "Test262DynamicEvalObserve",
+  "Test262DynamicEvalRead", "Test262DynamicEval",
 ];
 const checks = [
+  "Test262DynamicEvalTests",
+  "Test262DynamicIndirectTests",
+  "Test262StringHookAudit", "Test262StringHookBoundary", "Test262StringHookRecord",
+  "Test262StringHookThrow",
+  "Test262AssignmentPatternTests",
+  "Test262AssignmentOrderTests",
   "Test262DynamicCoerceTests",
   "Test262StringGuardAudit", "Test262StringGuardBoundary", "Test262StringGuardDirect",
   "Test262StringGuardAlias",
@@ -1881,6 +1900,12 @@ const profiles = {
   assignmentClose: { phase: "positive", template: "AssignmentClose" },
   stringGuard: { phase: "positive", template: "StringGuard" },
   asyncDynamicCoerce: { phase: "positive", template: "AsyncDynamicCoerce", includes: ["asyncHelpers.js"] },
+  assignmentOrder: { phase: "positive", template: "AssignmentOrder", includes: ["compareArray.js"] },
+  assignmentOrderWith: { phase: "positive", template: "AssignmentOrderWith", includes: ["compareArray.js"] },
+  assignmentPattern: { phase: "positive", template: "AssignmentPattern" },
+  stringHook: { phase: "positive", template: "StringHook" },
+  asyncDynamicIndirect: { phase: "positive", template: "AsyncDynamicIndirect" },
+  asyncDynamicEval: { phase: "positive", template: "AsyncDynamicEval" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2004,7 +2029,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentSilent"].includes(profile)) {
+  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -2012,7 +2037,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentClose", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3084,6 +3109,11 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "assignCompare" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/language/expressions/assignment/destructuring/")) {
+      if (!row.flags.length) specialized = "assignmentOrder/";
+      if (row.flags.join(",") === "noStrict") specialized = "assignmentOrderWith/";
+    }
     if (kind === "assignCompare" && !row.flags.length && row.features.join() === "Symbol.matchAll" &&
         row.path.startsWith("test/built-ins/String/prototype/matchAll/"))
       specialized = "stringProtocolUnrelated/";
@@ -3324,7 +3354,7 @@ export function suggest(inventory) {
     if (kind === "assignCompare" && row.features.includes("class-fields-public")) kind = "classElements";
     if (kind === "assignCompare" && /\b(?:at|copyWithin|fill|reverse|toReversed|toSpliced|with)\b/.test(body) &&
         !/\bObject\s*\.\s*assign\b/.test(body)) kind = "arrayRangeCompare";
-    if (kind === "assignCompare" && !enumeration && !/\bObject\s*\.\s*assign\b/.test(body)) continue;
+    if (kind === "assignCompare" && !specialized && !enumeration && !/\bObject\s*\.\s*assign\b/.test(body)) continue;
     if (kind === "positive" && body.includes("...") && !/\bclass\b/.test(body)) kind = "spread";
     if (kind === "positive" && !/\bclass\b/.test(body) && (/\b(?:Array|includes|indexOf|lastIndexOf|find|findIndex|findLast|findLastIndex|map|every|filter|some|forEach|reduce|reduceRight)\b/.test(body) ||
         (/^\s*(?:var|try|assert|Function)\b/.test(body) && body.includes("[")))) kind = "arrayScript";

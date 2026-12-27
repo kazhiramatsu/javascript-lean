@@ -766,3 +766,21 @@ Node.js の Unicode 16.0 と Lean 側の 17.0 は、追加された文字で結�
 [区間の証明](../../../lean/RegExpPropertyBlocks.lean) では単独の値と閉区間を列にし、個々の値が集合に属すること、またはすべてが補集合に属することを導く。上位・下位サロゲートが隣接して意図しない対を作る入力は拒否する。各文字の検査と文字列全体での成功を導き、途中の分割位置に関係なく同じ列になることを示す。ヘルパーに渡す各別名、診断用の文字列、配列中の桁と区切りは[原文の復元](../../../lean/RegExpPropertySpelling.lean)に含める。
 
 Unicode 17.0 の表自体は証明の前提である。固定した版の UCD を生成元とし、CI では Node.js の Unicode 16.0 での集合に追加と削除を反映して表を再構成する。文字体系名の未対応と、既存の文字集合が変わった場合を区別する。後者は元のヘルパーが調べる順序で最初の差を取り出し、符号位置を含むエラー全文を照合する。
+
+## 代入先の確定と後始末
+
+[JSCert の run_expr_assign](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1911-L1928) は左辺の参照を得てから右辺を評価し、更新された状態で元の参照に書き込む。[ES2025 の代入](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-assignment-operators-runtime-semantics-evaluation) に従い、[Lean の環境レコード](../../../lean/ObjectAssignmentEnv.lean)でも参照は一度だけ作る。右辺が `with` のプロパティを消す場合や、直接の `eval` が同名の束縛を作る場合に差が出る。[比較用の定理](../../../lean/Test262AssignmentEnvCounter.lean)は同じ右辺の実行直後に名前を解決し直す仮定を置き、異なるヒープと最初の失敗メッセージを導く。V8 内部の実装は仮定していない。
+
+[ES5 の try 文](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2197-L2236)では保留中の完了と新しい状態を分けて扱う。[分割代入の IteratorClose](../../../lean/ObjectAssignmentClose.lean) にもこの区別が必要になる。[§7.4.11](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-iteratorclose) では既存の throw を優先するため、`return` の取得で例外が発生しても最初の例外と取得中の副作用が両方残る。[順序の証明](../../../lean/Test262AssignmentOrder.lean)では、代入先の式の評価と最終的なキー変換を別の時点に置き、結果の `done` が真のときに `value` を読まないことも確認する。
+
+## 文字列メソッドの観測
+
+[JSCert の CheckObjectCoercible](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1646-L1653) と [Function.prototype.call](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3894-L3907) の境界を使い、引数の評価が完了した状態から [RequireObjectCoercible](../../../lean/ObjectStringRequire.lean) を実行する。null と undefined の場合は以後の処理を任意にしても同じ TypeError とヒープが得られる。[フックの呼出し](../../../lean/Test262StringHook.lean)は getter での例外、呼出し中の例外、メソッド内の this と arguments、戻り値の同一性を区別する。
+
+[TC39 の変更 3009](https://github.com/tc39/ecma262/pull/3009) と [対応するテスト](https://github.com/tc39/test262/pull/4404) はプリミティブを渡したときのシンボル検索を変更する。[両版の診断](../../../lean/Test262StringEdition.lean)では各規則で何を読んだかを比較する。Boolean.prototype に `Symbol.match` を設置して `matchAll` を呼ぶ例は対象のキーが異なり、[両版で同じ実行](../../../lean/Test262StringProtocolUnrelated.lean)となる。
+
+## 非同期の読込みと公開された Promise
+
+[JSCert の配列要素の評価](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L815-L845)は左から順に状態を渡す。[for-await の検証](../../../lean/Test262DynamicStreams.lean)では配列の構築時に開始した読込みと、ループで結果を受け取った範囲とを区別する。途中で失敗すると、後続の読込みが完了しても要素を消費しない。非同期ジェネレータが二つある場合は要求の順序を各利用者について保ち、利用者間の順序は固定しない。[評価済みの失敗](../../../lean/Test262DynamicErrored.lean)は同じ例外を再利用する。
+
+[ES2025 §8.2.3](https://tc39.es/ecma262/2025/multipage/syntax-directed-operations.html#sec-static-semantics-isconstantdeclaration) に従い、既定エクスポートの式には変更可能な内部束縛を用意する。[初期化の定理](../../../lean/Test262LiveEnv.lean)は、初期化前の ReferenceError、初期化後の読み取りとインポート名への書き込みの TypeError を同じ状態遷移から導く。[既定エクスポートが import 式の場合](../../../lean/Test262DynamicIndirect.lean)は公開された Promise と外側の読込みを区別する。ホストがいつ処理を完了させるかについて、実時間の上限は仮定しない。

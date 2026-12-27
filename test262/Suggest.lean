@@ -51,6 +51,11 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262DynamicEval
+import Test262DynamicIndirect
+import Test262StringHook
+import Test262AssignmentPattern
+import Test262AssignmentOrder
 import Test262DynamicCoerce
 import Test262StringGuard
 import Test262AssignmentClose
@@ -2158,7 +2163,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
-      "assignmentProperty/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+      "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
     let tag :: parts := kind.splitOn "/" | none
@@ -2222,6 +2227,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← UpdateCoerce.parse ts
           guard p.check
           return "updateCoerce"
+      if tag == "assignmentOrder" || tag == "assignmentOrderWith" then
+        let .ok ts := AssignmentOrder.lexAll body | none
+        let p ← AssignmentOrder.parse ts
+        guard (if tag == "assignmentOrder" then p.both else p.withScope)
+        return tag
       if tag == "assignmentProperty" then
         let property : Option String := do
           let .ok ts := AssignmentProperty.lexAll body | none
@@ -2238,7 +2248,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← AssignmentClose.parse ts
           guard p.both
           return "assignmentClose"
-        return ← property <|> descriptor <|> close <|> do
+        let pattern : Option String := do
+          let .ok ts := AssignmentPattern.lexAll body | none
+          let p ← AssignmentPattern.parse ts
+          guard p.both
+          return "assignmentPattern"
+        return ← property <|> descriptor <|> close <|> pattern <|> do
           let .ok ts := AssignmentVariable.lexAll body | none
           let p ← AssignmentVariable.parse ts
           guard p.both
@@ -2280,10 +2295,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard (StringSplit.check p)
         return tag
       if tag == "stringGuard" then
-        let .ok ts := StringGuard.lexAll body | none
-        let p ← StringGuard.parse ts
-        guard (StringGuard.check p)
-        return tag
+        let receiver : Option String := do
+          let .ok ts := StringGuard.lexAll body | none
+          let p ← StringGuard.parse ts
+          guard (StringGuard.check p)
+          return tag
+        return ← receiver <|> do
+          let .ok ts := StringHook.lexAll body | none
+          let p ← StringHook.parse ts
+          guard (StringHook.check p)
+          return "stringHook"
       if tag == "stringReplace" then
         let .ok ts := StringReplace.lexAll body | none
         let p ← StringReplace.parse ts

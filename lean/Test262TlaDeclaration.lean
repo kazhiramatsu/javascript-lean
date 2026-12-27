@@ -56,7 +56,7 @@ def exported : Reader Code
   | .sym "default" :: ts => do
     let (value,ts) ← expr ts
     guard value.awaits
-    return (.seq (.declare .immutable "*default*" (.direct value))
+    return (.seq (.declare .mutable "*default*" (.direct value))
       (.publish "*default*" "default"),← eat ";" ts)
   | .sym "let" :: ts => declaration .mutable true ts
   | .sym "var" :: ts => declaration .variable true ts

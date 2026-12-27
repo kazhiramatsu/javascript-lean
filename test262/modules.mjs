@@ -209,7 +209,7 @@ export function observeImportScripts(cases, harness) {
       assert.deepEqual(row.flags, ["generated", "async"], row.path);
       assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
     }
-    const includes = stream ? [stream.helper] : argument ? ["asyncHelpers.js"] : profile === "asyncThenGlobal" ? ["fnGlobalObject.js"] : [];
+    const includes = stream ? (stream.helper ? [stream.helper] : []) : argument ? ["asyncHelpers.js"] : profile === "asyncThenGlobal" ? ["fnGlobalObject.js"] : [];
     assert.deepEqual(row.includes, includes, row.path);
     assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js", ...includes], row.path);
     for (const name of row.harness) helpers[name] = harness.get(name);
@@ -434,7 +434,7 @@ function graph(context, test) {
   let unavailable = false;
   async function dynamic(name, _referrer, attrs) {
     requests.push(name);
-    if (test.once) referrers.push(_referrer);
+    if (test.once || test.stream?.indirect) referrers.push(_referrer);
     if (test.jsonModules) {
       assert.ok(json.has(name), "expected a static JSON import before the callback");
       assert.equal(modules.get(name)?.status, "evaluated", test.path);
@@ -461,7 +461,7 @@ function graph(context, test) {
     return child;
   }
   function verifyRequests() {
-    if (test.stream) return streamResults(test,requests,modules,evaluations,replies);
+    if (test.stream) return streamResults(test,requests,modules,evaluations,replies,referrers);
     if (test.once) {
       const { target, intrinsic, module, dual, requests: count } = test.once;
       assert.deepEqual(requests,Array(count).fill(target),test.path);
@@ -630,7 +630,7 @@ function graph(context, test) {
     const next = mod.moduleRequests.map(request => {
       assert.equal(request.phase, "evaluation");
       const child = load(request.specifier, request.attributes);
-      if (test.argument) assert.equal(child, mod, test.path);
+      if (test.argument || test.stream?.directEval) assert.equal(child, mod, test.path);
       visit(child);
       return child;
     });
@@ -738,6 +738,7 @@ async function check(test, helpers) {
         },
       });
       result = script.runInContext(ctx, { timeout: 1000 });
+      verifyStream?.returned?.();
       if (test.argument) assert.equal(result, undefined, test.path);
       if (record) settled = record(result);
     } else {

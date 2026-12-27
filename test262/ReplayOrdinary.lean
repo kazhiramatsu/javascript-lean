@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringHook
 import Test262StringGuard
 import Test262StringProtocolUnrelated
 import Test262StringSplit
@@ -285,3 +286,10 @@ elab "stringGuardSnapshot%" filename:str : term => do
   let some ss := StringGuard.parse ts | throwError "unsupported String receiver script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringRegExpScan.first a,StringRegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringHookSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringHook.lexAll body | throwError "unsupported token"
+  let some ss := StringHook.parse ts | throwError "unsupported String protocol hook script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
