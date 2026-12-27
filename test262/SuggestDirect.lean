@@ -1,3 +1,4 @@
+import Test262TemporalLimits
 import Test262TemporalOffset
 import Test262ForOfResize
 import Test262RegExpWordFallback
@@ -36,6 +37,9 @@ import Test262RegExpExecArguments
 import Test262RegExpMatchReject
 import Test262KeyedGroup
 import Test262AsyncInterleaved
+import Test262RegExpMatchError
+import Test262RegExpMatchPoison
+import Test262AsyncOptionalAwait
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -264,9 +268,21 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpMatchReject"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpMatchError.lexAll body then
+      if let some p := RegExpMatchError.parse ts then
+        if RegExpMatchError.check p then return "regExpMatchError"
+    if let .ok ts := RegExpMatchPoison.lexAll body then
+      if let some p := RegExpMatchPoison.parse ts then
+        if RegExpMatchPoison.check p then return "regExpMatchPoison"
     let .ok ts := RegExpMatchReject.lexAll body | none
     let p ← RegExpMatchReject.parse ts
     guard (RegExpMatchReject.check p)
+    return kind
+  | ["asyncOptionalAwait"] => do
+    guard (headerOK header)
+    let .ok ts := Optional.lex body | none
+    let p ← OptionalAwait.parse ts
+    guard (OptionalAwait.check p)
     return kind
   | ["asyncInterleaved"] => do
     guard (headerOK header)
@@ -372,6 +388,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalOffset.lexAll body | none
     let p ← TemporalOffset.parse ts
     guard (TemporalOffset.check true p)
+    return kind
+  | ["temporalLimits"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLimits.lexAll body | none
+    let p ← TemporalLimits.parse ts
+    guard (TemporalLimits.check p)
     return kind
   | _ => none
 

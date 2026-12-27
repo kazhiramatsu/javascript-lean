@@ -15,6 +15,7 @@ import Test262KeyedEach
 import Test262KeyedIterator
 import Test262KeyedTable
 import Test262KeyedBrand
+import Test262KeyedValid
 import Lean.Data.Json
 
 /- These specialized grammars check the entire body. For compound
@@ -145,6 +146,17 @@ private def keyedShapeConstructorsCandidate (body : String) : Bool :=
     | some p => p.constructors
     | none => false
 
+private def keyedValidCandidate (body : String) : Bool :=
+  Id.run do
+    let first :: tail := body.splitOn "\n\n{" | return false
+    let parts := KeyedValid.Parts.mk first (tail.map (fun s => "{" ++ s))
+    return decide (body = parts.source) && (KeyedValid.parse parts).any KeyedValid.Program.both
+
+private def keyedValidNaNCandidate (body : String) : Bool :=
+  match KeyedValid.lexAll body with
+  | .ok ts => KeyedValid.NanInputs.accept ts
+  | .error _ => false
+
 private def keyedTableCandidate (body : String) : Bool :=
   match KeyedTable.lexAll body with
   | .error _ => false
@@ -163,6 +175,9 @@ private def keyedBrandCandidate (body : String) : Bool :=
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["keyedValidNaN"] => do
+    guard (headerOK header && keyedValidNaNCandidate body)
+    return kind
   | ["keyedShapeProperties"] => do
     guard (headerOK header && keyedShapePropertiesCandidate body)
     return kind
@@ -195,6 +210,7 @@ private def choose (kind header body : String) : Option String :=
     if keyedConstructorCandidate body then return "keyedConstructor"
     if keyedAdderCandidate body then return "keyedAdder"
     if keyedShapeCandidate body then return "keyedShape"
+    if keyedValidCandidate body then return "keyedValid"
     if keyedTableCandidate body then return "keyedTable"
     guard (keyedBrandCandidate body)
     return "keyedBrand"

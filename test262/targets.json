@@ -35238,5 +35238,57 @@
     "test/language/expressions/await/async-await-interleaved.js",
     "test/language/expressions/await/async-generator-interleaved.js",
     "test/language/expressions/await/for-await-of-interleaved.js"
+  ],
+  "temporalLimits": [
+    "test/built-ins/Temporal/Instant/compare/argument-string-limits.js",
+    "test/built-ins/Temporal/Instant/from/argument-string-limits.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/argument-string-limits.js",
+    "test/built-ins/Temporal/Instant/prototype/since/argument-string-limits.js",
+    "test/built-ins/Temporal/Instant/prototype/until/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainDate/compare/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainDate/from/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-string-limits.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-string-limits.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-string-limits.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-string-limits.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-string-limits.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-string-limits.js"
+  ],
+  "regExpMatchError": [
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/isregexp-this-throws.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/regexpcreate-this-throws.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-get-constructor-throws.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-get-species-throws.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-species-throws.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/string-tostring-throws.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/this-get-flags-throws.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/this-tolength-lastindex-throws.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/this-tostring-flags-throws.js"
+  ],
+  "regExpMatchPoison": [
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/species-regexp-get-global-throws.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/species-regexp-get-unicode-throws.js"
+  ],
+  "keyedValid": [
+    "test/built-ins/Map/valid-keys.js",
+    "test/built-ins/Set/valid-values.js"
+  ],
+  "keyedValidNaN": [
+    "test/built-ins/Map/prototype/set/nan-keys-are-equivalent.js",
+    "test/built-ins/Set/prototype/add/nan-values-are-equivalent.js"
+  ],
+  "asyncOptionalAwait": [
+    "test/language/expressions/optional-chaining/iteration-statement-for-await-of.js"
   ]
 }

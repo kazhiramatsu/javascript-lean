@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262KeyedValid
 import Test262KeyedGroup
 import Test262KeyedShape
 import Test262KeyedAdder
@@ -149,4 +150,17 @@ elab "keyedGroupStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := KeyedGroup.lexAll body | throwError "unsupported keyedGroupStrict token"
   let some p := KeyedGroup.parse ts | throwError "unsupported keyedGroupStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedValidSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let first :: tail := body.splitOn "\n\n{" | throwError "missing keyedValid declarations"
+  let parts := KeyedValid.Parts.mk first (tail.map (fun s => "{" ++ s))
+  let some p := KeyedValid.parse parts | throwError "unsupported keyedValid script"
+  return Lean.toExpr (parts,p)
+
+elab "keyedValidNaNSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedValid.lexAll body | throwError "unsupported keyedValidNaN token"
+  let some p := KeyedValid.NanInputs.parse ts | throwError "unsupported keyedValidNaN script"
   return Lean.toExpr (ts,p)

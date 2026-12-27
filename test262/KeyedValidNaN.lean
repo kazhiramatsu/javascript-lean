@@ -1,0 +1,19 @@
+namespace Case0
+
+
+def raw := include_str "Case0.raw"
+def header := include_str "Case0.header"
+def body := include_str "Case0.body"
+def proposal : KeyedValid.Tokens × KeyedValid.NanInputs.Container :=
+  keyedValidNaNSnapshot% "Case0.body"
+
+theorem bind : raw = header ++ body := by kernel_rfl
+theorem comment : headerOK header = true := by kernel_rfl
+theorem lex : KeyedValid.lexAll body = .ok proposal.1 := by kernel_rfl
+theorem parse : KeyedValid.NanInputs.parse proposal.1 = some proposal.2 := by kernel_rfl
+theorem proved : ∀ strict, KeyedValid.NanInputs.Pass strict (script strict raw) :=
+  KeyedValid.NanInputs.passBoth bind comment lex parse
+
+end Case0
+#print axioms Case0.proved
+#eval echo Case0.raw
