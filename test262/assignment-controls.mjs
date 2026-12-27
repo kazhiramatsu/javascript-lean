@@ -9,6 +9,7 @@ export function compareAssignments(harness) {
   const text = readFileSync(new URL("../tests/Test262AssignControls.lean", import.meta.url), "utf8");
   const cases = [...text.matchAll(/theorem (\w+) : checked (true|false) r#"((?:(?!"#)[\s\S])*)"# = (true|false) := by kernel_rfl/g)];
   assert.equal(cases.length, 20);
+  const getterOrder = [];
   const speciesProbes = [
     "PropertyFilter", "PropertyFlat", "PropertyFlatMap", "PropertyMap",
     "EditPropertySlice", "EditPropertySplice", "EditPropertyConcat", "EditPropertySpread",
@@ -64,6 +65,10 @@ export function compareAssignments(harness) {
     const arrayCases = [...arrays.matchAll(/theorem (\w+) : (?:checked|probe) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
     assert.equal(arrayCases.length, total, file);
     for (const [, id, source, valid] of arrayCases) {
+      if (file === "Test262RegexpFlagsEffects" && (id === "effects_order" || id === "effects_order_bad")) {
+        getterOrder.push({ id, source, valid });
+        continue;
+      }
       const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort")) &&
         source.includes("compareArray");
       const helpers = /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
@@ -186,6 +191,37 @@ export function compareAssignments(harness) {
         }
       }
       checkRealms?.();
+      count++;
+    }
+  }
+  return { assignmentChecks: count, flagOrderChecks: compareFlagOrder(harness, getterOrder) };
+}
+
+// These two authored controls pin opposite traces. ES2025 reads
+// unicodeSets before sticky. Node v25.2.1 reads sticky first in the
+// generic getter path. A changed trace or a different error needs review.
+export function compareFlagOrder(harness, pairs) {
+  assert.deepEqual(pairs.map(({ id, valid }) => [id, valid]),
+    [["effects_order", "true"], ["effects_order_bad", "false"]]);
+  let count = 0;
+  for (const { id, source, valid } of pairs) {
+    const spec = valid === "true";
+    const assertion = 'assert.sameValue(seen,"' + (spec ? "AVZ" : "AZV") + '");';
+    assert.ok(source.endsWith(assertion), id);
+    assert.equal(source.slice(0, -assertion.length), pairs[0].source.slice(0, -assertion.length), id);
+    for (const strict of [false, true]) {
+      const ctx = scriptContext();
+      for (const name of ["assert.js","sta.js"])
+        new Script(harness.get(name), { filename:name }).runInContext(ctx, { timeout:1000 });
+      const code = (strict ? '"use strict";\n' : "") + source;
+      const script = new Script(code, { filename:id });
+      const run = () => script.runInContext(ctx, { timeout:1000 });
+      if (spec) {
+        const expected = new Script("Test262Error").runInContext(ctx);
+        assert.throws(run, e => e?.constructor === expected && e instanceof expected &&
+          e.message === 'Expected SameValue(«"AZV"», «"AVZ"») to be true', id);
+      } else assert.doesNotThrow(run, id);
+      assert.equal(ctx.seen, "AZV", id);
       count++;
     }
   }
