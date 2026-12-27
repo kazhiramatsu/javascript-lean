@@ -6,6 +6,7 @@ import { join } from "node:path";
 // name or source text from the corpus is used to construct an import.
 const groups = {
   ReplayCollections: [
+    "KeyedRecord",
     "KeyedTable",
     "KeyedIterator",
     "KeyedEach",

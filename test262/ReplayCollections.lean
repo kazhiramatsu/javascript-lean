@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262KeyedRecord
 import Test262KeyedEach
 import Test262KeyedIterator
 import Test262KeyedTable
@@ -45,4 +46,10 @@ elab "keyedEachStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := KeyedEach.lexAll body | throwError "unsupported keyedEachStrict token"
   let some p := KeyedEach.parse ts | throwError "unsupported keyedEachStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedRecordSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedRecord.lexAll body | throwError "unsupported keyedRecord token"
+  let some p := KeyedRecord.parse ts | throwError "unsupported keyedRecord script"
   return Lean.toExpr (ts,p)

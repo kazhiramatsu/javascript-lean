@@ -2,6 +2,7 @@ import Test262ForOfClose
 import Test262Reflexivity
 
 set_option Elab.async false
+set_option exponentiation.threshold 4096
 set_option backward.match.sparseCases false
 set_option maxRecDepth 42000
 set_option maxHeartbeats 6000000

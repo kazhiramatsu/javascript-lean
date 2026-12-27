@@ -413,6 +413,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.stringGlobal.files >= 1 and .profiles.stringGlobal.variants == 2 * .profiles.stringGlobal.files
   and .profiles.forOfTyped.files >= 18 and .profiles.forOfTyped.variants == 2 * .profiles.forOfTyped.files
   and .profiles.stringEvalVar.files >= 1 and .profiles.stringEvalVar.variants == 2 * .profiles.stringEvalVar.files
+  and .profiles.keyedRecord.files >= 56 and .profiles.keyedRecord.variants == 2 * .profiles.keyedRecord.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

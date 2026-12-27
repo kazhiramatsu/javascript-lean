@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262KeyedRecord
 import Test262StringEvalVar
 import Test262ForOfTyped
 import Test262StringGlobal
@@ -736,6 +737,14 @@ private def keyedEachCandidate (body : String) : Bool :=
   | .error _ => false
   | .ok ts =>
     match KeyedEach.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedRecordCandidate (body : String) : Bool :=
+  match KeyedRecord.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedRecord.parse ts with
     | some p => p.both
     | none => false
 
@@ -2766,6 +2775,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
       if tag == "keyedBrand" then
         if keyedIteratorCandidate body then return "keyedIterator"
         if keyedEachCandidate body then return "keyedEach"
+        if keyedRecordCandidate body then return "keyedRecord"
         if keyedTableCandidate body then return "keyedTable"
         guard (keyedBrandCandidate body)
         return tag
