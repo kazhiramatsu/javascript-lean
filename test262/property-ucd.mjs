@@ -86,7 +86,9 @@ export function scripts(items, extensions, aliases) {
   const entries = [];
   for (const [short,long,...rest] of aliases) {
     if (short === "Hrkt") continue; // no code points carry this script
-    const values = [...new Set([long,short,...rest])];
+    // The long and short fields induce separate assertions even when
+    // both spellings coincide (for instance Script=Ahom).
+    const values = [long,short,...rest];
     const primary = byScript.get(long);
     assert.ok(primary?.length, long);
     const extended = union([...subtract(primary,mask), ...extra.get(short) ?? []]);
@@ -138,7 +140,7 @@ function load(file, version) {
   });
   entries.push(...categories(gc,aliases("gc")), ...scripts(read("Scripts.txt"),read("ScriptExtensions.txt"),aliases("sc")));
   const seen = new Set();
-  for (const { names } of entries) for (const name of names) {
+  for (const { names } of entries) for (const name of new Set(names)) {
     assert.match(name, /^[a-zA-Z_]+(?:=[a-zA-Z_]+)?$/);
     assert.ok(!seen.has(name),name);
     seen.add(name);

@@ -103,7 +103,7 @@ def item257 : Entry :=
         (.node 125278 125279 .empty .empty)))⟩
 
 def item258 : Entry :=
-  ⟨["Script_Extensions=Ahom","scx=Ahom"],
+  ⟨["Script_Extensions=Ahom","Script_Extensions=Ahom","scx=Ahom","scx=Ahom"],
     (.node 71453 71467
       (.node 71424 71450 .empty .empty)
       (.node 71472 71494 .empty .empty))⟩
@@ -343,7 +343,7 @@ def item278 : Entry :=
       (.node 69942 69959 .empty .empty))⟩
 
 def item279 : Entry :=
-  ⟨["Script_Extensions=Cham","scx=Cham"],
+  ⟨["Script_Extensions=Cham","Script_Extensions=Cham","scx=Cham","scx=Cham"],
     (.node 43600 43609
       (.node 43584 43597
         (.node 43520 43574 .empty .empty)
@@ -1237,7 +1237,7 @@ def item321 : Entry :=
           (.node 110948 110951 .empty .empty))))⟩
 
 def item322 : Entry :=
-  ⟨["Script_Extensions=Kawi","scx=Kawi"],
+  ⟨["Script_Extensions=Kawi","Script_Extensions=Kawi","scx=Kawi","scx=Kawi"],
     (.node 73490 73530
       (.node 73472 73488 .empty .empty)
       (.node 73534 73562 .empty .empty))⟩
@@ -1417,7 +1417,7 @@ def item335 : Entry :=
         (.node 65847 65855 .empty .empty)))⟩
 
 def item336 : Entry :=
-  ⟨["Script_Extensions=Lisu","scx=Lisu"],
+  ⟨["Script_Extensions=Lisu","Script_Extensions=Lisu","scx=Lisu","scx=Lisu"],
     (.node 12298 12299
       (.node 717 717
         (.node 700 700 .empty .empty)
@@ -1535,7 +1535,7 @@ def item351 : Entry :=
       (.node 94095 94111 .empty .empty))⟩
 
 def item352 : Entry :=
-  ⟨["Script_Extensions=Modi","scx=Modi"],
+  ⟨["Script_Extensions=Modi","Script_Extensions=Modi","scx=Modi","scx=Modi"],
     (.node 71168 71236
       (.node 43056 43065 .empty .empty)
       (.node 71248 71257 .empty .empty))⟩
@@ -1611,7 +1611,7 @@ def item360 : Entry :=
       (.node 6622 6623 .empty .empty))⟩
 
 def item361 : Entry :=
-  ⟨["Script_Extensions=Newa","scx=Newa"],
+  ⟨["Script_Extensions=Newa","Script_Extensions=Newa","scx=Newa","scx=Newa"],
     (.node 7401 7401
       (.node 7383 7384
         (.node 7381 7381
@@ -2085,7 +2085,7 @@ def item414 : Entry :=
         (.node 65021 65021 .empty .empty)))⟩
 
 def item415 : Entry :=
-  ⟨["Script_Extensions=Thai","scx=Thai"],
+  ⟨["Script_Extensions=Thai","Script_Extensions=Thai","scx=Thai","scx=Thai"],
     (.node 817 817
       (.node 727 727
         (.node 700 700 .empty .empty)
@@ -2145,7 +2145,7 @@ def item420 : Entry :=
       .empty)⟩
 
 def item421 : Entry :=
-  ⟨["Script_Extensions=Toto","scx=Toto"],
+  ⟨["Script_Extensions=Toto","Script_Extensions=Toto","scx=Toto","scx=Toto"],
     (.node 123536 123566
       (.node 700 700 .empty .empty)
       .empty)⟩

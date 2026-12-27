@@ -66,6 +66,12 @@ test("inclusive interval algebra handles nested replacements and split endpoints
     [{ names: ["X"], add: subtract(b,a), remove: subtract(a,b) }]);
 });
 
+test("equal long and short names keep their two independent calls", () => {
+  const [a,b] = scripts([["0041","Ahom"]],[],[["Ahom","Ahom"],["Zzzz","Unknown"]]);
+  assert.deepEqual(a.names,["Script=Ahom","Script=Ahom","sc=Ahom","sc=Ahom"]);
+  assert.deepEqual(b.names,["Script_Extensions=Ahom","Script_Extensions=Ahom","scx=Ahom","scx=Ahom"]);
+});
+
 test("explicit Script_Extensions replace default membership even if a primary script is absent", () => {
   const result = scripts([["0000..0004","First"],["0006","Second"]],
     [["0001","S"],["0003","F S"]],[["F","First"],["S","Second"],["Zzzz","Unknown"]]);

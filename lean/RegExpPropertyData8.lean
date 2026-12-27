@@ -309,7 +309,7 @@ def item82 : Entry :=
       (.node 125278 125279 .empty .empty))⟩
 
 def item83 : Entry :=
-  ⟨["Script=Ahom","sc=Ahom"],
+  ⟨["Script=Ahom","Script=Ahom","sc=Ahom","sc=Ahom"],
     (.node 71453 71467
       (.node 71424 71450 .empty .empty)
       (.node 71472 71494 .empty .empty))⟩
@@ -503,7 +503,7 @@ def item103 : Entry :=
       .empty)⟩
 
 def item104 : Entry :=
-  ⟨["Script=Cham","sc=Cham"],
+  ⟨["Script=Cham","Script=Cham","sc=Cham","sc=Cham"],
     (.node 43600 43609
       (.node 43584 43597
         (.node 43520 43574 .empty .empty)
@@ -1229,7 +1229,7 @@ def item146 : Entry :=
           .empty)))⟩
 
 def item147 : Entry :=
-  ⟨["Script=Kawi","sc=Kawi"],
+  ⟨["Script=Kawi","Script=Kawi","sc=Kawi","sc=Kawi"],
     (.node 73490 73530
       (.node 73472 73488 .empty .empty)
       (.node 73534 73562 .empty .empty))⟩
@@ -1377,7 +1377,7 @@ def item160 : Entry :=
         (.node 65664 65786 .empty .empty)))⟩
 
 def item161 : Entry :=
-  ⟨["Script=Lisu","sc=Lisu"],
+  ⟨["Script=Lisu","Script=Lisu","sc=Lisu","sc=Lisu"],
     (.node 73648 73648
       (.node 42192 42239 .empty .empty)
       .empty)⟩
@@ -1471,7 +1471,7 @@ def item176 : Entry :=
       (.node 94095 94111 .empty .empty))⟩
 
 def item177 : Entry :=
-  ⟨["Script=Modi","sc=Modi"],
+  ⟨["Script=Modi","Script=Modi","sc=Modi","sc=Modi"],
     (.node 71248 71257
       (.node 71168 71236 .empty .empty)
       .empty)⟩
@@ -1535,7 +1535,7 @@ def item185 : Entry :=
       (.node 6622 6623 .empty .empty))⟩
 
 def item186 : Entry :=
-  ⟨["Script=Newa","sc=Newa"],
+  ⟨["Script=Newa","Script=Newa","sc=Newa","sc=Newa"],
     (.node 70749 70753
       (.node 70656 70747 .empty .empty)
       .empty)⟩
@@ -1893,7 +1893,7 @@ def item239 : Entry :=
     (.node 1920 1969 .empty .empty)⟩
 
 def item240 : Entry :=
-  ⟨["Script=Thai","sc=Thai"],
+  ⟨["Script=Thai","Script=Thai","sc=Thai","sc=Thai"],
     (.node 3648 3675
       (.node 3585 3642 .empty .empty)
       .empty)⟩
@@ -1931,7 +1931,7 @@ def item245 : Entry :=
       .empty)⟩
 
 def item246 : Entry :=
-  ⟨["Script=Toto","sc=Toto"],
+  ⟨["Script=Toto","Script=Toto","sc=Toto","sc=Toto"],
     (.node 123536 123566 .empty .empty)⟩
 
 def item247 : Entry :=
