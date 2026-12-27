@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262RadixScript
 import Test262AsyncYieldFlow
 import Test262ClassFieldKeys
 import Test262StringConcatEffect
@@ -2106,6 +2107,12 @@ private def primary (kind header body : String) : Option String :=
   | ["asyncYieldFlow"] | ["asyncYieldFlowConstructor"] => do
     guard (headerOK header)
     guard (asyncYieldFlowCandidate (kind == "asyncYieldFlowConstructor") body)
+    return kind
+  | ["numberRadix"] => do
+    guard (headerOK header)
+    let .ok ts := NumberRadix.lexAll body | none
+    let p ← NumberRadix.parse ts
+    guard (NumberRadix.check p)
     return kind
   | ["classFieldKeysLog"] => do
     guard (headerOK header)

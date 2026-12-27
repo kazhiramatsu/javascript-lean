@@ -1327,8 +1327,10 @@ const modules = [
   "Test262AsyncYieldFlowSyntax", "Test262AsyncYieldFlowSchedule", "Test262AsyncYieldFlowEngine",
   "Test262AsyncYieldFlowPost", "Test262AsyncYieldFlowClients", "Test262AsyncYieldFlowRead",
   "Test262AsyncYieldFlow",
+  "Test262RadixDigit", "Test262RadixCall", "Test262RadixRead", "Test262RadixScript",
 ];
 const checks = [
+  "Test262RadixAudit", "Test262RadixControls", "Test262RadixBoundary",
   "Test262AsyncYieldFlowTests",
   "Test262ClassFieldKeysTests",
   "Test262StringConcatEffectAudit", "Test262StringConcatEffectRetain",
@@ -2407,6 +2409,7 @@ const profiles = {
   classFieldKeysLog: { phase: "positive", template: "ClassFieldKeysLog", includes: ["propertyHelper.js", "compareArray.js"] },
   asyncYieldFlow: { phase: "positive", template: "AsyncYieldFlow" },
   asyncYieldFlowConstructor: { phase: "positive", template: "AsyncYieldFlowConstructor", includes: ["isConstructor.js"] },
+  numberRadix: { phase: "positive", template: "NumberRadix" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2566,7 +2569,7 @@ export function route(row, profile) {
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
   if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
-      "primitiveProto", "primitiveDescriptor", "objectBox", "operatorTables", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
+      "primitiveProto", "primitiveDescriptor", "objectBox", "numberRadix", "operatorTables", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
@@ -3554,6 +3557,11 @@ export function suggest(inventory) {
         row.includes.join() === "propertyHelper.js,compareArray.js" &&
         /^test\/language\/(?:expressions|statements)\/class\//.test(row.path)) {
       candidates.push(JSON.stringify([row.path,"classFieldKeysLog",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.phase === "positive" && !row.flags.length && !row.includes.length &&
+        row.path.startsWith("test/built-ins/Number/prototype/toString/")) {
+      candidates.push(JSON.stringify([row.path,"numberRadix",...split(inventory.read(row))]));
       continue;
     }
     const scope = namedScopeFor(row.path) ?? withMaskFor(row.path) ?? yieldFlowFor(row.path);

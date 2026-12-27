@@ -121,6 +121,7 @@ const groups = {
     "StringMethod",
   ],
   ReplayOrdinary: [
+    "NumberRadix",
     "ObjectTag",
     "BoxedMethod",
     "LegacyAccessors",
