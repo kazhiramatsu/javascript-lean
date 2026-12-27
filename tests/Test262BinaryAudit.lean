@@ -1,4 +1,16 @@
-import Test262Binary
+import Test262BinaryFrame
+
+#print axioms JsProof.Test262.BinaryScript.Block.bytes_append
+#print axioms JsProof.Test262.BinaryScript.Block.combine
+#print axioms JsProof.Test262.BinaryScript.Block.commands
+#print axioms JsProof.Test262.BinaryScript.Block.declare_append
+#print axioms JsProof.Test262.BinaryScript.Block.append
+#print axioms JsProof.Test262.BinaryScript.Block.assertion
+#print axioms JsProof.Test262.BinaryScript.Block.restored
+#print axioms JsProof.Test262.BinaryScript.Block.empty
+#print axioms JsProof.Test262.BinaryScript.Block.Frame.continueWith
+#print axioms JsProof.Test262.BinaryScript.Block.Frame.join
+#print axioms JsProof.Test262.BinaryScript.Block.pass
 
 /-! Audit the general lemmas separately from concrete script witnesses. -/
 

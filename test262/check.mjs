@@ -25,6 +25,7 @@ import { validateOrder } from "./module-order.mjs";
 import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics, observeDiagnosticSelection } from "./diagnostics.mjs";
 import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { distribute } from "./builds.mjs";
+import { operatorReplay } from "./operator-groups.mjs";
 import { assignment, buildFor, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
 import { liveReplay } from "./live-replay.mjs";
 import { basisFor, prepareBases } from "./bases.mjs";
@@ -1174,11 +1175,21 @@ const modules = [
   "Test262BinaryBig", "Test262BinaryArithmetic", "Test262BinaryLex", "Test262BinarySyntax",
   "Test262BinaryOperands", "Test262BinaryExpr", "Test262BinaryCalls", "Test262BinaryEval",
   "Test262BinaryRead", "Test262BinaryRun", "Test262Binary",
+  "Test262BinaryBlock", "Test262BinaryFrame",
   "Test262StringReplacerProperty", "Test262StringReplacerPrepare", "Test262StringReplacerBody",
   "Test262StringReplacerRun", "Test262StringReplacerInput", "Test262StringReplacerRead",
   "Test262StringReplacer",
+  "Test262DynamicClockPoll",
+  "Test262DynamicClockLive",
+  "Test262DynamicClockClient",
+  "Test262DynamicClockRead",
+  "Test262DynamicClock",
+  "Test262ClassSuperRead", "Test262ClassSuperRealm", "Test262ClassSuperBody",
+  "Test262ClassSuperDispatch", "Test262ClassSuperConstruct", "Test262ClassSuper",
 ];
 const checks = [
+  "Test262ClassSuperTests",
+  "Test262DynamicClockTests",
   "Test262StringReplacerAudit", "Test262StringReplacerBoundary", "Test262StringReplacerBoxed",
   "Test262StringReplacerShared",
   "Test262BinaryAudit", "Test262BinaryArithmeticControls", "Test262BinaryBigControls",
@@ -2111,8 +2122,10 @@ const profiles = {
   classDefault: { phase: "positive", template: "ClassDefault" },
   stringMatchIterator: { phase: "positive", template: "StringMatchIterator", includes: ["compareArray.js", "compareIterator.js", "regExpUtils.js"] },
   binary: { phase: "positive", template: "Binary" },
+  operatorGroups: { phase: "positive", template: "OperatorGroups" },
   binarySloppy: { phase: "positive", template: "BinarySloppy" },
   stringReplacer: { phase: "positive", template: "StringReplacer" },
+  classSuper: { phase: "positive", template: "ClassSuper" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2256,8 +2269,8 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
-      "primitiveProto", "primitiveDescriptor", "objectBox", "binary"].includes(profile)) {
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+      "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
@@ -2588,6 +2601,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       const template = src("test262/" + name + ".lean");
       const saveSlice = (path,slice) => writeFileSync(join(dir,path),slice);
       const code = profile === "unicodeDeclarations" ? unicodeReplay(template, id, row, body, saveSlice)
+        : profile === "operatorGroups" ? operatorReplay(template,id,body,saveSlice)
         : profile === "propertyEscapes" ? propertyReplay(template, id, row, body, saveSlice)
         : row.path === uninitializedDelete ? deleteReplay(template,row)
         : change ? environmentReplay(template,row,profile) : template;

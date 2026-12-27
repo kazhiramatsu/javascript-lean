@@ -9,6 +9,7 @@ const groups = {
   ReplayEscapes: ["PropertyEscapes"],
   ReplayIdentifiers: ["UnicodeDeclarations", "UnicodeBindings"],
   ReplayDynamic: [
+    "AsyncDynamicClock",
     "DynamicCoveredRejected",
     "DynamicUnaryRejected",
     "ModuleAsyncDynamicMeta",
@@ -53,7 +54,7 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOperators: [
-    "Binary", "BinarySloppy",
+    "Binary", "BinarySloppy", "OperatorGroups",
   ],
   ReplayBox: [
     "ObjectBox",
@@ -143,6 +144,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "ClassSuper",
     "ClassDefault",
     "SuperPoison",
     "SuperKey",

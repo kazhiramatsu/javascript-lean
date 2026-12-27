@@ -41,10 +41,12 @@ def magnitude (base : Nat) (s : Text) : Option NumericText.Literal :=
   if base = 10 then NumericText.decimal s else NumericText.integer base s
 
 /-- A missing or out of range parse is not a Number. This differs from
-ToNumber on a string, which maps invalid strings to NaN. -/
+ToNumber on a string, which maps invalid strings to NaN.
+Inspect the spelling first. Modern literals reduce even with an
+abstract Script mode, so a single kernel proof can cover both variants. -/
 def value (strict : Bool) (s : Text) : Option Number := do
   let a ← shape s
-  guard (!(strict && a.legacy))
+  guard (!(a.legacy && strict))
   let ds ← strip a.base false a.digits
   let lit ← magnitude a.base ds
   NumericText.evaluate (some lit)
@@ -65,10 +67,11 @@ theorem value_iff : value strict s = some x ↔ Denotes strict s x := by
     | some a =>
       rw [ha] at h
       change (do
-        guard (!(strict && a.legacy))
+        guard (!(a.legacy && strict))
         let ds ← strip a.base false a.digits
         let lit ← magnitude a.base ds
         NumericText.evaluate (some lit)) = some x at h
+      rw [Bool.and_comm a.legacy strict] at h
       cases mode : strict && a.legacy with
       | true => rw [mode] at h; cases h
       | false =>
@@ -88,11 +91,11 @@ theorem value_iff : value strict s = some x ↔ Denotes strict s x := by
   · rintro ⟨a,ds,lit,ha,mode,hd,hl,h⟩
     rw [value,ha]
     change (do
-      guard (!(strict && a.legacy))
+      guard (!(a.legacy && strict))
       let ds ← strip a.base false a.digits
       let lit ← magnitude a.base ds
       NumericText.evaluate (some lit)) = some x
-    rw [mode,hd.result]
+    rw [Bool.and_comm a.legacy strict,mode,hd.result]
     change (do
       let lit ← magnitude a.base ds
       NumericText.evaluate (some lit)) = some x

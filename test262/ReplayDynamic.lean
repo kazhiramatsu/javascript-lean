@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262DynamicClock
 import Test262DynamicCovered
 import Test262DynamicUnary
 import Test262DynamicMeta
