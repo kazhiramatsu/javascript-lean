@@ -8,6 +8,99 @@
   "test/language/expressions/class/cpn-class-expr-computed-property-name-from-await-expression.js": [],
   "test/language/expressions/class/cpn-class-expr-fields-computed-property-name-from-await-expression.js": [],
   "test/language/expressions/class/cpn-class-expr-fields-methods-computed-property-name-from-await-expression.js": [],
+  "test/language/expressions/dynamic-import/always-create-new-promise.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/additive-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/array-literal.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/arrow-function.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/await-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/await-identifier.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/call-expr-arguments.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/call-expr-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/call-expr-identifier.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/cover-call-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/cover-parenthesized-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/identifier.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/lhs-assign-operator-assign-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/lhs-eq-assign-expr-nostrict.js": [
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/lhs-eq-assign-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/logical-and-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/logical-or-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/member-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/new-target.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/object-literal.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/tagged-function-call.js": [
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/ternary.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/yield-assign-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/yield-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/yield-identifier.js": [
+    "./module-code_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-eval-rqstd-abrupt-typeerror.js": [
     "./eval-rqstd-abrupt-err-type_FIXTURE.js"
   ],
@@ -355,6 +448,37 @@
   "test/language/expressions/dynamic-import/eval-export-dflt-expr-gen-anon.js": [],
   "test/language/expressions/dynamic-import/eval-export-dflt-expr-gen-named.js": [],
   "test/language/expressions/dynamic-import/eval-export-dflt-expr-in.js": [],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-await-expr.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-await-ident.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-evaluation-sequence.js": [],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-in.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-trailing-comma-fulfill.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-enumeration-enumerable.js": [
+    "./2nd-param_FIXTURE.json"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-enumeration.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-undefined.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-yield-expr.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-yield-ident-valid.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/trailing-comma-fulfill.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/imported-self-update.js": [],
   "test/language/expressions/dynamic-import/namespace/await-ns-Symbol-toStringTag.js": [
     "./module-code_FIXTURE.js"
@@ -564,6 +688,164 @@
   ],
   "test/language/expressions/dynamic-import/namespace/promise-then-ns-set-strict.js": [
     "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/reuse-namespace-object-from-import.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/reuse-namespace-object-from-script.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/reuse-namespace-object.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/callexpression-arguments.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/callexpression-templateliteral.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-attributes-trailing-comma-first.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-attributes-trailing-comma-first.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-nested-imports.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-nested-imports.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-attributes-trailing-comma-first.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-nested-imports.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-import-attributes-trailing-comma-first.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-nested-imports.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-attributes-trailing-comma-first.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-nested-imports.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-import-attributes-trailing-comma-first.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-nested-imports.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-attributes-trailing-comma-first.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-nested-imports.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-while-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-while-import-attributes-trailing-comma-first.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-while-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-while-nested-imports.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-while-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-attributes-trailing-comma-first.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-nested-imports.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-attributes-trailing-comma-first.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-nested-imports.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-script-code-valid.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/top-level-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/top-level-import-attributes-trailing-comma-first.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/top-level-import-attributes-trailing-comma-second.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/top-level-nested-imports.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/top-level-script-code-valid.js": [
+    "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/usage/nested-arrow-assignment-expression-eval-gtbndng-indirect-update-dflt.js": [
     "./eval-gtbndng-indirect-update-dflt_FIXTURE.js"

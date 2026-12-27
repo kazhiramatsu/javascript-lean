@@ -18,6 +18,11 @@ open ObjectBox (World State Brand lookup put)
 def evaluate (h : World) : Operand → Option (V × World)
   | .literal v => some (v,h)
   | .binding x => do return (← ObjectBox.lookup h x,h)
+  | .emptyObject => some (ObjectBox.literalObject h [])
+  | .symbol _ =>
+    -- Keep the reserved well-known identities below 64 disjoint.
+    let id := h.extra.symbols
+    some (.symbol (64+id),{h with extra := {h.extra with symbols := id+1}})
   | .wrapper b v => do
     guard (decide (ObjectBox.wrapperType v = some b))
     ObjectBox.applyObject h .construct v
@@ -60,8 +65,15 @@ def prepare (h : World) (c : Command) : Option World := do
   match c.declares with
   | none => return h
   | some x =>
-    guard (ObjectBox.lookup h x).isNone
+    if (ObjectBox.lookup h x).isSome then return h
     return put h x .undef
+
+theorem duplicate_var {h : World} {c : Command} {x : String} {v : V}
+    (decl : c.declares = some x) (already : ObjectBox.lookup h x = some v) :
+    prepare h c = some h := by
+  rw [prepare,decl]
+  dsimp only
+  rw [already]; rfl
 
 def step (h : World) : Command → Option World
   | .declare _ => some h
@@ -71,6 +83,10 @@ def step (h : World) : Command → Option World
     return put t x v
   | .evaluate e => do
     let (_,t) ← evaluateExpr h e
+    return t
+  | .sameBinding e expected => do
+    let (v,t) ← evaluateExpr h e
+    guard (decide (ObjectBox.lookup t expected = some v))
     return t
   | .check comp e expected => do
     let (v,t) ← evaluateExpr h e

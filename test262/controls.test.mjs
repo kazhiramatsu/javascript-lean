@@ -32,6 +32,11 @@ const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
+    if (f.profile.startsWith("dynamicDiagnostic")) {
+      const sloppy = f.profile.endsWith("Sloppy");
+      return [f.path, { ...row, path: f.path, sha256: f.sha256, features: ["dynamic-import"],
+        flags: sloppy ? ["generated","noStrict"] : ["generated"], modes: sloppy ? ["sloppy"] : ["sloppy","strict"] }];
+    }
     if (f.profile === "moduleOrderEdition") return [f.path, {
       ...row, path: f.path, sha256: f.sha256, flags: ["module", "async"], modes: ["module"],
       features: ["top-level-await", "promise-with-resolvers"], includes: ["compareArray.js"],
@@ -49,9 +54,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 34, variants: 67 });
+  assert.deepEqual(summary.findings, { files: 56, variants: 107 });
   assert.equal(summary.pending["Edition difference"], 9);
-  assert.equal(summary.pending["Unhandled rejection"], 25);
+  assert.equal(summary.pending["Unhandled rejection"], 47);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
@@ -59,6 +64,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(notes.match(/TypeError on an attached/g).length, 4);
   assert.match(notes, /rejection-order\.js/);
   assert.match(notes, /Parent before leaf/);
+  assert.equal(notes.match(/Two unhandled import rejections/g).length, 11);
+  assert.equal(notes.match(/One unhandled import rejection/g).length, 11);
   const order = reports.find(f => f.profile === "moduleOrderEdition");
   for (const patch of [{ modes: ["strict","sloppy"] }, { features: ["top-level-await"] },
     { flags: ["async"] }, { includes: [] }, { harness: row.harness }]) {
@@ -264,9 +271,25 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     ["boxedMethod", "", "includes: [propertyHelper.js]"],
     ["objectTag", "", "includes: [propertyHelper.js]"],
     ["stringMethod", "", "includes: [propertyHelper.js]"],
+    ["methodTraits", "", "includes: [propertyHelper.js]"],
+    ["methodReadonly", "includes: [propertyHelper.js]", ""],
+    ["compoundMissing", "", "includes: [propertyHelper.js]"],
+    ["update", "", "includes: [propertyHelper.js]"],
+    ["stringExpression", "", "includes: [propertyHelper.js]"],
+    ["stringGetter", "", "includes: [propertyHelper.js]"],
+    ["stringObserver", "", "includes: [propertyHelper.js]"],
+    ["memberIdentifier", "", "includes: [propertyHelper.js]"],
+    ["stringBuild", "", "includes: [propertyHelper.js]"],
+    ["updateCoerce", "", "includes: [propertyHelper.js]"],
+    ["updateAccess", "", "includes: [propertyHelper.js]"],
+    ["stringForm", "", "includes: [propertyHelper.js]"],
+    ["compoundName", "", "includes: [propertyHelper.js]"],
     ["compoundAccess", "", "includes: [propertyHelper.js]"],
     ["compound", "", "includes: [propertyHelper.js]"],
     ["stringPosition", "", "includes: [propertyHelper.js]"],
+    ["stringCalls", "", "includes: [propertyHelper.js]"],
+    ["stringRegExp", "", "includes: [propertyHelper.js]"],
+    ["stringSearch", "", "includes: [propertyHelper.js]"],
     ["symbolConversion", "", "includes: [propertyHelper.js]"],
     ["symbolInstance", "", "includes: [propertyHelper.js]"],
     ["symbolMethod", "", "includes: [propertyHelper.js]"],
@@ -638,8 +661,26 @@ test("symbol identity and registry sharing require one same-agent realm", () => 
   }
 });
 
-test("strict primitive receivers require the strict-only locale profile", () => {
+test("locale and assignment profiles enforce the actual language modes", () => {
   const strict = file("", "flags: [onlyStrict]").row;
+  const single = file("", "flags: [noStrict]").row;
+  route(file("", "flags: [generated]").row, "compoundPrivate");
+  assert.throws(() => route(file("").row, "compoundPrivate"));
+  assert.throws(() => route(file("", "flags: [generated]\rincludes: [propertyHelper.js]").row, "compoundPrivate"));
+  route(single, "updateEnv");
+  assert.throws(() => route(single, "update"));
+  assert.throws(() => route(strict, "updateEnv"));
+  assert.throws(() => route(file("").row, "updateEnv"));
+  route(single, "compoundEnv");
+  assert.throws(() => route(strict, "compoundEnv"));
+  assert.throws(() => route(single, "compound"));
+  assert.throws(() => route(file("").row, "compoundEnv"));
+  route(strict, "compoundWrite");
+  assert.throws(() => route(single, "compoundWrite"));
+  assert.throws(() => route(file("").row, "compoundWrite"));
+  route(strict, "compoundMissingStrict");
+  assert.throws(() => route(strict, "compoundMissing"));
+  assert.throws(() => route(single, "compoundMissingStrict"));
   route(strict, "objectLocaleStrict");
   assert.throws(() => route(strict, "objectLocale"));
   assert.throws(() => route(file("").row, "objectLocaleStrict"));

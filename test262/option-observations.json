@@ -1,0 +1,110 @@
+{
+  "test/language/expressions/dynamic-import/assign-expr-get-value-abrupt-throws.js": {
+    "sameValue": 0,
+    "throws": 2
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-await-expr.js": {
+    "sameValue": 1,
+    "throws": 0,
+    "requests": 1,
+    "result": "promise"
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-await-ident.js": {
+    "sameValue": 1,
+    "throws": 0,
+    "requests": 1,
+    "result": "promise"
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-evaluation-abrupt-return.js": {
+    "sameValue": 4,
+    "throws": 0
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-evaluation-abrupt-throw.js": {
+    "sameValue": 2,
+    "throws": 1
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-evaluation-sequence.js": {
+    "sameValue": 3,
+    "throws": 0
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-get-with-error.js": {
+    "sameValue": 1,
+    "throws": 0
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-in.js": {
+    "sameValue": 1,
+    "throws": 0,
+    "requests": 1,
+    "result": "promise"
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-non-object.js": {
+    "sameValue": 6,
+    "throws": 0
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-trailing-comma-fulfill.js": {
+    "sameValue": 1,
+    "throws": 0,
+    "requests": 1,
+    "result": "promise"
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-trailing-comma-reject.js": {
+    "sameValue": 1,
+    "throws": 0
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-enumeration-abrupt.js": {
+    "sameValue": 1,
+    "throws": 0
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-enumeration-enumerable.js": {
+    "sameValue": 3,
+    "throws": 0,
+    "requests": 1,
+    "result": "undefined"
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-enumeration.js": {
+    "sameValue": 1,
+    "throws": 0,
+    "requests": 1,
+    "result": "promise"
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-non-object.js": {
+    "sameValue": 6,
+    "throws": 0
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-undefined.js": {
+    "sameValue": 2,
+    "throws": 0,
+    "requests": 2,
+    "result": "promise"
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-value-abrupt.js": {
+    "sameValue": 1,
+    "throws": 0
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-value-non-string.js": {
+    "sameValue": 7,
+    "throws": 0
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-yield-expr.js": {
+    "sameValue": 2,
+    "throws": 0,
+    "requests": 1,
+    "result": "promise"
+  },
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-yield-ident-valid.js": {
+    "sameValue": 1,
+    "throws": 0,
+    "requests": 1,
+    "result": "promise"
+  },
+  "test/language/expressions/dynamic-import/import-attributes/trailing-comma-fulfill.js": {
+    "sameValue": 1,
+    "throws": 0,
+    "requests": 1,
+    "result": "promise"
+  },
+  "test/language/expressions/dynamic-import/import-attributes/trailing-comma-reject.js": {
+    "sameValue": 1,
+    "throws": 0
+  }
+}

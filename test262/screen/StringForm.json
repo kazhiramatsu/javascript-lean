@@ -1,0 +1,11 @@
+{
+  "prefixes": [
+    "test/built-ins/String/prototype/trim/",
+    "test/built-ins/String/prototype/trimStart/",
+    "test/built-ins/String/prototype/trimEnd/",
+    "test/built-ins/String/prototype/isWellFormed/",
+    "test/built-ins/String/prototype/toWellFormed/"
+  ],
+  "flags": [],
+  "includes": []
+}

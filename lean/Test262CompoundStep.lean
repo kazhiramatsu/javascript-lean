@@ -25,6 +25,8 @@ inductive Step (h : World) : Command → World → Prop where
   | assign : (ObjectBox.lookup h x).isSome = true → Evaluates h expr v t →
       Step h (.assign decl x expr) (put t x v)
   | evaluate : Evaluates h e v t → Step h (.evaluate e) t
+  | sameBinding : Evaluates h e v t → ObjectBox.lookup t x = some v →
+      Step h (.sameBinding e x) t
   | check {comp : Comparison} : Evaluates h e v t → comp.test v expected = true →
       Step h (.check comp e expected) t
 
@@ -67,6 +69,12 @@ theorem step_iff : step h c = some t ↔ Step h c t := by
       obtain ⟨⟨_,_⟩,hit,done⟩ := unpack ok
       cases done
       exact .evaluate (evaluate_iff.mp hit)
+    | sameBinding =>
+      rw [step] at ok
+      obtain ⟨⟨_,_⟩,hit,ok⟩ := unpack ok
+      obtain ⟨_,matched,done⟩ := unpack ok
+      cases done
+      exact .sameBinding (evaluate_iff.mp hit) (of_decide_eq_true (guarded matched))
     | check =>
       rw [step] at ok
       obtain ⟨⟨_,_⟩,hit,ok⟩ := unpack ok
@@ -78,6 +86,10 @@ theorem step_iff : step h c = some t ↔ Step h c t := by
     | declare => rfl
     | assign present hit => rw [step,present,evaluate_iff.mpr hit]; rfl
     | evaluate hit => rw [step,evaluate_iff.mpr hit]; rfl
+    | sameBinding hit matched =>
+      rw [step,evaluate_iff.mpr hit]
+      dsimp only [bind, Option.bind]
+      rw [decide_eq_true matched]; rfl
     | check hit matched =>
       rw [step,evaluate_iff.mpr hit]
       dsimp only [bind, Option.bind]

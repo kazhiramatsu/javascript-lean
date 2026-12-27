@@ -107,4 +107,24 @@ theorem dynamic_sum :
 
 theorem reject_shadow :
     accepted "var Number = 4; Number -= 2; assert.sameValue(Number,2);" = false := by kernel_rfl
+
+#print axioms JsProof.Test262.Compound.duplicate_var
+
+theorem retain_var :
+    accepted "var _n=7;var _n;_n^=2;assert.sameValue(_n,5);" = true := by kernel_rfl
+
+theorem newline_before_name :
+    accepted "var _x=2/*\n*/_x*=5;assert.sameValue(_x,10);" = true := by kernel_rfl
+
+theorem same_line :
+    accepted "var _x=2 _x*=5;assert.sameValue(_x,10);" = false := by kernel_rfl
+
+theorem retained_symbols :
+    accepted "var sym=Symbol('');var value=sym;assert.sameValue(value ||= 5,sym);var obj={};value=obj;assert.sameValue(value ??= 1,obj);" = true := by kernel_rfl
+
+theorem fresh_symbols :
+    accepted "var sym=Symbol('a');var value=Symbol('a');assert.sameValue(value ||= 0,sym);" = false := by kernel_rfl
+
+theorem lazy_bigint :
+    accepted "var value=0n;assert.sameValue(value &&= absent,0n);assert.sameValue(value ||= 3n,3n);" = true := by kernel_rfl
 end JsProof.Test262.Compound

@@ -20,6 +20,10 @@ open ObjectBox.Read (literal assertionEnd endStatement)
 
 def operand (ts : Tokens) : Option (Operand × Tokens) := do
   if let some (v,rest) := literal ts then return (.literal v,rest)
+  if let some t := take [.lc,.rc] ts then return (.emptyObject,t)
+  if let some t := take [.word "Symbol",.lp] ts then
+    let (.string description,t) ← stringKey t | none
+    return (.symbol description,← take [.rp] t)
   if let some t := take [.word "new"] ts then
     let (brand,t) ← ObjectBox.Read.ctor t
     let (value,t) ← literal (← take [.lp] t)
@@ -68,11 +72,20 @@ def diagnostic (ts : Tokens) : Option Tokens := do
     return ← take [.rp,.rp,.semi] t
   take [.rp,.semi] t
 
+-- ASI before a fresh identifier-led assignment. The next token must
+-- be an identifier, excluding continuation operators such as in.
+def afterAssignment (ts : Tokens) : Option Tokens := do
+  if let ⟨.word x,true⟩::rest := ts then
+    if Realm.scriptIdentifier x && (operator rest).isSome then return ts
+  endStatement ts
+
 def command (ts : Tokens) : Option (Command × Tokens) := do
   if let some t := take [.word "assert",.dot,.word "sameValue",.lp] ts then
     let (a,t) ← expr t
-    let (v,t) ← literal (← take [.comma] t)
-    return (.check .same a v,← assertionEnd t)
+    let t ← take [.comma] t
+    if let some (v,t) := literal t then return (.check .same a v,← assertionEnd t)
+    let (expected,t) ← binding t
+    return (.sameBinding a expected,← assertionEnd t)
   if let some t := take [.word "if",.lp] ts then
     let (a,t) ← expr t
     let (v,t) ← literal (← take [.word "!=="] t)
@@ -82,7 +95,7 @@ def command (ts : Tokens) : Option (Command × Tokens) := do
   let (x,t) ← binding (decl.getD ts)
   if let some t := take [.eq] t then
     let (e,t) ← expr t
-    return (.assign decl.isSome x e,← endStatement t)
+    return (.assign decl.isSome x e,← afterAssignment t)
   if decl.isSome then return (.declare x,← endStatement t)
   let (e,t) ← update x t
   return (.evaluate e,← endStatement t)

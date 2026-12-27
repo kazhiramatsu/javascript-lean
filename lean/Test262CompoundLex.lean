@@ -35,12 +35,40 @@ def punctuator : List Char → Option (String × List Char)
   | '|'::'='::rest => some ("|=",rest)
   | _ => none
 
+/-- Read the remaining digits without rounding a Number literal. The budget
+    bounds reduction. Only values with at most 53 significant bits enter
+    the exact fragment. An out-of-radix digit cannot terminate the token. -/
+def magnitude (base budget value : Nat) : List Char → Option (Nat × List Char)
+  | [] => some (value,[])
+  | c::cs => do
+    match NumericText.digit base c.toNat with
+    | some d =>
+      guard (0 < budget)
+      magnitude base (budget - 1) (base * value + d) cs
+    | none =>
+      guard (!idPart c)
+      return (value,c::cs)
+
+def prefixed (base : Nat) (cs : List Char) : Option (List Runtime.Lexeme × List Char) := do
+  let c :: rest := cs | none
+  let d ← NumericText.digit base c.toNat
+  let (n,tail) ← magnitude base 52 d rest
+  guard (n < 9007199254740992)
+  return ([.number n],tail)
+
+def numeric (c : Char) (cs : List Char) : Option (List Runtime.Lexeme × List Char) :=
+  match c, cs with
+  | '0', 'b'::tail | '0', 'B'::tail => prefixed 2 tail
+  | '0', 'o'::tail | '0', 'O'::tail => prefixed 8 tail
+  | '0', 'x'::tail | '0', 'X'::tail => prefixed 16 tail
+  | _, _ => ObjectBox.Scanner.numeric c cs
+
 def scan : Nat → Bool → List Char → Option Tokens
   | 0,_,_ => none
   | _+1,_,[] => some []
   | fuel+1,line,c::cs => do
     if digit c then
-      let (tokens,tail) ← ObjectBox.Scanner.numeric c cs
+      let (tokens,tail) ← numeric c cs
       return ObjectBox.Scanner.emit line tokens (← scan fuel false tail)
     if let some (symbol,tail) := punctuator (c::cs) then
       return ⟨.word symbol,line⟩ :: (← scan fuel false tail)

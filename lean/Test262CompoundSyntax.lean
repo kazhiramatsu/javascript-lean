@@ -17,6 +17,8 @@ open ObjectBox (World State Brand lookup put)
 inductive Operand where
   | literal (value : V)
   | binding (x : String)
+  | emptyObject
+  | symbol (description : Text)
   | wrapper (brand : Brand) (value : V)
   deriving Repr, Lean.ToExpr
 
@@ -34,6 +36,7 @@ inductive Command where
   | declare (x : String)
   | assign (declare : Bool) (x : String) (expr : Expr)
   | evaluate (expr : Expr)
+  | sameBinding (expr : Expr) (expected : String)
   | check (kind : Comparison) (expr : Expr) (expected : V)
   deriving Repr, Lean.ToExpr
 
@@ -42,11 +45,12 @@ structure Program where
   deriving Repr, Lean.ToExpr
 
 def Command.observes : Command → Bool
-  | .check .. => true
+  | .check .. | .sameBinding .. => true
   | _ => false
 
 def Command.updates : Command → Bool
-  | .assign _ _ (.update ..) | .evaluate (.update ..) | .check _ (.update ..) _ => true
+  | .assign _ _ (.update ..) | .evaluate (.update ..) | .check _ (.update ..) _
+  | .sameBinding (.update ..) _ => true
   | _ => false
 
 def Command.declares : Command → Option String

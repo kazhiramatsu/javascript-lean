@@ -95,7 +95,7 @@ const monitor = new Script(`
 // Modules use the host microtask queue so that evaluation can resume.
 // Scripts keep their per-context checkpoint. Both require the harness
 // report and the actual callback, once, after the final microtask.
-export function completionMonitor(ctx, label, expectedFailure = false, expectedComparisons, allAssertions = false) {
+export function completionMonitor(ctx, label, expectedFailure = false, expectedComparisons, allAssertions = false, exactDone = false) {
   let comparisons = 0;
   const events = [], printed = [], errors = [];
   const ErrorClass = expectedFailure ? ctx.Test262Error : null;
@@ -129,7 +129,8 @@ export function completionMonitor(ctx, label, expectedFailure = false, expectedC
       return;
     }
     assert.equal(errors.length, 0, "suppressed assertion in " + label);
-    assert.deepEqual(events.map(Boolean), [false], label);
+    if (exactDone) assert.deepEqual(events, [undefined], label);
+    else assert.deepEqual(events.map(Boolean), [false], label);
     assert.deepEqual(printed, ["Test262:AsyncTestComplete"], label);
   };
 }
