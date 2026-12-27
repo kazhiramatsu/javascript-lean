@@ -51,6 +51,10 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringRoundMV
+import Test262AsyncGenEnter
+import Test262ClassBoxed
+import Test262AsyncActivation
 import Test262StringSubstrBatch
 import Test262ClassArray
 import Test262ClassDynamic
@@ -122,6 +126,7 @@ import Test262ClassOverride
 import Test262ClassSuper
 import Test262StringReplacer
 import Test262Binary
+import Test262StringExotic
 import Test262LongLiteral
 import Test262StringMatchIterator
 import Test262ClassDefault
@@ -639,6 +644,30 @@ private def asyncEvalDefaultCandidate (asyn : Bool) (body : String) : Bool :=
   | .ok ts =>
     match AsyncEvalDefault.parse asyn ts with
     | some p => AsyncEvalDefault.check asyn p
+    | none => false
+
+private def asyncActivationCandidate (role : AsyncActivation.Profile) (body : String) : Bool :=
+  match AsyncActivation.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncActivation.parse ts with
+    | none => false
+    | some p =>
+      match role with
+      | .helper | .mapped => AsyncActivation.check role false p
+      | _ => AsyncActivation.checkBoth role p
+
+private def activationFaultCandidate (body : String) : Bool :=
+  match AsyncActivation.lexAll body with
+  | .error _ => false
+  | .ok ts => AsyncActivation.parseFault ts == some true && (AsyncActivation.parse ts).isNone
+
+private def asyncGenEnterCandidate (profile : AsyncGenEnter.Profile) (body : String) : Bool :=
+  match AsyncGenEnter.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncGenEnter.parse ts with
+    | some p => AsyncGenEnter.check profile p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2171,6 +2200,34 @@ private def primary (kind header body : String) : Option String :=
     else if objectBoxCandidate body then some kind
     else if objectLineageCandidate body then some "objectLineage"
     else candidate "positive" header body
+  | ["generatorInit"] => do
+    guard (headerOK header)
+    guard (asyncGenEnterCandidate .timing body)
+    return kind
+  | ["generatorFallback"] => do
+    guard (headerOK header)
+    guard (asyncGenEnterCandidate .localFallback body)
+    return kind
+  | ["generatorRealm"] => do
+    guard (headerOK header)
+    guard (asyncGenEnterCandidate .otherFallback body)
+    return kind
+  | ["activationImmediate"] => do
+    guard (headerOK header)
+    guard (asyncActivationCandidate .immediate body)
+    return kind
+  | ["asyncActivation"] => do
+    guard (headerOK header)
+    guard (asyncActivationCandidate .reaction body)
+    return kind
+  | ["asyncActivationSloppy"] => do
+    guard (headerOK header)
+    guard (asyncActivationCandidate .mapped body)
+    return kind
+  | ["asyncActivationHelper"] => do
+    guard (headerOK header)
+    guard (asyncActivationCandidate .helper body)
+    return kind
   | ["evalDefaultSloppy"] | ["asyncEvalDefaultSloppy"] => do
     guard (headerOK header)
     guard (asyncEvalDefaultCandidate (kind == "asyncEvalDefaultSloppy") body)
@@ -2626,6 +2683,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← ClassArray.parse ts
         guard p.both
         return "classArray"
+      let boxed : Option String := do
+        let .ok ts := ClassBoxed.lexAll body | none
+        let p ← ClassBoxed.parse ts
+        guard p.both
+        return "classBoxed"
       let privateFields : Option String := do
         let .ok ts := ClassPrivateFields.lexAll body | none
         let p ← ClassPrivateFields.parse ts
@@ -2642,9 +2704,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard p.both
         return "classAsi"
       if tag == "classSchedule" then
-        if let some profile := (asi <|> privateMembers <|> privateFields <|> array <|> dynamic <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared) then return profile
+        if let some profile := (asi <|> privateMembers <|> privateFields <|> boxed <|> array <|> dynamic <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared) then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
         if tag == "classScheduleProperties" then
+          if let .ok ts := ClassBoxed.lexAll body then
+            if let some p := ClassBoxed.parse ts then
+              if p.helpers then return "classBoxedProperties"
           if let .ok ts := ClassDynamic.lexAll body then
             if let some p := ClassDynamic.parse ts then
               if p.helpers then return "classDynamicProperties"
@@ -2711,7 +2776,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> array <|> dynamic <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> boxed <|> array <|> dynamic <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -3068,6 +3133,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringSubstrReference.parse ts
           guard (StringSubstrReference.check p)
           return "stringSubstrReference"
+        let roundMV : Option String := do
+          let .ok ts := StringRoundMV.lexAll body | none
+          let p ← StringRoundMV.parse ts
+          guard (StringRoundMV.check p)
+          return "stringRoundMV"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -3083,7 +3153,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
@@ -3256,7 +3326,7 @@ private def repeatedLiteral (body : String) (p : BinaryScript.Program) : Bool :=
   let _ :: a :: _ :: b :: _ :: _ := body.splitOn "'" | return false
   return x == y && a == b && !a.isEmpty && (JsProof.bytes a).all BinaryScript.LongLiteral.plainByte
 
-private def choose (kind header body : String) : Option String := do
+private def chooseScripts (kind header body : String) : Option String := do
   let tag :: parts := kind.splitOn "/" | none
   if tag == "valueScripts" then
     chooseExisting (String.intercalate "/" parts) header body <|> do
@@ -3273,6 +3343,23 @@ private def choose (kind header body : String) : Option String := do
   else if ["classFieldTrap", "classFieldTrapLog", "classFieldTrapStrict"].contains tag then
     primary tag header body <|> chooseExisting (String.intercalate "/" parts) header body
   else chooseExisting kind header body
+
+private def choose (kind header body : String) : Option String := do
+  let tag :: parts := kind.splitOn "/" | none
+  if tag != "stringExotic" && tag != "stringExoticProperties" then
+    chooseScripts kind header body
+  else
+    let exotic : Option String := do
+      guard (headerOK header)
+      let .ok ts := StringExotic.lexAll body | none
+      let p ← StringExotic.parse ts
+      let helpers := tag == "stringExoticProperties"
+      guard (StringExotic.check helpers p)
+      match StringExotic.operands p with
+      | [] => return tag
+      | [(2,32)] => if helpers then none else some "stringExoticPower"
+      | _ => none
+    exotic <|> chooseScripts (String.intercalate "/" parts) header body
 
 def main : IO Unit := do
   let stdin ← IO.getStdin

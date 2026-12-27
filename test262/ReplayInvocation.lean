@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262AsyncGenEnter
+import Test262AsyncActivation
 import Test262AsyncEvalDefault
 import Test262AsyncYieldMethod
 import Test262AsyncYieldTicks
@@ -121,4 +123,21 @@ elab "asyncEvalDefaultReject%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncEvalDefault.lexAll body | throwError "unsupported asyncEvalDefault token"
   let some p := AsyncEvalDefault.parse true ts | throwError "unsupported asyncEvalDefault script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncActivationSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncActivation.lexAll body | throwError "unsupported async activation token"
+  let some p := AsyncActivation.parse ts | throwError "unsupported async function invocation"
+  return Lean.toExpr (ts,p)
+
+elab "activationFaultSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncActivation.lexAll body | throwError "unsupported activation fault token"
+  return Lean.toExpr ts
+
+elab "asyncGenEnterSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncGenEnter.lexAll body | throwError "unsupported asyncGenEnter token"
+  let some p := AsyncGenEnter.parse ts | throwError "unsupported asyncGenEnter script"
   return Lean.toExpr (ts,p)
