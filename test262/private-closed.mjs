@@ -35,7 +35,10 @@ function instrument(ctx,path) {
     owner[key] = new Proxy(fn,{
       apply(f,self,args) {
         events.push(key);
-        if (key === "sameValue") assert.deepEqual(args.slice(0,2),[42,42],path);
+        if (key === "sameValue") {
+          assert.equal(args[0],42,path);
+          assert.equal(args[1],42,path);
+        }
         if (key === "throws") {
           assert.equal(args[0],ctx.TypeError,path);
           assert.equal(typeof args[1],"function",path);

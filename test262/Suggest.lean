@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AsyncYieldIdentifier
 import Test262StringCharLoop
 import Test262RadixAlphabetRead
 import Test262StringIndexLoop
@@ -577,6 +578,14 @@ private def asyncYieldFlowCandidate (policy : Bool) (body : String) : Bool :=
   | .ok ts =>
     match AsyncYieldFlow.parse ts with
     | some p => AsyncYieldFlow.check policy p
+    | none => false
+
+private def asyncYieldIdentifierCandidate (asyn : Bool) (body : String) : Bool :=
+  match AsyncYieldIdentifier.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncYieldIdentifier.parse ts with
+    | some p => AsyncYieldIdentifier.check asyn p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2107,6 +2116,10 @@ private def primary (kind header body : String) : Option String :=
     else if objectBoxCandidate body then some kind
     else if objectLineageCandidate body then some "objectLineage"
     else candidate "positive" header body
+  | ["yieldIdentifierSloppy"] | ["asyncYieldIdentifierSloppy"] => do
+    guard (headerOK header)
+    guard (asyncYieldIdentifierCandidate (kind == "asyncYieldIdentifierSloppy") body)
+    return kind
   | ["asyncYieldFlow"] | ["asyncYieldFlowConstructor"] => do
     guard (headerOK header)
     guard (asyncYieldFlowCandidate (kind == "asyncYieldFlowConstructor") body)

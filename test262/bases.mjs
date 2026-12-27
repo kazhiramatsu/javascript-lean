@@ -43,6 +43,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayInvocation: [
+    "YieldIdentifierSloppy", "AsyncYieldIdentifierSloppy",
     "AsyncYieldFlow", "AsyncYieldFlowConstructor",
     "WithMaskSloppy", "AsyncWithMaskSloppy",
     "AsyncNamedScopeSloppy", "AsyncNamedScopeStrict", "NamedScopeSloppy", "NamedScopeStrict",

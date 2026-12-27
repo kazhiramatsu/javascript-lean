@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { yieldIdentifierFor, yieldIdentifierMetadata, yieldIdentifierProfile, monitorYieldIdentifier } from "./yield-identifier.mjs";
 import { yieldFlowFor, yieldFlowMetadata, yieldFlowProfile } from "./async-yield-flow.mjs";
 import { withMaskFor, withMaskProfile, withMaskMetadata, monitorWithMask } from "./with-mask.mjs";
 import { namedScopeFor, namedScopeProfile, namedScopeMetadata, namedScopeEval, monitorNamedScope } from "./named-scope.mjs";
@@ -1338,8 +1339,13 @@ const modules = [
   "Test262RadixAlphabet", "Test262RadixAlphabetRead",
   "ObjectStringSingleUnit", "Test262StringCharLoopCalls", "Test262StringCharLoopRun",
   "Test262StringCharLoopRead", "Test262StringCharLoop",
+  "Test262AsyncYieldIdentifierSpread", "Test262AsyncYieldIdentifierMachine",
+  "Test262AsyncYieldIdentifierClients", "Test262AsyncYieldIdentifierQueue",
+  "Test262AsyncYieldIdentifierPost", "Test262AsyncYieldIdentifierHeader",
+  "Test262AsyncYieldIdentifierRead", "Test262AsyncYieldIdentifier",
 ];
 const checks = [
+  "Test262AsyncYieldIdentifierTests",
   "Test262StringCharLoopAudit", "Test262StringCharLoopValue", "Test262StringCharLoopErrors",
   "Test262StringCharLoopBoundary",
   "Test262RadixAlphabetAudit", "Test262RadixAlphabetControls", "Test262RadixAlphabetBoundary",
@@ -2429,6 +2435,8 @@ const profiles = {
   stringIndexLoop: { phase: "positive", template: "StringIndexLoop" },
   radixAlphabet: { phase: "positive", template: "RadixAlphabet" },
   stringCharLoop: { phase: "positive", template: "StringCharLoop" },
+  yieldIdentifierSloppy: { phase: "positive", template: "YieldIdentifierSloppy" },
+  asyncYieldIdentifierSloppy: { phase: "positive", template: "AsyncYieldIdentifierSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2512,6 +2520,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (yieldIdentifierProfile(profile)) return yieldIdentifierMetadata(row,profile);
   if (yieldFlowProfile(profile)) return yieldFlowMetadata(row,profile);
   if (withMaskProfile(profile)) return withMaskMetadata(row,profile);
   if (namedScopeProfile(profile)) return namedScopeMetadata(row,profile);
@@ -3040,6 +3049,7 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedArrayDeleteDetach";
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
+  const identifier = yieldIdentifierProfile(profile) ? yieldIdentifierMetadata(row,profile) : null;
   const mask = withMaskProfile(profile) ? withMaskMetadata(row,profile) : null;
   const scope = namedScopeProfile(profile) ? namedScopeMetadata(row,profile) : null;
   const syncAdapter = profile === "syncAdapterPromise";
@@ -3084,6 +3094,7 @@ export function observe({ row, source, profile }, harness) {
           ? monitorConstruct(ctx,row.path,profile) : null;
         const verifyReentry = generatorSync ? monitorReentry(ctx,row.path,false) : null;
         const verifyPromise = syncAdapter ? monitorFromSync(ctx,row.path,false) : null;
+        const verifyId = identifier ? monitorYieldIdentifier(ctx,row.path,identifier) : null;
         const verifyMask = mask ? monitorWithMask(ctx,row.path,mask) : null;
         const verifyScope = scope ? monitorNamedScope(ctx,row.path,scope) : null;
         const verifySource = sourceText ? monitorAsyncSourceText(ctx,row,profile) : null;
@@ -3091,6 +3102,7 @@ export function observe({ row, source, profile }, harness) {
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        verifyId?.(result);
         verifyMask?.(result);
         verifyScope?.(result);
         verifySource?.(result);
@@ -3584,7 +3596,7 @@ export function suggest(inventory) {
       candidates.push(JSON.stringify([row.path,"numberRadix",...split(inventory.read(row))]));
       continue;
     }
-    const scope = namedScopeFor(row.path) ?? withMaskFor(row.path) ?? yieldFlowFor(row.path);
+    const scope = namedScopeFor(row.path) ?? withMaskFor(row.path) ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path);
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));
