@@ -60,6 +60,9 @@ const groups = {
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringNullMatch",
+    "StringNullSplit",
+    "StringNullReplace",
     "StringCast",
     "StringCallbackLog",
     "StringCallback",
@@ -149,6 +152,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassScheduleProperties",
+    "ClassSchedule",
     "ClassStaticOrder",
     "ClassStatic",
     "ClassExtends",

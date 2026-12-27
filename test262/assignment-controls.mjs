@@ -55,12 +55,17 @@ export function compareAssignments(harness) {
     ["Test262BinaryBigControls", 12],
     ["Test262BinaryComparisonControls", 11],
     ["Test262BinaryEffectsControls", 11],
+    ["Test262BinaryCoercionControls", 12],
+    ["Test262BinaryObjectControls", 12],
     ["Test262NumeralTests", 15],
     ["Test262RegexpFlagDescriptorAttrs", 4], ["Test262RegexpFlagDescriptorControl", 7],
     ["Test262RegexpFlagAccessDirect", 8], ["Test262RegexpFlagAccessCall", 9],
     ["Test262RegexpFlagRealmLocal", 4], ["Test262RegexpFlagRealmRemote", 4],
     ["Test262RegexpFlagWriteField", 6], ["Test262RegexpFlagWriteEcho", 5],
     ["Test262StringNonCallableGetter", 8],
+    ["Test262StringNullReplaceOnce", 6], ["Test262StringNullReplaceAll", 6],
+    ["Test262StringNullSplitDirect", 7], ["Test262StringNullSplitLimit", 5],
+    ["Test262StringNullMatchMatch", 7], ["Test262StringNullMatchSearch", 7],
     ["Test262StringCastNormal", 8], ["Test262StringCastAbrupt", 6],
     ["Test262StringCallbackAbrupt", 6], ["Test262StringCallbackNormal", 6],
     ["Test262StringCallbackLogRecords", 4], ["Test262StringCallbackLogGaps", 4],
@@ -87,7 +92,7 @@ export function compareAssignments(harness) {
         continue;
       }
       const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
-        file.startsWith("Test262StringCallbackLog")) &&
+        file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"

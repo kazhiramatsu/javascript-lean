@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassSchedule
 import Test262ClassStatic
 import Test262ClassExtends
 import Test262ClassOverride
@@ -166,4 +167,16 @@ elab "deleteFinalStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := DeleteFinal.lexAll body | throwError "unsupported deleteFinalStrict token"
   let some p := DeleteFinal.parse ts | throwError "unsupported deleteFinalStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "classScheduleSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassSchedule.lexAll body | throwError "unsupported classSchedule token"
+  let some p := ClassSchedule.parse ts | throwError "unsupported classSchedule script"
+  return Lean.toExpr (ts,p)
+
+elab "classSchedulePropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassSchedule.lexAll body | throwError "unsupported classScheduleProperties token"
+  let some p := ClassSchedule.parse ts | throwError "unsupported classScheduleProperties script"
   return Lean.toExpr (ts,p)

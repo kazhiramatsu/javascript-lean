@@ -1,4 +1,4 @@
-import Test262BinarySyntax
+import Test262BinaryMethods
 
 /-!
 Require the entire digit string to belong to the selected radix. Decode
@@ -13,7 +13,6 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 open JsProof.Test262.Runtime (Lexeme Token)
 
@@ -101,9 +100,17 @@ def atom (strict : Bool) (recur : Nat → Reader Expr) : Reader Expr
     let ⟨.rp,_⟩ :: rest := t | none
     return (.group expr,rest)
   | ⟨.word "eval",_⟩ :: ⟨.lp,_⟩ :: ⟨.str body,_⟩ :: ⟨.rp,_⟩ :: rest => do
-    let (expr,t) ← recur 1 (← evalTokens body)
+    let inner ← evalTokens body
+    guard (statementStart inner)
+    let (expr,t) ← recur 1 inner
     guard (t.isEmpty || t matches [⟨.semi,_⟩])
     return (.direct expr,rest)
+  | ⟨.lc,_⟩ :: t => do
+    let (fs,t) ← fields strict (t.length+1) t
+    return (.object fs,t)
+  | ⟨.word "function",line⟩ :: t => do
+    let (c,t) ← method strict (⟨.word "function",line⟩::t)
+    return (.closure c,t)
   | ⟨.word "new",_⟩ :: ⟨.word name,_⟩ :: t => do
     let which ← builtin name
     call recur true which t
@@ -117,7 +124,10 @@ def atom (strict : Bool) (recur : Nat → Reader Expr) : Reader Expr
       return (.unary op arg,t)
     let .word name := x | none
     if let some which := builtin name then return ← call recur false which t
-    return (← word strict name,t)
+    let v ← word strict name
+    if let .name x := v then
+      if let some out := referenceTail x t then return out
+    return (v,t)
   | [] => none
 
 end Read

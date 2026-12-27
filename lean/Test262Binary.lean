@@ -11,7 +11,6 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 def run (s : Bool) : Program → World → Option World
   | [],h => some h
@@ -43,7 +42,7 @@ theorem run_iff : run s p h = some t ↔ Runs s p h t := by
 theorem Runs.unique (a : Runs s p h t) (b : Runs s p h u) : t = u :=
   Option.some.inj (a.executed.symm.trans b.executed)
 
-def start (program : Program) : World := declareAll program ObjectBox.initial
+def start (program : Program) : World := declareAll program initial
 
 def check (strict : Bool) (program : Program) : Bool :=
   program.any Statement.assertion && (run strict program (start program)).isSome

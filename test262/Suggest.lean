@@ -51,6 +51,10 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassSchedule
+import Test262StringNullMatch
+import Test262StringNullSplit
+import Test262StringNullReplace
 import Test262ClassStatic
 import Test262StringCast
 import Test262AsyncFromHelpers
@@ -2318,6 +2322,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "classScheduleProperties" then
+        let .ok ts := ClassSchedule.lexAll body | none
+        let p ← ClassSchedule.parse ts
+        guard p.helpers
+        return tag
       if tag == "classStaticOrder" then
         let .ok ts := ClassStatic.lexAll body | none
         let p ← ClassStatic.parse ts
@@ -2344,7 +2353,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassStatic.parse ts
           guard p.both
           return "classStatic"
-        return ← proto <|> shadow <|> base <|> fixed <|> do
+        let schedule : Option String := do
+          let .ok ts := ClassSchedule.lexAll body | none
+          let p ← ClassSchedule.parse ts
+          guard p.both
+          return "classSchedule"
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -2553,6 +2567,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← StringProtocolUnrelated.parse ts
         guard (StringProtocolUnrelated.check p)
         return tag
+      if tag == "stringNullSplit" then
+        let .ok ts := StringNullSplit.lexAll body | none
+        let p ← StringNullSplit.parse ts
+        guard (StringNullSplit.check p)
+        return tag
       if tag == "stringSplit" then
         let simple : Option String := do
           let .ok ts := StringSplit.lexAll body | none
@@ -2600,7 +2619,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringMatchCreation.parse ts
           guard (StringMatchCreation.check p)
           return "stringMatchCreation"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> do
+        let noHook : Option String := do
+          let .ok ts := StringNullMatch.lexAll body | none
+          let p ← StringNullMatch.parse ts
+          guard (StringNullMatch.check p)
+          return "stringNullMatch"
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
@@ -2626,7 +2650,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCast.parse ts
           guard (StringCast.check p)
           return "stringCast"
-        return ← custom <|> functional <|> conversion <|> do
+        let noHook : Option String := do
+          let .ok ts := StringNullReplace.lexAll body | none
+          let p ← StringNullReplace.parse ts
+          guard (StringNullReplace.check p)
+          return "stringNullReplace"
+        return ← custom <|> functional <|> conversion <|> noHook <|> do
           let .ok ts := StringReplace.lexAll body | none
           let p ← StringReplace.parse ts
           guard (StringReplace.check p)

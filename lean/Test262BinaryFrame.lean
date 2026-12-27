@@ -12,7 +12,6 @@ namespace JsProof.Test262.BinaryScript
 open Values Objects
 open GeneratorMeta (V key str flag num unpack repack guarded)
 open Objects.Compound (Binary)
-open ObjectBox (World State)
 
 namespace Block
 open JsProof.Test262.Runtime (Input Token)
@@ -39,11 +38,11 @@ def Frame.execute (a : Frame) (s line : Bool) (input : Input) (tail : Tokens) :
     Option Output := do
   let (first::ts,after,rest) ← scan a.ticks line input | none
   let (p,remaining) ← extract s a.count ((first::ts) ++ tail)
-  let final ← run s p ObjectBox.initial
+  let final ← run s p initial
   return (first,after,rest,remaining,start p,p.any Statement.assertion,final)
 
 def Frame.result (a : Frame) (cs : Input) (ts : Tokens) : Output :=
-  (a.first,a.after,cs,ts,ObjectBox.initial,true,ObjectBox.initial)
+  (a.first,a.after,cs,ts,initial,true,initial)
 
 def Frame.Verified (a : Frame) (line : Bool) (next : Option Token) : Prop :=
   (fun s cs ts => a.execute s line (bytes a.text ++ cs) (extend next ts)) =
@@ -51,8 +50,8 @@ def Frame.Verified (a : Frame) (line : Bool) (next : Option Token) : Prop :=
 
 def Complete (line : Bool) (head : Option Token) (suffix : String) : Prop :=
   ∀ s, ∃ ts p, Lex.Scanned line (bytes suffix) ts ∧ ts.head? = head ∧
-    Parsed s ts p ∧ start p = ObjectBox.initial ∧
-    Runs s p ObjectBox.initial ObjectBox.initial ∧
+    Parsed s ts p ∧ start p = initial ∧
+    Runs s p initial initial ∧
     (head = none ∨ p.any Statement.assertion = true)
 
 theorem empty (line : Bool) : Complete line none "" :=
@@ -69,7 +68,7 @@ theorem Frame.join {a : Frame} {text : String} (front : a.Verified line next)
     (back : Complete a.after next text) :
     Complete line (some a.first) (a.text ++ text) := by
   intro s
-  obtain ⟨ts,q,scanned,head,parsed,initial,trace,_⟩ := back s
+  obtain ⟨ts,q,scanned,head,parsed,starts,trace,_⟩ := back s
   have eq := continueWith front head s (bytes text)
   unfold execute at eq
   obtain ⟨⟨tokens,out,cs⟩,lex,eq⟩ := bind_some eq
@@ -88,7 +87,7 @@ theorem Frame.join {a : Frame} {text : String} (front : a.Verified line next)
     · rw [bytes_append]
       exact combine lex scanned
     · unfold start at *
-      rw [declare_append,has,initial]
+      rw [declare_append,has,starts]
 
 theorem pass {raw header body : String} {first : Token}
     (bind : raw = header ++ body) (comment : headerOK header = true)
@@ -96,7 +95,7 @@ theorem pass {raw header body : String} {first : Token}
     BinaryScript.Pass s (script s raw) := by
   obtain ⟨ts,p,lex,_,read,init,trace,seen⟩ := checked s
   refine ⟨header,body,ts,p,congrArg (script s) bind,comment,lex,read,?_,
-    ObjectBox.initial,?_⟩
+    initial,?_⟩
   · exact seen.resolve_left (by intro h; cases h)
   · rw [init]; exact trace
 
