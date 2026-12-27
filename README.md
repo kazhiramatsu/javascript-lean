@@ -22,6 +22,8 @@ The long-term goal is to prove the expected outcome of every [TC39 Test262](http
 
 During a [local replay](test262/README.md), open `artifacts/test262/replay.svg` to track checked batches. A successful run replaces that view with throughput, median and P95 batch times, and a breakdown of the most expensive profiles. The CI artifact includes the same performance graph.
 
+[CI performance by commit](docs/benchmarks/README.md) compares throughput, worker counts, batch times and peak memory across measured runs.
+
 ## A guard that changes the result
 
 ```js

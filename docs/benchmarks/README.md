@@ -1,0 +1,36 @@
+# Test262 CI performance
+
+[Proof coverage](../test262/coverage.md) · [Measurements](samples.json) · [How to run the harness](../../test262/README.md)
+
+![Throughput, processing time and peak memory by commit](performance.svg)
+
+Each row records one successful GitHub Actions replay. The chart shows up to twelve recent measurements. Compare the file mix, tool versions and worker count when interpreting a change in throughput.
+
+| Commit | CI run | Files | Modes | Workers | Time | Modes/s | Engine | Batches | Median | P95 | Peak RSS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [91e0993](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) | [51996101811](https://github.com/kazhiramatsu/javascript-lean/actions/runs/51996101811/attempts/1) | 53 | 100 | 1 | 0:37 | 2.68 | 0.07 s | 7 | 2.67 s | 3.31 s | — |
+| [f1e980e](https://github.com/kazhiramatsu/javascript-lean/commit/f1e980e2da71c2dd98d729735146306995dd2fd3) | [51997919704](https://github.com/kazhiramatsu/javascript-lean/actions/runs/51997919704/attempts/1) | 393 | 741 | 1 | 2:47 | 4.43 | 0.48 s | 50 | 2.58 s | 4.53 s | — |
+| [d5b1fbe](https://github.com/kazhiramatsu/javascript-lean/commit/d5b1fbee516060c85543c687370b155ca029d4cf) | [52000028671](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52000028671/attempts/1) | 1,544 | 2,998 | 1 | 13:53 | 3.60 | 2.13 s | 195 | 3.96 s | 6.37 s | — |
+| [014a283](https://github.com/kazhiramatsu/javascript-lean/commit/014a2835425d1bd0fc847bee1924a0ef6c981a2f) | [52004405114](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52004405114/attempts/1) | 1,925 | 3,738 | 1 | 13:20 | 4.67 | 3.93 s | 244 | 2.90 s | 4.96 s | — |
+| [2f3047b](https://github.com/kazhiramatsu/javascript-lean/commit/2f3047b0aa205bfa79d8c7bdbefcbf7478ca8d55) | [52009558081](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52009558081/attempts/1) | 4,487 | 8,778 | 4 | 13:13 | 11.07 | 7.54 s | 573 | 3.03 s | 12.80 s | — |
+| [57aed40](https://github.com/kazhiramatsu/javascript-lean/commit/57aed4069dab4cbd2cab665ef60c5905f61a462e) | [52016200146](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52016200146/attempts/1) | 5,650 | 10,862 | 4 | 18:24 | 9.84 | 9.24 s | 725 | 2.97 s | 13.00 s | — |
+| [0654ace](https://github.com/kazhiramatsu/javascript-lean/commit/0654acea9ac68bf794b7212add142382dc90ae32) | [52026931018](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52026931018/attempts/1) | 7,187 | 13,710 | 4 | 27:02 | 8.45 | 15.31 s | 925 | 2.64 s | 9.47 s | — |
+| [751d774](https://github.com/kazhiramatsu/javascript-lean/commit/751d774173b81666e9301beb17a24f950f5d603e) | [52030424253](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52030424253/attempts/1) | 7,187 | 13,710 | 4 | 22:46 | 10.03 | 12.30 s | 925 | 2.36 s | 11.29 s | 1,149 MiB |
+
+## Reading the measurements
+
+- Files and modes count only proofs with matching engine results. Modes/s divides those modes by processing time.
+- For a single serial process, time covers the entire harness. Distributed runs add controller time to the longest worker time. This excludes CI queues, artifact transfers and tool installation.
+- Engine time covers the controller’s engine checks. Batch quantiles use the nearest rank over all measured Lean replay batches, including held files. Batch sizes and proof obligations vary.
+- Peak RSS is the largest resident set of one measured process. A dash denotes an unavailable sample. Worker memory is measured separately.
+- The samples retain the report hash, coverage digest, upstream revision and tool versions. They are historical measurements. Coverage is recomputed independently on every run.
+
+## Recording a sample
+
+Download the successful run’s Test262 artifact. Check the head commit, run ID and attempt on GitHub, then run these commands from the repository root.
+
+```sh
+npm ci --prefix test262 --ignore-scripts --no-fund --no-audit
+node scripts/ci-performance.mjs --record "$RUN_ID" "$COMMIT" "$REPORT_DIR/proofs.json" "$ATTEMPT"
+node scripts/ci-performance.mjs
+```

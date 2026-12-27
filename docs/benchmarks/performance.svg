@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="444" viewBox="0 0 848 444" role="img" aria-labelledby="title desc">
+<title id="title">Test262 CI performance</title>
+<desc id="desc">91e0993 checked 100 modes with 1 workers at 2.68 modes per second. f1e980e checked 741 modes with 1 workers at 4.43 modes per second. d5b1fbe checked 2998 modes with 1 workers at 3.60 modes per second. 014a283 checked 3738 modes with 1 workers at 4.67 modes per second. 2f3047b checked 8778 modes with 4 workers at 11.07 modes per second. 57aed40 checked 10862 modes with 4 workers at 9.84 modes per second. 0654ace checked 13710 modes with 4 workers at 8.45 modes per second. 751d774 checked 13710 modes with 4 workers at 10.03 modes per second.</desc>
+<style>
+    svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
+    @media(prefers-color-scheme: dark) {
+      svg { --bg:#0d1117; --ink:#ecf2f8; --muted:#a9b9ca; --line:#354151; --green:#64d8ad; --blue:#8fc6ff }
+    }
+    text { fill:var(--ink); font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums }
+    .label { fill:var(--muted); font-size:14px }
+    .heading { font-size:18px; font-weight:600 }
+    .number { font-size:28px; font-weight:600 }
+    .green { fill:var(--green) }
+    .blue { fill:var(--blue) }
+    .grid { stroke:var(--line) }
+    .track { fill:var(--line) }
+    </style>
+<rect width="100%" height="100%" fill="var(--bg)"/>
+<text x="26" y="34" class="heading" text-anchor="start">Test262 CI performance</text>
+<text x="820" y="34" class="label" text-anchor="end">Suite 3bdf15a6e · Lean -j1 per worker</text>
+<path d="M26 51 H820" class="grid"/>
+<text x="26" y="78" class="label" text-anchor="start">Commit</text>
+<text x="165" y="78" class="label" text-anchor="end">Files</text>
+<text x="244" y="78" class="label" text-anchor="end">Modes</text>
+<text x="326" y="78" class="label" text-anchor="end">Workers</text>
+<text x="637" y="78" class="label" text-anchor="end">Modes / s</text>
+<text x="723" y="78" class="label" text-anchor="end">Time</text>
+<text x="820" y="78" class="label" text-anchor="end">RSS MiB</text>
+<text x="26" y="112" class="" text-anchor="start">91e0993</text>
+<text x="165" y="112" class="" text-anchor="end">53</text>
+<text x="244" y="112" class="" text-anchor="end">100</text>
+<text x="326" y="112" class="" text-anchor="end">1</text>
+<rect x="351" y="101" width="209" height="11" rx="3" class="track"/>
+<rect x="351" y="101" width="50.58" height="11" rx="3" class="blue"/>
+<text x="637" y="112" class="blue" text-anchor="end">2.68</text>
+<text x="723" y="112" class="" text-anchor="end">0:37</text>
+<text x="820" y="112" class="" text-anchor="end">—</text>
+<text x="26" y="148" class="" text-anchor="start">f1e980e</text>
+<text x="165" y="148" class="" text-anchor="end">393</text>
+<text x="244" y="148" class="" text-anchor="end">741</text>
+<text x="326" y="148" class="" text-anchor="end">1</text>
+<rect x="351" y="137" width="209" height="11" rx="3" class="track"/>
+<rect x="351" y="137" width="83.60" height="11" rx="3" class="blue"/>
+<text x="637" y="148" class="blue" text-anchor="end">4.43</text>
+<text x="723" y="148" class="" text-anchor="end">2:47</text>
+<text x="820" y="148" class="" text-anchor="end">—</text>
+<text x="26" y="184" class="" text-anchor="start">d5b1fbe</text>
+<text x="165" y="184" class="" text-anchor="end">1,544</text>
+<text x="244" y="184" class="" text-anchor="end">2,998</text>
+<text x="326" y="184" class="" text-anchor="end">1</text>
+<rect x="351" y="173" width="209" height="11" rx="3" class="track"/>
+<rect x="351" y="173" width="67.94" height="11" rx="3" class="blue"/>
+<text x="637" y="184" class="blue" text-anchor="end">3.60</text>
+<text x="723" y="184" class="" text-anchor="end">13:53</text>
+<text x="820" y="184" class="" text-anchor="end">—</text>
+<text x="26" y="220" class="" text-anchor="start">014a283</text>
+<text x="165" y="220" class="" text-anchor="end">1,925</text>
+<text x="244" y="220" class="" text-anchor="end">3,738</text>
+<text x="326" y="220" class="" text-anchor="end">1</text>
+<rect x="351" y="209" width="209" height="11" rx="3" class="track"/>
+<rect x="351" y="209" width="88.22" height="11" rx="3" class="blue"/>
+<text x="637" y="220" class="blue" text-anchor="end">4.67</text>
+<text x="723" y="220" class="" text-anchor="end">13:20</text>
+<text x="820" y="220" class="" text-anchor="end">—</text>
+<text x="26" y="256" class="" text-anchor="start">2f3047b</text>
+<text x="165" y="256" class="" text-anchor="end">4,487</text>
+<text x="244" y="256" class="" text-anchor="end">8,778</text>
+<text x="326" y="256" class="" text-anchor="end">4</text>
+<rect x="351" y="245" width="209" height="11" rx="3" class="track"/>
+<rect x="351" y="245" width="209.00" height="11" rx="3" class="blue"/>
+<text x="637" y="256" class="blue" text-anchor="end">11.07</text>
+<text x="723" y="256" class="" text-anchor="end">13:13</text>
+<text x="820" y="256" class="" text-anchor="end">—</text>
+<text x="26" y="292" class="" text-anchor="start">57aed40</text>
+<text x="165" y="292" class="" text-anchor="end">5,650</text>
+<text x="244" y="292" class="" text-anchor="end">10,862</text>
+<text x="326" y="292" class="" text-anchor="end">4</text>
+<rect x="351" y="281" width="209" height="11" rx="3" class="track"/>
+<rect x="351" y="281" width="185.88" height="11" rx="3" class="blue"/>
+<text x="637" y="292" class="blue" text-anchor="end">9.84</text>
+<text x="723" y="292" class="" text-anchor="end">18:24</text>
+<text x="820" y="292" class="" text-anchor="end">—</text>
+<text x="26" y="328" class="" text-anchor="start">0654ace</text>
+<text x="165" y="328" class="" text-anchor="end">7,187</text>
+<text x="244" y="328" class="" text-anchor="end">13,710</text>
+<text x="326" y="328" class="" text-anchor="end">4</text>
+<rect x="351" y="317" width="209" height="11" rx="3" class="track"/>
+<rect x="351" y="317" width="159.67" height="11" rx="3" class="blue"/>
+<text x="637" y="328" class="blue" text-anchor="end">8.45</text>
+<text x="723" y="328" class="" text-anchor="end">27:02</text>
+<text x="820" y="328" class="" text-anchor="end">—</text>
+<text x="26" y="364" class="" text-anchor="start">751d774</text>
+<text x="165" y="364" class="" text-anchor="end">7,187</text>
+<text x="244" y="364" class="" text-anchor="end">13,710</text>
+<text x="326" y="364" class="" text-anchor="end">4</text>
+<rect x="351" y="353" width="209" height="11" rx="3" class="track"/>
+<rect x="351" y="353" width="189.51" height="11" rx="3" class="green"/>
+<text x="637" y="364" class="green" text-anchor="end">10.03</text>
+<text x="723" y="364" class="" text-anchor="end">22:46</text>
+<text x="820" y="364" class="" text-anchor="end">1,149</text>
+<path d="M26 391 H820" class="grid"/>
+<text x="26" y="420" class="label" text-anchor="start">One run per commit. Time is minutes and seconds. A dash means peak RSS was not recorded.</text>
+</svg>

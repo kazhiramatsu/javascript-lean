@@ -1,0 +1,169 @@
+// Archive one measured CI result without mixing times into proof coverage.
+import assert from "node:assert/strict";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { format } from "../test262/coverage.mjs";
+import { style, xml } from "../test262/graph.mjs";
+import { project, sha256 } from "../test262/inventory.mjs";
+import { timingStats } from "../test262/replay-graph.mjs";
+
+const dir = join(project, "docs/benchmarks");
+const json = file => JSON.parse(readFileSync(file, "utf8"));
+const series = join(dir, "samples.json");
+const history = () => json(join(project, "test262/history.json"));
+const repo = "https://github.com/kazhiramatsu/javascript-lean";
+const positive = n => Number.isSafeInteger(n) && n > 0;
+const rate = s => s.modes * 1000 / s.totalMs;
+const peak = s => s.peakRssBytes === null ? "—" : format(Math.ceil(s.peakRssBytes / 1048576));
+
+function duration(ms) {
+  const t = Math.round(ms / 1000);
+  return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+}
+
+export function sample(bytes, commit, run, attempt = 1) {
+  const r = JSON.parse(bytes), { summary, proofs } = r;
+  assert.equal(r.schema, "js-lean.test262/1");
+  assert.equal(r.ok, true);
+  assert.equal(r.threads, 1);
+  const rows = proofs.map(({ path, sha256, profile, modes, dependencies }) =>
+    [path, sha256, profile, modes, ...(dependencies ?? [])]);
+  assert.equal(sha256(JSON.stringify(rows.sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0))), summary.digest);
+  assert.equal(proofs.length, summary.totals.proved);
+  assert.equal(r.observations, summary.totals.provedVariants);
+  assert.equal(r.observations, proofs.reduce((n,p) => n + p.modes.length, 0));
+  const workers = r.workers ?? 1;
+  if (r.workers !== undefined) {
+    assert.equal(r.workerMs.length, workers);
+    assert.equal(r.totalMs, r.controllerMs + Math.max(...r.workerMs));
+  }
+  // The original serial harness used unprefixed batch names and a
+  // separate stopwatch for total replay. Use the individual observations.
+  const times = Object.entries(r.timingsMs).filter(([key]) => /^(?:\d+\/)?batch-\d+$/.test(key))
+    .map(([,ms]) => ms).sort((a,b) => a-b);
+  assert.ok(times.length && times.every(ms => Number.isSafeInteger(ms) && ms >= 0));
+  if (r.usage || r.timing) assert.deepEqual(r.timing, timingStats({
+    ...r, kernelOnly: r.kernelOnly ?? { replayMs: 0 },
+  }));
+  return {
+    run, attempt, commit, reportSha256: sha256(bytes),
+    revision: summary.revision, digest: summary.digest, lean: r.lean, node: r.node,
+    files: proofs.length, modes: r.observations, workers, totalMs: r.totalMs,
+    engineMs: r.engineMs, batches: times.length,
+    medianMs: times[Math.ceil(.5 * times.length) - 1], p95Ms: times[Math.ceil(.95 * times.length) - 1],
+    peakRssBytes: r.timing?.usage?.peakRssBytes ?? null,
+  };
+}
+
+export function validate(samples, coverage) {
+  assert.ok(samples.length);
+  const commits = new Set();
+  let last = 0;
+  for (const s of samples) {
+    assert.match(s.commit, /^[a-f0-9]{40}$/);
+    assert.match(s.reportSha256, /^[a-f0-9]{64}$/);
+    assert.ok(!commits.has(s.commit) && s.run > last, "duplicate or unordered CI measurement");
+    commits.add(s.commit);
+    last = s.run;
+    assert.equal(s.revision, coverage.revision);
+    assert.ok(coverage.points.some(p => s.digest === p.digest && s.files === p.proved &&
+      s.modes === p.provedVariants), "no matching coverage milestone");
+    assert.ok([s.run,s.attempt,s.workers,s.totalMs,s.files,s.modes,s.batches].every(positive));
+    assert.ok([s.engineMs,s.medianMs,s.p95Ms].every(n => Number.isSafeInteger(n) && n >= 0));
+    assert.ok(s.engineMs <= s.totalMs && s.medianMs <= s.p95Ms && s.p95Ms <= s.totalMs);
+    assert.ok(s.peakRssBytes === null || positive(s.peakRssBytes));
+    assert.match(s.lean, /^\d+\.\d+\.\d+$/);
+    assert.match(s.node, /^v\d+\.\d+\.\d+$/);
+  }
+}
+
+export function chart(samples) {
+  const rows = samples.slice(-12), height = 156 + 36 * rows.length;
+  const latest = rows.at(-1), max = Math.max(...rows.map(rate));
+  const lines = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="848" height="${height}" viewBox="0 0 848 ${height}" role="img" aria-labelledby="title desc">`,
+    "<title id=\"title\">Test262 CI performance</title>",
+    "<desc id=\"desc\">" + xml(rows.map(s => s.commit.slice(0,7) + " checked " + s.modes +
+      " modes with " + s.workers + " workers at " + rate(s).toFixed(2) + " modes per second").join(". ")) +
+      ".</desc>", style, '<rect width="100%" height="100%" fill="var(--bg)"/>',
+  ];
+  const text = (x, y, value, cls = "", edge = "start") =>
+    lines.push(`<text x="${x}" y="${y}" class="${cls}" text-anchor="${edge}">${xml(value)}</text>`);
+  const bar = (x,y,w,cls) => lines.push(`<rect x="${x}" y="${y}" width="${w}" height="11" rx="3" class="${cls}"/>`);
+  text(26, 34, "Test262 CI performance", "heading");
+  text(820, 34, "Suite " + latest.revision.slice(0,9) + " · Lean -j1 per worker", "label", "end");
+  lines.push('<path d="M26 51 H820" class="grid"/>');
+  text(26, 78, "Commit", "label");
+  for (const [x, title] of [[165,"Files"],[244,"Modes"],[326,"Workers"],[637,"Modes / s"],[723,"Time"],[820,"RSS MiB"]]) {
+    text(x, 78, title, "label", "end");
+  }
+  for (const [n,s] of rows.entries()) {
+    const y = 112 + n*36, cls = s === latest ? "green" : "blue";
+    text(26, y, s.commit.slice(0,7));
+    text(165, y, format(s.files), "", "end");
+    text(244, y, format(s.modes), "", "end");
+    text(326, y, s.workers, "", "end");
+    bar(351, y-11, 209, "track");
+    bar(351, y-11, (rate(s)*209/max).toFixed(2), cls);
+    text(637, y, rate(s).toFixed(2), cls, "end");
+    text(723, y, duration(s.totalMs), "", "end");
+    text(820, y, peak(s), "", "end");
+  }
+  lines.push(`<path d="M26 ${height-53} H820" class="grid"/>`);
+  text(26, height-24, "One run per commit. Time is minutes and seconds. A dash means peak RSS was not recorded.", "label");
+  return lines.join("\n") + "\n</svg>\n";
+}
+
+export function table(samples) {
+  const lines = [
+    "# Test262 CI performance", "",
+    "[Proof coverage](../test262/coverage.md) · [Measurements](samples.json) · [How to run the harness](../../test262/README.md)", "",
+    "![Throughput, processing time and peak memory by commit](performance.svg)", "",
+    "Each row records one successful GitHub Actions replay. The chart shows up to twelve recent measurements. " +
+      "Compare the file mix, tool versions and worker count when interpreting a change in throughput.", "",
+    "| Commit | CI run | Files | Modes | Workers | Time | Modes/s | Engine | Batches | Median | P95 | Peak RSS |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+  ];
+  const seconds = ms => (ms / 1000).toFixed(2) + " s";
+  for (const s of samples) lines.push("| [" + s.commit.slice(0,7) + "](" + repo + "/commit/" + s.commit +
+    ") | [" + s.run + "](" + repo + "/actions/runs/" + s.run + "/attempts/" + s.attempt + ") | " +
+    [format(s.files),format(s.modes),s.workers,duration(s.totalMs),rate(s).toFixed(2),seconds(s.engineMs),
+      format(s.batches),seconds(s.medianMs),seconds(s.p95Ms),s.peakRssBytes ? peak(s) + " MiB" : "—"].join(" | ") + " |");
+  lines.push("", "## Reading the measurements", "",
+    "- Files and modes count only proofs with matching engine results. Modes/s divides those modes by processing time.",
+    "- For a single serial process, time covers the entire harness. Distributed runs add controller time to the longest worker time. This excludes CI queues, artifact transfers and tool installation.",
+    "- Engine time covers the controller’s engine checks. Batch quantiles use the nearest rank over all measured Lean replay batches, including held files. Batch sizes and proof obligations vary.",
+    "- Peak RSS is the largest resident set of one measured process. A dash denotes an unavailable sample. Worker memory is measured separately.",
+    "- The samples retain the report hash, coverage digest, upstream revision and tool versions. They are historical measurements. Coverage is recomputed independently on every run.", "",
+    "## Recording a sample", "",
+    "Download the successful run’s Test262 artifact. Check the head commit, run ID and attempt on GitHub, then run these commands from the repository root.", "",
+    "```sh", "npm ci --prefix test262 --ignore-scripts --no-fund --no-audit",
+    'node scripts/ci-performance.mjs --record "$RUN_ID" "$COMMIT" "$REPORT_DIR/proofs.json" "$ATTEMPT"',
+    "node scripts/ci-performance.mjs", "```", "");
+  return lines.join("\n");
+}
+
+export function render(samples, record = false) {
+  validate(samples, history());
+  for (const [file, text] of [
+    [series, JSON.stringify(samples, null, 2) + "\n"],
+    [join(dir,"performance.svg"), chart(samples)],
+    [join(dir,"README.md"), table(samples)],
+  ]) {
+    if (record) writeFileSync(file, text);
+    else assert.equal(readFileSync(file, "utf8"), text, "stale performance record " + file);
+  }
+}
+
+if (import.meta.main) {
+  const samples = json(series);
+  const args = process.argv.slice(2);
+  if (args.length === 0) render(samples);
+  else {
+    assert.ok(args[0] === "--record" && (args.length === 4 || args.length === 5),
+      "usage: node scripts/ci-performance.mjs [--record RUN COMMIT REPORT [ATTEMPT]]");
+    const [,run,commit,report,attempt="1"] = args;
+    samples.push(sample(readFileSync(report),commit,Number(run),Number(attempt)));
+    render(samples,true);
+  }
+}
