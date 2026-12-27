@@ -25,6 +25,7 @@ def Library.Specified (lib : Library M) : Prop :=
 
 inductive Expected where
   | same (value : Datum)
+  | sameName (name : String)
   | typeError
   | harness
   deriving Repr, Lean.ToExpr
@@ -33,6 +34,11 @@ def Expected.test (out : Strings.Trace State) : Expected → Bool
   | .same want => match out.result with
     | .normal v => Harness.same v want
     | _ => false
+  -- Evaluate the second argument of assert.sameValue after the call.
+  -- Receiver and argument conversion may have changed the binding.
+  | .sameName name => match out.result, out.heap.extra.read name with
+    | .normal v, some (.primitive want) => Harness.same v want
+    | _, _ => false
   | .typeError => decide (out.result = .typeError)
   | .harness => match out.result with
     | .throwValue (.object i) =>
@@ -43,6 +49,8 @@ def Expected.test (out : Strings.Trace State) : Expected → Bool
 
 inductive Observed (out : Strings.Trace State) : Expected → Prop where
   | same : out.result = .normal d → Observed out (.same d)
+  | sameName : out.result = .normal d →
+      out.heap.extra.read name = some (.primitive d) → Observed out (.sameName name)
   | typeError : out.result = .typeError → Observed out .typeError
   | harness : out.result = .throwValue (.object i) →
       Get getter out.heap i (key "constructor") (.object i) 3 (.normal (.object 5),t) →
@@ -54,6 +62,12 @@ theorem observed (ok : Expected.test out expected = true) : Observed out expecte
     rw [Expected.test] at ok
     split at ok
     next hit => exact .same (hit.trans (congrArg Completion.normal ((Harness.same_iff _ _).mp ok)))
+    next => cases ok
+  | sameName name =>
+    rw [Expected.test] at ok
+    split at ok
+    next v d returned read =>
+      exact .sameName (returned.trans (congrArg Completion.normal ((Harness.same_iff _ _).mp ok))) read
     next => cases ok
   | typeError => exact .typeError (of_decide_eq_true ok)
   | harness =>
