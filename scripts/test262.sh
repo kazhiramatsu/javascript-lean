@@ -449,6 +449,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.temporalText.files >= 68 and .profiles.temporalText.variants == 2 * .profiles.temporalText.files
   and .profiles.temporalTextHelper.files >= 76 and .profiles.temporalTextHelper.variants == 2 * .profiles.temporalTextHelper.files
   and .profiles.regExpWordFallback.files >= 1 and .profiles.regExpWordFallback.variants == 2 * .profiles.regExpWordFallback.files
+  and .profiles.forOfResize.files >= 5 and .profiles.forOfResize.variants == 2 * .profiles.forOfResize.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

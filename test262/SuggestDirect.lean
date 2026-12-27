@@ -1,0 +1,305 @@
+import Test262ForOfResize
+import Test262RegExpWordFallback
+import Test262TemporalText
+import Test262RegExpWordIterator
+import Test262ArrayIteratorProperty
+import Test262ArrayIteratorTag
+import Test262ForOfAssign
+import Test262IteratorLineage
+import Test262IteratorProperty
+import Test262IteratorBrand
+import Test262ForOfValues
+import Test262ForOfScope
+import Test262ProtocolConstructor
+import Test262ProtocolProperty
+import Test262TemporalInvalid
+import Test262ForOfArray
+import Test262ForOfArguments
+import Test262ForOfLive
+import Test262ForOfTyped
+import Test262ForOfSuspend
+import Test262TemporalBrand
+import Test262ForOfResult
+import Test262ForOfClose
+import Test262TemporalBuiltin
+import Test262ForOfRead
+import Test262TemporalSurfaceRead
+import Test262TemporalGetter
+import Test262TemporalNew
+import Test262TemporalProperty
+import Test262StringIteration
+import Lean.Data.Json
+
+/- Closed discovery routes that do not fall back to the general selector.
+The JavaScript driver partitions input and restores original source order.
+No candidate decision is accepted as evidence by the kernel replay. -/
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def forOfCandidate {α β : Type} (d : ForOf.Profile α β) (body : String) : Bool :=
+  match ForOf.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match d.read ts with
+    | some p => d.check p
+    | none => false
+
+private def forOfResultCandidate (body : String) : Bool :=
+  match ForOf.ResultAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.ResultAccess.read ts with
+    | some p => ForOf.ResultAccess.check p
+    | none => false
+
+private def forOfLiveCandidate (body : String) : Bool :=
+  match ForOf.Live.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Live.read ts with
+    | some p => ForOf.Live.check p
+    | none => false
+
+private def forOfArgumentsCandidate (body : String) : Bool :=
+  match ForOf.Arguments.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Arguments.read ts with
+    | some p => ForOf.Arguments.check p
+    | none => false
+
+private def forOfArrayCandidate (body : String) : Bool :=
+  match ForOf.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Sparse.read ts with
+    | some p => ForOf.Sparse.check p
+    | none => false
+
+private def forOfScopeCandidate (body : String) : Bool :=
+  match ForOf.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Lexical.read .both ts with
+    | some p => ForOf.Lexical.check p
+    | none => false
+
+private def forOfScopeSloppyCandidate (body : String) : Bool :=
+  match ForOf.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Lexical.read .sloppy ts with
+    | some p => ForOf.Lexical.check p
+    | none => false
+
+private def forOfScopeEvalCandidate (body : String) : Bool :=
+  match ForOf.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Lexical.read .eval ts with
+    | some p => ForOf.Lexical.check p
+    | none => false
+
+private def forOfAssignCandidate (body : String) : Bool :=
+  match ForOf.Target.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Target.read ts with
+    | some p => ForOf.Target.check p
+    | none => false
+
+private def forOfResizeCandidate (body : String) : Bool :=
+  match ForOf.Resize.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Resize.parse ts with
+    | some p => ForOf.Resize.check p
+    | none => false
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["forOfClose"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Close.profile body)
+    return kind
+  | ["forOfResult"] => do
+    guard (headerOK header)
+    guard (forOfResultCandidate body)
+    return kind
+  | ["forOfSuspend"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Suspend.profile body)
+    return kind
+  | ["forOfTyped"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Typed.profile body)
+    return kind
+  | ["forOfLive"] => do
+    guard (headerOK header)
+    guard (forOfLiveCandidate body)
+    return kind
+  | ["forOfArguments"] => do
+    guard (headerOK header)
+    guard (forOfArgumentsCandidate body)
+    return kind
+  | ["forOfArray"] => do
+    guard (headerOK header)
+    guard (forOfArrayCandidate body)
+    return kind
+  | ["forOfScope"] => do
+    guard (headerOK header)
+    guard (forOfScopeCandidate body)
+    return kind
+  | ["forOfScopeSloppy"] => do
+    guard (headerOK header)
+    guard (forOfScopeSloppyCandidate body)
+    return kind
+  | ["forOfScopeEval"] => do
+    guard (headerOK header)
+    guard (forOfScopeEvalCandidate body)
+    return kind
+  | ["forOfValues"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Sequence.profile body)
+    return kind
+  | ["forOfAssign"] => do
+    guard (headerOK header)
+    guard (forOfAssignCandidate body)
+    return kind
+  | ["forOfResize"] => do
+    guard (headerOK header)
+    guard (forOfResizeCandidate body)
+    return kind
+  | ["forOfAbrupt"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.abrupt body)
+    return kind
+  | ["temporalProperty"] => do
+    guard (headerOK header)
+    if let .ok ts := TemporalSurface.lexAll body then
+      if let some p := TemporalSurface.parse ts then
+        if TemporalSurface.check p then return "temporalSurface"
+    let .ok ts := Source.lexAll body | none
+    let p ← TemporalMetadata.parse ts
+    guard (TemporalMetadata.check p)
+    return kind
+  | ["temporalConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := Arrow.lexAll body | none
+    let p ← TemporalNew.parse ts
+    guard (TemporalNew.check p)
+    return kind
+  | ["temporalGetter"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalGetter.lexAll body | none
+    let p ← TemporalGetter.parse ts
+    guard (TemporalGetter.check p)
+    return kind
+  | ["temporalSurface"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalSurface.lexAll body | none
+    let p ← TemporalSurface.parse ts
+    guard (TemporalSurface.check p)
+    return kind
+  | ["temporalBuiltin"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalBuiltin.lexAll body | none
+    let p ← TemporalBuiltin.parse ts
+    guard (TemporalBuiltin.check p)
+    return kind
+  | ["protocolProperty"] => do
+    guard (headerOK header)
+    let .ok ts := ProtocolProperty.lexAll body | none
+    let program ← ProtocolProperty.parse ts
+    guard (ProtocolProperty.check program)
+    return kind
+  | ["protocolConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := ProtocolConstructor.lexAll body | none
+    let program ← ProtocolConstructor.parse ts
+    guard (ProtocolConstructor.check program)
+    return kind
+  | ["iteratorBrand"] => do
+    guard (headerOK header)
+    if let .ok ts := StringIteration.lexAll body then
+      if let some p := StringIteration.parse ts then
+        if StringIteration.check p then return "stringIteration"
+    let .ok ts := IteratorBrand.lexAll body | none
+    let program ← IteratorBrand.parse ts
+    guard (IteratorBrand.check program)
+    return kind
+  | ["iteratorProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorProperty.lexAll body | none
+    let program ← IteratorProperty.parse ts
+    guard (IteratorProperty.check program)
+    return kind
+  | ["iteratorLineage"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorLineage.lexAll body | none
+    let program ← IteratorLineage.parse ts
+    guard (IteratorLineage.check program)
+    return kind
+  | ["arrayIteratorTag"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayIteratorTag.lexAll body | none
+    let program ← ArrayIteratorTag.parse ts
+    guard (ArrayIteratorTag.check program)
+    return kind
+  | ["arrayIteratorProperty"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayIteratorProperty.lexAll body | none
+    let program ← ArrayIteratorProperty.parse ts
+    guard (ArrayIteratorProperty.check program)
+    return kind
+  | ["regExpWordIterator"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpWordIterator.lexAll body | none
+    if let some p := RegExpWordFallback.parse ts then
+      if RegExpWordFallback.check p then return "regExpWordFallback"
+    let program ← RegExpWordIterator.parse ts
+    guard (RegExpWordIterator.check program)
+    return kind
+  | ["regExpWordFallback"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpWordFallback.lexAll body | none
+    let program ← RegExpWordFallback.parse ts
+    guard (RegExpWordFallback.check program)
+    return kind
+  | ["temporalBrand"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← TemporalBrand.parse ts
+    guard (TemporalBrand.check p)
+    return kind
+  | ["temporalInvalid"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalInvalid.lexAll body | none
+    let p ← TemporalInvalid.parse ts
+    guard (TemporalInvalid.check p)
+    return kind
+  | ["temporalText"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalText.lexAll body | none
+    let p ← TemporalText.parse ts
+    guard (TemporalText.check false p)
+    return kind
+  | ["temporalTextHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalText.lexAll body | none
+    let p ← TemporalText.parse ts
+    guard (TemporalText.check true p)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

@@ -75,6 +75,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ForOfResize",
     "ForOfAssign",
     "ForOfValues",
     "ForOfScope", "ForOfScopeSloppy", "ForOfScopeEval",

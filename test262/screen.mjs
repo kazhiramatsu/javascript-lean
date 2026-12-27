@@ -108,12 +108,13 @@ export function compareSuggestions(expected, hits) {
 }
 
 async function probeSuggestions(profiles,jobs) {
-  const { scanCandidates, suggestionInputs, route } = await import("./check.mjs");
+  const { scanCandidates, selectorGroups, suggestionInputs, route } = await import("./check.mjs");
   const corpus = inventory();
   const { expected, rows } = selection(corpus.files,json("targets"),profiles);
-  const program = read("test262/Suggest.lean");
-  const modules = screenImports(program,sourceFor);
   const candidates = suggestionInputs({ ...corpus, files:rows });
+  const selectors = [...selectorGroups(candidates).keys()];
+  const program = selectors.map(read).join("\n");
+  const modules = screenImports(program,sourceFor);
   assert.ok(candidates.length,"no selectable inputs");
   console.error("Checking discovery for",rows.size,"sources using",modules.length,"modules");
   const report = await checkScheduled({ modules }, jobs, ({ lean }) => {
@@ -124,7 +125,7 @@ async function probeSuggestions(profiles,jobs) {
   const changed = report.results.filter(row => row.selected !== row.profile);
   console.error("Discovery matched",rows.size - changed.length,"of",rows.size,"profiles");
   return { schema:"js-lean.selection/1", profiles, tested:rows.size, inputs:candidates.length,
-    changed, revision:pin.revision, selectorSha256:sha256(program), lean:report.lean, jobs };
+    changed, selectors, revision:pin.revision, selectorSha256:sha256(program), lean:report.lean, jobs };
 }
 
 function sourceFor(name) {

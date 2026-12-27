@@ -35090,5 +35090,12 @@
   ],
   "regExpWordFallback": [
     "test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-not-callable.js"
+  ],
+  "forOfResize": [
+    "test/language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-before-end.js",
+    "test/language/statements/for-of/typedarray-backed-by-resizable-buffer-grow-mid-iteration.js",
+    "test/language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-mid-iteration.js",
+    "test/language/statements/for-of/typedarray-backed-by-resizable-buffer-shrink-to-zero-mid-iteration.js",
+    "test/language/statements/for-of/typedarray-backed-by-resizable-buffer.js"
   ]
 }
