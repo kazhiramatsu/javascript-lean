@@ -51,6 +51,11 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ForOfScope
+import Test262StringIteration
+import Test262ProtocolConstructor
+import Test262ProtocolProperty
+import Test262KeyedLike
 import Test262TemporalInvalid
 import Test262ForOfArray
 import Test262StringTrimCallable
@@ -773,6 +778,22 @@ private def keyedCombineArrayCandidate (body : String) : Bool :=
     | some p => p.helpers
     | none => false
 
+private def keyedLikeCandidate (body : String) : Bool :=
+  match KeyedLike.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedLike.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedLikeArrayCandidate (body : String) : Bool :=
+  match KeyedLike.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedLike.parse ts with
+    | some p => p.helpers
+    | none => false
+
 private def keyedTableCandidate (body : String) : Bool :=
   match KeyedTable.lexAll body with
   | .error _ => false
@@ -827,6 +848,30 @@ private def forOfArrayCandidate (body : String) : Bool :=
   | .ok ts =>
     match ForOf.Sparse.read ts with
     | some p => ForOf.Sparse.check p
+    | none => false
+
+private def forOfScopeCandidate (body : String) : Bool :=
+  match ForOf.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Lexical.read .both ts with
+    | some p => ForOf.Lexical.check p
+    | none => false
+
+private def forOfScopeSloppyCandidate (body : String) : Bool :=
+  match ForOf.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Lexical.read .sloppy ts with
+    | some p => ForOf.Lexical.check p
+    | none => false
+
+private def forOfScopeEvalCandidate (body : String) : Bool :=
+  match ForOf.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Lexical.read .eval ts with
+    | some p => ForOf.Lexical.check p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2403,6 +2448,18 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (forOfArrayCandidate body)
     return kind
+  | ["forOfScope"] => do
+    guard (headerOK header)
+    guard (forOfScopeCandidate body)
+    return kind
+  | ["forOfScopeSloppy"] => do
+    guard (headerOK header)
+    guard (forOfScopeSloppyCandidate body)
+    return kind
+  | ["forOfScopeEval"] => do
+    guard (headerOK header)
+    guard (forOfScopeEvalCandidate body)
+    return kind
   | ["forOfAbrupt"] => do
     guard (headerOK header)
     guard (forOfCandidate ForOf.abrupt body)
@@ -2484,6 +2541,18 @@ private def primary (kind header body : String) : Option String :=
     let p ← TemporalBuiltin.parse ts
     guard (TemporalBuiltin.check p)
     return kind
+  | ["protocolProperty"] => do
+    guard (headerOK header)
+    let .ok ts := ProtocolProperty.lexAll body | none
+    let program ← ProtocolProperty.parse ts
+    guard (ProtocolProperty.check program)
+    return kind
+  | ["protocolConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := ProtocolConstructor.lexAll body | none
+    let program ← ProtocolConstructor.parse ts
+    guard (ProtocolConstructor.check program)
+    return kind
   | ["stringIntrinsic"] => do
     guard (headerOK header)
     let .ok ts := StringIntrinsic.lexAll body | none
@@ -2498,6 +2567,7 @@ private def primary (kind header body : String) : Option String :=
     return kind
   | ["keyedCombineArray"] => do
     guard (headerOK header)
+    if keyedLikeArrayCandidate body then return "keyedLikeArray"
     guard (keyedCombineArrayCandidate body)
     return kind
   | ["keyedEachSloppy"] | ["keyedEachStrict"] => do
@@ -2848,6 +2918,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         if keyedEachCandidate body then return "keyedEach"
         if keyedRecordCandidate body then return "keyedRecord"
         if keyedCombineCandidate body then return "keyedCombine"
+        if keyedLikeCandidate body then return "keyedLike"
         if keyedTableCandidate body then return "keyedTable"
         guard (keyedBrandCandidate body)
         return tag
@@ -3495,6 +3566,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringTrimCallable.parse ts
           guard (StringTrimCallable.check p)
           return "stringTrimCallable"
+        let candidateIteration : Option String := do
+          let .ok ts := StringIteration.lexAll body | none
+          let p ← StringIteration.parse ts
+          guard (StringIteration.check p)
+          return "stringIteration"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -3510,7 +3586,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> mutateString <|> surfaceString <|> gateString <|> candidateHint <|> candidateOverride <|> candidateCustom <|> candidateGlobal <|> candidateEvalVar <|> candidateTrimBox <|> candidateTrimJoin <|> candidateTrimTypes <|> candidateTrimCallable <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> mutateString <|> surfaceString <|> gateString <|> candidateHint <|> candidateOverride <|> candidateCustom <|> candidateGlobal <|> candidateEvalVar <|> candidateTrimBox <|> candidateTrimJoin <|> candidateTrimTypes <|> candidateTrimCallable <|> candidateIteration <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
@@ -3750,6 +3826,9 @@ private def choose (kind header body : String) : Option String := do
       if let .ok ts := StringTrimCallable.lexAll body then
         if let some p := StringTrimCallable.parse ts then
           if StringTrimCallable.check p then return "stringTrimCallable"
+      if let .ok ts := StringIteration.lexAll body then
+        if let some p := StringIteration.parse ts then
+          if StringIteration.check p then return "stringIteration"
       if let .ok ts := StringGate.lexAll body then
         if let some p := StringGate.parse ts then
           if StringGate.check p then return "stringGate"

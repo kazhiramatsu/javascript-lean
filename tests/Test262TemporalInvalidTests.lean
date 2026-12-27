@@ -44,7 +44,19 @@ theorem unrelatedFixture : checked r#"const ok=new Temporal.PlainTime();const in
 
 theorem badSeparator : checked r#"const ok=new Temporal.Instant(12__000n);const invalidStrings=["-000000-01-02T00:00:00Z",];invalidStrings.forEach((arg)=>{assert.throws(RangeError,()=>Temporal.Instant.compare(arg,ok),"a");assert.throws(RangeError,()=>Temporal.Instant.compare(ok,arg),"b");});"# = none := by kernel_rfl
 
-theorem wrongOrder : checked r#"const ok=new Temporal.Instant(12_000n);const invalidStrings=["-000000-01-02T00:00:00Z",];invalidStrings.forEach((arg)=>{assert.throws(RangeError,()=>Temporal.Instant.compare(arg,ok),"a");assert.throws(RangeError,()=>Temporal.Instant.compare(arg,ok),"b");});"# = none := by kernel_rfl
+theorem repeatedFirst : checked r#"const dateTime=new Temporal.PlainDateTime(2028,3,20);const invalidStrings=["2028-03-20T16:15Z"];invalidStrings.forEach((arg)=>{assert.throws(RangeError,()=>Temporal.PlainDateTime.compare(arg,dateTime),"first");assert.throws(RangeError,()=>Temporal.PlainDateTime.compare(arg,dateTime),"second");});"# = some true := by kernel_rfl
+
+theorem zuluSecond : checked r#"const dateTime=new Temporal.PlainDateTime(2028,3,20);const invalidStrings=["2028-03-20T16:15Z"];invalidStrings.forEach((arg)=>{assert.throws(RangeError,()=>Temporal.PlainDateTime.compare(arg,dateTime),"a");assert.throws(RangeError,()=>Temporal.PlainDateTime.compare(dateTime,arg),"b");});"# = some true := by kernel_rfl
+
+theorem missingSecond : checked r#"const dateTime=new Temporal.PlainDateTime(2028,3,20);const invalidStrings=["2028-03-20T16:15Z"];invalidStrings.forEach((arg)=>{assert.throws(RangeError,()=>Temporal.PlainDateTime.compare(arg,dateTime),"first");});"# = none := by kernel_rfl
+
+theorem allowsInstantZ : checked r#"const invalidStrings=["2028-03-20T16:15Z"];invalidStrings.forEach((arg)=>{assert.throws(RangeError,()=>Temporal.Instant.from(arg),"expected");});"# = some false := by kernel_rfl
+
+theorem allowsZonedZ : checked r#"const invalidStrings=["2028-03-20T16:15Z[UTC]"];invalidStrings.forEach((arg)=>{assert.throws(RangeError,()=>Temporal.ZonedDateTime.from(arg),"expected");});"# = some false := by kernel_rfl
+
+theorem insideZone : checked r#"const invalidStrings=["2028-03-20T16:15[Europe/Zurich]"];invalidStrings.forEach((arg)=>{assert.throws(RangeError,()=>Temporal.PlainDateTime.from(arg),"expected");});"# = some false := by kernel_rfl
+
+theorem offset : checked r#"const invalidStrings=["2028-03-20T16:15+02:00"];invalidStrings.forEach((arg)=>{assert.throws(RangeError,()=>Temporal.PlainDate.from(arg),"expected");});"# = some false := by kernel_rfl
 
 theorem badMode : checked r#"const invalidStrings=[["2020-07-10T01:00[UTC][Bad=x]","upper"]];invalidStrings.forEach(([arg,descr])=>{assert.throws(RangeError,()=>Temporal.ZonedDateTime.from(arg),`why ${arg} ${descr}`);for(const offset of ["use","bad","ignore","reject"]){assert.throws(RangeError,()=>Temporal.ZonedDateTime.from(arg,{offset}),`choice ${offset}`);}});"# = some false := by kernel_rfl
 
@@ -113,7 +125,16 @@ end JsProof.Test262.TemporalInvalid.Controls
 #print axioms JsProof.Test262.TemporalInvalid.Controls.invalidDate
 #print axioms JsProof.Test262.TemporalInvalid.Controls.unrelatedFixture
 #print axioms JsProof.Test262.TemporalInvalid.Controls.badSeparator
-#print axioms JsProof.Test262.TemporalInvalid.Controls.wrongOrder
+#print axioms JsProof.Test262.TemporalInvalid.Controls.repeatedFirst
+#print axioms JsProof.Test262.TemporalInvalid.Controls.zuluSecond
+#print axioms JsProof.Test262.TemporalInvalid.Controls.missingSecond
+#print axioms JsProof.Test262.TemporalInvalid.Controls.allowsInstantZ
+#print axioms JsProof.Test262.TemporalInvalid.Controls.allowsZonedZ
+#print axioms JsProof.Test262.TemporalInvalid.Controls.insideZone
+#print axioms JsProof.Test262.TemporalInvalid.Controls.offset
+#print axioms JsProof.Objects.Temporal.ISO.permitted
+#print axioms JsProof.Objects.Temporal.ISO.blocked
+#print axioms JsProof.Test262.TemporalInvalid.denied
 #print axioms JsProof.Test262.TemporalInvalid.Controls.badMode
 #print axioms JsProof.Test262.TemporalInvalid.Controls.unbound
 #print axioms JsProof.Test262.TemporalInvalid.Controls.wrongGrammar

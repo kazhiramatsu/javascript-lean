@@ -112,12 +112,23 @@ structure Program where
 def prepared (s : Site) (b : Option Fixture) : Bool :=
   b.isNone || initialized s.family b
 
-def rowOK (pairs : Bool) (x : Row) : Bool :=
-  decide (x.description.isSome = pairs) && ISO.rejected x.arg
+def fails (s : Site) (x : Text) : Bool :=
+  s.goal.any (fun g => ISO.rejects g x)
+
+def Denied (s : Site) (x : Text) : Prop :=
+  ∀ g, s.goal = some g → ISO.Blocked g x
+
+theorem denied {s : Site} {x} (ok : fails s x = true) : Denied s x := by
+  intro g found
+  rw [fails,found] at ok
+  exact ISO.blocked ok
+
+def rowOK (s : Site) (pairs : Bool) (x : Row) : Bool :=
+  decide (x.description.isSome = pairs) && fails s x.arg
 
 def check (p : Program) : Bool :=
   p.site.target.admitted && p.site.goal.isSome && prepared p.site p.binding &&
   decide (p.rows.length ≤ Arrays.maxLength) && !p.rows.isEmpty && !p.attempts.isEmpty &&
-  p.attempts.all (Attempt.admitted p.site p.binding) && p.rows.all (rowOK p.pairs)
+  p.attempts.all (Attempt.admitted p.site p.binding) && p.rows.all (rowOK p.site p.pairs)
 
 end JsProof.Test262.TemporalInvalid

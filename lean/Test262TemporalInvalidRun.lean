@@ -18,26 +18,29 @@ abbrev ResultOf (S : Type) := Objects.Completion V × World S
 abbrev Continue (S : Type) := ISO.Goal → Text → ISO.State → World S → ResultOf S
 
 def convert (r : Realm) (s : Site) (x : Text) (w : World S) (k : Continue S) :
-    Option (ResultOf S) := do
-  let goal ← s.goal
-  match ISO.inspect x with
-  | .error _ => return raiseRange r w
-  | .ok state => return k goal x state w
+    Option (ResultOf S) :=
+  match s.goal with
+  | none => none
+  | some goal =>
+    match ISO.inspectFor goal x with
+    | .error _ => some (raiseRange r w)
+    | .ok state => some (k goal x state w)
 
 structure Throws (r : Realm) (s : Site) (x : Text) (w t : World S) : Prop where
-  fault : ISO.Refused x
+  fault : Denied s x
   outcome : ∀ k, convert r s x w k = some (raiseRange r w)
   assertion : Caught r w t
 
-theorem throws (pre : Live r s w) (goal : s.goal.isSome = true) (bad : ISO.Refused arg) :
+theorem throws (pre : Live r s w) (goal : s.goal.isSome = true) (bad : Denied s arg) :
     ∃ t, Throws r s arg w t ∧ w.extendsHeap t := by
   obtain ⟨t,observed,pres⟩ := caught pre
   refine ⟨t,⟨bad,?_,observed⟩,pres⟩
-  obtain ⟨e,hit,_⟩ := bad
   intro k
   cases found : s.goal with
   | none => rw [found] at goal; cases goal
-  | some g => rw [convert,found,hit]; rfl
+  | some g =>
+    obtain ⟨_,hit,_⟩ := bad _ found
+    simp only [convert,found,hit]
 
 inductive Assertions (strict : Bool) (r : Realm) (s : Site) (i : ObjectId) (x : Text) :
     World S → List Attempt → World S → Prop where
@@ -49,7 +52,7 @@ inductive Assertions (strict : Bool) (r : Realm) (s : Site) (i : ObjectId) (x : 
 
 theorem assertions (strict : Bool) {xs : List Attempt}
     (goal : s.goal.isSome = true) (live : Live r s w) (shared : Shared r w s b i)
-    (bad : ISO.Refused arg) (ok : xs.all (Attempt.admitted s b) = true) :
+    (bad : Denied s arg) (ok : xs.all (Attempt.admitted s b) = true) :
     ∃ t, Assertions strict r s i arg w xs t ∧ w.extendsHeap t := by
   induction xs generalizing w with
   | nil => exact ⟨_,.done,World.unchanged _⟩

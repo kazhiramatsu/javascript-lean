@@ -2,8 +2,8 @@ import Test262TemporalInvalidRead
 
 /-!
 An offset loop visits the dense literal once, in order. Retain the
-offset argument of each invocation. A compare callback must actually
-exercise both conversions and resolve the same holder twice.
+offset argument of each invocation. Resolve both calls of a compare callback independently. Preserve the
+actual operand order, even if a diagnostic describes a different order.
 -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 18000
@@ -38,12 +38,11 @@ def parse (ts : Tokens) : Option Program := do
   let (s,a,t) ← site b t
   let t ← endAssert block scope t
   let (more,t) ← match a with
-    | .compare first _ => do
+    | .compare _ _ => do
       let (block,t) ← beginAssert t
       let (f,t) ← family t
       guard (f = s.family)
       let (.compare next x,t) ← Read.compare b (← take [.dot,.word "compare",.lp] t) | none
-      guard (first ≠ next)
       pure ([Attempt.compare next x],← endAssert block scope t)
     | .direct => loop s pairs t <|> some ([],t)
     | _ => some ([],t)

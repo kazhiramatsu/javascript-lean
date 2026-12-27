@@ -82,13 +82,13 @@ theorem visit (strict : Bool) (live : Live r p.site w) (shared : Shared r w p.si
     (goal : p.site.goal.isSome = true)
     (calls : p.attempts.all (Attempt.admitted p.site p.binding) = true)
     (loaded : ∀ u, w.extendsHeap u → Loaded u a n xs)
-    (rows : xs.all (rowOK p.pairs) = true) :
+    (rows : xs.all (rowOK p.site p.pairs) = true) :
     ∃ t, ForEach strict r p i a w n xs t ∧ w.extendsHeap t := by
   induction xs generalizing w n with
   | nil => exact ⟨_,.done,World.unchanged _⟩
   | cons x xs ih =>
     rw [List.all_cons,Bool.and_eq_true,rowOK,Bool.and_eq_true,decide_eq_true_eq] at rows
-    obtain ⟨mid,one,kept⟩ := assertions strict goal live shared (ISO.refused rows.1.2) calls
+    obtain ⟨mid,one,kept⟩ := assertions strict goal live shared (denied rows.1.2) calls
     have later : ∀ u, mid.extendsHeap u → Loaded u a (n+1) xs := by
       intro u pres
       cases loaded u (World.append kept pres) with

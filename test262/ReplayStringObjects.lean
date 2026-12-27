@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262StringIteration
+import Test262ProtocolConstructor
+import Test262ProtocolProperty
 import Test262StringTrimCallable
 import Test262StringTrimTypes
 import Test262StringTrimJoin
@@ -132,5 +135,26 @@ elab "stringTrimCallableSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringTrimCallable.lexAll body | throwError "unsupported token"
   let some ss := StringTrimCallable.parse ts | throwError "unsupported Trim on an arbitrary function source script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "protocolPropertySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ProtocolProperty.lexAll body | throwError "unsupported token"
+  let some ss := ProtocolProperty.parse ts | throwError "unsupported Symbol-keyed built-in method attributes script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "protocolConstructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ProtocolConstructor.lexAll body | throwError "unsupported token"
+  let some ss := ProtocolConstructor.parse ts | throwError "unsupported Symbol-keyed method constructor rejection script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringIterationSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringIteration.lexAll body | throwError "unsupported token"
+  let some ss := StringIteration.parse ts | throwError "unsupported String iterator script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

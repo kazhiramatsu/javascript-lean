@@ -19,7 +19,7 @@ def decl (ts : Tokens) : Option Tokens :=
 def fixture (ts : Tokens) : Option (Fixture × Tokens) := do
   let zone := take [.word "const",.word "timeZone",.eq,.str (ascii "UTC"),.semi] ts
   let (x,t) ← word (← decl (zone.getD ts))
-  guard (["instance","time","datetime","epoch","ok"].contains x)
+  guard (["instance","time","datetime","epoch","ok","plainDate","dateTime","plainTime","yearMonth"].contains x)
   let t ← take [.eq] t
   if zone.isSome then
     let (f,t) ← family (← take [.word "new"] t)
