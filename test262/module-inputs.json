@@ -881,6 +881,10 @@
   "test/language/expressions/dynamic-import/syntax/valid/top-level-script-code-valid.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/update-to-dynamic-import.js": [
+    "./update-to-dynamic-import_FIXTURE.js",
+    "./update-to-dynamic-import-other_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/usage-from-eval.js": [
     "./module-code_FIXTURE.js"
   ],

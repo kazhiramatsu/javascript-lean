@@ -434,7 +434,7 @@ function graph(context, test) {
   let unavailable = false;
   async function dynamic(name, _referrer, attrs) {
     requests.push(name);
-    if (test.once || test.stream?.indirect) referrers.push(_referrer);
+    if (test.once || test.stream?.indirect || test.stream?.update) referrers.push(_referrer);
     if (test.jsonModules) {
       assert.ok(json.has(name), "expected a static JSON import before the callback");
       assert.equal(modules.get(name)?.status, "evaluated", test.path);
@@ -640,7 +640,7 @@ function graph(context, test) {
     visit(mod);
     if (mod instanceof vm.SourceTextModule) mod.instantiate();
   }
-  return { parse: () => load(main, {}), link, evaluate, dynamic, verifyRequests };
+  return { parse: () => load(main, {}), link, evaluate, dynamic, verifyRequests, timeline: { requests, replies } };
 }
 
 // The global-property model reserves the two helper names. Check that
@@ -696,7 +696,7 @@ async function check(test, helpers) {
       assert.ok(!(letter in ctx), "unexpected global binding " + letter);
     }
   }
-  const { parse, link, evaluate, dynamic, verifyRequests } = graph(ctx, test);
+  const { parse, link, evaluate, dynamic, verifyRequests, timeline } = graph(ctx, test);
   if (test.phase === "positive") {
     let comparisons = test.rejection ? 1 : undefined;
     if (test.stream) comparisons = test.stream.same;
@@ -726,7 +726,7 @@ async function check(test, helpers) {
     const record = test.load ? optionAssertions(ctx, test) : null;
     const verifyReuse = test.reuse ? reuseAssertions(ctx, test) : null;
     const verifyOnce = test.once ? onceAssertions(ctx,test) : null;
-    const verifyStream = test.stream ? streamAssertions(ctx,test) : null;
+    const verifyStream = test.stream ? streamAssertions(ctx,test,timeline) : null;
     let settled, result;
     if (test.mode) {
       const body = (test.mode === "strict" ? '"use strict";\n' : "") + test.source;

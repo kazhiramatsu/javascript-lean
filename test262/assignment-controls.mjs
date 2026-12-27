@@ -47,6 +47,8 @@ export function compareAssignments(harness) {
     ["Test262InheritedControls", 40],
     ["Test262ArgumentEscapeControls", 14],
     ["Test262AccessorControls", 50], ["Test262SetterControls", 40],
+    ["Test262StringSplitProbeArgument", 7], ["Test262StringSplitProbeSample", 9],
+    ["Test262StringFlagsOrder", 9], ["Test262StringFlagsHook", 7],
     ["Test262YieldControls", 24],
   ]) {
     const arrays = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");

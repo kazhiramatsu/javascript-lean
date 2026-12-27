@@ -51,6 +51,10 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringFlags
+import Test262DynamicUpdate
+import Test262StringSplitProbe
+import Test262DeleteArgs
 import Test262StringSplitOrder
 import Test262DeleteOrdinary
 import Test262Delete
@@ -2251,7 +2255,15 @@ private def chooseSymbol (kind header body : String) : Option String :=
             return tag
           guard p.both
           return "deleteOrdinary"
-        return ← ordinary <|> do
+        let mapped : Option String := do
+          let .ok ts := DeleteArgs.lexAll body | none
+          let p ← DeleteArgs.parse ts
+          if tag == "deleteOrdinarySloppy" then
+            guard p.sloppy
+            return "deleteArgsSloppy"
+          guard (tag == "deleteReference" && p.both)
+          return "deleteArgs"
+        return ← ordinary <|> mapped <|> do
           guard (tag == "deleteReference")
           let .ok ts := Delete.lexAll body | none
           let p ← Delete.parse ts
@@ -2320,22 +2332,32 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringSplit.parse ts
           guard (StringSplit.check p)
           return tag
-        return ← simple <|> do
+        let order : Option String := do
           let .ok ts := StringSplitOrder.lexAll body | none
           let p ← StringSplitOrder.parse ts
           guard (StringSplitOrder.check p)
           return "stringSplitOrder"
+        return ← simple <|> order <|> do
+          let .ok ts := StringSplitProbe.lexAll body | none
+          let p ← StringSplitProbe.parse ts
+          guard (StringSplitProbe.check p)
+          return "stringSplitProbe"
       if tag == "stringGuard" then
         let receiver : Option String := do
           let .ok ts := StringGuard.lexAll body | none
           let p ← StringGuard.parse ts
           guard (StringGuard.check p)
           return tag
-        return ← receiver <|> do
+        let hook : Option String := do
           let .ok ts := StringHook.lexAll body | none
           let p ← StringHook.parse ts
           guard (StringHook.check p)
           return "stringHook"
+        return ← receiver <|> hook <|> do
+          let .ok ts := StringFlags.lexAll body | none
+          let p ← StringFlags.parse ts
+          guard (StringFlags.check p)
+          return "stringFlags"
       if tag == "stringReplace" then
         let .ok ts := StringReplace.lexAll body | none
         let p ← StringReplace.parse ts

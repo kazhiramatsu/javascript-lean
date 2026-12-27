@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { uninitializedDelete, validateDeleteDifference } from "./delete-reference.mjs";
 import { changedProperty, validateProperty } from "./property-proof.mjs";
 import { environmentChange, validateEnvironment } from "./assignment-env.mjs";
 import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
@@ -112,8 +113,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       assert.equal(row.path, concatLimit);
       assert.deepEqual([row.phase, row.type, row.includes, row.modes],
         ["positive", null, [], ["sloppy", "strict"]]);
-    } else if (proof.profile === "assignmentEnv") {
-      validateEnvironment(row);
+    } else if (proof.profile === "deleteReference") {
+      validateDeleteDifference(row);
+    } else if (["assignmentEnv","compoundEnv","updateEnv"].includes(proof.profile)) {
+      validateEnvironment(row,proof.profile);
     } else if (proof.profile === "compoundAccess" || proof.profile === "updateAccess") {
       validateKeyDifference(row, proof.profile);
     } else if (proof.profile === "propertyEscapes") {
@@ -136,7 +139,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
-    assert.ok(!environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
+    assert.ok(path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);
   const totals = empty(), sections = {}, phases = {}, pending = {}, modes = {};
