@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
+import { classSetCase, validateClassSets, observeClassSets } from "./class-sets.mjs";
 import { changedProperty, isPropertyScript, propertyReplay, validateProperty,
   observePropertyDifference, propertyFiles } from "./property-proof.mjs";
 import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode,
@@ -1072,8 +1073,10 @@ const modules = [
   "Test262DynamicIndirect",
   "Test262DynamicHandledThen", "Test262DynamicEvalFrame", "Test262DynamicEvalObserve",
   "Test262DynamicEvalRead", "Test262DynamicEval",
+  "RegExpClassSet", "RegExpClassMatch", "RegExpClassInputs", "Test262ClassSets", "Test262ClassSetsRead",
 ];
 const checks = [
+  "Test262ClassSetsTests",
   "Test262DynamicEvalTests",
   "Test262DynamicIndirectTests",
   "Test262StringHookAudit", "Test262StringHookBoundary", "Test262StringHookRecord",
@@ -1840,6 +1843,7 @@ const profiles = {
   compound: { phase: "positive", template: "Compound" },
   stringPosition: { phase: "positive", template: "StringPosition" },
   compoundAccess: { phase: "positive", template: "CompoundAccess" },
+  classSets: { phase: "positive", template: "ClassSets", includes: ["regExpUtils.js"] },
   propertyEscapes: { phase: "positive", template: "PropertyEscapes", includes: ["regExpUtils.js"] },
   unicodeDeclarations: { phase: "positive", template: "UnicodeDeclarations" },
   stringSearch: { phase: "positive", template: "StringSearch" },
@@ -2005,6 +2009,7 @@ export function route(row, profile) {
   }
   if (profile === "stringProtocolUnrelated") return validateUnrelated(row);
   if (profile === "assignmentEnv") return validateEnvironment(row);
+  if (profile === "classSets") return validateClassSets(row);
   if (profile === "propertyEscapes") return validateProperty(row);
   if (profile === "unicodeDeclarations") return validateUnicode(row);
   if (profile === "unicodeBindings") {
@@ -2465,6 +2470,7 @@ function requireCallerFeature() {
 export function observe({ row, source, profile }, harness) {
   assert.ok(!noDiagnostic.includes(row.path), row.path);
   assert.ok(!row.flags.includes("async") && !row.flags.includes("module"), row.path);
+  if (profile === "classSets") observeClassSets(row,source,harness);
   if (profile === "stringProtocolUnrelated") observeUnrelated(row,source,harness);
   if (profile === "legacyCaller") {
     route(row, profile);
@@ -2794,6 +2800,45 @@ function compareCases(work, diagnose = false) {
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
+// This report contains engine observations only. Independent families
+// keep running after an error so a single stopped assertion cannot hide
+// the other disagreements until the next kernel replay.
+export function engineReview(work, names) {
+  const failures = [], groups = Map.groupBy(work.cases,c => c.profile);
+  const selected = names.length ? new Set(names) : null;
+  if (selected) {
+    const profiles = new Set([...groups.keys(), ...work.separate.map(c => c.profile), ...work.diagnostics.map(c => c.profile)]);
+    for (const p of selected) assert.ok(profiles.has(p),"unknown profile " + p);
+  }
+  function review(profile, run) {
+    if (selected && !selected.has(profile)) return;
+    try { run(); }
+    catch (error) {
+      failures.push(error);
+      console.error("Engine review failed", profile, error.message);
+    }
+  }
+  let matched = 0, disagreements = 0, findings = 0;
+  for (const [profile,cases] of groups) review(profile,() => {
+    const result = compareCases({ cases, inventory: work.inventory },true);
+    assert.equal(result.observations,cases.reduce((n,c) => n + c.row.modes.length,0));
+    matched += result.observations;
+  });
+  for (const c of work.separate) review(c.profile,() => {
+    const n = observeDisagreement(c,work.inventory.harness);
+    assert.equal(n,c.row.modes.length,c.row.path);
+    disagreements += n;
+  });
+  for (const [profile,cases] of Map.groupBy(work.diagnostics,c => c.profile)) review(profile,() => {
+    const n = observeDiagnosticSelection(cases,work.inventory.harness);
+    assert.equal(n,cases.reduce((sum,c) => sum + c.row.modes.length,0));
+    findings += n;
+  });
+  console.error("Finished observations",matched,disagreements,findings,"failures",failures.length);
+  if (failures.length) throw new AggregateError(failures,"Engine review failed");
+  return { schema:"js-lean.engine-review/1", names, matched, disagreements, findings };
+}
+
 // A developer can check just a family on a hosted runner before a
 // full submission. Never return a worker payload to the caller.
 export async function probe(work, names, closure, jobs) {
@@ -2923,6 +2968,11 @@ export function suggest(inventory) {
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (isPropertyScript(row.path)) continue;
+    if (classSetCase(row.path)) {
+      validateClassSets(row);
+      candidates.push(JSON.stringify([row.path,"classSets",...split(inventory.read(row))]));
+      continue;
+    }
     if (row.path.startsWith("test/language/identifiers/") && !unicodeShape(row)
         && !row.includes.length && !row.flags.length && !row.features.length && row.phase === "positive") {
       candidates.push(JSON.stringify([row.path, "unicodeBindings", ...split(inventory.read(row))]));

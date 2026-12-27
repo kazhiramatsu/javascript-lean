@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassSetsRead
 import Test262DynamicEval
 import Test262DynamicIndirect
 import Test262StringHook
@@ -1212,6 +1213,8 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if graph "moduleNames" header body then some "moduleNames"
     else if graph "moduleBindings" header body then some "moduleBindings"
     else none
+  | "classSets" =>
+    if headerOK header && ClassSets.candidate body then some kind else none
   | "unicodeBindings" =>
     if headerOK header && Unicode.Read.candidate body then some kind else none
   | "unicodeDeclarations" =>
