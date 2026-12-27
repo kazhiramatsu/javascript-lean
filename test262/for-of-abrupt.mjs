@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { Script } from "node:vm";
 
 const cases = new Map([
@@ -28,29 +27,17 @@ const cases = new Map([
   ["test/language/statements/for-of/throw.js",{"sha256":"96a14b5620e6fc7b65413f92786c86fbaff7bd9c7c59439e5a271ddf77a16c00","kind":"throw","count":1,"loop":false}],
 ]);
 
-export const forOfAbruptFor = path => cases.has(path) ? "forOfAbrupt" : undefined;
-
-export function forOfAbruptPlan(row,source) {
-  const spec = forOfAbruptMetadata(row);
-  assert.equal(createHash("sha256").update(source).digest("hex"),spec.sha256,row.path);
-  return spec;
-}
-
-export function forOfAbruptMetadata(row) {
-  const { path } = row;
-  const spec = cases.get(path);
-  assert.ok(spec,path);
-  assert.equal(row.sha256,spec.sha256,path);
-  assert.deepEqual([row.phase,row.type,row.flags,row.includes,row.modes,row.harness],
-    ["positive",null,[],[],["sloppy","strict"],["assert.js","sta.js"]],path);
-  return spec;
-}
+export const observer = {
+  paths: [...cases.keys()],
+  get: path => cases.get(path),
+  monitor: monitorForOfAbrupt,
+};
 
 function inspect(ctx,src) {
   return new Script(src,{ filename:"for-of-inspection.js" }).runInContext(ctx,{ timeout:1000 });
 }
 
-export function monitorForOfAbrupt(ctx,row,mode,spec) {
+function monitorForOfAbrupt(ctx,row,mode,spec) {
   const { path } = row;
   assert.equal(cases.get(path),spec,path);
   assert.ok(mode === "strict" || mode === "sloppy",path);

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ForOfClose
 import Test262ForOfRead
 import Test262UsingDraft
 import Test262CompletionFlow
@@ -156,4 +157,10 @@ elab "forOfAbrupt%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ForOf.lexAll body | throwError "unsupported loop token"
   let some p := ForOf.abrupt.read ts | throwError "invalid loop syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfClose%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.lexAll body | throwError "unsupported loop token"
+  let some p := ForOf.Close.profile.read ts | throwError "invalid loop syntax"
   return Lean.toExpr (ts,p)

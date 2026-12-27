@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalBuiltin
 import Test262TemporalSurfaceRead
 import Test262TemporalGetter
 import Test262TemporalNew
@@ -33,4 +34,10 @@ elab "temporalSurfaceSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalSurface.lexAll body | throwError "unsupported temporalSurface token"
   let some p := TemporalSurface.parse ts | throwError "unsupported temporalSurface program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalBuiltinSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalBuiltin.lexAll body | throwError "unsupported temporalBuiltin token"
+  let some p := TemporalBuiltin.parse ts | throwError "unsupported temporalBuiltin program"
   return Lean.toExpr (ts,p)
