@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { concatLimit, project } from "./inventory.mjs";
+import { proxyWithDiagnostics } from "./proxy-with.mjs";
 import { throwTypeDiagnostics } from "./throw-type.mjs";
 import { linkDiagnostics, superPath, superMessage } from "./modules.mjs";
 import { format, percent } from "./coverage.mjs";
@@ -94,6 +95,9 @@ export function markdown(summary, series, pages) {
     "The [Lean-only cases](differences.md#no-engine-result) add **" + format(summary.unobserved.files) +
       " files** (" + format(summary.unobserved.variants) +
       " variants) for which the pinned engine provided no usable diagnostic. They also remain pending.", "",
+    ...(summary.findings?.files ? ["[Separate diagnostics](differences.md#separate-diagnostics) cover **" +
+      format(summary.findings.files) + " files** (" + format(summary.findings.variants) +
+      " variants). These proofs explain a different edition or a remaining effect. The files stay pending.", ""] : []),
     "## History", "",
     "The graph uses milestone order. The initial point records the empty set before the first Test262 proof at [d968d78](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61). " +
       "Every later point identifies a distinct set of checked paths and modes. The graph shows the latest twelve points.", "",
@@ -180,6 +184,22 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | Normal completion with a shared intrinsic | Test262Error from assert.sameValue |");
     }
   }
+  const bindings = normal.filter(r => proxyWithDiagnostics.has(r.path));
+  if (bindings.length) {
+    lines.push("", "## Object environment records", "",
+      "These Scripts use `with`. The [object environment rules](https://tc39.es/ecma262/2025/multipage/executable-code-and-execution-contexts.html#sec-object-environment-records) " +
+      "check the property both when resolving the name and when reading or writing its value. " +
+      "The runner checks the error identity, message and state at the failed assertion.", "",
+      "| Upstream source | Mode | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of bindings) {
+      const actual = r.path.endsWith("unscopables-inc-dec.js") ? "Two reads instead of one"
+        : r.path.includes("binding-deleted") ? "Missing ReferenceError"
+        : r.path.includes("compound-assign") ? "Changed has and unscopables order"
+        : "Missing second has trap";
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
+        ") | sloppy | Normal completion | Test262Error. " + actual + " |");
+    }
+  }
   const limit = normal.filter(r => r.path === concatLimit);
   if (limit.length) {
     assert.equal(limit.length, 1);
@@ -195,7 +215,8 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === concatLimit || r.modes.includes("module") || throwTypeDiagnostics.has(r.path)) continue;
+    if (r.path === concatLimit || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
     lines.push("| [`" + name + "`](" + link + r.path + ") | " + r.modes.join(", ") +
@@ -236,6 +257,25 @@ export function differences(summary, rows) {
     assert.equal(r.phase, "parse");
     lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | SyntaxError | " +
       r.modes.join(", ") + " |");
+  }
+  if (summary.findings?.files) {
+    const findings = rows.filter(r => r.status === "pending" &&
+      ["Edition difference", "Unhandled rejection"].includes(r.reason));
+    assert.equal(findings.length, summary.findings.files);
+    assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
+    lines.push("", "## Separate diagnostics", "",
+      "These proofs explain an observation outside the set of conformance claims. " +
+      "They contribute to neither proof coverage nor the count of engine disagreements. " +
+      "See [the assumptions and comparison procedure](../../test262/README.md#separate-diagnostics).", "",
+      "| Upstream source | Reason | Observed in both Script modes |", "| --- | --- | --- |");
+    for (const r of findings) {
+      const finding = r.reason === "Unhandled rejection" ? "One unhandled rejection remains"
+        : r.path.endsWith("/detached-buffer.js") ? "TypeError after detachment, buffer identity preserved"
+        : r.path.includes("/DataView/") ? "TypeError on an attached, out-of-bounds view"
+        : "A new promise wraps the callback result";
+      lines.push("| [`" + r.path.slice("test/built-ins/".length) + "`](" + link + r.path + ") | " +
+        r.reason + " | " + finding + " |");
+    }
   }
   return lines.join("\n") + "\n";
 }

@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { completionMonitor } from "./jobs.mjs";
 import { scriptContext } from "./realm.mjs";
 
 const entry = fileURLToPath(import.meta.url);
@@ -57,9 +58,19 @@ export const superPath = moduleRoot + "namespace/internals/super-access-to-tdz-b
 export const superMessage = "Expected a ReferenceError but got a TypeError";
 
 export function observeModules(cases, harness) {
+  return runModules(cases, harness, false);
+}
+
+function runModules(cases, harness, controlsOnly) {
   if (cases.length === 0) return 0;
   const helpers = {};
-  const tests = cases.map(({ row, source, dependencies = [], linkMessage, runtimeMessage }) => {
+  const tests = cases.map(({ row, source, dependencies = [], linkMessage, runtimeMessage, failedReaction }) => {
+    if (failedReaction !== undefined) {
+      assert.ok(controlsOnly && row.path.startsWith("controls/async/"), row.path);
+      assert.equal(failedReaction, true);
+      assert.equal(row.phase, "positive");
+      assert.ok(row.flags.includes("async"), row.path);
+    }
     if (runtimeMessage !== undefined) {
       assert.equal(row.path, superPath);
       assert.equal(row.phase, "runtime");
@@ -72,12 +83,25 @@ export function observeModules(cases, harness) {
       assert.equal(linkMessage, linkDiagnostics.get(row.path));
     }
     assert.deepEqual(row.modes, ["module"]);
-    assert.ok(row.flags.includes("module") && !row.flags.includes("async"));
+    assert.ok(row.flags.includes("module"));
+    const asynchronous = row.flags.includes("async");
+    if (asynchronous) {
+      if (controlsOnly && row.phase === "runtime") {
+        assert.ok(row.path.startsWith("controls/") && row.type === "Test262Error", row.path);
+      } else assert.equal(row.phase, "positive", row.path);
+      assert.equal(new Set(row.flags).size, row.flags.length, row.path);
+      assert.ok(row.flags.every(f => ["module", "async", "generated"].includes(f)), row.path);
+      assert.ok(row.includes.length <= 1 &&
+        row.includes.every(f => ["compareArray.js", "asyncHelpers.js", "fnGlobalObject.js"].includes(f)), row.path);
+      assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js", ...row.includes], row.path);
+    } else {
+      assert.ok(!row.harness.includes("doneprintHandle.js"), row.path);
+    }
     assert.ok(["parse", "resolution", "runtime", "positive"].includes(row.phase));
     if (row.phase === "positive") assert.equal(row.type, null);
     for (const name of row.harness) helpers[name] = harness.get(name);
     return { path: row.path, source, phase: row.phase, type: row.type,
-      harness: row.harness, dependencies, linkMessage, runtimeMessage };
+      harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction };
   });
   const output = execFileSync(process.execPath, args, {
     input: JSON.stringify({ tests, helpers }), stdio: "pipe", encoding: "utf8", timeout: 90000,
@@ -89,7 +113,7 @@ export function observeModules(cases, harness) {
 // Paired Lean controls have the same source text as the Node inputs.
 // Only a Test262Error counts as the intended failed assertion. A
 // parser, loader or VM failure cannot stand in for that outcome.
-function controls(name, count) {
+function controls(name, count, asynchronous = false, comparison = false) {
   const file = new URL("../tests/" + name + ".lean", import.meta.url);
   const text = readFileSync(file, "utf8");
   const examples = [...text.matchAll(/^theorem (\w+) : probe r#"(.*)"# = some (true|false) := by kernel_rfl$/gm)]
@@ -102,6 +126,21 @@ function controls(name, count) {
     const row = { path: "controls/" + name + ".js", flags: ["module"], modes: ["module"],
       harness: ["assert.js","sta.js"], phase: failed ? "runtime" : "positive",
       type: failed ? "Test262Error" : null };
+    if (asynchronous) {
+      row.path = "controls/async/" + name + ".js";
+      row.flags.push("async");
+      row.harness.push("doneprintHandle.js");
+      row.includes = [];
+      if (comparison) {
+        row.harness.push("compareArray.js");
+        row.includes.push("compareArray.js");
+        if (failed) {
+          row.phase = "positive";
+          row.type = null;
+          return { row, source, failedReaction: true };
+        }
+      }
+    }
     return { row, source };
   });
 }
@@ -133,6 +172,12 @@ function liveControls(part, kind = "Live") {
       harness: ["assert.js","sta.js"], phase: failed ? "runtime" : "positive",
       type: failed ? "Test262Error" : null };
     if (kind === "ModuleGlobal") row.harness.push("fnGlobalObject.js");
+    if (kind === "ModuleTree") {
+      row.path = "controls/async/" + name + "/root.js";
+      row.flags.push("async");
+      row.harness.push("doneprintHandle.js");
+      row.includes = [];
+    }
     return { row, source: entry[2], dependencies };
   });
 }
@@ -143,10 +188,16 @@ export function compareModules(harness) {
     ...[0,1].flatMap(i => liveControls(i)),
     ...[0,1].flatMap(i => liveControls(i, "ModuleGlobal")),
     ...[0,1,2].flatMap(i => liveControls(i, "ModuleNamespace")),
+    ...[0,1,2].flatMap(i => liveControls(i, "ModuleMeta")),
+    ...[0,1].flatMap(i => liveControls(i, "ModuleNames")),
     ...[0,1,2].flatMap(i => controls("Test262TlaControls" + i, 20)),
+    ...[0,1].flatMap(i => controls("Test262ModuleAsyncControls" + i, 20, true)),
+    ...controls("Test262ModuleJobsTicks", 20, true, true),
+    ...controls("Test262ModuleJobsLoops", 20, true),
+    ...liveControls(0, "ModuleTree"),
   ];
   assert.equal(new Set(cases.map(c => c.row.path)).size, cases.length);
-  return observeModules(cases, harness);
+  return runModules(cases, harness, true);
 }
 
 function graph(context, test) {
@@ -230,10 +281,12 @@ async function check(test, helpers) {
   }
   const { parse, link } = graph(ctx, test);
   if (test.phase === "positive") {
+    const completed = test.asynchronous ? completionMonitor(ctx, test.path, test.failedReaction) : null;
     const mod = parse();
     link(mod);
     await mod.evaluate({ timeout: 1000 });
     assert.equal(mod.status, "evaluated", test.path);
+    if (completed) await completed();
     return;
   }
   assert.ok(["SyntaxError", "TypeError", "RangeError", "ReferenceError", "Test262Error"].includes(test.type));

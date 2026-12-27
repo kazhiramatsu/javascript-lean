@@ -1,4 +1,10 @@
 import ReplayBasis
+import Test262PromiseFlow
+import Test262PromiseBarrier
+import Test262PromiseCallable
+import Test262PromiseExecutor
+import Test262PromiseTryBoundary
+import Test262PromiseStatic
 import Test262PromiseTry
 import Test262AsyncPromiseTry
 import Test262AsyncPromiseMixed
@@ -38,4 +44,40 @@ elab "promiseTrySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := PromiseTry.lexAll body | throwError "unsupported token"
   let some p := PromiseTry.parse ts | throwError "unsupported Promise.try construction"
+  return Lean.toExpr (ts, p)
+
+elab "promiseStaticSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseStatic.lexAll body | throwError "unsupported token"
+  let some p := PromiseStatic.parse ts | throwError "unsupported static Promise operation"
+  return Lean.toExpr (ts, p)
+
+elab "promiseEditionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseTry.lexAll body | throwError "unsupported version probe"
+  let some (k,[]) := PromiseTry.Boundary.read ts | throwError "incomplete version probe"
+  return Lean.toExpr (ts,k)
+
+elab "promiseExecutorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseExecutor.lexAll body | throwError "unsupported token"
+  let some p := PromiseExecutor.parse ts | throwError "unsupported Promise capability executor"
+  return Lean.toExpr (ts, p)
+
+elab "promiseCallableSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseCallable.lexAll body | throwError "unsupported token"
+  let some p := PromiseCallable.parse ts | throwError "unsupported Promise callback inspection"
+  return Lean.toExpr (ts, p)
+
+elab "promiseBarrierSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseBarrier.lexAll body | throwError "unsupported token"
+  let some p := PromiseBarrier.parse ts | throwError "unsupported Promise element callback client"
+  return Lean.toExpr (ts, p)
+
+elab "promiseFlowSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseFlow.lexAll body | throwError "unsupported token"
+  let some p := PromiseFlow.parse ts | throwError "unsupported synchronous combinator operation"
   return Lean.toExpr (ts, p)

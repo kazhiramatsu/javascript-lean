@@ -4,6 +4,9 @@ import Test262ModuleLocal
 import Test262LiveRun
 import Test262ModuleGlobalPass
 import Test262TlaPass
+import Test262ModuleAsync
+import Test262ModuleJobs
+import Test262ModuleTree
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -22,6 +25,18 @@ elab "moduleAwaitSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ModuleAwait.lexAll body | throwError "unsupported module token"
   let some program := ModuleAwait.parse ts | throwError "unsupported top-level await statement"
+  return Lean.toExpr (ts, program)
+
+elab "moduleAsyncSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ModuleAsync.lexAll body | throwError "unsupported module token"
+  let some program := ModuleAsync.parse ts | throwError "unsupported top-level await statement"
+  return Lean.toExpr (ts, program)
+
+elab "moduleJobsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ModuleJobs.lexAll body | throwError "unsupported module token"
+  let some program := ModuleJobs.parse ts | throwError "unsupported module job schedule"
   return Lean.toExpr (ts, program)
 
 def echoGraph (files : List Modules.File) : IO Unit := do

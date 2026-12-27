@@ -18,6 +18,31 @@ The test requires the host to load the dependency and detect its syntax error du
 | --- | --- | --- | --- |
 | [`import-defer-of-syntax-error-fails.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js) | module | SyntaxError during resolution | SyntaxError during parsing |
 
+## Namespace as a super assignment receiver
+
+In [this module](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/module-code/namespace/internals/super-access-to-tdz-binding.js), `super.foo = 14` starts at a prototype without a setter. [OrdinarySetWithOwnDescriptor](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-ordinarysetwithowndescriptor) reads the receiver's own descriptor. Lean derives the expected ReferenceError because the export is still uninitialized. The pinned Node.js runtime links successfully and fails the assertion with `Expected a ReferenceError but got a TypeError`.
+
+## Re-exported bindings
+
+Lean resolves these imports to a single binding. Node.js throws a SyntaxError while linking. The namespace cases follow the [current ParseModule rules](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html#sec-parsemodule).
+
+| Upstream source | Modes | Expected and proved | Node.js diagnostic |
+| --- | --- | --- | --- |
+| [`namespace-unambiguous-if-export-star-as-from-and-import-star-as-and-export.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-export-star-as-from-and-import-star-as-and-export.js) | module | Normal completion | `The requested module './namespace-unambiguous-if-export-star-as-from-and-import-star-as-and-export.js' contains conflicting star exports for name 'foo'` |
+| [`namespace-unambiguous-if-export-star-as-from.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-export-star-as-from.js) | module | Normal completion | `The requested module './namespace-unambiguous-if-export-star-as-from.js' contains conflicting star exports for name 'foo'` |
+| [`namespace-unambiguous-if-import-star-as-and-export.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-star-as-and-export.js) | module | Normal completion | `The requested module './namespace-unambiguous-if-import-star-as-and-export.js' contains conflicting star exports for name 'foo'` |
+| [`instn-star-iee-multi-cycle-same-name.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/module-code/instn-star-iee-multi-cycle-same-name.js) | module | Normal completion | `Detected cycle while resolving name 'foo' in './instn-star-iee-multi-cycle-same-name-a_FIXTURE.js'` |
+
+## Restricted function properties
+
+The [restricted properties](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-addrestrictedfunctionproperties) share one `%ThrowTypeError%` per realm. The four accessors on this Node.js build have different identities. Both modes reach the expected failed comparison.
+
+| Upstream source | Modes | Expected and proved | Node.js |
+| --- | --- | --- | --- |
+| [`arguments/prop-desc.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prototype/arguments/prop-desc.js) | sloppy, strict | Normal completion with a shared intrinsic | Test262Error from assert.sameValue |
+| [`caller-arguments/accessor-properties.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prototype/caller-arguments/accessor-properties.js) | sloppy, strict | Normal completion with a shared intrinsic | Test262Error from assert.sameValue |
+| [`caller/prop-desc.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prototype/caller/prop-desc.js) | sloppy, strict | Normal completion with a shared intrinsic | Test262Error from assert.sameValue |
+
 ## Array concatenation
 
 At the safe-integer limit, reading the first indexed getter should throw. The pinned Node.js build completes the call and the harness assertion fails.

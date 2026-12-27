@@ -173,6 +173,7 @@ pub fn execute(cmd: &mut Command, cwd: &Path, timeout: Duration, stage: &str) ->
 
 pub struct Build {
     dir: TempDir,
+    compiled: std::collections::BTreeSet<String>,
     pub version: String,
     pub gates: Audit,
     pub cold_ms: u128,
@@ -192,9 +193,32 @@ impl Build {
         audit_source: &'static str,
         gates: &[&str],
     ) -> Result<Self> {
+        let mut build = Self {
+            dir: tempdir()?,
+            compiled: Default::default(),
+            version: String::new(),
+            gates: Audit::new(),
+            cold_ms: 0,
+            timeout,
+        };
+        build.add_modules(modules, audit_source, gates)?;
+        Ok(build)
+    }
+
+    // Share the already audited imports with an optional, embedded model.
+    // On failure the caller discards the whole build.
+    pub(crate) fn add_modules(
+        &mut self,
+        modules: &'static [(&'static str, &'static str)],
+        audit_source: &'static str,
+        gates: &[&str],
+    ) -> Result<()> {
         let start = Instant::now();
         if modules.is_empty() || audit_source.trim().is_empty() || gates.is_empty() {
             return Err(Error::new("audit", "missing modules or theorem audit"));
+        }
+        if gates.iter().any(|g| self.gates.contains_key(*g)) {
+            return Err(Error::new("audit", "repeated theorem across module groups"));
         }
         // All files live in one directory, including on case-insensitive
         // file systems. Reserve the name of the final audit script.
@@ -202,6 +226,7 @@ impl Build {
             if name.is_empty()
                 || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
                 || name.eq_ignore_ascii_case("Audit")
+                || self.compiled.contains(&name.to_ascii_lowercase())
                 || modules[..i]
                     .iter()
                     .any(|(n, _)| n.eq_ignore_ascii_case(name))
@@ -209,33 +234,29 @@ impl Build {
                 return Err(Error::new("audit", "invalid or repeated module name"));
             }
         }
-        let mut build = Self {
-            dir: tempdir()?,
-            version: String::new(),
-            gates: Audit::new(),
-            cold_ms: 0,
-            timeout,
-        };
-        let root = build.dir.path();
-        fs::write(root.join("lean-toolchain"), TOOLCHAIN)?;
-        build.version = build
-            .lean(root, "version", &["--version"])?
-            .trim()
-            .to_owned();
-        let version = TOOLCHAIN
-            .trim()
-            .strip_prefix("leanprover/lean4:v")
-            .ok_or_else(|| Error::new("version", "invalid toolchain pin"))?;
-        if !build
-            .version
-            .starts_with(&format!("Lean (version {version},"))
-        {
-            return Err(Error::new("version", &build.version));
+        let root = self.dir.path();
+        if self.version.is_empty() {
+            fs::write(root.join("lean-toolchain"), TOOLCHAIN)?;
+            self.version = self
+                .lean(root, "version", &["--version"])?
+                .trim()
+                .to_owned();
+            let version = TOOLCHAIN
+                .trim()
+                .strip_prefix("leanprover/lean4:v")
+                .ok_or_else(|| Error::new("version", "invalid toolchain pin"))?;
+            if !self
+                .version
+                .starts_with(&format!("Lean (version {version},"))
+            {
+                return Err(Error::new("version", &self.version));
+            }
         }
         for &(name, text) in modules {
+            self.compiled.insert(name.to_ascii_lowercase());
             let file = format!("{name}.lean");
             fs::write(root.join(&file), text)?;
-            let out = build.lean(root, name, &["-o", &format!("{name}.olean"), &file])?;
+            let out = self.lean(root, name, &["-o", &format!("{name}.olean"), &file])?;
             if !out.is_empty() {
                 return Err(Error::new(
                     "audit",
@@ -244,9 +265,10 @@ impl Build {
             }
         }
         fs::write(root.join("Audit.lean"), audit_source)?;
-        build.gates = audit(&build.lean(root, "Audit", &["Audit.lean"])?, gates)?;
-        build.cold_ms = start.elapsed().as_millis();
-        Ok(build)
+        let additions = audit(&self.lean(root, "Audit", &["Audit.lean"])?, gates)?;
+        self.gates.extend(additions);
+        self.cold_ms += start.elapsed().as_millis();
+        Ok(())
     }
 
     pub fn lean(&self, cwd: &Path, stage: &str, args: &[&str]) -> Result<String> {

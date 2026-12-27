@@ -1,4 +1,14 @@
 import ReplayBasis
+import Test262IntrinsicIntegrity
+import Test262IntrinsicOwn
+import Test262OwnCheck
+import Test262WithScopeTail
+import Test262WithScope
+import Test262ProxyWith
+import Test262ProxyPrototype
+import Test262ProxyCall
+import Test262ProxyCreate
+import Test262ProxyEffects
 import Test262ProxyOrigin
 
 set_option Elab.async false
@@ -12,4 +22,64 @@ elab "proxyOriginSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ProxyOrigin.lexAll body | throwError "unsupported proxyOrigin token"
   let some p := ProxyOrigin.parse ts | throwError "unsupported proxyOrigin script"
+  return Lean.toExpr (ts,p)
+
+elab "proxyEffectsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ProxyEffects.lexAll body | throwError "unsupported proxyEffects token"
+  let some p := ProxyEffects.parse ts | throwError "unsupported proxyEffects script"
+  return Lean.toExpr (ts,p)
+
+elab "proxyCreateSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ProxyCreate.lexAll body | throwError "unsupported proxyCreate token"
+  let some p := ProxyCreate.parse ts | throwError "unsupported proxyCreate script"
+  return Lean.toExpr (ts,p)
+
+elab "proxyCallSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ProxyCall.lexAll body | throwError "unsupported proxyCall token"
+  let some p := ProxyCall.parse ts | throwError "unsupported proxyCall script"
+  return Lean.toExpr (ts,p)
+
+elab "proxyPrototypeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ProxyPrototype.lexAll body | throwError "unsupported proxyPrototype token"
+  let some p := ProxyPrototype.parse ts | throwError "unsupported proxyPrototype script"
+  return Lean.toExpr (ts,p)
+
+elab "proxyWithSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ProxyWith.lexAll body | throwError "unsupported proxyWith token"
+  let some p := ProxyWith.parse ts | throwError "unsupported proxyWith script"
+  return Lean.toExpr (ts,p)
+
+elab "withScopeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WithScope.lexAll body | throwError "unsupported withScope token"
+  let some p := WithScope.parse ts | throwError "unsupported withScope script"
+  return Lean.toExpr (ts,p)
+
+elab "withScopeTailSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WithScope.lexAll body | throwError "unsupported withScopeTail token"
+  let some p := WithScope.parse ts | throwError "unsupported withScopeTail script"
+  return Lean.toExpr (ts,p)
+
+elab "ownCheckSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := OwnCheck.lexAll body | throwError "unsupported ownCheck token"
+  let some p := OwnCheck.parse ts | throwError "unsupported ownCheck script"
+  return Lean.toExpr (ts,p)
+
+elab "intrinsicOwnSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntrinsicOwn.lexAll body | throwError "unsupported intrinsicOwn token"
+  let some p := IntrinsicOwn.parse ts | throwError "unsupported intrinsicOwn script"
+  return Lean.toExpr (ts,p)
+
+elab "intrinsicIntegritySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntrinsicIntegrity.lexAll body | throwError "unsupported intrinsicIntegrity token"
+  let some p := IntrinsicIntegrity.parse ts | throwError "unsupported intrinsicIntegrity script"
   return Lean.toExpr (ts,p)

@@ -189,6 +189,76 @@
       "files": [
         "test/language/module-code/namespace/internals/super-access-to-tdz-binding.js"
       ]
+    },
+    {
+      "profile": "proxyWithLog",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Actual [has:Object, get:Symbol(Symbol.unscopables), get:Object] and expected [has:Object, get:Symbol(Symbol.unscopables), has:Object, get:Object] should have the same contents. ",
+      "files": [
+        "test/language/statements/with/get-binding-value-call-with-proxy-env.js"
+      ]
+    },
+    {
+      "profile": "proxyWithLog",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Actual [has:Object, get:Symbol(Symbol.unscopables), get:Object] and expected [has:Object, get:Symbol(Symbol.unscopables), has:Object, get:Object] should have the same contents. ",
+      "files": [
+        "test/language/statements/with/get-binding-value-idref-with-proxy-env.js"
+      ]
+    },
+    {
+      "profile": "proxyWith",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected a ReferenceError to be thrown but no exception was thrown at all",
+      "files": [
+        "test/language/statements/with/get-mutable-binding-binding-deleted-in-get-unscopables-strict-mode.js"
+      ]
+    },
+    {
+      "profile": "proxyWith",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected a ReferenceError to be thrown but no exception was thrown at all",
+      "files": [
+        "test/language/statements/with/set-mutable-binding-binding-deleted-in-get-unscopables-strict-mode.js"
+      ]
+    },
+    {
+      "profile": "proxyWithLog",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Actual [has:p, get:Symbol(Symbol.unscopables), get:p, has:p, get:Symbol(Symbol.unscopables), set:p, getOwnPropertyDescriptor:p, defineProperty:p] and expected [has:p, get:Symbol(Symbol.unscopables), has:p, get:p, has:p, set:p, getOwnPropertyDescriptor:p, defineProperty:p] should have the same contents. ",
+      "files": [
+        "test/language/statements/with/set-mutable-binding-idref-compound-assign-with-proxy-env.js"
+      ]
+    },
+    {
+      "profile": "proxyWithLog",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Actual [has:p, get:Symbol(Symbol.unscopables), set:p, getOwnPropertyDescriptor:p, defineProperty:p] and expected [has:p, get:Symbol(Symbol.unscopables), has:p, set:p, getOwnPropertyDescriptor:p, defineProperty:p] should have the same contents. ",
+      "files": [
+        "test/language/statements/with/set-mutable-binding-idref-with-proxy-env.js"
+      ]
+    },
+    {
+      "profile": "proxyWith",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected SameValue(«2», «1») to be true",
+      "files": [
+        "test/language/statements/with/unscopables-inc-dec.js"
+      ]
     }
   ],
   "noDiagnostic": [

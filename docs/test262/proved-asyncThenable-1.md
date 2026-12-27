@@ -1,0 +1,32 @@
+# asyncThenable · 1–26 of 26
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/Promise/all/reject-deferred.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/reject-deferred.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/all/reject-ignored-deferred.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/reject-ignored-deferred.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/all/reject-ignored-immed.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/reject-ignored-immed.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/all/reject-immed.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/reject-immed.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/all/resolve-ignores-late-rejection-deferred.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/resolve-ignores-late-rejection-deferred.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/all/resolve-ignores-late-rejection.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/resolve-ignores-late-rejection.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/allSettled/reject-deferred.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/reject-deferred.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/allSettled/reject-ignored-deferred.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/reject-ignored-deferred.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/allSettled/reject-ignored-immed.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/reject-ignored-immed.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/allSettled/resolve-ignores-late-rejection-deferred.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/resolve-ignores-late-rejection-deferred.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/allSettled/resolve-ignores-late-rejection.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/resolve-ignores-late-rejection.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/any/reject-deferred.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/any/reject-deferred.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/any/reject-ignored-deferred.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/any/reject-ignored-deferred.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/any/reject-ignored-immed.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/any/reject-ignored-immed.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/any/reject-immed.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/any/reject-immed.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/any/resolve-ignores-late-rejection-deferred.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/any/resolve-ignores-late-rejection-deferred.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/any/resolve-ignores-late-rejection.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/any/resolve-ignores-late-rejection.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/reject-deferred.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/reject-deferred.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/reject-ignored-deferred.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/reject-ignored-deferred.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/reject-ignored-immed.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/reject-ignored-immed.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/reject-immed.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/reject-immed.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/resolve-ignores-late-rejection.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/resolve-ignores-late-rejection.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/resolve-non-obj.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/resolve-non-obj.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/resolve-non-thenable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/resolve-non-thenable.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/resolve-poisoned-then.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/resolve-poisoned-then.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/resolve-thenable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/resolve-thenable.js) | Normal completion | sloppy, strict |

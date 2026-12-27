@@ -3,7 +3,26 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { conversionReceipt, proveConversions } from "./harness-proofs.mjs";
 import { basisFor, prepareBases } from "./bases.mjs";
+
+test("conversion table replay checks the digest before compilation and compares the exact echo", () => {
+  const body = "a\nb\n";
+  const audit = "'JsProof.Test262.ByteConversionValues.verified' depends on axioms: [propext]";
+  const output = audit + "\nsource " + JSON.stringify(body) + "\n";
+  const receipt = conversionReceipt(output, body);
+  assert.equal(receipt.bytes, 4);
+  assert.throws(() => conversionReceipt(output, body.trimEnd()), /different helper/);
+  for (const change of [
+    output.replace("verified", "other"), output.replace("propext", "sorryAx"),
+    output.replace("source ", ""), output + "extra\n",
+  ]) assert.throws(() => conversionReceipt(change, body));
+  let ran = false;
+  for (const harness of [new Map(), new Map([["byteConversionValues.js", body]])]) {
+    assert.throws(() => proveConversions({ harness, lean() { ran = true; } }), /conversion table/);
+  }
+  assert.equal(ran, false);
+});
 
 test("only known template names select a proof prelude", () => {
   for (const forged of [null, "../ReplaySearch", "toString", "ArrayScript\nimport Lean", "__proto__"]) {

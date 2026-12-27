@@ -77,6 +77,183 @@ const MODEL: &[(&str, &str)] = model![
     Test262Reflexivity,
 ];
 
+const NAMESPACE_MODEL: &[(&str, &str)] = model![
+    Test262ModuleEffects,
+    Test262ModuleNamespaceInternal,
+    Test262ModuleNamespaceLaws,
+    Test262ModuleNamespaceKeys,
+    Test262ModuleNamespaceSyntax,
+    Test262ModuleNamespaceWorld,
+    Test262ModuleNamespaceIntegrity,
+    Test262ModuleNamespaceLoop,
+    Test262ModuleNamespaceSuper,
+    Test262ModuleNamespaceEval,
+    Test262ModuleNamespaceScan,
+    Test262ModuleNamespaceTerms,
+    Test262ModuleNamespaceExpression,
+    Test262ModuleNamespaceClass,
+    Test262ModuleNamespaceArrays,
+    Test262ModuleNamespaceForOf,
+    Test262ModuleNamespaceRead,
+    Test262ModuleNamespacePass,
+    Test262ModuleNamespaceReport,
+];
+const NAMESPACE_AUDIT: &str = concat!(
+    "import Test262ModuleNamespaceLaws\n",
+    include_str!("../tests/Test262ModuleNamespaceReportAudit.lean"),
+    "\n#print axioms JsProof.Test262.ModuleNamespace.Parse.full_source\n",
+    "#print axioms JsProof.Test262.ModuleNamespace.sound\n",
+    "#print axioms JsProof.Test262.ModuleEffects.Evaluated.unique\n",
+    "#print axioms JsProof.Test262.ModuleNamespace.descriptor_and_assignment\n",
+    "#print axioms JsProof.Test262.ModuleNamespace.no_prototype\n",
+    "#print axioms JsProof.Test262.ModuleNamespace.own_keys\n",
+    "#print axioms JsProof.Test262.ModuleNamespace.repeat_failure\n",
+    "#print axioms JsProof.Test262.ModuleNamespace.via_accessor\n",
+);
+
+const META_MODEL: &[(&str, &str)] = model![
+    TestNegativeImportGrammar,
+    TestNegativeNames,
+    TestNegativeImportLex,
+    TestNegativeImportRead,
+    TestNegativeParameters,
+    TestNegativeBindingRead,
+    TestNegativeClassGrammar,
+    TestNegativeClassRead,
+    TestNegativeScopeGrammar,
+    TestNegativeClasses,
+    TestNegativeScopeRead,
+    TestNegativeScopes,
+    TestNegativeModuleGrammar,
+    TestNegativeModuleLex,
+    TestNegativeControlLex,
+    TestNegativeControlGrammar,
+    TestNegativeControlFlow,
+    TestNegativeControlShape,
+    TestNegativeControlScope,
+    TestNegativeControlBasics,
+    TestNegativeControl,
+    ObjectDescriptor,
+    ObjectKeys,
+    ObjectProxyChecks,
+    ObjectDefineOwn,
+    ObjectIntegrityLevel,
+    ObjectIntegrityCheck,
+    ObjectAccess,
+    ObjectRules,
+    ObjectBounds,
+    ObjectPrototypeWalk,
+    ObjectPrototype,
+    Test262ModuleMetaHeap,
+    Test262ModuleMetaSyntax,
+    Test262ModuleMetaTerms,
+    Test262ModuleMetaScript,
+    Test262ModuleMetaTests,
+    Test262ModuleMetaRead,
+    Test262ModuleMetaObjects,
+    Test262ModuleMetaWorld,
+    Test262ModuleMetaEval,
+    Test262ModuleCheck,
+    Test262ModuleMetaPass,
+    Test262ModuleMetaReport,
+];
+const META_AUDIT: &str = concat!(
+    include_str!("../tests/Test262ModuleMetaReportAudit.lean"),
+    "\n#print axioms JsProof.Test262.ModuleMeta.Parse.full_source\n",
+    "#print axioms JsProof.Test262.ModuleMeta.sound\n",
+    "#print axioms JsProof.Test262.ModuleMeta.initial\n",
+    "#print axioms JsProof.Test262.ModuleMeta.repeated\n",
+    "#print axioms JsProof.Test262.ModuleMeta.frame\n",
+    "#print axioms JsProof.Test262.ModuleMeta.allocated_distinct\n",
+    "#print axioms JsProof.Test262.ModuleMeta.imported_context\n",
+    "#print axioms JsProof.Test262.ModuleMeta.imported_value\n",
+    "#print axioms JsProof.Test262.ModuleMeta.edit_retains_identity\n",
+    "#print axioms JsProof.Test262.ModuleMeta.frozen\n",
+    "#print axioms JsProof.Test262.ModuleMeta.eval_error\n",
+);
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+enum Profile {
+    #[serde(rename = "synchronous-modules-v1")]
+    Live,
+    #[serde(rename = "namespace-modules-v1")]
+    Namespace,
+    #[serde(rename = "import-meta-modules-v1")]
+    Meta,
+}
+
+struct Extension {
+    parent: Profile,
+    namespace: &'static str,
+    profile: &'static str,
+    modules: &'static [(&'static str, &'static str)],
+    audit: &'static str,
+}
+
+impl Profile {
+    fn extension(self) -> Option<Extension> {
+        match self {
+            Self::Live => None,
+            Self::Namespace => Some(Extension {
+                parent: Self::Live,
+                namespace: "ModuleNamespace",
+                profile: "namespace-modules-v1",
+                modules: NAMESPACE_MODEL,
+                audit: NAMESPACE_AUDIT,
+            }),
+            Self::Meta => Some(Extension {
+                parent: Self::Namespace,
+                namespace: "ModuleMeta",
+                profile: "import-meta-modules-v1",
+                modules: META_MODEL,
+                audit: META_AUDIT,
+            }),
+        }
+    }
+
+    // Only transform fixed templates. Names and sources are separate files.
+    fn template(self, text: &str) -> String {
+        let Some(ext) = self.extension() else {
+            return text.to_owned();
+        };
+        text.replace(
+            "Test262LiveReport",
+            &format!("Test262{}Report", ext.namespace),
+        )
+        .replace("ModuleLive", ext.namespace)
+    }
+
+    fn model_id(self) -> String {
+        let Some(ext) = self.extension() else {
+            return model_id();
+        };
+        let mut parts = vec![
+            format!("parent={}", ext.parent.model_id()),
+            ext.profile.into(),
+        ];
+        for (name, source) in ext.modules {
+            parts.push(format!("{name}={}", sha256(source)));
+        }
+        parts.push(format!("audit={}", sha256(ext.audit)));
+        parts.push(format!("prelude={}", sha256(&self.template(PRELUDE))));
+        parts.push(format!("prove={}", sha256(&self.template(PROVE))));
+        sha256(&parts.join("\n"))
+    }
+
+    fn enable(self, build: &mut Build) -> Result<()> {
+        if let Some(ext) = self.extension() {
+            let claim = format!("JsProof.Test262.{}.claim", ext.namespace);
+            let executed = format!("JsProof.Test262.{}.Claim.executed", ext.namespace);
+            if !build.gates.contains_key(&claim) {
+                ext.parent.enable(build)?;
+                let gates = module_gates(ext.audit, &claim, &executed)?;
+                build.add_modules(ext.modules, ext.audit, &gates)?;
+            }
+        }
+        Ok(())
+    }
+}
+
 const PRELUDE: &str = r#"import Test262LiveReport
 import Test262Reflexivity
 import Lean.Data.Json
@@ -258,18 +435,18 @@ impl Evidence {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Bundle {
     schema: String,
-    profile: String,
+    profile: Profile,
     model_sha256: String,
     files: Vec<File>,
     evidence: Evidence,
 }
 
 impl Bundle {
-    fn new(files: Vec<File>, evidence: Evidence) -> Self {
+    fn new(profile: Profile, files: Vec<File>, evidence: Evidence) -> Self {
         Self {
             schema: SCHEMA.into(),
-            profile: PROFILE.into(),
-            model_sha256: model_id(),
+            profile,
+            model_sha256: profile.model_id(),
             files,
             evidence,
         }
@@ -293,8 +470,7 @@ impl Bundle {
         let text = inputs::read_limited(&dir.join("graph.json"), inputs::MAX_CERT)?;
         let bundle: Self = serde_json::from_str(&text)?;
         if bundle.schema != SCHEMA
-            || bundle.profile != PROFILE
-            || bundle.model_sha256 != model_id()
+            || bundle.model_sha256 != bundle.profile.model_id()
             || text != bundle.encoded()?
         {
             return Err(Error::new(
@@ -316,16 +492,23 @@ impl Bundle {
     }
 }
 
-fn build(timeout: Duration) -> Result<Build> {
-    let gates = AUDIT
+fn module_gates(source: &'static str, claim: &str, executed: &str) -> Result<Vec<&'static str>> {
+    let gates = source
         .lines()
         .filter_map(|line| line.strip_prefix("#print axioms "))
         .collect::<Vec<_>>();
-    if !gates.contains(&"JsProof.Test262.ModuleLive.claim")
-        || !gates.contains(&"JsProof.Test262.ModuleLive.Claim.executed")
-    {
+    if !gates.contains(&claim) || !gates.contains(&executed) {
         return Err(Error::new("audit", "missing module soundness gates"));
     }
+    Ok(gates)
+}
+
+fn build(timeout: Duration) -> Result<Build> {
+    let gates = module_gates(
+        AUDIT,
+        "JsProof.Test262.ModuleLive.claim",
+        "JsProof.Test262.ModuleLive.Claim.executed",
+    )?;
     Build::for_modules(timeout, MODEL, AUDIT, &gates)
 }
 
@@ -342,24 +525,42 @@ fn prepare(dir: &Path, files: &[File]) -> Result<String> {
     Ok(PRELUDE.replace("FILES", &entries.join(",\n")))
 }
 
-fn propose(build: &Build, files: Vec<File>) -> Result<Bundle> {
+// This cheap prefilter avoids loading an extra model on rejected graphs.
+// Candidate comments and strings may still trigger inspection. Both
+// entry points of the supported grammar require a literal word token.
+fn may_use_metadata(source: &str) -> bool {
+    source
+        .split(|c: char| !c.is_ascii_alphanumeric() && c != '$' && c != '_')
+        .any(|word| matches!(word, "meta" | "eval"))
+}
+
+fn propose(build: &mut Build, files: Vec<File>) -> Result<Bundle> {
     let dir = tempfile::tempdir()?;
-    let prelude = prepare(dir.path(), &files)?;
-    fs::write(dir.path().join("Inspect.lean"), prelude + INSPECT)?;
-    let json = build.lean(dir.path(), "module inspection", &["./Inspect.lean"])?;
-    let proposal: Option<(Vec<String>, usize)> = serde_json::from_str(&json)?;
-    let Some((evaluation_order, assertions)) = proposal else {
-        return Err(Error::new(
-            "not-proved",
-            "no successful closed execution in the synchronous module fragment",
-        ));
-    };
-    Ok(Bundle::new(
-        files,
-        Evidence {
-            evaluation_order,
-            assertions,
-        },
+    let script = prepare(dir.path(), &files)? + INSPECT;
+    for profile in [Profile::Live, Profile::Namespace, Profile::Meta] {
+        // With neither token the metadata fragment has no relevant
+        // operation. Only Lean can accept a candidate execution.
+        if profile == Profile::Meta && !files.iter().any(|f| may_use_metadata(&f.source)) {
+            continue;
+        }
+        profile.enable(build)?;
+        fs::write(dir.path().join("Inspect.lean"), profile.template(&script))?;
+        let json = build.lean(dir.path(), "module inspection", &["./Inspect.lean"])?;
+        let proposal: Option<(Vec<String>, usize)> = serde_json::from_str(&json)?;
+        if let Some((evaluation_order, assertions)) = proposal {
+            return Ok(Bundle::new(
+                profile,
+                files,
+                Evidence {
+                    evaluation_order,
+                    assertions,
+                },
+            ));
+        }
+    }
+    Err(Error::new(
+        "not-proved",
+        "no successful closed execution in the synchronous module fragments",
     ))
 }
 
@@ -370,7 +571,10 @@ fn prove(build: &Build, bundle: &Bundle) -> Result<lean::Audit> {
     let body = PROVE
         .replace("ORDER", &positions)
         .replace("COUNT", &bundle.evidence.assertions.to_string());
-    fs::write(dir.path().join("Check.lean"), prelude + &body)?;
+    fs::write(
+        dir.path().join("Check.lean"),
+        bundle.profile.template(&(prelude + &body)),
+    )?;
     let result = build.lean(dir.path(), "module proof", &["./Check.lean"])?;
     let (audit, echo) = result
         .split_once("\nsource ")
@@ -409,7 +613,7 @@ fn verified(build: &Build, bundle: &Bundle, command: &str, to: Option<&Path>) ->
         })
         .collect::<Vec<_>>();
     let data = json!({
-        "schema":"js-lean.module-report/1","profile":PROFILE,"ok":true,
+        "schema":"js-lean.module-report/1","profile":bundle.profile,"ok":true,
         "mode":"strict-module","status":"proved","command":command,
         "scope":"closed synchronous evaluation with Test262 assertions",
         "entry":bundle.files[0].name,"inputs":inputs,
@@ -434,8 +638,8 @@ pub fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
         "verify" => {
             let path = argument(&mut args, "--bundle")?;
             let files = load(&args)?;
-            let build = build(timeout)?;
-            let bundle = propose(&build, files)?;
+            let mut build = build(timeout)?;
+            let bundle = propose(&mut build, files)?;
             verified(&build, &bundle, command, path.as_deref().map(Path::new))
         }
         "replay" => {
@@ -450,7 +654,9 @@ pub fn dispatch(command: &str, mut args: Vec<String>) -> Result<Report> {
                 return Err(Error::new("usage", HELP));
             }
             let bundle = Bundle::read(Path::new(dir), overrides)?;
-            verified(&build(timeout)?, &bundle, command, None)
+            let mut build = build(timeout)?;
+            bundle.profile.enable(&mut build)?;
+            verified(&build, &bundle, command, None)
         }
         _ => Err(Error::new("usage", HELP)),
     }

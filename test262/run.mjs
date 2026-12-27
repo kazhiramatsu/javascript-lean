@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { inventory, project } from "./inventory.mjs";
+import { isDiagnostic } from "./diagnostics.mjs";
 import { prepare, prove, verify, suggest } from "./check.mjs";
 import { receive } from "./parts.mjs";
 import { coverage, history } from "./coverage.mjs";
@@ -21,7 +22,7 @@ if (discover) {
   const candidates = suggest(corpus);
   const pending = new Set(differences.groups.flatMap(g => g.files));
   for (const profile of Object.keys(candidates)) {
-    candidates[profile] = candidates[profile].filter(path => !pending.has(path));
+    candidates[profile] = candidates[profile].filter(path => !pending.has(path) && !isDiagnostic(path));
   }
   console.log(JSON.stringify({ candidates, divergences: differences.groups, kernelOnly: differences.noDiagnostic }, null, 2));
 } else {
@@ -51,10 +52,12 @@ if (discover) {
     const parts = collect ? receive(resolve(item), count) : [prove(work, 0, draw)];
     if (last) draw({ ...last, stage: "Comparing with Node.js", ms: Math.round(performance.now() - start) });
     const result = verify(work, parts);
-    const metrics = coverage(corpus, result.proofs, result.differences.proofs, result.kernelOnly.proofs);
+    const metrics = coverage(corpus, result.proofs, result.differences.proofs, result.kernelOnly.proofs,
+      result.diagnostics.proofs);
     const summary = metrics.summary;
     assert.equal(result.observations, summary.totals.provedVariants, "differential count mismatch");
     assert.equal(result.differences.observations, summary.divergences.variants);
+    assert.equal(result.diagnostics.observations, summary.findings.variants);
     const series = history(json("history"), summary, label);
     const controllerMs = Math.round(performance.now() - start);
     const report = {

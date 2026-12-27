@@ -68,6 +68,12 @@
       "proved": 20249,
       "provedVariants": 39636,
       "digest": "7349f4f5650645cc26d399298c74bbc4483654e1788a180170331aeccd6d3d04"
+    },
+    {
+      "label": "Live modules and async control flow",
+      "proved": 24728,
+      "provedVariants": 48042,
+      "digest": "1fd9b79e6d637b31dcce244ba629590b704422b4ac993f25b55427016210a44d"
     }
   ]
 }

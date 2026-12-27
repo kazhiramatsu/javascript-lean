@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { auditManifest, auditShare, mergeAudits } from "./audits.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { validateHarnessProofs } from "./harness-proofs.mjs";
 import { isRealmName } from "./realm.mjs";
 import { numberShare } from "./number-strings.mjs";
 import { pin, project, sha256 } from "./inventory.mjs";
@@ -36,16 +37,20 @@ function solo({ profile, row, source }) {
   return row.phase === "positive" && typeof source === "string" && Buffer.byteLength(source) >= limit;
 }
 
-export function plan(cases, separate, workers, kernelOnly = []) {
+export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []) {
   assert.ok(Number.isSafeInteger(workers) && workers > 0 && workers <= 128, "invalid worker count");
   const batches = [];
   let offset = 0;
-  for (const [rows, lane] of [[cases, "review"], [separate, "differences"], [kernelOnly, "kernelOnly"]]) {
+  for (const [rows, lane] of [[cases, "review"], [separate, "differences"], [kernelOnly, "kernelOnly"],
+      [diagnostics, "diagnostics"]]) {
     for (let i = 0; i < rows.length;) {
       const profile = rows[i].profile;
+      // Object environments keep both the scope chain and the
+      // mutable heap alive at each statement during reduction.
+      const limit = profile === "withScopeTail" ? 1 : profile === "withScope" ? 4 : 8;
       let end = i + 1;
       if (!solo(rows[i])) {
-        while (end < rows.length && rows[end].profile === profile && end - i < 8 && !solo(rows[end])) end++;
+        while (end < rows.length && rows[end].profile === profile && end - i < limit && !solo(rows[end])) end++;
       }
       batches.push({ profile, lane, offset, worker: batches.length % workers, cases: rows.slice(i, end) });
       offset += end - i;
@@ -61,8 +66,8 @@ export function assignment(plan, worker) {
   return plan.batches.filter(b => b.worker === worker);
 }
 
-export function theoremNames(row, index) {
-  const names = row.phase === "positive" ? ["proved"] : row.modes;
+export function theoremNames(row, index, lane) {
+  const names = lane === "diagnostics" ? ["diagnostic"] : row.phase === "positive" ? ["proved"] : row.modes;
   return names.map(name => "Case" + index + "." + name);
 }
 
@@ -116,6 +121,7 @@ export function validate(plan, expected, part, worker) {
   assert.equal(part.batches.length, assigned.length);
   duration(part.totalMs);
   for (const x of Object.values(part.timingsMs)) duration(x);
+  validateHarnessProofs(assigned, part.harnessProofs, part.timingsMs);
   if (part.usage !== undefined) checkUsage(part.usage, part.timingsMs);
   for (const [i, task] of assigned.entries()) {
     const batch = part.batches[i];
@@ -130,7 +136,7 @@ export function validate(plan, expected, part, worker) {
       assert.equal(p.profile, profile, row.path);
       assert.deepEqual(p.modes, row.modes, row.path);
       assert.deepEqual(p.dependencies, dependencyReceipts(dependencies), row.path);
-      auditKeys(p.audit, theoremNames(row, task.offset + j));
+      auditKeys(p.audit, theoremNames(row, task.offset + j, task.lane));
     }
   }
 }
@@ -141,8 +147,13 @@ export function collect(plan, expected, parts) {
   assert.equal(parts.length, plan.workers);
   const first = parts[0], byOffset = new Map(), timingsMs = {}, workerMs = [];
   const usage = first.usage && { system: first.usage.system, arch: first.usage.arch, commands: {} };
+  let harnessProofs;
   for (const [index, part] of parts.entries()) {
     validate(plan, expected, part, index);
+    if (part.harnessProofs) {
+      harnessProofs ??= part.harnessProofs;
+      assert.deepEqual(part.harnessProofs, harnessProofs, "inconsistent helper proofs");
+    }
     assert.deepEqual(part.realmNames, first.realmNames, "inconsistent realm names");
     assert.deepEqual(part.objectChecks, first.objectChecks, "inconsistent object comparisons");
     assert.equal(part.usage?.system, usage?.system, "inconsistent process metering");
@@ -159,12 +170,14 @@ export function collect(plan, expected, parts) {
   }
   const proofs = [], differences = { proofs: [], replayMs: 0, observations: 0 }, profiles = {};
   const kernelOnly = { proofs: [], replayMs: 0 };
+  const diagnostics = { proofs: [], replayMs: 0, observations: 0 };
   let replayMs = 0;
   for (const task of plan.batches) {
     const batch = byOffset.get(task.offset);
     assert.ok(batch, "missing proof batch " + task.offset);
     if (task.lane !== "review") {
-      const held = task.lane === "kernelOnly" ? kernelOnly : differences;
+      const held = { differences, kernelOnly, diagnostics }[task.lane];
+      assert.ok(held, "unknown proof category");
       held.proofs.push(...batch.proofs);
       held.replayMs += batch.replayMs;
       continue;
@@ -181,7 +194,8 @@ export function collect(plan, expected, parts) {
     lean: first.lean, node: first.node, modules: first.modules, audit: mergeAudits(expected, parts),
     numberChecks: parts.reduce((n,p) => n + p.numberChecks, 0),
     timingsMs, objectChecks: first.objectChecks, realmNames: first.realmNames, implementation: expected.implementation,
-    proofs, differences, kernelOnly, profiles, replayMs, ...(usage ? { usage } : {}),
+    proofs, differences, kernelOnly, diagnostics, profiles, replayMs,
+    ...(harnessProofs ? { harnessProofs } : {}), ...(usage ? { usage } : {}),
   };
 }
 

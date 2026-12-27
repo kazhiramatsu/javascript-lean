@@ -33,7 +33,11 @@ jq -e '
   and ([.proofs[].path] | unique | length) == (.proofs | length)
   and (.audit | length) >= 17438
   and .workers >= 1 and (.workerMs | length) == .workers
-  and .summary.divergences.files == 86 and .summary.divergences.variants == 153
+  and .summary.divergences.files == 93 and .summary.divergences.variants == 160
+  and ([.differences.proofs[] | select(.profile == "proxyWith")] | length) == 3
+  and ([.differences.proofs[] | select(.profile == "proxyWithLog")] | length) == 4
+  and all(.proofs[], .differences.proofs[];
+    if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
   and .summary.unobserved.files == 4 and .summary.unobserved.variants == 8
@@ -67,11 +71,62 @@ jq -e '
   and .profiles.dataViewRange.files >= 140 and .profiles.dataViewRange.variants >= 280
   and .profiles.dataViewDetach.files >= 74 and .profiles.dataViewDetach.variants >= 148
   and .profiles.dataViewResize.files >= 22 and .profiles.dataViewResize.variants >= 44
+  and .profiles.typedArrayDelete.files >= 1 and .profiles.typedArrayDelete.variants >= 2
+  and .profiles.typedArrayDeleteDetach.files >= 5 and .profiles.typedArrayDeleteDetach.variants >= 10
+  and .profiles.typedArrayDeleteStrict.files >= 12 and .profiles.typedArrayDeleteStrict.variants == .profiles.typedArrayDeleteStrict.files
+  and .profiles.typedArrayDeleteSloppy.files >= 12 and .profiles.typedArrayDeleteSloppy.variants == .profiles.typedArrayDeleteSloppy.files
+  and .profiles.typedArrayOrdinary.files >= 32 and .profiles.typedArrayOrdinary.variants >= 64
+  and .profiles.typedArrayOrdinaryDetach.files >= 19 and .profiles.typedArrayOrdinaryDetach.variants >= 38
+  and .profiles.typedArrayIndex.files >= 28 and .profiles.typedArrayIndex.variants >= 56
+  and .profiles.typedArrayIndexDetach.files >= 8 and .profiles.typedArrayIndexDetach.variants >= 16
   and .profiles.typedArrayDetach.files >= 62 and .profiles.typedArrayDetach.variants >= 124
   and .profiles.typedArrayResize.files >= 50 and .profiles.typedArrayResize.variants >= 100
   and .profiles.protoRealm.files >= 38 and .profiles.protoRealm.variants >= 76
   and .profiles.proxyOrigin.files >= 65 and .profiles.proxyOrigin.variants >= 130
   and .profiles.proxyOriginRealm.files >= 32 and .profiles.proxyOriginRealm.variants >= 64
+  and .profiles.dataViewConstruct.files >= 11 and .profiles.dataViewConstruct.variants >= 22
+  and .profiles.dataViewConstructDetach.files >= 1 and .profiles.dataViewConstructDetach.variants >= 2
+  and .profiles.proxyEffects.files >= 55 and .profiles.proxyEffects.variants >= 108
+  and .profiles.dataViewDirect.files >= 42 and .profiles.dataViewDirect.variants >= 84
+  and .profiles.dataViewAccess.files >= 10 and .profiles.dataViewAccess.variants >= 20
+  and .profiles.dataViewAccessProperties.files >= 11 and .profiles.dataViewAccessProperties.variants >= 22
+  and .profiles.dataViewShared.files >= 9 and .profiles.dataViewShared.variants >= 18
+  and .profiles.dataViewPrimitive.files >= 2 and .profiles.dataViewPrimitive.variants >= 4
+  and (.harnessProofs["byteConversionValues.js"] |
+    .sha256 == "33d19f8bec615dcaf7a99298035df4f7155fe371ff33e54fef2fdb78b658c3da" and
+    .bytes == 20501 and .audit["JsProof.Test262.ByteConversionValues.verified"] == ["propext"])
+  and .profiles.dataViewConversion.files >= 10 and .profiles.dataViewConversion.variants >= 20
+  and .profiles.typedArrayConversion.files >= 8 and .profiles.typedArrayConversion.variants >= 16
+  and .profiles.promiseStatic.files >= 37 and .profiles.promiseStatic.variants >= 74
+  and .profiles.promiseExecutor.files >= 18 and .profiles.promiseExecutor.variants >= 36
+  and .profiles.promiseBarrier.files >= 19 and .profiles.promiseBarrier.variants >= 38
+  and .profiles.promiseBarrierHelper.files >= 9 and .profiles.promiseBarrierHelper.variants >= 18
+  and .profiles.promiseSurface.files >= 12 and .profiles.promiseSurface.variants >= 24
+  and .profiles.promiseSurfaceHelper.files >= 8 and .profiles.promiseSurfaceHelper.variants >= 16
+  and .profiles.promiseSurfaceConstructor.files >= 1 and .profiles.promiseSurfaceConstructor.variants >= 2
+  and .profiles.promiseLift.files >= 24 and .profiles.promiseLift.variants >= 48
+  and .profiles.promiseLiftConstructor.files >= 1 and .profiles.promiseLiftConstructor.variants >= 2
+  and .profiles.promiseFlow.files >= 27 and .profiles.promiseFlow.variants >= 54
+  and .profiles.promiseCallable.files >= 27 and .profiles.promiseCallable.variants >= 54
+  and .profiles.promiseCallableConstructor.files >= 1 and .profiles.promiseCallableConstructor.variants >= 2
+  and .profiles.promiseCallableProperty.files >= 14 and .profiles.promiseCallableProperty.variants >= 28
+  and .profiles.proxyCreate.files >= 33 and .profiles.proxyCreate.variants >= 66
+  and .profiles.proxyCreateConstructor.files >= 2 and .profiles.proxyCreateConstructor.variants >= 4
+  and .profiles.proxyCreateProperty.files >= 2 and .profiles.proxyCreateProperty.variants >= 4
+  and .profiles.proxyCall.files >= 17 and .profiles.proxyCall.variants >= 34
+  and .profiles.proxyCallHelper.files >= 5 and .profiles.proxyCallHelper.variants >= 10
+  and .profiles.proxyPrototype.files >= 28 and .profiles.proxyPrototype.variants >= 56
+  and .profiles.proxyWith.files >= 17 and .profiles.proxyWith.variants >= 17
+  and .profiles.proxyWithLog.files >= 2 and .profiles.proxyWithLog.variants >= 2
+  and .profiles.proxyWithProperty.files >= 1 and .profiles.proxyWithProperty.variants >= 1
+  and .profiles.intrinsicIntegrity.files >= 74 and .profiles.intrinsicIntegrity.variants >= 148
+  and .profiles.intrinsicOwn.files >= 203 and .profiles.intrinsicOwn.variants >= 406
+  and .profiles.ownCheck.files >= 100 and .profiles.ownCheck.variants >= 200
+  and .profiles.withScope.files >= 106 and .profiles.withScope.variants >= 106
+  and .profiles.withScopeTail.files >= 2 and .profiles.withScopeTail.variants >= 2
+  and .profiles.dataViewHelpers.files >= 1 and .profiles.dataViewHelpers.variants >= 2
+  and .profiles.dataViewHelpersProperty.files >= 2 and .profiles.dataViewHelpersProperty.variants >= 4
+  and .profiles.dataViewHelpersDetach.files >= 1 and .profiles.dataViewHelpersDetach.variants >= 2
   and .profiles.functionOrigin1.files >= 1 and .profiles.functionOrigin1.variants >= 2
   and .profiles.functionOrigin2.files >= 2 and .profiles.functionOrigin2.variants >= 4
   and .profiles.functionOrigin3.files >= 2 and .profiles.functionOrigin3.variants >= 4
@@ -200,21 +255,35 @@ jq -e '
   and .profiles.asyncGen.files >= 388 and .profiles.assignArray.files >= 1
   and .profiles.resolution.files == 33 and .profiles.moduleRuntime.files == 8
   and all(.proofs[], .differences.proofs[];
-    if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace") then
+    if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree") then
       (.dependencies | type) == "array" and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
     else .dependencies == null end)
-  and .profiles.moduleLocal.files >= 4 and .moduleChecks == 236
+  and .profiles.moduleLocal.files >= 4 and .moduleChecks == 436
+  and .profiles.moduleNames.files >= 10 and .profiles.moduleNames.variants == .profiles.moduleNames.files
+  and .profiles.moduleMeta.files >= 10 and .profiles.moduleMeta.variants == .profiles.moduleMeta.files
   and .profiles.moduleNamespace.files >= 32 and .profiles.moduleNamespace.variants == .profiles.moduleNamespace.files
   and .profiles.moduleGlobal.files >= 19 and .profiles.moduleGlobal.variants == .profiles.moduleGlobal.files
   and .profiles.moduleLive.files >= 69 and .profiles.moduleLive.variants == .profiles.moduleLive.files
   and ([.differences.proofs[] | select(.profile == "moduleLive")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "moduleNamespace")] | length) == 1
+  and .profiles.moduleAsyncTicks.files >= 2 and .profiles.moduleAsyncTicks.variants == .profiles.moduleAsyncTicks.files
+  and .profiles.moduleAsyncTree.files >= 6 and .profiles.moduleAsyncTree.variants == .profiles.moduleAsyncTree.files
+  and .profiles.moduleAsyncLoop.files >= 1 and .profiles.moduleAsyncLoop.variants == .profiles.moduleAsyncLoop.files
+  and .profiles.moduleAsync.files >= 13 and .profiles.moduleAsync.variants == .profiles.moduleAsync.files
+  and ([.profiles | to_entries[] | select(.key | startswith("moduleAsync")) | .value.files] | add) == .asyncModuleObservations
   and .profiles.moduleAwait.files >= 204 and .profiles.moduleAwait.variants >= 204
-  and all(.proofs[]; if .profile == "moduleLocal" or .profile == "moduleAwait" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" then .modes == ["module"] else true end)
+  and all(.proofs[]; if .profile == "moduleLocal" or (.profile | startswith("moduleAsync")) or .profile == "moduleAwait" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" then .modes == ["module"] else true end)
   and .profiles.moduleErrors.files == 205 and .moduleObservations == .summary.modes.module.proved
   and .globals == (.realmNames | length) and .globals == 125
   and .timing.batches == ([.timingsMs | keys[] | select(test("^[0-9]+/batch-[0-9]+$"))] | length)
-  and .timing.sum == (.replayMs + .differences.replayMs + .kernelOnly.replayMs)
+  and .timing.sum == (.replayMs + .differences.replayMs + .kernelOnly.replayMs + .diagnostics.replayMs)
+  and .summary.findings == {"files":29,"variants":58}
+  and .summary.pending["Edition difference"] == 8 and .summary.pending["Unhandled rejection"] == 21
+  and ([.diagnostics.proofs[] | select(.profile == "promiseFlowRejected")] | length) == 18
+  and .diagnostics.observations == .summary.findings.variants
+  and (.diagnostics.proofs | length) == .summary.findings.files
+  and all(.diagnostics.proofs[]; .modes == ["sloppy","strict"]
+    and (.audit | keys | length) == 1 and (.audit | keys[0] | endswith(".diagnostic")))
   and .timing.median <= .timing.p95 and .timing.p95 <= .timing.longest
   and .timing.throughput > 0
   and (if .usage then
@@ -245,7 +314,7 @@ jq -e '
   and .objectChecks.mutations == 1293 and .objectChecks.throws == 792
   and .objectChecks.test262.revision == .summary.revision
   and .objectChecks.test262.files == 19 and .objectChecks.test262.comparisons == 64
-  and all(.audit[], .proofs[].audit[], .differences.proofs[].audit[], .kernelOnly.proofs[].audit[]; . == [] or . == ["propext"])
+  and all(.audit[], .proofs[].audit[], .differences.proofs[].audit[], .kernelOnly.proofs[].audit[], .diagnostics.proofs[].audit[]; . == [] or . == ["propext"])
   and all(.proofs[]; (.audit | length) >= 1)
   and all(.timingsMs[]; . >= 0)
 ' "$TEST262_OUT/proofs.json"

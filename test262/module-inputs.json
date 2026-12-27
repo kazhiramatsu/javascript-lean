@@ -1,4 +1,16 @@
 {
+  "test/language/eval-code/direct/export.js": [],
+  "test/language/eval-code/direct/import.js": [],
+  "test/language/eval-code/indirect/export.js": [],
+  "test/language/eval-code/indirect/import.js": [],
+  "test/language/expressions/import.meta/distinct-for-each-module.js": [
+    "./distinct-for-each-module_FIXTURE.js"
+  ],
+  "test/language/expressions/import.meta/import-meta-is-an-ordinary-object.js": [],
+  "test/language/expressions/import.meta/not-accessible-from-direct-eval.js": [],
+  "test/language/expressions/import.meta/same-object-returned.js": [],
+  "test/language/expressions/import.meta/syntax/goal-module-nested-function.js": [],
+  "test/language/expressions/import.meta/syntax/goal-module.js": [],
   "test/language/import/import-attributes/json-invalid.js": [
     "./json-invalid_FIXTURE.json"
   ],
@@ -110,6 +122,33 @@
   ],
   "test/language/module-code/eval-self-abrupt.js": [],
   "test/language/module-code/eval-self-once.js": [],
+  "test/language/module-code/export-expname-binding-index.js": [
+    "./export-expname-binding-index_FIXTURE.js"
+  ],
+  "test/language/module-code/export-expname-binding-string.js": [
+    "./export-expname_FIXTURE.js"
+  ],
+  "test/language/module-code/export-expname-from-binding-string.js": [
+    "./export-expname_FIXTURE.js"
+  ],
+  "test/language/module-code/export-expname-from-star-string.js": [
+    "./export-expname_FIXTURE.js"
+  ],
+  "test/language/module-code/export-expname-from-star.js": [
+    "./export-expname_FIXTURE.js"
+  ],
+  "test/language/module-code/export-expname-from-string-binding.js": [
+    "./export-expname_FIXTURE.js"
+  ],
+  "test/language/module-code/export-expname-from-string-string.js": [
+    "./export-expname_FIXTURE.js"
+  ],
+  "test/language/module-code/export-expname-from-string.js": [
+    "./export-expname_FIXTURE.js"
+  ],
+  "test/language/module-code/export-expname-import-string-binding.js": [
+    "./export-expname_FIXTURE.js"
+  ],
   "test/language/module-code/export-star-as-dflt.js": [
     "./export-star-as-dflt_FIXTURE.js"
   ],
@@ -390,8 +429,15 @@
   "test/language/module-code/namespace/internals/super-access-to-tdz-binding.js": [],
   "test/language/module-code/namespace/internals/super-set-to-tdz-binding-with-accessor.js": [],
   "test/language/module-code/parse-export-empty.js": [],
+  "test/language/module-code/top-level-await/async-module-does-not-block-sibling-modules.js": [
+    "./async-module-sync_FIXTURE.js",
+    "./async-module-tla_FIXTURE.js"
+  ],
   "test/language/module-code/top-level-await/await-dynamic-import-rejection.js": [
     "./module-import-rejection-body_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/module-async-import-async-resolution-ticks.js": [
+    "./module-import-resolution_FIXTURE.js"
   ],
   "test/language/module-code/top-level-await/module-import-rejection-body.js": [
     "./module-import-rejection-body_FIXTURE.js"
@@ -402,8 +448,19 @@
   "test/language/module-code/top-level-await/module-import-rejection.js": [
     "./module-import-rejection_FIXTURE.js"
   ],
+  "test/language/module-code/top-level-await/module-import-resolution.js": [
+    "./module-import-resolution_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/module-import-unwrapped.js": [
+    "./module-import-unwrapped_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/module-self-import-async-resolution-ticks.js": [],
+  "test/language/module-code/top-level-await/module-sync-import-async-resolution-ticks.js": [
+    "./module-import-resolution_FIXTURE.js"
+  ],
   "test/staging/sm/module/bug1488117.js": [
     "./bug1488117-empty_FIXTURE.js",
     "./bug1488117-import-namespace_FIXTURE.js"
-  ]
+  ],
+  "test/staging/sm/module/module-export-name-star.js": []
 }

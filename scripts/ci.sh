@@ -22,35 +22,46 @@ cargo fmt --check
 cargo clippy --locked --jobs 1 --all-targets -- -D warnings
 cargo test --locked --jobs 1 -- --test-threads=1
 
-# The example uses the actual Node ESM loader. The proof uses the
-# explicitly supplied source graph and has no Node loader dependency.
+# Run each example with the actual Node ESM loader. Lean uses an
+# explicit source graph and has no dependency on the Node loader.
 node --input-type=module <<'JS'
-import { strictEqual, throws } from "node:assert/strict";
+import { strictEqual, notStrictEqual, throws } from "node:assert/strict";
 let seen = 0;
 globalThis.assert = {
   sameValue(a, b) { strictEqual(a, b); seen++; },
+  notSameValue(a, b) { notStrictEqual(a, b); seen++; },
   throws(error, body) { throws(body, error); seen++; },
 };
-await import("./examples/esm/live/entry.js");
-strictEqual(seen, 8);
+for (const [name, expected] of [["live/entry.js", 8], ["namespace/entry.mjs", 12], ["meta/entry.mjs", 10]]) {
+  seen = 0;
+  await import("./examples/esm/" + name);
+  strictEqual(seen, expected);
+}
 JS
 graph_root=$(mktemp -d)
 trap 'rm -rf "$graph_root"' EXIT
-./js-proof modules verify examples/esm/live/{entry.js,store.js,public.mjs} \
-  --bundle "$graph_root/proof" > "$artifacts/modules.json"
-./js-proof modules replay "$graph_root/proof" --source examples/esm/live/{entry.js,public.mjs,store.js} \
-  > "$artifacts/modules-replay.json"
-jq -se '
-  length == 2 and [.[].command] == ["verify","replay"]
-  and (.[0].certificateSha256 == .[1].certificateSha256)
-  and (.[0].inputs == .[1].inputs)
-  and all(.[]; .schema == "js-lean.module-report/1" and .ok and .mode == "strict-module"
-    and .profile == "synchronous-modules-v1" and .run.threads == 1 and .assertions == 8
-    and .evaluationOrder == ["./store.js","./public.mjs","./entry.js"]
-    and .proofAudit == {"ClosedGraph.checked":["propext"]}
-    and (.modelAudit | has("JsProof.Test262.ModuleLive.Claim.executed"))
-    and all(.modelAudit[]; . == [] or . == ["propext"]))
-' "$artifacts/modules.json" "$artifacts/modules-replay.json"
+check_module_graph() {
+  local label=$1 profile=$2 assertions=$3 order=$4 model=$5
+  shift 5
+  ./js-proof modules verify "$@" --bundle "$graph_root/$label" > "$artifacts/$label.json"
+  ./js-proof modules replay "$graph_root/$label" --source "$@" > "$artifacts/$label-replay.json"
+  jq -se --arg profile "$profile" --argjson count "$assertions" --argjson order "$order" \
+    --arg theorem "JsProof.Test262.$model.Claim.executed" '
+    length == 2 and [.[].command] == ["verify","replay"]
+    and (.[0].certificateSha256 == .[1].certificateSha256) and (.[0].inputs == .[1].inputs)
+    and all(.[]; .schema == "js-lean.module-report/1" and .ok and .mode == "strict-module"
+      and .profile == $profile and .run.threads == 1 and .assertions == $count
+      and .evaluationOrder == $order and .proofAudit == {"ClosedGraph.checked":["propext"]}
+      and (.modelAudit | has($theorem))
+      and all(.modelAudit[]; . == [] or . == ["propext"]))
+  ' "$artifacts/$label.json" "$artifacts/$label-replay.json"
+}
+check_module_graph modules synchronous-modules-v1 8 '["./store.js","./public.mjs","./entry.js"]' \
+  ModuleLive examples/esm/live/{entry.js,store.js,public.mjs}
+check_module_graph namespace namespace-modules-v1 12 '["./store.js","./entry.mjs"]' \
+  ModuleNamespace examples/esm/namespace/{entry.mjs,store.js}
+check_module_graph meta import-meta-modules-v1 10 '["./owner.js","./entry.mjs"]' \
+  ModuleMeta examples/esm/meta/{entry.mjs,owner.js}
 
 ./js-proof suite --manifest examples/cases.json --json > "$artifacts/m1.json"
 jq -e '
