@@ -285,6 +285,11 @@
     "sha256": "48c178f53f697d173631217a0fd5fe1c6cd67f1b52bb3a68d12b3466f22dc72c"
   },
   {
+    "path": "test/language/expressions/dynamic-import/await-import-evaluation.js",
+    "profile": "asyncDynamicClock",
+    "sha256": "cfefaa9ef603e7c528a8a6b87913775e768a8c804831edbccdb5e8b4afb3c751"
+  },
+  {
     "path": "test/language/expressions/dynamic-import/syntax/valid/nested-block-empty-str-is-valid-assign-expr.js",
     "profile": "dynamicDiagnostic",
     "sha256": "f0761897cf2cefbec2d772b112efa71ec94858b7f442ddb3f0b74a37b5ae0f44"

@@ -9,6 +9,7 @@ const groups = {
   ReplayEscapes: ["PropertyEscapes"],
   ReplayIdentifiers: ["UnicodeDeclarations", "UnicodeBindings"],
   ReplayDynamic: [
+    "AsyncDynamicClock",
     "DynamicCoveredRejected",
     "DynamicUnaryRejected",
     "ModuleAsyncDynamicMeta",
@@ -143,6 +144,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "ClassSuper",
     "ClassDefault",
     "SuperPoison",
     "SuperKey",

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassSuper
 import Test262ClassDefault
 import Test262SuperPoison
 import Test262SuperKey
@@ -324,4 +325,10 @@ elab "classDefaultSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassDefault.lexAll body | throwError "unsupported classDefault token"
   let some p := ClassDefault.parse ts | throwError "unsupported classDefault script"
+  return Lean.toExpr (ts,p)
+
+elab "classSuperSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassSuper.lexAll body | throwError "unsupported classSuper token"
+  let some p := ClassSuper.parse ts | throwError "unsupported classSuper script"
   return Lean.toExpr (ts,p)

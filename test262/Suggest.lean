@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassSuper
 import Test262StringReplacer
 import Test262Binary
 import Test262StringMatchIterator
@@ -2292,10 +2293,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
       if tag == "classDefault" then
-        let .ok ts := ClassDefault.lexAll body | none
-        let p ← ClassDefault.parse ts
-        guard p.both
-        return tag
+        let proto : Option String := do
+          let .ok ts := ClassSuper.lexAll body | none
+          let p ← ClassSuper.parse ts
+          guard p.both
+          return "classSuper"
+        return ← proto <|> do
+          let .ok ts := ClassDefault.lexAll body | none
+          let p ← ClassDefault.parse ts
+          guard p.both
+          return tag
       if tag == "stringMatchIterator" then
         let .ok ts := StringMatchIterator.lexAll body | none
         let p ← StringMatchIterator.parse ts

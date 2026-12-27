@@ -33,6 +33,10 @@ const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
+    if (f.profile === "asyncDynamicClock") return [f.path, {
+      ...row, path:f.path, sha256:f.sha256, flags:["async"], features:["dynamic-import"],
+      harness:[...row.harness,"doneprintHandle.js"],
+    }];
     if (f.profile === "dynamicUnaryRejected" || f.profile === "dynamicCoveredRejected")
       return [f.path, { ...row, path: f.path, sha256: f.sha256, features: ["dynamic-import"] }];
     if (f.profile.startsWith("dynamicDiagnostic")) {
@@ -64,12 +68,14 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 81, variants: 157 });
+  assert.deepEqual(summary.findings, { files: 82, variants: 159 });
+  assert.equal(summary.pending["Host assumption"], 1);
   assert.equal(summary.pending["Edition difference"], 32);
   assert.equal(summary.pending["Unhandled rejection"], 49);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.match(notes, /Monotone clock and eventual progress past 100 ms required/);
   assert.equal(notes.match(/Symbol\.(?:match|replace|search|split)/g).length,23);
   assert.equal(notes.match(/TypeError after detachment/g).length, 2);
   assert.equal(notes.match(/TypeError on an attached/g).length, 4);

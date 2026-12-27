@@ -106,6 +106,9 @@
   "test/language/expressions/dynamic-import/assignment-expression/yield-identifier.js": [
     "./module-code_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/await-import-evaluation.js": [
+    "./await-import-evaluation_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-eval-rqstd-abrupt-typeerror.js": [
     "./eval-rqstd-abrupt-err-type_FIXTURE.js"
   ],

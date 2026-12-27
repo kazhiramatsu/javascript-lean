@@ -31175,5 +31175,15 @@
   "stringReplacer": [
     "test/built-ins/String/prototype/replaceAll/searchValue-replacer-before-tostring.js",
     "test/built-ins/String/prototype/replaceAll/searchValue-replacer-call.js"
+  ],
+  "classSuper": [
+    "test/language/statements/class/super/in-constructor-superproperty-evaluation.js",
+    "test/language/statements/class/super/in-constructor.js",
+    "test/language/statements/class/super/in-getter.js",
+    "test/language/statements/class/super/in-methods.js",
+    "test/language/statements/class/super/in-setter.js",
+    "test/language/statements/class/super/in-static-getter.js",
+    "test/language/statements/class/super/in-static-methods.js",
+    "test/language/statements/class/super/in-static-setter.js"
   ]
 }
