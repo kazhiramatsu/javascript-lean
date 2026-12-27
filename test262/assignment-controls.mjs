@@ -51,12 +51,17 @@ export function compareAssignments(harness) {
     ["Test262StringSplitProbeArgument", 7], ["Test262StringSplitProbeSample", 9],
     ["Test262StringFlagsOrder", 9], ["Test262StringFlagsHook", 7],
     ["Test262StringPoisonFlags", 9], ["Test262StringPoisonHook", 8],
+    ["Test262BinaryArithmeticControls", 8],
+    ["Test262BinaryBigControls", 12],
+    ["Test262BinaryComparisonControls", 11],
+    ["Test262BinaryEffectsControls", 11],
     ["Test262NumeralTests", 15],
     ["Test262RegexpFlagDescriptorAttrs", 4], ["Test262RegexpFlagDescriptorControl", 7],
     ["Test262RegexpFlagAccessDirect", 8], ["Test262RegexpFlagAccessCall", 9],
     ["Test262RegexpFlagRealmLocal", 4], ["Test262RegexpFlagRealmRemote", 4],
     ["Test262RegexpFlagWriteField", 6], ["Test262RegexpFlagWriteEcho", 5],
     ["Test262StringNonCallableGetter", 8],
+    ["Test262StringMatchIteratorLiteral", 7], ["Test262StringMatchIteratorEmpty", 6],
     ["Test262StringMatchCreationCapture", 4], ["Test262StringMatchCreationReturns", 5],
     ["Test262StringMatcherAbrupt", 6], ["Test262StringMatcherSave", 4],
     ["Test262RegexpFlagsData", 8], ["Test262RegexpFlagsEffects", 6],
@@ -74,6 +79,8 @@ export function compareAssignments(harness) {
       const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort")) &&
         source.includes("compareArray");
       const helpers = /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
+        : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
+        : file.startsWith("Test262StringMatchIterator") ? "iterator"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);
       cases.push([null, id, helpers, source, valid]);
     }
@@ -156,6 +163,7 @@ export function compareAssignments(harness) {
       const helpers = ["assert.js", "sta.js"];
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
       if (compare === "true") helpers.push("compareArray.js");
+      if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
       if (compare === "properties") helpers.push("propertyHelper.js");
       for (const name of helpers) {
         new Script(harness.get(name), { filename: name }).runInContext(ctx, { timeout: 1000 });

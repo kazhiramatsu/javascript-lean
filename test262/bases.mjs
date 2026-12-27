@@ -52,10 +52,14 @@ const groups = {
     "GeneratorEvalParams",
     "AsyncReturned",
   ],
+  ReplayOperators: [
+    "Binary",
+  ],
   ReplayBox: [
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringMatchIterator",
     "StringMatchCreation",
     "StringNonCallable",
     "StringMatcher",
@@ -138,6 +142,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "ClassDefault",
     "SuperPoison",
     "SuperKey",
     "SuperCalls",
