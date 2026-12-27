@@ -54,6 +54,8 @@ def evaluate (strict : Bool) : Expr → World → Step
   | .name x,h => reference h x
   | .property x field,h => forward (reference h x) (getField field)
   | .object fields,h => literal h fields
+  | .immediate trace k c,h => immediateObject h trace k c
+  | .immediateThrow trace value,h => immediateThrow h trace value
   | .closure c,h => createFunction h c
   | .call name,h => forward (reference h name) (callFree strict)
   | .group expr,h | .direct expr,h => evaluate strict expr h

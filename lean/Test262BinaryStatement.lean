@@ -65,9 +65,13 @@ def assertion (s : Bool) : Reader Statement
     return (.check arg,← endAssertion t)
   | ⟨.word "assert",_⟩ :: ⟨.dot,_⟩ :: ⟨.word method,_⟩ :: ⟨.lp,_⟩ :: t => do
     if method = "throws" then
-      let (e,t) ← fault t
+      if let some (e,t) := fault t then
+        let (body,t) ← callback s (← take [.comma] t)
+        return (.raises e body,← endAssertion t)
+      let ⟨.word name,_⟩ :: t := t | none
+      guard (Realm.scriptIdentifier name)
       let (body,t) ← callback s (← take [.comma] t)
-      return (.raises e body,← endAssertion t)
+      return (.raisesUser name body,← endAssertion t)
     guard (method == "sameValue" || method == "notSameValue")
     let (a,t) ← expr s 2 t
     let (b,t) ← expr s 2 (← take [.comma] t)

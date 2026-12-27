@@ -20,6 +20,15 @@ def delivery (strict : Bool) : Reader Delivery
   | ⟨.lc,_⟩ :: ⟨.rc,_⟩ :: t => some (.emptyObject,t)
   | ⟨.str s,_⟩ :: t => some (.value (.primitive (.text s)),t)
   | ⟨.word "this",_⟩ :: t => some (.receiver,t)
+  | ⟨.word "Object",_⟩ :: ⟨.lp,_⟩ :: ⟨.word n,_⟩ :: ⟨.rp,_⟩ :: t => do
+    let .literal v ← word strict n | none
+    return (.boxed v,t)
+  | ⟨.word "new",_⟩ :: ⟨.word "Test262Error",_⟩ :: ⟨.lp,_⟩ :: ⟨.rp,_⟩ :: t
+  | ⟨.word "new",_⟩ :: ⟨.word "Test262Error",_⟩ :: ⟨.lp,_⟩ :: ⟨.str _,_⟩ :: ⟨.rp,_⟩ :: t =>
+    some (.harnessError,t)
+  | ⟨.word "new",_⟩ :: ⟨.word x,_⟩ :: ⟨.lp,_⟩ :: ⟨.rp,_⟩ :: t => do
+    guard (Realm.scriptIdentifier x)
+    return (.construct x,t)
   | ⟨.word "Symbol",_⟩ :: ⟨.lp,_⟩ :: ⟨.str _,_⟩ :: ⟨.rp,_⟩ :: t
   | ⟨.word "Symbol",_⟩ :: ⟨.lp,_⟩ :: ⟨.rp,_⟩ :: t => some (.freshSymbol,t)
   | ⟨.word x,_⟩ :: t => do
@@ -27,13 +36,32 @@ def delivery (strict : Bool) : Reader Delivery
     return (.value v,t)
   | _ => none
 
-def method (strict : Bool) (ts : Tokens) : Option (Closure × Tokens) := do
-  let t ← take [.word "function",.lp,.rp,.lc] ts
+def traceUpdate : Reader (String × Text)
+  | ⟨.word x,_⟩ :: ⟨.addEq,_⟩ :: ⟨.str s,_⟩ :: ⟨.semi,_⟩ :: t => do
+    guard (Realm.scriptIdentifier x)
+    return ((x,s),t)
+  | _ => none
+
+def methodBody (strict : Bool) (ts : Tokens) : Option (Closure × Tokens) := do
+  if let ⟨.rc,_⟩ :: t := ts then return (⟨false,.emptyBody,none⟩,t)
+  let (update,t) := match traceUpdate ts with
+    | some (event,tail) => (some event,tail)
+    | none => (none,ts)
   let ⟨.word action,_⟩ :: first :: t := t | none
   guard (!first.line && (action == "return" || action == "throw"))
   let (value,rest) ← delivery strict (first::t)
   let tail ← take [.semi,.rc] rest <|> take [.rc] rest
-  return (⟨action == "throw",value⟩,tail)
+  return (⟨action == "throw",value,update⟩,tail)
+
+def method (strict : Bool) (ts : Tokens) : Option (Closure × Tokens) := do
+  methodBody strict (← take [.word "function",.lp,.rp,.lc] ts)
+
+def hoisted (strict : Bool) : Reader Statement
+  | ⟨.word "function",_⟩ :: ⟨.word x,_⟩ :: ts => do
+    guard (Realm.scriptIdentifier x)
+    let (body,t) ← methodBody strict (← take [.lp,.rp,.lc] ts)
+    return (.hoisted x body,t)
+  | _ => none
 
 def label : Reader Key
   | ⟨.word "valueOf",_⟩ :: t => some (Conversion.valueOfKey,t)
@@ -46,6 +74,7 @@ def label : Reader Key
 
 def fieldValue (strict : Bool) (ts : Tokens) : Option (FieldValue × Tokens) := do
   match ts with
+  | ⟨.lc,_⟩ :: ⟨.rc,_⟩ :: t => return (.emptyObject,t)
   | ⟨.word "function",_⟩ :: _ =>
     let (c,t) ← method strict ts
     return (.method c,t)
@@ -69,6 +98,21 @@ def fields (strict : Bool) : Nat → Reader Fields
       let (more,tail) ← fields strict fuel rest
       return ((k,value)::more,tail)
     | _ => none
+
+def immediate (strict : Bool) (ts : Tokens) : Option (Expr × Tokens) := do
+  let t ← take [.word "function",.lp,.rp,.lc] ts
+  let (event,t) ← traceUpdate t
+  let ⟨.word action,_⟩ :: head :: more := t | none
+  guard (!head.line)
+  if action == "throw" then
+    let (v,rest) ← delivery strict (head::more)
+    guard (!(v matches .receiver))
+    return (.immediateThrow event v,← take [.semi,.rc,.rp,.lp,.rp] rest)
+  guard (action == "return")
+  let rest ← take [.lc] (head::more)
+  let (k,rest) ← label rest
+  let (c,rest) ← method strict (← take [.colon] rest)
+  return (.immediate event k c,← take [.rc,.semi,.rc,.rp,.lp,.rp] rest)
 
 def referenceTail (name : String) (ts : Tokens) : Option (Expr × Tokens) := do
   guard (Realm.scriptIdentifier name)

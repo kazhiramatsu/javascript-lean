@@ -31506,5 +31506,83 @@
   ],
   "stringCallable": [
     "test/built-ins/String/prototype/replaceAll/replaceValue-fn-skip-toString.js"
+  ],
+  "classShape": [
+    "test/language/statements/class/definition/getters-restricted-ids.js",
+    "test/language/statements/class/definition/methods-named-eval-arguments.js",
+    "test/language/statements/class/definition/methods-restricted-properties.js",
+    "test/language/statements/class/definition/setters-restricted-ids.js",
+    "test/language/statements/class/syntax/class-body-has-direct-super-class-heritage.js",
+    "test/language/statements/class/syntax/class-declaration-binding-identifier-class-element-list.js",
+    "test/language/statements/class/syntax/class-declaration-computed-method-definition.js",
+    "test/language/statements/class/syntax/class-declaration-computed-method-generator-definition.js",
+    "test/language/statements/class/syntax/class-declaration-heritage-identifier-reference-class-element-list.js",
+    "test/language/statements/class/syntax/class-expression-binding-identifier-opt-class-element-list.js",
+    "test/language/statements/class/syntax/class-expression-heritage-identifier-reference.js",
+    "test/language/statements/class/syntax/class-method-propname-constructor.js"
+  ],
+  "asyncGeneratorReentry": [
+    "test/built-ins/AsyncGeneratorPrototype/next/iterator-result-prototype.js",
+    "test/built-ins/AsyncGeneratorPrototype/return/iterator-result-prototype.js",
+    "test/built-ins/AsyncGeneratorPrototype/return/request-queue-order-state-executing.js",
+    "test/built-ins/AsyncGeneratorPrototype/throw/request-queue-order-state-executing.js",
+    "test/built-ins/AsyncGeneratorPrototype/throw/return-rejected-promise.js"
+  ],
+  "generatorSyncPromise": [
+    "test/built-ins/AsyncGeneratorPrototype/next/return-promise.js",
+    "test/built-ins/AsyncGeneratorPrototype/return/return-promise.js"
+  ],
+  "classAsi": [
+    "test/language/expressions/class/elements/field-definition-accessor-no-line-terminator.js",
+    "test/language/expressions/class/elements/fields-asi-1.js",
+    "test/language/expressions/class/elements/fields-asi-2.js",
+    "test/language/expressions/class/elements/fields-asi-5.js",
+    "test/language/statements/class/elements/field-definition-accessor-no-line-terminator.js",
+    "test/language/statements/class/elements/fields-asi-1.js",
+    "test/language/statements/class/elements/fields-asi-2.js",
+    "test/language/statements/class/elements/fields-asi-5.js"
+  ],
+  "stringEntrance": [
+    "test/built-ins/String/prototype/normalize/form-is-not-valid-throws.js",
+    "test/built-ins/String/prototype/normalize/return-abrupt-from-form-as-symbol.js",
+    "test/built-ins/String/prototype/normalize/return-abrupt-from-form.js",
+    "test/built-ins/String/prototype/normalize/return-abrupt-from-this-as-symbol.js",
+    "test/built-ins/String/prototype/normalize/return-abrupt-from-this.js",
+    "test/built-ins/String/prototype/replace/tostring-this-throws-symbol.js",
+    "test/built-ins/String/prototype/replace/tostring-this-throws-toprimitive.js",
+    "test/built-ins/String/prototype/toLowerCase/this-value-tostring-throws-symbol.js",
+    "test/built-ins/String/prototype/toLowerCase/this-value-tostring-throws-toprimitive.js"
+  ],
+  "binaryEffects": [
+    "test/language/expressions/addition/bigint-toprimitive.js",
+    "test/language/expressions/addition/order-of-evaluation.js",
+    "test/language/expressions/bitwise-and/bigint-non-primitive.js",
+    "test/language/expressions/bitwise-and/bigint-toprimitive.js",
+    "test/language/expressions/bitwise-and/order-of-evaluation.js",
+    "test/language/expressions/bitwise-or/bigint-non-primitive.js",
+    "test/language/expressions/bitwise-or/bigint-toprimitive.js",
+    "test/language/expressions/bitwise-or/order-of-evaluation.js",
+    "test/language/expressions/bitwise-xor/bigint-non-primitive.js",
+    "test/language/expressions/bitwise-xor/bigint-toprimitive.js",
+    "test/language/expressions/bitwise-xor/order-of-evaluation.js",
+    "test/language/expressions/division/bigint-toprimitive.js",
+    "test/language/expressions/division/order-of-evaluation.js",
+    "test/language/expressions/exponentiation/bigint-toprimitive.js",
+    "test/language/expressions/exponentiation/order-of-evaluation.js",
+    "test/language/expressions/left-shift/bigint-non-primitive.js",
+    "test/language/expressions/left-shift/bigint-toprimitive.js",
+    "test/language/expressions/left-shift/order-of-evaluation.js",
+    "test/language/expressions/modulus/bigint-toprimitive.js",
+    "test/language/expressions/modulus/order-of-evaluation.js",
+    "test/language/expressions/multiplication/bigint-toprimitive.js",
+    "test/language/expressions/multiplication/order-of-evaluation.js",
+    "test/language/expressions/right-shift/bigint-non-primitive.js",
+    "test/language/expressions/right-shift/bigint-toprimitive.js",
+    "test/language/expressions/right-shift/order-of-evaluation.js",
+    "test/language/expressions/subtraction/bigint-toprimitive.js",
+    "test/language/expressions/subtraction/order-of-evaluation.js",
+    "test/language/expressions/unsigned-right-shift/bigint-non-primitive.js",
+    "test/language/expressions/unsigned-right-shift/bigint-toprimitive.js",
+    "test/language/expressions/unsigned-right-shift/order-of-evaluation.js"
   ]
 }

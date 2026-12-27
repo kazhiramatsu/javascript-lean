@@ -60,6 +60,7 @@ const groups = {
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringEntrance",
     "StringCallable",
     "StringNullMatch",
     "StringNullSplit",
@@ -153,6 +154,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassAsi",
+    "ClassShape",
     "ClassScheduleProperties",
     "ClassSchedule",
     "ClassStaticOrder",
@@ -231,6 +234,7 @@ const groups = {
     "PrivateScope",
   ],
   ReplayAsync: [
+    "AsyncGeneratorReentry", "GeneratorSyncPromise",
     "AsyncFromHelpers",
     "AsyncFromSync", "SyncAdapterPromise",
     "AsyncForbidden",

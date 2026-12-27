@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262ClassAsi
+import Test262ClassShape
 import Test262ClassSchedule
 import Test262ClassStatic
 import Test262ClassExtends
@@ -179,4 +181,16 @@ elab "classSchedulePropertiesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassSchedule.lexAll body | throwError "unsupported classScheduleProperties token"
   let some p := ClassSchedule.parse ts | throwError "unsupported classScheduleProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "classShapeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassShape.lexAll body | throwError "unsupported classShape token"
+  let some p := ClassShape.parse ts | throwError "unsupported classShape script"
+  return Lean.toExpr (ts,p)
+
+elab "classAsiSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassAsi.lexAll body | throwError "unsupported classAsi token"
+  let some p := ClassAsi.parse ts | throwError "unsupported classAsi script"
   return Lean.toExpr (ts,p)

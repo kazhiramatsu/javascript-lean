@@ -19,6 +19,7 @@ def createFunction (h : World) (body : Closure) : Step :=
 
 def fieldExpression (h : World) : FieldValue → Step
   | .constant v => done h v
+  | .emptyObject => done (makeObject h []).2 (makeObject h []).1
   | .method c => createFunction h c
   | .variableRef x => reference h x
 
@@ -35,6 +36,28 @@ def fill (i : ObjectId) : Fields → World → Step
 def literal (h : World) (fields : Fields) : Step :=
   let (i,t) := h.allocate {prototype := some ObjectBox.Brand.ordinary.prototype}
   fill i fields t
+
+-- The immediate functions cannot inspect their own identity, this or
+-- arguments. Their captured write precedes object construction or throw.
+def immediateObject (h : World) (update : String × Text) (k : Key) (c : Closure) : Step := do
+  let t ← appendTrace h update.1 update.2
+  literal t [(k,.method c)]
+
+def immediateThrow (h : World) (update : String × Text) (v : Delivery) : Step :=
+  lift (Closure.run ⟨true,v,some update⟩ .undef h)
+
+theorem before_object (bound : lookup h x = some (.primitive (.text old))) :
+    immediateObject h (x,more) k c =
+      literal (put h x (.primitive (.text (old ++ more)))) [(k,.method c)] := by
+  change (appendTrace h x more >>= _) = _
+  rw [writes bound]
+  rfl
+
+theorem before_throw (bound : lookup h x = some (.primitive (.text old))) :
+    immediateThrow h (x,more) (.value v) =
+      fail (put h x (.primitive (.text (old ++ more)))) (.thrown v) := by
+  rw [immediateThrow,trace_throw bound]
+  rfl
 
 def callFree (strict : Bool) (v : V) (h : World) : Step := do
   let .object i := v | fail h .typeError

@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createContext, Script } from "node:vm";
 import { setImmediate } from "node:timers/promises";
+import { reentryMetadata, monitorReentry } from "./reentry.mjs";
 import { fromHelpersMetadata, monitorFromHelpers } from "./from-helpers.mjs";
 import { fromSyncMetadata, monitorFromSync } from "./from-sync.mjs";
 import { forbiddenMetadata, monitorForbidden } from "./async-forbidden.mjs";
@@ -52,6 +53,8 @@ export function observeAsync(cases, harness) {
     assert.ok(row.modes.every(m => m === "sloppy" || m === "strict"));
     expected += row.modes.length;
     const directEval = profile === "asyncEvalParams";
+    const reentry = profile === "asyncGeneratorReentry";
+    if (reentry) reentryMetadata(row,true);
     const fromHelpers = profile === "asyncFromHelpers";
     if (fromHelpers) fromHelpersMetadata(row);
     const fromSync = profile === "asyncFromSync";
@@ -59,7 +62,7 @@ export function observeAsync(cases, harness) {
     const forbidden = profile === "asyncForbidden";
     if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
-    return { path: row.path, modes: row.modes, extras: row.includes, source, directEval, forbidden, fromSync, fromHelpers };
+    return { path: row.path, modes: row.modes, extras: row.includes, source, directEval, forbidden, fromSync, fromHelpers, reentry };
   });
   // Let late unhandled rejections fail this child before reading the
   // count. No process-wide exception handler is added to the driver.
@@ -158,11 +161,13 @@ async function drain(test, mode, init) {
   const check = completionMonitor(ctx, test.path + " (" + mode + ")");
   const text = (mode === "strict" ? '"use strict";\n' : "") + test.source;
   const body = new Script(text, { filename: test.path });
+  const verifyReentry = test.reentry ? monitorReentry(ctx,test.path,true) : null;
   const verifyFromHelpers = test.fromHelpers ? monitorFromHelpers(ctx,test.path) : null;
   const verifyFromSync = test.fromSync ? monitorFromSync(ctx,test.path,true) : null;
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
   const result = body.runInContext(ctx, { timeout: 1000 });
   await check();
+  verifyReentry?.(result);
   verifyFromHelpers?.(result);
   verifyFromSync?.(result);
   if (verifyForbidden) verifyForbidden(result);

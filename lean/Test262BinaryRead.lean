@@ -97,6 +97,7 @@ def one (s : Bool) (ts : Tokens) : Option (Program × Tokens) := do
     | ⟨.word "try",_⟩ :: _ => caught s ts
     | ⟨.word "assert",_⟩ :: _ => assertion s ts
     | ⟨.word "var",_⟩ :: _ => declare s ts
+    | ⟨.word "function",_⟩ :: _ => hoisted s ts
     | ⟨.str _,_⟩ :: _ => none
     | _ => do
       guard (statementStart ts)

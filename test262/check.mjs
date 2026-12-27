@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { reentryMetadata, monitorReentry } from "./reentry.mjs";
 import { fromHelpersMetadata } from "./from-helpers.mjs";
 import { asyncMetaMetadata, monitorAsyncMeta } from "./generator-async-meta.mjs";
 import { fromSyncMetadata, monitorFromSync } from "./from-sync.mjs";
@@ -1174,12 +1175,13 @@ const modules = [
   "ObjectStringRegExpNext", "ObjectStringRegExpIteration", "Test262StringMatchIteratorRealm",
   "Test262StringMatchIteratorClone", "Test262StringMatchIteratorRun",
   "Test262StringMatchIteratorRead", "Test262StringMatchIterator",
-  "ObjectRelational", "Test262BinaryOrder", "Test262BinaryRealm", "Test262BinaryConversion",
+  "ObjectRelational", "Test262BinaryOrder", "Test262BinaryRealm", "Test262BinaryBody",
+  "Test262BinaryConversion",
   "Test262BinaryEquality", "Test262BinaryBits",
   "Test262BinaryBig", "Test262BinaryArithmetic", "Test262BinaryLex", "Test262BinarySyntax",
   "Test262BinaryMethods", "Test262BinaryOperands", "Test262BinaryExpr", "Test262BinaryCalls",
   "Test262BinaryStore", "Test262BinaryLiteral", "Test262BinaryEval", "Test262BinaryStatement",
-  "Test262BinaryRead", "Test262BinaryRun", "Test262Binary",
+  "Test262BinaryRead", "Test262BinaryException", "Test262BinaryRun", "Test262Binary",
   "Test262BinaryBlock", "Test262BinaryFrame",
   "Test262StringReplacerProperty", "Test262StringReplacerPrepare", "Test262StringReplacerBody",
   "Test262StringReplacerRun", "Test262StringReplacerInput", "Test262StringReplacerRead",
@@ -1234,8 +1236,24 @@ const modules = [
   "Test262AsyncMetaLex", "Test262AsyncMetaTerms", "Test262AsyncMetaSyntax", "Test262AsyncMeta",
   "Test262StringCallableDescriptor", "Test262StringCallableTrace", "Test262StringCallableRun",
   "Test262StringCallableRead", "Test262StringCallable",
+  "Test262ClassShapeSyntax", "Test262ClassShapeDeclaration", "Test262ClassShapeRead",
+  "Test262ClassShapeInstall", "Test262ClassShapeScope", "Test262ClassShapeCalls",
+  "Test262ClassShapeReference", "Test262ClassShapeSnapshot", "Test262ClassShapeObserve",
+  "Test262ClassShape",
+  "Test262AsyncReentryObject", "Test262AsyncReentryState", "Test262AsyncReentryQueue",
+  "Test262AsyncReentryStart", "Test262AsyncReentryJobs", "Test262AsyncReentryObserve",
+  "Test262AsyncReentryRead", "Test262AsyncReentry",
+  "Test262ClassProcess", "Test262ClassAsiSyntax", "Test262ClassAsiRead", "Test262ClassAsiEffect",
+  "Test262ClassAsiObserve", "Test262ClassAsi",
+  "ObjectStringNormalizationForm", "ObjectStringEntrance", "Test262StringEntranceRun",
+  "Test262StringEntranceSteps", "Test262StringEntranceRead", "Test262StringEntrance",
 ];
 const checks = [
+  "Test262StringEntranceAudit", "Test262StringEntranceBoundary", "Test262StringEntranceReceiver",
+  "Test262StringEntranceForm",
+  "Test262ClassAsiTests",
+  "Test262AsyncReentryTests",
+  "Test262ClassShapeTests",
   "Test262StringCallableAudit", "Test262StringCallableBoundary", "Test262StringCallableCalls",
   "Test262StringCallableFault",
   "Test262AsyncMetaTests",
@@ -1264,6 +1282,8 @@ const checks = [
   "Test262BinaryAudit", "Test262BinaryArithmeticControls", "Test262BinaryBigControls",
   "Test262BinaryObjectControls",
   "Test262BinaryCoercionControls",
+  "Test262BinaryConstructorsControls",
+  "Test262BinaryTraceControls",
   "Test262BinaryComparisonControls", "Test262BinaryEffectsControls",
   "Test262StringMatchIteratorAudit", "Test262StringMatchIteratorBoundary",
   "Test262StringMatchIteratorLiteral", "Test262StringMatchIteratorEmpty",
@@ -2193,6 +2213,7 @@ const profiles = {
   classDefault: { phase: "positive", template: "ClassDefault" },
   stringMatchIterator: { phase: "positive", template: "StringMatchIterator", includes: ["compareArray.js", "compareIterator.js", "regExpUtils.js"] },
   binary: { phase: "positive", template: "Binary" },
+  binaryEffects: { phase: "positive", template: "Binary" },
   operatorGroups: { phase: "positive", template: "OperatorGroups" },
   binarySloppy: { phase: "positive", template: "BinarySloppy" },
   stringReplacer: { phase: "positive", template: "StringReplacer" },
@@ -2217,6 +2238,11 @@ const profiles = {
   generatorAsyncMetaDynamicProperty: { phase: "positive", template: "GeneratorAsyncMetaDynamicProperty", includes: ["propertyHelper.js"] },
   generatorAsyncMetaProperty: { phase: "positive", template: "GeneratorAsyncMetaProperty", includes: ["propertyHelper.js"] },
   stringCallable: { phase: "positive", template: "StringCallable" },
+  classShape: { phase: "positive", template: "ClassShape" },
+  asyncGeneratorReentry: { phase: "positive", template: "AsyncGeneratorReentry" },
+  generatorSyncPromise: { phase: "positive", template: "GeneratorSyncPromise" },
+  classAsi: { phase: "positive", template: "ClassAsi" },
+  stringEntrance: { phase: "positive", template: "StringEntrance" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2301,6 +2327,8 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (evalProfile(profile)) return evalMetadata(row, profile);
+  if (profile === "asyncGeneratorReentry" || profile === "generatorSyncPromise")
+    return reentryMetadata(row,profile === "asyncGeneratorReentry");
   if (profile.startsWith("generatorAsyncMeta")) return asyncMetaMetadata(row,profile);
   if (profile === "asyncFromHelpers") return fromHelpersMetadata(row);
   if (profile === "asyncFromSync" || profile === "syncAdapterPromise")
@@ -2364,12 +2392,12 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classOverride", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
-      "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "operatorGroups"].includes(profile)) {
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+      "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "binaryEffects", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
-  if (profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -2815,9 +2843,10 @@ export function observe({ row, source, profile }, harness) {
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const syncAdapter = profile === "syncAdapterPromise";
-  if (needsDetach || visits || syncAdapter) route(row, profile);
+  const generatorSync = profile === "generatorSyncPromise";
+  if (needsDetach || visits || syncAdapter || generatorSync) route(row, profile);
   for (const mode of row.modes) {
-    const ctx = scriptContext(syncAdapter ? { microtaskMode: "afterEvaluate" } : undefined);
+    const ctx = scriptContext(syncAdapter || generatorSync ? { microtaskMode: "afterEvaluate" } : undefined);
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
     const arrays = visits?.(ctx);
     realm(row, harness, ctx);
@@ -2848,10 +2877,12 @@ export function observe({ row, source, profile }, harness) {
         const inspect = profile === "unicodeDeclarations"
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
+        const verifyReentry = generatorSync ? monitorReentry(ctx,row.path,false) : null;
         const verifyPromise = syncAdapter ? monitorFromSync(ctx,row.path,false) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
         verifyMeta?.(result);
+        verifyReentry?.(result);
         verifyPromise?.(result);
         inspect?.(result);
         checkRealms?.();
@@ -3522,9 +3553,11 @@ export function suggest(inventory) {
     let specialized = "";
     if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/AsyncFromSyncIteratorPrototype/"))
       specialized = "syncAdapterPromise/";
+    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/AsyncGeneratorPrototype/"))
+      specialized = "generatorSyncPromise/";
     if (!row.flags.length && row.features.includes("async-iteration") && !row.features.includes("cross-realm") &&
         /^test\/built-ins\/(?:AsyncGeneratorFunction|AsyncGeneratorPrototype|AsyncIteratorPrototype)\//.test(row.path)) {
-      if (kind === "positive") specialized = "generatorAsyncMeta/";
+      if (kind === "positive" && !specialized) specialized = "generatorAsyncMeta/";
       if (kind === "properties") specialized = "generatorAsyncMetaProperty/";
     }
     if (kind === "positive" && !row.features.includes("cross-realm") &&

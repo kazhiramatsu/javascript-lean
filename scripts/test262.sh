@@ -260,6 +260,14 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.generatorAsyncMetaDynamicProperty.files >= 3 and .profiles.generatorAsyncMetaDynamicProperty.variants == 2 * .profiles.generatorAsyncMetaDynamicProperty.files
   and .profiles.generatorAsyncMetaProperty.files >= 20 and .profiles.generatorAsyncMetaProperty.variants == 2 * .profiles.generatorAsyncMetaProperty.files
   and .profiles.stringCallable.files >= 1 and .profiles.stringCallable.variants == 2 * .profiles.stringCallable.files
+  and .profiles.classShape.files >= 12 and .profiles.classShape.variants == 2 * .profiles.classShape.files
+  and ([.proofs[] | select(.path | startswith("test/built-ins/AsyncGeneratorPrototype/"))] |
+    length == 48 and ([.[].modes | length] | add) == 96)
+  and .profiles.asyncGeneratorReentry.files >= 5 and .profiles.asyncGeneratorReentry.variants == 2 * .profiles.asyncGeneratorReentry.files
+  and .profiles.generatorSyncPromise.files >= 2 and .profiles.generatorSyncPromise.variants == 2 * .profiles.generatorSyncPromise.files
+  and .profiles.classAsi.files >= 8 and .profiles.classAsi.variants == 2 * .profiles.classAsi.files
+  and .profiles.stringEntrance.files >= 9 and .profiles.stringEntrance.variants == 2 * .profiles.stringEntrance.files
+  and .profiles.binaryEffects.files >= 30 and .profiles.binaryEffects.variants == 2 * .profiles.binaryEffects.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -575,7 +583,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4888 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 4952 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
