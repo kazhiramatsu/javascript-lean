@@ -5,6 +5,7 @@ import { createContext, Script } from "node:vm";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
 import { auditShare } from "./audits.mjs";
 import { assignment, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
+import { basisFor, prepareBases } from "./bases.mjs";
 import { meter } from "./replay-graph.mjs";
 import { compareNumbers } from "./number-strings.mjs";
 import { compareAssignments } from "./assignment-controls.mjs";
@@ -524,6 +525,7 @@ export function route(row, profile) {
 function inputs(inventory, targets) {
   const cases = [], visited = new Set();
   assert.deepEqual(Object.keys(targets).sort(), Object.keys(profiles).sort());
+  for (const profile of Object.keys(profiles)) basisFor(templateFor(profile));
   for (const [profile, paths] of Object.entries(targets)) {
     assert.deepEqual(paths, paths.toSorted(), "sort " + profile + " targets");
     for (const path of paths) {
@@ -545,19 +547,21 @@ export function split(source) {
   return [source.slice(0, end + 5), source.slice(end + 5)];
 }
 
-// Compile the fixed term elaborators once in this worker's fresh private
-// directory. No case data, equalities or per-source proofs enter this file.
-function compilePrelude({ dir, lean, src }) {
-  writeFileSync(join(dir, "ReplayBasis.lean"), src("test262/Prelude.lean"));
-  const output = lean("replayBasis", ["-o", "ReplayBasis.olean", "ReplayBasis.lean"], "", dir);
-  assert.equal(output, "", "unexpected output when preparing the proof templates");
-  return src("test262/Replay.lean");
+function templateFor(profile) {
+  const { template, phase } = profiles[profile];
+  return template ?? (phase === "runtime" ? "Runtime" : "Negative");
+}
+
+function compilePrelude(tools) {
+  return prepareBases(tools);
 }
 
 // Only numeric indices and fixed, locally versioned templates enter Lean code.
 // Each theorem checks bytes from separate data files, including the comments.
 function batch({ dir, lean, src }, cases, offset, prelude) {
-  const statements = [prelude];
+  const profile = cases[0].profile;
+  assert.ok(cases.every(c => c.profile === profile), "mixed replay profiles");
+  const statements = [prelude(templateFor(profile))];
   const audits = [];
   for (const [i, { row, source, profile, dependencies }] of cases.entries()) {
     const id = "Case" + (offset + i);

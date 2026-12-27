@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+// The mapping contains only checked-in template names. No path, module
+// name or source text from the corpus is used to construct an import.
+const groups = {
+  ReplayBasic: [
+    "Class", "ClassProperty", "Constants", "Constructors", "DirectConstructors", "Positive",
+    "Properties", "Runtime",
+  ],
+  ReplayNegative: [
+    "ModuleErrors", "Negative", "RawErrors",
+  ],
+  ReplayModules: [
+    "Module",
+  ],
+  ReplayAssign: [
+    "Assign", "AssignArray", "AssignCompare", "AssignProxy", "AssignProxyCompare",
+  ],
+  ReplaySpread: [
+    "ClassComputed", "ClassElements", "ComputedDecimal", "ComputedYield", "Copy", "CopyCompare",
+    "CopyProperty", "Spread", "SuperCompare", "SuperCopy", "SuperItems", "SuperProperty",
+  ],
+  ReplayArrays: [
+    "ArrayScript", "IsArrayScript", "Literal",
+  ],
+  ReplayMutate: [
+    "Concat", "ConcatCompare", "Edit", "Join", "Range", "RangeCompare",
+  ],
+  ReplayCallback: [
+    "Callback", "CallbackBranch",
+  ],
+  ReplayBinding: [
+    "Binding", "LoopExit", "Write", "Yield",
+  ],
+  ReplayClass: [
+    "ClassEval", "ClassFactory", "ClassFactoryRealm", "ClassFresh", "ClassPrivateEval",
+    "ClassStamp", "Defaults", "FieldProperties", "Heritage", "Inherited", "PrivateGenerator",
+    "PrivateScope",
+  ],
+  ReplayAsync: [
+    "Async", "AsyncClose", "AsyncForYield", "AsyncGen", "AsyncHead", "AsyncLet", "AsyncNull",
+    "AsyncTicks", "PromiseMethod",
+  ],
+  ReplayRequests: [
+    "AsyncDelegate", "AsyncParamThrow", "AsyncParams", "AsyncReject",
+  ],
+  ReplayIteration: [
+    "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
+  ],
+  ReplaySearch: [
+    "ArraySearch", "Descriptor", "SearchEffects",
+  ],
+};
+
+const units = new Map();
+for (const [name, templates] of Object.entries(groups)) {
+  for (const template of templates) {
+    assert.ok(!units.has(template), "duplicate proof template " + template);
+    units.set(template, name);
+  }
+}
+
+export function basisFor(template) {
+  assert.ok(units.has(template), "missing proof prelude for " + template);
+  return units.get(template);
+}
+
+// Compile each group once in the worker's private directory, on first use.
+// The .oleans contain only the fixed term elaborators and model imports.
+// All per-source equalities and theorem audits stay in the replay process.
+export function prepareBases({ dir, lean, src }) {
+  const prepared = new Map();
+  const settings = src("test262/Replay.lean");
+  function compile(unit, file) {
+    const name = unit + ".lean";
+    writeFileSync(join(dir, name), src("test262/" + file));
+    const output = lean(unit, ["-o", unit + ".olean", name], "", dir);
+    assert.equal(output, "", "unexpected output when preparing " + unit);
+  }
+  compile("ReplayBasis", "Prelude.lean");
+  return template => {
+    const unit = basisFor(template);
+    if (!prepared.has(unit)) {
+      compile(unit, unit + ".lean");
+      prepared.set(unit, "import " + unit + "\n\n" + settings);
+    }
+    return prepared.get(unit);
+  };
+}
