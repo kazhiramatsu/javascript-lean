@@ -60,6 +60,7 @@ const groups = {
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringCallable",
     "StringNullMatch",
     "StringNullSplit",
     "StringNullReplace",
@@ -254,6 +255,8 @@ const groups = {
     "ArraySearch", "SearchEffects", "Sort", "SortCompare",
   ],
   ReplayGenerators: [
+    "GeneratorAsyncMeta", "GeneratorAsyncMetaProperty", "GeneratorAsyncMetaDynamic",
+    "GeneratorAsyncMetaDynamicProperty",
     "ErrorFamily",
     "GeneratorControl", "GeneratorMeta", "GeneratorMethod", "YieldDelegate", "YieldSpread",
   ],
