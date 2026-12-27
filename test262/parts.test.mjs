@@ -111,3 +111,29 @@ test("each worker must provide the exact audited proposition for each complete s
     assert.throws(() => validate(work, env, part, 0), String(change));
   }
 });
+
+test("worker samples map to timed processes and agree on the platform", () => {
+  const { work, parts } = fixture(3);
+  for (const part of parts) {
+    part.usage = { system: "linux", arch: "x64",
+      commands: Object.fromEntries(Object.keys(part.timingsMs).map(k =>
+        [k,{ rssBytes: 123456, userMs: 10, systemMs: 0 }])) };
+  }
+  const result = collect(work, env, parts);
+  assert.deepEqual(Object.keys(result.usage.commands), Object.keys(result.timingsMs));
+  assert.equal(result.usage.commands["0/batch-0"].rssBytes, 123456);
+  for (const change of [
+    p => { delete p.usage; },
+    p => { p.usage.system = "darwin"; },
+    p => { p.usage.arch = "arm64"; },
+    p => { delete p.usage.commands["batch-0"]; },
+    p => { p.usage.commands["batch-0"].rssBytes = 0; },
+    p => { p.usage.commands["batch-0"].userMs = -1; },
+    p => { p.usage.commands["batch-0"].systemMs = 0.5; },
+    p => { p.usage.commands.extra = p.usage.commands["batch-0"]; },
+  ]) {
+    const input = structuredClone(parts);
+    change(input[0]);
+    assert.throws(() => collect(work, env, input), String(change));
+  }
+});

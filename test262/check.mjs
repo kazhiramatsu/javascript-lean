@@ -1,3 +1,4 @@
+import { meter } from "./replay-graph.mjs";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -203,10 +204,19 @@ export function split(source) {
   return [source.slice(0, end + 5), source.slice(end + 5)];
 }
 
+// Compile the fixed term elaborators once in this worker's fresh private
+// directory. No case data, equalities or per-source proofs enter this file.
+function compilePrelude({ dir, lean, src }) {
+  writeFileSync(join(dir, "ReplayBasis.lean"), src("test262/Prelude.lean"));
+  const output = lean("replayBasis", ["-o", "ReplayBasis.olean", "ReplayBasis.lean"], "", dir);
+  assert.equal(output, "", "unexpected output when preparing the proof templates");
+  return src("test262/Replay.lean");
+}
+
 // Only numeric indices and fixed, locally versioned templates enter Lean code.
 // Each theorem checks bytes from separate data files, including the comments.
-function batch({ dir, lean, src }, cases, offset) {
-  const statements = [src("test262/Prelude.lean")];
+function batch({ dir, lean, src }, cases, offset, prelude) {
+  const statements = [prelude];
   const audits = [];
   for (const [i, { row, source, profile, dependencies }] of cases.entries()) {
     const id = "Case" + (offset + i);
@@ -380,21 +390,26 @@ export function prepare(inventory, targets, manifest, workers = 1) {
     environment: environment(modules, checks) };
 }
 
-export function prove(work, worker = 0) {
+export function prove(work, worker = 0, onProgress = () => {}) {
   const start = performance.now();
-  const assigned = assignment(work.schedule, worker);
-  const result = check({ modules, checks }, tools => {
+  const assigned = assignment(work.schedule, worker).map(task =>
+    ({ ...task, lane: task.difference ? "differences" : "review" }));
+  const progress = meter(assigned, onProgress);
+  const result = check({ modules, checks, onReady: progress.preparing, measure: true }, tools => {
+    const prelude = compilePrelude(tools);
+    if (assigned.length) progress.stage("Replaying " + assigned[0].profile);
     const batches = [];
     for (const [i, task] of assigned.entries()) {
       try {
-        const proofs = batch(tools, task.cases, task.offset);
+        const proofs = batch(tools, task.cases, task.offset, prelude);
         batches.push({ offset: task.offset, proofs });
       } catch (error) {
         console.error("Failed proof batch", task.profile, task.cases.map(c => c.row.path));
         throw error;
       }
-      if (assigned[i+1]?.profile !== task.profile || assigned[i+1]?.difference !== task.difference) {
-        console.error("Checked", task.difference ? "disagreements" : task.profile,
+      progress.checked(task);
+      if (assigned[i+1]?.profile !== task.profile || assigned[i+1]?.lane !== task.lane) {
+        console.error("Checked", task.lane === "review" ? task.profile : task.lane,
           "through batch", i+1, "of", assigned.length);
       }
     }

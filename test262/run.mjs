@@ -6,6 +6,7 @@ import { prepare, prove, verify, suggest } from "./check.mjs";
 import { receive } from "./parts.mjs";
 import { coverage, history, validateLabel } from "./coverage.mjs";
 import { publish } from "./publish.mjs";
+import { performanceGraph, progressGraph, timingStats, writeReplayGraph } from "./replay-graph.mjs";
 
 const args = process.argv.slice(2);
 const label = args[0] === "--record" ? args[1] : undefined;
@@ -34,7 +35,9 @@ if (discover) {
   const count = worker || collect ? Number(args[2]) : 1;
   const work = prepare(corpus, json("targets"), differences, count);
   if (worker) {
-    const result = prove(work, Number(args[1]));
+    const result = prove(work, Number(args[1]), ({ stage, completed, batches }) => {
+      console.error("Test262", completed + "/" + batches, stage);
+    });
     mkdirSync(out, { recursive: true });
     writeFileSync(join(out, "worker-" + result.worker + ".json"), JSON.stringify(result) + "\n");
     console.log(JSON.stringify({ worker: result.worker, count, batches: result.batches.length,
@@ -42,7 +45,19 @@ if (discover) {
   } else {
     // Only a local, fresh, complete replay may record a milestone. The
     // collector has no mechanism to update tracked counts or history.
-    const parts = collect ? receive(resolve(args[1]), count) : [prove(work)];
+    let last;
+    const draw = update => {
+      last = update;
+      writeReplayGraph(out, progressGraph(update));
+    };
+    // The shared worker directory admits only checked JSON files. A
+    // single local run can safely expose intermediate batch progress.
+    if (!collect) process.once("exit", code => {
+      if (code && last) draw({ ...last, stage: "Stopped before publication",
+        ms: Math.round(performance.now() - start) });
+    });
+    const parts = collect ? receive(resolve(args[1]), count) : [prove(work, 0, draw)];
+    if (last) draw({ ...last, stage: "Comparing with Node.js", ms: Math.round(performance.now() - start) });
     const result = verify(work, parts);
     const metrics = coverage(corpus, result.proofs, result.differences.proofs);
     const summary = metrics.summary;
@@ -54,7 +69,11 @@ if (discover) {
       schema: "js-lean.test262/1", summary, ...result, inventoryMs, controllerMs,
       totalMs: controllerMs + (collect ? Math.max(...result.workerMs) : 0),
     };
+    report.timing = timingStats(report);
+    const chart = performanceGraph(report);
     publish(metrics, series, report, out, Boolean(label));
+    writeReplayGraph(out, chart);
+    last = undefined;
     console.log(JSON.stringify({ ...summary.totals, observations: result.observations,
       inventoryMs, replayMs: report.replayMs, totalMs: report.totalMs, directory: out }));
   }

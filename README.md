@@ -20,6 +20,8 @@ The long-term goal is to prove the expected outcome of every [TC39 Test262](http
 
 [Coverage by expected outcome](docs/test262/coverage.md#expected-outcomes) · [Breakdown and proved sources](docs/test262/coverage.md) · [Run the harness and explore all files](test262/README.md) · [Machine-readable counts](docs/test262/summary.json)
 
+During a [local replay](test262/README.md), open `artifacts/test262/replay.svg` to track checked batches. A successful run replaces that view with throughput, median and P95 batch times, and a breakdown of the most expensive profiles. The CI artifact includes the same performance graph.
+
 ## A guard that changes the result
 
 ```js

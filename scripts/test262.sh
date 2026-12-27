@@ -16,6 +16,7 @@ if [[ ${1:-} == --worker ]]; then
   test -s "$TEST262_OUT/worker-$2.json"
   exit 0
 fi
+test -s "$TEST262_OUT/replay.svg"
 jq -e '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
@@ -39,6 +40,18 @@ jq -e '
       (.dependencies | type) == "array" and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
     else .dependencies == null end)
   and .profiles.moduleErrors.files == 205 and .moduleObservations == .summary.modes.module.proved
+  and .timing.batches == ([.timingsMs | keys[] | select(test("^[0-9]+/batch-[0-9]+$"))] | length)
+  and .timing.sum == (.replayMs + .differences.replayMs)
+  and .timing.median <= .timing.p95 and .timing.p95 <= .timing.longest
+  and .timing.throughput > 0
+  and (if .usage then
+    (.usage.commands | keys) == (.timingsMs | keys)
+    and .timing.usage.peakRssBytes == ([.usage.commands[].rssBytes] | max)
+    and .timing.usage.p95BatchRssBytes > 0
+    and .timing.usage.p95BatchRssBytes <= .timing.usage.maxBatchRssBytes
+    and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
+    and .timing.usage.batchCpuMs >= 0
+  else .timing.usage == null end)
   and .assignmentChecks == 204 and .proxyChecks == 21
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants

@@ -10,7 +10,8 @@ const schema = "js-lean.test262-worker/1";
 
 export function environment(modules, checks) {
   const paths = [
-    "lean-toolchain", "scripts/test262.sh", "tests/lean.mjs", "tests/compare-objects.mjs",
+    "lean-toolchain", "scripts/test262.sh", "tests/lean.mjs", "tests/lean-resources.mjs",
+    "tests/compare-objects.mjs",
     "tests/object-test262.json", "tests/ObjectCases.lean", "tests/proxy-controls.mjs",
     ...modules.map(m => "lean/" + m + ".lean"),
     ...checks.map(c => "tests/" + c + ".lean"),
@@ -73,6 +74,18 @@ function duration(n) {
   return n;
 }
 
+function checkUsage(usage, timings) {
+  assert.ok(["linux", "darwin"].includes(usage.system));
+  assert.match(usage.arch, /^[a-z0-9_]+$/);
+  assert.deepEqual(Object.keys(usage.commands).sort(), Object.keys(timings).sort(),
+    "expected one resource sample per timed command");
+  for (const item of Object.values(usage.commands)) {
+    assert.ok(Number.isSafeInteger(item.rssBytes) && item.rssBytes > 0);
+    duration(item.userMs);
+    duration(item.systemMs);
+  }
+}
+
 // Validate worker artifacts against a newly derived work list. These
 // records cross the CI job boundary, not the Lean trust boundary. Only
 // freshly produced artifacts from this workflow run are used in CI.
@@ -90,6 +103,7 @@ export function validate(plan, expected, part, worker) {
   assert.equal(part.batches.length, assigned.length);
   duration(part.totalMs);
   for (const x of Object.values(part.timingsMs)) duration(x);
+  if (part.usage !== undefined) checkUsage(part.usage, part.timingsMs);
   for (const [i, task] of assigned.entries()) {
     const batch = part.batches[i];
     assert.equal(batch.offset, task.offset);
@@ -113,10 +127,16 @@ export function validate(plan, expected, part, worker) {
 export function collect(plan, expected, parts) {
   assert.equal(parts.length, plan.workers);
   const first = parts[0], byOffset = new Map(), timingsMs = {}, workerMs = [];
+  const usage = first.usage && { system: first.usage.system, arch: first.usage.arch, commands: {} };
   for (const [index, part] of parts.entries()) {
     validate(plan, expected, part, index);
     assert.deepEqual(part.audit, first.audit, "inconsistent theorem dependencies");
     assert.deepEqual(part.objectChecks, first.objectChecks, "inconsistent object comparisons");
+    assert.equal(part.usage?.system, usage?.system, "inconsistent process metering");
+    assert.equal(part.usage?.arch, usage?.arch, "inconsistent worker architecture");
+    if (usage) {
+      for (const [k, sample] of Object.entries(part.usage.commands)) usage.commands[index + "/" + k] = sample;
+    }
     workerMs.push(part.totalMs);
     for (const [k, ms] of Object.entries(part.timingsMs)) timingsMs[index + "/" + k] = ms;
     for (const batch of part.batches) {
@@ -145,7 +165,7 @@ export function collect(plan, expected, parts) {
     ok: true, threads: 1, workers: plan.workers, workerMs,
     lean: first.lean, node: first.node, modules: first.modules, audit: first.audit,
     timingsMs, objectChecks: first.objectChecks, implementation: expected.implementation,
-    proofs, differences, profiles, replayMs,
+    proofs, differences, profiles, replayMs, ...(usage ? { usage } : {}),
   };
 }
 

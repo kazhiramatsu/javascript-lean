@@ -8,6 +8,10 @@
 
 [CI](../../../.github/workflows/proof.yml) の Test262 ジョブはファイルごとの証拠と `proofs.json` の計測値を保存する。処理時間は `inventoryMs`、`profiles.*.replayMs`、`engineMs`、`totalMs` に分け、測定環境に依存する値をグラフの履歴に含めない。並列時の `replayMs` は全バッチの合計、`totalMs` は最長のワーカーと集計処理を合わせた推定値である。通常終了、構文エラー、モジュール解決エラー、実行時例外ごとの達成率と処理系との差は[結果別グラフ](../../test262/outcomes.svg) と [機械可読な集計](../../test262/summary.json) で確認できる。
 
+`artifacts/test262/replay.svg` は検査中に完了したバッチ数と各区分の検査済みファイル数を表示する。途中の結果を達成率に加算しない。検査成功時は、全バッチの処理時間の中央値・95 パーセンタイル・最大値、プロファイル別の処理時間、毎秒の一致モード数を表示する。`proofs.json` の `timing` から再計算できる。パーセンタイルは昇順に並べて切り上げた順位を使い、毎秒の一致モード数は `observations × 1000 / totalMs` とする。
+
+macOS と GNU time のある Linux では、各 Lean コマンドの最大常駐メモリをバイト単位、ユーザー・システム CPU 時間をミリ秒単位で `usage.commands` に保存する。グラフには全コマンドの最大 RSS、証明バッチだけの最大 RSS と 95 パーセンタイル、証明バッチの合計 CPU 時間を表示する。最大 RSS は個々のプロセスについての値で、ワーカーを同時実行したときの総メモリ量は別に測定する。計測器がない環境では時間のグラフのみを表示する。
+
 ## 2026-12-27 のローカル検査
 
 M1 の必須集合は [pure-bigint-v1.1](../../../examples/cases.json) の 1 モジュール、3 宣言。`guarded.mjs:quotient@0`、`guarded.mjs:guarded@44`、`guarded.mjs:eager@103` を登録した。別のモジュールを使う診断・差分検査はこの分母に足さない。

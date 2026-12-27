@@ -1,10 +1,10 @@
 // Static and dependency-free so GitHub can show the same graph as the CI report.
 import { format, percent } from "./coverage.mjs";
 
-const xml = x => String(x).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+export const xml = x => String(x).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-const style = `<style>
+export const style = `<style>
     svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
     @media(prefers-color-scheme: dark) {
       svg { --bg:#0d1117; --ink:#ecf2f8; --muted:#a9b9ca; --line:#354151; --green:#64d8ad; --blue:#8fc6ff }
