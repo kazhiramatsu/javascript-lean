@@ -1,3 +1,4 @@
+import Test262TemporalOptions
 import Test262TemporalWall
 import Test262TemporalLimits
 import Test262TemporalOffset
@@ -419,6 +420,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalWall.lexAll body | none
     let p ← TemporalWall.parse ts
     guard (TemporalWall.check p)
+    return kind
+  | ["temporalOptions"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOptions.lexAll body | none
+    let p ← TemporalOptions.parse ts
+    guard (TemporalOptions.check p)
     return kind
   | _ => none
 

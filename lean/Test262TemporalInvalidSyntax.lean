@@ -17,6 +17,7 @@ open GeneratorMeta (ascii)
 
 inductive Op where
   | fromString | compare | equals | since | until | withPlainTime | toPlainDateTime | toZonedDateTime
+  | round | total | stringify | add | subtract | withFields
   deriving Repr, DecidableEq, Lean.ToExpr
 
 def Op.name : Op → String
@@ -28,6 +29,12 @@ def Op.name : Op → String
   | .withPlainTime => "withPlainTime"
   | .toPlainDateTime => "toPlainDateTime"
   | .toZonedDateTime => "toZonedDateTime"
+  | .round => "round"
+  | .total => "total"
+  | .stringify => "toString"
+  | .add => "add"
+  | .subtract => "subtract"
+  | .withFields => "with"
 
 def Op.proto : Op → Bool
   | .fromString | .compare => false
@@ -43,6 +50,7 @@ def Site.target (s : Site) : TemporalBuiltin.Target :=
 
 def Site.goal (s : Site) : Option ISO.Goal :=
   match s.op, s.family with
+  | .round,_ | .total,_ | .stringify,_ | .add,_ | .subtract,_ | .withFields,_ => none
   | _, .duration => none
   | .toZonedDateTime, .date | .toPlainDateTime, .date => some .time
   | .toZonedDateTime, _ | .toPlainDateTime, _ => none

@@ -1655,8 +1655,12 @@ const modules = [
   "Test262KeyedValidSegments",
   "Test262RegExpMatchCapture", "Test262RegExpMatchReset", "Test262RegExpMatchSnapshotRun",
   "Test262RegExpMatchSnapshotTerms", "Test262RegExpMatchSnapshotRead", "Test262RegExpMatchSnapshot",
+  "ObjectTemporalOptions", "ObjectTemporalOptionOrder", "Test262TemporalOptionsSyntax",
+  "Test262TemporalOptionsRead", "Test262TemporalOptionsObject", "Test262TemporalOptionsTrace",
+  "Test262TemporalOptionsRealm", "Test262TemporalOptionsInvoke", "Test262TemporalOptions",
 ];
 const checks = [
+  "Test262TemporalOptionsTests",
   "Test262RegExpMatchSnapshotAudit", "Test262RegExpMatchSnapshotCache",
   "Test262RegExpMatchSnapshotSpecies", "Test262RegExpMatchSnapshotBad",
   "Test262RegExpMatchSnapshotBoundary",
@@ -2956,6 +2960,7 @@ const profiles = {
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
+  temporalOptions: { phase: "positive", template: "TemporalOptions" },
   temporalGetter: { phase: "positive", template: "TemporalGetter" },
   temporalProperty: { phase: "positive", template: "TemporalProperty", includes: ["propertyHelper.js"] },
   temporalConstructor: { phase: "positive", template: "TemporalConstructor", includes: ["isConstructor.js"] },
@@ -4476,6 +4481,12 @@ export function suggestionInputs(inventory) {
         /\/(?:argument-string-calendar-annotation-invalid-key|argument-string-critical-unknown-annotation|argument-string-minus-sign|argument-string-multiple-calendar|argument-string-multiple-time-zone|argument-string-too-many-decimals|argument-string-with-utc-designator|year-zero)\.js$/.test(row.path) &&
         row.phase === "positive" && !row.flags.length && !row.includes.length) {
       candidates.push(JSON.stringify([row.path,"temporalInvalid",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Temporal/") && row.phase === "positive" &&
+        !row.flags.length && !row.includes.length &&
+        /\/(?:largestunit|smallestunit|roundto|unit|roundingmode|fractionalseconddigits|calendarname|timezonename|offset)-invalid-string\.js$/.test(row.path)) {
+      candidates.push(JSON.stringify([row.path,"temporalOptions",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/argument-string-limits.js") &&
