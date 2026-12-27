@@ -1107,8 +1107,11 @@ const modules = [
   "Test262StringPoisonRealm", "Test262StringPoisonLiteral", "Test262StringPoisonDispatch",
   "Test262StringPoisonRun", "Test262StringPoisonFields", "Test262StringPoisonObserve",
   "Test262StringPoisonRead", "Test262StringPoison",
+  "Test262NumeralSeparator", "Test262NumeralValue", "Test262NumeralLex", "Test262NumeralRead",
+  "Test262NumeralCompare", "Test262Numeral", "Test262NumeralEval",
 ];
 const checks = [
+  "Test262NumeralTests",
   "Test262StringPoisonAudit", "Test262StringPoisonBoundary", "Test262StringPoisonFlags",
   "Test262StringPoisonHook",
   "Test262DeleteScriptTests",
@@ -1974,6 +1977,9 @@ const profiles = {
   deleteScript: { phase: "positive", template: "DeleteScript" },
   deleteScriptSloppy: { phase: "positive", template: "DeleteScriptSloppy" },
   stringPoison: { phase: "positive", template: "StringPoison" },
+  numeral: { phase: "positive", template: "Numeral" },
+  numeralSloppy: { phase: "positive", template: "NumeralSloppy" },
+  numeralEval: { phase: "positive", template: "NumeralEval" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2083,6 +2089,10 @@ export function route(row, profile) {
   if (optionScripts.includes(profile)) { loadOptions(row, profile); return; }
   if (noRequest(profile) || synchronousOptions(profile)) return validateOptions(row, profile);
   if (argumentScripts.includes(profile)) return validateArgument(row, profile);
+  if (["numeral","numeralSloppy","numeralEval"].includes(profile)) {
+    assert.deepEqual(row.flags,profile === "numeral" ? [] : [profile === "numeralSloppy" ? "noStrict" : "onlyStrict"],row.path);
+    assert.ok(row.features.every(f => f === "numeric-separator-literal"),row.path);
+  }
   if (profile === cycleProfile) return validateCycle(row);
   if (streamProfiles.includes(profile)) return validateStream(row,profile);
   if (isOnce(profile)) return validateOnce(row,profile);
@@ -3245,6 +3255,11 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && row.path.startsWith("test/language/literals/numeric/")) {
+      if (!row.flags.length) specialized = "numeral/";
+      if (row.flags.join(",") === "noStrict") specialized = "numeralSloppy/";
+      if (row.flags.join(",") === "onlyStrict") specialized = "numeralEval/";
+    }
     if (kind === "positive" && !row.features.includes("cross-realm") &&
         row.path.startsWith("test/language/expressions/delete/")) {
       if (!row.flags.length) specialized = "deleteReference/";

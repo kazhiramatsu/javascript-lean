@@ -50,6 +50,7 @@ export function compareAssignments(harness) {
     ["Test262StringSplitProbeArgument", 7], ["Test262StringSplitProbeSample", 9],
     ["Test262StringFlagsOrder", 9], ["Test262StringFlagsHook", 7],
     ["Test262StringPoisonFlags", 9], ["Test262StringPoisonHook", 8],
+    ["Test262NumeralTests", 15],
     ["Test262YieldControls", 24],
   ]) {
     const arrays = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");

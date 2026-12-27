@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262NumeralEval
 import Test262StringPoison
 import Test262DeleteScript
 import Test262DynamicYieldStar
@@ -2178,6 +2179,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
+      "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
@@ -2247,6 +2249,15 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let .ok ts := AssignmentOrder.lexAll body | none
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
+        return tag
+      if tag == "numeral" || tag == "numeralSloppy" || tag == "numeralEval" then
+        let .ok ts := Numeral.lexAll body | none
+        if tag == "numeralEval" then
+          let p ← Numeral.Direct.parse ts
+          guard (Numeral.Direct.check p)
+          return tag
+        let p ← Numeral.parse ts
+        guard (Numeral.check (tag == "numeral") p)
         return tag
       if tag == "deleteReference" || tag == "deleteOrdinarySloppy" || tag == "deleteOrdinaryStrict" then
         let ordinary : Option String := do

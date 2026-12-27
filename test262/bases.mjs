@@ -102,6 +102,7 @@ const groups = {
     "SymbolMethod",
   ],
   ReplayBasic: [
+    "Numeral", "NumeralSloppy", "NumeralEval",
     "Class", "ClassProperty", "Constants", "Constructors", "DirectConstructors", "Positive",
     "Properties", "Runtime",
   ],

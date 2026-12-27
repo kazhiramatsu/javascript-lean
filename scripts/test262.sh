@@ -204,6 +204,9 @@ jq -e '
   and .profiles.deleteScriptSloppy.files >= 10 and .profiles.deleteScriptSloppy.variants == .profiles.deleteScriptSloppy.files
   and .profiles.stringPoison.files >= 7 and .profiles.stringPoison.variants == 2 * .profiles.stringPoison.files
   and .profiles.dynamicYieldStar.files >= 1 and .profiles.dynamicYieldStar.variants == 2 * .profiles.dynamicYieldStar.files
+  and .profiles.numeral.files >= 98 and .profiles.numeral.variants == 2 * .profiles.numeral.files
+  and .profiles.numeralSloppy.files >= 2 and .profiles.numeralSloppy.variants == .profiles.numeralSloppy.files
+  and .profiles.numeralEval.files >= 1 and .profiles.numeralEval.variants == .profiles.numeralEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -504,7 +507,7 @@ jq -e '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4312 and .proxyChecks == 69
+  and .assignmentChecks == 4342 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
