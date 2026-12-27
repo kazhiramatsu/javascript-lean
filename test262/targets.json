@@ -31309,5 +31309,20 @@
     "test/built-ins/String/prototype/replaceAll/searchValue-tostring-abrupt.js",
     "test/built-ins/String/prototype/replaceAll/this-tostring-abrupt.js",
     "test/built-ins/String/prototype/replaceAll/this-tostring.js"
+  ],
+  "classStatic": [
+    "test/language/expressions/class/elements/fields-computed-name-static-propname-prototype.js",
+    "test/language/statements/class/definition/fn-length-static-precedence.js",
+    "test/language/statements/class/definition/fn-name-static-precedence.js",
+    "test/language/statements/class/definition/getters-non-configurable-err.js",
+    "test/language/statements/class/definition/setters-non-configurable-err.js",
+    "test/language/statements/class/elements/fields-computed-name-static-computed-var-propname-prototype.js",
+    "test/language/statements/class/elements/fields-computed-name-static-propname-prototype.js",
+    "test/language/statements/class/static-method-gen-non-configurable-err.js",
+    "test/language/statements/class/static-method-non-configurable-err.js"
+  ],
+  "classStaticOrder": [
+    "test/language/statements/class/definition/fn-length-static-precedence-order.js",
+    "test/language/statements/class/definition/fn-name-static-precedence-order.js"
   ]
 }
