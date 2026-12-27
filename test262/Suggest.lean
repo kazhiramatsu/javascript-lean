@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassPrivateMembers
 import Test262AsyncFactory
 import Test262ClassPrivateBase
 import Test262StringCaseLegacy
@@ -2444,6 +2445,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassSchedule.parse ts
           guard p.both
           return "classSchedule"
+        let privateMembers : Option String := do
+          let .ok ts := ClassPrivateMembers.lexAll body | none
+          let p ← ClassPrivateMembers.parse ts
+          guard p.both
+          return "classPrivateMembers"
         let privateBase : Option String := do
           let .ok ts := ClassPrivateBase.lexAll body | none
           let p ← ClassPrivateBase.parse ts
@@ -2459,7 +2465,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both

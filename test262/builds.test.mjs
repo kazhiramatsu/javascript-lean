@@ -68,6 +68,9 @@ test("long operator placement uses source bytes independently of split hints or 
   const text = "x".repeat(3072);
   assert.ok(cost(text) > cost("x"));
   assert.equal(cost(text), cost("é".repeat(1536)));
+  assert.equal(cost("x".repeat(640 * 3)), 2 + 3);
+  assert.equal(cost("x".repeat(640 * 3 + 1)), 2 + 4);
+  assert.equal(batchCost({ profile: "operatorSequence", cases: [{ source: text }] }),cost(text));
   assert.equal(cost(text), cost(text, "differences", { groups: ["x"], modes: ["strict"] }));
   assert.equal(batchCost({ profile: "operatorGroups", cases: [{ source: text }, { source: "x" }] }),
     cost(text) + cost("x") - 2);

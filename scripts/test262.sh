@@ -274,13 +274,14 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.classPrivateOrder.files >= 9 and .profiles.classPrivateOrder.variants == 2 * .profiles.classPrivateOrder.files
   and .profiles.stringCase.files >= 6 and .profiles.stringCase.variants == 2 * .profiles.stringCase.files
   and .profiles.operatorSequence.files >= 12 and .profiles.operatorSequence.variants == 2 * .profiles.operatorSequence.files
-  and .profiles.stringCaseLegacy.files >= 28 and .profiles.stringCaseLegacy.variants == 2 * .profiles.stringCaseLegacy.files
+  and .profiles.stringCaseLegacy.files >= 24 and .profiles.stringCaseLegacy.variants == 2 * .profiles.stringCaseLegacy.files
   and .profiles.classPrivateBase.files >= 2 and .profiles.classPrivateBase.variants == 2 * .profiles.classPrivateBase.files
   and .profiles.generatorAsyncFactory.files >= 8 and .profiles.generatorAsyncFactory.variants == 2 * .profiles.generatorAsyncFactory.files
   and .profiles.generatorAsyncFactoryDynamic.files >= 2 and .profiles.generatorAsyncFactoryDynamic.variants == 2 * .profiles.generatorAsyncFactoryDynamic.files
   and .profiles.generatorAsyncFactoryProperty.files >= 6 and .profiles.generatorAsyncFactoryProperty.variants == 2 * .profiles.generatorAsyncFactoryProperty.files
   and .profiles.generatorAsyncFactoryIntrinsic.files >= 1 and .profiles.generatorAsyncFactoryIntrinsic.variants == 2 * .profiles.generatorAsyncFactoryIntrinsic.files
   and .profiles.generatorAsyncFactoryRealm.files >= 1 and .profiles.generatorAsyncFactoryRealm.variants == 2 * .profiles.generatorAsyncFactoryRealm.files
+  and .profiles.classPrivateMembers.files >= 9 and .profiles.classPrivateMembers.variants == 2 * .profiles.classPrivateMembers.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -156,6 +156,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassPrivateMembers",
     "ClassPrivateBase",
     "ClassPrivateOrder",
     "ClassAsi",
