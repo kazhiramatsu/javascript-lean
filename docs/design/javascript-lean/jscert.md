@@ -824,3 +824,23 @@ ES5 の範囲を越える [Number と BigInt の比較](../../../lean/Test262Bin
 [JSCert の finally](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L690-L731)は後始末に入る前の完了とその時点の状態を保つ。[IteratorClose](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-iteratorclose)には投げられた例外を優先する規則がある。[同期から非同期への変換](../../../lean/Test262AsyncFromSyncAdapter.lean)では `done`、`value` の取得、値の Promise への変換と拒否時の処理を分ける。返る値に対する後続の反応と委譲先の再開は、それぞれ該当するジョブを取り出してから実行する。
 
 [while の処理](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2079-L2097)に従って、ループから抜けたときにも最後の代入を保持する。[時刻を読むモジュール](../../../lean/Test262DynamicClock.lean)では、読み値が有界かつ単調なとき、正常に終了することと、経過時間がいずれ 100 ミリ秒を超えることの同値を示す。読み値が固定された場合の非終了と、後退した場合に検査が失敗する例も区別する。この証明はホストの時計に条件を置くため、通常の達成件数から外している。
+
+## 関数のソースと変換中の状態
+
+[JSCert の通常の既定値変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L277)では、最初のメソッドの実行後に得た状態から次の候補を探す。Lean の[演算子の変換](../../../lean/Test262BinaryConversion.lean)でも、最初の呼び出しで変更された束縛や投げられたオブジェクトの同一性を保持する。独自の `Symbol.toPrimitive` がプリミティブを返さなければ通常変換に進む前に例外となる。
+
+[ES5 の参照処理系で未実装の関数文字列化](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2874-L2877)には、[現在の規定](https://tc39.es/ecma262/2025/multipage/fundamental-objects.html#sec-function.prototype.tostring)のうちソースを公開するホストの場合を使う。字句解析で読み取った[元の範囲](../../../lean/Test262BinarySource.lean)を使い、空白と改行を保存する。文字列リテラル、コメントや入れ子の波括弧を含む関数については、この手段で文字列化を証明しない。
+
+[JSCert の Script 開始処理](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2982-L2987)では、宣言の登録が本文の実行に先行する。関数宣言を含む長い例には[構文までの結合則](../../../lean/Test262BinarySequence.lean)を使う。次の文の先頭が一致する任意の後続入力で、各区間が残す文字列とトークン列をカーネルが検査する。通常と strict の両方で構文を復元した後、各モードでファイル全体に対する宣言の登録と実行を行う。途中でヒープを初期化する必要はない。
+
+## 非同期ジェネレーターの生成と再入
+
+[ES5 の通常の構築](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1086-L1098)で `prototype` がプリミティブなら、あらかじめ用意したプロトタイプが使われる。[複数の Realm を使う構築](../../../lean/Test262AsyncConstructForeign.lean)は [GetPrototypeFromConstructor](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-getprototypefromconstructor) に沿って `newTarget` の Realm を選ぶ。動的な関数生成は文字列のコンパイルを許すホストを仮定する。仮引数の構文エラーと、生成後に本体を実行して生じる完了を区別する。
+
+[代入式の完了値](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1497-L1532)は拒否を扱うハンドラーの戻り値にも影響する。[要求と Promise ジョブ](../../../lean/Test262AsyncReentryQueue.lean)には別の待ち行列を使う。yield の時点で待機していた要求を処理する順序と、ハンドラーのジョブが後から走る順序の両方を検査する。
+
+## 数値演算と文字の変換
+
+[Number の累乗](https://tc39.es/ecma262/2025/multipage/ecmascript-data-types-and-values.html#sec-numeric-types-number-exponentiate)は、符号付きゼロ、無限大、NaN、負の底と非整数の指数など、仕様が結果を固定する場合を扱う。[判定の同値性](../../../lean/Test262NumberExponent.lean)は、結果が得られない入力が仕様の近似処理に渡る領域と一致することを示す。奇数かどうかは有限値の共通分母を用いて判定し、負の奇数も含む。
+
+[文字列への変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1616-L1625)が正常に終わった後の大文字と小文字の写像には [Unicode 17 の既定の変換](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/)を使う。ギリシャ語のシグマの形を選ぶときは、[変換前の列](../../../lean/ObjectStringCaseContext.lean)を両側にたどる。写像を与える UCD の内容は前提とし、圧縮区間の整合性、UTF-16 の復元、出力長の条件を Lean 側で検査する。

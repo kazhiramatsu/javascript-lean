@@ -31664,5 +31664,37 @@
     "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T8.js",
     "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T9.js",
     "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A2_T1.js"
+  ],
+  "classPrivateBase": [
+    "test/language/statements/class/elements/privatefieldget-primitive-receiver.js",
+    "test/language/statements/class/elements/privatefieldput-primitive-receiver.js"
+  ],
+  "generatorAsyncFactoryDynamic": [
+    "test/built-ins/AsyncFunction/AsyncFunction-construct.js",
+    "test/built-ins/AsyncFunction/instance-construct-throws.js"
+  ],
+  "generatorAsyncFactory": [
+    "test/built-ins/AsyncFunction/AsyncFunction-is-extensible.js",
+    "test/built-ins/AsyncFunction/AsyncFunction-is-subclass.js",
+    "test/built-ins/AsyncFunction/AsyncFunction.js",
+    "test/built-ins/AsyncFunction/AsyncFunctionPrototype-is-extensible.js",
+    "test/built-ins/AsyncFunction/AsyncFunctionPrototype-is-not-callable.js",
+    "test/built-ins/AsyncFunction/AsyncFunctionPrototype-prototype.js",
+    "test/built-ins/AsyncFunction/instance-prototype-property.js",
+    "test/built-ins/AsyncFunction/is-not-a-global.js"
+  ],
+  "generatorAsyncFactoryProperty": [
+    "test/built-ins/AsyncFunction/AsyncFunction-length.js",
+    "test/built-ins/AsyncFunction/AsyncFunction-name.js",
+    "test/built-ins/AsyncFunction/AsyncFunction-prototype.js",
+    "test/built-ins/AsyncFunction/AsyncFunctionPrototype-to-string.js",
+    "test/built-ins/AsyncFunction/instance-has-name.js",
+    "test/built-ins/AsyncFunction/instance-length.js"
+  ],
+  "generatorAsyncFactoryIntrinsic": [
+    "test/built-ins/AsyncFunction/is-a-constructor.js"
+  ],
+  "generatorAsyncFactoryRealm": [
+    "test/built-ins/AsyncFunction/proto-from-ctor-realm.js"
   ]
 }

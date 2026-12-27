@@ -156,6 +156,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassPrivateBase",
     "ClassPrivateOrder",
     "ClassAsi",
     "ClassShape",
@@ -263,6 +264,7 @@ const groups = {
     "ArraySearch", "SearchEffects", "Sort", "SortCompare",
   ],
   ReplayGenerators: [
+    "GeneratorAsyncFactoryDynamic", "GeneratorAsyncFactory", "GeneratorAsyncFactoryProperty", "GeneratorAsyncFactoryIntrinsic", "GeneratorAsyncFactoryRealm",
     "GeneratorAsyncMeta", "GeneratorAsyncMetaProperty", "GeneratorAsyncMetaDynamic",
     "GeneratorAsyncMetaDynamicProperty",
     "ErrorFamily",

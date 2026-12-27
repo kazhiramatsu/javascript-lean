@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AsyncFactory
+import Test262ClassPrivateBase
 import Test262StringCaseLegacy
 import Test262ClassPrivateOrder
 import Test262AsyncConstruct
@@ -503,6 +505,14 @@ private def foreignConstructCandidate (count : Nat) (body : String) : Bool :=
   | .ok ts =>
     match AsyncConstruct.Foreign.parseSource ts with
     | some p => AsyncConstruct.Foreign.checkedFor count p
+    | none => false
+
+private def asyncFactoryCandidate (policy : AsyncFactory.Policy) (body : String) : Bool :=
+  match AsyncFactory.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncFactory.parse ts with
+    | some p => AsyncFactory.checkFor policy p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2299,7 +2309,8 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
-      "generatorAsyncMeta/", "generatorAsyncMetaProperty/", "classSchedule/", "classScheduleProperties/", "stringNullSplit/",
+      "generatorAsyncFactory/", "generatorAsyncFactoryRealm/", "generatorAsyncFactoryProperty/",
+      "generatorAsyncFactoryIntrinsic/", "generatorAsyncMeta/", "generatorAsyncMetaProperty/", "classSchedule/", "classScheduleProperties/", "stringNullSplit/",
       "classDefault/", "classStaticOrder/", "stringMatchIterator/", "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
       "generatorConstructRealm/", "generatorSyncPromise/", "syncAdapterPromise/", "binary/", "binarySloppy/", "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
@@ -2372,6 +2383,13 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "generatorAsyncFactory" then
+        if asyncFactoryCandidate .plain body then return tag
+        guard (asyncFactoryCandidate .dynamic body)
+        return "generatorAsyncFactoryDynamic"
+      if tag == "generatorAsyncFactoryRealm" && asyncFactoryCandidate .realm body then return tag
+      if tag == "generatorAsyncFactoryIntrinsic" && asyncFactoryCandidate .intrinsic body then return tag
+      if tag == "generatorAsyncFactoryProperty" && asyncFactoryCandidate .property body then return tag
       if tag == "generatorConstructRealm" then
         if foreignConstructCandidate 1 body then return "generatorConstructRealm"
         guard (foreignConstructCandidate 2 body)
@@ -2426,6 +2444,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassSchedule.parse ts
           guard p.both
           return "classSchedule"
+        let privateBase : Option String := do
+          let .ok ts := ClassPrivateBase.lexAll body | none
+          let p ← ClassPrivateBase.parse ts
+          guard p.both
+          return "classPrivateBase"
         let privateOrder : Option String := do
           let .ok ts := ClassPrivateOrder.lexAll body | none
           let p ← ClassPrivateOrder.parse ts
@@ -2436,7 +2459,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both

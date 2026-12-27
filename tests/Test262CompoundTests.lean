@@ -46,6 +46,10 @@ set_option exponentiation.threshold 4096
 #print axioms JsProof.Test262.Compound.ArithmeticNumber.remainder_rounded
 #print axioms JsProof.Test262.Compound.ArithmeticNumber.bitwise_bits
 #print axioms JsProof.Test262.Compound.ArithmeticNumber.shift_bound
+#print axioms JsProof.Test262.NumberExponent.odd_iff
+#print axioms JsProof.Test262.NumberExponent.zero_exponent
+#print axioms JsProof.Test262.NumberExponent.at_infinity
+#print axioms JsProof.Test262.NumberExponent.unsupported
 #print axioms JsProof.Test262.Compound.ArithmeticNumber.no_approximation
 #print axioms JsProof.Test262.Compound.checked_receiver
 #print axioms JsProof.Test262.Compound.add_text

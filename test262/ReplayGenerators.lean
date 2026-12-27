@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncFactory
 import Test262AsyncMeta
 import Test262ErrorFamily
 import Test262GeneratorMeta
@@ -54,4 +55,10 @@ elab "errorFamilySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ErrorFamily.lexAll body | throwError "unsupported errorFamily token"
   let some p := ErrorFamily.parse ts | throwError "unsupported errorFamily script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncFactorySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFactory.lexAll body | throwError "unsupported asyncFactory token"
+  let some p := AsyncFactory.parse ts | throwError "unsupported asyncFactory script"
   return Lean.toExpr (ts,p)
