@@ -95,10 +95,20 @@ def Attempt.admitted (s : Site) (b : Option Fixture) : Attempt → Bool
   | .receiver => s.op.proto && decide (s.op ≠ .toZonedDateTime) && initialized s.family b
   | .plainTimeBag => decide (s.op = .toZonedDateTime ∧ s.family = .date) && initialized s.family b
 
-structure Row where
-  arg : Text
-  description : Option Text
+/-- Source literals shared by successful and throwing conversion loops. -/
+inductive Row where
+  | single (arg : Text)
+  | pair (arg description : Text)
+  | triple (arg zone description : Text)
   deriving Repr, Lean.ToExpr
+
+def Row.arg : Row → Text
+  | .single x | .pair x _ | .triple x _ _ => x
+
+def Row.shape : Row → Option Bool
+  | .single _ => some false
+  | .pair _ _ => some true
+  | .triple _ _ _ => none
 
 structure Program where
   site : Site
@@ -124,7 +134,7 @@ theorem denied {s : Site} {x} (ok : fails s x = true) : Denied s x := by
   exact ISO.blocked ok
 
 def rowOK (s : Site) (pairs : Bool) (x : Row) : Bool :=
-  decide (x.description.isSome = pairs) && fails s x.arg
+  decide (x.shape = some pairs) && fails s x.arg
 
 def check (p : Program) : Bool :=
   p.site.target.admitted && p.site.goal.isSome && prepared p.site p.binding &&

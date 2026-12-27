@@ -6,6 +6,8 @@ import { join } from "node:path";
 // name or source text from the corpus is used to construct an import.
 const groups = {
   ReplayCollections: [
+    "KeyedAdderArray",
+    "KeyedAdder",
     "KeyedConstructor",
     "KeyedEffectsArray",
     "KeyedEffects",
@@ -22,6 +24,8 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalTextHelper",
+    "TemporalText",
     "TemporalInvalid",
     "TemporalBrand",
     "TemporalBuiltin",
@@ -146,6 +150,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpWordFallback",
+    "RegExpWordIterator",
     "ArrayIteratorProperty",
     "ArrayIteratorTag",
     "IteratorLineage",

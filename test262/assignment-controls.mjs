@@ -123,6 +123,8 @@ export function compareAssignments(harness) {
     ["Test262IteratorLineageSame", 3], ["Test262IteratorLineageBad", 3],
     ["Test262ArrayIteratorTagTag", 2], ["Test262ArrayIteratorTagBad", 2],
     ["Test262ArrayIteratorPropertyProbe", 2], ["Test262ArrayIteratorPropertyBad", 2],
+    ["Test262RegExpWordIteratorWord", 4], ["Test262RegExpWordIteratorBad", 5],
+    ["Test262RegExpWordFallbackFallback", 3], ["Test262RegExpWordFallbackBad", 2],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -162,7 +164,7 @@ export function compareAssignments(harness) {
         : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
-        : file.startsWith("Test262StringMatchIterator") ? "iterator"
+        : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord")) ? "iterator"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);
       const mode = file.startsWith("Test262StringWith") ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);
