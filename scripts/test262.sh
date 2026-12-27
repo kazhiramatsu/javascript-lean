@@ -438,6 +438,11 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.forOfValues.files >= 6 and .profiles.forOfValues.variants == 2 * .profiles.forOfValues.files
   and .profiles.iteratorBrand.files >= 3 and .profiles.iteratorBrand.variants == 2 * .profiles.iteratorBrand.files
   and .profiles.iteratorProperty.files >= 7 and .profiles.iteratorProperty.variants == 2 * .profiles.iteratorProperty.files
+  and .profiles.iteratorLineage.files >= 2 and .profiles.iteratorLineage.variants == 2 * .profiles.iteratorLineage.files
+  and .profiles.forOfAssign.files >= 7 and .profiles.forOfAssign.variants == 2 * .profiles.forOfAssign.files
+  and .profiles.keyedConstructor.files >= 22 and .profiles.keyedConstructor.variants == 2 * .profiles.keyedConstructor.files
+  and .profiles.arrayIteratorTag.files >= 2 and .profiles.arrayIteratorTag.variants == 2 * .profiles.arrayIteratorTag.files
+  and .profiles.arrayIteratorProperty.files >= 1 and .profiles.arrayIteratorProperty.variants == 2 * .profiles.arrayIteratorProperty.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -764,7 +769,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6047 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6075 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ForOfAssign
 import Test262ForOfValues
 import Test262ForOfScope
 import Test262ForOfArray
@@ -87,4 +88,10 @@ elab "forOfValues%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ForOf.lexAll body | throwError "unsupported loop token"
   let some p := ForOf.Sequence.profile.read ts | throwError "invalid loop syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfAssign%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.Target.lex body | throwError "unsupported head target token"
+  let some p := ForOf.Target.read ts | throwError "invalid head assignment test syntax"
   return Lean.toExpr (ts,p)

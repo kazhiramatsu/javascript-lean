@@ -58,13 +58,18 @@ def counterKeys (trace : Option Traced) : Reader (Text × List Edit × Feed) := 
   let t ← take [.word "return",.word "observableIterator",.lp,.rp,.semi,.rc,.semi,.rc] t
   return ((a,[.log b],.tracing body),t)
 
-def observation : Reader Exercise := fun t => do
+def expected : Reader (List Text) := fun t => do
+  let (log,t) ← labels (← take [.word "const",.word "expectedOrder",.eq] t)
+  return (log,← take [.semi] t)
+
+def observation (shared : Option (List Text)) : Reader Exercise := fun t => do
   let t ← take [.lc,.word "observedOrder",.eq,.lb,.rb,.semi] t
   let (xs,t) ← base "s1" t
   let t ← take [.word "const",.word "s2",.eq,.word "new",.word "MySetLike",.lp,.rp,.semi] t
   let ((out,op),t) ← call "s1" "s2" t
-  let (log,t) ← labels (← take [.word "const",.word "expectedOrder",.eq] t)
-  let t ← take [.semi] t
+  let (log,t) ← match shared with
+    | some log => some (log,t)
+    | none => expected t
   let (expected,t) ←
     if let some t := compareHead out t then do
       let (vs,t) ← array t
@@ -92,7 +97,13 @@ def ordered (t : Tokens) : Option Program := do
   let ((n,p,q),t) ← counterSize t
   let ((a,f),t) ← counterHas t
   let ((b,w,g),t) ← counterKeys trace t
-  let body ← many observation 12 (← take [.rc] t)
+  let t ← take [.rc] t
+  -- An outer lexical binding is shared by every observer. With no
+  -- outer binding, each block must declare its own expected log.
+  let (shared,t) := match expected t with
+    | some (log,rest) => (some log,rest)
+    | none => (none,t)
+  let body ← many (observation shared) 12 t
   guard (!body.isEmpty)
   return ⟨⟨n,some (p,q),some [.log a],f,some [.log b],w,g⟩,body⟩
 

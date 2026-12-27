@@ -37,7 +37,7 @@ def sharedChecks (eval : Bool) (ts : Tokens) : Option (List Probe) := do
   pure [a,b,c,d,e]
 
 def bodyVar (ts : Tokens) : Option Program := do
-  let ts ← declarations (← before ts)
+  let ts ← take [.word "var",.word "probeExpr",.comma,.word "probeDecl",.comma,.word "probeBody",.semi] (← before ts)
   let (original,ts) ← assignAtom [.word "var",.word "x"] ts
   let ts ← defaultField (← take [.comma,.word "__",.eq] (← sharedHead ts))
   let ts ← capture "probeExpr" (← take [.lb,.lb] ts)
