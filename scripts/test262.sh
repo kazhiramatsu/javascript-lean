@@ -216,6 +216,10 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.regexpFlagDescriptor.files >= 11 and .profiles.regexpFlagDescriptor.variants == 2 * .profiles.regexpFlagDescriptor.files
   and .profiles.superMethod.files >= 17 and .profiles.superMethod.variants == 2 * .profiles.superMethod.files
   and .profiles.regexpFlagAccess.files >= 30 and .profiles.regexpFlagAccess.variants == 2 * .profiles.regexpFlagAccess.files
+  and .profiles.regexpFlagRealm.files >= 8 and .profiles.regexpFlagRealm.variants == 2 * .profiles.regexpFlagRealm.files
+  and .profiles.superErrors.files >= 14 and .profiles.superErrors.variants == 2 * .profiles.superErrors.files
+  and .profiles.superErrorsStrict.files >= 2 and .profiles.superErrorsStrict.variants == .profiles.superErrorsStrict.files
+  and .profiles.superErrorsSloppy.files >= 2 and .profiles.superErrorsSloppy.variants == .profiles.superErrorsSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -522,7 +526,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4454 and .proxyChecks == 69
+  and .assignmentChecks == 4470 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

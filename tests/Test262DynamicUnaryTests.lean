@@ -3,6 +3,7 @@ import Test262Reflexivity
 set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxRecDepth 42000
+set_option exponentiation.threshold 4096
 set_option maxHeartbeats 5500000
 
 namespace JsProof.Test262.DynamicUnary.Tests
@@ -35,10 +36,9 @@ theorem swapped : ∃ t, Unhandled [1,0,2,3,4,5,6,7] t :=
 
 theorem repeated_name : path 3 = path 4 ∧ error 3 ≠ error 4 :=
   ⟨rfl,independent (by decide)⟩
-theorem nested_detail : complement (.ofNat 1) = .ofInt (-2) := rfl
+theorem nested_detail : complement (.ofNat 1) = .ofInt (-2) := by kernel_rfl
 theorem sign_boundary : signed32 2147483648 = -2147483648 ∧ signed32 4294967295 = -1 ∧
-    signed32 4294967296 = 0 := by kernel_rfl
-
+    signed32 4294967296 = 0 := ⟨by kernel_rfl, by kernel_rfl, by kernel_rfl⟩
 
 end JsProof.Test262.DynamicUnary.Tests
 

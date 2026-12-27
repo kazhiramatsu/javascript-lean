@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262SuperErrors
 import Test262SuperMethod
 import Test262SuperUnbound
 import Test262DeleteFinal
@@ -277,4 +278,22 @@ elab "superMethodSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := SuperMethod.lexAll body | throwError "unsupported superMethod token"
   let some p := SuperMethod.parse ts | throwError "unsupported superMethod script"
+  return Lean.toExpr (ts,p)
+
+elab "superErrorsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrors token"
+  let some p := SuperErrors.parse ts | throwError "unsupported superErrors script"
+  return Lean.toExpr (ts,p)
+
+elab "superErrorsSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrorsSloppy token"
+  let some p := SuperErrors.parse ts | throwError "unsupported superErrorsSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "superErrorsStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperErrors.lexAll body | throwError "unsupported superErrorsStrict token"
+  let some p := SuperErrors.parse ts | throwError "unsupported superErrorsStrict script"
   return Lean.toExpr (ts,p)

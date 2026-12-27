@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegexpFlagRealm
 import Test262RegexpFlagAccess
 import Test262RegexpFlagDescriptor
 import Test262RegexpFlagProperty
@@ -357,3 +358,10 @@ elab "regexpFlagAccessSnapshot%" filename:str : term => do
   let some ss := RegexpFlagAccess.parse ts | throwError "unsupported RegExp flag accesses script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regexpFlagRealmSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegexpFlagRealm.lexAll body | throwError "unsupported token"
+  let some ss := RegexpFlagRealm.parse ts | throwError "unsupported RegExp getter realms script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
