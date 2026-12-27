@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262DeleteScript
+import Test262DeleteArgs
 import Test262DeleteOrdinary
 import Test262Delete
 import Test262DeleteRedirect
@@ -224,4 +226,28 @@ elab "deleteOrdinaryStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := DeleteOrdinary.lexAll body | throwError "unsupported deleteOrdinaryStrict token"
   let some p := DeleteOrdinary.parse ts | throwError "unsupported deleteOrdinaryStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteArgsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteArgs.lexAll body | throwError "unsupported deleteArgs token"
+  let some p := DeleteArgs.parse ts | throwError "unsupported deleteArgs script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteArgsSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteArgs.lexAll body | throwError "unsupported deleteArgsSloppy token"
+  let some p := DeleteArgs.parse ts | throwError "unsupported deleteArgsSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteScriptSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteScript.lexAll body | throwError "unsupported deleteScript token"
+  let some p := DeleteScript.parse ts | throwError "unsupported deleteScript script"
+  return Lean.toExpr (ts,p)
+
+elab "deleteScriptSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DeleteScript.lexAll body | throwError "unsupported deleteScriptSloppy token"
+  let some p := DeleteScript.parse ts | throwError "unsupported deleteScriptSloppy script"
   return Lean.toExpr (ts,p)

@@ -92,6 +92,12 @@ fn untrusted_bundles_are_data_only() -> Result<()> {
         Bundle::read(dir, Some(&examples())).unwrap_err().code,
         "input-mismatch"
     );
+    // The earlier model used a const binding for the internal default
+    // expression slot. An otherwise well-formed old ID must fail closed.
+    let old = "e8122992b6c11d83b76775007a724fcad673aa53fa75ce07581aaf1046df4343";
+    bundle.model_sha256 = old.into();
+    fs::write(&path, bundle.encoded()?)?;
+    assert_eq!(Bundle::read(dir, None).unwrap_err().code, "invalid-bundle");
     bundle.model_sha256 = "wrong model".into();
     fs::write(&path, bundle.encoded()?)?;
     assert_eq!(Bundle::read(dir, None).unwrap_err().code, "invalid-bundle");
@@ -257,7 +263,7 @@ fn kernel_checks_inputs_results_and_order() -> Result<()> {
     assert_eq!(bundle.profile, Profile::Live);
     assert_eq!(
         bundle.model_sha256,
-        "e8122992b6c11d83b76775007a724fcad673aa53fa75ce07581aaf1046df4343"
+        "5ec4790975c22e6f5ee933fd29a0fa07ce5cfbe2a38c9f126c19b6cc90d573a8"
     );
     assert!(
         !build

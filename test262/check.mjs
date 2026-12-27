@@ -14,6 +14,7 @@ import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptio
 import { environmentFiles, environmentProfile, environmentChange, validateEnvironment, observeEnvironment, environmentReplay } from "./assignment-env.mjs";
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
+import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { streamProfile, streamProfiles, validateStream } from "./import-streams.mjs";
 import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseProfile, validateReuse } from "./import-reuse.mjs";
@@ -1084,8 +1085,44 @@ const modules = [
   "ObjectStringSplitPlan", "ObjectStringSplitOrder", "Test262StringSplitObject",
   "Test262StringSplitEffect", "Test262StringSplitOrderRun", "Test262StringSplitOrderTerms",
   "Test262StringSplitOrderRead", "Test262StringSplitOrder",
+  "Test262DeleteArgsRead", "Test262DeleteArgsDelete", "Test262DeleteArgs",
+  "Test262StringSplitProbeArguments", "Test262StringSplitProbeObserve", "Test262StringSplitProbeRun",
+  "Test262StringSplitProbeSyntax", "Test262StringSplitProbeCompare", "Test262StringSplitProbeRead",
+  "Test262StringSplitProbe",
+  "Test262DynamicUpdateCapture", "Test262DynamicUpdateLink", "Test262DynamicUpdateFirst",
+  "Test262DynamicUpdateSecond", "Test262DynamicUpdateRead", "Test262DynamicUpdateAwait",
+  "Test262DynamicUpdate",
+  "ObjectRegExpFlags", "ObjectRegExpFlagsLaws", "ObjectRegExpFlagsAccess", "Test262StringFlagsRealm",
+  "Test262StringFlagsLookup", "Test262StringFlagsProperty", "Test262StringFlagsDispatch",
+  "Test262StringFlagsRun", "Test262StringFlagsScan", "Test262StringFlagsLiteral",
+  "Test262StringFlagsRead", "Test262StringFlags",
+  "Test262DynamicCycleGraph", "Test262DynamicCycleVisit", "Test262DynamicCycleRelease",
+  "Test262DynamicCycleFirst", "Test262DynamicCycleEvaluate", "Test262DynamicCycleAgain",
+  "Test262DynamicCycleFiles", "Test262DynamicCycleRead", "Test262DynamicCycleClient",
+  "Test262DynamicCycle",
+  "Test262DynamicYieldStarRead", "Test262DynamicYieldStarMachine", "Test262DynamicYieldStar",
+  "Test262DeleteScriptSyntax", "Test262DeleteScriptTerms", "Test262DeleteScriptRead",
+  "Test262DeleteScriptSetup", "Test262DeleteScriptEval", "Test262DeleteScriptLaws",
+  "Test262DeleteScriptSteps", "Test262DeleteScript",
+  "Test262StringPoisonRealm", "Test262StringPoisonLiteral", "Test262StringPoisonDispatch",
+  "Test262StringPoisonRun", "Test262StringPoisonFields", "Test262StringPoisonObserve",
+  "Test262StringPoisonRead", "Test262StringPoison",
+  "Test262NumeralSeparator", "Test262NumeralValue", "Test262NumeralLex", "Test262NumeralRead",
+  "Test262NumeralCompare", "Test262Numeral", "Test262NumeralEval",
 ];
 const checks = [
+  "Test262NumeralTests",
+  "Test262StringPoisonAudit", "Test262StringPoisonBoundary", "Test262StringPoisonFlags",
+  "Test262StringPoisonHook",
+  "Test262DeleteScriptTests",
+  "Test262DynamicYieldStarTests",
+  "Test262DynamicCycleTests",
+  "Test262StringFlagsAudit", "Test262StringFlagsBoundary", "Test262StringFlagsOrder",
+  "Test262StringFlagsHook",
+  "Test262DynamicUpdateTests",
+  "Test262StringSplitProbeAudit", "Test262StringSplitProbeBoundary",
+  "Test262StringSplitProbeArgument", "Test262StringSplitProbeSample",
+  "Test262DeleteArgsTests",
   "Test262StringSplitOrderAudit", "Test262StringSplitOrderBoundary", "Test262StringSplitOrderFields",
   "Test262StringSplitOrderAbrupt",
   "Test262DeleteOrdinaryTests",
@@ -1550,6 +1587,7 @@ const checks = [
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
+  cycleProfile,
   ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
   "dynamicOptionOrder", "dynamicInvoke", "dynamicLeaf", "dynamicLeafSloppy", "dynamicDiagnostic", "dynamicDiagnosticSloppy",
@@ -1929,6 +1967,19 @@ const profiles = {
   deleteOrdinarySloppy: { phase: "positive", template: "DeleteOrdinarySloppy" },
   deleteOrdinaryStrict: { phase: "positive", template: "DeleteOrdinaryStrict" },
   stringSplitOrder: { phase: "positive", template: "StringSplitOrder" },
+  deleteArgs: { phase: "positive", template: "DeleteArgs" },
+  deleteArgsSloppy: { phase: "positive", template: "DeleteArgsSloppy" },
+  stringSplitProbe: { phase: "positive", template: "StringSplitProbe" },
+  asyncDynamicUpdate: { phase: "positive", template: "AsyncDynamicUpdate", includes: ["asyncHelpers.js"] },
+  stringFlags: { phase: "positive", template: "StringFlags" },
+  asyncDynamicCycle: { phase: "positive", template: "AsyncDynamicCycle", includes: ["asyncHelpers.js"] },
+  dynamicYieldStar: { phase: "positive", template: "DynamicYieldStar" },
+  deleteScript: { phase: "positive", template: "DeleteScript" },
+  deleteScriptSloppy: { phase: "positive", template: "DeleteScriptSloppy" },
+  stringPoison: { phase: "positive", template: "StringPoison" },
+  numeral: { phase: "positive", template: "Numeral" },
+  numeralSloppy: { phase: "positive", template: "NumeralSloppy" },
+  numeralEval: { phase: "positive", template: "NumeralEval" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2038,11 +2089,16 @@ export function route(row, profile) {
   if (optionScripts.includes(profile)) { loadOptions(row, profile); return; }
   if (noRequest(profile) || synchronousOptions(profile)) return validateOptions(row, profile);
   if (argumentScripts.includes(profile)) return validateArgument(row, profile);
+  if (["numeral","numeralSloppy","numeralEval"].includes(profile)) {
+    assert.deepEqual(row.flags,profile === "numeral" ? [] : [profile === "numeralSloppy" ? "noStrict" : "onlyStrict"],row.path);
+    assert.ok(row.features.every(f => f === "numeric-separator-literal"),row.path);
+  }
+  if (profile === cycleProfile) return validateCycle(row);
   if (streamProfiles.includes(profile)) return validateStream(row,profile);
   if (isOnce(profile)) return validateOnce(row,profile);
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
-  if (dormant(profile)) return validateDormant(row);
+  if (dormant(profile)) return validateDormant(row,profile);
   if (profile === "compoundPrivate" || profile === "memberIdentifier") {
     assert.deepEqual(row.flags, ["generated"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
@@ -2053,7 +2109,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "assignmentSilent"].includes(profile)) {
+  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -2061,7 +2117,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "stringSplitOrder", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2736,12 +2792,13 @@ export function prepare(inventory, targets, manifest, workers = 1) {
   assert.deepEqual(manifest.noDiagnostic, noDiagnostic);
   const kernelOnly = noDiagnostic.map(path => {
     const row = inventory.files.get(path);
-    route(row, "resourceErrors");
+    const profile = path === cyclePath ? cycleProfile : "resourceErrors";
+    route(row, profile);
     assert.deepEqual(row.modes, ["sloppy", "strict"]);
-    return { row, profile: "resourceErrors", source: inventory.read(row) };
+    return { row, profile, source: inventory.read(row) };
   });
   const diagnostics = diagnosticCases(inventory);
-  const graphs = [...cases, ...separate, ...diagnostics].filter(c =>
+  const graphs = [...cases, ...separate, ...kernelOnly, ...diagnostics].filter(c =>
     moduleGraphs.has(c.profile));
   assert.deepEqual(Object.keys(graphInputs), graphs.map(c => c.row.path).sort(), "incomplete graph list");
   assert.deepEqual(Object.keys(optionCounts), cases.filter(c => noRequest(c.profile) || synchronousOptions(c.profile) || optionScripts.includes(c.profile))
@@ -2875,7 +2932,7 @@ export function engineReview(work, names) {
 // A developer can check just a family on a hosted runner before a
 // full submission. Never return a worker payload to the caller.
 export async function probe(work, names, closure, jobs) {
-  const profiles = new Set([...work.cases, ...work.separate, ...work.diagnostics].map(c => c.profile));
+  const profiles = new Set([...work.cases, ...work.separate, ...work.kernelOnly, ...work.diagnostics].map(c => c.profile));
   const selected = new Set();
   for (const name of names) {
     const matches = [...profiles].filter(p => p === name || basisFor(templateFor(p)) === name);
@@ -2894,8 +2951,9 @@ export async function probe(work, names, closure, jobs) {
   }
   const separate = work.separate.filter(c => selected.has(c.profile));
   const diagnostics = work.diagnostics.filter(c => selected.has(c.profile));
-  const tasks = plan(cases, separate, 1, [], diagnostics).batches;
-  const roots = new Set(["Prelude", ...[...cases, ...separate, ...diagnostics].map(c => basisFor(templateFor(c.profile)))]);
+  const kernelOnly = work.kernelOnly.filter(c => selected.has(c.profile));
+  const tasks = plan(cases, separate, 1, kernelOnly, diagnostics).batches;
+  const roots = new Set(["Prelude", ...[...cases, ...separate, ...kernelOnly, ...diagnostics].map(c => basisFor(templateFor(c.profile)))]);
   if (needsConversions(tasks)) roots.add("ByteConversionValues");
   const { modules, checks } = closure([...roots], work.environment.groups);
   console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules,", checks.length, "audits");
@@ -2929,7 +2987,7 @@ export async function probe(work, names, closure, jobs) {
   assert.equal(disagreements, separate.reduce((n,c) => n + c.row.modes.length, 0));
   const findings = observeDiagnosticSelection(diagnostics,work.inventory.harness);
   assert.equal(findings,diagnostics.reduce((n,c) => n + c.row.modes.length,0));
-  return { schema: "js-lean.probe/1", disagreements, findings, profiles: [...selected].sort(),
+  return { schema: "js-lean.probe/1", kernelOnly: kernelOnly.length, disagreements, findings, profiles: [...selected].sort(),
     files: cases.length, batches: tasks.length, modules: modules.length, checks: checks.length, ...summary };
 }
 
@@ -3044,6 +3102,11 @@ export function suggest(inventory) {
         row.path.includes("-declare-arguments")) {
       route(row, "syncEvalParams");
       candidates.push(JSON.stringify([row.path, "syncEvalParams", ...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path === "test/language/expressions/dynamic-import/assignment-expression/yield-star.js") {
+      route(row, "dynamicYieldStar");
+      candidates.push(JSON.stringify([row.path, "dynamicYieldStar", "", inventory.read(row)]));
       continue;
     }
     if (row.path === "test/language/expressions/dynamic-import/assign-expr-get-value-abrupt-throws.js") {
@@ -3192,6 +3255,11 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && row.path.startsWith("test/language/literals/numeric/")) {
+      if (!row.flags.length) specialized = "numeral/";
+      if (row.flags.join(",") === "noStrict") specialized = "numeralSloppy/";
+      if (row.flags.join(",") === "onlyStrict") specialized = "numeralEval/";
+    }
     if (kind === "positive" && !row.features.includes("cross-realm") &&
         row.path.startsWith("test/language/expressions/delete/")) {
       if (!row.flags.length) specialized = "deleteReference/";

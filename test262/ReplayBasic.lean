@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262NumeralEval
 import Test262Positive
 import Test262Methods
 import Test262Globals
@@ -15,6 +16,18 @@ set_option maxHeartbeats 6000000
 set_option maxRecDepth 32000
 set_option exponentiation.threshold 4096
 open JsProof.Test262 JsProof.Values
+
+elab "numeralSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Numeral.lexAll body | throwError "unsupported numeral token"
+  let some ss := Numeral.parse ts | throwError "unsupported numeral observation"
+  return Lean.toExpr (ts,ss)
+
+elab "earlyNumeralSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Numeral.lexAll body | throwError "unsupported numeral token"
+  let some ss := Numeral.Direct.parse ts | throwError "unsupported numeric eval"
+  return Lean.toExpr (ts,ss)
 
 -- Proposal only. A separate kernel equality is required for each stage.
 elab "snapshot%" filename:str : term => do

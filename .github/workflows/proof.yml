@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       preview:
-        description: "Milestone label, screen/Name for discovery or probe/profile for focused checks"
+        description: "Milestone label, driver for core checks, screen/Name for discovery or probe/profile for focused checks"
         type: string
         required: false
         default: ""
@@ -77,7 +77,7 @@ jobs:
           retention-days: 14
 
   test262-worker:
-    if: github.event_name != 'workflow_dispatch' || !(startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
+    if: github.event_name != 'workflow_dispatch' || !(inputs.preview == 'driver' || startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Test262 worker ${{ matrix.worker }}
     strategy:
       fail-fast: false

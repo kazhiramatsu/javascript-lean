@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262StringPoison
+import Test262StringFlags
+import Test262StringSplitProbe
 import Test262StringSplitOrder
 import Test262StringHook
 import Test262StringGuard
@@ -301,3 +304,24 @@ elab "stringSplitOrderSnapshot%" filename:str : term => do
   let some ss := StringSplitOrder.parse ts | throwError "unsupported String split conversion script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringSplitProbeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringSplitProbe.lexAll body | throwError "unsupported token"
+  let some ss := StringSplitProbe.parse ts | throwError "unsupported string split observations script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringFlagsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringFlags.lexAll body | throwError "unsupported token"
+  let some ss := StringFlags.parse ts | throwError "unsupported String flags script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringPoisonSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringPoison.lexAll body | throwError "unsupported token"
+  let some ss := StringPoison.parse ts | throwError "unsupported replaceAll preflight script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

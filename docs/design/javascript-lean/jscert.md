@@ -794,3 +794,9 @@ Unicode 17.0 の表自体は証明の前提である。固定した版の UCD �
 [JSCert の更新式](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1695-L1722)は左辺の参照を保持する。[差の検証](../../../lean/Test262EnvRedirect.lean)では getter が元のプロパティを削除した場合と、直接 eval が新しい束縛を作った場合を扱う。計算直後の状態を共通にし、書き込み前に再び名前を解決する仮定の下で、別の対象への書き込みと最初の観測差を導く。
 
 [ES5 の削除](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L697-L745)を参考に通常オブジェクトと環境の処理を分けた。super は [ES2025 の評価順](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-super-keyword-runtime-semantics-evaluation) を使う。[未初期化の this](../../../lean/ObjectDeleteSuper.lean) で失敗すると、添字式に含まれる親コンストラクタの呼び出しを実行できない。初期化済みの this でも、super 参照の削除時にはオブジェクト化やキー変換より先に ReferenceError が発生する。
+
+## 数値リテラルの表記と丸め
+
+JSCert の [literal_number](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsSyntax.v#L90) は構文木の段階で数値を受け取る。[評価規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L768)はその値をプリミティブへ写し、[厳密等価の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1428-L1434)が比較を行う。
+
+Test262 では区切り文字や指数記号の位置自体も検査対象になる。そこで [原文の読み取り](../../../lean/Test262NumeralLex.lean)、[区切りの導出](../../../lean/Test262NumeralSeparator.lean)、[基数の選択と丸め](../../../lean/Test262NumeralValue.lean)、[単項演算と比較](../../../lean/Test262NumeralCompare.lean)を分けた。厳格モードの旧式表記は字句の段階で除外する。十進数の係数は末尾のゼロの調整後に20桁以内、指数の絶対値は4096以内とし、超過は証明対象外にする。ゼロの符号は単項演算後の SameValue で観測できる。

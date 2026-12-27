@@ -51,6 +51,15 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262NumeralEval
+import Test262StringPoison
+import Test262DeleteScript
+import Test262DynamicYieldStar
+import Test262DynamicCycle
+import Test262StringFlags
+import Test262DynamicUpdate
+import Test262StringSplitProbe
+import Test262DeleteArgs
 import Test262StringSplitOrder
 import Test262DeleteOrdinary
 import Test262Delete
@@ -1225,6 +1234,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
   | "dynamicArgumentAbrupt" => if DynamicArgumentAbrupt.check body then some kind else none
   | "dynamicOptionAbrupt" => if DynamicOption.Abrupt.check body then some kind else none
   | "asyncDynamicOptionFault" => if DynamicOption.Fault.check body then some kind else none
+  | "dynamicYieldStar" => if DynamicYieldStar.check body then some kind else none
   | "dynamicDormant" =>
     if DynamicDormant.predicts body false then some kind
     else if DynamicDormant.predicts body true then some "dynamicClosure"
@@ -2169,6 +2179,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
+      "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
@@ -2239,6 +2250,15 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "numeral" || tag == "numeralSloppy" || tag == "numeralEval" then
+        let .ok ts := Numeral.lexAll body | none
+        if tag == "numeralEval" then
+          let p ← Numeral.Direct.parse ts
+          guard (Numeral.Direct.check p)
+          return tag
+        let p ← Numeral.parse ts
+        guard (Numeral.check (tag == "numeral") p)
+        return tag
       if tag == "deleteReference" || tag == "deleteOrdinarySloppy" || tag == "deleteOrdinaryStrict" then
         let ordinary : Option String := do
           let .ok ts := DeleteOrdinary.lexAll body | none
@@ -2251,7 +2271,23 @@ private def chooseSymbol (kind header body : String) : Option String :=
             return tag
           guard p.both
           return "deleteOrdinary"
-        return ← ordinary <|> do
+        let mapped : Option String := do
+          let .ok ts := DeleteArgs.lexAll body | none
+          let p ← DeleteArgs.parse ts
+          if tag == "deleteOrdinarySloppy" then
+            guard p.sloppy
+            return "deleteArgsSloppy"
+          guard (tag == "deleteReference" && p.both)
+          return "deleteArgs"
+        let script : Option String := do
+          let .ok ts := DeleteScript.lexAll body | none
+          let p ← DeleteScript.parse ts
+          if tag == "deleteOrdinarySloppy" then
+            guard p.sloppy
+            return "deleteScriptSloppy"
+          guard (tag == "deleteReference" && p.both)
+          return "deleteScript"
+        return ← ordinary <|> mapped <|> script <|> do
           guard (tag == "deleteReference")
           let .ok ts := Delete.lexAll body | none
           let p ← Delete.parse ts
@@ -2320,22 +2356,37 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringSplit.parse ts
           guard (StringSplit.check p)
           return tag
-        return ← simple <|> do
+        let order : Option String := do
           let .ok ts := StringSplitOrder.lexAll body | none
           let p ← StringSplitOrder.parse ts
           guard (StringSplitOrder.check p)
           return "stringSplitOrder"
+        return ← simple <|> order <|> do
+          let .ok ts := StringSplitProbe.lexAll body | none
+          let p ← StringSplitProbe.parse ts
+          guard (StringSplitProbe.check p)
+          return "stringSplitProbe"
       if tag == "stringGuard" then
         let receiver : Option String := do
           let .ok ts := StringGuard.lexAll body | none
           let p ← StringGuard.parse ts
           guard (StringGuard.check p)
           return tag
-        return ← receiver <|> do
+        let hook : Option String := do
           let .ok ts := StringHook.lexAll body | none
           let p ← StringHook.parse ts
           guard (StringHook.check p)
           return "stringHook"
+        let flags : Option String := do
+          let .ok ts := StringFlags.lexAll body | none
+          let p ← StringFlags.parse ts
+          guard (StringFlags.check p)
+          return "stringFlags"
+        return ← receiver <|> hook <|> flags <|> do
+          let .ok ts := StringPoison.lexAll body | none
+          let p ← StringPoison.parse ts
+          guard (StringPoison.check p)
+          return "stringPoison"
       if tag == "stringReplace" then
         let .ok ts := StringReplace.lexAll body | none
         let p ← StringReplace.parse ts
