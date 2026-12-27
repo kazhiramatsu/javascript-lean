@@ -170,6 +170,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpMatchSnapshot",
     "RegExpMatchIterator",
     "RegExpMatchPoison",
     "RegExpMatchError",

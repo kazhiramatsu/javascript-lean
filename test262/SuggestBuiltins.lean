@@ -15,7 +15,7 @@ import Test262KeyedEach
 import Test262KeyedIterator
 import Test262KeyedTable
 import Test262KeyedBrand
-import Test262KeyedValid
+import Test262KeyedValidSegments
 import Test262KeyedInsert
 import Lean.Data.Json
 
@@ -149,9 +149,12 @@ private def keyedShapeConstructorsCandidate (body : String) : Bool :=
 
 private def keyedValidCandidate (body : String) : Bool :=
   Id.run do
-    let first :: tail := body.splitOn "\n\n{" | return false
-    let parts := KeyedValid.Parts.mk first (tail.map (fun s => "{" ++ s))
-    return decide (body = parts.source) && (KeyedValid.parse parts).any KeyedValid.Program.both
+    let first :: blocks := body.splitOn "\n{" | return false
+    if blocks.isEmpty then return false
+    let lines := first.splitOn "\n" ++ blocks.map (fun t => "{" ++ t)
+    if body != KeyedValid.Segments.join lines then return false
+    let some items := lines.mapM KeyedValid.Segments.decode | return false
+    return KeyedValid.Segments.check [] false items
 
 private def keyedValidNaNCandidate (body : String) : Bool :=
   match KeyedValid.lexAll body with

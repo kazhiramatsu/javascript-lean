@@ -1,6 +1,6 @@
 import ReplayBasis
 import Test262KeyedInsert
-import Test262KeyedValid
+import Test262KeyedValidSegments
 import Test262KeyedGroup
 import Test262KeyedShape
 import Test262KeyedAdder
@@ -153,12 +153,26 @@ elab "keyedGroupStrictSnapshot%" filename:str : term => do
   let some p := KeyedGroup.parse ts | throwError "unsupported keyedGroupStrict script"
   return Lean.toExpr (ts,p)
 
+open Lean Meta in
 elab "keyedValidSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
-  let first :: tail := body.splitOn "\n\n{" | throwError "missing keyedValid declarations"
-  let parts := KeyedValid.Parts.mk first (tail.map (fun s => "{" ++ s))
-  let some p := KeyedValid.parse parts | throwError "unsupported keyedValid script"
-  return Lean.toExpr (parts,p)
+  let first :: blocks := body.splitOn "\n{" | throwError "missing keyedValid declarations"
+  let lines := first.splitOn "\n" ++ blocks.map (fun t => "{" ++ t)
+  let mut pieces := []
+  let mut lineIndex : Nat := 0
+  for text in lines do
+    let some token := KeyedValid.Segments.decode text |
+      throwError "unsupported keyedValid slice {lineIndex}"
+    let literal := toExpr text
+    let item := toExpr token
+    let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``KeyedValid.Segments.Item) item
+    let lhs := mkApp (mkConst ``KeyedValid.Segments.decode) literal
+    let goal ← mkEq lhs target
+    let checked ← mkAuxLemma [] goal (← mkEqRefl target)
+    pieces := mkApp3 (mkConst ``KeyedValid.Segments.Certified.mk)
+      literal item (mkConst checked) :: pieces
+    lineIndex := lineIndex + 1
+  mkListLit (mkConst ``KeyedValid.Segments.Certified) pieces.reverse
 
 elab "keyedValidNaNSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString

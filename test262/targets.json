@@ -35345,5 +35345,9 @@
     "test/language/statements/using/syntax/using-allows-multiple-bindings.js",
     "test/language/statements/using/syntax/using-for-statement.js",
     "test/language/statements/using/syntax/using-for-using-of-of.js"
+  ],
+  "regExpMatchSnapshot": [
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/this-lastindex-cached.js"
   ]
 }

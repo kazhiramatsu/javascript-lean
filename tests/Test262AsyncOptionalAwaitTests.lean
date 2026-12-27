@@ -30,7 +30,7 @@ theorem wrong : check ⟨2,2⟩ = false := by kernel_rfl
 
 theorem no_inline : (driver ⟨2,1⟩).run 3 = none := by kernel_rfl
 
-theorem postfix : readTest (specimen "1" "/*\n*/++" "0") = none := by kernel_rfl
+theorem postfixBoundary : readTest (specimen "1" "/*\n*/++" "0") = none := by kernel_rfl
 
 theorem before_decimal : Optional.piece true '?' ['.','0','x'] = none := by kernel_rfl
 
@@ -144,7 +144,7 @@ end JsProof.Test262.OptionalAwait.Tests
 #print axioms JsProof.Test262.OptionalAwait.Tests.success
 #print axioms JsProof.Test262.OptionalAwait.Tests.wrong
 #print axioms JsProof.Test262.OptionalAwait.Tests.no_inline
-#print axioms JsProof.Test262.OptionalAwait.Tests.postfix
+#print axioms JsProof.Test262.OptionalAwait.Tests.postfixBoundary
 #print axioms JsProof.Test262.OptionalAwait.Tests.before_decimal
 #print axioms JsProof.Test262.OptionalAwait.Tests.trailing
 #print axioms JsProof.Test262.OptionalAwait.Tests.outside
