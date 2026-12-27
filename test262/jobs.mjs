@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createContext, Script } from "node:vm";
 import { setImmediate } from "node:timers/promises";
+import { yieldIdentifierProfile, yieldIdentifierMetadata, monitorYieldIdentifier } from "./yield-identifier.mjs";
 import { yieldFlowProfile, yieldFlowMetadata, monitorYieldFlow } from "./async-yield-flow.mjs";
 import { withMaskProfile, withMaskMetadata, monitorWithMask } from "./with-mask.mjs";
 import { namedScopeProfile, namedScopeMetadata, monitorNamedScope } from "./named-scope.mjs";
@@ -41,6 +42,7 @@ export function observeAsync(cases, harness) {
       assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
       assert.ok(asyncAndCompare(row.includes), row.path);
     }
+    const yieldIdentifier = yieldIdentifierProfile(profile) ? yieldIdentifierMetadata(row,profile) : null;
     const yieldFlow = yieldFlowProfile(profile) ? yieldFlowMetadata(row,profile) : null;
     const constructorProbe = profile === "asyncPromiseFinallyConstructor" || profile === "asyncYieldFlowConstructor";
     if (constructorProbe) {
@@ -71,7 +73,7 @@ export function observeAsync(cases, harness) {
     const forbidden = profile === "asyncForbidden";
     if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
-    return { path: row.path, modes: row.modes, extras: row.includes, source, named, mask, yieldFlow, directEval, construct, forbidden, fromSync, fromHelpers, reentry };
+    return { path: row.path, modes: row.modes, extras: row.includes, source, named, mask, yieldIdentifier, yieldFlow, directEval, construct, forbidden, fromSync, fromHelpers, reentry };
   });
   // Let late unhandled rejections fail this child before reading the
   // count. No process-wide exception handler is added to the driver.
@@ -174,9 +176,11 @@ async function drain(test, mode, init) {
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
   const label = test.path + " (" + mode + ")";
   const check = test.named ? completionMonitor(ctx,label,false,test.named.checks,true,true)
+    : test.yieldIdentifier ? completionMonitor(ctx,label,false,test.yieldIdentifier.checks,true,true)
     : test.yieldFlow ? completionMonitor(ctx,label,false,test.yieldFlow.count,true,true)
     : test.mask ? completionMonitor(ctx,label,false,test.mask.checks,false,true)
     : completionMonitor(ctx,label);
+  const verifyId = test.yieldIdentifier ? monitorYieldIdentifier(ctx,test.path,test.yieldIdentifier) : null;
   const verifyFlow = test.yieldFlow ? monitorYieldFlow(ctx,test.path,test.yieldFlow) : null;
   const verifyMask = test.mask ? monitorWithMask(ctx,test.path,test.mask) : null;
   const verifyScope = test.named ? monitorNamedScope(ctx,test.path,test.named) : null;
@@ -189,6 +193,7 @@ async function drain(test, mode, init) {
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
   const result = body.runInContext(ctx, { timeout: 1000 });
   await check();
+  verifyId?.(result);
   verifyFlow?.(result);
   verifyMask?.(result);
   verifyScope?.(result);

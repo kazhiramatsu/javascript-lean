@@ -28456,6 +28456,12 @@
     "test/language/identifiers/start-unicode-9.0.0.js"
   ],
   "stringSearch": [
+    "test/built-ins/String/prototype/endsWith/String.prototype.endsWith_Fail.js",
+    "test/built-ins/String/prototype/endsWith/String.prototype.endsWith_Fail_2.js",
+    "test/built-ins/String/prototype/endsWith/String.prototype.endsWith_Success.js",
+    "test/built-ins/String/prototype/endsWith/String.prototype.endsWith_Success_2.js",
+    "test/built-ins/String/prototype/endsWith/String.prototype.endsWith_Success_3.js",
+    "test/built-ins/String/prototype/endsWith/String.prototype.endsWith_Success_4.js",
     "test/built-ins/String/prototype/endsWith/coerced-values-of-position.js",
     "test/built-ins/String/prototype/endsWith/return-abrupt-from-position-as-symbol.js",
     "test/built-ins/String/prototype/endsWith/return-abrupt-from-position.js",
@@ -28471,6 +28477,11 @@
     "test/built-ins/String/prototype/endsWith/searchstring-not-found-without-position.js",
     "test/built-ins/String/prototype/endsWith/this-is-null-throws.js",
     "test/built-ins/String/prototype/endsWith/this-is-undefined-throws.js",
+    "test/built-ins/String/prototype/includes/String.prototype.includes_FailBadLocation.js",
+    "test/built-ins/String/prototype/includes/String.prototype.includes_FailLocation.js",
+    "test/built-ins/String/prototype/includes/String.prototype.includes_FailMissingLetter.js",
+    "test/built-ins/String/prototype/includes/String.prototype.includes_Success.js",
+    "test/built-ins/String/prototype/includes/String.prototype.includes_SuccessNoLocation.js",
     "test/built-ins/String/prototype/includes/coerced-values-of-position.js",
     "test/built-ins/String/prototype/includes/return-abrupt-from-position-as-symbol.js",
     "test/built-ins/String/prototype/includes/return-abrupt-from-position.js",
@@ -32097,5 +32108,41 @@
     "test/built-ins/Number/prototype/toString/numeric-literal-tostring-radix-7.js",
     "test/built-ins/Number/prototype/toString/numeric-literal-tostring-radix-8.js",
     "test/built-ins/Number/prototype/toString/numeric-literal-tostring-radix-9.js"
+  ],
+  "stringIndexLoop": [
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A5_T1.js",
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A5_T2.js",
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A5_T3.js",
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A5_T4.js",
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A5_T5.js",
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A5_T6.js"
+  ],
+  "radixAlphabet": [
+    "test/built-ins/Number/prototype/toString/a-z.js"
+  ],
+  "stringCharLoop": [
+    "test/built-ins/String/prototype/charAt/S15.5.4.4_A4_T1.js",
+    "test/built-ins/String/prototype/charAt/S15.5.4.4_A4_T2.js",
+    "test/built-ins/String/prototype/charAt/S15.5.4.4_A4_T3.js"
+  ],
+  "yieldIdentifierSloppy": [
+    "test/language/expressions/generators/named-yield-identifier-non-strict.js",
+    "test/language/expressions/generators/named-yield-identifier-spread-non-strict.js",
+    "test/language/expressions/generators/yield-identifier-non-strict.js",
+    "test/language/expressions/generators/yield-identifier-spread-non-strict.js",
+    "test/language/expressions/object/method-definition/gen-yield-identifier-non-strict.js",
+    "test/language/expressions/object/method-definition/gen-yield-identifier-spread-non-strict.js",
+    "test/language/statements/generators/yield-identifier-non-strict.js",
+    "test/language/statements/generators/yield-identifier-spread-non-strict.js"
+  ],
+  "asyncYieldIdentifierSloppy": [
+    "test/language/expressions/async-generator/named-yield-identifier-non-strict.js",
+    "test/language/expressions/async-generator/named-yield-identifier-spread-non-strict.js",
+    "test/language/expressions/async-generator/yield-identifier-non-strict.js",
+    "test/language/expressions/async-generator/yield-identifier-spread-non-strict.js",
+    "test/language/expressions/object/method-definition/async-gen-yield-identifier-non-strict.js",
+    "test/language/expressions/object/method-definition/async-gen-yield-identifier-spread-non-strict.js",
+    "test/language/statements/async-generator/yield-identifier-non-strict.js",
+    "test/language/statements/async-generator/yield-identifier-spread-non-strict.js"
   ]
 }

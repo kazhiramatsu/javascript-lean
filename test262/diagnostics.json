@@ -468,5 +468,15 @@
     "path": "test/language/module-code/top-level-await/rejection-order.js",
     "profile": "moduleOrderEdition",
     "sha256": "a9d6eec9f4cae9d833c95f230c86a89ae1c3d2393b190d40e14909ad2d91b5a3"
+  },
+  {
+    "path": "test/language/statements/class/elements/private-class-field-on-nonextensible-objects.js",
+    "profile": "classPrivateClosedStrict",
+    "sha256": "c0bc302c4567735414ab7b0a2aa5dfc119fd60162dcf751a56b9ef5ab4e97071"
+  },
+  {
+    "path": "test/language/statements/class/subclass/private-class-field-on-nonextensible-return-override.js",
+    "profile": "classPrivateClosedStrict",
+    "sha256": "d4b35df3aefd6ac46617714d48ec063b0002676783f8a697a8f202c785676b84"
   }
 ]

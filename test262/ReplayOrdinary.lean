@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RadixAlphabetRead
 import Test262RadixScript
 import Test262ObjectTag
 import Test262BoxedMethod
@@ -119,4 +120,10 @@ elab "numberRadixSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := NumberRadix.lexAll body | throwError "unsupported numberRadix token"
   let some program := NumberRadix.parse ts | throwError "unsupported numberRadix syntax"
+  return Lean.toExpr (ts,program)
+
+elab "radixAlphabetSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := NumberRadix.Alphabet.lexAll body | throwError "unsupported radixAlphabet token"
+  let some program := NumberRadix.Alphabet.parse ts | throwError "unsupported radixAlphabet syntax"
   return Lean.toExpr (ts,program)

@@ -327,6 +327,11 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncYieldFlow.files >= 7 and .profiles.asyncYieldFlow.variants == 2 * .profiles.asyncYieldFlow.files
   and .profiles.asyncYieldFlowConstructor.files >= 2 and .profiles.asyncYieldFlowConstructor.variants == 2 * .profiles.asyncYieldFlowConstructor.files
   and .profiles.numberRadix.files >= 79 and .profiles.numberRadix.variants == 2 * .profiles.numberRadix.files
+  and .profiles.stringIndexLoop.files >= 6 and .profiles.stringIndexLoop.variants == 2 * .profiles.stringIndexLoop.files
+  and .profiles.radixAlphabet.files >= 1 and .profiles.radixAlphabet.variants == 2 * .profiles.radixAlphabet.files
+  and .profiles.stringCharLoop.files >= 3 and .profiles.stringCharLoop.variants == 2 * .profiles.stringCharLoop.files
+  and .profiles.yieldIdentifierSloppy.files >= 8 and .profiles.yieldIdentifierSloppy.variants == .profiles.yieldIdentifierSloppy.files
+  and .profiles.asyncYieldIdentifierSloppy.files >= 8 and .profiles.asyncYieldIdentifierSloppy.variants == .profiles.asyncYieldIdentifierSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -352,7 +357,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.stringRegExp.files >= 6 and .profiles.stringRegExp.variants == 2 * .profiles.stringRegExp.files
   and .profiles.compound.files >= 210 and .profiles.compound.variants == 2 * .profiles.compound.files
   and .profiles.stringPosition.files >= 33 and .profiles.stringPosition.variants == 2 * .profiles.stringPosition.files
-  and .profiles.stringSearch.files >= 55 and .profiles.stringSearch.variants == 2 * .profiles.stringSearch.files
+  and .profiles.stringSearch.files >= 66 and .profiles.stringSearch.variants == 2 * .profiles.stringSearch.files
   and .profiles.symbolConversion.files >= 1 and .profiles.symbolConversion.variants == 2 * .profiles.symbolConversion.files
   and .profiles.symbolInstance.files >= 2 and .profiles.symbolInstance.variants == 2 * .profiles.symbolInstance.files
   and .profiles.symbolMethod.files >= 16 and .profiles.symbolMethod.variants == 2 * .profiles.symbolMethod.files
@@ -604,6 +609,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
+  and .summary.pending["Proposal difference"] == 2
+  and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
   and .summary.pending["Implementation-defined rendering"] == 12
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Host assumption"] == 1
@@ -623,6 +630,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+     elif .profile == "classPrivateClosedStrict" then .modes == ["strict"] and .dependencies == null
      elif .profile == "asyncDynamicClock" then
        (.path | endswith("/await-import-evaluation.js")) and .modes == ["sloppy","strict"]
        and (.dependencies | length) == 1 and .dependencies[0].specifier == "./await-import-evaluation_FIXTURE.js"
@@ -649,7 +657,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5306 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5356 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

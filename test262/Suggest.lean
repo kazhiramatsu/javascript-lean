@@ -51,6 +51,10 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AsyncYieldIdentifier
+import Test262StringCharLoop
+import Test262RadixAlphabetRead
+import Test262StringIndexLoop
 import Test262RadixScript
 import Test262AsyncYieldFlow
 import Test262ClassFieldKeys
@@ -574,6 +578,14 @@ private def asyncYieldFlowCandidate (policy : Bool) (body : String) : Bool :=
   | .ok ts =>
     match AsyncYieldFlow.parse ts with
     | some p => AsyncYieldFlow.check policy p
+    | none => false
+
+private def asyncYieldIdentifierCandidate (asyn : Bool) (body : String) : Bool :=
+  match AsyncYieldIdentifier.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncYieldIdentifier.parse ts with
+    | some p => AsyncYieldIdentifier.check asyn p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2104,6 +2116,10 @@ private def primary (kind header body : String) : Option String :=
     else if objectBoxCandidate body then some kind
     else if objectLineageCandidate body then some "objectLineage"
     else candidate "positive" header body
+  | ["yieldIdentifierSloppy"] | ["asyncYieldIdentifierSloppy"] => do
+    guard (headerOK header)
+    guard (asyncYieldIdentifierCandidate (kind == "asyncYieldIdentifierSloppy") body)
+    return kind
   | ["asyncYieldFlow"] | ["asyncYieldFlowConstructor"] => do
     guard (headerOK header)
     guard (asyncYieldFlowCandidate (kind == "asyncYieldFlowConstructor") body)
@@ -2111,6 +2127,9 @@ private def primary (kind header body : String) : Option String :=
   | ["numberRadix"] => do
     guard (headerOK header)
     let .ok ts := NumberRadix.lexAll body | none
+    if let some p := NumberRadix.Alphabet.parse ts then
+      guard (NumberRadix.Alphabet.check p)
+      return "radixAlphabet"
     let p ← NumberRadix.parse ts
     guard (NumberRadix.check p)
     return kind
@@ -2894,6 +2913,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringConcatEffect.parse ts
           guard (StringConcatEffect.check p)
           return "stringConcatEffect"
+        let indexLoop : Option String := do
+          let .ok ts := StringIndexLoop.lexAll body | none
+          let p ← StringIndexLoop.parse ts
+          guard (StringIndexLoop.check p)
+          return "stringIndexLoop"
+        let unitLoopChar : Option String := do
+          let .ok ts := StringCharLoop.lexAll body | none
+          let p ← StringCharLoop.parse ts
+          guard (StringCharLoop.check p)
+          return "stringCharLoop"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -2909,7 +2938,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
