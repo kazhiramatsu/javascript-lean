@@ -35,12 +35,26 @@ def punctuator : List Char → Option (String × List Char)
   | '|'::'='::rest => some ("|=",rest)
   | _ => none
 
+/-- Exact unsuffixed BinaryIntegerLiteral. Keep the identifier boundary
+    explicit even when an invalid digit follows a valid binary prefix. -/
+def binary (cs : List Char) : Option (List Runtime.Lexeme × List Char) := do
+  let (digits,tail) := ObjectBox.Scanner.digits cs
+  guard (!digits.isEmpty && digits.length ≤ 53 &&
+    digits.all (fun c => c == '0' || c == '1') && !tail.head?.any idPart)
+  let n := digits.foldl (fun n c => 2*n + if c == '1' then 1 else 0) 0
+  return ([.number n],tail)
+
+def numeric (c : Char) (cs : List Char) : Option (List Runtime.Lexeme × List Char) :=
+  match c, cs with
+  | '0', 'b'::tail | '0', 'B'::tail => binary tail
+  | _, _ => ObjectBox.Scanner.numeric c cs
+
 def scan : Nat → Bool → List Char → Option Tokens
   | 0,_,_ => none
   | _+1,_,[] => some []
   | fuel+1,line,c::cs => do
     if digit c then
-      let (tokens,tail) ← ObjectBox.Scanner.numeric c cs
+      let (tokens,tail) ← numeric c cs
       return ObjectBox.Scanner.emit line tokens (← scan fuel false tail)
     if let some (symbol,tail) := punctuator (c::cs) then
       return ⟨.word symbol,line⟩ :: (← scan fuel false tail)

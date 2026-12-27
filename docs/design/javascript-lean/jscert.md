@@ -744,3 +744,13 @@ ES5 の[数値への変換](https://github.com/jscert/jscert/blob/891828c1130835
 宣言の登録規則を適用する前に、[字句の復元](../../../lean/Test262UnicodeSpelling.lean)で原文と復号後の名前を結びつける。長い列は宣言単位で分け、各断片の文字列が区間の展開結果に一致することを証明する。結合の定理は任意の二つの区間列に成り立つ。宣言全体で順序を検査するため、断片の境界に重複があっても拒否する。ヘッダー、区切り、末尾も含め、断片から再構成した文字列をハーネスが原文と照合する。
 
 Node.js の Unicode 16.0 と Lean 側の 17.0 は、追加された文字で結果が分かれる。8 ファイルで新規の符号位置を確認し、両モードの構文エラーを独立に記録する。この差はエンジンと一致した件数から除く。
+
+## 呼出し直後の例外と既に開始した読込み
+
+[JSCert の呼出し](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1012-L1034)が分ける参照、値、引数、呼出し可能性の順序を、[現行の EvaluateCall](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-evaluatecall) に合わせる。[import の結果に対する呼出し](../../../lean/Test262DynamicInvoke.lean) は同期的に TypeError を投げる。既に発行した要求は消えず、ホストが全件に応答すれば各 Promise は解決する。引数には空のスプレッドと、凍結された配列と raw を作るタグ付きテンプレートを含めた。
+
+[複数回の import](../../../lean/Test262DynamicReuse.lean)では、要求ごとに確保する Promise と、評価後に再利用する名前空間とで同一性の条件が異なる。静的 import を含む Module では依存先の初期化を先に行い、同じ環境から動的要求に応答する。ハーネスは比較回数に加え、実際に比較されたオブジェクトの同一性も照合する。
+
+## 文字列と更新式の変換
+
+[JSCert の加算と変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1268-L1281) での変換順を踏まえ、[文字列構築](../../../lean/ObjectStringBuildLaws.lean) と [更新式の ToNumeric](../../../lean/Test262UpdateCoerce.lean) で例外を伝播させる。連結は先行する変換が例外なら後続に進まない。繰返しは空文字列でも長さの検査を行い、補充は目的の長さを満たすと補充文字列の変換を省略する。計算したプロパティの更新では同じ参照を読み書きに使う。

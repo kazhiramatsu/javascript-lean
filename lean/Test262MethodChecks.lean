@@ -14,6 +14,7 @@ open Constructors (Library Path Binds EvaluateNew)
 inductive Action where
   | prototype
   | construct (alias : String) (handler : Handler)
+  | assertThrows (alias : String)
   | enumerate (count : Nat)
   | remove
   | arity (count : Nat)
@@ -25,7 +26,7 @@ def Action.helper : Action → Bool
   | _ => false
 
 def Action.check (entry : Method) : Action → Bool
-  | .prototype | .remove | .write none => true
+  | .prototype | .remove | .assertThrows _ | .write none => true
   | .construct _ handler => handler.check
   | .enumerate n => decide (n = 0)
   | .arity n | .write (some n) => decide (entry.length = n)
@@ -34,6 +35,9 @@ def Action.Verified (table : Table) (path : Path) (entry : Method) : Action → 
   | .prototype => NoPrototype entry
   | .construct alias handler =>
     (∀ now start, EvaluateNew table now (attempt path alias) start .typeError start) ∧ handler.Passed
+  -- assert.throws checks the exact native error, without an instanceof test.
+  | .assertThrows alias =>
+    ∀ now start, EvaluateNew table now (attempt path alias) start .typeError start
   | .enumerate n => Hidden entry ∧ n = 0
   | .remove => Deleted entry
   | .arity n => entry.length = n
@@ -45,6 +49,7 @@ theorem checked {a : Action} {entry : Method} {table : Table} {path : Path}
   cases a with
   | prototype => exact no_prototype _
   | construct alias handler => exact ⟨cannot_construct bind alias,caught ok⟩
+  | assertThrows alias => exact cannot_construct bind alias
   | enumerate => exact ⟨hidden _,of_decide_eq_true ok⟩
   | remove => exact deleted _
   | arity n => exact of_decide_eq_true (p:=entry.length = n) ok

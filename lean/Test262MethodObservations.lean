@@ -75,6 +75,9 @@ def afterOwn (p : Path) : Reader Action
       loop p rest
     | (.delete q,.flag true) =>
       guard (samePath p q)
+      -- Deleted proves both the returned Boolean and the post-state.
+      -- A script may finish after checking just the Boolean.
+      if rest.isEmpty then return (.remove,[])
       let ((.own r,.flag false),tail) ← guarded rest | none
       guard (samePath p r)
       return (.remove,tail)
@@ -96,8 +99,16 @@ def handler (alias instanceName : String) : Reader Handler
 
 def construct (alias : String) : Reader Program := fun ts => do
   guard (Realm.scriptIdentifier alias)
-  let (p,.semi :: .word "try" :: .lc :: .word "var" :: .word instanceName :: .gt ::
-    .word "new" :: .word name :: xs) ← path ts | none
+  let (p,.semi :: after) ← path ts | none
+  if let .word "assert" :: .dot :: .word "throws" :: .lp :: .word "TypeError" :: .comma ::
+      .word "function" :: .lp :: .rp :: .lc :: .word "new" :: .word name :: rest := after then
+    guard (name = alias)
+    let tail ← match rest with
+      | .semi :: .rc :: more | .lp :: .rp :: .semi :: .rc :: more => some more
+      | _ => none
+    return (⟨p,.assertThrows alias⟩,← close tail)
+  let .word "try" :: .lc :: .word "var" :: .word instanceName :: .gt ::
+    .word "new" :: .word name :: xs := after | none
   guard (Realm.scriptIdentifier instanceName ∧ name = alias ∧ instanceName ≠ alias)
   let tail ← match xs with
     | .semi :: more | .lp :: .rp :: .semi :: more => some more

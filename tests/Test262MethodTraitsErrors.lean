@@ -25,9 +25,15 @@ theorem errors_native : checked r#"var f=RegExp.prototype.exec; try {var x=new f
 
 theorem errors_fallback : checked r#"var f=String.prototype.localeCompare; try {var x=new f; throw new Test262Error('unexpected '+(x));} catch(e){if(e instanceof Test262Error)throw e;};"# = some true := by kernel_rfl
 
+theorem errors_assert_alias : checked r#"var BUILD=Math.floor;assert.throws(TypeError,function(){new BUILD;});"# = some true := by kernel_rfl
+
+theorem errors_assert_call : checked r#"var make=RegExp.prototype.exec;assert.throws(TypeError,function(){new make();},'native failure');"# = some true := by kernel_rfl
+
 end JsProof.Test262.MethodTraits.Controls
 
 #print axioms JsProof.Test262.MethodTraits.Controls.errors_alias
 #print axioms JsProof.Test262.MethodTraits.Controls.errors_wrong
 #print axioms JsProof.Test262.MethodTraits.Controls.errors_native
 #print axioms JsProof.Test262.MethodTraits.Controls.errors_fallback
+#print axioms JsProof.Test262.MethodTraits.Controls.errors_assert_alias
+#print axioms JsProof.Test262.MethodTraits.Controls.errors_assert_call

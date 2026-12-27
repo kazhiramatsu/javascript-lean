@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262UpdateCoerce
+import Test262UpdateAccess
 import Test262UpdateEnv
 import Test262Update
 import Test262CompoundName
@@ -91,4 +93,16 @@ elab "updateEnvSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := UpdateEnv.lexAll body | throwError "unsupported updateEnv token"
   let some p := UpdateEnv.parse ts | throwError "unsupported updateEnv script"
+  return Lean.toExpr (ts,p)
+
+elab "updateAccessSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := UpdateAccess.lexAll body | throwError "unsupported updateAccess token"
+  let some p := UpdateAccess.parse ts | throwError "unsupported updateAccess script"
+  return Lean.toExpr (ts,p)
+
+elab "updateCoerceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := UpdateCoerce.lexAll body | throwError "unsupported updateCoerce token"
+  let some p := UpdateCoerce.parse ts | throwError "unsupported updateCoerce script"
   return Lean.toExpr (ts,p)

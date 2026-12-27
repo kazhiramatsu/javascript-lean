@@ -35,6 +35,8 @@ theorem covers_double : checked r#"assert(!!Object.prototype.propertyIsEnumerabl
 
 theorem covers_delete_same : checked r#"assert.sameValue(RegExp.prototype.exec.hasOwnProperty('length'),true,'required');assert.sameValue(delete RegExp.prototype.exec.length,true,'required');assert.sameValue(RegExp.prototype.exec.hasOwnProperty('length'),false,'required');"# = some true := by kernel_rfl
 
+theorem covers_delete_short : checked r#"assert(!!Object.prototype.isPrototypeOf.hasOwnProperty('length'),'own');assert(!!delete Object.prototype.isPrototypeOf.length,'configurable');"# = some true := by kernel_rfl
+
 end JsProof.Test262.MethodTraits.Controls
 
 #print axioms JsProof.Test262.MethodTraits.Controls.covers_prototype
@@ -46,3 +48,4 @@ end JsProof.Test262.MethodTraits.Controls
 #print axioms JsProof.Test262.MethodTraits.Controls.covers_delete
 #print axioms JsProof.Test262.MethodTraits.Controls.covers_double
 #print axioms JsProof.Test262.MethodTraits.Controls.covers_delete_same
+#print axioms JsProof.Test262.MethodTraits.Controls.covers_delete_short

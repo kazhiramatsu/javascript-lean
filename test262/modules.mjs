@@ -11,6 +11,7 @@ import vm from "node:vm";
 import { checkOptions, optionCases, loadOptions, optionAssertions, optionScripts, optionFixture } from "./import-options.mjs";
 import { completionMonitor } from "./jobs.mjs";
 import { orderMonitor, validateOrder } from "./module-order.mjs";
+import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { scriptContext } from "./realm.mjs";
 import counts from "./module-observations.json" with { type: "json" };
@@ -161,6 +162,23 @@ export function observeOptions(cases, harness) {
   return run(tests, helpers);
 }
 
+export function observeReuse(cases, harness) {
+  const tests = [], helpers = {}, totals = { sync: 0, async: 0 };
+  for (const { row, profile, source, dependencies } of cases) {
+    assert.ok(Array.isArray(dependencies), row.path);
+    const reuse = validateReuse(row, profile, dependencies);
+    assert.ok(!reuse.module, row.path);
+    for (const name of row.harness) helpers[name] = harness.get(name);
+    for (const mode of row.modes) {
+      tests.push({ path: row.path, source, phase: "positive", mode, harness: row.harness,
+        dependencies, reuse, asynchronous: !reuse.fresh });
+      totals[reuse.fresh ? "sync" : "async"]++;
+    }
+  }
+  if (tests.length) assert.equal(run(tests, helpers), totals.sync + totals.async);
+  return totals;
+}
+
 export function observeActive(cases, harness, diagnostics = false) {
   if (!cases.length) return 0;
   const tests = activeTests(cases, diagnostics);
@@ -224,6 +242,7 @@ function runModules(cases, harness, controlsOnly) {
     assert.deepEqual(row.modes, ["module"]);
     assert.ok(row.flags.includes("module"));
     const asynchronous = row.flags.includes("async");
+    const reuse = isReuse(profile) ? validateReuse(row, profile, dependencies) : null;
     const order = profile === "moduleOrderEdition" || profile === "moduleAsyncOrder";
     if (order) validateOrder(row);
     if (profile === "moduleAsyncSpace" && !controlsOnly) validateNamespace(row, profile);
@@ -244,7 +263,7 @@ function runModules(cases, harness, controlsOnly) {
     for (const name of row.harness) helpers[name] = harness.get(name);
     return { path: row.path, source, phase: row.phase, type: row.type,
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
-      order, rejectedOrder: profile === "moduleOrderEdition",
+      reuse, order, rejectedOrder: profile === "moduleOrderEdition",
       computedKeys: profile === "moduleAsyncKeys",
       jsonModules: ["moduleJSON", "moduleJSONProperty", "moduleAsyncJSON"].includes(profile),
       controlsOnly, localBindings: profile === "moduleBindings", namespace: profile === "moduleAsyncSpace", rejection: profile === "moduleAsyncDynamic",
@@ -255,7 +274,7 @@ function runModules(cases, harness, controlsOnly) {
 
 function run(tests, helpers) {
   let flags = args;
-  if (tests.some(t => t.active && t.active !== "leaf")) {
+  if (tests.some(t => t.active === "nested" || t.active === "empty")) {
     assert.ok(tests.every(t => t.active === "nested" || t.active === "empty"));
     flags = ["--experimental-vm-modules", "--unhandled-rejections=throw", entry];
   }
@@ -418,12 +437,34 @@ function graph(context, test) {
       throw new TypeError("unavailable module " + name);
     }
     const child = load(name, attrs);
-    if (child.status === "unlinked") link(child);
-    await evaluate(child);
-    if (test.load) returned.push(child.namespace);
+    if (test.reuse?.module) {
+      assert.equal(_referrer, modules.get(main), test.path);
+      assert.equal(child.status, "evaluated", test.path);
+    } else {
+      if (child.status === "unlinked") link(child);
+      await evaluate(child);
+    }
+    if (test.load || test.reuse) returned.push(child.namespace);
     return child;
   }
   function verifyRequests() {
+    if (test.reuse) {
+      const { fixture, module } = test.reuse;
+      assert.deepEqual(requests, [fixture,fixture], test.path);
+      assert.deepEqual([...opened], [fixture], test.path);
+      const child = modules.get(fixture);
+      assert.equal(child.status, "evaluated", test.path);
+      assert.equal(modules.size, module ? 2 : 1, test.path);
+      assert.equal(evaluations.size, 1, test.path);
+      assert.ok(evaluations.has(module ? modules.get(main) : child), test.path);
+      if (module) {
+        assert.deepEqual(modules.get(main).moduleRequests.map(r => r.specifier), [fixture], test.path);
+      }
+      assert.equal(returned.length, 2, test.path);
+      assert.ok(!("then" in child.namespace), test.path);
+      for (const ns of returned) assert.equal(ns, child.namespace, test.path);
+      return child.namespace;
+    }
     if (test.load) {
       const { fixture, requests: count } = test.load;
       assert.deepEqual(requests, Array(count).fill(fixture), test.path);
@@ -522,7 +563,7 @@ function graph(context, test) {
   const parseJSON = vm.runInContext("JSON.parse", context);
   const json = new Map();
   function load(specifier, attributes) {
-    if (test.argument) assert.deepEqual(Reflect.ownKeys(attributes), [], test.path);
+    if (test.argument || test.reuse) assert.deepEqual(Reflect.ownKeys(attributes), [], test.path);
     if (test.load) {
       assert.equal(specifier, test.load.fixture, test.path);
       assert.deepEqual(Reflect.ownKeys(attributes), test.load.json ? ["type"] : [], test.path);
@@ -625,7 +666,8 @@ async function check(test, helpers) {
   const { parse, link, evaluate, dynamic, verifyRequests } = graph(ctx, test);
   if (test.phase === "positive") {
     let comparisons = test.rejection ? 1 : undefined;
-    if (test.load) comparisons = test.load.sameValue;
+    if (test.reuse) comparisons = test.reuse.assertions;
+    else if (test.load) comparisons = test.load.sameValue;
     else if (test.computedKeys || (test.jsonModules && test.asynchronous)) {
       comparisons = test.source.split("---*/").at(-1).match(/\bassert\s*\.\s*sameValue\s*\(/g)?.length;
       assert.ok(comparisons, test.path);
@@ -645,19 +687,20 @@ async function check(test, helpers) {
     }
     const failure = test.computedKeys && test.failedReaction ? "catch-then-done" : test.failedReaction;
     const completed = test.order ? orderMonitor(ctx, test.path, test.rejectedOrder) : test.asynchronous
-      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.argument || Boolean(test.load)) : null;
+      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.argument || Boolean(test.load || test.reuse)) : null;
     const record = test.load ? optionAssertions(ctx, test) : null;
-    let settled;
+    const verifyReuse = test.reuse ? reuseAssertions(ctx, test) : null;
+    let settled, result;
     if (test.mode) {
       const body = (test.mode === "strict" ? '"use strict";\n' : "") + test.source;
       const script = new vm.Script(body, {
         filename: test.path,
         importModuleDynamically(name, referrer, attrs) {
-          if (test.argument || test.load) assert.equal(referrer, script, test.path);
+          if (test.argument || test.load || test.reuse) assert.equal(referrer, script, test.path);
           return dynamic(name, referrer, attrs);
         },
       });
-      const result = script.runInContext(ctx, { timeout: 1000 });
+      result = script.runInContext(ctx, { timeout: 1000 });
       if (test.argument) assert.equal(result, undefined, test.path);
       if (record) settled = record(result);
     } else {
@@ -668,7 +711,9 @@ async function check(test, helpers) {
     }
     if (completed) await completed();
     if (settled) await settled();
-    verifyRequests();
+    if (test.reuse?.fresh) await setImmediate();
+    const namespace = verifyRequests();
+    if (verifyReuse) await verifyReuse(result, namespace);
     return;
   }
   assert.ok(["SyntaxError", "TypeError", "RangeError", "ReferenceError", "Test262Error"].includes(test.type));

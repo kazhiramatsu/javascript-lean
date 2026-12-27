@@ -29361,5 +29361,77 @@
     "test/built-ins/String/prototype/trimEnd/this-value-whitespace.js",
     "test/built-ins/String/prototype/trimStart/this-value-line-terminator.js",
     "test/built-ins/String/prototype/trimStart/this-value-whitespace.js"
+  ],
+  "updateAccess": [
+    "test/language/expressions/postfix-decrement/11.3.2-2-3-s.js",
+    "test/language/expressions/postfix-decrement/S11.3.2_A2.1_T2.js",
+    "test/language/expressions/postfix-decrement/S11.3.2_A6_T1.js",
+    "test/language/expressions/postfix-decrement/S11.3.2_A6_T2.js",
+    "test/language/expressions/postfix-decrement/S11.3.2_A6_T3.js",
+    "test/language/expressions/postfix-increment/11.3.1-2-3.js",
+    "test/language/expressions/postfix-increment/S11.3.1_A2.1_T2.js",
+    "test/language/expressions/postfix-increment/S11.3.1_A6_T1.js",
+    "test/language/expressions/postfix-increment/S11.3.1_A6_T2.js",
+    "test/language/expressions/postfix-increment/S11.3.1_A6_T3.js",
+    "test/language/expressions/prefix-decrement/11.4.5-2-3-s.js",
+    "test/language/expressions/prefix-decrement/S11.4.5_A2.1_T2.js",
+    "test/language/expressions/prefix-decrement/S11.4.5_A6_T1.js",
+    "test/language/expressions/prefix-decrement/S11.4.5_A6_T2.js",
+    "test/language/expressions/prefix-decrement/S11.4.5_A6_T3.js",
+    "test/language/expressions/prefix-increment/11.4.4-2-3-s.js",
+    "test/language/expressions/prefix-increment/S11.4.4_A2.1_T2.js",
+    "test/language/expressions/prefix-increment/S11.4.4_A6_T1.js",
+    "test/language/expressions/prefix-increment/S11.4.4_A6_T2.js",
+    "test/language/expressions/prefix-increment/S11.4.4_A6_T3.js"
+  ],
+  "updateCoerce": [
+    "test/language/expressions/postfix-decrement/S11.3.2_A2.2_T1.js",
+    "test/language/expressions/postfix-increment/S11.3.1_A2.2_T1.js",
+    "test/language/expressions/prefix-decrement/S11.4.5_A2.2_T1.js",
+    "test/language/expressions/prefix-increment/S11.4.4_A2.2_T1.js"
+  ],
+  "stringBuild": [
+    "test/built-ins/String/prototype/concat/this-value-not-obj-coercible.js",
+    "test/built-ins/String/prototype/padEnd/exception-fill-string-symbol.js",
+    "test/built-ins/String/prototype/padEnd/exception-not-object-coercible.js",
+    "test/built-ins/String/prototype/padEnd/exception-symbol.js",
+    "test/built-ins/String/prototype/padEnd/fill-string-empty.js",
+    "test/built-ins/String/prototype/padEnd/fill-string-non-strings.js",
+    "test/built-ins/String/prototype/padEnd/fill-string-omitted.js",
+    "test/built-ins/String/prototype/padEnd/max-length-not-greater-than-string.js",
+    "test/built-ins/String/prototype/padEnd/normal-operation.js",
+    "test/built-ins/String/prototype/padStart/exception-fill-string-symbol.js",
+    "test/built-ins/String/prototype/padStart/exception-not-object-coercible.js",
+    "test/built-ins/String/prototype/padStart/exception-symbol.js",
+    "test/built-ins/String/prototype/padStart/fill-string-empty.js",
+    "test/built-ins/String/prototype/padStart/fill-string-non-strings.js",
+    "test/built-ins/String/prototype/padStart/fill-string-omitted.js",
+    "test/built-ins/String/prototype/padStart/max-length-not-greater-than-string.js",
+    "test/built-ins/String/prototype/padStart/normal-operation.js",
+    "test/built-ins/String/prototype/repeat/count-coerced-to-zero-returns-empty-string.js",
+    "test/built-ins/String/prototype/repeat/count-is-infinity-throws.js",
+    "test/built-ins/String/prototype/repeat/count-is-zero-returns-empty-string.js",
+    "test/built-ins/String/prototype/repeat/count-less-than-zero-throws.js",
+    "test/built-ins/String/prototype/repeat/empty-string-returns-empty.js",
+    "test/built-ins/String/prototype/repeat/return-abrupt-from-count-as-symbol.js",
+    "test/built-ins/String/prototype/repeat/return-abrupt-from-count.js",
+    "test/built-ins/String/prototype/repeat/return-abrupt-from-this-as-symbol.js",
+    "test/built-ins/String/prototype/repeat/return-abrupt-from-this.js",
+    "test/built-ins/String/prototype/repeat/this-is-null-throws.js",
+    "test/built-ins/String/prototype/repeat/this-is-undefined-throws.js"
+  ],
+  "dynamicInvoke": [
+    "test/language/expressions/dynamic-import/syntax/valid/callexpression-arguments.js",
+    "test/language/expressions/dynamic-import/syntax/valid/callexpression-templateliteral.js"
+  ],
+  "dynamicFresh": [
+    "test/language/expressions/dynamic-import/always-create-new-promise.js"
+  ],
+  "asyncDynamicReuse": [
+    "test/language/expressions/dynamic-import/reuse-namespace-object-from-script.js",
+    "test/language/expressions/dynamic-import/reuse-namespace-object.js"
+  ],
+  "moduleAsyncReuse": [
+    "test/language/expressions/dynamic-import/reuse-namespace-object-from-import.js"
   ]
 }

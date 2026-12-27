@@ -7,7 +7,9 @@ import vm from "node:vm";
 
 export const fixture = "./empty_FIXTURE.js";
 const converted = "[object Promise]";
-const leaf = ["dynamicLeaf", "dynamicLeafSloppy"];
+const leaf = ["dynamicLeaf", "dynamicLeafSloppy", "dynamicInvoke"];
+const invokeRoot = "test/language/expressions/dynamic-import/syntax/valid/callexpression-";
+const invokes = new Map([[invokeRoot + "arguments.js", 4], [invokeRoot + "templateliteral.js", 3]]);
 const refusal = ["dynamicDiagnostic", "dynamicDiagnosticSloppy"];
 export const activeImport = profile => leaf.includes(profile);
 export const importRefusal = profile => refusal.includes(profile);
@@ -19,6 +21,7 @@ export function refusalKind(path) {
 }
 
 export function activeProfile(row) {
+  if (invokes.has(row.path)) return "dynamicInvoke";
   return row.flags.includes("noStrict") ? "dynamicLeafSloppy" : "dynamicLeaf";
 }
 
@@ -26,7 +29,9 @@ export function validateActive(row, profile) {
   assert.ok(activeImport(profile) || importRefusal(profile), row.path);
   const oneMode = profile.endsWith("Sloppy");
   assert.deepEqual([row.phase, row.type], ["positive", null], row.path);
-  assert.deepEqual(row.flags, oneMode ? ["generated","noStrict"] : ["generated"], row.path);
+  const invoked = profile === "dynamicInvoke";
+  assert.equal(invokes.has(row.path), invoked, row.path);
+  assert.deepEqual(row.flags, invoked ? [] : oneMode ? ["generated","noStrict"] : ["generated"], row.path);
   assert.deepEqual(row.modes, oneMode ? ["sloppy"] : ["sloppy","strict"], row.path);
   assert.deepEqual(row.includes, [], row.path);
   assert.deepEqual(row.harness, ["assert.js","sta.js"], row.path);
@@ -43,7 +48,7 @@ export function activeTests(cases, diagnostics) {
   for (const { row, profile, source, dependencies } of cases) {
     validateActive(row, profile);
     assert.equal(importRefusal(profile), diagnostics, row.path);
-    const kind = diagnostics ? refusalKind(row.path) : "leaf";
+    const kind = diagnostics ? refusalKind(row.path) : profile === "dynamicInvoke" ? "invoke" : "leaf";
     const scope = row.path.split("/").at(-1).startsWith("nested-with-expression-");
     assert.deepEqual(dependencies.map(d => d.specifier), kind === "empty" ? [] : [fixture], row.path);
     for (const mode of row.modes) {
@@ -57,6 +62,7 @@ export function activeTests(cases, diagnostics) {
 // In the refusal lane no observer ever handles a rejected import promise.
 export async function checkActive(ctx, test) {
   const { active: kind, path, scope, mode, dependencies } = test;
+  if (kind === "invoke") return checkInvoked(ctx, test);
   const rejected = kind !== "leaf";
   const expected = kind === "empty" ? [""] : kind === "nested" ? [fixture, converted, converted] : [fixture];
   const requests = [], log = [], reasons = [], events = [], late = [];
@@ -129,5 +135,54 @@ export async function checkActive(ctx, test) {
       process.off("unhandledRejection", onUnhandled);
       process.off("rejectionHandled", onHandled);
     }
+  }
+}
+
+// The original harness must catch a synchronous TypeError after exactly
+// one import request per callback. Every request reuses one evaluated
+// module, even though the Script never observes an import fulfillment.
+async function checkInvoked(ctx, test) {
+  const { path, source, mode, dependencies: [dep] } = test;
+  const count = invokes.get(path), requests = [];
+  const expected = ctx.TypeError;
+  let caught = 0, evaluations = 0, target, ready;
+  ctx.assert.throws = new Proxy(ctx.assert.throws, {
+    apply(fn, self, args) {
+      assert.equal(args[0], expected, path);
+      assert.equal(requests.length, caught, path);
+      const result = Reflect.apply(fn, self, args);
+      assert.equal(requests.length, ++caught, path);
+      return result;
+    },
+  });
+  const text = (mode === "strict" ? '"use strict";\n' : "") + source;
+  const script = new vm.Script(text, {
+    filename: path,
+    importModuleDynamically(name, referrer, attributes) {
+      requests.push({ name, referrer, attributes });
+      assert.equal(name, dep.specifier, path);
+      if (!target) {
+        target = new vm.SourceTextModule(dep.source, { context: ctx, identifier: name });
+        assert.equal(target.moduleRequests.length, 0, path);
+        target.linkRequests([]);
+        target.instantiate();
+        evaluations++;
+        ready = target.evaluate({ timeout: 1000 }).then(() => target);
+      }
+      return ready;
+    },
+  });
+  assert.equal(script.runInContext(ctx, { timeout: 1000 }), undefined, path);
+  assert.equal(caught, count, path);
+  assert.equal(evaluations, 1, path);
+  assert.equal(await ready, target, path);
+  await setImmediate();
+  assert.equal(target.status, "evaluated", path);
+  assert.deepEqual(Object.getOwnPropertyNames(target.namespace), [], path);
+  assert.equal(requests.length, count, path);
+  for (const r of requests) {
+    assert.equal(r.name, fixture, path);
+    assert.equal(r.referrer, script, path);
+    assert.deepEqual(Reflect.ownKeys(r.attributes), [], path);
   }
 }

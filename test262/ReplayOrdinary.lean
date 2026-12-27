@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringBuild
 import Test262StringExpression
 import Test262StringGetter
 import Test262StringForm
@@ -222,3 +223,10 @@ elab "stringExpressionSnapshot%" filename:str : term => do
   let a := String.ofList (chars.take boundary)
   let b := String.ofList (chars.drop boundary)
   return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringBuildSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringBuild.lexAll body | throwError "unsupported token"
+  let some ss := StringBuild.parse ts | throwError "unsupported String output construction script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

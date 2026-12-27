@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { metadata, sha256 } from "./inventory.mjs";
 import { observe, receipts, route } from "./check.mjs";
-import { dependenciesFor, graphSources, linkDiagnostics, observeActive, observeOptions, observeDormant, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
+import { dependenciesFor, graphSources, linkDiagnostics, observeActive, observeReuse, observeOptions, observeDormant, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 
 const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
 function sample(phase, body, dependency, type = "SyntaxError") {
@@ -67,6 +67,29 @@ test("active scripts isolate fulfilled imports, empty requests and nested refusa
   assert.throws(() => observeActive([{ ...leaf, dependencies: [{ ...leaf.dependencies[0], source: "export var x;" }] }], harness));
   assert.throws(() => observeActive([{ ...empty, source: "import('').catch(()=>{});" }], harness, true));
   assert.throws(() => observeActive([{ ...nested, source: "import(import('./empty_FIXTURE.js'));" }], harness, true));
+});
+
+test("calling and tagging an import result throw synchronously after one fresh request", () => {
+  const harness = new Map(helpers);
+  harness.set("assert.js", "var assert={throws(C,f){try{f()}catch(e){if(e.constructor===C)return;throw e}throw Error()}};");
+  const prefix = "/*---\nfeatures: [dynamic-import]\n---*/\n";
+  const arg = "assert.throws(TypeError,()=>{import('./empty_FIXTURE.js')();});";
+  const tag = arg.replace(")();", ")`x`;");
+  const make = (name, source) => {
+    const path = "test/language/expressions/dynamic-import/syntax/valid/callexpression-" + name + ".js";
+    return { source, row: metadata(source, path), profile: "dynamicInvoke",
+      dependencies: [{ specifier: "./empty_FIXTURE.js", source: "// empty" }] };
+  };
+  const a = make("arguments", prefix + arg.repeat(4));
+  const b = make("templateliteral", prefix + tag.repeat(3));
+  route(a.row, a.profile);
+  assert.equal(observeActive([a,b], harness), 4);
+  assert.throws(() => route({ ...a.row, flags: ["generated"] }, a.profile));
+  assert.throws(() => route({ ...a.row, path: "test/language/fake.js" }, a.profile));
+  for (const source of [a.source + arg, b.source, a.source.replace("TypeError", "RangeError"),
+    a.source.replace("import('./empty_FIXTURE.js')", "null"), a.source + "42;"]) {
+    assert.throws(() => observeActive([{ ...a, source }], harness));
+  }
 });
 
 test("two dynamic imports require the Module and async goals and the exact array helper", () => {
@@ -337,6 +360,35 @@ const asyncHelpers = new Map([
   ["doneprintHandle.js", 'function $DONE(e) { print(e ? "failure" : "Test262:AsyncTestComplete"); }'],
   ["compareArray.js", "assert.compareArray = function () { throw new Error(); };"],
 ]);
+
+test("two imports create distinct promises and reuse the actual static namespace", () => {
+  const harness = new Map(asyncHelpers);
+  harness.set("assert.js", harness.get("assert.js") + "assert.notSameValue=(x,y)=>{if(x===y)throw Error()};");
+  const make = (name, flags, profile, text, specifier) => {
+    const path = "test/language/expressions/dynamic-import/" + name + ".js";
+    const source = "/*---\nfeatures: [dynamic-import]\n" + (flags ? "flags: [" + flags + "]\n" : "") + "---*/\n" + text;
+    const row = metadata(source, path);
+    route(row, profile);
+    return { row, profile, source, dependencies: [{ specifier, source: "export const x=1;" }] };
+  };
+  const dep = "./dynamic-import-module_FIXTURE.js", mod = "./module-code_FIXTURE.js";
+  const script = "const make=()=>import('" + dep + "'); const p=make(), q=make();assert.notSameValue(p,q);" +
+    "for(const x of [p,q]) {assert.sameValue(x.constructor, Promise);" +
+    "assert.sameValue(Object.getPrototypeOf(x),Promise.prototype);}";
+  const fresh = make("always-create-new-promise", "", "dynamicFresh", script, dep);
+  const pair = (file, checks) => "Promise.all([import('" + file + "'),import('" + file + "')])" +
+    ".then(([x,y])=>{assert.sameValue(x,y);" + checks + "}).then($DONE,$DONE);";
+  const asyncCase = make("reuse-namespace-object", "async", "asyncDynamicReuse", pair(dep, ""), dep);
+  const staticCase = make("reuse-namespace-object-from-import", "async, module", "moduleAsyncReuse",
+    "import * as ns from '" + mod + "';" + pair(mod,"assert.sameValue(ns,x);assert.sameValue(ns,y);"), mod);
+  assert.deepEqual(observeReuse([fresh,asyncCase], harness), { sync: 2, async: 2 });
+  assert.equal(observeModules([staticCase], harness), 1);
+  assert.throws(() => route({ ...fresh.row, flags: ["generated"] }, fresh.profile));
+  assert.throws(() => observeReuse([{ ...fresh, dependencies: [] }], harness));
+  assert.throws(() => observeReuse([{ ...fresh, source: script.replace("q=make()", "q=p") }], harness));
+  assert.throws(() => observeReuse([{ ...asyncCase, source: asyncCase.source.replace("x,y);", "1,1);") }], harness));
+  assert.throws(() => observeModules([{ ...staticCase, source: pair(mod, "assert.sameValue(y,x);assert.sameValue(x,y);") }], harness));
+});
 
 test("numeric-leading dependencies are private to the import option profiles", () => {
   const prefix = "test/language/expressions/dynamic-import/import-attributes/";

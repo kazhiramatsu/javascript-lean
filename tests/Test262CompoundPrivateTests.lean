@@ -88,4 +88,30 @@ theorem wrong_branch : accepted (flagCase "||=") = false := by kernel_rfl
 
 theorem observable_approx :
     accepted (data "**=2" ++ first "196" ++ "assert.sameValue(o.fieldValue(),196);") = false := by kernel_rfl
+
+/- Compare against independent decimal literals as well as binary tokens. -/
+theorem binary_capture : accepted (build
+    "#setterCalledWith;get #field(){return 0B10011;}set #field(value){this.#setterCalledWith=value;}"
+    "field&=0b000110" "setterCalledWithValue(){return this.#setterCalledWith;}" ++
+      first "2" ++ "assert.sameValue(o.setterCalledWithValue(),0b10);") = true := by kernel_rfl
+
+theorem binary_shift : accepted (build "#field=0b01101;" "field>>>=0B10"
+    "fieldValue(){return this.#field;}" ++ first "0b00011" ++
+    "assert.sameValue(o.fieldValue(),3);") = true := by kernel_rfl
+
+theorem binary_wrong_value : accepted (data "|=0b1" ++ first "14") = false := by kernel_rfl
+
+theorem binary_bound :
+    Compound.Scanner.binary (bytes "11111111111111111111111111111111111111111111111111111;") =
+      some ([.number 9007199254740991],[';']) := by kernel_rfl
+
+theorem binary_too_long :
+    Compound.Scanner.binary (bytes "111111111111111111111111111111111111111111111111111111") =
+      none := by kernel_rfl
+
+theorem malformed_binary :
+    ["0b","0B;","0b2","0b012","0b0x1","0b_0","0B1_","0b11identifier","0b001n","0b1$"].all
+      (fun s => (Compound.Scanner.scan (s.utf8ByteSize+1) false (bytes s)).isNone) = true := by
+  kernel_rfl
+
 end JsProof.Test262.CompoundPrivate

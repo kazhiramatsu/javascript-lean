@@ -8,6 +8,9 @@
   "test/language/expressions/class/cpn-class-expr-computed-property-name-from-await-expression.js": [],
   "test/language/expressions/class/cpn-class-expr-fields-computed-property-name-from-await-expression.js": [],
   "test/language/expressions/class/cpn-class-expr-fields-methods-computed-property-name-from-await-expression.js": [],
+  "test/language/expressions/dynamic-import/always-create-new-promise.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/assignment-expression/additive-expr.js": [
     "./module-code_FIXTURE.js",
     "./module-code-other_FIXTURE.js"
@@ -685,6 +688,21 @@
   ],
   "test/language/expressions/dynamic-import/namespace/promise-then-ns-set-strict.js": [
     "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/reuse-namespace-object-from-import.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/reuse-namespace-object-from-script.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/reuse-namespace-object.js": [
+    "./dynamic-import-module_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/callexpression-arguments.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/syntax/valid/callexpression-templateliteral.js": [
+    "./empty_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-empty-str-is-valid-assign-expr.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-attributes-trailing-comma-first.js": [

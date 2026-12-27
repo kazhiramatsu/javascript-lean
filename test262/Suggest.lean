@@ -51,6 +51,11 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262DynamicReuse
+import Test262DynamicInvoke
+import Test262StringBuild
+import Test262UpdateCoerce
+import Test262UpdateAccess
 import Test262StringExpression
 import Test262UpdateEnv
 import Test262DynamicOptionOrder
@@ -765,6 +770,10 @@ private def graph (kind name body : String) : Bool := Id.run do
   if kind = "asyncDynamic" then return name.isEmpty && ModuleDynamic.check (.script false) none files.toList
   if kind = "asyncMissing" then
     return name.isEmpty && ModuleDynamic.check (.script false) (some "./THIS_FILE_DOES_NOT_EXIST.js") files.toList
+  if kind == "dynamicFresh" then return name.isEmpty && DynamicReuse.check .identity files.toList
+  if kind == "asyncDynamicReuse" then return name.isEmpty && DynamicReuse.check .sameNamespace files.toList
+  if kind == "moduleAsyncReuse" then return name.isEmpty && DynamicReuse.moduleCheck files.toList
+  if kind == "dynamicInvoke" then return name.isEmpty && DynamicInvoke.check files.toList
   if kind == "dynamicOptionOrder" then return name.isEmpty && DynamicOption.Order.check files.toList
   if kind == "asyncDynamicOptionLoad" || kind == "asyncDynamicOptionLoadSloppy" then
     return name.isEmpty && DynamicOption.Load.check (kind == "asyncDynamicOptionLoad") files.toList
@@ -1182,7 +1191,8 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else none
   | "dynamicOptionOrder" | "asyncDynamicOptionLoad" | "asyncDynamicOptionLoadSloppy"
   | "asyncDynamicArgument" | "asyncDynamicArgumentSloppy"
-  | "dynamicLeaf" | "dynamicLeafSloppy" | "moduleAsyncOrder" =>
+  | "dynamicFresh" | "asyncDynamicReuse" | "moduleAsyncReuse"
+  | "dynamicInvoke" | "dynamicLeaf" | "dynamicLeafSloppy" | "moduleAsyncOrder" =>
     if graph kind header body then some kind else none
   | "moduleAsyncTree" =>
     if graph kind header body then some kind
@@ -2116,7 +2126,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
-      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
     let tag :: parts := kind.splitOn "/" | none
@@ -2165,9 +2175,25 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard p.check
         return tag
       if tag == "update" then
-        let .ok ts := Update.lexAll body | none
-        let p ← Update.parse ts
-        guard p.check
+        let simple : Option String := do
+          let .ok ts := Update.lexAll body | none
+          let p ← Update.parse ts
+          guard p.check
+          return tag
+        let access : Option String := do
+          let .ok ts := UpdateAccess.lexAll body | none
+          let p ← UpdateAccess.parse ts
+          guard p.both
+          return "updateAccess"
+        return ← simple <|> access <|> do
+          let .ok ts := UpdateCoerce.lexAll body | none
+          let p ← UpdateCoerce.parse ts
+          guard p.check
+          return "updateCoerce"
+      if tag == "stringBuild" then
+        let .ok ts := StringBuild.lexAll body | none
+        let p ← StringBuild.parse ts
+        guard (StringBuild.check p)
         return tag
       if tag == "stringForm" then
         let simple : Option String := do

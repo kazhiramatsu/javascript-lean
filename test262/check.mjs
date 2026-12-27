@@ -7,6 +7,7 @@ import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
 import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode,
   unicodeGap, unicodeError, observeUnicodeGap, unicodeReplay } from "./identifiers.mjs";
 import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptions, optionScripts, optionScript } from "./import-options.mjs";
+import { isReuse, reuseProfile, validateReuse } from "./import-reuse.mjs";
 import { activeImport, activeProfile, importRefusal, refusalKind, validateActive } from "./dynamic-script.mjs";
 import { validateOrder } from "./module-order.mjs";
 import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics } from "./diagnostics.mjs";
@@ -22,7 +23,7 @@ import { compareNumbers } from "./number-strings.mjs";
 import { compareAssignments } from "./assignment-controls.mjs";
 import { argumentScript, argumentScripts, validateArgument, absentRequest, assertionCounts, namespaceGraph, namespaceScript, namespaceScripts,
   dormant, validateDormant, observeDormant, validateNamespace, compareModules, dependenciesFor, graphSources, linkDiagnostics,
-  observeOptions, observeActive, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
+  observeOptions, observeActive, observeReuse, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, foreignArrayHost, localArrayHost, scriptContext } from "./realm.mjs";
 import { asyncAndCompare, compareAndSequence, observeAsync } from "./jobs.mjs";
 import { compareProxies } from "../tests/proxy-controls.mjs";
@@ -973,8 +974,25 @@ const modules = [
   "Test262UpdateEnvCounter",
   "Test262StringLiteralScan", "ObjectStringExpression", "Test262StringExpressionRun",
   "Test262StringExpressionRead", "Test262StringExpression",
+  "ObjectUpdateProperty", "Test262UpdateAccessRead", "Test262UpdateAccessErrors",
+  "Test262UpdateAccessKey", "Test262UpdateAccessArguments", "Test262UpdateAccess",
+  "Test262UpdateCoerceRead", "Test262UpdateCoerceRealm", "Test262UpdateCoerceRun",
+  "Test262UpdateCoerceOrder", "Test262UpdateCoerce",
+  "ObjectStringCopies", "ObjectStringBuildPlan", "ObjectStringBuild", "ObjectStringConcat",
+  "ObjectStringPadding", "ObjectStringBuildLaws", "Test262StringBuildLibrary",
+  "Test262StringBuildRun", "Test262StringBuildRead", "Test262StringBuild",
+  "Test262DynamicInvokeArguments", "Test262DynamicInvokeQueue", "Test262DynamicInvokeRun",
+  "Test262DynamicInvokeScan", "Test262DynamicInvokeRead", "Test262DynamicInvoke",
+  "Test262DynamicReuseGraph", "Test262DynamicReuseCapabilities", "Test262DynamicReuseFresh",
+  "Test262DynamicReuseObserve", "Test262DynamicReuseRead", "Test262DynamicReuse",
 ];
 const checks = [
+  "Test262DynamicReuseTests",
+  "Test262DynamicInvokeTests",
+  "Test262StringBuildAudit", "Test262StringBuildBoundary", "Test262StringBuildConcat",
+  "Test262StringBuildLimits", "Test262StringBuildPad", "Test262StringBuildTimes",
+  "Test262UpdateCoerceTests",
+  "Test262UpdateAccessTests",
   "Test262StringExpressionAudit", "Test262StringExpressionBoundary", "Test262StringExpressionEdges",
   "Test262StringExpressionSplit",
   "Test262UpdateEnvTests",
@@ -1391,7 +1409,8 @@ const checks = [
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
 const importScripts = new Set([...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
-  "dynamicOptionOrder", "dynamicLeaf", "dynamicLeafSloppy", "dynamicDiagnostic", "dynamicDiagnosticSloppy",
+  "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
+  "dynamicOptionOrder", "dynamicInvoke", "dynamicLeaf", "dynamicLeafSloppy", "dynamicDiagnostic", "dynamicDiagnosticSloppy",
   "moduleAsyncOrder", "moduleOrderEdition",
   ...importScripts, "moduleAsyncSpace", "moduleAsyncDynamic", "moduleAsyncThen",
   "moduleJSON", "moduleJSONProperty", "moduleAsyncJSON", "moduleAsyncKeys",
@@ -1723,6 +1742,13 @@ const profiles = {
   dynamicOptionOrder: { phase: "positive", template: "DynamicOptionOrder" },
   updateEnv: { phase: "positive", template: "UpdateEnv" },
   stringExpression: { phase: "positive", template: "StringExpression" },
+  updateAccess: { phase: "positive", template: "UpdateAccess" },
+  updateCoerce: { phase: "positive", template: "UpdateCoerce" },
+  stringBuild: { phase: "positive", template: "StringBuild" },
+  dynamicInvoke: { phase: "positive", template: "DynamicInvoke" },
+  dynamicFresh: { phase: "positive", template: "DynamicFresh" },
+  asyncDynamicReuse: { phase: "positive", template: "AsyncDynamicReuse" },
+  moduleAsyncReuse: { phase: "positive", template: "ModuleDynamicReuse" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -1828,6 +1854,7 @@ export function route(row, profile) {
   if (optionScripts.includes(profile)) { loadOptions(row, profile); return; }
   if (noRequest(profile) || synchronousOptions(profile)) return validateOptions(row, profile);
   if (argumentScripts.includes(profile)) return validateArgument(row, profile);
+  if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
   if (dormant(profile)) return validateDormant(row);
   if (profile === "compoundPrivate") {
@@ -1842,7 +1869,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "stringBuild", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2544,8 +2571,9 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 }
 
 function compareCases(work) {
-  const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module"));
-  const asyncObservations = observeAsync(pending.filter(c => !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
+  const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module") && !isReuse(c.profile));
+  const reused = observeReuse(work.cases.filter(c => isReuse(c.profile) && !c.row.flags.includes("module")), work.inventory.harness);
+  const asyncObservations = reused.async + observeAsync(pending.filter(c => !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
     + observeOptions(pending.filter(c => noRequest(c.profile)), work.inventory.harness)
     + observeImportScripts(pending.filter(c => importScripts.has(c.profile)), work.inventory.harness);
   const modules = work.cases.filter(c => c.row.flags.includes("module"));
@@ -2553,11 +2581,11 @@ function compareCases(work) {
   // Each asynchronous module accounts for one Module observation.
   const asyncModuleObservations = modules.filter(c => c.row.flags.includes("async")).length;
   const dormantObservations = observeDormant(work.cases.filter(c => dormant(c.profile)), work.inventory.harness);
-  const activeObservations = observeActive(work.cases.filter(c => activeImport(c.profile)), work.inventory.harness);
+  const activeObservations = reused.sync + observeActive(work.cases.filter(c => activeImport(c.profile)), work.inventory.harness);
   const optionObservations = observeOptions(work.cases.filter(c => synchronousOptions(c.profile)), work.inventory.harness);
   let observations = asyncObservations + moduleObservations + dormantObservations + activeObservations + optionObservations;
   for (const c of work.cases) {
-    if (!dormant(c.profile) && !activeImport(c.profile) && !synchronousOptions(c.profile) && !c.row.flags.some(f => f === "module" || f === "async")) {
+    if (!dormant(c.profile) && !isReuse(c.profile) && !activeImport(c.profile) && !synchronousOptions(c.profile) && !c.row.flags.some(f => f === "module" || f === "async")) {
       observations += observe(c, work.inventory.harness);
     }
   }
@@ -2743,7 +2771,7 @@ export function suggest(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = row.phase === "positive"
+      const profile = reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("import-attributes") ? optionScript(row)
@@ -2759,7 +2787,7 @@ export function suggest(inventory) {
           : row.flags.includes("raw") ? "moduleHashbang"
           : row.flags.includes("async") ? "moduleAsyncTree"
           : row.includes.includes("fnGlobalObject.js") ? "moduleGlobal" : "moduleLive")
-        : row.phase === "resolution" ? "resolution" : "moduleRuntime";
+        : row.phase === "resolution" ? "resolution" : "moduleRuntime");
       route(row, profile);
       const dependencies = dependenciesFor(inventory, row, graphInputs[row.path], profile);
       const graph = graphSources({ row, source, dependencies });
@@ -2865,6 +2893,8 @@ export function suggest(inventory) {
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm")) {
       if (/^test\/built-ins\/String\/prototype\/(?:trim|trimStart|trimEnd|isWellFormed|toWellFormed)\//.test(row.path))
         specialized = "stringForm/";
+      if (/^test\/built-ins\/String\/prototype\/(?:concat|repeat|padStart|padEnd)\//.test(row.path))
+        specialized = "stringBuild/";
       if (/^test\/language\/expressions\/(?:pre|post)fix-(?:increment|decrement)\//.test(row.path))
         specialized = "update/";
     }
