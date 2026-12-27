@@ -383,6 +383,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.numberFormat.files >= 37 and .profiles.numberFormat.variants == 2 * .profiles.numberFormat.files
   and .profiles.temporalProperty.files >= 397 and .profiles.temporalProperty.variants == 2 * .profiles.temporalProperty.files
   and .profiles.temporalConstructor.files >= 123 and .profiles.temporalConstructor.variants == 2 * .profiles.temporalConstructor.files
+  and .profiles.completionFlow.files >= 65 and .profiles.completionFlow.variants == 2 * .profiles.completionFlow.files
+  and .profiles.completionFlowSloppy.files >= 2 and .profiles.completionFlowSloppy.variants == .profiles.completionFlowSloppy.files
+  and .profiles.keyedBrand.files >= 187 and .profiles.keyedBrand.variants == 2 * .profiles.keyedBrand.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

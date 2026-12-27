@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262KeyedBrand
+import Test262CompletionFlow
 import Test262TemporalNew
 import Test262TemporalProperty
 import Test262NumberFormat
@@ -690,6 +692,17 @@ def numberFormatCandidate (body : String) : Bool :=
   | .error _ => false
   | .ok ts =>
     match NumberFormat.parse ts with
+    | some p => p.both
+    | none => false
+
+private def flowCandidate (sloppy : Bool) (body : String) : Bool :=
+  completionCandidate (Completions.Flow.driver sloppy) sloppy body
+
+private def keyedBrandCandidate (body : String) : Bool :=
+  match KeyedBrand.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedBrand.parse ts with
     | some p => p.both
     | none => false
 
@@ -2235,6 +2248,10 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (asyncGenEnterCandidate .otherFallback body)
     return kind
+  | ["completionFlow"] | ["completionFlowSloppy"] => do
+    guard (headerOK header)
+    guard (flowCandidate (kind == "completionFlowSloppy") body)
+    return kind
   | ["completionDeclarations"] => do
     guard (headerOK header)
     guard (completionCandidate Completions.flat false body)
@@ -2593,7 +2610,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
-      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
+      "keyedBrand/", "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
       "asyncSourceText/", "asyncNativeError/",
       "generatorAsyncFactory/", "generatorAsyncFactoryRealm/", "generatorAsyncFactoryProperty/",
       "generatorAsyncFactoryIntrinsic/", "generatorAsyncMeta/", "generatorAsyncMetaProperty/", "classSchedule/", "classScheduleProperties/", "stringNullSplit/",
@@ -2611,6 +2628,9 @@ private def chooseSymbol (kind header body : String) : Option String :=
         return tag
       if tag == "objectLocale" || tag == "objectLocaleHelper" then
         guard (objectLocaleCandidate (tag == "objectLocaleHelper") body)
+        return tag
+      if tag == "keyedBrand" then
+        guard (keyedBrandCandidate body)
         return tag
       if tag == "boxedMethod" then
         let .ok ts := BoxedMethod.lexAll body | none
