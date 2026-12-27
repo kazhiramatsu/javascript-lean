@@ -95,6 +95,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringCharLoop",
     "StringIndexLoop",
     "StringConcatEffect",
     "StringConcat",
@@ -122,6 +123,7 @@ const groups = {
     "StringMethod",
   ],
   ReplayOrdinary: [
+    "RadixAlphabet",
     "NumberRadix",
     "ObjectTag",
     "BoxedMethod",

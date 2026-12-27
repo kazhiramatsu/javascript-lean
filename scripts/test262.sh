@@ -328,6 +328,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncYieldFlowConstructor.files >= 2 and .profiles.asyncYieldFlowConstructor.variants == 2 * .profiles.asyncYieldFlowConstructor.files
   and .profiles.numberRadix.files >= 79 and .profiles.numberRadix.variants == 2 * .profiles.numberRadix.files
   and .profiles.stringIndexLoop.files >= 6 and .profiles.stringIndexLoop.variants == 2 * .profiles.stringIndexLoop.files
+  and .profiles.radixAlphabet.files >= 1 and .profiles.radixAlphabet.variants == 2 * .profiles.radixAlphabet.files
+  and .profiles.stringCharLoop.files >= 3 and .profiles.stringCharLoop.variants == 2 * .profiles.stringCharLoop.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -653,7 +655,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5324 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5356 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

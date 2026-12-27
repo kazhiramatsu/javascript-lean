@@ -170,7 +170,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     assert.throws(() => route(files.get(f.path), "positive"));
     assert.throws(() => coverage(inventory, [{ ...f, profile: "positive" }]));
     assert.throws(() => coverage(inventory, [], [f]));
-    for (const patch of [{ profile: "positive" }, { sha256: "forged" }, { modes: ["strict"] }]) {
+    const wrongModes = f.modes.length === 1 && f.modes[0] === "strict" ? ["sloppy"] : ["strict"];
+    for (const patch of [{ profile: "positive" }, { sha256: "forged" }, { modes: wrongModes }]) {
       assert.throws(() => coverage(inventory, [], [], [], [{ ...f, ...patch }]));
     }
   }
