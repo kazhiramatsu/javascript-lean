@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringCaseEval
+import Test262AsyncNative
+import Test262AsyncSourceText
 import Test262StringCaseChecks
 import Test262ClassPrivateFields
 import Test262StringNormalize
@@ -517,6 +520,22 @@ private def asyncFactoryCandidate (policy : AsyncFactory.Policy) (body : String)
   | .ok ts =>
     match AsyncFactory.parse ts with
     | some p => AsyncFactory.checkFor policy p
+    | none => false
+
+private def asyncSourceTextCandidate (policy : AsyncSourceText.Policy) (body : String) : Bool :=
+  match AsyncSourceText.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncSourceText.parse ts with
+    | some p => AsyncSourceText.checkFor policy p
+    | none => false
+
+private def asyncNativeCandidate (body : String) : Bool :=
+  match AsyncNative.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncNative.parse ts with
+    | some p => AsyncNative.check p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2313,6 +2332,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
+      "asyncSourceText/", "asyncNativeError/",
       "generatorAsyncFactory/", "generatorAsyncFactoryRealm/", "generatorAsyncFactoryProperty/",
       "generatorAsyncFactoryIntrinsic/", "generatorAsyncMeta/", "generatorAsyncMetaProperty/", "classSchedule/", "classScheduleProperties/", "stringNullSplit/",
       "classDefault/", "classStaticOrder/", "stringMatchIterator/", "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
@@ -2387,6 +2407,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "asyncNativeError" && asyncNativeCandidate body then return tag
+      if tag == "asyncSourceText" then
+        if asyncSourceTextCandidate .source body then return tag
+        guard (asyncSourceTextCandidate .dynamic body)
+        return "asyncSourceDynamic"
       if tag == "generatorAsyncFactory" then
         if asyncFactoryCandidate .plain body then return tag
         guard (asyncFactoryCandidate .dynamic body)
@@ -2760,6 +2785,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCaseChecks.parse ts
           guard (StringCaseChecks.check p)
           return "stringCaseChecks"
+        let innerCase : Option String := do
+          let .ok ts := StringCaseEval.lexAll body | none
+          let p ← StringCaseEval.parse ts
+          guard (StringCaseEval.check p)
+          return "stringCaseEval"
         let casing : Option String := do
           let .ok ts := StringCase.lexAll body | none
           let p ← StringCase.parse ts
@@ -2770,7 +2800,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
