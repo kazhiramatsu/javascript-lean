@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringCaseLegacy
 import Test262StringCase
 import Test262StringObserver
 import Test262StringBuild
@@ -168,3 +169,10 @@ elab "stringCaseProof%" filename:str : term => do
   return proof
 
 end JsProof.Test262.StringCaseReplay
+
+elab "stringCaseLegacySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCaseLegacy.lexAll body | throwError "unsupported token"
+  let some ss := StringCaseLegacy.parse ts | throwError "unsupported Borrowed Unicode casing script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

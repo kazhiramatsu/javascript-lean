@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassPrivateBase
+import Test262StringCaseLegacy
 import Test262ClassPrivateOrder
 import Test262AsyncConstruct
 import Test262AsyncConstructRealmScript
@@ -2425,6 +2427,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassSchedule.parse ts
           guard p.both
           return "classSchedule"
+        let privateBase : Option String := do
+          let .ok ts := ClassPrivateBase.lexAll body | none
+          let p ← ClassPrivateBase.parse ts
+          guard p.both
+          return "classPrivateBase"
         let privateOrder : Option String := do
           let .ok ts := ClassPrivateOrder.lexAll body | none
           let p ← ClassPrivateOrder.parse ts
@@ -2435,7 +2442,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -2703,6 +2710,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringNullMatch.parse ts
           guard (StringNullMatch.check p)
           return "stringNullMatch"
+        let borrowedCase : Option String := do
+          let .ok ts := StringCaseLegacy.lexAll body | none
+          let p ← StringCaseLegacy.parse ts
+          guard (StringCaseLegacy.check p)
+          return "stringCaseLegacy"
         let casing : Option String := do
           let .ok ts := StringCase.lexAll body | none
           let p ← StringCase.parse ts
@@ -2713,7 +2725,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

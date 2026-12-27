@@ -921,7 +921,8 @@ const modules = [
   "Test262ObjectLocale", "Test262ObjectLocaleReceivers",
   "Test262DynamicImport", "Test262DynamicImportRead", "Test262DynamicDormantRead",
   "Test262DynamicDormantMachine", "Test262DynamicDormantProof", "Test262DynamicDormant",
-  "ObjectCompound", "ObjectCompoundOrder", "ObjectCompoundBinary", "Test262CompoundNumbers",
+  "ObjectCompound", "ObjectCompoundOrder", "ObjectCompoundBinary", "Test262NumberExponent",
+  "Test262CompoundNumbers",
   "Test262CompoundArithmetic", "Test262CompoundLex", "Test262CompoundSyntax", "Test262CompoundRead",
   "Test262CompoundRun", "Test262CompoundStep", "Test262Compound",
   "ObjectStringIndex", "ObjectStringSegment", "ObjectStringConversion", "ObjectStringPlan",
@@ -1259,8 +1260,15 @@ const modules = [
   "ObjectStringCaseTable", "ObjectStringCaseData", "ObjectStringCaseChecked",
   "ObjectStringCasePoints", "ObjectStringCaseContext", "ObjectStringCase", "ObjectStringCaseLaws",
   "Test262StringCaseRead", "Test262StringCase",
+  "Test262StringMethodLoan", "Test262StringCaseLegacyRun", "Test262StringCaseLegacySteps",
+  "Test262StringCaseLegacyRead", "Test262StringCaseLegacy",
+  "Test262ClassPrivateBaseSyntax", "Test262ClassPrivateBaseBrand", "Test262ClassPrivateBasePrepare",
+  "Test262ClassPrivateBaseCatch", "Test262ClassPrivateBaseRun", "Test262ClassPrivateBase",
 ];
 const checks = [
+  "Test262ClassPrivateBaseTests",
+  "Test262StringCaseLegacyAudit", "Test262StringCaseLegacyDirect", "Test262StringCaseLegacyLoan",
+  "Test262StringCaseLegacyBoundary",
   "ObjectStringCaseAudit", "ObjectStringCaseTests", "ObjectStringCaseProperties",
   "Test262StringCaseDirect", "Test262StringCaseErrors", "Test262StringCaseBoundary",
   "Test262StringCaseAudit",
@@ -1302,6 +1310,7 @@ const checks = [
   "Test262BinaryConstructorsControls",
   "Test262BinaryTraceControls",
   "Test262BinarySpellingControls",
+  "Test262BinaryExponentControls",
   "Test262BinaryComparisonControls", "Test262BinaryEffectsControls",
   "Test262StringMatchIteratorAudit", "Test262StringMatchIteratorBoundary",
   "Test262StringMatchIteratorLiteral", "Test262StringMatchIteratorEmpty",
@@ -2267,6 +2276,8 @@ const profiles = {
   generatorConstructRealms: { phase: "positive", template: "GeneratorConstructRealms", hosts: 2 },
   classPrivateOrder: { phase: "positive", template: "ClassPrivateOrder" },
   stringCase: { phase: "positive", template: "StringCase" },
+  stringCaseLegacy: { phase: "positive", template: "StringCaseLegacy" },
+  classPrivateBase: { phase: "positive", template: "ClassPrivateBase" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2418,7 +2429,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "stringCase", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseLegacy", "stringCase", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);

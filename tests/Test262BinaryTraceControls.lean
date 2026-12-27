@@ -24,7 +24,7 @@ theorem numeric : checked r#"function E(){}var t='';var x={valueOf:function(){t+
 theorem strict : checked r#"var t='';var x={valueOf:function(){t+='x';return 5;}};assert(x!==5);assert.sameValue(t,'');"# = some true := by kernel_rfl
 theorem fallbackTrace : checked r#"var t='';var x={valueOf:function(){t+='v';return {};},toString:function(){t+='s';return '4';}};assert(x==4);assert.sameValue(t,'vs');"# = some true := by kernel_rfl
 theorem greater : checked r#"var t='';var x={valueOf:function(){t+='x';return 5;}};var y={valueOf:function(){t+='y';return 2;}};assert(x>y);assert.sameValue(t,'yx');"# = some false := by kernel_rfl
-theorem protected : checked r#"var t='';var x={valueOf:function(){t+='x';return 5;}};assert.sameValue(1||x+1,1);assert.sameValue(t,'');"# = some true := by kernel_rfl
+theorem shortCircuit : checked r#"var t='';var x={valueOf:function(){t+='x';return 5;}};assert.sameValue(1||x+1,1);assert.sameValue(t,'');"# = some true := by kernel_rfl
 
 end JsProof.Test262.BinaryScript.Controls.Trace
 
@@ -35,4 +35,4 @@ end JsProof.Test262.BinaryScript.Controls.Trace
 #print axioms JsProof.Test262.BinaryScript.Controls.Trace.strict
 #print axioms JsProof.Test262.BinaryScript.Controls.Trace.fallbackTrace
 #print axioms JsProof.Test262.BinaryScript.Controls.Trace.greater
-#print axioms JsProof.Test262.BinaryScript.Controls.Trace.protected
+#print axioms JsProof.Test262.BinaryScript.Controls.Trace.shortCircuit
