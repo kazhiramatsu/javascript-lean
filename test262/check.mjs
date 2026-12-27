@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { namedScopeFor, namedScopeProfile, namedScopeMetadata, namedScopeEval, monitorNamedScope } from "./named-scope.mjs";
 import { asyncSourceTextMetadata, monitorAsyncSourceText } from "./async-source-text.mjs";
 import { asyncNativeErrorMetadata, monitorAsyncNativeError } from "./async-native-error.mjs";
 import { asyncFactoryMetadata, monitorAsyncFactory } from "./async-factory.mjs";
@@ -55,7 +56,7 @@ import { slots } from "../tests/lean-schedule.mjs";
 const graphInputs = JSON.parse(readFileSync(new URL("module-inputs.json", import.meta.url)));
 const modules = [
   "Test262Reflexivity", "Syntax", "Test262RealmNames", "TextValue", "ValueLogic", "ValueInput", "ValueSource",
-  "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain",
+  "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain", "ValueMachine", "ValueModel",
   "Test262DecimalGrid", "Test262DecimalRound", "Test262Decimal", "Test262Lex", "Test262LexFacts",
   "Test262NumericText", "Test262NumericTextRules",
   "Test262Source", "Test262Syntax", "Test262Assert", "Test262Number", "Test262Positive",
@@ -1304,8 +1305,19 @@ const modules = [
   "Test262StringCaseProjection",
   "Test262OperatorTable", "Test262OperatorTrial", "Test262OperatorLoop", "Test262OperatorTableRead",
   "Test262OperatorTables",
+  "Test262ClassFieldValueSyntax", "Test262ClassFieldValueRead", "Test262ClassFieldValueState",
+  "Test262ClassFieldValueCall", "Test262ClassFieldValueInput", "Test262ClassFieldValueInitialize",
+  "Test262ClassFieldValueObserve", "Test262ClassFieldValueMetadata", "Test262ClassFieldValue",
+  "Test262AsyncNamedScopeCell", "Test262AsyncNamedScopeRun", "Test262AsyncNamedScopeTrace",
+  "Test262AsyncNamedScopeFacts", "Test262AsyncNamedScopeRead", "Test262AsyncNamedScope",
+  "ObjectStringAbrupt", "Test262StringCoercionScope", "Test262StringCoercionInput",
+  "Test262StringAbruptCall", "Test262StringAbruptRead", "Test262StringAbrupt",
 ];
 const checks = [
+  "Test262StringAbruptAudit", "Test262StringAbruptSearch", "Test262StringAbruptRange",
+  "Test262StringAbruptErrors", "Test262StringAbruptBoundary",
+  "Test262AsyncNamedScopeTests",
+  "Test262ClassFieldValueTests",
   "Test262OperatorTableAudit", "Test262OperatorTableControls", "Test262OperatorTableBoundary",
   "Test262StringCaseProjectionAudit", "Test262StringCaseProjectionDirect",
   "Test262StringCaseProjectionErrors", "Test262StringCaseProjectionBoundary",
@@ -2355,6 +2367,12 @@ const profiles = {
   classPrivateShared: { phase: "positive", template: "ClassPrivateShared" },
   stringCaseProjection: { phase: "positive", template: "StringCaseProjection" },
   operatorTables: { phase: "positive", template: "OperatorTables" },
+  classFieldValue: { phase: "positive", template: "ClassFieldValue" },
+  asyncNamedScopeSloppy: { phase: "positive", template: "AsyncNamedScopeSloppy", includes: ["asyncHelpers.js"] },
+  asyncNamedScopeStrict: { phase: "positive", template: "AsyncNamedScopeStrict", includes: ["asyncHelpers.js"] },
+  namedScopeSloppy: { phase: "positive", template: "NamedScopeSloppy" },
+  namedScopeStrict: { phase: "positive", template: "NamedScopeStrict" },
+  stringAbrupt: { phase: "positive", template: "StringAbrupt" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2438,6 +2456,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (namedScopeProfile(profile)) return namedScopeMetadata(row,profile);
   if (evalProfile(profile)) return evalMetadata(row, profile);
   if (profile === "asyncGeneratorConstruct" || profile === "generatorConstructRealm" || profile === "generatorConstructRealms")
     return constructMetadata(row,profile);
@@ -2510,12 +2529,12 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "operatorTables", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
-  if (profile === "classPrivateShared" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -2852,6 +2871,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         : row.path === uninitializedDelete ? deleteReplay(template,row)
         : change ? environmentReplay(template,row,profile) : template;
       statements.push(code.replaceAll("Case0", id)
+        .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
         .replaceAll("REQUIRED", patternModes(row))
         .replaceAll("VIEW_HELPER", profile === "dataViewHelpersDetach" ? ".detach"
@@ -2961,12 +2981,14 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedArrayDeleteDetach";
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
+  const scope = namedScopeProfile(profile) ? namedScopeMetadata(row,profile) : null;
   const syncAdapter = profile === "syncAdapterPromise";
   const generatorSync = profile === "generatorSyncPromise";
   if (needsDetach || visits || syncAdapter || generatorSync) route(row, profile);
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
-    const ctx = scriptContext(syncAdapter || generatorSync ? { microtaskMode: "afterEvaluate" }
+    const ctx = scriptContext(scope ? { codeGeneration: { strings: scope.strings, wasm: false } }
+      : syncAdapter || generatorSync ? { microtaskMode: "afterEvaluate" }
       : sourceText ? { codeGeneration: { strings: profile === "asyncSourceDynamic", wasm: false } } : undefined);
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
     const arrays = visits?.(ctx);
@@ -3002,11 +3024,13 @@ export function observe({ row, source, profile }, harness) {
           ? monitorConstruct(ctx,row.path,profile) : null;
         const verifyReentry = generatorSync ? monitorReentry(ctx,row.path,false) : null;
         const verifyPromise = syncAdapter ? monitorFromSync(ctx,row.path,false) : null;
+        const verifyScope = scope ? monitorNamedScope(ctx,row.path,scope) : null;
         const verifySource = sourceText ? monitorAsyncSourceText(ctx,row,profile) : null;
         const verifyNativeError = profile === "asyncNativeError" ? monitorAsyncNativeError(ctx,row) : null;
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        verifyScope?.(result);
         verifySource?.(result);
         verifyNativeError?.(result);
         verifyFactory?.(result);
@@ -3487,6 +3511,12 @@ export function suggest(inventory) {
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === uninitializedDelete || isPropertyScript(row.path)) continue;
+    const scope = namedScopeFor(row.path);
+    if (scope) {
+      route(row,scope);
+      candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));
+      continue;
+    }
     if (classSetCase(row.path)) {
       validateClassSets(row);
       candidates.push(JSON.stringify([row.path,"classSets",...split(inventory.read(row))]));

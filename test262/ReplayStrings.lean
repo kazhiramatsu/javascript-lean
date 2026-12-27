@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringAbrupt
 import Test262StringCaseProjection
 import Test262StringCaseFallback
 import Test262StringCaseEval
@@ -214,5 +215,12 @@ elab "stringCaseProjectionSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringCaseProjection.lexAll body | throwError "unsupported token"
   let some ss := StringCaseProjection.parse ts | throwError "unsupported String casing and property access script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringAbruptSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringAbrupt.lexAll body | throwError "unsupported token"
+  let some ss := StringAbrupt.parse ts | throwError "unsupported Abrupt String conversions script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

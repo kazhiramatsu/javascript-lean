@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncNamedScope
 import Test262AsyncGeneratorBrand
 import Test262AsyncGeneratorGetter
 import Test262AsyncGeneratorRequests
@@ -67,3 +68,9 @@ elab "asyncGeneratorBrandSnapshot%" filename:str : term => do
   let .ok ts := AsyncGeneratorBrand.lexAll body | throwError "unsupported token"
   let some p := AsyncGeneratorBrand.parse ts | throwError "unsupported async generator client"
   return Lean.toExpr (ts, p)
+
+elab "asyncNamedScopeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncNamedScope.lexAll body | throwError "unsupported asyncNamedScope token"
+  let some p := AsyncNamedScope.parse ts | throwError "unsupported asyncNamedScope script"
+  return Lean.toExpr (ts,p)
