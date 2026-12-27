@@ -32,8 +32,8 @@ theorem strict : Parses true first second lastTokens variableName message := by
   kernel_rfl
 
 theorem proved : ∀ mode, BinaryScript.Pass mode (script mode raw)
-  | false => LongLiteral.pass bind comment rebuild front middle plain suffix sloppy
-  | true => LongLiteral.pass bind comment rebuild front middle plain suffix strict
+  | false => BinaryScript.LongLiteral.pass bind comment rebuild front middle plain suffix sloppy
+  | true => BinaryScript.LongLiteral.pass bind comment rebuild front middle plain suffix strict
 
 end Case0
 #print axioms Case0.proved

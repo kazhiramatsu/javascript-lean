@@ -37,7 +37,7 @@ test("long repeated literals bind all bytes and share only the payload", () => {
   assert.deepEqual(chunks.map(s => s.length),[512,512,176]);
   assert.doesNotMatch(code,/LITERAL_|Test262Error|if \(line/);
   assert.match(code,/def payload := piece0 \+\+ \(piece1 \+\+ \(piece2\)\)/);
-  assert.match(code,/LongLiteral\.append clean0 \(LongLiteral\.append clean1 \(clean2\)\)/);
+  assert.match(code,/BinaryScript\.LongLiteral\.append clean0 \(BinaryScript\.LongLiteral\.append clean1 \(clean2\)\)/);
   for (const source of [body.replace(text,"other"),body.replaceAll(text,"\\n"),
     body.replaceAll(text,"𝄞"),body.replaceAll(text,"\r"),body.replaceAll(text,""),"var x = 1;"]) {
     assert.throws(() => literalReplay("","Case1",source,() => {}));
