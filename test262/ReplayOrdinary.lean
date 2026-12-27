@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegexpFlagProperty
+import Test262RegexpFlags
 import Test262StringPoison
 import Test262StringFlags
 import Test262StringSplitProbe
@@ -325,3 +327,17 @@ elab "stringPoisonSnapshot%" filename:str : term => do
   let some ss := StringPoison.parse ts | throwError "unsupported replaceAll preflight script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regexpFlagsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegexpFlags.lexAll body | throwError "unsupported token"
+  let some ss := RegexpFlags.parse ts | throwError "unsupported RegExp flags script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regexpFlagPropertySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegexpFlagProperty.lexAll body | throwError "unsupported token"
+  let some ss := RegexpFlagProperty.parse ts | throwError "unsupported RegExp getter property script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

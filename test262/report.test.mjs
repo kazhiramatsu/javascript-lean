@@ -2,6 +2,43 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { differences } from "./publish.mjs";
+import { evalPaths } from "./eval-arguments.mjs";
+import { uninitializedDelete } from "./delete-reference.mjs";
+import { cyclePath } from "./import-cycle.mjs";
+
+test("the published file gates agree with the manifest before replay starts", () => {
+  const script = readFileSync(new URL("../scripts/test262.sh", import.meta.url), "utf8");
+  const read = name => JSON.parse(readFileSync(new URL(name + ".json", import.meta.url), "utf8"));
+  const { groups, noDiagnostic } = read("divergences");
+  const targets = read("targets");
+  const affected = groups.flatMap(g => g.files);
+  assert.equal(new Set(affected).size,affected.length);
+  for (const [category,files] of [["divergences",affected],["unobserved",noDiagnostic]]) {
+    assert.ok(script.includes(".summary." + category + ".files == " + files.length + " and "),category);
+  }
+  const gates = [...script.matchAll(/[.]profiles[.]([A-Za-z0-9]+)[.]files (>=|==) ([0-9]+)(?![0-9])/g)];
+  assert.ok(gates.length > 100);
+  for (const [,profile,op,n] of gates) {
+    const count = targets[profile]?.length;
+    assert.ok(op === "==" ? count === Number(n) : count >= Number(n), profile + " has " + count + " files");
+  }
+});
+
+test("publication lists each pending eval case, uninitialized receiver and unobserved cycle once", () => {
+  const affected = [...evalPaths, uninitializedDelete];
+  const rows = [...affected, cyclePath].map(path => ({
+    path, phase: "positive", status: "pending",
+    reason: path === cyclePath ? "No engine result" : "Engine disagreement",
+    modes: evalPaths.has(path) ? ["sloppy"] : ["sloppy","strict"],
+  }));
+  const output = differences({
+    revision:"fixture", divergences:{ files:affected.length, variants:evalPaths.size + 2 },
+    unobserved:{ files:1, variants:2 },
+  }, rows);
+  for (const {path} of rows) assert.equal(output.split("/fixture/" + path + ")").length,2,path);
+  assert.match(output,/Both imports reject with the same Error/);
+});
 
 // The final controller gate is an independent check on the receipts.
 // Positive templates certify both Script modes with a universal theorem.
@@ -15,7 +52,7 @@ test("the CI gate checks universal and per-mode disagreement receipts", () => {
   });
   const both = { path: "test/x.js", modes: ["sloppy", "strict"], audit: { "Case42.proved": ["propext"] } };
   const split = { "Case42.sloppy": [], "Case42.strict": [] };
-  const universal = ["classElements", "arrayConcat", "throwType", "throwTypeHelper"]
+  const universal = ["classElements", "arrayConcat", "throwType", "throwTypeHelper", "deleteReference"]
     .map(profile => ({ ...both, profile }));
   assert.equal(check(...universal, { ...both, profile: "imports", audit: split }), "true\n");
   for (const receipt of universal) {
@@ -24,7 +61,7 @@ test("the CI gate checks universal and per-mode disagreement receipts", () => {
       assert.throws(() => check({ ...receipt, ...invalid }), /unexpected disagreement audit/);
     }
   }
-  for (const profile of ["asyncEvalParams", "generatorEvalParams", "syncEvalParams"]) {
+  for (const profile of ["asyncEvalParams", "generatorEvalParams", "syncEvalParams", "assignmentEnv", "compoundEnv", "updateEnv"]) {
     const receipt = { ...both, profile, modes: ["sloppy"] };
     assert.equal(check(receipt), "true\n");
     for (const invalid of [{ audit: split }, { modes: both.modes }, { modes: ["strict"] },

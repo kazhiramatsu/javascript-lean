@@ -11,6 +11,7 @@ import vm from "node:vm";
 import { checkOptions, optionCases, loadOptions, optionAssertions, optionScripts, optionFixture } from "./import-options.mjs";
 import { completionMonitor } from "./jobs.mjs";
 import { orderMonitor, validateOrder } from "./module-order.mjs";
+import { metaProfile, validateMeta, metaResults, metaAssertions } from "./import-meta.mjs";
 import { cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { streamAssertions, streamProfiles, streamResults, validateStream } from "./import-streams.mjs";
 import { isOnce, onceAssertions, validateOnce } from "./import-once.mjs";
@@ -262,6 +263,8 @@ function runModules(cases, harness, controlsOnly) {
     const asynchronous = row.flags.includes("async");
     const once = isOnce(profile) ? validateOnce(row,profile,dependencies) : null;
     const reuse = isReuse(profile) ? validateReuse(row, profile, dependencies) : null;
+    const metaConversion = profile === metaProfile;
+    if (metaConversion) validateMeta(row,dependencies);
     const order = profile === "moduleOrderEdition" || profile === "moduleAsyncOrder";
     if (order) validateOrder(row);
     if (profile === "moduleAsyncSpace" && !controlsOnly) validateNamespace(row, profile);
@@ -282,7 +285,7 @@ function runModules(cases, harness, controlsOnly) {
     for (const name of row.harness) helpers[name] = harness.get(name);
     return { path: row.path, source, phase: row.phase, type: row.type,
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
-      reuse, once, order, rejectedOrder: profile === "moduleOrderEdition",
+      reuse, once, order, metaConversion, rejectedOrder: profile === "moduleOrderEdition",
       computedKeys: profile === "moduleAsyncKeys",
       jsonModules: ["moduleJSON", "moduleJSONProperty", "moduleAsyncJSON"].includes(profile),
       controlsOnly, localBindings: profile === "moduleBindings", namespace: profile === "moduleAsyncSpace", rejection: profile === "moduleAsyncDynamic",
@@ -474,6 +477,7 @@ function graph(context, test) {
     return child;
   }
   function verifyRequests() {
+    if (test.metaConversion) return metaResults(test.path,main,requests,opened,modules,evaluations);
     if (test.stream) return streamResults(test,requests,modules,evaluations,replies,referrers);
     if (test.once) {
       const { target, intrinsic, module, dual, requests: count } = test.once;
@@ -643,7 +647,7 @@ function graph(context, test) {
     const next = mod.moduleRequests.map(request => {
       assert.equal(request.phase, "evaluation");
       const child = load(request.specifier, request.attributes);
-      if (test.argument || test.stream?.directEval) assert.equal(child, mod, test.path);
+      if (test.argument || test.stream?.directEval || test.stream?.receiver) assert.equal(child, mod, test.path);
       visit(child);
       return child;
     });
@@ -712,7 +716,8 @@ async function check(test, helpers) {
   const { parse, link, evaluate, dynamic, verifyRequests, timeline } = graph(ctx, test);
   if (test.phase === "positive") {
     let comparisons = test.rejection ? 1 : undefined;
-    if (test.stream) comparisons = test.stream.same;
+    if (test.metaConversion) comparisons = 2;
+    else if (test.stream) comparisons = test.stream.same;
     else if (test.once) comparisons = test.once.assertions;
     else if (test.reuse) comparisons = test.reuse.assertions;
     else if (test.load) comparisons = test.load.sameValue;
@@ -735,10 +740,11 @@ async function check(test, helpers) {
     }
     const failure = test.computedKeys && test.failedReaction ? "catch-then-done" : test.failedReaction;
     const completed = test.order ? orderMonitor(ctx, test.path, test.rejectedOrder) : test.asynchronous
-      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.argument || Boolean(test.load || test.reuse || test.once || test.stream)) : null;
+      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace, test.metaConversion || test.argument || Boolean(test.load || test.reuse || test.once || test.stream)) : null;
     const record = test.load ? optionAssertions(ctx, test) : null;
     const verifyReuse = test.reuse ? reuseAssertions(ctx, test) : null;
     const verifyOnce = test.once ? onceAssertions(ctx,test) : null;
+    const verifyMeta = test.metaConversion ? metaAssertions(ctx,test.path) : null;
     const verifyStream = test.stream ? streamAssertions(ctx,test,timeline) : null;
     let settled, result;
     if (test.mode) {
@@ -766,6 +772,7 @@ async function check(test, helpers) {
     const namespace = verifyRequests();
     if (verifyReuse) await verifyReuse(result, namespace);
     if (verifyOnce) await verifyOnce(result, namespace);
+    if (verifyMeta) await verifyMeta();
     if (verifyStream) await verifyStream(result,namespace);
     return;
   }

@@ -51,6 +51,13 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262DynamicMeta
+import Test262SuperUnbound
+import Test262RegexpFlagProperty
+import Test262DynamicThis
+import Test262RegexpFlags
+import Test262DeleteFinal
+import Test262NumeralEval
 import Test262StringPoison
 import Test262DeleteScript
 import Test262DynamicYieldStar
@@ -807,6 +814,12 @@ private def graph (kind name body : String) : Bool := Id.run do
   if kind = "asyncDynamic" then return name.isEmpty && ModuleDynamic.check (.script false) none files.toList
   if kind = "asyncMissing" then
     return name.isEmpty && ModuleDynamic.check (.script false) (some "./THIS_FILE_DOES_NOT_EXIST.js") files.toList
+  if kind == "asyncDynamicUpdate" then return name.isEmpty && DynamicUpdate.check files.toList
+  if kind == "asyncDynamicIndirect" then return name.isEmpty && DynamicIndirect.check files.toList
+  if kind == "asyncDynamicThis" then return name.isEmpty && DynamicThis.check files.toList
+  if kind == "asyncDynamicEval" then return name.isEmpty && DynamicEval.check files.toList
+  if kind == "asyncDynamicCoerce" then return name.isEmpty && DynamicCoerce.check files.toList
+  if kind == "moduleAsyncDynamicMeta" then return name.isEmpty && DynamicMeta.check files.toList
   if kind == "asyncDynamicErrored" then return name.isEmpty && DynamicErrored.check files.toList
   if kind == "asyncDynamicForAwait" then return name.isEmpty && DynamicStreams.check .loop files.toList
   if kind == "asyncDynamicForAwaitGenerator" then return name.isEmpty && DynamicStreams.check .generator files.toList
@@ -1240,6 +1253,8 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else none
   | "dynamicOptionOrder" | "asyncDynamicOptionLoad" | "asyncDynamicOptionLoadSloppy"
   | "asyncDynamicArgument" | "asyncDynamicArgumentSloppy"
+  | "asyncDynamicUpdate" | "asyncDynamicIndirect" | "asyncDynamicThis" | "asyncDynamicEval"
+  | "asyncDynamicCoerce" | "moduleAsyncDynamicMeta"
   | "asyncDynamicErrored" | "asyncDynamicForAwait" | "asyncDynamicForAwaitGenerator" | "asyncDynamicYieldPair"
   | "dynamicIntrinsic" | "asyncDynamicOnce" | "moduleAsyncDynamicOnce" | "asyncDynamicOnceScript"
   | "dynamicFresh" | "asyncDynamicReuse" | "moduleAsyncReuse"
@@ -2178,6 +2193,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
+      "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
@@ -2248,6 +2264,30 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "superUnbound" then
+        let .ok ts := SuperUnbound.lexAll body | none
+        let p ← SuperUnbound.parse ts
+        guard p.check
+        return tag
+      if tag == "regexpFlagProperty" then
+        let .ok ts := RegexpFlagProperty.lexAll body | none
+        let p ← RegexpFlagProperty.parse ts
+        guard (RegexpFlagProperty.check p)
+        return tag
+      if tag == "regexpFlags" then
+        let .ok ts := RegexpFlags.lexAll body | none
+        let p ← RegexpFlags.parse ts
+        guard (RegexpFlags.check p)
+        return tag
+      if tag == "numeral" || tag == "numeralSloppy" || tag == "numeralEval" then
+        let .ok ts := Numeral.lexAll body | none
+        if tag == "numeralEval" then
+          let p ← Numeral.Direct.parse ts
+          guard (Numeral.Direct.check p)
+          return tag
+        let p ← Numeral.parse ts
+        guard (Numeral.check (tag == "numeral") p)
+        return tag
       if tag == "deleteReference" || tag == "deleteOrdinarySloppy" || tag == "deleteOrdinaryStrict" then
         let ordinary : Option String := do
           let .ok ts := DeleteOrdinary.lexAll body | none
@@ -2276,7 +2316,15 @@ private def chooseSymbol (kind header body : String) : Option String :=
             return "deleteScriptSloppy"
           guard (tag == "deleteReference" && p.both)
           return "deleteScript"
-        return ← ordinary <|> mapped <|> script <|> do
+        let final : Option String := do
+          let .ok ts := DeleteFinal.lexAll body | none
+          let p ← DeleteFinal.parse ts
+          if tag == "deleteOrdinaryStrict" then
+            guard p.strictOnly
+            return "deleteFinalStrict"
+          guard (tag == "deleteReference" && p.both)
+          return "deleteFinal"
+        return ← ordinary <|> mapped <|> script <|> final <|> do
           guard (tag == "deleteReference")
           let .ok ts := Delete.lexAll body | none
           let p ← Delete.parse ts
