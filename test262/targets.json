@@ -35290,5 +35290,60 @@
   ],
   "asyncOptionalAwait": [
     "test/language/expressions/optional-chaining/iteration-statement-for-await-of.js"
+  ],
+  "temporalWall": [
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-string-limits.js"
+  ],
+  "regExpMatchIterator": [
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-is-undefined.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-species-is-null-or-undefined.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/string-tostring.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/this-get-flags.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/this-tostring-flags.js"
+  ],
+  "keyedInsert": [
+    "test/built-ins/Map/prototype/getOrInsert/does-not-have-mapdata-internal-slot-set.js",
+    "test/built-ins/Map/prototype/getOrInsert/does-not-have-mapdata-internal-slot-weakmap.js",
+    "test/built-ins/Map/prototype/getOrInsert/does-not-have-mapdata-internal-slot.js",
+    "test/built-ins/Map/prototype/getOrInsert/this-not-object-throw.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/does-not-have-mapdata-internal-slot-set.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/does-not-have-mapdata-internal-slot-weakmap.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/this-not-object-throw.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/does-not-have-weakmapdata-internal-slot-array.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/does-not-have-weakmapdata-internal-slot-map.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/does-not-have-weakmapdata-internal-slot-object.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/does-not-have-weakmapdata-internal-slot-set.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/does-not-have-weakmapdata-internal-slot-weakmap-prototype.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/this-not-object-throw.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/does-not-have-weakmapdata-internal-slot-array.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/does-not-have-weakmapdata-internal-slot-map.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/does-not-have-weakmapdata-internal-slot-object.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/does-not-have-weakmapdata-internal-slot-set.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/does-not-have-weakmapdata-internal-slot-weakmap-prototype.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/this-not-object-throw.js"
+  ],
+  "keyedInsertProperties": [
+    "test/built-ins/Map/prototype/getOrInsert/getOrInsert.js",
+    "test/built-ins/Map/prototype/getOrInsert/length.js",
+    "test/built-ins/Map/prototype/getOrInsert/name.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/getOrInsertComputed.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/getOrInsert.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/length.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/name.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/getOrInsertComputed.js"
+  ],
+  "keyedInsertConstructors": [
+    "test/built-ins/Map/prototype/getOrInsert/not-a-constructor.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/not-a-constructor.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/not-a-constructor.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/not-a-constructor.js"
+  ],
+  "usingLookaheadDraft": [
+    "test/language/statements/await-using/syntax/await-using-allows-multiple-bindings.js",
+    "test/language/statements/await-using/syntax/await-using-valid-for-await-using-of-of.js",
+    "test/language/statements/using/syntax/using-allows-bindingidentifier.js",
+    "test/language/statements/using/syntax/using-allows-multiple-bindings.js",
+    "test/language/statements/using/syntax/using-for-statement.js",
+    "test/language/statements/using/syntax/using-for-using-of-of.js"
   ]
 }

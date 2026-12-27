@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262KeyedInsert
 import Test262KeyedValid
 import Test262KeyedGroup
 import Test262KeyedShape
@@ -163,4 +164,22 @@ elab "keyedValidNaNSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := KeyedValid.lexAll body | throwError "unsupported keyedValidNaN token"
   let some p := KeyedValid.NanInputs.parse ts | throwError "unsupported keyedValidNaN script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedInsertSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedInsert.lexAll body | throwError "unsupported keyedInsert token"
+  let some p := KeyedInsert.parse ts | throwError "unsupported keyedInsert script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedInsertPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedInsert.lexAll body | throwError "unsupported keyedInsertProperties token"
+  let some p := KeyedInsert.parse ts | throwError "unsupported keyedInsertProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedInsertConstructorsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedInsert.lexAll body | throwError "unsupported keyedInsertConstructors token"
+  let some p := KeyedInsert.parse ts | throwError "unsupported keyedInsertConstructors script"
   return Lean.toExpr (ts,p)

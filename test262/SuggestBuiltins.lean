@@ -16,6 +16,7 @@ import Test262KeyedIterator
 import Test262KeyedTable
 import Test262KeyedBrand
 import Test262KeyedValid
+import Test262KeyedInsert
 import Lean.Data.Json
 
 /- These specialized grammars check the entire body. For compound
@@ -178,6 +179,13 @@ private def choose (kind header body : String) : Option String :=
   | ["keyedValidNaN"] => do
     guard (headerOK header && keyedValidNaNCandidate body)
     return kind
+  | ["keyedInsert"] | ["keyedInsertProperties"] | ["keyedInsertConstructors"] => do
+    guard (headerOK header)
+    let .ok ts := KeyedInsert.lexAll body | none
+    let p ← KeyedInsert.parse ts
+    guard (if kind == "keyedInsertProperties" then p.helpers
+      else if kind == "keyedInsertConstructors" then p.constructors else p.both)
+    return kind
   | ["keyedShapeProperties"] => do
     guard (headerOK header && keyedShapePropertiesCandidate body)
     return kind
@@ -208,10 +216,12 @@ private def choose (kind header body : String) : Option String :=
     if keyedLikeCandidate body then return "keyedLike"
     if keyedEffectsCandidate body then return "keyedEffects"
     if keyedConstructorCandidate body then return "keyedConstructor"
+    -- Ordinary constructor scripts also satisfy the broader instrumented
+    -- adder grammar. Prefer their existing table proof when both apply.
+    if keyedTableCandidate body then return "keyedTable"
     if keyedAdderCandidate body then return "keyedAdder"
     if keyedShapeCandidate body then return "keyedShape"
     if keyedValidCandidate body then return "keyedValid"
-    if keyedTableCandidate body then return "keyedTable"
     guard (keyedBrandCandidate body)
     return "keyedBrand"
   | "stringGuard" :: _ :: _ | "stringExotic" :: _ :: _ | "methodTraits" :: "stringGuard" :: _ :: _ => do
