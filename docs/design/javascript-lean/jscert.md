@@ -716,3 +716,9 @@ ES5 の[数値への変換](https://github.com/jscert/jscert/blob/891828c1130835
 ### 組込みメソッドの属性
 
 [JSCert の new と instanceof](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1344-L1358) と例外処理を参照した。メソッドをその構文上のパスから一意に解決し、テストが期待する値に依存せず属性を取得する。現行仕様では組込みメソッドの length は書き込み不可で削除可能である。[ES5 インタプリタで未実装だった for-in](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2384-L2388) について、列挙可能なキーの任意の有効な列で length が現れないことを示す。自身の非列挙プロパティが同名の継承プロパティを隠す場合も扱う。代入の試行は [別の補助関数付きプロファイル](../../../lean/Test262MethodReadonly.lean) で実際の値と状態が変化しないことを調べる。
+
+### 計算した specifier と動的 import
+
+[JSCert の短絡と複合代入](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1455-L1534) を参照し、左辺参照を保持する段階と代入後に値を返す段階を分ける。動的 import の引数には代入式、短絡、限られたプロトタイプ変更、await と yield による中断も許す。各要求は独立した閉じたモジュールを一つだけ使い、呼び出し側の中断後にホストが応答する。競合する別のジョブはない。
+
+[Lean の証明](../../../lean/Test262DynamicArgument.lean) は要求順で依存ファイルを消費し、自己再エクスポートを含むリンクとライブ束縛の読み取りを行う。最後に全 capability の履行、通知一回、空のキューと未処理拒否なしを確認する。VM は同じモジュールをリンク前に登録し、自己参照したレコードの同一性を検査する。呼び出し元から受けた動的な要求、ロード、評価を区別し、要求順が異なる場合や使われなかった依存がある場合は失敗になる。

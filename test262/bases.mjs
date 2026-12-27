@@ -7,6 +7,12 @@ import { join } from "node:path";
 const groups = {
   ReplayIdentifiers: ["UnicodeDeclarations", "UnicodeBindings"],
   ReplayDynamic: [
+    "AsyncDynamicOptionLoadSloppy",
+    "AsyncDynamicOptionLoad",
+    "AsyncDynamicOptionFault",
+    "DynamicOptionAbrupt",
+    "AsyncDynamicArgumentSloppy",
+    "AsyncDynamicArgument",
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayInvocation: [
@@ -21,6 +27,8 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOrdinary: [
+    "StringGetter",
+    "StringForm",
     "MethodReadonly",
     "MethodTraits",
     "StringCalls",
@@ -77,6 +85,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "Update",
+    "CompoundName",
     "CompoundPrivate",
     "CompoundWrite",
     "CompoundMissing", "CompoundMissingStrict",

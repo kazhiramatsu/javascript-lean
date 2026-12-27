@@ -51,6 +51,14 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringGetter
+import Test262DynamicOptionLoad
+import Test262Update
+import Test262StringForm
+import Test262DynamicOptionAbrupt
+import Test262DynamicOptionFault
+import Test262CompoundName
+import Test262DynamicArgument
 import Test262MethodReadonly
 import Test262MethodTraits
 import Test262CompoundPrivate
@@ -754,6 +762,12 @@ private def graph (kind name body : String) : Bool := Id.run do
   if kind = "asyncDynamic" then return name.isEmpty && ModuleDynamic.check (.script false) none files.toList
   if kind = "asyncMissing" then
     return name.isEmpty && ModuleDynamic.check (.script false) (some "./THIS_FILE_DOES_NOT_EXIST.js") files.toList
+  if kind == "asyncDynamicOptionLoad" || kind == "asyncDynamicOptionLoadSloppy" then
+    return name.isEmpty && DynamicOption.Load.check (kind == "asyncDynamicOptionLoad") files.toList
+  if kind == "asyncDynamicArgument" then
+    return name.isEmpty && DynamicArgument.bothModes files.toList
+  if kind == "asyncDynamicArgumentSloppy" then
+    return name.isEmpty && DynamicArgument.check false files.toList
   if kind == "dynamicLeaf" || kind == "dynamicLeafSloppy" then
     return name.isEmpty && DynamicLeaf.check (kind == "dynamicLeaf") files.toList
   if kind = "moduleAsyncOrder" then return name.isEmpty && ModuleOrder.check false files.toList
@@ -1156,10 +1170,14 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     if headerOK header && Unicode.Read.candidate body then some kind else none
   | "unicodeDeclarations" =>
     if headerOK header && Unicode.candidate body then some kind else none
+  | "dynamicOptionAbrupt" => if DynamicOption.Abrupt.check body then some kind else none
+  | "asyncDynamicOptionFault" => if DynamicOption.Fault.check body then some kind else none
   | "dynamicDormant" =>
     if DynamicDormant.predicts body false then some kind
     else if DynamicDormant.predicts body true then some "dynamicClosure"
     else none
+  | "asyncDynamicOptionLoad" | "asyncDynamicOptionLoadSloppy"
+  | "asyncDynamicArgument" | "asyncDynamicArgumentSloppy"
   | "dynamicLeaf" | "dynamicLeafSloppy" | "moduleAsyncOrder" =>
     if graph kind header body then some kind else none
   | "moduleAsyncTree" =>
@@ -2094,7 +2112,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
-      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
     let tag :: parts := kind.splitOn "/" | none
@@ -2137,6 +2155,22 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← CompoundEnv.parse ts
         guard p.check
         return tag
+      if tag == "update" then
+        let .ok ts := Update.lexAll body | none
+        let p ← Update.parse ts
+        guard p.check
+        return tag
+      if tag == "stringForm" then
+        let simple : Option String := do
+          let .ok ts := StringForm.lexAll body | none
+          let p ← StringForm.parse ts
+          guard (StringForm.check p)
+          return tag
+        return ← simple <|> do
+          let .ok ts := StringGetter.lexAll body | none
+          let p ← StringGetter.parse ts
+          guard (StringGetter.check p)
+          return "stringGetter"
       if tag == "compoundPrivate" then
         let .ok ts := CompoundPrivate.lexAll body | none
         let p ← CompoundPrivate.parse ts
@@ -2153,7 +2187,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← CompoundAccess.parse ts
           guard p.both
           return "compoundAccess"
-        return ← variableCase <|> propertyCase <|> do
+        let namedCase : Option String := do
+          let .ok ts := CompoundName.lexAll body | none
+          let p ← CompoundName.parse ts
+          guard p.check
+          return "compoundName"
+        return ← variableCase <|> propertyCase <|> namedCase <|> do
           let .ok ts := CompoundMissing.lexAll body | none
           let p ← CompoundMissing.parse ts
           guard p.both

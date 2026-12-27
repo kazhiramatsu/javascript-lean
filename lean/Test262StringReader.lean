@@ -73,8 +73,11 @@ def same (lib : Library M) (env : Scope) : Reader Statement
     return (.read id d,← close none rest)
   | xs => do
     let (app,.comma :: tail) ← application lib env xs | none
-    let (d,rest) ← literal tail
-    return (app.observe (.same d),← close none rest)
+    if let some (d,rest) := literal tail then
+      return (app.observe (.same d),← close none rest)
+    let .word name :: rest := tail | none
+    guard (env.values.contains name)
+    return (app.observe (.sameName name),← close none rest)
 
 def error : String → Option Expected
   | "TypeError" => some .typeError

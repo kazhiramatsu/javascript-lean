@@ -8,6 +8,96 @@
   "test/language/expressions/class/cpn-class-expr-computed-property-name-from-await-expression.js": [],
   "test/language/expressions/class/cpn-class-expr-fields-computed-property-name-from-await-expression.js": [],
   "test/language/expressions/class/cpn-class-expr-fields-methods-computed-property-name-from-await-expression.js": [],
+  "test/language/expressions/dynamic-import/assignment-expression/additive-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/array-literal.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/arrow-function.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/await-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/await-identifier.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/call-expr-arguments.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/call-expr-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/call-expr-identifier.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/cover-call-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/cover-parenthesized-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/identifier.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/lhs-assign-operator-assign-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/lhs-eq-assign-expr-nostrict.js": [
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/lhs-eq-assign-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/logical-and-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/logical-or-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/member-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/new-target.js": [
+    "./module-code_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/object-literal.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/tagged-function-call.js": [
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/ternary.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/yield-assign-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/yield-expr.js": [
+    "./module-code_FIXTURE.js",
+    "./module-code-other_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/assignment-expression/yield-identifier.js": [
+    "./module-code_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-eval-rqstd-abrupt-typeerror.js": [
     "./eval-rqstd-abrupt-err-type_FIXTURE.js"
   ],
@@ -355,6 +445,36 @@
   "test/language/expressions/dynamic-import/eval-export-dflt-expr-gen-anon.js": [],
   "test/language/expressions/dynamic-import/eval-export-dflt-expr-gen-named.js": [],
   "test/language/expressions/dynamic-import/eval-export-dflt-expr-in.js": [],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-await-expr.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-await-ident.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-in.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-trailing-comma-fulfill.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-enumeration-enumerable.js": [
+    "./2nd-param_FIXTURE.json"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-enumeration.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-with-undefined.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-yield-expr.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/2nd-param-yield-ident-valid.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-attributes/trailing-comma-fulfill.js": [
+    "./2nd-param_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/imported-self-update.js": [],
   "test/language/expressions/dynamic-import/namespace/await-ns-Symbol-toStringTag.js": [
     "./module-code_FIXTURE.js"

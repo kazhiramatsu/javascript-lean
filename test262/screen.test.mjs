@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { screenName, screenRows, screenImports, screenOutput } from "./screen.mjs";
+import { probeNames, screenName, screenRows, screenImports, screenOutput } from "./screen.mjs";
+
+test("probe accepts only distinct names and never arbitrary paths", () => {
+  assert.deepEqual(probeNames("probe/ReplayDynamic,stringPosition"), ["ReplayDynamic", "stringPosition"]);
+  for (const arg of ["probe/", "probe/X,Y,X", "probe/x/", "probe/x,y,", "probe/x\n", "screen/x"]) {
+    assert.throws(() => probeNames(arg));
+  }
+});
 
 test("manual selection only accepts a profile in the checkout", () => {
   assert.equal(screenName("screen/StringForm"), "StringForm");

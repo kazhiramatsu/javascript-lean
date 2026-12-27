@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262Update
+import Test262CompoundName
 import Test262CompoundPrivate
 import Test262CompoundWrite
 import Test262CompoundMissing
@@ -70,4 +72,16 @@ elab "compoundPrivateSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := CompoundPrivate.lexAll body | throwError "unsupported compoundPrivate token"
   let some p := CompoundPrivate.parse ts | throwError "unsupported compoundPrivate script"
+  return Lean.toExpr (ts,p)
+
+elab "compoundNameSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CompoundName.lexAll body | throwError "unsupported compoundName token"
+  let some p := CompoundName.parse ts | throwError "unsupported compoundName script"
+  return Lean.toExpr (ts,p)
+
+elab "updateSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Update.lexAll body | throwError "unsupported update token"
+  let some p := Update.parse ts | throwError "unsupported update script"
   return Lean.toExpr (ts,p)

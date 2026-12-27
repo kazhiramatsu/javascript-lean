@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       preview:
-        description: "Milestone label for a review copy, or screen/Name for candidate discovery only"
+        description: "Milestone label, screen/Name for discovery or probe/profile for focused checks"
         type: string
         required: false
         default: ""
@@ -19,8 +19,8 @@ concurrency:
 
 jobs:
   screen:
-    name: Discover unregistered candidates
-    if: github.event_name == 'workflow_dispatch' && startsWith(inputs.preview, 'screen/')
+    name: Test262 developer checks
+    if: github.event_name == 'workflow_dispatch' && (startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -37,9 +37,9 @@ jobs:
           DISCOVERY: ${{ inputs.preview }}
         run: |
           npm ci --prefix test262 --ignore-scripts --no-fund --no-audit
-          node --test test262/screen.test.mjs
+          node --test --test-concurrency=1 test262/*.test.mjs
           node test262/screen.mjs "$DISCOVERY" "$RUNNER_TEMP/candidates.json"
-      - name: Save the unverified candidates
+      - name: Save the developer report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: discovery-${{ github.run_id }}
@@ -48,7 +48,7 @@ jobs:
           retention-days: 7
 
   proof:
-    if: github.event_name != 'workflow_dispatch' || !startsWith(inputs.preview, 'screen/')
+    if: github.event_name != 'workflow_dispatch' || !(startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Proof and differential
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -77,7 +77,7 @@ jobs:
           retention-days: 14
 
   test262-worker:
-    if: github.event_name != 'workflow_dispatch' || !startsWith(inputs.preview, 'screen/')
+    if: github.event_name != 'workflow_dispatch' || !(startsWith(inputs.preview, 'screen/') || startsWith(inputs.preview, 'probe/'))
     name: Test262 worker ${{ matrix.worker }}
     strategy:
       fail-fast: false

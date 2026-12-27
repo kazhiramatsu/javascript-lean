@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262StringGetter
+import Test262StringForm
 import Test262MethodReadonly
 import Test262MethodTraits
 import Test262StringCalls
@@ -189,5 +191,19 @@ elab "methodReadonlySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := MethodReadonly.lexAll body | throwError "unsupported token"
   let some ss := MethodReadonly.parse ts | throwError "unsupported built-in method readonly script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringFormSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringForm.lexAll body | throwError "unsupported token"
+  let some ss := StringForm.parse ts | throwError "unsupported String trimming and Unicode repair script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringGetterSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringGetter.lexAll body | throwError "unsupported token"
+  let some ss := StringGetter.parse ts | throwError "unsupported String getter order script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

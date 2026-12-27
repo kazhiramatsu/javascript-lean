@@ -55,15 +55,35 @@ export function screenOutput(rows, output) {
   });
 }
 
+export function probeNames(input) {
+  const match = /^probe\/([A-Za-z][A-Za-z0-9]*(?:,[A-Za-z][A-Za-z0-9]*)*)$/.exec(input);
+  assert.ok(match && match[0] === input, "expected probe/profile or probe/ReplayBasis");
+  const names = match[1].split(",");
+  assert.equal(new Set(names).size, names.length, "duplicate family");
+  return names;
+}
+
+function sourceFor(name) {
+  const file = "lean/" + name + ".lean";
+  return existsSync(join(project, file)) ? read(file) : undefined;
+}
+
 async function screen(input, path, jobs) {
+  if (input.startsWith("probe/")) {
+    const names = probeNames(input);
+    const { prepare, probe } = await import("./check.mjs");
+    const work = prepare(inventory(), json("targets"), json("divergences"));
+    const closure = roots => screenImports(roots.map(r => read("test262/" + r + ".lean")).join("\n"), sourceFor);
+    const report = await probe(work, names, closure, jobs);
+    console.log(JSON.stringify(report));
+    writeFileSync(path, JSON.stringify({ ...report, revision: pin.revision }, null, 2) + "\n");
+    return;
+  }
   const name = screenName(input);
   const config = json("screen/" + name);
   const selector = read("test262/screen/" + name + ".lean");
   const source = selector + "\n" + read("test262/screen/Driver.lean");
-  const modules = screenImports(source, name => {
-    const file = "lean/" + name + ".lean";
-    return existsSync(join(project, file)) ? read(file) : undefined;
-  });
+  const modules = screenImports(source, sourceFor);
   assert.ok(modules.length);
   const corpus = inventory();
   const divergences = json("divergences");

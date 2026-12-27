@@ -45,6 +45,14 @@ def plain (ts : Tokens) : Option (Expr × Tokens) := do
     let (x,t) ← binding t
     return (.isNaN x,← take [.rp] t)
   let (value,t) ← operand ts
+  -- A string literal and a primitive literal have no observable
+  -- conversion hooks. Reduce their sum with the same addition rule
+  -- as +=. A non-literal operand must not be folded here.
+  if let .literal (.primitive (.text left)) := value then
+    if let some more := take [.plus] t then
+      let (.primitive right,rest) ← literal more | none
+      let some (.normal result) := compute .add (.primitive (.text left)) (.primitive right) | none
+      return (.operand (.literal result),rest)
   if let .binding x := value then
     if let some op := update x t then return op
   return (.operand value,t)

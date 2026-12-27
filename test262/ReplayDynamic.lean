@@ -1,4 +1,8 @@
 import ReplayBasis
+import Test262DynamicOptionLoad
+import Test262DynamicOptionAbrupt
+import Test262DynamicOptionFault
+import Test262DynamicArgument
 import Test262DynamicDormant
 import Test262DynamicLeaf
 import Test262DynamicDiagnostic

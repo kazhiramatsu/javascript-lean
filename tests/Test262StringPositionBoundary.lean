@@ -54,3 +54,33 @@ end JsProof.Test262.StringPosition.Boundary
 #print axioms JsProof.Test262.StringPosition.Boundary.return_line
 #print axioms JsProof.Test262.StringPosition.Boundary.tail
 #print axioms JsProof.Test262.StringPosition.Boundary.missing_semi
+
+namespace JsProof.Test262.StringPosition.ExpectedRead
+private def trial (source : String) : Option Bool := do
+  let .ok ts := lexAll source | none
+  return check (← parse ts)
+
+theorem byName :
+    trial r#"var code=100; assert.sameValue("def".charCodeAt(0.3),code);"# = some true := by kernel_rfl
+
+theorem wrong :
+    trial r#"var code=100; assert.sameValue("def".charCodeAt(1),code);"# = some false := by kernel_rfl
+
+theorem unknown :
+    trial r#"assert.sameValue("def".charCodeAt(0),code);"# = none := by kernel_rfl
+
+theorem changed :
+    trial r#"let n=0; let arg={valueOf(){n++;return 0;}}; assert.sameValue("\u0001".charCodeAt(arg),n);"# =
+        some true := by kernel_rfl
+
+theorem stale :
+    trial r#"let n=0; let arg={valueOf(){n++;return 0;}}; assert.sameValue("\u0000".charCodeAt(arg),n);"# =
+        some false := by kernel_rfl
+
+end JsProof.Test262.StringPosition.ExpectedRead
+
+#print axioms JsProof.Test262.StringPosition.ExpectedRead.byName
+#print axioms JsProof.Test262.StringPosition.ExpectedRead.wrong
+#print axioms JsProof.Test262.StringPosition.ExpectedRead.unknown
+#print axioms JsProof.Test262.StringPosition.ExpectedRead.changed
+#print axioms JsProof.Test262.StringPosition.ExpectedRead.stale
