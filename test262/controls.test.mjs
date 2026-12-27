@@ -64,6 +64,20 @@ function file(body = "assert(true);", yaml = "") {
 const { row, source } = file();
 const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
+test("async totals follow each proved execution's flags, including Modules", () => {
+  const files = new Map(), proofs = [];
+  for (const [profile,flags] of [["asyncSourceText",[]], ["plain",["async"]],
+    ["sloppy",["async","noStrict"]], ["module",["module","async"]], ["pending",["async"]]]) {
+    const path = "test/language/" + profile + ".js";
+    const item = { ...row, path, flags, modes: modes(flags) };
+    files.set(path,item);
+    if (profile !== "pending") proofs.push({ ...proof, path, profile, modes: item.modes });
+  }
+  const { summary } = coverage({ ...corpus, files },proofs);
+  assert.deepEqual(summary.asyncVariants,{ scripts: 3, modules: 1 });
+  assert.equal(summary.totals.provedVariants,6);
+});
+
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
     if (f.profile === "asyncDynamicClock") return [f.path, {

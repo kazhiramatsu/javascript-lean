@@ -426,7 +426,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncBinding.files >= 1368 and .profiles.asyncBindingCompare.files >= 24
   and .profiles.asyncBindingProperties.files >= 72
   and .profiles.asyncForBinding.files >= 504 and .profiles.asyncForBindingProperties.files >= 36
-  and ([.profiles | to_entries[] | select(.key | startswith("async")) | .value.variants] | add) == .asyncObservations
+  and .summary.asyncVariants.scripts == .asyncObservations
   and .profiles.arrayScript.files >= 64 and .profiles.isArrayScript.files >= 26
   and .profiles.arrayLiteral.files >= 10 and .profiles.arraySearch.files >= 212
   and .profiles.searchEffects.files >= 149
@@ -566,7 +566,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.moduleAsyncTree.files >= 6 and .profiles.moduleAsyncTree.variants == .profiles.moduleAsyncTree.files
   and .profiles.moduleAsyncLoop.files >= 1 and .profiles.moduleAsyncLoop.variants == .profiles.moduleAsyncLoop.files
   and .profiles.moduleAsync.files >= 13 and .profiles.moduleAsync.variants == .profiles.moduleAsync.files
-  and ([.profiles | to_entries[] | select(.key | startswith("moduleAsync")) | .value.files] | add) == .asyncModuleObservations
+  and .summary.asyncVariants.modules == .asyncModuleObservations
   and .profiles.moduleAwait.files >= 204 and .profiles.moduleAwait.variants >= 204
   and all(.proofs[]; if .profile == "moduleLocal" or (.profile | startswith("moduleAsync")) or .profile == "moduleAwait" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" then .modes == ["module"] else true end)
   and .profiles.moduleErrors.files == 205 and .moduleObservations == .summary.modes.module.proved
