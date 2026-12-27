@@ -104,6 +104,7 @@ export function compareAssignments(harness) {
     ["Test262StringSurfaceKeys", 4], ["Test262StringSurfaceValue", 8], ["Test262StringSurfaceHelperFlags", 5], ["Test262StringSurfaceHelperProbe", 5],
     ["Test262StringIntrinsicTest", 4],
     ["Test262StringGateCall", 5], ["Test262StringGateConstruct", 5],
+    ["Test262StringHintValue", 6], ["Test262StringHintCaught", 4],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],

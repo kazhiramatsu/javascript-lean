@@ -53,25 +53,25 @@ theorem primitive_result :
     let s := initialized (.throwing .custom)
     let final := c.close (.stop none none) s
     (final.1,final.2.trace,final.2.returns) =
-      (.raised .typeError,[.getReturn,.callReturn],1) := by kernel_rfl
+      (.raised .typeError,[.getReturn,.callReturn],1) := by rfl
 
 theorem body_error_wins :
     let c := CleanupFor (.object ⟨false,.answer .null,.method true .primitive⟩)
     let s := initialized (.throwing .custom)
     let final := c.close (.raised .ordinary) s
     (final.1,final.2.trace,final.2.returns) =
-      (.raised .ordinary,[.getReturn,.callReturn],1) := by kernel_rfl
+      (.raised .ordinary,[.getReturn,.callReturn],1) := by rfl
 
 theorem value_error :
     let p : Plan := ⟨.object ⟨false,.valueError .custom,.method true .object⟩,[],
       .expect .test,[],blank,[⟨.loops,0,none⟩]⟩
     p.eval.map (fun r => (r.state.trace,r.state.returns,r.exit,p.valid r)) =
-      some ([.next,.done,.value],0,.raised .custom,false) := by kernel_rfl
+      some ([.next,.done,.value],0,.raised .custom,false) := by rfl
 
 theorem failed_assertion_cannot_pass :
     let p : Plan := ⟨.object ⟨false,.answer .null,.method true .object⟩,[],
       .expect .test,[⟨.returns,1,none⟩],.stop none none,[⟨.loops,0,none⟩]⟩
-    profile.check p = false := by kernel_rfl
+    profile.check p = false := by rfl
 
 theorem no_illegal_jump :
     instruction .top [⟨.word "continue",false⟩,⟨.word "L",false⟩,⟨.semi,false⟩]

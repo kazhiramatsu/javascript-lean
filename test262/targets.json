@@ -33982,5 +33982,21 @@
     "test/language/statements/for-of/iterator-close-via-throw.js",
     "test/language/statements/for-of/iterator-next-error.js",
     "test/language/statements/for-of/iterator-next-result-value-attr-error.js"
+  ],
+  "forOfResult": [
+    "test/language/statements/for-of/head-expr-obj-iterator-method.js",
+    "test/language/statements/for-of/head-expr-primitive-iterator-method.js",
+    "test/language/statements/for-of/head-expr-to-obj.js",
+    "test/language/statements/for-of/iterator-as-proxy.js",
+    "test/language/statements/for-of/iterator-next-reference.js",
+    "test/language/statements/for-of/iterator-next-result-done-attr.js",
+    "test/language/statements/for-of/iterator-next-result-type.js",
+    "test/language/statements/for-of/iterator-next-result-value-attr.js"
+  ],
+  "stringHint": [
+    "test/built-ins/String/S8.12.8_A1.js",
+    "test/built-ins/String/S8.12.8_A2.js",
+    "test/built-ins/String/S9.1_A1_T2.js",
+    "test/built-ins/String/S9.8_A5_T1.js"
   ]
 }
