@@ -14,7 +14,7 @@ import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.m
 import { isReuse, reuseProfile, validateReuse } from "./import-reuse.mjs";
 import { activeImport, activeProfile, importRefusal, refusalKind, validateActive } from "./dynamic-script.mjs";
 import { validateOrder } from "./module-order.mjs";
-import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics } from "./diagnostics.mjs";
+import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics, observeDiagnosticSelection } from "./diagnostics.mjs";
 import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { distribute } from "./builds.mjs";
 import { assignment, buildFor, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
@@ -1025,8 +1025,17 @@ const modules = [
   "Test262DynamicOnceInterleave", "Test262DynamicOnceGraph", "Test262DynamicOnce",
   "Test262AssignmentReadonlyRead", "Test262AssignmentReadonlyRealm",
   "Test262AssignmentReadonlyRules", "Test262AssignmentReadonly",
+  "ObjectStringDispatchMethod", "ObjectStringDispatch", "ObjectStringDispatchLaws",
+  "Test262StringEditionRealm", "Test262StringEditionReadV", "Test262StringEditionEffects",
+  "ObjectStringLiteralPattern", "ObjectStringSplit", "Test262StringEditionFallback",
+  "Test262StringEditionRun", "Test262StringEditionInputs", "Test262StringEditionRead",
+  "Test262StringEdition",
+  "Test262AssignmentDeletedRead", "Test262AssignmentDeletedDelete", "Test262AssignmentDeleted",
 ];
 const checks = [
+  "Test262AssignmentDeletedTests",
+  "Test262StringEditionAudit", "Test262StringEditionBoundary", "Test262StringEditionArray",
+  "Test262StringEditionDirect",
   "Test262AssignmentReadonlyTests",
   "Test262DynamicOnceTests",
   "Test262DynamicIntrinsicTests",
@@ -1820,6 +1829,7 @@ const profiles = {
   asyncDynamicOnceScript: { phase: "positive", template: "AsyncDynamicOnceScript", includes: ["fnGlobalObject.js"] },
   assignmentReadonly: { phase: "positive", template: "AssignmentReadonly" },
   assignmentSilent: { phase: "positive", template: "AssignmentSilent" },
+  assignmentDeleted: { phase: "positive", template: "AssignmentDeleted" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -1940,7 +1950,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["compoundEnv", "updateEnv", "assignmentEnv", "assignmentSilent"].includes(profile)) {
+  if (["compoundEnv", "updateEnv", "assignmentEnv", "assignmentDeleted", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -2700,7 +2710,7 @@ function compareCases(work, diagnose = false) {
 // A developer can check just a family on a hosted runner before a
 // full submission. Never return a worker payload to the caller.
 export async function probe(work, names, closure, jobs) {
-  const profiles = new Set([...work.cases, ...work.separate].map(c => c.profile));
+  const profiles = new Set([...work.cases, ...work.separate, ...work.diagnostics].map(c => c.profile));
   const selected = new Set();
   for (const name of names) {
     const matches = [...profiles].filter(p => p === name || basisFor(templateFor(p)) === name);
@@ -2718,8 +2728,9 @@ export async function probe(work, names, closure, jobs) {
     }
   }
   const separate = work.separate.filter(c => selected.has(c.profile));
-  const tasks = plan(cases, separate, 1).batches;
-  const roots = new Set(["Prelude", ...[...cases, ...separate].map(c => basisFor(templateFor(c.profile)))]);
+  const diagnostics = work.diagnostics.filter(c => selected.has(c.profile));
+  const tasks = plan(cases, separate, 1, [], diagnostics).batches;
+  const roots = new Set(["Prelude", ...[...cases, ...separate, ...diagnostics].map(c => basisFor(templateFor(c.profile)))]);
   if (needsConversions(tasks)) roots.add("ByteConversionValues");
   const modules = closure([...roots]);
   console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules");
@@ -2751,7 +2762,9 @@ export async function probe(work, names, closure, jobs) {
   }
   if (failures.length) throw new AggregateError(failures, "Disagreement checks failed");
   assert.equal(disagreements, separate.reduce((n,c) => n + c.row.modes.length, 0));
-  return { schema: "js-lean.probe/1", disagreements, profiles: [...selected].sort(),
+  const findings = observeDiagnosticSelection(diagnostics,work.inventory.harness);
+  assert.equal(findings,diagnostics.reduce((n,c) => n + c.row.modes.length,0));
+  return { schema: "js-lean.probe/1", disagreements, findings, profiles: [...selected].sort(),
     files: cases.length, batches: tasks.length, modules: modules.length, ...summary };
 }
 

@@ -37,6 +37,13 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path, { ...row, path: f.path, sha256: f.sha256, features: ["dynamic-import"],
         flags: sloppy ? ["generated","noStrict"] : ["generated"], modes: sloppy ? ["sloppy"] : ["sloppy","strict"] }];
     }
+    if (f.profile.startsWith("stringEdition")) {
+      const method = f.path.split("/").at(-2);
+      const includes = f.profile === "stringEditionArray" ? ["compareArray.js"] : [];
+      const feature = "Symbol." + (method === "replaceAll" ? "replace" : method);
+      return [f.path,{ ...row, path: f.path, sha256: f.sha256, features: [feature],
+        includes, harness: [...row.harness,...includes] }];
+    }
     if (f.profile === "moduleOrderEdition") return [f.path, {
       ...row, path: f.path, sha256: f.sha256, flags: ["module", "async"], modes: ["module"],
       features: ["top-level-await", "promise-with-resolvers"], includes: ["compareArray.js"],
@@ -54,12 +61,13 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 56, variants: 107 });
-  assert.equal(summary.pending["Edition difference"], 9);
+  assert.deepEqual(summary.findings, { files: 80, variants: 155 });
+  assert.equal(summary.pending["Edition difference"], 33);
   assert.equal(summary.pending["Unhandled rejection"], 47);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.equal(notes.match(/Symbol\.(?:match|replace|search|split)/g).length,24);
   assert.equal(notes.match(/TypeError after detachment/g).length, 2);
   assert.equal(notes.match(/TypeError on an attached/g).length, 4);
   assert.match(notes, /rejection-order\.js/);
@@ -697,7 +705,7 @@ test("locale and assignment profiles enforce the actual language modes", () => {
   route(strict,"assignmentReadonly");
   assert.throws(() => route(single,"assignmentReadonly"));
   assert.throws(() => route(file("").row,"assignmentReadonly"));
-  for (const profile of ["assignmentEnv", "assignmentGlobal", "assignmentSilent"]) {
+  for (const profile of ["assignmentEnv", "assignmentGlobal", "assignmentSilent", "assignmentDeleted"]) {
     route(single, profile);
     assert.throws(() => route(strict, profile));
     assert.throws(() => route(file("").row, profile));

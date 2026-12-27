@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { concatLimit, project } from "./inventory.mjs";
+import { stringDiagnostic } from "./string-edition.mjs";
 import { changedProperty, propertyObservation } from "./property-proof.mjs";
 import { keyProfile } from "./key-conversion.mjs";
 import { unicodeGap } from "./identifiers.mjs";
@@ -316,7 +317,7 @@ export function differences(summary, rows) {
         : r.path.endsWith("/rejection-order.js") ? "Parent before leaf in the Module goal (ES2025)"
         : r.path.endsWith("/detached-buffer.js") ? "TypeError after detachment, buffer identity preserved"
         : r.path.includes("/DataView/") ? "TypeError on an attached, out-of-bounds view"
-        : "A new promise wraps the callback result";
+        : stringDiagnostic(r.path) ?? "A new promise wraps the callback result";
       lines.push("| [`" + r.path.replace(/^test\/(?:built-ins\/)?/, "") + "`](" + link + r.path + ") | " +
         r.reason + " | " + finding + " |");
     }

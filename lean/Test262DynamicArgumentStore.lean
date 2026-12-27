@@ -101,7 +101,9 @@ theorem updated {s : State} {x rhs : String} {old : Value} {result : Text}
       t.text x = some result ∧ (∀ y, y ≠ x → t.find y = s.find y) := by
   refine ⟨s.rebind x ⟨true,.scalar (.text result)⟩,?_,?_,fun _ h => s.elsewhere _ _ _ h⟩
   · unfold Place.evaluate
-    simp only [Bind.bind,Option.bind,got,List.nil_append,Place.write,slot]
+    rw [got]
+    change ((Place.write s strict result (.name x)) >>= fun t => some (result,t)) = _
+    rw [Place.write,slot]
     rfl
   · rw [State.text,State.deref,State.here]
     rfl
@@ -114,7 +116,11 @@ theorem appended {s : State} {x rhs : String} {first second : Text}
   have before : s.text x = some first := by rw [State.text,State.deref,slot]; rfl
   refine ⟨s.rebind x ⟨true,.scalar (.text (first ++ second))⟩,?_,?_⟩
   · unfold Place.evaluate
-    simp only [Bind.bind,Option.bind,Place.before,before,got,Place.write,slot]
+    rw [got]
+    have left : Place.before s (.name x) = some first := before
+    rw [left]
+    change ((Place.write s strict (first ++ second) (.name x)) >>= fun t => some (first ++ second,t)) = _
+    rw [Place.write,slot]
     rfl
   · rw [State.text,State.deref,State.here]
     rfl

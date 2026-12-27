@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AssignmentDeleted
 import Test262AssignmentReadonly
 import Test262AssignmentGlobal
 import Test262AssignmentVariable
@@ -153,4 +154,10 @@ elab "assignmentSilentSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AssignmentReadonly.lexAll body | throwError "unsupported assignmentSilent token"
   let some p := AssignmentReadonly.parse ts | throwError "unsupported assignmentSilent script"
+  return Lean.toExpr (ts,p)
+
+elab "assignmentDeletedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AssignmentDeleted.lexAll body | throwError "unsupported assignmentDeleted token"
+  let some p := AssignmentDeleted.parse ts | throwError "unsupported assignmentDeleted script"
   return Lean.toExpr (ts,p)

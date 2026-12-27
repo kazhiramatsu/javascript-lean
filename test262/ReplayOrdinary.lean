@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringEdition
 import Test262StringReplace
 import Test262StringObserver
 import Test262StringBuild
@@ -253,3 +254,10 @@ elab "stringReplaceSnapshot%" filename:str : term => do
   let a := String.ofList (chars.take boundary)
   let b := String.ofList (chars.drop boundary)
   return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringEditionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringEdition.lexAll body | throwError "unsupported token"
+  let some ss := StringEdition.parse ts | throwError "unsupported string protocol edition script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

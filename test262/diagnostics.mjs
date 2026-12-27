@@ -9,6 +9,7 @@ import { Script } from "node:vm";
 import { promiseHooks } from "node:v8";
 import { observeActive, observeModules } from "./modules.mjs";
 import { importRefusal, validateActive } from "./dynamic-script.mjs";
+import { stringEdition, validateStringEdition, observeStringEdition } from "./string-edition.mjs";
 import { validateOrder } from "./module-order.mjs";
 import { completionMonitor } from "./jobs.mjs";
 import { sha256 } from "./inventory.mjs";
@@ -19,6 +20,8 @@ const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 export const diagnosticTemplates = Object.freeze({
+  stringEdition: "StringEdition",
+  stringEditionArray: "StringEdition",
   dynamicDiagnostic: "DynamicDiagnostic",
   dynamicDiagnosticSloppy: "DynamicDiagnosticSloppy",
   moduleOrderEdition: "ModuleOrderEdition",
@@ -45,6 +48,7 @@ export function validateDiagnostic(row, profile) {
   assert.equal(item.profile, profile, row.path);
   assert.equal(row.sha256, item.sha256, row.path);
   if (importRefusal(profile)) return validateActive(row, profile);
+  if (stringEdition(profile)) return validateStringEdition(row,profile);
   if (profile === "moduleOrderEdition") return validateOrder(row);
   const includes = profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
   const asyncTest = profile === "promiseTailAsyncRejected";
@@ -65,14 +69,23 @@ export function diagnosticCases(inventory) {
   });
 }
 
-const promiseOrEdition = c => c.profile !== "moduleOrderEdition" && !importRefusal(c.profile);
+const promiseOrEdition = c =>
+  c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
+  assert.deepEqual(all.map(c => c.row.path), records.map(r => r.path));
+  return observeDiagnosticSelection(all,harness);
+}
+
+export function observeDiagnosticSelection(all,harness) {
+  const profiles = new Set(all.map(c => c.profile));
+  assert.deepEqual(all.map(c => c.row.path), records.filter(r => profiles.has(r.profile)).map(r => r.path));
   const modules = all.filter(c => c.profile === "moduleOrderEdition");
-  assert.equal(modules.length, 1);
-  const extra = observeModules(modules, harness)
-    + observeActive(all.filter(c => importRefusal(c.profile)), harness, true);
+  const extra = (modules.length ? observeModules(modules,harness) : 0)
+    + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
+    + observeStringEdition(all.filter(c => stringEdition(c.profile)),harness);
   const cases = all.filter(promiseOrEdition);
+  if (!cases.length) return extra;
   const input = JSON.stringify({ cases, helpers: ["assert.js", "sta.js", "detachArrayBuffer.js", "doneprintHandle.js"].map(k => [k, harness.get(k)]) });
   const out = execFileSync(process.execPath, ["--unhandled-rejections=throw", entry], {
     input, encoding: "utf8", timeout: 30000, env: { ...process.env, NODE_OPTIONS: "" },
@@ -89,7 +102,9 @@ async function compare({ cases, helpers }) {
     ["detachArrayBuffer.js", "d487a9c3c7d51b7e9d66c5fce89929ab3d09a6341d21a833e38f9caba6bf2e0e"],
     ["doneprintHandle.js", "01282de15feb05d865dfc2cdfc68f59d8e760eb7d81a14ade3bc08cbc8520add"],
   ]);
-  assert.deepEqual(cases.map(c => c.row.path), records.filter(promiseOrEdition).map(r => r.path));
+  const profiles = new Set(cases.map(c => c.profile));
+  assert.deepEqual(cases.map(c => c.row.path),
+    records.filter(promiseOrEdition).filter(r => profiles.has(r.profile)).map(r => r.path));
   // Wait for Node to deliver unhandledRejection after each script. A
   // separate process prevents good and bad observations from mixing.
   const events = [], library = new Map(helpers);

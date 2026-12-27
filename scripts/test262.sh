@@ -178,6 +178,7 @@ jq -e '
   and .profiles.stringReplace.files >= 8 and .profiles.stringReplace.variants == 2 * .profiles.stringReplace.files
   and .profiles.assignmentReadonly.files >= 7 and .profiles.assignmentReadonly.variants == .profiles.assignmentReadonly.files
   and .profiles.assignmentSilent.files >= 2 and .profiles.assignmentSilent.variants == .profiles.assignmentSilent.files
+  and .profiles.assignmentDeleted.files >= 2 and .profiles.assignmentDeleted.variants == .profiles.assignmentDeleted.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -432,7 +433,9 @@ jq -e '
   and .summary.findings == {"files":56,"variants":107}
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Edition difference"] == 9 and .summary.pending["Unhandled rejection"] == 47
+  and .summary.pending["Edition difference"] == 33 and .summary.pending["Unhandled rejection"] == 47
+  and ([.diagnostics.proofs[] | select(.profile == "stringEdition")] | length) == 12
+  and ([.diagnostics.proofs[] | select(.profile == "stringEditionArray")] | length) == 12
   and ([.diagnostics.proofs[] | select(.profile == "promiseTailRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "promiseTailAsyncRejected")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "promiseIdentityRejected")] | length) == 1

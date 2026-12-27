@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AssignmentDeleted
 import Test262AssignmentReadonly
 import Test262DynamicOnce
 import Test262DynamicIntrinsic
@@ -2230,7 +2231,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← AssignmentGlobal.parse ts
           guard p.check
           return "assignmentGlobal"
-        return ← env <|> globalCase <|> do
+        let erased : Option String := do
+          let .ok ts := AssignmentDeleted.lexAll body | none
+          let p ← AssignmentDeleted.parse ts
+          guard p.check
+          return "assignmentDeleted"
+        return ← env <|> globalCase <|> erased <|> do
           let .ok ts := AssignmentReadonly.lexAll body | none
           let p ← AssignmentReadonly.parse ts
           guard (p.check false)

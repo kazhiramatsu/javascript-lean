@@ -38,6 +38,7 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOrdinary: [
+    "StringEdition",
     "StringReplace",
     "StringObserver",
     "StringBuild",
@@ -100,6 +101,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "AssignmentDeleted",
     "AssignmentSilent",
     "AssignmentReadonly",
     "AssignmentGlobal",
