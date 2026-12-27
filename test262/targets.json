@@ -34850,5 +34850,63 @@
     "test/language/statements/for-of/string-astral-truncated.js",
     "test/language/statements/for-of/string-astral.js",
     "test/language/statements/for-of/string-bmp.js"
+  ],
+  "iteratorBrand": [
+    "test/built-ins/RegExpStringIteratorPrototype/next/next-missing-internal-slots.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/this-is-not-object-throws.js",
+    "test/built-ins/StringIteratorPrototype/next/next-missing-internal-slots.js"
+  ],
+  "iteratorProperty": [
+    "test/built-ins/RegExpStringIteratorPrototype/Symbol.toStringTag.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/length.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/name.js",
+    "test/built-ins/RegExpStringIteratorPrototype/next/prop-desc.js",
+    "test/built-ins/StringIteratorPrototype/Symbol.toStringTag.js",
+    "test/built-ins/StringIteratorPrototype/next/length.js",
+    "test/built-ins/StringIteratorPrototype/next/name.js"
+  ],
+  "iteratorLineage": [
+    "test/built-ins/RegExpStringIteratorPrototype/ancestry.js",
+    "test/built-ins/StringIteratorPrototype/ancestry.js"
+  ],
+  "forOfAssign": [
+    "test/language/statements/for-of/body-dstr-assign-error.js",
+    "test/language/statements/for-of/body-put-error.js",
+    "test/language/statements/for-of/head-lhs-async-dot.js",
+    "test/language/statements/for-of/head-lhs-async-escaped.js",
+    "test/language/statements/for-of/head-lhs-async-parens.js",
+    "test/language/statements/for-of/head-lhs-cover.js",
+    "test/language/statements/for-of/head-lhs-member.js"
+  ],
+  "keyedConstructor": [
+    "test/built-ins/Map/iterator-close-after-set-failure.js",
+    "test/built-ins/Map/iterator-close-failure-after-set-failure.js",
+    "test/built-ins/Map/iterator-is-undefined-throws.js",
+    "test/built-ins/Map/iterator-item-first-entry-returns-abrupt.js",
+    "test/built-ins/Map/iterator-item-second-entry-returns-abrupt.js",
+    "test/built-ins/Map/iterator-items-are-not-object-close-iterator.js",
+    "test/built-ins/Map/iterator-next-failure.js",
+    "test/built-ins/Map/iterator-value-failure.js",
+    "test/built-ins/Set/set-iterator-close-after-add-failure.js",
+    "test/built-ins/Set/set-iterator-next-failure.js",
+    "test/built-ins/Set/set-iterator-value-failure.js",
+    "test/built-ins/WeakMap/iterable-failure.js",
+    "test/built-ins/WeakMap/iterator-close-after-set-failure.js",
+    "test/built-ins/WeakMap/iterator-item-first-entry-returns-abrupt.js",
+    "test/built-ins/WeakMap/iterator-item-second-entry-returns-abrupt.js",
+    "test/built-ins/WeakMap/iterator-items-are-not-object-close-iterator.js",
+    "test/built-ins/WeakMap/iterator-next-failure.js",
+    "test/built-ins/WeakMap/iterator-value-failure.js",
+    "test/built-ins/WeakSet/iterable-failure.js",
+    "test/built-ins/WeakSet/iterator-close-after-add-failure.js",
+    "test/built-ins/WeakSet/iterator-next-failure.js",
+    "test/built-ins/WeakSet/iterator-value-failure.js"
+  ],
+  "arrayIteratorTag": [
+    "test/built-ins/ArrayIteratorPrototype/Symbol.toStringTag/value-direct.js",
+    "test/built-ins/ArrayIteratorPrototype/Symbol.toStringTag/value-from-to-string.js"
+  ],
+  "arrayIteratorProperty": [
+    "test/built-ins/ArrayIteratorPrototype/Symbol.toStringTag/property-descriptor.js"
   ]
 }

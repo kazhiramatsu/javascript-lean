@@ -12,6 +12,9 @@ test("local imports must be registered before worker distribution", () => {
     assert.throws(() => requireLocalImports(path, text, local, registered),
       { message: path + " imports unregistered module B" });
     requireLocalImports(path, text, local, new Set(["A", "B"]));
+    requireLocalImports(path,"import Init\nimport ReplayBasis",local,registered);
+    assert.throws(() => requireLocalImports(path,"import ObjectMissing",local,registered),
+      { message:path + " imports missing module ObjectMissing" });
   }
 });
 

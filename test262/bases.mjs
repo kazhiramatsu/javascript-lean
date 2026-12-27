@@ -6,6 +6,7 @@ import { join } from "node:path";
 // name or source text from the corpus is used to construct an import.
 const groups = {
   ReplayCollections: [
+    "KeyedConstructor",
     "KeyedEffectsArray",
     "KeyedEffects",
     "KeyedLikeArray",
@@ -70,6 +71,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ForOfAssign",
     "ForOfValues",
     "ForOfScope", "ForOfScopeSloppy", "ForOfScopeEval",
     "ForOfArray",
@@ -144,6 +146,11 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "ArrayIteratorProperty",
+    "ArrayIteratorTag",
+    "IteratorLineage",
+    "IteratorProperty",
+    "IteratorBrand",
     "StringIterationError",
     "StringIteration",
     "ProtocolConstructor",

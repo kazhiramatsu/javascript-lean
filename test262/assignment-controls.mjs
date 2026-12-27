@@ -118,6 +118,11 @@ export function compareAssignments(harness) {
     ["Test262ProtocolConstructorOwn", 2], ["Test262ProtocolConstructorInstance", 3], ["Test262ProtocolConstructorBad", 2],
     ["Test262StringIterationSteps", 4], ["Test262StringIterationBad", 5],
     ["Test262StringIterationErrorEffects", 4], ["Test262StringIterationErrorBad", 3],
+    ["Test262IteratorBrandChild", 3], ["Test262IteratorBrandCall", 2], ["Test262IteratorBrandBad", 2],
+    ["Test262IteratorPropertyInfo", 3], ["Test262IteratorPropertyTag", 2], ["Test262IteratorPropertyBad", 5],
+    ["Test262IteratorLineageSame", 3], ["Test262IteratorLineageBad", 3],
+    ["Test262ArrayIteratorTagTag", 2], ["Test262ArrayIteratorTagBad", 2],
+    ["Test262ArrayIteratorPropertyProbe", 2], ["Test262ArrayIteratorPropertyBad", 2],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -150,7 +155,8 @@ export function compareAssignments(harness) {
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
-        file.startsWith("Test262ProtocolProperty") ? "properties"
+        file.startsWith("Test262ProtocolProperty") || file.startsWith("Test262IteratorProperty") ||
+        file.startsWith("Test262ArrayIteratorProperty") ? "properties"
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
         : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"
         : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"

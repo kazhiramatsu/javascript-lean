@@ -51,6 +51,13 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ArrayIteratorProperty
+import Test262ArrayIteratorTag
+import Test262KeyedConstructor
+import Test262ForOfAssign
+import Test262IteratorLineage
+import Test262IteratorProperty
+import Test262IteratorBrand
 import Test262ForOfValues
 import Test262StringIterationError
 import Test262KeyedEffects
@@ -816,6 +823,14 @@ private def keyedEffectsArrayCandidate (body : String) : Bool :=
     | some p => p.helpers
     | none => false
 
+private def keyedConstructorCandidate (body : String) : Bool :=
+  match KeyedConstructor.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedConstructor.parse ts with
+    | some p => p.both
+    | none => false
+
 private def keyedTableCandidate (body : String) : Bool :=
   match KeyedTable.lexAll body with
   | .error _ => false
@@ -894,6 +909,14 @@ private def forOfScopeEvalCandidate (body : String) : Bool :=
   | .ok ts =>
     match ForOf.Lexical.read .eval ts with
     | some p => ForOf.Lexical.check p
+    | none => false
+
+private def forOfAssignCandidate (body : String) : Bool :=
+  match ForOf.Target.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.Target.read ts with
+    | some p => ForOf.Target.check p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2486,6 +2509,10 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (forOfCandidate ForOf.Sequence.profile body)
     return kind
+  | ["forOfAssign"] => do
+    guard (headerOK header)
+    guard (forOfAssignCandidate body)
+    return kind
   | ["forOfAbrupt"] => do
     guard (headerOK header)
     guard (forOfCandidate ForOf.abrupt body)
@@ -2578,6 +2605,39 @@ private def primary (kind header body : String) : Option String :=
     let .ok ts := ProtocolConstructor.lexAll body | none
     let program ← ProtocolConstructor.parse ts
     guard (ProtocolConstructor.check program)
+    return kind
+  | ["iteratorBrand"] => do
+    guard (headerOK header)
+    if let .ok ts := StringIteration.lexAll body then
+      if let some p := StringIteration.parse ts then
+        if StringIteration.check p then return "stringIteration"
+    let .ok ts := IteratorBrand.lexAll body | none
+    let program ← IteratorBrand.parse ts
+    guard (IteratorBrand.check program)
+    return kind
+  | ["iteratorProperty"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorProperty.lexAll body | none
+    let program ← IteratorProperty.parse ts
+    guard (IteratorProperty.check program)
+    return kind
+  | ["iteratorLineage"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorLineage.lexAll body | none
+    let program ← IteratorLineage.parse ts
+    guard (IteratorLineage.check program)
+    return kind
+  | ["arrayIteratorTag"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayIteratorTag.lexAll body | none
+    let program ← ArrayIteratorTag.parse ts
+    guard (ArrayIteratorTag.check program)
+    return kind
+  | ["arrayIteratorProperty"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayIteratorProperty.lexAll body | none
+    let program ← ArrayIteratorProperty.parse ts
+    guard (ArrayIteratorProperty.check program)
     return kind
   | ["stringIntrinsic"] => do
     guard (headerOK header)
@@ -2947,6 +3007,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         if keyedCombineCandidate body then return "keyedCombine"
         if keyedLikeCandidate body then return "keyedLike"
         if keyedEffectsCandidate body then return "keyedEffects"
+        if keyedConstructorCandidate body then return "keyedConstructor"
         if keyedTableCandidate body then return "keyedTable"
         guard (keyedBrandCandidate body)
         return tag

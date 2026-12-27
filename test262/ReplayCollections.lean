@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262KeyedConstructor
 import Test262KeyedEffects
 import Test262KeyedLike
 import Test262KeyedCombine
@@ -91,4 +92,10 @@ elab "keyedEffectsArraySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := KeyedEffects.lexAll body | throwError "unsupported keyedEffectsArray token"
   let some p := KeyedEffects.parse ts | throwError "unsupported keyedEffectsArray script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedConstructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedConstructor.lexAll body | throwError "unsupported keyedConstructor token"
+  let some p := KeyedConstructor.parse ts | throwError "unsupported keyedConstructor script"
   return Lean.toExpr (ts,p)
