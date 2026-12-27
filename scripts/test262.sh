@@ -36,7 +36,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 30700 and .summary.totals.provedVariants >= 59372
+  and .summary.totals.proved >= 30770 and .summary.totals.provedVariants >= 59512
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -288,7 +288,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.classPrivateOrder.files >= 9 and .profiles.classPrivateOrder.variants == 2 * .profiles.classPrivateOrder.files
   and .profiles.stringCase.files >= 6 and .profiles.stringCase.variants == 2 * .profiles.stringCase.files
   and .profiles.operatorSequence.files >= 12 and .profiles.operatorSequence.variants == 2 * .profiles.operatorSequence.files
-  and .profiles.stringCaseLegacy.files >= 22 and .profiles.stringCaseLegacy.variants == 2 * .profiles.stringCaseLegacy.files
+  and .profiles.stringCaseLegacy.files >= 16 and .profiles.stringCaseLegacy.variants == 2 * .profiles.stringCaseLegacy.files
   and .profiles.classPrivateBase.files >= 2 and .profiles.classPrivateBase.variants == 2 * .profiles.classPrivateBase.files
   and .profiles.generatorAsyncFactory.files >= 8 and .profiles.generatorAsyncFactory.variants == 2 * .profiles.generatorAsyncFactory.files
   and .profiles.generatorAsyncFactoryDynamic.files >= 2 and .profiles.generatorAsyncFactoryDynamic.variants == 2 * .profiles.generatorAsyncFactoryDynamic.files
@@ -297,6 +297,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.generatorAsyncFactoryRealm.files >= 1 and .profiles.generatorAsyncFactoryRealm.variants == 2 * .profiles.generatorAsyncFactoryRealm.files
   and .profiles.classPrivateMembers.files >= 9 and .profiles.classPrivateMembers.variants == 2 * .profiles.classPrivateMembers.files
   and .profiles.generatorAsyncFactoryStar.files >= 1 and .profiles.generatorAsyncFactoryStar.variants == 2 * .profiles.generatorAsyncFactoryStar.files
+  and ([.proofs[] | select(.path | startswith("test/built-ins/String/prototype/normalize/"))] |
+    length == 14 and ([.[].modes | length] | add) == 28)
   and .profiles.stringNormalize.files >= 3 and .profiles.stringNormalize.variants == 2 * .profiles.stringNormalize.files
   and .profiles.classPrivateFields.files >= 9 and .profiles.classPrivateFields.variants == 2 * .profiles.classPrivateFields.files
   and .profiles.stringCaseChecks.files >= 4 and .profiles.stringCaseChecks.variants == 2 * .profiles.stringCaseChecks.files
@@ -304,6 +306,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncSourceDynamic.files >= 4 and .profiles.asyncSourceDynamic.variants == 2 * .profiles.asyncSourceDynamic.files
   and .profiles.asyncNativeError.files >= 5 and .profiles.asyncNativeError.variants == 2 * .profiles.asyncNativeError.files
   and .profiles.stringCaseEval.files >= 2 and .profiles.stringCaseEval.variants == 2 * .profiles.stringCaseEval.files
+  and .profiles.stringCaseFallback.files >= 4 and .profiles.stringCaseFallback.variants == 2 * .profiles.stringCaseFallback.files
+  and .profiles.classPrivateShared.files >= 18 and .profiles.classPrivateShared.variants == 2 * .profiles.classPrivateShared.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -576,6 +580,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
+  and .summary.pending["Implementation-defined rendering"] == 12
+  and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Host assumption"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncDynamicClock")] | length) == 1
   and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 49
@@ -619,7 +625,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5122 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5142 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

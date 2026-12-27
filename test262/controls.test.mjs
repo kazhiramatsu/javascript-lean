@@ -66,6 +66,10 @@ const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
+    if (f.profile === "asyncRendering") return [f.path, {
+      ...row, path: f.path, sha256: f.sha256, includes: ["nativeFunctionMatcher.js"],
+      harness: [...row.harness, "nativeFunctionMatcher.js"],
+    }];
     if (f.profile === "asyncDynamicClock") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["async"], features:["dynamic-import"],
       harness:[...row.harness,"doneprintHandle.js"],
@@ -101,13 +105,22 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 82, variants: 159 });
+  assert.deepEqual(summary.findings, { files: 94, variants: 183 });
+  assert.equal(summary.pending["Implementation-defined rendering"], 12);
   assert.equal(summary.pending["Host assumption"], 1);
   assert.equal(summary.pending["Edition difference"], 32);
   assert.equal(summary.pending["Unhandled rejection"], 49);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.equal(notes.match(/another permitted NativeFunction spelling/g).length, 12);
+  const rendering = reports.find(f => f.profile === "asyncRendering");
+  for (const patch of [{ flags: ["async"] }, { includes: [] }, { harness: row.harness },
+    { modes: ["strict"] }, { phase: "runtime" }]) {
+    const changed = new Map(files);
+    changed.set(rendering.path, { ...files.get(rendering.path), ...patch });
+    assert.throws(() => coverage({ ...corpus, files: changed }, [], [], [], reports));
+  }
   assert.match(notes, /Successful with bounded monotone readings that advance beyond 100 ms/);
   assert.equal(notes.match(/Symbol\.(?:match|replace|search|split)/g).length,23);
   assert.equal(notes.match(/TypeError after detachment/g).length, 2);

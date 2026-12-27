@@ -31638,10 +31638,7 @@
   "stringCaseLegacy": [
     "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T1.js",
     "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T10.js",
-    "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T12.js",
-    "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T13.js",
     "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T2.js",
-    "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T4.js",
     "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T5.js",
     "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T6.js",
     "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T7.js",
@@ -31649,10 +31646,7 @@
     "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A2_T1.js",
     "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T1.js",
     "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T10.js",
-    "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T12.js",
-    "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T13.js",
     "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T2.js",
-    "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T4.js",
     "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T5.js",
     "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T6.js",
     "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T7.js",
@@ -31796,5 +31790,31 @@
   "stringCaseEval": [
     "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T3.js",
     "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T3.js"
+  ],
+  "stringCaseFallback": [
+    "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T12.js",
+    "test/built-ins/String/prototype/toLowerCase/S15.5.4.16_A1_T13.js",
+    "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T12.js",
+    "test/built-ins/String/prototype/toUpperCase/S15.5.4.18_A1_T13.js"
+  ],
+  "classPrivateShared": [
+    "test/language/expressions/class/elements/private-async-generator-method-name.js",
+    "test/language/expressions/class/elements/private-async-method-name.js",
+    "test/language/expressions/class/elements/private-generator-method-name.js",
+    "test/language/expressions/class/elements/private-methods/prod-private-generator.js",
+    "test/language/expressions/class/elements/private-methods/prod-private-method-initialize-order.js",
+    "test/language/expressions/class/elements/private-methods/prod-private-method.js",
+    "test/language/expressions/class/elements/private-static-async-generator-method-name.js",
+    "test/language/expressions/class/elements/private-static-async-method-name.js",
+    "test/language/expressions/class/elements/private-static-generator-method-name.js",
+    "test/language/statements/class/elements/private-async-generator-method-name.js",
+    "test/language/statements/class/elements/private-async-method-name.js",
+    "test/language/statements/class/elements/private-generator-method-name.js",
+    "test/language/statements/class/elements/private-methods/prod-private-generator.js",
+    "test/language/statements/class/elements/private-methods/prod-private-method-initialize-order.js",
+    "test/language/statements/class/elements/private-methods/prod-private-method.js",
+    "test/language/statements/class/elements/private-static-async-generator-method-name.js",
+    "test/language/statements/class/elements/private-static-async-method-name.js",
+    "test/language/statements/class/elements/private-static-generator-method-name.js"
   ]
 }
