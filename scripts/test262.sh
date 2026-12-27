@@ -289,6 +289,10 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.generatorAsyncFactoryStar.files >= 1 and .profiles.generatorAsyncFactoryStar.variants == 2 * .profiles.generatorAsyncFactoryStar.files
   and .profiles.stringNormalize.files >= 3 and .profiles.stringNormalize.variants == 2 * .profiles.stringNormalize.files
   and .profiles.classPrivateFields.files >= 9 and .profiles.classPrivateFields.variants == 2 * .profiles.classPrivateFields.files
+  and .profiles.stringCaseChecks.files >= 4 and .profiles.stringCaseChecks.variants == 2 * .profiles.stringCaseChecks.files
+  and .profiles.asyncSourceText.files >= 51 and .profiles.asyncSourceText.variants == 2 * .profiles.asyncSourceText.files
+  and .profiles.asyncSourceDynamic.files >= 4 and .profiles.asyncSourceDynamic.variants == 2 * .profiles.asyncSourceDynamic.files
+  and .profiles.asyncNativeError.files >= 5 and .profiles.asyncNativeError.variants == 2 * .profiles.asyncNativeError.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -604,7 +608,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5078 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5104 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
