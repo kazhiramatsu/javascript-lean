@@ -3,25 +3,30 @@
 import assert from "node:assert/strict";
 import { importNames, imports } from "../tests/lean-schedule.mjs";
 
-// Relative CPU costs in units of one Lean module. The reference for
-// run 52146040272 is the median across workers for each common module.
+// Relative CPU costs in units of one Lean module. Runs 52164975345 and
+// 52170500390 use the common modules to normalize the measured CPU times.
 // Use fixed weights so clocks, cache hits and outcomes are never inputs.
 // A larger stripe limits repeated imports as the set of preludes grows.
 const stripe = 1000;
 const auditImportWeight = 4;
 const rates = new Map();
 for (const [rate,profiles] of [
-  [0.5, ["classErrors","imports","properties"]],
-  [0.75, ["bindings"]],
-  [1, ["assignment","blocks","control","functions","iterations","moduleErrors","names","regexp",
-    "unicodeDeclarations","propertyEscapes","classComputed","constructors","intrinsicOwn"]],
-  [1.5, ["arrayCallback","arrayCallbackFrames","write","arraySearch","moduleAwait"]],
-  [2.5, ["binding","asyncBinding","asyncForBinding","asyncForWrite","arrayEdit","callbackBranch"]],
-  [3, ["asyncDelegate","bindingProperties","defaults","methodTraits","argumentMapProperties"]],
-  [3.5, ["classProperties","fieldProperties"]],
-  [4, ["privateGeneratorProperties"]],
-  [4.5, ["asyncElements","asyncSpace","dataViewBytes"]],
-  [5, ["asyncClassAll"]], [6, ["withScope"]], [7, ["bigIntWidth"]], [13, ["asyncYieldStar"]],
+  [0.25, ["blocks","control","functions","regexp","moduleErrors","unicodeSets"]],
+  [0.5, ["assignment","classErrors","iterations","names"]],
+  [0.75, ["bindings","imports","properties","temporalProperty"]],
+  [1, ["unicodeDeclarations","intrinsicOwn"]],
+  [1.25, ["propertyEscapes","classComputed","constructors","temporalConstructor"]],
+  [1.5, ["arrayCallbackFrames","write","arraySearch","moduleAwait"]],
+  [1.75, ["arrayCallback"]],
+  [2.25, ["descriptor","descriptorProperties"]],
+  [2.5, ["binary","asyncForWrite","callbackBranch"]],
+  [2.75, ["binding","asyncBinding","asyncForBinding"]],
+  [3, ["asyncDelegate","bindingProperties","defaults","methodTraits"]],
+  [3.25, ["arrayEdit"]], [3.5, ["fieldProperties","argumentMapProperties"]],
+  [4, ["privateGeneratorProperties","classProperties","asyncForbidden"]],
+  [4.5, ["asyncSpace","dataViewBytes"]], [4.75, ["asyncElements"]],
+  [5, ["asyncClassAll"]], [6.5, ["withScope"]], [7, ["bigIntWidth"]],
+  [13, ["asyncYieldStar"]], [16, ["longLiteral"]], [38, ["stringCase"]],
 ]) for (const profile of profiles) rates.set(profile,rate);
 
 export function batchCost(task) {

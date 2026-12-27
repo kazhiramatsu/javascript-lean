@@ -78,6 +78,11 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
+    ...(summary.temporal?.files ? [
+      "The Temporal profiles account for **" + format(summary.temporal.files) + " files** and " +
+      format(summary.temporal.observations) + " executions on Node.js " + summary.temporal.node +
+      ". The other profiles use Node.js v25.2.1. These totals combine several specification editions.", "",
+    ] : []),
     "## Sections", "",
     ...table("Section", Object.fromEntries(ordered.map(([key, counts]) =>
       ["[" + key + "](" + root + "/" + key + ")", counts]).concat([["**All files**", totals]]))), "",
