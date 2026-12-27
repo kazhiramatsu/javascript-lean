@@ -112,8 +112,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       assert.equal(row.path, concatLimit);
       assert.deepEqual([row.phase, row.type, row.includes, row.modes],
         ["positive", null, [], ["sloppy", "strict"]]);
-    } else if (proof.profile === "assignmentEnv") {
-      validateEnvironment(row);
+    } else if (["assignmentEnv","compoundEnv","updateEnv"].includes(proof.profile)) {
+      validateEnvironment(row,proof.profile);
     } else if (proof.profile === "compoundAccess" || proof.profile === "updateAccess") {
       validateKeyDifference(row, proof.profile);
     } else if (proof.profile === "propertyEscapes") {

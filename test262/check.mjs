@@ -10,7 +10,7 @@ import { changedProperty, isPropertyScript, propertyReplay, validateProperty,
 import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode,
   unicodeGap, unicodeError, observeUnicodeGap, unicodeReplay } from "./identifiers.mjs";
 import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptions, optionScripts, optionScript } from "./import-options.mjs";
-import { environmentPaths, environmentChange, validateEnvironment, observeEnvironment, environmentReplay } from "./assignment-env.mjs";
+import { environmentFiles, environmentProfile, environmentChange, validateEnvironment, observeEnvironment, environmentReplay } from "./assignment-env.mjs";
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { streamProfile, streamProfiles, validateStream } from "./import-streams.mjs";
@@ -1074,8 +1074,19 @@ const modules = [
   "Test262DynamicHandledThen", "Test262DynamicEvalFrame", "Test262DynamicEvalObserve",
   "Test262DynamicEvalRead", "Test262DynamicEval",
   "RegExpClassSet", "RegExpClassMatch", "RegExpClassInputs", "Test262ClassSets", "Test262ClassSetsRead",
+  "ObjectDelete", "ObjectDeleteOperator", "ObjectDeleteSuper", "Test262DeleteRead",
+  "Test262DeleteConstruct", "Test262DeleteRun", "Test262DeleteLaws", "Test262Delete",
+  "Test262DeleteOrdinarySyntax", "Test262DeleteOrdinaryRead", "Test262DeleteOrdinaryRealm",
+  "Test262DeleteOrdinaryBinding", "Test262DeleteOrdinaryObserve", "Test262DeleteOrdinary",
+  "ObjectStringSplitPlan", "ObjectStringSplitOrder", "Test262StringSplitObject",
+  "Test262StringSplitEffect", "Test262StringSplitOrderRun", "Test262StringSplitOrderTerms",
+  "Test262StringSplitOrderRead", "Test262StringSplitOrder",
 ];
 const checks = [
+  "Test262StringSplitOrderAudit", "Test262StringSplitOrderBoundary", "Test262StringSplitOrderFields",
+  "Test262StringSplitOrderAbrupt",
+  "Test262DeleteOrdinaryTests",
+  "Test262DeleteTests",
   "Test262ClassSetsTests",
   "Test262DynamicEvalTests",
   "Test262DynamicIndirectTests",
@@ -1910,6 +1921,11 @@ const profiles = {
   stringHook: { phase: "positive", template: "StringHook" },
   asyncDynamicIndirect: { phase: "positive", template: "AsyncDynamicIndirect" },
   asyncDynamicEval: { phase: "positive", template: "AsyncDynamicEval" },
+  deleteReference: { phase: "positive", template: "Delete" },
+  deleteOrdinary: { phase: "positive", template: "DeleteOrdinary" },
+  deleteOrdinarySloppy: { phase: "positive", template: "DeleteOrdinarySloppy" },
+  deleteOrdinaryStrict: { phase: "positive", template: "DeleteOrdinaryStrict" },
+  stringSplitOrder: { phase: "positive", template: "StringSplitOrder" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2008,7 +2024,7 @@ export function route(row, profile) {
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
   if (profile === "stringProtocolUnrelated") return validateUnrelated(row);
-  if (profile === "assignmentEnv") return validateEnvironment(row);
+  if (profile === "assignmentEnv" || environmentProfile(row.path)) return validateEnvironment(row,profile);
   if (profile === "classSets") return validateClassSets(row);
   if (profile === "propertyEscapes") return validateProperty(row);
   if (profile === "unicodeDeclarations") return validateUnicode(row);
@@ -2034,15 +2050,15 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "assignmentSilent"].includes(profile)) {
+  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocaleStrict", "compoundMissingStrict", "compoundWrite", "assignmentReadonly"].includes(profile)) {
+  if (["objectLocaleStrict", "compoundMissingStrict", "compoundWrite", "deleteOrdinaryStrict", "assignmentReadonly"].includes(profile)) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "stringSplitOrder", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2557,6 +2573,8 @@ export function disagreements(inventory, cases, manifest) {
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
       assignmentEnv: ["positive", null, "Test262Error"],
+      compoundEnv: ["positive", null, "Test262Error"],
+      updateEnv: ["positive", null, "Test262Error"],
       compoundAccess: ["positive", null, "Test262Error"],
       updateAccess: ["positive", null, "Test262Error"],
       propertyEscapes: ["positive", null, observed === "parse SyntaxError" ? observed : "Test262Error"],
@@ -2582,9 +2600,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
-    } else if (profile === "assignmentEnv") {
+    } else if (["assignmentEnv","compoundEnv","updateEnv"].includes(profile)) {
       assert.equal(message,undefined);
-      assert.deepEqual(files,environmentPaths);
+      assert.deepEqual(files,environmentFiles(profile));
     } else if (Object.hasOwn(keyDiagnostics, profile)) {
       assert.equal(message, keyDiagnostics[profile]);
       assert.deepEqual(files, keyFiles(profile));
@@ -2640,7 +2658,9 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     }
     return row.modes.length;
   }
-  if (profile === "assignmentEnv") return observeEnvironment(row,source,realm(row,harness));
+  if (["assignmentEnv","compoundEnv","updateEnv"].includes(profile)) {
+    return observeEnvironment(row,source,realm(row,harness),profile);
+  }
   if (Object.hasOwn(keyDiagnostics, profile)) {
     return observeKeyDifference(row, source, profile, () => realm(row, harness));
   }
@@ -3159,6 +3179,12 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/language/expressions/delete/")) {
+      if (!row.flags.length) specialized = "deleteReference/";
+      if (row.flags.join(",") === "noStrict") specialized = "deleteOrdinarySloppy/";
+      if (row.flags.join(",") === "onlyStrict") specialized = "deleteOrdinaryStrict/";
+    }
     if (kind === "assignCompare" && !row.features.includes("cross-realm") &&
         row.path.startsWith("test/language/expressions/assignment/destructuring/")) {
       if (!row.flags.length) specialized = "assignmentOrder/";

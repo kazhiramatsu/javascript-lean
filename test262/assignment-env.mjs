@@ -15,10 +15,41 @@ const inputs = [
 const records = new Map(inputs.map(([name,access,expected,actual,visible]) =>
   [root + name + ".js",{ access,expected,actual,visible }]));
 export const environmentPaths = Object.freeze([...records.keys()].sort());
+
+// A5 observes a getter removing itself before the store. A6 introduces
+// a shadowing var in a direct eval. Pin each first guard separately.
+const expressions = "test/language/expressions/";
+const compound = expressions + "compound-assignment/S11.13.2_";
+const assignments = [6,2,2,3,1,16,2,2,1,1,6];
+const shadows = [12,5,3,4,4,8,4,4,1,5,5];
+function getter(profile,base,expected) {
+  for (const [i,place] of ["scope","scope","innerScope"].entries()) {
+    records.set(base + "_T" + (i+1) + ".js",{profile,access:place + ".x",
+      expected, actual:undefined, visible:i === 0 ? undefined : place});
+  }
+}
+for (const [i,expected] of assignments.entries()) {
+  getter("compoundEnv",compound + "A5." + (i+1),expected);
+  records.set(compound + "A6." + (i+1) + "_T1.js",
+    { profile:"compoundEnv", access:"innerX", expected:2, actual:shadows[i] });
+}
+for (const [path,expected] of [["postfix-decrement/S11.3.2",1],["postfix-increment/S11.3.1",3],
+    ["prefix-decrement/S11.4.5",1],["prefix-increment/S11.4.4",3]]) {
+  getter("updateEnv",expressions + path + "_A5",expected);
+}
+
+export function environmentProfile(path) {
+  const info = records.get(path);
+  return info && (info.profile ?? "assignmentEnv");
+}
+export function environmentFiles(profile) {
+  return [...records.keys()].filter(path => environmentProfile(path) === profile).sort();
+}
 export const environmentChange = path => records.get(path);
 
-export function validateEnvironment(row) {
+export function validateEnvironment(row,profile = "assignmentEnv") {
   assert.ok(records.has(row.path),row.path);
+  assert.equal(environmentProfile(row.path),profile,row.path);
   assert.deepEqual([row.phase,row.type,row.features,row.flags,row.modes],
     ["positive",null,[],["noStrict"],["sloppy"]],row.path);
   assert.deepEqual([row.includes,row.harness],[[],["assert.js","sta.js"]],row.path);
@@ -42,8 +73,8 @@ export function environmentReplay(template,row) {
     .replace("OBSERVED_MESSAGE",JSON.stringify(message));
 }
 
-export function observeEnvironment(row,source,ctx) {
-  validateEnvironment(row);
+export function observeEnvironment(row,source,ctx,profile = "assignmentEnv") {
+  validateEnvironment(row,profile);
   const { path } = row;
   const { visible } = records.get(path);
   const message = firstGuard(records.get(path));
@@ -57,7 +88,7 @@ export function observeEnvironment(row,source,ctx) {
     assert.equal("x" in ctx[visible],false,path);
     const receiver = visible === "scope" ? ctx : ctx.outerScope;
     assert.ok(Object.hasOwn(receiver,"x"),path);
-    assert.equal(receiver.x,2,path);
+    assert.equal(receiver.x,records.get(path).expected,path);
   }
   return 1;
 }

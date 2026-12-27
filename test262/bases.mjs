@@ -46,6 +46,7 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOrdinary: [
+    "StringSplitOrder",
     "StringHook",
     "StringGuard",
     "StringProtocolUnrelated",
@@ -113,6 +114,10 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "DeleteOrdinaryStrict",
+    "DeleteOrdinarySloppy",
+    "DeleteOrdinary",
+    "Delete",
     "AssignmentPattern",
     "AssignmentOrderWith",
     "AssignmentOrder",

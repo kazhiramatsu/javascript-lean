@@ -188,11 +188,17 @@ jq -e '
   and .profiles.assignmentOrderWith.files >= 1 and .profiles.assignmentOrderWith.variants == .profiles.assignmentOrderWith.files
   and .profiles.assignmentPattern.files >= 1 and .profiles.assignmentPattern.variants == 2 * .profiles.assignmentPattern.files
   and .profiles.stringHook.files >= 9 and .profiles.stringHook.variants == 2 * .profiles.stringHook.files
+  and .profiles.deleteReference.files >= 10 and .profiles.deleteReference.variants == 2 * .profiles.deleteReference.files
+  and .profiles.deleteOrdinary.files >= 7 and .profiles.deleteOrdinary.variants == 2 * .profiles.deleteOrdinary.files
+  and .profiles.deleteOrdinarySloppy.files >= 12 and .profiles.deleteOrdinarySloppy.variants == .profiles.deleteOrdinarySloppy.files
+  and .profiles.deleteOrdinaryStrict.files >= 2 and .profiles.deleteOrdinaryStrict.variants == .profiles.deleteOrdinaryStrict.files
+  and .profiles.stringSplitOrder.files >= 6 and .profiles.stringSplitOrder.variants == 2 * .profiles.stringSplitOrder.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
   and .profiles.stringExpression.files >= 12 and .profiles.stringExpression.variants == 2 * .profiles.stringExpression.files
-  and .profiles.updateEnv.files >= 28 and .profiles.updateEnv.variants == .profiles.updateEnv.files
+  and ([.differences.proofs[] | select(.profile == "updateEnv")] | length) == 12
+  and .profiles.updateEnv.files >= 16 and .profiles.updateEnv.variants == .profiles.updateEnv.files
   and .profiles.stringGetter.files >= 12 and .profiles.stringGetter.variants == 2 * .profiles.stringGetter.files
   and .profiles.stringForm.files >= 129 and .profiles.stringForm.variants == 2 * .profiles.stringForm.files
   and .profiles.update.files >= 56 and .profiles.update.variants == 2 * .profiles.update.files
@@ -207,7 +213,8 @@ jq -e '
   and .profiles.compoundMissingStrict.files >= 3 and .profiles.compoundMissingStrict.variants == .profiles.compoundMissingStrict.files
   and .profiles.compoundWrite.files >= 48 and .profiles.compoundWrite.variants == .profiles.compoundWrite.files
   and .profiles.stringCalls.files >= 91 and .profiles.stringCalls.variants == 2 * .profiles.stringCalls.files
-  and .profiles.compoundEnv.files >= 66 and .profiles.compoundEnv.variants == .profiles.compoundEnv.files
+  and ([.differences.proofs[] | select(.profile == "compoundEnv")] | length) == 44
+  and .profiles.compoundEnv.files >= 22 and .profiles.compoundEnv.variants == .profiles.compoundEnv.files
   and .profiles.stringRegExp.files >= 6 and .profiles.stringRegExp.variants == 2 * .profiles.stringRegExp.files
   and .profiles.compound.files >= 210 and .profiles.compound.variants == 2 * .profiles.compound.files
   and .profiles.stringPosition.files >= 33 and .profiles.stringPosition.variants == 2 * .profiles.stringPosition.files
@@ -499,7 +506,8 @@ jq -e '
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
-     elif (.profile == "assignmentEnv" or .profile == "asyncEvalParams" or .profile == "generatorEvalParams" or .profile == "syncEvalParams") then
+     elif (.profile == "assignmentEnv" or .profile == "compoundEnv" or .profile == "updateEnv"
+           or .profile == "asyncEvalParams" or .profile == "generatorEvalParams" or .profile == "syncEvalParams") then
        .modes == ["sloppy"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      else (.modes | length) == (.audit | length) end)

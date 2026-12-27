@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringSplitOrder
+import Test262DeleteOrdinary
+import Test262Delete
 import Test262ClassSetsRead
 import Test262DynamicEval
 import Test262DynamicIndirect
@@ -2166,6 +2169,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
+      "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
@@ -2235,6 +2239,24 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "deleteReference" || tag == "deleteOrdinarySloppy" || tag == "deleteOrdinaryStrict" then
+        let ordinary : Option String := do
+          let .ok ts := DeleteOrdinary.lexAll body | none
+          let p ← DeleteOrdinary.parse ts
+          if tag == "deleteOrdinarySloppy" then
+            guard p.sloppy
+            return tag
+          if tag == "deleteOrdinaryStrict" then
+            guard p.strictOnly
+            return tag
+          guard p.both
+          return "deleteOrdinary"
+        return ← ordinary <|> do
+          guard (tag == "deleteReference")
+          let .ok ts := Delete.lexAll body | none
+          let p ← Delete.parse ts
+          guard p.both
+          return tag
       if tag == "assignmentProperty" then
         let property : Option String := do
           let .ok ts := AssignmentProperty.lexAll body | none
@@ -2293,10 +2315,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard (StringProtocolUnrelated.check p)
         return tag
       if tag == "stringSplit" then
-        let .ok ts := StringSplit.lexAll body | none
-        let p ← StringSplit.parse ts
-        guard (StringSplit.check p)
-        return tag
+        let simple : Option String := do
+          let .ok ts := StringSplit.lexAll body | none
+          let p ← StringSplit.parse ts
+          guard (StringSplit.check p)
+          return tag
+        return ← simple <|> do
+          let .ok ts := StringSplitOrder.lexAll body | none
+          let p ← StringSplitOrder.parse ts
+          guard (StringSplitOrder.check p)
+          return "stringSplitOrder"
       if tag == "stringGuard" then
         let receiver : Option String := do
           let .ok ts := StringGuard.lexAll body | none
