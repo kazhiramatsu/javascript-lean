@@ -13,8 +13,19 @@ const source = `
     }
   }
   const temporal = new Script('typeof Temporal !== "object" ? null : Object.getOwnPropertyNames(Temporal)').runInContext(context);
+  function fresh(external) {
+    const values = new Set();
+    for (let i=0; i<2; i++) {
+      const ctx = createContext(constants.DONT_CONTEXTIFY);
+      if (external) void ctx.Temporal;
+      const refs = new Script("[Temporal, Temporal.Duration, Temporal.Duration.compare]").runInContext(ctx);
+      for (const ref of refs) values.add(ref);
+    }
+    return values.size === 6;
+  }
+  const temporalIsolation = temporal && { hostFirst:fresh(true), scriptFirst:fresh(false) };
   console.log(JSON.stringify({
-    node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    temporalIsolation, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
   }));

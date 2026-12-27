@@ -69,16 +69,41 @@ if (process.argv[1] === entry) {
   const { cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
   const scripts = new Map(helpers.map(([name,source]) =>
     [name,new Script(source,{ filename:"harness/"+name })]));
+  // First access must occur in the Script's own realm. A host read of
+  // ctx.Temporal can initialize lazy intrinsics under the host context.
+  const init = new Script(`(() => {
+    if (typeof Temporal !== "object" || Object.getPrototypeOf(Temporal) !== Object.prototype)
+      throw new TypeError("missing local Temporal namespace");
+    const keys = Object.getOwnPropertyNames(Temporal);
+    const result = [Temporal];
+    for (const name of keys) {
+      const fn = Temporal[name];
+      if (name !== "Now" && Object.getPrototypeOf(fn) !== Function.prototype)
+        throw new TypeError("foreign Temporal constructor " + name);
+      result.push(fn);
+      if (name !== "Now") result.push(fn.prototype);
+    }
+    return result;
+  })()`);
+  const seen = new WeakSet();
   const runs = [];
   for (const item of cases) {
     checked(item);
     const { row,source } = item;
     for (const mode of row.modes) {
       const ctx = scriptContext({ codeGeneration:{ strings:false, wasm:false } });
-      assert.equal(typeof ctx.Temporal,"object",row.path);
-      for (const name of row.harness) scripts.get(name).runInContext(ctx,{ timeout:1000 });
-      const text = (mode === "strict" ? '"use strict";\n' : "") + source;
-      new Script(text,{ filename:row.path }).runInContext(ctx,{ timeout:1000 });
+      try {
+        for (const intrinsic of init.runInContext(ctx,{ timeout:1000 })) {
+          assert.ok(!seen.has(intrinsic),"reused Temporal intrinsic");
+          seen.add(intrinsic);
+        }
+        for (const name of row.harness) scripts.get(name).runInContext(ctx,{ timeout:1000 });
+        const text = (mode === "strict" ? '"use strict";\n' : "") + source;
+        new Script(text,{ filename:row.path }).runInContext(ctx,{ timeout:1000 });
+      } catch (error) {
+        console.error("Temporal Script failed",row.path,mode,error?.message);
+        throw error;
+      }
       runs.push([row.path,row.sha256,mode]);
     }
   }
