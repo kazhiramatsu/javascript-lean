@@ -56,6 +56,7 @@ theorem protoBag : checked r#"const with_=Temporal.PlainDate.prototype.with;asse
 
 end JsProof.Test262.TemporalBrand.Controls
 
+#print axioms JsProof.Test262.TemporalConstruct.valid
 #print axioms JsProof.Test262.TemporalBrand.listed
 #print axioms JsProof.Test262.TemporalBrand.captured
 #print axioms JsProof.Test262.TemporalBrand.resolved

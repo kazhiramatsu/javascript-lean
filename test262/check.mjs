@@ -1502,7 +1502,7 @@ const checks = [
   "Test262StringCustomBoundary",
   "Test262StringOverrideAudit", "Test262StringOverrideProbe", "Test262StringOverrideBoundary",
   "Test262ForOfSuspendTests",
-  "Test262TemporalBrandTests",
+  "Test262TemporalBrandTests", "Test262TemporalISOTests",
   "Test262StringHintAudit", "Test262StringHintValue", "Test262StringHintCaught",
   "Test262StringHintBoundary",
   "Test262ForOfResultTests",
