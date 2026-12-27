@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassPrivateShared
+import Test262StringCaseFallback
 import Test262StringCaseEval
 import Test262AsyncNative
 import Test262AsyncSourceText
@@ -2434,6 +2436,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           return if helpers then "generatorAsyncMetaProperty" else "generatorAsyncMeta"
         guard (asyncMetaCandidate ⟨helpers,true⟩ body)
         return if helpers then "generatorAsyncMetaDynamicProperty" else "generatorAsyncMetaDynamic"
+      let privateShared : Option String := do
+        let .ok ts := ClassPrivateShared.lexAll body | none
+        let p ← ClassPrivateShared.parse ts
+        guard p.both
+        return "classPrivateShared"
       let privateFields : Option String := do
         let .ok ts := ClassPrivateFields.lexAll body | none
         let p ← ClassPrivateFields.parse ts
@@ -2450,7 +2457,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard p.both
         return "classAsi"
       if tag == "classSchedule" then
-        if let some profile := (asi <|> privateMembers <|> privateFields) then return profile
+        if let some profile := (asi <|> privateMembers <|> privateFields <|> privateShared) then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
         let .ok ts := ClassSchedule.lexAll body | none
         let p ← ClassSchedule.parse ts
@@ -2502,7 +2509,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> privateShared <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -2785,6 +2792,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCaseChecks.parse ts
           guard (StringCaseChecks.check p)
           return "stringCaseChecks"
+        let fallbackCase : Option String := do
+          let .ok ts := StringCaseFallback.lexAll body | none
+          let p ← StringCaseFallback.parse ts
+          guard (StringCaseFallback.check p)
+          return "stringCaseFallback"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -2800,7 +2812,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

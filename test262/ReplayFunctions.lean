@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncRendering
 import Test262AsyncNative
 import Test262AsyncSourceText
 import Test262ArgumentDefaults
@@ -61,4 +62,10 @@ elab "asyncNativeSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncNative.lexAll body | throwError "unsupported asyncNative token"
   let some p := AsyncNative.parse ts | throwError "unsupported asyncNative script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncRenderingSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncRendering.lexAll body | throwError "unsupported asyncRendering token"
+  let some p := AsyncRendering.parse ts | throwError "unsupported asyncRendering script"
   return Lean.toExpr (ts,p)
