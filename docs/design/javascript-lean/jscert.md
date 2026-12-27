@@ -758,3 +758,11 @@ Node.js の Unicode 16.0 と Lean 側の 17.0 は、追加された文字で結�
 ## 計算したキーの再利用
 
 [JSCert の run_expr_access と run_expr_assign](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1902-L1928) は、アクセス時に文字列へ変換し、その参照を代入時に再利用する。現行の [GetValue と PutValue](https://tc39.es/ecma262/2025/multipage/ecmascript-data-types-and-values.html#sec-getvalue) では、変換のタイミングが異なる。Lean の [Raw と Location](../../../lean/ObjectCompoundProperty.lean) で変換前後を区別する。単純代入の場合、[右辺の値を得てから](../../../lean/ObjectAssignmentProperty.lean) キーを変換する。複合代入や更新式では最初の読み取りで変換し、そのキーを保持して書き込む。エンジンが再変換した場合は、書き込みの有無を含めて[独立に検査する](../../../test262/key-conversion.mjs)。
+
+## 正規表現の Unicode プロパティ
+
+[JSCert の構文定義](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsSyntax.v#L631) では正規表現が保留されている。[Warblre の文字集合](https://github.com/LindenRegex/Warblre/blob/d4b0e226464650d6854987f6d64364a301659ea0/mechanization/spec/Semantics.v#L127-L152) と [繰り返し](https://github.com/LindenRegex/Warblre/blob/d4b0e226464650d6854987f6d64364a301659ea0/mechanization/spec/Semantics.v#L465-L534) を参照した。[ECMA-262 の CharacterSetMatcher](https://tc39.es/ecma262/2025/multipage/text-processing.html#sec-runtime-semantics-charactersetmatcher-abstract-operation) と [RepeatMatcher](https://tc39.es/ecma262/2025/multipage/text-processing.html#sec-runtime-semantics-repeatmatcher-abstract-operation) のうち、前向き、単一の文字集合、両端固定、1 回以上、キャプチャなしの条件では、最後の継続が成功する位置は入力末尾しかない。[Lean の Consume](../../../lean/RegExpProperty.lean) は UTF-16 列から実際に読める符号位置を一つ消費する。残りの長さが必ず減り、空文字列では成功できない。
+
+[区間の証明](../../../lean/RegExpPropertyBlocks.lean) では単独の値と閉区間を列にし、個々の値が集合に属すること、またはすべてが補集合に属することを導く。上位・下位サロゲートが隣接して意図しない対を作る入力は拒否する。各文字の検査と文字列全体での成功を導き、途中の分割位置に関係なく同じ列になることを示す。ヘルパーに渡す各別名、診断用の文字列、配列中の桁と区切りは[原文の復元](../../../lean/RegExpPropertySpelling.lean)に含める。
+
+Unicode 17.0 の表自体は証明の前提である。固定した版の UCD を生成元とし、CI では Node.js の Unicode 16.0 での集合に追加と削除を反映して表を再構成する。文字体系名の未対応と、既存の文字集合が変わった場合を区別する。後者は元のヘルパーが調べる順序で最初の差を取り出し、符号位置を含むエラー全文を照合する。

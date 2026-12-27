@@ -71,6 +71,10 @@ function sourceFor(name) {
 async function screen(input, path, jobs) {
   if (input.startsWith("probe/")) {
     const names = probeNames(input);
+    if (names.includes("propertyEscapes") || names.includes("ReplayEscapes")) {
+      const { checkCatalogue } = await import("./property-cross-check.mjs");
+      checkCatalogue();
+    }
     const { prepare, probe } = await import("./check.mjs");
     const work = prepare(inventory(), json("targets"), json("divergences"));
     const closure = roots => screenImports(roots.map(r => read("test262/" + r + ".lean")).join("\n"), sourceFor);

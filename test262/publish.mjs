@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { concatLimit, project } from "./inventory.mjs";
+import { changedProperty, propertyObservation } from "./property-proof.mjs";
 import { keyProfile } from "./key-conversion.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
@@ -226,6 +227,17 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | One conversion | " + reason + " |");
     }
   }
+  const properties = normal.filter(r => changedProperty(r.path));
+  if (properties.length) {
+    lines.push("", "## Unicode property escapes", "",
+      "The model uses Unicode 17.0. The pinned engine uses Unicode 16.0. " +
+        "New scripts fail during parsing. Changed sets fail on the first affected symbol in harness order.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of properties) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | Normal completion | " + propertyObservation(r.path) + " |");
+    }
+  }
   const unicode = normal.filter(r => unicodeGap.includes(r.path));
   if (unicode.length) {
     lines.push("", "## Unicode versions", "",
@@ -243,7 +255,8 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === concatLimit || keyProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+    if (r.path === concatLimit || keyProfile(r.path) || changedProperty(r.path) ||
+        unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

@@ -2,6 +2,7 @@
 // checks its spellings in the raw calls, its digits in the arrays and its
 // membership intervals. Source text never enters the Lean program.
 import assert from "node:assert/strict";
+import { Script } from "node:vm";
 import data from "./property-additions.json" with { type: "json" };
 
 const root = "test/built-ins/RegExp/property-escapes/generated/";
@@ -14,6 +15,16 @@ export const changedProperty = path => {
   const spec = catalogue.get(path);
   return Boolean(spec?.introduced || spec?.add);
 };
+
+export function propertyObservation(path) {
+  if (!changedProperty(path)) return undefined;
+  return catalogue.get(path).introduced ? "parse SyntaxError" : "Test262Error";
+}
+
+export function propertyFiles(observed) {
+  assert.ok(["parse SyntaxError", "Test262Error"].includes(observed));
+  return [...catalogue.keys()].filter(path => propertyObservation(path) === observed).sort();
+}
 
 export function validateProperty(row) {
   const { path } = row;
@@ -114,4 +125,67 @@ export function propertyReplay(template, id, row, body, save) {
     (any ? "by kernel_rfl" : "excludedBound"));
   assert.equal(slices.join(""),body,row.path);
   return template.replace("SLOT",String(spec.code)).replace("SEGMENTS",code.join("\n"));
+}
+
+// Each list puts isolated code points before ranges, so the numerically
+// smallest change need not be the first discrepancy in the actual input.
+export function firstChange(text, ranges) {
+  for (const symbol of text) {
+    const n = symbol.codePointAt(0);
+    let lo = 0, hi = ranges.length;
+    while (lo < hi) {
+      const k = (lo + hi) >>> 1;
+      if (n < ranges[k][0]) hi = k;
+      else if (n > ranges[k][1]) lo = k+1;
+      else return { symbol, point: "U+" + n.toString(16).toUpperCase().padStart(6,"0") };
+    }
+  }
+  assert.fail("missing witness for the Unicode version difference");
+}
+
+export function observePropertyDifference(row, source, fresh) {
+  validateProperty(row);
+  const { path } = row;
+  assert.ok(changedProperty(path),path);
+  const { names, introduced, add, remove } = catalogue.get(path);
+  const pos = names.map(name => "\\p{" + name + "}");
+  for (const mode of row.modes) {
+    const label = path + " in " + mode;
+    const text = (mode === "strict" ? '"use strict";\n' : "") + source;
+    if (introduced) {
+      const message = "Invalid regular expression: /^" + pos[0] + "+$/u: Invalid property name";
+      assert.throws(() => new Script(text, { filename: path }),
+        { name: "SyntaxError", constructor: SyntaxError, message }, label);
+      continue;
+    }
+    const script = new Script(text, { filename: path });
+    const expected = add.length ? [pos[0]] : [...pos, "\\P{" + names[0] + "}"];
+    const ctx = fresh(), error = ctx.Test262Error, seen = [];
+    let witness;
+    ctx.testPropertyEscapes = new Proxy(ctx.testPropertyEscapes, {
+      apply(fn, self, args) {
+        const [re, input, expression] = args;
+        assert.equal(expression, expected[seen.length],label);
+        assert.equal(re.source,"^" + expression + "+$",label);
+        assert.equal(re.flags,"u",label);
+        assert.equal(typeof input,"string",label);
+        seen.push(expression);
+        if (seen.length === expected.length) {
+          const { symbol, point } = firstChange(input,add.length ? add : remove);
+          assert.equal(re.test(symbol),false,label);
+          witness = "`" + expression + "` should match " + point + " (`" + symbol + "`)";
+        }
+        return Reflect.apply(fn,self,args);
+      },
+    });
+    assert.throws(() => script.runInContext(ctx,{ timeout: 8000 }), e => {
+      assert.equal(e?.constructor,error,label);
+      assert.ok(e instanceof error,label);
+      assert.equal(e.message,witness,label);
+      return true;
+    },label);
+    assert.deepEqual(seen,expected,label);
+    assert.ok(witness,label);
+  }
+  return row.modes.length;
 }

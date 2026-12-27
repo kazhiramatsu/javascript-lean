@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
-import { changedProperty, isPropertyScript, propertyReplay, validateProperty } from "./property-proof.mjs";
+import { changedProperty, isPropertyScript, propertyReplay, validateProperty,
+  observePropertyDifference, propertyFiles } from "./property-proof.mjs";
 import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode,
   unicodeGap, unicodeError, observeUnicodeGap, unicodeReplay } from "./identifiers.mjs";
 import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptions, optionScripts, optionScript } from "./import-options.mjs";
@@ -2410,6 +2411,7 @@ export function disagreements(inventory, cases, manifest) {
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
       compoundAccess: ["positive", null, "Test262Error"],
       updateAccess: ["positive", null, "Test262Error"],
+      propertyEscapes: ["positive", null, observed === "parse SyntaxError" ? observed : "Test262Error"],
     };
     assert.ok(Object.hasOwn(supported, profile));
     assert.deepEqual([phase, expected, observed], supported[profile]);
@@ -2435,6 +2437,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (Object.hasOwn(keyDiagnostics, profile)) {
       assert.equal(message, keyDiagnostics[profile]);
       assert.deepEqual(files, keyFiles(profile));
+    } else if (profile === "propertyEscapes") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,propertyFiles(observed));
     } else if (profile === "unicodeDeclarations") {
       assert.equal(message, unicodeError);
       assert.deepEqual(files, unicodeGap);
@@ -2486,6 +2491,9 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   }
   if (Object.hasOwn(keyDiagnostics, profile)) {
     return observeKeyDifference(row, source, profile, () => realm(row, harness));
+  }
+  if (profile === "propertyEscapes") {
+    return observePropertyDifference(row,source,() => realm(row,harness));
   }
   if (profile === "unicodeDeclarations") return observeUnicodeGap(row, source);
   if (profile === "classElements") {
