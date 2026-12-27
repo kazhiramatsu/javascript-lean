@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringEntrance
 import Test262StringCallable
 import Test262StringNullMatch
 import Test262StringNullSplit
@@ -235,5 +236,12 @@ elab "stringCallableSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringCallable.lexAll body | throwError "unsupported token"
   let some ss := StringCallable.parse ts | throwError "unsupported Callable replacement script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringEntranceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringEntrance.lexAll body | throwError "unsupported token"
+  let some ss := StringEntrance.parse ts | throwError "unsupported Early String conversion failure script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

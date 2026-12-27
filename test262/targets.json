@@ -31520,5 +31520,37 @@
     "test/language/statements/class/syntax/class-expression-binding-identifier-opt-class-element-list.js",
     "test/language/statements/class/syntax/class-expression-heritage-identifier-reference.js",
     "test/language/statements/class/syntax/class-method-propname-constructor.js"
+  ],
+  "asyncGeneratorReentry": [
+    "test/built-ins/AsyncGeneratorPrototype/next/iterator-result-prototype.js",
+    "test/built-ins/AsyncGeneratorPrototype/return/iterator-result-prototype.js",
+    "test/built-ins/AsyncGeneratorPrototype/return/request-queue-order-state-executing.js",
+    "test/built-ins/AsyncGeneratorPrototype/throw/request-queue-order-state-executing.js",
+    "test/built-ins/AsyncGeneratorPrototype/throw/return-rejected-promise.js"
+  ],
+  "generatorSyncPromise": [
+    "test/built-ins/AsyncGeneratorPrototype/next/return-promise.js",
+    "test/built-ins/AsyncGeneratorPrototype/return/return-promise.js"
+  ],
+  "classAsi": [
+    "test/language/expressions/class/elements/field-definition-accessor-no-line-terminator.js",
+    "test/language/expressions/class/elements/fields-asi-1.js",
+    "test/language/expressions/class/elements/fields-asi-2.js",
+    "test/language/expressions/class/elements/fields-asi-5.js",
+    "test/language/statements/class/elements/field-definition-accessor-no-line-terminator.js",
+    "test/language/statements/class/elements/fields-asi-1.js",
+    "test/language/statements/class/elements/fields-asi-2.js",
+    "test/language/statements/class/elements/fields-asi-5.js"
+  ],
+  "stringEntrance": [
+    "test/built-ins/String/prototype/normalize/form-is-not-valid-throws.js",
+    "test/built-ins/String/prototype/normalize/return-abrupt-from-form-as-symbol.js",
+    "test/built-ins/String/prototype/normalize/return-abrupt-from-form.js",
+    "test/built-ins/String/prototype/normalize/return-abrupt-from-this-as-symbol.js",
+    "test/built-ins/String/prototype/normalize/return-abrupt-from-this.js",
+    "test/built-ins/String/prototype/replace/tostring-this-throws-symbol.js",
+    "test/built-ins/String/prototype/replace/tostring-this-throws-toprimitive.js",
+    "test/built-ins/String/prototype/toLowerCase/this-value-tostring-throws-symbol.js",
+    "test/built-ins/String/prototype/toLowerCase/this-value-tostring-throws-toprimitive.js"
   ]
 }
