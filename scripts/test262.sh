@@ -260,6 +260,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.generatorAsyncMetaDynamicProperty.files >= 3 and .profiles.generatorAsyncMetaDynamicProperty.variants == 2 * .profiles.generatorAsyncMetaDynamicProperty.files
   and .profiles.generatorAsyncMetaProperty.files >= 20 and .profiles.generatorAsyncMetaProperty.variants == 2 * .profiles.generatorAsyncMetaProperty.files
   and .profiles.stringCallable.files >= 1 and .profiles.stringCallable.variants == 2 * .profiles.stringCallable.files
+  and .profiles.classShape.files >= 12 and .profiles.classShape.variants == 2 * .profiles.classShape.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

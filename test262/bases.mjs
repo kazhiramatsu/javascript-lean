@@ -153,6 +153,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassShape",
     "ClassScheduleProperties",
     "ClassSchedule",
     "ClassStaticOrder",
