@@ -116,6 +116,12 @@
       "proved": 32444,
       "provedVariants": 62775,
       "digest": "38da809f2d44cc3725e5eacb253f99eac219cc1052b1bd05a333864c92439dd8"
+    },
+    {
+      "label": "Temporal receivers and collection iteration",
+      "proved": 33122,
+      "provedVariants": 64126,
+      "digest": "0562a09ea5db3e79d8ed4f686448d7a0512dd1de6c63aa218ff01bcf3c0b4ea8"
     }
   ]
 }

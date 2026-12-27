@@ -70,6 +70,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ForOfValues",
     "ForOfScope", "ForOfScopeSloppy", "ForOfScopeEval",
     "ForOfArray",
     "ForOfArguments",

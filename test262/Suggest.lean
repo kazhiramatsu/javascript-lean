@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ForOfValues
 import Test262StringIterationError
 import Test262KeyedEffects
 import Test262ForOfScope
@@ -470,6 +471,9 @@ import Lean.Data.Json
 
 /- Fast candidate discovery only. The proof run separately rechecks every
 source, intermediate result and proposition in the kernel. -/
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
 open JsProof.Test262 JsProof.Values
 
 private def positive (body : String) : Bool := Id.run do
@@ -2478,6 +2482,10 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (forOfScopeEvalCandidate body)
     return kind
+  | ["forOfValues"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Sequence.profile body)
+    return kind
   | ["forOfAbrupt"] => do
     guard (headerOK header)
     guard (forOfCandidate ForOf.abrupt body)
@@ -2922,7 +2930,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringCallbackLog/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
-      (fun prefix => kind.startsWith prefix) then do
+      (fun marker => kind.startsWith marker) then do
     let tag :: parts := kind.splitOn "/" | none
     chooseSurface (String.intercalate "/" parts) header body <|> do
       guard (headerOK header)

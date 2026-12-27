@@ -435,6 +435,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.keyedEffects.files >= 2 and .profiles.keyedEffects.variants == 2 * .profiles.keyedEffects.files
   and .profiles.keyedEffectsArray.files >= 14 and .profiles.keyedEffectsArray.variants == 2 * .profiles.keyedEffectsArray.files
   and .profiles.stringIterationError.files >= 1 and .profiles.stringIterationError.variants == 2 * .profiles.stringIterationError.files
+  and .profiles.forOfValues.files >= 6 and .profiles.forOfValues.variants == 2 * .profiles.forOfValues.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
