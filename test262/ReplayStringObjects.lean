@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpWordFallback
+import Test262RegExpWordIterator
 import Test262ArrayIteratorProperty
 import Test262ArrayIteratorTag
 import Test262IteratorLineage
@@ -206,3 +208,17 @@ elab "arrayIteratorPropertySnapshot%" filename:str : term => do
   let some ss := ArrayIteratorProperty.parse ts | throwError "unsupported Array iterator @@toStringTag descriptor script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringRegExpScan.first a,StringRegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpWordIteratorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpWordIterator.lexAll body | throwError "unsupported token"
+  let some ss := RegExpWordIterator.parse ts | throwError "unsupported RegExp word iteration script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpWordScan.first a,RegExpWordScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpWordFallbackSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpWordFallback.lexAll body | throwError "unsupported token"
+  let some ss := RegExpWordFallback.parse ts | throwError "unsupported Non-callable exec properties script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpWordScan.first a,RegExpWordScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

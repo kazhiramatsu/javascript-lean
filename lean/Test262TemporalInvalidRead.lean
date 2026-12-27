@@ -34,9 +34,9 @@ def row (ts : Tokens) : Option (Row × Tokens) := do
   if let some t := take [.lb] ts then
     let (x,t) ← string t
     let (y,t) ← string (← take [.comma] t)
-    return (⟨x,some y⟩,← take [.rb] t)
+    return (.pair x y,← take [.rb] t)
   let (x,t) ← string ts
-  return (⟨x,none⟩,t)
+  return (.single x,t)
 
 def rows : Nat → Reader (List Row)
   | 0 => fun _ => none

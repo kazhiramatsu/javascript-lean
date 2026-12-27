@@ -51,6 +51,10 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262RegExpWordFallback
+import Test262TemporalText
+import Test262KeyedAdder
+import Test262RegExpWordIterator
 import Test262ArrayIteratorProperty
 import Test262ArrayIteratorTag
 import Test262KeyedConstructor
@@ -829,6 +833,22 @@ private def keyedConstructorCandidate (body : String) : Bool :=
   | .ok ts =>
     match KeyedConstructor.parse ts with
     | some p => p.both
+    | none => false
+
+private def keyedAdderCandidate (body : String) : Bool :=
+  match KeyedAdder.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedAdder.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedAdderArrayCandidate (body : String) : Bool :=
+  match KeyedAdder.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedAdder.parse ts with
+    | some p => p.helpers
     | none => false
 
 private def keyedTableCandidate (body : String) : Bool :=
@@ -2639,6 +2659,20 @@ private def primary (kind header body : String) : Option String :=
     let program ← ArrayIteratorProperty.parse ts
     guard (ArrayIteratorProperty.check program)
     return kind
+  | ["regExpWordIterator"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpWordIterator.lexAll body | none
+    if let some p := RegExpWordFallback.parse ts then
+      if RegExpWordFallback.check p then return "regExpWordFallback"
+    let program ← RegExpWordIterator.parse ts
+    guard (RegExpWordIterator.check program)
+    return kind
+  | ["regExpWordFallback"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpWordFallback.lexAll body | none
+    let program ← RegExpWordFallback.parse ts
+    guard (RegExpWordFallback.check program)
+    return kind
   | ["stringIntrinsic"] => do
     guard (headerOK header)
     let .ok ts := StringIntrinsic.lexAll body | none
@@ -2650,6 +2684,9 @@ private def primary (kind header body : String) : Option String :=
     let .ok ts := TemporalLex.lexAll body | none
     let p ← TemporalBrand.parse ts
     guard (TemporalBrand.check p)
+    return kind
+  | ["keyedAdderArray"] => do
+    guard (headerOK header && keyedAdderArrayCandidate body)
     return kind
   | ["keyedCombineArray"] => do
     guard (headerOK header)
@@ -2674,6 +2711,18 @@ private def primary (kind header body : String) : Option String :=
     let .ok ts := TemporalInvalid.lexAll body | none
     let p ← TemporalInvalid.parse ts
     guard (TemporalInvalid.check p)
+    return kind
+  | ["temporalText"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalText.lexAll body | none
+    let p ← TemporalText.parse ts
+    guard (TemporalText.check false p)
+    return kind
+  | ["temporalTextHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalText.lexAll body | none
+    let p ← TemporalText.parse ts
+    guard (TemporalText.check true p)
     return kind
   | ["numberFormat"] => do
     guard (headerOK header)
@@ -3008,6 +3057,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         if keyedLikeCandidate body then return "keyedLike"
         if keyedEffectsCandidate body then return "keyedEffects"
         if keyedConstructorCandidate body then return "keyedConstructor"
+        if keyedAdderCandidate body then return "keyedAdder"
         if keyedTableCandidate body then return "keyedTable"
         guard (keyedBrandCandidate body)
         return tag

@@ -73,7 +73,7 @@ inductive ForEach (strict : Bool) (r : Realm) (p : Program) (i a : ObjectId) :
   | done {start index} : ForEach strict r p i a start index [] start
   | step {start mid out index x rest v} :
       Reads start.heap a (Assign.indexKey index) v → Unpack start x v →
-      x.description.isSome = p.pairs →
+      x.shape = some p.pairs →
       Assertions strict r p.site i x.arg start p.attempts mid →
       ForEach strict r p i a mid (index+1) rest out →
       ForEach strict r p i a start index (x::rest) out

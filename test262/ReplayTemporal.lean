@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalText
 import Test262TemporalInvalid
 import Test262TemporalBrand
 import Test262TemporalBuiltin
@@ -54,4 +55,16 @@ elab "temporalInvalidSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalInvalid.lexAll body | throwError "unsupported temporalInvalid token"
   let some p := TemporalInvalid.parse ts | throwError "unsupported temporalInvalid program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalTextSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalText.lexAll body | throwError "unsupported temporalText token"
+  let some p := TemporalText.parse ts | throwError "unsupported temporalText program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalTextHelperSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalText.lexAll body | throwError "unsupported temporalTextHelper token"
+  let some p := TemporalText.parse ts | throwError "unsupported temporalTextHelper program"
   return Lean.toExpr (ts,p)

@@ -52,7 +52,7 @@ export function environment(modules, checks) {
 function solo({ profile, row, source }) {
   // Array traces and object literals retain snapshots of the evolving heap.
   const limit = ["stringCreation", "numberFormat", "binary", "binaryEffects", "operatorSequence", "operatorTables", "binarySloppy", "searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare",
-    "objectLiteral", "objectLiteralProperties"].includes(profile) ? 1536 : 4096;
+    "objectLiteral", "objectLiteralProperties", "temporalText", "temporalTextHelper"].includes(profile) ? 1536 : 4096;
   return row.phase === "positive" && typeof source === "string" && Buffer.byteLength(source) >= limit;
 }
 
