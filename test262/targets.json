@@ -31845,5 +31845,67 @@
     "test/language/expressions/exponentiation/applying-the-exp-operator_A7.js",
     "test/language/expressions/exponentiation/applying-the-exp-operator_A8.js",
     "test/language/expressions/exponentiation/applying-the-exp-operator_A9.js"
+  ],
+  "classFieldValue": [
+    "test/language/expressions/class/elements/fields-anonymous-function-length.js",
+    "test/language/expressions/class/elements/static-field-anonymous-function-length.js",
+    "test/language/expressions/class/elements/static-field-anonymous-function-name.js",
+    "test/language/expressions/class/elements/static-field-init-this-inside-arrow-function.js",
+    "test/language/expressions/class/elements/static-field-init-with-this.js",
+    "test/language/expressions/class/elements/static-field-redeclaration.js",
+    "test/language/expressions/class/elements/super-access-from-arrow-func-on-field.js",
+    "test/language/statements/class/elements/fields-anonymous-function-length.js",
+    "test/language/statements/class/elements/static-field-anonymous-function-length.js",
+    "test/language/statements/class/elements/static-field-anonymous-function-name.js",
+    "test/language/statements/class/elements/static-field-init-this-inside-arrow-function.js",
+    "test/language/statements/class/elements/static-field-init-with-this.js",
+    "test/language/statements/class/elements/static-field-redeclaration.js",
+    "test/language/statements/class/elements/super-access-from-arrow-func-on-field.js"
+  ],
+  "asyncNamedScopeSloppy": [
+    "test/language/expressions/async-function/named-reassign-fn-name-in-body-in-arrow.js",
+    "test/language/expressions/async-function/named-reassign-fn-name-in-body-in-eval.js",
+    "test/language/expressions/async-function/named-reassign-fn-name-in-body.js",
+    "test/language/expressions/async-generator/named-no-strict-reassign-fn-name-in-body-in-arrow.js",
+    "test/language/expressions/async-generator/named-no-strict-reassign-fn-name-in-body-in-eval.js",
+    "test/language/expressions/async-generator/named-no-strict-reassign-fn-name-in-body.js"
+  ],
+  "asyncNamedScopeStrict": [
+    "test/language/expressions/async-function/named-strict-error-reassign-fn-name-in-body-in-arrow.js",
+    "test/language/expressions/async-function/named-strict-error-reassign-fn-name-in-body-in-eval.js",
+    "test/language/expressions/async-function/named-strict-error-reassign-fn-name-in-body.js",
+    "test/language/expressions/async-generator/named-strict-error-reassign-fn-name-in-body-in-arrow.js",
+    "test/language/expressions/async-generator/named-strict-error-reassign-fn-name-in-body-in-eval.js",
+    "test/language/expressions/async-generator/named-strict-error-reassign-fn-name-in-body.js"
+  ],
+  "namedScopeSloppy": [
+    "test/language/expressions/function/named-no-strict-reassign-fn-name-in-body-in-arrow.js",
+    "test/language/expressions/function/named-no-strict-reassign-fn-name-in-body-in-eval.js",
+    "test/language/expressions/function/named-no-strict-reassign-fn-name-in-body.js",
+    "test/language/expressions/generators/named-no-strict-reassign-fn-name-in-body-in-arrow.js",
+    "test/language/expressions/generators/named-no-strict-reassign-fn-name-in-body-in-eval.js",
+    "test/language/expressions/generators/named-no-strict-reassign-fn-name-in-body.js"
+  ],
+  "namedScopeStrict": [
+    "test/language/expressions/function/named-strict-error-reassign-fn-name-in-body-in-arrow.js",
+    "test/language/expressions/function/named-strict-error-reassign-fn-name-in-body-in-eval.js",
+    "test/language/expressions/function/named-strict-error-reassign-fn-name-in-body.js",
+    "test/language/expressions/generators/named-strict-error-reassign-fn-name-in-body-in-arrow.js",
+    "test/language/expressions/generators/named-strict-error-reassign-fn-name-in-body-in-eval.js",
+    "test/language/expressions/generators/named-strict-error-reassign-fn-name-in-body.js"
+  ],
+  "stringAbrupt": [
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A4_T1.js",
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A4_T2.js",
+    "test/built-ins/String/prototype/indexOf/S15.5.4.7_A4_T4.js",
+    "test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A4_T1.js",
+    "test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A4_T2.js",
+    "test/built-ins/String/prototype/lastIndexOf/S15.5.4.8_A4_T4.js",
+    "test/built-ins/String/prototype/slice/S15.5.4.13_A1_T11.js",
+    "test/built-ins/String/prototype/slice/S15.5.4.13_A1_T12.js",
+    "test/built-ins/String/prototype/slice/S15.5.4.13_A1_T13.js",
+    "test/built-ins/String/prototype/substring/S15.5.4.15_A1_T11.js",
+    "test/built-ins/String/prototype/substring/S15.5.4.15_A1_T12.js",
+    "test/built-ins/String/prototype/substring/S15.5.4.15_A1_T13.js"
   ]
 }

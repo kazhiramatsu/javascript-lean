@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringAbrupt
+import Test262AsyncNamedScope
+import Test262ClassFieldValue
 import Test262OperatorTables
 import Test262StringCaseProjection
 import Test262ClassPrivateShared
@@ -540,6 +543,14 @@ private def asyncNativeCandidate (body : String) : Bool :=
   | .ok ts =>
     match AsyncNative.parse ts with
     | some p => AsyncNative.check p
+    | none => false
+
+private def asyncNamedScopeCandidate (asyn strict : Bool) (body : String) : Bool :=
+  match AsyncNamedScope.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncNamedScope.parse ts with
+    | some p => AsyncNamedScope.check asyn strict (AsyncNamedScope.needsEval p) p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2070,6 +2081,10 @@ private def primary (kind header body : String) : Option String :=
     else if objectBoxCandidate body then some kind
     else if objectLineageCandidate body then some "objectLineage"
     else candidate "positive" header body
+  | ["namedScopeStrict"] | ["namedScopeSloppy"] | ["asyncNamedScopeStrict"] | ["asyncNamedScopeSloppy"] => do
+    guard (headerOK header)
+    guard (asyncNamedScopeCandidate (kind.startsWith "async") (kind.endsWith "Strict") body)
+    return kind
   | ["syncEvalParams"] => do
     guard (headerOK header)
     let .ok ts := SyncEvalParams.lexAll body | none
@@ -2443,6 +2458,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← ClassPrivateShared.parse ts
         guard p.both
         return "classPrivateShared"
+      let fieldValue : Option String := do
+        let .ok ts := ClassFieldValue.lexAll body | none
+        let p ← ClassFieldValue.parse ts
+        guard p.both
+        return "classFieldValue"
       let privateFields : Option String := do
         let .ok ts := ClassPrivateFields.lexAll body | none
         let p ← ClassPrivateFields.parse ts
@@ -2459,7 +2479,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard p.both
         return "classAsi"
       if tag == "classSchedule" then
-        if let some profile := (asi <|> privateMembers <|> privateFields <|> privateShared) then return profile
+        if let some profile := (asi <|> privateMembers <|> privateFields <|> fieldValue <|> privateShared) then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
         let .ok ts := ClassSchedule.lexAll body | none
         let p ← ClassSchedule.parse ts
@@ -2511,7 +2531,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> privateShared <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> fieldValue <|> privateShared <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -2808,6 +2828,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCaseProjection.parse ts
           guard (StringCaseProjection.check p)
           return "stringCaseProjection"
+        let abortedCall : Option String := do
+          let .ok ts := StringAbrupt.lexAll body | none
+          let p ← StringAbrupt.parse ts
+          guard (StringAbrupt.check p)
+          return "stringAbrupt"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -2823,7 +2848,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
