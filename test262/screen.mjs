@@ -1,0 +1,98 @@
+// A manual discovery job. Its JSON is deliberately not a worker receipt.
+// Only the pinned inventory and source files in the checkout are inputs.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { checkScheduled } from "../tests/lean.mjs";
+import { importNames, slots } from "../tests/lean-schedule.mjs";
+import { inventory, pin, project, sha256 } from "./inventory.mjs";
+
+const read = name => readFileSync(join(project, name), "utf8");
+const json = name => JSON.parse(read("test262/" + name + ".json"));
+const allowed = new Set(["prefix", "lex", "syntax", "execution", "selected"]);
+const equal = (a, b) => a.length === b.length && a.every((x,i) => x === b[i]);
+
+export function screenName(input) {
+  const match = /^screen\/([A-Za-z][A-Za-z0-9]{0,63})$/.exec(input);
+  assert.ok(match && match[0] === input, "expected screen/Name");
+  return match[1];
+}
+
+export function screenRows(files, config, skip) {
+  assert.ok(config.prefixes.length && config.prefixes.every(p => p.startsWith("test/") && p.endsWith("/")));
+  return Array.from(files.values()).filter(row => !skip.has(row.path) && row.phase === "positive" &&
+    config.prefixes.some(p => row.path.startsWith(p)) && equal(row.flags, config.flags) &&
+    equal(row.includes, config.includes) && !row.features.includes("cross-realm"));
+}
+
+// Only follow local model modules. Let Lean resolve its library imports.
+export function screenImports(text, source) {
+  const ordered = [], active = new Set(), seen = new Set();
+  function visit(name) {
+    if (seen.has(name)) return;
+    const file = source(name);
+    if (file === undefined) return;
+    assert.ok(!active.has(name), "cyclic import " + name);
+    active.add(name);
+    for (const other of importNames(file)) visit(other);
+    active.delete(name);
+    seen.add(name);
+    ordered.push(name);
+  }
+  for (const name of importNames(text)) visit(name);
+  return ordered;
+}
+
+export function screenOutput(rows, output) {
+  const statuses = output.split("\n");
+  assert.equal(statuses.pop(), "");
+  assert.equal(statuses.length, rows.length, "incomplete screen");
+  return rows.map(({ path, sha256, modes }, i) => {
+    const status = statuses[i];
+    assert.ok(allowed.has(status), path);
+    return { path, sha256, modes, status };
+  });
+}
+
+async function screen(input, path, jobs) {
+  const name = screenName(input);
+  const config = json("screen/" + name);
+  const selector = read("test262/screen/" + name + ".lean");
+  const source = selector + "\n" + read("test262/screen/Driver.lean");
+  const modules = screenImports(source, name => {
+    const file = "lean/" + name + ".lean";
+    return existsSync(join(project, file)) ? read(file) : undefined;
+  });
+  assert.ok(modules.length);
+  const corpus = inventory();
+  const divergences = json("divergences");
+  const excluded = new Set([
+    ...Object.values(json("targets")).flat(), ...json("diagnostics").map(r => r.path),
+    ...divergences.groups.flatMap(g => g.files), ...divergences.noDiagnostic,
+  ]);
+  const rows = screenRows(corpus.files, config, excluded);
+  console.error("Screen", name, "on", rows.length, "unregistered sources using", modules.length, "modules.");
+  const result = await checkScheduled({ modules }, jobs, ({ lean, dir }) => {
+    const script = join(dir, "Screen.lean");
+    writeFileSync(script, source);
+    const findings = [];
+    for (let i = 0; i < rows.length; i += 256) {
+      const group = rows.slice(i, i + 256);
+      const input = group.map(row => JSON.stringify(corpus.read(row))).join("\n") + "\n";
+      findings.push(...screenOutput(group, lean("screen-" + i, ["--run", script], input)));
+    }
+    return { findings };
+  });
+  const counts = Object.fromEntries(Array.from(allowed, tag =>
+    [tag, result.findings.filter(r => r.status === tag).length]));
+  console.log(JSON.stringify(counts));
+  writeFileSync(path, JSON.stringify({
+    schema: "js-lean.candidates/1", revision: pin.revision, name, node: result.node, lean: result.lean,
+    jobs, threads: result.threads, selectorSha256: sha256(source), counts, candidates: result.findings,
+  }, null, 2) + "\n");
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await screen(process.argv[2], process.argv[3], slots(process.env.TEST262_JOBS));
+}

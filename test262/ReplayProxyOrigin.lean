@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262EnumerateTraps
+import Test262EnumerateProxy
 import Test262Enumerate
 import Test262IntrinsicVerify
 import Test262IntrinsicType
@@ -103,4 +105,16 @@ elab "enumerateSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Enumerate.lexAll body | throwError "unsupported enumerate token"
   let some p := Enumerate.parse ts | throwError "unsupported enumerate script"
+  return Lean.toExpr (ts,p)
+
+elab "enumerateProxySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EnumerateProxy.lexAll body | throwError "unsupported enumerate token"
+  let some p := EnumerateProxy.parse ts | throwError "unsupported enumerate script"
+  return Lean.toExpr (ts,p)
+
+elab "enumerateTrapsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EnumerateTraps.lexAll body | throwError "unsupported enumerateTraps token"
+  let some p := EnumerateTraps.parse ts | throwError "unsupported enumerateTraps script"
   return Lean.toExpr (ts,p)

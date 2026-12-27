@@ -1,4 +1,10 @@
 import ReplayBasis
+import Test262CompoundPrivate
+import Test262CompoundWrite
+import Test262CompoundMissing
+import Test262CompoundEnv
+import Test262CompoundAccess
+import Test262Compound
 import Test262Assign
 import Test262AssignProxy
 import Test262AssignArray
@@ -29,3 +35,39 @@ elab "assignProxySnapshot%" filename:str : term => do
   let .ok ts := ProxyAssignments.lexAll body | throwError "unsupported token"
   let some ss := ProxyAssignments.parse ts | throwError "unsupported assignment program"
   return Lean.toExpr (ts, ss)
+
+elab "compoundSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Compound.lexAll body | throwError "unsupported compound token"
+  let some p := Compound.parse ts | throwError "unsupported compound script"
+  return Lean.toExpr (ts,p)
+
+elab "compoundAccessSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CompoundAccess.lexAll body | throwError "unsupported compoundAccess token"
+  let some p := CompoundAccess.parse ts | throwError "unsupported compoundAccess script"
+  return Lean.toExpr (ts,p)
+
+elab "compoundEnvSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CompoundEnv.lexAll body | throwError "unsupported compoundEnv token"
+  let some p := CompoundEnv.parse ts | throwError "unsupported compoundEnv script"
+  return Lean.toExpr (ts,p)
+
+elab "compoundMissingSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CompoundMissing.lexAll body | throwError "unsupported compoundMissing token"
+  let some p := CompoundMissing.parse ts | throwError "unsupported compoundMissing script"
+  return Lean.toExpr (ts,p)
+
+elab "compoundWriteSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CompoundWrite.lexAll body | throwError "unsupported compoundWrite token"
+  let some p := CompoundWrite.parse ts | throwError "unsupported compoundWrite script"
+  return Lean.toExpr (ts,p)
+
+elab "compoundPrivateSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CompoundPrivate.lexAll body | throwError "unsupported compoundPrivate token"
+  let some p := CompoundPrivate.parse ts | throwError "unsupported compoundPrivate script"
+  return Lean.toExpr (ts,p)

@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262AsyncYieldStar
+import Test262AsyncSpread
 import Test262Async
 import Test262AsyncGen
 import Test262AsyncClose
@@ -69,3 +71,47 @@ elab "promiseMethodSnapshot%" filename:str : term => do
   let .ok ts := PromiseMethod.lexAll body | throwError "unsupported Promise method token"
   let some p := PromiseMethod.parse ts | throwError "unsupported Promise method script"
   return Lean.toExpr (ts, p)
+
+elab "asyncSpreadSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncSpread.lexAll body | throwError "unsupported token"
+  let some p := AsyncSpread.parse ts | throwError "unsupported async spread script"
+  return Lean.toExpr (ts, p)
+
+-- The proposal includes lexer checkpoints. Each is independently verified
+-- for every possible trailing byte list, then joined by a generic theorem.
+structure YieldStarChunks where
+  c0 : AsyncYieldStar.Piece
+  c1 : AsyncYieldStar.Piece
+  c2 : AsyncYieldStar.Piece
+  c3 : AsyncYieldStar.Piece
+  program : AsyncYieldStar.Program
+  deriving Lean.ToExpr
+
+elab "asyncYieldStarSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncYieldStar.lexAll body | throwError "unsupported token"
+  let some p := AsyncYieldStar.parse ts | throwError "unsupported async yield-star script"
+  let mut chars := JsProof.bytes body
+  let mut atLine := false
+  let mut pieces : Array AsyncYieldStar.Piece := #[]
+  for i in [:4] do
+    let start := chars
+    let len := start.length
+    let target := len - len / (4-i)
+    let flag := atLine
+    let mut ticks := 0
+    let mut safe := true
+    while chars.length > target || (!chars.isEmpty && !safe) do
+      let c :: cs := chars | throwError "unexpected lexer boundary"
+      let some (q,tail) := AsyncYieldStar.extra atLine c cs | throwError "unsupported lexeme"
+      safe := JsProof.whitespace c || c == ';'
+      chars := tail
+      atLine := q.after
+      ticks := ticks + 1
+    let some (tokens,_,_) := AsyncYieldStar.block ticks flag start | throwError "bad checkpoint"
+    let raw := (start.take (len - chars.length)).map (fun c => c.toNat.toUInt8)
+    let some text := String.fromUTF8? raw.toByteArray | throwError "bad UTF-8 boundary"
+    pieces := pieces.push ⟨text,ticks,atLine,tokens⟩
+  let [c0,c1,c2,c3] := pieces.toList | throwError "missing checkpoint"
+  return Lean.toExpr (YieldStarChunks.mk c0 c1 c2 c3 p)

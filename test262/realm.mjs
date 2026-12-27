@@ -56,13 +56,17 @@ export function detachHost(ctx) {
     : assert.equal(count(), expected, "unexpected detachment count");
 }
 
-// A single $262 object supplies a fresh realm and a caller-realm
-// transfer. The selected helper, including its constructor list and
+// Each callback must detach one fresh buffer owned by the selected
+// realm. Only the cross-realm profile exposes createRealm. The selected helper, including its constructor list and
 // order, is observed at run time. The path does not select the family.
-export function foreignArrayHost(ctx) {
-  let foreign, prototype, active, expected;
+export function foreignArrayHost(ctx) { return arrayVisitHost(ctx, true); }
+export function localArrayHost(ctx) { return arrayVisitHost(ctx, false); }
+
+function arrayVisitHost(ctx, crossRealm) {
+  let foreign, active, expected;
+  let prototype = ctx.ArrayBuffer.prototype;
   const calls = [], buffers = new Set();
-  const { host, check } = factory(ctx, 1, global => {
+  const other = crossRealm && factory(ctx, 1, global => {
     foreign = global;
     prototype = global.ArrayBuffer.prototype;
     assert.notEqual(prototype, ctx.ArrayBuffer.prototype);
@@ -78,13 +82,14 @@ export function foreignArrayHost(ctx) {
     .runInContext(ctx, { timeout: 1000 });
   const install = new Script(`(create, detach) => Object.defineProperty(globalThis, "$262", {
     value: Object.freeze({
-      createRealm() { return create(); },
+      ...(create ? { createRealm() { return create(); } } : {}),
       detachArrayBuffer(buffer) { detach(buffer); }
     })
   })`).runInContext(ctx, { timeout: 1000 });
-  install(host.createRealm, buffer => {
+  install(crossRealm && other.host.createRealm, buffer => {
     assert.ok(active, "detachment outside constructor visit");
-    assert.equal(Object.getPrototypeOf(buffer), prototype, "expected foreign ArrayBuffer");
+    assert.equal(Object.getPrototypeOf(buffer), prototype,
+      crossRealm ? "expected foreign ArrayBuffer" : "expected local ArrayBuffer");
     assert.ok(!buffers.has(buffer), "repeated ArrayBuffer");
     assert.equal(transfer(buffer), true, "transfer must detach");
     buffers.add(buffer);
@@ -105,10 +110,12 @@ export function foreignArrayHost(ctx) {
             apply(body, self, values) {
               const [ctor] = values;
               assert.equal(ctor, expected[calls.length], "unexpected constructor");
-              assert.ok(foreign, "create the foreign realm before traversal");
-              assert.equal(typeof foreign[ctor.name], "function");
-              assert.notEqual(foreign[ctor.name], ctor);
-              assert.notEqual(foreign[ctor.name].prototype, ctor.prototype);
+              if (crossRealm) {
+                assert.ok(foreign, "create the foreign realm before traversal");
+                assert.equal(typeof foreign[ctor.name], "function");
+                assert.notEqual(foreign[ctor.name], ctor);
+                assert.notEqual(foreign[ctor.name].prototype, ctor.prototype);
+              }
               active = { count: 0 };
               try {
                 const result = Reflect.apply(body, self, values);
@@ -124,7 +131,7 @@ export function foreignArrayHost(ctx) {
     }
   }
   return { observe, check() {
-    check();
+    if (crossRealm) other.check();
     assert.ok(expected, "missing constructor traversal");
     assert.deepEqual(calls, expected, "incomplete constructor traversal");
     assert.equal(buffers.size, expected.length);

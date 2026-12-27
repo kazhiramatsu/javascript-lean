@@ -1,0 +1,69 @@
+import ReplayBasis
+import Test262AsyncGeneratorBrand
+import Test262AsyncGeneratorGetter
+import Test262AsyncGeneratorRequests
+import Test262AsyncGeneratorQueue
+import Test262SyncEvalParams
+import Test262AsyncEvalParams
+import Test262AsyncReturned
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 32000
+set_option exponentiation.threshold 4096
+open JsProof.Test262 JsProof.Values
+
+elab "syncEvalParamsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SyncEvalParams.lexAll body | throwError "unsupported token"
+  let some p := SyncEvalParams.parse ts | throwError "unsupported argument declaration"
+  return Lean.toExpr (ts, p)
+
+elab "asyncEvalParamsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncEvalParams.lexAll body | throwError "unsupported token"
+  let some p := AsyncEvalParams.parse true ts | throwError "unsupported argument declaration"
+  return Lean.toExpr (ts, p)
+
+elab "generatorEvalParamsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncEvalParams.lexAll body | throwError "unsupported token"
+  let some p := AsyncEvalParams.parse false ts | throwError "unsupported argument declaration"
+  return Lean.toExpr (ts, p)
+
+elab "asyncReturnedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncReturned.lexAll body | throwError "unsupported token"
+  let some p := AsyncReturned.parse ts | throwError "unsupported returned function"
+  return Lean.toExpr (ts, p)
+
+elab "asyncGeneratorQueueSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncGeneratorQueue.lexAll body | throwError "unsupported token"
+  let some p := AsyncGeneratorQueue.parse ts | throwError "unsupported async generator client"
+  return Lean.toExpr (ts, p)
+
+elab "asyncGeneratorRequestsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncGeneratorRequests.lexAll body | throwError "unsupported token"
+  let some p := AsyncGeneratorRequests.parse false ts | throwError "unsupported async generator client"
+  return Lean.toExpr (ts, p)
+
+elab "asyncGeneratorAwaitRequestsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncGeneratorRequests.lexAll body | throwError "unsupported token"
+  let some p := AsyncGeneratorRequests.parse true ts | throwError "unsupported async generator client"
+  return Lean.toExpr (ts, p)
+
+elab "asyncGeneratorGetterSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncGeneratorGetter.lexAll body | throwError "unsupported token"
+  let some p := AsyncGeneratorGetter.parse ts | throwError "unsupported async generator client"
+  return Lean.toExpr (ts, p)
+
+elab "asyncGeneratorBrandSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncGeneratorBrand.lexAll body | throwError "unsupported token"
+  let some p := AsyncGeneratorBrand.parse ts | throwError "unsupported async generator client"
+  return Lean.toExpr (ts, p)

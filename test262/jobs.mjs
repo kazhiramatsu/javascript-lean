@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createContext, Script } from "node:vm";
 import { setImmediate } from "node:timers/promises";
+import { evalMetadata } from "./eval-arguments.mjs";
 
 const entry = fileURLToPath(import.meta.url);
 const helpers = ["assert.js", "sta.js", "doneprintHandle.js"];
@@ -47,7 +48,9 @@ export function observeAsync(cases, harness) {
     assert.ok(row.flags.includes("async"));
     assert.ok(row.modes.every(m => m === "sloppy" || m === "strict"));
     expected += row.modes.length;
-    return { path: row.path, modes: row.modes, extras: row.includes, source };
+    const directEval = profile === "asyncEvalParams";
+    if (directEval) evalMetadata(row, profile);
+    return { path: row.path, modes: row.modes, extras: row.includes, source, directEval };
   });
   // Let late unhandled rejections fail this child before reading the
   // count. No process-wide exception handler is added to the driver.
@@ -78,7 +81,7 @@ const monitor = new Script(`
       if (typeof check !== "function") return;
       obj[key] = new Proxy(check, {
         apply(fn, receiver, args) {
-          if (compared && (key === "sameValue" || key === "notSameValue")) compared();
+          if (compared) compared(key);
           try { return Reflect.apply(fn, receiver, args); }
           catch (error) { fail(error); throw error; }
         },
@@ -92,7 +95,7 @@ const monitor = new Script(`
 // Modules use the host microtask queue so that evaluation can resume.
 // Scripts keep their per-context checkpoint. Both require the harness
 // report and the actual callback, once, after the final microtask.
-export function completionMonitor(ctx, label, expectedFailure = false, expectedComparisons) {
+export function completionMonitor(ctx, label, expectedFailure = false, expectedComparisons, allAssertions = false) {
   let comparisons = 0;
   const events = [], printed = [], errors = [];
   const ErrorClass = expectedFailure ? ctx.Test262Error : null;
@@ -100,18 +103,29 @@ export function completionMonitor(ctx, label, expectedFailure = false, expectedC
     configurable: true, writable: true, value(value) { printed.push(value); },
   });
   monitor.runInContext(ctx, { timeout: 1000 })(value => events.push(value), error => errors.push(error),
-    expectedComparisons === undefined ? null : () => { comparisons++; });
+    expectedComparisons === undefined ? null : key => {
+      if (key === "sameValue" || key === "notSameValue" ||
+          (allAssertions && (key === "assert" || key === "throws"))) comparisons++;
+    });
   return async () => {
     await setImmediate();
     if (expectedComparisons !== undefined) assert.equal(comparisons, expectedComparisons, label);
     if (expectedFailure) {
-      // A failed assertion inside a reaction is a rejected child promise.
-      // The negative control must deliver that very exception to $DONE.
-      assert.equal(events.length, 1, label);
+      // Only paired controls can ask for an assertion error. A generated
+      // try/catch around a computed key then makes one unconditional call.
+      const caught = expectedFailure === "catch-then-done";
+      assert.ok(caught || expectedFailure === true, label);
+      assert.equal(events.length, caught ? 2 : 1, label);
+      if (caught) {
+        assert.equal(events[1], undefined, label);
+        assert.equal(errors.length, 1, label);
+      }
       const [error] = events;
       assert.ok(error instanceof ErrorClass && error.constructor === ErrorClass, label);
       assert.ok(errors.length > 0 && errors.every(e => e === error), label);
-      assert.deepEqual(printed, ["Test262:AsyncTestFailure:Test262Error: " + String(error)], label);
+      const expected = ["Test262:AsyncTestFailure:Test262Error: " + String(error)];
+      if (caught) expected.push("Test262:AsyncTestComplete");
+      assert.deepEqual(printed, expected, label);
       return;
     }
     assert.equal(errors.length, 0, "suppressed assertion in " + label);
@@ -124,7 +138,12 @@ async function drain(test, mode, init) {
   // Keep the two reserved Script globals in sync with Realm.scriptNames.
   // Only the private closure can report a successful call.
   const unexpected = () => { throw new Error("unexpected host call in " + test.path); };
-  const ctx = createContext({ report: unexpected, assertionFailure: unexpected }, { microtaskMode: "afterEvaluate", codeGeneration: { strings: false, wasm: false } });
+  // A blanket ban would replace a parameter-scope SyntaxError with a
+  // host EvalError. Only the reviewed direct-eval client uses strings.
+  const ctx = createContext({ report: unexpected, assertionFailure: unexpected }, {
+    microtaskMode: "afterEvaluate", codeGeneration: { strings: test.directEval === true, wasm: false },
+  });
+  if (test.directEval) assert.equal("arguments" in ctx, false, test.path);
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
   const check = completionMonitor(ctx, test.path + " (" + mode + ")");
   const text = (mode === "strict" ? '"use strict";\n' : "") + test.source;

@@ -1,5 +1,10 @@
 [
   {
+    "path": "test/built-ins/DataView/prototype/byteLength/detached-buffer.js",
+    "profile": "dataViewDetachEdition",
+    "sha256": "2dd85bd2c2552ef61db4ac7bfc1034364889a691d9c47cc794a0b2592c8f19df"
+  },
+  {
     "path": "test/built-ins/DataView/prototype/byteLength/resizable-array-buffer-auto.js",
     "profile": "dataViewEdition",
     "sha256": "be469d6b6eac8ff0daaa90ac46f4d1dacab3754e681f04fb2efc5f5ea2556d5e"
@@ -10,6 +15,11 @@
     "sha256": "bb7ead0be6c3383adff3185977a396d6698284c06964337d06a7310165ed729f"
   },
   {
+    "path": "test/built-ins/DataView/prototype/byteOffset/detached-buffer.js",
+    "profile": "dataViewDetachEdition",
+    "sha256": "5afa97beec8ae3f1a6e2f77baa0ec519e608f49060d8c23895f364ca5ef43cab"
+  },
+  {
     "path": "test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-auto.js",
     "profile": "dataViewEdition",
     "sha256": "d4f44ae5e63e0ec45aa6f1249e11b5f5aafc08254e00482a8e5c558c1a16a70d"
@@ -18,41 +28,6 @@
     "path": "test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-fixed.js",
     "profile": "dataViewEdition",
     "sha256": "551d072893e24fb1f02b47e8d7bbdae384a23eda7e04898cd67e1bce0f0ad7d4"
-  },
-  {
-    "path": "test/built-ins/DataView/prototype/byteLength/detached-buffer.js",
-    "profile": "dataViewDetachEdition",
-    "sha256": "2dd85bd2c2552ef61db4ac7bfc1034364889a691d9c47cc794a0b2592c8f19df"
-  },
-  {
-    "path": "test/built-ins/DataView/prototype/byteOffset/detached-buffer.js",
-    "profile": "dataViewDetachEdition",
-    "sha256": "5afa97beec8ae3f1a6e2f77baa0ec519e608f49060d8c23895f364ca5ef43cab"
-  },
-  {
-    "path": "test/built-ins/Promise/try/avoids-wrap.js",
-    "profile": "promiseTryEdition",
-    "sha256": "bbcb3cb7f9c20c7042e85b28a5c12d02f16d61e17d47cddbb401e12c31f37342"
-  },
-  {
-    "path": "test/built-ins/Promise/try/avoids-wrap-for-subclass.js",
-    "profile": "promiseTryEdition",
-    "sha256": "96c263037c9be38105ab34d20bef4a5cbf17c437d6258828483e3201cffa854c"
-  },
-  {
-    "path": "test/built-ins/Promise/any/ctx-ctor.js",
-    "profile": "promiseStaticRejected",
-    "sha256": "1b0987dbf342b0f4c2facb407ab7e288ff4ce47c14a4d588953d3d3e45509c9b"
-  },
-  {
-    "path": "test/built-ins/Promise/any/returns-promise.js",
-    "profile": "promiseStaticRejected",
-    "sha256": "76581cc1f5680cc1acd05abc96784df1efe8a8f61c58d9e5b8351f7e02589803"
-  },
-  {
-    "path": "test/built-ins/Promise/reject/ctx-ctor.js",
-    "profile": "promiseStaticRejected",
-    "sha256": "c3169b9dcac5a916e38806933b9c66e080636c67e01a38a005bd39d87220f3be"
   },
   {
     "path": "test/built-ins/Promise/all/capability-resolve-throws-no-close.js",
@@ -120,6 +95,31 @@
     "sha256": "bb4510ef15bd1113320d136604c277d94d60a4514a4faea0e879efaac0a46df4"
   },
   {
+    "path": "test/built-ins/Promise/any/ctx-ctor.js",
+    "profile": "promiseStaticRejected",
+    "sha256": "1b0987dbf342b0f4c2facb407ab7e288ff4ce47c14a4d588953d3d3e45509c9b"
+  },
+  {
+    "path": "test/built-ins/Promise/any/returns-promise.js",
+    "profile": "promiseStaticRejected",
+    "sha256": "76581cc1f5680cc1acd05abc96784df1efe8a8f61c58d9e5b8351f7e02589803"
+  },
+  {
+    "path": "test/built-ins/Promise/prototype/finally/subclass-species-constructor-reject-count.js",
+    "profile": "promiseTailRejected",
+    "sha256": "40238310d279c4f159df9529654126b65df3b31570ce7649825846d67fed57a3"
+  },
+  {
+    "path": "test/built-ins/Promise/prototype/then/rxn-handler-fulfilled-next-abrupt.js",
+    "profile": "promiseTailAsyncRejected",
+    "sha256": "426d830b95a89990bf671c26d5826cbabfa44022a453d7b322c3bc4ec4b17a53"
+  },
+  {
+    "path": "test/built-ins/Promise/prototype/then/rxn-handler-rejected-next-abrupt.js",
+    "profile": "promiseTailAsyncRejected",
+    "sha256": "238fda1cf4ef4f51f582c25afbd4fdf70fa8d92577fd7c10239e69c4ce2f8542"
+  },
+  {
     "path": "test/built-ins/Promise/race/invoke-resolve-error-close.js",
     "profile": "promiseFlowRejected",
     "sha256": "57a6371e9dfda066b899bc4ffcd93f139b5de1559128bb9f89827aac5557693e"
@@ -145,23 +145,138 @@
     "sha256": "5299a0915eb9aafc6fab8591acb83a1e5f9d794f84eae1844dcff6f11e0adacf"
   },
   {
+    "path": "test/built-ins/Promise/reject/ctx-ctor.js",
+    "profile": "promiseStaticRejected",
+    "sha256": "c3169b9dcac5a916e38806933b9c66e080636c67e01a38a005bd39d87220f3be"
+  },
+  {
     "path": "test/built-ins/Promise/resolve/arg-uniq-ctor.js",
     "profile": "promiseIdentityRejected",
     "sha256": "cce1df8dbd40c56e981a1e91990f337f0705f1c9d5cea7f889526363c125159d"
   },
   {
-    "path": "test/built-ins/Promise/prototype/finally/subclass-species-constructor-reject-count.js",
-    "profile": "promiseTailRejected",
-    "sha256": "40238310d279c4f159df9529654126b65df3b31570ce7649825846d67fed57a3"
+    "path": "test/built-ins/Promise/try/avoids-wrap-for-subclass.js",
+    "profile": "promiseTryEdition",
+    "sha256": "96c263037c9be38105ab34d20bef4a5cbf17c437d6258828483e3201cffa854c"
   },
   {
-    "path": "test/built-ins/Promise/prototype/then/rxn-handler-fulfilled-next-abrupt.js",
-    "profile": "promiseTailAsyncRejected",
-    "sha256": "426d830b95a89990bf671c26d5826cbabfa44022a453d7b322c3bc4ec4b17a53"
+    "path": "test/built-ins/Promise/try/avoids-wrap.js",
+    "profile": "promiseTryEdition",
+    "sha256": "bbcb3cb7f9c20c7042e85b28a5c12d02f16d61e17d47cddbb401e12c31f37342"
   },
   {
-    "path": "test/built-ins/Promise/prototype/then/rxn-handler-rejected-next-abrupt.js",
-    "profile": "promiseTailAsyncRejected",
-    "sha256": "238fda1cf4ef4f51f582c25afbd4fdf70fa8d92577fd7c10239e69c4ce2f8542"
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-block-empty-str-is-valid-assign-expr.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "f0761897cf2cefbec2d772b112efa71ec94858b7f442ddb3f0b74a37b5ae0f44"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-empty-str-is-valid-assign-expr.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "cfc7e838db3c5fd50583167c3f4ecd819dbbe0343c8a9ccd64307dd57e70b0a6"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-nested-imports.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "e0a251211dd139fb7e686f3c2adfe69fae96bd770b3c61f3e146d785a409dce7"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-block-nested-imports.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "7bc13c8b31759f5f64e13f159c2797154de73df50241eb0f829a5c8b4295ccaa"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-empty-str-is-valid-assign-expr.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "8952e1ad828c5531b5b127231c0287dae5c693d0cd80bcf9ebf7514e5d406d2d"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-nested-imports.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "c79d49ac200ee6125d84b1e697650cbe0cffa14615e3db71a2ce981db1ed7243"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-empty-str-is-valid-assign-expr.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "35a91ebae832a48466b06c65a6ce6fe87a7f444da1bbddf070b4df9bc82d3c4d"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-nested-imports.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "a29d788faaf6259d7a0de2d6fec22ca7821f1149858a06f4a6fad085fd5bc6a5"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-else-empty-str-is-valid-assign-expr.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "21c1c182fac7e557cbc46c6cd1e0e4c1caba03250a9a32644d4875bbc50a46b7"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-else-nested-imports.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "81f16f7da242462c089eee6b65e1530b4e753d234e1c0727a9e961e1860feb97"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-empty-str-is-valid-assign-expr.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "581c2f0a96c66067032d19e82acace11082e11f5bcd64412c7773d0042c3be04"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-nested-imports.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "72919a40705c807da9dd2181db54e9d83439c12b1457b769384d45edc04e85b1"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-if-empty-str-is-valid-assign-expr.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "163495e1de2382312bbbff62dada2c16cc820b786a3b0fc8aebc71de5c79efd5"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-if-nested-imports.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "f7dedf787bfca6dc376ff95bd8be1d04289a613b3389054d66e2d228d52e8f38"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-while-empty-str-is-valid-assign-expr.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "d58fc23c3f0fd5f94c2dc0b0342a4298394d4b21092467912f0c011f7292735f"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-while-nested-imports.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "edd8d1858e05c2f6564178483371efb550bd5fff42945e802e574109d7192987"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-with-empty-str-is-valid-assign-expr.js",
+    "profile": "dynamicDiagnosticSloppy",
+    "sha256": "b48dc0f25b2f8949d1455a06b7d3fa03586f95749116d4f39fbdb312ca8fd01b"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-empty-str-is-valid-assign-expr.js",
+    "profile": "dynamicDiagnosticSloppy",
+    "sha256": "b7c95bc1d7e084f6ccfad96d963bc6c9b3abc2f3920f55dbab362f5340f5b8c5"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-nested-imports.js",
+    "profile": "dynamicDiagnosticSloppy",
+    "sha256": "3833d8ed41a07cbc859bed53f74371fcad835d2d46e77aad8b3696383284011d"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/nested-with-nested-imports.js",
+    "profile": "dynamicDiagnosticSloppy",
+    "sha256": "de3a43bb515481c7aecae5e24f64482a6f4358637d8d8068e52d0d3ffd9bea80"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/top-level-empty-str-is-valid-assign-expr.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "fa2edf62bc74e3bb8f25236b685c70e180a1c7a469bb56d7f5a03bda922650b3"
+  },
+  {
+    "path": "test/language/expressions/dynamic-import/syntax/valid/top-level-nested-imports.js",
+    "profile": "dynamicDiagnostic",
+    "sha256": "2c198029191438dd611a86b7b4c32f90e43415507a7aad018194bc4478e8f158"
+  },
+  {
+    "path": "test/language/module-code/top-level-await/rejection-order.js",
+    "profile": "moduleOrderEdition",
+    "sha256": "a9d6eec9f4cae9d833c95f230c86a89ae1c3d2393b190d40e14909ad2d91b5a3"
   }
 ]

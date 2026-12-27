@@ -28,8 +28,15 @@ import Test262TlaPass
 import Test262ModuleAsync
 import Test262ModuleJobs
 import Test262ModuleTree
+import Test262ModuleOrder
+import Test262DynamicDormant
+import Test262DynamicLeaf
 import Test262ModuleDynamic
 import Test262ModuleThen
+import Test262ModuleImportSpace
+import Test262ModuleBindings
+import Test262ModuleJSON
+import Test262ModuleAwaitKeys
 import Test262LiveRun
 import Test262ModuleGlobalPass
 import Test262ModuleNamespacePass
@@ -44,6 +51,61 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262MethodReadonly
+import Test262MethodTraits
+import Test262CompoundPrivate
+import Test262StringCalls
+import Test262CompoundWrite
+import Test262CompoundMissing
+import Test262StringRegExp
+import Test262CompoundEnv
+import Test262StringSearch
+import Test262CompoundAccess
+import Test262StringPosition
+import Test262UnicodeScript
+import Test262UnicodeProposal
+import Test262Compound
+import Test262ObjectLocale
+import Test262AsyncGeneratorBrand
+import Test262StringMethodRealm
+import Test262StringMethod
+import Test262AsyncGeneratorGetter
+import Test262ObjectTag
+import Test262BoxedMethod
+import Test262SymbolConversion
+import Test262SymbolInstance
+import Test262LegacyAccessors
+import Test262AsyncGeneratorRequests
+import Test262WrapperConversion
+import Test262AsyncGeneratorQueue
+import Test262ObjectCreateTail
+import Test262SymbolDescriptor
+import Test262SymbolMethod
+import Test262SymbolWrite
+import Test262SymbolAutoBox
+import Test262ObjectCreate
+import Test262AsyncReturned
+import Test262SymbolRegistryRealm
+import Test262SymbolRegistry
+import Test262SymbolRealm
+import Test262SyncEvalParams
+import Test262PrimitiveDescriptor
+import Test262PrimitiveProto
+import Test262ObjectLineage
+import Test262AsyncEvalParams
+import Test262PrimitiveNew
+import Test262PrimitiveConstructor
+import Test262BigIntMethodRealm
+import Test262BigIntMethod
+import Test262ObjectBox
+import Test262AsyncYieldStar
+import Test262BigIntWidth
+import Test262EnumerateTraps
+import Test262TypedArrayBigConversion
+import Test262BigIntConversion
+import Test262AsyncSpread
+import Test262EnumerateProxy
+import Test262TypedArrayUpdateDetach
 import Test262PromiseTail
 import Test262Enumerate
 import Test262TypedArrayUpdate
@@ -409,6 +471,11 @@ private def asyncGen (body : String) : Bool := Id.run do
   let some p := AsyncGen.parse ts | return false
   return p.check
 
+private def evalParams (promise : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := AsyncEvalParams.lexAll body | return false
+  let some p := AsyncEvalParams.parse promise ts | return false
+  return AsyncEvalParams.check .sloppy p
+
 private def asyncParams (body : String) : Bool := Id.run do
   let .ok ts := AsyncParams.lexAll body | return false
   let some p := AsyncParams.parse ts | return false
@@ -458,6 +525,14 @@ private def arraySpeciesCapture (body : String) : Bool := Id.run do
   let .ok ts := SpeciesCaptures.lexAll body | return false
   let some p := SpeciesCaptures.parse ts | return false
   return SpeciesCaptures.check p
+
+private def legacyAccessorsCandidate (helper : Bool) (body : String) : Bool :=
+  match LegacyAccessors.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match LegacyAccessors.parse ts with
+    | some p => p.check helper
+    | none => false
 
 private def objectLiteralCandidate (helper : Bool) (body : String) : Bool :=
   match ObjectLiteral.lexAll body with
@@ -668,6 +743,10 @@ private def graph (kind name body : String) : Bool := Id.run do
   for pair in entries do
     let .arr #[.str path, .str source] := pair | return false
     files := files.push ⟨path, source⟩
+  if kind = "moduleAsyncSpace" then return name.isEmpty && ModuleImportSpace.check .module files.toList
+  if kind = "asyncSpace" then return name.isEmpty && ModuleImportSpace.bothModes files.toList
+  if kind = "asyncSpaceStrict" || kind = "asyncSpaceSloppy" then
+    return name.isEmpty && ModuleImportSpace.check (.script (kind == "asyncSpaceStrict")) files.toList
   if kind = "moduleAsyncThen" then return name.isEmpty && ModuleThen.check ⟨.module,false⟩ files.toList
   if kind = "asyncThen" || kind = "asyncThenGlobal" then
     return name.isEmpty && ModuleThen.check ⟨.script false,kind == "asyncThenGlobal"⟩ files.toList
@@ -675,11 +754,23 @@ private def graph (kind name body : String) : Bool := Id.run do
   if kind = "asyncDynamic" then return name.isEmpty && ModuleDynamic.check (.script false) none files.toList
   if kind = "asyncMissing" then
     return name.isEmpty && ModuleDynamic.check (.script false) (some "./THIS_FILE_DOES_NOT_EXIST.js") files.toList
+  if kind == "dynamicLeaf" || kind == "dynamicLeafSloppy" then
+    return name.isEmpty && DynamicLeaf.check (kind == "dynamicLeaf") files.toList
+  if kind = "moduleAsyncOrder" then return name.isEmpty && ModuleOrder.check false files.toList
   if kind = "moduleAsyncTree" then return name.isEmpty && ModuleTree.check files.toList
   if kind = "moduleNames" then return name.isEmpty && ModuleNames.check files.toList
   if kind = "moduleMeta" then return name.isEmpty && ModuleMeta.check files.toList
   if kind = "moduleNamespace" then return name.isEmpty && ModuleNamespace.check files.toList
   if kind = "moduleGlobal" then return name.isEmpty && ModuleGlobal.check files.toList
+  if kind = "moduleJSON" then return name.isEmpty && ModuleJSON.check .plain files.toList
+  if kind = "moduleJSONProperty" then return name.isEmpty && ModuleJSON.check .property files.toList
+  if kind = "moduleAsyncKeys" then
+    let [f] := files.toList | return false
+    let [header,code] := f.source.splitOn "---*/" | return false
+    return name.isEmpty && ModuleAwaitKeys.check [f] (header ++ "---*/") code
+  if kind = "moduleAsyncJSON" then return name.isEmpty && ModuleJSON.check .asynchronous files.toList
+  if kind = "moduleBindings" then return name.isEmpty && ModuleBindings.check files.toList
+  if kind = "moduleHashbang" then return name.isEmpty && ModuleBindings.rawCheck files.toList
   if kind = "moduleLive" then return name.isEmpty && ModuleLive.check files.toList
   if kind = "resolution" then
     return name == "SyntaxError" && Modules.checkGraph files.toList .resolution
@@ -843,12 +934,54 @@ private def promiseTry (helper : Bool) (body : String) : Bool := Id.run do
   let some p := AsyncPromiseTry.parse helper ts | return false
   return p.check
 
+private def asyncGeneratorGetter (body : String) : Bool := Id.run do
+  let .ok ts := AsyncGeneratorGetter.lexAll body | return false
+  let some p := AsyncGeneratorGetter.parse ts | return false
+  return p.check
+
+private def asyncGeneratorBrand (body : String) : Bool := Id.run do
+  let .ok ts := AsyncGeneratorBrand.lexAll body | return false
+  let some p := AsyncGeneratorBrand.parse ts | return false
+  return p.check
+
+private def asyncGeneratorRequests (helper : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := AsyncGeneratorRequests.lexAll body | return false
+  let some p := AsyncGeneratorRequests.parse helper ts | return false
+  return p.check
+
+private def asyncGeneratorQueue (body : String) : Bool := Id.run do
+  let .ok ts := AsyncGeneratorQueue.lexAll body | return false
+  let some p := AsyncGeneratorQueue.parse ts | return false
+  return p.check
+
+private def asyncReturned (body : String) : Bool := Id.run do
+  let .ok ts := AsyncReturned.lexAll body | return false
+  let some p := AsyncReturned.parse ts | return false
+  return p.check
+
+private def asyncYieldStar (body : String) : Bool := Id.run do
+  let .ok ts := AsyncYieldStar.lexAll body | return false
+  let some p := AsyncYieldStar.parse ts | return false
+  return p.check
+
+private def asyncSpread (helper : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := AsyncSpread.lexAll body | return false
+  let some p := AsyncSpread.parse ts | return false
+  return p.check helper
+
 private def chooseAsync (kind mode header body : String) : Option String := do
   guard (headerOK header)
   let helper := kind == "asyncBindingProperties"
   if !helper then
     if asynchronous body then return "async"
     if asyncGen body then return "asyncGen"
+    if mode == "both" && asyncSpread false body then return "asyncSpread"
+    if mode == "both" && asyncYieldStar body then return "asyncYieldStar"
+    if mode == "both" && asyncGeneratorGetter body then return "asyncGeneratorGetter"
+    if mode == "both" && asyncGeneratorBrand body then return "asyncGeneratorBrand"
+    if mode == "both" && asyncGeneratorRequests false body then return "asyncGeneratorRequests"
+    if mode == "both" && asyncGeneratorQueue body then return "asyncGeneratorQueue"
+    if mode == "both" && asyncReturned body then return "asyncReturned"
     if mode == "both" && asyncParams body then return "asyncParams"
     if mode == "both" && asyncClassBare body then return "asyncClassBare"
     if mode == "both" && argumentCalls true body then return "asyncArgumentCalls"
@@ -975,6 +1108,16 @@ private def typedArrayDelete (detached : Bool) (mode body : String) : Bool := Id
   if mode == "sloppy" then return TypedArrayDelete.check false p
   return TypedArrayDelete.check false p && TypedArrayDelete.check true p
 
+private def typedArrayUpdateDetach (body : String) : Bool := Id.run do
+  let .ok ts := TypedArrayUpdateDetach.lexAll body | return false
+  let some p := TypedArrayUpdateDetach.parse ts | return false
+  return TypedArrayUpdateDetach.check p
+
+private def typedArrayBigConversion (body : String) : Bool := Id.run do
+  let .ok ts := TypedArrayBigConversion.lexAll body | return false
+  let some p := TypedArrayBigConversion.parse ts | return false
+  return TypedArrayBigConversion.check p
+
 private def typedArrayUpdate (body : String) : Bool := Id.run do
   let .ok ts := TypedArrayUpdate.lexAll body | return false
   let some p := TypedArrayUpdate.parse ts | return false
@@ -1007,17 +1150,33 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if graph "moduleNamespace" header body then some "moduleNamespace"
     else if graph "moduleMeta" header body then some "moduleMeta"
     else if graph "moduleNames" header body then some "moduleNames"
+    else if graph "moduleBindings" header body then some "moduleBindings"
     else none
+  | "unicodeBindings" =>
+    if headerOK header && Unicode.Read.candidate body then some kind else none
+  | "unicodeDeclarations" =>
+    if headerOK header && Unicode.candidate body then some kind else none
+  | "dynamicDormant" =>
+    if DynamicDormant.predicts body false then some kind
+    else if DynamicDormant.predicts body true then some "dynamicClosure"
+    else none
+  | "dynamicLeaf" | "dynamicLeafSloppy" | "moduleAsyncOrder" =>
+    if graph kind header body then some kind else none
   | "moduleAsyncTree" =>
     if graph kind header body then some kind
     else if graph "moduleAsyncDynamic" header body then some "moduleAsyncDynamic"
     else if graph "moduleAsyncThen" header body then some "moduleAsyncThen"
+    else if graph "moduleAsyncSpace" header body then some "moduleAsyncSpace"
     else none
   | "asyncDynamic" =>
     if graph kind header body then some kind
     else if graph "asyncThen" header body then some "asyncThen"
+    else if graph "asyncSpace" header body then some "asyncSpace"
     else none
+  | "moduleJSON" | "moduleJSONProperty" | "moduleAsyncJSON" | "moduleAsyncKeys"
+  | "moduleHashbang" | "moduleBindings"
   | "resolution" | "moduleRuntime" | "moduleGlobal" | "moduleNamespace" | "moduleNames" | "moduleMeta"
+  | "moduleAsyncSpace" | "asyncSpace" | "asyncSpaceStrict" | "asyncSpaceSloppy"
   | "moduleAsyncDynamic" | "asyncMissing" | "moduleAsyncThen" | "asyncThen" | "asyncThenGlobal" =>
     if graph kind header body then some kind else none
   | "rawErrors" => if Negative.RawErrors.rejects body then some kind else none
@@ -1043,6 +1202,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
   | "asyncNull" =>
     if !headerOK header then none
     else if admitsAsyncNull body then some kind
+    else if asyncGeneratorRequests true body then some "asyncGeneratorAwaitRequests"
     else if promiseTry false body then some "asyncPromiseTry"
     else if asyncPromiseResolve true body then some "asyncPromiseResolveHelper"
     else none
@@ -1124,6 +1284,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if typedArrayOrdinary false body then some "typedArrayOrdinary"
     else if typedArrayDelete false "both" body then some "typedArrayDelete"
     else if typedArrayUpdate body then some "typedArrayUpdate"
+    else if typedArrayBigConversion body then some "typedArrayBigConversion"
     else none
   | "asyncPromiseOrderCompare" =>
     if headerOK header && asyncPromiseOrder true body then some kind else none
@@ -1140,6 +1301,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     if !headerOK header then none
     else if asyncBinding false body then some kind
     else if asyncTicksCandidate body then some "asyncTicks"
+    else if asyncSpread true body then some "asyncSpreadCompare"
     else none
   | "assign" =>
     if !headerOK header then none
@@ -1292,6 +1454,68 @@ private def proxyPrototypeCandidate (body : String) : Bool :=
     match ProxyPrototype.parse ts with
     | some p => p.check
     | none => false
+
+private def objectCreateTailCandidate (helper : Bool) (body : String) : Bool :=
+  match ObjectCreateTail.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ObjectCreateTail.parse ts with
+    | some p => p.check helper
+    | none => false
+
+private def objectCreateCandidate (body : String) : Bool :=
+  match ObjectCreate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ObjectCreate.parse ts with
+    | some p => p.check
+    | none => false
+
+private def objectLineageCandidate (body : String) : Bool :=
+  match ObjectLineage.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ObjectLineage.parse ts with
+    | some p => p.check
+    | none => false
+
+private def objectBoxCandidate (body : String) : Bool :=
+  match ObjectBox.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ObjectBox.parse ts with
+    | some p => p.check
+    | none => false
+
+private def bigIntMethodRealm (body : String) : Bool := Id.run do
+  let .ok ts := BigIntMethodRealm.lexAll body | return false
+  let some p := BigIntMethodRealm.parse ts | return false
+  return BigIntMethodRealm.check p
+
+private def primitiveConstructor (body : String) : Bool := Id.run do
+  let .ok ts := PrimitiveConstructor.lexAll body | return false
+  let some p := PrimitiveConstructor.parse ts | return false
+  return PrimitiveConstructor.check p
+
+private def primitiveNew (body : String) : Bool := Id.run do
+  let .ok ts := PrimitiveNew.lexAll body | return false
+  let some p := PrimitiveNew.parse ts | return false
+  return PrimitiveNew.check p
+
+private def bigIntMethod (body : String) : Bool := Id.run do
+  let .ok ts := BigIntMethod.lexAll body | return false
+  let some p := BigIntMethod.parse ts | return false
+  return BigIntMethod.check p
+
+private def bigIntWidth (body : String) : Bool := Id.run do
+  let .ok ts := BigIntWidth.lexAll body | return false
+  let some p := BigIntWidth.parse ts | return false
+  return BigIntWidth.check p
+
+private def bigIntConversion (body : String) : Bool := Id.run do
+  let .ok ts := BigIntConversion.lexAll body | return false
+  let some p := BigIntConversion.parse ts | return false
+  return BigIntConversion.check p
 
 private def intrinsicIntegrityCandidate (body : String) : Bool :=
   match IntrinsicIntegrity.lexAll body with
@@ -1565,6 +1789,7 @@ private def primary (kind header body : String) : Option String :=
     else if typedArrayOrdinary true body then some "typedArrayOrdinaryDetach"
     else if typedArrayDelete true "both" body then some "typedArrayDeleteDetach"
     else if typedArrayIndexRealm body then some "typedArrayIndexRealm"
+    else if typedArrayUpdateDetach body then some "typedArrayUpdateDetach"
     else none
   | ["promiseBarrierHelper"] =>
     if headerOK header && promiseBarrier true body then some kind else none
@@ -1593,6 +1818,50 @@ private def primary (kind header body : String) : Option String :=
     else if k == "properties" && promiseSurface .property body then some "promiseSurfaceHelper"
     else if k == "constructors" && promiseSurface .ctor body then some "promiseSurfaceConstructor"
     else candidate k header body
+  | ["objectLineage"] =>
+    if !headerOK header then none
+    else if objectLineageCandidate body then some kind
+    else if objectCreateCandidate body then some "objectCreate"
+    else if objectCreateTailCandidate false body then some "objectCreateTail"
+    else candidate "positive" header body
+  | ["objectBox"] =>
+    if !headerOK header then none
+    else if objectBoxCandidate body then some kind
+    else if objectLineageCandidate body then some "objectLineage"
+    else candidate "positive" header body
+  | ["syncEvalParams"] => do
+    guard (headerOK header)
+    let .ok ts := SyncEvalParams.lexAll body | none
+    let p ← SyncEvalParams.parse ts
+    guard (SyncEvalParams.check .sloppy p)
+    return kind
+  | ["asyncEvalParams"] | ["generatorEvalParams"] =>
+    if headerOK header && evalParams (kind == "asyncEvalParams") body then some kind else none
+  | ["bigIntMethodRealm"] =>
+    if !headerOK header then none
+    else if bigIntMethodRealm body then some kind
+    else candidate "positive" header body
+  | ["primitiveConstructor"] =>
+    if !headerOK header then none
+    else if primitiveConstructor body then some kind
+    else candidate "constructors" header body
+  | ["primitiveNew"] =>
+    if !headerOK header then none
+    else if primitiveNew body then some kind
+    else candidate "positive" header body
+  | ["bigIntMethod"] =>
+    if !headerOK header then none
+    else if bigIntMethod body then some kind
+    else candidate "positive" header body
+  | ["bigIntWidth"] =>
+    if !headerOK header then none
+    else if bigIntWidth body then some kind
+    else candidate "positive" header body
+  | ["bigIntConversion"] =>
+    if !headerOK header then none
+    else if bigIntConversion body then some kind
+    else if primitiveNew body then some "primitiveNew"
+    else candidate "positive" header body
   | ["intrinsicIntegrity"] =>
     if !headerOK header then none
     else descriptorCandidate "both" false header body <|>
@@ -1708,6 +1977,22 @@ private def choosePrimary (kind header body : String) : Option String :=
       generatorMeta probe body
   | _ => chooseCore kind header body
 
+private def enumerateTrapsCandidate (helper : Bool) (body : String) : Bool :=
+  match EnumerateTraps.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match EnumerateTraps.parse ts with
+    | some p => p.check helper
+    | none => false
+
+private def enumerateProxyCandidate (body : String) : Bool :=
+  match EnumerateProxy.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match EnumerateProxy.parse ts with
+    | some p => p.check
+    | none => false
+
 private def enumerateCandidate (body : String) : Bool :=
   match Enumerate.lexAll body with
   | .error _ => false
@@ -1737,19 +2022,208 @@ private def chooseExtra (kind header body : String) : Option String :=
     choosePrimary (kind.drop "intrinsicVerify/".length).toString header body <|> do
       guard (headerOK header && intrinsicVerifyCandidate body)
       return "intrinsicVerify"
+  else if kind == "enumerateTraps" then
+    if headerOK header && enumerateTrapsCandidate true body then some kind else none
   else if kind.startsWith "enumerate/" || kind.startsWith "enumerateCompare/" then do
     let profile :: rest := kind.splitOn "/" | none
     choosePrimary (String.intercalate "/" rest) header body <|> do
-      guard (headerOK header && enumerateCandidate body)
-      return profile
+      guard (headerOK header)
+      if enumerateCandidate body then return profile
+      if profile == "enumerateCompare" && enumerateTrapsCandidate false body then return "enumerateTrapsCompare"
+      guard (profile == "enumerate" && enumerateProxyCandidate body)
+      return "enumerateProxy"
   else choosePrimary kind header body
 
-private def choose (kind header body : String) : Option String :=
+private def chooseBase (kind header body : String) : Option String :=
   if kind.startsWith "intrinsicType/" then
     chooseExtra (kind.drop "intrinsicType/".length).toString header body <|> do
       guard (headerOK header && intrinsicTypeCandidate body)
       return "intrinsicType"
   else chooseExtra kind header body
+
+private def surfaceCandidate (desc : Bool) (body : String) : Bool := Id.run do
+  if desc then
+    let .ok ts := PrimitiveDescriptor.lexAll body | return false
+    let some p := PrimitiveDescriptor.parse ts | return false
+    return PrimitiveDescriptor.check p
+  let .ok ts := PrimitiveProto.lexAll body | return false
+  let some p := PrimitiveProto.parse ts | return false
+  return PrimitiveProto.check p
+
+private def chooseSurface (kind header body : String) : Option String :=
+  if kind.startsWith "primitiveProto/" || kind.startsWith "primitiveDescriptor/" then do
+    let tag :: parts := kind.splitOn "/" | none
+    chooseBase (String.intercalate "/" parts) header body <|> do
+      guard (headerOK header && surfaceCandidate (tag == "primitiveDescriptor") body)
+      return if tag == "primitiveDescriptor" then "primitiveDescriptor" else "primitiveProto"
+  else chooseBase kind header body
+
+private def symbolCandidate (shared : Bool) (body : String) : Option String := do
+  let .ok ts := SymbolRegistry.lexAll body | none
+  if shared then
+    if let some p := SymbolRealm.parse ts then
+      if SymbolRealm.check p then return "symbolRealm"
+    let p ← SymbolRegistryRealm.parse ts
+    guard (SymbolRegistryRealm.check p)
+    return "symbolRegistryRealm"
+  if let some p := SymbolConversion.parse ts then
+    if SymbolConversion.check p then return "symbolConversion"
+  if let some p := SymbolInstance.parse ts then
+    if SymbolInstance.check p then return "symbolInstance"
+  if let some p := SymbolMethod.parse ts then
+    if SymbolMethod.check p then return "symbolMethod"
+  let p ← SymbolRegistry.parse ts
+  guard (SymbolRegistry.check p)
+  return "symbolRegistry"
+
+private def objectLocaleCandidate (helper : Bool) (body : String) : Bool :=
+  match ObjectLocale.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ObjectLocale.parse ts with
+    | some p => p.both helper
+    | none => false
+
+private def objectLocaleStrictCandidate (body : String) : Bool :=
+  match ObjectLocale.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ObjectLocale.parse ts with
+    | some p => p.check false true
+    | none => false
+
+private def chooseSymbol (kind header body : String) : Option String :=
+  if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
+      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+      "symbolWriteStrict/", "symbolWriteSloppy/"].any
+      (fun prefix => kind.startsWith prefix) then do
+    let tag :: parts := kind.splitOn "/" | none
+    chooseSurface (String.intercalate "/" parts) header body <|> do
+      guard (headerOK header)
+      if tag == "objectLocaleStrict" then
+        guard (objectLocaleStrictCandidate body)
+        return tag
+      if tag == "objectLocale" || tag == "objectLocaleHelper" then
+        guard (objectLocaleCandidate (tag == "objectLocaleHelper") body)
+        return tag
+      if tag == "boxedMethod" then
+        let .ok ts := BoxedMethod.lexAll body | none
+        let p ← BoxedMethod.parse ts
+        guard (BoxedMethod.check p)
+        return tag
+      if tag == "objectTag" then
+        let .ok ts := ObjectTag.lexAll body | none
+        let p ← ObjectTag.parse ts
+        guard p.check
+        return tag
+      if tag == "stringMethod" || tag == "stringMethodRealm" then
+        let .ok ts := StringMethod.lexAll body | none
+        let p ← StringMethod.read (tag == "stringMethodRealm") ts
+        guard (StringMethod.check p)
+        return tag
+      if tag == "compoundMissingStrict" then
+        let missing : Option String := do
+          let .ok ts := CompoundMissing.lexAll body | none
+          let p ← CompoundMissing.parse ts
+          guard (p.check true)
+          return tag
+        return ← missing <|> do
+          let .ok ts := CompoundWrite.lexAll body | none
+          let p ← CompoundWrite.parse ts
+          guard p.check
+          return "compoundWrite"
+      if tag == "compoundEnv" then
+        let .ok ts := CompoundEnv.lexAll body | none
+        let p ← CompoundEnv.parse ts
+        guard p.check
+        return tag
+      if tag == "compoundPrivate" then
+        let .ok ts := CompoundPrivate.lexAll body | none
+        let p ← CompoundPrivate.parse ts
+        guard p.check
+        return tag
+      if tag == "compound" then
+        let variableCase : Option String := do
+          let .ok ts := Compound.lexAll body | none
+          let p ← Compound.parse ts
+          guard p.check
+          return tag
+        let propertyCase : Option String := do
+          let .ok ts := CompoundAccess.lexAll body | none
+          let p ← CompoundAccess.parse ts
+          guard p.both
+          return "compoundAccess"
+        return ← variableCase <|> propertyCase <|> do
+          let .ok ts := CompoundMissing.lexAll body | none
+          let p ← CompoundMissing.parse ts
+          guard p.both
+          return "compoundMissing"
+      if tag == "stringPosition" then
+        let .ok ts := StringPosition.lexAll body | none
+        let p ← StringPosition.parse ts
+        guard (StringPosition.check p)
+        return tag
+      if tag == "stringCalls" then
+        let .ok ts := StringCalls.lexAll body | none
+        let p ← StringCalls.parse ts
+        guard (StringCalls.check p)
+        return tag
+      if tag == "stringSearch" then
+        let plain : Option String := do
+          let .ok ts := StringSearch.lexAll body | none
+          let p ← StringSearch.parse ts
+          guard (StringSearch.check p)
+          return tag
+        return ← plain <|> do
+          let .ok ts := StringRegExp.lexAll body | none
+          let p ← StringRegExp.parse ts
+          guard (StringRegExp.check p)
+          return "stringRegExp"
+      if tag == "legacyAccessors" || tag == "legacyAccessorsHelper" then
+        guard (legacyAccessorsCandidate (tag == "legacyAccessorsHelper") body)
+        return tag
+      if tag == "objectCreateHelper" then
+        guard (objectCreateTailCandidate true body)
+        return tag
+      if tag == "symbolWriteStrict" || tag == "symbolWriteSloppy" then
+        let strict := tag == "symbolWriteStrict"
+        let .ok ts := SymbolWrite.lexAll body | none
+        if let some p := SymbolWrite.parse ts then
+          if SymbolWrite.check strict p then return tag
+        let p ← SymbolAutoBox.parse ts
+        guard (SymbolAutoBox.check strict p)
+        return if strict then "symbolAutoBoxStrict" else "symbolAutoBoxSloppy"
+      if tag == "symbolDescriptor" then
+        let .ok ts := SymbolDescriptor.lexAll body | none
+        let p ← SymbolDescriptor.parse ts
+        guard (SymbolDescriptor.check p)
+        return tag
+      symbolCandidate (tag == "symbolShared") body
+  else chooseSurface kind header body
+
+private def choose (kind header body : String) : Option String :=
+  if kind.startsWith "methodTraits/" || kind.startsWith "methodReadonly/" then do
+    let tag :: parts := kind.splitOn "/" | none
+    chooseSymbol (String.intercalate "/" parts) header body <|> do
+      guard (headerOK header)
+      if tag == "methodTraits" then
+        let .ok ts := MethodTraits.lexAll body | none
+        let p ← MethodTraits.parse ts
+        guard (MethodTraits.check p)
+        return tag
+      let .ok ts := MethodReadonly.lexAll body | none
+      let p ← MethodReadonly.parse ts
+      guard (MethodReadonly.check p)
+      return tag
+  else if kind.startsWith "wrapperConversion/" then do
+    let _ :: parts := kind.splitOn "/" | none
+    chooseSymbol (String.intercalate "/" parts) header body <|> do
+      guard (headerOK header)
+      let .ok ts := WrapperConversion.lexAll body | none
+      let p ← WrapperConversion.parse ts
+      guard (WrapperConversion.check p)
+      return "wrapperConversion"
+  else chooseSymbol kind header body
 
 def main : IO Unit := do
   let stdin ← IO.getStdin

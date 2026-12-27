@@ -267,13 +267,16 @@ export function differences(summary, rows) {
       "These proofs explain an observation outside the set of conformance claims. " +
       "They contribute to neither proof coverage nor the count of engine disagreements. " +
       "See [the assumptions and comparison procedure](../../test262/README.md#separate-diagnostics).", "",
-      "| Upstream source | Reason | Observed in both Script modes |", "| --- | --- | --- |");
+      "| Upstream source | Reason | Observed in the declared modes |", "| --- | --- | --- |");
     for (const r of findings) {
-      const finding = r.reason === "Unhandled rejection" ? "One unhandled rejection remains"
+      const finding = r.path.endsWith("-nested-imports.js") ? "Two unhandled import rejections after Promise conversion"
+        : r.path.endsWith("-empty-str-is-valid-assign-expr.js") ? "One unhandled import rejection for an empty specifier"
+        : r.reason === "Unhandled rejection" ? "One unhandled rejection remains"
+        : r.path.endsWith("/rejection-order.js") ? "Parent before leaf in the Module goal (ES2025)"
         : r.path.endsWith("/detached-buffer.js") ? "TypeError after detachment, buffer identity preserved"
         : r.path.includes("/DataView/") ? "TypeError on an attached, out-of-bounds view"
         : "A new promise wraps the callback result";
-      lines.push("| [`" + r.path.slice("test/built-ins/".length) + "`](" + link + r.path + ") | " +
+      lines.push("| [`" + r.path.replace(/^test\/(?:built-ins\/)?/, "") + "`](" + link + r.path + ") | " +
         r.reason + " | " + finding + " |");
     }
   }

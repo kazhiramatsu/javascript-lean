@@ -7,6 +7,7 @@ import { Script } from "node:vm";
 import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
+import { evalDifferences, evalMissingThrow } from "./eval-arguments.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, sourcePages } from "./publish.mjs";
@@ -31,6 +32,16 @@ const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
+    if (f.profile.startsWith("dynamicDiagnostic")) {
+      const sloppy = f.profile.endsWith("Sloppy");
+      return [f.path, { ...row, path: f.path, sha256: f.sha256, features: ["dynamic-import"],
+        flags: sloppy ? ["generated","noStrict"] : ["generated"], modes: sloppy ? ["sloppy"] : ["sloppy","strict"] }];
+    }
+    if (f.profile === "moduleOrderEdition") return [f.path, {
+      ...row, path: f.path, sha256: f.sha256, flags: ["module", "async"], modes: ["module"],
+      features: ["top-level-await", "promise-with-resolvers"], includes: ["compareArray.js"],
+      harness: [...row.harness,"doneprintHandle.js","compareArray.js"],
+    }];
     const includes = f.profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
     const asyncTest = f.profile === "promiseTailAsyncRejected";
     const flags = asyncTest ? ["async"] : [];
@@ -38,19 +49,30 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     return [f.path, { ...row, path: f.path, sha256: f.sha256, flags, includes, harness: [...row.harness, ...extra] }];
   }));
   const inventory = { ...corpus, files };
-  const reports = findings.map(f => ({ ...f, modes: ["sloppy", "strict"] }));
+  const reports = findings.map(f => ({ ...f, modes: files.get(f.path).modes }));
   const { summary, rows } = coverage(inventory, [], [], [], reports);
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 33, variants: 66 });
-  assert.equal(summary.pending["Edition difference"], 8);
-  assert.equal(summary.pending["Unhandled rejection"], 25);
+  assert.deepEqual(summary.findings, { files: 56, variants: 107 });
+  assert.equal(summary.pending["Edition difference"], 9);
+  assert.equal(summary.pending["Unhandled rejection"], 47);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
   assert.equal(notes.match(/TypeError after detachment/g).length, 2);
   assert.equal(notes.match(/TypeError on an attached/g).length, 4);
+  assert.match(notes, /rejection-order\.js/);
+  assert.match(notes, /Parent before leaf/);
+  assert.equal(notes.match(/Two unhandled import rejections/g).length, 11);
+  assert.equal(notes.match(/One unhandled import rejection/g).length, 11);
+  const order = reports.find(f => f.profile === "moduleOrderEdition");
+  for (const patch of [{ modes: ["strict","sloppy"] }, { features: ["top-level-await"] },
+    { flags: ["async"] }, { includes: [] }, { harness: row.harness }]) {
+    const corrupted = new Map(files);
+    corrupted.set(order.path, { ...files.get(order.path), ...patch });
+    assert.throws(() => coverage({ ...corpus, files: corrupted }, [], [], [], reports));
+  }
   const detached = reports.find(f => f.profile === "dataViewDetachEdition");
   for (const patch of [{ includes: [] }, { harness: row.harness }]) {
     const corrupted = new Map(files);
@@ -100,6 +122,40 @@ test("foreign array transfers visit exactly the constructors selected by the hel
   assert.throws(() => run("testWithBigIntTypedArrayConstructors(() => {});"), /one transfer/);
   assert.throws(() => run("testWithBigIntTypedArrayConstructors(T => $262.detachArrayBuffer(new T(1).buffer));"),
     /expected foreign ArrayBuffer/);
+});
+
+test("indexed updates detach one local buffer per constructor without a realm factory", () => {
+  const profile = "typedArrayUpdateDetach";
+  const helpers = new Map([
+    ["assert.js",""], ["sta.js",""],
+    ["testTypedArray.js", `
+      var typedArrayConstructors = [Float32Array, Float64Array, Int8Array, Uint8Array,
+        Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array];
+      if (typeof Float16Array !== "undefined") typedArrayConstructors.push(Float16Array);
+      function testWithTypedArrayConstructors(f) { typedArrayConstructors.forEach(f); }
+      function testWithBigIntTypedArrayConstructors(f) { f(BigInt64Array); f(BigUint64Array); }
+    `],
+    ["detachArrayBuffer.js", "function $DETACHBUFFER(b) { $262.detachArrayBuffer(b); }"],
+  ]);
+  const run = source => observe({
+    ...file(source, "includes: [testTypedArray.js, detachArrayBuffer.js]"), profile,
+  }, helpers);
+  const visit = `(function (TA) {
+    if ("createRealm" in $262) throw 1;
+    const buffer = new TA(3).buffer;
+    $DETACHBUFFER(buffer);
+    if (!buffer.detached) throw 2;
+  });`;
+  const big = "testWithBigIntTypedArrayConstructors";
+  assert.equal(run(big + visit), 2);
+  assert.equal(run("testWithTypedArrayConstructors" + visit), 2);
+  assert.throws(() => run(""), /missing constructor traversal/);
+  assert.throws(() => run("$DETACHBUFFER(new ArrayBuffer(1));"), /outside constructor/);
+  assert.throws(() => run(big + visit + big + visit), /duplicate constructor traversal/);
+  assert.throws(() => run(big + "(T => {});"), /one transfer/);
+  assert.throws(() => run(big + "(T => {const b=new T(1).buffer; $DETACHBUFFER(b); $DETACHBUFFER(b);});"),
+    /repeated ArrayBuffer/);
+  assert.throws(() => run(big + "(T => $DETACHBUFFER(Object.create(null)));"), /expected local/);
 });
 
 test("DataView detachment captures realm-local intrinsics and leaves other buffers attached", () => {
@@ -152,6 +208,43 @@ for (const profile of ["typedArrayDetach", "typedArrayIndexDetach", "typedArrayO
   });
 }
 
+test("primitive Symbol writes and async generator queues use the requested modes", () => {
+  for (const [profile, flag] of [["symbolWriteSloppy", "noStrict"], ["symbolWriteStrict", "onlyStrict"],
+      ["symbolAutoBoxSloppy", "noStrict"], ["symbolAutoBoxStrict", "onlyStrict"],
+      ["asyncGeneratorQueue", "async"]]) {
+    const tags = "flags: [" + flag + "]";
+    route(file("", tags).row, profile);
+    for (const other of ["", "async", "onlyStrict", "noStrict", "generated, async"]) {
+      if (other !== flag) assert.throws(() => route(file("", "flags: [" + other + "]").row, profile));
+    }
+    assert.throws(() => route(file("", tags + "\rincludes: [propertyHelper.js]").row, profile));
+  }
+});
+
+test("concurrent generator clients require async-iteration and the matching helper", () => {
+  const base = "flags: [async]\rfeatures: [async-iteration]";
+  for (const [profile, extra] of [["asyncGeneratorGetter", ""], ["asyncGeneratorBrand", ""], ["asyncGeneratorRequests", ""],
+      ["asyncGeneratorAwaitRequests", "\rincludes: [asyncHelpers.js]"]]) {
+    route(file("", base + extra).row, profile);
+    for (const wrong of [base.replace("async-iteration", "generators") + extra,
+      base.replace("[async]", "[generated, async]") + extra, base + "\rincludes: [compareArray.js]",
+      extra ? base : base + "\rincludes: [asyncHelpers.js]"]) {
+      assert.throws(() => route(file("", wrong).row, profile));
+    }
+  }
+});
+
+test("returned functions, async delegation and spread require generated, async and the matching comparison helper", () => {
+  for (const [profile, tag] of [["asyncReturned", ""], ["asyncYieldStar", ""], ["asyncSpread", ""], ["asyncSpreadCompare", "\rincludes: [compareArray.js]"]]) {
+    route(file("", "flags: [generated, async]" + tag).row, profile);
+    for (const flags of ["[async]", "[generated]", "[generated, async, onlyStrict]"]) {
+      assert.throws(() => route(file("", "flags: " + flags + tag).row, profile));
+    }
+    const wrong = tag ? "" : "\rincludes: [compareArray.js]";
+    assert.throws(() => route(file("", "flags: [generated, async]" + wrong).row, profile));
+  }
+});
+
 test("indexed reads and Promise helpers reject missing, additional or incompatible capabilities", () => {
   for (const [profile, yaml, wrong] of [
     ["typedArrayDelete", "includes: [testTypedArray.js]", "includes: [testTypedArray.js, detachArrayBuffer.js]"],
@@ -163,8 +256,47 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     ["promiseLift", "", "includes: [isConstructor.js]"],
     ["ownCheck", "", "includes: [propertyHelper.js]"],
     ["intrinsicOwn", "", "includes: [propertyHelper.js]"],
+    ["objectLineage", "", "includes: [propertyHelper.js]"],
+    ["objectBox", "", "includes: [propertyHelper.js]"],
+    ["legacyAccessors", "", "includes: [propertyHelper.js]"],
+    ["legacyAccessorsHelper", "includes: [propertyHelper.js]", ""],
+    ["objectCreate", "", "includes: [propertyHelper.js]"],
+    ["objectCreateTail", "", "includes: [propertyHelper.js]"],
+    ["objectCreateHelper", "includes: [propertyHelper.js]", ""],
+    ["symbolDescriptor", "includes: [propertyHelper.js]", ""],
+    ["symbolRegistry", "", "includes: [propertyHelper.js]"],
+    ["wrapperConversion", "", "includes: [propertyHelper.js]"],
+    ["objectLocale", "", "includes: [propertyHelper.js]"],
+    ["objectLocaleHelper", "includes: [propertyHelper.js]", ""],
+    ["boxedMethod", "", "includes: [propertyHelper.js]"],
+    ["objectTag", "", "includes: [propertyHelper.js]"],
+    ["stringMethod", "", "includes: [propertyHelper.js]"],
+    ["methodTraits", "", "includes: [propertyHelper.js]"],
+    ["methodReadonly", "includes: [propertyHelper.js]", ""],
+    ["compoundMissing", "", "includes: [propertyHelper.js]"],
+    ["compoundAccess", "", "includes: [propertyHelper.js]"],
+    ["compound", "", "includes: [propertyHelper.js]"],
+    ["stringPosition", "", "includes: [propertyHelper.js]"],
+    ["stringCalls", "", "includes: [propertyHelper.js]"],
+    ["stringRegExp", "", "includes: [propertyHelper.js]"],
+    ["stringSearch", "", "includes: [propertyHelper.js]"],
+    ["symbolConversion", "", "includes: [propertyHelper.js]"],
+    ["symbolInstance", "", "includes: [propertyHelper.js]"],
+    ["symbolMethod", "", "includes: [propertyHelper.js]"],
+    ["primitiveProto", "", "includes: [propertyHelper.js]"],
+    ["primitiveDescriptor", "includes: [propertyHelper.js]", ""],
+    ["primitiveConstructor", "includes: [isConstructor.js]", ""],
+    ["primitiveNew", "", "includes: [isConstructor.js]"],
+    ["bigIntMethod", "", "includes: [propertyHelper.js]"],
+    ["bigIntWidth", "", "includes: [testTypedArray.js]"],
+    ["bigIntConversion", "", "includes: [testTypedArray.js]"],
     ["intrinsicIntegrity", "", "includes: [propertyHelper.js]"],
     ["intrinsicType", "", "includes: [propertyHelper.js]"],
+    ["enumerateTraps", "includes: [proxyTrapsHelper.js]", "includes: [compareArray.js]"],
+    ["enumerateTrapsCompare", "includes: [compareArray.js]", "includes: [proxyTrapsHelper.js]"],
+    ["typedArrayBigConversion", "includes: [testTypedArray.js]", "includes: [testTypedArray.js, detachArrayBuffer.js]"],
+    ["enumerateProxy", "", "includes: [compareArray.js]"],
+    ["typedArrayUpdateDetach", "includes: [testTypedArray.js, detachArrayBuffer.js]", "includes: [testTypedArray.js]"],
     ["enumerate", "", "includes: [compareArray.js]"],
     ["enumerateCompare", "includes: [compareArray.js]", ""],
     ["intrinsicVerify", "includes: [propertyHelper.js]", ""],
@@ -503,6 +635,74 @@ test("proxy trap profiles enforce the declared active realm in each script mode"
   assert.throws(() => observe({ ...cross, source: "" }, helpers));
 });
 
+test("symbol identity and registry sharing require one same-agent realm", () => {
+  const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
+  for (const [profile, body] of [
+    ["symbolRealm", "if (other === Symbol || Symbol.iterator !== other.iterator) throw Error('identity')"],
+    ["symbolRegistryRealm", "if (other.keyFor(Symbol.for('k')) !== 'k') throw Error('registry')"],
+  ]) {
+    const item = { ...file("var other = $262.createRealm().global.Symbol; " + body, "features: [cross-realm, Symbol]"), profile };
+    route(item.row, profile);
+    assert.equal(observe(item, helpers), 2);
+    assert.throws(() => route(file("").row, profile));
+    assert.throws(() => route(item.row, "symbolRegistry"));
+    assert.throws(() => observe({ ...item, source: "" }, helpers));
+    assert.throws(() => observe({ ...item, source: item.source + "; $262.createRealm();" }, helpers));
+  }
+});
+
+test("locale and assignment profiles enforce the actual language modes", () => {
+  const strict = file("", "flags: [onlyStrict]").row;
+  const single = file("", "flags: [noStrict]").row;
+  route(file("", "flags: [generated]").row, "compoundPrivate");
+  assert.throws(() => route(file("").row, "compoundPrivate"));
+  assert.throws(() => route(file("", "flags: [generated]\rincludes: [propertyHelper.js]").row, "compoundPrivate"));
+  route(single, "compoundEnv");
+  assert.throws(() => route(strict, "compoundEnv"));
+  assert.throws(() => route(single, "compound"));
+  assert.throws(() => route(file("").row, "compoundEnv"));
+  route(strict, "compoundWrite");
+  assert.throws(() => route(single, "compoundWrite"));
+  assert.throws(() => route(file("").row, "compoundWrite"));
+  route(strict, "compoundMissingStrict");
+  assert.throws(() => route(strict, "compoundMissing"));
+  assert.throws(() => route(single, "compoundMissingStrict"));
+  route(strict, "objectLocaleStrict");
+  assert.throws(() => route(strict, "objectLocale"));
+  assert.throws(() => route(file("").row, "objectLocaleStrict"));
+  assert.throws(() => route({ ...strict, modes: ["sloppy"] }, "objectLocaleStrict"));
+});
+
+test("a borrowed String method creates errors in its own realm", () => {
+  const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
+  const item = { ...file(`
+    const f = $262.createRealm().global;
+    let error;
+    try { f.String.prototype.valueOf.call({}); } catch (e) { error = e; }
+    if (error.constructor !== f.TypeError || error instanceof TypeError) throw Error("wrong realm");
+  `, "features: [cross-realm]"), profile: "stringMethodRealm" };
+  route(item.row, item.profile);
+  assert.equal(observe(item, helpers), 2);
+  assert.throws(() => route(file("").row, item.profile));
+  assert.throws(() => route(item.row, "stringMethod"));
+  assert.throws(() => observe({ ...item, source: "" }, helpers));
+});
+
+test("a BigInt wrapper uses one distinct realm and retains its own slot", () => {
+  const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
+  const item = { ...file(`
+    const foreign = $262.createRealm().global;
+    const x = foreign.Object(17n);
+    if (foreign.BigInt === BigInt || Object.getPrototypeOf(x) !== foreign.BigInt.prototype ||
+        BigInt.prototype.valueOf.call(x) !== 17n) throw Error("foreign wrapper");
+  `, "features: [cross-realm]"), profile: "bigIntMethodRealm" };
+  route(item.row, item.profile);
+  assert.equal(observe(item, helpers), 2);
+  assert.throws(() => route(file("").row, item.profile));
+  assert.throws(() => route(item.row, "bigIntMethod"));
+  assert.throws(() => observe({ ...item, source: "" }, helpers));
+});
+
 test("dynamic construction gets the exact declared number of fresh realms", () => {
   const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
   for (const n of [1, 2, 3, 4]) {
@@ -784,6 +984,38 @@ test("the concat discrepancy needs the exact assertion failure in both realms", 
   assert.equal(summary.totals.proved, 0);
   assert.deepEqual(summary.divergences, { files: 1, variants: 2 });
   assert.match(differences(summary, rows), /arg-length-near-integer-limit\.js/);
+});
+
+test("implicit arguments disagreements need their exact paths, helpers and single-mode receipts", () => {
+  for (const profile of ["asyncEvalParams", "generatorEvalParams", "syncEvalParams"]) {
+    const promise = profile === "asyncEvalParams";
+    const flags = promise ? "generated, async, noStrict" : "generated, noStrict";
+    const count = profile === "syncEvalParams" ? 56 : 32;
+    const c = file("", (profile === "syncEvalParams" ? "" : "features: [globalThis]\r") + "flags: [" + flags + "]");
+    const names = evalDifferences(profile);
+    assert.equal(new Set(names).size, count);
+    const files = new Map(names.map(path => [path, { ...c.row, path }]));
+    const inventory = { ...corpus, files, read: () => c.source };
+    const group = { profile, phase: "positive", expected: null, files: names,
+      observed: promise ? "double $DONE" : "Test262Error", message: promise ? undefined : evalMissingThrow };
+    const manifest = { revision: pin.revision, node: process.version, groups: [group] };
+    const pending = disagreements(inventory, [], manifest);
+    assert.equal(pending.length, count);
+    for (const patch of [
+      { files: names.slice(1) }, { observed: "normal" }, { message: "different" },
+      { files: [...names].reverse() }, { files: [...names, names[0]] },
+    ]) assert.throws(() => disagreements(inventory, [], { ...manifest, groups: [{ ...group, ...patch }] }));
+    const records = names.map(path => ({ path, profile, sha256: c.row.sha256, modes: ["sloppy"] }));
+    const result = coverage(inventory, [], records);
+    assert.equal(result.summary.kernel.files, count);
+    assert.equal(result.summary.totals.proved, 0);
+    assert.deepEqual(result.summary.divergences, { files: count, variants: count });
+    assert.throws(() => coverage(inventory, records));
+    assert.throws(() => disagreements(inventory, pending, manifest));
+    assert.throws(() => observeDisagreement({ ...pending[0], source: "void 0;" }, new Map()));
+    assert.throws(() => observeDisagreement(pending[0], new Map([["assert.js", ""]])));
+    assert.throws(() => route({ ...c.row, flags: ["onlyStrict"] }, profile));
+  }
 });
 
 test("an escaped class field can fail parsing despite a proof of normal completion", () => {

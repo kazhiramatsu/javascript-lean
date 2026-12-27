@@ -4,11 +4,41 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { setImmediate } from "node:timers/promises";
 import { basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { completionMonitor } from "./jobs.mjs";
+import { orderMonitor, validateOrder } from "./module-order.mjs";
+import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { scriptContext } from "./realm.mjs";
+import counts from "./module-observations.json" with { type: "json" };
+
+export const assertionCounts = Object.freeze(counts);
+export const namespaceScripts = Object.freeze(["asyncSpace", "asyncSpaceSloppy", "asyncSpaceStrict"]);
+export const namespaceGraph = profile => profile === "moduleAsyncSpace" || namespaceScripts.includes(profile);
+export const namespaceScript = row => row.flags.includes("noStrict") ? "asyncSpaceSloppy"
+  : row.flags.includes("onlyStrict") ? "asyncSpaceStrict" : "asyncSpace";
+
+export function validateNamespace(row, profile) {
+  assert.equal(row.phase, "positive", row.path);
+  assert.equal(row.type, null, row.path);
+  assert.deepEqual(row.includes, [], row.path);
+  assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js"], row.path);
+  const features = ["dynamic-import", "Symbol", "Symbol.toStringTag", "Symbol.iterator", "Reflect",
+    "export-star-as-namespace-from-module"];
+  assert.ok(row.features.includes("dynamic-import") && row.features.every(f => features.includes(f)), row.path);
+  if (profile === "moduleAsyncSpace") {
+    assert.deepEqual(row.flags, ["generated", "module", "async"], row.path);
+    assert.deepEqual(row.modes, ["module"], row.path);
+  } else {
+    assert.equal(profile, namespaceScript(row), row.path);
+    const flag = profile === "asyncSpaceSloppy" ? "noStrict" : profile === "asyncSpaceStrict" ? "onlyStrict" : null;
+    assert.deepEqual(row.flags, flag ? ["generated", flag, "async"] :
+      row.flags.includes("generated") ? ["generated", "async"] : ["async"], row.path);
+    assert.deepEqual(row.modes, flag ? [flag === "onlyStrict" ? "strict" : "sloppy"] : ["sloppy", "strict"], row.path);
+  }
+}
 
 const entry = fileURLToPath(import.meta.url);
 const args = ["--experimental-vm-modules", "--unhandled-rejections=strict", entry];
@@ -68,16 +98,58 @@ export function observeModules(cases, harness) {
   return runModules(cases, harness, false);
 }
 
+export const dormant = profile => profile === "dynamicDormant" || profile === "dynamicClosure";
+
+export function validateDormant(row) {
+  assert.deepEqual([row.phase,row.type], ["positive",null], row.path);
+  assert.deepEqual(row.flags, ["generated"], row.path);
+  assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
+  assert.deepEqual(row.harness, ["assert.js","sta.js"], row.path);
+  assert.deepEqual(row.includes, [], row.path);
+  assert.deepEqual(row.features, [
+    ...(row.features.includes("import-attributes") ? ["import-attributes"] : []),
+    "dynamic-import",
+    ...(row.features.includes("async-iteration") ? ["async-iteration"] : []),
+  ], row.path);
+}
+
+export function observeDormant(cases, harness) {
+  if (!cases.length) return 0;
+  const tests = [];
+  for (const { row, profile, source, dependencies } of cases) {
+    assert.ok(dormant(profile), row.path);
+    validateDormant(row);
+    assert.equal(dependencies, undefined, row.path);
+    for (const mode of row.modes) {
+      tests.push({ path: row.path, source, mode, harness: row.harness, dormant: true,
+        closure: profile === "dynamicClosure" });
+    }
+  }
+  const names = ["assert.js", "sta.js"];
+  return run(tests, Object.fromEntries(names.map(name => [name, harness.get(name)])));
+}
+
+export function observeActive(cases, harness, diagnostics = false) {
+  if (!cases.length) return 0;
+  const tests = activeTests(cases, diagnostics);
+  const helpers = Object.fromEntries(["assert.js", "sta.js"].map(n => [n, harness.get(n)]));
+  return run(tests, helpers);
+}
+
 export function observeImportScripts(cases, harness) {
   if (!cases.length) return 0;
   const helpers = {}, tests = [];
   for (const { row, source, dependencies, profile } of cases) {
-    const fulfillment = profile === "asyncThen" || profile === "asyncThenGlobal";
+    const namespace = namespaceScripts.includes(profile);
+    const fulfillment = namespace || profile === "asyncThen" || profile === "asyncThenGlobal";
     assert.ok(fulfillment || profile === "asyncDynamic" || profile === "asyncMissing", row.path);
     assert.equal(row.phase, "positive");
     assert.equal(row.type, null);
-    assert.deepEqual(row.flags, ["generated", "async"], row.path);
-    assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
+    if (namespace) validateNamespace(row, profile);
+    else {
+      assert.deepEqual(row.flags, ["generated", "async"], row.path);
+      assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
+    }
     const includes = profile === "asyncThenGlobal" ? ["fnGlobalObject.js"] : [];
     assert.deepEqual(row.includes, includes, row.path);
     assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js", ...includes], row.path);
@@ -86,7 +158,7 @@ export function observeImportScripts(cases, harness) {
     if (profile === "asyncMissing") assert.deepEqual(dependencies, []);
     for (const mode of row.modes) {
       tests.push({ path: row.path, source, phase: row.phase, type: null, mode, harness: row.harness,
-        dependencies, asynchronous: true, rejection: !fulfillment, fulfillment, absent: profile === "asyncMissing" });
+        dependencies, namespace, asynchronous: true, rejection: !fulfillment, fulfillment, absent: profile === "asyncMissing" });
     }
   }
   return run(tests, helpers);
@@ -116,6 +188,9 @@ function runModules(cases, harness, controlsOnly) {
     assert.deepEqual(row.modes, ["module"]);
     assert.ok(row.flags.includes("module"));
     const asynchronous = row.flags.includes("async");
+    const order = profile === "moduleOrderEdition" || profile === "moduleAsyncOrder";
+    if (order) validateOrder(row);
+    if (profile === "moduleAsyncSpace" && !controlsOnly) validateNamespace(row, profile);
     if (asynchronous) {
       if (controlsOnly && row.phase === "runtime") {
         assert.ok(row.path.startsWith("controls/") && row.type === "Test262Error", row.path);
@@ -133,14 +208,28 @@ function runModules(cases, harness, controlsOnly) {
     for (const name of row.harness) helpers[name] = harness.get(name);
     return { path: row.path, source, phase: row.phase, type: row.type,
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
-      rejection: profile === "moduleAsyncDynamic", fulfillment: profile === "moduleAsyncThen" };
+      order, rejectedOrder: profile === "moduleOrderEdition",
+      computedKeys: profile === "moduleAsyncKeys",
+      jsonModules: ["moduleJSON", "moduleJSONProperty", "moduleAsyncJSON"].includes(profile),
+      controlsOnly, localBindings: profile === "moduleBindings", namespace: profile === "moduleAsyncSpace", rejection: profile === "moduleAsyncDynamic",
+      fulfillment: profile === "moduleAsyncThen" || profile === "moduleAsyncSpace" };
   });
   return run(tests, helpers);
 }
 
 function run(tests, helpers) {
-  const output = execFileSync(process.execPath, args, {
+  let flags = args;
+  if (tests.some(t => t.active && t.active !== "leaf")) {
+    assert.ok(tests.every(t => t.active === "nested" || t.active === "empty"));
+    flags = ["--experimental-vm-modules", "--unhandled-rejections=throw", entry];
+  }
+  if (tests.some(t => t.rejectedOrder)) {
+    assert.equal(tests.length, 1);
+    flags = ["--experimental-vm-modules", "--unhandled-rejections=throw", entry];
+  }
+  const output = execFileSync(process.execPath, flags, {
     input: JSON.stringify({ tests, helpers }), stdio: "pipe", encoding: "utf8", timeout: 90000,
+    env: { ...process.env, NODE_OPTIONS: "" },
   });
   assert.equal(output, String(tests.length) + "\n");
   return tests.length;
@@ -190,34 +279,44 @@ function liveControls(part, kind = "Live") {
   assert.equal(lines.length, 20);
   let prior;
   return lines.map((line, i) => {
-    const [, name, files, result] =
-      /^theorem (\w+) : probe \[(.+)\] = some (true|false) := by kernel_rfl$/.exec(line);
+    const [, name, mode, files, result] =
+      /^theorem (\w+) : probe (?:\.(plain|property|asynchronous) )?\[(.+)\] = some (true|false) := by kernel_rfl$/.exec(line);
+    assert.equal(mode !== undefined, kind === "ModuleJSON");
     const failed = i % 2 === 1;
     assert.equal(result, String(!failed));
-    const groups = [...files.matchAll(/⟨"(\.\/\w+\.(?:m?js))",r#"(.*?)"#⟩/g)];
+    const groups = [...files.matchAll(/⟨"(\.\/\w+\.(?:m?js|json))",r#"(.*?)"#⟩/g)];
     assert.equal(groups.map(g => g[0]).join(", "), files);
     const [entry, ...rest] = groups;
     assert.equal(entry[1], "./root.js");
     const dependencies = rest.map(([, specifier, source]) => ({ specifier, source }));
     if (failed) {
       assert.equal(name, prior.name + "Wrong");
+      assert.equal(mode, prior.mode);
       assert.notEqual(entry[2], prior.source);
       assert.deepEqual(dependencies, prior.dependencies);
-    } else prior = { name, source: entry[2], dependencies };
+    } else prior = { name, mode, source: entry[2], dependencies };
     const row = { path: "controls/" + name + "/root.js", flags: ["module"], modes: ["module"],
       harness: ["assert.js","sta.js"], phase: failed ? "runtime" : "positive",
       type: failed ? "Test262Error" : null };
+    if (kind === "ModuleJSON" && mode !== "asynchronous") {
+      if (mode === "property") row.harness.push("propertyHelper.js");
+      return { row, source: entry[2], dependencies,
+        profile: mode === "property" ? "moduleJSONProperty" : "moduleJSON" };
+    }
+    if (kind === "ModuleBindings") return { row, source: entry[2], dependencies, profile: "moduleBindings" };
     if (kind === "ModuleGlobal") row.harness.push("fnGlobalObject.js");
-    if (kind === "ModuleTree" || kind === "ModuleDynamic" || kind === "ModuleThen") {
+    if (["ModuleAwaitKeys", "ModuleJSON", "ModuleTree", "ModuleDynamic", "ModuleThen", "ModuleImportSpace"].includes(kind)) {
       row.path = "controls/async/" + name + "/root.js";
       row.flags.push("async");
       row.harness.push("doneprintHandle.js");
       row.includes = [];
-      if (kind === "ModuleDynamic" || kind === "ModuleThen") {
+      if (kind !== "ModuleTree") {
         row.phase = "positive";
         row.type = null;
         return { row, source: entry[2], dependencies,
-          profile: kind === "ModuleDynamic" ? "moduleAsyncDynamic" : "moduleAsyncThen",
+          profile: kind === "ModuleAwaitKeys" ? "moduleAsyncKeys" :
+            kind === "ModuleJSON" ? "moduleAsyncJSON" : kind === "ModuleDynamic" ? "moduleAsyncDynamic" :
+            kind === "ModuleImportSpace" ? "moduleAsyncSpace" : "moduleAsyncThen",
           failedReaction: failed || undefined };
       }
     }
@@ -237,9 +336,13 @@ export function compareModules(harness) {
     ...[0,1].flatMap(i => controls("Test262ModuleAsyncControls" + i, 20, true)),
     ...controls("Test262ModuleJobsTicks", 20, true, true),
     ...controls("Test262ModuleJobsLoops", 20, true),
+    ...liveControls(0, "ModuleBindings"),
+    ...liveControls(0, "ModuleJSON"),
+    ...liveControls(0, "ModuleAwaitKeys"),
     ...liveControls(0, "ModuleTree"),
     ...liveControls(0, "ModuleDynamic"),
     ...liveControls(0, "ModuleThen"),
+    ...liveControls(0, "ModuleImportSpace"),
   ];
   assert.equal(new Set(cases.map(c => c.row.path)).size, cases.length);
   return runModules(cases, harness, true);
@@ -269,6 +372,10 @@ function graph(context, test) {
   let unavailable = false;
   async function dynamic(name, _referrer, attrs) {
     requests.push(name);
+    if (test.jsonModules) {
+      assert.ok(json.has(name), "expected a static JSON import before the callback");
+      assert.equal(modules.get(name)?.status, "evaluated", test.path);
+    }
     if (test.absent && name === absentRequest) {
       unavailable = true;
       throw new TypeError("unavailable module " + name);
@@ -279,6 +386,52 @@ function graph(context, test) {
     return child;
   }
   function verifyRequests() {
+    if (test.order) {
+      const tag = test.rejectedOrder ? "rejection" : "fulfillment";
+      assert.deepEqual(requests, ["b", "a"].map(k => "./" + tag + "-order_" + k + "_FIXTURE.js"), test.path);
+      assert.equal(test.dependencies.length, 5, test.path);
+      assert.deepEqual([...opened].sort(), test.dependencies.map(d => d.specifier).sort(), test.path);
+      const [leaf, parent] = requests.map(k => modules.get(k));
+      for (const name of opened) {
+        const failed = test.rejectedOrder && requests.includes(name);
+        assert.equal(modules.get(name).status, failed ? "errored" : "evaluated", test.path);
+      }
+      if (test.rejectedOrder) {
+        assert.equal(leaf.error, parent.error, test.path);
+        assert.deepEqual(Array.from(leaf.error), [undefined, undefined], test.path);
+      }
+      return;
+    }
+    if (test.computedKeys) {
+      assert.deepEqual(test.dependencies, [], test.path);
+      assert.deepEqual(requests, [], test.path);
+      assert.equal(opened.size, 0, test.path);
+      return;
+    }
+    if (test.jsonModules) {
+      const expected = test.dependencies.map(d => d.specifier).sort();
+      assert.deepEqual([...opened].sort(), expected, test.path);
+      assert.ok(json.size, test.path);
+      assert.equal(requests.length, test.asynchronous ? 1 : 0, test.path);
+      for (const specifier of expected) {
+        const dep = modules.get(specifier);
+        assert.equal(dep.status, "evaluated", test.path);
+        if (!json.has(specifier)) continue;
+        assert.deepEqual(Object.getOwnPropertyNames(dep.namespace), ["default"], test.path);
+        assert.ok(Object.is(dep.namespace.default, json.get(specifier)), test.path);
+      }
+      return;
+    }
+    if (test.namespace) {
+      const expected = test.dependencies.map(d => d.specifier).sort();
+      assert.ok(expected.length, test.path);
+      assert.equal(requests.length, 1, test.path);
+      assert.ok(expected.includes(requests[0]), test.path);
+      assert.deepEqual([...opened].sort(), expected, test.path);
+      for (const dep of expected) assert.equal(modules.get(dep)?.status, "evaluated", test.path);
+      assert.equal("then" in modules.get(requests[0]).namespace, false, test.path);
+      return;
+    }
     if (test.fulfillment) {
       assert.equal(test.dependencies.length, test.mode ? 1 : 0, test.path);
       const target = test.mode ? test.dependencies[0].specifier : main;
@@ -306,6 +459,9 @@ function graph(context, test) {
     assert.ok(sources.has(specifier), "unsupported module request " + specifier);
     const isJSON = specifier.endsWith(".json");
     assert.equal(isJSON, attributes.type === "json");
+    if (test.jsonModules) {
+      assert.deepEqual(Object.entries(attributes), isJSON ? [["type", "json"]] : [], test.path);
+    }
     if (modules.has(specifier)) return modules.get(specifier);
     const text = sources.get(specifier);
     const options = { context, identifier: specifier };
@@ -363,16 +519,54 @@ async function check(test, helpers) {
       assert.equal(globalIdentities.runInContext(ctx, { timeout: 1000 }), true, test.path);
     }
   }
+  if (test.active) return checkActive(ctx, test);
+  if (test.dormant) {
+    const requests = [];
+    const text = (test.mode === "strict" ? '"use strict";\n' : "") + test.source;
+    const result = new vm.Script(text, {
+      filename: test.path,
+      importModuleDynamically(name) {
+        requests.push(name);
+        throw new Error("unexpected dynamic import");
+      },
+    }).runInContext(ctx, { timeout: 1000 });
+    if (test.closure) {
+      assert.equal(typeof result, "function", test.path);
+      assert.equal(Object.getPrototypeOf(result), vm.runInContext("Object.getPrototypeOf(async () => {})", ctx), test.path);
+    } else assert.equal(result, test.mode === "strict" ? "use strict" : undefined, test.path);
+    await setImmediate();
+    assert.deepEqual(requests, [], test.path);
+    return;
+  }
+  if (test.jsonModules) {
+    assert.ok(!("viaSecondModule" in ctx) && Object.isExtensible(ctx), test.path);
+  }
+  if (test.localBindings) {
+    // In addition to the checked lowercase inventory, these names may
+    // occur as unresolvable identifiers in forwarding modules.
+    for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+      assert.ok(!(letter in ctx), "unexpected global binding " + letter);
+    }
+  }
   const { parse, link, evaluate, dynamic, verifyRequests } = graph(ctx, test);
   if (test.phase === "positive") {
     let comparisons = test.rejection ? 1 : undefined;
-    if (test.fulfillment && !test.failedReaction) {
+    if (test.computedKeys || (test.jsonModules && test.asynchronous)) {
+      comparisons = test.source.split("---*/").at(-1).match(/\bassert\s*\.\s*sameValue\s*\(/g)?.length;
+      assert.ok(comparisons, test.path);
+    } else if (test.namespace) {
+      if (!test.controlsOnly) {
+        comparisons = assertionCounts[test.path];
+        assert.ok(Number.isSafeInteger(comparisons) && comparisons > 0, test.path);
+      }
+    } else if (test.fulfillment && !test.failedReaction) {
       const body = test.source.split("---*/").at(-1);
       comparisons = body.match(/\bassert\s*\.\s*sameValue\s*\(/g)?.length;
       assert.ok(comparisons, test.path);
     }
-    const completed = test.asynchronous
-      ? completionMonitor(ctx, test.path, test.failedReaction, comparisons) : null;
+    const failure = test.computedKeys && test.failedReaction ? "catch-then-done" : test.failedReaction;
+    const completed = test.order ? orderMonitor(ctx, test.path, test.rejectedOrder) : test.asynchronous
+      ? completionMonitor(ctx, test.path, failure, comparisons, test.namespace) : null;
     if (test.mode) {
       const body = (test.mode === "strict" ? '"use strict";\n' : "") + test.source;
       new vm.Script(body, { filename: test.path, importModuleDynamically: dynamic })
