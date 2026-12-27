@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262CompletionsFlatRead
 import Test262AsyncGenEnter
 import Test262AsyncActivation
 import Test262AsyncEvalDefault
@@ -141,3 +142,9 @@ elab "asyncGenEnterSnapshot%" filename:str : term => do
   let .ok ts := AsyncGenEnter.lexAll body | throwError "unsupported asyncGenEnter token"
   let some p := AsyncGenEnter.parse ts | throwError "unsupported asyncGenEnter script"
   return Lean.toExpr (ts,p)
+
+elab "completionComparisons%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Completions.lexAll body | throwError "unsupported assertion token"
+  let some xs := Completions.parse ts | throwError "invalid direct eval assertion"
+  return Lean.toExpr (ts,xs)

@@ -32652,5 +32652,25 @@
     "test/built-ins/String/prototype/trim/15.5.4.20-2-13.js",
     "test/built-ins/String/prototype/trim/15.5.4.20-2-14.js",
     "test/built-ins/String/prototype/trim/15.5.4.20-2-26.js"
+  ],
+  "stringVisit": [
+    "test/built-ins/String/prototype/trim/15.5.4.20-2-40.js",
+    "test/built-ins/String/prototype/trim/15.5.4.20-2-41.js",
+    "test/built-ins/String/prototype/trim/15.5.4.20-2-42.js",
+    "test/built-ins/String/prototype/trim/15.5.4.20-2-43.js"
+  ],
+  "completionDeclarations": [
+    "test/language/statements/async-function/cptn-decl.js",
+    "test/language/statements/class/cptn-decl.js",
+    "test/language/statements/const/cptn-value.js",
+    "test/language/statements/empty/cptn-value.js",
+    "test/language/statements/function/cptn-decl.js",
+    "test/language/statements/generators/cptn-decl.js",
+    "test/language/statements/let/cptn-value.js",
+    "test/language/statements/variable/cptn-value.js"
+  ],
+  "stringPrimitiveGuard": [
+    "test/built-ins/String/prototype/isWellFormed/to-string-primitive.js",
+    "test/built-ins/String/prototype/toWellFormed/to-string-primitive.js"
   ]
 }

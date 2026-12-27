@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262StringPrimitiveGuard
+import Test262StringVisit
 import Test262StringRoundMV
 import Test262StringSubstrBatch
 import Test262StringAnnexConstructor
@@ -334,3 +336,17 @@ elab "stringRoundMVSnapshot%" filename:str : term => do
   let some ss := StringRoundMV.parse ts | throwError "unsupported String decimal conversion script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringVisitSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringVisit.lexAll body | throwError "unsupported token"
+  let some ss := StringVisit.parse ts | throwError "unsupported Observable string conversion script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringPrimitiveGuardSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringPrimitiveGuard.lexAll body | throwError "unsupported token"
+  let some ss := StringPrimitiveGuard.parse ts | throwError "unsupported String prototype replacement script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringSubstrScan.first a,StringSubstrScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
