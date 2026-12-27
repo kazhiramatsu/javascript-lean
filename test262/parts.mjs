@@ -1,7 +1,7 @@
 // A CI worker proves disjoint, whole batches. Number the cases before
 // partitioning so serial and distributed replays have identical names.
 import assert from "node:assert/strict";
-import { importNames, slots } from "../tests/lean-schedule.mjs";
+import { importNames, modelImport, slots } from "../tests/lean-schedule.mjs";
 import { auditManifest, auditShare, mergeAudits } from "./audits.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -18,7 +18,9 @@ const schema = "js-lean.test262-worker/3";
 // difference before building, while reading the files for the digest.
 export function requireLocalImports(path, text, local, registered) {
   for (const dependency of importNames(text)) {
-    if (local.has(dependency + ".lean"))
+    const exists = local.has(dependency + ".lean");
+    assert.ok(exists || !modelImport(dependency), path + " imports missing module " + dependency);
+    if (exists)
       assert.ok(registered.has(dependency), path + " imports unregistered module " + dependency);
   }
 }

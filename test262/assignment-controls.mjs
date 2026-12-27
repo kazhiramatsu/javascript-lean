@@ -110,6 +110,16 @@ export function compareAssignments(harness) {
     ["Test262StringCustomMethod", 5], ["Test262StringCustomCaught", 5],
     ["Test262StringGlobalHost", 3], ["Test262StringGlobalBad", 3],
     ["Test262StringEvalVarEval", 3], ["Test262StringEvalVarBad", 3],
+    ["Test262StringTrimBoxValue", 5], ["Test262StringTrimBoxBad", 3],
+    ["Test262StringTrimJoinSum", 4], ["Test262StringTrimJoinBad", 3],
+    ["Test262StringTrimTypesTags", 5], ["Test262StringTrimTypesBad", 3],
+    ["Test262StringTrimCallableType", 3], ["Test262StringTrimCallableBad", 2],
+    ["Test262ProtocolPropertyText", 3], ["Test262ProtocolPropertyRegexp", 4], ["Test262ProtocolPropertyWrong", 4],
+    ["Test262ProtocolConstructorOwn", 2], ["Test262ProtocolConstructorInstance", 3], ["Test262ProtocolConstructorBad", 2],
+    ["Test262StringIterationSteps", 4], ["Test262StringIterationBad", 5],
+    ["Test262StringIterationErrorEffects", 4], ["Test262StringIterationErrorBad", 3],
+    ["Test262IteratorBrandChild", 3], ["Test262IteratorBrandCall", 2], ["Test262IteratorBrandBad", 2],
+    ["Test262IteratorPropertyInfo", 3], ["Test262IteratorPropertyTag", 2], ["Test262IteratorPropertyBad", 5],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -141,10 +151,11 @@ export function compareAssignments(harness) {
       const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
-      const helpers = file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ? "properties"
+      const helpers = file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
+        file.startsWith("Test262ProtocolProperty") || file.startsWith("Test262IteratorProperty") ? "properties"
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
         : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"
-        : file === "Test262StringIntrinsicTest" ? "constructor"
+        : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : file.startsWith("Test262StringMatchIterator") ? "iterator"

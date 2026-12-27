@@ -1,4 +1,9 @@
 import ReplayBasis
+import Test262ForOfValues
+import Test262ForOfScope
+import Test262ForOfArray
+import Test262ForOfArguments
+import Test262ForOfLive
 import Test262ForOfTyped
 import Test262ForOfSuspend
 import Test262ForOfResult
@@ -40,4 +45,46 @@ elab "forOfTyped%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ForOf.lexAll body | throwError "unsupported loop token"
   let some p := ForOf.Typed.profile.read ts | throwError "invalid loop syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfLive%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.Live.lex body | throwError "unsupported live token"
+  let some p := ForOf.Live.read ts | throwError "invalid live iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfArguments%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.Arguments.lex body | throwError "unsupported argument token"
+  let some p := ForOf.Arguments.read ts | throwError "invalid arguments iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfArray%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.lexAll body | throwError "unsupported array token"
+  let some p := ForOf.Sparse.read ts | throwError "invalid array iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfScope%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.lexAll body | throwError "unsupported scope token"
+  let some p := ForOf.Lexical.read .both ts | throwError "invalid lexical iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfScopeSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.lexAll body | throwError "unsupported scope token"
+  let some p := ForOf.Lexical.read .sloppy ts | throwError "invalid lexical iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfScopeEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.lexAll body | throwError "unsupported scope token"
+  let some p := ForOf.Lexical.read .eval ts | throwError "invalid lexical iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfValues%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.lexAll body | throwError "unsupported loop token"
+  let some p := ForOf.Sequence.profile.read ts | throwError "invalid loop syntax"
   return Lean.toExpr (ts,p)

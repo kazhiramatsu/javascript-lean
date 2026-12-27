@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
 import { signatures, validateReceivers } from "./temporal-api.mjs";
 
@@ -66,4 +67,36 @@ test("a property deleted in one Temporal realm is present again in the next",
   assert.throws(() => observeTemporal([item,item],harness));
   assert.throws(() => observeTemporal([{ ...item, source:item.source+" " }],harness));
   assert.throws(() => observeTemporal([item],new Map()));
+});
+
+test("ISO controls require a local RangeError for each call and exercise both comparison orders",
+    { skip: !process.env.TEST262_TEMPORAL_NODE }, () => {
+  const lean = readFileSync(new URL("../tests/Test262TemporalInvalidTests.lean",import.meta.url),"utf8");
+  const scripts = [...lean.matchAll(/^theorem (\w+) : checked r#"([^\n]*)"# = some true := by kernel_rfl$/gm)];
+  const counts = new Map(Object.entries({
+    unknown:1, criticalFirst:1, criticalLast:1, twoZones:1, minus:1, early:2,
+    late:1, options:5, fields:1, repeatedFirst:2, zuluSecond:2,
+  }));
+  assert.deepEqual(scripts.map(m => m[1]),[...counts.keys()]);
+  const controls = new Map([
+    ["sta.js",""],
+    ["assert.js",`let calls = 0;
+    const assert = { throws(C,fn) {
+      if (C !== RangeError) throw new Error("incorrect exception class");
+      try { fn(); } catch (e) {
+        if (Object.getPrototypeOf(e) !== C.prototype || e.constructor !== C) throw e;
+        calls++;
+        return;
+      }
+      throw new Error("normal completion");
+    } };`],
+  ]);
+  const cases = scripts.map(([,id,body]) => {
+    const source = body + "\nif (calls !== "+counts.get(id)+') throw new Error("missing call");';
+    const row = { ...example().row, path:"test/built-ins/Temporal/control/"+id+".js",
+      includes:[],harness:["assert.js","sta.js"],sha256:createHash("sha256").update(source).digest("hex") };
+    return { row,source,profile:"temporalInvalid" };
+  });
+  assert.deepEqual(observeTemporal(cases,controls),
+    { node:temporalNode,files:cases.length,observations:2*cases.length });
 });
