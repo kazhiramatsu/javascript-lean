@@ -640,7 +640,7 @@ const modules = [
   "Test262ModuleImportSpaceSyntax", "Test262ModuleImportSpaceScan", "Test262ModuleImportSpaceRead",
   "Test262ModuleImportSpaceScope", "Test262ModuleImportSpaceLink", "Test262ModuleImportSpaceAction",
   "Test262ModuleImportSpaceRun", "Test262ModuleImportSpaceJobs", "Test262ModuleImportSpaceResult",
-  "Test262ModuleImportSpace",
+  "Test262ModuleImportSpace", "Test262ModuleImportSpaceReplay",
   "Test262ModuleBindingsSyntax", "Test262ModuleBindingsRead", "Test262ModuleBindingsDeclarations",
   "Test262ModuleBindingsGraph", "Test262ModuleBindingsNames", "Test262ModuleBindingsArrays",
   "Test262ModuleBindingsWrite", "Test262ModuleBindingsRun", "Test262ModuleBindings",

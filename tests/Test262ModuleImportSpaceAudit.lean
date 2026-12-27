@@ -1,4 +1,4 @@
-import Test262ModuleImportSpace
+import Test262ModuleImportSpaceReplay
 #print axioms JsProof.Test262.ModuleImportSpace.loaded
 #print axioms JsProof.Test262.ModuleImportSpace.loaded_unique
 #print axioms JsProof.Test262.ModuleImportSpace.Scan.sound
@@ -29,3 +29,7 @@ import Test262ModuleImportSpace
 #print axioms JsProof.Test262.ModuleImportSpace.both
 #print axioms JsProof.Test262.ModuleImportSpace.counted_sound
 #print axioms JsProof.Test262.ModuleImportSpace.counted_both
+#print axioms JsProof.Test262.ModuleImportSpace.graph_tokens
+#print axioms JsProof.Test262.ModuleImportSpace.fromCount_sound
+#print axioms JsProof.Test262.ModuleImportSpace.script_goal
+#print axioms JsProof.Test262.ModuleImportSpace.fromCount_both

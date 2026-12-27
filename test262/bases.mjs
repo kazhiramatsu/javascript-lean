@@ -57,11 +57,11 @@ const groups = {
   ],
   ReplayLive: ["ModuleLive"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
+  ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModules: [
     "ModuleOrder", "ModuleOrderEdition",
     "ModuleJSON", "ModuleJSONProperty", "ModuleAsyncJSON",
     "ModuleBindings", "ModuleHashbang",
-    "ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy",
     "Module", "ModuleAwait", "ModuleAsync", "ModuleJobs", "ModuleTree",
     "ModuleDynamic", "AsyncDynamic", "AsyncMissing", "ModuleThen", "AsyncThen", "AsyncThenGlobal",
     "ModuleGlobal", "ModuleLocal",
