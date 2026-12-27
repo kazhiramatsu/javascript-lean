@@ -26,7 +26,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 30380 and .summary.totals.provedVariants >= 58732
+  and .summary.totals.proved >= 30700 and .summary.totals.provedVariants >= 59372
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -261,6 +261,10 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.generatorAsyncMetaProperty.files >= 20 and .profiles.generatorAsyncMetaProperty.variants == 2 * .profiles.generatorAsyncMetaProperty.files
   and .profiles.stringCallable.files >= 1 and .profiles.stringCallable.variants == 2 * .profiles.stringCallable.files
   and .profiles.classShape.files >= 12 and .profiles.classShape.variants == 2 * .profiles.classShape.files
+  and ([.proofs[] | select(.path | startswith("test/built-ins/AsyncGeneratorFunction/"))] |
+    length == 23 and ([.[].modes | length] | add) == 46)
+  and ([.proofs[] | select(.path | startswith("test/built-ins/AsyncFunction/"))] |
+    length == 18 and ([.[].modes | length] | add) == 36)
   and ([.proofs[] | select(.path | startswith("test/built-ins/AsyncGeneratorPrototype/"))] |
     length == 48 and ([.[].modes | length] | add) == 96)
   and .profiles.asyncGeneratorReentry.files >= 5 and .profiles.asyncGeneratorReentry.variants == 2 * .profiles.asyncGeneratorReentry.files
@@ -282,6 +286,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.generatorAsyncFactoryIntrinsic.files >= 1 and .profiles.generatorAsyncFactoryIntrinsic.variants == 2 * .profiles.generatorAsyncFactoryIntrinsic.files
   and .profiles.generatorAsyncFactoryRealm.files >= 1 and .profiles.generatorAsyncFactoryRealm.variants == 2 * .profiles.generatorAsyncFactoryRealm.files
   and .profiles.classPrivateMembers.files >= 9 and .profiles.classPrivateMembers.variants == 2 * .profiles.classPrivateMembers.files
+  and .profiles.generatorAsyncFactoryStar.files >= 1 and .profiles.generatorAsyncFactoryStar.variants == 2 * .profiles.generatorAsyncFactoryStar.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -1,4 +1,5 @@
 import Test262AsyncFactorySyntax
+import Test262AsyncIntrinsic
 import Test262AsyncConstructRealmRead
 
 /-!
@@ -26,11 +27,7 @@ def missing (ts : Tokens) : Option Program := do
   pure .missing
 
 def intrinsic (ts : Tokens) : Option Program := do
-  let ts ← take [.word "var",.word "AsyncFunction",.eq,.word "getWellKnownIntrinsicObject",
-    .lp,.str ((bytes "%AsyncFunction%").map Char.toNat),.rp] ts
-  let ts ← take (same ++ [.word "isConstructor",.lp,.word "AsyncFunction",.rp,.comma,
-    .word "true"]) (← finish ts)
-  let [] ← finish (← take [.word "new",.word "AsyncFunction",.lp,.rp] (← assertionEnd [] ts)) | none
+  let _ ← AsyncIntrinsic.read "AsyncFunction" ts
   pure .intrinsic
 
 def emptyFunction (ts : Tokens) : Option Tokens := do

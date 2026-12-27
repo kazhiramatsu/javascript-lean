@@ -1265,6 +1265,7 @@ const modules = [
   "Test262StringCaseLegacyRead", "Test262StringCaseLegacy",
   "Test262ClassPrivateBaseSyntax", "Test262ClassPrivateBaseBrand", "Test262ClassPrivateBasePrepare",
   "Test262ClassPrivateBaseCatch", "Test262ClassPrivateBaseRun", "Test262ClassPrivateBase",
+  "Test262AsyncIntrinsic",
   "Test262AsyncFactoryObject", "Test262AsyncFactoryDynamic", "Test262AsyncFactoryForeign",
   "Test262AsyncFactoryCommands", "Test262AsyncFactoryProgram", "Test262AsyncFactorySyntax",
   "Test262AsyncFactoryRead", "Test262AsyncFactory",
@@ -1274,6 +1275,7 @@ const modules = [
   "Test262ClassPrivateMembers",
 ];
 const checks = [
+  "Test262AsyncIntrinsicTests",
   "Test262ClassPrivateMembersTests",
   "Test262AsyncFactoryTests",
   "Test262ClassPrivateBaseTests",
@@ -2292,6 +2294,7 @@ const profiles = {
   generatorAsyncFactory: { phase: "positive", template: "GeneratorAsyncFactory" },
   generatorAsyncFactoryProperty: { phase: "positive", template: "GeneratorAsyncFactoryProperty", includes: ["propertyHelper.js"] },
   generatorAsyncFactoryIntrinsic: { phase: "positive", template: "GeneratorAsyncFactoryIntrinsic", includes: ["isConstructor.js", "wellKnownIntrinsicObjects.js"] },
+  generatorAsyncFactoryStar: { phase: "positive", template: "GeneratorAsyncFactoryStar", includes: ["isConstructor.js", "wellKnownIntrinsicObjects.js"] },
   generatorAsyncFactoryRealm: { phase: "positive", template: "GeneratorAsyncFactoryRealm", hosts: 1 },
   classPrivateMembers: { phase: "positive", template: "ClassPrivateMembers" },
   assignArray: { phase: "positive", template: "AssignArray" },
@@ -2446,12 +2449,12 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "classPrivateMembers", "stringCaseLegacy", "stringCase", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseLegacy", "stringCase", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
-  if (profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -3611,6 +3614,8 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (!row.flags.length && row.path.startsWith("test/built-ins/AsyncGeneratorFunction/") &&
+        kind === "generatorAsyncFactoryIntrinsic") specialized = "generatorAsyncFactoryIntrinsic/";
     if (!row.flags.length && row.path.startsWith("test/built-ins/AsyncFunction/")) {
       if (kind === "positive") specialized = row.features.includes("cross-realm")
         ? "generatorAsyncFactoryRealm/" : "generatorAsyncFactory/";

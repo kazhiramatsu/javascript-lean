@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { Script } from "node:vm";
 
 const prefix = "test/built-ins/AsyncFunction/";
+const starPath = "test/built-ins/AsyncGeneratorFunction/is-a-constructor.js";
+const starProfile = "generatorAsyncFactoryStar";
 const plans = {
   "AsyncFunction-construct.js": {"profile":"generatorAsyncFactoryDynamic","checks":[1,2,2,1,2,2],"changing":true},
   "AsyncFunction-is-extensible.js": {"profile":"generatorAsyncFactory","checks":[1],"write":"ctor"},
@@ -26,6 +28,10 @@ const plans = {
 
 function planFor(row,profile) {
   const path = row.path;
+  if (path === starPath) {
+    assert.equal(profile,starProfile,path);
+    return { profile, checks: ["wellKnown","constructor",true] };
+  }
   const key = path.slice(prefix.length);
   assert.equal(prefix + key,path,path);
   assert.ok(Object.hasOwn(plans,key),path);
@@ -37,7 +43,7 @@ function planFor(row,profile) {
 export function asyncFactoryMetadata(row,profile) {
   const plan = planFor(row,profile);
   const includes = plan.descriptor ? ["propertyHelper.js"] :
-    profile === "generatorAsyncFactoryIntrinsic" ? ["isConstructor.js","wellKnownIntrinsicObjects.js"] : [];
+    profile === "generatorAsyncFactoryIntrinsic" || profile === starProfile ? ["isConstructor.js","wellKnownIntrinsicObjects.js"] : [];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes],
     ["positive",null,[],["sloppy","strict"]],row.path);
   assert.deepEqual(row.includes,includes,row.path);
@@ -46,8 +52,9 @@ export function asyncFactoryMetadata(row,profile) {
 }
 
 const inspect = new Script(`(() => {
+  const star = Object.getPrototypeOf(async function*(){});
   const base = Object.getPrototypeOf(async function(){});
-  return { ctor:base.constructor, base, proto:Function.prototype, func:Function,
+  return { ctor:base.constructor, base, star, proto:Function.prototype, func:Function,
     tag:Symbol.toStringTag, undefined:void 0, referenceError:ReferenceError, typeError:TypeError };
 })()`,{filename:"async-function-intrinsics.js"});
 
@@ -80,7 +87,10 @@ export function monitorAsyncFactory(ctx,row,profile) {
   const path = row.path;
   const plan = planFor(row,profile);
   const refs = inspect.runInContext(ctx,{timeout:1000});
-  assert.equal("AsyncFunction" in ctx,false,path);
+  const isStar = profile === starProfile;
+  const binding = isStar ? "AsyncGeneratorFunction" : "AsyncFunction";
+  if (isStar) refs.ctor = refs.star.constructor;
+  assert.equal(binding in ctx,false,path);
   const events = [];
   let nested = false;
   function hook(owner,key) {
@@ -112,7 +122,7 @@ export function monitorAsyncFactory(ctx,row,profile) {
       if (typeof key === "string" && key.startsWith("verify")) hook(ctx,key);
     }
   }
-  if (profile === "generatorAsyncFactoryIntrinsic") {
+  if (profile === "generatorAsyncFactoryIntrinsic" || isStar) {
     hook(ctx,"getWellKnownIntrinsicObject");
     hook(ctx,"isConstructor");
   }
@@ -129,7 +139,7 @@ export function monitorAsyncFactory(ctx,row,profile) {
         descriptor(e,plan,refs,path);
       } else if (wanted === "wellKnown") {
         assert.equal(e.key,"getWellKnownIntrinsicObject",path);
-        assert.equal(e.args[0],"%AsyncFunction%",path);
+        assert.equal(e.args[0],"%" + binding + "%",path);
         assert.equal(e.result,refs.ctor,path);
       } else if (wanted === "constructor") {
         assert.equal(e.key,"isConstructor",path);
@@ -154,7 +164,7 @@ export function monitorAsyncFactory(ctx,row,profile) {
         }
       }
     }
-    if ("AsyncFunction" in ctx) assert.equal(ctx.AsyncFunction,refs.ctor,path);
+    if (binding in ctx) assert.equal(ctx[binding],refs.ctor,path);
     if (plan.checks[0] === "referenceError") assert.equal("AsyncFunction" in ctx,false,path);
     if (plan.write) {
       const d = Object.getOwnPropertyDescriptor(refs[plan.write],"x");
@@ -182,6 +192,15 @@ export function monitorAsyncFactory(ctx,row,profile) {
     if (profile === "generatorAsyncFactoryIntrinsic") {
       instance(result,refs.base);
       assert.equal(result.length,0,path);
+    }
+    if (isStar) {
+      assert.equal(ctx.AsyncGeneratorFunction,refs.ctor,path);
+      assert.equal(typeof result,"function",path);
+      assert.equal(result.length,0,path);
+      assert.equal(Object.getPrototypeOf(result),refs.star,path);
+      assert.equal(Object.hasOwn(result,"prototype"),true,path);
+      assert.equal(Object.getPrototypeOf(result.prototype),refs.star.prototype,path);
+      assert.notEqual(result.prototype,refs.star.prototype,path);
     }
     if (profile === "generatorAsyncFactoryRealm") {
       assert.ok(refs.foreign,path);

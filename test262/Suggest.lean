@@ -53,6 +53,7 @@ import Test262Async
 import Test262AsyncGen
 import Test262ClassPrivateMembers
 import Test262AsyncFactory
+import Test262AsyncIntrinsic
 import Test262ClassPrivateBase
 import Test262StringCaseLegacy
 import Test262ClassPrivateOrder
@@ -2389,7 +2390,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard (asyncFactoryCandidate .dynamic body)
         return "generatorAsyncFactoryDynamic"
       if tag == "generatorAsyncFactoryRealm" && asyncFactoryCandidate .realm body then return tag
-      if tag == "generatorAsyncFactoryIntrinsic" && asyncFactoryCandidate .intrinsic body then return tag
+      if tag == "generatorAsyncFactoryIntrinsic" then
+        if asyncFactoryCandidate .intrinsic body then return tag
+        let .ok ts := AsyncConstruct.lexAll body | none
+        let _ ← AsyncIntrinsic.read AsyncIntrinsic.name ts
+        return "generatorAsyncFactoryStar"
       if tag == "generatorAsyncFactoryProperty" && asyncFactoryCandidate .property body then return tag
       if tag == "generatorConstructRealm" then
         if foreignConstructCandidate 1 body then return "generatorConstructRealm"
@@ -2402,13 +2407,18 @@ private def chooseSymbol (kind header body : String) : Option String :=
           return if helpers then "generatorAsyncMetaProperty" else "generatorAsyncMeta"
         guard (asyncMetaCandidate ⟨helpers,true⟩ body)
         return if helpers then "generatorAsyncMetaDynamicProperty" else "generatorAsyncMetaDynamic"
+      let privateMembers : Option String := do
+        let .ok ts := ClassPrivateMembers.lexAll body | none
+        let p ← ClassPrivateMembers.parse ts
+        guard p.both
+        return "classPrivateMembers"
       let asi : Option String := do
         let .ok ts := ClassAsi.lexAll body | none
         let p ← ClassAsi.parse ts
         guard p.both
         return "classAsi"
       if tag == "classSchedule" then
-        if let some profile := asi then return profile
+        if let some profile := asi <|> privateMembers then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
         let .ok ts := ClassSchedule.lexAll body | none
         let p ← ClassSchedule.parse ts
@@ -2445,11 +2455,6 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassSchedule.parse ts
           guard p.both
           return "classSchedule"
-        let privateMembers : Option String := do
-          let .ok ts := ClassPrivateMembers.lexAll body | none
-          let p ← ClassPrivateMembers.parse ts
-          guard p.both
-          return "classPrivateMembers"
         let privateBase : Option String := do
           let .ok ts := ClassPrivateBase.lexAll body | none
           let p ← ClassPrivateBase.parse ts

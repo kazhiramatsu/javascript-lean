@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncIntrinsic
 import Test262AsyncFactory
 import Test262AsyncMeta
 import Test262ErrorFamily
@@ -62,3 +63,8 @@ elab "asyncFactorySnapshot%" filename:str : term => do
   let .ok ts := AsyncFactory.lexAll body | throwError "unsupported asyncFactory token"
   let some p := AsyncFactory.parse ts | throwError "unsupported asyncFactory script"
   return Lean.toExpr (ts,p)
+
+elab "asyncIntrinsicSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncConstruct.lexAll body | throwError "unsupported intrinsic token"
+  return Lean.toExpr ts

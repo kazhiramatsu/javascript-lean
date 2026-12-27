@@ -31703,5 +31703,8 @@
     "test/language/statements/class/elements/private-method-is-not-clobbered-by-computed-property.js",
     "test/language/statements/class/elements/private-setter-is-not-a-own-property.js",
     "test/language/statements/class/elements/private-setter-is-not-clobbered-by-computed-property.js"
+  ],
+  "generatorAsyncFactoryStar": [
+    "test/built-ins/AsyncGeneratorFunction/is-a-constructor.js"
   ]
 }

@@ -265,6 +265,7 @@ const groups = {
     "ArraySearch", "SearchEffects", "Sort", "SortCompare",
   ],
   ReplayGenerators: [
+    "GeneratorAsyncFactoryStar",
     "GeneratorAsyncFactoryDynamic", "GeneratorAsyncFactory", "GeneratorAsyncFactoryProperty", "GeneratorAsyncFactoryIntrinsic", "GeneratorAsyncFactoryRealm",
     "GeneratorAsyncMeta", "GeneratorAsyncMetaProperty", "GeneratorAsyncMetaDynamic",
     "GeneratorAsyncMetaDynamicProperty",

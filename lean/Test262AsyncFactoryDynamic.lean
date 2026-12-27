@@ -1,4 +1,5 @@
 import Test262AsyncFactoryObject
+import Test262AsyncIntrinsic
 
 /-!
 CreateDynamicFunction admits string inputs only. Split formal
@@ -80,14 +81,7 @@ theorem literal_binding (helpers : GeneratorMeta.Helpers) (name : String) :
 /-- isConstructor.js uses Reflect.construct of an empty ordinary
     function with the supplied value as newTarget. The accepted
     intrinsic has an ordinary own object-valued prototype. -/
-def helper (h : World) : Option (Bool × World) := do
-  let .object id ← h.read "AsyncFunction" | none
-  guard (h.role id).callable
-  if (h.role id).constructible then
-    let .object proto ← h.data id (key "prototype") | none
-    let (_,t) := h.fresh .plain {prototype := some proto}
-    pure (true,t)
-  else pure (false,h)
+def helper := AsyncIntrinsic.probe "AsyncFunction"
 
 theorem new_target :
     ∃ h t f u, literal (initial .ctor) "" = some h ∧ helper h = some (true,t) ∧
