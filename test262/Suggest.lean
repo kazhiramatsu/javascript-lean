@@ -24,11 +24,19 @@ import TestNegativeBlocks
 import Test262Runtime
 import Test262Module
 import Test262BindingCorrect
+import Test262WriteCorrect
 import Test262Assign
 import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262PromiseMethod
+import Test262SearchEffects
+import Test262ClassElements
+import Test262ArraySearch
+import Test262AsyncForBinding
+import Test262Literal
+import Test262Computed
 import Test262Super
 import Test262Copy
 import Test262AsyncBinding
@@ -60,6 +68,22 @@ private def constants (body : String) : Bool := Id.run do
   let .ok ts := Source.lexAll body | return false
   let some ss := Constants.parse ts | return false
   return !ss.isEmpty && Constants.check ss
+
+private def classElementsCandidate (body : String) : Bool :=
+  match Classes.Elements.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Classes.Elements.parse ts with
+    | some p => !p.assertions.isEmpty && p.check
+    | none => false
+
+private def classComputedCandidate (body : String) : Bool :=
+  match Classes.WithComputed.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Classes.WithComputed.parse ts with
+    | some p => !p.statements.isEmpty && p.check
+    | none => false
 
 private def classes (body : String) : Bool := Id.run do
   let .ok ts := Classes.lexAll body | return false
@@ -96,6 +120,21 @@ private def spread (body : String) : Bool := Id.run do
   let some ss := SpreadScripts.parse ts | return false
   return !ss.isEmpty && SpreadScripts.check ss
 
+private def searchEffects (body : String) : Bool := Id.run do
+  let .ok ts := SearchEffects.lexAll body | return false
+  let some ss := SearchEffects.parse ts | return false
+  return !ss.isEmpty && SearchEffects.check ss
+
+private def arraySearch (body : String) : Bool := Id.run do
+  let .ok ts := SearchScripts.lexAll body | return false
+  let some ss := SearchScripts.parse ts | return false
+  return !ss.isEmpty && SearchScripts.check ss
+
+private def arrayLiteral (body : String) : Bool := Id.run do
+  let .ok ts := LiteralScripts.lexAll body | return false
+  let some ss := LiteralScripts.parse ts | return false
+  return !ss.isEmpty && LiteralScripts.check ss
+
 private def arrays (body : String) : Bool := Id.run do
   let .ok ts := ArrayScripts.lexAll body | return false
   let some ss := ArrayScripts.parse ts | return false
@@ -115,6 +154,16 @@ private def assigns (compare : Bool) (body : String) : Bool := Id.run do
   let .ok ts := Assignments.lexAll body | return false
   let some ss := Assignments.parse ts | return false
   return Assignments.check compare ss
+
+private def promiseMethod (helper : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := PromiseMethod.lexAll body | return false
+  let some p := PromiseMethod.parse ts | return false
+  return p.check helper
+
+private def asyncForBinding (helper : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := AsyncForBinding.lexAll body | return false
+  let some p := AsyncForBinding.parse ts | return false
+  return p.check helper
 
 private def asyncBinding (helper : Bool) (body : String) : Bool := Id.run do
   let .ok ts := AsyncBinding.lexAll body | return false
@@ -188,6 +237,24 @@ private def graph (kind name body : String) : Bool := Id.run do
   let some e := Runtime.errorName name | return false
   return Modules.checkGraph files.toList (.runtime e)
 
+private def choosePattern (kind mode header body : String) : Option String := do
+  guard (headerOK header)
+  let helper := kind == "bindingProperties" || kind == "writeCompareProperties"
+  if kind != "writeCompareProperties" && binding helper body then return kind
+  let modes : Destructuring.Write.Modes ← match mode with
+    | "both" => some .both
+    | "strict" => some .strict
+    | "sloppy" => some .sloppy
+    | _ => none
+  let .ok ts := Destructuring.Write.lexAll body | none
+  let p ← Destructuring.Write.parse ts
+  guard (p.all modes helper)
+  match kind with
+  | "binding" => some "write"
+  | "bindingProperties" => some "writeProperties"
+  | "writeCompareProperties" => some kind
+  | _ => none
+
 private def candidate (kind header body : String) : Option String :=
   match kind with
   | "resolution" | "moduleRuntime" => if graph kind header body then some kind else none
@@ -197,8 +264,7 @@ private def candidate (kind header body : String) : Option String :=
   | "sloppy" => negative false (header ++ body)
   | "strict" => negative true (header ++ body)
   | "positive" => if headerOK header && positive body then some kind else none
-  | "binding" | "bindingCompare" | "bindingProperties" =>
-    if headerOK header && binding (kind == "bindingProperties") body then some kind else none
+  | "bindingCompare" => if headerOK header && binding false body then some kind else none
   | "superItems" =>
     if !headerOK header then none
     else if superCall .items body then some kind
@@ -219,16 +285,27 @@ private def candidate (kind header body : String) : Option String :=
     if !headerOK header then none
     else if arrays body then some kind
     else if isArray body then some "isArrayScript"
+    else if arrayLiteral body then some "arrayLiteral"
+    else if arraySearch body then some "arraySearch"
+    else if searchEffects body then some "searchEffects"
+    else if classComputedCandidate body then some "classComputed"
     else if positive body then some "positive"
     else none
+  | "asyncPromiseSequence" =>
+    if headerOK header && promiseMethod true body then some kind else none
   | "asyncBindingCompare" | "asyncBindingProperties" =>
-    if headerOK header && asyncBinding (kind == "asyncBindingProperties") body then some kind else none
+    if !headerOK header then none
+    else if asyncBinding (kind == "asyncBindingProperties") body then some kind
+    else if kind == "asyncBindingProperties" && asyncForBinding true body then some "asyncForBindingProperties"
+    else none
   | "async" =>
     if !headerOK header then none
     else if asynchronous body then some kind
     else if asyncGen body then some "asyncGen"
     else if asyncClose body then some "asyncClose"
     else if asyncBinding false body then some "asyncBinding"
+    else if asyncForBinding false body then some "asyncForBinding"
+    else if promiseMethod false body then some "asyncPromiseMethod"
     else none
   | "assign" =>
     if !headerOK header then none
@@ -241,7 +318,13 @@ private def candidate (kind header body : String) : Option String :=
     else if assigns true body then some kind
     else if proxy true body then some "assignProxyCompare"
     else none
-  | "classes" => if headerOK header && classes body then some kind else none
+  | "classElements" => if headerOK header && classElementsCandidate body then some kind else none
+  | "classComputed" => if headerOK header && classComputedCandidate body then some kind else none
+  | "classes" =>
+    if !headerOK header then none
+    else if classes body then some kind
+    else if classComputedCandidate body then some "classComputed"
+    else none
   | "directConstructors" => if headerOK header && direct body then some kind else none
   | "constructors" => if headerOK header && constructors body then some kind else none
   | "properties" =>
@@ -250,7 +333,9 @@ private def candidate (kind header body : String) : Option String :=
     else if constants body then some "constants"
     else if classProperties body then some "classProperties"
     else none
-  | _ => none
+  | _ => match kind.splitOn "/" with
+    | [k,m] => choosePattern k m header body
+    | _ => none
 
 def main : IO Unit := do
   let stdin ← IO.getStdin

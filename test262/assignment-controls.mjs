@@ -13,6 +13,9 @@ export function compareAssignments(harness) {
     ["Test262ArrayControls", 32],
     ["Test262IsArrayControls", 24],
     ["Test262SpreadControls", 28],
+    ["Test262LiteralControls", 32],
+    ["Test262ArraySearchControls", 36],
+    ["Test262SearchEffectsControls", 44],
   ]) {
     const arrays = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
     const arrayCases = [...arrays.matchAll(/theorem (\w+) : checked r#"([\s\S]*?)"# = some (true|false) := by kernel_rfl/g)];
@@ -29,7 +32,7 @@ export function compareAssignments(harness) {
   }
   const bindings = readFileSync(new URL("../tests/Test262BindingControls.lean", import.meta.url), "utf8");
   const bindingCases = [...bindings.matchAll(/theorem (\w+) : checked (true|false) r#"([\s\S]*?)"# = some (true|false) := by kernel_rfl/g)];
-  assert.equal(bindingCases.length, 38);
+  assert.equal(bindingCases.length, 41);
   for (const [, id, helpers, source, valid] of bindingCases) {
     cases.push([null, id, helpers === "true" ? "properties" : "false", source, valid]);
   }
@@ -39,9 +42,15 @@ export function compareAssignments(harness) {
   for (const [, id, async, source] of captures) {
     cases.push([null, id, async === "true" ? "async" : "false", source, "reference"]);
   }
+  const writes = readFileSync(new URL("../tests/Test262WriteControls.lean", import.meta.url), "utf8");
+  const writeCases = [...writes.matchAll(/theorem (\w+) : checked \.(both|sloppy|strict) (true|false) r#"([\s\S]*?)"# = some (true|false) := by kernel_rfl/g)];
+  assert.equal(writeCases.length, 60);
+  for (const [, id, mode, helpers, source, valid] of writeCases) {
+    cases.push([null, id, helpers === "true" ? "properties" : "false", source, valid, mode]);
+  }
   let count = 0;
-  for (const [, id, compare, source, valid] of cases) {
-    for (const strict of [false, true]) {
+  for (const [, id, compare, source, valid, mode = "both"] of cases) {
+    for (const strict of mode === "both" ? [false, true] : [mode === "strict"]) {
       const ctx = createContext({}, { codeGeneration: { strings: false, wasm: false } });
       const helpers = ["assert.js", "sta.js"];
       if (compare === "async") helpers.push("doneprintHandle.js");

@@ -22,6 +22,28 @@ inductive Key where
   | index (i : Nat)
   deriving Repr, DecidableEq, Lean.ToExpr
 
+namespace Read
+
+def fieldName (x : String) : Bool :=
+  (bytes x).head?.any idStart && !["__proto__", "constructor", "toString",
+    "valueOf", "toLocaleString", "isPrototypeOf", "propertyIsEnumerable",
+    "hasOwnProperty", "__defineGetter__", "__defineSetter__",
+    "__lookupGetter__", "__lookupSetter__"].contains x
+
+def stringName (units : Values.Text) : Option String := do
+  guard (units.all (· < 128))
+  let x := String.ofList (units.map Char.ofNat)
+  guard (fieldName x && (bytes x).all idPart)
+  return x
+
+def stringKey (units : Values.Text) : Option Key :=
+  match units with
+  | [n] => if 48 ≤ n && n ≤ 57 then some (.index (n-48))
+    else (stringName units).map Key.name
+  | _ => (stringName units).map Key.name
+
+end Read
+
 inductive Atom where
   | const (v : Value)
   | read (name : String)
@@ -32,6 +54,7 @@ inductive Atom where
 inductive Instruction where
   | bump (name : String)
   | raise (e : Error)
+  | setTrue (x : String)
   | pause
   | finish (v : Atom)
   deriving Repr, Lean.ToExpr
@@ -51,11 +74,23 @@ inductive FunctionKind where
   | ordinary | arrow | generator | classValue
   deriving Repr, DecidableEq, Lean.ToExpr
 
+inductive Setter where
+  | capture (x : String)
+  | raise (e : Error)
+  deriving Repr, Lean.ToExpr
+
 inductive Expr where
   | atom (a : Atom)
   | array (xs : List Expr)
   | object (entries : List (Key × Expr))
   | getter (key : Key) (code : List Instruction) (enumerable : Bool)
+  | accessor (key : Key) (get : Option (List Instruction)) (set : Setter)
+  | computedFirst (key : Expr) (v : Expr) (rest : List (Key × Expr))
+  | concat (s t : Text)
+  | setTrue (x : String)
+  | times (x : String) (factor : Nat)
+  | readProperty (x : String) (key : Key)
+  | inEmpty (key : String)
   | literal (kind : FunctionKind) (name : Name)
   | invoke (name : String)
   | immediate (fn : Routine)
@@ -69,6 +104,7 @@ inductive Property where
 
 inductive Pattern where
   | bind (x : String)
+  | member (base : Expr) (key : Property)
   | array (items : List Pattern)
   | object (items : List Pattern)
   | fallback (p : Pattern) (initializer : Expr)

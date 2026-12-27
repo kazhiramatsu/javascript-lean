@@ -21,7 +21,7 @@ def names : List String :=
     "verifyCallableProperty", "verifyConfigurable", "verifyEnumerable", "verifyEqualTo",
     "verifyNotConfigurable", "verifyNotEnumerable", "verifyNotWritable", "verifyPrimordialAccessorProperty",
     "verifyPrimordialCallableProperty", "verifyPrimordialProperty", "verifyProperty", "verifyWritable",
-    "__consolePrintHandle__", "report", "assertionFailure", "print" ]
+    "checkSequence", "checkSettledPromises", "__consolePrintHandle__", "report", "assertionFailure", "print" ]
 
 def available (x : String) : Bool :=
   identifier x && (bytes x).head?.any (fun c => 'a' ≤ c && c ≤ 'z' || c == '_') &&

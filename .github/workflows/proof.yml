@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      preview:
+        description: "Optional milestone label for a review copy in the artifact"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -44,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        worker: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        worker: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -85,7 +91,14 @@ jobs:
           merge-multiple: true
           path: ${{ runner.temp }}/parts
       - name: Validate coverage, compare with Node.js and verify the graph
-        run: ./scripts/test262.sh "$RUNNER_TEMP/test262" --collect "$RUNNER_TEMP/parts" 10
+        env:
+          PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview || '' }}
+        run: |
+          if [[ -n "$PREVIEW" ]]; then
+            ./scripts/test262.sh "$RUNNER_TEMP/test262" --preview "$RUNNER_TEMP/parts" 12 "$PREVIEW"
+          else
+            ./scripts/test262.sh "$RUNNER_TEMP/test262" --collect "$RUNNER_TEMP/parts" 12
+          fi
       - name: Keep reports even on a failed check
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

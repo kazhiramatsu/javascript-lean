@@ -11,11 +11,14 @@ caller. Fresh identifiers track identity of every allocated object here.
 
 inductive Field where
   | data (v : Value) (enumerable : Bool)
+  | fixed (v : Value)
+  | accessor (get : Option (List Instruction)) (set : Setter)
   | getter (code : List Instruction) (enumerable : Bool)
   deriving Repr
 
 def Field.visible : Field → Bool
   | .data _ b | .getter _ b => b
+  | .accessor .. | .fixed _ => true
 
 abbrev Fields := List (Key × Field)
 
@@ -29,6 +32,7 @@ inductive Cell where
 
 inductive Event where
   | get (object : Nat) (key : Key)
+  | set (object : Nat) (key : Key) (value : Value)
   | copy (key : Key)
   | acquire
   | step (needValue : Bool)

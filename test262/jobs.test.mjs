@@ -8,6 +8,7 @@ const harness = new Map([
   ["assert.js", "var assert = { sameValue(a, b) { if (a !== b) throw Error('wrong'); } };"],
   ["sta.js", ""],
   ["compareArray.js", "assert.compareArray = () => { throw new Error(); }"],
+  ["promiseHelper.js", "function checkSequence(ok) { if (!ok) throw Error(); }"],
   ["propertyHelper.js", "function verifyProperty(valid) { if (!valid) throw new Error(); }"],
   ["doneprintHandle.js", 'function $DONE(e) { print(e ? "failure" : "Test262:AsyncTestComplete"); }'],
 ]);
@@ -44,6 +45,13 @@ test("a success report can follow promise jobs and must be unique after the queu
   ]) assert.throws(() => observeAsync([script(body)], harness), body);
 });
 test("each async realm observes exactly its selected helpers and reports suppressed failures", () => {
+  const sequence = script("checkSequence(true); $DONE();", "async", "promiseHelper.js");
+  const plain = script("if (typeof checkSequence === 'undefined') $DONE();");
+  route(sequence.row, "asyncPromiseSequence");
+  route(plain.row, "asyncPromiseMethod");
+  assert.throws(() => route(sequence.row, "asyncPromiseMethod"));
+  assert.throws(() => route(plain.row, "asyncPromiseSequence"));
+  assert.equal(observeAsync([sequence, plain], harness), 4);
   const withProperties = script("verifyProperty(true); $DONE();", "async", "propertyHelper.js");
   const noProperties = script("if (typeof verifyProperty === 'undefined') $DONE();", "async");
   route(withProperties.row, "asyncBindingProperties");
@@ -54,6 +62,7 @@ test("each async realm observes exactly its selected helpers and reports suppres
   assert.throws(() => route(noProperties.row, "asyncBindingProperties"));
   assert.equal(observeAsync([withProperties, noProperties], harness), 4);
   for (const [source, extra] of [
+    ["try { checkSequence(false); } catch {} $DONE();", "promiseHelper.js"],
     ["try { verifyProperty(false); } catch {} $DONE();", "propertyHelper.js"],
     ["try { assert.compareArray(); } catch {} $DONE();", "compareArray.js"],
     ["$DONE();", "propertyHelper.js, compareArray.js"],

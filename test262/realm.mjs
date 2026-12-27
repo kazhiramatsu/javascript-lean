@@ -15,6 +15,7 @@ const bindings = new Script(`(() => {
 export function realmInventory(harness) {
   const names = new Set();
   for (const extra of [[], ["compareArray.js"], ["propertyHelper.js"], ["doneprintHandle.js"],
+    ["compareArray.js", "propertyHelper.js"], ["doneprintHandle.js", "promiseHelper.js"],
     ["doneprintHandle.js", "compareArray.js"], ["doneprintHandle.js", "propertyHelper.js"]]) {
     const async = extra.includes("doneprintHandle.js");
     const ctx = createContext(async ? { report() {}, assertionFailure() {}, print() {} } : {});

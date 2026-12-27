@@ -30,11 +30,19 @@ import TestNegativeBlocks
 import Test262Runtime
 import Test262Module
 import Test262BindingCorrect
+import Test262WriteCorrect
 import Test262Assign
 import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262PromiseMethod
+import Test262SearchEffects
+import Test262ClassElements
+import Test262ArraySearch
+import Test262AsyncForBinding
+import Test262Literal
+import Test262Computed
 import Test262Super
 import Test262Copy
 import Test262AsyncBinding
@@ -128,6 +136,18 @@ elab "asyncBindingSnapshot%" filename:str : term => do
   let some p := AsyncBinding.parse ts | throwError "unsupported async script"
   return Lean.toExpr (ts, p)
 
+elab "asyncForBindingSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncForBinding.lexAll body | throwError "unsupported async token"
+  let some p := AsyncForBinding.parse ts | throwError "unsupported async script"
+  return Lean.toExpr (ts, p)
+
+elab "promiseMethodSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseMethod.lexAll body | throwError "unsupported Promise method token"
+  let some p := PromiseMethod.parse ts | throwError "unsupported Promise method script"
+  return Lean.toExpr (ts, p)
+
 elab "asyncGenSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncGen.lexAll body | throwError "unsupported async token"
@@ -151,6 +171,12 @@ elab "isArrayScriptSnapshot%" filename:str : term => do
   let .ok ts := IsArrayScripts.lexAll body | throwError "unsupported token"
   let some ss := IsArrayScripts.parse ts | throwError "unsupported array program"
   return Lean.toExpr (ts, ss)
+
+elab "writeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Destructuring.Write.lexAll body | throwError "unsupported target token"
+  let some p := Destructuring.Write.parse ts | throwError "unsupported assignment pattern"
+  return Lean.toExpr (ts,p)
 
 elab "bindingSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
@@ -181,6 +207,59 @@ elab "superSnapshot%" mode:str filename:str : term => do
   let .ok ts := SuperScripts.lexAll profile body | throwError "unsupported token"
   let some ss := SuperScripts.parse profile ts | throwError "unsupported super call"
   return Lean.toExpr (ts, ss)
+
+elab "classComputedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Classes.WithComputed.lexAll body | throwError "unsupported computed-name token"
+  let some p := Classes.WithComputed.parse ts | throwError "unsupported computed-name script"
+  return Lean.toExpr (ts,p)
+
+elab "literalSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LiteralScripts.lexAll body | throwError "unsupported token"
+  let some ss := LiteralScripts.parse ts | throwError "unsupported nested literal program"
+  return Lean.toExpr (ts, ss)
+
+elab "classElementsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Classes.Elements.lexAll body | throwError "unsupported class-element token"
+  let some p := Classes.Elements.parse ts | throwError "unsupported class-element script"
+  return Lean.toExpr (ts,p)
+
+deriving instance Lean.ToExpr for JsProof.Test262.Lex.Slot
+
+-- Each proposed intermediate string and token stream has its own
+-- kernel equality, including comment erasure and arrow rewriting.
+structure SearchTrace (α : Type) where
+  normalized : String
+  masked : String × List Lex.Slot
+  stripped : String
+  rewritten : String
+  plain : JsProof.Values.Source.Tokens
+  tokens : Lex.Tokens
+  statements : List α
+  deriving Lean.ToExpr
+
+def proposeSearch {α : Type} (source : String) (parse : Lex.Tokens → Option (List α)) :
+    Option (SearchTrace α) := do
+  let .ok masked := Lex.prepare source | none
+  let stripped ← Assignments.stripComments masked.1
+  let rewritten ← Arrow.prepare stripped
+  let .ok raw := Assignments.lexAll masked.1 | none
+  let .ok ts := Lex.restore masked.2 raw | none
+  let ss ← parse ts
+  return ⟨source, masked, stripped, rewritten, raw, ts, ss⟩
+
+elab "searchSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let some trace := proposeSearch body SearchScripts.parse | throwError "unsupported array search"
+  return Lean.toExpr trace
+
+elab "searchEffectsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok source := SearchEffects.prepare body | throwError "invalid update or comment"
+  let some trace := proposeSearch source SearchEffects.parse | throwError "unsupported search effects"
+  return Lean.toExpr trace
 
 def echoGraph (files : List Modules.File) : IO Unit := do
   let data := files.toArray.map fun f => Lean.Json.arr #[.str f.name, .str f.source]

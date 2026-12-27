@@ -11,7 +11,7 @@ import { setImmediate } from "node:timers/promises";
 
 const entry = fileURLToPath(import.meta.url);
 const helpers = ["assert.js", "sta.js", "doneprintHandle.js"];
-const extras = ["compareArray.js", "propertyHelper.js"];
+const extras = ["compareArray.js", "propertyHelper.js", "promiseHelper.js"];
 
 export function observeAsync(cases, harness) {
   if (cases.length === 0) return 0;
@@ -61,7 +61,7 @@ const monitor = new Script(`
       });
     };
     for (const key of ["sameValue", "notSameValue", "throws", "compareArray"]) observe(assert, key);
-    for (const key of ["assert", "verifyProperty"]) observe(globalThis, key);
+    for (const key of ["assert", "verifyProperty", "checkSequence", "checkSettledPromises"]) observe(globalThis, key);
   })();
 `, { filename: "async-observation.js" });
 

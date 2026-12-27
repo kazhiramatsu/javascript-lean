@@ -121,7 +121,8 @@ export function differences(summary, rows) {
   const parsed = affected.filter(r => r.phase === "parse");
   const runtime = affected.filter(r => r.phase === "runtime");
   const resolution = affected.filter(r => r.phase === "resolution");
-  assert.equal(affected.length, parsed.length + runtime.length + resolution.length);
+  const normal = affected.filter(r => r.phase === "positive");
+  assert.equal(affected.length, parsed.length + runtime.length + resolution.length + normal.length);
   const link = "https://github.com/tc39/test262/blob/" + summary.revision + "/";
   const lines = ["# Test262 engine disagreements", "",
     "[Proof coverage](coverage.md) · [Method and reproduction](../../test262/README.md#engine-disagreements)", "",
@@ -141,6 +142,16 @@ export function differences(summary, rows) {
     assert.equal(r.path, "test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js");
     lines.push("| [`import-defer-of-syntax-error-fails.js`](" + link + r.path +
       ") | module | SyntaxError during resolution | SyntaxError during parsing |");
+  }
+  lines.push("", "## Class fields", "",
+    "Test262 expects an escaped field name followed by another class element. " +
+      "Lean proves normal completion. Node.js rejects the source during parsing.", "",
+    "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+  for (const r of normal) {
+    const name = r.path.split("/").slice(2).join("/");
+    assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
+    lines.push("| [`" + name + "`](" + link + r.path + ") | " + r.modes.join(", ") +
+      " | Normal completion | SyntaxError during parsing |");
   }
   lines.push("", "## Parser", "",
     "The Lean proof expects a syntax error during parsing. Node.js accepts these Scripts. " +
@@ -181,7 +192,7 @@ export function differences(summary, rows) {
   return lines.join("\n") + "\n";
 }
 
-export function publish({ summary, rows }, series, report, folder, record) {
+export function publish({ summary, rows }, series, report, folder, record, proposal) {
   const svg = graph(summary, series);
   const byOutcome = outcomeGraph(summary, rows);
   const pages = sourcePages(summary, rows);
@@ -208,7 +219,8 @@ export function publish({ summary, rows }, series, report, folder, record) {
   writeFileSync(join(folder, "proofs.json"), json(report));
   for (const [file, body] of tracked) {
     const path = join(project, file);
-    if (record) writeFileSync(path, body);
+    if (proposal) writeFileSync(join(proposal, file), body);
+    else if (record) writeFileSync(path, body);
     else assert.ok(readFileSync(path, "utf8") === body, "stale generated file " + file);
   }
 }

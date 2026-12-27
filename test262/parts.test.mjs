@@ -38,6 +38,26 @@ function fixture(workers, kernelOnly = []) {
   return { work, parts };
 }
 
+test("a large positive source gets a separate process and keeps its case number", () => {
+  const inputs = cases.slice(0, 7).map((item, i) => ({ ...item,
+    source: "é".repeat(i === 0 || i === 3 || i === 4 || i === 6 ? 2048 : 2047) }));
+  for (const workers of [1, 3]) {
+    const { batches } = plan(inputs, [], workers);
+    assert.deepEqual(batches.map(b => b.cases.length), [1, 2, 1, 1, 1, 1]);
+    assert.deepEqual(batches.map(b => b.offset), [0, 1, 3, 4, 5, 6]);
+    assert.deepEqual(batches.flatMap(b => b.cases), inputs);
+  }
+});
+
+test("large search traces split on UTF-8 byte length without affecting adjacent proofs", () => {
+  const inputs = [1535, 1535, 1536, 1535, 1535].map((size,i) => ({
+    ...sample(i, "positive", "searchEffects"), source: "é" + "a".repeat(size - 2),
+  }));
+  const { batches } = plan(inputs, [], 2);
+  assert.deepEqual(batches.map(b => [b.offset, b.worker, b.cases.length]), [[0,0,2], [2,1,1], [3,0,2]]);
+  assert.deepEqual(batches.flatMap(b => b.cases), inputs);
+});
+
 test("disagreements and unobserved cases keep distinct lanes for the same proof rule", () => {
   const { work, parts } = fixture(3, [sample(35,"parse","imports")]);
   const result = collect(work, env, parts);

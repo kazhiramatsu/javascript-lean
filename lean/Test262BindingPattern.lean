@@ -12,9 +12,7 @@ and installs an ordinary data property, even for an accessor source.
 
 def keyOf : Property → Action Key
   | .key k => pure k
-  | .computed expr => do
-    let .num n ← expression "" expr | unsupported
-    pure (.index n)
+  | .computed expr => do convertedKey (← expression "" expr)
 
 def copy (source : Nat) (excluded : List Key) : Fields → Action Fields
   | [] => pure []

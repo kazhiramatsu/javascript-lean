@@ -14,6 +14,12 @@ def checked (helpers : Bool) (body : String) : Option Bool := do
   let some p := parse ts | none
   return p.check helpers
 
+theorem assert_boolean : checked false r#"let [hit] = [true]; assert(hit);"# = some true := by kernel_rfl
+
+theorem assert_number : checked false r#"let [hit] = [1]; assert(hit);"# = some false := by kernel_rfl
+
+theorem assert_object : checked false r#"let [hit] = [{}]; assert(hit);"# = some false := by kernel_rfl
+
 theorem hole_default : checked false r#"let [first = 7, second = 8] = [, null]; assert.sameValue(first,7); assert.sameValue(second,null);"# = some true := by kernel_rfl
 
 theorem null_not_missing : checked false r#"let [x=7] = [null]; assert.sameValue(x,7);"# = some false := by kernel_rfl
@@ -92,6 +98,9 @@ theorem wrong_descriptor : checked true r#"const {...r}={item:7}; verifyProperty
 
 end JsProof.Test262.Destructuring.Controls
 
+#print axioms JsProof.Test262.Destructuring.Controls.assert_boolean
+#print axioms JsProof.Test262.Destructuring.Controls.assert_number
+#print axioms JsProof.Test262.Destructuring.Controls.assert_object
 #print axioms JsProof.Test262.Destructuring.Controls.hole_default
 #print axioms JsProof.Test262.Destructuring.Controls.null_not_missing
 #print axioms JsProof.Test262.Destructuring.Controls.tdz

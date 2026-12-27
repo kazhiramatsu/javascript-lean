@@ -76,12 +76,6 @@ def take : List Lexeme → Tokens → Option Tokens
 
 def parent (ts : Tokens) := take [.lp, .rp] ts
 
-def fieldName (x : String) : Bool :=
-  (bytes x).head?.any idStart && !["__proto__", "constructor", "toString",
-    "valueOf", "toLocaleString", "isPrototypeOf", "propertyIsEnumerable",
-    "hasOwnProperty", "__defineGetter__", "__defineSetter__",
-    "__lookupGetter__", "__lookupSetter__"].contains x
-
 -- Restrict the realm to fresh lower-case/underscore-initial variables.
 -- The other spellings are syntax, intrinsic and harness names.
 def variableName (x : String) : Bool :=
@@ -106,12 +100,6 @@ def ref (ts : Tokens) : Option (Atom × Tokens) :=
   | none => do
     let (x,rest) ← variableId ts
     return (.read x,rest)
-
-def stringName (units : Values.Text) : Option String := do
-  guard (units.all (· < 128))
-  let x := String.ofList (units.map Char.ofNat)
-  guard (fieldName x && (bytes x).all idPart)
-  return x
 
 def key : Reader Key
   | ⟨.str s,_⟩ :: ts => do return (.name (← stringName s),ts)

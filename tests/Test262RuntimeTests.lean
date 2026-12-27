@@ -8,6 +8,13 @@ set_option backward.match.sparseCases false
 
 namespace JsProof.Test262.Runtime
 
+-- The scanner cannot consume the dot in 1.name as a separate token,
+-- including in a branch that would never execute.
+example : tokenize false "1.name" = none := by kernel_rfl
+example : tokenize true "if (1.constructor) {}" = none := by kernel_rfl
+example : tokenize true "1.;" = some [⟨.number 1,true⟩,⟨.semi,false⟩] := by kernel_rfl
+example : tokenize false "1..x" = tokenize false "1 .x" := by kernel_rfl
+
 -- Syntax, modes and harness availability are independent gates.
 example : check .raw "--> not code\nthrow new EvalError('message');" .eval = true := by kernel_rfl
 example : check .raw "throw new Test262Error();" .test = false := by kernel_rfl
