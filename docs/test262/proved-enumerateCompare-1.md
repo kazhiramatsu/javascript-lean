@@ -1,0 +1,27 @@
+# enumerateCompare · 1–21 of 21
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/Object/entries/order-after-define-property-with-function.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/entries/order-after-define-property-with-function.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/entries/order-after-define-property.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/entries/order-after-define-property.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/entries/return-order.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/entries/return-order.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyNames/15.2.3.4-4-44.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-44.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyNames/15.2.3.4-4-49.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-49.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyNames/15.2.3.4-4-b-2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-b-2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyNames/non-object-argument-valid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyNames/non-object-argument-valid.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyNames/order-after-define-property.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyNames/order-after-define-property.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertySymbols/non-object-argument-valid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertySymbols/non-object-argument-valid.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertySymbols/order-after-define-property.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertySymbols/order-after-define-property.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/keys/15.2.3.14-1-1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/keys/15.2.3.14-1-1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/keys/15.2.3.14-1-2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/keys/15.2.3.14-1-2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/keys/15.2.3.14-1-3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/keys/15.2.3.14-1-3.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/keys/order-after-define-property-with-function.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/keys/order-after-define-property-with-function.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/keys/order-after-define-property.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/keys/order-after-define-property.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/keys/return-order.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/keys/return-order.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/values/return-order.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/values/return-order.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/ownKeys/order-after-define-property.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/ownKeys/order-after-define-property.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/ownKeys/return-array-with-own-keys-only.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/ownKeys/return-array-with-own-keys-only.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/ownKeys/return-empty-array.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/ownKeys/return-empty-array.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Reflect/ownKeys/return-non-enumerable-keys.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Reflect/ownKeys/return-non-enumerable-keys.js) | Normal completion | sloppy, strict |

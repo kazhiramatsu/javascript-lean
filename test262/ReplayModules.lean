@@ -9,6 +9,9 @@ import Test262ModuleJobs
 import Test262ModuleTree
 import Test262ModuleDynamic
 import Test262ModuleThen
+import Test262ModuleImportSpace
+import Test262ModuleBindings
+import Test262ModuleJSON
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

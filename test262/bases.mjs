@@ -5,6 +5,42 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
+  ReplayInvocation: [
+    "AsyncGeneratorAwaitRequests",
+    "AsyncGeneratorRequests",
+    "AsyncGeneratorQueue",
+    "SyncEvalParams",
+    "AsyncEvalParams",
+    "GeneratorEvalParams",
+    "AsyncReturned",
+  ],
+  ReplayOrdinary: [
+    "LegacyAccessors",
+    "ObjectCreateTail",
+    "ObjectCreate",
+    "ObjectLineage",
+    "ObjectBox",
+    "PrimitiveDescriptor",
+    "PrimitiveProto",
+    "PrimitiveConstructor",
+    "PrimitiveNew",
+    "BigIntMethod",
+    "BigIntMethodRealm",
+    "BigIntConversion",
+    "BigIntWidth",
+  ],
+  ReplaySymbols: [
+    "SymbolConversion",
+    "SymbolInstance",
+    "SymbolAutoBoxSloppy", "SymbolAutoBoxStrict",
+    "WrapperConversion",
+    "SymbolWriteSloppy", "SymbolWriteStrict",
+    "SymbolDescriptor",
+    "SymbolRealm",
+    "SymbolRegistry",
+    "SymbolRegistryRealm",
+    "SymbolMethod",
+  ],
   ReplayBasic: [
     "Class", "ClassProperty", "Constants", "Constructors", "DirectConstructors", "Positive",
     "Properties", "Runtime",
@@ -13,7 +49,11 @@ const groups = {
     "ModuleErrors", "Negative", "RawErrors",
   ],
   ReplayLive: ["ModuleLive"],
+  ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayModules: [
+    "ModuleJSON", "ModuleJSONProperty", "ModuleAsyncJSON",
+    "ModuleBindings", "ModuleHashbang",
+    "ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy",
     "Module", "ModuleAwait", "ModuleAsync", "ModuleJobs", "ModuleTree",
     "ModuleDynamic", "AsyncDynamic", "AsyncMissing", "ModuleThen", "AsyncThen", "AsyncThenGlobal",
     "ModuleGlobal", "ModuleLocal",
@@ -45,6 +85,8 @@ const groups = {
     "PrivateScope",
   ],
   ReplayAsync: [
+    "AsyncYieldStar",
+    "AsyncSpread", "AsyncSpreadCompare",
     "Async", "AsyncClose", "AsyncForYield", "AsyncGen", "AsyncHead", "AsyncLet", "AsyncNull",
     "AsyncTicks", "PromiseMethod",
   ],
@@ -82,6 +124,8 @@ const groups = {
     "DataViewBrand", "DataViewDetach", "DataViewRange",
   ],
   ReplayTyped: [
+    "TypedArrayBigConversion",
+    "TypedArrayUpdateDetach",
     "TypedArrayUpdate",
     "TypedArrayDirectWrite",
     "TypedArrayIndexRealm",
@@ -133,6 +177,8 @@ const groups = {
   ],
   ReplayNamespace: ["ModuleNames", "ModuleNamespace", "ModuleMeta"],
   ReplayProxyOrigin: [
+    "EnumerateTraps",
+    "EnumerateProxy",
     "Enumerate",
     "IntrinsicVerify",
     "IntrinsicType",

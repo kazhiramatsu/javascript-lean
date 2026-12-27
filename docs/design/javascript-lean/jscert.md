@@ -289,6 +289,82 @@ undefined と明示的な return を区別して、実行後の状態を呼出�
 [履歴](../../../lean/Test262PromiseBarrierGateTrace.lean) から、反復が終わるまで配列を渡さず、
 呼出しを反復しても最初の値が残ることを導く。この証明は同期的に呼び返す thenable を対象にする。
 
+## 計算したプロパティ名の中での中断
+
+[JSRef のオブジェクト初期化](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1795-L1817) と
+[対応する規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L896-L906) では、名前を変換してから記述子を順に定義する。
+ES5 の静的な名前を評価する段階を、[Lean の実行規則](../../../lean/Test262ModuleAwaitKeysRun.lean)
+では Promise の反応を受け取る箇所まで拡張した。キーの値を使うたびに同じ位置で中断して再開する。
+クラス定義中に評価する計算名と、構築後にアクセスする添字は別の操作として扱う。
+[キューの不変条件](../../../lean/Test262ModuleAwaitKeysJobs.lean) は、モジュールの完了を通知する
+Promise が保留中で、新しい Promise と番号を共有しないことを保証する。
+最後の比較で失敗すると、catch でのエラー報告と末尾の完了通知の両方が観測される。
+
+## 非同期ジェネレーターへの再入
+
+[JSCert の呼び出し規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1012-L1057)
+と[実行規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1911-L1926) は、引数の評価で変化した状態を呼出し先に渡す。
+[非同期ジェネレーターのモデル](../../../lean/Test262AsyncGeneratorRequests.lean) では、
+実行中の本体から next を呼ぶと、新しい要求をキューの末尾に追加する。
+応答済みの先頭部分と待機中の要求をつなぐと、発行順を復元できる。
+一方、反応の登録が後になれば呼び返す関数の順番は変わる。
+クライアントのすべての反応が一度ずつ実行されることと、実際の順序を別々に検証する。
+
+## finally で中断する非同期ジェネレーター
+
+[JSRef の try と finally](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2197-L2236)
+と[終了理由を伝える規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L685-L733) では、finally が正常に終われば
+それまでの終了理由を引き継ぎ、例外や return はその理由を上書きする。
+[非同期ジェネレーター](../../../lean/Test262AsyncGeneratorQueue.lean) は
+finally の途中に await や yield が現れても、再開するまで元の終了理由を保持する。
+先の応答コールバックから次の要求を出す範囲で、任意の長さの要求列について
+[実行の存在と検査の同値性](../../../lean/Test262AsyncGeneratorQueueProgram.lean)
+を示した。各要求で再開する await は高々 2 回なので、探索に必要なジョブ数の上限を要求数の 4 倍と導ける。
+
+## アクセサーの検索と定義
+
+[JSRef の自分自身のプロパティ取得](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L218-L234)
+と [JSCert の読み出し規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1755-L1780) では、
+記述子を取得する操作と getter を呼び出す操作を区別する。
+[ES2025 の互換用メソッド](https://tc39.es/ecma262/2025/multipage/fundamental-objects.html#sec-object.prototype-legacy-accessor-methods)
+は本文にある任意実装の機能で、実装のあるホストを対象にする。
+[Lean の探索規則](../../../lean/ObjectLegacyAccessorLookup.lean) は
+同名の記述子を発見したところで探索を終える。データプロパティだった場合も、
+求めた側のアクセサーが欠ける場合も、さらに上のプロトタイプを調べることはない。
+[Proxy 経由の呼び出し](../../../lean/ObjectLegacyAccessorProxy.lean) ではメソッドの取得、
+記述子の照会、プロトタイプの取得、定義を別々に記録する。
+
+## ラッパーの型変換で起きる副作用
+
+[JSRef の型変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L313)
+と [JSCert の正当性証明](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L1467-L1527) で、
+最初に試したメソッドの副作用が次の呼出しに残ることを確認した。
+[Lean 側の規則](../../../lean/Test262WrapperToPrimitive.lean) は
+ES2025 の Symbol.toPrimitive を先に取得して、null や undefined なら通常の変換を試す。
+[演算子ごとに](../../../lean/Test262WrapperOperators.lean) ヒントを決めるため、
+テストの説明文が実際の演算と食い違っても変換順は変わらない。
+実装に依存する日付の解析を仮定するケースは集計から除く。
+
+[Symbol の引数の変換](../../../lean/Test262SymbolConversionRun.lean) でも同じ順序を使う。
+[二つのヒントの簡約規則](../../../lean/Test262PrimitivePairLaws.lean) と通常のヒープ上の実行が一致することを示した。
+引数そのものが undefined の場合は説明を持たず、オブジェクトの変換で undefined が返る場合は文字列 "undefined" を説明とする。
+
+## プリミティブの呼び出しと構築
+
+[JSRef の呼び出しと構築](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1996-L2047)
+を参照し、引数の評価で発生する例外と、呼出し先が関数やコンストラクタでない場合の TypeError を区別した。
+[共通の規則](../../../lean/Test262PrimitiveDispatch.lean) は引数の評価が正常な場合にだけ、
+対象に呼び出す手段があるかを調べる。ES5 では Object.getPrototypeOf にプリミティブ値を渡すと例外になる。
+[Symbol の検査](../../../lean/Test262SymbolInstanceRun.lean) では現在の ToObject の規則に従い、
+一時的なラッパーを作ってプロトタイプを確認する。
+
+## プリミティブの Symbol への書き込み
+
+[JSRef の代入](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L823-L870) は厳格性を内部の書き込み操作に渡す。
+[Lean のモデル](../../../lean/Test262SymbolWriteLaws.lean) は ES2025 に従い、プロパティの探索で
+ラッパーを使っても、書き込みの受け手として元の Symbol を渡す。
+書き込めなかったときは PutValue が厳格性に応じて正常終了と TypeError を選ぶ。
+
 ## 非同期のモジュールとテストの完了
 
 [JSRef の try と catch](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2197-L2221) は例外の理由を新しい環境に束縛し、
@@ -466,3 +542,61 @@ isSealed と isFrozen の結果が確定する。
 [JSCert のキー一覧](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCommon.v#L352-L367) は順序を特定しない。ES2025 の [EnumerableOwnProperties](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-enumerableownproperties) に合わせ、`Enumerate` は並べたキーと個々の現在の記述子を区別する。`TypedArrayUpdate` は取得済みの記述子を保持しつつ、書き込み後に観測する要素の値を両バイト順の状態に結び付ける。
 
 [JSCert の try](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2197-L2225) を手掛かりに、`PromiseTail` は最初の結果と後始末が生む結果を区別する。別の反応が同じ Promise に登録済みなら、先のハンドラーが投げても次のジョブは残る。次の反応から完了が通知された場合も、先の子 Promise の未処理の拒否を診断として残す。
+
+[JSCert の数値変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L287-L294) はプリミティブ化した後の状態を次の計算に引き継ぐ。[整数インデックスへの書き込み](../../../lean/Test262TypedArrayUpdateDetachEffect.lean)では変換の途中でバッファを切り離せる。通常の代入とプロパティ定義では添字の最初の検査と変換の順が異なる。変換後に書き込めなくなっても、変換が残した状態と例外は取り消さない。[Proxy 経由の列挙](../../../lean/ObjectEnumerateProxy.lean)では、列挙対象の絞り込みより先に、返されたキーの列全体を検査する。文字列だけを選ぶ API でも、欠落したシンボルが原因で例外が起きる。
+
+[JSCert の配列・オブジェクトの初期化](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1795-L1846) は作成した参照を固定し、各要素の評価で更新された状態を次に渡す。ES5 にない [非同期ジェネレーターのスプレッド](../../../lean/Test262AsyncSpreadBoundary.lean)では、要素の途中にある `yield` と `next` の対応も保持する。呼出し側のアサーションが正しいという仮定は置かず、検査ジョブに渡される値と順序を証明する。
+
+[JSCert のプリミティブ化](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L294) に合わせて、[BigInt の変換](../../../lean/Test262BigIntConversionCast.lean)でも呼出し順と例外を追跡する。ES2025 の `Symbol.toPrimitive` を先に調べ、文字列の場合は UTF-16 の整数文法で値を定める。既に Number に丸められた数と文字列から直接得る整数は、2 の 53 乗付近で異なることがある。
+
+[JSCert の代入](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L892-L926)と[削除](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1725-L1744)は参照の `ref_strict` を内部操作に伝える。ES5 にモジュールはないが、参照を作った側の厳格性を引き継ぐ区別はそのまま使える。[動的インポート後の参照](../../../lean/Test262ModuleImportSpaceAction.lean)では、依存先は常に Module でも、呼び出し側は非厳格な Script の場合がある。名前空間の `[[Set]]` は常に失敗し、`Reflect.set` は偽、非厳格な代入は右辺の値、厳格な代入は TypeError になる。削除対象が存在する場合と存在しない場合も別々に扱う。
+
+通常のプロパティ読取りに追加した [Proxy の二重の観測](../../../lean/Test262EnumerateTrapsLookup.lean)では、ハンドラ自体のメソッド検索と、対象に対する列挙・記述子検査・値の取得を順番に照合する。[BigInt 配列への変換](../../../lean/Test262TypedArrayBigStore.lean)では、オブジェクトのプリミティブ化の後に ToBigInt が要求される。Number を拒否する場合は、具体的な浮動小数点値を仮定する必要がない。
+
+### 再エクスポートと初期化前の参照
+
+[JSCert の typeof](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1745-L1756) は参照先がない場合に文字列 `"undefined"` を返す。[モジュール環境](https://tc39.es/ecma262/2025/multipage/executable-code-and-execution-contexts.html#sec-module-environment-records-getbindingvalue-n-s)では、束縛が見つかっても参照先の初期化前には例外になる。[識別子の証明](../../../lean/Test262ModuleBindingsNames.lean)では二つのモジュールで同じ綴りの識別子を別の場所に置き、import の場合だけ元の場所を参照する。再エクスポートだけではローカルの名前は増えない。例外の捕捉後に `typeof` を再評価してから配列を更新するため、初期化前の例外を未解決名の観測結果として記録することもできない。
+
+### Object による変換と整数幅
+
+[JSCert の Object コンストラクター](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1005-L1020)と[valueOf](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2682-L2690)を基に、[変換先の同一性](../../../lean/ObjectBoxingLaws.lean)を検査する。引数が既存のオブジェクトなら同じ参照を保つ。値型のラッパーは呼出しのたびに新しく、文字列の添字には UTF-16 符号単位を置く。現行仕様の NewTarget が異なる分岐は、解決済みのプロトタイプを与えるモデルで扱う。任意のコンストラクターのプロパティ探索はここでは扱わない。
+
+ES5 の[数値への変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L306)からは、変換の順序と途中の例外による打ち切りを参照した。[BigInt の幅指定](../../../lean/Test262BigIntTruncate.lean)は任意幅の剰余で定義し、符号を変えても下位ビットを保存することを示した。幅の変換が失敗すると次の引数の変換は行わない。幅がゼロの場合は次の変換でも例外が起こり得る。
+
+### 非同期反復の委譲
+
+[JSCert の関数呼出し](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1996-L2021)に合わせて受け手と実引数を保持し、現行の [yield 式](https://tc39.es/ecma262/2025/multipage/ecmascript-language-functions-and-classes.html#sec-generator-function-definitions-runtime-semantics-evaluation)に沿って `next` の取得と `throw`、`return` の再取得を分けた。[非同期委譲](../../../lean/Test262AsyncYieldStar.lean)では同期イテレーターの結果を包む経路と非同期の thenable を処理する経路を追う。対象は一度に一件を要求するクライアントで、最後の応答後も残ったジョブや拒否がないことを確認する。
+
+[BigInt のメソッド](../../../lean/Test262BigIntMethod.lean)では、受け手の内部スロットを基数の変換よりも先に調べる。JSCert の ES5 には BigInt がないため、[基数表現](../../../lean/Test262BigIntRadix.lean)は現行仕様に対応する独立の関係とした。2 から 36 の任意の基数について、表記の一意性と読み戻した値の一致を証明した。
+
+### JSON モジュール
+
+[JSCert の初期ヒープ](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInit.v#L559-L563)には JSON オブジェクトがある。ES モジュールの読込みと [ParseJSONModule](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-parsejsonmodule) は現行仕様から構成した。[データファイルの字句解析](../../../lean/Test262ModuleJSONLex.lean)では JSON に許されるエスケープだけを UTF-16 デコーダーに渡す。JSON の `"__proto__"` はアクセサーを呼ばず、同じ名前が二度あってもデータプロパティを更新する。[配列とオブジェクトの生成](../../../lean/Test262ModuleJSONData.lean)では親を最後に確保して子の参照を保持する。
+
+[HostLoadImportedModule](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-HostLoadImportedModule) は同じ参照元と同等の要求に対して成功時に同じ結果を返すよう定める。異なる参照元からも同じ相対名のファイルを共有する点は、この一階層のテストホストの前提に含めた。[共有キャッシュ](../../../lean/Test262ModuleJSONWorld.lean)は名前付きの default import、名前空間、別モジュールが公開した値、動的な再読込みで同一の参照を返す。動的な読込みは名前空間が then を持たないことを確認し、[ジョブの証明](../../../lean/Test262ModuleJSONJobs.lean)で成功時と失敗時の通知先を区別する。
+
+### プロトタイプ検索と構築の可否
+
+[JSCert の Object.getPrototypeOf](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2583-L2596) は ES5 のためプリミティブを拒否する。現行の [Object.getPrototypeOf](https://tc39.es/ecma262/2025/multipage/fundamental-objects.html#sec-object.getprototypeof) ではまずオブジェクトに変換するので、古い動作は [Reflect.getPrototypeOf](https://tc39.es/ecma262/2025/multipage/reflection.html#sec-reflect.getprototypeof) に近い。[二つの探索](../../../lean/ObjectLineage.lean)は通常のオブジェクトについて一致する。組み込みのプロトタイプと `constructor`、`Symbol.toStringTag` の取得にも同じヒープ上の対応を付けた。
+
+[JSCert の構築処理](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2035-L2047)を参照し、引数の評価と構築可能性の判定、対象の実行を分けた。[BigInt と Symbol](../../../lean/Test262PrimitiveConstructGate.lean) はともに `[[Construct]]` を持つので、別のコンストラクターの NewTarget として指定できる。それ自身を new で呼び出すと、組み込み関数の先頭で NewTarget を検査して例外になる。
+
+### デフォルト引数の direct eval
+
+[JSCert の仮引数の初期化](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1159-L1174)と[arguments オブジェクトの作成](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1305-L1340)を手掛かりに、現行仕様で加わった仮引数の式を[個別の環境](../../../lean/Test262AsyncEvalParamsScope.lean)で評価する。後続の仮引数は初期化前でも存在する。非アロー関数で仮引数に arguments がなく、引数に式があれば本体内の同名宣言にかかわらず暗黙の束縛ができる。直接の eval が `var arguments` を宣言しようとすると、代入より前に衝突する。
+
+非同期関数は拒否された Promise を返し、非同期ジェネレーターはイテレーターを返す前に同期的に例外を投げる。暗黙の束縛に対する Node.js v25.2.1 の差は[独立に記録](../../../test262/eval-arguments.mjs)し、引数を明示した場合の一致件数とは分ける。
+
+同期関数でも [明示した仮引数と暗黙の arguments](../../../lean/Test262SyncEvalParams.lean) を区別する。アロー関数は独自の暗黙の束縛を作らない。生成された 96 本のうち、明示した引数を持つ 32 本とアロー関数の追加 8 本は Node.js で一致し、暗黙の束縛がある 56 本は期待する SyntaxError が出なかった。
+
+### Object.create の記述子変換
+
+[JSCert の記述子収集と適用](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3427-L3558) は先に列挙可能な名前を与える。現行の [Lean 側の定義](../../../lean/ObjectCreate.lean) では自前キーを取得してから、各キーに到達した時点で列挙可能性を調べる。値の読み出しや記述子への変換で起きた作用を次へ渡す。例外が起きた場合もそこまでの変更を保存し、新しいオブジェクトへの定義は開始しない。エンジン固有の Error インスタンスの stack プロパティは仮定していない。
+
+### シンボルの同一性
+
+[ES5 のオブジェクトの生成](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1086-L1104) は既存の値との区別を考える出発点になる。シンボルは ES5 以後の機能なので、[新しいシンボル](../../../lean/Test262SymbolPool.lean)、[登録済みのキー](../../../lean/Test262SymbolJournal.lean)、[組み込みのシンボル](../../../lean/Test262SymbolIdentity.lean) を明示的に区別した。同一エージェント内でレジストリを共有する一方、別の Realm のメソッドと例外のコンストラクターを区別する。
+
+### 非同期関数を返すクロージャ
+
+[JSCert の返り値と状態](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L447-L455) と [束縛された呼び出し](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L4010-L4031) を参照し、関数の生成場所、引数、受け手の扱いを [Lean モデル](../../../lean/Test262AsyncReturned.lean) に取り入れた。アロー関数の外側の arguments と通常の関数が作る arguments の同一性を分ける。Promise の採用、ハンドラーの実行と完了通知を別の遷移に分け、対象プログラムのすべての分岐について停止までのジョブ数を証明する。

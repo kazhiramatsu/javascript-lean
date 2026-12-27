@@ -30,14 +30,20 @@ export function resourceMeter(dir) {
     const probe = spawnSync(time, ["--version"], { encoding: "utf8" });
     if (probe.status || !/GNU Time/i.test(probe.stdout ?? "")) return null;
   }
-  const out = join(dir,"usage.txt");
+  let next = 0;
   const options = system === "linux" ? ["-f", "rss %M\nuser %U\nsys %S"] : ["-lp"];
   const report = { system, arch: process.arch, commands: {} };
   return {
-    prefix: [time, ...options, "-o", out],
-    record(name) {
-      assert.ok(!Object.hasOwn(report.commands,name), "duplicate Lean command " + name);
-      report.commands[name] = parseUsage(system, readFileSync(out,"utf8"));
+    sample(name) {
+      // Concurrent invocations must never overwrite another command's sample.
+      const out = join(dir, "usage-" + next++ + ".txt");
+      return {
+        prefix: [time, ...options, "-o", out],
+        record() {
+          assert.ok(!Object.hasOwn(report.commands,name), "duplicate Lean command " + name);
+          report.commands[name] = parseUsage(system, readFileSync(out,"utf8"));
+        },
+      };
     },
     report,
   };

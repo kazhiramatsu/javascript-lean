@@ -80,6 +80,12 @@
       "proved": 25840,
       "provedVariants": 50070,
       "digest": "085b9832df5523e86141fb207d1a59967a7245b6c42bbb5a4dd5c0c9b879680d"
+    },
+    {
+      "label": "Dynamic imports and Promise diagnostics",
+      "proved": 26421,
+      "provedVariants": 51202,
+      "digest": "bb606df88c3798d6ac730c3975643fac5411ed2b472b78fb1b5275d708f68a9d"
     }
   ]
 }

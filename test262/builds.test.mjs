@@ -1,0 +1,117 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { distribute } from "./builds.mjs";
+import { assignment, collect, plan, theoremNames, validate } from "./parts.mjs";
+import { numberShare } from "./number-strings.mjs";
+
+const env = {
+  node: process.version, lean: "4.37.1",
+  modules: ["Common","Left","Right","Deep","Unreferenced","Leaf"],
+  groups: [
+    { name: "Small", start: 0, end: 1, bytes: 20 },
+    { name: "Large", start: 1, end: 3, bytes: 9000 },
+  ],
+  audit: ["Small.x","Large.y","Large.z"],
+};
+const files = {
+  "lean/Common": "import Lean.Elab.Term",
+  "lean/Left": "import Common", "lean/Right": "import Common",
+  "lean/Deep": "import Left\nimport Left", "lean/Unreferenced": "", "lean/Leaf": "import Unreferenced",
+  "tests/Small": "import Right", "tests/Large": "import Deep",
+  "test262/Prelude": "import Common", "test262/ReplayA": "import ReplayBasis\nimport Deep",
+  "test262/ReplayB": "import Right", "test262/ReplayC": "import Common",
+};
+function read(path) {
+  return files[path.slice(0, -5)] ?? "";
+}
+function source(i, profile) {
+  return { profile, row: { path: "test/" + i + ".js", phase: "positive",
+    sha256: "digest-" + i, modes: ["strict"] } };
+}
+const sources = Array.from({ length: 113 }, (_,i) => source(i, i < 80 ? "A" : i < 112 ? "B" : "C"));
+const unit = name => "Replay" + name;
+
+function sample() {
+  const draft = plan(sources, [source(113, "B")], 5);
+  const work = distribute(draft, env, unit, read);
+  const parts = work.builds.map(({ modules, checks, audit }, worker) => {
+    const timingsMs = Object.fromEntries([...modules, ...checks].map(k => [k,1]));
+    const batches = assignment(work,worker).map(task => {
+      timingsMs["batch-" + task.offset] = 3;
+      return { offset: task.offset, replayMs: 3, proofs: task.cases.map(({profile,row}, i) => ({
+        ...row, profile, audit: { [theoremNames(row, task.offset+i, task.lane)[0]]: [] },
+      })) };
+    });
+    return {
+      worker, workers: work.workers, modules, batches, environment: env, jobs: 4,
+      ok: true, threads: 1, node: env.node, lean: env.lean, timingsMs, totalMs: 100,
+      numberChecks: numberShare(worker,work.workers), audit: Object.fromEntries(audit.map(k => [k,[]])),
+      objectChecks: {}, realmNames: ["assert"],
+    };
+  });
+  return { draft, work, parts };
+}
+
+test("build placement retains original offsets, imports, and two independent copies", () => {
+  const { draft, work, parts } = sample();
+  assert.deepEqual(work, distribute(draft,env,unit,read));
+  const records = p => p.batches.map(({lane,offset,cases}) => [lane,offset,cases]);
+  assert.deepEqual(records(work), records(draft));
+  const count = (key,name) => work.builds.filter(b => b[key].includes(name)).length;
+  for (const name of env.modules) assert.ok(count("modules",name) >= 2);
+  for (const { name } of env.groups) assert.equal(count("checks",name), 2);
+  for (const [worker, build] of work.builds.entries()) {
+    const tasks = assignment(work,worker);
+    assert.ok(tasks.length && build.modules.includes("Common"));
+    assert.deepEqual(build.modules, env.modules.filter(n => build.modules.includes(n)));
+    if (build.modules.includes("Leaf")) assert.ok(build.modules.includes("Unreferenced"));
+    if (build.modules.includes("Deep")) assert.ok(build.modules.includes("Left"));
+    if (tasks.some(t => t.profile === "A") || build.checks.includes("Large")) assert.ok(build.modules.includes("Deep"));
+    if (tasks.some(t => t.profile === "B") || build.checks.includes("Small")) assert.ok(build.modules.includes("Right"));
+  }
+  const report = collect(work, env, parts);
+  assert.deepEqual(report.modules, env.modules);
+  assert.deepEqual(report.moduleBuilds, parts.map(p => p.modules.length));
+  assert.ok(report.moduleBuilds.some(n => n < env.modules.length));
+  assert.deepEqual(Object.keys(report.audit), env.audit);
+  assert.deepEqual(report.proofs.map(p => p.path), sources.map(c => c.row.path));
+  assert.equal(report.differences.proofs.length,1);
+});
+
+test("the collector rejects missing, extra or unmeasured builds, even with the right proof count", () => {
+  const {work,parts} = sample();
+  const index = parts.findIndex(p => p.modules.length < env.modules.length);
+  const part = parts[index], extra = env.modules.find(n => !part.modules.includes(n));
+  for (const mutate of [
+    p => { p.modules.pop(); }, p => { p.modules.push(extra); },
+    p => { delete p.timingsMs.Common; }, p => { p.timingsMs[extra] = 1; },
+  ]) {
+    const copy = structuredClone(part);
+    mutate(copy);
+    assert.throws(() => validate(work, env, copy, index));
+  }
+  const owner = work.builds.findIndex(b => b.checks.includes("Small"));
+  const changed = structuredClone(parts[owner]);
+  delete changed.timingsMs.Small;
+  assert.throws(() => validate(work, env, changed, owner), /wrong audit receipt/);
+  // Even a faulty plan cannot count a single build as two.
+  const holders = work.builds.flatMap((b,i) => b.modules.includes("Leaf") ? [i] : []);
+  for (const i of holders.slice(1)) {
+    work.builds[i].modules = parts[i].modules = parts[i].modules.filter(n => n !== "Leaf");
+    delete parts[i].timingsMs.Leaf;
+  }
+  assert.throws(() => collect(work,env,parts), /independent build/);
+});
+
+test("complete builds for one or two workers and no empty worker at the distribution limit", () => {
+  for (const workers of [1,2]) {
+    const all = plan(sources,[],workers);
+    assert.equal(distribute(all,env,unit,read),all);
+  }
+  const d = plan(sources,[],1);
+  const maximum = d.batches.length;
+  const full = distribute(plan(sources,[],maximum),env,unit,read);
+  assert.equal(new Set(full.batches.map(t => t.worker)).size,maximum);
+  assert.throws(() => distribute(plan(sources,[],4),env,unit,
+    p => p === "lean/Left.lean" ? "import Deep" : read(p)), /must follow/);
+});

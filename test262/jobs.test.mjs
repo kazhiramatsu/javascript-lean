@@ -65,6 +65,29 @@ test("async selection requires the async Script bindings in each requested mode"
   assert.equal(observeAsync([], harness), 0);
 });
 
+test("the async default-parameter observer can distinguish SyntaxError from a host EvalError", () => {
+  const profile = "asyncEvalParams";
+  const source = `/*---
+flags: [generated, async, noStrict]
+features: [globalThis]
+---*/
+async function f(p = eval("var arguments"), arguments) {}
+f().then($DONE, error => {
+  assert.sameValue(error.constructor, SyntaxError);
+}).then($DONE, $DONE);`;
+  const row = metadata(source, "test/language/eval-code/direct/async-params.js");
+  const item = { row, source, profile };
+  route(row, profile);
+  assert.equal(observeAsync([item], harness), 1);
+  assert.throws(() => observeAsync([{ ...item, profile: "async" }], harness));
+  for (const patch of [
+    { flags: ["async"] }, { modes: ["strict"] }, { features: [] }, { includes: ["asyncHelpers.js"] },
+  ]) {
+    assert.throws(() => route({ ...row, ...patch }, profile));
+    assert.throws(() => observeAsync([{ ...item, row: { ...row, ...patch } }], harness));
+  }
+});
+
 test("a success report can follow promise jobs and must be unique after the queue drains", () => {
   const a = script("Promise.resolve().then(() => $DONE());");
   const b = script("(async () => { await 1; $DONE(false); })();", "async, onlyStrict");

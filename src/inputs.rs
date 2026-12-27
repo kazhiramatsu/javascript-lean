@@ -109,8 +109,16 @@ pub(crate) fn valid_module(name: &str) -> bool {
     else {
         return false;
     };
+    valid_stem(stem)
+}
+
+pub(crate) fn valid_json_module(name: &str) -> bool {
+    name.strip_suffix(".json").is_some_and(valid_stem)
+}
+
+fn valid_stem(stem: &str) -> bool {
     !stem.is_empty()
-        && name
+        && stem
             .bytes()
             .all(|c| c.is_ascii_alphanumeric() || b"._-$".contains(&c))
 }

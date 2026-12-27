@@ -40,6 +40,18 @@ function fixture(workers, kernelOnly = [], diagnostics = []) {
   return { work, parts };
 }
 
+test("a worker records the process limit separately from Lean threads", () => {
+  const { work, parts } = fixture(3);
+  for (const part of parts) part.jobs = 4;
+  const report = collect(work, env, parts);
+  assert.equal(report.jobs, 4);
+  assert.equal(report.threads, 1);
+  for (const invalid of [1, 0, "4", 5, null]) {
+    parts[1].jobs = invalid;
+    assert.throws(() => collect(work, env, parts));
+  }
+});
+
 test("a worker has to supply exactly the helper proofs required by its assigned sources", () => {
   const { work, parts } = fixture(3);
   const key = "byteConversionValues.js";

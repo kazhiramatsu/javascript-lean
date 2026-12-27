@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { diagnosticReason, isDiagnostic, validateDiagnostic } from "./diagnostics.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
+import { evalDifferences, evalMetadata, evalPaths, evalProfile } from "./eval-arguments.mjs";
 import { throwTypeProfile } from "./throw-type.mjs";
 import { linkDiagnostics, superPath } from "./modules.mjs";
 import { concatLimit, noDiagnostic, pin, sha256 } from "./inventory.mjs";
@@ -83,7 +84,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const divergences = { files: separate.length, variants: 0 };
   for (const proof of separate) {
     const row = inventory.files.get(proof.path);
-    if (proof.profile === "proxyWith" || proof.profile === "proxyWithLog") {
+    if (evalProfile(proof.profile)) {
+      evalMetadata(row, proof.profile);
+      assert.ok(evalDifferences(proof.profile).includes(row.path));
+    } else if (proof.profile === "proxyWith" || proof.profile === "proxyWithLog") {
       assert.equal(proxyWithProfile(row.path), proof.profile);
       const extra = proof.profile === "proxyWithLog" ? ["compareArray.js", "proxyTrapsHelper.js"] : [];
       assert.deepEqual([row.phase, row.type, row.includes, row.flags, row.modes],
@@ -117,6 +121,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergent.set(row.path, proof);
     divergences.variants += row.modes.length;
   }
+  for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);
   const totals = empty(), sections = {}, phases = {}, pending = {}, modes = {};
   for (const row of inventory.files.values()) {
     const proof = byPath.get(row.path);

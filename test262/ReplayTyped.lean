@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262TypedArrayBigConversion
+import Test262TypedArrayUpdateDetach
 import Test262TypedArrayUpdate
 import Test262TypedArrayDirectWrite
 import Test262TypedArrayIndexRealm
@@ -109,3 +111,17 @@ elab "typedArrayUpdateSnapshot%" filename:str : term => do
   let some ss := TypedArrayUpdate.parse ts | throwError "unsupported typed array update script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,TypedArrayResizeScan.first a,TypedArrayResizeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "typedArrayUpdateDetachSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedArrayUpdateDetach.lexAll body | throwError "unsupported token"
+  let some ss := TypedArrayUpdateDetach.parse ts | throwError "unsupported typed array detachment script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,TypedArrayResizeScan.first a,TypedArrayResizeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "typedArrayBigConversionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedArrayBigConversion.lexAll body | throwError "unsupported token"
+  let some ss := TypedArrayBigConversion.parse ts | throwError "unsupported typed BigInt conversion script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,BigIntScan.first a,BigIntScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
