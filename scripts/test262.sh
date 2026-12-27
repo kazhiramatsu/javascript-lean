@@ -36,7 +36,7 @@ jq -e '
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 221 and .summary.divergences.variants == 296
+  and .summary.divergences.files == 239 and .summary.divergences.variants == 332
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -170,7 +170,7 @@ jq -e '
   and .profiles.methodTraits.files >= 95 and .profiles.methodTraits.variants == 2 * .profiles.methodTraits.files
   and .profiles.methodReadonly.files >= 20 and .profiles.methodReadonly.variants == 2 * .profiles.methodReadonly.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
-  and .profiles.updateAccess.files >= 20 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
+  and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
   and .profiles.stringExpression.files >= 12 and .profiles.stringExpression.variants == 2 * .profiles.stringExpression.files
   and .profiles.updateEnv.files >= 28 and .profiles.updateEnv.variants == .profiles.updateEnv.files
@@ -179,7 +179,7 @@ jq -e '
   and .profiles.update.files >= 56 and .profiles.update.variants == 2 * .profiles.update.files
   and .profiles.compoundName.files >= 9 and .profiles.compoundName.variants == 2 * .profiles.compoundName.files
   and .profiles.compoundPrivate.files >= 67 and .profiles.compoundPrivate.variants == 2 * .profiles.compoundPrivate.files
-  and .profiles.compoundAccess.files >= 50 and .profiles.compoundAccess.variants == 2 * .profiles.compoundAccess.files
+  and .profiles.compoundAccess.files >= 36 and .profiles.compoundAccess.variants == 2 * .profiles.compoundAccess.files
   and .profiles.unicodeBindings.files >= 32 and .profiles.unicodeBindings.variants == 2 * .profiles.unicodeBindings.files
   and .profiles.unicodeDeclarations.files >= 112 and .profiles.unicodeDeclarations.variants == 2 * .profiles.unicodeDeclarations.files
   and .profiles.compoundMissing.files >= 34 and .profiles.compoundMissing.variants == 2 * .profiles.compoundMissing.files
@@ -447,11 +447,14 @@ jq -e '
   and .assignmentChecks == 4214 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
+  and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
+  and ([.differences.proofs[] | select(.profile == "updateAccess")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "unicodeDeclarations")] | length) == 8
   and ([.differences.proofs[] | select(.profile == "classElements")] | length) == 20
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
+         .profile == "compoundAccess" or .profile == "updateAccess" or
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))

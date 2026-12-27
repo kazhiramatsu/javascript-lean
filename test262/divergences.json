@@ -422,6 +422,42 @@
         "test/language/identifiers/start-unicode-17.0.0-escaped.js",
         "test/language/identifiers/start-unicode-17.0.0.js"
       ]
+    },
+    {
+      "profile": "compoundAccess",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "ToPropertyKey(prop) is performed once Expected SameValue(«2», «1») to be true",
+      "files": [
+        "test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-add.js",
+        "test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-bitand.js",
+        "test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-bitor.js",
+        "test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-bitxor.js",
+        "test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-div.js",
+        "test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-lshift.js",
+        "test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-mod.js",
+        "test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-mult.js",
+        "test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-rshift.js",
+        "test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-srshift.js",
+        "test/language/expressions/compound-assignment/left-hand-side-property-reference-topropertykey-once-sub.js",
+        "test/language/expressions/logical-assignment/lgcl-and-assignment-operator-topropertykey-once.js",
+        "test/language/expressions/logical-assignment/lgcl-nullish-assignment-operator-topropertykey-once.js",
+        "test/language/expressions/logical-assignment/lgcl-or-assignment-operator-topropertykey-once.js"
+      ]
+    },
+    {
+      "profile": "updateAccess",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected true but got false",
+      "files": [
+        "test/language/expressions/postfix-decrement/S11.3.2_A6_T3.js",
+        "test/language/expressions/postfix-increment/S11.3.1_A6_T3.js",
+        "test/language/expressions/prefix-decrement/S11.4.5_A6_T3.js",
+        "test/language/expressions/prefix-increment/S11.4.4_A6_T3.js"
+      ]
     }
   ],
   "noDiagnostic": [

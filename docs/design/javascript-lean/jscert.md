@@ -754,3 +754,7 @@ Node.js の Unicode 16.0 と Lean 側の 17.0 は、追加された文字で結�
 ## 文字列と更新式の変換
 
 [JSCert の加算と変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1268-L1281) での変換順を踏まえ、[文字列構築](../../../lean/ObjectStringBuildLaws.lean) と [更新式の ToNumeric](../../../lean/Test262UpdateCoerce.lean) で例外を伝播させる。連結は先行する変換が例外なら後続に進まない。繰返しは空文字列でも長さの検査を行い、補充は目的の長さを満たすと補充文字列の変換を省略する。計算したプロパティの更新では同じ参照を読み書きに使う。
+
+## 計算したキーの再利用
+
+[JSCert の run_expr_access と run_expr_assign](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1902-L1928) は、アクセス時に文字列へ変換し、その参照を代入時に再利用する。現行の [GetValue と PutValue](https://tc39.es/ecma262/2025/multipage/ecmascript-data-types-and-values.html#sec-getvalue) では、変換のタイミングが異なる。Lean の [Raw と Location](../../../lean/ObjectCompoundProperty.lean) で変換前後を区別する。単純代入の場合、[右辺の値を得てから](../../../lean/ObjectAssignmentProperty.lean) キーを変換する。複合代入や更新式では最初の読み取りで変換し、そのキーを保持して書き込む。エンジンが再変換した場合は、書き込みの有無を含めて[独立に検査する](../../../test262/key-conversion.mjs)。

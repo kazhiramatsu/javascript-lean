@@ -327,6 +327,12 @@ The [diagnostic inventory](diagnostics.json) pins the digest of each source. The
 
 ## Engine disagreements
 
+### Computed property keys
+
+[GetValue](https://tc39.es/ecma262/2025/multipage/ecmascript-data-types-and-values.html#sec-getvalue) converts the referenced name to a key. [PutValue](https://tc39.es/ecma262/2025/multipage/ecmascript-data-types-and-values.html#sec-putvalue) reuses that key. The [reference model](../lean/ObjectCompoundProperty.lean) separates the raw operand from the stored key so the write never invokes the conversion callback a second time.
+
+The [engine comparison](key-conversion.mjs) tracks two observable consequences of a second call. In compound and logical assignments, the counter reaches two even though the expected value was stored. For prefix and postfix updates, the callback itself asserts that it has never run. It throws before the write. Both Script modes require the realm's Test262Error, its exact message, the observed assertion operands and the final state. A change to any observation requires review.
+
 ### Unicode identifier additions
 
 Eight Scripts exercise Unicode 17.0 additions in variables and private fields, both literal and escaped. The pinned Node.js build uses Unicode 16.0. Each source must contain a code point in the [new intervals](identifier-additions.json), and both Script modes must produce the exact syntax error during compilation. The kernel still checks normal declaration completion against the 17.0 tables. These files stay outside matched coverage.

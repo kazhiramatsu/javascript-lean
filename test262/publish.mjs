@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { concatLimit, project } from "./inventory.mjs";
+import { keyProfile } from "./key-conversion.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
 import { throwTypeDiagnostics } from "./throw-type.mjs";
@@ -211,6 +212,20 @@ export function differences(summary, rows) {
       "| [`arg-length-near-integer-limit.js`](" + link + concatLimit + ") | " + limit[0].modes.join(", ") +
       " | Normal completion after catching the getter exception | Test262Error from assert.throws |");
   }
+  const keys = normal.filter(r => keyProfile(r.path));
+  if (keys.length) {
+    lines.push("", "## Computed property keys", "",
+      "Lean retains the key produced by GetValue. The engine asks the key object for its string twice. " +
+        "The assignment cases store the expected value but report two conversions. " +
+        "The update cases throw inside the second conversion before any write.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of keys) {
+      const name = r.path.split("/").slice(-2).join("/");
+      const reason = keyProfile(r.path) === "updateAccess" ? "Second call throws" : "Counter is 2";
+      lines.push("| [`" + name + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | One conversion | " + reason + " |");
+    }
+  }
   const unicode = normal.filter(r => unicodeGap.includes(r.path));
   if (unicode.length) {
     lines.push("", "## Unicode versions", "",
@@ -228,7 +243,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === concatLimit || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+    if (r.path === concatLimit || keyProfile(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

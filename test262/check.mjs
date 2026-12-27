@@ -7,6 +7,7 @@ import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
 import { unicodeShape, inspectBindings, inspectDeclarations, validateUnicode,
   unicodeGap, unicodeError, observeUnicodeGap, unicodeReplay } from "./identifiers.mjs";
 import { noRequest, synchronousOptions, optionCounts, validateOptions, loadOptions, optionScripts, optionScript } from "./import-options.mjs";
+import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { isReuse, reuseProfile, validateReuse } from "./import-reuse.mjs";
 import { activeImport, activeProfile, importRefusal, refusalKind, validateActive } from "./dynamic-script.mjs";
 import { validateOrder } from "./module-order.mjs";
@@ -2115,6 +2116,7 @@ function inputs(inventory, targets) {
       assert.ok(!noDiagnostic.includes(path), "missing engine result for " + path);
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
       assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
+      assert.ok(!keyProfile(path), "reserved computed-key disagreement " + path);
       assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
       assert.ok(!visited.has(path), "duplicate target " + path);
       visited.add(path);
@@ -2377,6 +2379,8 @@ export function disagreements(inventory, cases, manifest) {
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
+      compoundAccess: ["positive", null, "Test262Error"],
+      updateAccess: ["positive", null, "Test262Error"],
     };
     assert.ok(Object.hasOwn(supported, profile));
     assert.deepEqual([phase, expected, observed], supported[profile]);
@@ -2399,6 +2403,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
+    } else if (Object.hasOwn(keyDiagnostics, profile)) {
+      assert.equal(message, keyDiagnostics[profile]);
+      assert.deepEqual(files, keyFiles(profile));
     } else if (profile === "unicodeDeclarations") {
       assert.equal(message, unicodeError);
       assert.deepEqual(files, unicodeGap);
@@ -2447,6 +2454,9 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
         "unexpected engine change for " + row.path + " in " + mode);
     }
     return row.modes.length;
+  }
+  if (Object.hasOwn(keyDiagnostics, profile)) {
+    return observeKeyDifference(row, source, profile, () => realm(row, harness));
   }
   if (profile === "unicodeDeclarations") return observeUnicodeGap(row, source);
   if (profile === "classElements") {
@@ -2570,7 +2580,8 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
   return part;
 }
 
-function compareCases(work) {
+function compareCases(work, diagnose = false) {
+  const failures = [];
   const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module") && !isReuse(c.profile));
   const reused = observeReuse(work.cases.filter(c => isReuse(c.profile) && !c.row.flags.includes("module")), work.inventory.harness);
   const asyncObservations = reused.async + observeAsync(pending.filter(c => !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
@@ -2586,9 +2597,15 @@ function compareCases(work) {
   let observations = asyncObservations + moduleObservations + dormantObservations + activeObservations + optionObservations;
   for (const c of work.cases) {
     if (!dormant(c.profile) && !isReuse(c.profile) && !activeImport(c.profile) && !synchronousOptions(c.profile) && !c.row.flags.some(f => f === "module" || f === "async")) {
-      observations += observe(c, work.inventory.harness);
+      try { observations += observe(c, work.inventory.harness); }
+      catch (error) {
+        if (!diagnose) throw error;
+        console.error("Script failed", c.profile, c.row.path, error.message);
+        failures.push(error);
+      }
     }
   }
+  if (failures.length) throw new AggregateError(failures, "Script comparisons failed");
   return { observations, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
@@ -2634,9 +2651,18 @@ export async function probe(work, names, closure, jobs) {
     tools.review.requireSuccess();
     return {};
   });
-  const summary = compareCases({ cases, inventory: work.inventory });
+  const summary = compareCases({ cases, inventory: work.inventory }, true);
   assert.equal(summary.observations, cases.reduce((n,c) => n + c.row.modes.length, 0));
-  const disagreements = separate.reduce((n,c) => n + observeDisagreement(c, work.inventory.harness), 0);
+  let disagreements = 0;
+  const failures = [];
+  for (const c of separate) {
+    try { disagreements += observeDisagreement(c, work.inventory.harness); }
+    catch (error) {
+      console.error("Disagreement changed", c.row.path, error.message);
+      failures.push(error);
+    }
+  }
+  if (failures.length) throw new AggregateError(failures, "Disagreement checks failed");
   assert.equal(disagreements, separate.reduce((n,c) => n + c.row.modes.length, 0));
   return { schema: "js-lean.probe/1", disagreements, profiles: [...selected].sort(),
     files: cases.length, batches: tasks.length, modules: modules.length, ...summary };
@@ -2708,7 +2734,7 @@ export function arrayInitializer(body) {
 export function suggest(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path)) continue;
+    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path)) continue;
     if (row.path.startsWith("test/language/identifiers/") && !unicodeShape(row)
         && !row.includes.length && !row.flags.length && !row.features.length && row.phase === "positive") {
       candidates.push(JSON.stringify([row.path, "unicodeBindings", ...split(inventory.read(row))]));
