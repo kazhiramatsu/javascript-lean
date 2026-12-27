@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262KeyedShape
 import Test262KeyedAdder
 import Test262KeyedConstructor
 import Test262StringIterationError
@@ -821,6 +822,30 @@ private def keyedAdderArrayCandidate (body : String) : Bool :=
   | .ok ts =>
     match KeyedAdder.parse ts with
     | some p => p.helpers
+    | none => false
+
+private def keyedShapeCandidate (body : String) : Bool :=
+  match KeyedShape.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedShape.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedShapePropertiesCandidate (body : String) : Bool :=
+  match KeyedShape.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedShape.parse ts with
+    | some p => p.helpers
+    | none => false
+
+private def keyedShapeConstructorsCandidate (body : String) : Bool :=
+  match KeyedShape.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedShape.parse ts with
+    | some p => p.constructors
     | none => false
 
 private def keyedTableCandidate (body : String) : Bool :=
@@ -2435,6 +2460,12 @@ private def primary (kind header body : String) : Option String :=
     let p ← StringIntrinsic.parse ts
     guard (StringIntrinsic.check p)
     return kind
+  | ["keyedShapeProperties"] => do
+    guard (headerOK header && keyedShapePropertiesCandidate body)
+    return kind
+  | ["keyedShapeConstructors"] => do
+    guard (headerOK header && keyedShapeConstructorsCandidate body)
+    return kind
   | ["keyedAdderArray"] => do
     guard (headerOK header && keyedAdderArrayCandidate body)
     return kind
@@ -2790,6 +2821,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         if keyedEffectsCandidate body then return "keyedEffects"
         if keyedConstructorCandidate body then return "keyedConstructor"
         if keyedAdderCandidate body then return "keyedAdder"
+        if keyedShapeCandidate body then return "keyedShape"
         if keyedTableCandidate body then return "keyedTable"
         guard (keyedBrandCandidate body)
         return tag
