@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalGetter
 import Test262TemporalNew
 import Test262TemporalProperty
 
@@ -19,4 +20,10 @@ elab "temporalConstructorSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Arrow.lexAll body | throwError "unsupported temporalConstructor token"
   let some p := TemporalNew.parse ts | throwError "unsupported temporalConstructor program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalGetterSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalGetter.lexAll body | throwError "unsupported temporalGetter token"
+  let some p := TemporalGetter.parse ts | throwError "unsupported temporalGetter program"
   return Lean.toExpr (ts,p)

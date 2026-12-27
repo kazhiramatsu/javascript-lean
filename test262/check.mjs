@@ -16,6 +16,7 @@ import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./ke
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { observeTemporal, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { usingDraftFor, usingDraftPlan, usingDraftMetadata, monitorUsingDraft } from "./using-draft.mjs";
 import { flowFor, flowProfile, flowMetadata, flowPlan, monitorFlow } from "./completion-flow.mjs";
 import { flatCompletionFor, flatCompletionPlan, flatCompletionMetadata, monitorFlatCompletion } from "./completion-flat.mjs";
 import { generatorEnterProfile, generatorEnterMetadata, generatorEnterFor, monitorGeneratorEnter } from "./generator-enter.mjs";
@@ -1433,17 +1434,26 @@ const modules = [
   "Test262NumberFormatRead", "Test262NumberFormatScript", "Test262NumberFormatResolve",
   "Test262NumberFormatCheck", "Test262NumberFormat",
   "Test262TemporalAPI", "Test262TemporalMetadata", "Test262TemporalProperty", "Test262TemporalNew",
+  "Test262TemporalGetter",
   "Test262CompletionFlowSyntax", "Test262CompletionFlowLoop", "Test262CompletionFlowEach",
   "Test262CompletionFlowActions", "Test262CompletionFlowSwitch", "Test262CompletionFlowEvaluate",
   "Test262CompletionFlowHeader", "Test262CompletionFlowBlocks", "Test262CompletionFlowRead",
   "Test262CompletionFlowRefineLoop", "Test262CompletionFlowRefine", "Test262CompletionFlow",
   "ObjectKeyedKey", "ObjectKeyedGate", "Test262KeyedBrandSyntax", "Test262KeyedBrandScope",
   "Test262KeyedBrand",
+  "ObjectStringCreation", "ObjectStringCreationBox", "Test262StringCreationRealm",
+  "Test262StringCreationArgs", "Test262StringCreationRun", "Test262StringCreationTerms",
+  "Test262StringCreationScan", "Test262StringCreationInput", "Test262StringCreationRead",
+  "Test262StringCreation",
+  "Test262UsingDraftModel", "Test262UsingDraft",
 ];
 const checks = [
+  "Test262UsingDraftTests",
+  "Test262StringCreationAudit", "Test262StringCreationBox", "Test262StringCreationCall",
+  "Test262StringCreationBoundary",
   "Test262KeyedBrandTests",
   "Test262CompletionFlowTests",
-  "Test262TemporalTests",
+  "Test262TemporalTests", "Test262TemporalGetterTests",
   "Test262NumberFormatCoreTests", "Test262NumberFormatTests",
   "Test262StringPrimitiveGuardAudit", "Test262StringPrimitiveGuardValue",
   "Test262StringPrimitiveGuardErrors", "Test262StringPrimitiveGuardBoundary",
@@ -2622,11 +2632,14 @@ const profiles = {
   completionDeclarations: { phase: "positive", template: "CompletionDeclarations" },
   stringPrimitiveGuard: { phase: "positive", template: "StringPrimitiveGuard" },
   numberFormat: { phase: "positive", template: "NumberFormat" },
+  temporalGetter: { phase: "positive", template: "TemporalGetter" },
   temporalProperty: { phase: "positive", template: "TemporalProperty", includes: ["propertyHelper.js"] },
   temporalConstructor: { phase: "positive", template: "TemporalConstructor", includes: ["isConstructor.js"] },
   completionFlow: { phase: "positive", template: "CompletionFlow" },
   completionFlowSloppy: { phase: "positive", template: "CompletionFlowSloppy" },
   keyedBrand: { phase: "positive", template: "KeyedBrand" },
+  stringCreation: { phase: "positive", template: "StringCreation" },
+  completionUsingDraft: { phase: "positive", template: "CompletionUsingDraft" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2712,6 +2725,7 @@ export function route(row, profile) {
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
   if (flowProfile(profile)) return flowMetadata(row,profile);
+  if (profile === "completionUsingDraft") return usingDraftMetadata(row);
   if (profile === "completionDeclarations") return flatCompletionMetadata(row);
   if (generatorEnterProfile(profile)) return generatorEnterMetadata(row,profile);
   if (activationProfile(profile)) return activationMetadata(row,profile);
@@ -2794,7 +2808,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "keyedBrand", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "keyedBrand", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCreation", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "stringExotic", "stringExoticProperties", "stringExoticPower", "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberFormat", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3256,6 +3270,7 @@ export function observe({ row, source, profile }, harness) {
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const control = flowProfile(profile) ? flowPlan(row,source,profile) : null;
+  const draft = profile === "completionUsingDraft" ? usingDraftPlan(row,source) : null;
   const declarations = profile === "completionDeclarations" ? flatCompletionPlan(row,source) : null;
   const defaults = evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null;
   const identifier = yieldIdentifierProfile(profile) ? yieldIdentifierMetadata(row,profile) : null;
@@ -3266,8 +3281,8 @@ export function observe({ row, source, profile }, harness) {
   if (needsDetach || visits || syncAdapter || generatorSync) route(row, profile);
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
-    const ctx = scriptContext(control ? { codeGeneration: { strings: control.strings, wasm: false } }
-      : declarations ? { codeGeneration: { strings: declarations.strings, wasm: false } }
+    const execution = control ?? draft ?? declarations;
+    const ctx = scriptContext(execution ? { codeGeneration: { strings: execution.strings, wasm: false } }
       : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
       : scope ? { codeGeneration: { strings: scope.strings, wasm: false } }
       : syncAdapter || generatorSync ? { microtaskMode: "afterEvaluate" }
@@ -3308,6 +3323,7 @@ export function observe({ row, source, profile }, harness) {
           assert.equal(result,4294967296,row.path);
         }
         const verifyFlow = control ? monitorFlow(ctx,row,mode,control) : null;
+        const verifyDraft = draft ? monitorUsingDraft(ctx,row,mode,draft) : null;
         const verifyFlat = declarations ? monitorFlatCompletion(ctx,row,mode,declarations) : null;
         const verifyEnter = generatorEnterProfile(profile) ? monitorGeneratorEnter(ctx,row,profile) : null;
         const verifyActivation = profile === "activationImmediate" ? monitorActivation(ctx,row.path,activationMetadata(row,profile)) : null;
@@ -3325,6 +3341,7 @@ export function observe({ row, source, profile }, harness) {
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
         verifyFlow?.(result);
+        verifyDraft?.(result);
         verifyFlat?.(result);
         verifyEnter?.(result);
         verifyActivation?.(result);
@@ -3847,10 +3864,15 @@ export function suggest(inventory) {
         continue;
       }
     }
+    if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/prop-desc.js") &&
+        row.phase === "positive" && !row.flags.length && !row.includes.length) {
+      candidates.push(JSON.stringify([row.path,"temporalGetter",...split(inventory.read(row))]));
+      continue;
+    }
     const scope = namedScopeFor(row.path) ?? withMaskFor(row.path)
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
       ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path)
-      ?? flatCompletionFor(row.path) ?? flowFor(row.path);
+      ?? flatCompletionFor(row.path) ?? flowFor(row.path) ?? usingDraftFor(row.path);
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));

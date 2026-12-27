@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262UsingDraft
+import Test262TemporalGetter
+import Test262StringCreation
 import Test262KeyedBrand
 import Test262CompletionFlow
 import Test262TemporalNew
@@ -2252,6 +2255,10 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (flowCandidate (kind == "completionFlowSloppy") body)
     return kind
+  | ["completionUsingDraft"] => do
+    guard (headerOK header)
+    guard (completionCandidate Completions.UsingDraft.driver false body)
+    return kind
   | ["completionDeclarations"] => do
     guard (headerOK header)
     guard (completionCandidate Completions.flat false body)
@@ -2303,6 +2310,12 @@ private def primary (kind header body : String) : Option String :=
     let .ok ts := Arrow.lexAll body | none
     let p ← TemporalNew.parse ts
     guard (TemporalNew.check p)
+    return kind
+  | ["temporalGetter"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalGetter.lexAll body | none
+    let p ← TemporalGetter.parse ts
+    guard (TemporalGetter.check p)
     return kind
   | ["numberFormat"] => do
     guard (headerOK header)
@@ -3211,6 +3224,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringPrimitiveGuard.parse ts
           guard (StringPrimitiveGuard.check p)
           return "stringPrimitiveGuard"
+        let createString : Option String := do
+          let .ok ts := StringCreation.lexAll body | none
+          let p ← StringCreation.parse ts
+          guard (StringCreation.check p)
+          return "stringCreation"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -3226,7 +3244,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

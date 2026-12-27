@@ -402,5 +402,25 @@
     "medianMs": 7117,
     "p95Ms": 18816,
     "peakRssBytes": 1276149760
+  },
+  {
+    "run": 52168222334,
+    "attempt": 1,
+    "commit": "1d643c8198879fa80173154b2fb8bd48c6358615",
+    "reportSha256": "fed6376ee0d09d238c235f045ccc8ab497634dee96157b2412a619fc9fa25722",
+    "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
+    "digest": "85ba62f044e974f2dfeebcfb390dcf3d7e8bf929b39fb25dae69ce91c352307b",
+    "lean": "4.37.1",
+    "node": "v25.2.1",
+    "files": 30770,
+    "modes": 59512,
+    "workers": 16,
+    "jobs": 4,
+    "totalMs": 1551934,
+    "engineMs": 116314,
+    "batches": 4816,
+    "medianMs": 8383,
+    "p95Ms": 20877,
+    "peakRssBytes": 1276039168
   }
 ]
