@@ -27,7 +27,7 @@ theorem lex : DataViewNumericScan.lexCut proposal.1 proposal.2.1 body = .ok toke
 theorem parse : SymbolConversion.parse tokens = some program := by kernel_rfl
 theorem evaluated : SymbolConversion.check program = true := by kernel_rfl
 theorem proved : ∀ strict, SymbolConversion.Pass strict (script strict raw) :=
-  SymbolConversion.pass_cut bind comment lex parse evaluated
+  fun strict => SymbolConversion.pass_cut (strict := strict) bind comment lex parse evaluated
 
 end Case0
 #print axioms Case0.proved
