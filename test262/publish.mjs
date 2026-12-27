@@ -78,6 +78,11 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
+    ...(summary.temporal?.files ? [
+      "The Temporal profiles account for **" + format(summary.temporal.files) + " files** and " +
+      format(summary.temporal.observations) + " executions on Node.js " + summary.temporal.node +
+      ". The other profiles use Node.js v25.2.1. These totals combine several specification editions.", "",
+    ] : []),
     "## Sections", "",
     ...table("Section", Object.fromEntries(ordered.map(([key, counts]) =>
       ["[" + key + "](" + root + "/" + key + ")", counts]).concat([["**All files**", totals]]))), "",
@@ -366,6 +371,8 @@ export function differences(summary, rows) {
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
+        : r.path === "test/language/statements/async-function/evaluation-body.js"
+          ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
         : r.reason === "Unhandled rejection" ? "One unhandled rejection remains"
         : r.path.endsWith("/rejection-order.js") ? "Parent before leaf in the Module goal (ES2025)"
         : r.path.endsWith("/detached-buffer.js") ? "TypeError after detachment, buffer identity preserved"

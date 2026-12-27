@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { uninitializedDelete, validateDeleteDifference } from "./delete-reference.mjs";
 import { changedProperty, validateProperty } from "./property-proof.mjs";
@@ -55,6 +56,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/")) temporalMetadata(row,proof.profile);
     assert.equal(row.sha256, proof.sha256, row.path);
     assert.deepEqual(row.modes, proof.modes, "partial proof " + row.path);
     byPath.set(row.path, proof);
@@ -153,11 +155,16 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   // A synchronous Script can examine an async function's source or properties.
   // Count the requested executions independently of the proof profile's name.
   const asyncVariants = { scripts: 0, modules: 0 };
+  const temporal = { node:temporalNode, files:0, observations:0 };
   for (const row of inventory.files.values()) {
     const proof = byPath.get(row.path);
     const status = proof ? "proved" : "pending";
     const reason = proof?.profile ?? deferred.get(row.path) ?? (missing.has(row.path) ? "No engine result"
       : divergent.has(row.path) ? "Engine disagreement" : queue(row));
+    if (proof && temporalProfile(proof.profile)) {
+      temporal.files++;
+      temporal.observations += row.modes.length;
+    }
     if (!proof) pending[reason] = (pending[reason] ?? 0) + 1;
     add(totals, row, proof);
     add(sections[row.section] ??= empty(), row, proof);
@@ -180,7 +187,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const digest = sha256(JSON.stringify(proofs.map(({ path, sha256, profile, modes, dependencies }) =>
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
-    helpers: inventory.helpers, totals, sections, phases, modes, asyncVariants, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, asyncVariants, temporal, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

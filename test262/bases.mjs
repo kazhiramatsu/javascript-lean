@@ -5,6 +5,17 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
+  ReplayCollections: [
+    "KeyedBrand",
+  ],
+  ReplayTemporal: [
+    "TemporalGetter",
+    "TemporalConstructor",
+    "TemporalProperty",
+  ],
+  ReplayNumbers: [
+    "NumberFormat",
+  ],
   ReplayClassSets: ["ClassSets"],
   ReplayEscapes: ["PropertyEscapes"],
   ReplayIdentifiers: ["UnicodeDeclarations", "UnicodeBindings"],
@@ -43,6 +54,12 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayInvocation: [
+    "CompletionUsingDraft",
+    "CompletionFlow", "CompletionFlowSloppy",
+    "CompletionDeclarations",
+    "GeneratorFallback", "GeneratorRealm", "GeneratorInit",
+    "ActivationFault",
+    "ActivationImmediate", "AsyncActivation", "AsyncActivationSloppy", "AsyncActivationHelper",
     "EvalDefaultSloppy", "AsyncEvalDefaultSloppy",
     "AsyncYieldMethod",
     "AsyncYieldTicks",
@@ -99,6 +116,11 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringCreation",
+    "StringPrimitiveGuard",
+    "StringVisit",
+    "StringRoundMV",
+    "StringSubstrReference",
     "StringAnnexConstructor",
     "StringAnnexProperties",
     "StringAnnexSubstr",
@@ -135,6 +157,7 @@ const groups = {
     "StringMethod",
   ],
   ReplayOrdinary: [
+    "StringExotic",
     "RadixPoison",
     "RadixAlphabet",
     "NumberRadix",
@@ -185,6 +208,10 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassBoxedProperties",
+    "ClassBoxed",
+    "ClassArrayCompare",
+    "ClassArray",
     "ClassDynamicProperties",
     "ClassDynamic",
     "ClassAccessorKeys",

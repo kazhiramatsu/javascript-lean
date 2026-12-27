@@ -470,6 +470,11 @@
     "sha256": "a9d6eec9f4cae9d833c95f230c86a89ae1c3d2393b190d40e14909ad2d91b5a3"
   },
   {
+    "path": "test/language/statements/async-function/evaluation-body.js",
+    "profile": "activationRejected",
+    "sha256": "79a9bf92d132b859fc013f7ac5505058f8b36e650d1c63bb16372e164a5e6bee"
+  },
+  {
     "path": "test/language/statements/class/elements/private-class-field-on-nonextensible-objects.js",
     "profile": "classPrivateClosedStrict",
     "sha256": "c0bc302c4567735414ab7b0a2aa5dfc119fd60162dcf751a56b9ef5ab4e97071"

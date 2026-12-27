@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringExotic
 import Test262RadixPoisonRead
 import Test262RadixAlphabetRead
 import Test262RadixScript
@@ -134,3 +135,10 @@ elab "radixPoisonSnapshot%" filename:str : term => do
   let .ok ts := NumberRadix.Poison.lexAll body | throwError "unsupported radixPoison token"
   let some program := NumberRadix.Poison.parse ts | throwError "unsupported radixPoison syntax"
   return Lean.toExpr (ts,program)
+
+elab "stringExoticSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringExotic.lexAll body | throwError "unsupported token"
+  let some ss := StringExotic.parse ts | throwError "unsupported String property script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
