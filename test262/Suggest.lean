@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringVisit
+import Test262StringRoundMV
+import Test262AsyncGenEnter
 import Test262ClassBoxed
 import Test262AsyncActivation
 import Test262StringSubstrBatch
@@ -124,6 +127,7 @@ import Test262ClassOverride
 import Test262ClassSuper
 import Test262StringReplacer
 import Test262Binary
+import Test262StringExotic
 import Test262LongLiteral
 import Test262StringMatchIterator
 import Test262ClassDefault
@@ -658,6 +662,14 @@ private def activationFaultCandidate (body : String) : Bool :=
   match AsyncActivation.lexAll body with
   | .error _ => false
   | .ok ts => AsyncActivation.parseFault ts == some true && (AsyncActivation.parse ts).isNone
+
+private def asyncGenEnterCandidate (profile : AsyncGenEnter.Profile) (body : String) : Bool :=
+  match AsyncGenEnter.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncGenEnter.parse ts with
+    | some p => AsyncGenEnter.check profile p
+    | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
   match AsyncFromSync.lexAll body with
@@ -2189,6 +2201,18 @@ private def primary (kind header body : String) : Option String :=
     else if objectBoxCandidate body then some kind
     else if objectLineageCandidate body then some "objectLineage"
     else candidate "positive" header body
+  | ["generatorInit"] => do
+    guard (headerOK header)
+    guard (asyncGenEnterCandidate .timing body)
+    return kind
+  | ["generatorFallback"] => do
+    guard (headerOK header)
+    guard (asyncGenEnterCandidate .localFallback body)
+    return kind
+  | ["generatorRealm"] => do
+    guard (headerOK header)
+    guard (asyncGenEnterCandidate .otherFallback body)
+    return kind
   | ["activationImmediate"] => do
     guard (headerOK header)
     guard (asyncActivationCandidate .immediate body)
@@ -3110,6 +3134,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringSubstrReference.parse ts
           guard (StringSubstrReference.check p)
           return "stringSubstrReference"
+        let roundMV : Option String := do
+          let .ok ts := StringRoundMV.lexAll body | none
+          let p ← StringRoundMV.parse ts
+          guard (StringRoundMV.check p)
+          return "stringRoundMV"
+        let visitValue : Option String := do
+          let .ok ts := StringVisit.lexAll body | none
+          let p ← StringVisit.parse ts
+          guard (StringVisit.check p)
+          return "stringVisit"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -3125,7 +3159,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
@@ -3298,7 +3332,7 @@ private def repeatedLiteral (body : String) (p : BinaryScript.Program) : Bool :=
   let _ :: a :: _ :: b :: _ :: _ := body.splitOn "'" | return false
   return x == y && a == b && !a.isEmpty && (JsProof.bytes a).all BinaryScript.LongLiteral.plainByte
 
-private def choose (kind header body : String) : Option String := do
+private def chooseScripts (kind header body : String) : Option String := do
   let tag :: parts := kind.splitOn "/" | none
   if tag == "valueScripts" then
     chooseExisting (String.intercalate "/" parts) header body <|> do
@@ -3315,6 +3349,23 @@ private def choose (kind header body : String) : Option String := do
   else if ["classFieldTrap", "classFieldTrapLog", "classFieldTrapStrict"].contains tag then
     primary tag header body <|> chooseExisting (String.intercalate "/" parts) header body
   else chooseExisting kind header body
+
+private def choose (kind header body : String) : Option String := do
+  let tag :: parts := kind.splitOn "/" | none
+  if tag != "stringExotic" && tag != "stringExoticProperties" then
+    chooseScripts kind header body
+  else
+    let exotic : Option String := do
+      guard (headerOK header)
+      let .ok ts := StringExotic.lexAll body | none
+      let p ← StringExotic.parse ts
+      let helpers := tag == "stringExoticProperties"
+      guard (StringExotic.check helpers p)
+      match StringExotic.operands p with
+      | [] => return tag
+      | [(2,32)] => if helpers then none else some "stringExoticPower"
+      | _ => none
+    exotic <|> chooseScripts (String.intercalate "/" parts) header body
 
 def main : IO Unit := do
   let stdin ← IO.getStdin

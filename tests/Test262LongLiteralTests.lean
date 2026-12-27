@@ -16,7 +16,6 @@ theorem mismatch :
 
 end JsProof.Test262.BinaryScript.LongLiteral.Tests
 
-#print axioms JsProof.Values.Text.chunk_ascii
 #print axioms JsProof.Test262.BinaryScript.LongLiteral.append
 #print axioms JsProof.Test262.BinaryScript.LongLiteral.execute
 #print axioms JsProof.Test262.BinaryScript.LongLiteral.pass

@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { generatorEnterProfile, generatorEnterMetadata, generatorEnterFor, monitorGeneratorEnter } from "./generator-enter.mjs";
 import { activationProfile, activationMetadata, activationFor, monitorActivation } from "./activation.mjs";
 import { evalDefaultProfile, evalDefaultFor, evalDefaultMetadata, evalDefaultStrings,
   monitorEvalDefault } from "./eval-default.mjs";
@@ -1405,8 +1406,25 @@ const modules = [
   "Test262AsyncActivation",
   "Test262ClassBoxedSyntax", "Test262ClassBoxedRealm", "Test262ClassBoxedConstruct",
   "Test262ClassBoxedTrim", "Test262ClassBoxedObserve", "Test262ClassBoxed",
+  "ObjectStringExotic", "ObjectStringEntries", "Test262StringExoticObject",
+  "Test262StringExoticKey", "Test262StringExoticRun",
+  "Test262StringExoticRead", "Test262StringExotic",
+  "Test262AsyncGenEnterModel", "Test262AsyncGenEnterStep", "Test262AsyncGenEnterSequence",
+  "Test262AsyncGenEnterProgram", "Test262AsyncGenEnterRead", "Test262AsyncGenEnter",
+  "Test262RoundMVWindow", "Test262RoundMV", "Test262StringRoundMVForm", "Test262StringRoundMVRead",
+  "Test262StringRoundMV",
+  "Test262StringVisitMethods", "Test262StringVisitHistory", "Test262StringVisitObject",
+  "Test262StringVisitSetup", "Test262StringVisitRun", "Test262StringVisitFields",
+  "Test262StringVisitRead", "Test262StringVisit",
 ];
 const checks = [
+  "Test262StringVisitAudit", "Test262StringVisitValue", "Test262StringVisitThrown",
+  "Test262StringVisitErrors", "Test262StringVisitBoundary",
+  "Test262StringRoundMVAudit", "Test262StringRoundMVValue", "Test262StringRoundMVErrors",
+  "Test262StringRoundMVBoundary", "Test262StringRoundMVWitness",
+  "Test262AsyncGenEnterTests",
+  "Test262StringExoticAudit", "Test262StringExoticControls",
+  "Test262StringExoticHelper", "Test262StringExoticBoundary",
   "Test262ClassBoxedTests",
   "Test262AsyncActivationTests",
   "Test262StringSubstrReferenceAudit", "Test262StringSubstrReferenceValue",
@@ -2305,6 +2323,9 @@ const profiles = {
   generatorEvalParams: { phase: "positive", template: "GeneratorEvalParams" },
   objectLineage: { phase: "positive", template: "ObjectLineage" },
   primitiveProto: { phase: "positive", template: "PrimitiveProto" },
+  stringExotic: { phase: "positive", template: "StringExotic" },
+  stringExoticPower: { phase: "positive", template: "StringExotic" },
+  stringExoticProperties: { phase: "positive", template: "StringExotic", includes: ["propertyHelper.js"] },
   primitiveDescriptor: { phase: "positive", template: "PrimitiveDescriptor", includes: ["propertyHelper.js"] },
   syncEvalParams: { phase: "positive", template: "SyncEvalParams" },
   symbolRealm: { phase: "positive", template: "SymbolRealm", hosts: 1 },
@@ -2563,6 +2584,11 @@ const profiles = {
   asyncActivationHelper: { phase: "positive", template: "AsyncActivationHelper", includes: ["asyncHelpers.js"] },
   classBoxed: { phase: "positive", template: "ClassBoxed" },
   classBoxedProperties: { phase: "positive", template: "ClassBoxedProperties", includes: ["propertyHelper.js"] },
+  generatorFallback: { phase: "positive", template: "GeneratorFallback" },
+  generatorRealm: { phase: "positive", template: "GeneratorRealm", hosts: 1 },
+  generatorInit: { phase: "positive", template: "GeneratorInit" },
+  stringRoundMV: { phase: "positive", template: "StringRoundMV" },
+  stringVisit: { phase: "positive", template: "StringVisit" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2646,6 +2672,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (generatorEnterProfile(profile)) return generatorEnterMetadata(row,profile);
   if (activationProfile(profile)) return activationMetadata(row,profile);
   if (evalDefaultProfile(profile)) return evalDefaultMetadata(row,profile);
   if (profile === "asyncYieldMethod") return yieldMethodMetadata(row);
@@ -2726,8 +2753,8 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
-      "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+      "stringExotic", "stringExoticProperties", "stringExoticPower", "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
@@ -3073,6 +3100,8 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         : row.path === uninitializedDelete ? deleteReplay(template,row)
         : change ? environmentReplay(template,row,profile) : template;
       statements.push(code.replaceAll("Case0", id)
+        .replaceAll("EXPECT_POWER", profile === "stringExoticPower" ? "[(2,32)]" : "[]")
+        .replaceAll("EXPECT_HELPER", String(profile === "stringExoticProperties"))
         .replaceAll("OBSERVED_MESSAGE", JSON.stringify(closedMessage))
         .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
@@ -3227,6 +3256,12 @@ export function observe({ row, source, profile }, harness) {
         const inspect = profile === "unicodeDeclarations"
           ? inspectDeclarations(ctx, row, split(source)[1], mode)
           : profile === "unicodeBindings" ? inspectBindings(ctx, row, split(source)[1], mode) : undefined;
+        if (profile === "stringExoticPower") {
+          // The source-bound theorem checks the complete list of power operands.
+          const result = new Script("Math.pow(2,32)").runInContext(ctx,{timeout:1000});
+          assert.equal(result,4294967296,row.path);
+        }
+        const verifyEnter = generatorEnterProfile(profile) ? monitorGeneratorEnter(ctx,row,profile) : null;
         const verifyActivation = profile === "activationImmediate" ? monitorActivation(ctx,row.path,activationMetadata(row,profile)) : null;
         const verifyDefault = defaults ? monitorEvalDefault(ctx,row.path,defaults) : null;
         const verifyConstruct = profile === "generatorConstructRealm" || profile === "generatorConstructRealms"
@@ -3241,6 +3276,7 @@ export function observe({ row, source, profile }, harness) {
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        verifyEnter?.(result);
         verifyActivation?.(result);
         verifyDefault?.(result);
         verifyId?.(result);
@@ -3745,7 +3781,7 @@ export function suggest(inventory) {
     }
     const scope = namedScopeFor(row.path) ?? withMaskFor(row.path)
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
-      ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path);
+      ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path);
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));
@@ -4117,11 +4153,15 @@ export function suggest(inventory) {
     }
     const values = kind === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
       !specialized && /^(?:test\/language\/(?:types|literals|expressions)|test\/built-ins\/(?:Boolean|String|Number|Math|BigInt|Infinity|NaN|isNaN|isFinite|undefined))\//.test(row.path);
+    const exotic = !row.flags.length && !row.features.includes("cross-realm") &&
+      /^test\/built-ins\/String\/[^/]+\.js$/.test(row.path)
+        ? kind === "positive" ? "stringExotic/" : kind === "properties" ? "stringExoticProperties/" : ""
+        : "";
     const offer = primary => {
       const candidate = intrinsicType ? "intrinsicType/" + extra + primary
         : intrinsicVerify ? "intrinsicVerify/" + primary : extra + primary;
       const prefix = trap || (values ? "valueScripts/" : "");
-      candidates.push(JSON.stringify([row.path, prefix + specialized + surface + candidate, header, body]));
+      candidates.push(JSON.stringify([row.path, exotic + prefix + specialized + surface + candidate, header, body]));
     };
     let generatorMeta;
     if (kind === "positive" && row.path.startsWith("test/built-ins/Proxy/") &&
@@ -4278,7 +4318,7 @@ export function suggest(inventory) {
       if (/\bclass\b/.test(body)) {
         kind = row.features.includes("cross-realm") ? "classFactoryRealm" : "classes/" + patternModes(row);
       } else if (/\bvar\b/.test(body) && body.includes("{")) kind = "classComputed";
-      else if (!values && !trap && !specialized && !descriptors && !generators && !generatorMeta && !intrinsicType && !enumeration) continue;
+      else if (!exotic && !values && !trap && !specialized && !descriptors && !generators && !generatorMeta && !intrinsicType && !enumeration) continue;
     }
     if (kind === "classComputed" && arrayInitializer(body) && !descriptors && !intrinsicType && !enumeration) continue;
     if (descriptors && ["positive","properties","classComputed","arrayScript","spread"].includes(kind)) {

@@ -14,25 +14,31 @@ open GeneratorMeta (V flag)
 def plainByte (c : Char) : Bool :=
   decide (c.toNat < 128) && !(c == '\\') && !(c == '\n' || c == '\r') && decide (c ≠ '\'')
 
-def Plain (s : String) : Prop := (bytes s).all plainByte = true
+-- Compare functions, so that even the final byte of a proposed piece
+-- is checked against every possible continuation. The kernel reduces
+-- the existing decoder directly. This uses no function extensionality.
+abbrev Decode := Bool × (Input → Option (Text × Nat))
+
+def actual (c : Char) : Decode := (plainByte c,Text.chunk c)
+def expected (c : Char) : Decode := (true,fun _ => some ([c.toNat],0))
+
+def Plain (s : String) : Prop := (bytes s).map actual = (bytes s).map expected
 
 theorem append {a b} (ha : Plain a) (hb : Plain b) : Plain (a ++ b) := by
   unfold Plain at *
-  rw [Block.bytes_append, List.all_append, ha, hb]
-  rfl
+  rw [Block.bytes_append, List.map_append, List.map_append, ha, hb]
 
-private theorem characters {cs : Input} (safe : cs.all plainByte = true) (tail : Input) :
+private theorem characters {cs : Input} (safe : cs.map actual = cs.map expected) (tail : Input) :
     Text.Characters '\'' (cs ++ '\'' :: tail) (cs.map Char.toNat) tail := by
   induction cs with
   | nil => exact .close
   | cons c cs ih =>
-    rw [List.all_cons, Bool.and_eq_true] at safe
-    obtain ⟨valid,rest⟩ := safe
-    rw [plainByte, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
-      Bool.not_eq_true', Bool.not_eq_true'] at valid
-    obtain ⟨⟨⟨small,slash⟩,line⟩,quote⟩ := valid
-    exact .step (of_decide_eq_true quote)
-      (Text.chunk_ascii _ (of_decide_eq_true small) slash line) (ih rest)
+    obtain ⟨head,rest⟩ := List.cons.inj safe
+    have valid : plainByte c = true := congrArg Prod.fst head
+    have ne : c ≠ '\'' := of_decide_eq_true ((Bool.and_eq_true ..).mp valid).2
+    have one : Text.chunk c (cs ++ '\'' :: tail) = some ([c.toNat],0) :=
+      congrFun (congrArg Prod.snd head) _
+    exact .step ne one (ih rest)
 
 def units (s : String) : Text := (bytes s).map Char.toNat
 

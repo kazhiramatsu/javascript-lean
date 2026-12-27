@@ -366,6 +366,14 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncActivationHelper.files >= 1 and .profiles.asyncActivationHelper.variants == .profiles.asyncActivationHelper.files
   and .profiles.classBoxed.files >= 4 and .profiles.classBoxed.variants == 2 * .profiles.classBoxed.files
   and .profiles.classBoxedProperties.files >= 1 and .profiles.classBoxedProperties.variants == 2 * .profiles.classBoxedProperties.files
+  and .profiles.stringExotic.files >= 12 and .profiles.stringExotic.variants == 2 * .profiles.stringExotic.files
+  and .profiles.stringExoticProperties.files >= 1 and .profiles.stringExoticProperties.variants == 2 * .profiles.stringExoticProperties.files
+  and .profiles.stringExoticPower.files >= 2 and .profiles.stringExoticPower.variants == 2 * .profiles.stringExoticPower.files
+  and .profiles.generatorInit.files >= 4 and .profiles.generatorInit.variants == 2 * .profiles.generatorInit.files
+  and .profiles.generatorFallback.files >= 1 and .profiles.generatorFallback.variants == 2 * .profiles.generatorFallback.files
+  and .profiles.generatorRealm.files >= 1 and .profiles.generatorRealm.variants == 2 * .profiles.generatorRealm.files
+  and .profiles.stringRoundMV.files >= 4 and .profiles.stringRoundMV.variants == 2 * .profiles.stringRoundMV.files
+  and .profiles.stringVisit.files >= 4 and .profiles.stringVisit.variants == 2 * .profiles.stringVisit.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -692,7 +700,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5578 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5660 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

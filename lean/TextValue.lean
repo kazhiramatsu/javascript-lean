@@ -355,22 +355,6 @@ def chunk (c : Char) (cs : List Char) : Option (Text × Nat) :=
   | some (some x, k) =>
     if x < 0x110000 ∧ (encode x).length ≤ k+1 then some (encode x, k) else none
 
-theorem chunk_ascii {c : Char} (cs : List Char) (small : c.toNat < 128)
-    (safe : (c == '\\') = false) (newline : (c == '\n' || c == '\r') = false) :
-    chunk c cs = some ([c.toNat],0) := by
-  have r : raw c cs = some (c.toNat,0) := by
-    unfold raw
-    simp only [small, ↓reduceIte]
-    rfl
-  have narrow : c.toNat < 0x10000 := Nat.lt_trans small (by decide)
-  have valid : c.toNat < 0x110000 := Nat.lt_trans small (by decide)
-  rw [chunk, readCode, safe, newline]
-  simp only [Bool.false_eq_true, ↓reduceIte, r]
-  change (if c.toNat < 0x110000 ∧ (encode c.toNat).length ≤ 0+1 then
-    some (encode c.toNat,0) else none) = _
-  rw [encode, ite_eq_left narrow]
-  exact ite_eq_left ⟨valid,Nat.le_refl 1⟩
-
 private def scan (q : Char) : Nat → List Char → Text → Option (Text × List Char)
   | 0, _, _ | _+1, [], _ => none
   | n+1, c :: cs, acc =>
