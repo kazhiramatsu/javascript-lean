@@ -11,7 +11,7 @@ import { setImmediate } from "node:timers/promises";
 
 const entry = fileURLToPath(import.meta.url);
 const helpers = ["assert.js", "sta.js", "doneprintHandle.js"];
-const extras = ["compareArray.js", "propertyHelper.js", "promiseHelper.js"];
+const extras = ["compareArray.js", "propertyHelper.js", "promiseHelper.js", "asyncHelpers.js"];
 
 export function observeAsync(cases, harness) {
   if (cases.length === 0) return 0;

@@ -40,7 +40,7 @@ def saveForStep (strict : Bool) (target : Pattern) (it : Cursor) : Action Destin
     | none => none
     | some (.ok dest, t) => some (.ok dest,t)
     | some (.error e,t) =>
-      match (close it).run t with
+      match (settle it (.error e)).run t with
       | none => none
       | some (_,u) => some (.error e,u)⟩
 
@@ -72,7 +72,7 @@ def unitsFrom (skip : List Key) : Nat → Values.Text → Action Fields
 
 def copySource (v : Value) (excluded : List Key) : Action Value :=
   match v with
-  | .num _ | .flag _ => allocate (.object [])
+  | .num _ | .flag _ | .symbol _ => allocate (.object [])
   | .str s => do allocate (.object (← unitsFrom excluded 0 s))
   | _ => copyData v excluded
 
@@ -110,7 +110,7 @@ theorem failed_reference_closes {strict target s e t it result u}
     (h : (save strict target).run s = some (.error e,t))
     (closed : (close it).run t = some (result,u)) :
     (saveForStep strict target it).run s = some (.error e,u) := by
-  simp only [saveForStep,h,closed]
+  simp only [saveForStep,h,prior_error closed e]
 
 theorem rest_before_step {strict target s e t it result u}
     (h : (save strict target).run s = some (.error e,t))

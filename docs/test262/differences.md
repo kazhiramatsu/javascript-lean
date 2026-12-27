@@ -18,6 +18,14 @@ The test requires the host to load the dependency and detect its syntax error du
 | --- | --- | --- | --- |
 | [`import-defer-of-syntax-error-fails.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js) | module | SyntaxError during resolution | SyntaxError during parsing |
 
+## Array concatenation
+
+At the safe-integer limit, reading the first indexed getter should throw. The pinned Node.js build completes the call and the harness assertion fails.
+
+| Upstream source | Modes | Expected and proved | Node.js |
+| --- | --- | --- | --- |
+| [`arg-length-near-integer-limit.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/prototype/concat/arg-length-near-integer-limit.js) | sloppy, strict | Normal completion after catching the getter exception | Test262Error from assert.throws |
+
 ## Class fields
 
 Test262 expects an escaped field name followed by another class element. Lean proves normal completion. Node.js rejects the source during parsing.

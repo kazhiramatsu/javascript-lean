@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { auditManifest, auditShare, mergeAudits } from "./audits.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { isRealmName } from "./realm.mjs";
+import { numberShare } from "./number-strings.mjs";
 import { pin, project, sha256 } from "./inventory.mjs";
 
 const read = file => readFileSync(join(project, file), "utf8");
@@ -28,8 +30,9 @@ export function environment(modules, checks) {
 // Large positive proofs materialize the source, tokens and a full syntax
 // tree in one process. Give those cases the entire kernel memory budget.
 function solo({ profile, row, source }) {
-  // Coercion hooks add a second lexical trace and a heap transition trace.
-  const limit = profile === "searchEffects" ? 1536 : 4096;
+  // Searches with coercion hooks and array edits retain extra traces of
+  // the transformed source or a checkpoint of the evolving heap.
+  const limit = ["searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare"].includes(profile) ? 1536 : 4096;
   return row.phase === "positive" && typeof source === "string" && Buffer.byteLength(source) >= limit;
 }
 
@@ -105,9 +108,10 @@ export function validate(plan, expected, part, worker) {
   assert.equal(part.lean, expected.lean);
   assert.equal(part.node, expected.node);
   assert.deepEqual(part.modules, expected.modules);
+  assert.equal(part.numberChecks, numberShare(worker, plan.workers), "missing Number comparisons");
   assert.ok(Array.isArray(part.realmNames) && part.realmNames.length > 0);
   assert.equal(new Set(part.realmNames).size, part.realmNames.length);
-  for (const name of part.realmNames) assert.match(name, /^[a-z_]\w*$/);
+  for (const name of part.realmNames) assert.ok(isRealmName(name), "invalid global name");
   auditKeys(part.audit, auditShare(expected, worker, plan.workers).audit);
   assert.equal(part.batches.length, assigned.length);
   duration(part.totalMs);
@@ -175,6 +179,7 @@ export function collect(plan, expected, parts) {
   return {
     ok: true, threads: 1, workers: plan.workers, workerMs,
     lean: first.lean, node: first.node, modules: first.modules, audit: mergeAudits(expected, parts),
+    numberChecks: parts.reduce((n,p) => n + p.numberChecks, 0),
     timingsMs, objectChecks: first.objectChecks, realmNames: first.realmNames, implementation: expected.implementation,
     proofs, differences, kernelOnly, profiles, replayMs, ...(usage ? { usage } : {}),
   };

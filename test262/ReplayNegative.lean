@@ -1,0 +1,28 @@
+import ReplayBasis
+import TestNegativeControls
+import TestNegativeStrict
+import TestNegativeTargetsStrict
+import TestNegativeNames
+import TestNegativeNumerics
+import TestNegativeStrings
+import TestNegativeRegExp
+import TestNegativeImports
+import TestNegativeBindings
+import TestNegativeClasses
+import TestNegativeScopes
+import TestNegativeModules
+import TestNegativeResources
+import TestNegativeLexical
+import TestNegativeControl
+import TestNegativeRaw
+import TestNegativeFunctions
+import TestNegativeIterations
+import TestNegativeUnicodeSets
+import TestNegativeBlocks
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 32000
+set_option exponentiation.threshold 4096
+open JsProof.Test262 JsProof.Values

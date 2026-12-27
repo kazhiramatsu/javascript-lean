@@ -15,11 +15,13 @@ abbrev Error := Runtime.Error
 
 inductive Value where
   | undef | null | flag (b : Bool) | num (n : Nat) | str (s : Text) | obj (id : Nat)
+  | symbol (id : Nat)
   deriving Repr, DecidableEq, Lean.ToExpr
 
 inductive Key where
   | name (s : String)
   | index (i : Nat)
+  | symbol (id : Nat)
   deriving Repr, DecidableEq, Lean.ToExpr
 
 namespace Read
@@ -55,6 +57,7 @@ inductive Instruction where
   | bump (name : String)
   | raise (e : Error)
   | setTrue (x : String)
+  | append (x : String) (value : Value)
   | pause
   | finish (v : Atom)
   deriving Repr, Lean.ToExpr
@@ -85,6 +88,8 @@ inductive Expr where
   | object (entries : List (Key × Expr))
   | getter (key : Key) (code : List Instruction) (enumerable : Bool)
   | accessor (key : Key) (get : Option (List Instruction)) (set : Setter)
+  | hiddenSetter (key : Key) (setter : Setter)
+  | freshSymbol
   | computedFirst (key : Expr) (v : Expr) (rest : List (Key × Expr))
   | concat (s t : Text)
   | setTrue (x : String)
@@ -113,12 +118,32 @@ inductive Pattern where
   | rest (p : Pattern)
   deriving Repr, Lean.ToExpr
 
+-- A user next method can throw before it reads the counter for done.
+-- The returned value, if present, is evaluated while building the result.
+inductive StepResult where
+  | constant (done : Bool)
+  | past (limit : Nat) (valueIsCount : Bool)
+  | raise (e : Error)
+  deriving Repr, Lean.ToExpr
+
+inductive ReturnExit where
+  | object | other | raise (e : Error)
+  deriving Repr, Lean.ToExpr
+
+structure ReturnCode where
+  counter : Option String := none
+  capture : Option (String × String) := none
+  exit : ReturnExit
+  deriving Repr, Lean.ToExpr
+
 -- A custom iterator may return an object with a throwing value getter.
 -- The value is only read if the caller needs it and done is false.
 inductive Next where
   | raise (e : Error)
   | pair (done : Bool) (value : Atom)
   | result (object : String)
+  | counted (name : String) (interrupt : Option (Nat × Error)) (outcome : StepResult)
+  | missing
   deriving Repr, Lean.ToExpr
 
 inductive ReturnMethod where
@@ -126,11 +151,13 @@ inductive ReturnMethod where
   | count (x : String)
   | raise (e : Error)
   | invalid
+  | invoke (receiver : Nat) (code : ReturnCode)
   deriving Repr, Lean.ToExpr
 
 inductive IteratorMethod where
   | raise (e : Error)
   | create (step : Next) (close : ReturnMethod)
+  | forward (x : String)
   deriving Repr, Lean.ToExpr
 
 inductive Yield where

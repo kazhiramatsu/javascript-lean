@@ -86,6 +86,13 @@ inductive Exit where
   | returned (value : Value)
   deriving Repr
 
+def appendItem (x : String) (value : Value) : Action Unit := do
+  let .obj id ← captured (.read x) | unsupported
+  let .array vs ← cellAt id | unsupported
+  require (decide (vs.length < 4294967295))
+  log (.set id (.index vs.length) value)
+  changeState (fun s => s.put id (.array (vs ++ [value])))
+
 def runCode : List Instruction → Action Exit
   | [] => pure (.returned .undef)
   | .raise e :: _ => failWith e
@@ -95,6 +102,9 @@ def runCode : List Instruction → Action Exit
     return .suspended rest
   | .setTrue x :: rest => do
     let _ ← setTrue x
+    runCode rest
+  | .append x v :: rest => do
+    appendItem x v
     runCode rest
   | .bump x :: rest => do
     let _ ← increment x
@@ -116,7 +126,7 @@ def call (x : String) : Action Value := do
 
 def readField (id : Nat) (key : Key) : Field → Action Value
   | .data v _ | .fixed v => pure v
-  | .accessor none _ => pure .undef
+  | .accessor none _ | .hiddenSetter _ => pure .undef
   | .accessor (some code) _ | .getter code _ => do
     log (.get id key)
     straight code
@@ -131,6 +141,8 @@ def index? : List α → Nat → Option α
 def property : Value → Key → Action Value
   | .obj id, key => do
     match ← cellAt id with
+    | .arguments n =>
+      if key = .name "length" then pure (.num n) else unsupported
     | .array vs =>
       match key with
       | .index n => pure ((index? vs n).getD .undef)
@@ -175,6 +187,7 @@ def evalObject (recur : Evaluate) (items : List (Key × Expr)) : Action Value :=
 -- ToPropertyKey with pristine prototypes. A one-element numeric
 -- array stringifies to the exact decimal string of its sole element.
 def convertedKey : Value → Action Key
+  | .symbol id => pure (.symbol id)
   | .num n => pure (.index n)
   | .str s => need (Read.stringKey s)
   | .obj id => do
@@ -187,6 +200,16 @@ def computedObject (recur : Evaluate) (key value : Expr) (rest : List (Key × Ex
   let k ← convertedKey (← recur "" key)
   require (lookup k rest).isNone
   evalObject recur ((k,value) :: rest)
+
+-- Symbols and object references share a monotone supply and have
+-- distinct tags. No operation in this grammar reads Symbol.description.
+def freshSymbol : Action Value :=
+  ⟨fun s => some (.ok (.symbol s.nextId), {s with nextId := s.nextId+1})⟩
+
+theorem symbol_fresh (s : State) :
+    s.nextId ≠ s.nextId+1 ∧
+    freshSymbol.run s = some (.ok (.symbol s.nextId), {s with nextId := s.nextId+1}) :=
+  ⟨Nat.ne_of_lt (Nat.lt_succ_self _),rfl⟩
 
 def eval : Nat → Evaluate
   | 0, _, _ => unsupported
@@ -201,6 +224,8 @@ def eval : Nat → Evaluate
   | _+1, _, .inEmpty _ => do
     let _ ← allocate (.object [])
     return .flag false
+  | _+1, _, .freshSymbol => freshSymbol
+  | _+1, _, .hiddenSetter k set => allocate (.object [(k,.hiddenSetter set)])
   | _+1, _, .accessor k get set => allocate (.object [(k,.accessor get set)])
   | n+1, _, .computedFirst k v rest => computedObject (eval n) k v rest
   | _+1, name, .literal k n => functionValue k n name

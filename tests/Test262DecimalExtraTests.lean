@@ -29,6 +29,8 @@ theorem dyadic_roundtrip (n : Number) (finite : n.isFinite = true) :
 
 end JsProof.Test262.Decimal.Tests
 
+#print axioms JsProof.Test262.Decimal.error_scale
+#print axioms JsProof.Test262.Decimal.Nearest.scale_congr
 #print axioms JsProof.Test262.Decimal.error_cross
 #print axioms JsProof.Test262.Decimal.Nearest.equivalent
 #print axioms JsProof.Test262.Decimal.Rounded.equivalent

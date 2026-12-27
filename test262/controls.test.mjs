@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { metadata, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
+import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
 import { coverage, history, queue } from "./coverage.mjs";
-import { disagreements, observe, observeDisagreement, receipts, route } from "./check.mjs";
+import { arrayInitializer, disagreements, observe, observeDisagreement, receipts, route, scanCandidates } from "./check.mjs";
 import { realmInventory, compareRealmNames } from "./realm.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
-import { explorer, sourcePages } from "./publish.mjs";
+import { differences, explorer, sourcePages } from "./publish.mjs";
 
 const path = "test/language/expressions/a.js";
 function file(body = "assert(true);", yaml = "") {
@@ -20,14 +20,14 @@ const syntax = "negative:\r  phase: parse\r  type: SyntaxError";
 
 test("free names must exclude globals, inherited methods, helper bindings and callbacks", () => {
   const harness = new Map([
-    ["assert.js", "function assert() {}"], ["sta.js", ""],
+    ["assert.js", "function assert() {}"], ["sta.js", "function UserError() {}"],
     ["compareArray.js", "var another;"], ["propertyHelper.js", "var fromPropertyHelper;"],
-    ["promiseHelper.js", "function checkSequence() {}"],
+    ["promiseHelper.js", "function checkSequence() {}"], ["asyncHelpers.js", "function asyncTest() {}"],
     ["doneprintHandle.js", "Object.defineProperty(this,'foo',{value:1})"],
   ]);
   const names = realmInventory(harness);
   for (const key of ["constructor", "toString", "assert", "print", "another", "report",
-    "foo", "checkSequence", "fromPropertyHelper", "undefined", "__proto__"]) assert.ok(names.includes(key), key);
+    "foo", "Object", "Array", "Symbol", "asyncTest", "Error", "UserError", "TypeError", "checkSequence", "fromPropertyHelper", "undefined", "__proto__"]) assert.ok(names.includes(key), key);
   assert.equal(compareRealmNames(harness, names.toReversed()), names.length);
   assert.throws(() => compareRealmNames(harness, names.slice(1)));
   assert.throws(() => compareRealmNames(harness, [...names, "newGlobal"]));
@@ -120,6 +120,33 @@ test("each realm is fresh and a runtime SyntaxError cannot count as a parse erro
   assert.throws(() => observe(file("with ({}) {}"), helper));
 });
 
+test("private-name factories use two fresh globals and the method realm's TypeError", () => {
+  const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
+  const item = file(`
+    const first = $262.createRealm().global;
+    const second = $262.createRealm().global;
+    if ("$262" in first || "$262" in second) throw Error("host leaked");
+    const source = "(class { #x = 3; read(obj) { return obj.#x; } })";
+    const a = new (first.eval(source))();
+    const b = new (second.eval(source))();
+    if (a.read(a) !== 3 || b.read(b) !== 3) throw Error("missing field");
+    let seen = false;
+    try { a.read(b); } catch (e) {
+      seen = e.constructor === first.TypeError && !(e instanceof TypeError);
+    }
+    if (!seen) throw Error("wrong origin");
+  `, "features: [class, cross-realm]");
+  item.profile = "classFactoryRealm";
+  assert.equal(observe(item, helpers), 2);
+  assert.throws(() => observe({ ...item, source: item.source.replace("=== first.", "=== second.") }, helpers));
+  assert.throws(() => observe({ ...item, source: "$262.createRealm()" }, helpers));
+  assert.throws(() => observe({ ...item, source: item.source + "$262.createRealm();" }, helpers));
+  assert.throws(() => observe({ ...item, profile: "classFactory" }, helpers));
+  assert.throws(() => route(item.row, "classFactory"));
+  assert.throws(() => route(row, "classFactoryRealm"));
+  assert.equal(observe(file('if ("$262" in globalThis) throw Error();'), helpers), 2);
+});
+
 test("runtime exceptions require a parsed Script and the specified constructor in that realm", () => {
   const helper = new Map([["assert.js", ""], ["sta.js", ""]]);
   const meta = "negative:\r  phase: runtime\r  type: SyntaxError";
@@ -205,6 +232,33 @@ test("separate parser discrepancies can neither earn coverage nor hide a change"
   assert.throws(() => disagreements(inventory, [], { ...manifest, node: "other" }));
   assert.throws(() => observeDisagreement({ ...file("import();", syntax), profile: "imports" }));
   assert.throws(() => observeDisagreement(file()));
+});
+
+test("the concat discrepancy needs the exact assertion failure in both realms", () => {
+  const message = "[].concat(spreadableHasPoisonedIndex) throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all";
+  const body = "throw new Test262Error(" + JSON.stringify(message) + ");";
+  const c = file(body);
+  const item = { ...c, row: { ...c.row, path: concatLimit }, profile: "arrayConcat" };
+  const harness = new Map([["sta.js", "function Test262Error(m) { this.message = m; }"], ["assert.js", ""]]);
+  assert.equal(observeDisagreement(item, harness), 2);
+  for (const source of ["", "throw new Test262Error();", body.replace("Test262Error(", "Error("),
+    "if ((function() { return this; })()) " + body, "let = ;"]) {
+    assert.throws(() => observeDisagreement({ ...item, source }, harness));
+  }
+  assert.throws(() => observeDisagreement({ ...item, row: { ...item.row, path } }, harness));
+  const inventory = { ...corpus, files: new Map([[concatLimit, item.row]]), read: () => c.source };
+  const group = { profile: item.profile, phase: "positive", expected: null, observed: "Test262Error",
+    message, files: [concatLimit] };
+  const manifest = { revision: pin.revision, node: process.version, groups: [group] };
+  assert.deepEqual(disagreements(inventory, [], manifest), [item]);
+  assert.throws(() => disagreements(inventory, [item], manifest));
+  assert.throws(() => disagreements(inventory, [], { ...manifest, groups: [{ ...group, message: "" }] }));
+  const entry = { ...proof, path: concatLimit, sha256: c.row.sha256, profile: item.profile };
+  const { summary, rows } = coverage(inventory, [], [entry]);
+  assert.equal(summary.kernel.phases.positive.files, 1);
+  assert.equal(summary.totals.proved, 0);
+  assert.deepEqual(summary.divergences, { files: 1, variants: 2 });
+  assert.match(differences(summary, rows), /arg-length-near-integer-limit\.js/);
 });
 
 test("an escaped class field can fail parsing despite a proof of normal completion", () => {
@@ -311,4 +365,35 @@ test("file metadata cannot inject HTML into the offline report", () => {
   const out = explorer("<!--inventory-->", "", [{ ...row, features: ["</script>$&"] }], pin.revision);
   assert.ok(!out.includes("<"));
   assert.equal(JSON.parse(out).files[0].features[0], "</script>$&");
+});
+
+test("candidate scans keep records intact across input and byte limits", () => {
+  const sources = Array.from({ length: 2051 }, (_, i) =>
+    JSON.stringify([String(i), "positive", "", i === 2049 ? "あ".repeat(700000) : ""]));
+  const commands = [];
+  const hits = scanCandidates(sources, (id, args, input) => {
+    assert.deepEqual(args, ["--run", "test262/Suggest.lean"]);
+    const batch = input.trimEnd().split("\n");
+    commands.push([id, batch.length]);
+    return batch.map(line => JSON.stringify(["positive", JSON.parse(line)[0]])).join("\n") + "\n";
+  });
+  assert.deepEqual(commands, [["candidates-0", 2048], ["candidates-2048", 2], ["candidates-2050", 1]]);
+  assert.deepEqual(hits.map(([, p]) => p), sources.map(line => JSON.parse(line)[0]));
+  assert.deepEqual(scanCandidates([], () => assert.fail()), []);
+  assert.deepEqual(scanCandidates(sources.slice(0, 3), () => ""), []);
+  assert.throws(() => scanCandidates(sources, () => '["positive","2048"]'));
+  assert.throws(() => scanCandidates([sources[0]], () => '["positive","0"]\n["positive","0"]'));
+  assert.throws(() => scanCandidates([sources[0], sources[0]], () => ""));
+  assert.throws(() => scanCandidates([sources[0]], () => '["positive","0","extra"]'));
+});
+
+test("the computed-script filter reads only an unambiguous opening array declaration", () => {
+  const trivia = "/* meta */\r\n // note\n".repeat(128);
+  for (const body of ["var t = [];", "var $0 = [ [1] ];", "var _name\n = [0, 1];"]) {
+    assert.ok(arrayInitializer(trivia + body));
+  }
+  for (const body of ["/* var t = [];", "// var t = [];", "var t = { [1]: 2 };",
+    "var t; var other = [];", "var t = class { [0]() {} };", "let x = 'var t = [';"]) {
+    assert.ok(!arrayInitializer(trivia + body));
+  }
 });

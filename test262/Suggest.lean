@@ -25,15 +25,47 @@ import Test262Runtime
 import Test262Module
 import Test262BindingCorrect
 import Test262WriteCorrect
+import Test262YieldCorrect
+import Test262LoopExit
 import Test262Assign
 import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AsyncParamThrow
+import Test262AsyncParams
+import Test262ComputedYield
+import Test262ComputedDecimal
+import Test262ClassPrivateEval
+import Test262JoinSplit
+import Test262ClassFactory
+import Test262AsyncReject
+import Test262ConcatSplit
+import Test262ClassEval
+import Test262AsyncDelegate
+import Test262ClassFresh
+import Test262RangeSplit
+import Test262ClassStamp
+import Test262AsyncLet
+import Test262AsyncHead
+import Test262AsyncNull
+import Test262Defaults
+import Test262EditSplit
+import Test262AsyncTicks
+import Test262PrivateScope
+import Test262AsyncForYield
+import Test262PrivateGenerator
+import Test262Inherited
+import Test262AsyncForWritePromise
+import Test262Field
+import Test262CallbackBranch
+import Test262Callback
+import Test262Heritage
 import Test262PromiseMethod
 import Test262SearchEffects
 import Test262ClassElements
 import Test262ArraySearch
+import Test262Descriptor
 import Test262AsyncForBinding
 import Test262Literal
 import Test262Computed
@@ -69,12 +101,85 @@ private def constants (body : String) : Bool := Id.run do
   let some ss := Constants.parse ts | return false
   return !ss.isEmpty && Constants.check ss
 
+private def fieldPropertiesCandidate (body : String) : Bool :=
+  match Classes.Fields.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Classes.Fields.parse ts with
+    | some p => p.check
+    | none => false
+
+private def heritageCandidate (body : String) : Bool :=
+  match Heritage.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Heritage.parse ts with
+    | some p => p.check
+    | none => false
+
+private def classFactoryCandidate (realms : Bool) (body : String) : Bool :=
+  match Classes.Factory.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Classes.Factory.parse ts with
+    | some p => p.check realms
+    | none => false
+
+private def classPrivateEvalCandidate (body : String) : Bool :=
+  match Classes.PrivateEval.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Classes.PrivateEval.parse ts with
+    | some p => p.check
+    | none => false
+
+private def classEvalCandidate (mode body : String) : Bool := Id.run do
+  let .ok ts := Classes.FieldEval.lexAll body | return false
+  let some p := Classes.FieldEval.parse ts | return false
+  match mode with
+  | "both" => return p.check .both
+  | "strict" => return p.check .strict
+  | "sloppy" => return p.check .sloppy
+  | _ => return false
+
+private def classFreshCandidate (body : String) : Bool :=
+  match Classes.Fresh.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Classes.Fresh.parse ts with
+    | some p => p.check
+    | none => false
+
+private def classStampCandidate (helpers : Bool) (body : String) : Bool :=
+  match Classes.Stamp.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Classes.Stamp.parse ts with
+    | some p => p.check helpers
+    | none => false
+
 private def classElementsCandidate (body : String) : Bool :=
   match Classes.Elements.lexAll body with
   | .error _ => false
   | .ok ts =>
     match Classes.Elements.parse ts with
     | some p => !p.assertions.isEmpty && p.check
+    | none => false
+
+private def computedYieldCandidate (body : String) : Bool :=
+  match Classes.YieldKeys.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Classes.YieldKeys.parse ts with
+    | some p => p.check
+    | none => false
+
+private def computedDecimalCandidate (body : String) : Bool :=
+  match Classes.DecimalKeys.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Classes.DecimalKeys.parse ts with
+    | some p => p.check
     | none => false
 
 private def classComputedCandidate (body : String) : Bool :=
@@ -100,6 +205,26 @@ private def asyncGen (body : String) : Bool := Id.run do
   let some p := AsyncGen.parse ts | return false
   return p.check
 
+private def asyncParams (body : String) : Bool := Id.run do
+  let .ok ts := AsyncParams.lexAll body | return false
+  let some p := AsyncParams.parse ts | return false
+  return p.check
+
+private def generatorParamThrow (body : String) : Bool := Id.run do
+  let .ok ts := AsyncParamThrow.lexAll body | return false
+  let some p := AsyncParamThrow.parse ts | return false
+  return p.check
+
+private def asyncReject (body : String) : Bool := Id.run do
+  let .ok ts := AsyncReject.lexAll body | return false
+  let some p := AsyncReject.parse ts | return false
+  return p.check
+
+private def asyncDelegate (body : String) : Bool := Id.run do
+  let .ok ts := AsyncDelegate.lexAll body | return false
+  let some p := AsyncDelegate.parse ts | return false
+  return p.check
+
 private def asyncClose (body : String) : Bool := Id.run do
   let .ok ts := AsyncClose.lexAll body | return false
   let some p := AsyncClose.parse ts | return false
@@ -119,6 +244,21 @@ private def spread (body : String) : Bool := Id.run do
   let .ok ts := SpreadScripts.lexAll body | return false
   let some ss := SpreadScripts.parse ts | return false
   return !ss.isEmpty && SpreadScripts.check ss
+
+private def inheritedCallback (body : String) : Bool := Id.run do
+  let .ok ts := InheritedScripts.lexAll body | return false
+  let some p := InheritedScripts.parse ts | return false
+  return InheritedScripts.check p
+
+private def arrayCallback (body : String) : Bool := Id.run do
+  let .ok ts := CallbackScripts.lexAll body | return false
+  let some ss := CallbackScripts.parse ts | return false
+  return CallbackScripts.check ss
+
+private def callbackBranch (body : String) : Bool := Id.run do
+  let .ok ts := BranchScripts.lexAll body | return false
+  let some ss := BranchScripts.parse ts | return false
+  return BranchScripts.check ss
 
 private def searchEffects (body : String) : Bool := Id.run do
   let .ok ts := SearchEffects.lexAll body | return false
@@ -237,6 +377,100 @@ private def graph (kind name body : String) : Bool := Id.run do
   let some e := Runtime.errorName name | return false
   return Modules.checkGraph files.toList (.runtime e)
 
+private def privateScopeCandidate (body : String) : Bool :=
+  match Classes.PrivateScope.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Classes.PrivateScope.parse ts with
+    | some p => p.check
+    | none => false
+
+private def privateGeneratorCandidate (helpers : Bool) (body : String) : Bool :=
+  match Classes.PrivateGenerator.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Classes.PrivateGenerator.parse ts with
+    | some p => p.check helpers
+    | none => false
+
+private def asyncForYieldCandidate (body : String) : Bool := Id.run do
+  let .ok ts := AsyncForYield.lexAll body | return false
+  let some p := AsyncForYield.parse ts | return false
+  return p.all
+
+private def asyncTicksCandidate (body : String) : Bool := Id.run do
+  let .ok ts := AsyncTicks.lexAll body | return false
+  let some p := AsyncTicks.parse ts | return false
+  return p.check
+
+private def defaultsCandidate (body : String) : Bool :=
+  match Defaults.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Defaults.parse ts with
+    | some p => p.check
+    | none => false
+
+private def arrayJoin (body : String) : Bool := Id.run do
+  let .ok tokens := JoinScripts.lexAll body | return false
+  let some program := JoinScripts.parse tokens | return false
+  return JoinScripts.check program
+
+private def arrayConcat (withCompare : Bool) (body : String) : Bool := Id.run do
+  let .ok tokens := ConcatScripts.lexAll body | return false
+  let some program := ConcatScripts.parse tokens | return false
+  return ConcatScripts.check withCompare program
+
+private def arrayRange (withCompare : Bool) (body : String) : Bool := Id.run do
+  let .ok tokens := RangeScripts.lexAll body | return false
+  let some program := RangeScripts.parse tokens | return false
+  return RangeScripts.check withCompare program
+
+private def arrayEdit (body : String) : Bool := Id.run do
+  let .ok tokens := EditScripts.lexAll body | return false
+  let some program := EditScripts.parse tokens | return false
+  return EditScripts.check program
+
+private def admitsAsyncLet (body : String) : Bool := Id.run do
+  let .ok ts := AsyncLet.lexAll body | return false
+  let some p := AsyncLet.parse false ts | return false
+  return p.check
+
+private def admitsAsyncHead (body : String) : Bool := Id.run do
+  let .ok ts := AsyncHead.lexAll body | return false
+  let some p := AsyncHead.parse ts | return false
+  return p.check
+
+private def admitsAsyncNull (body : String) : Bool := Id.run do
+  let .ok ts := AsyncNull.lexAll body | return false
+  let some p := AsyncNull.parse ts | return false
+  return p.check
+
+private def chooseAsync (kind mode header body : String) : Option String := do
+  guard (headerOK header)
+  let helper := kind == "asyncBindingProperties"
+  if !helper then
+    if asynchronous body then return "async"
+    if asyncGen body then return "asyncGen"
+    if mode == "both" && asyncParams body then return "asyncParams"
+    if mode == "both" && asyncReject body then return "asyncReject"
+    if mode == "both" && asyncDelegate body then return "asyncDelegate"
+    if asyncClose body then return "asyncClose"
+    if mode == "both" && admitsAsyncHead body then return "asyncHead"
+    if asyncForYieldCandidate body then return "asyncForYield"
+  if asyncBinding helper body then return if helper then "asyncBindingProperties" else "asyncBinding"
+  if asyncForBinding helper body then return if helper then "asyncForBindingProperties" else "asyncForBinding"
+  if !helper && promiseMethod false body then return "asyncPromiseMethod"
+  let modes : Destructuring.Write.Modes ← match mode with
+    | "both" => some .both
+    | "strict" => some .strict
+    | "sloppy" => some .sloppy
+    | _ => none
+  let .ok ts := AsyncForWrite.lexAll body | none
+  let p ← AsyncForWrite.parse ts
+  guard (p.all modes helper)
+  return if helper then "asyncForWriteProperties" else "asyncForWrite"
+
 private def choosePattern (kind mode header body : String) : Option String := do
   guard (headerOK header)
   let helper := kind == "bindingProperties" || kind == "writeCompareProperties"
@@ -246,16 +480,24 @@ private def choosePattern (kind mode header body : String) : Option String := do
     | "strict" => some .strict
     | "sloppy" => some .sloppy
     | _ => none
+  if kind == "binding" then
+    if let .ok tokens := Destructuring.lexAll body then
+      if let some p := Destructuring.LoopExit.parse tokens then
+        if p.check then return "loopExit"
   let .ok ts := Destructuring.Write.lexAll body | none
+  if kind == "binding" then
+    if let some p := Destructuring.Yielding.parse ts then
+      if p.all then return "yieldAssignment"
   let p ← Destructuring.Write.parse ts
   guard (p.all modes helper)
   match kind with
   | "binding" => some "write"
   | "bindingProperties" => some "writeProperties"
+  | "bindingCompare" => some "writeCompare"
   | "writeCompareProperties" => some kind
   | _ => none
 
-private def candidate (kind header body : String) : Option String :=
+private def candidate (kind header body : String) (mode : String := "both") : Option String :=
   match kind with
   | "resolution" | "moduleRuntime" => if graph kind header body then some kind else none
   | "rawErrors" => if Negative.RawErrors.rejects body then some kind else none
@@ -263,8 +505,9 @@ private def candidate (kind header body : String) : Option String :=
   | "runtime" => if runtime header body then some kind else none
   | "sloppy" => negative false (header ++ body)
   | "strict" => negative true (header ++ body)
+  | "letLoop" => if headerOK header && admitsAsyncLet body then some kind else none
+  | "asyncNull" => if headerOK header && admitsAsyncNull body then some kind else none
   | "positive" => if headerOK header && positive body then some kind else none
-  | "bindingCompare" => if headerOK header && binding false body then some kind else none
   | "superItems" =>
     if !headerOK header then none
     else if superCall .items body then some kind
@@ -281,6 +524,10 @@ private def candidate (kind header body : String) : Option String :=
     else if kind == "copy" && spread body then some "spread"
     else none
   | "spread" => if headerOK header && spread body then some kind else none
+  | "arrayConcatCompare" =>
+    if headerOK header && arrayConcat true body then some kind else none
+  | "arrayRangeCompare" =>
+    if headerOK header && arrayRange true body then some kind else none
   | "arrayScript" =>
     if !headerOK header then none
     else if arrays body then some kind
@@ -288,24 +535,24 @@ private def candidate (kind header body : String) : Option String :=
     else if arrayLiteral body then some "arrayLiteral"
     else if arraySearch body then some "arraySearch"
     else if searchEffects body then some "searchEffects"
+    else if arrayCallback body then some "arrayCallback"
+    else if callbackBranch body then some "callbackBranch"
+    else if inheritedCallback body then some "inheritedCallback"
+    else if arrayEdit body then some "arrayEdit"
+    else if arrayConcat false body then some "arrayConcat"
+    else if arrayJoin body then some "arrayJoin"
+    else if arrayRange false body then some "arrayRange"
     else if classComputedCandidate body then some "classComputed"
+    else if computedDecimalCandidate body then some "computedDecimal"
+    else if computedYieldCandidate body then some "computedYield"
     else if positive body then some "positive"
     else none
   | "asyncPromiseSequence" =>
     if headerOK header && promiseMethod true body then some kind else none
-  | "asyncBindingCompare" | "asyncBindingProperties" =>
+  | "asyncBindingCompare" =>
     if !headerOK header then none
-    else if asyncBinding (kind == "asyncBindingProperties") body then some kind
-    else if kind == "asyncBindingProperties" && asyncForBinding true body then some "asyncForBindingProperties"
-    else none
-  | "async" =>
-    if !headerOK header then none
-    else if asynchronous body then some kind
-    else if asyncGen body then some "asyncGen"
-    else if asyncClose body then some "asyncClose"
-    else if asyncBinding false body then some "asyncBinding"
-    else if asyncForBinding false body then some "asyncForBinding"
-    else if promiseMethod false body then some "asyncPromiseMethod"
+    else if asyncBinding false body then some kind
+    else if asyncTicksCandidate body then some "asyncTicks"
     else none
   | "assign" =>
     if !headerOK header then none
@@ -318,12 +565,35 @@ private def candidate (kind header body : String) : Option String :=
     else if assigns true body then some kind
     else if proxy true body then some "assignProxyCompare"
     else none
+  | "classStampLog" => if headerOK header && classStampCandidate true body then some kind else none
   | "classElements" => if headerOK header && classElementsCandidate body then some kind else none
-  | "classComputed" => if headerOK header && classComputedCandidate body then some kind else none
+  | "classComputed" =>
+    if !headerOK header then none
+    else if generatorParamThrow body then some "generatorParamThrow"
+    else if classComputedCandidate body then some kind
+    else if classPrivateEvalCandidate body then some "classPrivateEval"
+    else if computedDecimalCandidate body then some "computedDecimal"
+    else if computedYieldCandidate body then some "computedYield"
+    else if defaultsCandidate body then some "defaults"
+    else none
+  | "classFactoryRealm" =>
+    if headerOK header && classFactoryCandidate true body then some kind else none
   | "classes" =>
     if !headerOK header then none
     else if classes body then some kind
+    else if privateGeneratorCandidate false body then some "privateGenerator"
+    else if privateScopeCandidate body then some "privateScope"
+    else if classStampCandidate false body then some "classStamp"
+    else if classFactoryCandidate false body then some "classFactory"
+    else if mode == "both" && generatorParamThrow body then some "generatorParamThrow"
+    else if classPrivateEvalCandidate body then some "classPrivateEval"
+    else if classEvalCandidate mode body then some "classEval"
+    else if classFreshCandidate body then some "classFresh"
+    else if defaultsCandidate body then some "defaults"
+    else if heritageCandidate body then some "heritage"
     else if classComputedCandidate body then some "classComputed"
+    else if computedDecimalCandidate body then some "computedDecimal"
+    else if computedYieldCandidate body then some "computedYield"
     else none
   | "directConstructors" => if headerOK header && direct body then some kind else none
   | "constructors" => if headerOK header && constructors body then some kind else none
@@ -332,10 +602,34 @@ private def candidate (kind header body : String) : Option String :=
     else if properties body then some kind
     else if constants body then some "constants"
     else if classProperties body then some "classProperties"
+    else if fieldPropertiesCandidate body then some "fieldProperties"
+    else if privateGeneratorCandidate true body then some "privateGeneratorProperties"
     else none
   | _ => match kind.splitOn "/" with
-    | [k,m] => choosePattern k m header body
+    | [k,m] =>
+      if k == "async" || k == "asyncBindingProperties" then chooseAsync k m header body
+      else choosePattern k m header body
     | _ => none
+
+private def descriptorCandidate (mode : String) (helpers : Bool) (header body : String) :
+    Option String := do
+  guard (headerOK header)
+  let wanted : Destructuring.Write.Modes ← match mode with
+    | "both" => some .both
+    | "strict" => some .strict
+    | "sloppy" => some .sloppy
+    | _ => none
+  let .ok ts := SearchScripts.lexAll body | none
+  let p ← DescriptorScripts.parse ts
+  guard (DescriptorScripts.check wanted helpers p)
+  return if helpers then "descriptorProperties" else "descriptor"
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["classes",mode] => candidate "classes" header body mode
+  | [k,"descriptor",mode] =>
+    candidate k header body <|> descriptorCandidate mode (k == "properties") header body
+  | _ => candidate kind header body
 
 def main : IO Unit := do
   let stdin ← IO.getStdin
@@ -344,5 +638,5 @@ def main : IO Unit := do
     if line.isEmpty then break
     let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
       | throw (IO.userError "invalid input")
-    if let some profile := candidate kind header body then
+    if let some profile := choose kind header body then
       IO.println (Lean.Json.arr #[.str profile, .str id]).compress

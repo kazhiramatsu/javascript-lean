@@ -1,56 +1,16 @@
 import Test262ArraySearchRealm
+import Test262NumberText
 
-/-! Numeric conversion on the closed data-only realm. Decimal strings
-retain their fractional and exponent digits for the binary64 rounding
-algorithm. Only unsigned hexadecimal strings and ASCII decimal strings
-without whitespace are in this subgrammar. No fallback is used when
-conversion of an operand cannot be justified. -/
+/-! Numeric conversion on the closed data-only realm. Strings follow the
+StringNumericLiteral grammar and round to binary64 before truncation.
+A singleton array contributes its element through join. -/
 set_option backward.match.sparseCases false
 
 namespace JsProof.Test262.SearchScripts
 open Objects Values ArraySearch
 
-private def digit10 (u : Nat) : Bool := decide (48 ≤ u ∧ u ≤ 57)
-
-private def dropZeros : Text → Text
-  | [] => []
-  | 48 :: next :: tail =>
-    if digit10 next then dropZeros (next :: tail) else 48 :: next :: tail
-  | units => units
-
-private def normalize : Text → Text
-  | 45 :: rest => 45 :: dropZeros rest
-  | 43 :: rest => 43 :: dropZeros rest
-  | s => dropZeros s
-
-private def decimalChar (u : Nat) : Bool :=
-  digit10 u || [43,45,46,69,101].contains u
-
-private def hexDigit (u : Nat) : Option Nat :=
-  if digit10 u then some (u-48)
-  else if 65 ≤ u ∧ u ≤ 70 then some (u-55)
-  else if 97 ≤ u ∧ u ≤ 102 then some (u-87)
-  else none
-
-private def hex (n : Nat) : Text → Option Offset
-  | [] => if n ≤ 2^53 then some (.natural n) else none
-  | u :: rest => do hex (n*16 + (← hexDigit u)) rest
-
-private def letter (u : Nat) : Bool := decide ((65 ≤ u ∧ u ≤ 90) ∨ (97 ≤ u ∧ u ≤ 122))
-
-def stringOffset (s : Text) : Option Offset := do
-  if s == Assignments.ascii "Infinity" || s == Assignments.ascii "+Infinity" then
-    return .posInfinity
-  if s == Assignments.ascii "-Infinity" then return .negInfinity
-  if s.all letter then return .natural 0
-  match s with
-  | 48 :: 120 :: d :: rest | 48 :: 88 :: d :: rest => hex 0 (d :: rest)
-  | _ => do
-    guard (s.all decimalChar)
-    let .ok tokens := Lex.lexAll (String.ofList ((normalize s).map Char.ofNat)) | none
-    let (v,[]) ← Parser.scalar (tokens.map Lex.Token.kind) | none
-    let .number n ← v.eval | none
-    return truncate n
+def stringOffset (s : Text) : Option Offset :=
+  (NumericText.toNumber s).map truncate
 
 def scalarOffset : Datum → Option (Objects.Completion Offset)
   | .text s => (stringOffset s).map Objects.Completion.normal
@@ -59,11 +19,12 @@ def scalarOffset : Datum → Option (Objects.Completion Offset)
   | .number n => some (.normal (truncate n))
   | _ => some (.normal (.natural 0))
 
--- For [] or a singleton, only one primitive can contribute to join.
--- A numeric element is admitted here only when its decimal rendering
--- is that of a nonnegative exact small integer, including either zero.
+-- The number spelling is checked against the original input by render.
+-- A signed zero loses its sign during both ToString and truncation.
 private def singleton : V → Option (Objects.Completion Offset)
-  | .primitive (.number n) => do return .normal (.natural (← naturalIndex n))
+  | .primitive (.number n) => do
+    let _ ← NumberText.render n
+    return .normal (truncate n)
   | .primitive (.text s) => (stringOffset s).map Objects.Completion.normal
   | .primitive .undef | .primitive .null | .primitive (.flag _) => some (.normal (.natural 0))
   | .symbol _ => some .typeError

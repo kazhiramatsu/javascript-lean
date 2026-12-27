@@ -88,6 +88,11 @@ def entry (expr : Reader Expr) (ts : Tokens) : Option ((Key × Expr) × Tokens) 
 
 def expressionAt : Nat → Reader Expr
   | 0, _ => none
+  | _+1, ⟨.word "Symbol",_⟩ :: ⟨.lp,_⟩ :: ts => do
+    let tail := match ts with
+      | ⟨.str _,_⟩ :: rest => rest
+      | _ => ts
+    return (.freshSymbol,← take [.rp] tail)
   | _+1, ⟨.word "Object",_⟩ :: ts => hiddenGetter ts
   | _+1, ⟨.word "class",_⟩ :: ts => classExpr ts
   | _+1, ⟨.lp,_⟩ :: ⟨.rp,_⟩ :: ⟨.arrow,false⟩ :: ⟨.lc,_⟩ :: ⟨.rc,_⟩ :: ts =>

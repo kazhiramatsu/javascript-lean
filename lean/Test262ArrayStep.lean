@@ -1,4 +1,5 @@
 import Test262ArrayRealm
+import Test262NumericText
 
 /-! Value-only direct array writes, inherited data and assertion steps.
 ArraySetLength applies the two conversions to a stable primitive value
@@ -14,8 +15,7 @@ def primitiveNumber : Datum → Option Number
   | .null => some .posZero
   | .flag b => some (.ofNat (if b then 1 else 0))
   | .number n => some n
-  | .text [] => some .posZero
-  | .text [c] => if 48 ≤ c ∧ c ≤ 57 then some (.ofNat (c-48)) else none
+  | .text s => NumericText.toNumber s
   | _ => none
 
 def toNumber (h : Realm) : V → Option Number

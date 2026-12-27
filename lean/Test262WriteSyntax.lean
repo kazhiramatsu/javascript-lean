@@ -29,6 +29,8 @@ inductive Statement where
 -- instantiation. It performs no write if that name is already bound.
 inductive Preparation where
   | reserve (x : String)
+  | iterator (x : String) (next : Next) (code : ReturnCode)
+  | getter (x : String) (k : Property) (code : List Instruction) (enumerable : Bool)
   | action (s : Setup)
   | mutableLocal (x : String) (value : Expr)
   | assign (x : String) (rhs : Expr)
@@ -44,6 +46,9 @@ inductive Observation where
   | typeObject (x : String)
   | chain (x : String) (k : Key) (j : Key) (expected : Atom)
   | truthy (x : String) (k : Key)
+  | coerced (x : String)
+  | ownNames (destination source : String)
+  | keysLength (source : String) (n : Nat)
   | falsy (x : String)
   | instance (x : String)
   deriving Repr, Lean.ToExpr
@@ -105,7 +110,7 @@ def replace (key : Key) (value : Value) : Fields → Fields
 def update (strict : Bool) (id : Nat) (key : Key) (v : Value) (fields : Fields) : Action Unit := do
   log (.set id key v)
   match lookup key fields with
-  | some (.accessor _ setter) => invokeSetter strict v setter
+  | some (.accessor _ setter) | some (.hiddenSetter setter) => invokeSetter strict v setter
   | some (.data _ true) | none =>
     changeState (fun s => s.put id (.object (replace key v fields)))
   | _ => if strict then failWith .typeError else pure ()

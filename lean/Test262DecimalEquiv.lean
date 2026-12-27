@@ -11,30 +11,36 @@ open Values Values.Binary64
 
 variable {n d p q m : Nat} {negative : Bool} {x : Number}
 
-theorem error_cross (same : n * q = p * d) (k : Nat) :
-    error (n * scale) d k * q = error (p * scale) q k * d := by
-  have target : n * scale * q = p * scale * d := by
-    rw [Nat.mul_right_comm n, same, Nat.mul_right_comm p]
+theorem error_scale (same : n * q = p * d) (k : Nat) :
+    error n d k * q = error p q k * d := by
   have grid : point d k * q = point q k * d := Nat.mul_right_comm _ _ _
   rw [error,error,distance,distance,Nat.add_mul,Nat.add_mul,Nat.sub_mul,Nat.sub_mul,
-    Nat.sub_mul,Nat.sub_mul,target,grid]
+    Nat.sub_mul,Nat.sub_mul,same,grid]
 
-theorem Nearest.equivalent (result : Nearest (n * scale) d m)
-    (hd : 0 < d) (hq : 0 < q) (same : n * q = p * d) : Nearest (p * scale) q m := by
+theorem Nearest.scale_congr (result : Nearest n d m)
+    (hd : 0 < d) (hq : 0 < q) (same : n * q = p * d) : Nearest p q m := by
   refine ⟨result.1,?_⟩
   intro k hk
   rcases result.2 k hk with eq|lt|⟨eq,even,odd⟩
   · exact .inl eq
   · have cmp := Nat.mul_lt_mul_of_pos_right lt hq
-    rw [error_cross same,error_cross same] at cmp
+    rw [error_scale same,error_scale same] at cmp
     exact .inr (.inl (Nat.lt_of_not_ge (fun opp =>
       Nat.not_lt_of_ge (Nat.mul_le_mul_right _ opp) cmp)))
   · have cmp := congrArg (· * q) eq
-    rw [error_cross same,error_cross same] at cmp
+    rw [error_scale same,error_scale same] at cmp
     have equality := Nat.le_antisymm
       (Nat.le_of_mul_le_mul_right (Nat.le_of_eq cmp) hd)
       (Nat.le_of_mul_le_mul_right (Nat.le_of_eq cmp.symm) hd)
     exact .inr (.inr ⟨equality,even,odd⟩)
+
+theorem error_cross (same : n * q = p * d) (k : Nat) :
+    error (n * scale) d k * q = error (p * scale) q k * d :=
+  error_scale (by rw [Nat.mul_right_comm n,same,Nat.mul_right_comm p]) k
+
+theorem Nearest.equivalent (result : Nearest (n * scale) d m)
+    (hd : 0 < d) (hq : 0 < q) (same : n * q = p * d) : Nearest (p * scale) q m :=
+  result.scale_congr hd hq (by rw [Nat.mul_right_comm n,same,Nat.mul_right_comm p])
 
 theorem Rounded.equivalent (result : Rounded negative n d x)
     (hq : 0 < q) (same : n * q = p * d) : Rounded negative p q x := by

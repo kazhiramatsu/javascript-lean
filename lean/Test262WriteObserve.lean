@@ -29,6 +29,15 @@ def begin (p : Program) : State :=
 
 def declaration : Preparation → Action Unit
   | .reserve x => do require (!(← snapshot).reserved.contains x)
+  | .getter x key code b => do
+    let .obj id ← readName x | unsupported
+    let .object fields ← cellAt id | unsupported
+    let k ← keyOf key
+    require (lookup k fields).isNone
+    changeState (fun s => s.put id (.object (fields ++ [(k,.getter code b)])))
+  | .iterator x next code => do
+    let .mutable dest ← resolve true x | unsupported
+    writeGlobal dest (← allocate (.iterator next code))
   | .action (.declare x true expr) => do
     install x true expr
     let v ← need (global (← snapshot) x)
@@ -71,6 +80,14 @@ def objectFields (x : String) : Action (Nat × Fields) := do
   let .object fields ← cellAt id | unsupported
   return (id,fields)
 
+def stringKeys (onlyVisible : Bool) (fields : Fields) : List Value :=
+  (ordered fields).filterMap fun (key,field) =>
+    if onlyVisible && !field.visible then none else
+    match key with
+    | .symbol _ => none
+    | .name x => some (inferredName x)
+    | .index n => some (inferredName (toString n))
+
 def observe (helpers : Bool) : Observation → Action Unit
   | .basic t => test helpers t
   | .name x expected => verifyName helpers x expected
@@ -90,6 +107,14 @@ def observe (helpers : Bool) : Observation → Action Unit
     let expected ← atom rhs
     checked (decide (v = expected))
   | .truthy x k => do checked (truth (← property (← readName x) k))
+  | .ownNames dest src => do
+    let .mutable x ← resolve true dest | unsupported
+    let (_,fields) ← objectFields src
+    writeGlobal x (← allocate (.array (stringKeys false fields)))
+  | .keysLength src n => do
+    let (_,fields) ← objectFields src
+    checked (decide ((stringKeys true fields).length = n))
+  | .coerced x => do checked (truth (← readName x))
   | .falsy x => do checked (!truth (← readName x))
   | .instance x => do
     let .obj _ ← readName x | unsupported

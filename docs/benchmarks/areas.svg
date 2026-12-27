@@ -17,16 +17,16 @@
     </style>
 <rect width="100%" height="100%" fill="var(--bg)"/>
 <text x="26" y="36" class="heading" text-anchor="start">Test262 coverage by area</text>
-<text x="948" y="36" class="label" text-anchor="end">Milestone #9   ·   tc39/test262 3bdf15a6e2</text>
-<text x="26" y="73" class="number" text-anchor="start">15,514 / 54,112</text>
-<text x="308" y="73" class="number green" text-anchor="start">28.67%</text>
-<text x="540" y="73" class="heading blue" text-anchor="start">+1,953 since #8</text>
-<text x="948" y="73" class="heading" text-anchor="end">38,598 left</text>
+<text x="948" y="36" class="label" text-anchor="end">Milestone #10   ·   tc39/test262 3bdf15a6e2</text>
+<text x="26" y="73" class="number" text-anchor="start">20,249 / 54,112</text>
+<text x="308" y="73" class="number green" text-anchor="start">37.42%</text>
+<text x="540" y="73" class="heading blue" text-anchor="start">+4,735 since #9</text>
+<text x="948" y="73" class="heading" text-anchor="end">33,863 left</text>
 <text x="26" y="103" class="label" text-anchor="start">A match requires a Lean proof and the expected Node.js result in every required mode.</text>
 <text x="26" y="126" class="label" text-anchor="start">Each trend line uses its own scale. The bars share a scale from 0% to 100%.</text>
 <path d="M26 143H948" class="grid" fill="none"/>
 <text x="26" y="168" class="label" text-anchor="start">Area</text>
-<text x="293" y="168" class="label" text-anchor="middle">Trend  #0–9</text>
+<text x="293" y="168" class="label" text-anchor="middle">Trend  #0–10</text>
 <text x="394" y="168" class="label" text-anchor="start">Share matched</text>
 <text x="695" y="168" class="label" text-anchor="end">Matched</text>
 <text x="780" y="168" class="label" text-anchor="end">Change</text>
@@ -34,10 +34,10 @@
 <text x="948" y="168" class="label" text-anchor="end">Total</text>
 <path d="M26 181H948" class="grid" fill="none"/>
 <g>
-<title>Expected errors · 0 → 23 → 359 → 719 → 782 → 2,638 → 3,484 → 4,538 → 4,826 → 4,826</title>
+<title>Expected errors · 0 → 23 → 359 → 719 → 782 → 2,638 → 3,484 → 4,538 → 4,826 → 4,826 → 4,826</title>
 <text x="26" y="207" class="" text-anchor="start">Expected errors</text>
 <path d="M225 210H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,210 240,210 255,209 270,207 285,207 301,199 316,196 331,191 346,190 361,190"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,210 239,210 252,209 266,207 279,207 293,199 307,196 320,191 334,190 347,190 361,190"/>
 <circle cx="361" cy="190" r="3" fill="var(--blue)"/>
 <rect x="394" y="196" width="133" height="11" rx="2" class="track"/>
 <rect x="394" y="196" width="131.340" height="11" rx="1" fill="var(--green)"/>
@@ -49,77 +49,77 @@
 </g>
 <path d="M26 224H948" class="grid" fill="none"/>
 <g>
-<title>Destructuring · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 5,922 → 6,317</title>
+<title>Destructuring · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 5,922 → 6,317 → 6,469</title>
 <text x="26" y="251" class="" text-anchor="start">Destructuring</text>
 <path d="M225 254H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,254 240,254 255,254 270,254 285,254 301,254 316,254 331,254 346,235 361,234"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,254 239,254 252,254 266,254 279,254 293,254 307,254 320,254 334,236 347,234 361,234"/>
 <circle cx="361" cy="234" r="3" fill="var(--blue)"/>
 <rect x="394" y="240" width="133" height="11" rx="2" class="track"/>
-<rect x="394" y="240" width="121.639" height="11" rx="1" fill="var(--green)"/>
-<text x="601" y="251" class="green" text-anchor="end">91.46%</text>
-<text x="695" y="251" class="" text-anchor="end">6,317</text>
-<text x="780" y="251" class="blue" text-anchor="end">+395</text>
-<text x="865" y="251" class="" text-anchor="end">590</text>
+<rect x="394" y="240" width="124.566" height="11" rx="1" fill="var(--green)"/>
+<text x="601" y="251" class="green" text-anchor="end">93.66%</text>
+<text x="695" y="251" class="" text-anchor="end">6,469</text>
+<text x="780" y="251" class="blue" text-anchor="end">+152</text>
+<text x="865" y="251" class="" text-anchor="end">438</text>
 <text x="948" y="251" class="label" text-anchor="end">6,907</text>
 </g>
 <g>
-<title>Class syntax · 0 → 0 → 0 → 0 → 0 → 571 → 810 → 810 → 810 → 1,224</title>
+<title>Class syntax · 0 → 0 → 0 → 0 → 0 → 571 → 810 → 810 → 810 → 1,224 → 2,519</title>
 <text x="26" y="287" class="" text-anchor="start">Class syntax</text>
 <path d="M225 290H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,290 240,290 255,290 270,290 285,290 301,281 316,277 331,277 346,277 361,270"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,290 239,290 252,290 266,290 279,290 293,285 307,284 320,284 334,284 347,280 361,270"/>
 <circle cx="361" cy="270" r="3" fill="var(--blue)"/>
 <rect x="394" y="276" width="133" height="11" rx="2" class="track"/>
-<rect x="394" y="276" width="44.069" height="11" rx="1" fill="var(--green)"/>
-<text x="601" y="287" class="green" text-anchor="end">33.13%</text>
-<text x="695" y="287" class="" text-anchor="end">1,224</text>
-<text x="780" y="287" class="blue" text-anchor="end">+414</text>
-<text x="865" y="287" class="" text-anchor="end">2,470</text>
+<rect x="394" y="276" width="90.695" height="11" rx="1" fill="var(--green)"/>
+<text x="601" y="287" class="green" text-anchor="end">68.19%</text>
+<text x="695" y="287" class="" text-anchor="end">2,519</text>
+<text x="780" y="287" class="blue" text-anchor="end">+1,295</text>
+<text x="865" y="287" class="" text-anchor="end">1,175</text>
 <text x="948" y="287" class="label" text-anchor="end">3,694</text>
 </g>
 <g>
-<title>Function syntax · 0 → 0 → 0 → 0 → 0 → 0 → 32 → 32 → 32 → 32</title>
+<title>Function syntax · 0 → 0 → 0 → 0 → 0 → 0 → 32 → 32 → 32 → 32 → 308</title>
 <text x="26" y="323" class="" text-anchor="start">Function syntax</text>
 <path d="M225 326H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,326 240,326 255,326 270,326 285,326 301,326 316,306 331,306 346,306 361,306"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,326 239,326 252,326 266,326 279,326 293,326 307,324 320,324 334,324 347,324 361,306"/>
 <circle cx="361" cy="306" r="3" fill="var(--blue)"/>
 <rect x="394" y="312" width="133" height="11" rx="2" class="track"/>
-<rect x="394" y="312" width="3.040" height="11" rx="1" fill="var(--green)"/>
-<text x="601" y="323" class="green" text-anchor="end">2.29%</text>
-<text x="695" y="323" class="" text-anchor="end">32</text>
-<text x="780" y="323" class="label" text-anchor="end">0</text>
-<text x="865" y="323" class="" text-anchor="end">1,368</text>
+<rect x="394" y="312" width="29.260" height="11" rx="1" fill="var(--green)"/>
+<text x="601" y="323" class="green" text-anchor="end">22.00%</text>
+<text x="695" y="323" class="" text-anchor="end">308</text>
+<text x="780" y="323" class="blue" text-anchor="end">+276</text>
+<text x="865" y="323" class="" text-anchor="end">1,092</text>
 <text x="948" y="323" class="label" text-anchor="end">1,400</text>
 </g>
 <g>
-<title>Other expressions · 0 → 1 → 1 → 1 → 1 → 1 → 1 → 2 → 166 → 351</title>
+<title>Other expressions · 0 → 1 → 1 → 1 → 1 → 1 → 1 → 2 → 166 → 351 → 439</title>
 <text x="26" y="359" class="" text-anchor="start">Other expressions</text>
 <path d="M225 362H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,362 240,362 255,362 270,362 285,362 301,362 316,362 331,362 346,353 361,342"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,362 239,362 252,362 266,362 279,362 293,362 307,362 320,362 334,354 347,346 361,342"/>
 <circle cx="361" cy="342" r="3" fill="var(--blue)"/>
 <rect x="394" y="348" width="133" height="11" rx="2" class="track"/>
-<rect x="394" y="348" width="13.484" height="11" rx="1" fill="var(--green)"/>
-<text x="601" y="359" class="green" text-anchor="end">10.14%</text>
-<text x="695" y="359" class="" text-anchor="end">351</text>
-<text x="780" y="359" class="blue" text-anchor="end">+185</text>
-<text x="865" y="359" class="" text-anchor="end">3,111</text>
+<rect x="394" y="348" width="16.865" height="11" rx="1" fill="var(--green)"/>
+<text x="601" y="359" class="green" text-anchor="end">12.68%</text>
+<text x="695" y="359" class="" text-anchor="end">439</text>
+<text x="780" y="359" class="blue" text-anchor="end">+88</text>
+<text x="865" y="359" class="" text-anchor="end">3,023</text>
 <text x="948" y="359" class="label" text-anchor="end">3,462</text>
 </g>
 <g>
-<title>Other statements · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 392 → 392 → 933</title>
+<title>Other statements · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 392 → 392 → 933 → 1,144</title>
 <text x="26" y="395" class="" text-anchor="start">Other statements</text>
 <path d="M225 398H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,398 240,398 255,398 270,398 285,398 301,398 316,398 331,390 346,390 361,378"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,398 239,398 252,398 266,398 279,398 293,398 307,398 320,391 334,391 347,382 361,378"/>
 <circle cx="361" cy="378" r="3" fill="var(--blue)"/>
 <rect x="394" y="384" width="133" height="11" rx="2" class="track"/>
-<rect x="394" y="384" width="60.443" height="11" rx="1" fill="var(--green)"/>
-<text x="601" y="395" class="green" text-anchor="end">45.45%</text>
-<text x="695" y="395" class="" text-anchor="end">933</text>
-<text x="780" y="395" class="blue" text-anchor="end">+541</text>
-<text x="865" y="395" class="" text-anchor="end">1,120</text>
+<rect x="394" y="384" width="74.112" height="11" rx="1" fill="var(--green)"/>
+<text x="601" y="395" class="green" text-anchor="end">55.72%</text>
+<text x="695" y="395" class="" text-anchor="end">1,144</text>
+<text x="780" y="395" class="blue" text-anchor="end">+211</text>
+<text x="865" y="395" class="" text-anchor="end">909</text>
 <text x="948" y="395" class="label" text-anchor="end">2,053</text>
 </g>
 <g>
-<title>Modules and imports · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0</title>
+<title>Modules and imports · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0</title>
 <text x="26" y="431" class="" text-anchor="start">Modules and imports</text>
 <path d="M225 434H361" class="grid" fill="none"/>
 <rect x="394" y="420" width="133" height="11" rx="2" class="track"/>
@@ -131,37 +131,39 @@
 <text x="948" y="431" class="label" text-anchor="end">512</text>
 </g>
 <g>
-<title>Other language · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0</title>
+<title>Other language · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 5</title>
 <text x="26" y="467" class="" text-anchor="start">Other language</text>
 <path d="M225 470H361" class="grid" fill="none"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,470 239,470 252,470 266,470 279,470 293,470 307,470 320,470 334,470 347,470 361,450"/>
+<circle cx="361" cy="450" r="3" fill="var(--blue)"/>
 <rect x="394" y="456" width="133" height="11" rx="2" class="track"/>
-<rect x="394" y="456" width="0.000" height="11" rx="1" fill="var(--green)"/>
-<text x="601" y="467" class="label" text-anchor="end">0.00%</text>
-<text x="695" y="467" class="" text-anchor="end">0</text>
-<text x="780" y="467" class="label" text-anchor="end">0</text>
-<text x="865" y="467" class="" text-anchor="end">1,291</text>
+<rect x="394" y="456" width="0.515" height="11" rx="1" fill="var(--green)"/>
+<text x="601" y="467" class="green" text-anchor="end">0.39%</text>
+<text x="695" y="467" class="" text-anchor="end">5</text>
+<text x="780" y="467" class="blue" text-anchor="end">+5</text>
+<text x="865" y="467" class="" text-anchor="end">1,286</text>
 <text x="948" y="467" class="label" text-anchor="end">1,291</text>
 </g>
 <path d="M26 484H948" class="grid" fill="none"/>
 <g>
-<title>Object and Reflect · 0 → 8 → 8 → 124 → 165 → 166 → 200 → 202 → 202 → 202</title>
+<title>Object and Reflect · 0 → 8 → 8 → 124 → 165 → 166 → 200 → 202 → 202 → 202 → 1,583</title>
 <text x="26" y="511" class="" text-anchor="start">Object and Reflect</text>
 <path d="M225 514H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,514 240,513 255,513 270,502 285,498 301,498 316,494 331,494 346,494 361,494"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,514 239,514 252,514 266,512 279,512 293,512 307,511 320,511 334,511 347,511 361,494"/>
 <circle cx="361" cy="494" r="3" fill="var(--blue)"/>
 <rect x="394" y="500" width="133" height="11" rx="2" class="track"/>
-<rect x="394" y="500" width="7.530" height="11" rx="1" fill="var(--green)"/>
-<text x="601" y="511" class="green" text-anchor="end">5.66%</text>
-<text x="695" y="511" class="" text-anchor="end">202</text>
-<text x="780" y="511" class="label" text-anchor="end">0</text>
-<text x="865" y="511" class="" text-anchor="end">3,366</text>
+<rect x="394" y="500" width="59.008" height="11" rx="1" fill="var(--green)"/>
+<text x="601" y="511" class="green" text-anchor="end">44.37%</text>
+<text x="695" y="511" class="" text-anchor="end">1,583</text>
+<text x="780" y="511" class="blue" text-anchor="end">+1,381</text>
+<text x="865" y="511" class="" text-anchor="end">1,985</text>
 <text x="948" y="511" class="label" text-anchor="end">3,568</text>
 </g>
 <g>
-<title>Proxy · 0 → 0 → 0 → 2 → 3 → 6 → 6 → 6 → 6 → 6</title>
+<title>Proxy · 0 → 0 → 0 → 2 → 3 → 6 → 6 → 6 → 6 → 6 → 6</title>
 <text x="26" y="547" class="" text-anchor="start">Proxy</text>
 <path d="M225 550H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,550 240,550 255,550 270,543 285,540 301,530 316,530 331,530 346,530 361,530"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,550 239,550 252,550 266,543 279,540 293,530 307,530 320,530 334,530 347,530 361,530"/>
 <circle cx="361" cy="530" r="3" fill="var(--blue)"/>
 <rect x="394" y="536" width="133" height="11" rx="2" class="track"/>
 <rect x="394" y="536" width="2.566" height="11" rx="1" fill="var(--green)"/>
@@ -172,24 +174,24 @@
 <text x="948" y="547" class="label" text-anchor="end">311</text>
 </g>
 <g>
-<title>Array · 0 → 0 → 0 → 75 → 115 → 119 → 119 → 207 → 207 → 564</title>
+<title>Array · 0 → 0 → 0 → 75 → 115 → 119 → 119 → 207 → 207 → 564 → 1,885</title>
 <text x="26" y="583" class="" text-anchor="start">Array</text>
 <path d="M225 586H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,586 240,586 255,586 270,583 285,582 301,582 316,582 331,579 346,579 361,566"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,586 239,586 252,586 266,585 279,585 293,585 307,585 320,584 334,584 347,580 361,566"/>
 <circle cx="361" cy="566" r="3" fill="var(--blue)"/>
 <rect x="394" y="572" width="133" height="11" rx="2" class="track"/>
-<rect x="394" y="572" width="24.244" height="11" rx="1" fill="var(--green)"/>
-<text x="601" y="583" class="green" text-anchor="end">18.23%</text>
-<text x="695" y="583" class="" text-anchor="end">564</text>
-<text x="780" y="583" class="blue" text-anchor="end">+357</text>
-<text x="865" y="583" class="" text-anchor="end">2,530</text>
+<rect x="394" y="572" width="81.029" height="11" rx="1" fill="var(--green)"/>
+<text x="601" y="583" class="green" text-anchor="end">60.92%</text>
+<text x="695" y="583" class="" text-anchor="end">1,885</text>
+<text x="780" y="583" class="blue" text-anchor="end">+1,321</text>
+<text x="865" y="583" class="" text-anchor="end">1,209</text>
 <text x="948" y="583" class="label" text-anchor="end">3,094</text>
 </g>
 <g>
-<title>Buffers and typed data · 0 → 0 → 0 → 101 → 143 → 180 → 180 → 180 → 180 → 180</title>
+<title>Buffers and typed data · 0 → 0 → 0 → 101 → 143 → 180 → 180 → 180 → 180 → 180 → 180</title>
 <text x="26" y="619" class="" text-anchor="start">Buffers and typed data</text>
 <path d="M225 622H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,622 240,622 255,622 270,611 285,606 301,602 316,602 331,602 346,602 361,602"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,622 239,622 252,622 266,611 279,606 293,602 307,602 320,602 334,602 347,602 361,602"/>
 <circle cx="361" cy="602" r="3" fill="var(--blue)"/>
 <rect x="394" y="608" width="133" height="11" rx="2" class="track"/>
 <rect x="394" y="608" width="6.740" height="11" rx="1" fill="var(--green)"/>
@@ -200,10 +202,10 @@
 <text x="948" y="619" class="label" text-anchor="end">3,552</text>
 </g>
 <g>
-<title>String · 0 → 0 → 0 → 61 → 97 → 98 → 98 → 98 → 98 → 98</title>
+<title>String · 0 → 0 → 0 → 61 → 97 → 98 → 98 → 98 → 98 → 98 → 98</title>
 <text x="26" y="655" class="" text-anchor="start">String</text>
 <path d="M225 658H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,658 240,658 255,658 270,646 285,638 301,638 316,638 331,638 346,638 361,638"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,658 239,658 252,658 266,646 279,638 293,638 307,638 320,638 334,638 347,638 361,638"/>
 <circle cx="361" cy="638" r="3" fill="var(--blue)"/>
 <rect x="394" y="644" width="133" height="11" rx="2" class="track"/>
 <rect x="394" y="644" width="10.528" height="11" rx="1" fill="var(--green)"/>
@@ -214,10 +216,10 @@
 <text x="948" y="655" class="label" text-anchor="end">1,238</text>
 </g>
 <g>
-<title>RegExp · 0 → 0 → 0 → 6 → 10 → 11 → 11 → 11 → 11 → 11</title>
+<title>RegExp · 0 → 0 → 0 → 6 → 10 → 11 → 11 → 11 → 11 → 11 → 11</title>
 <text x="26" y="691" class="" text-anchor="start">RegExp</text>
 <path d="M225 694H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,694 240,694 255,694 270,683 285,676 301,674 316,674 331,674 346,674 361,674"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,694 239,694 252,694 266,683 279,676 293,674 307,674 320,674 334,674 347,674 361,674"/>
 <circle cx="361" cy="674" r="3" fill="var(--blue)"/>
 <rect x="394" y="680" width="133" height="11" rx="2" class="track"/>
 <rect x="394" y="680" width="0.858" height="11" rx="1" fill="var(--green)"/>
@@ -228,24 +230,24 @@
 <text x="948" y="691" class="label" text-anchor="end">1,705</text>
 </g>
 <g>
-<title>Promise · 0 → 0 → 0 → 26 → 36 → 40 → 50 → 50 → 50 → 108</title>
+<title>Promise · 0 → 0 → 0 → 26 → 36 → 40 → 50 → 50 → 50 → 108 → 108</title>
 <text x="26" y="727" class="" text-anchor="start">Promise</text>
 <path d="M225 730H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,730 240,730 255,730 270,725 285,723 301,723 316,721 331,721 346,721 361,710"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,730 239,730 252,730 266,725 279,723 293,723 307,721 320,721 334,721 347,710 361,710"/>
 <circle cx="361" cy="710" r="3" fill="var(--blue)"/>
 <rect x="394" y="716" width="133" height="11" rx="2" class="track"/>
 <rect x="394" y="716" width="19.516" height="11" rx="1" fill="var(--green)"/>
 <text x="601" y="727" class="green" text-anchor="end">14.67%</text>
 <text x="695" y="727" class="" text-anchor="end">108</text>
-<text x="780" y="727" class="blue" text-anchor="end">+58</text>
+<text x="780" y="727" class="label" text-anchor="end">0</text>
 <text x="865" y="727" class="" text-anchor="end">628</text>
 <text x="948" y="727" class="label" text-anchor="end">736</text>
 </g>
 <g>
-<title>Iterators · 0 → 0 → 0 → 35 → 35 → 39 → 39 → 39 → 39 → 39</title>
+<title>Iterators · 0 → 0 → 0 → 35 → 35 → 39 → 39 → 39 → 39 → 39 → 39</title>
 <text x="26" y="763" class="" text-anchor="start">Iterators</text>
 <path d="M225 766H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,766 240,766 255,766 270,748 285,748 301,746 316,746 331,746 346,746 361,746"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,766 239,766 252,766 266,748 279,748 293,746 307,746 320,746 334,746 347,746 361,746"/>
 <circle cx="361" cy="746" r="3" fill="var(--blue)"/>
 <rect x="394" y="752" width="133" height="11" rx="2" class="track"/>
 <rect x="394" y="752" width="6.117" height="11" rx="1" fill="var(--green)"/>
@@ -256,10 +258,10 @@
 <text x="948" y="763" class="label" text-anchor="end">848</text>
 </g>
 <g>
-<title>Map and Set families · 0 → 0 → 0 → 48 → 78 → 93 → 93 → 93 → 93 → 93</title>
+<title>Map and Set families · 0 → 0 → 0 → 48 → 78 → 93 → 93 → 93 → 93 → 93 → 93</title>
 <text x="26" y="799" class="" text-anchor="start">Map and Set families</text>
 <path d="M225 802H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,802 240,802 255,802 270,792 285,785 301,782 316,782 331,782 346,782 361,782"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,802 239,802 252,802 266,792 279,785 293,782 307,782 320,782 334,782 347,782 361,782"/>
 <circle cx="361" cy="782" r="3" fill="var(--blue)"/>
 <rect x="394" y="788" width="133" height="11" rx="2" class="track"/>
 <rect x="394" y="788" width="15.140" height="11" rx="1" fill="var(--green)"/>
@@ -270,7 +272,7 @@
 <text x="948" y="799" class="label" text-anchor="end">817</text>
 </g>
 <g>
-<title>Temporal · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0</title>
+<title>Temporal · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0</title>
 <text x="26" y="835" class="" text-anchor="start">Temporal</text>
 <path d="M225 838H361" class="grid" fill="none"/>
 <rect x="394" y="824" width="133" height="11" rx="2" class="track"/>
@@ -282,10 +284,10 @@
 <text x="948" y="835" class="label" text-anchor="end">4,628</text>
 </g>
 <g>
-<title>Date · 0 → 0 → 0 → 133 → 179 → 183 → 183 → 183 → 183 → 183</title>
+<title>Date · 0 → 0 → 0 → 133 → 179 → 183 → 183 → 183 → 183 → 183 → 183</title>
 <text x="26" y="871" class="" text-anchor="start">Date</text>
 <path d="M225 874H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,874 240,874 255,874 270,859 285,854 301,854 316,854 331,854 346,854 361,854"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,874 239,874 252,874 266,859 279,854 293,854 307,854 320,854 334,854 347,854 361,854"/>
 <circle cx="361" cy="854" r="3" fill="var(--blue)"/>
 <rect x="394" y="860" width="133" height="11" rx="2" class="track"/>
 <rect x="394" y="860" width="39.640" height="11" rx="1" fill="var(--green)"/>
@@ -296,10 +298,10 @@
 <text x="948" y="871" class="label" text-anchor="end">614</text>
 </g>
 <g>
-<title>Number, BigInt and Math · 0 → 12 → 16 → 164 → 217 → 230 → 230 → 230 → 230 → 230</title>
+<title>Number, BigInt and Math · 0 → 12 → 16 → 164 → 217 → 230 → 230 → 230 → 230 → 230 → 230</title>
 <text x="26" y="907" class="" text-anchor="start">Number, BigInt and Math</text>
 <path d="M225 910H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,910 240,909 255,909 270,896 285,891 301,890 316,890 331,890 346,890 361,890"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,910 239,909 252,909 266,896 279,891 293,890 307,890 320,890 334,890 347,890 361,890"/>
 <circle cx="361" cy="890" r="3" fill="var(--blue)"/>
 <rect x="394" y="896" width="133" height="11" rx="2" class="track"/>
 <rect x="394" y="896" width="41.116" height="11" rx="1" fill="var(--green)"/>
@@ -310,25 +312,25 @@
 <text x="948" y="907" class="label" text-anchor="end">744</text>
 </g>
 <g>
-<title>Other built-ins · 0 → 5 → 5 → 38 → 53 → 101 → 103 → 103 → 103 → 103</title>
+<title>Other built-ins · 0 → 5 → 5 → 38 → 53 → 101 → 103 → 103 → 103 → 103 → 105</title>
 <text x="26" y="943" class="" text-anchor="start">Other built-ins</text>
 <path d="M225 946H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,946 240,945 255,945 270,939 285,936 301,926 316,926 331,926 346,926 361,926"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,946 239,945 252,945 266,939 279,936 293,927 307,926 320,926 334,926 347,926 361,926"/>
 <circle cx="361" cy="926" r="3" fill="var(--blue)"/>
 <rect x="394" y="932" width="133" height="11" rx="2" class="track"/>
-<rect x="394" y="932" width="6.986" height="11" rx="1" fill="var(--green)"/>
-<text x="601" y="943" class="green" text-anchor="end">5.25%</text>
-<text x="695" y="943" class="" text-anchor="end">103</text>
-<text x="780" y="943" class="label" text-anchor="end">0</text>
-<text x="865" y="943" class="" text-anchor="end">1,858</text>
+<rect x="394" y="932" width="7.121" height="11" rx="1" fill="var(--green)"/>
+<text x="601" y="943" class="green" text-anchor="end">5.35%</text>
+<text x="695" y="943" class="" text-anchor="end">105</text>
+<text x="780" y="943" class="blue" text-anchor="end">+2</text>
+<text x="865" y="943" class="" text-anchor="end">1,856</text>
 <text x="948" y="943" class="label" text-anchor="end">1,961</text>
 </g>
 <path d="M26 960H948" class="grid" fill="none"/>
 <g>
-<title>Internationalization · 0 → 0 → 0 → 7 → 7 → 7 → 7 → 7 → 7 → 7</title>
+<title>Internationalization · 0 → 0 → 0 → 7 → 7 → 7 → 7 → 7 → 7 → 7 → 7</title>
 <text x="26" y="987" class="" text-anchor="start">Internationalization</text>
 <path d="M225 990H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,990 240,990 255,990 270,970 285,970 301,970 316,970 331,970 346,970 361,970"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,990 239,990 252,990 266,970 279,970 293,970 307,970 320,970 334,970 347,970 361,970"/>
 <circle cx="361" cy="970" r="3" fill="var(--blue)"/>
 <rect x="394" y="976" width="133" height="11" rx="2" class="track"/>
 <rect x="394" y="976" width="0.271" height="11" rx="1" fill="var(--green)"/>
@@ -339,7 +341,7 @@
 <text x="948" y="987" class="label" text-anchor="end">3,436</text>
 </g>
 <g>
-<title>Annex B · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0</title>
+<title>Annex B · 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0 → 0</title>
 <text x="26" y="1023" class="" text-anchor="start">Annex B</text>
 <path d="M225 1026H361" class="grid" fill="none"/>
 <rect x="394" y="1012" width="133" height="11" rx="2" class="track"/>
@@ -351,17 +353,17 @@
 <text x="948" y="1023" class="label" text-anchor="end">1,059</text>
 </g>
 <g>
-<title>Staging and harness · 0 → 4 → 4 → 4 → 4 → 4 → 4 → 4 → 4 → 7</title>
+<title>Staging and harness · 0 → 4 → 4 → 4 → 4 → 4 → 4 → 4 → 4 → 7 → 11</title>
 <text x="26" y="1059" class="" text-anchor="start">Staging and harness</text>
 <path d="M225 1062H361" class="grid" fill="none"/>
-<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,1062 240,1051 255,1051 270,1051 285,1051 301,1051 316,1051 331,1051 346,1051 361,1042"/>
+<polyline fill="none" stroke="var(--blue)" stroke-width="1.9" points="225,1062 239,1055 252,1055 266,1055 279,1055 293,1055 307,1055 320,1055 334,1055 347,1049 361,1042"/>
 <circle cx="361" cy="1042" r="3" fill="var(--blue)"/>
 <rect x="394" y="1048" width="133" height="11" rx="2" class="track"/>
-<rect x="394" y="1048" width="0.584" height="11" rx="1" fill="var(--green)"/>
-<text x="601" y="1059" class="green" text-anchor="end">0.44%</text>
-<text x="695" y="1059" class="" text-anchor="end">7</text>
-<text x="780" y="1059" class="blue" text-anchor="end">+3</text>
-<text x="865" y="1059" class="" text-anchor="end">1,588</text>
+<rect x="394" y="1048" width="0.917" height="11" rx="1" fill="var(--green)"/>
+<text x="601" y="1059" class="green" text-anchor="end">0.69%</text>
+<text x="695" y="1059" class="" text-anchor="end">11</text>
+<text x="780" y="1059" class="blue" text-anchor="end">+4</text>
+<text x="865" y="1059" class="" text-anchor="end">1,584</text>
 <text x="948" y="1059" class="label" text-anchor="end">1,595</text>
 </g>
 <path d="M26 1078H948" class="grid" fill="none"/>

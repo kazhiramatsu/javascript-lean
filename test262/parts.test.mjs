@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { auditShare } from "./audits.mjs";
 import test from "node:test";
+import { numberShare } from "./number-strings.mjs";
 import { assignment, collect, plan, theoremNames, validate } from "./parts.mjs";
 
 function sample(id, phase, profile) {
@@ -33,6 +34,7 @@ function fixture(workers, kernelOnly = []) {
     });
     return { worker, workers, environment: env, ok: true, threads: 1, lean: env.lean, node: env.node,
       modules: env.modules, audit, batches, timingsMs, totalMs: 100,
+      numberChecks: numberShare(worker, workers),
       realmNames: ["assert","print"], objectChecks: { matches: 7 } };
   });
   return { work, parts };
@@ -49,13 +51,15 @@ test("a large positive source gets a separate process and keeps its case number"
   }
 });
 
-test("large search traces split on UTF-8 byte length without affecting adjacent proofs", () => {
-  const inputs = [1535, 1535, 1536, 1535, 1535].map((size,i) => ({
-    ...sample(i, "positive", "searchEffects"), source: "é" + "a".repeat(size - 2),
-  }));
-  const { batches } = plan(inputs, [], 2);
-  assert.deepEqual(batches.map(b => [b.offset, b.worker, b.cases.length]), [[0,0,2], [2,1,1], [3,0,2]]);
-  assert.deepEqual(batches.flatMap(b => b.cases), inputs);
+test("large array traces split on UTF-8 byte length without affecting adjacent proofs", () => {
+  for (const profile of ["searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare"]) {
+    const inputs = [1535, 1535, 1536, 1535, 1535].map((size,i) => ({
+      ...sample(i, "positive", profile), source: "é" + "a".repeat(size - 2),
+    }));
+    const { batches } = plan(inputs, [], 2);
+    assert.deepEqual(batches.map(b => [b.offset, b.worker, b.cases.length]), [[0,0,2], [2,1,1], [3,0,2]]);
+    assert.deepEqual(batches.flatMap(b => b.cases), inputs);
+  }
 });
 
 test("disagreements and unobserved cases keep distinct lanes for the same proof rule", () => {
@@ -89,6 +93,16 @@ test("serial and striped replay have the same source order, theorem names and mo
   for (const i of [-1, 0.1, 3]) assert.throws(() => assignment(work,i));
 });
 
+test("the worker accepts intrinsic constructors and rejects non-identifier names", () => {
+  const { work, parts } = fixture(1);
+  const p = parts[0];
+  p.realmNames.push("Array", "TypeError", "INFINITY");
+  assert.doesNotThrow(() => validate(work, env, p, 0));
+  for (const invalid of ["", "0name", "bad key", "$262", "a.b", null]) {
+    assert.throws(() => validate(work, env, { ...p, realmNames: [...p.realmNames, invalid] }, 0));
+  }
+});
+
 test("the collector rejects moving a valid audit receipt between workers", () => {
   const { work, parts } = fixture(3);
   const owners = parts.filter(p => Object.hasOwn(p.audit, "A.first"));
@@ -107,6 +121,7 @@ test("the collector rejects incomplete, duplicate, incompatible and mixed result
     p => { p.environment.revision="other"; }, p => { p.environment.implementation="old"; },
     p => { p.lean="other"; }, p => { p.node="other"; }, p => { p.modules.pop(); },
     p => { p.audit["A.first"]=["sorryAx"]; }, p => { p.audit["B.second"]=[]; },
+    p => { p.numberChecks--; }, p => { delete p.numberChecks; },
     p => { p.audit["extra"]=[]; }, p => { p.objectChecks.matches++; },
     p => { p.realmNames=[]; }, p => { p.realmNames.reverse(); },
     p => { p.realmNames.push("print"); }, p => { p.realmNames[0]="different"; },

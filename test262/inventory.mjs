@@ -14,6 +14,8 @@ export const project = fileURLToPath(new URL("..", import.meta.url));
 export const pin = JSON.parse(readFileSync(join(project, "test262/pin.json")));
 export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 
+export const concatLimit = "test/built-ins/Array/prototype/concat/arg-length-near-integer-limit.js";
+
 // Isolated probes of the pinned engine returned no reliable parser
 // diagnostic for these four sources. Check them in Lean only. Keep this
 // restriction independent of the editable target and discrepancy lists.
