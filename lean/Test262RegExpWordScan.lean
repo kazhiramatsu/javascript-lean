@@ -83,4 +83,3 @@ theorem lex_stages {s a b : String} {x y : Option Lex.Tokens} {ts : Lex.Tokens}
     lexCut a b s = .ok ts := by rw [lexCut,ite_eq_left cutAt,left,right,joined]
 
 end JsProof.Test262.RegExpWordScan
-
