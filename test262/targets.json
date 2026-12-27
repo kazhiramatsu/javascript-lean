@@ -31959,5 +31959,62 @@
     "test/language/expressions/class/elements/syntax/valid/grammar-special-prototype-async-meth-valid.js",
     "test/language/statements/class/elements/syntax/valid/grammar-special-prototype-async-gen-meth-valid.js",
     "test/language/statements/class/elements/syntax/valid/grammar-special-prototype-async-meth-valid.js"
+  ],
+  "withMaskSloppy": [
+    "test/language/expressions/arrow-function/unscopables-with-in-nested-fn.js",
+    "test/language/expressions/arrow-function/unscopables-with.js",
+    "test/language/expressions/function/unscopables-with-in-nested-fn.js",
+    "test/language/expressions/function/unscopables-with.js",
+    "test/language/expressions/generators/unscopables-with-in-nested-fn.js",
+    "test/language/expressions/generators/unscopables-with.js",
+    "test/language/statements/function/unscopables-with-in-nested-fn.js",
+    "test/language/statements/function/unscopables-with.js",
+    "test/language/statements/generators/unscopables-with-in-nested-fn.js",
+    "test/language/statements/generators/unscopables-with.js"
+  ],
+  "asyncWithMaskSloppy": [
+    "test/language/expressions/async-arrow-function/unscopables-with-in-nested-fn.js",
+    "test/language/expressions/async-arrow-function/unscopables-with.js",
+    "test/language/expressions/async-function/named-unscopables-with-in-nested-fn.js",
+    "test/language/expressions/async-function/named-unscopables-with.js",
+    "test/language/expressions/async-function/nameless-unscopables-with-in-nested-fn.js",
+    "test/language/expressions/async-function/nameless-unscopables-with.js",
+    "test/language/expressions/async-generator/named-unscopables-with-in-nested-fn.js",
+    "test/language/expressions/async-generator/named-unscopables-with.js",
+    "test/language/expressions/async-generator/unscopables-with-in-nested-fn.js",
+    "test/language/expressions/async-generator/unscopables-with.js",
+    "test/language/statements/async-function/unscopables-with-in-nested-fn.js",
+    "test/language/statements/async-function/unscopables-with.js",
+    "test/language/statements/async-generator/unscopables-with-in-nested-fn.js",
+    "test/language/statements/async-generator/unscopables-with.js"
+  ],
+  "stringConcatEffect": [
+    "test/built-ins/String/prototype/concat/S15.5.4.6_A3.js",
+    "test/built-ins/String/prototype/concat/S15.5.4.6_A4_T2.js"
+  ],
+  "classFieldKeys": [
+    "test/language/expressions/class/elements/computed-name-toprimitive-symbol.js",
+    "test/language/expressions/class/elements/computed-name-toprimitive.js",
+    "test/language/statements/class/elements/computed-name-toprimitive-symbol.js",
+    "test/language/statements/class/elements/computed-name-toprimitive.js"
+  ],
+  "classFieldKeysLog": [
+    "test/language/expressions/class/elements/redeclaration-symbol.js",
+    "test/language/expressions/class/elements/redeclaration.js",
+    "test/language/statements/class/elements/redeclaration-symbol.js",
+    "test/language/statements/class/elements/redeclaration.js"
+  ],
+  "asyncYieldFlow": [
+    "test/language/expressions/async-generator/expression-await-as-yield-operand.js",
+    "test/language/expressions/async-generator/expression-await-promise-as-yield-operand.js",
+    "test/language/expressions/async-generator/expression-await-thenable-as-yield-operand.js",
+    "test/language/expressions/async-generator/expression-yield-as-operand.js",
+    "test/language/expressions/async-generator/expression-yield-as-statement.js",
+    "test/language/expressions/async-generator/expression-yield-newline.js",
+    "test/language/expressions/async-generator/expression-yield-star-before-newline.js"
+  ],
+  "asyncYieldFlowConstructor": [
+    "test/language/expressions/async-generator/yield-thenable-create-resolving-functions-reject.js",
+    "test/language/expressions/async-generator/yield-thenable-create-resolving-functions-resolve.js"
   ]
 }

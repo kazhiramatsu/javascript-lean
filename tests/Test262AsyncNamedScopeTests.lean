@@ -71,7 +71,7 @@ theorem stopTwice :
 theorem retainsOutside :
     assign false Data.one (named .arrow .self [some ⟨.one,true,false⟩]) =
       some (.ignored,named .arrow .self [some ⟨.one,true,false⟩]) :=
-  immutable false .arrow .self .one _
+  immutable false .arrow Data.self Data.one [some ⟨Data.one,true,false⟩]
 
 theorem immediateOuter :
     run false ⟨true,false,.arrow,false⟩ = some [.enter,.returned,.checkCount,.done] :=

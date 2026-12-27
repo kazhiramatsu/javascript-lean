@@ -78,6 +78,7 @@ export function compareAssignments(harness) {
     ["Test262StringCaseProjectionDirect", 6], ["Test262StringCaseProjectionErrors", 4],
     ["Test262StringAbruptSearch", 6], ["Test262StringAbruptRange", 4], ["Test262StringAbruptErrors", 4],
     ["Test262StringConcatDirect", 6], ["Test262StringConcatLoan", 6], ["Test262StringConcatErrors", 4],
+    ["Test262StringConcatEffectRetain", 4], ["Test262StringConcatEffectForward", 4], ["Test262StringConcatEffectErrors", 4],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],

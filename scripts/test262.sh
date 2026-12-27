@@ -319,6 +319,13 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.stringConcat.files >= 11 and .profiles.stringConcat.variants == 2 * .profiles.stringConcat.files
   and .profiles.classSpecial.files >= 8 and .profiles.classSpecial.variants == 2 * .profiles.classSpecial.files
   and .profiles.classSpecialProperties.files >= 4 and .profiles.classSpecialProperties.variants == 2 * .profiles.classSpecialProperties.files
+  and .profiles.withMaskSloppy.files >= 10 and .profiles.withMaskSloppy.variants == .profiles.withMaskSloppy.files
+  and .profiles.asyncWithMaskSloppy.files >= 14 and .profiles.asyncWithMaskSloppy.variants == .profiles.asyncWithMaskSloppy.files
+  and .profiles.stringConcatEffect.files >= 2 and .profiles.stringConcatEffect.variants == 2 * .profiles.stringConcatEffect.files
+  and .profiles.classFieldKeys.files >= 4 and .profiles.classFieldKeys.variants == 2 * .profiles.classFieldKeys.files
+  and .profiles.classFieldKeysLog.files >= 4 and .profiles.classFieldKeysLog.variants == 2 * .profiles.classFieldKeysLog.files
+  and .profiles.asyncYieldFlow.files >= 7 and .profiles.asyncYieldFlow.variants == 2 * .profiles.asyncYieldFlow.files
+  and .profiles.asyncYieldFlowConstructor.files >= 2 and .profiles.asyncYieldFlowConstructor.variants == 2 * .profiles.asyncYieldFlowConstructor.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -564,7 +571,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.asyncSpaceSloppy.files >= 8 and .profiles.asyncSpaceSloppy.files == .profiles.asyncSpaceSloppy.variants
   and .profiles.asyncSpaceStrict.files >= 8 and .profiles.asyncSpaceStrict.files == .profiles.asyncSpaceStrict.variants
   and all(.proofs[];
-    if .profile == "namedScopeSloppy" or .profile == "asyncNamedScopeSloppy" then .modes == ["sloppy"]
+    if .profile == "withMaskSloppy" or .profile == "asyncWithMaskSloppy" or
+      .profile == "namedScopeSloppy" or .profile == "asyncNamedScopeSloppy" then .modes == ["sloppy"]
     elif .profile == "namedScopeStrict" or .profile == "asyncNamedScopeStrict" then .modes == ["strict"]
     else true end)
   and all(.proofs[]; if .profile == "asyncSpaceSloppy" then .modes == ["sloppy"]
@@ -640,7 +648,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 5254 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 5278 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

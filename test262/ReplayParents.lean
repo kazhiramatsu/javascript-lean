@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassFieldKeys
 import Test262ClassSpecial
 import Test262ClassFieldValue
 import Test262ClassPrivateShared
@@ -248,4 +249,16 @@ elab "classSpecialPropertiesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassSpecial.lexAll body | throwError "unsupported classSpecialProperties token"
   let some p := ClassSpecial.parse ts | throwError "unsupported classSpecialProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "classFieldKeysSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassFieldKeys.lexAll body | throwError "unsupported classFieldKeys token"
+  let some p := ClassFieldKeys.parse ts | throwError "unsupported classFieldKeys script"
+  return Lean.toExpr (ts,p)
+
+elab "classFieldKeysLogSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassFieldKeys.lexAll body | throwError "unsupported classFieldKeysLog token"
+  let some p := ClassFieldKeys.parse ts | throwError "unsupported classFieldKeysLog script"
   return Lean.toExpr (ts,p)
