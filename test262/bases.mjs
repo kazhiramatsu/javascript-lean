@@ -97,6 +97,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringEvalCall",
+    "StringFactory",
     "StringOwnMethod",
     "StringBorrowed",
     "StringCharLoop",
@@ -177,6 +179,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassDescriptorProperties",
+    "ClassDescriptor",
     "ClassFieldTrapStrict",
     "ClassFieldTrapLog",
     "ClassFieldTrap",

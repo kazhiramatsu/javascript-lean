@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262StringEvalCall
+import Test262StringFactory
 import Test262StringOwnMethod
 import Test262StringBorrowed
 import Test262StringCharLoop
@@ -270,5 +272,19 @@ elab "stringOwnMethodSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringOwnMethod.lexAll body | throwError "unsupported token"
   let some ss := StringOwnMethod.parse ts | throwError "unsupported String method on a literal script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringFactorySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringFactory.lexAll body | throwError "unsupported token"
+  let some ss := StringFactory.parse ts | throwError "unsupported Local constructor and borrowed String method script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringEvalCallSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringEvalCall.lexAll body | throwError "unsupported token"
+  let some ss := StringEvalCall.parse ts | throwError "unsupported Borrowed method literal eval script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
