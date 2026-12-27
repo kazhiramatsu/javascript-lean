@@ -36,7 +36,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 30770 and .summary.totals.provedVariants >= 59512
+  and .summary.totals.proved >= 31460 and .summary.totals.provedVariants >= 60811
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -355,6 +355,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.longLiteral.files >= 2 and .profiles.longLiteral.variants == 2 * .profiles.longLiteral.files
   and .profiles.evalDefaultSloppy.files >= 11 and .profiles.evalDefaultSloppy.variants == .profiles.evalDefaultSloppy.files
   and .profiles.asyncEvalDefaultSloppy.files >= 5 and .profiles.asyncEvalDefaultSloppy.variants == .profiles.asyncEvalDefaultSloppy.files
+  and .profiles.classDynamic.files >= 3 and .profiles.classDynamic.variants == 2 * .profiles.classDynamic.files
+  and .profiles.classDynamicProperties.files >= 5 and .profiles.classDynamicProperties.variants == 2 * .profiles.classDynamicProperties.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -1388,8 +1388,13 @@ const modules = [
   "Test262AsyncEvalDefaultInner", "Test262AsyncEvalDefaultScope", "Test262AsyncEvalDefaultSlots",
   "Test262AsyncEvalDefaultInvoke", "Test262AsyncEvalDefaultQueue", "Test262AsyncEvalDefaultPost",
   "Test262AsyncEvalDefaultRead", "Test262AsyncEvalDefaultClient", "Test262AsyncEvalDefault",
+  "Test262ClassDynamicSyntax", "Test262ClassDynamicRead", "Test262ClassDynamicCompile",
+  "Test262ClassDynamicRealm", "Test262ClassDynamicCreate", "Test262ClassDynamicShape",
+  "Test262ClassDynamicConstruct", "Test262ClassDynamicProbe", "Test262ClassDynamicBody",
+  "Test262ClassDynamicGenerator", "Test262ClassDynamicSteps", "Test262ClassDynamic",
 ];
 const checks = [
+  "Test262ClassDynamicTests",
   "Test262AsyncEvalDefaultTests",
   "Test262LongLiteralTests",
   "Test262StringAnnexConstructorAudit", "Test262StringAnnexConstructorValue",
@@ -2529,6 +2534,8 @@ const profiles = {
   stringAnnexConstructor: { phase: "positive", template: "StringAnnexConstructor", includes: ["isConstructor.js"] },
   evalDefaultSloppy: { phase: "positive", template: "EvalDefaultSloppy" },
   asyncEvalDefaultSloppy: { phase: "positive", template: "AsyncEvalDefaultSloppy" },
+  classDynamic: { phase: "positive", template: "ClassDynamic" },
+  classDynamicProperties: { phase: "positive", template: "ClassDynamicProperties", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2700,7 +2707,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,profile === "classFieldTrapStrict" ? ["onlyStrict"] : [],row.path);
     assert.ok(!row.features.includes("cross-realm"),row.path);
   }
-  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classDescriptor" || profile === "classDescriptorProperties" || profile === "classAccessorKeys" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classDescriptor" || profile === "classDescriptorProperties" || profile === "classAccessorKeys" || profile === "classDynamic" || profile === "classDynamicProperties" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }

@@ -185,6 +185,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassDynamicProperties",
+    "ClassDynamic",
     "ClassAccessorKeys",
     "ClassDescriptorProperties",
     "ClassDescriptor",

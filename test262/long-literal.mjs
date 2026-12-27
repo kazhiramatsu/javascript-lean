@@ -19,9 +19,9 @@ export function literalReplay(template,id,body,save) {
       "theorem clean"+i+" : Plain piece"+i+" := by unfold Plain; kernel_rfl";
   });
   // No source text is interpolated into Lean syntax.
-  const term = chunks.map((_,i) => "piece"+i).reduceRight((left,right) => left+" ++ ("+right+")");
+  const term = chunks.map((_,i) => "piece"+i).reduceRight((right,left) => left+" ++ ("+right+")");
   const proof = chunks.map((_,i) => "clean"+i)
-    .reduceRight((left,right) => "LongLiteral.append "+left+" ("+right+")");
+    .reduceRight((right,left) => "LongLiteral.append "+left+" ("+right+")");
   return template.replace("LITERAL_PIECES",definitions.join("\n"))
     .replace("LITERAL_BODY",term).replace("LITERAL_PROOF",proof);
 }

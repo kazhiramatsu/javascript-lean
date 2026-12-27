@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassDynamic
 import Test262ClassAccessorKeys
 import Test262ClassDescriptor
 import Test262ClassFieldTrap
@@ -307,4 +308,16 @@ elab "classAccessorKeysSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassAccessorKeys.lexAll body | throwError "unsupported classAccessorKeys token"
   let some p := ClassAccessorKeys.parse ts | throwError "unsupported classAccessorKeys script"
+  return Lean.toExpr (ts,p)
+
+elab "classDynamicSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassDynamic.lexAll body | throwError "unsupported classDynamic token"
+  let some p := ClassDynamic.parse ts | throwError "unsupported classDynamic script"
+  return Lean.toExpr (ts,p)
+
+elab "classDynamicPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassDynamic.lexAll body | throwError "unsupported classDynamicProperties token"
+  let some p := ClassDynamic.parse ts | throwError "unsupported classDynamicProperties script"
   return Lean.toExpr (ts,p)

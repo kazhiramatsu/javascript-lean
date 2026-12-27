@@ -19,7 +19,7 @@ theorem no_probe : accepted "assert.throws(TypeError,()=>{new String.prototype.s
 
 theorem changed_type : accepted "assert(!isConstructor(String.prototype.substr));assert.throws(RangeError,()=>{new String.prototype.substr(1,2);});" = false := by kernel_rfl
 
-theorem return : accepted "assert(!isConstructor(String.prototype.substr));assert.throws(TypeError,()=>{return new String.prototype.substr(1,2);});" = false := by kernel_rfl
+theorem return_expression : accepted "assert(!isConstructor(String.prototype.substr));assert.throws(TypeError,()=>{return new String.prototype.substr(1,2);});" = false := by kernel_rfl
 
 theorem new_line : accepted "assert(!isConstructor(String.prototype.substr));assert.throws(TypeError,()\n=>{new String.prototype.substr(1,2);});" = false := by kernel_rfl
 
@@ -32,7 +32,7 @@ end JsProof.Test262.StringAnnexConstructor.Boundary
 #print axioms JsProof.Test262.StringAnnexConstructor.Boundary.no_attempt
 #print axioms JsProof.Test262.StringAnnexConstructor.Boundary.no_probe
 #print axioms JsProof.Test262.StringAnnexConstructor.Boundary.changed_type
-#print axioms JsProof.Test262.StringAnnexConstructor.Boundary.return
+#print axioms JsProof.Test262.StringAnnexConstructor.Boundary.return_expression
 #print axioms JsProof.Test262.StringAnnexConstructor.Boundary.new_line
 #print axioms JsProof.Test262.StringAnnexConstructor.Boundary.call
 #print axioms JsProof.Test262.StringAnnexConstructor.Boundary.extra

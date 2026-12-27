@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262ClassDynamic
 import Test262AsyncEvalDefault
 import Test262StringAnnexConstructor
 import Test262StringAnnexProperties
@@ -2613,6 +2614,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← ClassAccessorKeys.parse ts
         guard p.both
         return "classAccessorKeys"
+      let dynamic : Option String := do
+        let .ok ts := ClassDynamic.lexAll body | none
+        let p ← ClassDynamic.parse ts
+        guard p.both
+        return "classDynamic"
       let privateFields : Option String := do
         let .ok ts := ClassPrivateFields.lexAll body | none
         let p ← ClassPrivateFields.parse ts
@@ -2629,9 +2635,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard p.both
         return "classAsi"
       if tag == "classSchedule" then
-        if let some profile := (asi <|> privateMembers <|> privateFields <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared) then return profile
+        if let some profile := (asi <|> privateMembers <|> privateFields <|> dynamic <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared) then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
         if tag == "classScheduleProperties" then
+          if let .ok ts := ClassDynamic.lexAll body then
+            if let some p := ClassDynamic.parse ts then
+              if p.helpers then return "classDynamicProperties"
           if let .ok ts := ClassDescriptor.lexAll body then
             if let some p := ClassDescriptor.parse ts then
               if p.helpers then return "classDescriptorProperties"
@@ -2692,7 +2701,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> dynamic <|> accessorKeys <|> descriptor <|> fieldValue <|> privateShared <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both

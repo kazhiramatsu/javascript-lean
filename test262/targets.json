@@ -32566,5 +32566,17 @@
     "test/language/expressions/async-function/nameless-eval-var-scope-syntax-err.js",
     "test/language/expressions/object/method-definition/async-meth-eval-var-scope-syntax-err.js",
     "test/language/statements/async-function/eval-var-scope-syntax-err.js"
+  ],
+  "classDynamic": [
+    "test/language/statements/class/subclass/builtin-objects/Function/regular-subclassing.js",
+    "test/language/statements/class/subclass/builtin-objects/GeneratorFunction/regular-subclassing.js",
+    "test/language/statements/class/subclass/builtin-objects/GeneratorFunction/super-must-be-called.js"
+  ],
+  "classDynamicProperties": [
+    "test/language/statements/class/subclass/builtin-objects/Function/instance-length.js",
+    "test/language/statements/class/subclass/builtin-objects/Function/instance-name.js",
+    "test/language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-length.js",
+    "test/language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-name.js",
+    "test/language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-prototype.js"
   ]
 }
