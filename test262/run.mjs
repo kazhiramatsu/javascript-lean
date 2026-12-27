@@ -4,21 +4,13 @@ import { join, resolve } from "node:path";
 import { inventory, project } from "./inventory.mjs";
 import { prepare, prove, verify, suggest } from "./check.mjs";
 import { receive } from "./parts.mjs";
-import { coverage, history, validateLabel } from "./coverage.mjs";
+import { coverage, history } from "./coverage.mjs";
+import { options } from "./options.mjs";
 import { publish } from "./publish.mjs";
 import { latest, render } from "../scripts/proof-trends.mjs";
 import { performanceGraph, progressGraph, timingStats, writeReplayGraph } from "./replay-graph.mjs";
 
-const args = process.argv.slice(2);
-const label = args[0] === "--record" ? args[1] : undefined;
-const discover = args[0] === "--suggest";
-const worker = args[0] === "--worker";
-const collect = args[0] === "--collect";
-assert.ok(!args.length || (discover && args.length === 1) || (label && args.length === 2)
-  || ((worker || collect) && args.length === 3 && /^\d+$/.test(args[2])
-    && (!worker || /^\d+$/.test(args[1]))),
-  "usage: node test262/run.mjs [--record MILESTONE | --suggest | --worker INDEX COUNT | --collect DIRECTORY COUNT]");
-if (label) validateLabel(label);
+const { label, record, discover, worker, collect, preview, count, item } = options(process.argv.slice(2));
 const json = name => JSON.parse(readFileSync(join(project, "test262", name + ".json")));
 const out = resolve(process.env.TEST262_OUT || join(project, "artifacts/test262"));
 const start = performance.now();
@@ -33,10 +25,9 @@ if (discover) {
   }
   console.log(JSON.stringify({ candidates, divergences: differences.groups, kernelOnly: differences.noDiagnostic }, null, 2));
 } else {
-  const count = worker || collect ? Number(args[2]) : 1;
   const work = prepare(corpus, json("targets"), differences, count);
   if (worker) {
-    const result = prove(work, Number(args[1]), ({ stage, completed, batches }) => {
+    const result = prove(work, Number(item), ({ stage, completed, batches }) => {
       console.error("Test262", completed + "/" + batches, stage);
     });
     mkdirSync(out, { recursive: true });
@@ -44,8 +35,8 @@ if (discover) {
     console.log(JSON.stringify({ worker: result.worker, count, batches: result.batches.length,
       totalMs: result.totalMs, inventoryMs }));
   } else {
-    // Only a local, fresh, complete replay may record a milestone. The
-    // collector has no mechanism to update tracked counts or history.
+    // Previews use the same full verification as collection. A draft
+    // goes only to a new directory in the report artifact.
     let last;
     const draw = update => {
       last = update;
@@ -57,7 +48,7 @@ if (discover) {
       if (code && last) draw({ ...last, stage: "Stopped before publication",
         ms: Math.round(performance.now() - start) });
     });
-    const parts = collect ? receive(resolve(args[1]), count) : [prove(work, 0, draw)];
+    const parts = collect ? receive(resolve(item), count) : [prove(work, 0, draw)];
     if (last) draw({ ...last, stage: "Comparing with Node.js", ms: Math.round(performance.now() - start) });
     const result = verify(work, parts);
     const metrics = coverage(corpus, result.proofs, result.differences.proofs, result.kernelOnly.proofs);
@@ -73,8 +64,16 @@ if (discover) {
     report.timing = timingStats(report);
     const chart = performanceGraph(report);
     const areas = latest(corpus.files, series, report);
-    publish(metrics, series, report, out, Boolean(label));
-    render(areas, series, Boolean(label));
+    const proposal = preview ? join(out, "proposal") : undefined;
+    if (preview) {
+      mkdirSync(out, { recursive: true });
+      mkdirSync(proposal); // Refuse to mix an earlier draft or follow a link.
+      for (const path of ["docs/benchmarks", "docs/test262", "test262"]) {
+        mkdirSync(join(proposal, path), { recursive: true });
+      }
+    }
+    publish(metrics, series, report, out, record, proposal);
+    render(areas, series, record, proposal);
     writeReplayGraph(out, chart);
     last = undefined;
     console.log(JSON.stringify({ ...summary.totals, observations: result.observations,

@@ -66,6 +66,9 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = []) {
     const row = inventory.files.get(proof.path);
     if (proof.profile === "resolution") {
       assert.deepEqual([row.phase, row.type, row.modes], ["resolution", "SyntaxError", ["module"]]);
+    } else if (proof.profile === "classElements") {
+      assert.deepEqual([row.phase, row.type, row.includes, row.modes],
+        ["positive", null, ["compareArray.js"], ["sloppy", "strict"]]);
     } else if (proof.profile === "runtime") {
       assert.deepEqual([row.phase, row.type, row.modes], ["runtime", "ReferenceError", ["strict"]]);
     } else {

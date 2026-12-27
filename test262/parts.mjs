@@ -25,6 +25,14 @@ export function environment(modules, checks) {
     lean: read("lean-toolchain").trim().split(":v").at(-1), node: process.version, modules, groups, audit };
 }
 
+// Large positive proofs materialize the source, tokens and a full syntax
+// tree in one process. Give those cases the entire kernel memory budget.
+function solo({ profile, row, source }) {
+  // Coercion hooks add a second lexical trace and a heap transition trace.
+  const limit = profile === "searchEffects" ? 1536 : 4096;
+  return row.phase === "positive" && typeof source === "string" && Buffer.byteLength(source) >= limit;
+}
+
 export function plan(cases, separate, workers, kernelOnly = []) {
   assert.ok(Number.isSafeInteger(workers) && workers > 0 && workers <= 128, "invalid worker count");
   const batches = [];
@@ -33,7 +41,9 @@ export function plan(cases, separate, workers, kernelOnly = []) {
     for (let i = 0; i < rows.length;) {
       const profile = rows[i].profile;
       let end = i + 1;
-      while (end < rows.length && rows[end].profile === profile && end - i < 8) end++;
+      if (!solo(rows[i])) {
+        while (end < rows.length && rows[end].profile === profile && end - i < 8 && !solo(rows[end])) end++;
+      }
       batches.push({ profile, lane, offset, worker: batches.length % workers, cases: rows.slice(i, end) });
       offset += end - i;
       i = end;

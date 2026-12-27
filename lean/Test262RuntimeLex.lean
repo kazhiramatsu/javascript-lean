@@ -64,7 +64,12 @@ private def numeric (first : Char) (cs : Input) : Option (Part × Input) := do
     if digit d then
       guard (!more.head?.any idPart)
       return (.symbol (.tenths n (d.toNat - 48)), more)
-    return (.symbol (.number n), tail)
+    -- A contiguous point belongs to the literal. Treating it as
+    -- property access would accept an invalid token like 1.name in
+    -- a branch that happens not to run. A second dot can begin access.
+    guard (!idStart d && d != '\\')
+    return (.symbol (.number n), d :: more)
+  | ['.'] => return (.symbol (.number n), [])
   | _ => return (.symbol (.number n), tail)
 
 def read (web line : Bool) (c : Char) (cs : Input) : Option (Part × Input) :=

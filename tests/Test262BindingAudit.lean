@@ -1,5 +1,7 @@
 import Test262BindingLaws
 
+#print axioms JsProof.Test262.Destructuring.assertion_exact
+#print axioms JsProof.Test262.Destructuring.truthy_rejected
 #print axioms JsProof.Test262.Destructuring.lookup_here
 #print axioms JsProof.Test262.Destructuring.lookup_there
 #print axioms JsProof.Test262.Destructuring.State.fresh

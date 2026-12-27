@@ -8,16 +8,26 @@ namespace Read
 -- Keep the BoundNames list along with the pattern. In this fragment
 -- parameter lists are non-simple, so duplicate names are forbidden.
 abbrev Parsed := Pattern × List String
-def fallback (info : Parsed) : Reader Parsed
+-- Binding and assignment patterns share the same nested list grammar.
+-- Assignment can also target an existing property and use effectful
+-- defaults. No member reference is admitted by the binding reader.
+structure PatternMode where
+  value : Reader Expr := expr
+  name : String → Bool := variableName
+  allowMember : Bool := false
+
+def defaultFor (g : PatternMode) (info : Parsed) : Reader Parsed
   | ⟨.eq,_⟩ :: ts => do
-    let (value,ts) ← expr ts
+    let (value,ts) ← g.value ts
     return ((.fallback info.1 value,info.2),ts)
   | ts => some (info,ts)
 
-def objectEntry (read : Reader Parsed) (ts : Tokens) : Option (Parsed × Tokens) := do
+def fallback := defaultFor {}
+
+def objectEntry (g : PatternMode) (read : Reader Parsed) (ts : Tokens) : Option (Parsed × Tokens) := do
   let (k, simple, rest) ← (match ts with
     | ⟨.lb,_⟩ :: xs => do
-      let (x,⟨.rb,_⟩ :: rest) ← expr xs | none
+      let (x,⟨.rb,_⟩ :: rest) ← g.value xs | none
       return (Property.computed x, none, rest)
     | ⟨.word x,_⟩ :: rest => do
       guard (fieldName x)
@@ -29,17 +39,17 @@ def objectEntry (read : Reader Parsed) (ts : Tokens) : Option (Parsed × Tokens)
     | ⟨.colon,_⟩ :: xs => read xs
     | _ => do
       let some name := simple | none
-      guard (variableName name)
+      guard (g.name name)
       return ((Pattern.bind name,[name]), rest))
-  let ((pat,names),tail) ← fallback info more
+  let ((pat,names),tail) ← defaultFor g info more
   return ((.property k pat,names),tail)
 
-def part (read : Reader Parsed) (object : Bool) (ts : Tokens) : Option (Parsed × Tokens) := do
-  if object then return ← objectEntry read ts
+def part (g : PatternMode) (read : Reader Parsed) (object : Bool) (ts : Tokens) : Option (Parsed × Tokens) := do
+  if object then return ← objectEntry g read ts
   let (info, rest) ← read ts
-  fallback info rest
+  defaultFor g info rest
 
-def parts (read : Reader Parsed) (object : Bool) (stop : Runtime.Lexeme) :
+def parts (g : PatternMode) (read : Reader Parsed) (object : Bool) (stop : Runtime.Lexeme) :
     Nat → Reader (List Parsed)
   | 0, _ => none
   | _+1, [] => none
@@ -49,25 +59,28 @@ def parts (read : Reader Parsed) (object : Bool) (stop : Runtime.Lexeme) :
       let ((p,names),last :: rest) ← read ts | none
       guard (last.lexeme = stop)
       if object then
-        let .bind _ := p | none
+        match p with
+        | .bind _ => pure ()
+        | .member .. => guard g.allowMember
+        | _ => none
       return ([(.rest p,names)],rest)
     if t.lexeme = .comma then
       guard (!object)
-      let (more,rest) ← parts read object stop n ts
+      let (more,rest) ← parts g read object stop n ts
       return ((.hole,[]) :: more,rest)
-    let (info, k :: tail) ← part read object (t :: ts) | none
+    let (info, k :: tail) ← part g read object (t :: ts) | none
     if k.lexeme = stop then return ([info],tail)
     guard (k.lexeme = .comma)
-    let (more,rest) ← parts read object stop n tail
+    let (more,rest) ← parts g read object stop n tail
     return (info :: more,rest)
 
 def patternAt : Nat → Reader Parsed
   | 0, _ => none
   | n+1, ⟨.lb,_⟩ :: ts => do
-    let (ps,tail) ← parts (patternAt n) false .rb (ts.length+1) ts
+    let (ps,tail) ← parts {} (patternAt n) false .rb (ts.length+1) ts
     return ((.array (ps.map Prod.fst),ps.flatMap Prod.snd),tail)
   | n+1, ⟨.lc,_⟩ :: ts => do
-    let (ps,tail) ← parts (patternAt n) true .rc (ts.length+1) ts
+    let (ps,tail) ← parts {} (patternAt n) true .rc (ts.length+1) ts
     return ((.object (ps.map Prod.fst),ps.flatMap Prod.snd),tail)
   | _+1, ts => do
     let (x,ts) ← variableId ts

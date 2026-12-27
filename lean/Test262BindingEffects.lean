@@ -40,6 +40,21 @@ def increment (x : String) : Action Value := do
   writeGlobal x v
   pure v
 
+def setTrue (x : String) : Action Value := do
+  let s ← snapshot
+  require ((lookup x s.locals).isNone && (global s x).isSome)
+  writeGlobal x (.flag true)
+  return .flag true
+
+def times (x : String) (factor : Nat) : Action Value := do
+  let s ← snapshot
+  require (lookup x s.locals).isNone
+  let some (.num n) := global s x | unsupported
+  require (decide (n*factor ≤ 9007199254740991))
+  let v := Value.num (n*factor)
+  writeGlobal x v
+  return v
+
 def atom : Atom → Action Value
   | .const v => pure v
   | .read x => readName x
@@ -78,6 +93,9 @@ def runCode : List Instruction → Action Exit
   | .pause :: rest => do
     log .suspended
     return .suspended rest
+  | .setTrue x :: rest => do
+    let _ ← setTrue x
+    runCode rest
   | .bump x :: rest => do
     let _ ← increment x
     runCode rest
@@ -97,8 +115,9 @@ def call (x : String) : Action Value := do
   invoke (← need (lookup x s.routines))
 
 def readField (id : Nat) (key : Key) : Field → Action Value
-  | .data v _ => pure v
-  | .getter code _ => do
+  | .data v _ | .fixed v => pure v
+  | .accessor none _ => pure .undef
+  | .accessor (some code) _ | .getter code _ => do
     log (.get id key)
     straight code
 
@@ -153,12 +172,37 @@ def evalObject (recur : Evaluate) (items : List (Key × Expr)) : Action Value :=
     return (k,Field.data x true)) items
   allocate (.object entries)
 
+-- ToPropertyKey with pristine prototypes. A one-element numeric
+-- array stringifies to the exact decimal string of its sole element.
+def convertedKey : Value → Action Key
+  | .num n => pure (.index n)
+  | .str s => need (Read.stringKey s)
+  | .obj id => do
+    let .array [.num n] ← cellAt id | unsupported
+    pure (.index n)
+  | _ => unsupported
+
+def computedObject (recur : Evaluate) (key value : Expr) (rest : List (Key × Expr)) :
+    Action Value := do
+  let k ← convertedKey (← recur "" key)
+  require (lookup k rest).isNone
+  evalObject recur ((k,value) :: rest)
+
 def eval : Nat → Evaluate
   | 0, _, _ => unsupported
   | _+1, _, .atom x => atom x
   | _+1, _, .invoke x => call x
   | _+1, _, .immediate fn => invoke fn
   | _+1, _, .bump x => increment x
+  | _+1, _, .concat s t => pure (.str (s ++ t))
+  | _+1, _, .setTrue x => setTrue x
+  | _+1, _, .times x n => times x n
+  | _+1, _, .readProperty x k => do property (← readName x) k
+  | _+1, _, .inEmpty _ => do
+    let _ ← allocate (.object [])
+    return .flag false
+  | _+1, _, .accessor k get set => allocate (.object [(k,.accessor get set)])
+  | n+1, _, .computedFirst k v rest => computedObject (eval n) k v rest
   | _+1, name, .literal k n => functionValue k n name
   | _+1, _, .getter k code enumerable => allocate (.object [(k,.getter code enumerable)])
   | fuel+1, _, .array xs => do allocate (.array (← sequence (eval fuel "") xs))

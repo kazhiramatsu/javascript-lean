@@ -61,7 +61,7 @@ def verify (helpers : Bool) (x : String) (key : Key) (v : Value) : Action Unit :
 def test (helpers : Bool) : Test → Action Unit
   | .compare same lhs key rhs => compare same lhs key rhs
   | .unresolved x => observeFailure .reference (do let _ ← readName x)
-  | .truth x => do checked (truth (← readName x))
+  | .truth x => do checked (decide ((← readName x) = .flag true))
   | .isArray x => do
     let .obj id ← readName x | unsupported
     let .array _ ← cellAt id | unsupported
@@ -78,6 +78,20 @@ def test (helpers : Bool) : Test → Action Unit
     let .flag _ ← readName x | unsupported
     writeGlobal x (.flag true)
   | .advance x => advanceGenerator x
+
+-- assert checks strict identity with true. Coercion belongs only to
+-- explicit operations such as !!x or the done field of an iterator.
+theorem assertion_exact {x v s t helpers}
+    (read : (readName x).run s = some (.ok v,t)) :
+    (test helpers (.truth x)).run s =
+      (checked (decide (v = .flag true))).run t := by
+  rw [test,normal_bind read]
+
+theorem truthy_rejected {x v s t helpers}
+    (read : (readName x).run s = some (.ok v,t)) (bad : v ≠ .flag true) :
+    (test helpers (.truth x)).run s = none := by
+  rw [assertion_exact read,decide_eq_false bad]
+  rfl
 
 def disjoint (s : State) : List String → Bool
   | [] => true

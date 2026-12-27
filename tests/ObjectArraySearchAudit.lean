@@ -1,0 +1,49 @@
+import ObjectArraySearch
+
+namespace JsProof.Objects.ArraySearch
+#print axioms JsProof.Objects.ArraySearch.trunc_finite
+#print axioms JsProof.Objects.ArraySearch.trunc_nat
+#print axioms JsProof.Objects.ArraySearch.trunc_negative
+#print axioms JsProof.Objects.ArraySearch.trunc_special
+#print axioms JsProof.Objects.ArraySearch.length_bounded
+#print axioms JsProof.Objects.ArraySearch.length_nat
+#print axioms JsProof.Objects.ArraySearch.window_length
+#print axioms JsProof.Objects.ArraySearch.Window.within
+#print axioms JsProof.Objects.ArraySearch.Window.order
+#print axioms JsProof.Objects.ArraySearch.Window.unique
+#print axioms JsProof.Objects.ArraySearch.from_end
+#print axioms JsProof.Objects.ArraySearch.omitted
+#print axioms JsProof.Objects.ArraySearch.infinities
+#print axioms JsProof.Objects.ArraySearch.nan_policy
+#print axioms JsProof.Objects.ArraySearch.zeros
+#print axioms JsProof.Objects.ArraySearch.uncoerced
+#print axioms JsProof.Objects.ArraySearch.object_identity
+#print axioms JsProof.Objects.ArraySearch.includes_get
+#print axioms JsProof.Objects.ArraySearch.missing
+#print axioms JsProof.Objects.ArraySearch.present
+#print axioms JsProof.Objects.ArraySearch.has_throws
+#print axioms JsProof.Objects.ArraySearch.read_throws
+#print axioms JsProof.Objects.ArraySearch.hit_iff
+#print axioms JsProof.Objects.ArraySearch.skipped_iff
+#print axioms JsProof.Objects.ArraySearch.Visits.run
+#print axioms JsProof.Objects.ArraySearch.scan_iff
+#print axioms JsProof.Objects.ArraySearch.Visits.deterministic
+#print axioms JsProof.Objects.ArraySearch.scan_mono
+#print axioms JsProof.Objects.ArraySearch.Visits.schedule
+#print axioms JsProof.Objects.ArraySearch.Visits.bound
+#print axioms JsProof.Objects.ArraySearch.scan_complete
+#print axioms JsProof.Objects.ArraySearch.Prefix.bound
+#print axioms JsProof.Objects.ArraySearch.Visits.split
+#print axioms JsProof.Objects.ArraySearch.Visits.first
+#print axioms JsProof.Objects.ArraySearch.Visits.miss
+#print axioms JsProof.Objects.ArraySearch.Visits.exception
+#print axioms JsProof.Objects.ArraySearch.run_iff
+#print axioms JsProof.Objects.ArraySearch.Searches.deterministic
+#print axioms JsProof.Objects.ArraySearch.invoke_iff
+#print axioms JsProof.Objects.ArraySearch.nullish
+#print axioms JsProof.Objects.ArraySearch.length_throws
+#print axioms JsProof.Objects.ArraySearch.captured
+#print axioms JsProof.Objects.ArraySearch.empty
+#print axioms JsProof.Objects.ArraySearch.offset_throws
+#print axioms JsProof.Objects.ArraySearch.offset_effect
+end JsProof.Objects.ArraySearch

@@ -2,7 +2,7 @@
 // exactly one group, irrespective of its profile or number of modes.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { inventory, project, sha256 } from "../test262/inventory.mjs";
 import { format } from "../test262/coverage.mjs";
 import { style, xml } from "../test262/graph.mjs";
@@ -265,14 +265,15 @@ export function latest(files, history, report, saved = read(file)) {
   return data;
 }
 
-export function render(data, history, write = false) {
+export function render(data, history, write = false, proposal) {
   validate(data, history);
   for (const [path, content] of [
     [file, JSON.stringify(data, null, 2) + "\n"],
     [join(folder, "areas.svg"), chart(data)],
     [join(folder, "areas.md"), table(data, history)],
   ]) {
-    if (write) writeFileSync(path, content);
+    if (proposal) writeFileSync(join(proposal, "docs/benchmarks", basename(path)), content);
+    else if (write) writeFileSync(path, content);
     else assert.equal(readFileSync(path, "utf8"), content, "outdated area chart " + path);
   }
 }

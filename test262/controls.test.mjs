@@ -22,11 +22,12 @@ test("free names must exclude globals, inherited methods, helper bindings and ca
   const harness = new Map([
     ["assert.js", "function assert() {}"], ["sta.js", ""],
     ["compareArray.js", "var another;"], ["propertyHelper.js", "var fromPropertyHelper;"],
+    ["promiseHelper.js", "function checkSequence() {}"],
     ["doneprintHandle.js", "Object.defineProperty(this,'foo',{value:1})"],
   ]);
   const names = realmInventory(harness);
   for (const key of ["constructor", "toString", "assert", "print", "another", "report",
-    "foo", "fromPropertyHelper", "undefined", "__proto__"]) assert.ok(names.includes(key), key);
+    "foo", "checkSequence", "fromPropertyHelper", "undefined", "__proto__"]) assert.ok(names.includes(key), key);
   assert.equal(compareRealmNames(harness, names.toReversed()), names.length);
   assert.throws(() => compareRealmNames(harness, names.slice(1)));
   assert.throws(() => compareRealmNames(harness, [...names, "newGlobal"]));
@@ -204,6 +205,35 @@ test("separate parser discrepancies can neither earn coverage nor hide a change"
   assert.throws(() => disagreements(inventory, [], { ...manifest, node: "other" }));
   assert.throws(() => observeDisagreement({ ...file("import();", syntax), profile: "imports" }));
   assert.throws(() => observeDisagreement(file()));
+});
+
+test("an escaped class field can fail parsing despite a proof of normal completion", () => {
+  const c = file("class C { g\\u0065t\nx; }", "includes: [compareArray.js]\rflags: [generated]");
+  const name = "test/language/statements/class/elements/escaped-get-field-asi-before-field.js";
+  const item = { ...c, row: { ...c.row, path: name }, profile: "classElements" };
+  assert.equal(observeDisagreement(item), 2);
+  // A repaired spelling and an unrelated parse failure must both invalidate the observation.
+  assert.throws(() => observeDisagreement({ ...item, source: "class C { g\\u0065t; x; }" }));
+  assert.throws(() => observeDisagreement({ ...item, source: "class C { ? }" }));
+  assert.throws(() => observeDisagreement({ ...item, row: { ...item.row, path } }));
+  const inventory = { ...corpus, files: new Map([[name,item.row]]) };
+  const entry = { ...proof, path: name, sha256: c.row.sha256, profile: item.profile };
+  const { summary } = coverage(inventory, [], [entry]);
+  assert.equal(summary.kernel.phases.positive.files, 1);
+  assert.deepEqual(summary.divergences, { files: 1, variants: 2 });
+  assert.equal(summary.totals.proved, 0);
+  assert.throws(() => coverage(inventory, [], [{ ...entry, profile: "imports" }]));
+});
+
+test("mode-sensitive assignment certificates require the complete flag-derived mode list", () => {
+  const { row } = file("var x; [x]=[1];");
+  route(row, "write");
+  assert.throws(() => route({ ...row, modes: [] }, "write"));
+  assert.throws(() => route({ ...row, modes: ["sloppy"] }, "write"));
+  assert.throws(() => route({ ...row, modes: ["strict","sloppy"] }, "write"));
+  assert.throws(() => route({ ...row, flags: ["noStrict"] }, "write"));
+  assert.throws(() => route(row, "writeProperties"));
+  assert.throws(() => route(row, "writeCompareProperties"));
 });
 
 test("milestones are reproducible and a new pin cannot change the denominator in place", () => {
