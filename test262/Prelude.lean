@@ -19,17 +19,26 @@ import TestNegativeBindings
 import TestNegativeClasses
 import TestNegativeScopes
 import TestNegativeModules
+import TestNegativeResources
+import TestNegativeLexical
+import TestNegativeControl
+import TestNegativeRaw
 import TestNegativeFunctions
 import TestNegativeIterations
 import TestNegativeUnicodeSets
 import TestNegativeBlocks
 import Test262Runtime
 import Test262Module
+import Test262BindingCorrect
 import Test262Assign
 import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262Super
+import Test262Copy
+import Test262AsyncBinding
+import Test262Spread
 import Test262IsArray
 import Test262AsyncClose
 import Test262Array
@@ -113,6 +122,12 @@ elab "directConstructorSnapshot%" filename:str : term => do
   let some ss := DirectConstructors.parse ts | throwError "unsupported direct constructor script"
   return Lean.toExpr (ts, ss)
 
+elab "asyncBindingSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncBinding.lexAll body | throwError "unsupported async token"
+  let some p := AsyncBinding.parse ts | throwError "unsupported async script"
+  return Lean.toExpr (ts, p)
+
 elab "asyncGenSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncGen.lexAll body | throwError "unsupported async token"
@@ -135,6 +150,36 @@ elab "isArrayScriptSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IsArrayScripts.lexAll body | throwError "unsupported token"
   let some ss := IsArrayScripts.parse ts | throwError "unsupported array program"
+  return Lean.toExpr (ts, ss)
+
+elab "bindingSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Destructuring.lexAll body | throwError "unsupported binding token"
+  let some p := Destructuring.parse ts | throwError "unsupported binding script"
+  return Lean.toExpr (ts, p)
+
+elab "spreadSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SpreadScripts.lexAll body | throwError "unsupported token"
+  let some ss := SpreadScripts.parse ts | throwError "unsupported spread program"
+  return Lean.toExpr (ts, ss)
+
+elab "copySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CopyScripts.lexAll body | throwError "unsupported token"
+  let some ss := CopyScripts.parse ts | throwError "unsupported object spread program"
+  return Lean.toExpr (ts, ss)
+
+elab "superSnapshot%" mode:str filename:str : term => do
+  let profile : SuperScripts.Profile ← match mode.getString with
+    | "SuperItems" => pure .items
+    | "SuperCopy" => pure (.record .plain)
+    | "SuperProperty" => pure (.record .properties)
+    | "SuperCompare" => pure (.record .compare)
+    | _ => throwError "unsupported super profile"
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SuperScripts.lexAll profile body | throwError "unsupported token"
+  let some ss := SuperScripts.parse profile ts | throwError "unsupported super call"
   return Lean.toExpr (ts, ss)
 
 def echoGraph (files : List Modules.File) : IO Unit := do

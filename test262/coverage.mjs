@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { pin, sha256 } from "./inventory.mjs";
+import { noDiagnostic, pin, sha256 } from "./inventory.mjs";
 
 export const format = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 export const percent = (n, d) => (100 * n / d).toFixed(4) + "%";
@@ -33,16 +33,34 @@ function add(group, row, proved) {
   }
 }
 
-export function coverage(inventory, proofs, separate = []) {
+export function coverage(inventory, proofs, separate = [], kernelOnly = []) {
   const rows = [], byPath = new Map(), divergent = new Map();
-  for (const proof of [...proofs, ...separate]) {
+  const kernel = { files: 0, variants: 0, phases: {} };
+  for (const proof of [...proofs, ...separate, ...kernelOnly]) {
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
     assert.equal(row.sha256, proof.sha256, row.path);
     assert.deepEqual(row.modes, proof.modes, "partial proof " + row.path);
     byPath.set(row.path, proof);
+    const phase = kernel.phases[row.phase] ??= { files: 0, variants: 0 };
+    kernel.files++;
+    phase.files++;
+    kernel.variants += row.modes.length;
+    phase.variants += row.modes.length;
   }
+  const unobserved = { files: kernelOnly.length, variants: 0 };
+  const missing = new Set();
+  for (const proof of kernelOnly) {
+    const row = inventory.files.get(proof.path);
+    assert.ok(noDiagnostic.includes(row.path));
+    assert.deepEqual([proof.profile, row.phase, row.type, row.modes],
+      ["resourceErrors", "parse", "SyntaxError", ["sloppy", "strict"]]);
+    byPath.delete(row.path);
+    missing.add(row.path);
+    unobserved.variants += row.modes.length;
+  }
+  for (const path of noDiagnostic) assert.ok(!byPath.has(path), "missing engine result for " + path);
   const divergences = { files: separate.length, variants: 0 };
   for (const proof of separate) {
     const row = inventory.files.get(proof.path);
@@ -51,7 +69,7 @@ export function coverage(inventory, proofs, separate = []) {
     } else if (proof.profile === "runtime") {
       assert.deepEqual([row.phase, row.type, row.modes], ["runtime", "ReferenceError", ["strict"]]);
     } else {
-      assert.ok(["imports", "iterations"].includes(proof.profile));
+      assert.ok(["imports", "iterations", "resourceErrors"].includes(proof.profile));
       assert.deepEqual([row.phase, row.type], ["parse", "SyntaxError"]);
     }
     byPath.delete(row.path);
@@ -62,7 +80,8 @@ export function coverage(inventory, proofs, separate = []) {
   for (const row of inventory.files.values()) {
     const proof = byPath.get(row.path);
     const status = proof ? "proved" : "pending";
-    const reason = proof?.profile ?? (divergent.has(row.path) ? "Engine disagreement" : queue(row));
+    const reason = proof?.profile ?? (missing.has(row.path) ? "No engine result"
+      : divergent.has(row.path) ? "Engine disagreement" : queue(row));
     if (!proof) pending[reason] = (pending[reason] ?? 0) + 1;
     add(totals, row, proof);
     add(sections[row.section] ??= empty(), row, proof);
@@ -75,10 +94,13 @@ export function coverage(inventory, proofs, separate = []) {
     rows.push({ ...row, status, reason });
   }
   assert.equal(totals.proved, proofs.length);
+  assert.equal(kernel.files, totals.proved + divergences.files + unobserved.files);
+  assert.equal(kernel.variants, totals.provedVariants + divergences.variants + unobserved.variants);
+  for (const phase of Object.keys(phases)) kernel.phases[phase] ??= { files: 0, variants: 0 };
   const digest = sha256(JSON.stringify(proofs.map(({ path, sha256, profile, modes, dependencies }) =>
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
-    helpers: inventory.helpers, totals, sections, phases, modes, pending, divergences };
+    helpers: inventory.helpers, totals, sections, phases, modes, pending, divergences, unobserved, kernel };
   return { summary, rows };
 }
 

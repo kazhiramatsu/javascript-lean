@@ -14,6 +14,13 @@ export const project = fileURLToPath(new URL("..", import.meta.url));
 export const pin = JSON.parse(readFileSync(join(project, "test262/pin.json")));
 export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 
+// Isolated probes of the pinned engine returned no reliable parser
+// diagnostic for these four sources. Check them in Lean only. Keep this
+// restriction independent of the editable target and discrepancy lists.
+export const noDiagnostic = Object.freeze(["await-using", "using"].flatMap(kind =>
+  ["array", "object"].map(pattern => "test/language/statements/" + kind + "/syntax/" +
+    kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")));
+
 export function checkout() {
   // A local checkout is convenient for offline runs. Verify its complete
   // test/ and harness/ trees by content just like the downloaded snapshot.

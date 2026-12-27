@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createContext, Script } from "node:vm";
-import { modes, pin } from "./inventory.mjs";
+import { modes, noDiagnostic, pin } from "./inventory.mjs";
 import { assignment, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
 import { compareAssignments } from "./assignment-controls.mjs";
 import { dependenciesFor, graphSources, observeModules } from "./modules.mjs";
+import { compareRealmNames } from "./realm.mjs";
 import { observeAsync } from "./jobs.mjs";
 import { compareProxies } from "../tests/proxy-controls.mjs";
 import { compareObjects } from "../tests/compare-objects.mjs";
@@ -14,7 +15,7 @@ import { axiomList, check } from "../tests/lean.mjs";
 
 const graphInputs = JSON.parse(readFileSync(new URL("module-inputs.json", import.meta.url)));
 const modules = [
-  "Test262Reflexivity", "Syntax", "TextValue", "ValueLogic", "ValueInput", "ValueSource",
+  "Test262Reflexivity", "Syntax", "Test262RealmNames", "TextValue", "ValueLogic", "ValueInput", "ValueSource",
   "NumberValue", "NumberPrecision", "NumberOrder", "ValueDomain",
   "Test262DecimalGrid", "Test262DecimalRound", "Test262Decimal", "Test262Lex", "Test262LexFacts",
   "Test262Source", "Test262Syntax", "Test262Assert", "Test262Number", "Test262Positive",
@@ -31,6 +32,10 @@ const modules = [
   "TestNegativeUnicodeTables", "TestNegativeUnicodeRead", "TestNegativeUnicodeSets",
   "TestNegativeIterationGrammar", "TestNegativeIterationLex", "TestNegativeIterationPatterns", "TestNegativeIterationHeads", "TestNegativeIterations",
   "TestNegativeFunctionGrammar", "TestNegativeFunctionRead", "TestNegativeFunctionBodies", "TestNegativeFunctionSyntax", "TestNegativeFunctionTargets", "TestNegativeFunctionEdges", "TestNegativeFunctions",
+  "TestNegativeControlLex", "TestNegativeControlGrammar", "TestNegativeControlFlow", "TestNegativeControlShape", "TestNegativeControlScope", "TestNegativeControlBasics", "TestNegativeControl",
+  "TestNegativeRawGrammar", "TestNegativeRawRead", "TestNegativeRaw",
+  "TestNegativeLexicalGrammar", "TestNegativeLexicalCode", "TestNegativeLexicalContext", "TestNegativeLexical",
+  "TestNegativeResourceGrammar", "TestNegativeResourceRead", "TestNegativeResources",
   "Test262RuntimeLex", "Test262RuntimeSyntax", "Test262RuntimeParse", "Test262RuntimeEnv",
   "Test262RuntimeDynamic", "Test262RuntimeStep", "Test262Runtime",
   "TestNegativeImportLex", "TestNegativeImportGrammar", "TestNegativeImportRead", "TestNegativeImports",
@@ -66,12 +71,35 @@ const modules = [
   "Test262ArrayRange", "Test262Array",
   "Test262Reaction", "Test262AsyncCloseRules", "Test262AsyncCloseModel", "Test262AsyncCloseExec",
   "Test262AsyncCloseRead", "Test262AsyncClosePost", "Test262AsyncClose", "Test262AsyncCloseFrame",
+  "Test262AsyncTrace", "Test262PromiseFrame", "Test262AsyncDelta", "Test262AsyncEffects",
+  "Test262AsyncPost", "Test262AsyncGenDelta", "Test262AsyncGenSegments", "Test262AsyncGenEffects",
+  "Test262AsyncGenPost", "Test262AsyncGenObserve",
+  "Test262BindingSyntax", "Test262BindingState", "Test262BindingEffects", "Test262BindingIterator",
+  "Test262BindingPattern", "Test262BindingScript", "Test262BindingLex", "Test262BindingExpressions",
+  "Test262BindingRead", "Test262BindingSetup", "Test262BindingTests", "Test262BindingDirect",
+  "Test262BindingParameters", "Test262BindingCorrect", "Test262BindingLaws",
+  "Test262AsyncBindingRead", "Test262AsyncBindingExec", "Test262AsyncBindingJobs",
+  "Test262AsyncBindingCorrect", "Test262AsyncBindingEffects", "Test262AsyncBinding",
   "ObjectIsArray", "ObjectIsArrayPath", "Test262IsArrayRead", "Test262IsArrayRealm",
   "Test262IsArray",
+  "IteratorSpread", "IteratorSpreadTrace", "Test262SpreadSyntax", "Test262SpreadInputs",
+  "Test262SpreadRead", "Test262SpreadOps", "Test262SpreadOrder", "Test262SpreadExec",
+  "Test262SpreadLaws", "Test262Spread",
+  "ObjectCopyData", "ObjectCopyOrder", "Test262CopyHelper", "Test262CopySyntax", "Test262CopyInputs",
+  "Test262CopyObservations", "Test262CopyRead", "Test262CopyRealm", "Test262CopyLiteral",
+  "Test262CopyExec", "Test262CopyOrder", "Test262CopyAssertions", "Test262Copy",
+  "SuperCall", "SuperCallClosed", "Test262SuperRead", "Test262SuperBridge", "Test262Super",
 ];
 const checks = [
+  "SuperCallAudit", "SuperCallTests", "Test262SuperAudit", "Test262SuperControls",
+  "Test262SuperBoundary",
+  "ObjectCopyAudit", "Test262CopyAudit", "Test262CopyControls", "Test262CopyBoundary",
+
+  "IteratorSpreadAudit", "Test262SpreadAudit", "Test262SpreadControls", "Test262SpreadBoundary",
+  "Test262RealmNamesTests", "Test262BindingAudit", "Test262BindingControls",
+  "Test262BindingClosures", "Test262AsyncPostTests",
   "ObjectIsArrayAudit", "Test262IsArrayAudit", "Test262IsArrayControls", "Test262IsArrayBoundary",
-  "Test262AsyncCloseTests",
+  "Test262AsyncCloseTests", "Test262AsyncBindingTests",
   "ObjectArrayCreateAudit", "Test262ArrayAudit", "Test262ArrayControls", "Test262ArrayBoundary",
   "Test262ReflexivityTests", "Test262Tests", "Test262NumberTests", "TestNegativeTests", "TestNegativeTargetsTests",
   "Test262DecimalTests", "Test262LexTests", "Test262DecimalExtraTests", "TestNegativeNamesTests", "TestNegativeNumericsTests",
@@ -82,6 +110,9 @@ const checks = [
   "TestNegativeUnicodeSetsTests", "Test262ModuleTests",
   "TestNegativeIterationsTests",
   "TestNegativeFunctionsTests",
+  "TestNegativeControlTests", "TestNegativeRawTests",
+  "TestNegativeLexicalTests",
+  "TestNegativeResourcesTests",
   "Test262DirectConstructorTests", "TestNegativeModulesTests", "Test262AsyncTests", "TestNegativeScopesTests", "Test262RuntimeTests",
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
   "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
@@ -99,19 +130,37 @@ const profiles = {
   arrayScript: { phase: "positive", template: "ArrayScript" },
   asyncClose: { phase: "positive", template: "AsyncClose" },
   isArrayScript: { phase: "positive", template: "IsArrayScript" },
+  binding: { phase: "positive", template: "Binding" },
+  bindingCompare: { phase: "positive", template: "Binding", includes: ["compareArray.js"] },
+  bindingProperties: { phase: "positive", template: "Binding", includes: ["propertyHelper.js"] },
+  spread: { phase: "positive", template: "Spread" },
+  copy: { phase: "positive", template: "Copy" },
+  copyProperty: { phase: "positive", template: "CopyProperty", includes: ["propertyHelper.js"] },
+  copyCompare: { phase: "positive", template: "CopyCompare", includes: ["compareArray.js"] },
+  superItems: { phase: "positive", template: "SuperItems" },
+  superCopy: { phase: "positive", template: "SuperCopy" },
+  superProperty: { phase: "positive", template: "SuperProperty", includes: ["propertyHelper.js"] },
+  superCompare: { phase: "positive", template: "SuperCompare", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
   async: { phase: "positive", template: "Async" },
   asyncGen: { phase: "positive", template: "AsyncGen" },
+  asyncBinding: { phase: "positive", template: "AsyncBinding" },
+  asyncBindingCompare: { phase: "positive", template: "AsyncBinding", includes: ["compareArray.js"] },
+  asyncBindingProperties: { phase: "positive", template: "AsyncBinding", includes: ["propertyHelper.js"] },
   runtime: { phase: "runtime" },
   blocks: { phase: "parse", namespace: "Negative.BlockErrors" },
   unicodeSets: { phase: "parse", namespace: "Negative.UnicodeSets" },
   iterations: { phase: "parse", namespace: "Negative.IterationErrors" },
   functions: { phase: "parse", namespace: "Negative.FunctionErrors" },
+  control: { phase: "parse", namespace: "Negative.ControlErrors" },
+  lexicalErrors: { phase: "parse", namespace: "Negative.LexicalErrors" },
+  resourceErrors: { phase: "parse", namespace: "Negative.ResourceErrors" },
   scopes: { phase: "parse", namespace: "Negative.Scopes" },
   resolution: { phase: "resolution", template: "Module" },
   moduleRuntime: { phase: "runtime", template: "Module" },
+  rawErrors: { phase: "parse", template: "RawErrors" },
   moduleErrors: { phase: "parse", template: "ModuleErrors" },
   classErrors: { phase: "parse", namespace: "Negative.Classes" },
   imports: { phase: "parse", namespace: "Negative.Imports" },
@@ -145,6 +194,14 @@ export function route(row, profile) {
     }
     return;
   }
+  if (profile === "rawErrors") {
+    assert.deepEqual(row.flags, ["raw"], row.path);
+    assert.deepEqual(row.harness, [], row.path);
+    assert.deepEqual(row.includes, [], row.path);
+    assert.deepEqual(row.modes, ["raw"], row.path);
+    assert.equal(row.type, "SyntaxError");
+    return;
+  }
   if (profile === "moduleErrors") {
     assert.ok(row.flags.includes("module") &&
       row.flags.every(f => ["module", "generated"].includes(f)), row.path);
@@ -154,11 +211,12 @@ export function route(row, profile) {
     assert.equal(row.type, "SyntaxError");
     return;
   }
-  if (["async", "asyncGen", "asyncClose"].includes(profile)) {
+  if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding"].includes(profiles[profile].template)) {
     assert.ok(row.flags.includes("async") &&
       row.flags.every(f => ["onlyStrict", "noStrict", "generated", "async"].includes(f)), row.path);
-    assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js"], row.path);
-    assert.deepEqual(row.includes, [], row.path);
+    const extra = profiles[profile].includes ?? [];
+    assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js", ...extra], row.path);
+    assert.deepEqual(row.includes, extra, row.path);
     assert.deepEqual(row.modes, modes(row.flags), row.path);
     assert.equal(row.type, null);
     return;
@@ -188,6 +246,7 @@ function inputs(inventory, targets) {
     assert.deepEqual(paths, paths.toSorted(), "sort " + profile + " targets");
     for (const path of paths) {
       const row = inventory.files.get(path);
+      assert.ok(!noDiagnostic.includes(path), "missing engine result for " + path);
       assert.ok(!visited.has(path), "duplicate target " + path);
       visited.add(path);
       route(row, profile);
@@ -232,14 +291,16 @@ function batch({ dir, lean, src }, cases, offset, prelude) {
       statements.push(src("test262/Module.lean").replaceAll("Case0", id)
         .replace("EXPECTED", expected).replace("GRAPH", files.join(",\n  ")));
       audits.push([id + ".module"]);
-    } else if (profile === "moduleErrors") {
-      statements.push(src("test262/ModuleErrors.lean").replaceAll("Case0", id));
-      audits.push([id + ".module"]);
+    } else if (profile === "moduleErrors" || profile === "rawErrors") {
+      statements.push(src("test262/" + profiles[profile].template + ".lean").replaceAll("Case0", id));
+      audits.push([id + "." + row.modes[0]]);
     } else if (row.phase === "positive") {
       const [header, body] = split(source);
       writeFileSync(join(dir, id + ".header"), header);
       writeFileSync(join(dir, id + ".body"), body);
-      statements.push(src("test262/" + profiles[profile].template + ".lean").replaceAll("Case0", id));
+      const code = src("test262/" + profiles[profile].template + ".lean");
+      statements.push(code.replaceAll("Case0", id)
+        .replaceAll("HELPERS", String(row.includes.includes("propertyHelper.js"))));
       audits.push([id + ".proved"]);
     } else if (row.phase === "runtime") {
       assert.ok(Object.hasOwn(errors, row.type));
@@ -299,6 +360,7 @@ function realm(row, harness) {
 }
 
 export function observe({ row, source }, harness) {
+  assert.ok(!noDiagnostic.includes(row.path), row.path);
   assert.ok(!row.flags.includes("async") && !row.flags.includes("module"), row.path);
   for (const mode of row.modes) {
     const ctx = realm(row, harness);
@@ -336,6 +398,7 @@ export function disagreements(inventory, cases, manifest) {
     const supported = {
       imports: ["parse", "SyntaxError", "accepted"],
       iterations: ["parse", "SyntaxError", "accepted"],
+      resourceErrors: ["parse", "SyntaxError", "accepted"],
       runtime: ["runtime", "ReferenceError", "normal"],
       resolution: ["resolution", "SyntaxError", "parse SyntaxError"],
     };
@@ -343,6 +406,7 @@ export function disagreements(inventory, cases, manifest) {
     assert.deepEqual([phase, expected, observed], supported[profile]);
     assert.deepEqual(files, files.toSorted());
     return files.map(path => {
+      assert.ok(!noDiagnostic.includes(path), path);
       assert.ok(!seen.has(path), "duplicate or credited divergence " + path);
       seen.add(path);
       const row = inventory.files.get(path);
@@ -355,6 +419,7 @@ export function disagreements(inventory, cases, manifest) {
 
 export function observeDisagreement({ row, source, profile, dependencies }, harness) {
   route(row, profile);
+  assert.ok(!noDiagnostic.includes(row.path), row.path);
   if (profile === "resolution") {
     assert.equal(row.path, "test/language/import/import-defer/errors/syntax-error/import-defer-of-syntax-error-fails.js");
     return observeModules([{ row: { ...row, phase: "parse" }, source, dependencies }], harness);
@@ -370,7 +435,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
     assert.equal(ctx.undeclared, 5, row.path);
     return 1;
   }
-  assert.ok(profile === "imports" || profile === "iterations");
+  assert.ok(["imports", "iterations", "resourceErrors"].includes(profile));
   for (const mode of row.modes) {
     const text = (mode === "strict" ? '"use strict";\n' : "") + source;
     // Parse only. In particular, never follow an import in a negative test.
@@ -383,17 +448,23 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
 export function prepare(inventory, targets, manifest, workers = 1) {
   const cases = inputs(inventory, targets);
   const separate = disagreements(inventory, cases, manifest);
+  assert.deepEqual(manifest.noDiagnostic, noDiagnostic);
+  const kernelOnly = noDiagnostic.map(path => {
+    const row = inventory.files.get(path);
+    route(row, "resourceErrors");
+    assert.deepEqual(row.modes, ["sloppy", "strict"]);
+    return { row, profile: "resourceErrors", source: inventory.read(row) };
+  });
   const graphs = [...cases, ...separate].filter(c => c.profile === "resolution" || c.profile === "moduleRuntime");
   assert.deepEqual(Object.keys(graphInputs), graphs.map(c => c.row.path).sort(), "incomplete graph list");
   for (const c of graphs) c.dependencies = dependenciesFor(inventory, c.row, graphInputs[c.row.path]);
-  return { inventory, cases, separate, schedule: plan(cases, separate, workers),
+  return { inventory, cases, separate, kernelOnly, schedule: plan(cases, separate, workers, kernelOnly),
     environment: environment(modules, checks) };
 }
 
 export function prove(work, worker = 0, onProgress = () => {}) {
   const start = performance.now();
-  const assigned = assignment(work.schedule, worker).map(task =>
-    ({ ...task, lane: task.difference ? "differences" : "review" }));
+  const assigned = assignment(work.schedule, worker);
   const progress = meter(assigned, onProgress);
   const result = check({ modules, checks, onReady: progress.preparing, measure: true }, tools => {
     const prelude = compilePrelude(tools);
@@ -414,7 +485,8 @@ export function prove(work, worker = 0, onProgress = () => {}) {
       }
     }
     const objectChecks = compareObjects(tools.run, work.inventory.dir);
-    return { batches, objectChecks };
+    const realmNames = tools.run("RealmInventory", []);
+    return { batches, objectChecks, realmNames };
   });
   for (const b of result.batches) b.replayMs = result.timingsMs["batch-" + b.offset];
   const part = { worker, workers: work.schedule.workers, environment: work.environment, ...result,
@@ -426,6 +498,7 @@ export function prove(work, worker = 0, onProgress = () => {}) {
 export function verify(work, parts) {
   const result = collect(work.schedule, work.environment, parts);
   const start = performance.now();
+  const globals = compareRealmNames(work.inventory.harness, result.realmNames);
   const proxyChecks = compareProxies();
   const assignmentChecks = compareAssignments(work.inventory.harness);
   const pending = work.cases.filter(c => c.row.flags.includes("async"));
@@ -437,12 +510,13 @@ export function verify(work, parts) {
     if (!c.row.flags.some(f => f === "module" || f === "async")) observations += observe(c, work.inventory.harness);
   }
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
-  return { ...result, observations, asyncObservations, moduleObservations, assignmentChecks, proxyChecks, engineMs: Math.round(performance.now() - start) };
+  return { ...result, globals, observations, asyncObservations, moduleObservations, assignmentChecks, proxyChecks, engineMs: Math.round(performance.now() - start) };
 }
 
 export function suggest(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
+    if (noDiagnostic.includes(row.path)) continue;
     if (Object.hasOwn(graphInputs, row.path)) {
       const profile = row.phase === "resolution" ? "resolution" : "moduleRuntime";
       route(row, profile);
@@ -451,15 +525,23 @@ export function suggest(inventory) {
       candidates.push(JSON.stringify([row.path, profile, row.type, JSON.stringify(graph)]));
       continue;
     }
+    if (row.phase === "parse" && row.type === "SyntaxError" && !row.includes.length &&
+        row.flags.length === 1 && row.flags[0] === "raw") {
+      candidates.push(JSON.stringify([row.path, "rawErrors", "", inventory.read(row)]));
+      continue;
+    }
     if (row.phase === "parse" && row.type === "SyntaxError" && row.flags.includes("module") &&
         !row.includes.length && row.flags.every(f => ["module", "generated"].includes(f))) {
       candidates.push(JSON.stringify([row.path, "moduleErrors", "", inventory.read(row)]));
       continue;
     }
-    if (row.phase === "positive" && row.flags.includes("async") && !row.includes.length &&
+    if (row.phase === "positive" && row.flags.includes("async") && row.includes.length <= 1 &&
         row.flags.every(f => ["onlyStrict", "noStrict", "generated", "async"].includes(f))) {
       const [header, body] = split(inventory.read(row));
-      candidates.push(JSON.stringify([row.path, "async", header, body]));
+      const kind = row.includes.length === 0 ? "async"
+        : row.includes[0] === "compareArray.js" ? "asyncBindingCompare"
+        : row.includes[0] === "propertyHelper.js" ? "asyncBindingProperties" : null;
+      if (kind) candidates.push(JSON.stringify([row.path, kind, header, body]));
       continue;
     }
     if (row.phase === "runtime" && Object.hasOwn(errors, row.type) && !row.includes.length &&
@@ -480,11 +562,27 @@ export function suggest(inventory) {
     });
     if (!kind) continue;
     const [header, body] = split(inventory.read(row));
+    if (!negative && /\bsuper\s*\(/.test(body) && body.includes("...")) {
+      if (kind === "positive") kind = "superItems";
+      else if (kind === "assignCompare") kind = "superCompare";
+      else if (kind === "properties") kind = "superProperty";
+    }
+    if (!negative && row.features.includes("object-spread")) {
+      if (kind === "positive") kind = "copy";
+      else if (kind === "assignCompare") kind = "copyCompare";
+      else if (kind === "properties") kind = "copyProperty";
+    }
+    if (!negative && row.features.includes("destructuring-binding")) {
+      if (kind === "positive") kind = "binding";
+      else if (kind === "assignCompare") kind = "bindingCompare";
+      else if (kind === "properties") kind = "bindingProperties";
+    }
     if (kind === "positive" && /^\s*assert\.throws\b/.test(body) && /\bnew\s+\w+\./.test(body)) {
       kind = "directConstructors";
     }
     if (kind === "positive" && /\bObject\s*\.\s*assign\b/.test(body)) kind = "assign";
     if (kind === "assignCompare" && !/\bObject\s*\.\s*assign\b/.test(body)) continue;
+    if (kind === "positive" && body.includes("...") && !/\bclass\b/.test(body)) kind = "spread";
     if (kind === "positive" && !/\bclass\b/.test(body) && (/\bArray\b/.test(body) ||
         (/^\s*(?:var|try|assert|Function)\b/.test(body) && body.includes("[")))) kind = "arrayScript";
     if (kind === "positive" && !/^\s*assert\b/.test(body)) {

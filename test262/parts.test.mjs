@@ -14,8 +14,8 @@ const separate = [sample(33,"parse","imports"),sample(34,"parse","imports")];
 const env = { implementation: "abc", revision: "suite", lean: "4.37.1", node: process.version,
   modules: ["A", "B"], audit: ["A.first", "B.second"] };
 
-function fixture(workers) {
-  const work = plan(cases, separate, workers);
+function fixture(workers, kernelOnly = []) {
+  const work = plan(cases, separate, workers, kernelOnly);
   const parts = Array.from({length: workers}, (_, worker) => {
     const timingsMs = {};
     const batches = assignment(work,worker).map(({ offset, cases }) => {
@@ -29,10 +29,20 @@ function fixture(workers) {
     });
     return { worker, workers, environment: env, ok: true, threads: 1, lean: env.lean, node: env.node,
       modules: env.modules, audit: { "A.first": [], "B.second": ["propext"] }, batches, timingsMs, totalMs: 100,
-      objectChecks: { matches: 7 } };
+      realmNames: ["assert","print"], objectChecks: { matches: 7 } };
   });
   return { work, parts };
 }
+
+test("disagreements and unobserved cases keep distinct lanes for the same proof rule", () => {
+  const { work, parts } = fixture(3, [sample(35,"parse","imports")]);
+  const result = collect(work, env, parts);
+  assert.deepEqual(result.kernelOnly.proofs.map(p => p.path), ["test/language/35.js"]);
+  assert.deepEqual(Object.keys(result.kernelOnly.proofs[0].audit), ["Case35.sloppy", "Case35.strict"]);
+  assert.equal(result.kernelOnly.replayMs, 7);
+  assert.equal(result.differences.proofs.length, 2);
+  assert.equal(result.proofs.length, cases.length);
+});
 
 test("serial and striped replay have the same source order, theorem names and modes", () => {
   let first;
@@ -65,6 +75,8 @@ test("the collector rejects incomplete, duplicate, incompatible and mixed result
     p => { p.lean="other"; }, p => { p.node="other"; }, p => { p.modules.pop(); },
     p => { p.audit["A.first"]=["sorryAx"]; }, p => { p.audit["B.second"]=[]; },
     p => { p.audit["extra"]=[]; }, p => { p.objectChecks.matches++; },
+    p => { p.realmNames=[]; }, p => { p.realmNames.reverse(); },
+    p => { p.realmNames.push("print"); }, p => { p.realmNames[0]="different"; },
     p => { p.batches.pop(); }, p => { p.batches.reverse(); },
     p => { p.batches[0].proofs.pop(); }, p => { p.batches[0].offset++; },
     p => { p.totalMs=-1; }, p => { p.batches[0].replayMs++; },

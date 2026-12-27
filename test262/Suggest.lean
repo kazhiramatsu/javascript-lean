@@ -13,17 +13,26 @@ import TestNegativeBindings
 import TestNegativeClasses
 import TestNegativeScopes
 import TestNegativeModules
+import TestNegativeResources
+import TestNegativeLexical
+import TestNegativeControl
+import TestNegativeRaw
 import TestNegativeFunctions
 import TestNegativeIterations
 import TestNegativeUnicodeSets
 import TestNegativeBlocks
 import Test262Runtime
 import Test262Module
+import Test262BindingCorrect
 import Test262Assign
 import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262Super
+import Test262Copy
+import Test262AsyncBinding
+import Test262Spread
 import Test262IsArray
 import Test262AsyncClose
 import Test262Array
@@ -72,6 +81,21 @@ private def asyncClose (body : String) : Bool := Id.run do
   let some p := AsyncClose.parse ts | return false
   return p.check
 
+private def superCall (variant : SuperScripts.Profile) (body : String) : Bool := Id.run do
+  let .ok ts := SuperScripts.lexAll variant body | return false
+  let some p := SuperScripts.parse variant ts | return false
+  return SuperScripts.check variant p
+
+private def copies (variant : CopyScripts.Profile) (body : String) : Bool := Id.run do
+  let .ok ts := CopyScripts.lexAll body | return false
+  let some p := CopyScripts.parse ts | return false
+  return CopyScripts.check variant p
+
+private def spread (body : String) : Bool := Id.run do
+  let .ok ts := SpreadScripts.lexAll body | return false
+  let some ss := SpreadScripts.parse ts | return false
+  return !ss.isEmpty && SpreadScripts.check ss
+
 private def arrays (body : String) : Bool := Id.run do
   let .ok ts := ArrayScripts.lexAll body | return false
   let some ss := ArrayScripts.parse ts | return false
@@ -91,6 +115,16 @@ private def assigns (compare : Bool) (body : String) : Bool := Id.run do
   let .ok ts := Assignments.lexAll body | return false
   let some ss := Assignments.parse ts | return false
   return Assignments.check compare ss
+
+private def asyncBinding (helper : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := AsyncBinding.lexAll body | return false
+  let some p := AsyncBinding.parse ts | return false
+  return p.check helper
+
+private def binding (helper : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := Destructuring.lexAll body | return false
+  let some p := Destructuring.parse ts | return false
+  return p.check helper
 
 private def arrayAssign (body : String) : Bool := Id.run do
   let .ok ts := ArrayAssignments.lexAll body | return false
@@ -125,7 +159,10 @@ private def negative (strict : Bool) (raw : String) : Option String :=
   else if Negative.Bindings.rejects strict raw then some "bindings"
   else if Negative.Classes.rejects strict raw then some "classErrors"
   else if Negative.Scopes.rejects strict raw then some "scopes"
+  else if Negative.ResourceErrors.rejects strict raw then some "resourceErrors"
+  else if Negative.LexicalErrors.rejects strict raw then some "lexicalErrors"
   else if Negative.FunctionErrors.rejects strict raw then some "functions"
+  else if Negative.ControlErrors.rejects strict raw then some "control"
   else if Negative.IterationErrors.rejects strict raw then some "iterations"
   else if Negative.UnicodeSets.rejects strict raw then some "unicodeSets"
   else if Negative.BlockErrors.rejects strict raw then some "blocks"
@@ -154,22 +191,44 @@ private def graph (kind name body : String) : Bool := Id.run do
 private def candidate (kind header body : String) : Option String :=
   match kind with
   | "resolution" | "moduleRuntime" => if graph kind header body then some kind else none
+  | "rawErrors" => if Negative.RawErrors.rejects body then some kind else none
   | "moduleErrors" => if Negative.ModuleErrors.rejects (header ++ body) then some kind else none
   | "runtime" => if runtime header body then some kind else none
   | "sloppy" => negative false (header ++ body)
   | "strict" => negative true (header ++ body)
   | "positive" => if headerOK header && positive body then some kind else none
+  | "binding" | "bindingCompare" | "bindingProperties" =>
+    if headerOK header && binding (kind == "bindingProperties") body then some kind else none
+  | "superItems" =>
+    if !headerOK header then none
+    else if superCall .items body then some kind
+    else if superCall (.record .plain) body then some "superCopy"
+    else none
+  | "superCompare" | "superProperty" =>
+    let profile := if kind == "superCompare" then CopyScripts.Profile.compare else .properties
+    if headerOK header && superCall (.record profile) body then some kind else none
+  | "copy" | "copyProperty" | "copyCompare" =>
+    let profile := if kind == "copy" then CopyScripts.Profile.plain
+      else if kind == "copyProperty" then .properties else .compare
+    if !headerOK header then none
+    else if copies profile body then some kind
+    else if kind == "copy" && spread body then some "spread"
+    else none
+  | "spread" => if headerOK header && spread body then some kind else none
   | "arrayScript" =>
     if !headerOK header then none
     else if arrays body then some kind
     else if isArray body then some "isArrayScript"
     else if positive body then some "positive"
     else none
+  | "asyncBindingCompare" | "asyncBindingProperties" =>
+    if headerOK header && asyncBinding (kind == "asyncBindingProperties") body then some kind else none
   | "async" =>
     if !headerOK header then none
     else if asynchronous body then some kind
     else if asyncGen body then some "asyncGen"
     else if asyncClose body then some "asyncClose"
+    else if asyncBinding false body then some "asyncBinding"
     else none
   | "assign" =>
     if !headerOK header then none

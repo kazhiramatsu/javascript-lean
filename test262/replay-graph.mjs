@@ -128,7 +128,7 @@ export function timingStats(report) {
     .filter(([k]) => batchKey.test(k)).map(([,v]) => v).sort((a,b) => a-b);
   assert.ok(batches.length, "no batch measurements");
   const sum = batches.reduce((s,n) => s+n, 0);
-  assert.equal(sum, report.replayMs + report.differences.replayMs + (report.kernelOnly?.replayMs ?? 0));
+  assert.equal(sum, report.replayMs + report.differences.replayMs + report.kernelOnly.replayMs);
   const quantile = p => batches[Math.ceil(p * batches.length)-1];
   return { batches: batches.length, sum, median: quantile(0.5), p95: quantile(0.95),
     longest: batches.at(-1), throughput: report.totalMs ? 1000 * report.observations / report.totalMs : null,

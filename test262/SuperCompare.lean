@@ -1,0 +1,18 @@
+namespace Case0
+
+def raw := include_str "Case0.raw"
+def header := include_str "Case0.header"
+def body := include_str "Case0.body"
+def proposal : Source.Tokens × List SuperScripts.Statement := superSnapshot% "SuperCompare" "Case0.body"
+
+theorem bind : raw = header ++ body := by kernel_rfl
+theorem comment : headerOK header = true := by kernel_rfl
+theorem lex : SuperScripts.lexAll (.record .compare) body = .ok proposal.1 := by kernel_rfl
+theorem parse : SuperScripts.parse (.record .compare) proposal.1 = some proposal.2 := by kernel_rfl
+theorem evaluated : SuperScripts.check (.record .compare) proposal.2 = true := by kernel_rfl
+theorem proved : ∀ strict, SuperScripts.Pass (.record .compare) strict (script strict raw) :=
+  SuperScripts.pass bind comment lex parse (by intro e; cases e) evaluated
+
+end Case0
+#print axioms Case0.proved
+#eval echo Case0.raw

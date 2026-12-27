@@ -1,4 +1,5 @@
 // Static and dependency-free so GitHub can show the same graph as the CI report.
+import assert from "node:assert/strict";
 import { format, percent } from "./coverage.mjs";
 
 export const xml = x => String(x).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -93,14 +94,17 @@ export const outcomes = {
 
 export function outcomeGraph(summary, rows) {
   const { phases, revision } = summary;
-  const held = {};
-  for (const r of rows) if (r.status === "pending" && r.reason === "Engine disagreement") {
-    held[r.phase] = (held[r.phase] ?? 0) + 1;
+  const held = {}, missing = {};
+  for (const r of rows) {
+    if (r.status !== "pending") continue;
+    if (r.reason === "Engine disagreement") held[r.phase] = (held[r.phase] ?? 0) + 1;
+    if (r.reason === "No engine result") missing[r.phase] = (missing[r.phase] ?? 0) + 1;
   }
   const title = "Proof coverage by expected outcome";
   const desc = Object.entries(outcomes).map(([k, name]) =>
     name + " covers " + format(phases[k].proved) + " of " + format(phases[k].files) +
-    " files with " + format(held[k] ?? 0) + " held for engine disagreement.").join(" ");
+    " files with " + format(held[k] ?? 0) + " held for engine disagreement and " +
+    format(missing[k] ?? 0) + " without an engine result.").join(" ");
   const svg = [
     '<svg xmlns="http://www.w3.org/2000/svg" width="848" height="316" viewBox="0 0 848 316" role="img" aria-labelledby="outcome-title outcome-desc">',
     '<title id="outcome-title">' + title + '</title>',
@@ -112,26 +116,32 @@ export function outcomeGraph(summary, rows) {
   text(30, 32, title, "heading");
   text(816, 32, "tc39/test262  ·  " + revision.slice(0, 10), "label", "end");
   text(30, 69, "Outcome", "label");
-  text(205, 69, "Share proved", "label");
-  for (const [x, name] of [[486, "Coverage"], [566, "Proved"], [652, "Pending"], [738, "Held"], [816, "Total"]]) {
+  text(184, 69, "Proof coverage", "label");
+  for (const [x, name] of [[450, "Match %"], [515, "Match"], [572, "Lean"], [620, "Diff"], [690, "No result"], [757, "No proof"], [816, "Total"]]) {
     text(x, 69, name, "label", "end");
   }
   svg.push('<path class="grid" d="M30 82 H816 M30 256 H816"/>');
   let y = 112;
   for (const [key, name] of Object.entries(outcomes)) {
     const t = phases[key];
-    const ratio = t.files ? t.proved / t.files : 0;
+    const n = summary.kernel.phases[key].files;
+    assert.equal(n, t.proved + (held[key] ?? 0) + (missing[key] ?? 0), "inconsistent proofs for " + key);
+    assert.ok(t.proved <= n && n <= t.files);
+    const width = value => (t.files ? 177 * value / t.files : 0).toFixed(2);
     text(30, y, name);
-    svg.push(`<rect class="track" x="205" y="${y-11}" width="177" height="11"/>`);
-    svg.push(`<rect class="green" x="205" y="${y-11}" width="${(177*ratio).toFixed(2)}" height="11"/>`);
-    text(486, y, t.files ? percent(t.proved, t.files) : "–", "green", "end");
-    text(566, y, format(t.proved), "", "end");
-    text(652, y, format(t.remaining), "", "end");
-    text(738, y, format(held[key] ?? 0), "blue", "end");
+    svg.push(`<rect class="track" x="184" y="${y-11}" width="177" height="11"/>`);
+    svg.push(`<rect class="blue" x="184" y="${y-11}" width="${width(n)}" height="11"/>`);
+    svg.push(`<rect class="green" x="184" y="${y-11}" width="${width(t.proved)}" height="11"/>`);
+    text(450, y, t.files ? percent(t.proved, t.files) : "–", "green", "end");
+    text(515, y, format(t.proved), "green", "end");
+    text(572, y, format(n), "blue", "end");
+    text(620, y, format(held[key] ?? 0), "", "end");
+    text(690, y, format(missing[key] ?? 0), "", "end");
+    text(757, y, format(t.files - n), "", "end");
     text(816, y, format(t.files), "", "end");
     y += 41;
   }
-  text(30, 282, "Each bar shows the share of files proved in every required mode for that outcome.", "label");
-  text(30, 303, "Held files are part of Pending. Lean proves the expected result and the pinned engine disagrees.", "label");
+  text(30, 282, "Green shows proofs confirmed by Node.js in every required mode. Blue adds the other Lean proofs.", "label");
+  text(30, 303, "Lean = Match + Diff + No result. Pending files include the last two groups and files without a proof.", "label");
   return svg.join("\n") + "\n</svg>\n";
 }

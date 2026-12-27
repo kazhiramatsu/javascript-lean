@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { metadata, modes, pin, sha256 } from "./inventory.mjs";
+import { metadata, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
 import { coverage, history, queue } from "./coverage.mjs";
 import { disagreements, observe, observeDisagreement, receipts, route } from "./check.mjs";
+import { realmInventory, compareRealmNames } from "./realm.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { explorer, sourcePages } from "./publish.mjs";
 
@@ -16,6 +17,20 @@ const { row, source } = file();
 const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
 const syntax = "negative:\r  phase: parse\r  type: SyntaxError";
+
+test("free names must exclude globals, inherited methods, helper bindings and callbacks", () => {
+  const harness = new Map([
+    ["assert.js", "function assert() {}"], ["sta.js", ""],
+    ["compareArray.js", "var another;"], ["propertyHelper.js", "var fromPropertyHelper;"],
+    ["doneprintHandle.js", "Object.defineProperty(this,'foo',{value:1})"],
+  ]);
+  const names = realmInventory(harness);
+  for (const key of ["constructor", "toString", "assert", "print", "another", "report",
+    "foo", "fromPropertyHelper", "undefined", "__proto__"]) assert.ok(names.includes(key), key);
+  assert.equal(compareRealmNames(harness, names.toReversed()), names.length);
+  assert.throws(() => compareRealmNames(harness, names.slice(1)));
+  assert.throws(() => compareRealmNames(harness, [...names, "newGlobal"]));
+});
 
 test("every required mode including raw modules", () => {
   assert.deepEqual(modes([]), ["sloppy", "strict"]);
@@ -58,10 +73,13 @@ test("only the declared profile can use its exact ordered helper list", () => {
   const prop = file("", "includes: [propertyHelper.js]").row;
   route(row, "classes");
   route(row, "assign");
+  route(row, "binding");
+  route(file("", "includes: [compareArray.js]").row, "bindingCompare");
+  assert.throws(() => route(row, "bindingCompare"));
   route(file("", "includes: [compareArray.js]").row, "assignCompare");
   assert.throws(() => route(row, "assignCompare"));
   assert.throws(() => route(prop, "assign"));
-  for (const name of ["properties", "constants", "classProperties"]) {
+  for (const name of ["properties", "constants", "classProperties", "bindingProperties"]) {
     route(prop, name);
     assert.throws(() => route(row, name));
   }
@@ -69,7 +87,7 @@ test("only the declared profile can use its exact ordered helper list", () => {
   route(ctor, "constructors");
   assert.throws(() => route(ctor, "properties"));
   assert.throws(() => route(prop, "constructors"));
-  for (const profile of ["names", "numerics", "strings", "regexp", "imports", "bindings", "classErrors", "scopes", "functions", "iterations", "unicodeSets", "blocks"]) {
+  for (const profile of ["names", "numerics", "strings", "regexp", "imports", "bindings", "classErrors", "scopes", "resourceErrors", "lexicalErrors", "control", "functions", "iterations", "unicodeSets", "blocks"]) {
     route(file("", syntax).row, profile);
     assert.throws(() => route(prop, profile));
     assert.throws(() => route(file("", syntax + "\rincludes: [propertyHelper.js]").row, profile));
@@ -79,6 +97,18 @@ test("only the declared profile can use its exact ordered helper list", () => {
     file("", "includes: [propertyHelper.js, compareArray.js]").row]) {
     assert.throws(() => route(modified, "properties"));
   }
+});
+
+test("a raw syntax test receives the original initial characters and no harness", () => {
+  const c = file("0;", syntax + "\rflags: [raw]");
+  c.source = "#!/local\n" + c.source;
+  route(c.row, "rawErrors");
+  assert.throws(() => route(c.row, "parse"));
+  assert.throws(() => route({ ...c.row, flags: [] }, "rawErrors"));
+  assert.throws(() => route({ ...c.row, modes: ["strict"] }, "rawErrors"));
+  assert.throws(() => route({ ...c.row, harness: ["assert.js"] }, "rawErrors"));
+  assert.throws(() => observe(c, new Map()));
+  assert.equal(observe({ ...c, source: " " + c.source }, new Map()), 1);
 });
 
 test("each realm is fresh and a runtime SyntaxError cannot count as a parse error", () => {
@@ -203,6 +233,28 @@ test("source lists partition the exact proof set into bounded pages", () => {
   assert.throws(() => sourcePages(summary, [{ ...rows[0], reason: "../unsafe" }, ...rows.slice(1)]));
 });
 
+test("a proof without a diagnostic has its own pending group and cannot be credited", () => {
+  const path = noDiagnostic[0], c = file("throw 0;", syntax);
+  c.row.path = path;
+  c.profile = "resourceErrors";
+  const inventory = { files: new Map([[path, c.row]]) };
+  const proof = { path, profile: c.profile, modes: c.row.modes, sha256: c.row.sha256 };
+  route(c.row, c.profile);
+  assert.throws(() => observe(c, new Map()), { message: path });
+  assert.throws(() => observeDisagreement(c), { message: path });
+  const result = coverage(inventory, [], [], [proof]);
+  assert.deepEqual(result.summary.unobserved, { files: 1, variants: 2 });
+  assert.equal(result.summary.totals.proved, 0);
+  assert.equal(result.summary.pending["No engine result"], 1);
+  assert.equal(result.summary.kernel.files, 1);
+  assert.deepEqual(result.summary.kernel.phases.parse, { files: 1, variants: 2 });
+  assert.equal(result.summary.divergences.files, 0);
+  assert.throws(() => coverage(inventory, [proof]));
+  assert.throws(() => coverage(inventory, [], [proof]));
+  assert.throws(() => coverage(inventory, [], [], [{ ...proof, profile: "parse" }]));
+  assert.throws(() => coverage(inventory, [], [], [proof, proof]));
+});
+
 test("the outcome graph shows each denominator and leaves disagreements in pending", () => {
   const phases = {
     positive: { files: 5, proved: 0, remaining: 5 },
@@ -210,8 +262,13 @@ test("the outcome graph shows each denominator and leaves disagreements in pendi
     resolution: { files: 3, proved: 2, remaining: 1 },
     runtime: { files: 2, proved: 1, remaining: 1 },
   };
-  const svg = outcomeGraph({ phases, revision: pin.revision },
-    [{ status: "pending", phase: "resolution", reason: "Engine disagreement" }]);
+  const kernel = { phases: { positive: { files: 1 }, parse: { files: 4 }, resolution: { files: 3 }, runtime: { files: 1 } } };
+  const svg = outcomeGraph({ phases, kernel, revision: pin.revision },
+    [{ status: "pending", phase: "resolution", reason: "Engine disagreement" },
+     { status: "pending", phase: "positive", reason: "No engine result" }]);
+  assert.throws(() => outcomeGraph({ phases, kernel, revision: pin.revision }, []));
+  assert.match(svg, /class="blue" x="184" [^>]*width="35\.40"/);
+  assert.match(svg, /0 held for engine disagreement and 1 without an engine result/);
   assert.match(svg, /Resolution error covers 2 of 3 files with 1 held/);
   assert.match(svg, /Runtime exception covers 1 of 2 files with 0 held/);
   for (const rate of ["0.0000%", "100.0000%", "66.6667%", "50.0000%"]) assert.ok(svg.includes(">" + rate + "<"));

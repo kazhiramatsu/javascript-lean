@@ -12,7 +12,7 @@ export function environment(modules, checks) {
   const paths = [
     "lean-toolchain", "scripts/test262.sh", "tests/lean.mjs", "tests/lean-resources.mjs",
     "tests/compare-objects.mjs",
-    "tests/object-test262.json", "tests/ObjectCases.lean", "tests/proxy-controls.mjs",
+    "tests/RealmInventory.lean", "tests/object-test262.json", "tests/ObjectCases.lean", "tests/proxy-controls.mjs",
     ...modules.map(m => "lean/" + m + ".lean"),
     ...checks.map(c => "tests/" + c + ".lean"),
     ...readdirSync(join(project, "test262")).filter(f => /\.(lean|json|mjs)$/.test(f) &&
@@ -29,16 +29,16 @@ export function environment(modules, checks) {
     lean: read("lean-toolchain").trim().split(":v").at(-1), node: process.version, modules, audit };
 }
 
-export function plan(cases, separate, workers) {
+export function plan(cases, separate, workers, kernelOnly = []) {
   assert.ok(Number.isSafeInteger(workers) && workers > 0 && workers <= 128, "invalid worker count");
   const batches = [];
   let offset = 0;
-  for (const [rows, difference] of [[cases, false], [separate, true]]) {
+  for (const [rows, lane] of [[cases, "review"], [separate, "differences"], [kernelOnly, "kernelOnly"]]) {
     for (let i = 0; i < rows.length;) {
       const profile = rows[i].profile;
       let end = i + 1;
       while (end < rows.length && rows[end].profile === profile && end - i < 8) end++;
-      batches.push({ profile, difference, offset, worker: batches.length % workers, cases: rows.slice(i, end) });
+      batches.push({ profile, lane, offset, worker: batches.length % workers, cases: rows.slice(i, end) });
       offset += end - i;
       i = end;
     }
@@ -99,6 +99,9 @@ export function validate(plan, expected, part, worker) {
   assert.equal(part.lean, expected.lean);
   assert.equal(part.node, expected.node);
   assert.deepEqual(part.modules, expected.modules);
+  assert.ok(Array.isArray(part.realmNames) && part.realmNames.length > 0);
+  assert.equal(new Set(part.realmNames).size, part.realmNames.length);
+  for (const name of part.realmNames) assert.match(name, /^[a-z_]\w*$/);
   auditKeys(part.audit, expected.audit);
   assert.equal(part.batches.length, assigned.length);
   duration(part.totalMs);
@@ -131,6 +134,7 @@ export function collect(plan, expected, parts) {
   for (const [index, part] of parts.entries()) {
     validate(plan, expected, part, index);
     assert.deepEqual(part.audit, first.audit, "inconsistent theorem dependencies");
+    assert.deepEqual(part.realmNames, first.realmNames, "inconsistent realm names");
     assert.deepEqual(part.objectChecks, first.objectChecks, "inconsistent object comparisons");
     assert.equal(part.usage?.system, usage?.system, "inconsistent process metering");
     assert.equal(part.usage?.arch, usage?.arch, "inconsistent worker architecture");
@@ -145,13 +149,15 @@ export function collect(plan, expected, parts) {
     }
   }
   const proofs = [], differences = { proofs: [], replayMs: 0, observations: 0 }, profiles = {};
+  const kernelOnly = { proofs: [], replayMs: 0 };
   let replayMs = 0;
   for (const task of plan.batches) {
     const batch = byOffset.get(task.offset);
     assert.ok(batch, "missing proof batch " + task.offset);
-    if (task.difference) {
-      differences.proofs.push(...batch.proofs);
-      differences.replayMs += batch.replayMs;
+    if (task.lane !== "review") {
+      const held = task.lane === "kernelOnly" ? kernelOnly : differences;
+      held.proofs.push(...batch.proofs);
+      held.replayMs += batch.replayMs;
       continue;
     }
     proofs.push(...batch.proofs);
@@ -164,8 +170,8 @@ export function collect(plan, expected, parts) {
   return {
     ok: true, threads: 1, workers: plan.workers, workerMs,
     lean: first.lean, node: first.node, modules: first.modules, audit: first.audit,
-    timingsMs, objectChecks: first.objectChecks, implementation: expected.implementation,
-    proofs, differences, profiles, replayMs, ...(usage ? { usage } : {}),
+    timingsMs, objectChecks: first.objectChecks, realmNames: first.realmNames, implementation: expected.implementation,
+    proofs, differences, kernelOnly, profiles, replayMs, ...(usage ? { usage } : {}),
   };
 }
 

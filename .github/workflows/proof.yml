@@ -44,9 +44,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        worker: [0, 1, 2, 3]
+        worker: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       LEAN_NUM_THREADS: "1"
       RUST_TEST_THREADS: "1"
@@ -85,7 +85,7 @@ jobs:
           merge-multiple: true
           path: ${{ runner.temp }}/parts
       - name: Validate coverage, compare with Node.js and verify the graph
-        run: ./scripts/test262.sh "$RUNNER_TEMP/test262" --collect "$RUNNER_TEMP/parts" 4
+        run: ./scripts/test262.sh "$RUNNER_TEMP/test262" --collect "$RUNNER_TEMP/parts" 10
       - name: Keep reports even on a failed check
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

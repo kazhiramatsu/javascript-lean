@@ -1,6 +1,7 @@
 
 import Test262AsyncGenData
 import Test262RuntimeLex
+import Test262RealmNames
 
 /- The Runtime lexer handles comments, ordinary literals and line flags.
    The one additional token is ... (encoded by .minus). Original minus
@@ -48,12 +49,8 @@ def scalar : Reader Datum
 -- Restrict names to avoid reserved syntax, helpers, built-ins, inherited
 -- keys, the iterator/counter bindings and the special unresolved identifier.
 def simple (name : String) : Bool :=
-  identifier name && (bytes name).head?.any (fun c => ('a' ≤ c && c ≤ 'z') || c == '_') &&
-  !["then","__proto__","toString","constructor","toLocaleString","valueOf",
-    "isPrototypeOf","propertyIsEnumerable","hasOwnProperty","assert","async",
-    "__defineGetter__","__defineSetter__","__lookupGetter__","__lookupSetter__",
-    "iterCount","iter","asyncIter","fn","gen","promise","undefined","unresolvableReference",
-    "print","globalThis","__consolePrintHandle__"].contains name
+  Realm.available name &&
+    !["then","async","iterCount","iter","asyncIter","fn","gen","promise","unresolvableReference"].contains name
 
 def distinct : List String → Bool
   | [] => true

@@ -1,6 +1,7 @@
 
 import Test262Arrow
 import Test262AsyncSyntax
+import Test262RealmNames
 
 /-!
 Read a closed script in one realm with intact intrinsics and Test262
@@ -24,8 +25,7 @@ structure Scope where
   arg : Option String := none
 
 def Scope.fresh (s : Scope) (name : String) : Bool :=
-  identifier name && (bytes name).head?.any (fun c => 'a' ≤ c && c ≤ 'z') &&
-  !["assert","async","undefined","print","console","globalThis"].contains name &&
+  Realm.available name && name != "async" && (bytes name).head? != some '_' &&
   !s.vars.contains name && !s.functions.any (fun p => p.1 == name) && s.arg != some name
 
 def terminator : Tokens → Option Tokens

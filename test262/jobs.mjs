@@ -11,21 +11,31 @@ import { setImmediate } from "node:timers/promises";
 
 const entry = fileURLToPath(import.meta.url);
 const helpers = ["assert.js", "sta.js", "doneprintHandle.js"];
+const extras = ["compareArray.js", "propertyHelper.js"];
 
 export function observeAsync(cases, harness) {
   if (cases.length === 0) return 0;
   let expected = 0;
+  const required = new Set(helpers);
   const tests = cases.map(({ row, source }) => {
-    assert.deepEqual(row.harness, helpers, row.path);
+    assert.ok(row.includes.length === 0 ||
+      (row.includes.length === 1 && extras.includes(row.includes[0])), row.path);
+    assert.deepEqual(row.harness, [...helpers, ...row.includes], row.path);
+    for (const name of row.includes) required.add(name);
     assert.equal(row.phase, "positive");
     assert.ok(row.flags.includes("async"));
     assert.ok(row.modes.every(m => m === "sloppy" || m === "strict"));
     expected += row.modes.length;
-    return { path: row.path, modes: row.modes, source };
+    return { path: row.path, modes: row.modes, extra: row.includes[0], source };
   });
   // Let late unhandled rejections fail this child before reading the
   // count. No process-wide exception handler is added to the driver.
-  const input = JSON.stringify({ tests, scripts: helpers.map(name => harness.get(name)) });
+  const scripts = [...required].map(name => {
+    const source = harness.get(name);
+    assert.equal(typeof source, "string", name);
+    return [name, source];
+  });
+  const input = JSON.stringify({ tests, scripts });
   const count = execFileSync(process.execPath, ["--unhandled-rejections=strict", entry], {
     input, encoding: "utf8", stdio: "pipe", timeout: 90000,
   });
@@ -40,13 +50,18 @@ const monitor = new Script(`
       note(!!value);
       return done(value);
     };
-    for (const key of ["sameValue", "notSameValue", "throws"]) {
-      const check = assert[key];
-      assert[key] = (...args) => {
-        try { return check(...args); }
-        catch (error) { fail(); throw error; }
-      };
-    }
+    const observe = (obj, key) => {
+      const check = obj[key];
+      if (typeof check !== "function") return;
+      obj[key] = new Proxy(check, {
+        apply(fn, receiver, args) {
+          try { return Reflect.apply(fn, receiver, args); }
+          catch (error) { fail(); throw error; }
+        },
+      });
+    };
+    for (const key of ["sameValue", "notSameValue", "throws", "compareArray"]) observe(assert, key);
+    for (const key of ["assert", "verifyProperty"]) observe(globalThis, key);
   })();
 `, { filename: "async-observation.js" });
 
@@ -71,14 +86,13 @@ async function drain(test, mode, init) {
 
 if (process.argv[1] === entry) {
   const { tests, scripts } = JSON.parse(readFileSync(0, "utf8"));
-  const init = scripts.map((text, i) => {
-    assert.equal(typeof text, "string", helpers[i]);
-    return new Script(text, { filename: "harness/" + helpers[i] });
-  });
-  init.push(monitor);
+  const compiled = new Map(scripts.map(([name, text]) =>
+    [name, new Script(text, { filename: "harness/" + name })]));
+  const base = helpers.map(name => compiled.get(name));
   let count = 0;
   for (const test of tests) for (const mode of test.modes) {
-    await drain(test, mode, init);
+    const init = test.extra ? [...base, compiled.get(test.extra)] : base;
+    await drain(test, mode, [...init, monitor]);
     count++;
   }
   console.log(count);

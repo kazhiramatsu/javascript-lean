@@ -30,7 +30,7 @@ if (discover) {
   for (const profile of Object.keys(candidates)) {
     candidates[profile] = candidates[profile].filter(path => !pending.has(path));
   }
-  console.log(JSON.stringify({ candidates, divergences: differences.groups }, null, 2));
+  console.log(JSON.stringify({ candidates, divergences: differences.groups, kernelOnly: differences.noDiagnostic }, null, 2));
 } else {
   const count = worker || collect ? Number(args[2]) : 1;
   const work = prepare(corpus, json("targets"), differences, count);
@@ -59,7 +59,7 @@ if (discover) {
     const parts = collect ? receive(resolve(args[1]), count) : [prove(work, 0, draw)];
     if (last) draw({ ...last, stage: "Comparing with Node.js", ms: Math.round(performance.now() - start) });
     const result = verify(work, parts);
-    const metrics = coverage(corpus, result.proofs, result.differences.proofs);
+    const metrics = coverage(corpus, result.proofs, result.differences.proofs, result.kernelOnly.proofs);
     const summary = metrics.summary;
     assert.equal(result.observations, summary.totals.provedVariants, "differential count mismatch");
     assert.equal(result.differences.observations, summary.divergences.variants);

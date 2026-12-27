@@ -42,7 +42,10 @@
 <div class="row">
   <label class="wide">Path, feature or reason<input id="query" type="search" autocomplete="off"></label>
   <label>Section<select id="section"><option value="">All sections</option></select></label>
-  <label>Status<select id="status"><option value="">All files</option><option>proved</option><option>pending</option></select></label>
+  <label>Status<select id="status"><option value="">All files</option><option>proved</option><option>pending</option>
+    <option value="kernel">All Lean proofs</option><option value="dispute">Engine disagreement</option>
+    <option value="missing">No engine result</option><option value="unproved">No proof</option>
+  </select></label>
   <label>Expected outcome<select id="phase"><option value="">All outcomes</option></select></label>
 </div>
 <div class="row">
@@ -97,10 +100,20 @@ function draw() {
     proof.appendChild(document.createElement("small")).textContent = f.reason;
   }
 }
+function inStatus(f, choice) {
+  const dispute = f.reason === "Engine disagreement", missing = f.reason === "No engine result";
+  const checked = f.status === "proved" || dispute || missing;
+  if (choice === "kernel") return checked;
+  if (choice === "unproved") return !checked;
+  if (choice === "dispute") return dispute;
+  if (choice === "missing") return missing;
+  return !choice || choice === f.status;
+}
 function filter() {
   const query = el("query").value.toLowerCase().trim();
-  const choices = ["section","status","phase"].map(key => [key, el(key).value]);
-  matches = files.filter(f => choices.every(([k,v]) => !v || f[k] === v) &&
+  const status = el("status").value;
+  const choices = ["section","phase"].map(key => [key, el(key).value]);
+  matches = files.filter(f => inStatus(f, status) && choices.every(([k,v]) => !v || f[k] === v) &&
     (!query || f.path.toLowerCase().includes(query) || f.reason.toLowerCase().includes(query) || f.features.some(t => t.toLowerCase().includes(query))));
   start = 0;
   draw();

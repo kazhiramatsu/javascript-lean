@@ -12,18 +12,41 @@ export function compareAssignments(harness) {
     ["Test262AssignArrayControls", 26],
     ["Test262ArrayControls", 32],
     ["Test262IsArrayControls", 24],
+    ["Test262SpreadControls", 28],
   ]) {
     const arrays = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
     const arrayCases = [...arrays.matchAll(/theorem (\w+) : checked r#"([\s\S]*?)"# = some (true|false) := by kernel_rfl/g)];
     assert.equal(arrayCases.length, total, file);
     for (const [, id, source, valid] of arrayCases) cases.push([null, id, "false", source, valid]);
   }
+  for (const [file, total] of [["Test262CopyControls", 36], ["Test262SuperControls", 26]]) {
+    const copies = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
+    const copyCases = [...copies.matchAll(/theorem (\w+) : checked (?:\(\.record )?\.(items|plain|properties|compare)\)? r#"([\s\S]*?)"# = some (true|false) := by kernel_rfl/g)];
+    assert.equal(copyCases.length, total, file);
+    for (const [, id, mode, source, valid] of copyCases) {
+      cases.push([null, id, mode === "compare" ? "true" : mode, source, valid]);
+    }
+  }
+  const bindings = readFileSync(new URL("../tests/Test262BindingControls.lean", import.meta.url), "utf8");
+  const bindingCases = [...bindings.matchAll(/theorem (\w+) : checked (true|false) r#"([\s\S]*?)"# = some (true|false) := by kernel_rfl/g)];
+  assert.equal(bindingCases.length, 38);
+  for (const [, id, helpers, source, valid] of bindingCases) {
+    cases.push([null, id, helpers === "true" ? "properties" : "false", source, valid]);
+  }
+  const closures = readFileSync(new URL("../tests/Test262BindingClosures.lean", import.meta.url), "utf8");
+  const captures = [...closures.matchAll(/theorem (\w+) : accepted (true|false) r#"([\s\S]*?)"# = some false := by kernel_rfl/g)];
+  assert.equal(captures.length, 8);
+  for (const [, id, async, source] of captures) {
+    cases.push([null, id, async === "true" ? "async" : "false", source, "reference"]);
+  }
   let count = 0;
   for (const [, id, compare, source, valid] of cases) {
     for (const strict of [false, true]) {
       const ctx = createContext({}, { codeGeneration: { strings: false, wasm: false } });
       const helpers = ["assert.js", "sta.js"];
+      if (compare === "async") helpers.push("doneprintHandle.js");
       if (compare === "true") helpers.push("compareArray.js");
+      if (compare === "properties") helpers.push("propertyHelper.js");
       for (const name of helpers) {
         new Script(harness.get(name), { filename: name }).runInContext(ctx, { timeout: 1000 });
       }
@@ -37,7 +60,7 @@ export function compareAssignments(harness) {
         const run = () => script.runInContext(ctx, { timeout: 1000 });
         if (valid === "true") assert.doesNotThrow(run, id);
         else {
-          const expected = new Script("Test262Error").runInContext(ctx);
+          const expected = new Script(valid === "reference" ? "ReferenceError" : "Test262Error").runInContext(ctx);
           assert.throws(run, e => e?.constructor === expected && e instanceof expected, id);
         }
       }

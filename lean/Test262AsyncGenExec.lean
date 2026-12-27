@@ -247,7 +247,7 @@ private def assertion (p : Program) (s : Env) : Assertion → Option Bool
   | .free name =>
     some (!p.outer.contains name && !s.bindings.any (fun pair => pair.1 == name))
 
-private def checks (p : Program) (env : Env) (s : World) : List Assertion → Option World
+def checks (p : Program) (env : Env) (s : World) : List Assertion → Option World
   | [] => { s with count := s.count+1 }.pull
   | a :: rest => do
     let ok ← assertion p env a
@@ -265,7 +265,7 @@ def consume (p : Program) (s : World) : Option Item → Option World
       | .ret => t.close none
       | .count tests => checks p env t tests
 
-private def observeCheck (s : World) (id : Nat) (ok : Bool) : Option World :=
+def observeCheck (s : World) (id : Nat) (ok : Bool) : Option World :=
   let t := s.check ok
   if ok then t.settle id Async.unitResult else t.reject id .testError
 

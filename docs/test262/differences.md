@@ -2,7 +2,7 @@
 
 [Proof coverage](coverage.md) · [Method and reproduction](../../test262/README.md#engine-disagreements)
 
-All listed files stay outside the chart. The CI checks both the Lean result and the pinned Node.js behavior.
+All listed files stay pending. The CI checks the Lean proofs for every entry and replays each known engine disagreement.
 
 ## Runtime
 
@@ -74,5 +74,19 @@ The Lean proof expects a syntax error during parsing. Node.js accepts these Scri
 | [`nested-with-no-new-call-expression-prop-access.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/dynamic-import/syntax/invalid/nested-with-no-new-call-expression-prop-access.js) | Dynamic import | sloppy |
 | [`top-level-import-source-no-new-call-expression-prop-access.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/dynamic-import/syntax/invalid/top-level-import-source-no-new-call-expression-prop-access.js) | Source-phase import | sloppy, strict |
 | [`top-level-no-new-call-expression-prop-access.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/dynamic-import/syntax/invalid/top-level-no-new-call-expression-prop-access.js) | Dynamic import | sloppy, strict |
+| [`await-using/syntax/escaped-await.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/syntax/escaped-await.js) | Escaped resource keyword | sloppy, strict |
+| [`await-using/syntax/escaped-using.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/syntax/escaped-using.js) | Escaped resource keyword | sloppy, strict |
 | [`for-of/head-using-escaped.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-of/head-using-escaped.js) | Escaped using | sloppy, strict |
 | [`for/head-using-escaped.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for/head-using-escaped.js) | Escaped using | sloppy, strict |
+| [`using/syntax/escaped-using.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/using/syntax/escaped-using.js) | Escaped resource keyword | sloppy, strict |
+
+## No engine result
+
+The isolated parser checks for these resource declarations returned no usable diagnostic. CI checks the Lean proof only. These entries do not count as engine disagreements.
+
+| Upstream source | Expected and proved | Modes |
+| --- | --- | --- |
+| [`await-using-invalid-arraybindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/syntax/await-using-invalid-arraybindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |
+| [`await-using-invalid-objectbindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/syntax/await-using-invalid-objectbindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |
+| [`using-invalid-arraybindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/using/syntax/using-invalid-arraybindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |
+| [`using-invalid-objectbindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/using/syntax/using-invalid-objectbindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |

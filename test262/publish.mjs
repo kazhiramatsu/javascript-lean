@@ -59,7 +59,7 @@ export function markdown(summary, series, pages) {
   const lines = [
     "# Test262 proof coverage", "",
     "![File counts by milestone and section](progress.svg)", "",
-    "Lean checked every required mode of **" + format(totals.proved) + " of " + format(totals.files) +
+    "Lean and Node.js agreed in every required mode for **" + format(totals.proved) + " of " + format(totals.files) +
       " files** (" + percent(totals.proved, totals.files) + "). " +
       "The " + format(totals.remaining) + " remaining files include unselected tests and unsupported features.", "",
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
@@ -70,6 +70,9 @@ export function markdown(summary, series, pages) {
       ["[" + key + "](" + root + "/" + key + ")", counts]).concat([["**All files**", totals]]))), "",
     "## Expected outcomes", "",
     "![Proved share of files by expected outcome](outcomes.svg)", "",
+    "Lean checked **" + format(summary.kernel.files) + " files** (" + format(summary.kernel.variants) +
+      " mode variants) including those with a missing or differing engine result. " +
+      "The table and milestone history count only files with a matching result in every required mode.", "",
     ...table("Outcome", Object.fromEntries(Object.entries(outcomes).map(([phase, name]) => [name, phases[phase]]))), "",
     "## Required modes", "",
     "| Mode | Proved | Remaining | Required |", "| --- | ---: | ---: | ---: |",
@@ -86,6 +89,9 @@ export function markdown(summary, series, pages) {
       " variants) where the pinned Node.js result differs. These remain pending in the chart and totals. " +
       "[Inspect the discrepancies](../../test262/README.md#engine-disagreements) or " +
       "[browse the affected files](differences.md).", "",
+    "The [Lean-only cases](differences.md#no-engine-result) add **" + format(summary.unobserved.files) +
+      " files** (" + format(summary.unobserved.variants) +
+      " variants) for which the pinned engine provided no usable diagnostic. They also remain pending.", "",
     "## History", "",
     "The graph uses milestone order. The initial point records the empty set before the first Test262 proof at [d968d78](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61). " +
       "Every later point identifies a distinct set of checked paths and modes. The graph shows the latest twelve points.", "",
@@ -119,7 +125,7 @@ export function differences(summary, rows) {
   const link = "https://github.com/tc39/test262/blob/" + summary.revision + "/";
   const lines = ["# Test262 engine disagreements", "",
     "[Proof coverage](coverage.md) · [Method and reproduction](../../test262/README.md#engine-disagreements)", "",
-    "All listed files stay outside the chart. The CI checks both the Lean result and the pinned Node.js behavior.", "",
+    "All listed files stay pending. The CI checks the Lean proofs for every entry and replays each known engine disagreement.", "",
     "## Runtime", "",
     "| Upstream source | Mode | Expected and proved | Node.js |", "| --- | --- | --- | --- |"];
   for (const r of runtime) {
@@ -149,6 +155,9 @@ export function differences(summary, rows) {
     } else if (r.path.startsWith(call)) {
       assert.deepEqual(r.modes, ["strict"]);
       syntax = "Call expression as assignment target";
+    } else if (/^test\/language\/statements\/(await-)?using\/syntax\/escaped-(await|using)\.js$/.test(r.path)) {
+      syntax = "Escaped resource keyword";
+      name = r.path.split("/").slice(-3).join("/");
     } else {
       assert.match(r.path, /^test\/language\/statements\/for(-of)?\/head-using-escaped\.js$/);
       syntax = "Escaped using";
@@ -156,6 +165,18 @@ export function differences(summary, rows) {
     }
     assert.match(name, /^[a-z0-9\/-]+\.js$/);
     lines.push("| [`" + name + "`](" + link + r.path + ") | " + syntax + " | " + r.modes.join(", ") + " |");
+  }
+  const unavailable = rows.filter(r => r.status === "pending" && r.reason === "No engine result");
+  assert.equal(unavailable.length, summary.unobserved.files);
+  assert.equal(unavailable.reduce((n,r) => n + r.modes.length, 0), summary.unobserved.variants);
+  lines.push("", "## No engine result", "",
+    "The isolated parser checks for these resource declarations returned no usable diagnostic. " +
+      "CI checks the Lean proof only. These entries do not count as engine disagreements.", "",
+    "| Upstream source | Expected and proved | Modes |", "| --- | --- | --- |");
+  for (const r of unavailable) {
+    assert.equal(r.phase, "parse");
+    lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | SyntaxError | " +
+      r.modes.join(", ") + " |");
   }
   return lines.join("\n") + "\n";
 }

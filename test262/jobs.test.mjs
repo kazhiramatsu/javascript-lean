@@ -7,11 +7,13 @@ import { observeAsync } from "./jobs.mjs";
 const harness = new Map([
   ["assert.js", "var assert = { sameValue(a, b) { if (a !== b) throw Error('wrong'); } };"],
   ["sta.js", ""],
+  ["compareArray.js", "assert.compareArray = () => { throw new Error(); }"],
+  ["propertyHelper.js", "function verifyProperty(valid) { if (!valid) throw new Error(); }"],
   ["doneprintHandle.js", 'function $DONE(e) { print(e ? "failure" : "Test262:AsyncTestComplete"); }'],
 ]);
 
-function script(source, flags = "async") {
-  const text = "/*---\nflags: [" + flags + "]\n---*/\n" + source;
+function script(source, flags = "async", includes = "") {
+  const text = "/*---\nflags: [" + flags + "]\nincludes: [" + includes + "]\n---*/\n" + source;
   return { source: text, row: metadata(text, "test/language/async.js") };
 }
 
@@ -40,4 +42,24 @@ test("a success report can follow promise jobs and must be unique after the queu
     "try { assert.sameValue(1,2); } catch {} $DONE();",
     'print("Test262:AsyncTestComplete");',
   ]) assert.throws(() => observeAsync([script(body)], harness), body);
+});
+test("each async realm observes exactly its selected helpers and reports suppressed failures", () => {
+  const withProperties = script("verifyProperty(true); $DONE();", "async", "propertyHelper.js");
+  const noProperties = script("if (typeof verifyProperty === 'undefined') $DONE();", "async");
+  route(withProperties.row, "asyncBindingProperties");
+  route(script("$DONE();", "async", "compareArray.js").row, "asyncBindingCompare");
+  route(noProperties.row, "asyncBinding");
+  assert.throws(() => route(withProperties.row, "asyncBindingCompare"));
+  assert.throws(() => route(withProperties.row, "asyncBinding"));
+  assert.throws(() => route(noProperties.row, "asyncBindingProperties"));
+  assert.equal(observeAsync([withProperties, noProperties], harness), 4);
+  for (const [source, extra] of [
+    ["try { verifyProperty(false); } catch {} $DONE();", "propertyHelper.js"],
+    ["try { assert.compareArray(); } catch {} $DONE();", "compareArray.js"],
+    ["$DONE();", "propertyHelper.js, compareArray.js"],
+    ["$DONE();", "isConstructor.js"],
+  ]) assert.throws(() => observeAsync([script(source, "async", extra)], harness));
+  assert.throws(() => observeAsync([withProperties], new Map()));
+  withProperties.row.harness.reverse();
+  assert.throws(() => observeAsync([withProperties], harness));
 });

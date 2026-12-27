@@ -87,6 +87,23 @@
         "test/language/statements/for-of/head-using-escaped.js",
         "test/language/statements/for/head-using-escaped.js"
       ]
+    },
+    {
+      "profile": "resourceErrors",
+      "phase": "parse",
+      "expected": "SyntaxError",
+      "observed": "accepted",
+      "files": [
+        "test/language/statements/await-using/syntax/escaped-await.js",
+        "test/language/statements/await-using/syntax/escaped-using.js",
+        "test/language/statements/using/syntax/escaped-using.js"
+      ]
     }
+  ],
+  "noDiagnostic": [
+    "test/language/statements/await-using/syntax/await-using-invalid-arraybindingpattern-after-bindingidentifier.js",
+    "test/language/statements/await-using/syntax/await-using-invalid-objectbindingpattern-after-bindingidentifier.js",
+    "test/language/statements/using/syntax/using-invalid-arraybindingpattern-after-bindingidentifier.js",
+    "test/language/statements/using/syntax/using-invalid-objectbindingpattern-after-bindingidentifier.js"
   ]
 }
