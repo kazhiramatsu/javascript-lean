@@ -52,10 +52,14 @@ const groups = {
     "GeneratorEvalParams",
     "AsyncReturned",
   ],
+  ReplayOperators: [
+    "Binary", "BinarySloppy",
+  ],
   ReplayBox: [
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringReplacer",
     "StringMatchIterator",
     "StringMatchCreation",
     "StringNonCallable",
