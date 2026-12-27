@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringReplacer
 import Test262Binary
 import Test262StringMatchIterator
 import Test262ClassDefault
@@ -2219,7 +2220,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
       "classDefault/", "stringMatchIterator/", "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
-      "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
+      "binary/", "binarySloppy/", "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
@@ -2380,6 +2381,14 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← RegexpFlagAccess.parse ts
           guard (RegexpFlagAccess.check p)
           return "regexpFlagAccess"
+      if tag == "binary" || tag == "binarySloppy" then
+        let .ok ts := BinaryScript.lexAll body | none
+        let p ← BinaryScript.parse false ts
+        guard (BinaryScript.check false p)
+        if tag == "binary" then
+          let q ← BinaryScript.parse true ts
+          guard (BinaryScript.check true q)
+        return tag
       if tag == "numeral" || tag == "numeralSloppy" || tag == "numeralEval" then
         let .ok ts := Numeral.lexAll body | none
         if tag == "numeralEval" then
@@ -2541,10 +2550,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
           guard (StringPoison.check p)
           return "stringPoison"
       if tag == "stringReplace" then
-        let .ok ts := StringReplace.lexAll body | none
-        let p ← StringReplace.parse ts
-        guard (StringReplace.check p)
-        return tag
+        let custom : Option String := do
+          let .ok ts := StringReplacer.lexAll body | none
+          let p ← StringReplacer.parse ts
+          guard (StringReplacer.check p)
+          return "stringReplacer"
+        return ← custom <|> do
+          let .ok ts := StringReplace.lexAll body | none
+          let p ← StringReplace.parse ts
+          guard (StringReplace.check p)
+          return tag
       if tag == "memberIdentifier" then
         let .ok ts := MemberIdentifier.lexAll body | none
         let p ← MemberIdentifier.parse ts

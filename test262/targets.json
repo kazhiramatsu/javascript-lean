@@ -31150,5 +31150,30 @@
     "test/language/expressions/unsigned-right-shift/S9.6_A3.1_T3.js",
     "test/language/expressions/unsigned-right-shift/S9.6_A3.2_T1.js",
     "test/language/expressions/unsigned-right-shift/bigint-and-number.js"
+  ],
+  "binarySloppy": [
+    "test/language/expressions/addition/S11.6.1_A2.4_T4.js",
+    "test/language/expressions/bitwise-and/S11.10.1_A2.4_T3.js",
+    "test/language/expressions/bitwise-or/S11.10.3_A2.4_T3.js",
+    "test/language/expressions/bitwise-xor/S11.10.2_A2.4_T3.js",
+    "test/language/expressions/division/S11.5.2_A2.4_T4.js",
+    "test/language/expressions/does-not-equals/S11.9.2_A2.4_T4.js",
+    "test/language/expressions/equals/S11.9.1_A2.4_T4.js",
+    "test/language/expressions/greater-than-or-equal/S11.8.4_A2.4_T4.js",
+    "test/language/expressions/greater-than/S11.8.2_A2.4_T4.js",
+    "test/language/expressions/left-shift/S11.7.1_A2.4_T4.js",
+    "test/language/expressions/less-than-or-equal/S11.8.3_A2.4_T4.js",
+    "test/language/expressions/less-than/S11.8.1_A2.4_T4.js",
+    "test/language/expressions/modulus/S11.5.3_A2.4_T4.js",
+    "test/language/expressions/multiplication/S11.5.1_A2.4_T4.js",
+    "test/language/expressions/right-shift/S11.7.2_A2.4_T4.js",
+    "test/language/expressions/strict-does-not-equals/S11.9.5_A2.4_T4.js",
+    "test/language/expressions/strict-equals/S11.9.4_A2.4_T4.js",
+    "test/language/expressions/subtraction/S11.6.2_A2.4_T4.js",
+    "test/language/expressions/unsigned-right-shift/S11.7.3_A2.4_T4.js"
+  ],
+  "stringReplacer": [
+    "test/built-ins/String/prototype/replaceAll/searchValue-replacer-before-tostring.js",
+    "test/built-ins/String/prototype/replaceAll/searchValue-replacer-call.js"
   ]
 }

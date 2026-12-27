@@ -53,12 +53,13 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOperators: [
-    "Binary",
+    "Binary", "BinarySloppy",
   ],
   ReplayBox: [
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringReplacer",
     "StringMatchIterator",
     "StringMatchCreation",
     "StringNonCallable",

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringReplacer
 import Test262StringMatchIterator
 import Test262StringMatchCreation
 import Test262StringNonCallable
@@ -173,3 +174,10 @@ elab "stringMatchIteratorSnapshot%" filename:str : term => do
   let some ss := StringMatchIterator.parse ts | throwError "unsupported String match iterator script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringReplacerSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringReplacer.lexAll body | throwError "unsupported token"
+  let some ss := StringReplacer.parse ts | throwError "unsupported String replacer script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
