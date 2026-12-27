@@ -876,3 +876,9 @@ JSCert の[厳密等価](https://github.com/jscert/jscert/blob/891828c1130835083
 ## Temporal の関数とコンストラクター
 
 [JSCert の組み込み関数の初期化](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInit.v#L84-L101)は呼び出し専用の関数と構築可能な関数を分けている。[Temporal の初期表](../../../lean/Test262TemporalAPI.lean)もこの区別を保つ。引数の個数は [TC39 の仕様](https://tc39.es/proposal-temporal/)で最初の任意引数より前にある仮引数から求める。`isConstructor` の内部で行う Reflect.construct と直接の `new` では、どの引数の構築可能性を調べるかが異なる。[証明](../../../lean/Test262TemporalNew.lean)では両方を同じメソッド表に対して個別に解決した。呼び出しと構築のどちらも対象メソッドの本体には入らない。
+
+## Temporal の内部スロットと例外
+
+[JSCert の String.prototype.valueOf の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L4487-L4501)と[実行器](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2728-L2742)は、受け手がプリミティブかオブジェクトかを分け、後者では内部クラスを確認する。Temporal は ES5 より後の機能であり、[TC39 の仕様](https://tc39.es/proposal-temporal/)にある初期化済みの内部スロットを[受け手自身の ID で調べる](../../../lean/ObjectTemporal.lean)。同じ名前の通常のプロパティや親の内部スロットは結果に影響しない。
+
+[仕様の抽出器](../../../test262/temporal-api.mjs)は、2026 年 12 月 21 日版の 193 個の手続きが引数処理より先に受け手を検査し、8 個の `valueOf` が無条件に TypeError を返すことを確認する。仕様本文とモデルを結び付けるこの検査は JavaScript で行う。Lean が証明するのは、[宣言と関数取得](../../../lean/Test262TemporalBrandRealm.lean)から[引数の評価と配列の読み出し](../../../lean/Test262TemporalBrandArgument.lean)を経て、[呼び出し列](../../../lean/Test262TemporalBrandCalls.lean)が定められた順で例外を起こすことである。受け手の検査時点のヒープは保持され、先に作成したオブジェクトが消えない。例外を投げる段階を取り違えないよう、生成時にエラーとなる入力は対象から除く。

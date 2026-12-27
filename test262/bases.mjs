@@ -6,6 +6,11 @@ import { join } from "node:path";
 // name or source text from the corpus is used to construct an import.
 const groups = {
   ReplayCollections: [
+    "KeyedTable",
+    "KeyedIterator",
+    "KeyedEach",
+    "KeyedEachSloppy",
+    "KeyedEachStrict",
     "KeyedBrand",
   ],
   ReplayTemporal: [
@@ -56,11 +61,14 @@ const groups = {
     "AsyncDynamicArgument",
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
-  ReplayInvocation: [
-    "ForOfSuspend",
-    "ForOfResult",
-    "ForOfClose",
+  ReplayForOf: [
     "ForOfAbrupt",
+    "ForOfClose",
+    "ForOfResult",
+    "ForOfSuspend",
+    "ForOfTyped",
+  ],
+  ReplayInvocation: [
     "CompletionUsingDraft",
     "CompletionFlow", "CompletionFlowSloppy",
     "CompletionDeclarations",
@@ -122,17 +130,21 @@ const groups = {
     "StringEdition",
     "StringReplace",
   ],
-  ReplayStrings: [
-    "StringWith",
-    "StringCustom",
-    "StringOverride",
-    "StringHint",
-    "StringIntrinsic",
-    "StringGate",
-    "StringSurfaceHelper",
-    "StringSurface",
-    "StringMutation",
+  ReplayStringObjects: [
+    "StringEvalVar",
     "StringCreation",
+    "StringMutation",
+    "StringSurface",
+    "StringSurfaceHelper",
+    "StringGate",
+    "StringIntrinsic",
+    "StringHint",
+    "StringOverride",
+    "StringCustom",
+    "StringWith",
+    "StringGlobal",
+  ],
+  ReplayStrings: [
     "StringPrimitiveGuard",
     "StringVisit",
     "StringRoundMV",
@@ -224,11 +236,6 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
-    "KeyedEachStrict",
-    "KeyedEachSloppy",
-    "KeyedEach",
-    "KeyedIterator",
-    "KeyedTable",
     "ClassBoxedProperties",
     "ClassBoxed",
     "ClassArrayCompare",

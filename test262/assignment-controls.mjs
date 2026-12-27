@@ -108,6 +108,8 @@ export function compareAssignments(harness) {
     ["Test262StringHintValue", 6], ["Test262StringHintCaught", 4],
     ["Test262StringOverrideProbe", 8],
     ["Test262StringCustomMethod", 5], ["Test262StringCustomCaught", 5],
+    ["Test262StringGlobalHost", 3], ["Test262StringGlobalBad", 3],
+    ["Test262StringEvalVarEval", 3], ["Test262StringEvalVarBad", 3],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -141,7 +143,7 @@ export function compareAssignments(harness) {
         source.includes("compareArray");
       const helpers = file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ? "properties"
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
-        : /^(Test262StringCaseEval|Test262StringEvalCall)/.test(file) ? "eval"
+        : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"
         : file === "Test262StringIntrinsicTest" ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"

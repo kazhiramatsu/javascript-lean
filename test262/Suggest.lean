@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringEvalVar
+import Test262ForOfTyped
+import Test262StringGlobal
 import Test262StringWith
 import Test262KeyedEach
 import Test262StringCustom
@@ -2326,6 +2329,10 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (forOfCandidate ForOf.Suspend.profile body)
     return kind
+  | ["forOfTyped"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Typed.profile body)
+    return kind
   | ["forOfAbrupt"] => do
     guard (headerOK header)
     guard (forOfCandidate ForOf.abrupt body)
@@ -3376,6 +3383,16 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCustom.parse ts
           guard (StringCustom.check p)
           return "stringCustom"
+        let candidateGlobal : Option String := do
+          let .ok ts := StringGlobal.lexAll body | none
+          let p ← StringGlobal.parse ts
+          guard (StringGlobal.check p)
+          return "stringGlobal"
+        let candidateEvalVar : Option String := do
+          let .ok ts := StringEvalVar.lexAll body | none
+          let p ← StringEvalVar.parse ts
+          guard (StringEvalVar.check p)
+          return "stringEvalVar"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -3391,7 +3408,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> mutateString <|> surfaceString <|> gateString <|> candidateHint <|> candidateOverride <|> candidateCustom <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> mutateString <|> surfaceString <|> gateString <|> candidateHint <|> candidateOverride <|> candidateCustom <|> candidateGlobal <|> candidateEvalVar <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
@@ -3613,6 +3630,12 @@ private def choose (kind header body : String) : Option String := do
       if let .ok ts := StringCustom.lexAll body then
         if let some p := StringCustom.parse ts then
           if StringCustom.check p then return "stringCustom"
+      if let .ok ts := StringGlobal.lexAll body then
+        if let some p := StringGlobal.parse ts then
+          if StringGlobal.check p then return "stringGlobal"
+      if let .ok ts := StringEvalVar.lexAll body then
+        if let some p := StringEvalVar.parse ts then
+          if StringEvalVar.check p then return "stringEvalVar"
       if let .ok ts := StringGate.lexAll body then
         if let some p := StringGate.parse ts then
           if StringGate.check p then return "stringGate"
