@@ -29,6 +29,7 @@ import Test262ModuleAsync
 import Test262ModuleJobs
 import Test262ModuleTree
 import Test262ModuleOrder
+import Test262DynamicDormant
 import Test262ModuleDynamic
 import Test262ModuleThen
 import Test262ModuleImportSpace
@@ -49,6 +50,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262CompoundAccess
+import Test262StringPosition
+import Test262Compound
 import Test262ObjectLocale
 import Test262AsyncGeneratorBrand
 import Test262StringMethodRealm
@@ -1134,6 +1138,10 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if graph "moduleNames" header body then some "moduleNames"
     else if graph "moduleBindings" header body then some "moduleBindings"
     else none
+  | "dynamicDormant" =>
+    if DynamicDormant.predicts body false then some kind
+    else if DynamicDormant.predicts body true then some "dynamicClosure"
+    else none
   | "moduleAsyncOrder" => if graph kind header body then some kind else none
   | "moduleAsyncTree" =>
     if graph kind header body then some kind
@@ -2067,7 +2075,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
-      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
+      "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "compound/", "stringPosition/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
       "symbolWriteStrict/", "symbolWriteSloppy/"].any
       (fun prefix => kind.startsWith prefix) then do
     let tag :: parts := kind.splitOn "/" | none
@@ -2093,6 +2101,22 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let .ok ts := StringMethod.lexAll body | none
         let p ← StringMethod.read (tag == "stringMethodRealm") ts
         guard (StringMethod.check p)
+        return tag
+      if tag == "compound" then
+        let variableCase : Option String := do
+          let .ok ts := Compound.lexAll body | none
+          let p ← Compound.parse ts
+          guard p.check
+          return tag
+        return ← variableCase <|> do
+          let .ok ts := CompoundAccess.lexAll body | none
+          let p ← CompoundAccess.parse ts
+          guard p.both
+          return "compoundAccess"
+      if tag == "stringPosition" then
+        let .ok ts := StringPosition.lexAll body | none
+        let p ← StringPosition.parse ts
+        guard (StringPosition.check p)
         return tag
       if tag == "legacyAccessors" || tag == "legacyAccessorsHelper" then
         guard (legacyAccessorsCandidate (tag == "legacyAccessorsHelper") body)

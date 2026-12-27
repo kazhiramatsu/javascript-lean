@@ -5,6 +5,7 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
+  ReplayDynamic: ["DynamicDormant"],
   ReplayInvocation: [
     "AsyncGeneratorBrand",
     "AsyncGeneratorGetter",
@@ -17,6 +18,7 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOrdinary: [
+    "StringPosition",
     "ObjectLocale", "ObjectLocaleStrict",
     "StringMethodRealm",
     "StringMethod",
@@ -67,6 +69,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "CompoundAccess",
+    "Compound",
     "Assign", "AssignArray", "AssignCompare", "AssignProxy", "AssignProxyCompare",
   ],
   ReplaySpread: [

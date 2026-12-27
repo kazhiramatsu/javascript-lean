@@ -17,7 +17,7 @@ import { meter } from "./replay-graph.mjs";
 import { compareNumbers } from "./number-strings.mjs";
 import { compareAssignments } from "./assignment-controls.mjs";
 import { absentRequest, assertionCounts, namespaceGraph, namespaceScript, namespaceScripts,
-  validateNamespace, compareModules, dependenciesFor, graphSources, linkDiagnostics,
+  dormant, validateDormant, observeDormant, validateNamespace, compareModules, dependenciesFor, graphSources, linkDiagnostics,
   observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, foreignArrayHost, localArrayHost, scriptContext } from "./realm.mjs";
 import { asyncAndCompare, compareAndSequence, observeAsync } from "./jobs.mjs";
@@ -896,8 +896,25 @@ const modules = [
   "ObjectInvoke", "Test262ObjectLocaleSyntax", "Test262ObjectLocaleRead", "Test262ObjectLocaleRealm",
   "Test262ObjectLocaleRun", "Test262ObjectLocaleEffects", "Test262ObjectLocaleCommands",
   "Test262ObjectLocale", "Test262ObjectLocaleReceivers",
+  "Test262DynamicImport", "Test262DynamicImportRead", "Test262DynamicDormantRead",
+  "Test262DynamicDormantMachine", "Test262DynamicDormantProof", "Test262DynamicDormant",
+  "ObjectCompound", "ObjectCompoundOrder", "ObjectCompoundBinary", "Test262CompoundNumbers",
+  "Test262CompoundArithmetic", "Test262CompoundLex", "Test262CompoundSyntax", "Test262CompoundRead",
+  "Test262CompoundRun", "Test262CompoundStep", "Test262Compound",
+  "ObjectStringIndex", "ObjectStringSegment", "ObjectStringConversion", "ObjectStringPlan",
+  "ObjectStringPosition", "ObjectStringPositionLaws", "Test262StringState", "Test262StringCoercion",
+  "Test262StringScripts", "Test262StringInputs", "Test262StringReader", "Test262StringPositionRead",
+  "Test262StringPosition",
+  "ObjectCompoundProperty", "Test262CompoundAccessSyntax", "Test262CompoundAccessRead",
+  "Test262CompoundAccessRealm", "Test262CompoundAccessRun", "Test262CompoundAccessErrors",
+  "Test262CompoundAccessObservations", "Test262CompoundAccess",
 ];
 const checks = [
+  "Test262CompoundAccessTests",
+  "Test262StringPositionAudit", "Test262StringPositionBoundary", "Test262StringPositionDirect",
+  "Test262StringPositionErrors",
+  "Test262CompoundTests",
+  "Test262DynamicDormantTests",
   "Test262ObjectLocaleTests",
   "Test262AsyncGeneratorBrandTests",
   "Test262StringMethodRealmAudit", "Test262StringMethodRealmBorrow",
@@ -1580,6 +1597,11 @@ const profiles = {
   objectLocale: { phase: "positive", template: "ObjectLocale" },
   objectLocaleHelper: { phase: "positive", template: "ObjectLocale", includes: ["propertyHelper.js"] },
   objectLocaleStrict: { phase: "positive", template: "ObjectLocaleStrict" },
+  dynamicDormant: { phase: "positive", template: "DynamicDormant" },
+  dynamicClosure: { phase: "positive", template: "DynamicDormant" },
+  compound: { phase: "positive", template: "Compound" },
+  stringPosition: { phase: "positive", template: "StringPosition" },
+  compoundAccess: { phase: "positive", template: "CompoundAccess" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -1677,11 +1699,12 @@ export function route(row, profile) {
       "arraySpeciesEditRealm", "arraySpeciesEditProperty", "arraySpeciesProbe", "arraySpeciesCapture"].includes(profile)) {
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
+  if (dormant(profile)) return validateDormant(row);
   if (profile === "objectLocaleStrict") {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "compoundAccess", "stringPosition", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2000,6 +2023,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       writeFileSync(join(dir, id + ".body"), body);
       const code = src("test262/" + templateFor(profile) + ".lean");
       statements.push(code.replaceAll("Case0", id)
+        .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
         .replaceAll("REQUIRED", patternModes(row))
         .replaceAll("VIEW_HELPER", profile === "dataViewHelpersDetach" ? ".detach"
           : profile === "dataViewHelpersProperty" ? ".property" : ".isConstructor")
@@ -2373,12 +2397,15 @@ export function verify(work, parts) {
   const moduleObservations = observeModules(modules, work.inventory.harness);
   // Each asynchronous module accounts for one Module observation.
   const asyncModuleObservations = modules.filter(c => c.row.flags.includes("async")).length;
-  let observations = asyncObservations + moduleObservations;
+  const dormantObservations = observeDormant(work.cases.filter(c => dormant(c.profile)), work.inventory.harness);
+  let observations = asyncObservations + moduleObservations + dormantObservations;
   for (const c of work.cases) {
-    if (!c.row.flags.some(f => f === "module" || f === "async")) observations += observe(c, work.inventory.harness);
+    if (!dormant(c.profile) && !c.row.flags.some(f => f === "module" || f === "async")) {
+      observations += observe(c, work.inventory.harness);
+    }
   }
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
-  return { ...result, globals, observations, asyncObservations, moduleObservations, assignmentChecks, proxyChecks,
+  return { ...result, globals, observations, dormantObservations, asyncObservations, moduleObservations, assignmentChecks, proxyChecks,
     asyncModuleObservations, moduleChecks, engineMs: Math.round(performance.now() - start) };
 }
 
@@ -2469,6 +2496,13 @@ export function suggest(inventory) {
       const kind = throwTypeProfile(row.path);
       route(row, kind);
       candidates.push(JSON.stringify([row.path, kind, ...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.phase === "positive" && !row.includes.length && row.flags.join(",") === "generated" &&
+        row.path.startsWith("test/language/expressions/dynamic-import/syntax/valid/") &&
+        row.features.includes("dynamic-import") && !Object.hasOwn(graphInputs, row.path) &&
+        row.features.every(f => ["dynamic-import","async-iteration","import-attributes"].includes(f))) {
+      candidates.push(JSON.stringify([row.path, "dynamicDormant", "", inventory.read(row)]));
       continue;
     }
     if (Object.hasOwn(graphInputs, row.path)) {
@@ -2588,6 +2622,10 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
+        /^test\/built-ins\/String\/prototype\/(?:at|charAt|charCodeAt|codePointAt|slice|substring)\//.test(row.path)) specialized = "stringPosition/";
+    if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
+        /^test\/language\/expressions\/(?:compound-assignment|logical-assignment(?:-operators)?)\//.test(row.path)) specialized = "compound/";
     if (row.path.startsWith("test/built-ins/Object/prototype/toLocaleString/") && !row.features.includes("cross-realm")) {
       if (kind === "positive" && !row.flags.length) specialized = "objectLocale/";
       if (kind === "positive" && row.flags.join(",") === "onlyStrict") specialized = "objectLocaleStrict/";

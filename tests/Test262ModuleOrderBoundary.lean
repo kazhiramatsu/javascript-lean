@@ -32,32 +32,43 @@ theorem success : Evidence false
 -- A real graph ceases to meet the preconditions if a different handle
 -- unblocks the leaf, the parent visits a different dependency, or the
 -- caller waits on only one start signal.
-def change (key before after : String) :=
-  sample.map fun f => if f.name = key then {f with source := f.source.replace before after} else f
+-- Use complete replacement sources so the negative cases reduce in the kernel.
+def change (key text : String) :=
+  sample.map fun f => if f.name = key then {f with source := text} else f
 
-theorem swappedBlocker : (decode (change "./early.js" "go as wait" "parent as wait")).isNone = true := by kernel_rfl
+theorem swappedBlocker : (decode (change "./early.js"
+    "import './first.js';import {parent as wait} from './lib.js';await wait.promise;")).isNone = true := by kernel_rfl
 
-theorem unrelated : (decode (change "./late.js" "early.js" "lib.js")).isNone = true := by kernel_rfl
+theorem unrelated : (decode (change "./late.js"
+    "import './second.js';import './lib.js';")).isNone = true := by kernel_rfl
 
-theorem missingStart : (decode (change "./root.js" "s.promise,t.promise" "s.promise,s.promise")).isNone = true := by kernel_rfl
+theorem missingStart : (decode (change "./root.js"
+    "import {go as x,parent as t,leaf as s} from './lib.js';let seq=[];const joined=Promise.all([s.promise.then(()=>import('./late.js').finally(()=>seq.push('parent'))).catch(()=>{}),import('./early.js').finally(()=>seq.push('leaf')).catch(()=>{})]);Promise.all([s.promise,s.promise]).then(x.reject);joined.then(()=>{assert.compareArray(seq,['leaf','parent']);$DONE();});")).isNone = true := by kernel_rfl
 
-theorem duplicate : (decode (change "./lib.js" "const go" "const leaf")).isNone = true := by kernel_rfl
+theorem duplicate : (decode (change "./lib.js"
+    "export const parent=Promise.withResolvers();export const leaf=Promise.withResolvers();export const leaf=Promise.withResolvers();")).isNone = true := by kernel_rfl
 
-theorem wrongTrigger : (decode (change "./root.js" "s.promise.then" "t.promise.then")).isNone = true := by kernel_rfl
+theorem wrongTrigger : (decode (change "./root.js"
+    "import {go as x,parent as t,leaf as s} from './lib.js';let seq=[];const joined=Promise.all([t.promise.then(()=>import('./late.js').finally(()=>seq.push('parent'))).catch(()=>{}),import('./early.js').finally(()=>seq.push('leaf')).catch(()=>{})]);Promise.all([s.promise,t.promise]).then(x.reject);joined.then(()=>{assert.compareArray(seq,['leaf','parent']);$DONE();});")).isNone = true := by kernel_rfl
 
-theorem sameSignal : (decode (change "./second.js" "parent as a" "leaf as a")).isNone = true := by kernel_rfl
+theorem sameSignal : (decode (change "./second.js"
+    "import {leaf as a} from './lib.js';a.resolve();")).isNone = true := by kernel_rfl
 
 theorem duplicateFile : (decode (sample ++ sample)).isNone = true := by kernel_rfl
 
 theorem missingFile : (decode (sample.dropLast)).isNone = true := by kernel_rfl
 
-theorem trailing : (decode (change "./root.js" "$DONE();" "$DONE();$DONE();")).isNone = true := by kernel_rfl
+theorem trailing : (decode (change "./root.js"
+    "import {go as x,parent as t,leaf as s} from './lib.js';let seq=[];const joined=Promise.all([s.promise.then(()=>import('./late.js').finally(()=>seq.push('parent'))).catch(()=>{}),import('./early.js').finally(()=>seq.push('leaf')).catch(()=>{})]);Promise.all([s.promise,t.promise]).then(x.reject);joined.then(()=>{assert.compareArray(seq,['leaf','parent']);$DONE();$DONE();});")).isNone = true := by kernel_rfl
 
-theorem arrowBreak : (decode (change "./root.js" "()=>" "()\n=>")).isNone = true := by kernel_rfl
+theorem arrowBreak : (decode (change "./root.js"
+    "import {go as x,parent as t,leaf as s} from './lib.js';let seq=[];const joined=Promise.all([s.promise.then(()\n=>import('./late.js').finally(()\n=>seq.push('parent'))).catch(()\n=>{}),import('./early.js').finally(()\n=>seq.push('leaf')).catch(()\n=>{})]);Promise.all([s.promise,t.promise]).then(x.reject);joined.then(()\n=>{assert.compareArray(seq,['leaf','parent']);$DONE();});")).isNone = true := by kernel_rfl
 
-theorem disjoint : (decode (change "./lib.js" "Promise" "Other")).isNone = true := by kernel_rfl
+theorem disjoint : (decode (change "./lib.js"
+    "export const parent=Other.withResolvers();export const leaf=Other.withResolvers();export const go=Other.withResolvers();")).isNone = true := by kernel_rfl
 
-theorem labels : check true (change "./root.js" "'leaf','parent'" "'parent','leaf'") = false :=
+theorem labels : check true (change "./root.js"
+    "import {go as x,parent as t,leaf as s} from './lib.js';let seq=[];const joined=Promise.all([s.promise.then(()=>import('./late.js').finally(()=>seq.push('parent'))).catch(()=>{}),import('./early.js').finally(()=>seq.push('leaf')).catch(()=>{})]);Promise.all([s.promise,t.promise]).then(x.reject);joined.then(()=>{assert.compareArray(seq,['parent','leaf']);$DONE();});") = false :=
   by kernel_rfl
 
 end JsProof.Test262.ModuleOrder.Controls

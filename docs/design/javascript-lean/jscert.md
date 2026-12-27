@@ -390,6 +390,20 @@ Symbol.toStringTag の取得に先行する。[プロキシを通る取得](../.
 [文字列のメソッド](../../../lean/Test262StringBorrow.lean) はその受け手の StringData を確認し、
 [別の Realm から借りた場合](../../../lean/Test262StringMethodRealm.lean) はメソッド側の TypeError を使う。
 
+## 複合代入と短絡
+
+[JSCert の代入規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1497-L1531) は左辺の参照を一度だけ作り、GetValue、右辺、演算、PutValue を同じ参照でつなぐ。[実行器](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1887-L1930) も同じ順序を使う。Lean では [参照を扱う機械](../../../lean/ObjectCompound.lean) で GetValue 前後を別の型にし、計算済みのキーを保持できるようにした。論理代入が短絡する場合、右辺も書き込みも行わず、読み取った値が式の結果になる。
+
+[計算されたプロパティ](../../../lean/ObjectCompoundProperty.lean) はキー式の評価、基底の検査、キーの変換を区別する。キー式が投げる例外とキーの toString が投げる例外では、null に対する例外との優先順位が異なる。GetValue が確定したキーは書き込みまで保持する。
+
+[Test262 との接続](../../../lean/Test262Compound.lean) は新しい大域識別子を対象とする。宣言の準備、代入、観測の列を一回の実行に結び付け、値と束縛の両方を照合する。数値演算のうち一般の BigInt 演算と処理系の近似が許されるべき乗は対象外にしている。
+
+## 文字列の位置と区間
+
+[JSCert の組み込み一覧](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsSyntax.v#L294-L295) では charAt と charCodeAt が未実装である。添字付き文字列アクセスの [規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L5067-L5111) と [整数変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L296-L298) を参照した。
+
+[Lean の位置演算](../../../lean/ObjectStringPositionLaws.lean) は UTF-16 符号単位で位置を決め、codePointAt だけが先頭と末尾のサロゲートを組み合わせる。substring は必要なら両端を交換し、slice では逆転した区間を空とする。引数の変換が失敗した場合も、それまでのヒープ更新を保存する。[テストの読み取り](../../../lean/Test262StringPosition.lean) は既知の組み込みと変換の副作用を記録するカウンターに範囲を絞っている。
+
 ## プリミティブの呼び出しと構築
 
 [JSRef の呼び出しと構築](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1996-L2047)
@@ -405,6 +419,13 @@ Symbol.toStringTag の取得に先行する。[プロキシを通る取得](../.
 [Lean のモデル](../../../lean/Test262SymbolWriteLaws.lean) は ES2025 に従い、プロパティの探索で
 ラッパーを使っても、書き込みの受け手として元の Symbol を渡す。
 書き込めなかったときは PutValue が厳格性に応じて正常終了と TypeError を選ぶ。
+
+## 未実行の import 式
+
+[JSRef の関数生成](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1929-L1944) は本体と環境を保存する。
+[Lean の証明](../../../lean/Test262DynamicDormantProof.lean) では、どのホストを与えても、
+未呼び出しの関数に含まれる import 式はその状態を変えない。
+宣言が返す空の完了は先頭の strict ディレクティブの値を保つ。非同期アロー関数の式文は関数値を返す。
 
 ## 動的 import と拒否の順序
 

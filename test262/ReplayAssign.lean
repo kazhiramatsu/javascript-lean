@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262CompoundAccess
+import Test262Compound
 import Test262Assign
 import Test262AssignProxy
 import Test262AssignArray
@@ -29,3 +31,15 @@ elab "assignProxySnapshot%" filename:str : term => do
   let .ok ts := ProxyAssignments.lexAll body | throwError "unsupported token"
   let some ss := ProxyAssignments.parse ts | throwError "unsupported assignment program"
   return Lean.toExpr (ts, ss)
+
+elab "compoundSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Compound.lexAll body | throwError "unsupported compound token"
+  let some p := Compound.parse ts | throwError "unsupported compound script"
+  return Lean.toExpr (ts,p)
+
+elab "compoundAccessSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CompoundAccess.lexAll body | throwError "unsupported compoundAccess token"
+  let some p := CompoundAccess.parse ts | throwError "unsupported compoundAccess script"
+  return Lean.toExpr (ts,p)

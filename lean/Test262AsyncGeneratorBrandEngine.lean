@@ -93,6 +93,13 @@ theorem observed {p : Program} {s t : World} {js : List Job}
       obtain ⟨⟨_,_⟩,_,ok⟩ := AsyncEdge.bind_some ok
       cases ok
       exact ⟨trivial,rfl⟩)
-  exact h.2.trans (List.map_id js)
+  -- Reduce the identity projection by spine induction. The generic
+  -- List.map_id lemma imports quotient soundness through its proof.
+  have project : ∀ xs : List Job, xs.map (fun j => j) = xs := by
+    intro xs
+    induction xs with
+    | nil => rfl
+    | cons j rest ih => exact congrArg (List.cons j) ih
+  exact h.2.trans (project js)
 
 end JsProof.Test262.AsyncGeneratorBrand

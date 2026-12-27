@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { setImmediate } from "node:timers/promises";
 import { basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -94,6 +95,37 @@ export const superMessage = "Expected a ReferenceError but got a TypeError";
 
 export function observeModules(cases, harness) {
   return runModules(cases, harness, false);
+}
+
+export const dormant = profile => profile === "dynamicDormant" || profile === "dynamicClosure";
+
+export function validateDormant(row) {
+  assert.deepEqual([row.phase,row.type], ["positive",null], row.path);
+  assert.deepEqual(row.flags, ["generated"], row.path);
+  assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
+  assert.deepEqual(row.harness, ["assert.js","sta.js"], row.path);
+  assert.deepEqual(row.includes, [], row.path);
+  assert.deepEqual(row.features, [
+    ...(row.features.includes("import-attributes") ? ["import-attributes"] : []),
+    "dynamic-import",
+    ...(row.features.includes("async-iteration") ? ["async-iteration"] : []),
+  ], row.path);
+}
+
+export function observeDormant(cases, harness) {
+  if (!cases.length) return 0;
+  const tests = [];
+  for (const { row, profile, source, dependencies } of cases) {
+    assert.ok(dormant(profile), row.path);
+    validateDormant(row);
+    assert.equal(dependencies, undefined, row.path);
+    for (const mode of row.modes) {
+      tests.push({ path: row.path, source, mode, harness: row.harness, dormant: true,
+        closure: profile === "dynamicClosure" });
+    }
+  }
+  const names = ["assert.js", "sta.js"];
+  return run(tests, Object.fromEntries(names.map(name => [name, harness.get(name)])));
 }
 
 export function observeImportScripts(cases, harness) {
@@ -473,6 +505,24 @@ async function check(test, helpers) {
       assert.deepEqual(added, ["__globalObject", "fnGlobalObject"], test.path);
       assert.equal(globalIdentities.runInContext(ctx, { timeout: 1000 }), true, test.path);
     }
+  }
+  if (test.dormant) {
+    const requests = [];
+    const text = (test.mode === "strict" ? '"use strict";\n' : "") + test.source;
+    const result = new vm.Script(text, {
+      filename: test.path,
+      importModuleDynamically(name) {
+        requests.push(name);
+        throw new Error("unexpected dynamic import");
+      },
+    }).runInContext(ctx, { timeout: 1000 });
+    if (test.closure) {
+      assert.equal(typeof result, "function", test.path);
+      assert.equal(Object.getPrototypeOf(result), vm.runInContext("Object.getPrototypeOf(async () => {})", ctx), test.path);
+    } else assert.equal(result, test.mode === "strict" ? "use strict" : undefined, test.path);
+    await setImmediate();
+    assert.deepEqual(requests, [], test.path);
+    return;
   }
   if (test.jsonModules) {
     assert.ok(!("viaSecondModule" in ctx) && Object.isExtensible(ctx), test.path);

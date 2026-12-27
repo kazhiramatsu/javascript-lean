@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringPosition
 import Test262ObjectLocale
 import Test262StringMethodRealm
 import Test262StringMethod
@@ -143,3 +144,10 @@ elab "objectLocaleSnapshot%" filename:str : term => do
   let .ok ts := ObjectLocale.lexAll body | throwError "unsupported objectLocale token"
   let some p := ObjectLocale.parse ts | throwError "unsupported objectLocale script"
   return Lean.toExpr (ts,p)
+
+elab "stringPositionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringPosition.lexAll body | throwError "unsupported token"
+  let some ss := StringPosition.parse ts | throwError "unsupported string position script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

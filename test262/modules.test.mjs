@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { metadata, sha256 } from "./inventory.mjs";
 import { observe, receipts, route } from "./check.mjs";
-import { dependenciesFor, graphSources, linkDiagnostics, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
+import { dependenciesFor, graphSources, linkDiagnostics, observeDormant, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 
 const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
 function sample(phase, body, dependency, type = "SyntaxError") {
@@ -16,6 +16,26 @@ function positive(body) {
   const source = "/*---\nflags: [module]\n---*/\n" + body;
   return { row: metadata(source, "test/language/module/root.js"), source };
 }
+
+test("an unopened dynamic import does not call the host and preserves the correct Script value", () => {
+  const make = (profile, body) => {
+    const source = "/*---\nflags: [generated]\nfeatures: [dynamic-import]\n---*/\n" + body;
+    const row = metadata(source, "test/language/expressions/dynamic-import/function.js");
+    route(row, profile);
+    return { row, source, profile };
+  };
+  const decl = make("dynamicDormant", "function fn() { return import(''); }");
+  const expr = make("dynamicClosure", "(async () => import(''));");
+  assert.equal(observeDormant([decl,expr], helpers), 4);
+  for (const change of [{ flags: [] }, { features: ["dynamic-import","source-phase-imports"] },
+    { includes: ["asyncHelpers.js"] }, { modes: ["strict"] }]) {
+    assert.throws(() => route({ ...decl.row, ...change }, decl.profile));
+  }
+  for (const source of ["import('');", "function fn(){}; fn;","(async () => 1)"]) {
+    assert.throws(() => observeDormant([{ ...decl, source }], helpers));
+  }
+  assert.throws(() => observeDormant([{ ...expr, dependencies: [] }], helpers));
+});
 
 test("two dynamic imports require the Module and async goals and the exact array helper", () => {
   const src = `/*---
