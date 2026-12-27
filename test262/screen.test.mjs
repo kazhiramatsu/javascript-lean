@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
+import { selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
 
 test("probe accepts only distinct names and never arbitrary paths", () => {
   assert.deepEqual(probeNames("probe/Isolate,stringCaseLegacy"), ["Isolate","stringCaseLegacy"]);
@@ -8,6 +8,22 @@ test("probe accepts only distinct names and never arbitrary paths", () => {
   for (const arg of ["probe/", "probe/X,Y,X", "probe/x/", "probe/x,y,", "probe/x\n", "screen/x"]) {
     assert.throws(() => probeNames(arg));
   }
+});
+
+test("discovery reports every omitted or rerouted profile without assigning credit", () => {
+  const files = new Map(["x","y","z"].map(path => [path,{ path }]));
+  const targets = { a:["x","y"], b:["z"] };
+  const { expected,rows } = selection(files,targets,["b","a"]);
+  assert.deepEqual([...rows.keys()],["z","x","y"]);
+  assert.deepEqual(compareSuggestions(expected,[["a","x"],["c","z"]]),[
+    { path:"z",profile:"b",selected:"c" }, { path:"x",profile:"a",selected:"a" },
+    { path:"y",profile:"a",selected:null },
+  ]);
+  for (const names of [[],["missing"],["a","a"],["constructor"]])
+    assert.throws(() => selection(files,targets,names));
+  assert.throws(() => selection(files,{ a:["x","other"] },["a"]));
+  assert.throws(() => compareSuggestions(expected,[["a","x"],["a","x"]]));
+  assert.throws(() => compareSuggestions(expected,[["a","other"]]));
 });
 
 test("manual selection only accepts a profile in the checkout", () => {

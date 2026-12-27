@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
-import { signatures } from "./temporal-api.mjs";
+import { signatures, validateReceivers } from "./temporal-api.mjs";
 
 test("signature extraction separates required arguments, optional parameters and accessors", () => {
   const heading = (section,s) => '<h1><span class="secnum">'+section+'</span> '+s+'</h1>';
@@ -17,6 +17,27 @@ test("signature extraction separates required arguments, optional parameters and
   assert.equal(row.ctor,1);
   assert.throws(() => signatures(from+from));
   assert.throws(() => signatures(heading("8.1.2","Temporal.Unknown.from ( )")));
+});
+
+test("receiver rules fail closed when the algorithm order or brand changes", () => {
+  function clause(section, heading, body) {
+    return '<emu-clause><h1><span class="secnum">'+section+'</span> '+heading+
+      '</h1><emu-alg>'+body+'</emu-alg></emu-clause>';
+  }
+  const check = "Let t be the this value.Perform ?&nbsp;RequireInternalSlot(t, [[InitializedTemporalDate]]).";
+  const method = clause("3.3.1","Temporal.PlainDate.prototype.add ( <var>n</var> )",check);
+  const getter = clause("3.3.2","get Temporal.PlainDate.prototype.year",check);
+  const unconditional = clause("3.3.3","Temporal.PlainDate.prototype.valueOf ( )","Throw a TypeError exception.");
+  const original = method+getter+unconditional;
+  const rows = signatures(original);
+  assert.deepEqual(validateReceivers(original,rows),{ checked:2,unconditional:1 });
+  for (const edit of [
+    original.replace("TemporalDate","TemporalTime"),
+    original.replace("Perform","Read the arguments.Perform"),
+    original.replace("Slot(t,","Slot(a,"),
+    original.replace("TypeError","RangeError"),
+    original+getter, method+unconditional,
+  ]) assert.throws(() => validateReceivers(edit,rows));
 });
 
 const harness = new Map([["assert.js",""],["sta.js",""],["propertyHelper.js",""]]);

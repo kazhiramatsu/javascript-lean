@@ -69,6 +69,9 @@ test("placement charges for proof work independently of the lane and diagnostic 
   const cost = (profile,lane = "review") => batchCost({...sample,profile,lane});
   assert.ok(cost("binding") > cost("bindings"));
   assert.ok(cost("classProperties") > cost("properties"));
+  assert.ok(cost("temporalGetter") < cost("temporalConstructor"));
+  assert.ok(cost("keyedBrand") < cost("keyedTable"));
+  assert.ok(cost("typedArrayResize") > cost("typedArrayIndex"));
   assert.ok(cost("stringCase") > cost("longLiteral"));
   assert.ok(cost("longLiteral") > cost("binary"));
   assert.ok(cost("unicodeSets") < cost("propertyEscapes"));

@@ -51,6 +51,29 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262KeyedRecord
+import Test262StringEvalVar
+import Test262ForOfTyped
+import Test262StringGlobal
+import Test262StringWith
+import Test262KeyedEach
+import Test262StringCustom
+import Test262StringOverride
+import Test262ForOfSuspend
+import Test262TemporalBrand
+import Test262StringHint
+import Test262ForOfResult
+import Test262ForOfClose
+import Test262StringIntrinsic
+import Test262StringGate
+import Test262KeyedIterator
+import Test262TemporalBuiltin
+import Test262KeyedTable
+import Test262StringSurfaceHelper
+import Test262StringSurface
+import Test262ForOfRead
+import Test262TemporalSurfaceRead
+import Test262StringMutation
 import Test262UsingDraft
 import Test262TemporalGetter
 import Test262StringCreation
@@ -701,12 +724,60 @@ def numberFormatCandidate (body : String) : Bool :=
 private def flowCandidate (sloppy : Bool) (body : String) : Bool :=
   completionCandidate (Completions.Flow.driver sloppy) sloppy body
 
+private def keyedIteratorCandidate (body : String) : Bool :=
+  match KeyedIterator.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedIterator.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedEachCandidate (body : String) : Bool :=
+  match KeyedEach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedEach.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedRecordCandidate (body : String) : Bool :=
+  match KeyedRecord.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedRecord.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedTableCandidate (body : String) : Bool :=
+  match KeyedTable.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedTable.parse ts with
+    | some p => p.both
+    | none => false
+
 private def keyedBrandCandidate (body : String) : Bool :=
   match KeyedBrand.lexAll body with
   | .error _ => false
   | .ok ts =>
     match KeyedBrand.parse ts with
     | some p => p.both
+    | none => false
+
+private def forOfCandidate {α β : Type} (d : ForOf.Profile α β) (body : String) : Bool :=
+  match ForOf.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match d.read ts with
+    | some p => d.check p
+    | none => false
+
+private def forOfResultCandidate (body : String) : Bool :=
+  match ForOf.ResultAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ForOf.ResultAccess.read ts with
+    | some p => ForOf.ResultAccess.check p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2255,6 +2326,26 @@ private def primary (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (flowCandidate (kind == "completionFlowSloppy") body)
     return kind
+  | ["forOfClose"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Close.profile body)
+    return kind
+  | ["forOfResult"] => do
+    guard (headerOK header)
+    guard (forOfResultCandidate body)
+    return kind
+  | ["forOfSuspend"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Suspend.profile body)
+    return kind
+  | ["forOfTyped"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.Typed.profile body)
+    return kind
+  | ["forOfAbrupt"] => do
+    guard (headerOK header)
+    guard (forOfCandidate ForOf.abrupt body)
+    return kind
   | ["completionUsingDraft"] => do
     guard (headerOK header)
     guard (completionCandidate Completions.UsingDraft.driver false body)
@@ -2301,6 +2392,9 @@ private def primary (kind header body : String) : Option String :=
     return kind
   | ["temporalProperty"] => do
     guard (headerOK header)
+    if let .ok ts := TemporalSurface.lexAll body then
+      if let some p := TemporalSurface.parse ts then
+        if TemporalSurface.check p then return "temporalSurface"
     let .ok ts := Source.lexAll body | none
     let p ← TemporalMetadata.parse ts
     guard (TemporalMetadata.check p)
@@ -2316,6 +2410,42 @@ private def primary (kind header body : String) : Option String :=
     let .ok ts := TemporalGetter.lexAll body | none
     let p ← TemporalGetter.parse ts
     guard (TemporalGetter.check p)
+    return kind
+  | ["temporalSurface"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalSurface.lexAll body | none
+    let p ← TemporalSurface.parse ts
+    guard (TemporalSurface.check p)
+    return kind
+  | ["temporalBuiltin"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalBuiltin.lexAll body | none
+    let p ← TemporalBuiltin.parse ts
+    guard (TemporalBuiltin.check p)
+    return kind
+  | ["stringIntrinsic"] => do
+    guard (headerOK header)
+    let .ok ts := StringIntrinsic.lexAll body | none
+    let p ← StringIntrinsic.parse ts
+    guard (StringIntrinsic.check p)
+    return kind
+  | ["temporalBrand"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← TemporalBrand.parse ts
+    guard (TemporalBrand.check p)
+    return kind
+  | ["keyedEachSloppy"] | ["keyedEachStrict"] => do
+    guard (headerOK header)
+    let .ok ts := KeyedEach.lexAll body | none
+    let p ← KeyedEach.parse ts
+    guard (if kind == "keyedEachStrict" then p.strictOnly else p.sloppy)
+    return kind
+  | ["stringWith"] => do
+    guard (headerOK header)
+    let .ok ts := StringWith.lexAll body | none
+    let p ← StringWith.parse ts
+    guard (StringWith.check p)
     return kind
   | ["numberFormat"] => do
     guard (headerOK header)
@@ -2643,6 +2773,10 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard (objectLocaleCandidate (tag == "objectLocaleHelper") body)
         return tag
       if tag == "keyedBrand" then
+        if keyedIteratorCandidate body then return "keyedIterator"
+        if keyedEachCandidate body then return "keyedEach"
+        if keyedRecordCandidate body then return "keyedRecord"
+        if keyedTableCandidate body then return "keyedTable"
         guard (keyedBrandCandidate body)
         return tag
       if tag == "boxedMethod" then
@@ -3229,6 +3363,46 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCreation.parse ts
           guard (StringCreation.check p)
           return "stringCreation"
+        let mutateString : Option String := do
+          let .ok ts := StringMutation.lexAll body | none
+          let p ← StringMutation.parse ts
+          guard (StringMutation.check p)
+          return "stringMutation"
+        let surfaceString : Option String := do
+          let .ok ts := StringSurface.lexAll body | none
+          let p ← StringSurface.parse ts
+          guard (StringSurface.check p)
+          return "stringSurface"
+        let gateString : Option String := do
+          let .ok ts := StringGate.lexAll body | none
+          let p ← StringGate.parse ts
+          guard (StringGate.check p)
+          return "stringGate"
+        let candidateHint : Option String := do
+          let .ok ts := StringHint.lexAll body | none
+          let p ← StringHint.parse ts
+          guard (StringHint.check p)
+          return "stringHint"
+        let candidateOverride : Option String := do
+          let .ok ts := StringOverride.lexAll body | none
+          let p ← StringOverride.parse ts
+          guard (StringOverride.check p)
+          return "stringOverride"
+        let candidateCustom : Option String := do
+          let .ok ts := StringCustom.lexAll body | none
+          let p ← StringCustom.parse ts
+          guard (StringCustom.check p)
+          return "stringCustom"
+        let candidateGlobal : Option String := do
+          let .ok ts := StringGlobal.lexAll body | none
+          let p ← StringGlobal.parse ts
+          guard (StringGlobal.check p)
+          return "stringGlobal"
+        let candidateEvalVar : Option String := do
+          let .ok ts := StringEvalVar.lexAll body | none
+          let p ← StringEvalVar.parse ts
+          guard (StringEvalVar.check p)
+          return "stringEvalVar"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -3244,7 +3418,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> mutateString <|> surfaceString <|> gateString <|> candidateHint <|> candidateOverride <|> candidateCustom <|> candidateGlobal <|> candidateEvalVar <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
@@ -3450,7 +3624,42 @@ private def choose (kind header body : String) : Option String := do
       | [] => return tag
       | [(2,32)] => if helpers then none else some "stringExoticPower"
       | _ => none
-    exotic <|> chooseScripts (String.intercalate "/" parts) header body
+    let wrappers : Option String := do
+      guard (headerOK header)
+      if tag == "stringExoticProperties" then
+        let .ok ts := StringSurfaceHelper.lexAll body | none
+        let p ← StringSurfaceHelper.parse ts
+        guard (StringSurfaceHelper.check p)
+        return "stringSurfaceHelper"
+      if let .ok ts := StringHint.lexAll body then
+        if let some p := StringHint.parse ts then
+          if StringHint.check p then return "stringHint"
+      if let .ok ts := StringOverride.lexAll body then
+        if let some p := StringOverride.parse ts then
+          if StringOverride.check p then return "stringOverride"
+      if let .ok ts := StringCustom.lexAll body then
+        if let some p := StringCustom.parse ts then
+          if StringCustom.check p then return "stringCustom"
+      if let .ok ts := StringGlobal.lexAll body then
+        if let some p := StringGlobal.parse ts then
+          if StringGlobal.check p then return "stringGlobal"
+      if let .ok ts := StringEvalVar.lexAll body then
+        if let some p := StringEvalVar.parse ts then
+          if StringEvalVar.check p then return "stringEvalVar"
+      if let .ok ts := StringGate.lexAll body then
+        if let some p := StringGate.parse ts then
+          if StringGate.check p then return "stringGate"
+      if let .ok ts := StringCreation.lexAll body then
+        if let some p := StringCreation.parse ts then
+          if StringCreation.check p then return "stringCreation"
+      if let .ok ts := StringMutation.lexAll body then
+        if let some p := StringMutation.parse ts then
+          if StringMutation.check p then return "stringMutation"
+      let .ok ts := StringSurface.lexAll body | none
+      let p ← StringSurface.parse ts
+      guard (StringSurface.check p)
+      return "stringSurface"
+    exotic <|> wrappers <|> chooseScripts (String.intercalate "/" parts) header body
 
 def main : IO Unit := do
   let stdin ← IO.getStdin

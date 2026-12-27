@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
+import { observer as forOfResult } from "./for-of-result.mjs";
+import { observer as forOfSuspend } from "./for-of-suspend.mjs";
+import { observer as forOfTyped } from "./for-of-typed.mjs";
+import { observer as forOfClose } from "./for-of-close.mjs";
+
+// These receipts constrain engine observations. Lean parses the original
+// body independently and never reads this index or the expected trace.
+const observers = { forOfAbrupt, forOfTyped, forOfSuspend, forOfResult, forOfClose };
+const index = new Map();
+for (const [profile, observer] of Object.entries(observers)) {
+  for (const path of observer.paths) {
+    assert.ok(!index.has(path),path);
+    index.set(path,profile);
+  }
+}
+
+export const loopProfileFor = path => index.get(path);
+export const forOfProfile = profile => Object.hasOwn(observers,profile);
+
+export function forOfMetadata(row,profile) {
+  const { path } = row;
+  assert.ok(forOfProfile(profile),path);
+  assert.equal(loopProfileFor(path),profile,path);
+  const spec = observers[profile].get(path);
+  assert.equal(row.sha256,spec.sha256,path);
+  assert.deepEqual([row.phase,row.type,row.flags,row.includes,row.modes,row.harness],
+    ["positive",null,[],[],["sloppy","strict"],["assert.js","sta.js"]],path);
+  return spec;
+}
+
+export function forOfPlan(row,source,profile) {
+  const spec = forOfMetadata(row,profile);
+  assert.equal(createHash("sha256").update(source).digest("hex"),spec.sha256,row.path);
+  return (ctx,mode) => observers[profile].monitor(ctx,row,mode,spec);
+}

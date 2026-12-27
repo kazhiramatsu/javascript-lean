@@ -110,6 +110,12 @@
       "proved": 31460,
       "provedVariants": 60811,
       "digest": "6113488069daa44161d418e5d00bc36aa6052894e5be748250463610d4705e5b"
+    },
+    {
+      "label": "Temporal metadata and statement completions",
+      "proved": 32444,
+      "provedVariants": 62775,
+      "digest": "38da809f2d44cc3725e5eacb253f99eac219cc1052b1bd05a333864c92439dd8"
     }
   ]
 }
