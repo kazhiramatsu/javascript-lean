@@ -30500,5 +30500,22 @@
     "test/built-ins/RegExp/prototype/global/S15.10.7.2_A10.js",
     "test/built-ins/RegExp/prototype/ignoreCase/S15.10.7.3_A10.js",
     "test/built-ins/RegExp/prototype/multiline/S15.10.7.4_A10.js"
+  ],
+  "superCalls": [
+    "test/language/expressions/super/call-arg-evaluation-err.js",
+    "test/language/expressions/super/call-bind-this-value-twice.js",
+    "test/language/expressions/super/call-bind-this-value.js",
+    "test/language/expressions/super/call-construct-error.js",
+    "test/language/expressions/super/call-construct-invocation.js",
+    "test/language/expressions/super/call-expr-value.js",
+    "test/language/expressions/super/call-proto-not-ctor.js"
+  ],
+  "superCallsRealm": [
+    "test/language/expressions/super/realm.js"
+  ],
+  "stringMatcher": [
+    "test/built-ins/String/prototype/matchAll/regexp-prototype-get-matchAll-throws.js",
+    "test/built-ins/String/prototype/matchAll/regexp-prototype-matchAll-invocation.js",
+    "test/built-ins/String/prototype/matchAll/regexp-prototype-matchAll-throws.js"
   ]
 }

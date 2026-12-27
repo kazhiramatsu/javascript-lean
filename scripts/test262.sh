@@ -26,7 +26,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 29606 and .summary.totals.provedVariants >= 57288
+  and .summary.totals.proved >= 29617 and .summary.totals.provedVariants >= 57310
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -221,6 +221,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.superErrorsStrict.files >= 2 and .profiles.superErrorsStrict.variants == .profiles.superErrorsStrict.files
   and .profiles.superErrorsSloppy.files >= 2 and .profiles.superErrorsSloppy.variants == .profiles.superErrorsSloppy.files
   and .profiles.regexpFlagWrite.files >= 3 and .profiles.regexpFlagWrite.variants == 2 * .profiles.regexpFlagWrite.files
+  and .profiles.superCalls.files >= 7 and .profiles.superCalls.variants == 2 * .profiles.superCalls.files
+  and .profiles.superCallsRealm.files >= 1 and .profiles.superCallsRealm.variants == 2 * .profiles.superCallsRealm.files
+  and .profiles.stringMatcher.files >= 3 and .profiles.stringMatcher.variants == 2 * .profiles.stringMatcher.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -527,7 +530,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4492 and .proxyChecks == 69
+  and .assignmentChecks == 4512 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

@@ -52,6 +52,7 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOrdinary: [
+    "StringMatcher",
     "RegexpFlagWrite",
     "RegexpFlagRealm",
     "RegexpFlagAccess",
@@ -130,6 +131,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "SuperCalls",
     "SuperErrorsStrict",
     "SuperErrorsSloppy",
     "SuperErrors",

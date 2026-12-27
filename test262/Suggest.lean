@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringMatcher
+import Test262SuperCalls
 import Test262RegexpFlagWrite
 import Test262SuperErrors
 import Test262RegexpFlagRealm
@@ -2199,7 +2201,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
-      "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
+      "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
       "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
@@ -2282,11 +2284,23 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← SuperMethod.parse ts
           guard p.both
           return "superMethod"
-        return ← primary <|> method <|> do
+        let errors : Option String := do
           let .ok ts := SuperErrors.lexAll body | none
           let p ← SuperErrors.parse ts
           guard p.both
           return "superErrors"
+        return ← primary <|> method <|> errors <|> do
+          let .ok ts := SuperCalls.lexAll body | none
+          let p ← SuperCalls.parse ts
+          if let .otherRealm _ := p then none
+          guard p.both
+          return "superCalls"
+      if tag == "superCallsRealm" then
+        let .ok ts := SuperCalls.lexAll body | none
+        let p ← SuperCalls.parse ts
+        let .otherRealm _ := p | none
+        guard p.both
+        return tag
       if tag == "superErrorsSloppy" || tag == "superErrorsStrict" then
         let .ok ts := SuperErrors.lexAll body | none
         let p ← SuperErrors.parse ts
@@ -2464,7 +2478,12 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringFlags.parse ts
           guard (StringFlags.check p)
           return "stringFlags"
-        return ← receiver <|> hook <|> flags <|> do
+        let matcher : Option String := do
+          let .ok ts := StringMatcher.lexAll body | none
+          let p ← StringMatcher.parse ts
+          guard (StringMatcher.check p)
+          return "stringMatcher"
+        return ← receiver <|> hook <|> flags <|> matcher <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

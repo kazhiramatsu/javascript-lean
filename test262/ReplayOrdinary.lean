@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringMatcher
 import Test262RegexpFlagWrite
 import Test262RegexpFlagRealm
 import Test262RegexpFlagAccess
@@ -373,3 +374,10 @@ elab "regexpFlagWriteSnapshot%" filename:str : term => do
   let some ss := RegexpFlagWrite.parse ts | throwError "unsupported inherited flag writes script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegexpTermScan.first a,RegexpTermScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringMatcherSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringMatcher.lexAll body | throwError "unsupported token"
+  let some ss := StringMatcher.parse ts | throwError "unsupported inherited matcher script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
