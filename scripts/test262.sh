@@ -366,6 +366,7 @@ jq -e '
     if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree" or .profile == "moduleAsyncDynamic" or .profile == "asyncDynamic" or .profile == "asyncMissing" or .profile == "moduleAsyncThen" or .profile == "asyncThen" or .profile == "asyncThenGlobal"
         or .profile == "asyncDynamicForAwait" or .profile == "asyncDynamicForAwaitGenerator"
         or .profile == "asyncDynamicYieldPair" or .profile == "asyncDynamicErrored"
+        or .profile == "asyncDynamicCoerce"
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
@@ -393,6 +394,7 @@ jq -e '
   and .profiles.dynamicLeafSloppy.files >= 6 and .profiles.dynamicLeafSloppy.variants == .profiles.dynamicLeafSloppy.files
   and .profiles.asyncDynamicForAwait.files == 1 and .profiles.asyncDynamicForAwait.variants == 2
   and .profiles.asyncDynamicForAwaitGenerator.files == 1 and .profiles.asyncDynamicForAwaitGenerator.variants == 2
+  and .profiles.asyncDynamicCoerce.files == 1 and .profiles.asyncDynamicCoerce.variants == 2
   and .profiles.asyncDynamicErrored.files == 1 and .profiles.asyncDynamicErrored.variants == 2
   and .profiles.asyncDynamicYieldPair.files == 1 and .profiles.asyncDynamicYieldPair.variants == 2
   and .profiles.dynamicIntrinsic.files == 1 and .profiles.dynamicIntrinsic.variants == 2

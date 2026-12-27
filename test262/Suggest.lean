@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262DynamicCoerce
 import Test262StringGuard
 import Test262AssignmentClose
 import Test262StringProtocolUnrelated

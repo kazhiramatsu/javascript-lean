@@ -1056,8 +1056,12 @@ const modules = [
   "Test262AssignmentClose",
   "ObjectStringRequire", "Test262StringGuardRealm", "Test262StringGuardRun",
   "Test262StringGuardRead", "Test262StringGuard",
+  "Test262DynamicAwaitLiteral", "Test262DynamicCoerceLive", "Test262DynamicCoerceMethods",
+  "Test262DynamicCoerceConvert", "Test262DynamicCoerceRead", "Test262DynamicCoerceRun",
+  "Test262DynamicCoerce",
 ];
 const checks = [
+  "Test262DynamicCoerceTests",
   "Test262StringGuardAudit", "Test262StringGuardBoundary", "Test262StringGuardDirect",
   "Test262StringGuardAlias",
   "Test262AssignmentCloseTests",
@@ -1876,6 +1880,7 @@ const profiles = {
   stringProtocolUnrelated: { phase: "positive", template: "StringProtocolUnrelated", includes: ["compareArray.js"] },
   assignmentClose: { phase: "positive", template: "AssignmentClose" },
   stringGuard: { phase: "positive", template: "StringGuard" },
+  asyncDynamicCoerce: { phase: "positive", template: "AsyncDynamicCoerce", includes: ["asyncHelpers.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },

@@ -437,6 +437,10 @@
     "./instn-iee-err-circular-2_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/top-level-import-catch-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/custom-primitive.js": [
+    "./custom-tostring_FIXTURE.js",
+    "./custom-valueof_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/eval-export-dflt-cls-anon.js": [],
   "test/language/expressions/dynamic-import/eval-export-dflt-cls-name-meth.js": [],
   "test/language/expressions/dynamic-import/eval-export-dflt-cls-named.js": [],

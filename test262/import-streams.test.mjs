@@ -70,3 +70,12 @@ test("a failed evaluation preserves the original exception identity on both requ
   evaluations.delete(record);
   assert.throws(check);
 });
+
+test("the primitive conversion client requires both namespaces in await order", () => {
+  const file = { ...row, path:"test/language/expressions/dynamic-import/custom-primitive.js", features:["dynamic-import"] };
+  const inputs = ["./custom-tostring_FIXTURE.js","./custom-valueof_FIXTURE.js"].map(specifier => ({specifier}));
+  assert.equal(validateStream(file,"asyncDynamicCoerce",inputs).same,4);
+  assert.throws(() => validateStream(file,"asyncDynamicCoerce",inputs.toReversed()));
+  assert.throws(() => validateStream(file,"asyncDynamicCoerce",inputs.slice(1)));
+  assert.throws(() => validateStream(file,"asyncDynamicErrored",inputs));
+});
