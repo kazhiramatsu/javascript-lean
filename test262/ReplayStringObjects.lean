@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpMatchIterator
 import Test262RegExpMatchPoison
 import Test262RegExpMatchError
 import Test262RegExpMatchReject
@@ -268,5 +269,12 @@ elab "regExpMatchPoisonSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpMatchPoison.lexAll body | throwError "unsupported token"
   let some ss := RegExpMatchPoison.parse ts | throwError "unsupported RegExp matchAll unobserved flag script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpMatchScan.first a,RegExpMatchScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpMatchIteratorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpMatchIterator.lexAll body | throwError "unsupported token"
+  let some ss := RegExpMatchIterator.parse ts | throwError "unsupported RegExp dynamic matchAll iteration script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpMatchScan.first a,RegExpMatchScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

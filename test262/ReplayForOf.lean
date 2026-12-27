@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262UsingOf
 import Test262AsyncOptionalAwait
 import Test262AsyncInterleaved
 import Test262ForOfUsing
@@ -134,4 +135,10 @@ elab "asyncOptionalAwait%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Optional.lex body | throwError "unsupported optional iteration token"
   let some p := OptionalAwait.parse ts | throwError "invalid optional iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "usingLookaheadDraft%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported draft using token"
+  let some p := UsingOf.parse ts | throwError "invalid draft using test syntax"
   return Lean.toExpr (ts,p)
