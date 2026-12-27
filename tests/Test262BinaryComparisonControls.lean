@@ -30,3 +30,15 @@ theorem coerceNumber : checked r#"assert(''==false);"# = some true := by kernel_
 theorem strictBig : checked r#"assert(2n===2);"# = some false := by kernel_rfl
 
 end JsProof.Test262.BinaryScript.Controls.Comparison
+
+#print axioms JsProof.Test262.BinaryScript.Controls.Comparison.rounding
+#print axioms JsProof.Test262.BinaryScript.Controls.Comparison.noRounding
+#print axioms JsProof.Test262.BinaryScript.Controls.Comparison.fraction
+#print axioms JsProof.Test262.BinaryScript.Controls.Comparison.invalidLess
+#print axioms JsProof.Test262.BinaryScript.Controls.Comparison.invalidGreater
+#print axioms JsProof.Test262.BinaryScript.Controls.Comparison.nanLess
+#print axioms JsProof.Test262.BinaryScript.Controls.Comparison.surrogate
+#print axioms JsProof.Test262.BinaryScript.Controls.Comparison.signed
+#print axioms JsProof.Test262.BinaryScript.Controls.Comparison.coerceBig
+#print axioms JsProof.Test262.BinaryScript.Controls.Comparison.coerceNumber
+#print axioms JsProof.Test262.BinaryScript.Controls.Comparison.strictBig

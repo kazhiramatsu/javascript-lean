@@ -31,3 +31,16 @@ theorem mixed : checked r#"assert.throws(TypeError,()=>{1n+1;});"# = some true :
 theorem exceptionType : checked r#"assert.throws(TypeError,()=>{1n/0n;});"# = some false := by kernel_rfl
 
 end JsProof.Test262.BinaryScript.Controls.Big
+
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.association
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.wrongAssociation
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.conjunction
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.disjunction
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.exclusive
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.negativeReverse
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.negativeDiv
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.negativeRem
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.unsigned
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.negativeExp
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.mixed
+#print axioms JsProof.Test262.BinaryScript.Controls.Big.exceptionType

@@ -30,3 +30,15 @@ theorem throwLater : checked r#"if(1!==1){throw new Test262Error('left');}else{i
 theorem throughEval : checked r#"var x=4;assert.sameValue(eval('x*2'),8);"# = some true := by kernel_rfl
 
 end JsProof.Test262.BinaryScript.Controls.Effects
+
+#print axioms JsProof.Test262.BinaryScript.Controls.Effects.leftFirst
+#print axioms JsProof.Test262.BinaryScript.Controls.Effects.order
+#print axioms JsProof.Test262.BinaryScript.Controls.Effects.skip
+#print axioms JsProof.Test262.BinaryScript.Controls.Effects.earlyLookup
+#print axioms JsProof.Test262.BinaryScript.Controls.Effects.lateConversion
+#print axioms JsProof.Test262.BinaryScript.Controls.Effects.unbox
+#print axioms JsProof.Test262.BinaryScript.Controls.Effects.distinct
+#print axioms JsProof.Test262.BinaryScript.Controls.Effects.alias
+#print axioms JsProof.Test262.BinaryScript.Controls.Effects.hoisting
+#print axioms JsProof.Test262.BinaryScript.Controls.Effects.throwLater
+#print axioms JsProof.Test262.BinaryScript.Controls.Effects.throughEval

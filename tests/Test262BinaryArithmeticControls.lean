@@ -27,3 +27,12 @@ theorem shiftMasks : checked r#"assert.sameValue(3<<-31,6);"# = some true := by 
 theorem remainder : checked r#"assert.sameValue(-15%7,-1);"# = some true := by kernel_rfl
 
 end JsProof.Test262.BinaryScript.Controls.Arithmetic
+
+#print axioms JsProof.Test262.BinaryScript.Controls.Arithmetic.precedence
+#print axioms JsProof.Test262.BinaryScript.Controls.Arithmetic.grouping
+#print axioms JsProof.Test262.BinaryScript.Controls.Arithmetic.zeroSign
+#print axioms JsProof.Test262.BinaryScript.Controls.Arithmetic.wrongSign
+#print axioms JsProof.Test262.BinaryScript.Controls.Arithmetic.notNumeric
+#print axioms JsProof.Test262.BinaryScript.Controls.Arithmetic.wordWrap
+#print axioms JsProof.Test262.BinaryScript.Controls.Arithmetic.shiftMasks
+#print axioms JsProof.Test262.BinaryScript.Controls.Arithmetic.remainder
