@@ -113,3 +113,27 @@ test("mixed discovery preserves order and rejects cross-selector and duplicate i
   assert.throws(() => scanCandidates(input,() => '["positive","s1"]'));
   assert.throws(() => scanCandidates([...input,JSON.stringify(["s0","positive","",""])],() => ""));
 });
+
+test("only unresolved compound tags continue to the general selector", () => {
+  const input = ["keyedBrand/positive","keyedEachStrict","stringGuard/positive",
+    "keyedBrand/primitiveProto/positive","positive","stringExotic/positive"]
+    .map((kind,i) => JSON.stringify(["t"+i,kind,"header "+i,"body\n"+i]));
+  const builtin = "test262/SuggestBuiltins.lean";
+  const general = "test262/Suggest.lean";
+  const calls = [];
+  const hits = scanCandidates(input,(name,args,lines) => {
+    calls.push([name,args[1],lines]);
+    return args[1] === builtin ? '["keyedBrand","t0"]\n["stringTrimBox","t5"]\n'
+      : '["positive","t4"]\n["primitiveProto","t3"]\n';
+  });
+  const batch = ids => ids.map(i => input[i]+"\n").join("");
+  assert.deepEqual(calls,[["candidates-0",builtin,batch([0,1,2,3,5])],
+    ["candidates-5",general,batch([4,2,3])]]);
+  assert.deepEqual(hits.map(h => h[1]),["t0","t3","t4","t5"]);
+  assert.throws(() => scanCandidates(input,() => '["keyedBrand","t0"]'),/unexpected or repeated/);
+  assert.equal(selectorFor("keyedBrandish/positive"),general);
+  assert.equal(selectorFor("keyedBrand"),general);
+  assert.equal(selectorFor("keyedBrand/positive"),builtin);
+  assert.equal(selectorFor("methodTraits/stringGuard/positive"),builtin);
+  assert.equal(memoryLimit(["--run",builtin]),"-M1300");
+});

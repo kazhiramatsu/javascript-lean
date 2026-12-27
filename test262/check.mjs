@@ -4131,20 +4131,23 @@ export function verify(work, parts) {
     moduleChecks, engineMs: Math.round(performance.now() - start) };
 }
 
-// Closed, single-tag routes have no fallback into the general selector.
-// Compound tags must stay together because their alternatives have a
-// precedence. A source can select only one of these two fixed programs.
+const generalSelector = "test262/Suggest.lean";
+const builtinSelector = "test262/SuggestBuiltins.lean";
+
 export function selectorFor(kind) {
+  if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
+       "keyedCombineArray","keyedEachStrict","keyedEachSloppy"].includes(kind) ||
+      /^(?:keyedBrand|stringExotic|(?:methodTraits\/)?stringGuard)\//.test(kind)) return builtinSelector;
   return temporalProfile(kind) || forOfProfile(kind) ||
     kind === "asyncForOfUsingDraft" || kind === "moduleAsyncForOfUsingDraft" ||
     ["asyncInterleaved","keyedGroup","keyedGroupArray","keyedGroupStrict","regExpMatchReject",
       "protocolProperty","protocolConstructor","iteratorBrand","iteratorLineage",
       "iteratorProperty","arrayIteratorTag","arrayIteratorProperty",
       "regExpWordIterator","regExpWordFallback"].includes(kind)
-    ? "test262/SuggestDirect.lean" : "test262/Suggest.lean";
+    ? "test262/SuggestDirect.lean" : generalSelector;
 }
 
-export function selectorGroups(candidates) {
+function selectorGroups(candidates) {
   const groups = new Map(), seen = new Set();
   for (const [index,line] of candidates.entries()) {
     const [path,kind] = JSON.parse(line);
@@ -4152,18 +4155,24 @@ export function selectorGroups(candidates) {
     seen.add(path);
     const name = selectorFor(kind);
     if (!groups.has(name)) groups.set(name,[]);
-    groups.get(name).push({ path, line, index });
+    groups.get(name).push({ path, line, index, fallback:name === builtinSelector && kind.includes("/") });
   }
   return groups;
 }
 
-// Bound interpreter lifetime and require a result to name a source from
-// its own input. Restore source order across independent selector runs.
-// Discovery assigns no credit.
-export function scanCandidates(candidates, lean) {
+// The same plan drives full discovery and selective builds. Run each
+// interpreter at most once per bounded chunk. Only an unclaimed compound
+// tag can fall through. Keep the exact input and the original position.
+export function* selectorPasses(candidates) {
+  const groups = selectorGroups(candidates);
   const hits = new Array(candidates.length);
   let offset = 0;
-  for (const [name,group] of selectorGroups(candidates)) {
+  const general = groups.get(generalSelector) ?? [];
+  groups.delete(generalSelector);
+  groups.set(generalSelector,general);
+  for (const [name,group] of groups) {
+    if (!group.length) continue;
+    const lean = yield {name, size:group.length};
     for (let start = 0; start < group.length;) {
       let end = start, bytes = 0;
       const batch = new Map();
@@ -4184,8 +4193,17 @@ export function scanCandidates(candidates, lean) {
       offset += end - start;
       start = end;
     }
+    if (name === builtinSelector)
+      for (const item of group) if (item.fallback && !hits[item.index]) general.push(item);
   }
   return hits.filter(Boolean);
+}
+
+export function scanCandidates(candidates, lean) {
+  const plan = selectorPasses(candidates);
+  let next = plan.next();
+  while (!next.done) next = plan.next(lean);
+  return next.value;
 }
 
 // Neither the computed-member nor the default-parameter grammar can
