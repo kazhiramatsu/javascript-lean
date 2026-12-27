@@ -51,6 +51,7 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringCaseEval
 import Test262AsyncNative
 import Test262AsyncSourceText
 import Test262StringCaseChecks
@@ -2784,6 +2785,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCaseChecks.parse ts
           guard (StringCaseChecks.check p)
           return "stringCaseChecks"
+        let innerCase : Option String := do
+          let .ok ts := StringCaseEval.lexAll body | none
+          let p ← StringCaseEval.parse ts
+          guard (StringCaseEval.check p)
+          return "stringCaseEval"
         let casing : Option String := do
           let .ok ts := StringCase.lexAll body | none
           let p ← StringCase.parse ts
@@ -2794,7 +2800,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringCaseEval
 import Test262StringCaseChecks
 import Test262StringNormalize
 import Test262StringCaseLegacy
@@ -190,5 +191,12 @@ elab "stringCaseChecksSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringCaseChecks.lexAll body | throwError "unsupported token"
   let some ss := StringCaseChecks.parse ts | throwError "unsupported Unicode casing projection and catch script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringCaseEvalSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCaseEval.lexAll body | throwError "unsupported token"
+  let some ss := StringCaseEval.parse ts | throwError "unsupported Direct eval and casing script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringLiteralScan.first a,StringLiteralScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

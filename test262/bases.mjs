@@ -91,6 +91,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringCaseEval",
     "StringCaseChecks",
     "StringNormalize",
     "StringCaseLegacy",

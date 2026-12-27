@@ -74,6 +74,7 @@ export function compareAssignments(harness) {
     ["Test262StringCaseLegacyDirect", 6], ["Test262StringCaseLegacyLoan", 8],
     ["Test262StringNormalizeForms", 8], ["Test262StringNormalizeCoercion", 6],
     ["Test262StringCaseChecksUnits", 7], ["Test262StringCaseChecksCaught", 6],
+    ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
     ["Test262StringCastNormal", 8], ["Test262StringCastAbrupt", 6],
@@ -105,6 +106,7 @@ export function compareAssignments(harness) {
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
+        : file.startsWith("Test262StringCaseEval") ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : file.startsWith("Test262StringMatchIterator") ? "iterator"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);
