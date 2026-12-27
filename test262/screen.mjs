@@ -95,6 +95,7 @@ async function screen(input, path, jobs) {
     const work = prepare(inventory(), json("targets"), json("divergences"));
     const closure = (roots, groups) => screenBuilds(roots, groups, read, sourceFor);
     const report = names[0] === "Engines" ? engineReview(work,names.slice(1))
+      : names[0] === "Isolate" ? await probe(work,names.slice(1),closure,jobs,true)
       : await probe(work, names, closure, jobs);
     console.log(JSON.stringify(report));
     writeFileSync(path, JSON.stringify({ ...report, revision: pin.revision }, null, 2) + "\n");

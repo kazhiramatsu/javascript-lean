@@ -51,6 +51,12 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262StringCaseEval
+import Test262AsyncNative
+import Test262AsyncSourceText
+import Test262StringCaseChecks
+import Test262ClassPrivateFields
+import Test262StringNormalize
 import Test262ClassPrivateMembers
 import Test262AsyncFactory
 import Test262AsyncIntrinsic
@@ -514,6 +520,22 @@ private def asyncFactoryCandidate (policy : AsyncFactory.Policy) (body : String)
   | .ok ts =>
     match AsyncFactory.parse ts with
     | some p => AsyncFactory.checkFor policy p
+    | none => false
+
+private def asyncSourceTextCandidate (policy : AsyncSourceText.Policy) (body : String) : Bool :=
+  match AsyncSourceText.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncSourceText.parse ts with
+    | some p => AsyncSourceText.checkFor policy p
+    | none => false
+
+private def asyncNativeCandidate (body : String) : Bool :=
+  match AsyncNative.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncNative.parse ts with
+    | some p => AsyncNative.check p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2310,6 +2332,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
+      "asyncSourceText/", "asyncNativeError/",
       "generatorAsyncFactory/", "generatorAsyncFactoryRealm/", "generatorAsyncFactoryProperty/",
       "generatorAsyncFactoryIntrinsic/", "generatorAsyncMeta/", "generatorAsyncMetaProperty/", "classSchedule/", "classScheduleProperties/", "stringNullSplit/",
       "classDefault/", "classStaticOrder/", "stringMatchIterator/", "superPoison/", "superCallsRealm/", "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
@@ -2384,6 +2407,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
         let p ← AssignmentOrder.parse ts
         guard (if tag == "assignmentOrder" then p.both else p.withScope)
         return tag
+      if tag == "asyncNativeError" && asyncNativeCandidate body then return tag
+      if tag == "asyncSourceText" then
+        if asyncSourceTextCandidate .source body then return tag
+        guard (asyncSourceTextCandidate .dynamic body)
+        return "asyncSourceDynamic"
       if tag == "generatorAsyncFactory" then
         if asyncFactoryCandidate .plain body then return tag
         guard (asyncFactoryCandidate .dynamic body)
@@ -2406,6 +2434,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           return if helpers then "generatorAsyncMetaProperty" else "generatorAsyncMeta"
         guard (asyncMetaCandidate ⟨helpers,true⟩ body)
         return if helpers then "generatorAsyncMetaDynamicProperty" else "generatorAsyncMetaDynamic"
+      let privateFields : Option String := do
+        let .ok ts := ClassPrivateFields.lexAll body | none
+        let p ← ClassPrivateFields.parse ts
+        guard p.both
+        return "classPrivateFields"
       let privateMembers : Option String := do
         let .ok ts := ClassPrivateMembers.lexAll body | none
         let p ← ClassPrivateMembers.parse ts
@@ -2417,7 +2450,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         guard p.both
         return "classAsi"
       if tag == "classSchedule" then
-        if let some profile := asi <|> privateMembers then return profile
+        if let some profile := (asi <|> privateMembers <|> privateFields) then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
         let .ok ts := ClassSchedule.lexAll body | none
         let p ← ClassSchedule.parse ts
@@ -2469,7 +2502,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← ClassShape.parse ts
           guard p.both
           return "classShape"
-        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> asi <|> do
+        return ← proto <|> shadow <|> base <|> fixed <|> schedule <|> shape <|> privateOrder <|> privateBase <|> privateMembers <|> privateFields <|> asi <|> do
           let .ok ts := ClassDefault.lexAll body | none
           let p ← ClassDefault.parse ts
           guard p.both
@@ -2742,6 +2775,21 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCaseLegacy.parse ts
           guard (StringCaseLegacy.check p)
           return "stringCaseLegacy"
+        let normalForm : Option String := do
+          let .ok ts := StringNormalize.lexAll body | none
+          let p ← StringNormalize.parse ts
+          guard (StringNormalize.check p)
+          return "stringNormalize"
+        let inspectCase : Option String := do
+          let .ok ts := StringCaseChecks.lexAll body | none
+          let p ← StringCaseChecks.parse ts
+          guard (StringCaseChecks.check p)
+          return "stringCaseChecks"
+        let innerCase : Option String := do
+          let .ok ts := StringCaseEval.lexAll body | none
+          let p ← StringCaseEval.parse ts
+          guard (StringCaseEval.check p)
+          return "stringCaseEval"
         let casing : Option String := do
           let .ok ts := StringCase.lexAll body | none
           let p ← StringCase.parse ts
@@ -2752,7 +2800,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

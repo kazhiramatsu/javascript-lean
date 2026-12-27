@@ -62,6 +62,15 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
   return { workers, batches };
 }
 
+// Manual probes can isolate elaboration errors to a single source.
+// Preserve the case numbers and lanes for diagnostics. Receipt-producing
+// workers and the collector always use the original plan.
+export function isolateBatches(batches) {
+  return batches.flatMap(task => task.cases.map((item,i) => ({
+    ...task, offset: task.offset + i, cases: [item],
+  })));
+}
+
 export function assignment(plan, worker) {
   assert.ok(Number.isSafeInteger(worker) && worker >= 0 && worker < plan.workers, "invalid worker index");
   return plan.batches.filter(b => b.worker === worker);

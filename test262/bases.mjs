@@ -91,6 +91,9 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringCaseEval",
+    "StringCaseChecks",
+    "StringNormalize",
     "StringCaseLegacy",
     "StringCase",
     "StringObserver",
@@ -156,6 +159,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassPrivateFields",
     "ClassPrivateMembers",
     "ClassPrivateBase",
     "ClassPrivateOrder",
@@ -311,6 +315,8 @@ const groups = {
     "Accessor", "Forward", "ObjectDefaults", "ObjectLiteral", "Setter",
   ],
   ReplayFunctions: [
+    "AsyncNativeError",
+    "AsyncSourceText", "AsyncSourceDynamic",
     "ArgumentCalls", "ArgumentDefaults", "AsyncArgumentCalls", "FunctionForbidden",
     "FunctionMetadata", "ParameterScope", "ScopeEval",
   ],

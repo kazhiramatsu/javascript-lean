@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassPrivateFields
 import Test262ClassPrivateMembers
 import Test262ClassPrivateBase
 import Test262ClassPrivateOrder
@@ -214,4 +215,10 @@ elab "classPrivateMembersSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassPrivateMembers.lexAll body | throwError "unsupported classPrivateMembers token"
   let some p := ClassPrivateMembers.parse ts | throwError "unsupported classPrivateMembers script"
+  return Lean.toExpr (ts,p)
+
+elab "classPrivateFieldsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassPrivateFields.lexAll body | throwError "unsupported classPrivateFields token"
+  let some p := ClassPrivateFields.parse ts | throwError "unsupported classPrivateFields script"
   return Lean.toExpr (ts,p)
