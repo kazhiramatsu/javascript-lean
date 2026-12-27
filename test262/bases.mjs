@@ -91,6 +91,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringCase",
     "StringObserver",
     "StringBuild",
     "StringExpression",
@@ -154,6 +155,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassPrivateOrder",
     "ClassAsi",
     "ClassShape",
     "ClassScheduleProperties",
@@ -234,6 +236,7 @@ const groups = {
     "PrivateScope",
   ],
   ReplayAsync: [
+    "AsyncGeneratorConstruct", "GeneratorConstructRealm", "GeneratorConstructRealms",
     "AsyncGeneratorReentry", "GeneratorSyncPromise",
     "AsyncFromHelpers",
     "AsyncFromSync", "SyncAdapterPromise",

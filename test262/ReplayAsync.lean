@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262AsyncConstruct
+import Test262AsyncConstructRealmScript
 import Test262AsyncReentry
 import Test262AsyncFromHelpers
 import Test262AsyncFromSync
@@ -142,4 +144,18 @@ elab "asyncReentrySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncReentry.lexAll body | throwError "unsupported asyncReentry token"
   let some p := AsyncReentry.parse ts | throwError "unsupported asyncReentry script"
+  return Lean.toExpr (ts,p)
+
+
+elab "asyncConstructSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncConstruct.lexAll body | throwError "unsupported asyncConstruct token"
+  let some p := AsyncConstruct.parse ts | throwError "unsupported asyncConstruct script"
+  return Lean.toExpr (ts,p)
+
+
+elab "foreignConstructSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncConstruct.lexAll body | throwError "unsupported asyncConstruct token"
+  let some p := AsyncConstruct.Foreign.parseSource ts | throwError "unsupported asyncConstruct script"
   return Lean.toExpr (ts,p)
