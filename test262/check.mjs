@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { forbiddenMetadata } from "./async-forbidden.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { streamProfile, streamProfiles, validateStream } from "./import-streams.mjs";
 import { isOnce, onceProfile, onceProfiles, validateOnce } from "./import-once.mjs";
@@ -1155,8 +1156,20 @@ const modules = [
   "Test262DynamicCoveredScript",
   "Test262DynamicCoveredRead",
   "Test262DynamicCovered",
+  "ObjectDefaultDerived", "Test262SuperPoisonRead", "Test262SuperPoisonRealm",
+  "Test262SuperPoisonMethods", "Test262SuperPoisonArray", "Test262SuperPoison",
+  "ObjectStringMatchAllNull", "Test262StringMatchFallback", "Test262StringMatchCreationSetup",
+  "Test262StringMatchCreationInvoke", "Test262StringMatchCreationRun",
+  "Test262StringMatchCreationInput", "Test262StringMatchCreationRead", "Test262StringMatchCreation",
+  "Test262AsyncForbiddenRestricted", "Test262AsyncForbiddenSyntax", "Test262AsyncForbiddenRead",
+  "Test262AsyncForbiddenJobs", "Test262AsyncForbiddenLaunch", "Test262AsyncForbiddenTrace",
+  "Test262AsyncForbiddenChecks", "Test262AsyncForbidden",
 ];
 const checks = [
+  "Test262AsyncForbiddenTests",
+  "Test262StringMatchCreationAudit", "Test262StringMatchCreationBoundary",
+  "Test262StringMatchCreationCapture", "Test262StringMatchCreationReturns",
+  "Test262SuperPoisonTests",
   "Test262DynamicCoveredTests",
   "Test262StringNonCallableAudit", "Test262StringNonCallableGetter",
   "Test262StringNonCallableBoundary",
@@ -2072,6 +2085,9 @@ const profiles = {
   stringMatcher: { phase: "positive", template: "StringMatcher" },
   superKey: { phase: "positive", template: "SuperKey" },
   stringNonCallable: { phase: "positive", template: "StringNonCallable" },
+  superPoison: { phase: "positive", template: "SuperPoison" },
+  stringMatchCreation: { phase: "positive", template: "StringMatchCreation" },
+  asyncForbidden: { phase: "positive", template: "AsyncForbidden" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2156,6 +2172,7 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (evalProfile(profile)) return evalMetadata(row, profile);
+  if (profile === "asyncForbidden") return forbiddenMetadata(row);
   if (profile === "generatorParamThrow" || profile === "generatorPatternThrow" || profile === "argumentCalls") {
     assert.deepEqual(row.flags, ["generated"], row.path);
   }
@@ -2210,7 +2227,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3362,6 +3379,9 @@ export function suggest(inventory) {
       if (row.flags.join(",") === "noStrict") specialized = "superErrorsSloppy/";
       if (row.flags.join(",") === "onlyStrict") specialized = "superErrorsStrict/";
     }
+    if (kind === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
+        /^test\/language\/(?:expressions|statements)\/class\//.test(row.path) && body.includes("__proto__"))
+      specialized = "superPoison/";
     if (kind === "positive" && !row.flags.length && row.features.includes("cross-realm") &&
         row.path.startsWith("test/language/expressions/super/"))
       specialized = "superCallsRealm/";

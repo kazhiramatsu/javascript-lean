@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262StringMatchCreation
 import Test262StringNonCallable
 import Test262StringMatcher
 import Test262RegexpFlagWrite
@@ -155,5 +156,12 @@ elab "stringNonCallableSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringNonCallable.lexAll body | throwError "unsupported token"
   let some ss := StringNonCallable.parse ts | throwError "unsupported non-callable String hooks script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringMatchCreationSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringMatchCreation.lexAll body | throwError "unsupported token"
+  let some ss := StringMatchCreation.parse ts | throwError "unsupported matchAll creation script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringFlagsScan.first a,StringFlagsScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

@@ -56,6 +56,7 @@ const groups = {
     "ObjectBox",
   ],
   ReplayPatterns: [
+    "StringMatchCreation",
     "StringNonCallable",
     "StringMatcher",
     "RegexpFlagWrite",
@@ -137,6 +138,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
+    "SuperPoison",
     "SuperKey",
     "SuperCalls",
     "SuperErrorsStrict",
@@ -204,6 +206,7 @@ const groups = {
     "PrivateScope",
   ],
   ReplayAsync: [
+    "AsyncForbidden",
     "AsyncYieldStar",
     "AsyncSpread", "AsyncSpreadCompare",
     "Async", "AsyncClose", "AsyncForYield", "AsyncGen", "AsyncHead", "AsyncLet", "AsyncNull",
