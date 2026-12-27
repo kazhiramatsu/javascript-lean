@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262StringNullMatch
+import Test262StringNullSplit
+import Test262StringNullReplace
 import Test262StringCast
 import Test262StringCallbackLog
 import Test262StringCallback
@@ -203,5 +206,26 @@ elab "stringCastSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringCast.lexAll body | throwError "unsupported token"
   let some ss := StringCast.parse ts | throwError "unsupported String replacement conversion script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringNullReplaceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringNullReplace.lexAll body | throwError "unsupported token"
+  let some ss := StringNullReplace.parse ts | throwError "unsupported Null replace hook script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringNullSplitSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringNullSplit.lexAll body | throwError "unsupported token"
+  let some ss := StringNullSplit.parse ts | throwError "unsupported Null split hook script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringNullMatchSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringNullMatch.lexAll body | throwError "unsupported token"
+  let some ss := StringNullMatch.parse ts | throwError "unsupported Null match and search hooks script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,DataViewNumericScan.first a,DataViewNumericScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

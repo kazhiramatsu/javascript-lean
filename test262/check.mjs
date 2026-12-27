@@ -1220,8 +1220,24 @@ const modules = [
   "ObjectClassStatic", "Test262ClassStaticSyntax", "Test262ClassStaticRead",
   "Test262ClassStaticSetup", "Test262ClassStaticLocked", "Test262ClassStaticOrder",
   "Test262ClassStaticValue", "Test262ClassStatic",
+  "Test262StringNullHookRealm", "Test262StringNullHookLookup", "Test262StringNullHookInput",
+  "Test262StringNullReplaceRun", "Test262StringNullReplaceRead", "Test262StringNullReplace",
+  "Test262StringNullSplitRun", "Test262StringNullSplitRead", "Test262StringNullSplit",
+  "ObjectStringFirstPattern", "ObjectStringFirstPatternLaws", "Test262StringNullMatchRealm",
+  "Test262StringNullMatchArray", "Test262StringNullMatchNative", "Test262StringNullMatchRun",
+  "Test262StringNullMatchRead", "Test262StringNullMatch",
+  "ObjectClassSchedule", "ObjectClassFill", "Test262ClassScheduleSyntax", "Test262ClassScheduleRead",
+  "Test262ClassScheduleEffects", "Test262ClassScheduleRealm", "Test262ClassScheduleObserve",
+  "Test262ClassScheduleReplay", "Test262ClassScheduleError", "Test262ClassSchedule",
 ];
 const checks = [
+  "Test262ClassScheduleTests",
+  "Test262StringNullMatchMatch", "Test262StringNullMatchSearch", "Test262StringNullMatchBoundary",
+  "Test262StringNullMatchAudit",
+  "Test262StringNullSplitDirect", "Test262StringNullSplitLimit", "Test262StringNullSplitBoundary",
+  "Test262StringNullSplitAudit",
+  "Test262StringNullReplaceOnce", "Test262StringNullReplaceAll", "Test262StringNullReplaceBoundary",
+  "Test262StringNullReplaceAudit",
   "Test262ClassStaticTests",
   "Test262StringCastAudit", "Test262StringCastBoundary", "Test262StringCastNormal",
   "Test262StringCastAbrupt",
@@ -1238,6 +1254,8 @@ const checks = [
   "Test262StringReplacerAudit", "Test262StringReplacerBoundary", "Test262StringReplacerBoxed",
   "Test262StringReplacerShared",
   "Test262BinaryAudit", "Test262BinaryArithmeticControls", "Test262BinaryBigControls",
+  "Test262BinaryObjectControls",
+  "Test262BinaryCoercionControls",
   "Test262BinaryComparisonControls", "Test262BinaryEffectsControls",
   "Test262StringMatchIteratorAudit", "Test262StringMatchIteratorBoundary",
   "Test262StringMatchIteratorLiteral", "Test262StringMatchIteratorEmpty",
@@ -2181,6 +2199,11 @@ const profiles = {
   stringCast: { phase: "positive", template: "StringCast" },
   classStatic: { phase: "positive", template: "ClassStatic" },
   classStaticOrder: { phase: "positive", template: "ClassStaticOrder", includes: ["compareArray.js"] },
+  stringNullReplace: { phase: "positive", template: "StringNullReplace" },
+  stringNullSplit: { phase: "positive", template: "StringNullSplit", includes: ["compareArray.js"] },
+  stringNullMatch: { phase: "positive", template: "StringNullMatch" },
+  classSchedule: { phase: "positive", template: "ClassSchedule" },
+  classScheduleProperties: { phase: "positive", template: "ClassScheduleProperties", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2327,7 +2350,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classOverride", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classOverride", "classSchedule", "classScheduleProperties", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "binary", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -3487,6 +3510,9 @@ export function suggest(inventory) {
     if (kind === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
         /^test\/language\/(?:expressions|statements)\/class\//.test(row.path))
       specialized = "classDefault/";
+    if (kind === "properties" && !row.flags.length && !row.features.includes("cross-realm") &&
+        /^test\/language\/(?:expressions|statements)\/class\//.test(row.path))
+      specialized = "classScheduleProperties/";
     if (kind === "assignCompare" && !row.flags.length && !row.features.includes("cross-realm") &&
         /^test\/language\/(?:expressions|statements)\/class\//.test(row.path))
       specialized = "classStaticOrder/";
@@ -3574,6 +3600,8 @@ export function suggest(inventory) {
       specialized = "stringCallbackLog/";
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
         row.path.startsWith("test/built-ins/String/prototype/split/")) specialized = "stringSplit/";
+    if (!row.flags.length && kind === "assignCompare" && !row.features.includes("cross-realm") &&
+        row.path.startsWith("test/built-ins/String/prototype/split/")) specialized = "stringNullSplit/";
     if (!row.flags.length && kind === "positive" && !row.features.includes("cross-realm") &&
         row.path.startsWith("test/built-ins/String/prototype/")) specialized = "stringGuard/" + specialized;
     if (row.path.startsWith("test/built-ins/Object/prototype/toLocaleString/") && !row.features.includes("cross-realm")) {
