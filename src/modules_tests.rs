@@ -8,6 +8,7 @@ fn examples() -> Vec<String> {
 
 fn fixture() -> Result<Bundle> {
     Ok(Bundle::new(
+        Profile::Live,
         load(&examples())?,
         Evidence {
             evaluation_order: ["./store.js", "./public.mjs", "./entry.js"]
@@ -122,16 +123,48 @@ fn source_terms_never_interpolate_javascript_or_filenames() -> Result<()> {
 }
 
 #[test]
+fn metadata_prefilter_tracks_word_boundaries() {
+    for text in [
+        "// evaluating",
+        "metadata",
+        "$eval",
+        "eval2",
+        "_meta",
+        "evaluate()",
+    ] {
+        assert!(!may_use_metadata(text), "{text}");
+    }
+    for text in [
+        "import.meta",
+        "import /* comment */ . meta ;",
+        "eval('')",
+        "(0, eval)('')",
+    ] {
+        assert!(may_use_metadata(text), "{text}");
+    }
+}
+
+#[test]
 fn kernel_checks_inputs_results_and_order() -> Result<()> {
-    let build = build(Duration::from_secs(90))?;
+    let mut build = build(Duration::from_secs(90))?;
     let temp = tempfile::tempdir()?;
     let dest = temp.path().join("proof");
-    let mut bundle = propose(&build, load(&examples())?)?;
+    let mut bundle = propose(&mut build, load(&examples())?)?;
     assert_eq!(
         bundle.evidence.evaluation_order,
         fixture()?.evidence.evaluation_order
     );
     assert_eq!(bundle.evidence.assertions, 8);
+    assert_eq!(bundle.profile, Profile::Live);
+    assert_eq!(
+        bundle.model_sha256,
+        "e8122992b6c11d83b76775007a724fcad673aa53fa75ce07581aaf1046df4343"
+    );
+    assert!(
+        !build
+            .gates
+            .contains_key("JsProof.Test262.ModuleNamespace.claim")
+    );
     let first = verified(&build, &bundle, "verify", Some(&dest))?;
     let reloaded = Bundle::read(&dest, Some(&examples()))?;
     let replay = verified(&build, &reloaded, "replay", None)?;
@@ -168,10 +201,147 @@ fn kernel_checks_inputs_results_and_order() -> Result<()> {
     validate(&bundle.files)?;
     assert!(prove(&build, &bundle).is_err());
     assert_eq!(
-        propose(&build, bundle.files).unwrap_err().code,
+        propose(&mut build, bundle.files).unwrap_err().code,
         "not-proved"
     );
     let root = load(&examples()[..1])?;
-    assert_eq!(propose(&build, root).unwrap_err().code, "not-proved");
+
+    assert_eq!(propose(&mut build, root).unwrap_err().code, "not-proved");
+
+    // The private extension is added once to the same fresh directory.
+    let files = ["entry.mjs", "store.js"].map(|f| format!("examples/esm/namespace/{f}"));
+    let mut extended = propose(&mut build, load(&files)?)?;
+    assert_eq!(extended.profile, Profile::Namespace);
+    assert_ne!(extended.model_sha256, reloaded.model_sha256);
+    assert_eq!(extended.evidence.assertions, 12);
+    assert_eq!(
+        extended.evidence.evaluation_order,
+        ["./store.js", "./entry.mjs"]
+    );
+    let dest = temp.path().join("namespace");
+    let verified_ext = verified(&build, &extended, "verify", Some(&dest))?;
+    let saved = Bundle::read(&dest, Some(&files))?;
+    let replay = verified(&build, &saved, "replay", None)?;
+    assert!(
+        build
+            .gates
+            .contains_key("JsProof.Test262.ModuleNamespace.Claim.executed")
+    );
+    assert_eq!(
+        verified_ext.json["certificateSha256"],
+        replay.json["certificateSha256"]
+    );
+    assert_eq!(verified_ext.json["profile"], "namespace-modules-v1");
+    assert_eq!(
+        verified_ext.json["proofAudit"],
+        json!({"ClosedGraph.checked":["propext"]})
+    );
+
+    extended.profile = Profile::Live;
+    fs::write(dest.join("graph.json"), extended.encoded()?)?;
+    assert_eq!(
+        Bundle::read(&dest, None).unwrap_err().code,
+        "invalid-bundle"
+    );
+    extended.model_sha256 = Profile::Live.model_id();
+    assert!(prove(&build, &extended).is_err());
+
+    // Shortening the loop still gives a true program. Replay must reject
+    // the original count even with every source digest updated.
+    let mut edited = saved;
+    let entry = &mut edited.files[0];
+    entry.source = entry.source.replace("keys.length + 2", "keys.length + 1");
+    entry.sha256 = sha256(&entry.source);
+    validate(&edited.files)?;
+    assert!(prove(&build, &edited).is_err());
+    edited.evidence.assertions -= 1;
+    prove(&build, &edited)?;
+    let entry = &mut edited.files[0];
+    entry.source = entry
+        .source
+        .replace("store.__proto__, 7", "store.__proto__, null");
+    entry.sha256 = sha256(&entry.source);
+    assert!(prove(&build, &edited).is_err());
+    assert_eq!(
+        propose(&mut build, edited.files).unwrap_err().code,
+        "not-proved"
+    );
+
+    assert!(!build.gates.contains_key("JsProof.Test262.ModuleMeta.claim"));
+    let files = ["entry.mjs", "owner.js"].map(|f| format!("examples/esm/meta/{f}"));
+    let mut metadata = propose(&mut build, load(&files)?)?;
+    assert_eq!(metadata.profile, Profile::Meta);
+    assert_eq!(metadata.evidence.assertions, 10);
+    assert_eq!(
+        metadata.evidence.evaluation_order,
+        ["./owner.js", "./entry.mjs"]
+    );
+    assert_ne!(metadata.model_sha256, edited.model_sha256);
+    let dest = temp.path().join("meta");
+    let checked = verified(&build, &metadata, "verify", Some(&dest))?;
+    let saved = Bundle::read(&dest, Some(&files))?;
+    let replay = verified(&build, &saved, "replay", None)?;
+    assert_eq!(
+        checked.json["certificateSha256"],
+        replay.json["certificateSha256"]
+    );
+    assert_eq!(checked.json["profile"], "import-meta-modules-v1");
+    assert!(
+        build
+            .gates
+            .contains_key("JsProof.Test262.ModuleMeta.eval_error")
+    );
+    assert_eq!(
+        checked.json["proofAudit"],
+        json!({"ClosedGraph.checked":["propext"]})
+    );
+    metadata.evidence.assertions -= 1;
+    assert!(prove(&build, &metadata).is_err());
+    metadata.evidence.assertions += 1;
+    // The imported function resolves import.meta at its definition site.
+    let changed = &mut metadata.files[0];
+    changed.source = changed
+        .source
+        .replace("notSameValue(owner()", "sameValue(owner()");
+    changed.sha256 = sha256(&changed.source);
+    validate(&metadata.files)?;
+    assert!(prove(&build, &metadata).is_err());
+    // A well-formed syntax example must not mint a metadata certificate
+    // when it contains no executed assertion.
+    let bare = "import.meta;";
+    let syntax = Bundle::new(
+        Profile::Meta,
+        vec![File {
+            name: "./entry.mjs".into(),
+            source: bare.into(),
+            sha256: sha256(bare),
+        }],
+        Evidence {
+            evaluation_order: vec!["./entry.mjs".into()],
+            assertions: 0,
+        },
+    );
+    assert!(prove(&build, &syntax).is_err());
+    assert_eq!(
+        propose(&mut build, syntax.files).unwrap_err().code,
+        "not-proved"
+    );
+
+    // No extension can shadow a previous import or audit theorem.
+    for (names, gates) in [
+        (&[("SyNTax", "")][..], &["New.theorem"][..]),
+        (
+            &[("Example", "")][..],
+            &["JsProof.Test262.ModuleNamespace.claim"][..],
+        ),
+    ] {
+        assert_eq!(
+            build
+                .add_modules(names, NAMESPACE_AUDIT, gates)
+                .unwrap_err()
+                .code,
+            "audit"
+        );
+    }
     Ok(())
 }

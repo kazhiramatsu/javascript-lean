@@ -43,6 +43,20 @@ The [restricted properties](https://tc39.es/ecma262/2025/multipage/ordinary-and-
 | [`caller-arguments/accessor-properties.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prototype/caller-arguments/accessor-properties.js) | sloppy, strict | Normal completion with a shared intrinsic | Test262Error from assert.sameValue |
 | [`caller/prop-desc.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Function/prototype/caller/prop-desc.js) | sloppy, strict | Normal completion with a shared intrinsic | Test262Error from assert.sameValue |
 
+## Object environment records
+
+These Scripts use `with`. The [object environment rules](https://tc39.es/ecma262/2025/multipage/executable-code-and-execution-contexts.html#sec-object-environment-records) check the property both when resolving the name and when reading or writing its value. The runner checks the error identity, message and state at the failed assertion.
+
+| Upstream source | Mode | Expected and proved | Node.js |
+| --- | --- | --- | --- |
+| [`get-binding-value-call-with-proxy-env.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/with/get-binding-value-call-with-proxy-env.js) | sloppy | Normal completion | Test262Error. Missing second has trap |
+| [`get-binding-value-idref-with-proxy-env.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/with/get-binding-value-idref-with-proxy-env.js) | sloppy | Normal completion | Test262Error. Missing second has trap |
+| [`get-mutable-binding-binding-deleted-in-get-unscopables-strict-mode.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/with/get-mutable-binding-binding-deleted-in-get-unscopables-strict-mode.js) | sloppy | Normal completion | Test262Error. Missing ReferenceError |
+| [`set-mutable-binding-binding-deleted-in-get-unscopables-strict-mode.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/with/set-mutable-binding-binding-deleted-in-get-unscopables-strict-mode.js) | sloppy | Normal completion | Test262Error. Missing ReferenceError |
+| [`set-mutable-binding-idref-compound-assign-with-proxy-env.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/with/set-mutable-binding-idref-compound-assign-with-proxy-env.js) | sloppy | Normal completion | Test262Error. Changed has and unscopables order |
+| [`set-mutable-binding-idref-with-proxy-env.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/with/set-mutable-binding-idref-with-proxy-env.js) | sloppy | Normal completion | Test262Error. Missing second has trap |
+| [`unscopables-inc-dec.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/with/unscopables-inc-dec.js) | sloppy | Normal completion | Test262Error. Two reads instead of one |
+
 ## Array concatenation
 
 At the safe-integer limit, reading the first indexed getter should throw. The pinned Node.js build completes the call and the harness assertion fails.
@@ -150,3 +164,39 @@ The isolated parser checks for these resource declarations returned no usable di
 | [`await-using-invalid-objectbindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/syntax/await-using-invalid-objectbindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |
 | [`using-invalid-arraybindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/using/syntax/using-invalid-arraybindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |
 | [`using-invalid-objectbindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/using/syntax/using-invalid-objectbindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |
+
+## Separate diagnostics
+
+These proofs explain an observation outside the set of conformance claims. They contribute to neither proof coverage nor the count of engine disagreements. See [the assumptions and comparison procedure](../../test262/README.md#separate-diagnostics).
+
+| Upstream source | Reason | Observed in both Script modes |
+| --- | --- | --- |
+| [`DataView/prototype/byteLength/detached-buffer.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/prototype/byteLength/detached-buffer.js) | Edition difference | TypeError after detachment, buffer identity preserved |
+| [`DataView/prototype/byteLength/resizable-array-buffer-auto.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/prototype/byteLength/resizable-array-buffer-auto.js) | Edition difference | TypeError on an attached, out-of-bounds view |
+| [`DataView/prototype/byteLength/resizable-array-buffer-fixed.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/prototype/byteLength/resizable-array-buffer-fixed.js) | Edition difference | TypeError on an attached, out-of-bounds view |
+| [`DataView/prototype/byteOffset/detached-buffer.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/prototype/byteOffset/detached-buffer.js) | Edition difference | TypeError after detachment, buffer identity preserved |
+| [`DataView/prototype/byteOffset/resizable-array-buffer-auto.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-auto.js) | Edition difference | TypeError on an attached, out-of-bounds view |
+| [`DataView/prototype/byteOffset/resizable-array-buffer-fixed.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/DataView/prototype/byteOffset/resizable-array-buffer-fixed.js) | Edition difference | TypeError on an attached, out-of-bounds view |
+| [`Promise/all/capability-resolve-throws-no-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/capability-resolve-throws-no-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/all/invoke-resolve-error-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/invoke-resolve-error-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/all/invoke-resolve-get-once-multiple-calls.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/invoke-resolve-get-once-multiple-calls.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/all/invoke-then-error-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/invoke-then-error-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/all/invoke-then-get-error-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/invoke-then-get-error-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/all/iter-next-val-err-no-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/iter-next-val-err-no-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/all/iter-step-err-no-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/iter-step-err-no-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/allSettled/capability-resolve-throws-no-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/capability-resolve-throws-no-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/allSettled/invoke-resolve-error-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/invoke-resolve-error-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/allSettled/invoke-then-error-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/invoke-then-error-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/allSettled/invoke-then-get-error-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/invoke-then-get-error-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/allSettled/iter-next-val-err-no-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/iter-next-val-err-no-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/allSettled/iter-step-err-no-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/iter-step-err-no-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/any/ctx-ctor.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/any/ctx-ctor.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/any/returns-promise.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/any/returns-promise.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/race/invoke-resolve-error-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/invoke-resolve-error-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/race/invoke-then-error-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/invoke-then-error-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/race/invoke-then-get-error-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/invoke-then-get-error-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/race/iter-next-val-err-no-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/iter-next-val-err-no-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/race/iter-step-err-no-close.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/iter-step-err-no-close.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/reject/ctx-ctor.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/reject/ctx-ctor.js) | Unhandled rejection | One unhandled rejection remains |
+| [`Promise/try/avoids-wrap-for-subclass.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/try/avoids-wrap-for-subclass.js) | Edition difference | A new promise wraps the callback result |
+| [`Promise/try/avoids-wrap.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/try/avoids-wrap.js) | Edition difference | A new promise wraps the callback result |

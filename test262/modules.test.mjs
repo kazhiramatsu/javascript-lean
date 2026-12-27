@@ -95,20 +95,17 @@ test("explicit Module graphs allow .mjs and .js in either direction and preserve
 
 test("local module proofs require the Module goal and the standard assertion harness", () => {
   const row = positive("export let x = 1;").row;
-  route(row, "moduleLive");
-  route({ ...row, flags: ["generated", "module"] }, "moduleLive");
-  route(row, "moduleLocal");
-  route(row, "moduleAwait");
-  route({ ...row, flags: ["generated", "module"] }, "moduleAwait");
-  route({ ...row, flags: ["generated", "module"] }, "moduleLocal");
+  const profiles = ["moduleLive", "moduleLocal", "moduleAwait", "moduleNamespace", "moduleNames", "moduleMeta"];
+  for (const profile of profiles) {
+    route(row, profile);
+    route({ ...row, flags: ["generated", "module"] }, profile);
+  }
   for (const mismatch of [
     { flags: [] }, { flags: ["module", "async"] }, { flags: ["raw", "module"] },
     { modes: ["strict"] }, { modes: ["sloppy", "strict"] }, { harness: [] },
     { includes: ["compareArray.js"] }, { phase: "parse" }, { type: "SyntaxError" },
   ]) {
-    assert.throws(() => route({ ...row, ...mismatch }, "moduleLive"));
-    assert.throws(() => route({ ...row, ...mismatch }, "moduleLocal"));
-    assert.throws(() => route({ ...row, ...mismatch }, "moduleAwait"));
+    for (const profile of profiles) assert.throws(() => route({ ...row, ...mismatch }, profile));
   }
   assert.throws(() => route(row, "positive"));
 });
@@ -246,4 +243,67 @@ test("construction, linking and evaluation failures are not interchangeable", ()
     sample("parse", root),
     sample("parse", link, "break;"),
   ]) assert.throws(() => observeModules([c], helpers));
+});
+
+function asynchronous(body, flags = "async, module", includes = "") {
+  const source = "/*---\nflags: [" + flags + "]\nincludes: [" + includes + "]\n---*/\n" + body;
+  return { source, row: metadata(source, "test/language/module/job.js") };
+}
+
+const asyncHelpers = new Map([
+  ["assert.js", "var assert = { sameValue(a, b) { if (!Object.is(a, b)) throw Error(); } };"],
+  ["sta.js", ""],
+  ["doneprintHandle.js", 'function $DONE(e) { print(e ? "failure" : "Test262:AsyncTestComplete"); }'],
+  ["compareArray.js", "assert.compareArray = function () { throw new Error(); };"],
+]);
+
+test("async Module proofs have their own metadata and exactly one Module observation", () => {
+  for (const flags of ["module, async", "async, module", "generated, async, module"]) {
+    const { row } = asynchronous("await 0; $DONE();", flags);
+    route(row, "moduleAsync");
+    route(row, "moduleAsyncLoop");
+    route(row, "moduleAsyncTree");
+    const ticks = asynchronous("", flags, "compareArray.js");
+    route(ticks.row, "moduleAsyncTicks");
+    assert.throws(() => route(row, "moduleAsyncTicks"));
+    assert.throws(() => route(ticks.row, "moduleAsyncLoop"));
+    assert.throws(() => route(ticks.row, "moduleAsyncTree"));
+    assert.throws(() => observeModules([{ ...ticks, failedReaction: true }], asyncHelpers));
+    for (const profile of ["async", "moduleLocal", "moduleAwait", "moduleLive"]) {
+      assert.throws(() => route(row, profile));
+    }
+    for (const patch of [
+      { flags: ["async"] }, { flags: ["module"] }, { flags: ["async", "module", "raw"] },
+      { flags: ["async", "module", "module"] }, { modes: ["strict"] },
+      { harness: ["assert.js","sta.js"] }, { type: "TypeError" }, { phase: "runtime" },
+    ]) assert.throws(() => route({ ...row, ...patch }, "moduleAsync"));
+  }
+  assert.throws(() => route(asynchronous("", "module, async", "compareArray.js").row, "moduleAsync"));
+});
+
+test("async modules require both evaluation and one successful completion after jobs", () => {
+  const a = asynchronous("await 0; if (this !== undefined) throw 0; $DONE();");
+  const b = asynchronous("Promise.resolve().then(() => $DONE());", "module, async");
+  const c = asynchronous('import { x } from "./a.js"; assert.sameValue(x, 3); $DONE();', "generated, async, module");
+  c.dependencies = [{ specifier: "./a.js", source: "export const x = await Promise.resolve(3);" }];
+  assert.equal(observeModules([a,b,c], asyncHelpers), 3);
+  for (const body of [
+    "await 1;",
+    "$DONE(Error());",
+    "$DONE(); await Promise.reject(1);",
+    "$DONE(); await new Promise(() => {});",
+    "$DONE(); Promise.reject(Error('late'));",
+    "$DONE(); Promise.resolve().then(() => $DONE());",
+    'print("Test262:AsyncTestComplete");',
+    'if (typeof report !== "undefined") report(false); print("Test262:AsyncTestComplete");',
+    'try { assert.sameValue(1, 2); } catch {} $DONE();',
+  ]) assert.throws(() => observeModules([asynchronous(body)], asyncHelpers), body);
+  const hidden = asynchronous("try { assert.compareArray([]); } catch {} $DONE();", "module, async", "compareArray.js");
+  assert.throws(() => observeModules([hidden], asyncHelpers));
+  for (const patch of [
+    { harness: ["assert.js", "sta.js"] }, { modes: ["strict"] }, { phase: "parse", type: "SyntaxError" },
+    { flags: ["module"] }, { flags: ["async"] }, { flags: ["async", "module", "onlyStrict"] },
+    { flags: ["async", "module", "module"] }, { includes: ["compareArray.js"] },
+  ]) assert.throws(() => observeModules([{ ...a, row: { ...a.row, ...patch } }], asyncHelpers));
+  assert.throws(() => observeModules([a], helpers));
 });

@@ -74,6 +74,12 @@
       "proved": 24728,
       "provedVariants": 48042,
       "digest": "1fd9b79e6d637b31dcce244ba629590b704422b4ac993f25b55427016210a44d"
+    },
+    {
+      "label": "Async module graphs and intrinsic properties",
+      "proved": 25840,
+      "provedVariants": 50070,
+      "digest": "085b9832df5523e86141fb207d1a59967a7245b6c42bbb5a4dd5c0c9b879680d"
     }
   ]
 }

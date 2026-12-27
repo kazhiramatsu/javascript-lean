@@ -77,6 +77,7 @@ test("a success report can follow promise jobs and must be unique after the queu
     "$DONE(); Promise.reject(Error('unhandled'));",
     "try { assert.sameValue(1,2); } catch {} $DONE();",
     'print("Test262:AsyncTestComplete");',
+    'report(false); print("Test262:AsyncTestComplete");',
   ]) assert.throws(() => observeAsync([script(body)], harness), body);
 });
 test("each async realm observes exactly its selected helpers and reports suppressed failures", () => {

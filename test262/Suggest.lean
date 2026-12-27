@@ -25,9 +25,14 @@ import Test262Runtime
 import Test262Module
 import Test262ModuleLocal
 import Test262TlaPass
+import Test262ModuleAsync
+import Test262ModuleJobs
+import Test262ModuleTree
 import Test262LiveRun
 import Test262ModuleGlobalPass
 import Test262ModuleNamespacePass
+import Test262ModuleMetaPass
+import Test262ModuleNamesPass
 import Test262BindingCorrect
 import Test262WriteCorrect
 import Test262YieldCorrect
@@ -37,6 +42,34 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262TypedArrayDelete
+import Test262IntrinsicIntegrity
+import Test262PromiseSurface
+import Test262TypedArrayOrdinary
+import Test262IntrinsicOwn
+import Test262OwnCheck
+import Test262PromiseLift
+import Test262TypedArrayIndex
+import Test262WithScopeTail
+import Test262PromiseFlow
+import Test262WithScope
+import Test262TypedArrayConversion
+import Test262DataViewConversion
+import Test262ProxyWith
+import Test262PromiseBarrier
+import Test262ProxyPrototype
+import Test262DataViewPrimitive
+import Test262PromiseCallable
+import Test262PromiseExecutor
+import Test262ProxyCall
+import Test262DataViewShared
+import Test262DataViewAccess
+import Test262DataViewHelpers
+import Test262ProxyCreate
+import Test262DataViewDirect
+import Test262PromiseStatic
+import Test262ProxyEffects
+import Test262DataViewConstruct
 import Test262PromiseTry
 import Test262ProxyOrigin
 import Test262AsyncPromiseTry
@@ -623,6 +656,9 @@ private def graph (kind name body : String) : Bool := Id.run do
   for pair in entries do
     let .arr #[.str path, .str source] := pair | return false
     files := files.push ⟨path, source⟩
+  if kind = "moduleAsyncTree" then return name.isEmpty && ModuleTree.check files.toList
+  if kind = "moduleNames" then return name.isEmpty && ModuleNames.check files.toList
+  if kind = "moduleMeta" then return name.isEmpty && ModuleMeta.check files.toList
   if kind = "moduleNamespace" then return name.isEmpty && ModuleNamespace.check files.toList
   if kind = "moduleGlobal" then return name.isEmpty && ModuleGlobal.check files.toList
   if kind = "moduleLive" then return name.isEmpty && ModuleLive.check files.toList
@@ -867,6 +903,16 @@ private def moduleAwait (body : String) : Bool := Id.run do
   let some p := ModuleAwait.parse ts | return false
   return ModuleAwait.check p
 
+private def moduleJobs (helper : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := ModuleJobs.lexAll body | return false
+  let some p := ModuleJobs.parse ts | return false
+  return ModuleJobs.check helper p
+
+private def moduleAsync (body : String) : Bool := Id.run do
+  let .ok ts := ModuleAsync.lexAll body | return false
+  let some p := ModuleAsync.parse ts | return false
+  return ModuleAsync.check p
+
 private def moduleLocal (body : String) : Bool := Id.run do
   let .ok ts := ModuleLocal.lexAll body | return false
   let some p := ModuleLocal.parse ts | return false
@@ -892,6 +938,24 @@ private def typedArrayResize (body : String) : Bool := Id.run do
   let some p := TypedArrayResize.parse ts | return false
   return TypedArrayResize.check p
 
+private def typedArrayIndex (detach : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := TypedArrayIndex.lexAll body | return false
+  let some p := TypedArrayIndex.parse ts | return false
+  return p.detach == detach && TypedArrayIndex.check p
+
+private def typedArrayOrdinary (detach : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := TypedArrayOrdinary.lexAll body | return false
+  let some p := TypedArrayOrdinary.parse ts | return false
+  return p.detach == detach && TypedArrayOrdinary.check p
+
+private def typedArrayDelete (detached : Bool) (mode body : String) : Bool := Id.run do
+  let .ok ts := TypedArrayDelete.lexAll body | return false
+  let some p := TypedArrayDelete.parse ts | return false
+  if p.detach != detached then return false
+  if mode == "strict" then return TypedArrayDelete.check true p
+  if mode == "sloppy" then return TypedArrayDelete.check false p
+  return TypedArrayDelete.check false p && TypedArrayDelete.check true p
+
 private def typedArrayBrand (body : String) : Bool := Id.run do
   let .ok ts := TypedArrayBrands.lexAll body | return false
   let some p := TypedArrayBrands.parse ts | return false
@@ -907,10 +971,19 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
   | "moduleLive" =>
     if graph kind header body then some kind
     else if graph "moduleNamespace" header body then some "moduleNamespace"
+    else if graph "moduleMeta" header body then some "moduleMeta"
+    else if graph "moduleNames" header body then some "moduleNames"
     else none
-  | "resolution" | "moduleRuntime" | "moduleGlobal" | "moduleNamespace" =>
+  | "resolution" | "moduleRuntime" | "moduleGlobal" | "moduleNamespace" | "moduleNames" | "moduleMeta" | "moduleAsyncTree" =>
     if graph kind header body then some kind else none
   | "rawErrors" => if Negative.RawErrors.rejects body then some kind else none
+  | "moduleAsync" =>
+    if !headerOK header then none
+    else if moduleAsync body then some kind
+    else if moduleJobs false body then some "moduleAsyncLoop"
+    else none
+  | "moduleAsyncTicks" =>
+    if headerOK header && moduleJobs true body then some kind else none
   | "moduleLocal" =>
     if !headerOK header then none
     else if moduleLocal body then some kind
@@ -995,11 +1068,17 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     if headerOK header && typedArrayProperty body then some kind else none
   | "typedArrayConstructor" =>
     if headerOK header && typedArrayConstructor body then some kind else none
+  | "typedArrayDeleteStrict" | "typedArrayDeleteSloppy" =>
+    let mode := if kind == "typedArrayDeleteStrict" then "strict" else "sloppy"
+    if headerOK header && typedArrayDelete false mode body then some kind else none
   | "typedArrayBrand" =>
     if !headerOK header then none
     else if typedArrayBrand body then some kind
     else if typedArrayResize body then some "typedArrayResize"
     else if typedArrayInheritance body then some "typedArrayInheritance"
+    else if typedArrayIndex false body then some "typedArrayIndex"
+    else if typedArrayOrdinary false body then some "typedArrayOrdinary"
+    else if typedArrayDelete false "both" body then some "typedArrayDelete"
     else none
   | "asyncPromiseOrderCompare" =>
     if headerOK header && asyncPromiseOrder true body then some kind else none
@@ -1161,6 +1240,161 @@ private def typedConcrete (kind body : String) : Option String := do
   guard (TypedArrayConcrete.requires p == helper && TypedArrayConcrete.check p)
   return profile
 
+private def proxyPrototypeCandidate (body : String) : Bool :=
+  match ProxyPrototype.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ProxyPrototype.parse ts with
+    | some p => p.check
+    | none => false
+
+private def intrinsicIntegrityCandidate (body : String) : Bool :=
+  match IntrinsicIntegrity.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match IntrinsicIntegrity.parse ts with
+    | some p => p.check
+    | none => false
+
+private def intrinsicOwnCandidate (body : String) : Bool :=
+  match IntrinsicOwn.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match IntrinsicOwn.parse ts with
+    | some p => p.check
+    | none => false
+
+private def ownCheckCandidate (body : String) : Bool :=
+  match OwnCheck.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match OwnCheck.parse ts with
+    | some p => p.check
+    | none => false
+
+private def withScopeTailCandidate (body : String) : Bool :=
+  match WithScope.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match WithScope.parse ts with
+    | some p => WithScopeTail.check p
+    | none => false
+
+private def withScopeCandidate (body : String) : Bool :=
+  match WithScope.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match WithScope.parse ts with
+    | some p => p.check
+    | none => false
+
+private def typedArrayConversion (body : String) : Bool := Id.run do
+  let .ok ts := TypedArrayConversion.lexAll body | return false
+  let some p := TypedArrayConversion.parse ts | return false
+  return TypedArrayConversion.check p
+
+private def proxyWithCandidate (helper : ProxyWith.Helpers) (body : String) : Bool :=
+  match ProxyWith.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ProxyWith.parse ts with
+    | some p => p.check helper
+    | none => false
+
+private def proxyCallCandidate (helper : Bool) (body : String) : Bool :=
+  match ProxyCall.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ProxyCall.parse ts with
+    | some p => p.check helper
+    | none => false
+
+private def promiseSurface (helper : PromiseSurface.Helpers) (body : String) : Bool := Id.run do
+  let .ok ts := PromiseSurface.lexAll body | return false
+  let some f := PromiseSurface.parse ts | return false
+  return f.check helper
+
+private def promiseLift (helper : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := PromiseLift.lexAll body | return false
+  let some f := PromiseLift.parse ts | return false
+  return f.check helper
+
+private def promiseFlow (body : String) : Bool := Id.run do
+  let .ok ts := PromiseFlow.lexAll body | return false
+  let some f := PromiseFlow.parse ts | return false
+  return f.check
+
+private def promiseBarrier (helper : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := PromiseBarrier.lexAll body | return false
+  let some f := PromiseBarrier.parse ts | return false
+  return f.check helper
+
+private def promiseExecutor (body : String) : Bool := Id.run do
+  let .ok ts := PromiseExecutor.lexAll body | return false
+  let some f := PromiseExecutor.parse ts | return false
+  return f.check
+
+private def promiseCallable (helper : PromiseCallable.Helpers) (body : String) : Bool := Id.run do
+  let .ok ts := PromiseCallable.lexAll body | return false
+  let some f := PromiseCallable.parse ts | return false
+  return f.check helper
+
+private def promiseStatic (body : String) : Bool := Id.run do
+  let .ok ts := PromiseStatic.lexAll body | return false
+  let some f := PromiseStatic.parse ts | return false
+  return f.check
+
+private def dataViewHelpers (helper : DataViewHelpers.Helper) (body : String) : Bool := Id.run do
+  let .ok ts := DataViewHelpers.lexAll body | return false
+  let some p := DataViewHelpers.parse ts | return false
+  return p.helper == helper && DataViewHelpers.check p
+
+private def dataViewConversion (body : String) : Bool := Id.run do
+  let .ok ts := DataViewConversion.lexAll body | return false
+  let some p := DataViewConversion.parse ts | return false
+  return DataViewConversion.check p
+
+private def dataViewPrimitive (body : String) : Bool := Id.run do
+  let .ok ts := DataViewPrimitive.lexAll body | return false
+  let some p := DataViewPrimitive.parse ts | return false
+  return DataViewPrimitive.check p
+
+private def dataViewShared (body : String) : Bool := Id.run do
+  let .ok ts := DataViewShared.lexAll body | return false
+  let some p := DataViewShared.parse ts | return false
+  return DataViewShared.check p
+
+private def dataViewAccess (properties : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := DataViewAccess.lexAll body | return false
+  let some p := DataViewAccess.parse ts | return false
+  return p.helper == properties && DataViewAccess.check p
+
+private def dataViewDirect (body : String) : Bool := Id.run do
+  let .ok ts := DataViewDirect.lexAll body | return false
+  let some p := DataViewDirect.parse ts | return false
+  return DataViewDirect.check p
+
+private def dataViewConstruct (host : Bool) (body : String) : Bool := Id.run do
+  let .ok ts := DataViewConstruct.lexAll body | return false
+  let some p := DataViewConstruct.parse ts | return false
+  return p.host == host && DataViewConstruct.check p
+
+private def proxyCreateCandidate (helper : ProxyCreate.Helpers) (body : String) : Bool :=
+  match ProxyCreate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ProxyCreate.parse ts with
+    | some p => p.check helper
+    | none => false
+
+private def proxyEffectsCandidate (required : Destructuring.Write.Modes) (body : String) : Bool :=
+  match ProxyEffects.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match ProxyEffects.parse ts with
+    | some p => ProxyEffects.check required p
+    | none => false
+
 private def dataViewResize (body : String) : Bool := Id.run do
   let .ok ts := DataViewResize.lexAll body | return false
   let some p := DataViewResize.parse ts | return false
@@ -1258,15 +1492,97 @@ private def primary (kind header body : String) : Option String :=
   | ["concrete",k] =>
     if headerOK header then typedConcrete k body <|> candidate k header body else none
   | ["typedArrayDetach"] =>
-    if headerOK header && typedArrayDetach body then some kind else none
+    if !headerOK header then none
+    else if typedArrayDetach body then some kind
+    else if typedArrayIndex true body then some "typedArrayIndexDetach"
+    else if typedArrayOrdinary true body then some "typedArrayOrdinaryDetach"
+    else if typedArrayDelete true "both" body then some "typedArrayDeleteDetach"
+    else none
+  | ["promiseBarrierHelper"] =>
+    if headerOK header && promiseBarrier true body then some kind else none
+  | ["promiseStatic",k] =>
+    if !headerOK header then none
+    else if k == "positive" && promiseStatic body then some "promiseStatic"
+    else if k == "positive" && promiseExecutor body then some "promiseExecutor"
+    else if k == "positive" && promiseBarrier false body then some "promiseBarrier"
+    else if k == "positive" && promiseFlow body then some "promiseFlow"
+    else if k == "positive" && promiseLift false body then some "promiseLift"
+    else if k == "constructors" && promiseLift true body then some "promiseLiftConstructor"
+    else if k == "positive" && promiseCallable .plain body then some "promiseCallable"
+    else if k == "properties" && promiseCallable .property body then some "promiseCallableProperty"
+    else if k == "constructors" && promiseCallable .ctor body then some "promiseCallableConstructor"
+    else if k == "positive" && promiseSurface .plain body then some "promiseSurface"
+    else if k == "properties" && promiseSurface .property body then some "promiseSurfaceHelper"
+    else if k == "constructors" && promiseSurface .ctor body then some "promiseSurfaceConstructor"
+    else candidate k header body
+  | ["intrinsicIntegrity"] =>
+    if !headerOK header then none
+    else descriptorCandidate "both" false header body <|>
+      if intrinsicIntegrityCandidate body then some kind else none
+  | ["intrinsicOwn"] =>
+    if !headerOK header then none
+    else descriptorCandidate "both" false header body <|>
+      if intrinsicOwnCandidate body then some kind else none
+  | ["ownCheck"] =>
+    if !headerOK header then none
+    else descriptorCandidate "both" false header body <|>
+      generatorMeta "positive" body <|>
+      if ownCheckCandidate body then some kind else none
+  | ["withScope"] =>
+    if !headerOK header then none
+    else if withScopeCandidate body then some kind
+    else if withScopeTailCandidate body then some "withScopeTail"
+    else descriptorCandidate "sloppy" false header body
+  | ["typedArrayConversion"] =>
+    if headerOK header && typedArrayConversion body then some kind else none
+  | ["dataViewConversion"] =>
+    if headerOK header && dataViewConversion body then some kind else none
+  | ["proxyWith"] | ["proxyWithLog"] | ["proxyWithProperty"] =>
+    let helper := if kind == "proxyWithLog" then ProxyWith.Helpers.logging
+      else if kind == "proxyWithProperty" then .property else .plain
+    if headerOK header && proxyWithCandidate helper body then some kind else none
+  | ["proxyCallHelper"] =>
+    if headerOK header && proxyCallCandidate true body then some kind else none
+  | ["proxyCreate",k] =>
+    if !headerOK header then none
+    else if k == "properties" && proxyCreateCandidate .property body then some "proxyCreateProperty"
+    else if k == "constructors" && proxyCreateCandidate .ctor body then some "proxyCreateConstructor"
+    else candidate k header body
+  | ["proxyEffects",mode] => do
+    guard (headerOK header)
+    let wanted : Destructuring.Write.Modes ← match mode with
+      | "both" => some .both
+      | "strict" => some .strict
+      | "sloppy" => some .sloppy
+      | _ => none
+    if proxyEffectsCandidate wanted body then return "proxyEffects"
+    guard (mode == "both")
+    if proxyCreateCandidate .plain body then return "proxyCreate"
+    if proxyCallCandidate false body then return "proxyCall"
+    if proxyPrototypeCandidate body then return "proxyPrototype"
+    guard (proxyOriginCandidate 0 body)
+    return "proxyOrigin"
   | ["dataViewDetach"] =>
-    if headerOK header && dataViewDetach body then some kind else none
+    if !headerOK header then none
+    else if dataViewDetach body then some kind
+    else if dataViewConstruct true body then some "dataViewConstructDetach"
+    else if dataViewHelpers .detach body then some "dataViewHelpersDetach"
+    else none
   | ["view",k] =>
     if !headerOK header then none
+    else if k == "properties" && dataViewAccess true body then some "dataViewAccessProperties"
+    else if k == "properties" && dataViewHelpers .property body then some "dataViewHelpersProperty"
+    else if k == "constructors" && dataViewHelpers .isConstructor body then some "dataViewHelpers"
+    else if k != "positive" then candidate k header body
     else if dataViewBrand body then some "dataViewBrand"
     else if dataViewRange body then some "dataViewRange"
     else if dataViewBytes body then some "dataViewBytes"
     else if dataViewResize body then some "dataViewResize"
+    else if dataViewConstruct false body then some "dataViewConstruct"
+    else if dataViewDirect body then some "dataViewDirect"
+    else if dataViewAccess false body then some "dataViewAccess"
+    else if dataViewShared body then some "dataViewShared"
+    else if dataViewPrimitive body then some "dataViewPrimitive"
     else candidate k header body
   | ["yieldSpreadCompare"] =>
     if headerOK header && yieldSpreadCandidate true body then some kind

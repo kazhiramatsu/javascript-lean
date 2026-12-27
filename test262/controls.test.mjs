@@ -4,10 +4,21 @@ import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inven
 import { coverage, history, queue } from "./coverage.mjs";
 import { arrayInitializer, disagreements, observe, observeDisagreement, receipts, route, scanCandidates } from "./check.mjs";
 import { Script } from "node:vm";
+import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost } from "./realm.mjs";
+import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, sourcePages } from "./publish.mjs";
+
+test("with resolves a var initializer against an object after reserving its global", () => {
+  const ctx = scriptContext();
+  new Script('var o = {foo: 42}; with (o) { var foo = "set in with"; }').runInContext(ctx);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(ctx, "foo"),
+    { value: undefined, writable: true, enumerable: true, configurable: false });
+  assert.deepEqual(Object.getOwnPropertyDescriptor(ctx.o, "foo"),
+    { value: "set in with", writable: true, enumerable: true, configurable: true });
+});
 
 const path = "test/language/expressions/a.js";
 function file(body = "assert(true);", yaml = "") {
@@ -18,6 +29,42 @@ function file(body = "assert(true);", yaml = "") {
 const { row, source } = file();
 const corpus = { files: new Map([[path, row]]), helpers: 2, fixtures: 0 };
 const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes };
+test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
+  const files = new Map(findings.map(f => {
+    const includes = f.profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
+    return [f.path, { ...row, path: f.path, sha256: f.sha256, includes, harness: [...row.harness, ...includes] }];
+  }));
+  const inventory = { ...corpus, files };
+  const reports = findings.map(f => ({ ...f, modes: ["sloppy", "strict"] }));
+  const { summary, rows } = coverage(inventory, [], [], [], reports);
+  assert.equal(summary.totals.proved, 0);
+  assert.equal(summary.kernel.files, 0);
+  assert.equal(summary.divergences.files, 0);
+  assert.deepEqual(summary.findings, { files: 29, variants: 58 });
+  assert.equal(summary.pending["Edition difference"], 8);
+  assert.equal(summary.pending["Unhandled rejection"], 21);
+  assert.ok(rows.every(r => r.status === "pending"));
+  const notes = differences(summary, rows);
+  assert.match(notes, /Separate diagnostics/);
+  assert.equal(notes.match(/TypeError after detachment/g).length, 2);
+  assert.equal(notes.match(/TypeError on an attached/g).length, 4);
+  const detached = reports.find(f => f.profile === "dataViewDetachEdition");
+  for (const patch of [{ includes: [] }, { harness: row.harness }]) {
+    const corrupted = new Map(files);
+    corrupted.set(detached.path, { ...files.get(detached.path), ...patch });
+    assert.throws(() => coverage({ ...corpus, files: corrupted }, [], [], [], reports));
+  }
+  for (const f of reports) {
+    assert.throws(() => route(files.get(f.path), "positive"));
+    assert.throws(() => coverage(inventory, [{ ...f, profile: "positive" }]));
+    assert.throws(() => coverage(inventory, [], [f]));
+    for (const patch of [{ profile: "positive" }, { sha256: "forged" }, { modes: ["strict"] }]) {
+      assert.throws(() => coverage(inventory, [], [], [], [{ ...f, ...patch }]));
+    }
+  }
+  assert.throws(() => coverage(inventory, [], [], [], [...reports, reports[0]]));
+});
+
 const syntax = "negative:\r  phase: parse\r  type: SyntaxError";
 
 test("DataView detachment captures realm-local intrinsics and leaves other buffers attached", () => {
@@ -48,24 +95,57 @@ test("DataView detachment captures realm-local intrinsics and leaves other buffe
   assert.equal(new Script('"$262" in globalThis').runInContext(scriptContext()), false);
 });
 
-test("typed array detachment requires both ordered helpers and a fresh host", () => {
-  const tags = "includes: [testTypedArray.js, detachArrayBuffer.js]";
-  const item = {
-    ...file("const a = new Uint16Array(2); $DETACHBUFFER(a.buffer); if (a.length !== 0) throw 1;", tags),
-    profile: "typedArrayDetach",
-  };
-  const helpers = new Map([
-    ["assert.js",""], ["sta.js",""], ["testTypedArray.js",""],
-    ["detachArrayBuffer.js", "function $DETACHBUFFER(b) { $262.detachArrayBuffer(b); }"],
-  ]);
-  route(item.row, item.profile);
-  assert.equal(observe(item, helpers), 2);
-  assert.throws(() => observe({ ...item, source: "" }, helpers), /missing ArrayBuffer detachment/);
-  assert.throws(() => observe({ ...item, profile: "dataViewDetach" }, helpers));
-  for (const invalid of [
-    "", "includes: [testTypedArray.js]", "includes: [detachArrayBuffer.js]",
-    "includes: [detachArrayBuffer.js, testTypedArray.js]", tags + "\rflags: [noStrict]",
-  ]) assert.throws(() => route(file("", invalid).row, item.profile));
+for (const profile of ["typedArrayDetach", "typedArrayIndexDetach", "typedArrayOrdinaryDetach", "typedArrayDeleteDetach"]) {
+  test(`${profile} requires both ordered helpers and a fresh host`, () => {
+    const tags = "includes: [testTypedArray.js, detachArrayBuffer.js]";
+    const item = {
+      ...file("const a = new Uint16Array(2); $DETACHBUFFER(a.buffer); if (a.length !== 0) throw 1;", tags),
+      profile,
+    };
+    const helpers = new Map([
+      ["assert.js",""], ["sta.js",""], ["testTypedArray.js",""],
+      ["detachArrayBuffer.js", "function $DETACHBUFFER(b) { $262.detachArrayBuffer(b); }"],
+    ]);
+    route(item.row, item.profile);
+    assert.equal(observe(item, helpers), 2);
+    assert.throws(() => observe({ ...item, source: "" }, helpers), /missing ArrayBuffer detachment/);
+    assert.throws(() => observe({ ...item, profile: "dataViewDetach" }, helpers));
+    for (const invalid of [
+      "", "includes: [testTypedArray.js]", "includes: [detachArrayBuffer.js]",
+      "includes: [detachArrayBuffer.js, testTypedArray.js]", tags + "\rflags: [noStrict]",
+    ]) assert.throws(() => route(file("", invalid).row, item.profile));
+  });
+}
+
+test("indexed reads and Promise helpers reject missing, additional or incompatible capabilities", () => {
+  for (const [profile, yaml, wrong] of [
+    ["typedArrayDelete", "includes: [testTypedArray.js]", "includes: [testTypedArray.js, detachArrayBuffer.js]"],
+    ["typedArrayOrdinary", "includes: [testTypedArray.js]", "includes: [testTypedArray.js, detachArrayBuffer.js]"],
+    ["typedArrayIndex", "includes: [testTypedArray.js]", "includes: [testTypedArray.js, detachArrayBuffer.js]"],
+    ["promiseSurface", "", "includes: [propertyHelper.js]"],
+    ["promiseSurfaceHelper", "includes: [propertyHelper.js]", "includes: [isConstructor.js]"],
+    ["promiseSurfaceConstructor", "includes: [isConstructor.js]", ""],
+    ["promiseLift", "", "includes: [isConstructor.js]"],
+    ["ownCheck", "", "includes: [propertyHelper.js]"],
+    ["intrinsicOwn", "", "includes: [propertyHelper.js]"],
+    ["intrinsicIntegrity", "", "includes: [propertyHelper.js]"],
+    ["promiseLiftConstructor", "includes: [isConstructor.js]", ""],
+  ]) {
+    route(file("", yaml).row, profile);
+    assert.throws(() => route(file("", wrong).row, profile));
+    assert.throws(() => route(file("", yaml + "\rflags: [onlyStrict]").row, profile));
+  }
+});
+
+test("integer-indexed delete preserves the Script strictness specified by the file", () => {
+  const row = flags => file("", "includes: [testTypedArray.js]\rflags: [" + flags + "]").row;
+  for (const [profile, flag] of [["typedArrayDeleteStrict", "onlyStrict"], ["typedArrayDeleteSloppy", "noStrict"]]) {
+    route(row(flag), profile);
+    for (const other of ["", "onlyStrict", "noStrict", "generated"]) {
+      if (other !== flag) assert.throws(() => route(row(other), profile));
+    }
+    assert.throws(() => route(row(flag), "typedArrayDelete"));
+  }
 });
 
 test("a routed DataView test receives the detach hook and each mode must use it", () => {
@@ -80,6 +160,10 @@ test("a routed DataView test receives the detach hook and each mode must use it"
   ]);
   route(item.row, item.profile);
   assert.equal(observe(item, helpers), 2);
+  route(item.row, "dataViewConstructDetach");
+  assert.equal(observe({ ...item, profile: "dataViewConstructDetach" }, helpers), 2);
+  assert.throws(() => route(item.row, "dataViewConstruct"));
+  assert.throws(() => route(file("").row, "dataViewConstructDetach"));
   assert.throws(() => observe({ ...item, profile: "dataViewRange" }, helpers), { name: "ReferenceError" });
   assert.throws(() => observe({ ...item, source: "try { $DETACHBUFFER({}) } catch {}" }, helpers),
     /missing ArrayBuffer detachment/);
@@ -118,7 +202,23 @@ test("the async promise profiles check both their modes and their named helpers"
   }
 });
 
-test("concrete typed arrays and yield spread require the correct helper", () => {
+test("with scopes and typed array conversions have disjoint execution environments", () => {
+  const scope = file("", "flags: [noStrict]").row;
+  const views = file("", "includes: [byteConversionValues.js, testTypedArray.js]").row;
+  route(scope, "withScope");
+  route(scope, "withScopeTail");
+  route(views, "typedArrayConversion");
+  for (const profile of ["withScope", "withScopeTail", "typedArrayConversion"]) {
+    for (const extra of ["", "flags: [onlyStrict]", "includes: [testTypedArray.js, byteConversionValues.js]",
+      "includes: [byteConversionValues.js]", "flags: [noStrict]\nincludes: [byteConversionValues.js, testTypedArray.js]"]) {
+      assert.throws(() => route(file("", extra).row, profile));
+    }
+  }
+  assert.throws(() => route(views, "withScope"));
+  assert.throws(() => route(scope, "typedArrayConversion"));
+});
+
+test("script profiles require the precise helper chosen by the proof", () => {
   const groups = [
     ["typedArrayConcrete", ""], ["typedArrayConcreteProperty", "propertyHelper.js"],
     ["typedArrayConcreteConstructor", "isConstructor.js"],
@@ -126,10 +226,21 @@ test("concrete typed arrays and yield spread require the correct helper", () => 
     ["errorFamilyProperty", "propertyHelper.js"], ["dataViewBytes", ""],
     ["generatorMeta", ""], ["generatorMetaConstructor", "isConstructor.js"],
     ["generatorMetaProperty", "propertyHelper.js"],
+    ["proxyCreate", ""], ["proxyCreateConstructor", "isConstructor.js"],
+    ["proxyCreateProperty", "propertyHelper.js"], ["proxyEffects", ""],
+    ["dataViewHelpers", "isConstructor.js"], ["dataViewHelpersProperty", "propertyHelper.js"],
+    ["proxyCall", ""], ["proxyCallHelper", "proxyTrapsHelper.js"], ["proxyPrototype", ""],
+    ["dataViewAccess", ""], ["dataViewAccessProperties", "propertyHelper.js"],
+    ["dataViewConversion", "byteConversionValues.js"],
+    ["dataViewShared", ""], ["dataViewPrimitive", ""], ["promiseExecutor", ""],
+    ["promiseCallable", ""], ["promiseCallableConstructor", "isConstructor.js"],
+    ["promiseCallableProperty", "propertyHelper.js"],
+    ["promiseFlow", ""], ["promiseBarrier", ""], ["promiseBarrierHelper", "promiseHelper.js"],
+    ["promiseStatic", ""], ["dataViewDirect", ""], ["dataViewConstruct", ""],
     ["yieldSpread", ""], ["yieldSpreadCompare", "compareArray.js"],
   ];
   for (const [profile, expected] of groups) {
-    for (const helper of ["", "compareArray.js", "isConstructor.js", "propertyHelper.js"]) {
+    for (const helper of new Set(groups.map(([, name]) => name))) {
       const sample = file("", helper ? "includes: [" + helper + "]" : "").row;
       if (helper === expected) route(sample, profile);
       else assert.throws(() => route(sample, profile));
@@ -567,6 +678,40 @@ test("restricted accessor differences pin the exact getter pair, harness and fai
     assert.deepEqual(summary.divergences, { files: 1, variants: 2 });
     assert.equal(summary.totals.proved, 0);
     assert.match(differences(summary, rows), /Restricted function properties/);
+  }
+});
+
+test("the with statement needs sloppy mode, an exact harness and a pinned engine observation", () => {
+  const h = ["compareArray.js", "proxyTrapsHelper.js"];
+  for (const [profile, helpers] of [["proxyWith", []], ["proxyWithLog", h],
+    ["proxyWithProperty", ["propertyHelper.js"]]]) {
+    const item = file("", "flags: [noStrict]\nincludes: [" + helpers.join(", ") + "]");
+    route(item.row, profile);
+    for (const patch of [{ flags: [] }, { flags: ["onlyStrict"] }, { modes: ["strict"] },
+      { includes: [...helpers, "promiseHelper.js"] }, { harness: [] }]) {
+      assert.throws(() => route({ ...item.row, ...patch }, profile));
+    }
+  }
+  assert.equal(proxyWithDiagnostics.size, 7);
+  for (const [path, message] of proxyWithDiagnostics) {
+    const profile = proxyWithProfile(path);
+    const sample = file("", "flags: [noStrict]" +
+      (profile === "proxyWithLog" ? "\nincludes: [" + h.join(", ") + "]" : ""));
+    const row = { ...sample.row, path };
+    const inventory = { ...corpus, files: new Map([[path,row]]), read: () => sample.source };
+    const group = { profile, phase: "positive", expected: null, observed: "Test262Error", message, files: [path] };
+    const manifest = { revision: pin.revision, node: process.version, groups: [group] };
+    assert.equal(disagreements(inventory, [], manifest).length, 1);
+    for (const patch of [{ message: message + "!" }, { profile: "proxyWithProperty" },
+      { observed: "normal" }, { files: [] }]) {
+      assert.throws(() => disagreements(inventory, [], { ...manifest, groups: [{ ...group, ...patch }] }));
+    }
+    const cert = { path, sha256: row.sha256, modes: row.modes, profile };
+    assert.throws(() => coverage(inventory, [cert]));
+    const { summary, rows } = coverage(inventory, [], [cert]);
+    assert.equal(summary.totals.proved, 0);
+    assert.equal(summary.divergences.variants, 1);
+    assert.match(differences(summary, rows), /Object environment records/);
   }
 });
 

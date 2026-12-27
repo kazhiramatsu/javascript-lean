@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262TypedArrayDelete
+import Test262TypedArrayOrdinary
+import Test262TypedArrayIndex
 import Test262TypedArrayResize
 import Test262TypedArrayDetach
 import Test262TypedArrayConcrete
@@ -59,5 +62,26 @@ elab "typedArrayResizeSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedArrayResize.lexAll body | throwError "unsupported token"
   let some ss := TypedArrayResize.parse ts | throwError "unsupported typed array resize script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,TypedArrayResizeScan.first a,TypedArrayResizeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "typedArrayIndexSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedArrayIndex.lexAll body | throwError "unsupported token"
+  let some ss := TypedArrayIndex.parse ts | throwError "unsupported typed-array index script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,TypedArrayResizeScan.first a,TypedArrayResizeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "typedArrayOrdinarySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedArrayOrdinary.lexAll body | throwError "unsupported token"
+  let some ss := TypedArrayOrdinary.parse ts | throwError "unsupported ordinary typed-array property script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,TypedArrayResizeScan.first a,TypedArrayResizeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "typedArrayDeleteSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedArrayDelete.lexAll body | throwError "unsupported token"
+  let some ss := TypedArrayDelete.parse ts | throwError "unsupported typed-array delete script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,TypedArrayResizeScan.first a,TypedArrayResizeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

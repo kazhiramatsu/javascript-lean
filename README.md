@@ -71,7 +71,7 @@ All three contract profiles accept `.mjs` and `.js`. The contract must name the 
 
 The [example](examples/esm/choice.js) selects one of two BigInts. Its [contract](examples/esm/choice.spec.json) covers every Boolean selector and both BigInt arguments. Its [package metadata](examples/esm/package.json) also selects ES modules for [Node.js](https://nodejs.org/download/release/v25.2.1/docs/api/packages.html#determining-module-system). In a browser, [a module script](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) uses `<script type="module">`. Check that the host uses the same goal as the proof. These contract profiles cover a single module and exclude imports, CommonJS and classic scripts.
 
-The [Test262 runner](test262/README.md) selects the [Module goal](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-parsemodule) from [the test's module flag](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/INTERPRETING.md#L323). Its pinned module tests use the `.js` suffix. The [module models](test262/README.md#module-graphs) cover selected linking and evaluation outcomes, [live imports and synchronous cycles](lean/Test262LiveRun.lean), local module bindings, top-level `this` and [top-level `await`](lean/Test262TlaPass.lean). These models check conformance tests. The three contract profiles above remain limited to their own source fragments.
+The [Test262 runner](test262/README.md) selects the [Module goal](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-parsemodule) from [the test's module flag](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/INTERPRETING.md#L323). Its pinned module tests use the `.js` suffix. The [module models](test262/README.md#module-graphs) cover selected linking and evaluation outcomes, [live imports and synchronous cycles](lean/Test262LiveRun.lean), local module bindings, top-level `this`, [`import.meta`](lean/Test262ModuleMetaPass.lean) and [top-level `await`](lean/Test262TlaPass.lean). These models check conformance tests. The three contract profiles above remain limited to their own source fragments.
 
 ## Verify a synchronous module graph
 
@@ -88,6 +88,29 @@ work=$(mktemp -d)
 The [entry module](examples/esm/live/entry.js) imports through a [re-export](examples/esm/live/public.mjs). The [store](examples/esm/live/store.js) imports back from the entry. It reads the entry's `var` before initialization, so that first read returns `undefined`. After `update()`, both the imported name and the namespace show the new balance. Assignment through the imported name raises `TypeError`.
 
 The [kernel claim](lean/Test262LiveReport.lean) checks the order `store.js → public.mjs → entry.js` and eight assertions. The Rust driver embeds the Lean model, supplies source files as data, and checks the echoed UTF-8 text. Each invocation rebuilds its imports in a fresh directory. A bundle contains only `graph.json`. Replay without `--source` checks the embedded graph. Supplying `--source` also compares names and file contents, byte for byte.
+
+For namespace objects, use the same commands with the [namespace example](examples/esm/namespace/entry.mjs).
+
+```sh
+./js-proof modules verify examples/esm/namespace/entry.mjs \
+  examples/esm/namespace/store.js --bundle "$work/namespace"
+./js-proof modules replay "$work/namespace" --source \
+  examples/esm/namespace/entry.mjs examples/esm/namespace/store.js
+```
+
+The [store](examples/esm/namespace/store.js) exports a binding named `__proto__` whose value is `7`. Its namespace still has a null prototype. A saved property descriptor retains its value while the live binding changes. The example checks that assignment and repeated freeze attempts throw. The [namespace claim](lean/Test262ModuleNamespaceReport.lean) counts twelve completed checks, including two checks in the first loop and three in the second. Changing the loop bound changes the count and invalidates that certificate. The verifier loads this extension only when the first profile cannot propose an execution. Each bundle identifies the model used for replay.
+
+The [metadata example](examples/esm/meta/entry.mjs) checks which module owns an `import.meta` object, how property writes behave, and which strings fail to parse inside `eval`.
+
+```sh
+work=$(mktemp -d)
+./js-proof modules verify examples/esm/meta/entry.mjs examples/esm/meta/owner.js \
+  --bundle "$work/meta"
+./js-proof modules replay "$work/meta" --source \
+  examples/esm/meta/entry.mjs examples/esm/meta/owner.js
+```
+
+The [metadata claim](lean/Test262ModuleMetaReport.lean) counts ten completed assertions across the two modules. It requires at least one executed assertion, even when the source contains conditional checks. The model uses the default host hooks. Each module has its own initially empty object with a null prototype. Properties added by specific hosts, such as Node's `url`, are outside that model. The example avoids those properties. A direct call to `eval` in a module still parses a Script.
 
 List the entry first, followed by every dependency in any order. This explicit host accepts regular files in one directory with simple ASCII names starting with a letter, `_` or `$` and ending in `.js` or `.mjs`. The limit is 64 KiB per file and 1 MiB for the encoded bundle. All files use the Module goal and the modeled Test262 `assert` binding. The [supported grammar](test262/README.md#module-graphs) includes synchronous cycles, live imports, selected declarations and simple nullary calls. The profile performs no package lookup or JavaScript execution. Unsupported syntax, missing or extra dependencies and failed assertions leave the claim unproved and exit with code 2.
 

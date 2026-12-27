@@ -17,16 +17,16 @@ const env = { implementation: "abc", revision: "suite", lean: "4.37.1", node: pr
   modules: ["A", "B"], audit: ["A.first", "B.second"],
   groups: [{ name: "CheckA", start: 0, end: 1, bytes: 2 }, { name: "CheckB", start: 1, end: 2, bytes: 1 }] };
 
-function fixture(workers, kernelOnly = []) {
-  const work = plan(cases, separate, workers, kernelOnly);
+function fixture(workers, kernelOnly = [], diagnostics = []) {
+  const work = plan(cases, separate, workers, kernelOnly, diagnostics);
   const parts = Array.from({length: workers}, (_, worker) => {
     const timingsMs = {};
     const audit = Object.fromEntries(auditShare(env,worker,workers).audit.map(key =>
       [key,key === "A.first" ? [] : ["propext"]]));
-    const batches = assignment(work,worker).map(({ offset, cases }) => {
+    const batches = assignment(work,worker).map(({ offset, cases, lane }) => {
       const proofs = cases.map(({row,profile},i) => {
         const { path, sha256, modes } = row;
-        const audit = Object.fromEntries(theoremNames(row,offset+i).map(name => [name,[]]));
+        const audit = Object.fromEntries(theoremNames(row,offset+i,lane).map(name => [name,[]]));
         return { path, sha256, profile, modes, audit };
       });
       timingsMs["batch-" + offset] = 7;
@@ -39,6 +39,57 @@ function fixture(workers, kernelOnly = []) {
   });
   return { work, parts };
 }
+
+test("a worker has to supply exactly the helper proofs required by its assigned sources", () => {
+  const { work, parts } = fixture(3);
+  const key = "byteConversionValues.js";
+  const sig = "JsProof.Test262.ByteConversionValues.verified";
+  for (const task of work.batches.slice(0, 2)) {
+    task.cases[0] = { ...task.cases[0], row: { ...task.cases[0].row, includes: [key] } };
+    const worker = parts[task.worker];
+    assert.throws(() => collect(work, env, parts), /helper replay/);
+    worker.timingsMs.ByteConversionValues = 12;
+    assert.throws(() => collect(work, env, parts));
+    worker.harnessProofs = { [key]: {
+      sha256: "33d19f8bec615dcaf7a99298035df4f7155fe371ff33e54fef2fdb78b658c3da",
+      bytes: 20501, audit: { [sig]: ["propext"] },
+    } };
+  }
+  assert.deepEqual(collect(work, env, parts).harnessProofs, parts[0].harnessProofs);
+  for (const patch of [{ sha256: "modified" }, { bytes: 5 }, { audit: { [sig]: ["sorryAx"] } },
+    { audit: { [sig]: [] } }]) {
+    const groups = structuredClone(parts);
+    Object.assign(groups[1].harnessProofs[key], patch);
+    assert.throws(() => collect(work, env, groups));
+  }
+  parts[2].harnessProofs = parts[0].harnessProofs;
+  assert.throws(() => collect(work, env, parts));
+});
+
+test("a diagnostic stays outside proof coverage and requires its own theorem", () => {
+  for (const count of [1, 3]) {
+    const { work, parts } = fixture(count, [], [sample(35,"positive","dataViewEdition")]);
+    const result = collect(work, env, parts);
+    assert.equal(result.proofs.length, cases.length);
+    assert.equal(result.differences.proofs.length, separate.length);
+    assert.equal(result.profiles.dataViewEdition, undefined);
+    assert.equal(result.diagnostics.replayMs, 7);
+    assert.deepEqual(result.diagnostics.proofs[0].audit, { "Case35.diagnostic": [] });
+    const task = work.batches.at(-1);
+    const batch = parts[task.worker].batches.at(-1);
+    batch.proofs[0].audit = { "Case35.proved": [] };
+    assert.throws(() => collect(work, env, parts), /wrong theorem list/);
+  }
+});
+
+test("scope traces use small groups while retaining global case numbers", () => {
+  const inputs = Array.from({ length: 18 }, (_, i) => sample(i, "positive", i < 9 ? "withScope" : "positive"));
+  const { batches } = plan(inputs, [], 2);
+  assert.deepEqual(batches.map(b => [b.offset,b.cases.length]), [[0,4],[4,4],[8,1],[9,8],[17,1]]);
+  assert.deepEqual(batches.flatMap(b => b.cases), inputs);
+  const tails = inputs.slice(0, 2).map(item => ({ ...item, profile: "withScopeTail" }));
+  assert.deepEqual(plan(tails, [], 2).batches.map(b => b.cases.length), [1,1]);
+});
 
 test("a large positive source gets a separate process and keeps its case number", () => {
   const inputs = cases.slice(0, 7).map((item, i) => ({ ...item,

@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { format } from "./coverage.mjs";
 import { style, xml } from "./graph.mjs";
 
-const lanes = ["review", "differences", "kernelOnly"];
-const labels = ["Candidates for coverage", "Known engine disagreements", "Without an engine result"];
+const lanes = ["review", "differences", "kernelOnly", "diagnostics"];
+const labels = ["Candidates for coverage", "Known engine disagreements", "Without an engine result", "Separate diagnostics"];
 const duration = ms => {
   if (ms < 100) return ms + " ms";
   const s = Math.round(ms / 1000);
@@ -48,7 +48,8 @@ function chart(title, detail, height, description) {
 // still running. A failed batch cannot advance the counter.
 export function meter(tasks, onChange, now = () => performance.now()) {
   const start = now();
-  const data = lanes.map((lane, i) => ({
+  const active = tasks.some(t => t.lane === "diagnostics") ? lanes : lanes.slice(0, 3);
+  const data = active.map((lane, i) => ({
     label: labels[i], total: tasks.reduce((n,t) => n + (t.lane === lane ? t.cases.length : 0), 0),
     checked: 0,
   }));
@@ -86,7 +87,8 @@ export function progressGraph({ stage, ms, completed, batches, lanes }) {
   const n = lanes.reduce((s,r) => s + r.checked, 0);
   const total = lanes.reduce((s,r) => s + r.total, 0);
   const counts = format(n) + " / " + format(total) + " files";
-  const { text, line, bar, finish } = chart("Test262 replay", duration(ms) + " elapsed", 334,
+  const height = 229 + lanes.length * 35;
+  const { text, line, bar, finish } = chart("Test262 replay", duration(ms) + " elapsed", height,
     stage + ". " + counts + " checked. Coverage is pending.");
   text(30, 89, stage, "heading");
   text(818, 89, format(completed) + " / " + format(batches) + " batches", "label", "end");
@@ -99,7 +101,7 @@ export function progressGraph({ stage, ms, completed, batches, lanes }) {
     bar(308, y, 325, row.checked, row.total, i === 0 ? "green" : "blue");
     text(818, y, format(row.checked) + " / " + format(row.total), "", "end");
   }
-  text(30, 307, "Batches checked so far. Coverage updates only after all proofs, audits and engine checks pass.", "label");
+  text(30, height - 27, "Batches checked so far. Coverage updates only after all proofs, audits and engine checks pass.", "label");
   return finish();
 }
 
@@ -122,13 +124,14 @@ function usageStats(report) {
 }
 
 export function timingStats(report) {
-  // Includes disputed and unobserved lanes. The cost table below
+  // Includes disputed and unobserved files and diagnostic proofs. The cost table below
   // includes only profiles with matched observations.
   const batches = Object.entries(report.timingsMs)
     .filter(([k]) => batchKey.test(k)).map(([,v]) => v).sort((a,b) => a-b);
   assert.ok(batches.length, "no batch measurements");
   const sum = batches.reduce((s,n) => s+n, 0);
-  assert.equal(sum, report.replayMs + report.differences.replayMs + report.kernelOnly.replayMs);
+  assert.equal(sum, report.replayMs + report.differences.replayMs + report.kernelOnly.replayMs +
+    (report.diagnostics?.replayMs ?? 0));
   const quantile = p => batches[Math.ceil(p * batches.length)-1];
   return { batches: batches.length, sum, median: quantile(0.5), p95: quantile(0.95),
     longest: batches.at(-1), throughput: report.totalMs ? 1000 * report.observations / report.totalMs : null,

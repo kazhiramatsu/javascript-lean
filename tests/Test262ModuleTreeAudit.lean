@@ -1,0 +1,30 @@
+import Test262ModuleTree
+
+#print axioms JsProof.Test262.ModuleTree.all_checked
+#print axioms JsProof.Test262.ModuleTree.includes_iff
+#print axioms JsProof.Test262.ModuleTree.self_absent
+#print axioms JsProof.Test262.ModuleTree.no_extras
+#print axioms JsProof.Test262.ModuleTree.decoded
+#print axioms JsProof.Test262.ModuleTree.reads
+#print axioms JsProof.Test262.ModuleTree.put_here
+#print axioms JsProof.Test262.ModuleTree.put_other
+#print axioms JsProof.Test262.ModuleTree.live
+#print axioms JsProof.Test262.ModuleTree.tdz
+#print axioms JsProof.Test262.ModuleTree.captured
+#print axioms JsProof.Test262.ModuleTree.sync
+#print axioms JsProof.Test262.ModuleTree.asynchronous
+#print axioms JsProof.Test262.ModuleTree.resume_queued
+#print axioms JsProof.Test262.ModuleTree.start_once
+#print axioms JsProof.Test262.ModuleTree.root_waits
+#print axioms JsProof.Test262.ModuleTree.ready_now
+#print axioms JsProof.Test262.ModuleTree.driven
+#print axioms JsProof.Test262.ModuleTree.Drives.unique
+#print axioms JsProof.Test262.ModuleTree.pick_root
+#print axioms JsProof.Test262.ModuleTree.next_job
+#print axioms JsProof.Test262.ModuleTree.delivered_ok
+#print axioms JsProof.Test262.ModuleTree.accepted_ok
+#print axioms JsProof.Test262.ModuleTree.launched
+#print axioms JsProof.Test262.ModuleTree.Launches.result
+#print axioms JsProof.Test262.ModuleTree.evaluated
+#print axioms JsProof.Test262.ModuleTree.Success.unique
+#print axioms JsProof.Test262.ModuleTree.sound

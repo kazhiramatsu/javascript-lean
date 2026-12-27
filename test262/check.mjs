@@ -3,10 +3,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Script } from "node:vm";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
+import { diagnosticCases, diagnosticTemplates, isDiagnostic, observeDiagnostics } from "./diagnostics.mjs";
+import { needsConversions, proveConversions } from "./harness-proofs.mjs";
 import { auditShare } from "./audits.mjs";
 import { assignment, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
 import { liveReplay } from "./live-replay.mjs";
 import { basisFor, prepareBases } from "./bases.mjs";
+import { observeWithDifference, proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { checkSplit, throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { meter } from "./replay-graph.mjs";
 import { compareNumbers } from "./number-strings.mjs";
@@ -523,6 +526,7 @@ const modules = [
   "Test262ModuleNamespaceClass", "Test262ModuleNamespaceArrays",
   "Test262ModuleNamespaceForOf", "Test262ModuleNamespaceRead",
   "Test262ModuleNamespacePass", "Test262ModuleNamespaceProbe",
+  "Test262ModuleNamespaceReport",
   "ObjectResizableBuffer", "Test262DataViewResizeSetup", "Test262DataViewResizeSyntax",
   "Test262DataViewResizeRead", "Test262DataViewResizeArguments", "Test262DataViewResizeAccess",
   "Test262DataViewResizeBounds", "Test262DataViewResizeTrace", "Test262DataViewResizeLoop",
@@ -539,8 +543,196 @@ const modules = [
   "Test262PromiseTrySyntax", "Test262PromiseTryAbrupt", "Test262PromiseTryChains",
   "Test262PromiseTryConstruct", "Test262PromiseTryReport", "Test262PromiseTryExec",
   "Test262PromiseTryPost", "Test262PromiseTryRead", "Test262PromiseTry",
+  "ObjectDataViewConstructor", "ObjectDataViewAllocation", "Test262DataViewConstructState",
+  "Test262DataViewConstructInput", "Test262DataViewConstructCreate", "Test262DataViewConstructRead",
+  "Test262DataViewConstructSyntax", "Test262DataViewConstructObserve", "Test262DataViewConstruct",
+  "Test262ProxyEffectsSyntax", "Test262ProxyEffectsTerms", "Test262ProxyEffectsTrap",
+  "Test262ProxyEffectsRead", "Test262ProxyEffectsState", "Test262ProxyEffectsOperate",
+  "Test262ProxyEffectsObserve", "Test262ProxyEffectsRun", "Test262ProxyEffects",
+  "Test262ProxyEffectsKeys", "Test262ProxyEffectsChanges", "Test262ProxyEffectsFacts",
+  "Test262DataViewEditionRead", "Test262DataViewEdition", "Test262PromiseTryBoundary",
+  "Test262PromiseStaticSyntax", "Test262PromiseStaticRead", "Test262PromiseStaticAbort",
+  "Test262PromiseStaticOperation", "Test262PromiseStaticEffects", "Test262PromiseStaticShape",
+  "Test262PromiseStaticExec", "Test262PromiseStaticPost", "Test262PromiseStatic",
+  "Test262DataViewDirectRealm", "Test262DataViewDirectSyntax", "Test262DataViewDirectRead",
+  "Test262DataViewDirectRequest", "Test262DataViewDirectCommit", "Test262DataViewDirectOps",
+  "Test262DataViewDirectRun", "Test262DataViewDirectRules", "Test262DataViewDirect",
+  "Test262ProxyCreateSyntax", "Test262ProxyCreateTerms", "Test262ProxyCreateRead",
+  "Test262ProxyCreateStore", "Test262ProxyCreateAllocate", "Test262ProxyCreateCalls",
+  "Test262ProxyCreateInspect", "Test262ProxyCreateRun", "Test262ProxyCreate",
+  "Test262ProxyCreateLinks", "Test262ProxyCreateFacts",
+  "Test262DataViewHelpersMake", "Test262DataViewHelpersDetach", "Test262DataViewHelpersDefine",
+  "Test262DataViewHelpersRead", "Test262DataViewHelpersParse", "Test262DataViewHelpers",
+  "Test262ModuleMetaHeap", "Test262ModuleMetaSyntax", "Test262ModuleMetaObjects",
+  "Test262ModuleMetaWorld", "Test262ModuleMetaTerms", "Test262ModuleMetaScript",
+  "Test262ModuleMetaEval", "Test262ModuleMetaTests", "Test262ModuleMetaRead", "Test262ModuleMetaPass",
+  "Test262ModuleMetaReport",
+  "Test262DataViewDetachEdition",
+  "Test262DataViewAccessRealm", "Test262DataViewAccessMetadata", "Test262DataViewAccessSyntax",
+  "Test262DataViewAccessRead", "Test262DataViewAccessProperties", "Test262DataViewAccess",
+  "ObjectBufferCoherence", "Test262DataViewSharedRead", "Test262DataViewShared",
+  "Test262ProxyCallSyntax", "Test262ProxyCallTerms", "Test262ProxyCallTrap", "Test262ProxyCallRead",
+  "Test262ProxyCallStore", "Test262ProxyCallFrame", "Test262ProxyCallRoute",
+  "Test262ProxyCallArguments", "Test262ProxyCallInstructions", "Test262ProxyCallReturn",
+  "Test262ProxyCallDispatch", "Test262ProxyCallRun", "Test262ProxyCall", "Test262ProxyCallFacts",
+  "Test262PromiseExecutorSyntax", "Test262PromiseExecutorLex", "Test262PromiseExecutorRead",
+  "Test262PromiseExecutorCells", "Test262PromiseExecutorConstructor", "Test262PromiseExecutorRoute",
+  "Test262PromiseExecutorQueue", "Test262PromiseExecutorExec", "Test262PromiseExecutorPost",
+  "Test262PromiseExecutor",
+  "Test262PromiseCallableSyntax", "Test262PromiseCallableRead", "Test262PromiseCallableAllocation",
+  "Test262PromiseCallableCapture", "Test262PromiseCallableOrigin", "Test262PromiseCallableShape",
+  "Test262PromiseCallableInspect", "Test262PromiseCallablePost", "Test262PromiseCallable",
+  "ObjectExoticPrimitive", "Test262DataViewPrimitiveMethods", "Test262DataViewPrimitiveSyntax",
+  "Test262DataViewPrimitiveRead", "Test262DataViewPrimitiveRun", "Test262DataViewPrimitive",
+  "Test262ProxyPrototypeSyntax", "Test262ProxyPrototypeTerms", "Test262ProxyPrototypeRead",
+  "Test262ProxyPrototypeStore", "Test262ProxyPrototypeAction", "Test262ProxyPrototypeInternal",
+  "Test262ProxyPrototypeSurface", "Test262ProxyPrototypeRun", "Test262ProxyPrototype",
+  "Test262ProxyPrototypeStable", "Test262ProxyPrototypeOrder", "Test262ProxyPrototypeFacts",
+  "Test262ModuleNamesKey", "Test262ModuleNamesSyntax", "Test262ModuleNamesWorld",
+  "Test262ModuleNamesTerms", "Test262ModuleNamesAssertions", "Test262ModuleNamesItems",
+  "Test262ModuleNamesRead", "Test262ModuleNamesPass",
+  "Test262PromiseBarrierSyntax", "Test262PromiseBarrierCells", "Test262PromiseBarrierGate",
+  "Test262PromiseBarrierGateProof", "Test262PromiseBarrierGateTrace", "Test262PromiseBarrierCheck",
+  "Test262PromiseBarrierMethod", "Test262PromiseBarrierExec", "Test262PromiseBarrierScript",
+  "Test262PromiseBarrierLaws", "Test262PromiseBarrierReadCheck", "Test262PromiseBarrierReadFunction",
+  "Test262PromiseBarrierRead", "Test262PromiseBarrier", "Test262PromiseBarrierSize",
+  "Test262ByteConversionRead", "Test262ByteConversionRules", "Test262ByteConversionBig",
+  "Test262ByteConversions",
+  "Test262ProxyWithSyntax", "Test262ProxyWithTerms", "Test262ProxyWithHandlers",
+  "Test262ProxyWithScope", "Test262ProxyWithRead", "Test262ProxyWithState",
+  "Test262ProxyWithEffects", "Test262ProxyWithSetup", "Test262ProxyWithAccessors",
+  "Test262ProxyWithProxy", "Test262ProxyWithBinding", "Test262ProxyWithRun", "Test262ProxyWith",
+  "Test262ProxyWithResolution", "Test262ProxyWithFacts",
+  "ObjectDenseForEach", "Test262DataViewConversionSetup", "Test262DataViewConversionStore",
+  "Test262DataViewConversionRows", "Test262DataViewConversionSyntax",
+  "Test262DataViewConversionRead", "Test262DataViewConversion",
+  "ObjectTypedArrayElement", "Test262TypedArrayConversionField", "Test262TypedArrayConversionCopy",
+  "Test262TypedArrayConversionIntrinsic", "Test262TypedArrayConversionStep",
+  "Test262TypedArrayConversionBody", "Test262TypedArrayConversionRun",
+  "Test262TypedArrayConversionScan", "Test262TypedArrayConversionSyntax",
+  "Test262TypedArrayConversionRead", "Test262TypedArrayConversion",
+  "Test262WithScopeSyntax", "Test262WithScopeTerms", "Test262WithScopeChecks",
+  "Test262WithScopeFunctions", "Test262WithScopeRead", "Test262WithScopeStore",
+  "Test262WithScopeReference", "Test262WithScopeMachine", "Test262WithScopeResume",
+  "Test262WithScopeStep", "Test262WithScopeRun", "Test262WithScope", "Test262WithScopeBindings",
+  "Test262WithScopeFacts",
+  "Test262ModuleAsyncSyntax", "Test262ModuleAsyncLex", "Test262ModuleAsyncRead",
+  "Test262ModuleAsyncState", "Test262ModuleAsyncCallbacks", "Test262ModuleAsyncQueue", "Test262ModuleAsyncEval", "Test262ModuleAsync",
+  "Test262ModuleJobsRead", "Test262ModuleJobsRun", "Test262ModuleJobsProof", "Test262ModuleJobs",
+  "Test262ModuleTreeSyntax", "Test262ModuleTreeTerms", "Test262ModuleTreeRead",
+  "Test262ModuleTreeWorld", "Test262ModuleTreeJobs", "Test262ModuleTreeExecute",
+  "Test262ModuleTreeDrive", "Test262ModuleTreeOutcome", "Test262ModuleTree",
+  "Test262PromiseFlowSyntax", "Test262PromiseFlowClose", "Test262PromiseFlowStop",
+  "Test262PromiseFlowCache", "Test262PromiseFlowQueue", "Test262PromiseFlowOrder",
+  "Test262PromiseFlowUser", "Test262PromiseFlowExec", "Test262PromiseFlowPost",
+  "Test262PromiseFlowLex", "Test262PromiseFlowReadCore", "Test262PromiseFlowReadStop",
+  "Test262PromiseFlowReadOrder", "Test262PromiseFlowReadUser", "Test262PromiseFlowRead",
+  "Test262PromiseFlow",
+  "Test262WithScopeTailPause", "Test262WithScopeTailWrites", "Test262WithScopeTailObserve",
+  "Test262WithScopeTailSchedule", "Test262WithScopeTailPermute", "Test262WithScopeTailStable",
+  "Test262WithScopeTail", "Test262WithScopeTailSafety",
+  "Test262TypedArrayIndexKey", "Test262TypedArrayIndexValid", "Test262TypedArrayIndexRead",
+  "Test262TypedArrayIndexSearch", "Test262TypedArrayIndexFill", "Test262TypedArrayIndexSetup",
+  "Test262TypedArrayIndexImage", "Test262TypedArrayIndexPlan", "Test262TypedArrayIndexWorld",
+  "Test262TypedArrayIndexSyntax", "Test262TypedArrayIndexQuery", "Test262TypedArrayIndexParse",
+  "Test262TypedArrayIndexRun", "Test262TypedArrayIndex",
+  "Test262PromiseLiftSyntax", "Test262PromiseLiftHeap", "Test262PromiseLiftSpecies",
+  "Test262PromiseLiftPerform", "Test262PromiseLiftInvoke", "Test262PromiseLiftDispatch",
+  "Test262PromiseLiftLaw", "Test262PromiseLiftCheck", "Test262PromiseLiftTrace",
+  "Test262PromiseLiftRun", "Test262PromiseLiftPost", "Test262PromiseLiftReadCore",
+  "Test262PromiseLiftReadIssue", "Test262PromiseLiftReadSend", "Test262PromiseLiftReadBrand",
+  "Test262PromiseLiftRead", "Test262PromiseLift",
+  "Test262OwnCheckSyntax", "Test262OwnCheckTerms", "Test262OwnCheckRead", "Test262OwnCheckOrder",
+  "Test262OwnCheckRules", "Test262OwnCheckStore", "Test262OwnCheckCall", "Test262OwnCheckStep",
+  "Test262OwnCheck",
+  "Test262IntrinsicOwnSyntax", "Test262IntrinsicOwnRead", "Test262IntrinsicOwnSites",
+  "Test262IntrinsicOwnMaterialize", "Test262IntrinsicOwnPublish", "Test262IntrinsicOwnObserve",
+  "Test262IntrinsicOwnRun", "Test262IntrinsicOwn", "Test262IntrinsicOwnWitness",
+  "Test262TypedArrayOrdinaryFrame", "Test262TypedArrayOrdinaryOps", "Test262TypedArrayOrdinaryRules",
+  "Test262TypedArrayOrdinaryTrace", "Test262TypedArrayOrdinaryKeys", "Test262TypedArrayOrdinaryLoop",
+  "Test262TypedArrayOrdinaryRun", "Test262TypedArrayOrdinarySyntax",
+  "Test262TypedArrayOrdinaryTargets", "Test262TypedArrayOrdinaryTerms",
+  "Test262TypedArrayOrdinaryScript", "Test262TypedArrayOrdinaryParse", "Test262TypedArrayOrdinary",
+  "Test262TypedArrayOrdinaryReplay",
+  "Test262PromiseSurfaceSyntax", "Test262PromiseSurfaceRealm", "Test262PromiseSurfaceCapability",
+  "Test262PromiseSurfaceAccess", "Test262PromiseSurfaceProbe", "Test262PromiseSurfaceProbeLaw",
+  "Test262PromiseSurfaceSteps", "Test262PromiseSurfaceResult", "Test262PromiseSurfaceRun",
+  "Test262PromiseSurfacePost", "Test262PromiseSurfaceReadCore", "Test262PromiseSurfaceReadProperty",
+  "Test262PromiseSurfaceReadMethod", "Test262PromiseSurfaceRead", "Test262PromiseSurface",
+  "Test262IntrinsicIntegritySyntax", "Test262IntrinsicIntegrityRead",
+  "Test262IntrinsicIntegrityRules", "Test262IntrinsicIntegrityRun", "Test262IntrinsicIntegrity",
+  "Test262IntrinsicIntegrityWitness",
+  "Test262TypedArrayDeleteRemove", "Test262TypedArrayDeletePrototype",
+  "Test262TypedArrayDeleteSetup", "Test262TypedArrayDeleteTrace", "Test262TypedArrayDeleteLoop",
+  "Test262TypedArrayDeleteRun", "Test262TypedArrayDeleteSyntax", "Test262TypedArrayDeleteRead",
+  "Test262TypedArrayDeleteParse", "Test262TypedArrayDelete", "Test262TypedArrayDeleteFrame",
 ];
 const checks = [
+  "Test262TypedArrayDeleteAudit", "Test262TypedArrayDeleteBoundary",
+  "Test262TypedArrayDeleteNumeric", "Test262TypedArrayDeleteEdge", "Test262TypedArrayDeletePoison",
+  "Test262TypedArrayDeleteNamed", "Test262TypedArrayDeleteSweep", "Test262TypedArrayDeleteHost",
+  "Test262IntrinsicIntegrityTests",
+  "Test262PromiseSurfaceTests",
+  "Test262TypedArrayOrdinaryAudit", "Test262TypedArrayOrdinaryBoundary",
+  "Test262TypedArrayOrdinaryExcludes", "Test262TypedArrayOrdinaryBasic",
+  "Test262TypedArrayOrdinaryDescriptor", "Test262TypedArrayOrdinarySetter",
+  "Test262TypedArrayOrdinarySymbol", "Test262TypedArrayOrdinaryHost",
+  "Test262TypedArrayOrdinarySweep",
+  "Test262IntrinsicOwnTests",
+  "Test262OwnCheckTests",
+  "Test262PromiseLiftTests",
+  "Test262TypedArrayIndexAudit", "Test262TypedArrayIndexBoundary", "Test262TypedArrayIndexProbes",
+  "Test262TypedArrayIndexNumeric", "Test262TypedArrayIndexBig", "Test262TypedArrayIndexDescriptor",
+  "Test262TypedArrayIndexHost", "Test262TypedArrayIndexPoison",
+  "Test262WithScopeTailTests",
+  "Test262PromiseFlowTests",
+  "Test262ModuleAsyncAudit", "Test262ModuleAsyncControls0", "Test262ModuleAsyncControls1",
+  "Test262ModuleAsyncBoundary",
+  "Test262ModuleJobsAudit", "Test262ModuleJobsTicks", "Test262ModuleJobsLoops",
+  "Test262ModuleJobsBoundary",
+  "Test262ModuleTreeAudit", "Test262ModuleTreeControls0", "Test262ModuleTreeBoundary",
+  "Test262WithScopeTests",
+  "Test262TypedArrayConversionAudit", "Test262TypedArrayConversionBoundary",
+  "Test262TypedArrayConversionScope", "Test262TypedArrayConversionSharedBoundary",
+  "Test262TypedArrayConversionStore", "Test262TypedArrayConversionTransfer",
+  "Test262DataViewConversionAudit", "Test262DataViewConversionBoundary",
+  "Test262DataViewConversionNumeric", "Test262DataViewConversionAlias",
+  "Test262DataViewConversionBig",
+  "Test262ProxyWithTests", "Test262ProxyWithAssignment",
+  "Test262ByteConversionsAudit", "Test262ByteConversionChecks", "Test262ByteConversionBoundary",
+  "Test262PromiseBarrierTests",
+  "Test262ModuleNamesControls0", "Test262ModuleNamesControls1", "Test262ModuleNamesBoundary",
+  "Test262ModuleNamesKeyAudit", "Test262ModuleNamesWorldAudit", "Test262ModuleNamesPassAudit",
+  "Test262ProxyPrototypeTests",
+  "Test262DataViewPrimitiveAudit", "Test262DataViewPrimitiveBoundary",
+  "Test262DataViewPrimitiveExamples", "Test262DataViewPrimitiveFailure",
+  "Test262DataViewPrimitiveFallback", "Test262DataViewPrimitivePriority",
+  "Test262DataViewPrimitiveThrowing",
+  "Test262PromiseCallableTests",
+  "Test262PromiseExecutorTests",
+  "Test262ProxyCallTests",
+  "Test262DataViewSharedAbrupt", "Test262DataViewSharedAlias", "Test262DataViewSharedAudit",
+  "Test262DataViewSharedBoundary", "Test262DataViewSharedMemory",
+  "Test262DataViewAccessAudit", "Test262DataViewAccessBoundary", "Test262DataViewAccessBuiltin",
+  "Test262DataViewAccessFields", "Test262DataViewAccessInvoke",
+  "Test262DataViewDetachEditionAudit", "Test262DataViewDetachEditionBoundary",
+  "Test262ModuleMetaHeapAudit", "Test262ModuleMetaObjectsAudit",
+  "Test262ModuleMetaWorldAudit", "Test262ModuleMetaScriptAudit", "Test262ModuleMetaPassAudit",
+  "Test262ModuleMetaControls0", "Test262ModuleMetaControls1",
+  "Test262ModuleMetaControls2", "Test262ModuleMetaBoundary", "Test262ModuleMetaReportAudit",
+  "Test262DataViewHelpersAudit", "Test262DataViewHelpersBoundary", "Test262DataViewHelpersCounter",
+  "Test262DataViewHelpersProperty", "Test262DataViewHelpersQuery",
+  "Test262ProxyCreateTests",
+  "Test262DataViewDirectAudit", "Test262DataViewDirectBoundary", "Test262DataViewDirectBrand",
+  "Test262DataViewDirectIdentity", "Test262DataViewDirectIndex", "Test262DataViewDirectLength",
+  "Test262DataViewDirectOrder",
+  "Test262PromiseStaticTests",
+  "Test262DataViewEditionAudit", "Test262DataViewEditionBoundary", "Test262PromiseTryBoundaryAudit",
+  "Test262ProxyEffectsTests",
+  "Test262DataViewConstructAudit", "Test262DataViewConstructBoundary",
+  "Test262DataViewConstructEarly", "Test262DataViewConstructEffect",
+  "Test262DataViewConstructResize", "Test262DataViewConstructTarget",
+  "Test262DataViewConstructTracking",
   "Test262PromiseTryTests",
   "Test262ProxyOriginTests",
   "Test262AsyncPromiseTryTests",
@@ -552,7 +744,8 @@ const checks = [
   "Test262ModuleNamespaceSuperAudit",
   "Test262ModuleNamespaceIntegrityAudit",
   "Test262ModuleNamespaceEvalAudit",
-  "Test262ModuleNamespacePassAudit", "Test262ModuleNamespaceBoundary",
+  "Test262ModuleNamespacePassAudit", "Test262ModuleNamespaceReportAudit",
+  "Test262ModuleNamespaceBoundary",
   "Test262ModuleNamespaceControls0", "Test262ModuleNamespaceControls1",
   "Test262ModuleNamespaceControls2",
   "Test262FunctionOriginTests",
@@ -763,6 +956,10 @@ const checks = [
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
   "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
+const moduleGraphs = new Set([
+  "resolution", "moduleRuntime", "moduleLive", "moduleGlobal", "moduleNamespace", "moduleMeta", "moduleNames", "moduleAsyncTree",
+]);
+
 const profiles = {
   positive: { phase: "positive", template: "Positive" },
   classes: { phase: "positive", template: "Class" },
@@ -945,6 +1142,54 @@ const profiles = {
   proxyOrigin: { phase: "positive", template: "ProxyOrigin", hosts: 0 },
   proxyOriginRealm: { phase: "positive", template: "ProxyOrigin", hosts: 1 },
   promiseTry: { phase: "positive", template: "PromiseTry" },
+  dataViewConstruct: { phase: "positive", template: "DataViewConstruct" },
+  dataViewConstructDetach: { phase: "positive", template: "DataViewConstruct", includes: ["detachArrayBuffer.js"] },
+  proxyEffects: { phase: "positive", template: "ProxyEffects" },
+  promiseStatic: { phase: "positive", template: "PromiseStatic" },
+  dataViewDirect: { phase: "positive", template: "DataViewDirect" },
+  proxyCreate: { phase: "positive", template: "ProxyCreate" },
+  proxyCreateConstructor: { phase: "positive", template: "ProxyCreate", includes: ["isConstructor.js"] },
+  proxyCreateProperty: { phase: "positive", template: "ProxyCreate", includes: ["propertyHelper.js"] },
+  dataViewHelpers: { phase: "positive", template: "DataViewHelpers", includes: ["isConstructor.js"] },
+  dataViewHelpersProperty: { phase: "positive", template: "DataViewHelpers", includes: ["propertyHelper.js"] },
+  dataViewHelpersDetach: { phase: "positive", template: "DataViewHelpers", includes: ["detachArrayBuffer.js"] },
+  dataViewAccess: { phase: "positive", template: "DataViewAccess" },
+  dataViewAccessProperties: { phase: "positive", template: "DataViewAccess", includes: ["propertyHelper.js"] },
+  dataViewShared: { phase: "positive", template: "DataViewShared" },
+  proxyCall: { phase: "positive", template: "ProxyCall" },
+  proxyCallHelper: { phase: "positive", template: "ProxyCall", includes: ["proxyTrapsHelper.js"] },
+  promiseExecutor: { phase: "positive", template: "PromiseExecutor" },
+  promiseCallable: { phase: "positive", template: "PromiseCallable" },
+  promiseCallableConstructor: { phase: "positive", template: "PromiseCallable", includes: ["isConstructor.js"] },
+  promiseCallableProperty: { phase: "positive", template: "PromiseCallable", includes: ["propertyHelper.js"] },
+  dataViewPrimitive: { phase: "positive", template: "DataViewPrimitive" },
+  proxyPrototype: { phase: "positive", template: "ProxyPrototype" },
+  promiseBarrier: { phase: "positive", template: "PromiseBarrier" },
+  promiseBarrierHelper: { phase: "positive", template: "PromiseBarrier", includes: ["promiseHelper.js"] },
+  proxyWith: { phase: "positive", template: "ProxyWith" },
+  proxyWithLog: { phase: "positive", template: "ProxyWith", includes: ["compareArray.js", "proxyTrapsHelper.js"] },
+  proxyWithProperty: { phase: "positive", template: "ProxyWith", includes: ["propertyHelper.js"] },
+  dataViewConversion: { phase: "positive", template: "DataViewConversion", includes: ["byteConversionValues.js"] },
+  typedArrayConversion: { phase: "positive", template: "TypedArrayConversion", includes: ["byteConversionValues.js", "testTypedArray.js"] },
+  withScope: { phase: "positive", template: "WithScope" },
+  promiseFlow: { phase: "positive", template: "PromiseFlow" },
+  withScopeTail: { phase: "positive", template: "WithScopeTail" },
+  typedArrayIndex: { phase: "positive", template: "TypedArrayIndex", includes: ["testTypedArray.js"] },
+  typedArrayIndexDetach: { phase: "positive", template: "TypedArrayIndexDetach", includes: ["testTypedArray.js", "detachArrayBuffer.js"] },
+  promiseLift: { phase: "positive", template: "PromiseLift" },
+  promiseLiftConstructor: { phase: "positive", template: "PromiseLiftConstructor", includes: ["isConstructor.js"] },
+  ownCheck: { phase: "positive", template: "OwnCheck" },
+  intrinsicOwn: { phase: "positive", template: "IntrinsicOwn" },
+  typedArrayOrdinary: { phase: "positive", template: "TypedArrayOrdinary", includes: ["testTypedArray.js"] },
+  typedArrayOrdinaryDetach: { phase: "positive", template: "TypedArrayOrdinaryDetach", includes: ["testTypedArray.js", "detachArrayBuffer.js"] },
+  promiseSurface: { phase: "positive", template: "PromiseSurface" },
+  promiseSurfaceHelper: { phase: "positive", template: "PromiseSurfaceHelper", includes: ["propertyHelper.js"] },
+  promiseSurfaceConstructor: { phase: "positive", template: "PromiseSurfaceConstructor", includes: ["isConstructor.js"] },
+  intrinsicIntegrity: { phase: "positive", template: "IntrinsicIntegrity" },
+  typedArrayDelete: { phase: "positive", template: "TypedArrayDelete", includes: ["testTypedArray.js"] },
+  typedArrayDeleteDetach: { phase: "positive", template: "TypedArrayDeleteDetach", includes: ["testTypedArray.js", "detachArrayBuffer.js"] },
+  typedArrayDeleteStrict: { phase: "positive", template: "TypedArrayDeleteStrict", includes: ["testTypedArray.js"] },
+  typedArrayDeleteSloppy: { phase: "positive", template: "TypedArrayDeleteSloppy", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -973,8 +1218,14 @@ const profiles = {
   resolution: { phase: "resolution", template: "Module" },
   moduleRuntime: { phase: "runtime", template: "Module" },
   moduleLocal: { phase: "positive", template: "ModuleLocal" },
+  moduleAsync: { phase: "positive", template: "ModuleAsync", asyncModule: true },
+  moduleAsyncTree: { phase: "positive", template: "ModuleTree", asyncModule: true },
+  moduleAsyncTicks: { phase: "positive", template: "ModuleJobs", asyncModule: true, includes: ["compareArray.js"] },
+  moduleAsyncLoop: { phase: "positive", template: "ModuleJobs", asyncModule: true },
   moduleAwait: { phase: "positive", template: "ModuleAwait" },
   moduleGlobal: { phase: "positive", template: "ModuleGlobal", includes: ["fnGlobalObject.js"] },
+  moduleNames: { phase: "positive", template: "ModuleNames" },
+  moduleMeta: { phase: "positive", template: "ModuleMeta" },
   moduleNamespace: { phase: "positive", template: "ModuleNamespace" },
   moduleLive: { phase: "positive", template: "ModuleLive" },
   rawErrors: { phase: "parse", template: "RawErrors" },
@@ -1002,6 +1253,7 @@ function patternModes(row) {
 
 export function route(row, profile) {
   assert.ok(row, "target missing from the pinned inventory");
+  assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (profile === "generatorParamThrow" || profile === "generatorPatternThrow" || profile === "argumentCalls") {
@@ -1020,7 +1272,19 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile === "proxyOriginRealm", row.path);
   }
-  if (profile === "promiseTry") assert.deepEqual(row.flags, [], row.path);
+  if (profiles[profile].template === "ProxyWith") {
+    assert.deepEqual(row.flags, ["noStrict"], row.path);
+    if (proxyWithDiagnostics.has(row.path)) assert.equal(proxyWithProfile(row.path), profile);
+  }
+  if (profile === "proxyEffects") {
+    assert.ok(!row.features.includes("cross-realm"), row.path);
+    assert.ok(row.flags.every(f => f === "onlyStrict" || f === "noStrict"), row.path);
+  }
+  if (["promiseTry", "promiseStatic", "promiseLift", "promiseLiftConstructor",
+      "promiseSurface", "promiseSurfaceHelper", "promiseSurfaceConstructor",
+      "ownCheck", "intrinsicOwn", "intrinsicIntegrity", "dataViewDirect"].includes(profile)) {
+    assert.deepEqual(row.flags, [], row.path);
+  }
   if (profile === "protoRealm" || profiles[profile].template === "FunctionOrigin") {
     assert.deepEqual(row.flags, [], row.path);
     assert.ok(row.features.includes("cross-realm"), row.path);
@@ -1041,17 +1305,27 @@ export function route(row, profile) {
     assert.equal(throwTypeProfile(row.path), profile);
     assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
   }
-  if (["generatorMeta", "generatorMetaConstructor", "generatorMetaProperty"].includes(profile)) {
+  if (["GeneratorMeta", "ProxyCreate", "ProxyCall", "ProxyPrototype", "PromiseExecutor", "PromiseCallable",
+      "PromiseBarrier", "PromiseFlow"].includes(profiles[profile].template)) {
     assert.deepEqual(row.flags, [], row.path);
   }
   if (profile === "dataViewBrand" || profile === "dataViewRange" ||
-      profile === "dataViewDetach" || profile === "typedArrayDetach") {
+      ["DataViewConstruct", "DataViewHelpers", "DataViewAccess", "DataViewShared", "DataViewPrimitive",
+        "DataViewConversion"].includes(profiles[profile].template) ||
+      profile === "dataViewDetach" || profile === "typedArrayDetach" ||
+      profile === "typedArrayIndex" || profile === "typedArrayIndexDetach" ||
+      profile === "typedArrayOrdinary" || profile === "typedArrayOrdinaryDetach" ||
+      profile === "typedArrayDelete" || profile === "typedArrayDeleteDetach") {
     assert.deepEqual(row.flags, [], row.path);
   }
   if (profile === "asyncPromiseReaction") {
     assert.ok(row.flags.includes("async") && row.flags.every(x => ["async", "onlyStrict", "noStrict"].includes(x)),
       row.path);
   }
+  if (profile === "withScope" || profile === "withScopeTail") assert.deepEqual(row.flags, ["noStrict"], row.path);
+  if (profile === "typedArrayDeleteStrict") assert.deepEqual(row.flags, ["onlyStrict"], row.path);
+  if (profile === "typedArrayDeleteSloppy") assert.deepEqual(row.flags, ["noStrict"], row.path);
+  if (profile === "typedArrayConversion") assert.deepEqual(row.flags, [], row.path);
   if (profile === "letLoop") assert.deepEqual(row.flags, ["noStrict"], row.path);
   if (profile === "asyncHead" || profile === "asyncNull" ||
       profile === "asyncPromiseIter" ||
@@ -1075,8 +1349,18 @@ export function route(row, profile) {
     assert.equal(row.type, null);
     return;
   }
-  if (profile === "moduleLocal" || profile === "moduleAwait" || profile === "moduleLive" ||
-      profile === "moduleNamespace") {
+  if (profiles[profile].asyncModule) {
+    const extra = profiles[profile].includes ?? [];
+    assert.equal(row.type, null, row.path);
+    assert.deepEqual([...row.flags].sort(), row.flags.includes("generated")
+      ? ["async", "generated", "module"] : ["async", "module"], row.path);
+    assert.deepEqual(row.modes, ["module"], row.path);
+    assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js", ...extra], row.path);
+    assert.deepEqual(row.includes, extra, row.path);
+    return;
+  }
+  if (profile === "moduleLocal" || profile === "moduleAwait" ||
+      (moduleGraphs.has(profile) && row.phase === "positive")) {
     assert.ok(row.flags.includes("module") && row.flags.every(f => f === "module" || f === "generated"), row.path);
     assert.deepEqual(row.harness, ["assert.js", "sta.js"], row.path);
     assert.deepEqual(row.includes, [], row.path);
@@ -1161,6 +1445,7 @@ function inputs(inventory, targets) {
     for (const path of paths) {
       const row = inventory.files.get(path);
       assert.ok(!noDiagnostic.includes(path), "missing engine result for " + path);
+      assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
       assert.ok(!visited.has(path), "duplicate target " + path);
       visited.add(path);
       route(row, profile);
@@ -1178,6 +1463,7 @@ export function split(source) {
 }
 
 function templateFor(profile) {
+  if (Object.hasOwn(diagnosticTemplates, profile)) return diagnosticTemplates[profile];
   const { template, phase } = profiles[profile];
   return template ?? (phase === "runtime" ? "Runtime" : "Negative");
 }
@@ -1196,7 +1482,7 @@ function batch({ dir, lean, src }, cases, offset, prelude) {
   for (const [i, { row, source, profile, dependencies }] of cases.entries()) {
     const id = "Case" + (offset + i);
     writeFileSync(join(dir, id + ".raw"), source);
-    if (["resolution", "moduleRuntime", "moduleLive", "moduleGlobal", "moduleNamespace"].includes(profile)) {
+    if (moduleGraphs.has(profile)) {
       const files = graphSources({ row, source, dependencies }).map(([name, text], j) => {
         const stem = id + "." + j;
         writeFileSync(join(dir, stem + ".name"), name);
@@ -1204,7 +1490,7 @@ function batch({ dir, lean, src }, cases, offset, prelude) {
         return '⟨include_str "' + stem + '.name", include_str "' + (j ? stem : id) + '.raw"⟩';
       });
       const template = src("test262/" + profiles[profile].template + ".lean").replaceAll("Case0", id);
-      if (profile === "moduleLive" || profile === "moduleGlobal" || profile === "moduleNamespace") {
+      if (row.phase === "positive") {
         statements.push(profile === "moduleLive" ? liveReplay(template, id, files.length)
           : template.replace("GRAPH", files.join(",\n  ")));
         audits.push([id + ".proved"]);
@@ -1220,21 +1506,28 @@ function batch({ dir, lean, src }, cases, offset, prelude) {
       const [header, body] = split(source);
       writeFileSync(join(dir, id + ".header"), header);
       writeFileSync(join(dir, id + ".body"), body);
-      const code = src("test262/" + profiles[profile].template + ".lean");
+      const code = src("test262/" + templateFor(profile) + ".lean");
       statements.push(code.replaceAll("Case0", id)
         .replaceAll("REQUIRED", patternModes(row))
-        .replaceAll("HOSTS", String(profiles[profile].hosts))
+        .replaceAll("VIEW_HELPER", profile === "dataViewHelpersDetach" ? ".detach"
+          : profile === "dataViewHelpersProperty" ? ".property" : ".isConstructor")
+        .replaceAll("WITH_INCLUDE", profile === "proxyWithLog" ? ".logging"
+          : profile === "proxyWithProperty" ? ".property" : ".plain")
+        .replaceAll("TRAPS_INCLUDE", String(profile === "proxyCallHelper"))
+        .replaceAll("ACCESS_PROPERTIES", String(profile === "dataViewAccessProperties"))
+        .replaceAll("DETACH_HOST", String(profile === "dataViewConstructDetach"))
+        .replaceAll("HOSTS", String(profiles[profile]?.hosts))
         .replaceAll("THROW_TYPE_HELPER", String(profile === "throwTypeHelper"))
         .replaceAll("ERROR_FAMILY_INCLUDE", profile === "errorFamilyProperty" ? ".property"
           : profile === "errorFamilyConstructor" ? ".ctor" : ".plain")
-        .replaceAll("GENERATOR_INCLUDE", profile === "generatorMetaProperty" ? ".property"
-          : profile === "generatorMetaConstructor" ? ".ctor" : ".plain")
+        .replaceAll("GENERATOR_INCLUDE", row.includes.includes("propertyHelper.js") ? ".property"
+          : row.includes.includes("isConstructor.js") ? ".ctor" : ".plain")
         .replaceAll("CONCRETE_INCLUDE", profile === "typedArrayConcreteProperty" ? 'some "propertyHelper.js"'
           : profile === "typedArrayConcreteConstructor" ? 'some "isConstructor.js"' : "none")
         .replaceAll("COMPARE_HELPER", String(row.includes.includes("compareArray.js")))
         .replaceAll("PROMISE_HELPER", String(row.includes.includes("promiseHelper.js")))
         .replaceAll("HELPERS", String(row.includes.includes("propertyHelper.js"))));
-      audits.push([id + ".proved"]);
+      audits.push([id + (Object.hasOwn(diagnosticTemplates, profile) ? ".diagnostic" : ".proved")]);
     } else if (row.phase === "runtime") {
       assert.ok(Object.hasOwn(errors, row.type));
       const template = src("test262/Runtime.lean").split("\n").filter(line =>
@@ -1313,7 +1606,10 @@ export function observe({ row, source, profile }, harness) {
     route(row, profile);
     requireCallerFeature();
   }
-  const needsDetach = profile === "dataViewDetach" || profile === "typedArrayDetach";
+  const needsDetach = profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
+    profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
+    profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
+    profile === "typedArrayDeleteDetach";
   if (needsDetach) route(row, profile);
   for (const mode of row.modes) {
     const ctx = scriptContext();
@@ -1372,13 +1668,21 @@ export function disagreements(inventory, cases, manifest) {
       moduleLive: ["positive", null, "resolution SyntaxError"],
       moduleNamespace: ["positive", null, "Test262Error"],
       arrayConcat: ["positive", null, "Test262Error"],
+      proxyWith: ["positive", null, "Test262Error"],
+      proxyWithLog: ["positive", null, "Test262Error"],
       throwType: ["positive", null, "Test262Error"],
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
     };
     assert.ok(Object.hasOwn(supported, profile));
     assert.deepEqual([phase, expected, observed], supported[profile]);
-    if (profile === "throwType" || profile === "throwTypeHelper") {
+    if (profile === "proxyWith" || profile === "proxyWithLog") {
+      assert.ok(files.length > 0);
+      for (const path of files) {
+        assert.equal(proxyWithProfile(path), profile);
+        assert.equal(message, proxyWithDiagnostics.get(path));
+      }
+    } else if (profile === "throwType" || profile === "throwTypeHelper") {
       assert.equal(files.length, 1);
       assert.equal(throwTypeProfile(files[0]), profile);
       assert.equal(message, throwTypeDiagnostics.get(files[0]));
@@ -1412,6 +1716,9 @@ export function disagreements(inventory, cases, manifest) {
 export function observeDisagreement({ row, source, profile, dependencies }, harness) {
   route(row, profile);
   assert.ok(!noDiagnostic.includes(row.path), row.path);
+  if (profile === "proxyWith" || profile === "proxyWithLog") {
+    return observeWithDifference(realm(row, harness), row, source, profile);
+  }
   if (profile === "arrayConcat" || profile === "throwType" || profile === "throwTypeHelper") {
     const concat = profile === "arrayConcat";
     if (concat) assert.equal(row.path, concatLimit);
@@ -1490,10 +1797,13 @@ export function prepare(inventory, targets, manifest, workers = 1) {
     return { row, profile: "resourceErrors", source: inventory.read(row) };
   });
   const graphs = [...cases, ...separate].filter(c =>
-    ["resolution","moduleRuntime","moduleLive","moduleGlobal","moduleNamespace"].includes(c.profile));
+    moduleGraphs.has(c.profile));
   assert.deepEqual(Object.keys(graphInputs), graphs.map(c => c.row.path).sort(), "incomplete graph list");
   for (const c of graphs) c.dependencies = dependenciesFor(inventory, c.row, graphInputs[c.row.path]);
-  return { inventory, cases, separate, kernelOnly, schedule: plan(cases, separate, workers, kernelOnly),
+  const diagnostics = diagnosticCases(inventory);
+  for (const c of diagnostics) basisFor(templateFor(c.profile));
+  return { inventory, cases, separate, kernelOnly, diagnostics,
+    schedule: plan(cases, separate, workers, kernelOnly, diagnostics),
     environment: environment(modules, checks) };
 }
 
@@ -1503,6 +1813,8 @@ export function prove(work, worker = 0, onProgress = () => {}) {
   const progress = meter(assigned, onProgress);
   const share = auditShare(work.environment, worker, work.schedule.workers);
   const result = check({ modules, checks: share.checks, onReady: progress.preparing, measure: true }, tools => {
+    const harnessProofs = needsConversions(assigned)
+      ? proveConversions({ ...tools, harness: work.inventory.harness }) : undefined;
     const prelude = compilePrelude(tools);
     if (assigned.length) progress.stage("Replaying " + assigned[0].profile);
     const batches = [];
@@ -1524,7 +1836,7 @@ export function prove(work, worker = 0, onProgress = () => {}) {
     const realmNames = tools.run("RealmInventory", []);
     compareIntrinsicNames(tools.run("IntrinsicInventory", []));
     const numberChecks = compareNumbers(tools.lean, worker, work.schedule.workers);
-    return { batches, objectChecks, realmNames, numberChecks };
+    return { batches, objectChecks, realmNames, numberChecks, harnessProofs };
   });
   for (const b of result.batches) b.replayMs = result.timingsMs["batch-" + b.offset];
   const part = { worker, workers: work.schedule.workers, environment: work.environment, ...result,
@@ -1536,21 +1848,24 @@ export function prove(work, worker = 0, onProgress = () => {}) {
 export function verify(work, parts) {
   const result = collect(work.schedule, work.environment, parts);
   const start = performance.now();
+  result.diagnostics.observations = observeDiagnostics(work.diagnostics, work.inventory.harness);
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
   const proxyChecks = compareProxies();
   const moduleChecks = compareModules(work.inventory.harness);
   const assignmentChecks = compareAssignments(work.inventory.harness);
-  const pending = work.cases.filter(c => c.row.flags.includes("async"));
+  const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module"));
   const asyncObservations = observeAsync(pending, work.inventory.harness);
   const modules = work.cases.filter(c => c.row.flags.includes("module"));
   const moduleObservations = observeModules(modules, work.inventory.harness);
+  // Each asynchronous module accounts for one Module observation.
+  const asyncModuleObservations = modules.filter(c => c.row.flags.includes("async")).length;
   let observations = asyncObservations + moduleObservations;
   for (const c of work.cases) {
     if (!c.row.flags.some(f => f === "module" || f === "async")) observations += observe(c, work.inventory.harness);
   }
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
   return { ...result, globals, observations, asyncObservations, moduleObservations, assignmentChecks, proxyChecks,
-    moduleChecks, engineMs: Math.round(performance.now() - start) };
+    asyncModuleObservations, moduleChecks, engineMs: Math.round(performance.now() - start) };
 }
 
 // Long runs of the Lean interpreter can retain enough memory to hit the
@@ -1606,6 +1921,21 @@ export function suggest(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path)) continue;
+    if (row.phase === "positive" && row.flags.length === 1 && row.flags[0] === "noStrict" &&
+        (row.path.startsWith("test/built-ins/Proxy/has/") ||
+         row.path.startsWith("test/language/statements/with/"))) {
+      const kind = !row.includes.length ? "proxyWith"
+        : row.includes.length === 1 && row.includes[0] === "propertyHelper.js" ? "proxyWithProperty"
+        : row.includes.join(",") === "compareArray.js,proxyTrapsHelper.js" ? "proxyWithLog" : null;
+      if (kind) {
+        const source = inventory.read(row);
+        if (/\bwith\s*\(/.test(source) && (kind === "proxyWith" || /\b(?:Proxy|unscopables)\b/.test(source))) {
+          const candidate = kind === "proxyWith" && !/\b(?:Proxy|unscopables)\b/.test(source) ? "withScope" : kind;
+          candidates.push(JSON.stringify([row.path, candidate, ...split(source)]));
+          continue;
+        }
+      }
+    }
     if (throwTypeDiagnostics.has(row.path)) {
       const kind = throwTypeProfile(row.path);
       route(row, kind);
@@ -1614,7 +1944,8 @@ export function suggest(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const profile = row.phase === "positive"
-        ? (row.includes.includes("fnGlobalObject.js") ? "moduleGlobal" : "moduleLive")
+        ? (row.flags.includes("async") ? "moduleAsyncTree"
+          : row.includes.includes("fnGlobalObject.js") ? "moduleGlobal" : "moduleLive")
         : row.phase === "resolution" ? "resolution" : "moduleRuntime";
       route(row, profile);
       const dependencies = dependenciesFor(inventory, row, graphInputs[row.path]);
@@ -1630,6 +1961,13 @@ export function suggest(inventory) {
     if (row.phase === "parse" && row.type === "SyntaxError" && row.flags.includes("module") &&
         !row.includes.length && row.flags.every(f => ["module", "generated"].includes(f))) {
       candidates.push(JSON.stringify([row.path, "moduleErrors", "", inventory.read(row)]));
+      continue;
+    }
+    if (row.phase === "positive" && row.flags.includes("module") && row.flags.includes("async") &&
+        row.flags.every(f => ["module", "async", "generated"].includes(f))) {
+      const group = !row.includes.length ? "moduleAsync"
+        : row.includes.length === 1 && row.includes[0] === "compareArray.js" ? "moduleAsyncTicks" : null;
+      if (group) candidates.push(JSON.stringify([row.path, group, ...split(inventory.read(row))]));
       continue;
     }
     if (row.phase === "positive" && row.flags.includes("module") && !row.includes.length &&
@@ -1681,6 +2019,12 @@ export function suggest(inventory) {
         includes.every((x, i) => x === row.includes[i]);
     });
     if (!kind) continue;
+    if ((kind === "dataViewConversion" || kind === "typedArrayConversion") && row.flags.length) continue;
+    if (kind === "typedArrayBrand" && row.flags.length === 1 &&
+        row.path.startsWith("test/built-ins/TypedArrayConstructors/internals/Delete/")) {
+      if (row.flags[0] === "onlyStrict") kind = "typedArrayDeleteStrict";
+      if (row.flags[0] === "noStrict") kind = "typedArrayDeleteSloppy";
+    }
     const [header, body] = split(inventory.read(row));
     if (kind === "positive" && row.flags.length === 1 && row.flags[0] === "generated" &&
         /\barguments\s*(?:\.|\[)/.test(body) && /\bcallCount\s*=\s*callCount\s*\+/.test(body)) {
@@ -1694,19 +2038,53 @@ export function suggest(inventory) {
     const literal = body.includes("{") && (row.path.startsWith("test/language/expressions/object/") ||
       /^\s*(?:void\s*\{|eval\s*\(\s*["']\s*\(\s*\{)/.test(body));
     let generatorMeta;
-    if (!negative && row.flags.length === 0) {
-      if (kind === "positive" && row.path.startsWith("test/built-ins/Proxy/")) {
-        const probe = row.features.includes("cross-realm") ? "proxyOriginRealm" : "proxyOrigin";
+    if (kind === "positive" && row.path.startsWith("test/built-ins/Proxy/") &&
+        row.flags.every(f => f === "onlyStrict" || f === "noStrict")) {
+      const probe = row.features.includes("cross-realm") ? "proxyOriginRealm" : "proxyEffects/" + patternModes(row);
+      if (probe !== "proxyOriginRealm" || !row.flags.length) {
         candidates.push(JSON.stringify([row.path, probe, header, body]));
+        continue;
+      }
+    }
+    if (!negative && row.flags.length === 0) {
+      if (row.path.startsWith("test/built-ins/Proxy/") && ["properties", "constructors"].includes(kind)) {
+        candidates.push(JSON.stringify([row.path, "proxyCreate/" + kind, header, body]));
         continue;
       }
       if (kind === "positive" && row.path.startsWith("test/built-ins/Promise/try/")) {
         candidates.push(JSON.stringify([row.path, "promiseTry", header, body]));
         continue;
       }
+      if (kind === "proxyCallHelper" && row.path.startsWith("test/built-ins/Proxy/")) {
+        candidates.push(JSON.stringify([row.path, kind, header, body]));
+        continue;
+      }
+      if (row.includes.length === 1 && row.includes[0] === "promiseHelper.js" &&
+          row.path.startsWith("test/built-ins/Promise/")) {
+        candidates.push(JSON.stringify([row.path, "promiseBarrierHelper", header, body]));
+        continue;
+      }
+      if (["positive", "properties", "constructors"].includes(kind) && !row.features.includes("cross-realm") &&
+          row.path.startsWith("test/built-ins/Promise/")) {
+        candidates.push(JSON.stringify([row.path, "promiseStatic/" + kind, header, body]));
+        continue;
+      }
       if (kind === "positive" && row.features.includes("cross-realm") &&
           /\b(?:Reflect\s*\.\s*construct|Array\s*\.\s*(?:of|from)|eval|(?:Generator)?Function)\b/.test(body)) {
         candidates.push(JSON.stringify([row.path, "protoRealm", header, body]));
+        continue;
+      }
+      if (kind === "positive" &&
+          /^test\/built-ins\/Object\/(?:hasOwn|prototype\/(?:hasOwnProperty|propertyIsEnumerable))\//.test(row.path)) {
+        candidates.push(JSON.stringify([row.path, "ownCheck", header, body]));
+        continue;
+      }
+      if (kind === "positive" && row.path.startsWith("test/built-ins/Object/getOwnPropertyDescriptor/")) {
+        candidates.push(JSON.stringify([row.path, "intrinsicOwn", header, body]));
+        continue;
+      }
+      if (kind === "positive" && /^test\/built-ins\/Object\/(?:isExtensible|isSealed|isFrozen)\//.test(row.path)) {
+        candidates.push(JSON.stringify([row.path, "intrinsicIntegrity", header, body]));
         continue;
       }
       const gen = /^test\/built-ins\/Generator(?:Function|Prototype)\//.test(row.path) ||
@@ -1721,7 +2099,7 @@ export function suggest(inventory) {
       }
       const typed = row.path.startsWith("test/built-ins/TypedArrayConstructors/");
       const view = row.path.startsWith("test/built-ins/DataView/");
-      if ((view && kind === "positive") || (typed && ["positive","properties","constructors"].includes(kind))) {
+      if ((view || typed) && ["positive","properties","constructors"].includes(kind)) {
         candidates.push(JSON.stringify([row.path, (view ? "view/" : "concrete/") + kind, header, body]));
         continue;
       }

@@ -64,11 +64,13 @@ export function observeAsync(cases, harness) {
   return expected;
 }
 
+// Capture the hooks in a closure. A test cannot impersonate $DONE by
+// writing the expected line to print or by calling a report global.
 const monitor = new Script(`
-  (() => {
-    const done = $DONE, note = report, fail = assertionFailure;
+  (note, fail) => {
+    const done = $DONE;
     $DONE = function(value) {
-      note(!!value);
+      note(value);
       return done(value);
     };
     const observe = (obj, key) => {
@@ -77,32 +79,54 @@ const monitor = new Script(`
       obj[key] = new Proxy(check, {
         apply(fn, receiver, args) {
           try { return Reflect.apply(fn, receiver, args); }
-          catch (error) { fail(); throw error; }
+          catch (error) { fail(error); throw error; }
         },
       });
     };
     for (const key of ["sameValue", "notSameValue", "throws", "compareArray"]) observe(assert, key);
     for (const key of ["assert", "verifyProperty", "checkSequence", "checkSettledPromises"]) observe(globalThis, key);
-  })();
+  }
 `, { filename: "async-observation.js" });
 
+// Modules use the host microtask queue so that evaluation can resume.
+// Scripts keep their per-context checkpoint. Both require the harness
+// report and the actual callback, once, after the final microtask.
+export function completionMonitor(ctx, label, expectedFailure = false) {
+  const events = [], printed = [], errors = [];
+  const ErrorClass = expectedFailure ? ctx.Test262Error : null;
+  Object.defineProperty(ctx, "print", {
+    configurable: true, writable: true, value(value) { printed.push(value); },
+  });
+  monitor.runInContext(ctx, { timeout: 1000 })(value => events.push(value), error => errors.push(error));
+  return async () => {
+    await setImmediate();
+    if (expectedFailure) {
+      // A failed assertion inside a reaction is a rejected child promise.
+      // The negative control must deliver that very exception to $DONE.
+      assert.equal(events.length, 1, label);
+      const [error] = events;
+      assert.ok(error instanceof ErrorClass && error.constructor === ErrorClass, label);
+      assert.ok(errors.length > 0 && errors.every(e => e === error), label);
+      assert.deepEqual(printed, ["Test262:AsyncTestFailure:Test262Error: " + String(error)], label);
+      return;
+    }
+    assert.equal(errors.length, 0, "suppressed assertion in " + label);
+    assert.deepEqual(events.map(Boolean), [false], label);
+    assert.deepEqual(printed, ["Test262:AsyncTestComplete"], label);
+  };
+}
+
 async function drain(test, mode, init) {
-  const events = [], printed = [];
-  let failed = false;
-  const ctx = createContext({
-    report(value) { events.push(value); },
-    assertionFailure() { failed = true; },
-    print(value) { printed.push(value); },
-  }, { microtaskMode: "afterEvaluate", codeGeneration: { strings: false, wasm: false } });
+  // Keep the two reserved Script globals in sync with Realm.scriptNames.
+  // Only the private closure can report a successful call.
+  const unexpected = () => { throw new Error("unexpected host call in " + test.path); };
+  const ctx = createContext({ report: unexpected, assertionFailure: unexpected }, { microtaskMode: "afterEvaluate", codeGeneration: { strings: false, wasm: false } });
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
+  const check = completionMonitor(ctx, test.path + " (" + mode + ")");
   const text = (mode === "strict" ? '"use strict";\n' : "") + test.source;
   const body = new Script(text, { filename: test.path });
   body.runInContext(ctx, { timeout: 1000 });
-  await setImmediate();
-  const label = test.path + " (" + mode + ")";
-  assert.equal(failed, false, "suppressed assertion in " + label);
-  assert.deepEqual(events, [false], label);
-  assert.deepEqual(printed, ["Test262:AsyncTestComplete"], label);
+  await check();
 }
 
 if (process.argv[1] === entry) {
@@ -113,7 +137,7 @@ if (process.argv[1] === entry) {
   let count = 0;
   for (const test of tests) for (const mode of test.modes) {
     const init = [...base, ...test.extras.map(name => compiled.get(name))];
-    await drain(test, mode, [...init, monitor]);
+    await drain(test, mode, init);
     count++;
   }
   console.log(count);

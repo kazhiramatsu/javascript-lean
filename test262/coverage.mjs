@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { diagnosticReason, isDiagnostic, validateDiagnostic } from "./diagnostics.mjs";
+import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { throwTypeProfile } from "./throw-type.mjs";
 import { linkDiagnostics, superPath } from "./modules.mjs";
 import { concatLimit, noDiagnostic, pin, sha256 } from "./inventory.mjs";
@@ -35,10 +37,14 @@ function add(group, row, proved) {
   }
 }
 
-export function coverage(inventory, proofs, separate = [], kernelOnly = []) {
+export function coverage(inventory, proofs, separate = [], kernelOnly = [], diagnostics = []) {
   const rows = [], byPath = new Map(), divergent = new Map();
   const kernel = { files: 0, variants: 0, phases: {} };
+  for (const proof of proofs) {
+    assert.ok(!proxyWithDiagnostics.has(proof.path), "reserved Proxy disagreement " + proof.path);
+  }
   for (const proof of [...proofs, ...separate, ...kernelOnly]) {
+    assert.ok(!isDiagnostic(proof.path), "diagnostic cannot enter proof coverage " + proof.path);
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
@@ -50,6 +56,17 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = []) {
     phase.files++;
     kernel.variants += row.modes.length;
     phase.variants += row.modes.length;
+  }
+  const deferred = new Map();
+  const findings = { files: diagnostics.length, variants: 0 };
+  for (const proof of diagnostics) {
+    const row = inventory.files.get(proof.path);
+    assert.ok(row && !deferred.has(row.path), proof.path);
+    validateDiagnostic(row, proof.profile);
+    assert.equal(row.sha256, proof.sha256, row.path);
+    assert.deepEqual(row.modes, proof.modes, row.path);
+    deferred.set(row.path, diagnosticReason(proof.profile));
+    findings.variants += row.modes.length;
   }
   const unobserved = { files: kernelOnly.length, variants: 0 };
   const missing = new Set();
@@ -66,7 +83,12 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = []) {
   const divergences = { files: separate.length, variants: 0 };
   for (const proof of separate) {
     const row = inventory.files.get(proof.path);
-    if (proof.profile === "resolution") {
+    if (proof.profile === "proxyWith" || proof.profile === "proxyWithLog") {
+      assert.equal(proxyWithProfile(row.path), proof.profile);
+      const extra = proof.profile === "proxyWithLog" ? ["compareArray.js", "proxyTrapsHelper.js"] : [];
+      assert.deepEqual([row.phase, row.type, row.includes, row.flags, row.modes],
+        ["positive", null, extra, ["noStrict"], ["sloppy"]]);
+    } else if (proof.profile === "resolution") {
       assert.deepEqual([row.phase, row.type, row.modes], ["resolution", "SyntaxError", ["module"]]);
     } else if (proof.profile === "moduleLive" || proof.profile === "moduleNamespace") {
       if (proof.profile === "moduleLive") assert.ok(linkDiagnostics.has(row.path));
@@ -99,7 +121,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = []) {
   for (const row of inventory.files.values()) {
     const proof = byPath.get(row.path);
     const status = proof ? "proved" : "pending";
-    const reason = proof?.profile ?? (missing.has(row.path) ? "No engine result"
+    const reason = proof?.profile ?? deferred.get(row.path) ?? (missing.has(row.path) ? "No engine result"
       : divergent.has(row.path) ? "Engine disagreement" : queue(row));
     if (!proof) pending[reason] = (pending[reason] ?? 0) + 1;
     add(totals, row, proof);
@@ -119,7 +141,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = []) {
   const digest = sha256(JSON.stringify(proofs.map(({ path, sha256, profile, modes, dependencies }) =>
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
-    helpers: inventory.helpers, totals, sections, phases, modes, pending, divergences, unobserved, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

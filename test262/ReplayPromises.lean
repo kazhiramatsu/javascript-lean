@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262PromiseSurface
+import Test262PromiseLift
 import Test262AsyncPromiseCapability
 import Test262AsyncPromiseFinally
 import Test262AsyncPromisePrototype
@@ -58,4 +60,16 @@ elab "asyncPromiseCapabilitySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncPromiseCapability.lexAll body | throwError "unsupported async token"
   let some p := AsyncPromiseCapability.parse ts | throwError "unsupported Promise capability"
+  return Lean.toExpr (ts, p)
+
+elab "promiseLiftSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseLift.lexAll body | throwError "unsupported token"
+  let some p := PromiseLift.parse ts | throwError "unsupported Promise prototype operation"
+  return Lean.toExpr (ts, p)
+
+elab "promiseSurfaceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseSurface.lexAll body | throwError "unsupported token"
+  let some p := PromiseSurface.parse ts | throwError "unsupported Promise surface inspection"
   return Lean.toExpr (ts, p)

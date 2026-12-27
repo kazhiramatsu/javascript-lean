@@ -1,0 +1,148 @@
+// These are proofs of a mismatch or residual effect. None claims the
+// expected outcome of a conformance test. Keep them out of the targets.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { setImmediate } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { Script } from "node:vm";
+import { sha256 } from "./inventory.mjs";
+import { detachHost, scriptContext } from "./realm.mjs";
+
+const entry = fileURLToPath(import.meta.url);
+const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.url)));
+const byPath = new Map(records.map(r => [r.path, r]));
+assert.equal(records.length, byPath.size);
+export const diagnosticTemplates = Object.freeze({
+  dataViewDetachEdition: "DataViewDetachEdition",
+  dataViewEdition: "DataViewEdition",
+  promiseTryEdition: "PromiseTryEdition",
+  promiseStaticRejected: "PromiseStaticRejected",
+  promiseFlowRejected: "PromiseFlowRejected",
+});
+
+export function diagnosticReason(profile) {
+  assert.ok(Object.hasOwn(diagnosticTemplates, profile));
+  return ["promiseStaticRejected", "promiseFlowRejected"].includes(profile) ? "Unhandled rejection" : "Edition difference";
+}
+
+export const isDiagnostic = path => byPath.has(path);
+
+export function validateDiagnostic(row, profile) {
+  const item = byPath.get(row.path);
+  assert.ok(item && Object.hasOwn(diagnosticTemplates, profile), row.path);
+  assert.equal(item.profile, profile, row.path);
+  assert.equal(row.sha256, item.sha256, row.path);
+  const includes = profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
+  assert.deepEqual([row.phase, row.type, row.includes, row.flags, row.modes],
+    ["positive", null, includes, [], ["sloppy", "strict"]], row.path);
+  assert.deepEqual(row.harness, ["assert.js", "sta.js", ...includes], row.path);
+}
+
+export function diagnosticCases(inventory) {
+  return records.map(({ path, profile }) => {
+    const row = inventory.files.get(path);
+    validateDiagnostic(row, profile);
+    const source = inventory.read(row);
+    assert.equal(sha256(source), row.sha256, path);
+    return { row, profile, source };
+  });
+}
+
+export function observeDiagnostics(cases, harness) {
+  const input = JSON.stringify({ cases, helpers: ["assert.js", "sta.js", "detachArrayBuffer.js"].map(k => [k, harness.get(k)]) });
+  const out = execFileSync(process.execPath, ["--unhandled-rejections=throw", entry], {
+    input, encoding: "utf8", timeout: 30000, env: { ...process.env, NODE_OPTIONS: "" },
+  });
+  const observations = JSON.parse(out);
+  assert.equal(observations, cases.length * 2);
+  return observations;
+}
+
+async function compare({ cases, helpers }) {
+  assert.deepEqual(helpers.map(([name, source]) => [name, sha256(source)]), [
+    ["assert.js", "206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48"],
+    ["sta.js", "1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
+    ["detachArrayBuffer.js", "d487a9c3c7d51b7e9d66c5fce89929ab3d09a6341d21a833e38f9caba6bf2e0e"],
+  ]);
+  assert.deepEqual(cases.map(c => c.row.path), records.map(r => r.path));
+  // Wait for Node to deliver unhandledRejection after each script. A
+  // separate process prevents good and bad observations from mixing.
+  const events = [];
+  process.on("unhandledRejection", (reason, promise) => events.push({ reason, promise }));
+  process.on("rejectionHandled", () => assert.fail("late handler"));
+  let count = 0;
+  for (const { row, source, profile } of cases) {
+    validateDiagnostic(row, profile);
+    const path = row.path;
+    assert.equal(sha256(source), row.sha256, path);
+    for (const mode of row.modes) {
+      const context = scriptContext({ microtaskMode: "afterEvaluate" });
+      const run = (src, filename) => new Script(src, { filename }).runInContext(context, { timeout: 2000 });
+      const detached = profile === "dataViewDetachEdition" ? detachHost(context) : undefined;
+      for (const [name, body] of helpers.slice(0, row.harness.length)) run(body, name);
+      const script = (mode === "strict" ? '"use strict";\n' : "") + source;
+      if (profile === "promiseFlowRejected") assert.equal(run('"err" in globalThis'), false, path);
+      if (detached) {
+        const cause = run("TypeError");
+        assert.throws(() => run(script, path), err => err.constructor === cause, path);
+        detached(1);
+        assert.equal(run("buffer.detached && buffer.byteLength === 0"), true, path);
+        const [view, key] = path.includes("/byteLength/") ? ["dv", "byteLength"] : ["sample", "byteOffset"];
+        assert.equal(run(view + ".buffer === buffer"), true, path);
+        assert.throws(() => run(view + "." + key), err => err.constructor === cause, path);
+      } else if (profile === "dataViewEdition") {
+        const cause = run("TypeError");
+        assert.throws(() => run(script, path), err => err.constructor === cause, path);
+        assert.equal(run("ab.detached"), false, path);
+        assert.equal(run("ab.byteLength"), path.endsWith("-fixed.js") ? 2 : 0, path);
+        assert.equal(run("Object.is(expected, +0)"), true, path);
+        const key = path.includes("/byteLength/") ? "byteLength" : "byteOffset";
+        assert.throws(() => run("dataView." + key), err => err.constructor === cause, path);
+      } else if (profile === "promiseTryEdition") {
+        const cause = run("Test262Error");
+        assert.throws(() => run(script, path), err => err.constructor === cause, path);
+        assert.equal(run("returnValue !== sentinel && returnValue.constructor === sentinel.constructor"), true, path);
+      } else {
+        run(script, path);
+      }
+      await setImmediate();
+      if (profile === "promiseFlowRejected") {
+        assert.equal(events.length, 1, path);
+        const [{ reason, promise }] = events.splice(0);
+        assert.equal(Object.getPrototypeOf(promise), run("Promise.prototype"), path);
+        if (path.endsWith("/all/invoke-resolve-get-once-multiple-calls.js")) {
+          // The input rejection is handled. Its reason propagates to a
+          // distinct aggregate promise whose result the Script discards.
+          assert.equal(reason, 1, path);
+          for (const input of run("[p1,p2,p3,p4]")) assert.notEqual(promise, input, path);
+        } else if (path.endsWith("/race/invoke-resolve-error-close.js")) {
+          assert.equal(reason.constructor, run("ReferenceError"), path);
+          assert.equal(run('"err" in globalThis'), false, path);
+        } else if (path.endsWith("/allSettled/invoke-resolve-error-close.js")) {
+          assert.equal(reason.constructor, run("Error"), path);
+        } else {
+          assert.equal(reason.constructor, run("Test262Error"), path);
+          if (/\/iter-(?:next-val|step)-err-no-close\.js$/.test(path)) assert.equal(reason, context.error, path);
+        }
+      } else if (profile === "promiseStaticRejected") {
+        assert.equal(events.length, 1, path);
+        const [{ reason, promise }] = events.splice(0);
+        assert.equal(promise, context.instance ?? context.p, path);
+        if (path.includes("/any/")) {
+          assert.equal(reason.constructor, run("AggregateError"), path);
+          assert.equal(reason.errors.length, 0, path);
+        } else {
+          assert.equal(reason, undefined, path);
+        }
+      }
+      assert.equal(events.length, 0, path);
+      count++;
+    }
+  }
+  await setImmediate();
+  assert.equal(events.length, 0);
+  return count;
+}
+
+if (process.argv[1] === entry) console.log(await compare(JSON.parse(readFileSync(0, "utf8"))));

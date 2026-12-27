@@ -6,6 +6,16 @@ import { join } from "node:path";
 import test from "node:test";
 import { meter, progressGraph, performanceGraph, timingStats, writeReplayGraph } from "./replay-graph.mjs";
 
+test("diagnostics get a separate progress row and never enter the credited count", () => {
+  const tasks = [{ cases: [0, 1], lane: "diagnostics", profile: "promiseTryEdition" }];
+  const snapshots = [];
+  const progress = meter(tasks, s => snapshots.push(s), () => 0);
+  progress.checked(tasks[0]);
+  const last = snapshots.at(-1);
+  assert.deepEqual(last.lanes.map(l => l.checked), [0, 0, 0, 2]);
+  assert.match(progressGraph(last), /Separate diagnostics/);
+});
+
 const tasks = [
   { cases: [1,2,3], lane: "review", profile: "a" },
   { cases: [4], lane: "differences", profile: "b" },

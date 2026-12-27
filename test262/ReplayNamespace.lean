@@ -1,5 +1,7 @@
 import ReplayBasis
+import Test262ModuleNamesPass
 import Test262ModuleNamespacePass
+import Test262ModuleMetaPass
 
 set_option Elab.async false
 set_option backward.match.sparseCases false

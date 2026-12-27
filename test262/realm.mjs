@@ -45,7 +45,9 @@ export function detachHost(ctx) {
     Object.defineProperty(globalThis, "$262", { value: host });
     return () => completed;
   })(ArrayBuffer.prototype.transfer, Reflect.apply)`).runInContext(ctx, { timeout: 1000 });
-  return () => assert.ok(count() > 0, "missing ArrayBuffer detachment");
+  return expected => expected === undefined
+    ? assert.ok(count() > 0, "missing ArrayBuffer detachment")
+    : assert.equal(count(), expected, "unexpected detachment count");
 }
 
 // The descriptor profile models only selected intrinsic fields on
