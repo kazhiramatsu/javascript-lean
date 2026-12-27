@@ -54,6 +54,7 @@ const groups = {
     "AsyncReturned",
   ],
   ReplayOperators: [
+    "OperatorTables",
     "Binary", "BinarySloppy", "OperatorGroups", "OperatorSequence",
   ],
   ReplayBox: [
@@ -91,6 +92,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringCaseProjection",
     "StringCaseFallback",
     "StringCaseEval",
     "StringCaseChecks",

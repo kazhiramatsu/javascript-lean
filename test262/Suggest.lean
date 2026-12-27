@@ -51,6 +51,8 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262OperatorTables
+import Test262StringCaseProjection
 import Test262ClassPrivateShared
 import Test262StringCaseFallback
 import Test262StringCaseEval
@@ -2604,6 +2606,10 @@ private def chooseSymbol (kind header body : String) : Option String :=
         return tag
       if tag == "binary" || tag == "binarySloppy" then
         let .ok ts := BinaryScript.lexAll body | none
+        if tag == "binary" then
+          if let some table := OperatorTable.parse ts then
+            guard (OperatorTable.check table)
+            return "operatorTables"
         let p ← BinaryScript.parse false ts
         guard (BinaryScript.check false p)
         if tag == "binary" then
@@ -2797,6 +2803,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringCaseFallback.parse ts
           guard (StringCaseFallback.check p)
           return "stringCaseFallback"
+        let projectCase : Option String := do
+          let .ok ts := StringCaseProjection.lexAll body | none
+          let p ← StringCaseProjection.parse ts
+          guard (StringCaseProjection.check p)
+          return "stringCaseProjection"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -2812,7 +2823,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
