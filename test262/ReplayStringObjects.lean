@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpMatchOrder
+import Test262RegExpMatchSnapshot
 import Test262RegExpMatchIterator
 import Test262RegExpMatchPoison
 import Test262RegExpMatchError
@@ -278,3 +280,17 @@ elab "regExpMatchIteratorSnapshot%" filename:str : term => do
   let some ss := RegExpMatchIterator.parse ts | throwError "unsupported RegExp dynamic matchAll iteration script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpMatchScan.first a,RegExpMatchScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpMatchSnapshotSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpMatchSnapshot.lexAll body | throwError "unsupported token"
+  let some ss := RegExpMatchSnapshot.parse ts | throwError "unsupported RegExp matcher snapshots script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpMatchScan.first a,RegExpMatchScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpMatchOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpMatchOrder.lexAll body | throwError "unsupported token"
+  let some ss := RegExpMatchOrder.parse ts | throwError "unsupported RegExp getter and conversion effects script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,PrefixCountScan.first a,PrefixCountScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

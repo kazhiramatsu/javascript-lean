@@ -35,6 +35,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalOptions",
     "TemporalWall",
     "TemporalLimits",
     "TemporalOffsetHelper",
@@ -90,6 +91,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "OptionalLoop",
     "UsingLookaheadDraft",
     "AsyncOptionalAwait",
     "AsyncInterleaved",
@@ -170,6 +172,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpMatchOrder",
+    "RegExpMatchSnapshot",
     "RegExpMatchIterator",
     "RegExpMatchPoison",
     "RegExpMatchError",

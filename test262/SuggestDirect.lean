@@ -1,3 +1,4 @@
+import Test262TemporalOptions
 import Test262TemporalWall
 import Test262TemporalLimits
 import Test262TemporalOffset
@@ -43,6 +44,9 @@ import Test262RegExpMatchPoison
 import Test262AsyncOptionalAwait
 import Test262RegExpMatchIterator
 import Test262UsingOf
+import Test262RegExpMatchSnapshot
+import Test262OptionalLoop
+import Test262RegExpMatchOrder
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -271,6 +275,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpMatchIterator"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpMatchSnapshot.lexAll body then
+      if let some p := RegExpMatchSnapshot.parse ts then
+        if RegExpMatchSnapshot.check p then return "regExpMatchSnapshot"
     let .ok ts := RegExpMatchIterator.lexAll body | none
     let p ← RegExpMatchIterator.parse ts
     guard (RegExpMatchIterator.check p)
@@ -283,6 +290,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpMatchPoison.lexAll body then
       if let some p := RegExpMatchPoison.parse ts then
         if RegExpMatchPoison.check p then return "regExpMatchPoison"
+    if let .ok ts := RegExpMatchOrder.lexAll body then
+      if let some p := RegExpMatchOrder.parse ts then
+        if RegExpMatchOrder.check p then return "regExpMatchOrder"
     let .ok ts := RegExpMatchReject.lexAll body | none
     let p ← RegExpMatchReject.parse ts
     guard (RegExpMatchReject.check p)
@@ -292,6 +302,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AsyncFromSync.lexAll body | none
     let p ← UsingOf.parse ts
     guard (UsingOf.bothModes p)
+    return kind
+  | ["optionalLoop"] => do
+    guard (headerOK header)
+    let .ok ts := Optional.lex body | none
+    let p ← OptionalLoop.parse ts
+    guard (OptionalLoop.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
@@ -415,6 +431,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalWall.lexAll body | none
     let p ← TemporalWall.parse ts
     guard (TemporalWall.check p)
+    return kind
+  | ["temporalOptions"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOptions.lexAll body | none
+    let p ← TemporalOptions.parse ts
+    guard (TemporalOptions.check p)
     return kind
   | _ => none
 
