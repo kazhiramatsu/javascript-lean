@@ -459,6 +459,12 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.forOfUsingDraft.files >= 2 and .profiles.forOfUsingDraft.variants == 2 * .profiles.forOfUsingDraft.files
   and .profiles.asyncForOfUsingDraft.files >= 1 and .profiles.asyncForOfUsingDraft.variants == 2 * .profiles.asyncForOfUsingDraft.files
   and .profiles.regExpExecReuse.files >= 1 and .profiles.regExpExecReuse.variants == 2 * .profiles.regExpExecReuse.files
+  and .profiles.regExpExecArguments.files >= 1 and .profiles.regExpExecArguments.variants == 2 * .profiles.regExpExecArguments.files
+  and .profiles.regExpMatchReject.files >= 3 and .profiles.regExpMatchReject.variants == 2 * .profiles.regExpMatchReject.files
+  and .profiles.keyedGroup.files >= 18 and .profiles.keyedGroup.variants == 2 * .profiles.keyedGroup.files
+  and .profiles.keyedGroupArray.files >= 10 and .profiles.keyedGroupArray.variants == 2 * .profiles.keyedGroupArray.files
+  and .profiles.keyedGroupStrict.files >= 2 and .profiles.keyedGroupStrict.variants == .profiles.keyedGroupStrict.files
+  and .profiles.asyncInterleaved.files >= 3 and .profiles.asyncInterleaved.variants == 2 * .profiles.asyncInterleaved.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -786,7 +792,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6135 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6157 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

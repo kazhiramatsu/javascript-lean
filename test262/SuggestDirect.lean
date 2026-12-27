@@ -32,6 +32,10 @@ import Test262StringIteration
 import Test262RegExpExecError
 import Test262ForOfUsing
 import Test262RegExpExecReuse
+import Test262RegExpExecArguments
+import Test262RegExpMatchReject
+import Test262KeyedGroup
+import Test262AsyncInterleaved
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -258,6 +262,25 @@ private def choose (kind header body : String) : Option String :=
     let program ← ProtocolConstructor.parse ts
     guard (ProtocolConstructor.check program)
     return kind
+  | ["regExpMatchReject"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpMatchReject.lexAll body | none
+    let p ← RegExpMatchReject.parse ts
+    guard (RegExpMatchReject.check p)
+    return kind
+  | ["asyncInterleaved"] => do
+    guard (headerOK header)
+    let .ok ts := Interleaved.lex body | none
+    let p ← Interleaved.parse ts
+    guard (Interleaved.check p)
+    return kind
+  | ["keyedGroup"] | ["keyedGroupArray"] | ["keyedGroupStrict"] => do
+    guard (headerOK header)
+    let .ok ts := KeyedGroup.lexAll body | none
+    let p ← KeyedGroup.parse ts
+    guard (if kind == "keyedGroupStrict" then p.strictOnly
+      else if kind == "keyedGroupArray" then p.helpers else p.both)
+    return kind
   | ["iteratorBrand"] => do
     guard (headerOK header)
     if let .ok ts := StringIteration.lexAll body then
@@ -269,6 +292,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpExecReuse.lexAll body then
       if let some p := RegExpExecReuse.parse ts then
         if RegExpExecReuse.check p then return "regExpExecReuse"
+    if let .ok ts := RegExpExecArguments.lexAll body then
+      if let some p := RegExpExecArguments.parse ts then
+        if RegExpExecArguments.check p then return "regExpExecArguments"
     let .ok ts := IteratorBrand.lexAll body | none
     let program ← IteratorBrand.parse ts
     guard (IteratorBrand.check program)

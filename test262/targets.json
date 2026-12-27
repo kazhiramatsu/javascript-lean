@@ -35189,5 +35189,54 @@
   ],
   "regExpExecReuse": [
     "test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec-match-get-0-tostring.js"
+  ],
+  "regExpExecArguments": [
+    "test/built-ins/RegExpStringIteratorPrototype/next/custom-regexpexec.js"
+  ],
+  "regExpMatchReject": [
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-is-not-object-throws.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/species-constructor-species-is-not-constructor.js",
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/this-not-object-throws.js"
+  ],
+  "keyedGroup": [
+    "test/built-ins/Map/groupBy/callback-arg.js",
+    "test/built-ins/Map/groupBy/callback-throws-closes-iterator.js",
+    "test/built-ins/Map/groupBy/callback-throws.js",
+    "test/built-ins/Map/groupBy/emptyList.js",
+    "test/built-ins/Map/groupBy/invalid-callback.js",
+    "test/built-ins/Map/groupBy/invalid-iterable.js",
+    "test/built-ins/Map/groupBy/iterator-next-throws.js",
+    "test/built-ins/Map/groupBy/map-instance.js",
+    "test/built-ins/Object/groupBy/callback-arg.js",
+    "test/built-ins/Object/groupBy/callback-throws-closes-iterator.js",
+    "test/built-ins/Object/groupBy/callback-throws.js",
+    "test/built-ins/Object/groupBy/emptyList.js",
+    "test/built-ins/Object/groupBy/invalid-callback.js",
+    "test/built-ins/Object/groupBy/invalid-iterable.js",
+    "test/built-ins/Object/groupBy/invalid-property-key-closes-iterator.js",
+    "test/built-ins/Object/groupBy/invalid-property-key.js",
+    "test/built-ins/Object/groupBy/iterator-next-throws.js",
+    "test/built-ins/Object/groupBy/null-prototype.js"
+  ],
+  "keyedGroupArray": [
+    "test/built-ins/Map/groupBy/evenOdd.js",
+    "test/built-ins/Map/groupBy/groupLength.js",
+    "test/built-ins/Map/groupBy/negativeZero.js",
+    "test/built-ins/Map/groupBy/string.js",
+    "test/built-ins/Map/groupBy/toPropertyKey.js",
+    "test/built-ins/Object/groupBy/evenOdd.js",
+    "test/built-ins/Object/groupBy/groupLength.js",
+    "test/built-ins/Object/groupBy/string.js",
+    "test/built-ins/Object/groupBy/toPropertyKey-once.js",
+    "test/built-ins/Object/groupBy/toPropertyKey.js"
+  ],
+  "keyedGroupStrict": [
+    "test/built-ins/Map/groupBy/callback-this.js",
+    "test/built-ins/Object/groupBy/callback-this.js"
+  ],
+  "asyncInterleaved": [
+    "test/language/expressions/await/async-await-interleaved.js",
+    "test/language/expressions/await/async-generator-interleaved.js",
+    "test/language/expressions/await/for-await-of-interleaved.js"
   ]
 }

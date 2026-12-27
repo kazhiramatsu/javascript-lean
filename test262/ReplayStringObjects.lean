@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpMatchReject
+import Test262RegExpExecArguments
 import Test262RegExpExecReuse
 import Test262RegExpExecError
 import Test262RegExpWordFallback
@@ -236,5 +238,19 @@ elab "regExpExecReuseSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpExecReuse.lexAll body | throwError "unsupported token"
   let some ss := RegExpExecReuse.parse ts | throwError "unsupported RegExp exec result reuse script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpWordScan.first a,RegExpWordScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpExecArgumentsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpExecArguments.lexAll body | throwError "unsupported token"
+  let some ss := RegExpExecArguments.parse ts | throwError "unsupported RegExp exec capture script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpWordScan.first a,RegExpWordScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpMatchRejectSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpMatchReject.lexAll body | throwError "unsupported token"
+  let some ss := RegExpMatchReject.parse ts | throwError "unsupported RegExp matchAll early rejection script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpWordScan.first a,RegExpWordScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

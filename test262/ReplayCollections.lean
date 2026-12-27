@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262KeyedGroup
 import Test262KeyedShape
 import Test262KeyedAdder
 import Test262KeyedConstructor
@@ -130,4 +131,22 @@ elab "keyedShapeConstructorsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := KeyedShape.lexAll body | throwError "unsupported keyedShapeConstructors token"
   let some p := KeyedShape.parse ts | throwError "unsupported keyedShapeConstructors script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedGroupSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedGroup.lexAll body | throwError "unsupported keyedGroup token"
+  let some p := KeyedGroup.parse ts | throwError "unsupported keyedGroup script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedGroupArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedGroup.lexAll body | throwError "unsupported keyedGroupArray token"
+  let some p := KeyedGroup.parse ts | throwError "unsupported keyedGroupArray script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedGroupStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedGroup.lexAll body | throwError "unsupported keyedGroupStrict token"
+  let some p := KeyedGroup.parse ts | throwError "unsupported keyedGroupStrict script"
   return Lean.toExpr (ts,p)
