@@ -28,6 +28,8 @@ import Test262TlaPass
 import Test262ModuleAsync
 import Test262ModuleJobs
 import Test262ModuleTree
+import Test262ModuleDynamic
+import Test262ModuleThen
 import Test262LiveRun
 import Test262ModuleGlobalPass
 import Test262ModuleNamespacePass
@@ -42,6 +44,16 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262PromiseTail
+import Test262Enumerate
+import Test262TypedArrayUpdate
+import Test262PromiseIdentity
+import Test262TypedArrayDirectWrite
+import Test262IntrinsicVerify
+import Test262PromiseFollow
+import Test262TypedArrayIndexRealm
+import Test262IntrinsicType
+import Test262PromiseBirth
 import Test262TypedArrayDelete
 import Test262IntrinsicIntegrity
 import Test262PromiseSurface
@@ -656,6 +668,13 @@ private def graph (kind name body : String) : Bool := Id.run do
   for pair in entries do
     let .arr #[.str path, .str source] := pair | return false
     files := files.push ⟨path, source⟩
+  if kind = "moduleAsyncThen" then return name.isEmpty && ModuleThen.check ⟨.module,false⟩ files.toList
+  if kind = "asyncThen" || kind = "asyncThenGlobal" then
+    return name.isEmpty && ModuleThen.check ⟨.script false,kind == "asyncThenGlobal"⟩ files.toList
+  if kind = "moduleAsyncDynamic" then return name.isEmpty && ModuleDynamic.check .module none files.toList
+  if kind = "asyncDynamic" then return name.isEmpty && ModuleDynamic.check (.script false) none files.toList
+  if kind = "asyncMissing" then
+    return name.isEmpty && ModuleDynamic.check (.script false) (some "./THIS_FILE_DOES_NOT_EXIST.js") files.toList
   if kind = "moduleAsyncTree" then return name.isEmpty && ModuleTree.check files.toList
   if kind = "moduleNames" then return name.isEmpty && ModuleNames.check files.toList
   if kind = "moduleMeta" then return name.isEmpty && ModuleMeta.check files.toList
@@ -956,6 +975,21 @@ private def typedArrayDelete (detached : Bool) (mode body : String) : Bool := Id
   if mode == "sloppy" then return TypedArrayDelete.check false p
   return TypedArrayDelete.check false p && TypedArrayDelete.check true p
 
+private def typedArrayUpdate (body : String) : Bool := Id.run do
+  let .ok ts := TypedArrayUpdate.lexAll body | return false
+  let some p := TypedArrayUpdate.parse ts | return false
+  return TypedArrayUpdate.check p
+
+private def typedArrayDirectWrite (body : String) : Bool := Id.run do
+  let .ok ts := TypedArrayDirectWrite.lexAll body | return false
+  let some p := TypedArrayDirectWrite.parse ts | return false
+  return TypedArrayDirectWrite.check p
+
+private def typedArrayIndexRealm (body : String) : Bool := Id.run do
+  let .ok ts := TypedArrayIndexRealm.lexAll body | return false
+  let some p := TypedArrayIndexRealm.parse ts | return false
+  return TypedArrayIndexRealm.check p
+
 private def typedArrayBrand (body : String) : Bool := Id.run do
   let .ok ts := TypedArrayBrands.lexAll body | return false
   let some p := TypedArrayBrands.parse ts | return false
@@ -974,7 +1008,17 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if graph "moduleMeta" header body then some "moduleMeta"
     else if graph "moduleNames" header body then some "moduleNames"
     else none
-  | "resolution" | "moduleRuntime" | "moduleGlobal" | "moduleNamespace" | "moduleNames" | "moduleMeta" | "moduleAsyncTree" =>
+  | "moduleAsyncTree" =>
+    if graph kind header body then some kind
+    else if graph "moduleAsyncDynamic" header body then some "moduleAsyncDynamic"
+    else if graph "moduleAsyncThen" header body then some "moduleAsyncThen"
+    else none
+  | "asyncDynamic" =>
+    if graph kind header body then some kind
+    else if graph "asyncThen" header body then some "asyncThen"
+    else none
+  | "resolution" | "moduleRuntime" | "moduleGlobal" | "moduleNamespace" | "moduleNames" | "moduleMeta"
+  | "moduleAsyncDynamic" | "asyncMissing" | "moduleAsyncThen" | "asyncThen" | "asyncThenGlobal" =>
     if graph kind header body then some kind else none
   | "rawErrors" => if Negative.RawErrors.rejects body then some kind else none
   | "moduleAsync" =>
@@ -1079,6 +1123,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if typedArrayIndex false body then some "typedArrayIndex"
     else if typedArrayOrdinary false body then some "typedArrayOrdinary"
     else if typedArrayDelete false "both" body then some "typedArrayDelete"
+    else if typedArrayUpdate body then some "typedArrayUpdate"
     else none
   | "asyncPromiseOrderCompare" =>
     if headerOK header && asyncPromiseOrder true body then some kind else none
@@ -1309,6 +1354,26 @@ private def proxyCallCandidate (helper : Bool) (body : String) : Bool :=
     | some p => p.check helper
     | none => false
 
+private def promiseTail (body : String) : Bool := Id.run do
+  let .ok ts := PromiseTail.lexAll body | return false
+  let some p := PromiseTail.parse ts | return false
+  return p.check
+
+private def promiseIdentity (body : String) : Bool := Id.run do
+  let .ok ts := PromiseIdentity.lexAll body | return false
+  let some p := PromiseIdentity.parse ts | return false
+  return p.check
+
+private def promiseFollow (body : String) : Bool := Id.run do
+  let .ok ts := PromiseFollow.lexAll body | return false
+  let some p := PromiseFollow.parse ts | return false
+  return PromiseFollow.check p
+
+private def promiseBirth (mode : Destructuring.Write.Modes) (body : String) : Bool := Id.run do
+  let .ok ts := PromiseBirth.lexAll body | return false
+  let some p := PromiseBirth.parse ts | return false
+  return PromiseBirth.check mode p
+
 private def promiseSurface (helper : PromiseSurface.Helpers) (body : String) : Bool := Id.run do
   let .ok ts := PromiseSurface.lexAll body | return false
   let some f := PromiseSurface.parse ts | return false
@@ -1490,16 +1555,25 @@ private def primary (kind header body : String) : Option String :=
     else if k == "positive" && direct body then some "directConstructors"
     else candidate k header body
   | ["concrete",k] =>
-    if headerOK header then typedConcrete k body <|> candidate k header body else none
+    if !headerOK header then none
+    else typedConcrete k body <|> candidate k header body <|>
+      if k == "positive" && typedArrayDirectWrite body then some "typedArrayDirectWrite" else none
   | ["typedArrayDetach"] =>
     if !headerOK header then none
     else if typedArrayDetach body then some kind
     else if typedArrayIndex true body then some "typedArrayIndexDetach"
     else if typedArrayOrdinary true body then some "typedArrayOrdinaryDetach"
     else if typedArrayDelete true "both" body then some "typedArrayDeleteDetach"
+    else if typedArrayIndexRealm body then some "typedArrayIndexRealm"
     else none
   | ["promiseBarrierHelper"] =>
     if headerOK header && promiseBarrier true body then some kind else none
+  | ["promiseBirth","strict"] =>
+    if headerOK header && promiseBirth .strict body then some "promiseBirth"
+    else descriptorCandidate "strict" false header body
+  | ["promiseBirth","sloppy"] =>
+    if headerOK header && promiseBirth .sloppy body then some "promiseBirth"
+    else descriptorCandidate "sloppy" false header body
   | ["promiseStatic",k] =>
     if !headerOK header then none
     else if k == "positive" && promiseStatic body then some "promiseStatic"
@@ -1511,6 +1585,10 @@ private def primary (kind header body : String) : Option String :=
     else if k == "positive" && promiseCallable .plain body then some "promiseCallable"
     else if k == "properties" && promiseCallable .property body then some "promiseCallableProperty"
     else if k == "constructors" && promiseCallable .ctor body then some "promiseCallableConstructor"
+    else if k == "positive" && promiseBirth .both body then some "promiseBirth"
+    else if k == "positive" && promiseFollow body then some "promiseFollow"
+    else if k == "positive" && promiseIdentity body then some "promiseIdentity"
+    else if k == "positive" && promiseTail body then some "promiseTail"
     else if k == "positive" && promiseSurface .plain body then some "promiseSurface"
     else if k == "properties" && promiseSurface .property body then some "promiseSurfaceHelper"
     else if k == "constructors" && promiseSurface .ctor body then some "promiseSurfaceConstructor"
@@ -1622,13 +1700,56 @@ private def chooseCore (kind header body : String) : Option String :=
       return "generatorMethod"
   | _ => primary kind header body
 
-private def choose (kind header body : String) : Option String :=
+private def choosePrimary (kind header body : String) : Option String :=
   match kind.splitOn "/generatorMeta/" with
   | [other, probe] =>
     chooseCore other header body <|> do
       guard (headerOK header)
       generatorMeta probe body
   | _ => chooseCore kind header body
+
+private def enumerateCandidate (body : String) : Bool :=
+  match Enumerate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match Enumerate.parse ts with
+    | some p => p.check
+    | none => false
+
+private def intrinsicVerifyCandidate (body : String) : Bool :=
+  match IntrinsicVerify.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match IntrinsicVerify.parse ts with
+    | some p => p.check
+    | none => false
+
+private def intrinsicTypeCandidate (body : String) : Bool :=
+  match IntrinsicType.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match IntrinsicType.parse ts with
+    | some p => p.check
+    | none => false
+
+private def chooseExtra (kind header body : String) : Option String :=
+  if kind.startsWith "intrinsicVerify/" then
+    choosePrimary (kind.drop "intrinsicVerify/".length).toString header body <|> do
+      guard (headerOK header && intrinsicVerifyCandidate body)
+      return "intrinsicVerify"
+  else if kind.startsWith "enumerate/" || kind.startsWith "enumerateCompare/" then do
+    let profile :: rest := kind.splitOn "/" | none
+    choosePrimary (String.intercalate "/" rest) header body <|> do
+      guard (headerOK header && enumerateCandidate body)
+      return profile
+  else choosePrimary kind header body
+
+private def choose (kind header body : String) : Option String :=
+  if kind.startsWith "intrinsicType/" then
+    chooseExtra (kind.drop "intrinsicType/".length).toString header body <|> do
+      guard (headerOK header && intrinsicTypeCandidate body)
+      return "intrinsicType"
+  else chooseExtra kind header body
 
 def main : IO Unit := do
   let stdin ← IO.getStdin

@@ -2,7 +2,7 @@
 
 ![File counts by milestone and section](progress.svg)
 
-Lean and Node.js agreed in every required mode for **24,728 of 54,112 files** (45.6978%). The 29,384 remaining files include unselected tests and unsupported features.
+Lean and Node.js agreed in every required mode for **25,840 of 54,112 files** (47.7528%). The 28,272 remaining files include unselected tests and unsupported features.
 
 The [pinned suite](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test) includes staging and Intl402. 314 fixtures are dependencies. Node observations do not earn proof credit. See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.
 
@@ -10,23 +10,23 @@ The [pinned suite](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc6
 
 | Section | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 7,133 | 16,875 | 24,008 | 29.7109% | 14,246 | 47,703 |
-| [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 17,542 | 6,446 | 23,988 | 73.1282% | 33,703 | 45,017 |
+| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 8,084 | 15,924 | 24,008 | 33.6721% | 16,113 | 47,703 |
+| [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 17,702 | 6,286 | 23,988 | 73.7952% | 33,863 | 45,017 |
 | [intl402](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402) | 7 | 3,429 | 3,436 | 0.2037% | 14 | 6,872 |
-| [staging](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging) | 21 | 1,466 | 1,487 | 1.4122% | 34 | 2,791 |
+| [staging](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging) | 22 | 1,465 | 1,487 | 1.4795% | 35 | 2,791 |
 | [annexB](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB) | 15 | 1,059 | 1,074 | 1.3966% | 25 | 1,353 |
 | [harness](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/harness) | 10 | 109 | 119 | 8.4034% | 20 | 236 |
-| **All files** | 24,728 | 29,384 | 54,112 | 45.6978% | 48,042 | 103,972 |
+| **All files** | 25,840 | 28,272 | 54,112 | 47.7528% | 50,070 | 103,972 |
 
 ## Expected outcomes
 
 ![Proved share of files by expected outcome](outcomes.svg)
 
-Lean checked **24,818 files** (48,203 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
+Lean checked **25,937 files** (50,238 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
 
 | Outcome | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Normal completion | 19,902 | 29,323 | 49,225 | 40.4307% | 39,085 | 94,907 |
+| Normal completion | 21,014 | 28,211 | 49,225 | 42.6897% | 41,113 | 94,907 |
 | Syntax or early error | 4,754 | 59 | 4,813 | 98.7742% | 8,859 | 8,965 |
 | Resolution error | 33 | 1 | 34 | 97.0588% | 33 | 34 |
 | Runtime exception | 39 | 1 | 40 | 97.5000% | 65 | 66 |
@@ -35,10 +35,10 @@ Lean checked **24,818 files** (48,203 mode variants) including those with a miss
 
 | Mode | Proved | Remaining | Required |
 | --- | ---: | ---: | ---: |
-| sloppy | 23,764 | 28,788 | 52,552 |
-| strict | 23,679 | 26,864 | 50,543 |
+| sloppy | 24,821 | 27,731 | 52,552 |
+| strict | 24,608 | 25,935 | 50,543 |
 | raw | 25 | 5 | 30 |
-| module | 574 | 273 | 847 |
+| module | 616 | 231 | 847 |
 
 ## Pending files
 
@@ -46,20 +46,24 @@ The first matching group determines the row. A test can require more than one ne
 
 | Group | Files |
 | --- | ---: |
-| Synchronous script | 19,146 |
-| Additional harness | 8,618 |
+| Synchronous script | 18,243 |
+| Additional harness | 8,415 |
 | Async completion | 1,249 |
-| Module | 266 |
-| Engine disagreement | 86 |
+| Module | 224 |
+| Engine disagreement | 93 |
+| Unhandled rejection | 21 |
 | Agent blocking policy | 9 |
+| Edition difference | 8 |
 | Raw source | 6 |
 | No engine result | 4 |
 
 ## Engine disagreements
 
-Lean proves the expected outcome for **86 additional files** (153 variants) where the pinned Node.js result differs. These remain pending in the chart and totals. [Inspect the discrepancies](../../test262/README.md#engine-disagreements) or [browse the affected files](differences.md).
+Lean proves the expected outcome for **93 additional files** (160 variants) where the pinned Node.js result differs. These remain pending in the chart and totals. [Inspect the discrepancies](../../test262/README.md#engine-disagreements) or [browse the affected files](differences.md).
 
 The [Lean-only cases](differences.md#no-engine-result) add **4 files** (8 variants) for which the pinned engine provided no usable diagnostic. They also remain pending.
+
+[Separate diagnostics](differences.md#separate-diagnostics) cover **29 files** (58 variants). These proofs explain a different edition or a remaining effect. The files stay pending.
 
 ## History
 
@@ -79,6 +83,7 @@ The graph uses milestone order. The initial point records the empty set before t
 | 9 | Assignment targets and Promise methods | 15,514 | 30,236 |
 | 10 | Generators and array callbacks | 20,249 | 39,636 |
 | 11 | Live modules and async control flow | 24,728 | 48,042 |
+| 12 | Async module graphs and intrinsic properties | 25,840 | 50,070 |
 
 ## Proved files
 
@@ -223,11 +228,22 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | copy | [1–36](proved-copy-1.md) | 36 | 72 |
 | copyCompare | [1–3](proved-copyCompare-1.md) | 3 | 6 |
 | copyProperty | [1–12](proved-copyProperty-1.md) | 12 | 24 |
+| dataViewAccess | [1–10](proved-dataViewAccess-1.md) | 10 | 20 |
+| dataViewAccessProperties | [1–11](proved-dataViewAccessProperties-1.md) | 11 | 22 |
 | dataViewBrand | [1–48](proved-dataViewBrand-1.md) | 48 | 96 |
 | dataViewBytes | [1–90](proved-dataViewBytes-1.md) | 90 | 180 |
+| dataViewConstruct | [1–11](proved-dataViewConstruct-1.md) | 11 | 22 |
+| dataViewConstructDetach | [1–1](proved-dataViewConstructDetach-1.md) | 1 | 2 |
+| dataViewConversion | [1–10](proved-dataViewConversion-1.md) | 10 | 20 |
 | dataViewDetach | [1–74](proved-dataViewDetach-1.md) | 74 | 148 |
+| dataViewDirect | [1–42](proved-dataViewDirect-1.md) | 42 | 84 |
+| dataViewHelpers | [1–1](proved-dataViewHelpers-1.md) | 1 | 2 |
+| dataViewHelpersDetach | [1–1](proved-dataViewHelpersDetach-1.md) | 1 | 2 |
+| dataViewHelpersProperty | [1–2](proved-dataViewHelpersProperty-1.md) | 2 | 4 |
+| dataViewPrimitive | [1–2](proved-dataViewPrimitive-1.md) | 2 | 4 |
 | dataViewRange | [1–140](proved-dataViewRange-1.md) | 140 | 280 |
 | dataViewResize | [1–22](proved-dataViewResize-1.md) | 22 | 44 |
+| dataViewShared | [1–9](proved-dataViewShared-1.md) | 9 | 18 |
 | defaults | [1–117](proved-defaults-1.md) | 117 | 234 |
 | descriptor | [1–400](proved-descriptor-1.md) | 400 | 800 |
 | descriptor | [401–800](proved-descriptor-2.md) | 400 | 800 |
@@ -258,17 +274,25 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | heritage | [1–98](proved-heritage-1.md) | 98 | 196 |
 | imports | [1–335](proved-imports-1.md) | 335 | 639 |
 | inheritedCallback | [1–72](proved-inheritedCallback-1.md) | 72 | 144 |
+| intrinsicIntegrity | [1–74](proved-intrinsicIntegrity-1.md) | 74 | 148 |
+| intrinsicOwn | [1–203](proved-intrinsicOwn-1.md) | 203 | 406 |
 | isArrayScript | [1–26](proved-isArrayScript-1.md) | 26 | 52 |
 | iterations | [1–238](proved-iterations-1.md) | 238 | 388 |
 | legacyCaller | [1–2](proved-legacyCaller-1.md) | 2 | 2 |
 | letLoop | [1–2](proved-letLoop-1.md) | 2 | 2 |
 | lexicalErrors | [1–50](proved-lexicalErrors-1.md) | 50 | 99 |
 | loopExit | [1–12](proved-loopExit-1.md) | 12 | 24 |
+| moduleAsync | [1–13](proved-moduleAsync-1.md) | 13 | 13 |
+| moduleAsyncLoop | [1–1](proved-moduleAsyncLoop-1.md) | 1 | 1 |
+| moduleAsyncTicks | [1–2](proved-moduleAsyncTicks-1.md) | 2 | 2 |
+| moduleAsyncTree | [1–6](proved-moduleAsyncTree-1.md) | 6 | 6 |
 | moduleAwait | [1–204](proved-moduleAwait-1.md) | 204 | 204 |
 | moduleErrors | [1–205](proved-moduleErrors-1.md) | 205 | 205 |
 | moduleGlobal | [1–19](proved-moduleGlobal-1.md) | 19 | 19 |
 | moduleLive | [1–69](proved-moduleLive-1.md) | 69 | 69 |
 | moduleLocal | [1–4](proved-moduleLocal-1.md) | 4 | 4 |
+| moduleMeta | [1–10](proved-moduleMeta-1.md) | 10 | 10 |
+| moduleNames | [1–10](proved-moduleNames-1.md) | 10 | 10 |
 | moduleNamespace | [1–32](proved-moduleNamespace-1.md) | 32 | 32 |
 | moduleRuntime | [1–8](proved-moduleRuntime-1.md) | 8 | 8 |
 | names | [1–273](proved-names-1.md) | 273 | 504 |
@@ -276,19 +300,43 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | objectDefaults | [1–18](proved-objectDefaults-1.md) | 18 | 36 |
 | objectLiteral | [1–36](proved-objectLiteral-1.md) | 36 | 72 |
 | objectLiteralProperties | [1–3](proved-objectLiteralProperties-1.md) | 3 | 6 |
+| ownCheck | [1–100](proved-ownCheck-1.md) | 100 | 200 |
 | parameterScope | [1–40](proved-parameterScope-1.md) | 40 | 80 |
 | parse | [1–23](proved-parse-1.md) | 23 | 40 |
 | positive | [1–34](proved-positive-1.md) | 34 | 68 |
 | privateGenerator | [1–8](proved-privateGenerator-1.md) | 8 | 16 |
 | privateGeneratorProperties | [1–44](proved-privateGeneratorProperties-1.md) | 44 | 88 |
 | privateScope | [1–95](proved-privateScope-1.md) | 95 | 190 |
+| promiseBarrier | [1–19](proved-promiseBarrier-1.md) | 19 | 38 |
+| promiseBarrierHelper | [1–9](proved-promiseBarrierHelper-1.md) | 9 | 18 |
+| promiseCallable | [1–27](proved-promiseCallable-1.md) | 27 | 54 |
+| promiseCallableConstructor | [1–1](proved-promiseCallableConstructor-1.md) | 1 | 2 |
+| promiseCallableProperty | [1–14](proved-promiseCallableProperty-1.md) | 14 | 28 |
+| promiseExecutor | [1–18](proved-promiseExecutor-1.md) | 18 | 36 |
+| promiseFlow | [1–27](proved-promiseFlow-1.md) | 27 | 54 |
+| promiseLift | [1–24](proved-promiseLift-1.md) | 24 | 48 |
+| promiseLiftConstructor | [1–1](proved-promiseLiftConstructor-1.md) | 1 | 2 |
+| promiseStatic | [1–37](proved-promiseStatic-1.md) | 37 | 74 |
+| promiseSurface | [1–12](proved-promiseSurface-1.md) | 12 | 24 |
+| promiseSurfaceConstructor | [1–1](proved-promiseSurfaceConstructor-1.md) | 1 | 2 |
+| promiseSurfaceHelper | [1–8](proved-promiseSurfaceHelper-1.md) | 8 | 16 |
 | promiseTry | [1–5](proved-promiseTry-1.md) | 5 | 10 |
 | properties | [1–400](proved-properties-1.md) | 400 | 800 |
 | properties | [401–800](proved-properties-2.md) | 400 | 800 |
 | properties | [801–893](proved-properties-3.md) | 93 | 186 |
 | protoRealm | [1–38](proved-protoRealm-1.md) | 38 | 76 |
+| proxyCall | [1–17](proved-proxyCall-1.md) | 17 | 34 |
+| proxyCallHelper | [1–5](proved-proxyCallHelper-1.md) | 5 | 10 |
+| proxyCreate | [1–33](proved-proxyCreate-1.md) | 33 | 66 |
+| proxyCreateConstructor | [1–2](proved-proxyCreateConstructor-1.md) | 2 | 4 |
+| proxyCreateProperty | [1–2](proved-proxyCreateProperty-1.md) | 2 | 4 |
+| proxyEffects | [1–55](proved-proxyEffects-1.md) | 55 | 108 |
 | proxyOrigin | [1–65](proved-proxyOrigin-1.md) | 65 | 130 |
 | proxyOriginRealm | [1–32](proved-proxyOriginRealm-1.md) | 32 | 64 |
+| proxyPrototype | [1–28](proved-proxyPrototype-1.md) | 28 | 56 |
+| proxyWith | [1–17](proved-proxyWith-1.md) | 17 | 17 |
+| proxyWithLog | [1–2](proved-proxyWithLog-1.md) | 2 | 2 |
+| proxyWithProperty | [1–1](proved-proxyWithProperty-1.md) | 1 | 1 |
 | rawErrors | [1–22](proved-rawErrors-1.md) | 22 | 22 |
 | regexp | [1–193](proved-regexp-1.md) | 193 | 386 |
 | resolution | [1–33](proved-resolution-1.md) | 33 | 33 |
@@ -308,14 +356,25 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | typedArrayConcreteConstructor | [1–11](proved-typedArrayConcreteConstructor-1.md) | 11 | 22 |
 | typedArrayConcreteProperty | [1–38](proved-typedArrayConcreteProperty-1.md) | 38 | 76 |
 | typedArrayConstructor | [1–33](proved-typedArrayConstructor-1.md) | 33 | 66 |
+| typedArrayConversion | [1–8](proved-typedArrayConversion-1.md) | 8 | 16 |
+| typedArrayDelete | [1–1](proved-typedArrayDelete-1.md) | 1 | 2 |
+| typedArrayDeleteDetach | [1–5](proved-typedArrayDeleteDetach-1.md) | 5 | 10 |
+| typedArrayDeleteSloppy | [1–12](proved-typedArrayDeleteSloppy-1.md) | 12 | 12 |
+| typedArrayDeleteStrict | [1–12](proved-typedArrayDeleteStrict-1.md) | 12 | 12 |
 | typedArrayDetach | [1–62](proved-typedArrayDetach-1.md) | 62 | 124 |
+| typedArrayIndex | [1–28](proved-typedArrayIndex-1.md) | 28 | 56 |
+| typedArrayIndexDetach | [1–8](proved-typedArrayIndexDetach-1.md) | 8 | 16 |
 | typedArrayInheritance | [1–86](proved-typedArrayInheritance-1.md) | 86 | 172 |
+| typedArrayOrdinary | [1–32](proved-typedArrayOrdinary-1.md) | 32 | 64 |
+| typedArrayOrdinaryDetach | [1–19](proved-typedArrayOrdinaryDetach-1.md) | 19 | 38 |
 | typedArrayProperty | [1–119](proved-typedArrayProperty-1.md) | 119 | 238 |
 | typedArrayPropertyReverse | [1–3](proved-typedArrayPropertyReverse-1.md) | 3 | 6 |
 | typedArrayResize | [1–50](proved-typedArrayResize-1.md) | 50 | 100 |
 | unicodeSets | [1–191](proved-unicodeSets-1.md) | 191 | 382 |
 | unmapped | [1–4](proved-unmapped-1.md) | 4 | 7 |
 | unmappedProperties | [1–1](proved-unmappedProperties-1.md) | 1 | 1 |
+| withScope | [1–106](proved-withScope-1.md) | 106 | 106 |
+| withScopeTail | [1–2](proved-withScopeTail-1.md) | 2 | 2 |
 | write | [1–400](proved-write-1.md) | 400 | 709 |
 | write | [401–428](proved-write-2.md) | 28 | 52 |
 | writeCompare | [1–2](proved-writeCompare-1.md) | 2 | 4 |

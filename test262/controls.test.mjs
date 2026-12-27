@@ -5,7 +5,7 @@ import { coverage, history, queue } from "./coverage.mjs";
 import { arrayInitializer, disagreements, observe, observeDisagreement, receipts, route, scanCandidates } from "./check.mjs";
 import { Script } from "node:vm";
 import findings from "./diagnostics.json" with { type: "json" };
-import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost } from "./realm.mjs";
+import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
@@ -32,7 +32,10 @@ const proof = { path, profile: row.phase, sha256: row.sha256, modes: row.modes }
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
     const includes = f.profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
-    return [f.path, { ...row, path: f.path, sha256: f.sha256, includes, harness: [...row.harness, ...includes] }];
+    const asyncTest = f.profile === "promiseTailAsyncRejected";
+    const flags = asyncTest ? ["async"] : [];
+    const extra = asyncTest ? ["doneprintHandle.js"] : includes;
+    return [f.path, { ...row, path: f.path, sha256: f.sha256, flags, includes, harness: [...row.harness, ...extra] }];
   }));
   const inventory = { ...corpus, files };
   const reports = findings.map(f => ({ ...f, modes: ["sloppy", "strict"] }));
@@ -40,9 +43,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 29, variants: 58 });
+  assert.deepEqual(summary.findings, { files: 33, variants: 66 });
   assert.equal(summary.pending["Edition difference"], 8);
-  assert.equal(summary.pending["Unhandled rejection"], 21);
+  assert.equal(summary.pending["Unhandled rejection"], 25);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
@@ -66,6 +69,38 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
 });
 
 const syntax = "negative:\r  phase: parse\r  type: SyntaxError";
+
+test("foreign array transfers visit exactly the constructors selected by the helper", () => {
+  function run(source, skipBigUint = false) {
+    const ctx = scriptContext();
+    const { observe, check } = foreignArrayHost(ctx);
+    new Script(`
+      var typedArrayConstructors = [Float32Array, Float64Array, Int8Array, Uint8Array,
+        Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array];
+      if (typeof Float16Array !== "undefined") typedArrayConstructors.push(Float16Array);
+      function testWithTypedArrayConstructors(f) { typedArrayConstructors.forEach(f); }
+      function testWithBigIntTypedArrayConstructors(f) { f(BigInt64Array); if (!${skipBigUint}) f(BigUint64Array); }
+    `).runInContext(ctx);
+    observe();
+    new Script("var g = $262.createRealm().global; " + source).runInContext(ctx);
+    return check();
+  }
+  const visit = `(function (TA) {
+    const buffer = new g[TA.name](1).buffer;
+    if (g.TypeError === TypeError || g.Array === Array || g[TA.name] === TA) throw 1;
+    $262.detachArrayBuffer(buffer);
+    if (!buffer.detached) throw 2;
+  });`;
+  assert.equal(run("testWithBigIntTypedArrayConstructors" + visit), 2);
+  assert.equal(run("testWithTypedArrayConstructors" + visit), typeof Float16Array === "undefined" ? 9 : 10);
+  assert.throws(() => run("testWithBigIntTypedArrayConstructors" + visit, true), /incomplete constructor traversal/);
+  assert.throws(() => run(""), /missing constructor traversal/);
+  assert.throws(() => run("$262.createRealm();"), /unexpected extra realm/);
+  assert.throws(() => run("$262.detachArrayBuffer(new g.ArrayBuffer(2));"), /outside constructor/);
+  assert.throws(() => run("testWithBigIntTypedArrayConstructors(() => {});"), /one transfer/);
+  assert.throws(() => run("testWithBigIntTypedArrayConstructors(T => $262.detachArrayBuffer(new T(1).buffer));"),
+    /expected foreign ArrayBuffer/);
+});
 
 test("DataView detachment captures realm-local intrinsics and leaves other buffers attached", () => {
   const ctx = scriptContext();
@@ -129,6 +164,15 @@ test("indexed reads and Promise helpers reject missing, additional or incompatib
     ["ownCheck", "", "includes: [propertyHelper.js]"],
     ["intrinsicOwn", "", "includes: [propertyHelper.js]"],
     ["intrinsicIntegrity", "", "includes: [propertyHelper.js]"],
+    ["intrinsicType", "", "includes: [propertyHelper.js]"],
+    ["enumerate", "", "includes: [compareArray.js]"],
+    ["enumerateCompare", "includes: [compareArray.js]", ""],
+    ["intrinsicVerify", "includes: [propertyHelper.js]", ""],
+    ["promiseTail", "", "includes: [propertyHelper.js]"],
+    ["promiseIdentity", "", "includes: [propertyHelper.js]"],
+    ["promiseFollow", "", "includes: [propertyHelper.js]"],
+    ["typedArrayUpdate", "includes: [testTypedArray.js]", ""],
+    ["typedArrayDirectWrite", "", "includes: [testTypedArray.js]"],
     ["promiseLiftConstructor", "includes: [isConstructor.js]", ""],
   ]) {
     route(file("", yaml).row, profile);

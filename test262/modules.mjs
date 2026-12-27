@@ -19,7 +19,14 @@ const dependencyName = /^\.\/[A-Za-z_$][\w$.-]*\.(?:js|mjs|json)$/;
 // A dependency must be a named member of the already verified test tree.
 // Fixtures are inputs only. A real test referenced by a cycle gets no
 // extra credit when it appears as another module's dependency.
-export function dependenciesFor(inventory, row, names) {
+export const absentRequest = "./THIS_FILE_DOES_NOT_EXIST.js";
+
+export function dependenciesFor(inventory, row, names, profile) {
+  if (profile === "asyncMissing") {
+    const path = dirname(row.path) + "/" + absentRequest.slice(2);
+    assert.ok(!inventory.files.has(path) && !inventory.auxiliary.has(path), "expected absent input " + path);
+    assert.deepEqual(names, [], row.path);
+  }
   assert.ok(Array.isArray(names), "missing input manifest for " + row.path);
   assert.deepEqual(names, [...new Set(names)].sort(), row.path);
   return names.map(specifier => {
@@ -61,10 +68,34 @@ export function observeModules(cases, harness) {
   return runModules(cases, harness, false);
 }
 
+export function observeImportScripts(cases, harness) {
+  if (!cases.length) return 0;
+  const helpers = {}, tests = [];
+  for (const { row, source, dependencies, profile } of cases) {
+    const fulfillment = profile === "asyncThen" || profile === "asyncThenGlobal";
+    assert.ok(fulfillment || profile === "asyncDynamic" || profile === "asyncMissing", row.path);
+    assert.equal(row.phase, "positive");
+    assert.equal(row.type, null);
+    assert.deepEqual(row.flags, ["generated", "async"], row.path);
+    assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
+    const includes = profile === "asyncThenGlobal" ? ["fnGlobalObject.js"] : [];
+    assert.deepEqual(row.includes, includes, row.path);
+    assert.deepEqual(row.harness, ["assert.js", "sta.js", "doneprintHandle.js", ...includes], row.path);
+    for (const name of row.harness) helpers[name] = harness.get(name);
+    assert.ok(Array.isArray(dependencies));
+    if (profile === "asyncMissing") assert.deepEqual(dependencies, []);
+    for (const mode of row.modes) {
+      tests.push({ path: row.path, source, phase: row.phase, type: null, mode, harness: row.harness,
+        dependencies, asynchronous: true, rejection: !fulfillment, fulfillment, absent: profile === "asyncMissing" });
+    }
+  }
+  return run(tests, helpers);
+}
+
 function runModules(cases, harness, controlsOnly) {
   if (cases.length === 0) return 0;
   const helpers = {};
-  const tests = cases.map(({ row, source, dependencies = [], linkMessage, runtimeMessage, failedReaction }) => {
+  const tests = cases.map(({ row, source, dependencies = [], profile, linkMessage, runtimeMessage, failedReaction }) => {
     if (failedReaction !== undefined) {
       assert.ok(controlsOnly && row.path.startsWith("controls/async/"), row.path);
       assert.equal(failedReaction, true);
@@ -101,8 +132,13 @@ function runModules(cases, harness, controlsOnly) {
     if (row.phase === "positive") assert.equal(row.type, null);
     for (const name of row.harness) helpers[name] = harness.get(name);
     return { path: row.path, source, phase: row.phase, type: row.type,
-      harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction };
+      harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
+      rejection: profile === "moduleAsyncDynamic", fulfillment: profile === "moduleAsyncThen" };
   });
+  return run(tests, helpers);
+}
+
+function run(tests, helpers) {
   const output = execFileSync(process.execPath, args, {
     input: JSON.stringify({ tests, helpers }), stdio: "pipe", encoding: "utf8", timeout: 90000,
   });
@@ -172,11 +208,18 @@ function liveControls(part, kind = "Live") {
       harness: ["assert.js","sta.js"], phase: failed ? "runtime" : "positive",
       type: failed ? "Test262Error" : null };
     if (kind === "ModuleGlobal") row.harness.push("fnGlobalObject.js");
-    if (kind === "ModuleTree") {
+    if (kind === "ModuleTree" || kind === "ModuleDynamic" || kind === "ModuleThen") {
       row.path = "controls/async/" + name + "/root.js";
       row.flags.push("async");
       row.harness.push("doneprintHandle.js");
       row.includes = [];
+      if (kind === "ModuleDynamic" || kind === "ModuleThen") {
+        row.phase = "positive";
+        row.type = null;
+        return { row, source: entry[2], dependencies,
+          profile: kind === "ModuleDynamic" ? "moduleAsyncDynamic" : "moduleAsyncThen",
+          failedReaction: failed || undefined };
+      }
     }
     return { row, source: entry[2], dependencies };
   });
@@ -195,6 +238,8 @@ export function compareModules(harness) {
     ...controls("Test262ModuleJobsTicks", 20, true, true),
     ...controls("Test262ModuleJobsLoops", 20, true),
     ...liveControls(0, "ModuleTree"),
+    ...liveControls(0, "ModuleDynamic"),
+    ...liveControls(0, "ModuleThen"),
   ];
   assert.equal(new Set(cases.map(c => c.row.path)).size, cases.length);
   return runModules(cases, harness, true);
@@ -209,9 +254,55 @@ function graph(context, test) {
     sources.set(specifier, source);
   }
   const modules = new Map();
+  const evaluations = new Map();
+  function evaluate(mod) {
+    if (evaluations.has(mod)) return evaluations.get(mod);
+    // A self-import may re-enter this hook before evaluate() returns.
+    // Publish the capability first. The hook must await this same run.
+    const { promise, resolve, reject } = Promise.withResolvers();
+    evaluations.set(mod, promise);
+    try { resolve(mod.evaluate({ timeout: 1000 })); }
+    catch (error) { reject(error); }
+    return promise;
+  }
+  const requests = [], opened = new Set();
+  let unavailable = false;
+  async function dynamic(name, _referrer, attrs) {
+    requests.push(name);
+    if (test.absent && name === absentRequest) {
+      unavailable = true;
+      throw new TypeError("unavailable module " + name);
+    }
+    const child = load(name, attrs);
+    if (child.status === "unlinked") link(child);
+    await evaluate(child);
+    return child;
+  }
+  function verifyRequests() {
+    if (test.fulfillment) {
+      assert.equal(test.dependencies.length, test.mode ? 1 : 0, test.path);
+      const target = test.mode ? test.dependencies[0].specifier : main;
+      assert.deepEqual(requests, [target], test.path);
+      assert.deepEqual([...opened], test.mode ? [target] : [], test.path);
+      assert.equal(modules.get(target)?.status, "evaluated", test.path);
+      assert.equal(modules.get(target).namespace.then, undefined, test.path);
+      return;
+    }
+    if (!test.rejection) return;
+    if (test.absent) {
+      assert.ok(unavailable, test.path);
+      assert.deepEqual(requests, [absentRequest], test.path);
+    } else {
+      // Throwing ToString prevents any host call. For all other failures
+      // even a file which failed to parse must have been opened.
+      assert.equal(requests.length, test.dependencies.length ? 1 : 0, test.path);
+      assert.deepEqual([...opened].sort(), test.dependencies.map(d => d.specifier).sort(), test.path);
+    }
+  }
   const parseJSON = vm.runInContext("JSON.parse", context);
   const json = new Map();
   function load(specifier, attributes) {
+    if (specifier !== main) opened.add(specifier);
     assert.ok(sources.has(specifier), "unsupported module request " + specifier);
     const isJSON = specifier.endsWith(".json");
     assert.equal(isJSON, attributes.type === "json");
@@ -225,14 +316,7 @@ function graph(context, test) {
         this.setExport("default", json.get(specifier));
       }, options);
     } else {
-      mod = new vm.SourceTextModule(text, { ...options,
-        async importModuleDynamically(name, _referrer, attrs) {
-          const child = load(name, attrs);
-          link(child);
-          await child.evaluate({ timeout: 1000 });
-          return child;
-        },
-      });
+      mod = new vm.SourceTextModule(text, { ...options, importModuleDynamically: dynamic });
     }
     modules.set(specifier, mod);
     return mod;
@@ -253,7 +337,7 @@ function graph(context, test) {
     visit(mod);
     if (mod instanceof vm.SourceTextModule) mod.instantiate();
   }
-  return { parse: () => load(main, {}), link };
+  return { parse: () => load(main, {}), link, evaluate, dynamic, verifyRequests };
 }
 
 // The global-property model reserves the two helper names. Check that
@@ -279,14 +363,28 @@ async function check(test, helpers) {
       assert.equal(globalIdentities.runInContext(ctx, { timeout: 1000 }), true, test.path);
     }
   }
-  const { parse, link } = graph(ctx, test);
+  const { parse, link, evaluate, dynamic, verifyRequests } = graph(ctx, test);
   if (test.phase === "positive") {
-    const completed = test.asynchronous ? completionMonitor(ctx, test.path, test.failedReaction) : null;
-    const mod = parse();
-    link(mod);
-    await mod.evaluate({ timeout: 1000 });
-    assert.equal(mod.status, "evaluated", test.path);
+    let comparisons = test.rejection ? 1 : undefined;
+    if (test.fulfillment && !test.failedReaction) {
+      const body = test.source.split("---*/").at(-1);
+      comparisons = body.match(/\bassert\s*\.\s*sameValue\s*\(/g)?.length;
+      assert.ok(comparisons, test.path);
+    }
+    const completed = test.asynchronous
+      ? completionMonitor(ctx, test.path, test.failedReaction, comparisons) : null;
+    if (test.mode) {
+      const body = (test.mode === "strict" ? '"use strict";\n' : "") + test.source;
+      new vm.Script(body, { filename: test.path, importModuleDynamically: dynamic })
+        .runInContext(ctx, { timeout: 1000 });
+    } else {
+      const mod = parse();
+      link(mod);
+      await evaluate(mod);
+      assert.equal(mod.status, "evaluated", test.path);
+    }
     if (completed) await completed();
+    verifyRequests();
     return;
   }
   assert.ok(["SyntaxError", "TypeError", "RangeError", "ReferenceError", "Test262Error"].includes(test.type));
@@ -305,7 +403,7 @@ async function check(test, helpers) {
     return;
   }
   link(mod);
-  await assert.rejects(mod.evaluate({ timeout: 1000 }), err => matches(err) &&
+  await assert.rejects(evaluate(mod), err => matches(err) &&
     (test.runtimeMessage === undefined || err.message === test.runtimeMessage), test.path);
 }
 

@@ -1,0 +1,24 @@
+# promiseExecutor · 1–18 of 18
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/Promise/all/S25.4.4.1_A4.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/S25.4.4.1_A4.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/all/capability-executor-called-twice.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/capability-executor-called-twice.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/all/capability-executor-not-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/all/capability-executor-not-callable.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/allSettled/capability-executor-called-twice.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/capability-executor-called-twice.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/allSettled/capability-executor-not-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/allSettled/capability-executor-not-callable.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/any/capability-executor-called-twice.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/any/capability-executor-called-twice.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/any/capability-executor-not-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/any/capability-executor-not-callable.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/prototype/then/capability-executor-called-twice.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/prototype/then/capability-executor-called-twice.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/prototype/then/capability-executor-not-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/prototype/then/capability-executor-not-callable.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/S25.4.4.3_A3.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/S25.4.4.3_A3.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/S25.4.4.3_A3.1_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/S25.4.4.3_A3.1_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/capability-executor-called-twice.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/capability-executor-called-twice.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/race/capability-executor-not-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/race/capability-executor-not-callable.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/reject/S25.4.4.4_A3.1_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/reject/S25.4.4.4_A3.1_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/reject/capability-executor-called-twice.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/reject/capability-executor-called-twice.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/reject/capability-executor-not-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/reject/capability-executor-not-callable.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/resolve/capability-executor-called-twice.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/resolve/capability-executor-called-twice.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Promise/resolve/capability-executor-not-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Promise/resolve/capability-executor-not-callable.js) | Normal completion | sloppy, strict |

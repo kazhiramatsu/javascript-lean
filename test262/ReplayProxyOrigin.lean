@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262Enumerate
+import Test262IntrinsicVerify
+import Test262IntrinsicType
 import Test262IntrinsicIntegrity
 import Test262IntrinsicOwn
 import Test262OwnCheck
@@ -82,4 +85,22 @@ elab "intrinsicIntegritySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IntrinsicIntegrity.lexAll body | throwError "unsupported intrinsicIntegrity token"
   let some p := IntrinsicIntegrity.parse ts | throwError "unsupported intrinsicIntegrity script"
+  return Lean.toExpr (ts,p)
+
+elab "intrinsicTypeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntrinsicType.lexAll body | throwError "unsupported intrinsicType token"
+  let some p := IntrinsicType.parse ts | throwError "unsupported intrinsicType script"
+  return Lean.toExpr (ts,p)
+
+elab "intrinsicVerifySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntrinsicVerify.lexAll body | throwError "unsupported intrinsicVerify token"
+  let some p := IntrinsicVerify.parse ts | throwError "unsupported intrinsicVerify script"
+  return Lean.toExpr (ts,p)
+
+elab "enumerateSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Enumerate.lexAll body | throwError "unsupported enumerate token"
+  let some p := Enumerate.parse ts | throwError "unsupported enumerate script"
   return Lean.toExpr (ts,p)

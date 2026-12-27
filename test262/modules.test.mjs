@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { metadata, sha256 } from "./inventory.mjs";
 import { observe, receipts, route } from "./check.mjs";
-import { dependenciesFor, graphSources, linkDiagnostics, observeModules, superMessage, superPath } from "./modules.mjs";
+import { dependenciesFor, graphSources, linkDiagnostics, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 
 const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
 function sample(phase, body, dependency, type = "SyntaxError") {
@@ -256,6 +256,72 @@ const asyncHelpers = new Map([
   ["doneprintHandle.js", 'function $DONE(e) { print(e ? "failure" : "Test262:AsyncTestComplete"); }'],
   ["compareArray.js", "assert.compareArray = function () { throw new Error(); };"],
 ]);
+
+function rejection(body, dependencies = [], profile = "asyncDynamic") {
+  const flags = profile.startsWith("moduleAsync") ? "generated, module, async" : "generated, async";
+  const source = "/*---\nfeatures: [dynamic-import]\nflags: [" + flags + "]\n---*/\n" + body;
+  const row = metadata(source, "test/language/module/job.js");
+  return { source, row, dependencies, profile };
+}
+
+test("both Script modes and a Module import JavaScript under the Module goal", () => {
+  const deps = [{ specifier: "./a.js", source: "var x; function x() {}" }];
+  const body = "import('./a.js').catch(e=>{assert.sameValue(e.name,'SyntaxError');}).then($DONE,$DONE);";
+  const script = rejection(body, deps);
+  const mod = rejection(body, deps, "moduleAsyncDynamic");
+  for (const item of [script, mod]) {
+    route(item.row, item.profile);
+    assert.throws(() => route({ ...item.row, features: [] }, item.profile));
+    assert.throws(() => route({ ...item.row, features: ["dynamic-import", "import-defer"] }, item.profile));
+  }
+  assert.throws(() => route(script.row, mod.profile));
+  assert.throws(() => route(mod.row, script.profile));
+  assert.equal(observeImportScripts([script], asyncHelpers), 2);
+  assert.equal(observeModules([mod], asyncHelpers), 1);
+  // A fulfilled import bypasses catch. Require the actual assertion.
+  const empty = [{ specifier: "./a.js", source: "" }];
+  assert.throws(() => observeImportScripts([{ ...script, dependencies: empty }], asyncHelpers));
+  assert.throws(() => observeModules([{ ...mod, dependencies: empty }], asyncHelpers));
+  assert.throws(() => observeImportScripts([rejection("assert.sameValue(1,1);$DONE();", deps)], asyncHelpers));
+  assert.throws(() => observeImportScripts([rejection("$DONE();")], asyncHelpers));
+  assert.throws(() => observeImportScripts([rejection("assert.sameValue(1,1);assert.sameValue(1,1);$DONE();")], asyncHelpers));
+});
+
+test("a self import waits for the original evaluation and reuses its binding", () => {
+  const body = "globalThis.runs=(globalThis.runs??0)+1; export let x=0;" +
+    "import('./job.js').then(m=>{assert.sameValue(m.x,3);assert.sameValue(runs,1);})" +
+    ".then($DONE,$DONE).catch($DONE); x=3;";
+  const mod = rejection(body, [], "moduleAsyncThen");
+  route(mod.row, mod.profile);
+  assert.equal(observeModules([mod], asyncHelpers), 1);
+  for (const wrong of ["x=4;", "throw Error();"]) {
+    assert.throws(() => observeModules([{ ...mod, source: mod.source.replace("x=3;", wrong) }], asyncHelpers));
+  }
+  assert.throws(() => observeModules([{ ...mod, dependencies: [{ specifier: "./other.js", source: "" }] }], asyncHelpers));
+  const script = rejection("import('./a.js').then(m=>{assert.sameValue(m.x,2);}).then($DONE,$DONE).catch($DONE);",
+    [{ specifier: "./a.js", source: "export var x=2;" }], "asyncThen");
+  route(script.row, script.profile);
+  assert.equal(observeImportScripts([script], asyncHelpers), 2);
+  assert.throws(() => route(script.row, "asyncThenGlobal"));
+  assert.throws(() => observeImportScripts([{ ...script, profile: "asyncThenGlobal" }], asyncHelpers));
+});
+
+test("an unavailable dynamic request needs a checked host absence", () => {
+  const specifier = "./THIS_FILE_DOES_NOT_EXIST.js";
+  const source = "import('" + specifier + "').catch(e=>{assert.sameValue(typeof e,'object');}).then($DONE,$DONE);";
+  const item = rejection(source, [], "asyncMissing");
+  const inv = { files: new Map(), auxiliary: new Map() };
+  assert.deepEqual(dependenciesFor(inv, item.row, [], item.profile), []);
+  route(item.row, item.profile);
+  assert.equal(observeImportScripts([item], asyncHelpers), 2);
+  assert.throws(() => observeImportScripts([rejection(source)], asyncHelpers));
+  assert.throws(() => observeImportScripts([rejection(source.replace(specifier, "./wrong.js"), [], item.profile)], asyncHelpers));
+  for (const db of Object.values(inv)) {
+    db.set("test/language/module/" + specifier.slice(2), {});
+    assert.throws(() => dependenciesFor(inv, item.row, [], item.profile));
+    db.clear();
+  }
+});
 
 test("async Module proofs have their own metadata and exactly one Module observation", () => {
   for (const flags of ["module, async", "async, module", "generated, async, module"]) {

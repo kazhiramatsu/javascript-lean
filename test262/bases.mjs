@@ -14,7 +14,9 @@ const groups = {
   ],
   ReplayLive: ["ModuleLive"],
   ReplayModules: [
-    "Module", "ModuleAwait", "ModuleAsync", "ModuleJobs", "ModuleTree", "ModuleGlobal", "ModuleLocal",
+    "Module", "ModuleAwait", "ModuleAsync", "ModuleJobs", "ModuleTree",
+    "ModuleDynamic", "AsyncDynamic", "AsyncMissing", "ModuleThen", "AsyncThen", "AsyncThenGlobal",
+    "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
     "Assign", "AssignArray", "AssignCompare", "AssignProxy", "AssignProxyCompare",
@@ -80,6 +82,9 @@ const groups = {
     "DataViewBrand", "DataViewDetach", "DataViewRange",
   ],
   ReplayTyped: [
+    "TypedArrayUpdate",
+    "TypedArrayDirectWrite",
+    "TypedArrayIndexRealm",
     "TypedArrayDelete", "TypedArrayDeleteDetach", "TypedArrayDeleteStrict", "TypedArrayDeleteSloppy",
     "TypedArrayOrdinary", "TypedArrayOrdinaryDetach",
     "TypedArrayIndex", "TypedArrayIndexDetach",
@@ -128,6 +133,9 @@ const groups = {
   ],
   ReplayNamespace: ["ModuleNames", "ModuleNamespace", "ModuleMeta"],
   ReplayProxyOrigin: [
+    "Enumerate",
+    "IntrinsicVerify",
+    "IntrinsicType",
     "IntrinsicIntegrity",
     "IntrinsicOwn",
     "OwnCheck",
@@ -141,6 +149,10 @@ const groups = {
     "ProxyOrigin",
   ],
   ReplayPromises: [
+    "PromiseTail", "PromiseTailRejected", "PromiseTailAsyncRejected",
+    "PromiseIdentity", "PromiseIdentityRejected",
+    "PromiseFollow",
+    "PromiseBirth",
     "PromiseSurface", "PromiseSurfaceHelper", "PromiseSurfaceConstructor",
     "PromiseLift", "PromiseLiftConstructor",
     "AsyncPromiseCapability",

@@ -143,5 +143,25 @@
     "path": "test/built-ins/Promise/race/iter-step-err-no-close.js",
     "profile": "promiseFlowRejected",
     "sha256": "5299a0915eb9aafc6fab8591acb83a1e5f9d794f84eae1844dcff6f11e0adacf"
+  },
+  {
+    "path": "test/built-ins/Promise/resolve/arg-uniq-ctor.js",
+    "profile": "promiseIdentityRejected",
+    "sha256": "cce1df8dbd40c56e981a1e91990f337f0705f1c9d5cea7f889526363c125159d"
+  },
+  {
+    "path": "test/built-ins/Promise/prototype/finally/subclass-species-constructor-reject-count.js",
+    "profile": "promiseTailRejected",
+    "sha256": "40238310d279c4f159df9529654126b65df3b31570ce7649825846d67fed57a3"
+  },
+  {
+    "path": "test/built-ins/Promise/prototype/then/rxn-handler-fulfilled-next-abrupt.js",
+    "profile": "promiseTailAsyncRejected",
+    "sha256": "426d830b95a89990bf671c26d5826cbabfa44022a453d7b322c3bc4ec4b17a53"
+  },
+  {
+    "path": "test/built-ins/Promise/prototype/then/rxn-handler-rejected-next-abrupt.js",
+    "profile": "promiseTailAsyncRejected",
+    "sha256": "238fda1cf4ef4f51f582c25afbd4fdf70fa8d92577fd7c10239e69c4ce2f8542"
   }
 ]

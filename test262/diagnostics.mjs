@@ -6,6 +6,8 @@ import { readFileSync } from "node:fs";
 import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
+import { promiseHooks } from "node:v8";
+import { completionMonitor } from "./jobs.mjs";
 import { sha256 } from "./inventory.mjs";
 import { detachHost, scriptContext } from "./realm.mjs";
 
@@ -19,11 +21,14 @@ export const diagnosticTemplates = Object.freeze({
   promiseTryEdition: "PromiseTryEdition",
   promiseStaticRejected: "PromiseStaticRejected",
   promiseFlowRejected: "PromiseFlowRejected",
+  promiseIdentityRejected: "PromiseIdentityRejected",
+  promiseTailRejected: "PromiseTailRejected",
+  promiseTailAsyncRejected: "PromiseTailAsyncRejected",
 });
 
 export function diagnosticReason(profile) {
   assert.ok(Object.hasOwn(diagnosticTemplates, profile));
-  return ["promiseStaticRejected", "promiseFlowRejected"].includes(profile) ? "Unhandled rejection" : "Edition difference";
+  return profile.endsWith("Rejected") ? "Unhandled rejection" : "Edition difference";
 }
 
 export const isDiagnostic = path => byPath.has(path);
@@ -34,9 +39,12 @@ export function validateDiagnostic(row, profile) {
   assert.equal(item.profile, profile, row.path);
   assert.equal(row.sha256, item.sha256, row.path);
   const includes = profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
+  const asyncTest = profile === "promiseTailAsyncRejected";
+  const flags = asyncTest ? ["async"] : [];
   assert.deepEqual([row.phase, row.type, row.includes, row.flags, row.modes],
-    ["positive", null, includes, [], ["sloppy", "strict"]], row.path);
-  assert.deepEqual(row.harness, ["assert.js", "sta.js", ...includes], row.path);
+    ["positive", null, includes, flags, ["sloppy", "strict"]], row.path);
+  const extra = asyncTest ? ["doneprintHandle.js"] : includes;
+  assert.deepEqual(row.harness, ["assert.js", "sta.js", ...extra], row.path);
 }
 
 export function diagnosticCases(inventory) {
@@ -50,7 +58,7 @@ export function diagnosticCases(inventory) {
 }
 
 export function observeDiagnostics(cases, harness) {
-  const input = JSON.stringify({ cases, helpers: ["assert.js", "sta.js", "detachArrayBuffer.js"].map(k => [k, harness.get(k)]) });
+  const input = JSON.stringify({ cases, helpers: ["assert.js", "sta.js", "detachArrayBuffer.js", "doneprintHandle.js"].map(k => [k, harness.get(k)]) });
   const out = execFileSync(process.execPath, ["--unhandled-rejections=throw", entry], {
     input, encoding: "utf8", timeout: 30000, env: { ...process.env, NODE_OPTIONS: "" },
   });
@@ -64,11 +72,12 @@ async function compare({ cases, helpers }) {
     ["assert.js", "206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48"],
     ["sta.js", "1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
     ["detachArrayBuffer.js", "d487a9c3c7d51b7e9d66c5fce89929ab3d09a6341d21a833e38f9caba6bf2e0e"],
+    ["doneprintHandle.js", "01282de15feb05d865dfc2cdfc68f59d8e760eb7d81a14ade3bc08cbc8520add"],
   ]);
   assert.deepEqual(cases.map(c => c.row.path), records.map(r => r.path));
   // Wait for Node to deliver unhandledRejection after each script. A
   // separate process prevents good and bad observations from mixing.
-  const events = [];
+  const events = [], library = new Map(helpers);
   process.on("unhandledRejection", (reason, promise) => events.push({ reason, promise }));
   process.on("rejectionHandled", () => assert.fail("late handler"));
   let count = 0;
@@ -80,7 +89,8 @@ async function compare({ cases, helpers }) {
       const context = scriptContext({ microtaskMode: "afterEvaluate" });
       const run = (src, filename) => new Script(src, { filename }).runInContext(context, { timeout: 2000 });
       const detached = profile === "dataViewDetachEdition" ? detachHost(context) : undefined;
-      for (const [name, body] of helpers.slice(0, row.harness.length)) run(body, name);
+      for (const name of row.harness) run(library.get(name), name);
+      const made = [];
       const script = (mode === "strict" ? '"use strict";\n' : "") + source;
       if (profile === "promiseFlowRejected") assert.equal(run('"err" in globalThis'), false, path);
       if (detached) {
@@ -103,6 +113,13 @@ async function compare({ cases, helpers }) {
         const cause = run("Test262Error");
         assert.throws(() => run(script, path), err => err.constructor === cause, path);
         assert.equal(run("returnValue !== sentinel && returnValue.constructor === sentinel.constructor"), true, path);
+      } else if (profile === "promiseTailAsyncRejected") {
+        const completed = completionMonitor(context, path);
+        // Observe the two independently registered reactions without
+        // attaching a handler that would swallow the residual rejection.
+        const stop = promiseHooks.createHook({ init(p, parent) { made.push([p, parent]); } });
+        try { run(script, path); } finally { stop(); }
+        await completed();
       } else {
         run(script, path);
       }
@@ -125,6 +142,32 @@ async function compare({ cases, helpers }) {
           assert.equal(reason.constructor, run("Test262Error"), path);
           if (/\/iter-(?:next-val|step)-err-no-close\.js$/.test(path)) assert.equal(reason, context.error, path);
         }
+      } else if (profile === "promiseTailRejected") {
+        assert.equal(events.length, 1, path);
+        const [{ reason, promise }] = events.splice(0);
+        assert.equal(promise, context.p, path);
+        assert.equal(reason, undefined, path);
+        assert.equal(Object.getPrototypeOf(promise), run("Promise.prototype"), path);
+      } else if (profile === "promiseTailAsyncRejected") {
+        assert.equal(events.length, 1, path);
+        const [{ reason, promise }] = events.splice(0);
+        assert.equal(Object.getPrototypeOf(reason), run("Error.prototype"), path);
+        assert.equal(made.length, 3, path);
+        assert.equal(made[0][0], context.promise, path);
+        assert.equal(made[1][1], context.promise, path);
+        assert.equal(made[2][1], context.promise, path);
+        assert.equal(promise, made[1][0], path);
+        assert.notEqual(promise, made[2][0], path);
+        assert.deepEqual([context.fulfilledCallCount, context.rejectedCallCount],
+          path.endsWith("fulfilled-next-abrupt.js") ? [1, 0] : [0, 1], path);
+      } else if (profile === "promiseIdentityRejected") {
+        assert.equal(events.length, 1, path);
+        const [{ reason, promise }] = events.splice(0);
+        assert.equal(promise, context.promise2, path);
+        assert.notEqual(promise, context.promise1, path);
+        assert.equal(context.promise1.constructor, null, path);
+        assert.equal(Object.getPrototypeOf(promise), run("Promise.prototype"), path);
+        assert.equal(Object.getPrototypeOf(reason), run("TypeError.prototype"), path);
       } else if (profile === "promiseStaticRejected") {
         assert.equal(events.length, 1, path);
         const [{ reason, promise }] = events.splice(0);

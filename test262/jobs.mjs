@@ -67,7 +67,7 @@ export function observeAsync(cases, harness) {
 // Capture the hooks in a closure. A test cannot impersonate $DONE by
 // writing the expected line to print or by calling a report global.
 const monitor = new Script(`
-  (note, fail) => {
+  (note, fail, compared) => {
     const done = $DONE;
     $DONE = function(value) {
       note(value);
@@ -78,6 +78,7 @@ const monitor = new Script(`
       if (typeof check !== "function") return;
       obj[key] = new Proxy(check, {
         apply(fn, receiver, args) {
+          if (compared && (key === "sameValue" || key === "notSameValue")) compared();
           try { return Reflect.apply(fn, receiver, args); }
           catch (error) { fail(error); throw error; }
         },
@@ -91,15 +92,18 @@ const monitor = new Script(`
 // Modules use the host microtask queue so that evaluation can resume.
 // Scripts keep their per-context checkpoint. Both require the harness
 // report and the actual callback, once, after the final microtask.
-export function completionMonitor(ctx, label, expectedFailure = false) {
+export function completionMonitor(ctx, label, expectedFailure = false, expectedComparisons) {
+  let comparisons = 0;
   const events = [], printed = [], errors = [];
   const ErrorClass = expectedFailure ? ctx.Test262Error : null;
   Object.defineProperty(ctx, "print", {
     configurable: true, writable: true, value(value) { printed.push(value); },
   });
-  monitor.runInContext(ctx, { timeout: 1000 })(value => events.push(value), error => errors.push(error));
+  monitor.runInContext(ctx, { timeout: 1000 })(value => events.push(value), error => errors.push(error),
+    expectedComparisons === undefined ? null : () => { comparisons++; });
   return async () => {
     await setImmediate();
+    if (expectedComparisons !== undefined) assert.equal(comparisons, expectedComparisons, label);
     if (expectedFailure) {
       // A failed assertion inside a reaction is a rejected child promise.
       // The negative control must deliver that very exception to $DONE.

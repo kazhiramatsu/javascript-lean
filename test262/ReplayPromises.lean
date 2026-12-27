@@ -1,4 +1,8 @@
 import ReplayBasis
+import Test262PromiseTail
+import Test262PromiseIdentity
+import Test262PromiseFollow
+import Test262PromiseBirth
 import Test262PromiseSurface
 import Test262PromiseLift
 import Test262AsyncPromiseCapability
@@ -72,4 +76,28 @@ elab "promiseSurfaceSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := PromiseSurface.lexAll body | throwError "unsupported token"
   let some p := PromiseSurface.parse ts | throwError "unsupported Promise surface inspection"
+  return Lean.toExpr (ts, p)
+
+elab "promiseBirthSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseBirth.lexAll body | throwError "unsupported token"
+  let some p := PromiseBirth.parse ts | throwError "unsupported Promise constructor client"
+  return Lean.toExpr (ts, p)
+
+elab "promiseFollowSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseFollow.lexAll body | throwError "unsupported token"
+  let some p := PromiseFollow.parse ts | throwError "unsupported Promise capability client"
+  return Lean.toExpr (ts, p)
+
+elab "promiseIdentitySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseIdentity.lexAll body | throwError "unsupported token"
+  let some p := PromiseIdentity.parse ts | throwError "unsupported Promise identity script"
+  return Lean.toExpr (ts, p)
+
+elab "promiseTailSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := PromiseTail.lexAll body | throwError "unsupported token"
+  let some p := PromiseTail.parse ts | throwError "unsupported Promise tail script"
   return Lean.toExpr (ts, p)
