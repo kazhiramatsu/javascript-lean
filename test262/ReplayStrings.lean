@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262StringWith
+import Test262StringCustom
+import Test262StringOverride
 import Test262StringHint
 import Test262StringIntrinsic
 import Test262StringGate
@@ -404,5 +407,26 @@ elab "stringHintSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StringHint.lexAll body | throwError "unsupported token"
   let some ss := StringHint.parse ts | throwError "unsupported String conversion hint script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringOverrideSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringOverride.lexAll body | throwError "unsupported token"
+  let some ss := StringOverride.parse ts | throwError "unsupported String prototype override script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringCustomSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringCustom.lexAll body | throwError "unsupported token"
+  let some ss := StringCustom.parse ts | throwError "unsupported String user methods script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "stringWithSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StringWith.lexAll body | throwError "unsupported token"
+  let some ss := StringWith.parse ts | throwError "unsupported String wrapper assignment in a with scope script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,StringCreationScan.first a,StringCreationScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

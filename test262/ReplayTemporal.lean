@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalBrand
 import Test262TemporalBuiltin
 import Test262TemporalSurfaceRead
 import Test262TemporalGetter
@@ -40,4 +41,10 @@ elab "temporalBuiltinSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalBuiltin.lexAll body | throwError "unsupported temporalBuiltin token"
   let some p := TemporalBuiltin.parse ts | throwError "unsupported temporalBuiltin program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalBrandSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalLex.lexAll body | throwError "unsupported temporalBrand token"
+  let some p := TemporalBrand.parse ts | throwError "unsupported temporalBrand program"
   return Lean.toExpr (ts,p)

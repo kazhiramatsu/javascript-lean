@@ -103,8 +103,11 @@ export function compareAssignments(harness) {
     ["Test262StringMutationChain", 6], ["Test262StringMutationEdit", 6],
     ["Test262StringSurfaceKeys", 4], ["Test262StringSurfaceValue", 8], ["Test262StringSurfaceHelperFlags", 5], ["Test262StringSurfaceHelperProbe", 5],
     ["Test262StringIntrinsicTest", 4],
+    ["Test262StringWithWith", 3], ["Test262StringWithBad", 4],
     ["Test262StringGateCall", 5], ["Test262StringGateConstruct", 5],
     ["Test262StringHintValue", 6], ["Test262StringHintCaught", 4],
+    ["Test262StringOverrideProbe", 8],
+    ["Test262StringCustomMethod", 5], ["Test262StringCustomCaught", 5],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -144,7 +147,8 @@ export function compareAssignments(harness) {
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : file.startsWith("Test262StringMatchIterator") ? "iterator"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);
-      cases.push([null, id, helpers, source, valid]);
+      const mode = file.startsWith("Test262StringWith") ? "sloppy" : "both";
+      cases.push([null, id, helpers, source, valid, mode]);
     }
   }
   for (const [file, total] of [["Test262CopyControls", 36], ["Test262SuperControls", 26]]) {
