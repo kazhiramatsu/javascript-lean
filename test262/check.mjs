@@ -2989,10 +2989,10 @@ export function engineReview(work, names) {
   }
   let controls;
   review("Controls", () => {
-    const assignmentChecks = compareAssignments(work.inventory.harness);
+    const { assignmentChecks, flagOrderChecks } = compareAssignments(work.inventory.harness);
     const proxyChecks = compareProxies();
     const moduleChecks = compareModules(work.inventory.harness);
-    controls = { assignmentChecks, proxyChecks, moduleChecks };
+    controls = { assignmentChecks, flagOrderChecks, proxyChecks, moduleChecks };
     console.error("Control comparisons", controls);
   });
   let matched = 0, disagreements = 0, findings = 0;
@@ -3085,10 +3085,10 @@ export function verify(work, parts) {
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
   const proxyChecks = compareProxies();
   const moduleChecks = compareModules(work.inventory.harness);
-  const assignmentChecks = compareAssignments(work.inventory.harness);
+  const { assignmentChecks, flagOrderChecks } = compareAssignments(work.inventory.harness);
   const observations = compareCases(work);
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
-  return { ...result, globals, ...observations, assignmentChecks, proxyChecks,
+  return { ...result, globals, ...observations, assignmentChecks, flagOrderChecks, proxyChecks,
     moduleChecks, engineMs: Math.round(performance.now() - start) };
 }
 
