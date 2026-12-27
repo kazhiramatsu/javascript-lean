@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { observeTemporal, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { flatCompletionFor, flatCompletionPlan, flatCompletionMetadata, monitorFlatCompletion } from "./completion-flat.mjs";
 import { generatorEnterProfile, generatorEnterMetadata, generatorEnterFor, monitorGeneratorEnter } from "./generator-enter.mjs";
 import { activationProfile, activationMetadata, activationFor, monitorActivation } from "./activation.mjs";
@@ -1424,8 +1425,17 @@ const modules = [
   "Test262StringPrimitiveGuardInputs", "Test262StringPrimitiveGuardRun",
   "Test262StringPrimitiveGuardRows", "Test262StringPrimitiveGuardRead",
   "Test262StringPrimitiveGuard",
+  "Test262NumberFormatRound", "Test262NumberFormatGrid", "Test262NumberFormatUnique",
+  "Test262NumberFormatDigits", "Test262NumberFormatLayout", "Test262NumberFormatRender",
+  "Test262NumberFormatGate", "Test262NumberFormatRealm", "Test262NumberFormatInput",
+  "Test262NumberFormatHooks", "Test262NumberFormatCoerce", "Test262NumberFormatSyntax",
+  "Test262NumberFormatRead", "Test262NumberFormatScript", "Test262NumberFormatResolve",
+  "Test262NumberFormatCheck", "Test262NumberFormat",
+  "Test262TemporalAPI", "Test262TemporalMetadata", "Test262TemporalProperty", "Test262TemporalNew",
 ];
 const checks = [
+  "Test262TemporalTests",
+  "Test262NumberFormatCoreTests", "Test262NumberFormatTests",
   "Test262StringPrimitiveGuardAudit", "Test262StringPrimitiveGuardValue",
   "Test262StringPrimitiveGuardErrors", "Test262StringPrimitiveGuardBoundary",
   "Test262CompletionsTests",
@@ -2602,6 +2612,9 @@ const profiles = {
   stringVisit: { phase: "positive", template: "StringVisit" },
   completionDeclarations: { phase: "positive", template: "CompletionDeclarations" },
   stringPrimitiveGuard: { phase: "positive", template: "StringPrimitiveGuard" },
+  numberFormat: { phase: "positive", template: "NumberFormat" },
+  temporalProperty: { phase: "positive", template: "TemporalProperty", includes: ["propertyHelper.js"] },
+  temporalConstructor: { phase: "positive", template: "TemporalConstructor", includes: ["isConstructor.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2685,6 +2698,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
   if (profile === "completionDeclarations") return flatCompletionMetadata(row);
   if (generatorEnterProfile(profile)) return generatorEnterMetadata(row,profile);
   if (activationProfile(profile)) return activationMetadata(row,profile);
@@ -2768,7 +2782,7 @@ export function route(row, profile) {
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
   if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
-      "stringExotic", "stringExoticProperties", "stringExoticPower", "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
+      "stringExotic", "stringExoticProperties", "stringExoticPower", "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberFormat", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
@@ -3213,6 +3227,7 @@ function requireCallerFeature() {
 }
 
 export function observe({ row, source, profile }, harness) {
+  assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
   assert.ok(!noDiagnostic.includes(row.path), row.path);
   assert.ok(!row.flags.includes("async") && !row.flags.includes("module"), row.path);
   if (profile === "classSets") observeClassSets(row,source,harness);
@@ -3585,9 +3600,11 @@ function compareCases(work, diagnose = false) {
   const dormantObservations = observeDormant(work.cases.filter(c => dormant(c.profile)), work.inventory.harness);
   const activeObservations = reused.sync + observeActive(work.cases.filter(c => activeImport(c.profile)), work.inventory.harness);
   const optionObservations = observeOptions(work.cases.filter(c => synchronousOptions(c.profile)), work.inventory.harness);
-  let observations = asyncObservations + moduleObservations + dormantObservations + activeObservations + optionObservations;
+  const temporal = observeTemporal(work.cases.filter(c => temporalProfile(c.profile)), work.inventory.harness);
+  let observations = asyncObservations + moduleObservations + dormantObservations +
+    activeObservations + optionObservations + (temporal?.observations ?? 0);
   for (const c of work.cases) {
-    if (!dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) && !c.row.flags.some(f => f === "module" || f === "async")) {
+    if (!temporalProfile(c.profile) && !dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) && !c.row.flags.some(f => f === "module" || f === "async")) {
       try { observations += observe(c, work.inventory.harness); }
       catch (error) {
         if (!diagnose) throw error;
@@ -3597,7 +3614,7 @@ function compareCases(work, diagnose = false) {
     }
   }
   if (failures.length) throw new AggregateError(failures, "Script comparisons failed");
-  return { observations, dormantObservations, activeObservations, optionObservations,
+  return { observations, temporal, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
@@ -3796,6 +3813,22 @@ export function suggest(inventory) {
         row.path.startsWith("test/built-ins/Number/prototype/toString/")) {
       candidates.push(JSON.stringify([row.path,"numberRadix",...split(inventory.read(row))]));
       continue;
+    }
+    if (row.phase === "positive" && !row.flags.length && !row.includes.length &&
+        (/^test\/built-ins\/Number\/prototype\/(?:toExponential|toFixed|toPrecision)\//.test(row.path) ||
+          row.path.startsWith("test/language/statements/class/subclass/builtin-objects/Number/"))) {
+      candidates.push(JSON.stringify([row.path,"numberFormat",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Temporal/") && row.phase === "positive" &&
+        !row.flags.length && row.includes.length === 1) {
+      const kind = row.includes[0] === "isConstructor.js" ? "temporalConstructor" :
+        row.includes[0] === "propertyHelper.js" ? "temporalProperty" : null;
+      if (kind) {
+        route(row,kind);
+        candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+        continue;
+      }
     }
     const scope = namedScopeFor(row.path) ?? withMaskFor(row.path)
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)

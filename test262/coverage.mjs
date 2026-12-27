@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { uninitializedDelete, validateDeleteDifference } from "./delete-reference.mjs";
 import { changedProperty, validateProperty } from "./property-proof.mjs";
@@ -55,6 +56,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/")) temporalMetadata(row,proof.profile);
     assert.equal(row.sha256, proof.sha256, row.path);
     assert.deepEqual(row.modes, proof.modes, "partial proof " + row.path);
     byPath.set(row.path, proof);
