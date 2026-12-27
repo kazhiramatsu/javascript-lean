@@ -817,6 +817,10 @@ ES5 の範囲を越える [Number と BigInt の比較](../../../lean/Test262Bin
 
 数百のシフト式を並べた Script の検査では、字句解析後のバイト列と構文解析後のトークン列が、次の区間に渡す入力と一致することを各区間で確認する。次の文の先頭と改行情報を保つため、末尾に `else` があるときに条件文を誤って切り離せない。[結合定理](../../../lean/Test262BinaryFrame.lean)は仮の境界をまたいだ宣言の初期化と実行の履歴を復元する。各区間が同じ初期状態に戻るという仮定をカーネルが検査できる場合に限定し、通常の Script と同じ `BinaryScript.Pass` を得る。
 
+### 同じ長い文字列を比較する場合
+
+JSCert の[厳密等価](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPreliminary.v#L154-L163)は型を比べた後に同じ型同士の比較を呼び、[厳密不等価](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1681-L1685)は結果を反転する。[Lean の証明](../../../lean/Test262LongLiteral.lean)では、二つのリテラルを同じ文字列から復元できることを原文全体の等式で検査する。単一引用符と逆斜線、改行を含まない ASCII 部分は 512 バイトごとに検査し、連結しても字句の値が変わらないことを示す。続く文字と改行の情報は境界を越えて渡す。任意の UTF-16 列を穴に置いても同じ式が構文解析でき、その列を代入後に読み戻すと厳密不等価が偽になることを示す。ハッシュの一致を文字列の等価性の根拠には使わない。
+
 ## 継承と例外の優先順位
 
 [束縛されたコンストラクター](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1105-L1113)の引数列を手がかりに、[暗黙の派生コンストラクター](../../../lean/Test262ClassDefault.lean)では最終的な引数と `newTarget` を追跡する。クラスの既定の引数転送では配列のイテレーターを呼ばない。[継承元](../../../lean/ObjectClassHeritage.lean)が構築できない関数であれば、`prototype` の取得まで進まない。通常の代入なら継承した setter に届く状態でも、[メンバーの定義](../../../lean/ObjectClassDefine.lean)は自身のプロパティを作る。

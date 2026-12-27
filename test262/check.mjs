@@ -1392,8 +1392,18 @@ const modules = [
   "Test262ClassDynamicRealm", "Test262ClassDynamicCreate", "Test262ClassDynamicShape",
   "Test262ClassDynamicConstruct", "Test262ClassDynamicProbe", "Test262ClassDynamicBody",
   "Test262ClassDynamicGenerator", "Test262ClassDynamicSteps", "Test262ClassDynamic",
+  "Test262ClassArraySyntax", "Test262ClassArrayConstruct", "Test262ClassArrayRead",
+  "Test262ClassArrayResize", "Test262ClassArrayPush", "Test262ClassArrayCompare",
+  "Test262ClassArray",
+  "ObjectStringSubstrNumeric", "ObjectStringSubstrReference", "Test262StringSubstrGrid",
+  "Test262StringSubstrLoop", "Test262StringSubstrScan", "Test262StringSubstrHelper",
+  "Test262StringSubstrRows", "Test262StringSubstrReferenceRead", "Test262StringSubstrReference",
+  "Test262StringSubstrBatch",
 ];
 const checks = [
+  "Test262StringSubstrReferenceAudit", "Test262StringSubstrReferenceValue",
+  "Test262StringSubstrReferenceBoundary",
+  "Test262ClassArrayTests",
   "Test262ClassDynamicTests",
   "Test262AsyncEvalDefaultTests",
   "Test262LongLiteralTests",
@@ -2536,6 +2546,9 @@ const profiles = {
   asyncEvalDefaultSloppy: { phase: "positive", template: "AsyncEvalDefaultSloppy" },
   classDynamic: { phase: "positive", template: "ClassDynamic" },
   classDynamicProperties: { phase: "positive", template: "ClassDynamicProperties", includes: ["propertyHelper.js"] },
+  classArray: { phase: "positive", template: "ClassArray" },
+  classArrayCompare: { phase: "positive", template: "ClassArrayCompare", includes: ["compareArray.js"] },
+  stringSubstrReference: { phase: "positive", template: "StringSubstrReference" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2698,7 +2711,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -2707,7 +2720,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,profile === "classFieldTrapStrict" ? ["onlyStrict"] : [],row.path);
     assert.ok(!row.features.includes("cross-realm"),row.path);
   }
-  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classDescriptor" || profile === "classDescriptorProperties" || profile === "classAccessorKeys" || profile === "classDynamic" || profile === "classDynamicProperties" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classFieldKeys" || profile === "classFieldKeysLog" || profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classDescriptor" || profile === "classDescriptorProperties" || profile === "classAccessorKeys" || profile === "classDynamic" || profile === "classDynamicProperties" || profile === "classArray" || profile === "classArrayCompare" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }

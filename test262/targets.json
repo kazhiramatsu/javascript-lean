@@ -32578,5 +32578,16 @@
     "test/language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-length.js",
     "test/language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-name.js",
     "test/language/statements/class/subclass/builtin-objects/GeneratorFunction/instance-prototype.js"
+  ],
+  "classArray": [
+    "test/language/statements/class/subclass/builtin-objects/Array/contructor-calls-super-single-argument.js",
+    "test/language/statements/class/subclass/builtin-objects/Array/length.js"
+  ],
+  "classArrayCompare": [
+    "test/language/statements/class/subclass/builtin-objects/Array/contructor-calls-super-multiple-arguments.js",
+    "test/language/statements/class/subclass/builtin-objects/Array/regular-subclassing.js"
+  ],
+  "stringSubstrReference": [
+    "test/built-ins/String/prototype/substr/start-and-length-as-numbers.js"
   ]
 }

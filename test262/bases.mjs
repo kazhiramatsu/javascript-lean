@@ -99,6 +99,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringSubstrReference",
     "StringAnnexConstructor",
     "StringAnnexProperties",
     "StringAnnexSubstr",
@@ -185,6 +186,8 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "ClassArrayCompare",
+    "ClassArray",
     "ClassDynamicProperties",
     "ClassDynamic",
     "ClassAccessorKeys",
