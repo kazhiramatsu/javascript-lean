@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262AsyncWithMask
+import Test262ClassSpecial
+import Test262StringConcat
 import Test262StringAbrupt
 import Test262AsyncNamedScope
 import Test262ClassFieldValue
@@ -551,6 +554,14 @@ private def asyncNamedScopeCandidate (asyn strict : Bool) (body : String) : Bool
   | .ok ts =>
     match AsyncNamedScope.parse ts with
     | some p => AsyncNamedScope.check asyn strict (AsyncNamedScope.needsEval p) p
+    | none => false
+
+private def asyncWithMaskCandidate (asyn : Bool) (body : String) : Bool :=
+  match AsyncWithMask.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncWithMask.parse ts with
+    | some p => AsyncWithMask.check asyn p
     | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
@@ -2081,6 +2092,10 @@ private def primary (kind header body : String) : Option String :=
     else if objectBoxCandidate body then some kind
     else if objectLineageCandidate body then some "objectLineage"
     else candidate "positive" header body
+  | ["withMaskSloppy"] | ["asyncWithMaskSloppy"] => do
+    guard (headerOK header)
+    guard (asyncWithMaskCandidate (kind == "asyncWithMaskSloppy") body)
+    return kind
   | ["namedScopeStrict"] | ["namedScopeSloppy"] | ["asyncNamedScopeStrict"] | ["asyncNamedScopeSloppy"] => do
     guard (headerOK header)
     guard (asyncNamedScopeCandidate (kind.startsWith "async") (kind.endsWith "Strict") body)
@@ -2481,6 +2496,10 @@ private def chooseSymbol (kind header body : String) : Option String :=
       if tag == "classSchedule" then
         if let some profile := (asi <|> privateMembers <|> privateFields <|> fieldValue <|> privateShared) then return profile
       if tag == "classScheduleProperties" || tag == "classSchedule" then
+        if let .ok ts := ClassSpecial.lexAll body then
+          if let some p := ClassSpecial.parse ts then
+            if tag == "classScheduleProperties" && p.helpers then return "classSpecialProperties"
+            if tag == "classSchedule" && p.both then return "classSpecial"
         let .ok ts := ClassSchedule.lexAll body | none
         let p ← ClassSchedule.parse ts
         guard (if tag == "classScheduleProperties" then p.helpers else p.both)
@@ -2833,6 +2852,11 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringAbrupt.parse ts
           guard (StringAbrupt.check p)
           return "stringAbrupt"
+        let concatCall : Option String := do
+          let .ok ts := StringConcat.lexAll body | none
+          let p ← StringConcat.parse ts
+          guard (StringConcat.check p)
+          return "stringConcat"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -2848,7 +2872,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)

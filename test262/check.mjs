@@ -15,6 +15,7 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
+import { withMaskFor, withMaskProfile, withMaskMetadata, monitorWithMask } from "./with-mask.mjs";
 import { namedScopeFor, namedScopeProfile, namedScopeMetadata, namedScopeEval, monitorNamedScope } from "./named-scope.mjs";
 import { asyncSourceTextMetadata, monitorAsyncSourceText } from "./async-source-text.mjs";
 import { asyncNativeErrorMetadata, monitorAsyncNativeError } from "./async-native-error.mjs";
@@ -1312,8 +1313,17 @@ const modules = [
   "Test262AsyncNamedScopeFacts", "Test262AsyncNamedScopeRead", "Test262AsyncNamedScope",
   "ObjectStringAbrupt", "Test262StringCoercionScope", "Test262StringCoercionInput",
   "Test262StringAbruptCall", "Test262StringAbruptRead", "Test262StringAbrupt",
+  "Test262StringLoanChecks", "Test262StringLoanRead", "Test262StringConcatRun",
+  "Test262StringConcatRead", "Test262StringConcat",
+  "Test262ClassSpecialSyntax", "Test262ClassSpecialInstall", "Test262ClassSpecial",
+  "Test262AsyncWithMaskHeap", "Test262AsyncWithMaskBody", "Test262AsyncWithMaskRun",
+  "Test262AsyncWithMaskFacts", "Test262AsyncWithMaskRead", "Test262AsyncWithMask",
 ];
 const checks = [
+  "Test262AsyncWithMaskTests",
+  "Test262ClassSpecialTests",
+  "Test262StringConcatAudit", "Test262StringConcatDirect", "Test262StringConcatLoan",
+  "Test262StringConcatErrors", "Test262StringConcatBoundary",
   "Test262StringAbruptAudit", "Test262StringAbruptSearch", "Test262StringAbruptRange",
   "Test262StringAbruptErrors", "Test262StringAbruptBoundary",
   "Test262AsyncNamedScopeTests",
@@ -2373,6 +2383,11 @@ const profiles = {
   namedScopeSloppy: { phase: "positive", template: "NamedScopeSloppy" },
   namedScopeStrict: { phase: "positive", template: "NamedScopeStrict" },
   stringAbrupt: { phase: "positive", template: "StringAbrupt" },
+  stringConcat: { phase: "positive", template: "StringConcat" },
+  classSpecial: { phase: "positive", template: "ClassSpecial" },
+  classSpecialProperties: { phase: "positive", template: "ClassSpecialProperties", includes: ["propertyHelper.js"] },
+  withMaskSloppy: { phase: "positive", template: "WithMaskSloppy" },
+  asyncWithMaskSloppy: { phase: "positive", template: "AsyncWithMaskSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -2456,6 +2471,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (withMaskProfile(profile)) return withMaskMetadata(row,profile);
   if (namedScopeProfile(profile)) return namedScopeMetadata(row,profile);
   if (evalProfile(profile)) return evalMetadata(row, profile);
   if (profile === "asyncGeneratorConstruct" || profile === "generatorConstructRealm" || profile === "generatorConstructRealms")
@@ -2529,12 +2545,12 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "primitiveProto", "primitiveDescriptor", "objectBox", "operatorTables", "binary", "binaryEffects", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
   }
-  if (profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
+  if (profile === "classSpecial" || profile === "classSpecialProperties" || profile === "classPrivateShared" || profile === "classFieldValue" || profile === "classPrivateFields" || profile === "classPrivateMembers" || profile === "classAsi" || profile === "classSchedule" || profile === "classScheduleProperties") {
     assert.ok(!row.flags.length || (row.flags.length === 1 && row.flags[0] === "generated"), row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -2981,6 +2997,7 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedArrayDeleteDetach";
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
+  const mask = withMaskProfile(profile) ? withMaskMetadata(row,profile) : null;
   const scope = namedScopeProfile(profile) ? namedScopeMetadata(row,profile) : null;
   const syncAdapter = profile === "syncAdapterPromise";
   const generatorSync = profile === "generatorSyncPromise";
@@ -3024,12 +3041,14 @@ export function observe({ row, source, profile }, harness) {
           ? monitorConstruct(ctx,row.path,profile) : null;
         const verifyReentry = generatorSync ? monitorReentry(ctx,row.path,false) : null;
         const verifyPromise = syncAdapter ? monitorFromSync(ctx,row.path,false) : null;
+        const verifyMask = mask ? monitorWithMask(ctx,row.path,mask) : null;
         const verifyScope = scope ? monitorNamedScope(ctx,row.path,scope) : null;
         const verifySource = sourceText ? monitorAsyncSourceText(ctx,row,profile) : null;
         const verifyNativeError = profile === "asyncNativeError" ? monitorAsyncNativeError(ctx,row) : null;
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        verifyMask?.(result);
         verifyScope?.(result);
         verifySource?.(result);
         verifyNativeError?.(result);
@@ -3511,7 +3530,7 @@ export function suggest(inventory) {
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === uninitializedDelete || isPropertyScript(row.path)) continue;
-    const scope = namedScopeFor(row.path);
+    const scope = namedScopeFor(row.path) ?? withMaskFor(row.path);
     if (scope) {
       route(row,scope);
       candidates.push(JSON.stringify([row.path,scope,...split(inventory.read(row))]));
@@ -3713,6 +3732,8 @@ export function suggest(inventory) {
         ? kind === "positive" ? "primitiveProto/" : kind === "properties" ? "primitiveDescriptor/" : ""
         : "";
     let specialized = "";
+    if (kind === "positive" && !row.flags.length && row.path.startsWith("test/built-ins/Math/pow/"))
+      specialized = "binary/";
     if (!row.flags.length && row.path.startsWith("test/built-ins/Function/prototype/toString/")) {
       if (kind === "asyncSourceText") specialized = "asyncSourceText/";
       if (kind === "positive") specialized = "asyncNativeError/";

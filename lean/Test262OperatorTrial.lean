@@ -28,7 +28,8 @@ def Ref.get (s : Store) (c : Counters) : Ref → Option Number
 inductive Message where
   | omitted
   | literal (text : Text)
-  | pair (left : Ref) (separator : Text) (right : Ref)
+  | numeric (value : Ref)
+  | pair (before : Text) (left : Ref) (separator : Text) (right : Ref) (after : Text)
   deriving Lean.ToExpr
 
 def fits (text : Text) : Bool := decide (text.length < 2^53)
@@ -36,29 +37,41 @@ def fits (text : Text) : Bool := decide (text.length < 2^53)
 def Message.check (s : Store) (c : Counters) : Message → Bool
   | .omitted => true
   | .literal text => fits text
-  | .pair a sep b =>
+  -- A numeric third argument is evaluated immediately, but the helper
+  -- would only coerce it to a string on the failure path.
+  | .numeric a => (a.get s c).isSome
+  | .pair before a sep b after =>
     match a.get s c,b.get s c with
     | some x,some y =>
       match NumberText.render x,NumberText.render y with
-      | some l,some r => fits (l ++ sep ++ r)
+      | some l,some r => fits (before ++ l ++ sep ++ r ++ after)
       | _,_ => false
     | _,_ => false
 
 def Message.Evaluated (s : Store) (c : Counters) : Message → Prop
   | .omitted => True
   | .literal text => text.length < 2^53
-  | .pair a sep b =>
+  | .numeric a => ∃ x, a.get s c = some x
+  | .pair before a sep b after =>
     ∃ x y, a.get s c = some x ∧ b.get s c = some y ∧
       NumericText.toNumber (NumberText.spelling x) = some (NumberText.canonical x) ∧
       NumericText.toNumber (NumberText.spelling y) = some (NumberText.canonical y) ∧
-      (NumberText.spelling x ++ sep ++ NumberText.spelling y).length < 2^53
+      (before ++ NumberText.spelling x ++ sep ++ NumberText.spelling y ++ after).length < 2^53
 
 theorem Message.checked {m : Message} :
     m.check s c = true ↔ m.Evaluated s c := by
   cases m with
   | omitted => exact ⟨fun _ => trivial,fun _ => rfl⟩
   | literal text => exact decide_eq_true_eq.to_iff
-  | pair a sep b =>
+  | numeric a =>
+    rw [check,Evaluated]
+    cases e : a.get s c with
+    | none =>
+      constructor
+      · intro h; cases h
+      · rintro ⟨_,h⟩; cases h
+    | some x => exact ⟨fun _ => ⟨x,rfl⟩,fun _ => rfl⟩
+  | pair before a sep b after =>
     rw [check,Evaluated]
     constructor
     · intro ok

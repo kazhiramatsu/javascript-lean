@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncWithMask
 import Test262AsyncNamedScope
 import Test262AsyncGeneratorBrand
 import Test262AsyncGeneratorGetter
@@ -73,4 +74,10 @@ elab "asyncNamedScopeSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncNamedScope.lexAll body | throwError "unsupported asyncNamedScope token"
   let some p := AsyncNamedScope.parse ts | throwError "unsupported asyncNamedScope script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncWithMaskSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncWithMask.lexAll body | throwError "unsupported asyncWithMask token"
+  let some p := AsyncWithMask.parse ts | throwError "unsupported asyncWithMask script"
   return Lean.toExpr (ts,p)
