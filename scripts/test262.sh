@@ -26,7 +26,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 29475 and .summary.totals.provedVariants >= 57033
+  and .summary.totals.proved >= 29606 and .summary.totals.provedVariants >= 57288
   and .summary.totals.proved == (.proofs | length)
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -216,6 +216,11 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.regexpFlagDescriptor.files >= 11 and .profiles.regexpFlagDescriptor.variants == 2 * .profiles.regexpFlagDescriptor.files
   and .profiles.superMethod.files >= 17 and .profiles.superMethod.variants == 2 * .profiles.superMethod.files
   and .profiles.regexpFlagAccess.files >= 30 and .profiles.regexpFlagAccess.variants == 2 * .profiles.regexpFlagAccess.files
+  and .profiles.regexpFlagRealm.files >= 8 and .profiles.regexpFlagRealm.variants == 2 * .profiles.regexpFlagRealm.files
+  and .profiles.superErrors.files >= 14 and .profiles.superErrors.variants == 2 * .profiles.superErrors.files
+  and .profiles.superErrorsStrict.files >= 2 and .profiles.superErrorsStrict.variants == .profiles.superErrorsStrict.files
+  and .profiles.superErrorsSloppy.files >= 2 and .profiles.superErrorsSloppy.variants == .profiles.superErrorsSloppy.files
+  and .profiles.regexpFlagWrite.files >= 3 and .profiles.regexpFlagWrite.variants == 2 * .profiles.regexpFlagWrite.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -488,7 +493,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 47
+  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 48
+  and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "stringEdition")] | length) == 12
   and ([.diagnostics.proofs[] | select(.profile == "stringEditionArray")] | length) == 11
   and ([.diagnostics.proofs[] | select(.profile == "promiseTailRejected")] | length) == 1
@@ -501,6 +507,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+     elif .profile == "dynamicUnaryRejected" then
+       (.path | endswith("/assignment-expression/unary-expr.js")) and .modes == ["sloppy","strict"] and .dependencies == []
      elif (.profile | startswith("dynamicDiagnostic")) then
       (.modes == (if .profile == "dynamicDiagnosticSloppy" then ["sloppy"] else ["sloppy","strict"] end))
       and (.dependencies | type) == "array"
@@ -519,7 +527,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 4454 and .proxyChecks == 69
+  and .assignmentChecks == 4492 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

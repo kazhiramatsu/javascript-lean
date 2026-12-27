@@ -800,3 +800,11 @@ Unicode 17.0 の表自体は証明の前提である。固定した版の UCD �
 JSCert の [literal_number](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsSyntax.v#L90) は構文木の段階で数値を受け取る。[評価規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L768)はその値をプリミティブへ写し、[厳密等価の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1428-L1434)が比較を行う。
 
 Test262 では区切り文字や指数記号の位置自体も検査対象になる。そこで [原文の読み取り](../../../lean/Test262NumeralLex.lean)、[区切りの導出](../../../lean/Test262NumeralSeparator.lean)、[基数の選択と丸め](../../../lean/Test262NumeralValue.lean)、[単項演算と比較](../../../lean/Test262NumeralCompare.lean)を分けた。厳格モードの旧式表記は字句の段階で除外する。十進数の係数は末尾のゼロの調整後に20桁以内、指数の絶対値は4096以内とし、超過は証明対象外にする。ゼロの符号は単項演算後の SameValue で観測できる。
+
+## プロパティの探索と受け手
+
+[JSCert のプロパティ参照](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L954-L980)と呼出しの段階を引き継ぎ、[super の環境探索](../../../lean/Test262SuperMethodScope.lean)ではホームオブジェクトと現在の this を別に保持する。アローと直接 eval は外側のメソッド環境に届き、通常の関数境界で止まる。[探索結果](../../../lean/Test262SuperMethodLookup.lean)と [getter やメソッドに渡す this](../../../lean/Test262SuperMethodReceiver.lean) を別々に検証する。派生コンストラクタで未初期化の this を使う場合は [計算キーの評価前に停止](../../../lean/Test262SuperUnbound.lean)する。
+
+[JSCert の for-in](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2384-L2388) は未実装なので、正規表現のフラグが列挙されないことは [プロパティ記述子と列挙の関係](../../../lean/Test262RegexpFlagDescriptorRun.lean) から示した。対象は途中に変更がない通常の列挙に限る。ゲッターを取り出した呼出しは [call の引数の転送](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3895-L3907)を参考にし、内部スロットをもつインスタンスと組み込みプロトタイプとそれ以外を区別する。
+
+[単項演算子の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1121-L1246)に沿って参照の削除と値への delete を分け、[動的 import の要求名](../../../lean/Test262DynamicUnaryOperand.lean)を求める。すべての要求を別々のエラーで拒否するホストでは、[拒否の到着順を任意にしても](../../../lean/Test262DynamicUnaryDelivery.lean)未処理の Promise が8件残る。要求名が同じものはエラーと Promise の同一性で区別する。これはホストの条件に依存する診断である。

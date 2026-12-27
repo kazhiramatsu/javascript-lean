@@ -51,6 +51,9 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
+import Test262RegexpFlagWrite
+import Test262SuperErrors
+import Test262RegexpFlagRealm
 import Test262RegexpFlagAccess
 import Test262SuperMethod
 import Test262RegexpFlagDescriptor
@@ -2196,6 +2199,7 @@ private def objectLocaleStrictCandidate (body : String) : Bool :=
 private def chooseSymbol (kind header body : String) : Option String :=
   if ["objectLocale/", "objectLocaleHelper/", "objectLocaleStrict/",
       "boxedMethod/", "objectTag/", "stringMethod/", "stringMethodRealm/", "update/", "updateEnv/", "memberIdentifier/",
+      "superErrorsSloppy/", "superErrorsStrict/", "regexpFlagRealm/",
       "superUnbound/", "regexpFlagProperty/", "regexpFlags/", "numeral/", "numeralSloppy/", "numeralEval/",
       "deleteReference/", "deleteOrdinarySloppy/", "deleteOrdinaryStrict/",
       "assignmentProperty/", "assignmentOrder/", "assignmentOrderWith/", "assignmentEnv/", "assignmentReadonly/", "stringProtocolUnrelated/", "stringGuard/", "stringReplace/", "stringSplit/", "stringBuild/", "stringForm/", "compound/", "compoundPrivate/", "compoundEnv/", "compoundMissingStrict/", "stringPosition/", "stringSearch/", "stringCalls/", "legacyAccessors/", "legacyAccessorsHelper/", "symbolShared/", "symbolLocal/", "symbolDescriptor/", "objectCreateHelper/",
@@ -2273,16 +2277,37 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← SuperUnbound.parse ts
           guard p.check
           return tag
-        return ← primary <|> do
+        let method : Option String := do
           let .ok ts := SuperMethod.lexAll body | none
           let p ← SuperMethod.parse ts
           guard p.both
           return "superMethod"
-      if tag == "regexpFlagProperty" then
-        let .ok ts := RegexpFlagProperty.lexAll body | none
-        let p ← RegexpFlagProperty.parse ts
-        guard (RegexpFlagProperty.check p)
+        return ← primary <|> method <|> do
+          let .ok ts := SuperErrors.lexAll body | none
+          let p ← SuperErrors.parse ts
+          guard p.both
+          return "superErrors"
+      if tag == "superErrorsSloppy" || tag == "superErrorsStrict" then
+        let .ok ts := SuperErrors.lexAll body | none
+        let p ← SuperErrors.parse ts
+        guard (if tag == "superErrorsSloppy" then p.sloppy else p.strictOnly)
         return tag
+      if tag == "regexpFlagRealm" then
+        let .ok ts := RegexpFlagRealm.lexAll body | none
+        let p ← RegexpFlagRealm.parse ts
+        guard (RegexpFlagRealm.check p)
+        return tag
+      if tag == "regexpFlagProperty" then
+        let primary : Option String := do
+          let .ok ts := RegexpFlagProperty.lexAll body | none
+          let p ← RegexpFlagProperty.parse ts
+          guard (RegexpFlagProperty.check p)
+          return tag
+        return ← primary <|> do
+          let .ok ts := RegexpFlagWrite.lexAll body | none
+          let p ← RegexpFlagWrite.parse ts
+          guard (RegexpFlagWrite.check p)
+          return "regexpFlagWrite"
       if tag == "regexpFlags" then
         let primary : Option String := do
           let .ok ts := RegexpFlags.lexAll body | none

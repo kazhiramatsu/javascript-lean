@@ -4,25 +4,36 @@ import assert from "node:assert/strict";
 import { importNames, imports } from "../tests/lean-schedule.mjs";
 
 // Relative CPU costs in units of one Lean module. Use the 16 worker
-// reports from run 52134049893, scaled by each runner's binding replays.
+// reports from runs 52134049893 and 52140074867, normalized by runner.
 // Coarse buckets keep placement deterministic across machines. No clocks,
 // cached results or proof outcomes are inputs to a new run.
-const stripe = 800;
-const bytesPerModule = 512;
-const auditImportWeight = 6;
+const stripe = 650;
+const auditImportWeight = 4;
 const rates = new Map();
 for (const [rate,profiles] of [
   [1, ["assignment","bindings","blocks","classErrors","control","functions","imports","iterations",
-    "moduleErrors","names","properties","regexp","unicodeDeclarations"]],
-  [3, ["descriptor","descriptorProperties","arrayCallback","asyncGen","generatorPatternThrow","callbackBranch","compound","classes"]],
-  [4, ["binding","asyncBinding","asyncDelegate","asyncForBinding","bindingProperties"]],
-  [5, ["classProperties","fieldProperties","arrayEdit"]],
-  [6, ["dataViewBytes","asyncSpace"]], [7, ["asyncElements"]], [8, ["asyncClassAll"]],
-  [9, ["withScope"]], [18, ["asyncYieldStar"]],
+    "moduleErrors","names","properties","regexp","unicodeDeclarations","propertyEscapes","classComputed","constructors"]],
+  [3, ["binding","asyncBinding","asyncDelegate","asyncForBinding","bindingProperties","arrayEdit",
+    "defaults","methodTraits","argumentMapProperties"]],
+  [4, ["classProperties","fieldProperties","dataViewBytes","privateGeneratorProperties"]],
+  [5, ["asyncClassAll","asyncElements"]], [6, ["withScope"]], [7, ["bigIntWidth"]],
+  [13, ["asyncYieldStar"]],
 ]) for (const profile of profiles) rates.set(profile,rate);
 
 export function batchCost(task) {
   return 2 + (rates.get(task.profile) ?? 2) * task.cases.length;
+}
+
+// Imports are charged by the dependency graph. Long axiom lists are cheap
+// compared with replaying raw JS controls or async iteration examples.
+// This estimate cannot affect which declarations or sources are checked.
+export function auditCost(name, source) {
+  const body = source.split("\n").filter(s => !/^(?:import |#print axioms )/.test(s)).join("\n");
+  const examples = body.match(/:= by kernel_rfl/g)?.length ?? 0;
+  const cost = Buffer.byteLength(body) / (body.includes('r#"') ? 384 : 736);
+  const perExample = name.startsWith("Test262AsyncFor") ? 1 :
+    /^Test262(?:Async|Dynamic|Promise)/.test(name) ? 0 : 1 / 8;
+  return Math.max(1, Math.ceil(cost + examples * perExample));
 }
 
 const shared = [
@@ -114,9 +125,10 @@ export function distribute(plan, environment, basis, read) {
     const pool = allocate(states, width, deps.files(["test262/" + unit]), 1, true);
     // Each selected worker takes at least one whole batch. Schedule the
     // expensive tasks first, without changing the original replay order.
-    const load = pool.map(() => 0);
-    for (const task of tasks.toSorted((a,b) => batchCost(b) - batchCost(a))) {
-      const i = load.indexOf(Math.min(...load));
+    const load = pool.map(s => s.work + s.modules.size);
+    const sorted = tasks.toSorted((a,b) => batchCost(b) - batchCost(a));
+    for (const [j,task] of sorted.entries()) {
+      const i = j < pool.length ? j : load.indexOf(Math.min(...load));
       const state = pool[i];
       if (!state.active) inactive--;
       state.active = true;
@@ -130,11 +142,14 @@ export function distribute(plan, environment, basis, read) {
 
   // Allocate both copies at once so they necessarily use distinct workers.
   // Select entire files and retain their original order in the receipt.
-  for (const group of groups.toSorted((a,b) => b.bytes - a.bytes || a.start - b.start)) {
+  const costs = groups.map(group => ({
+    ...group, weight: auditCost(group.name, read("tests/" + group.name + ".lean")),
+  }));
+  for (const group of costs.sort((a,b) => b.weight - a.weight || a.start - b.start)) {
     const roots = deps.files(["tests/" + group.name]);
     for (const state of allocate(states, 2, roots, auditImportWeight)) {
       state.checks.add(group.name);
-      state.work += Math.ceil(group.bytes / bytesPerModule);
+      state.work += group.weight;
     }
   }
   // Also build unused leaves and modules currently needed by just one

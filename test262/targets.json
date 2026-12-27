@@ -30461,5 +30461,44 @@
     "test/built-ins/RegExp/prototype/unicodeSets/this-val-regexp-prototype.js",
     "test/built-ins/RegExp/prototype/unicodeSets/this-val-regexp.js",
     "test/built-ins/RegExp/prototype/unicodeSets/uv-flags-constructor.js"
+  ],
+  "regexpFlagRealm": [
+    "test/built-ins/RegExp/prototype/dotAll/cross-realm.js",
+    "test/built-ins/RegExp/prototype/global/cross-realm.js",
+    "test/built-ins/RegExp/prototype/hasIndices/cross-realm.js",
+    "test/built-ins/RegExp/prototype/ignoreCase/cross-realm.js",
+    "test/built-ins/RegExp/prototype/multiline/cross-realm.js",
+    "test/built-ins/RegExp/prototype/sticky/cross-realm.js",
+    "test/built-ins/RegExp/prototype/unicode/cross-realm.js",
+    "test/built-ins/RegExp/prototype/unicodeSets/cross-realm.js"
+  ],
+  "superErrors": [
+    "test/language/expressions/super/prop-dot-cls-null-proto.js",
+    "test/language/expressions/super/prop-dot-cls-ref-strict.js",
+    "test/language/expressions/super/prop-dot-cls-this-uninit.js",
+    "test/language/expressions/super/prop-dot-obj-null-proto.js",
+    "test/language/expressions/super/prop-expr-cls-err.js",
+    "test/language/expressions/super/prop-expr-cls-key-err.js",
+    "test/language/expressions/super/prop-expr-cls-null-proto.js",
+    "test/language/expressions/super/prop-expr-cls-ref-strict.js",
+    "test/language/expressions/super/prop-expr-cls-this-uninit.js",
+    "test/language/expressions/super/prop-expr-cls-unresolvable.js",
+    "test/language/expressions/super/prop-expr-obj-err.js",
+    "test/language/expressions/super/prop-expr-obj-key-err.js",
+    "test/language/expressions/super/prop-expr-obj-null-proto.js",
+    "test/language/expressions/super/prop-expr-obj-unresolvable.js"
+  ],
+  "superErrorsSloppy": [
+    "test/language/expressions/super/prop-dot-obj-ref-non-strict.js",
+    "test/language/expressions/super/prop-expr-obj-ref-non-strict.js"
+  ],
+  "superErrorsStrict": [
+    "test/language/expressions/super/prop-dot-obj-ref-strict.js",
+    "test/language/expressions/super/prop-expr-obj-ref-strict.js"
+  ],
+  "regexpFlagWrite": [
+    "test/built-ins/RegExp/prototype/global/S15.10.7.2_A10.js",
+    "test/built-ins/RegExp/prototype/ignoreCase/S15.10.7.3_A10.js",
+    "test/built-ins/RegExp/prototype/multiline/S15.10.7.4_A10.js"
   ]
 }
