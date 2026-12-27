@@ -100,6 +100,8 @@ export function compareAssignments(harness) {
     ["Test262StringVisitValue", 6], ["Test262StringVisitThrown", 4], ["Test262StringVisitErrors", 4],
     ["Test262StringPrimitiveGuardValue", 4], ["Test262StringPrimitiveGuardErrors", 2],
     ["Test262StringCreationBox", 7], ["Test262StringCreationCall", 10],
+    ["Test262StringMutationChain", 6], ["Test262StringMutationEdit", 6],
+    ["Test262StringSurfaceKeys", 4], ["Test262StringSurfaceValue", 8], ["Test262StringSurfaceHelperFlags", 5], ["Test262StringSurfaceHelperProbe", 5],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -131,9 +133,10 @@ export function compareAssignments(harness) {
       const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
-      const helpers = file === "Test262StringExoticHelper" ? "properties"
+      const helpers = file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ? "properties"
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
         : /^(Test262StringCaseEval|Test262StringEvalCall)/.test(file) ? "eval"
+        : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : file.startsWith("Test262StringMatchIterator") ? "iterator"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);

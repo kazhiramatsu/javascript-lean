@@ -92,6 +92,11 @@ test("Temporal requires its own Script lane and the pinned helper in both modes"
     const row = { ...testFile.row, path:"test/built-ins/Temporal/Instant/sample.js" };
     const item = { row, source:testFile.source, profile };
     route(row,profile);
+    const inventory = { files:new Map([[row.path,row]]), helpers:3, fixtures:0 };
+    const evidence = { path:row.path, sha256:row.sha256, modes:row.modes, profile };
+    assert.deepEqual(coverage(inventory,[evidence]).summary.temporal,
+      { node:"v26.15.1", files:1, observations:2 });
+    assert.throws(() => coverage(inventory,[{ ...evidence,profile:"properties" }]));
     assert.throws(() => route(testFile.row,profile));
     assert.throws(() => route(row,profile === "temporalConstructor" ? "constructors" : "properties"));
     assert.throws(() => observe(item,new Map()),/native runtime/);

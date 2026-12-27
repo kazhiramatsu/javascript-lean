@@ -104,6 +104,12 @@
       "proved": 30770,
       "provedVariants": 59512,
       "digest": "85ba62f044e974f2dfeebcfb390dcf3d7e8bf929b39fb25dae69ce91c352307b"
+    },
+    {
+      "label": "String calls and deferred evaluation",
+      "proved": 31460,
+      "provedVariants": 60811,
+      "digest": "6113488069daa44161d418e5d00bc36aa6052894e5be748250463610d4705e5b"
     }
   ]
 }

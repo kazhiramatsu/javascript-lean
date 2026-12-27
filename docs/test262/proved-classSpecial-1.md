@@ -1,0 +1,14 @@
+# classSpecial · 1–8 of 8
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>language/expressions/class/elements/syntax/valid/grammar-static-ctor-async-gen-meth-valid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/class/elements/syntax/valid/grammar-static-ctor-async-gen-meth-valid.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/class/elements/syntax/valid/grammar-static-ctor-async-meth-valid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/class/elements/syntax/valid/grammar-static-ctor-async-meth-valid.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/class/elements/syntax/valid/grammar-static-private-async-gen-meth-prototype.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/class/elements/syntax/valid/grammar-static-private-async-gen-meth-prototype.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/class/elements/syntax/valid/grammar-static-private-async-meth-prototype.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/class/elements/syntax/valid/grammar-static-private-async-meth-prototype.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/class/elements/syntax/valid/grammar-static-ctor-async-gen-meth-valid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/syntax/valid/grammar-static-ctor-async-gen-meth-valid.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/class/elements/syntax/valid/grammar-static-ctor-async-meth-valid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/syntax/valid/grammar-static-ctor-async-meth-valid.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/class/elements/syntax/valid/grammar-static-private-async-gen-meth-prototype.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/syntax/valid/grammar-static-private-async-gen-meth-prototype.js) | Normal completion | sloppy, strict |
+| [<code>language/statements/class/elements/syntax/valid/grammar-static-private-async-meth-prototype.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/syntax/valid/grammar-static-private-async-meth-prototype.js) | Normal completion | sloppy, strict |

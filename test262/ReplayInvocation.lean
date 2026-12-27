@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262ForOfRead
+import Test262UsingDraft
 import Test262CompletionFlow
 import Test262CompletionsFlatRead
 import Test262AsyncGenEnter
@@ -149,3 +151,9 @@ elab "completionComparisons%" filename:str : term => do
   let .ok ts := Completions.lexAll body | throwError "unsupported assertion token"
   let some xs := Completions.parse ts | throwError "invalid direct eval assertion"
   return Lean.toExpr (ts,xs)
+
+elab "forOfAbrupt%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.lexAll body | throwError "unsupported loop token"
+  let some p := ForOf.abrupt.read ts | throwError "invalid loop syntax"
+  return Lean.toExpr (ts,p)

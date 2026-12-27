@@ -9,6 +9,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalSurface",
     "TemporalGetter",
     "TemporalConstructor",
     "TemporalProperty",
@@ -54,6 +55,8 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayInvocation: [
+    "ForOfAbrupt",
+    "CompletionUsingDraft",
     "CompletionFlow", "CompletionFlowSloppy",
     "CompletionDeclarations",
     "GeneratorFallback", "GeneratorRealm", "GeneratorInit",
@@ -115,6 +118,9 @@ const groups = {
     "StringReplace",
   ],
   ReplayStrings: [
+    "StringSurfaceHelper",
+    "StringSurface",
+    "StringMutation",
     "StringCreation",
     "StringPrimitiveGuard",
     "StringVisit",
@@ -207,6 +213,7 @@ const groups = {
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [
+    "KeyedTable",
     "ClassBoxedProperties",
     "ClassBoxed",
     "ClassArrayCompare",
