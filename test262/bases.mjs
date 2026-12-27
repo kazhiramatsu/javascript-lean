@@ -12,8 +12,9 @@ const groups = {
   ReplayNegative: [
     "ModuleErrors", "Negative", "RawErrors",
   ],
+  ReplayLive: ["ModuleLive"],
   ReplayModules: [
-    "Module", "ModuleAwait", "ModuleGlobal", "ModuleLive", "ModuleLocal",
+    "Module", "ModuleAwait", "ModuleGlobal", "ModuleLocal",
   ],
   ReplayAssign: [
     "Assign", "AssignArray", "AssignCompare", "AssignProxy", "AssignProxyCompare",

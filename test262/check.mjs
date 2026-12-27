@@ -5,6 +5,7 @@ import { Script } from "node:vm";
 import { concatLimit, modes, noDiagnostic, pin } from "./inventory.mjs";
 import { auditShare } from "./audits.mjs";
 import { assignment, collect, dependencyReceipts, environment, plan, validate } from "./parts.mjs";
+import { liveReplay } from "./live-replay.mjs";
 import { basisFor, prepareBases } from "./bases.mjs";
 import { checkSplit, throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { meter } from "./replay-graph.mjs";
@@ -381,7 +382,7 @@ const modules = [
   "Test262TlaLaws",
   "Test262LiveSyntax", "Test262LiveEnv", "Test262LiveTerms", "Test262LiveImports",
   "Test262LiveDefinitions", "Test262LiveRead", "Test262LiveEval", "Test262LiveSchedule",
-  "Test262LiveRun", "Test262LiveLaws", "Test262LiveProbe", "Test262LiveReport",
+  "Test262LiveRun", "Test262LiveCertificate", "Test262LiveLaws", "Test262LiveProbe", "Test262LiveReport",
   "Test262AsyncPromiseOrderSyntax", "Test262AsyncPromiseOrderSupply",
   "Test262AsyncPromiseOrderLaunch", "Test262AsyncPromiseOrderBatch",
   "Test262AsyncPromiseOrderClient", "Test262AsyncPromiseOrderQueue",
@@ -606,6 +607,7 @@ const checks = [
   "Test262TlaTrace", "Test262TlaBoundary",
   "Test262ModuleGlobalAudit", "Test262ModuleGlobalBoundary",
   "Test262ModuleGlobalControls0", "Test262ModuleGlobalControls1",
+  "Test262LiveCertificateAudit",
   "Test262LiveAudit", "Test262LiveControls0", "Test262LiveControls1", "Test262LiveControls2",
   "Test262TlaAudit", "Test262TlaControls0", "Test262TlaControls1", "Test262TlaControls2",
   "ObjectGlobalBindingAudit",
@@ -1203,7 +1205,8 @@ function batch({ dir, lean, src }, cases, offset, prelude) {
       });
       const template = src("test262/" + profiles[profile].template + ".lean").replaceAll("Case0", id);
       if (profile === "moduleLive" || profile === "moduleGlobal" || profile === "moduleNamespace") {
-        statements.push(template.replace("GRAPH", files.join(",\n  ")));
+        statements.push(profile === "moduleLive" ? liveReplay(template, id, files.length)
+          : template.replace("GRAPH", files.join(",\n  ")));
         audits.push([id + ".proved"]);
       } else {
         const expected = profile === "resolution" ? ".resolution" : "(.runtime ." + errors[row.type] + ")";
