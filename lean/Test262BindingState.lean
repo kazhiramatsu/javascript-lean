@@ -13,12 +13,14 @@ inductive Field where
   | data (v : Value) (enumerable : Bool)
   | fixed (v : Value)
   | accessor (get : Option (List Instruction)) (set : Setter)
+  | hiddenSetter (set : Setter)
   | getter (code : List Instruction) (enumerable : Bool)
   deriving Repr
 
 def Field.visible : Field → Bool
   | .data _ b | .getter _ b => b
   | .accessor .. | .fixed _ => true
+  | .hiddenSetter _ => false
 
 abbrev Fields := List (Key × Field)
 
@@ -28,6 +30,8 @@ inductive Cell where
   | callable (kind : FunctionKind) (name : Value)
   | generator (pending : Option (List Instruction))
   | iterable (method : IteratorMethod)
+  | iterator (step : Next) (onReturn : ReturnCode)
+  | arguments (length : Nat)
   deriving Repr
 
 inductive Event where

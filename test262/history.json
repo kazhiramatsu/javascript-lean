@@ -56,6 +56,12 @@
       "proved": 13561,
       "provedVariants": 26427,
       "digest": "e3f22fbf3230da4def8b34dad4830129fc3291d8966fd79b5a43983060cbf218"
+    },
+    {
+      "label": "Assignment targets and Promise methods",
+      "proved": 15514,
+      "provedVariants": 30236,
+      "digest": "4ea0cd25d0bad267e3bf2d14586f0db44c343afd39702a97445be27265a4c26f"
     }
   ]
 }

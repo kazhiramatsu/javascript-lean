@@ -24,7 +24,7 @@ def truth : Value → Bool
   | .flag b => b
   | .num n => n != 0
   | .str s => !s.isEmpty
-  | .obj _ => true
+  | .obj _ | .symbol _ => true
 
 -- A string iterator advances by Unicode code points, not code units.
 def textItems : Text → List Value
@@ -59,6 +59,10 @@ def acquire (v : Value) : Action Cursor := do
     | .generator _ => pure (.generator id)
     | .iterable (.raise e) => failWith e
     | .iterable (.create step close) => pure (.custom step close)
+    | .iterable (.forward x) =>
+      let .obj receiver ← captured (.read x) | failWith .typeError
+      let .iterator next code ← cellAt receiver | unsupported
+      pure (.custom next (.invoke receiver code))
     | _ => failWith .typeError
   | .str value => pure (.array (textItems value))
   | _ => failWith .typeError
@@ -82,8 +86,21 @@ def advanceGenerator (x : String) : Action Unit := do
   let _ ← resume id
   pure ()
 
+def countedResult (readValue : Bool) (n : Nat) : StepResult → Action (Option Value)
+  | .raise e => failWith e
+  | .constant done => pure (if done then none else some .undef)
+  | .past limit useCount =>
+    if n > limit then pure none
+    else pure (some (if readValue && useCount then .num n else .undef))
+
 def userStep (readValue : Bool) : Next → Action (Option Value)
   | .raise e => failWith e
+  | .missing => failWith .typeError
+  | .counted x early result => do
+    let .num n ← increment x | unsupported
+    if let some (k,e) := early then
+      if n = k then failWith e
+    countedResult readValue n result
   | .pair done v => do
     let pairValue ← captured v
     if done then return none
@@ -114,31 +131,67 @@ def step (readValue : Bool) : Cursor → Action NextItem
     let some value ← userStep readValue next | return none
     pure (some (value, .custom next close))
 
-def returnCall : ReturnMethod → Action Unit
-  | .absent => pure ()
-  | .count x => do let _ ← increment x
-  | .raise e => failWith e
-  | .invalid => failWith .typeError
+-- A return method receives the iterator itself and zero arguments.
+-- Writes to the enclosing scope require a known mutable binding.
+def saveCaptured (x : String) (v : Value) : Action Unit := do
+  let s ← snapshot
+  require ((lookup x s.locals).isNone && (global s x).isSome)
+  writeGlobal x v
 
-def close : Cursor → Action Unit
-  | .done => pure ()
-  | .array _ => log .close
+-- The method may successfully return a non-object. Only the caller
+-- performs the result check, after it has inspected any pending throw.
+def returnExit : ReturnExit → Action Bool
+  | .object => pure true
+  | .other => pure false
+  | .raise e => do
+    if let .user x := e then
+      let some ⟨false,[]⟩ := lookup x (← snapshot).routines | unsupported
+      log .constructed
+    failWith e
+
+def invokeReturn (receiver : Nat) (code : ReturnCode) : Action Bool := do
+  log .invoked
+  if let some x := code.counter then
+    let _ ← increment x
+  if let some (dest,args) := code.capture then
+    saveCaptured dest (.obj receiver)
+    saveCaptured args (← allocate (.arguments 0))
+  returnExit code.exit
+
+def returnCall : ReturnMethod → Action Bool
+  | .absent => pure true
+  | .count x => do
+    let _ ← increment x
+    return true
+  | .raise e => failWith e
+  | .invalid => pure false
+  | .invoke id code => invokeReturn id code
+
+def cleanup : Cursor → Action Bool
+  | .done => pure true
+  | .array _ => do log .close; return true
   | .generator id => do
     log .close
     changeState (fun s => s.put id (.generator none))
+    return true
   | .custom _ method => do
     log .close
     returnCall method
 
--- IteratorClose must still run the return method under a pending throw.
--- Its own exception then has lower priority. A missing transition stays
--- unknown even if a pending throw already determines the error kind.
+-- IteratorClose, steps 5 through 8. A throw already in progress takes
+-- precedence over both a new exception and a non-object return value.
+def closeResult : Except Error Unit → Except Error Bool → Except Error Unit
+  | .error e, _ => .error e
+  | .ok (), .error e => .error e
+  | .ok (), .ok false => .error .typeError
+  | .ok (), .ok true => .ok ()
+
 def settle (c : Cursor) (prior : Except Error Unit) : Action Unit :=
-  ⟨fun s => match (close c).run s with
+  ⟨fun s => match (cleanup c).run s with
     | none => none
-    | some (outcome,t) =>
-      let result := match prior with | .error e => .error e | .ok () => outcome
-      some (result, t)⟩
+    | some (outcome,t) => some (closeResult prior outcome,t)⟩
+
+def close (c : Cursor) : Action Unit := settle c (.ok ())
 
 def protect (c : Cursor) (body later : Action Unit) : Action Unit :=
   ⟨fun s => match body.run s with
@@ -162,15 +215,41 @@ def restValues (c : Cursor) : Action (List Value) := do
     let .generator code ← cellAt id | unsupported
     collect ((code.getD []).length + 1) c
   | .done => pure []
+  | .custom (.counted _ _ (.past n _)) _ =>
+    -- Enough even if the counter starts at zero. Never force a
+    -- divergent or enormous rest collection to produce a value.
+    collect (min (n + 1) 128) c
   | .custom .. => collect 1 c
 
 theorem prior_error {c s t exit} (h : (close c).run s = some (exit,t)) (e : Error) :
     (settle c (.error e)).run s = some (.error e,t) := by
-  simp only [settle, h]
+  cases hit : (cleanup c).run s with
+  | none => simp [close,settle,hit] at h
+  | some pair =>
+    obtain ⟨result,u⟩ := pair
+    simp only [close, settle, hit, Option.some.injEq, Prod.mk.injEq] at h
+    rw [← h.2]
+    simp only [settle, hit, closeResult]
 
 theorem ordinary_close {c s t exit} (h : (close c).run s = some (exit,t)) :
     (settle c (.ok ())).run s = some (exit,t) := by
-  simp only [settle, h]
+  exact h
+
+theorem cleanup_invalid (s : State) (n : Next) :
+    (cleanup (.custom n .invalid)).run s = some (.ok false,s.push .close) := rfl
+
+theorem invalid_normal (s : State) (n : Next) :
+    (close (.custom n .invalid)).run s = some (.error .typeError,s.push .close) := rfl
+
+theorem invalid_abrupt (s : State) (n : Next) (e : Error) :
+    (settle (.custom n .invalid) (.error e)).run s = some (.error e,s.push .close) := rfl
+
+theorem cleanup_failed (s : State) (e : Error) (n : Next) :
+    (close (.custom n (.raise e))).run s =
+      some (.error e,(s.push .close).push (.interrupt e)) := rfl
+
+theorem cleanup_unavailable {c s} (h : (cleanup c).run s = none) (prior : Except Error Unit) :
+    (settle c prior).run s = none := by simp only [settle,h]
 
 theorem protected_throw {action : Action Unit} {s t u c e outcome}
     (failed : action.run s = some (.error e,t))

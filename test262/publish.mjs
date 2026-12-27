@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { project } from "./inventory.mjs";
+import { concatLimit, project } from "./inventory.mjs";
 import { format, percent } from "./coverage.mjs";
 import { graph, outcomeGraph, outcomes } from "./graph.mjs";
 
@@ -143,11 +143,22 @@ export function differences(summary, rows) {
     lines.push("| [`import-defer-of-syntax-error-fails.js`](" + link + r.path +
       ") | module | SyntaxError during resolution | SyntaxError during parsing |");
   }
+  const limit = normal.filter(r => r.path === concatLimit);
+  if (limit.length) {
+    assert.equal(limit.length, 1);
+    lines.push("", "## Array concatenation", "",
+      "At the safe-integer limit, reading the first indexed getter should throw. " +
+      "The pinned Node.js build completes the call and the harness assertion fails.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |",
+      "| [`arg-length-near-integer-limit.js`](" + link + concatLimit + ") | " + limit[0].modes.join(", ") +
+      " | Normal completion after catching the getter exception | Test262Error from assert.throws |");
+  }
   lines.push("", "## Class fields", "",
     "Test262 expects an escaped field name followed by another class element. " +
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
+    if (r.path === concatLimit) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
     lines.push("| [`" + name + "`](" + link + r.path + ") | " + r.modes.join(", ") +

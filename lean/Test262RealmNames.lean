@@ -21,7 +21,15 @@ def names : List String :=
     "verifyCallableProperty", "verifyConfigurable", "verifyEnumerable", "verifyEqualTo",
     "verifyNotConfigurable", "verifyNotEnumerable", "verifyNotWritable", "verifyPrimordialAccessorProperty",
     "verifyPrimordialCallableProperty", "verifyPrimordialProperty", "verifyProperty", "verifyWritable",
-    "checkSequence", "checkSettledPromises", "__consolePrintHandle__", "report", "assertionFailure", "print" ]
+    "checkSequence", "checkSettledPromises", "__consolePrintHandle__", "report", "assertionFailure", "print",
+    "Error", "AggregateError", "EvalError", "RangeError", "ReferenceError", "SyntaxError", "TypeError",
+    "URIError", "SuppressedError", "Test262Error" ]
+
+-- A zero-argument error constructor occupies its own checked name. This
+-- subset admits no operations on prototypes or aliases of the constructor.
+def freshError (x : String) : Bool :=
+  identifier x && (bytes x).head?.any (fun c => 'A' ≤ c && c ≤ 'Z') &&
+    decide ((bytes x).reverse.take 5 = ['r','o','r','r','E']) && !names.contains x
 
 def available (x : String) : Bool :=
   identifier x && (bytes x).head?.any (fun c => 'a' ≤ c && c ≤ 'z' || c == '_') &&

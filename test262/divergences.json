@@ -127,6 +127,16 @@
         "test/language/statements/class/elements/escaped-set-field-asi-before-method.js",
         "test/language/statements/class/elements/escaped-set-field-asi-before-private-field.js"
       ]
+    },
+    {
+      "profile": "arrayConcat",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "[].concat(spreadableHasPoisonedIndex) throws a Test262Error exception Expected a Test262Error to be thrown but no exception was thrown at all",
+      "files": [
+        "test/built-ins/Array/prototype/concat/arg-length-near-integer-limit.js"
+      ]
     }
   ],
   "noDiagnostic": [

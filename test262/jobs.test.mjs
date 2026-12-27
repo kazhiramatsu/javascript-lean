@@ -5,6 +5,7 @@ import { observe, route } from "./check.mjs";
 import { observeAsync } from "./jobs.mjs";
 
 const harness = new Map([
+  ["asyncHelpers.js", "function asyncTest(f) { f().then(() => $DONE(), $DONE); }"],
   ["assert.js", "var assert = { sameValue(a, b) { if (a !== b) throw Error('wrong'); } };"],
   ["sta.js", ""],
   ["compareArray.js", "assert.compareArray = () => { throw new Error(); }"],
@@ -71,4 +72,21 @@ test("each async realm observes exactly its selected helpers and reports suppres
   assert.throws(() => observeAsync([withProperties], new Map()));
   withProperties.row.harness.reverse();
   assert.throws(() => observeAsync([withProperties], harness));
+});
+
+test("for-await profiles distinguish a sloppy declaration from asyncTest and bare async scripts", () => {
+  const declaration = script("async function* f() {}", "noStrict");
+  const close = script("asyncTest(async () => { await 1; });", "async", "asyncHelpers.js");
+  const head = script("assert.sameValue(typeof asyncTest, 'undefined'); $DONE();");
+  route(declaration.row, "letLoop");
+  route(close.row, "asyncNull");
+  route(head.row, "asyncHead");
+  assert.equal(observeAsync([close, head], harness), 4);
+  assert.throws(() => route(close.row, "asyncHead"));
+  assert.throws(() => route(head.row, "asyncNull"));
+  assert.throws(() => route(script("", "").row, "letLoop"));
+  assert.throws(() => route(script("", "onlyStrict").row, "letLoop"));
+  assert.throws(() => route(script("", "async, noStrict").row, "asyncHead"));
+  assert.throws(() => observeAsync([script("asyncTest(async () => { throw Error(); });",
+    "async", "asyncHelpers.js")], harness));
 });

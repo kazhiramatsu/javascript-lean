@@ -16,6 +16,10 @@ theorem cannotShadowMonitor : Destructuring.Read.variableName "assertionFailure"
 
 theorem normalBinding : Destructuring.Read.variableName "itemCount" = true := by kernel_rfl
 
+theorem noErrorAlias : names.all (fun x => !freshError x) = true := by kernel_rfl
+
+theorem userError : freshError "MyError" = true := by kernel_rfl
+
 end JsProof.Test262.Realm
 
 #print axioms JsProof.Test262.Realm.excluded
@@ -24,3 +28,5 @@ end JsProof.Test262.Realm
 #print axioms JsProof.Test262.Realm.cannotConfuseAssertionHelper
 #print axioms JsProof.Test262.Realm.cannotShadowMonitor
 #print axioms JsProof.Test262.Realm.normalBinding
+#print axioms JsProof.Test262.Realm.noErrorAlias
+#print axioms JsProof.Test262.Realm.userError

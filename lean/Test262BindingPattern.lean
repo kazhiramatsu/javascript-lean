@@ -1,4 +1,5 @@
 import Test262BindingIterator
+import Test262BindingKeys
 
 set_option backward.match.sparseCases false
 namespace JsProof.Test262.Destructuring
@@ -26,7 +27,7 @@ def copy (source : Nat) (excluded : List Key) : Fields → Action Fields
 def copyData (v : Value) (excluded : List Key) : Action Value := do
   let .obj source := v | unsupported
   let .object fields ← cellAt source | unsupported
-  let out ← copy source excluded fields
+  let out ← copy source excluded (ordered fields)
   allocate (.object out)
 
 abbrev BindValue := Pattern → Value → Action Unit

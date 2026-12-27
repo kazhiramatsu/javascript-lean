@@ -1,4 +1,4 @@
-import Test262WriteRead
+import Test262WriteGetterRead
 import Test262WriteExec
 
 set_option backward.match.sparseCases false
@@ -47,14 +47,16 @@ def prepareAssignment (ts : Tokens) : Option (Preparation × Tokens) := do
 
 def boundGenerator (ts : Tokens) : Option (Preparation × Tokens) := do
   let (x,more) ← variableId ts
-  let more ← take [.eq,.word "function",.star] more
-  let (fn,rest) ← fnBody true more
+  let (gen,more) ← star (← take [.eq,.word "function"] more)
+  let (fn,rest) ← fnBody gen more
+  guard (gen || !fn.code.isEmpty)
   let rest ← Runtime.Parse.endStmt rest
   return (.action (.routine x fn),rest)
 
 def setupGroup : Reader (List Preparation)
   | ⟨.word "var",_⟩ :: ts => do
     if let some (gen,tail) := boundGenerator ts then return ([gen],tail)
+    if let some r := iteratorObject ts <|> getterObject ts then return r
     varItems (ts.length+1) ts
   | ⟨.word "const",_⟩ :: ts => do
     let (x,⟨.eq,_⟩ :: more) ← variableId ts | none
@@ -64,7 +66,8 @@ def setupGroup : Reader (List Preparation)
     let (x,⟨.semi,_⟩ :: rest) ← variableId ts | none
     return ([.mutableLocal x (.atom (.const .undef))],rest)
   | ts => do
-    if let some (s,rest) := fixed ts <|> prepareAssignment ts then return ([s],rest)
+    if let some (s,rest) := fixed ts <|> defineGetter ts <|> prepareAssignment ts <|> forwarded ts <|>
+        userErrorDeclaration ts then return ([s],rest)
     let (s,rest) ← setupItem ts
     return ([.action s],rest)
 
@@ -102,7 +105,9 @@ def descriptor (ts : Tokens) : Option (Observation × Tokens) := do
 
 def check (ts : Tokens) : Option (Observation × Tokens) := do
   if let ⟨.word "verifyProperty",_⟩ :: more := ts then return ← descriptor more
+  if let some r := keyList ts then return r
   if let some more := take [.word "assert",.dot,.word "sameValue",.lp] ts then
+    if let some (obs,tail) := keyCount more then return (obs,← finishCall tail)
     if let some (x,tail) := targetId more then
       if special x then
         let (rhs,tail) ← ref (← take [.comma] tail)
@@ -128,9 +133,11 @@ def check (ts : Tokens) : Option (Observation × Tokens) := do
       return (.typeObject x,← finishCall rest)
   if let some more := take [.word "assert",.lp] ts then
     if let ⟨.bang,_⟩ :: ⟨.bang,_⟩ :: tail := more then
-      let (x,⟨.dot,_⟩ :: ⟨.word k,_⟩ :: rest) ← variableId tail | none
-      guard (fieldName k)
-      return (.truthy x (.name k),← finishCall rest)
+      let (x,more) ← variableId tail
+      if let ⟨.dot,_⟩ :: ⟨.word k,_⟩ :: rest := more then
+        guard (fieldName k)
+        return (.truthy x (.name k),← finishCall rest)
+      return (.coerced x,← finishCall more)
     if let ⟨.bang,_⟩ :: tail := more then
       let (x,rest) ← variableId tail
       return (.falsy x,← finishCall rest)
@@ -235,9 +242,25 @@ def generatorYields : List Preparation → Nat
   | .action (.routine _ fn) :: xs => pauses fn.code + generatorYields xs
   | _ :: xs => generatorYields xs
 
+-- Only a verified assignment from the return method's arguments object
+-- admits this spelling in strict code. All other uses remain restricted.
+def argumentCaptures : List Preparation → Nat
+  | [] => 0
+  | .iterator _ _ r :: xs => (if r.capture.isSome then 1 else 0) + argumentCaptures xs
+  | _ :: xs => argumentCaptures xs
+
+def ownDecls (xs : List Observation) : List Preparation :=
+  xs.filterMap fun obs => match obs with
+    | .ownNames dest _ => some (.reserve dest)
+    | _ => none
+
 def parse (ts : Tokens) : Option Program := do
   let p ← readProgram ts
-  let restricted := ts.any (fun t => t.lexeme == .word "arguments" || t.lexeme == .word "eval") ||
+  let inner := ownDecls (p.body ++ p.following)
+  if p.expected.isSome then guard inner.isEmpty
+  let p := {p with setup := p.setup ++ inner ++ ownDecls p.after}
+  let restricted := ts.any (fun t => t.lexeme == .word "eval") ||
+    (ts.filter (fun t => t.lexeme == .word "arguments")).length != argumentCaptures p.setup ||
     (ts.filter (fun t => t.lexeme == .word "yield")).length != generatorYields p.setup
   -- These Script identifiers must not be confused with the keyword in
   -- a generator or with the arguments object of a throws callback.

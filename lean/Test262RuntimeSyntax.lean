@@ -9,6 +9,7 @@ namespace JsProof.Test262.Runtime
 
 inductive Error where
   | test | eval | syntaxError | reference | typeError | range | uri
+  | user (constructorName : String)
   deriving Repr, DecidableEq, Lean.ToExpr
 
 def errorName : String → Option Error

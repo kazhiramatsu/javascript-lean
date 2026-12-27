@@ -42,7 +42,7 @@ def accessor (ts : Tokens) : Option (Expr × Tokens) := do
     | _ => some (none,ts))
   let ((k,set),tail) ← setter (← take [.word "set"] ts)
   if let some (gk,_) := pair then guard (gk = k)
-  return (.accessor k (pair.map Prod.snd) set,← take [.rc] tail)
+  return (.accessor k (pair.map Prod.snd) set,← (take [.rc] tail <|> take [.comma,.rc] tail))
 
 def namedEntry (ts : Tokens) : Option (Expr × Tokens) := do
   let (keyExpr,⟨.rb,_⟩ :: ⟨.colon,_⟩ :: ts) ← expr ts | none
@@ -54,6 +54,12 @@ def namedEntry (ts : Tokens) : Option (Expr × Tokens) := do
 
 def value (ts : Tokens) : Option (Expr × Tokens) := do
   match ts with
+  | ⟨.word "Object",_⟩ :: ⟨.dot,_⟩ :: ⟨.word "defineProperty",_⟩ :: ts =>
+    let ⟨.str k,_⟩ :: ts ← take [.lp,.lc,.rc,.comma] ts | none
+    let ts ← take [.comma,.lc,.word "set",.colon,.word "function",.lp] ts
+    let (_,ts) ← variableId ts
+    let (e,tail) ← throwStatement (← take [.rp,.lc] ts)
+    return (.hiddenSetter (← stringKey k) (.raise e),← take [.rc,.rc,.rp] tail)
   | ⟨.word x,_⟩ :: ⟨.eq,_⟩ :: ⟨.word "true",_⟩ :: tail =>
     guard (variableName x)
     return (.setTrue x,tail)
