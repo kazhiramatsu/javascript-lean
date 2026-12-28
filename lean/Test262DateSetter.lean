@@ -17,9 +17,31 @@ open DateTable (Table Wrote Read)
 open TemporalLex (Tokens lexAll)
 open GeneratorMeta (unpack guarded)
 
+-- Evaluate every literal, but only the formal arguments go through
+-- conversion. Preserve the entire actual list in the invocation proof.
+def invokeNumbers (m : Method) (e : Epoch) (args : List Epoch) : Option Edit := do
+  guard (!args.isEmpty && args.all Epoch.safe)
+  numericEdit m e (args.take m.arity)
+
+theorem allArguments {r : Table} {w : World S} {i : ObjectId} {e : Epoch}
+    (pre : DateTable.Ready r w) (obj : Holds r.realm w i e)
+    {m : Method} {ns : List Epoch} {a : Edit}
+    (ok : invokeNumbers m e ns = some a) :
+    let t := a.after w i
+    Wrote r m w i ns a.result t ∧ DateTable.Ready r t ∧ Holds r.realm t i (a.slot e) := by
+  rw [invokeNumbers] at ok
+  obtain ⟨_,inputs,edited⟩ := unpack ok
+  have nonempty := (Bool.and_eq_true_iff.mp (guarded inputs)).1
+  rw [Bool.not_eq_true'] at nonempty
+  obtain ⟨call,rt,final⟩ := DateTable.wrote pre obj edited
+  have proof := calculated edited
+  refine ⟨⟨call.path,Update.normal obj.slot proof.positive ?_ proof.operation,call.frame⟩,rt,final⟩
+  rw [supplied,List.isEmpty_map,nonempty,ite_eq_right (by decide : ¬ false = true),← List.map_take]
+  exact numeric_many proof.small w
+
 def step (current : Epoch) (q : Row) : Option Epoch := do
   let old ← reset current q.reset
-  let a ← numericEdit q.method old q.args
+  let a ← invokeNumbers q.method old q.args
   let next := a.slot old
   guard (q.expected.check a.result next)
   return next
@@ -56,7 +78,7 @@ theorem action (pre : Ready r fn w) (obj : Holds r.realm w i e) {q v}
   obtain ⟨_,test,ok⟩ := unpack ok
   cases ok
   obtain ⟨a,j,before,ra,subject⟩ := rebound pre obj changed
-  obtain ⟨op,ready,result⟩ := DateTable.wrote ra.table subject write
+  obtain ⟨op,ready,result⟩ := allArguments ra.table subject write
   have rb := ra.frame op.frame ready
   obtain ⟨t,goal,ext⟩ := computed rb (guarded test)
   have rt := rb.preserved ext
