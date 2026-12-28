@@ -232,6 +232,7 @@ const groups = {
   ReplayTemplateTags: ["TemplateTags", "TemplateTagsSloppy", "TemplateTagsStrict"],
   ReplayTemplateFlow: ["TemplateFlow"],
   ReplayTemplateFrozen: ["TemplateFrozenSloppy", "TemplateFrozenStrict", "TemplateFrozen"],
+  ReplayStatementPair: ["StatementPair"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -859,6 +860,8 @@ const groups = {
   ReplayTypedCallbackExtra: ["TypedCallbackExtra"],
   ReplayTypedCallbackThisStrict: ["TypedCallbackThisStrict"],
   ReplayTypedCallbackThisSloppy: ["TypedCallbackThisSloppy"],
+  ReplayTypedCallbackLength: ["TypedCallbackLength"],
+  ReplayTypedCallbackCount: ["TypedCallbackCount"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [

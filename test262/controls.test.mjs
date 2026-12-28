@@ -1288,7 +1288,7 @@ test("a stack limit is distinct from a proven strict tail call", () => {
   for (const change of [{message:"other"},{observed:"RangeError"},{files:tailPaths.slice(0,1)}])
     assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
   assert.throws(() => disagreements(inventory,[first],manifest));
-  assert.throws(() => stageTailHelper({harness:new Map([["tcoHelper.js","var $MAX_ITERATIONS = 1;"]])}),
+  assert.throws(() => stageTailHelper({dir:"unused",harness:new Map([["tcoHelper.js","var $MAX_ITERATIONS = 1;"]])}),
     error => error.code === "ERR_ASSERTION" && error.message.includes("tcoHelper.js"));
   assert.throws(() => observeDisagreement(first,new Map()),/tco-call/);
   const proofs = records.map(({row}) => ({...proof,path:row.path,profile,sha256:row.sha256,modes:row.modes}));

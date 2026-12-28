@@ -2,6 +2,8 @@ import Test262TypedCallback
 import Test262TypedCallbackGate
 import Test262TypedCallbackExtra
 import Test262TypedCallbackThis
+import Test262TypedCallbackLength
+import Test262TypedCallbackCount
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -49,6 +51,22 @@ private def typedCallbackThisSloppyCandidate (body : String) : Bool :=
     | some p => TypedCallbackThis.verify false p
     | none => false
 
+private def typedCallbackLengthCandidate (body : String) : Bool :=
+  match TypedCallbackLength.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCallbackLength.parse ts with
+    | some p => TypedCallbackLength.verify p
+    | none => false
+
+private def typedCallbackCountCandidate (body : String) : Bool :=
+  match TypedCallbackCount.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCallbackCount.parse ts with
+    | some p => TypedCallbackCount.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCallback"] => do
@@ -70,6 +88,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedCallbackThisSloppy"] => do
     guard (headerOK header)
     guard (typedCallbackThisSloppyCandidate body)
+    return kind
+  | ["typedCallbackLength"] => do
+    guard (headerOK header)
+    guard (typedCallbackLengthCandidate body)
+    return kind
+  | ["typedCallbackCount"] => do
+    guard (headerOK header)
+    guard (typedCallbackCountCandidate body)
     return kind
   | _ => none
 

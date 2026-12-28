@@ -44,4 +44,5 @@ test("typed callback checks reject changes to the factory traversal", () => {
   assert.throws(() => factoryRoster({...ctx,bigIntArrayConstructors:[BigUint64Array,BigInt64Array]},true));
   ctx.ArrayBuffer.prototype.transferToImmutable = function() {};
   assert.throws(() => factoryRoster(ctx,true),/immutable/);
+  assert.deepEqual(factoryRoster(ctx,true,true),plan.slice(0,2));
 });

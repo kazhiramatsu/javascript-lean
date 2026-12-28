@@ -3030,8 +3030,17 @@ const modules = [
   "Test262TemplateTailNumber", "Test262TemplateTailStack", "Test262TemplateTailContext",
   "Test262TemplateTailStep", "Test262TemplateTailTrace", "Test262TemplateTailDriver",
   "Test262TemplateTailRead", "Test262TemplateTail",
+  "Test262StatementPairRead", "Test262StatementPairDeclare", "Test262StatementPairForm",
+  "Test262StatementPairCore", "Test262StatementPairMeaning", "Test262StatementPairScript",
+  "Test262StatementPair",
+  "ObjectTypedCallbackCount", "Test262TypedCallbackLengthDescriptor",
+  "Test262TypedCallbackLengthRead", "Test262TypedCallbackLength",
+  "Test262TypedCallbackCountRead", "Test262TypedCallbackCountZero", "Test262TypedCallbackCount",
 ];
 const checks = [
+  "Test262TypedCallbackCountTests",
+  "Test262TypedCallbackLengthTests",
+  "Test262StatementPairTests",
   "Test262TemplateTailTests",
   "Test262DescriptorFlowAudit", "Test262DescriptorFlowOrdinary", "Test262DescriptorFlowHelper",
   "Test262DescriptorFlowWrong", "Test262DescriptorFlowBoundary",
@@ -5632,6 +5641,9 @@ const profiles = {
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   templateTailStrict: { phase: "positive", template: "TemplateTailStrict", includes: ["tcoHelper.js"] },
+  statementPair: { phase: "positive", template: "StatementPair" },
+  typedCallbackLength: { phase: "positive", template: "TypedCallbackLength", includes: ["testTypedArray.js"] },
+  typedCallbackCount: { phase: "positive", template: "TypedCallbackCount", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7147,6 +7159,7 @@ export function selectorFor(kind) {
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackExtra","typedCallbackThisStrict","typedCallbackThisSloppy"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7175,6 +7188,7 @@ export function selectorFor(kind) {
   if (["templateTags","templateTagsSloppy","templateTagsStrict"].includes(kind)) return "test262/SuggestEval.lean";
   if (["templateFlow"].includes(kind)) return "test262/SuggestEval.lean";
   if (["templateFrozenSloppy","templateFrozenStrict","templateFrozen"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["statementPair"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
