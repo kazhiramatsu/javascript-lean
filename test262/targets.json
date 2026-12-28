@@ -38505,5 +38505,22 @@
     "test/language/statements/const/syntax/const-invalid-assignment-next-expression-for.js",
     "test/language/statements/const/syntax/const-invalid-assignment-statement-body-for-in.js",
     "test/language/statements/const/syntax/const-invalid-assignment-statement-body-for-of.js"
+  ],
+  "lexicalShadow": [
+    "test/language/statements/const/syntax/const-outer-inner-let-bindings.js",
+    "test/language/statements/const/syntax/const.js",
+    "test/language/statements/let/syntax/let-outer-inner-let-bindings.js",
+    "test/language/statements/let/syntax/let.js"
+  ],
+  "regExpDot": [
+    "test/built-ins/RegExp/dotall/with-dotall-unicode.js",
+    "test/built-ins/RegExp/dotall/with-dotall.js",
+    "test/built-ins/RegExp/dotall/without-dotall-unicode.js",
+    "test/built-ins/RegExp/dotall/without-dotall.js"
+  ],
+  "lexicalCapture": [
+    "test/language/statements/block/scope-lex-close.js",
+    "test/language/statements/block/scope-lex-open.js",
+    "test/language/statements/block/scope-var-none.js"
   ]
 }

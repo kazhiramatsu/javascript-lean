@@ -1,19 +1,16 @@
 namespace Case0
 
-
 def raw := include_str "Case0.raw"
 def header := include_str "Case0.header"
 def body := include_str "Case0.body"
-def proposal : IteratorRegrow.Tokens × IteratorRegrow.Program :=
+def proposal : IteratorRegrow.Staged.Certificate body :=
   iteratorRegrowSnapshot% "Case0.body"
 
 theorem bind : raw = header ++ body := by kernel_rfl
 theorem comment : headerOK header = true := by kernel_rfl
-theorem lex : IteratorRegrow.lexAll body = .ok proposal.1 := by kernel_rfl
-theorem parse : IteratorRegrow.parse proposal.1 = some proposal.2 := by kernel_rfl
-theorem evaluated : proposal.2.both = true := by kernel_rfl
-theorem proved : ∀ strict, IteratorRegrow.Pass strict (script strict raw) :=
-  IteratorRegrow.passBoth bind comment lex parse evaluated
+theorem evaluated : proposal.program.both = true := proposal.checked
+theorem proved : ∀ strict, IteratorRegrow.Staged.Pass strict (script strict raw) :=
+  IteratorRegrow.Staged.passBoth proposal.toSnapshot bind comment evaluated
 
 end Case0
 #print axioms Case0.proved

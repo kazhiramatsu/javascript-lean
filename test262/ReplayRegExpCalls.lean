@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpDot
 import Test262RegExpPoint
 import Test262RegExpDelimiter
 import Test262RegExpFold
@@ -609,3 +610,10 @@ elab "regExpPointSnapshot%" filename:str : term => do
   let some ss := RegExpPoint.parse ts | throwError "unsupported Unicode class tests and simple case folding script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpDelimiterScan.first a,RegExpDelimiterScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpDotSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpDot.lexAll body | throwError "unsupported token"
+  let some ss := RegExpDot.parse ts | throwError "unsupported Anchored dot via array iteration script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
