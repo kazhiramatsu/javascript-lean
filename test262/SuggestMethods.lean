@@ -13,6 +13,7 @@ import Test262ArrayZero
 import Test262ArraySparse
 import Test262ArrayOrder
 import Test262ArrayBarrier
+import Test262ArrayDelete
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -108,6 +109,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayBarrier.lexAll body | none
     let p ← ArrayBarrier.parse ts
     guard (ArrayBarrier.verify (some false) p)
+    return kind
+  | ["arrayDelete"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayDelete.lexAll body | none
+    let p ← ArrayDelete.parse ts
+    guard (ArrayDelete.verify false p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)
