@@ -2,6 +2,27 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { forOfMetadata, forOfPlan, loopProfileFor } from "./for-of.mjs";
 import { observer, verifyResizeHarness } from "./for-of-resize.mjs";
+import { observer as evalObserver, permitsEval } from "./for-in-eval.mjs";
+
+test("direct eval in for-in requires the pinned source, both modes and the original harness", () => {
+  assert.equal(evalObserver.paths.length,4);
+  for (const path of evalObserver.paths) {
+    const profile = loopProfileFor(path);
+    assert.equal(profile,"forInEval");
+    const { sha256 } = evalObserver.get(path);
+    const row = { path,sha256,phase:"positive",type:null,flags:[],includes:[],
+      modes:["sloppy","strict"],harness:["assert.js","sta.js"] };
+    assert.ok(permitsEval(row));
+    assert.equal(forOfMetadata(row,profile).sha256,sha256);
+    const other = evalObserver.paths.find(name => name !== path);
+    for (const edit of [{ path:other },{ path:path+"x" },{ sha256:"" }])
+      assert.equal(permitsEval({ ...row,...edit }),false);
+    for (const edit of [{ path:other },{ sha256:"" },{ flags:["noStrict"] },
+        { modes:["strict"] },{ harness:["assert.js"] },{ includes:["propertyHelper.js"] }])
+      assert.throws(() => forOfMetadata({ ...row,...edit },profile));
+    assert.throws(() => forOfPlan(row,"changed source",profile,new Map()));
+  }
+});
 
 test("resize grants require the exact source, mode, helpers and their ordered contents", () => {
   const includes = ["compareArray.js","resizableArrayBufferUtils.js"];

@@ -96,6 +96,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ForInEval",
     "ForInGuard",
     "ForInReturn",
     "ForInHead", "ForInHeadSloppy",

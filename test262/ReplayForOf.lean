@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ForInEval
 import Test262ForInGuard
 import Test262ForInReturn
 import Test262ForInHead
@@ -195,4 +196,10 @@ elab "forInGuard%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ForInGuard.lex body | throwError "unsupported guarded enumeration token"
   let some p := ForInGuard.parse ts | throwError "invalid guarded enumeration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forInEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForInEval.lex body | throwError "unsupported nested enumeration token"
+  let some p := ForInEval.parse ts | throwError "invalid nested enumeration test syntax"
   return Lean.toExpr (ts,p)

@@ -509,6 +509,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.classRegExp.files >= 1 and .profiles.classRegExp.variants == 2 * .profiles.classRegExp.files
   and .profiles.classRegExpProperties.files >= 1 and .profiles.classRegExpProperties.variants == 2 * .profiles.classRegExpProperties.files
   and .profiles.regExpOffset.files >= 3 and .profiles.regExpOffset.variants == 2 * .profiles.regExpOffset.files
+  and .profiles.forInEval.files >= 4 and .profiles.forInEval.variants == 2 * .profiles.forInEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

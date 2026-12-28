@@ -1717,8 +1717,12 @@ const modules = [
   "Test262RegExpCollectRun", "Test262RegExpCollectRead", "Test262RegExpCollect",
   "Test262ClassRegExpRead", "Test262ClassRegExpConstruct", "Test262ClassRegExp",
   "ObjectRegExpOffset", "Test262RegExpOffsetRun", "Test262RegExpOffsetRead", "Test262RegExpOffset",
+  "Test262ForInEvalSearch", "Test262ForInEvalAction", "Test262ForInEvalLaws",
+  "Test262ForInEvalScope", "Test262ForInEvalProgram", "Test262ForInEvalProof",
+  "Test262ForInEvalChecks", "Test262ForInEvalInner", "Test262ForInEval",
 ];
 const checks = [
+  "Test262ForInEvalTests",
   "Test262RegExpOffsetAudit", "Test262RegExpOffsetCursor", "Test262RegExpOffsetBad",
   "Test262RegExpOffsetBoundary",
   "Test262ClassRegExpTests",
@@ -3165,6 +3169,7 @@ const profiles = {
   classRegExp: { phase: "positive", template: "ClassRegExp" },
   classRegExpProperties: { phase: "positive", template: "ClassRegExpProperties", includes: ["propertyHelper.js"] },
   regExpOffset: { phase: "positive", template: "RegExpOffset" },
+  forInEval: { phase: "positive", template: "ForInEval" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },

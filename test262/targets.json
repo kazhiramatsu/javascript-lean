@@ -35707,5 +35707,11 @@
     "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A5_T2.js",
     "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A5_T3.js",
     "test/built-ins/RegExp/prototype/test/S15.10.6.3_A1_T22.js"
+  ],
+  "forInEval": [
+    "test/language/statements/for-in/S12.6.4_A3.1.js",
+    "test/language/statements/for-in/S12.6.4_A3.js",
+    "test/language/statements/for-in/S12.6.4_A4.1.js",
+    "test/language/statements/for-in/S12.6.4_A4.js"
   ]
 }
