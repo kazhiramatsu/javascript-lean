@@ -5,16 +5,20 @@ set_option maxRecDepth 14000
 namespace JsProof.Test262.DescriptorBag
 open BoundInvocation (Input Reader)
 
+-- Source definitions must avoid hidden intrinsic slots. The destination
+-- is always a fresh plain object. In particular, checking whether a
+-- source's non-enumerable length was copied is a supported observation.
+-- Keep Object.prototype names excluded from ordinary value reads.
 def member (ctx : Context) (asType : Bool) : Reader Query
   | .word who :: .dot :: .word prop :: ts => do
     let k := Assignments.ascii prop
-    guard (who == ctx.destination && openName (.fresh .plain) k)
+    guard (who == ctx.destination && DescriptorScripts.ordinaryName k)
     return (.read (.string k) asType,ts)
   | _ => none
 
 def observation (ctx : Context) : Reader Query
   | .word x :: .dot :: .word "hasOwnProperty" :: .lp :: .str k :: .rp :: ts => do
-    guard (x == ctx.destination && openName (.fresh .plain) k)
+    guard (x == ctx.destination && DescriptorScripts.ordinaryName k)
     return (.own (.string k),ts)
   | .word "typeof" :: ts => member ctx true ts
   | .word x :: .dot :: ts => member ctx false (.word x :: .dot :: ts)
