@@ -36201,5 +36201,9 @@
     "test/built-ins/Iterator/prototype/map/argument-effect-order.js",
     "test/built-ins/Iterator/prototype/reduce/argument-effect-order.js",
     "test/built-ins/Iterator/prototype/some/argument-effect-order.js"
+  ],
+  "regExpInvocation": [
+    "test/built-ins/RegExp/prototype/Symbol.match/exec-invocation.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/exec-invocation.js"
   ]
 }

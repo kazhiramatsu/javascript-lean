@@ -208,6 +208,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpInvocation",
     "RegExpZero",
     "RegExpAttributes",
     "RegExpItems",

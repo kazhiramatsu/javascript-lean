@@ -1,8 +1,9 @@
 import Test262IteratorPlanOperation
 
 /-!
-Each probe creates a fresh iterator or plain receiver and checks the
-exact intrinsic on the prototype chain. Exceptions are compared by
+A probe creates a fresh iterator or reads the exact object identity
+of a previously bound iterator. Binding a helper invalidates the old
+raw receiver. Each call checks the intrinsic on the prototype chain. Exceptions are compared by
 constructor identity, never merely by the presence of a throw. The heap
 and lexical return counter persist across the entire source.
 -/
@@ -42,15 +43,35 @@ def borrowed (s : State) (v : Datum) (a : Apply) (stage : Bool) : Launch :=
   let (id,h) := s.heap.allocate {properties := [(nextKey,.fresh (.primitive v))]}
   ⟨{s with heap := activate h id},id,iterProto,stage,a⟩
 
+def remember (name : String) (cfg : Launch) :=
+  let receiver := if cfg.stage then none else some cfg.target
+  let state := {cfg.state with receivers := (name,receiver)::cfg.state.receivers}
+  {cfg with state := state}
+
 def prepare (s : State) : Probe → Option Launch
+  | .again x a => do
+    let some i ← s.receivers.lookup x | none
+    return ⟨{s with heap := activate s.heap i},i,i,false,a⟩
   | .borrowed v a => some (borrowed s v a false)
   | .fresh b name init invoke => do
     let s ← reserve s b name
     match init,invoke with
-    | .instance x,some a => derivedCall s x a false
-    | .chained x a,none => derivedCall s x a true
-    | .borrowed v a,none => return borrowed s v a true
+    | .instance x,some a => return remember name (← derivedCall s x a false)
+    | .chained x a,none => return remember name (← derivedCall s x a true)
+    | .borrowed v a,none => return remember name (borrowed s v a true)
     | _,_ => none
+
+theorem repeated_receiver {s : State} {x i} (a : Apply)
+    (bound : s.receivers.lookup x = some (some i)) :
+    prepare s (.again x a) = some ⟨{s with heap := activate s.heap i},i,i,false,a⟩ := by
+  rw [prepare,bound]
+  rfl
+
+theorem no_helper_reuse {s : State} {x} (a : Apply)
+    (helper : s.receivers.lookup x = some none) :
+    prepare s (.again x a) = none := by
+  rw [prepare,helper]
+  rfl
 
 def found (h : Memory) (msg : Option String) : Objects.Completion Unit → Bool
   | .normal () => msg.isNone

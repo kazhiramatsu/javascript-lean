@@ -50,6 +50,8 @@ set_option exponentiation.threshold 4096
 #print axioms JsProof.Test262.IteratorPlan.operate_iff
 #print axioms JsProof.Test262.IteratorPlan.resumed
 #print axioms JsProof.Test262.IteratorPlan.setup_error_excluded
+#print axioms JsProof.Test262.IteratorPlan.repeated_receiver
+#print axioms JsProof.Test262.IteratorPlan.no_helper_reuse
 #print axioms JsProof.Test262.IteratorPlan.constructor_observed
 #print axioms JsProof.Test262.IteratorPlan.method_lookup
 #print axioms JsProof.Test262.IteratorPlan.observe_iff
@@ -117,5 +119,17 @@ theorem newline : accepted "class EndIterator extends Iterator {next(){return\n{
   by kernel_rfl
 
 theorem tail : accepted "class EndIterator extends Iterator {next(){return {done:true,get value(){throw new Error();}};}}let e=new EndIterator();e.reduce(()=>{},3);1;" = false :=
+  by kernel_rfl
+
+theorem secondObservation : accepted "class MoreIterator extends Iterator {next(){throw new Error();}}const k=new MoreIterator();assert.throws(Error,function(){k.reduce(()=>true);});assert.throws(Error,function(){k.reduce(()=>false,7);});" = true :=
+  by kernel_rfl
+
+theorem differentReceiver : accepted "class MoreIterator extends Iterator {next(){throw new Error();}}const k=new MoreIterator();assert.throws(Error,function(){k.reduce(()=>true);});assert.throws(Error,function(){z.reduce(()=>false,7);});" = false :=
+  by kernel_rfl
+
+theorem secondWrongThrow : accepted "class MoreIterator extends Iterator {next(){throw new Error();}}const k=new MoreIterator();assert.throws(Error,function(){k.reduce(()=>true);});assert.throws(TypeError,function(){k.reduce(()=>false,7);});" = false :=
+  by kernel_rfl
+
+theorem staleAfterReplacement : accepted "class MoreIterator extends Iterator {next(){throw new Error();}}let k=new MoreIterator();assert.throws(Error,function(){k.every(()=>false);});k=new MoreIterator().map(()=>true);assert.throws(Error,function(){k.next();});assert.throws(Error,function(){k.reduce(()=>{},1);});" = false :=
   by kernel_rfl
 end JsProof.Test262.IteratorPlan

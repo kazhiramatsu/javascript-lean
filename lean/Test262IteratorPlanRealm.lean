@@ -156,6 +156,7 @@ structure State where
   heap : Memory := initial
   classes : List (String × ObjectId) := [("Iterator",iterCtor)]
   bindings : List (String × Bool) := []
+  receivers : List (String × Option ObjectId) := []
 
 def install (h : Memory) (c : Code) : ObjectId × Memory :=
   let (i,t) := h.allocate {}

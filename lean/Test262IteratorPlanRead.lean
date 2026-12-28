@@ -89,8 +89,14 @@ def binding : Tokens → Binding × Tokens
   | ⟨.word "const",_,_⟩::t => (.constant,t)
   | t => (.update,t)
 
+def repeated : Reader (String × Apply) := fun t => do
+  let (x,t) ← localName t
+  let (a,t) ← invocation t
+  return ((x,a),t)
+
 def observe : Reader Command := fun t => do
   if let some (((v,a),e),t) := expect borrow t then return (.observe (.borrowed v a) e,t)
+  if let some (((x,a),e),t) := expect repeated t then return (.observe (.again x a) e,t)
   let (b,t) := binding t
   let (x,t) ← localName t
   let (setup,t) ← setup (← take [.eq] t)
