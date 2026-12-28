@@ -23,7 +23,17 @@ mod tests;
 pub const PROFILE: &str = "linked-bigint-v1";
 const SCHEMA: &str = "js-lean.linked-bundle/1";
 const SCOPE: &str = "Only calls to exported entry functions with the declared arity and argument kinds. Direct third-party calls to dependency exports are outside this guarantee.";
-const MODEL: &[Module] = embedded!(Inspect, LinkedSource, LinkedGraph, LinkedLaws, LinkedSearch);
+const MAP_SCOPE: &str = "The only entry receives one ordinary dense array with the declared primitive element kind. Array.prototype.map and default species are intact. The callback cannot access its extra arguments. The bound applies separately to each element. Direct third-party calls to dependency exports are outside this guarantee.";
+const MODEL: &[Module] = embedded!(
+    Inspect,
+    LinkedMap,
+    LinkedMapLaws,
+    LinkedSource,
+    LinkedGraph,
+    LinkedLaws,
+    LinkedBoundary,
+    LinkedSearch
+);
 const AUDIT: &str = include_str!("../lean/LinkedAudit.lean");
 const INSPECT: &str = include_str!("../lean/LinkedInspect.lean");
 const REPLAY: &str = include_str!("../lean/LinkedReplay.lean");
@@ -32,11 +42,22 @@ const GATES: &[&str] = &[
     "JsProof.Linked.external",
     "JsProof.Linked.counterexample",
     "JsProof.Linked.unique",
+    "JsProof.Linked.DenseMap.project",
+    "JsProof.Linked.DenseMap.dispatch",
+    "JsProof.Linked.DenseMap.deterministic",
+    "JsProof.Linked.DenseMap.exactCount",
+    "JsProof.Linked.DenseMap.point_iff",
+    "JsProof.Linked.DenseMap.covered",
+    "JsProof.Linked.source_iff",
+    "JsProof.Linked.mapBoundary",
+    "JsProof.Linked.badElement",
 ];
 const GOALS: &[&str] = &[
     "CheckedLinked.binding",
     "CheckedLinked.result",
     "CheckedLinked.boundary",
+    "CheckedLinked.mapped",
+    "CheckedLinked.singleton",
 ];
 
 fn model_id() -> String {
@@ -254,7 +275,7 @@ struct Function {
     post: Value,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, PartialEq)]
 #[serde(rename_all = "lowercase")]
 enum Kind {
     Bigint,
@@ -281,6 +302,27 @@ struct Import {
     offset: usize,
 }
 
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Mapping {
+    name: String,
+    parameter: String,
+    target: String,
+    receiver_offset: usize,
+    callback_offset: usize,
+    element_kind: Kind,
+    element_post: Value,
+}
+
+impl Mapping {
+    fn domain(&self) -> &'static str {
+        match self.element_kind {
+            Kind::Bigint => "bigint[]",
+            Kind::Boolean => "boolean[]",
+        }
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Echo {
@@ -290,6 +332,7 @@ struct Echo {
     declarations: Vec<Function>,
     entry_points: Vec<String>,
     imports: Vec<Import>,
+    mapping: Option<Mapping>,
 }
 
 impl Echo {
@@ -341,6 +384,39 @@ impl Echo {
             {
                 return Err(Error::new("audit", "invalid linked import"));
             }
+        }
+        let (file, source, spec) = &cert.graph[0];
+        let contract: Value = serde_json::from_str(spec)?;
+        if let Some(m) = &self.mapping {
+            let point = &self.declarations[0];
+            let valid = contract["schema"] == "js-lean.map-contract/1"
+                && contract["args"][&m.parameter] == m.domain()
+                && contract["post"]["map"] == m.element_post
+                && self.entry_points.len() == 1
+                && self.entry_points[0] == m.name
+                && point.name == m.name
+                && point.params.as_slice() == std::slice::from_ref(&m.parameter)
+                && point.domain.as_slice() == std::slice::from_ref(&m.element_kind)
+                && point.offset < m.receiver_offset
+                && m.receiver_offset < m.callback_offset
+                && source
+                    .get(m.receiver_offset..)
+                    .is_some_and(|s| s.starts_with(&m.parameter))
+                && self.imports.iter().any(|edge| {
+                    edge.module == *file
+                        && edge.target == m.target
+                        && source
+                            .get(m.callback_offset..)
+                            .is_some_and(|s| s.starts_with(&edge.local))
+                })
+                && functions
+                    .get(m.target.as_str())
+                    .is_some_and(|f| f.domain == point.domain);
+            if !valid {
+                return Err(Error::new("audit", "invalid array callback binding"));
+            }
+        } else if contract["schema"] == "js-lean.map-contract/1" {
+            return Err(Error::new("audit", "missing array callback binding"));
         }
         let matches = match &self.evidence {
             Evidence::Tickets(ts) => {
@@ -435,19 +511,41 @@ fn verified(build: &Build, cert: &Bundle, mode: Mode<'_>) -> Result<Report> {
             })
         })
         .collect::<Vec<_>>();
-    let (claims, violation) = match &echo.evidence {
-        Evidence::Tickets(ts) => (ts.as_slice(), None),
-        Evidence::Violation(v) => (&[][..], Some(v)),
+    let (mut claims, mut violation, from_entry) = match &echo.evidence {
+        Evidence::Tickets(ts) => (ts.clone(), Value::Null, None),
+        Evidence::Violation(v) => (
+            vec![],
+            json!(v),
+            Some(echo.entry_points.contains(&v.function)),
+        ),
     };
+    let mut declarations = serde_json::to_value(&echo.declarations)?;
+    // The proof works pointwise. The public report describes the actual
+    // function and lifts any failing element to a singleton array.
+    if let Some(m) = &echo.mapping {
+        declarations[0]["domain"] = json!([m.domain()]);
+        declarations[0]["post"] = json!({"map":m.element_post});
+        if from_entry == Some(true) {
+            violation["args"] = json!([violation["args"]]);
+            violation["index"] = json!(0);
+        }
+        if let Some(point) = claims.first_mut() {
+            point["sample"] = json!([point["sample"]]);
+            if let Some(value) = point["actual"].get("return") {
+                point["actual"] = json!({"return":[value]});
+            }
+        }
+    }
     let code = u8::from(!echo.all_proved);
     let data = json!({
         "schema":"js-lean.linked-report/1","profile":PROFILE,"mode":"strict-module",
         "command":if matches!(mode, Mode::Verify(_)) { "verify" } else { "replay" },
         "inputOrigin":if matches!(mode, Mode::Replay { compare:false }) { "snapshot" } else { "current" },
-        "allProved":echo.all_proved, "violationFromEntry":violation.map(|v| echo.entry_points.contains(&v.function)),
+        "allProved":echo.all_proved, "violationFromEntry":from_entry,
         "status":if echo.all_proved {"proved"} else {"refuted"},"ok":echo.all_proved,
-        "scope":SCOPE, "entry":cert.graph[0].0, "entryPoints":echo.entry_points, "imports":echo.imports,
-        "inputs":inputs, "declarations":echo.declarations, "claims":claims, "violation":violation,
+        "scope":if echo.mapping.is_some() { MAP_SCOPE } else { SCOPE }, "mapping":echo.mapping,
+        "entry":cert.graph[0].0, "entryPoints":echo.entry_points, "imports":echo.imports,
+        "inputs":inputs, "declarations":declarations, "claims":claims, "violation":violation,
         "graphSha256":cert.graph_sha256, "evidenceSha256":cert.evidence_sha256,
         "modelSha256":cert.model_sha256, "certificateSha256":sha256(&text),
         "proofAudit":proof, "modelAudit":build.gates,

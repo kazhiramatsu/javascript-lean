@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262IteratorRegrow
+import Test262IteratorResize
+import Test262IteratorDetach
 import Test262IteratorArrayMeta
 import Test262IteratorBuffer
 import Test262IteratorActuals
@@ -253,4 +256,22 @@ elab "iteratorArrayCtorSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorArrayMeta.lexAll body | throwError "unsupported iteratorArrayCtor token"
   let some p := IteratorArrayMeta.parse ts | throwError "unsupported iteratorArrayCtor script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorDetachSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorDetach.lexAll body | throwError "unsupported iteratorDetach token"
+  let some p := IteratorDetach.parse ts | throwError "unsupported iteratorDetach script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorResizeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorResize.lexAll body | throwError "unsupported iteratorResize token"
+  let some p := IteratorResize.parse ts | throwError "unsupported iteratorResize script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorRegrowSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorRegrow.lexAll body | throwError "unsupported iteratorRegrow token"
+  let some p := IteratorRegrow.parse ts | throwError "unsupported iteratorRegrow script"
   return Lean.toExpr (ts,p)

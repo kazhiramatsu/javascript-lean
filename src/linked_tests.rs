@@ -302,6 +302,58 @@ fn guarded_and_unguarded_external_call() -> Result<()> {
     assert_eq!(rejected.json["violation"]["actual"], json!(["0n"]));
     assert_eq!(rejected.json["violation"]["target"], "math.mjs::quotient");
 
+    // A mapped entry represents every dense primitive array, including [].
+    let mut graph = from_examples("batch")?;
+    graph.insert(1, from_examples("entry")?.remove(0));
+    let array = propose(&build, graph.clone(), 128)?;
+    let mapped = temp.path().join("mapped");
+    let safe = verified(&build, &array, Mode::Verify(Some(&mapped)))?;
+    assert_eq!(safe.code, 0, "{}", safe.json);
+    assert_eq!(safe.json["mapping"]["target"], "entry.mjs::guarded");
+    assert_eq!(safe.json["declarations"][0]["domain"], json!(["bigint[]"]));
+    assert_eq!(safe.json["claims"][0]["sample"], json!([["0n"]]));
+    assert_eq!(safe.json["claims"].as_array().unwrap().len(), 3);
+    let saved = Bundle::read(&mapped, None)?;
+    let replay = verified(&build, &saved, Mode::Replay { compare: false })?;
+    assert!(safe.same_evidence(&replay));
+
+    let mut bad_element = graph.clone();
+    let mut spec: Value = serde_json::from_str(&bad_element[0].2)?;
+    spec["post"]["map"] = json!("1n");
+    bad_element[0].2 = spec.to_string();
+    let cert = propose(&build, bad_element, 128)?;
+    let mismatch = verified(&build, &cert, Mode::Verify(None))?;
+    assert_eq!(mismatch.code, 1);
+    assert_eq!(mismatch.json["claims"][0]["sample"], json!([["0n"]]));
+    assert_eq!(
+        mismatch.json["claims"][0]["actual"],
+        json!({"return":["0n"]})
+    );
+
+    let unsafe_array = propose(&build, from_examples("unsafe-batch")?, 128)?;
+    let failed = verified(&build, &unsafe_array, Mode::Verify(None))?;
+    assert_eq!(failed.code, 1);
+    assert_eq!(failed.json["violation"]["index"], 0);
+    assert_eq!(failed.json["violation"]["args"], json!([["0n"]]));
+    assert_eq!(failed.json["violation"]["actual"], json!(["0n"]));
+    assert_eq!(failed.json["violation"]["target"], "math.mjs::quotient");
+    assert_eq!(failed.json["violationFromEntry"], true);
+    for (part, replacement) in [
+        ("return xs", "return\nxs"),
+        ("xs.map", "other.map"),
+        ("xs.map", "xs.forEach"),
+        ("map(guarded)", "map(guarded, xs)"),
+        ("map(guarded)", "map(unknown)"),
+        ("quotients(xs)", "quotients(guarded)"),
+        ("return xs", "xs.map = guarded; return xs"),
+        (";\n}", ";\n} extra;"),
+    ] {
+        let mut changed = graph.clone();
+        changed[0].1 = changed[0].1.replace(part, replacement);
+        assert_ne!(changed[0].1, graph[0].1);
+        assert!(propose(&build, changed, 128).is_err(), "{replacement}");
+    }
+
     for (expr, code) in [
         ("divide", "function-value"),
         ("x && divide", "function-value"),

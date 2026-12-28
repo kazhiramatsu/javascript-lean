@@ -21,7 +21,7 @@
 [入力](../../../lean/LinkedSource.lean) はモジュール名、ソース全文、契約全文の組の列。
 先頭のモジュールの公開関数の集合が入口になる。各ファイルの先頭で名前付き import
 を解決し、同名の関数を `ファイル名::関数名` で区別する。別名 import の束縛を考慮する。
-引数やローカル変数で関数名を隠す場合、未解決の呼び出し、再帰、関数値の受け渡しは対象外。
+引数やローカル変数で関数名を隠す場合、未解決の呼び出し、再帰、任意の関数値の受け渡しは対象外。
 実行可能なトップレベルの文はない。依存モジュールの一覧は明示し、余分なファイルも拒否する。
 
 [再検査](../../../lean/LinkedReplay.lean) ではソースからグラフを再計算する。
@@ -31,7 +31,30 @@
 反例の `function` は実行開始点、`target` は履歴中の違反先であり、間に別の関数があってもよい。
 `violationFromEntry` が偽なら、その反例だけから公開 API からの到達性は結論しない。
 
-## 間接呼び出しの設計
+## 配列の各要素に対する呼び出し
+
+[`js-lean.map-contract/1`](../../../examples/esm/contracts/batch.spec.json) は、
+名前付き import が一つだけあり、公開関数の本体が `return xs.map(callback);` である場合に使う。
+引数は一つ。要素型は `bigint` または `boolean` で、事前条件は `true`。
+`post.map` では `$element` が一つの要素を表す。通常の密な配列、データプロパティ、
+組み込みの [Array.prototype.map](https://tc39.es/ecma262/2025/multipage/indexed-collections.html#sec-array.prototype.map)、
+標準の結果配列の生成を仮定する。実行時のオブジェクトがこの前提を満たすことは環境の責任になる。
+
+[Walk](../../../lean/LinkedMap.lean) は添字順の訪問、正常終了、例外による中断を表す。
+[関数の引数束縛](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-functiondeclarationinstantiation)
+については JSCert の `JsInterpreter.v` の `binding_inst_formal_params` と
+`JsCorrectness.v` の同名の正しさの補題も参照した。要素、添字、元配列の順に実引数が渡る。
+仮引数が一つで `arguments` や残余引数を読めない範囲では、要素だけが束縛されることを
+`DenseMap.project` と `DenseMap.dispatch` が示す。
+
+[`point_iff`](../../../lean/LinkedMapLaws.lean) は要素単位の契約が配列全体の仕様と同値であることを示す。
+順方向は空配列から始める帰納法、逆方向は要素が一つだけの配列を使う。
+[`source_iff`](../../../lean/LinkedBoundary.lean) はこの同値を呼び出し元のソースに接続する。
+検査のステップ予算は要素ごと。要素が `0n` のときに呼び先の条件を破れば、
+`CheckedLinked.singleton` から `[0n]` に対する実行と履歴中の違反を取り出せる。
+未知のメソッド、穴、getter、Proxy、独自の species を含む場合への一般化は残っている。
+
+## 値の流れを使う連携案
 
 ここからは将来の連携案。現在の CLI は外部解析の結果を読み込まない。
 `tsc-rs` の import 情報や Touchstone の値の流れを、調べるべき呼び出しの発見に使う。
@@ -47,8 +70,6 @@ Touchstone 側から受け取りたい情報は次のとおり。
 たとえば `xs.map(quotient)` では、`map` が何を指すかと、どの要素で呼ばれるかを調べる。
 組み込みの `Array.prototype.map` を使う場合でも、存在する添字の読み出し時点の値を扱う。
 穴に対応する継承プロパティ、getter による変化、別の `map`、配列の構築時の副作用は
-一般の配列では無視できない。最初の対象を新しい密な配列と既知の組み込みに限定するなら、
-その前提を正確に記述する必要がある。
-コールバックには要素、添字、配列が渡る。引数を一つだけ読む関数について余分な引数を
-無視できることも、現在の個数一致の規則とは別に証明する。
+一般の配列では無視できない。上記の専用モデルの前提を一般の配列に広げる際は、これらの動作の影響を個別に検査する。
+コールバックには要素、添字、配列が渡る。一般の関数では添字と配列に依存する処理もあり得る。
 最後に、実際に渡されるすべての要素が `0n` 以外だと示せて初めて契約が成立する。

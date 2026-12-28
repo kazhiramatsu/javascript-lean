@@ -667,6 +667,15 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.letLine.files >= 4 and .profiles.letLine.variants == .profiles.letLine.files
   and .profiles.iteratorArrayMeta.files >= 4 and .profiles.iteratorArrayMeta.variants == 2 * .profiles.iteratorArrayMeta.files
   and .profiles.iteratorArrayCtor.files >= 1 and .profiles.iteratorArrayCtor.variants == 2 * .profiles.iteratorArrayCtor.files
+  and .profiles.regExpBuilt.files >= 16 and .profiles.regExpBuilt.variants == 2 * .profiles.regExpBuilt.files
+  and .profiles.regExpKind.files >= 8 and .profiles.regExpKind.variants == 2 * .profiles.regExpKind.files
+  and .profiles.labelAwait.files >= 2 and .profiles.labelAwait.variants == 2 * .profiles.labelAwait.files
+  and .profiles.labelYield.files >= 2 and .profiles.labelYield.variants == .profiles.labelYield.files
+  and .profiles.labelBreak.files >= 1 and .profiles.labelBreak.variants == 2 * .profiles.labelBreak.files
+  and .profiles.iteratorDetach.files >= 1 and .profiles.iteratorDetach.variants == 2 * .profiles.iteratorDetach.files
+  and .profiles.iteratorResize.files >= 6 and .profiles.iteratorResize.variants == 2 * .profiles.iteratorResize.files
+  and .profiles.iteratorRegrow.files >= 3 and .profiles.iteratorRegrow.variants == 2 * .profiles.iteratorRegrow.files
+  and .profiles.jumpCatch.files >= 4 and .profiles.jumpCatch.variants == 2 * .profiles.jumpCatch.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1001,7 +1010,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 7635 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 7705 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

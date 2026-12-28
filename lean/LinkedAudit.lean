@@ -1,6 +1,15 @@
-import LinkedLaws
+import LinkedBoundary
 
 #print axioms JsProof.Linked.claims_iff
 #print axioms JsProof.Linked.external
 #print axioms JsProof.Linked.counterexample
 #print axioms JsProof.Linked.unique
+#print axioms JsProof.Linked.DenseMap.project
+#print axioms JsProof.Linked.DenseMap.dispatch
+#print axioms JsProof.Linked.DenseMap.deterministic
+#print axioms JsProof.Linked.DenseMap.exactCount
+#print axioms JsProof.Linked.DenseMap.point_iff
+#print axioms JsProof.Linked.DenseMap.covered
+#print axioms JsProof.Linked.source_iff
+#print axioms JsProof.Linked.mapBoundary
+#print axioms JsProof.Linked.badElement

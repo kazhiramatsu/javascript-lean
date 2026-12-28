@@ -43,6 +43,15 @@ const { guarded } = await import("./examples/esm/contracts/entry.mjs");
 const { unguarded } = await import("./examples/esm/contracts/unsafe.mjs");
 for (const x of [0n, 1n, -5n, 10n ** 100n]) strictEqual(guarded(x), x === 0n ? 0n : 42n / x);
 throws(unguarded, RangeError);
+const { quotients } = await import("./examples/esm/contracts/batch.mjs");
+const { quotients: unsafeMap } = await import("./examples/esm/contracts/unsafe-batch.mjs");
+for (const xs of [[], [0n], [1n,0n,-5n,10n ** 100n]]) {
+  const ys = quotients(xs);
+  notStrictEqual(ys,xs);
+  strictEqual(ys.length,xs.length);
+  for (let i = 0; i < xs.length; i++) strictEqual(ys[i],guarded(xs[i]));
+}
+throws(() => unsafeMap([0n]),RangeError);
 JS
 graph_root=$(mktemp -d)
 trap 'rm -rf "$graph_root"' EXIT

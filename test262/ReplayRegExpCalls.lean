@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpKind
+import Test262RegExpBuilt
 import Test262RegExpCoercion
 import Test262RegExpIdentity
 import Test262RegExpSource
@@ -492,5 +494,19 @@ elab "regExpCoercionSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpCoercion.lexAll body | throwError "unsupported token"
   let some ss := RegExpCoercion.parse ts | throwError "unsupported RegExp conversions and caught exceptions script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpBuiltSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpBuilt.lexAll body | throwError "unsupported token"
+  let some ss := RegExpBuilt.parse ts | throwError "unsupported RegExp construction and observed initial properties script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpKindSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpKind.lexAll body | throwError "unsupported token"
+  let some ss := RegExpKind.parse ts | throwError "unsupported RegExp instance capabilities and ordinary inheritance script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

@@ -37975,5 +37975,66 @@
   ],
   "iteratorArrayCtor": [
     "test/built-ins/Array/prototype/Symbol.iterator/not-a-constructor.js"
+  ],
+  "regExpBuilt": [
+    "test/built-ins/RegExp/15.10.4.1-4.js",
+    "test/built-ins/RegExp/S15.10.4.1_A3_T1.js",
+    "test/built-ins/RegExp/S15.10.4.1_A3_T2.js",
+    "test/built-ins/RegExp/S15.10.4.1_A3_T3.js",
+    "test/built-ins/RegExp/S15.10.4.1_A3_T4.js",
+    "test/built-ins/RegExp/S15.10.4.1_A3_T5.js",
+    "test/built-ins/RegExp/S15.10.4.1_A4_T2.js",
+    "test/built-ins/RegExp/S15.10.4.1_A4_T3.js",
+    "test/built-ins/RegExp/S15.10.4.1_A4_T5.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T1.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T10.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T2.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T3.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T4.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T5.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T9.js"
+  ],
+  "regExpKind": [
+    "test/built-ins/RegExp/S15.10.4.1_A7_T2.js",
+    "test/built-ins/RegExp/S15.10.5_A2_T1.js",
+    "test/built-ins/RegExp/S15.10.7_A1_T1.js",
+    "test/built-ins/RegExp/S15.10.7_A1_T2.js",
+    "test/built-ins/RegExp/S15.10.7_A2_T1.js",
+    "test/built-ins/RegExp/S15.10.7_A2_T2.js",
+    "test/built-ins/RegExp/S15.10.7_A3_T1.js",
+    "test/built-ins/RegExp/S15.10.7_A3_T2.js"
+  ],
+  "labelAwait": [
+    "test/language/statements/labeled/value-await-non-module-escaped.js",
+    "test/language/statements/labeled/value-await-non-module.js"
+  ],
+  "labelYield": [
+    "test/language/statements/labeled/value-yield-non-strict-escaped.js",
+    "test/language/statements/labeled/value-yield-non-strict.js"
+  ],
+  "labelBreak": [
+    "test/language/statements/labeled/S12.12_A1_T1.js"
+  ],
+  "iteratorDetach": [
+    "test/built-ins/ArrayIteratorPrototype/next/detach-typedarray-in-progress.js"
+  ],
+  "iteratorResize": [
+    "test/built-ins/Array/prototype/entries/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/entries/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/keys/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/keys/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/values/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/values/resizable-buffer-shrink-mid-iteration.js"
+  ],
+  "iteratorRegrow": [
+    "test/built-ins/Array/prototype/entries/resizable-buffer.js",
+    "test/built-ins/Array/prototype/keys/resizable-buffer.js",
+    "test/built-ins/Array/prototype/values/resizable-buffer.js"
+  ],
+  "jumpCatch": [
+    "test/language/statements/break/S12.8_A9_T1.js",
+    "test/language/statements/break/S12.8_A9_T2.js",
+    "test/language/statements/continue/S12.7_A9_T1.js",
+    "test/language/statements/continue/S12.7_A9_T2.js"
   ]
 }
