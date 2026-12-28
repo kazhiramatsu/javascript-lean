@@ -28,6 +28,8 @@ import Test262ArrayNeedle
 import Test262ArrayOffset
 import Test262ArrayProbes
 import Test262ResourceStack
+import Test262ResourceBrand
+import Test262ArrayHas
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -213,6 +215,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ResourceStack.lexAll body | none
     let p ← ResourceStack.parse ts
     guard (ResourceStack.check p)
+    return kind
+  | ["resourceBrand"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceBrand.lexAll body | none
+    let p ← ResourceBrand.parse ts
+    guard (ResourceBrand.check p)
+    return kind
+  | ["arrayHas"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayHas.lexAll body | none
+    let p ← ArrayHas.parse ts
+    guard (ArrayHas.verify true p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)
