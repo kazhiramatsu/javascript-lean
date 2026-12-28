@@ -41455,5 +41455,13 @@
   ],
   "arrowEnvironmentStrict": [
     "test/language/expressions/arrow-function/strict.js"
+  ],
+  "arraySortInvalid": [
+    "test/built-ins/Array/prototype/sort/comparefn-nonfunction-call-throws.js",
+    "test/built-ins/Array/prototype/toSorted/comparefn-not-a-function.js"
+  ],
+  "regExpNumberSplit": [
+    "test/built-ins/String/prototype/split/argument-is-regexp-and-instance-is-number.js",
+    "test/built-ins/String/prototype/split/separator-regexp-limit-string-via-eval.js"
   ]
 }

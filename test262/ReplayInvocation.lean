@@ -15,7 +15,7 @@ import Test262AsyncNamedScope
 import Test262AsyncGeneratorBrand
 import Test262AsyncGeneratorGetter
 import Test262AsyncGeneratorRequests
-import Test262AsyncGeneratorQueue
+import Test262AsyncGeneratorQueueRules
 import Test262SyncEvalParams
 import Test262AsyncEvalParams
 import Test262AsyncReturned
