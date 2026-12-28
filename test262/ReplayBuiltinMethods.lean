@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayPrimitive
 import Test262ArraySizeOrder
 import Test262ArraySize
 import Test262ArrayLocked
@@ -76,4 +77,10 @@ elab "arraySizeOrderHintsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArraySizeOrder.lexAll body | throwError "unsupported arraySizeOrderHints token"
   let some p := ArraySizeOrder.parse ts | throwError "unsupported arraySizeOrderHints script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayPrimitiveSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayPrimitive.lexAll body | throwError "unsupported arrayPrimitive token"
+  let some p := ArrayPrimitive.parse ts | throwError "unsupported arrayPrimitive script"
   return Lean.toExpr (ts,p)

@@ -36,9 +36,17 @@ def numberCheck (v : L) : Reader Nat := fun ts => do
 
 def probe (shared : Bool) : Reader (Values.Text × Values.Text × Nat) := fun ts => do
   let (g,ts) ← textCheck (if shared then dot "obj" "prop" else [.word "typeof",.word "obj"]) ts
-  let (y,ts) ← textCheck (dot "__obj" "prop") ts
-  let (n,ts) ← numberCheck (dot "__obj" "slot" ++ [.dot,.word "prop"]) ts
-  pure ((g,y,n),ts)
+  -- The shared constructor stores and returns the same object. Its
+  -- unreachable diagnostic pair may therefore name either alias.
+  -- Both guards always read through the actual result, __obj.
+  let (y,ts) ← textToken (← take ([.word "if",.lp] ++ dot "__obj" "prop" ++ [ne]) ts)
+  let pair (name : String) : Option ((Values.Text × Values.Text × Nat) × Tokens) := do
+    let ts ← guardEnd (.plus :: dot name "prop") ts
+    let (n,ts) ← numberToken (← take ([.word "if",.lp] ++ dot "__obj" "slot" ++
+      [.dot,.word "prop",ne]) ts)
+    let ts ← guardEnd (.plus :: (dot name "slot" ++ [.dot,.word "prop"])) ts
+    pure ((g,y,n),ts)
+  pair "__obj" <|> if shared then pair "obj" else none
 
 def allocation := take [.word "__obj",.eq,.word "new",.word "__FACTORY",.lp,.rp,.semi]
 

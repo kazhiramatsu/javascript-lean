@@ -23,6 +23,24 @@ def decimalInput (n expected : String) :=
 
 def nested := "(function(){(function(){(function(){})()})()})()"
 
+def constructorScript (message result expected : String) :=
+  "var __FACTORY,__obj,obj;__FACTORY=function(){this.prop=7;obj={};obj.prop='z';" ++
+  "obj.slot=this;return obj;};__obj=new __FACTORY();" ++
+  "if(obj.prop!=='z'){throw new Test262Error('g'+obj.prop);}" ++
+  "if(" ++ result ++ ".prop!=='z'){throw new Test262Error('r'+" ++ message ++ ".prop);}" ++
+  "if(__obj.slot.prop!==" ++ expected ++ "){throw new Test262Error('a'+" ++ message ++ ".slot.prop);}"
+
+theorem shared_message : accepted .both (constructorScript "obj" "__obj" "7") = true :=
+  by kernel_rfl
+theorem returned_message : accepted .both (constructorScript "__obj" "__obj" "7") = true :=
+  by kernel_rfl
+theorem unbound_message : accepted .both (constructorScript "x" "__obj" "7") = false :=
+  by kernel_rfl
+theorem wrong_receiver : accepted .both (constructorScript "obj" "obj" "7") = false :=
+  by kernel_rfl
+theorem wrong_slot : accepted .both (constructorScript "obj" "__obj" "8") = false :=
+  by kernel_rfl
+
 theorem nested_ok : accepted .both nested = true := by kernel_rfl
 theorem decimal_ok : accepted .both (decimalInput "1.37" "1.37") = true := by kernel_rfl
 
@@ -51,6 +69,13 @@ theorem thirty_two : Nest.code 32 FunctionNew.start =
 
 
 end JsProof.Test262.FunctionAlias.Tests
+
+#print axioms JsProof.Test262.FunctionAlias.Tests.constructorScript
+#print axioms JsProof.Test262.FunctionAlias.Tests.shared_message
+#print axioms JsProof.Test262.FunctionAlias.Tests.returned_message
+#print axioms JsProof.Test262.FunctionAlias.Tests.unbound_message
+#print axioms JsProof.Test262.FunctionAlias.Tests.wrong_receiver
+#print axioms JsProof.Test262.FunctionAlias.Tests.wrong_slot
 
 #print axioms JsProof.Test262.FunctionAlias.Nest.allocate
 #print axioms JsProof.Test262.FunctionAlias.Nest.code
