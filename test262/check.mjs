@@ -3014,8 +3014,13 @@ const modules = [
   "Test262IteratorFillResizeRead", "Test262IteratorFillResizeStore",
   "Test262IteratorFillResizeBounds", "Test262IteratorFillResizeRun", "Test262IteratorFillResize",
   "Test262SelectValues", "Test262SelectErrors",
+  "ObjectDescriptorView", "ObjectDescriptorViewConvert", "Test262DescriptorViewRealm",
+  "Test262DescriptorViewConstruction", "Test262DescriptorViewSyntax", "Test262DescriptorViewKeys",
+  "Test262DescriptorViewRead", "Test262DescriptorView",
 ];
 const checks = [
+  "Test262DescriptorViewAudit", "Test262DescriptorViewOrdinary", "Test262DescriptorViewHelper",
+  "Test262DescriptorViewWrong", "Test262DescriptorViewBoundary",
   "Test262IteratorFillResizeTests",
   "Test262TemplateFrozenTests",
   "Test262IteratorResizeEditTests",
@@ -5597,6 +5602,8 @@ const profiles = {
   templateFrozenStrict: { phase: "positive", template: "TemplateFrozenStrict" },
   templateFrozen: { phase: "positive", template: "TemplateFrozen", includes: ["propertyHelper.js"] },
   iteratorFillResize: { phase: "positive", template: "IteratorFillResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  descriptorView: { phase: "positive", template: "DescriptorView" },
+  descriptorViewHelper: { phase: "positive", template: "DescriptorView", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6001,6 +6008,10 @@ export function route(row, profile) {
       profile === "typedArrayIndexRealm" || profile === "typedArrayUpdate" ||
       profile === "typedArrayUpdateDetach" || profile === "typedArrayBigConversion") {
     assert.deepEqual(row.flags, [], row.path);
+  }
+  if (profile === "descriptorView" || profile === "descriptorViewHelper") {
+    assert.deepEqual(row.flags, [], row.path);
+    assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
   if (profile === "asyncPromiseReaction") {
     assert.ok(row.flags.includes("async") && row.flags.every(x => ["async", "onlyStrict", "noStrict"].includes(x)),

@@ -853,6 +853,7 @@ const groups = {
   ReplayIteration: [
     "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
   ],
+  ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptor: [
     "Descriptor",
   ],
