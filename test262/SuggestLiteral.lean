@@ -1,6 +1,7 @@
 import Test262LiteralMethod
 import Test262LiteralSuper
 import Test262LiteralKeys
+import Test262LiteralProto
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -48,6 +49,14 @@ private def literalKeysSloppyCandidate (body : String) : Bool :=
     | some p => LiteralKeys.succeeds false p
     | none => false
 
+private def literalProtoCandidate (body : String) : Bool :=
+  match LiteralProto.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match LiteralProto.parse ts with
+    | some p => LiteralProto.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["literalMethod"] => do
@@ -69,6 +78,10 @@ private def choose (kind header body : String) : Option String :=
   | ["literalKeysSloppy"] => do
     guard (headerOK header)
     guard (literalKeysSloppyCandidate body)
+    return kind
+  | ["literalProto"] => do
+    guard (headerOK header)
+    guard (literalProtoCandidate body)
     return kind
   | _ => none
 
