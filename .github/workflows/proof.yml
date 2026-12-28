@@ -14,7 +14,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: js-lean-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Engine-only probes can finish while a longer manual proof is running.
+  group: js-lean-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{ (inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || startsWith(inputs.preview, 'probe/Engines,')) && '-engine' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -32,8 +33,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/lean
+        with:
+          node-only: ${{ inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || startsWith(inputs.preview, 'probe/Engines,') }}
       - name: Prepare the separate native runtime
-        if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, 'temporal') || contains(inputs.preview, 'keyed') || contains(inputs.preview, 'ReplayCollections')
+        if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, 'temporal') || contains(inputs.preview, 'keyed') || contains(inputs.preview, 'ReplayCollections') || contains(inputs.preview, 'iteratorResume')
         run: bash scripts/temporal-node.sh
       - name: Screen the pinned inventory without issuing proof receipts
         env:

@@ -22,6 +22,12 @@ import Test262KeyedRecord
 import Test262KeyedEach
 import Test262KeyedIterator
 import Test262IteratorGuard
+import Test262IteratorResume
+import Test262IteratorTrace
+import Test262IteratorStream
+import Test262IteratorArguments
+import Test262IteratorAccess
+import Test262IteratorShape
 import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
@@ -240,12 +246,36 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["iteratorGuardArray"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorAccess.lexAll body then
+      if let some p := IteratorAccess.parse ts then
+        if p.helpers then return "iteratorAccessArray"
+    if let .ok ts := IteratorStream.lexAll body then
+      if let some p := IteratorStream.parse ts then
+        if p.helpers then return "iteratorStreamArray"
     let .ok ts := IteratorGuard.lexAll body | none
     let p ← IteratorGuard.parse ts
     guard p.helpers
     return kind
   | ["iteratorPlan"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorShape.lexAll body then
+      if let some p := IteratorShape.parse ts then
+        if p.both then return "iteratorShape"
+    if let .ok ts := IteratorAccess.lexAll body then
+      if let some p := IteratorAccess.parse ts then
+        if p.both then return "iteratorAccess"
+    if let .ok ts := IteratorArguments.lexAll body then
+      if let some p := IteratorArguments.parse ts then
+        if p.both then return "iteratorArguments"
+    if let .ok ts := IteratorStream.lexAll body then
+      if let some p := IteratorStream.parse ts then
+        if p.both then return "iteratorStream"
+    if let .ok ts := IteratorTrace.lexAll body then
+      if let some p := IteratorTrace.parse ts then
+        if p.both then return "iteratorTrace"
+    if let .ok ts := IteratorResume.lexAll body then
+      if let some p := IteratorResume.parse ts then
+        if p.both then return "iteratorResume"
     if let .ok ts := IteratorGuard.lexAll body then
       if let some p := IteratorGuard.parse ts then
         if p.both then return "iteratorGuard"

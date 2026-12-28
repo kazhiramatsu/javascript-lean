@@ -1,3 +1,6 @@
+import Test262TemporalRound
+import Test262TemporalRecord
+import Test262TemporalWrong
 import Test262TemporalNumeric
 import Test262TemporalCalendar
 import Test262TemporalInfinity
@@ -80,6 +83,29 @@ import Test262ClassicForDeep
 import Test262RegExpZero
 import Test262RegExpInvocation
 import Test262ClassicForUpdate
+import Test262RegExpGlobal
+import Test262ClassicForEmpty
+import Test262RegExpFlagError
+import Test262ClassicForInEval
+import Test262ClassicForCells
+import Test262RegExpSubstitution
+import Test262ClassicForCellsEval
+import Test262ClassicForCount
+import Test262RegExpGlobalPrint
+import Test262RegExpReplaceState
+import Test262RegExpResult
+import Test262ClassicForContinue
+import Test262ClassicForLet
+import Test262RegExpSeries
+import Test262RegExpCallback
+import Test262WhileGuard
+import Test262RegExpArguments
+import Test262WhileAbrupt
+import Test262RegExpThis
+import Test262RegExpGroups
+import Test262WhileLabel
+import Test262RegExpHint
+import Test262WhileEval
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -332,12 +358,60 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpInvocation.lexAll body then
       if let some p := RegExpInvocation.parse ts then
         if RegExpInvocation.check p then return "regExpInvocation"
+    if let .ok ts := RegExpGlobal.lexAll body then
+      if let some p := RegExpGlobal.parse ts then
+        if RegExpGlobal.check p then return "regExpGlobal"
+    if let .ok ts := RegExpFlagError.lexAll body then
+      if let some p := RegExpFlagError.parse ts then
+        if RegExpFlagError.check p then return "regExpFlagError"
     let .ok ts := RegExpMatches.lexAll body | none
     let p ← RegExpMatches.parse ts
     guard (RegExpMatches.check p)
     return kind
+  | ["regExpThisStrict"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpThis.lexAll body | none
+    let p ← RegExpThis.parse ts
+    guard (RegExpThis.check true p)
+    return kind
+  | ["regExpThisSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpThis.lexAll body | none
+    let p ← RegExpThis.parse ts
+    guard (RegExpThis.check false p)
+    return kind
   | ["regExpInvocation"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpFlagError.lexAll body then
+      if let some p := RegExpFlagError.parse ts then
+        if RegExpFlagError.check p then return "regExpFlagError"
+    if let .ok ts := RegExpSubstitution.lexAll body then
+      if let some p := RegExpSubstitution.parse ts then
+        if RegExpSubstitution.check p then return "regExpSubstitution"
+    if let .ok ts := RegExpGlobalPrint.lexAll body then
+      if let some p := RegExpGlobalPrint.parse ts then
+        if RegExpGlobalPrint.check p then return "regExpGlobalPrint"
+    if let .ok ts := RegExpReplaceState.lexAll body then
+      if let some p := RegExpReplaceState.parse ts then
+        if RegExpReplaceState.check p then return "regExpReplaceState"
+    if let .ok ts := RegExpResult.lexAll body then
+      if let some p := RegExpResult.parse ts then
+        if RegExpResult.check p then return "regExpResult"
+    if let .ok ts := RegExpSeries.lexAll body then
+      if let some p := RegExpSeries.parse ts then
+        if RegExpSeries.check p then return "regExpSeries"
+    if let .ok ts := RegExpCallback.lexAll body then
+      if let some p := RegExpCallback.parse ts then
+        if RegExpCallback.check p then return "regExpCallback"
+    if let .ok ts := RegExpArguments.lexAll body then
+      if let some p := RegExpArguments.parse ts then
+        if RegExpArguments.check p then return "regExpArguments"
+    if let .ok ts := RegExpGroups.lexAll body then
+      if let some p := RegExpGroups.parse ts then
+        if RegExpGroups.check p then return "regExpGroups"
+    if let .ok ts := RegExpHint.lexAll body then
+      if let some p := RegExpHint.parse ts then
+        if RegExpHint.check p then return "regExpHint"
     let .ok ts := RegExpInvocation.lexAll body | none
     let p ← RegExpInvocation.parse ts
     guard (RegExpInvocation.check p)
@@ -444,6 +518,18 @@ private def choose (kind header body : String) : Option String :=
     let p ← ClassicForDeep.read .sloppy ts
     guard (ClassicForDeep.check p)
     return kind
+  | ["classicForEmpty"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForEmpty.lex body | none
+    let p ← ClassicForEmpty.read .direct ts
+    guard (ClassicForEmpty.check p)
+    return kind
+  | ["classicForEval"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForEmpty.lex body | none
+    let p ← ClassicForEmpty.read .nested ts
+    guard (ClassicForEmpty.check p)
+    return kind
   | ["forInOrder"] => do
     guard (headerOK header)
     let .ok ts := AsyncFromSync.lexAll body | none
@@ -497,6 +583,66 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ClassicForUpdate.lex body | none
     let p ← ClassicForUpdate.parse ts
     guard (ClassicForUpdate.check p)
+    return kind
+  | ["classicForInEval"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForInEval.lex body | none
+    let p ← ClassicForInEval.parse ts
+    guard (ClassicForInEval.check p)
+    return kind
+  | ["classicForCells"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForCells.lex body | none
+    let p ← ClassicForCells.parse ts
+    guard (ClassicForCells.check p)
+    return kind
+  | ["classicForCellsEval"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForCellsEval.lex body | none
+    let p ← ClassicForCellsEval.parse ts
+    guard (ClassicForCellsEval.check p)
+    return kind
+  | ["classicForCount"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForCount.lex body | none
+    let p ← ClassicForCount.parse ts
+    guard (ClassicForCount.check p)
+    return kind
+  | ["classicForContinue"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForContinue.lex body | none
+    let p ← ClassicForContinue.parse ts
+    guard (ClassicForContinue.check p)
+    return kind
+  | ["classicForLet"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForLet.lex body | none
+    let p ← ClassicForLet.parse ts
+    guard (ClassicForLet.check p)
+    return kind
+  | ["whileGuard"] => do
+    guard (headerOK header)
+    let .ok ts := WhileGuard.lex body | none
+    let p ← WhileGuard.parse ts
+    guard (WhileGuard.check p)
+    return kind
+  | ["whileAbrupt"] => do
+    guard (headerOK header)
+    let .ok ts := WhileAbrupt.lex body | none
+    let p ← WhileAbrupt.parse ts
+    guard (WhileAbrupt.check p)
+    return kind
+  | ["whileLabel"] => do
+    guard (headerOK header)
+    let .ok ts := WhileLabel.lex body | none
+    let p ← WhileLabel.parse ts
+    guard (WhileLabel.check p)
+    return kind
+  | ["whileEval"] => do
+    guard (headerOK header)
+    let .ok ts := WhileEval.lex body | none
+    let p ← WhileEval.parse ts
+    guard (WhileEval.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
@@ -650,6 +796,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalNumeric.lexAll body | none
     let p ← TemporalNumeric.parse ts
     guard (TemporalNumeric.check p)
+    return kind
+  | ["temporalWrong"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalWrong.lexAll body | none
+    let p ← TemporalWrong.parse ts
+    guard (TemporalWrong.check p)
+    return kind
+  | ["temporalRecord"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRecord.lexAll body | none
+    let p ← TemporalRecord.parse ts
+    guard (TemporalRecord.check false p)
+    return kind
+  | ["temporalRecordHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRecord.lexAll body | none
+    let p ← TemporalRecord.parse ts
+    guard (TemporalRecord.check true p)
+    return kind
+  | ["temporalRound"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRound.lexAll body | none
+    let p ← TemporalRound.parse ts
+    guard (TemporalRound.check false p)
+    return kind
+  | ["temporalRoundHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRound.lexAll body | none
+    let p ← TemporalRound.parse ts
+    guard (TemporalRound.check true p)
     return kind
   | _ => none
 
