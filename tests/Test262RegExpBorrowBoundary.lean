@@ -33,7 +33,11 @@ theorem excluded_release : accepted "var test=RegExp.prototype.test;try{throw ne
 
 theorem excluded_copy : accepted "var a=new Object;a.exec=RegExp.prototype.test;try{throw new Test262Error('call '+(a.exec('ok')));}catch(e){assert.sameValue(e instanceof TypeError,true);}" = false := by kernel_rfl
 
+theorem excluded_indexed : accepted r#"var holder=new Number(2.0);holder.exec=RegExp.prototype.exec;try{throw new Test262Error("result "+(holder["test"]("x")));}catch(e){assert.sameValue(e instanceof TypeError,true);}"# = false := by kernel_rfl
+
 end JsProof.Test262.RegExpBorrow.Boundary
+
+#print axioms JsProof.Test262.RegExpBorrow.Boundary.excluded_indexed
 
 #print axioms JsProof.Test262.RegExpBorrow.Boundary.excluded_receiver
 #print axioms JsProof.Test262.RegExpBorrow.Boundary.excluded_method

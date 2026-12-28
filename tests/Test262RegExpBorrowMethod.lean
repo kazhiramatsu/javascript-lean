@@ -27,7 +27,11 @@ theorem method_math : checked r#"var x=Math;x.exec=RegExp.prototype.exec;try{thr
 
 theorem method_box : checked r#"var b=new String('abc');b.test=RegExp.prototype.test;try{throw new Test262Error('call '+(b.test('b')));}catch(e){assert.sameValue(e instanceof TypeError,true);}"# = some true := by kernel_rfl
 
+theorem method_indexed : checked r#"var holder=new Number(2.0);holder.exec=RegExp.prototype.exec;try{throw new Test262Error("result "+(holder["exec"]("x")));}catch(e){assert.sameValue(e instanceof TypeError,true);}"# = some true := by kernel_rfl
+
 end JsProof.Test262.RegExpBorrow.Controls
+
+#print axioms JsProof.Test262.RegExpBorrow.Controls.method_indexed
 
 #print axioms JsProof.Test262.RegExpBorrow.Controls.method_plain
 #print axioms JsProof.Test262.RegExpBorrow.Controls.method_detached
