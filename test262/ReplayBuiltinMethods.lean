@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ResourceInspect
 import Test262ResourceIsConstructor
 import Test262ResourceConstruct
 import Test262ArrayHas
@@ -297,4 +298,10 @@ elab "resourceIsConstructorSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ResourceIsConstructor.lexAll body | throwError "unsupported resourceIsConstructor token"
   let some p := ResourceIsConstructor.parse ts | throwError "unsupported resourceIsConstructor program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceInspectSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceInspect.lexAll body | throwError "unsupported resourceInspect token"
+  let some p := ResourceInspect.parse ts | throwError "unsupported resourceInspect program"
   return Lean.toExpr (ts,p)
