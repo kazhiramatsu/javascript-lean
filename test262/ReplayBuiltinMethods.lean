@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArraySizeOrder
 import Test262ArraySize
 import Test262ArrayLocked
 import Test262ArrayOf
@@ -63,4 +64,16 @@ elab "arraySizeRealmSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArraySize.lexAll body | throwError "unsupported arraySizeRealm token"
   let some p := ArraySize.parse ts | throwError "unsupported arraySizeRealm script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySizeOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySizeOrder.lexAll body | throwError "unsupported arraySizeOrder token"
+  let some p := ArraySizeOrder.parse ts | throwError "unsupported arraySizeOrder script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySizeOrderHintsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySizeOrder.lexAll body | throwError "unsupported arraySizeOrderHints token"
+  let some p := ArraySizeOrder.parse ts | throwError "unsupported arraySizeOrderHints script"
   return Lean.toExpr (ts,p)

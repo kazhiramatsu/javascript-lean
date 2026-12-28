@@ -805,6 +805,10 @@ def classesAndIterators:
   and .profiles.ordinaryAliasSloppy.files >= 2 and .profiles.ordinaryAliasSloppy.variants == .profiles.ordinaryAliasSloppy.files
   and .profiles.arraySize.files >= 2 and .profiles.arraySize.variants == 2 * .profiles.arraySize.files
   and .profiles.arraySizeRealm.files >= 1 and .profiles.arraySizeRealm.variants == 2 * .profiles.arraySizeRealm.files
+  and .profiles.arraySizeOrder.files >= 1 and .profiles.arraySizeOrder.variants == 2 * .profiles.arraySizeOrder.files
+  and .profiles.arraySizeOrderHints.files >= 1 and .profiles.arraySizeOrderHints.variants == 2 * .profiles.arraySizeOrderHints.files
+  and .profiles.ordinaryResolution.files >= 21 and .profiles.ordinaryResolution.variants == 2 * .profiles.ordinaryResolution.files
+  and .profiles.ordinaryResolutionSloppy.files >= 3 and .profiles.ordinaryResolutionSloppy.variants == .profiles.ordinaryResolutionSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -39687,5 +39687,39 @@
   ],
   "arraySizeRealm": [
     "test/built-ins/Array/length/define-own-prop-length-overflow-realm.js"
+  ],
+  "arraySizeOrder": [
+    "test/built-ins/Array/length/define-own-prop-length-coercion-order.js"
+  ],
+  "arraySizeOrderHints": [
+    "test/built-ins/Array/length/define-own-prop-length-coercion-order-set.js"
+  ],
+  "ordinaryResolution": [
+    "test/language/statements/function/S13.2.1_A7_T1.js",
+    "test/language/statements/function/S13.2.1_A7_T2.js",
+    "test/language/statements/function/S13.2.1_A7_T4.js",
+    "test/language/statements/function/S13.2.1_A8_T1.js",
+    "test/language/statements/function/S13.2.1_A8_T2.js",
+    "test/language/statements/function/S13.2.1_A9.1_T1.js",
+    "test/language/statements/function/S13.2.1_A9.1_T2.js",
+    "test/language/statements/function/S13.2.1_A9_T1.js",
+    "test/language/statements/function/S13.2.1_A9_T2.js",
+    "test/language/statements/function/S13_A1.js",
+    "test/language/statements/function/S13_A10.js",
+    "test/language/statements/function/S13_A17_T1.js",
+    "test/language/statements/function/S13_A17_T2.js",
+    "test/language/statements/function/S13_A19_T1.js",
+    "test/language/statements/function/S13_A19_T2.js",
+    "test/language/statements/function/S13_A6_T1.js",
+    "test/language/statements/function/S13_A6_T2.js",
+    "test/language/statements/function/S13_A7_T1.js",
+    "test/language/statements/function/S14_A3.js",
+    "test/language/statements/function/S14_A5_T1.js",
+    "test/language/statements/function/S14_A5_T2.js"
+  ],
+  "ordinaryResolutionSloppy": [
+    "test/language/statements/function/S13.2.1_A7_T3.js",
+    "test/language/statements/function/S13_A12_T1.js",
+    "test/language/statements/function/S13_A12_T2.js"
   ]
 }
