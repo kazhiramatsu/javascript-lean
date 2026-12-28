@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
+import { reentryPaths, validateReentry } from "./iterator-reentry.mjs";
 import { uninitializedDelete, validateDeleteDifference } from "./delete-reference.mjs";
 import { changedProperty, validateProperty } from "./property-proof.mjs";
 import { environmentChange, validateEnvironment } from "./assignment-env.mjs";
@@ -124,6 +125,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       assert.equal(row.path, concatLimit);
       assert.deepEqual([row.phase, row.type, row.includes, row.modes],
         ["positive", null, [], ["sloppy", "strict"]]);
+    } else if (proof.profile === "iteratorResume") {
+      validateReentry(row);
     } else if (proof.profile === "deleteReference") {
       validateDeleteDifference(row);
     } else if (["assignmentEnv","compoundEnv","updateEnv"].includes(proof.profile)) {
@@ -150,7 +153,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
-    assert.ok(path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
+    assert.ok(!reentryPaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);
   const totals = empty(), sections = {}, phases = {}, pending = {}, modes = {};

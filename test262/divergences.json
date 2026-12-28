@@ -649,6 +649,27 @@
       "files": [
         "test/language/expressions/delete/super-property-uninitialized-this.js"
       ]
+    },
+    {
+      "profile": "iteratorResume",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected a TypeError to be thrown but no exception was thrown at all",
+      "files": [
+        "test/built-ins/Iterator/prototype/drop/suspended-yield-iterator-close-calls-next.js",
+        "test/built-ins/Iterator/prototype/drop/suspended-yield-iterator-close-calls-return.js",
+        "test/built-ins/Iterator/prototype/filter/suspended-yield-iterator-close-calls-next.js",
+        "test/built-ins/Iterator/prototype/filter/suspended-yield-iterator-close-calls-return.js",
+        "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-next-from-inner.js",
+        "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-next.js",
+        "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-return-from-inner.js",
+        "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-return.js",
+        "test/built-ins/Iterator/prototype/map/suspended-yield-iterator-close-calls-next.js",
+        "test/built-ins/Iterator/prototype/map/suspended-yield-iterator-close-calls-return.js",
+        "test/built-ins/Iterator/prototype/take/suspended-yield-iterator-close-calls-next.js",
+        "test/built-ins/Iterator/prototype/take/suspended-yield-iterator-close-calls-return.js"
+      ]
     }
   ],
   "noDiagnostic": [

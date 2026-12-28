@@ -82,6 +82,9 @@ import Test262RegExpInvocation
 import Test262ClassicForUpdate
 import Test262RegExpGlobal
 import Test262ClassicForEmpty
+import Test262RegExpFlagError
+import Test262ClassicForInEval
+import Test262ClassicForCells
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -337,12 +340,18 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpGlobal.lexAll body then
       if let some p := RegExpGlobal.parse ts then
         if RegExpGlobal.check p then return "regExpGlobal"
+    if let .ok ts := RegExpFlagError.lexAll body then
+      if let some p := RegExpFlagError.parse ts then
+        if RegExpFlagError.check p then return "regExpFlagError"
     let .ok ts := RegExpMatches.lexAll body | none
     let p ← RegExpMatches.parse ts
     guard (RegExpMatches.check p)
     return kind
   | ["regExpInvocation"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpFlagError.lexAll body then
+      if let some p := RegExpFlagError.parse ts then
+        if RegExpFlagError.check p then return "regExpFlagError"
     let .ok ts := RegExpInvocation.lexAll body | none
     let p ← RegExpInvocation.parse ts
     guard (RegExpInvocation.check p)
@@ -514,6 +523,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ClassicForUpdate.lex body | none
     let p ← ClassicForUpdate.parse ts
     guard (ClassicForUpdate.check p)
+    return kind
+  | ["classicForInEval"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForInEval.lex body | none
+    let p ← ClassicForInEval.parse ts
+    guard (ClassicForInEval.check p)
+    return kind
+  | ["classicForCells"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForCells.lex body | none
+    let p ← ClassicForCells.parse ts
+    guard (ClassicForCells.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

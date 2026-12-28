@@ -11,6 +11,7 @@ import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { evalDifferences, evalMissingThrow } from "./eval-arguments.mjs";
+import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, sourcePages } from "./publish.mjs";
@@ -1109,6 +1110,53 @@ test("separate parser discrepancies can neither earn coverage nor hide a change"
   assert.throws(() => disagreements(inventory, [], { ...manifest, node: "other" }));
   assert.throws(() => observeDisagreement({ ...file("import();", syntax), profile: "imports" }));
   assert.throws(() => observeDisagreement(file()));
+});
+
+test("an iterator exception on the wrong call cannot explain a closing failure", () => {
+  const path = reentryPaths.find(p => p.endsWith("calls-next-from-inner.js"));
+  const before = [["next","call",true,0,0],["next","normal",[456],false],
+    ["return","call",true,0,0],["next","call",true,0,1]];
+  const raw = {count:1,outcome:reentryMessage,events:[
+    ...before,["next","normal",[],true],["return","throw","Test262Error"]]};
+  const fixed = {count:1,outcome:"pass",events:[
+    ...before,["next","throw","TypeError"],["return","normal",[],true]]};
+  checkReentryTrace(path,raw,false);
+  checkReentryTrace(path,fixed,true);
+  assert.throws(() => checkReentryTrace(path,{...fixed,events:raw.events},true));
+  assert.throws(() => checkReentryTrace(path,{...raw,events:fixed.events},false));
+  for (const [index,bad] of [[1,["next","normal",[123],false]],[3,["next","call",false,0,1]],
+    [4,["next","normal",["undefined"],true]],[5,["return","throw","TypeError"]]]) {
+    assert.throws(() => checkReentryTrace(path,{...raw,events:raw.events.with(index,bad)},false));
+  }
+});
+
+test("reentry while closing a suspended iterator stays outside the coverage total", () => {
+  const profile = "iteratorResume";
+  const input = file("it.return();","features: [iterator-helpers]");
+  const files = new Map(reentryPaths.map(path => [path,{...input.row,path}]));
+  const inventory = {...corpus,files,read:() => input.source};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",
+    message:reentryMessage,files:reentryPaths};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const result = disagreements(inventory,[],manifest);
+  assert.equal(result.length,12);
+  const first = result[0];
+  assert.throws(() => disagreements(inventory,[first],manifest));
+  for (const change of [{files:reentryPaths.slice(1)}, {message:"wrong"}, {observed:"normal"}]) {
+    assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  }
+  for (const change of [{path:"other"}, {includes:["compareArray.js"]}, {modes:["strict"]},
+    {flags:["async"]}, {features:[]}, {harness:[]}]) {
+    assert.throws(() => validateReentry({...first.row,...change}));
+  }
+  const proofs = result.map(({row}) => ({...proof,path:row.path,profile,sha256:row.sha256}));
+  assert.throws(() => coverage(inventory,proofs),/unexpected credit/);
+  const {summary,rows} = coverage(inventory,[],proofs);
+  assert.deepEqual(summary.divergences,{files:12,variants:24});
+  assert.equal(summary.totals.proved,0);
+  const report = differences(summary,rows);
+  assert.match(report,/Iterator reentry/);
+  for (const path of reentryPaths) assert.equal(report.split(path).length,2);
 });
 
 test("restricted accessor differences pin the exact getter pair, harness and failure", () => {

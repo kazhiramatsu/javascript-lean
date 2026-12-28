@@ -36227,32 +36227,35 @@
   "iteratorResume": [
     "test/built-ins/Iterator/prototype/drop/suspended-start-iterator-close-calls-next.js",
     "test/built-ins/Iterator/prototype/drop/suspended-start-iterator-close-calls-return.js",
-    "test/built-ins/Iterator/prototype/drop/suspended-yield-iterator-close-calls-next.js",
-    "test/built-ins/Iterator/prototype/drop/suspended-yield-iterator-close-calls-return.js",
     "test/built-ins/Iterator/prototype/drop/throws-typeerror-when-generator-is-running.js",
     "test/built-ins/Iterator/prototype/filter/suspended-start-iterator-close-calls-next.js",
     "test/built-ins/Iterator/prototype/filter/suspended-start-iterator-close-calls-return.js",
-    "test/built-ins/Iterator/prototype/filter/suspended-yield-iterator-close-calls-next.js",
-    "test/built-ins/Iterator/prototype/filter/suspended-yield-iterator-close-calls-return.js",
     "test/built-ins/Iterator/prototype/filter/throws-typeerror-when-generator-is-running.js",
     "test/built-ins/Iterator/prototype/flatMap/return-method-can-be-absent-for-inner.js",
     "test/built-ins/Iterator/prototype/flatMap/return-method-can-be-absent-for-underlying.js",
     "test/built-ins/Iterator/prototype/flatMap/suspended-start-iterator-close-calls-next.js",
     "test/built-ins/Iterator/prototype/flatMap/suspended-start-iterator-close-calls-return.js",
-    "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-next-from-inner.js",
-    "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-next.js",
-    "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-return-from-inner.js",
-    "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-return.js",
     "test/built-ins/Iterator/prototype/flatMap/throws-typeerror-when-generator-is-running.js",
     "test/built-ins/Iterator/prototype/map/suspended-start-iterator-close-calls-next.js",
     "test/built-ins/Iterator/prototype/map/suspended-start-iterator-close-calls-return.js",
-    "test/built-ins/Iterator/prototype/map/suspended-yield-iterator-close-calls-next.js",
-    "test/built-ins/Iterator/prototype/map/suspended-yield-iterator-close-calls-return.js",
     "test/built-ins/Iterator/prototype/map/throws-typeerror-when-generator-is-running.js",
     "test/built-ins/Iterator/prototype/take/suspended-start-iterator-close-calls-next.js",
     "test/built-ins/Iterator/prototype/take/suspended-start-iterator-close-calls-return.js",
-    "test/built-ins/Iterator/prototype/take/suspended-yield-iterator-close-calls-next.js",
-    "test/built-ins/Iterator/prototype/take/suspended-yield-iterator-close-calls-return.js",
     "test/built-ins/Iterator/prototype/take/throws-typeerror-when-generator-is-running.js"
+  ],
+  "regExpFlagError": [
+    "test/built-ins/RegExp/prototype/Symbol.match/flags-tostring-error.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/get-flags-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/flags-tostring-error.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/get-flags-err.js"
+  ],
+  "classicForInEval": [
+    "test/language/statements/for/S12.6.3_A5.js"
+  ],
+  "classicForCells": [
+    "test/language/statements/for/scope-body-lex-boundary.js",
+    "test/language/statements/for/scope-body-lex-open.js",
+    "test/language/statements/for/scope-head-lex-close.js",
+    "test/language/statements/for/scope-head-lex-open.js"
   ]
 }

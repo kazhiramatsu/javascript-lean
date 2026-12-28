@@ -487,6 +487,12 @@ The [diagnostic inventory](diagnostics.json) pins the digest of each source. The
 
 ## Engine disagreements
 
+### Iterator reentry while closing a suspended helper
+
+After a helper yields, its [return method](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-%25iteratorhelperprototype%25.return) resumes the saved execution. A close callback on the underlying iterator or on a `flatMap` inner iterator can call `next` or `return` on the same helper. [GeneratorValidate](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-generatorvalidate) throws TypeError while it is executing. Closing before the first yield instead marks the helper completed before invoking the callback.
+
+The [Lean semantics](../lean/Test262IteratorResume.lean) cover both states. In [12 Test262 scripts](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52204767688), Node.js 25.2.1 returns a completed result to the nested call and triggers a harness error. Node.js 26.15.1 throws TypeError and passes. The [observer](iterator-reentry.mjs) runs the original scripts in both modes on both versions, then repeats each in a fresh realm to check receiver identity, call order, close count, the yielded value, and the exact normal or exceptional return of each call. CI checks the two sets of 24 outcomes. These 12 files remain pending under the primary runtime.
+
 ### Computed property keys
 
 [GetValue](https://tc39.es/ecma262/2025/multipage/ecmascript-data-types-and-values.html#sec-getvalue) converts the referenced name to a key. [PutValue](https://tc39.es/ecma262/2025/multipage/ecmascript-data-types-and-values.html#sec-putvalue) reuses that key. The [reference model](../lean/ObjectCompoundProperty.lean) separates the raw operand from the stored key so the write never invokes the conversion callback a second time.

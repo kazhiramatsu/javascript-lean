@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
+import { reentryPaths, reentryMessage } from "./iterator-reentry.mjs";
 import { uninitializedDelete, deleteMessage } from "./delete-reference.mjs";
 import { coveredPath } from "./import-covered.mjs";
 import { unaryPath } from "./import-unary.mjs";
@@ -240,6 +241,19 @@ export function differences(summary, rows) {
         ") | SyntaxError during initialization | " + result + " |");
     }
   }
+  const reentry = normal.filter(r => reentryPaths.includes(r.path));
+  if (reentry.length) {
+    lines.push("", "## Iterator reentry during close", "",
+      "The first `next()` yields a value. The outer `return()` then closes the underlying or inner iterator. " +
+      "Its close callback calls the same helper while it is still executing. " +
+      "The harness reports `" + reentryMessage + "`.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js 25.2.1 | Node.js 26.15.1 |",
+      "| --- | --- | --- | --- | --- |");
+    for (const r of reentry) {
+      lines.push("| [`" + r.path.split("/").slice(-2).join("/") + "`](" + link + r.path +
+        ") | " + r.modes.join(", ") + " | TypeError | Normal completion | TypeError |");
+    }
+  }
   const uninitialized = normal.filter(r => r.path === uninitializedDelete);
   if (uninitialized.length) {
     lines.push("", "## Computed super properties before initialization", "",
@@ -306,7 +320,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === uninitializedDelete || evalPaths.has(r.path) ||
+    if (r.path === uninitializedDelete || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;

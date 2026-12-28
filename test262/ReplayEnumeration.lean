@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262ClassicForCells
+import Test262ClassicForInEval
 import Test262ClassicForEmpty
 import Test262ClassicForUpdate
 import Test262ClassicForDeep
@@ -127,4 +129,16 @@ elab "classicForEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassicForEmpty.lex body | throwError "unsupported counter token"
   let some p := ClassicForEmpty.read .nested ts | throwError "invalid counter or nested Script"
+  return Lean.toExpr (ts,p)
+
+elab "classicForInEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForInEval.lex body | throwError "unsupported nested membership token"
+  let some p := ClassicForInEval.parse ts | throwError "invalid nested membership test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForCells%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForCells.lex body | throwError "unsupported captured loop binding token"
+  let some p := ClassicForCells.parse ts | throwError "invalid captured loop binding test syntax"
   return Lean.toExpr (ts,p)
