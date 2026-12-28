@@ -3125,8 +3125,11 @@ const modules = [
   "ObjectHasInstanceWalk", "Test262FunctionInstanceRealm", "Test262FunctionInstanceFrame",
   "Test262FunctionInstanceRun", "Test262FunctionInstanceTerms", "Test262FunctionInstanceRead",
   "Test262FunctionInstance",
+  "Test262ComputedCoerceSyntax", "Test262ComputedCoerceParse", "Test262ComputedCoerceHooks",
+  "Test262ComputedCoerceConvert", "Test262ComputedCoerceRun", "Test262ComputedCoerce",
 ];
 const checks = [
+  "Test262ComputedCoerceTests",
   "Test262FunctionInstanceAudit", "Test262FunctionInstanceOrdinary", "Test262FunctionInstanceWrong",
   "Test262FunctionInstanceBoundary",
   "Test262TypedRABIteratorTests",
@@ -5820,6 +5823,7 @@ const profiles = {
   computedHome: { phase: "positive", template: "ComputedHome" },
   typedRABIterator: { phase: "positive", template: "TypedRABIterator", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   functionInstance: { phase: "positive", template: "FunctionInstance" },
+  computedCoerce: { phase: "positive", template: "ComputedCoerce", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7456,6 +7460,7 @@ export function selectorFor(kind) {
   if (["computedReserved"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["computedAccess"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["computedHome"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedCoerce"].includes(kind)) return "test262/SuggestComputed.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

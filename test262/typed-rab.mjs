@@ -140,20 +140,39 @@ function observeDirect(ctx,path,roster,method,grow) {
       return result;
     },
   });
-  if (map || filter) {
-    const desc = Object.getOwnPropertyDescriptor(typed,ctx.Symbol.species);
-    Object.defineProperty(typed,ctx.Symbol.species,{...desc,get:new Proxy(desc.get,{
-      apply(fn,self,args) {
-        assert.ok(state.active && !state.species && !state.reading,path);
-        assert.equal(self,state.C,path);
-        assert.equal(args.length,0,path);
-        assert.equal(state.index,map ? 0 : state.step.length,path);
-        const result = Reflect.apply(fn,self,args);
-        assert.equal(result,self,path);
-        state.species = true;
-        return result;
-      },
-    })});
+  // Relay both lookups through own getters in the observation realm.
+  // A default receiver may otherwise take a native fast path. Forward to
+  // the unchanged inherited descriptors with the original receiver.
+  function relay(sample,C) {
+    const species = ctx.Symbol.species;
+    assert.ok(!Object.hasOwn(sample,"constructor") && !Object.hasOwn(C,species),path);
+    let selected = false;
+    function timing() {
+      assert.ok(state.active && !state.reading && !state.species,path);
+      assert.equal(state.index,map ? 0 : state.step.length,path);
+    }
+    Object.defineProperty(sample,"constructor",{configurable:true,get() {
+      timing();
+      assert.ok(!selected,path);
+      assert.equal(this,sample,path);
+      const result = Reflect.get(Object.getPrototypeOf(sample),"constructor",this);
+      assert.equal(result,C,path);
+      selected = true;
+      return result;
+    }});
+    Object.defineProperty(C,species,{configurable:true,get() {
+      timing();
+      assert.ok(selected,path);
+      assert.equal(this,C,path);
+      const result = Reflect.get(Object.getPrototypeOf(C),species,this);
+      assert.equal(result,C,path);
+      state.species = true;
+      return result;
+    }});
+    return () => {
+      delete C[species];
+      delete sample.constructor;
+    };
   }
   proto[method] = new Proxy(proto[method],{
     apply(fn,self,args) {
@@ -190,9 +209,15 @@ function observeDirect(ctx,path,roster,method,grow) {
           return answer;
         },
       });
+      const restore = map || filter ? relay(self,C) : null;
       state.active = true;
-      const result = Reflect.apply(fn,self,[callback,...args.slice(1)]);
-      state.active = false;
+      let result;
+      try {
+        result = Reflect.apply(fn,self,[callback,...args.slice(1)]);
+      } finally {
+        state.active = false;
+        restore?.();
+      }
       assert.equal(state.index,step.length,path);
       if (map || filter) {
         assert.equal(Object.getPrototypeOf(result),C.prototype,path);

@@ -5,6 +5,7 @@ import Test262ComputedOrder
 import Test262ComputedReserved
 import Test262ComputedAccess
 import Test262ComputedHome
+import Test262ComputedCoerce
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -68,6 +69,14 @@ private def computedHomeCandidate (body : String) : Bool :=
     | some p => ComputedHome.check p
     | none => false
 
+private def computedCoerceCandidate (body : String) : Bool :=
+  match ComputedCoerce.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ComputedCoerce.parse ts with
+    | some p => ComputedCoerce.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["computedAsync"] => do
@@ -97,6 +106,10 @@ private def choose (kind header body : String) : Option String :=
   | ["computedHome"] => do
     guard (headerOK header)
     guard (computedHomeCandidate body)
+    return kind
+  | ["computedCoerce"] => do
+    guard (headerOK header)
+    guard (computedCoerceCandidate body)
     return kind
   | _ => none
 

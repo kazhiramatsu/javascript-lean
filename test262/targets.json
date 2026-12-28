@@ -42664,5 +42664,11 @@
     "test/built-ins/Function/prototype/Symbol.hasInstance/value-negative.js",
     "test/built-ins/Function/prototype/Symbol.hasInstance/value-non-obj.js",
     "test/built-ins/Function/prototype/Symbol.hasInstance/value-positive.js"
+  ],
+  "computedCoerce": [
+    "test/language/computed-property-names/to-name-side-effects/class.js",
+    "test/language/computed-property-names/to-name-side-effects/numbers-class.js",
+    "test/language/computed-property-names/to-name-side-effects/numbers-object.js",
+    "test/language/computed-property-names/to-name-side-effects/object.js"
   ]
 }
