@@ -30,6 +30,7 @@ import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
+import { stringOptionPath } from "./temporal-string-option.mjs";
 import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
@@ -40,6 +41,7 @@ import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } 
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
 import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
+import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
 import { typedStaticProfile, typedStaticMetadata, typedStaticPlan } from "./typed-static.mjs";
 import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
 import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
@@ -3233,6 +3235,11 @@ const modules = [
   "Test262TemporalDefaultPrefix", "Test262TemporalDefaultRead", "Test262TemporalDefaultObserve",
   "Test262TemporalDefaultCompute", "Test262TemporalDefaultSetup", "Test262TemporalDefaultDuration",
   "Test262TemporalDefaultPrepare", "Test262TemporalDefaultResult", "Test262TemporalDefault",
+  "ObjectTemporalCoerceOptionRealm", "ObjectTemporalCoerceOptionTrace", "ObjectTemporalCoerceOptionBag",
+  "ObjectTemporalCoerceOptionGate", "ObjectTemporalCoerceOptionStops", "Test262TemporalStringOptionSyntax",
+  "Test262TemporalStringOptionRead", "Test262TemporalStringOptionCompute", "Test262TemporalStringOptionSample",
+  "Test262TemporalStringOptionObject", "Test262TemporalStringOptionContext", "Test262TemporalStringOptionInvoke",
+  "Test262TemporalStringOptionLoop", "Test262TemporalStringOption",
   "Test262TemporalOverflowSyntax", "Test262TemporalOverflowRead", "Test262TemporalOverflowOptions",
   "Test262TemporalOverflowItems", "Test262TemporalOverflowConversion", "Test262TemporalOverflowInvoke",
   "Test262TemporalOverflowLoop", "Test262TemporalOverflowMethod", "Test262TemporalOverflow",
@@ -3290,8 +3297,12 @@ const modules = [
   "Test262DescriptorHiddenRead", "Test262DescriptorHidden", "Test262SelectDescriptor",
   "ObjectCallConstruct", "Test262CallInvalidRead", "Test262CallInvalidDispatch",
   "Test262CallInvalidCatch", "Test262CallInvalid",
+  "ObjectTypedTransfer", "ObjectTypedTransferRun", "ObjectTypedTransferLaws",
+  "ObjectTypedTransferOrder", "Test262TypedSetGateSyntax", "Test262TypedSetGateRealm",
+  "Test262TypedSetGateGeometry", "Test262TypedSetGateResult", "Test262TypedSetGate",
 ];
 const checks = [
+  "Test262TypedSetGateTests",
   "Test262CallInvalidTests",
   "Test262DescriptorHiddenAudit", "Test262DescriptorHiddenOrdinary", "Test262DescriptorHiddenWrong",
   "Test262DescriptorHiddenBoundary",
@@ -3395,6 +3406,7 @@ const checks = [
   "Test262ForwardReceiverBoundary",
   "Test262TypedSpeciesInheritedTests",
   "Test262TypedSpeciesDefaultTests",
+  "Test262TemporalStringOptionTests",
   "Test262TemporalOverflowTests",
   "Test262TemporalDefaultTests", "Test262TemporalFieldOrderTests",
   "Test262TemporalIncrementTests", "Test262TemporalObservedTests",
@@ -5351,6 +5363,7 @@ const profiles = {
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
+  temporalStringOption: { phase: "positive", template: "TemporalStringOption", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalOverflow: { phase: "positive", template: "TemporalOverflow" },
   temporalDefault: { phase: "positive", template: "TemporalDefault" },
   temporalDefaultHelper: { phase: "positive", template: "TemporalDefault", includes: ["temporalHelpers.js"] },
@@ -6133,6 +6146,7 @@ const profiles = {
   callMemberSloppy: { phase: "positive", template: "CallMemberSloppy" },
   descriptorHidden: { phase: "positive", template: "DescriptorHidden" },
   callInvalid: { phase: "positive", template: "CallInvalid" },
+  typedSetGate: { phase: "positive", template: "TypedSetGate", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6234,6 +6248,9 @@ function validateIntl(row,profile) {
     "Intl.DisplayNames","Intl-enumeration","Symbol.toStringTag"].includes(f)),row.path);
 }
 
+const typedSetProfiles = new Set([
+  "typedSetGate",
+]);
 const typedStaticProfiles = new Set([
   "typedStaticAbrupt",
   "typedStaticCustom",
@@ -6379,6 +6396,7 @@ export function route(row, profile) {
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
+  if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
   if (typedStaticProfiles.has(profile)) return typedStaticMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
@@ -7036,7 +7054,8 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = typedStaticProfiles.has(profile) ? typedStaticPlan(row,source,harness,profile)
+  const typed = typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
+    : typedStaticProfiles.has(profile) ? typedStaticPlan(row,source,harness,profile)
     : profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach"
     ? typedSearchPlan(row,source,harness,profile)
     : profile === "typedCtorIndex" ? typedCtorIndexPlan(row,source,harness,profile)
@@ -7733,6 +7752,10 @@ const builtinSelector = "test262/SuggestBuiltins.lean";
 const descriptorSelector = "test262/SuggestDescriptor.lean";
 // The broad driver tries descriptor programs before the surrounding
 // intrinsic and generator metadata fallbacks. Pass the full tag to both.
+const descriptorRetry = new Map([
+  ["keyOperand","test262/SuggestKeyOperand.lean"],
+  ["freshSeal","test262/SuggestFreshSeal.lean"],
+]);
 const descriptorTags = new Set(["intrinsicOwn","intrinsicIntegrity","ownCheck","objectLineage",
   "intrinsicType/intrinsicOwn","intrinsicType/objectLineage"]);
 const descriptorComposite = new RegExp(
@@ -7760,7 +7783,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
-  if (descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
+  if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7768,6 +7791,7 @@ export function selectorFor(kind) {
   if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
+  if (kind === "temporalStringOption") return "test262/SuggestTemporalStringOption.lean";
   if (kind === "temporalOverflow") return "test262/SuggestTemporalOverflow.lean";
   if (kind === "temporalDefault") return "test262/SuggestTemporalDefault.lean";
   if (kind === "temporalFieldOrder") return "test262/SuggestTemporalFieldOrder.lean";
@@ -7782,9 +7806,7 @@ export function selectorFor(kind) {
   if (kind === "dynamicFunction") return "test262/SuggestDynamicFunction.lean";
   if (kind === "dynamicLength") return "test262/SuggestDynamicLength.lean";
   if (kind === "keyIteration") return "test262/SuggestKeyIteration.lean";
-  if (kind === "keyOperand") return "test262/SuggestKeyOperand.lean";
   if (kind === "strictCaller") return "test262/SuggestStrictCaller.lean";
-  if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackDetach","typedPredicateDetach"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7809,6 +7831,7 @@ export function selectorFor(kind) {
   if (["typedStaticMap","typedStaticMapSloppy","typedStaticMapStrict"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedStaticCustom"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedStaticAbrupt"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetGate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7897,23 +7920,23 @@ function selectorGroups(candidates) {
     seen.add(path);
     const name = selectorFor(kind);
     if (!groups.has(name)) groups.set(name,[]);
-    const fallback = kind === "keyOperand" || kind === "freshSeal" ? descriptorSelector :
-      name === descriptorSelector || (name === builtinSelector && kind.includes("/")) ? generalSelector : null;
+    const fallback = descriptorRetry.get(kind) ??
+      (name === descriptorSelector || (name === builtinSelector && kind.includes("/")) ? generalSelector : null);
     groups.get(name).push({ path, line, index, fallback });
   }
   return groups;
 }
 
 // The same plan drives full discovery and selective builds. Run each
-// interpreter at most once per bounded chunk. Unclaimed descriptor and
-// compound builtin tags keep their exact input and original position.
+// interpreter at most once per bounded chunk. Try prior proof grammars
+// before broader ones, retaining the exact input and original position.
 export function* selectorPasses(candidates) {
   const groups = selectorGroups(candidates);
   const hits = new Array(candidates.length);
   let offset = 0;
-  // Specific path probes can decline a valid descriptor script. Defer
-  // both of the shared passes and never append a retry to its own queue.
-  for (const name of [descriptorSelector,generalSelector]) {
+  // Preserve the descriptor proof when a key coercion or a seal case
+  // also fits. Queue only unclaimed inputs for the specialized parsers.
+  for (const name of [descriptorSelector,...descriptorRetry.values(),generalSelector]) {
     const group = groups.get(name) ?? [];
     groups.delete(name);
     groups.set(name,group);
@@ -8052,6 +8075,11 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
+      continue;
+    }
+    if (stringOptionPath(row.path)) {
+      temporalMetadata(row,"temporalStringOption");
+      candidates.push(JSON.stringify([row.path,"temporalStringOption",...split(inventory.read(row))]));
       continue;
     }
     if (overflowPath(row.path)) {
@@ -8844,6 +8872,11 @@ export function suggestionInputs(inventory) {
     }
     if (typedCtorIndexProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
+      continue;
+    }
+    const setProfile = typedSetProfile(row.path);
+    if (setProfile) {
+      candidates.push(JSON.stringify([row.path,setProfile,...split(inventory.read(row))]));
       continue;
     }
     const typedStatic = typedStaticProfile(row.path);

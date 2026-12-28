@@ -12,6 +12,7 @@ import Test262TypedStaticValues
 import Test262TypedStaticMap
 import Test262TypedStaticCustom
 import Test262TypedStaticAbrupt
+import Test262TypedSetGate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -147,6 +148,14 @@ private def typedStaticAbruptCandidate (body : String) : Bool :=
     | some p => TypedStaticAbrupt.verify p
     | none => false
 
+private def typedSetGateCandidate (body : String) : Bool :=
+  match TypedSetGate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetGate.parse ts with
+    | some p => TypedSetGate.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -212,6 +221,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedStaticAbrupt"] => do
     guard (headerOK header)
     guard (typedStaticAbruptCandidate body)
+    return kind
+  | ["typedSetGate"] => do
+    guard (headerOK header)
+    guard (typedSetGateCandidate body)
     return kind
   | _ => none
 

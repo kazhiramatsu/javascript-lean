@@ -194,7 +194,7 @@ test("only unresolved descriptors reach general discovery with unchanged inputs"
   assert.equal(selectorFor("primitiveProto/positive/descriptor/both/generatorMeta/positive"),driver);
 });
 
-test("path probes retry a descriptor at most once and keep the original position", () => {
+test("descriptor matches precede overlapping key and seal probes with one ordered retry", () => {
   const tags = ["intrinsicType/objectLineage","keyOperand","keyOperand","freshSeal",
     "objectCreateHelper/properties/descriptor/both","freshSeal","binary/positive"];
   const inputs = tags.map((tag,i) => JSON.stringify(["p"+i,tag,"header","body "+i]));
@@ -209,9 +209,9 @@ test("path probes retry a descriptor at most once and keep the original position
   });
   const batch = ids => ids.map(i => inputs[i]+"\n").join("");
   assert.deepEqual(calls,[
-    ["test262/SuggestKeyOperand.lean",batch([1,2])],
+    ["test262/SuggestDescriptor.lean",batch([0,1,2,3,4,5])],
+    ["test262/SuggestKeyOperand.lean",batch([2])],
     ["test262/SuggestFreshSeal.lean",batch([3,5])],
-    ["test262/SuggestDescriptor.lean",batch([0,4,1,3])],
     ["test262/Suggest.lean",batch([6,0])],
   ]);
   assert.deepEqual(hits.map(([,id]) => id),["p0","p1","p2","p4","p5"]);
