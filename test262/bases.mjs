@@ -411,10 +411,10 @@ const groups = {
   ReplayRegExpNames: ["RegExpIdentifierError", "RegExpNameAccess", "RegExpNameMatch"],
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpPassage: ["RegExpPassage"],
+  ReplayRegExpTextSearch: ["RegExpTextSearch"],
+  ReplayRegExpTextMatch: ["RegExpTextMatch"],
+  ReplayRegExpTextReplace: ["RegExpTextReplace"],
   ReplayRegExpSearch: [
-    "RegExpTextReplace",
-    "RegExpTextMatch",
-    "RegExpTextSearch",
     "RegExpStatementEval",
     "RegExpStatement",
     "RegExpGrid",
