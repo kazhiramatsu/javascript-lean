@@ -189,6 +189,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEnumeration: [
+    "AnnexCatch",
     "ExpressionEval",
     "StatementTrail", "StatementTrailSloppy",
     "VariableFrame",
@@ -346,6 +347,7 @@ const groups = {
   ReplayRegExpEscape: ["RegExpEscape", "RegExpEscapeParts"],
   ReplayRegExpModifier: ["RegExpModifier"],
   ReplayRegExpCalls: [
+    "RegExpShadow",
     "RegExpArrow",
     "RegExpAlternative",
     "RegExpTemplate",

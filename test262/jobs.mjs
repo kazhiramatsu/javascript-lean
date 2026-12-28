@@ -23,6 +23,7 @@ import { namedScopeProfile, namedScopeMetadata, monitorNamedScope } from "./name
 import { constructMetadata, monitorConstruct } from "./async-construct.mjs";
 import { reentryMetadata, monitorReentry } from "./reentry.mjs";
 import { fromHelpersMetadata, monitorFromHelpers } from "./from-helpers.mjs";
+import { noDiagnostic } from "./inventory.mjs";
 import { rejectMetadata, monitorReject } from "./iterator-reject.mjs";
 import { copyMetadata, monitorCopy } from "./iterator-copy.mjs";
 import { fromSyncMetadata, monitorFromSync } from "./from-sync.mjs";
@@ -41,11 +42,12 @@ export function compareAndSequence(includes) {
   return includes.length === 2 && includes[0] === "compareArray.js" && includes[1] === "promiseHelper.js";
 }
 
-export function observeAsync(cases, harness, executable = process.execPath) {
+export function observeAsync(cases, harness) {
   if (cases.length === 0) return 0;
   let expected = 0;
   const required = new Set(helpers);
   const tests = cases.map(({ row, source, profile }) => {
+    assert.ok(!noDiagnostic.includes(row.path),row.path);
     const reject = ["asyncIteratorReject","asyncIteratorClose","asyncIteratorWait"].includes(profile);
     if (reject) rejectMetadata(row,profile,source);
     const copy = profile === "asyncIteratorCopy" || profile === "asyncIteratorCopyValues";
@@ -108,7 +110,7 @@ export function observeAsync(cases, harness, executable = process.execPath) {
     return [name, source];
   });
   const input = JSON.stringify({ tests, scripts });
-  const count = execFileSync(executable, ["--unhandled-rejections=strict", entry], {
+  const count = execFileSync(process.execPath, ["--unhandled-rejections=strict", entry], {
     input, encoding: "utf8", stdio: "pipe", timeout: 90000,
   });
   assert.equal(count, String(expected) + "\n");

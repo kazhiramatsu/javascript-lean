@@ -538,6 +538,12 @@ The [2026 algorithm](https://tc39.es/ecma262/2026/multipage/indexed-collections.
 
 The [Script proof](../lean/Test262AsyncIteratorCopy.lean) checks both modes, the order of the two helpers, the final own properties, promise settlement, a single successful report and an empty queue. The [observer](iterator-copy.mjs) repeats the Script in a fresh realm to inspect requests and returned array identity. The unwrapped run and the inspected run together count as one observation per required mode.
 
+### Errors and closing in Array.fromAsync
+
+The [rejection model](../lean/Test262AsyncIteratorRejectHarnessLaws.lean) checks the constructor of each reason, the assertion's own promise and the final queue. An assertion without `await` can finish after the harness reports completion. The [observer](iterator-reject.mjs) inspects both settlements and the order in a second run. A mapper can throw synchronously or return a rejected promise. For completed observations it also checks that the rejected result carries the mapper's original object.
+
+A pending `return()` delays the public rejection. The [suspension proof](../lean/Test262AsyncIteratorWaitSpin.lean) shows that any finite number of isolated `await 0` steps preserves the pending state when the queue is otherwise idle. The pinned test uses ten steps. The [closing proof](../lean/Test262AsyncIteratorCloseReturn.lean) preserves the original throw payload and appends its subscribers to the queue even if the inner result is a rejection.
+
 ## Engine disagreements
 
 ### Unicode case folding inside a modifier group
@@ -623,6 +629,8 @@ class Fields {
 For four invalid resource declarations, isolated parser probes terminated without providing a usable result in either Script mode. The cause is undetermined. The [inventory](inventory.mjs) keeps these exact paths out of the Node.js observer. Lean still checks the raw source and both required modes. These entries appear under **No result** in the graph and [have their own list](../docs/test262/differences.md#no-engine-result). Neither this group nor a disagreement earns credit in the milestone series.
 
 The [errored module cycle](../lean/Test262DynamicCycle.lean) also stays in **No result**. Five dependencies and the calling Script are checked from their original bytes. A member has finished locally when its asynchronous cycle fails. A later request for that member consults the cycle root. Both catches receive the same Error object. An isolated [pinned Node.js run](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52140776879) ended before returning a comparison. The observer excludes that graph by path. One proof covers both Script modes.
+
+The [mapper and close rejection](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/fromAsync/mapfn-throws-close-rejection-not-masked.js) is also Lean-only. In the [isolated comparison](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52252221768), Node.js 25.2.1 reached the Script time limit and 26.15.1 returned no usable result. The remaining ten closing Scripts completed on both engines. CI checks the proof for both required modes of the excluded path and rejects any attempt to credit it. The time limit gives no proof of nontermination.
 
 ### Object environments
 

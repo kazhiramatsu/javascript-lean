@@ -17,12 +17,14 @@ export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 
 export const concatLimit = "test/built-ins/Array/prototype/concat/arg-length-near-integer-limit.js";
 
-// These parser probes and one asynchronous module graph did not return
+export const rejectedClosePath = "test/built-ins/Array/fromAsync/mapfn-throws-close-rejection-not-masked.js";
+
+// These parser probes, a module cycle and an async close did not return
 // usable engine results. Keep their exact paths out of the observer,
 // independently of the editable target and discrepancy lists.
 export const noDiagnostic = Object.freeze(["await-using", "using"].flatMap(kind =>
   ["array", "object"].map(pattern => "test/language/statements/" + kind + "/syntax/" +
-    kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")).concat(cyclePath));
+    kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")).concat(cyclePath,rejectedClosePath));
 
 export function checkout() {
   // A local checkout is convenient for offline runs. Verify its complete

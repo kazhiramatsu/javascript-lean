@@ -83,25 +83,39 @@ def close (s : World) (dst : Nat) (a : Active) (pending : Constructor) : Option 
     guard (method = .object returning ∧ a.iterator = source)
     customExit (count s 1) dst a pending ch.exit
 
-def resumeClose (s : World) (dst : Nat) (original : Constructor)
+/-- AsyncIteratorClose has already called and awaited return. If the
+    incoming completion is a throw, resume with its exact payload even
+    when return itself rejected or produced a non-object. -/
+def resumeThrow (s : World) (dst : Nat) (reason : Async.Value)
     (_inner : Async.Outcome) : Option World :=
   let resumed := {s.extra.state with resumed:=true}
-  (replace s resumed).settle dst (original.failure dst)
+  (replace s resumed).settle dst (.rejected reason)
+
+def resumeClose (s : World) (dst : Nat) (original : Constructor)
+    (inner : Async.Outcome) : Option World :=
+  resumeThrow s dst (original.reason dst) inner
 
 theorem preexisting_throw (s : World) (dst : Nat) (pending : Constructor)
     (first second : Async.Outcome) :
     resumeClose s dst pending first = resumeClose s dst pending second := rfl
 
-theorem keeps_throw {s t : World} {dst pending inner ks}
+theorem keeps_payload {s t : World} {dst reason inner ks}
     (waiting : s.tasks.lookup dst = some (.pending ks))
-    (done : resumeClose s dst pending inner = some t) :
-    t.tasks.lookup dst = some (.settled (pending.failure dst)) ∧ t.extra.state.resumed = true ∧
-    t.tasks.queue = s.tasks.queue ++ Async.jobs ks (pending.failure dst) := by
-  have settled := Async.State.settle_pending waiting (pending.failure dst) rfl
+    (done : resumeThrow s dst reason inner = some t) :
+    t.tasks.lookup dst = some (.settled (.rejected reason)) ∧ t.extra.state.resumed = true ∧
+    t.tasks.queue = s.tasks.queue ++ Async.jobs ks (.rejected reason) := by
+  have settled := Async.State.settle_pending waiting (.rejected reason) rfl
   obtain ⟨_,hit,rest⟩ := unpack done
   cases Option.some.inj (hit.symm.trans settled)
   cases rest
   exact ⟨Async.State.put_here _ _ _,rfl,rfl⟩
+
+theorem keeps_throw {s t : World} {dst pending inner ks}
+    (waiting : s.tasks.lookup dst = some (.pending ks))
+    (done : resumeClose s dst pending inner = some t) :
+    t.tasks.lookup dst = some (.settled (pending.failure dst)) ∧ t.extra.state.resumed = true ∧
+    t.tasks.queue = s.tasks.queue ++ Async.jobs ks (pending.failure dst) :=
+  keeps_payload (reason := pending.reason dst) (inner := inner) waiting done
 
 theorem waiting_return (s : World) (dst : Nat) (a : Active) (pending : Constructor) :
     ∃ t, customExit s dst a pending .waiting = some t ∧
