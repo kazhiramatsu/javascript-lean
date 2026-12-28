@@ -4,6 +4,7 @@ import Test262LiteralKeys
 import Test262LiteralProto
 import Test262LiteralWith
 import Test262LiteralParams
+import Test262LiteralCopy
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -75,6 +76,22 @@ private def literalParamsSloppyCandidate (body : String) : Bool :=
     | some p => LiteralParams.check p
     | none => false
 
+private def literalCopyCandidate (body : String) : Bool :=
+  match LiteralCopy.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match LiteralCopy.parse ts with
+    | some p => LiteralCopy.check false p
+    | none => false
+
+private def literalCopyPropertyCandidate (body : String) : Bool :=
+  match LiteralCopy.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match LiteralCopy.parse ts with
+    | some p => LiteralCopy.check true p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["literalMethod"] => do
@@ -108,6 +125,14 @@ private def choose (kind header body : String) : Option String :=
   | ["literalParamsSloppy"] => do
     guard (headerOK header)
     guard (literalParamsSloppyCandidate body)
+    return kind
+  | ["literalCopyProperty"] => do
+    guard (headerOK header)
+    guard (literalCopyPropertyCandidate body)
+    return kind
+  | ["literalCopy"] => do
+    guard (headerOK header)
+    guard (literalCopyCandidate body)
     return kind
   | _ => none
 

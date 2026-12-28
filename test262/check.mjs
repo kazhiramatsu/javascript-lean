@@ -3264,11 +3264,20 @@ const modules = [
   "Test262TypedStaticValuesStorage", "Test262TypedStaticValuesResult", "Test262TypedStaticValues",
   "Test262LiteralParamsTransfer", "Test262LiteralParams",
   "Test262DescriptorReceiverWorld", "Test262DescriptorReceiverScope",
-  "Test262DescriptorReceiverGuard", "Test262DescriptorReceiverRead", "Test262DescriptorReceiver", "Test262SelectDescriptor",
+  "Test262DescriptorReceiverGuard", "Test262DescriptorReceiverRead", "Test262DescriptorReceiver",
   "Test262TypedStaticMapSyntax", "Test262TypedStaticMapMachine", "Test262TypedStaticMapResult",
   "Test262TypedStaticMap",
+  "Test262PrototypeObservationWorld", "Test262PrototypeObservationBound",
+  "Test262PrototypeObservationScope", "Test262PrototypeObservationGuard",
+  "Test262PrototypeObservationRun", "Test262PrototypeObservationRead", "Test262PrototypeObservation", "Test262SelectDescriptor",
+  "Test262LiteralCopyOrder", "Test262LiteralCopyProxy", "Test262LiteralCopyProbe",
+  "Test262LiteralCopyRun", "Test262LiteralCopyReader", "Test262LiteralCopy",
 ];
 const checks = [
+  "Test262LiteralCopyTests",
+  "Test262PrototypeObservationAudit", "Test262PrototypeObservationOrdinary",
+  "Test262PrototypeObservationHelper", "Test262PrototypeObservationWrong",
+  "Test262PrototypeObservationBoundary",
   "Test262TypedStaticMapTests",
   "Test262DescriptorReceiverAudit", "Test262DescriptorReceiverOrdinary",
   "Test262DescriptorReceiverHelper", "Test262DescriptorReceiverWrong",
@@ -6081,6 +6090,10 @@ const profiles = {
   typedStaticMap: { phase: "positive", template: "TypedStaticMap", includes: ["testTypedArray.js"] },
   typedStaticMapSloppy: { phase: "positive", template: "TypedStaticMapSloppy", includes: ["testTypedArray.js"] },
   typedStaticMapStrict: { phase: "positive", template: "TypedStaticMapStrict", includes: ["testTypedArray.js"] },
+  prototypeObservation: { phase: "positive", template: "PrototypeObservation" },
+  prototypeObservationHelper: { phase: "positive", template: "PrototypeObservation", includes: ["propertyHelper.js"] },
+  literalCopyProperty: { phase: "positive", template: "LiteralCopyProperty", includes: ["compareArray.js","propertyHelper.js"] },
+  literalCopy: { phase: "positive", template: "LiteralCopy", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6519,7 +6532,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7804,6 +7817,7 @@ export function selectorFor(kind) {
   if (["literalProto"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalWithSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalParamsSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalCopyProperty","literalCopy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
