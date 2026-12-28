@@ -72,6 +72,36 @@ function trials({row,source},harness) {
   });
 }
 
+// Both pinned runtimes read back the inner setTime. A future change in either
+// must trigger review even when the first failing Test262 assertion is unchanged.
+export function checkDateTrace(path,trace) {
+  assert.ok(datePaths.includes(path),path);
+  const utc = path.includes("/setUTCFullYear/");
+  const hours = utc ? "setUTCHours" : "setHours";
+  const year = utc ? "setUTCFullYear" : "setFullYear";
+  const invalid = path.endsWith("-invalid.js");
+  const replacement = invalid ? "NaN" : 129600000;
+  const final = invalid ? -62135596800000 : -62135467200000;
+  const hour = invalid ? 0 : 12;
+  assert.equal(trace.outcome,
+    "hours value still intact Expected SameValue(«" + hour + "», «1») to be true",path);
+  assert.deepEqual(trace.state,[1,final,final,1,0,invalid ? 1 : 2,hour,0,0,0],path);
+  assert.deepEqual(trace.events,[
+    [hours,"enter",true,0,null,[1,2,3,4]],
+    [hours,"exit",3723004,3723004,null],
+    [year,"enter",true,3723004,0,["value"]],
+    ["setTime","enter",true,3723004,1,[replacement]],
+    ["setTime","exit",replacement,replacement,1],
+    [year,"exit",final,final,1],
+  ],path);
+}
+
+export function observeDate(row,source,harness) {
+  const runs = trials({row,source},harness);
+  for (const trace of runs) checkDateTrace(row.path,trace);
+  return runs.length;
+}
+
 const entry = fileURLToPath(import.meta.url);
 function measure(cases,harness,executable) {
   assert.ok(executable && isAbsolute(executable),"expected an absolute path to Node.js");
@@ -84,6 +114,20 @@ function measure(cases,harness,executable) {
   assert.deepEqual(result.rows.map(r => [r.path,r.sha256,r.trials.map(t => t.mode)]),
     cases.map(({row}) => [row.path,row.sha256,row.modes]));
   return result;
+}
+
+export function compareDates(separate,harness) {
+  const cases = separate.filter(c => c.profile === "dateMutation");
+  if (!cases.length) return null;
+  assert.deepEqual(cases.map(c => c.row.path).sort(),datePaths);
+  const other = measure(cases,harness,process.env.TEST262_TEMPORAL_NODE);
+  assert.equal("v"+other.node,temporalNode);
+  let observations = 0;
+  for (const row of other.rows) for (const trace of row.trials) {
+    checkDateTrace(row.path,trace);
+    observations++;
+  }
+  return {node:temporalNode,files:cases.length,observations};
 }
 
 export function dateCapabilities(inv) {

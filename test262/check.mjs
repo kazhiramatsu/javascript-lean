@@ -7,6 +7,7 @@ import { Script } from "node:vm";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { arrayPrintHost, arrayPrintPath, printMetadata } from "./array-print.mjs";
 import { concatLimit, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
+import { datePaths, validateDate, observeDate, compareDates } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, observeReentry, compareReentry } from "./iterator-reentry.mjs";
 import { uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
 import { classSetCase, validateClassSets, observeClassSets } from "./class-sets.mjs";
@@ -4428,6 +4429,7 @@ export function disagreements(inventory, cases, manifest) {
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
+      dateMutation: ["positive", null, "Test262Error"],
       iteratorResume: ["positive", null, "Test262Error"],
       deleteReference: ["positive", null, "Test262Error"],
       assignmentEnv: ["positive", null, "Test262Error"],
@@ -4458,6 +4460,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
+    } else if (profile === "dateMutation") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,datePaths);
     } else if (profile === "iteratorResume") {
       assert.equal(message,reentryMessage);
       assert.deepEqual(files,reentryPaths);
@@ -4492,6 +4497,7 @@ export function disagreements(inventory, cases, manifest) {
       const row = inventory.files.get(path);
       route(row, profile);
       if (profile === "iteratorResume") validateReentry(row);
+      if (profile === "dateMutation") validateDate(row);
       assert.equal(row.type, expected);
       return { row, profile, source: inventory.read(row) };
     });
@@ -4501,6 +4507,7 @@ export function disagreements(inventory, cases, manifest) {
 export function observeDisagreement({ row, source, profile, dependencies }, harness) {
   route(row, profile);
   assert.ok(!noDiagnostic.includes(row.path), row.path);
+  if (profile === "dateMutation") return observeDate(row,source,harness);
   if (profile === "iteratorResume") return observeReentry(row,source,harness);
   if (profile === "deleteReference") return observeDeleteDifference(row,source,() => realm(row,harness));
   if (evalProfile(profile)) return observeEvalDifference({ row, source, profile }, harness);
@@ -4711,10 +4718,10 @@ export function engineReview(work, names) {
   }
   let controls;
   review("Controls", () => {
-    const { assignmentChecks, flagOrderChecks, indexedGroupChecks } = compareAssignments(work.inventory.harness);
+    const { assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
     const proxyChecks = compareProxies();
     const moduleChecks = compareModules(work.inventory.harness);
-    controls = { assignmentChecks, flagOrderChecks, indexedGroupChecks, proxyChecks, moduleChecks };
+    controls = { assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks, proxyChecks, moduleChecks };
     console.error("Control comparisons", controls);
   });
   let matched = 0, disagreements = 0, findings = 0;
@@ -4728,6 +4735,7 @@ export function engineReview(work, names) {
     assert.equal(n,c.row.modes.length,c.row.path);
     disagreements += n;
   });
+  review("dateMutation",() => compareDates(work.separate,work.inventory.harness));
   review("iteratorResume",() => compareReentry(work.separate,work.inventory.harness));
   for (const [profile,cases] of Map.groupBy(work.diagnostics,c => c.profile)) review(profile,() => {
     const n = observeDiagnosticSelection(cases,work.inventory.harness);
@@ -4797,6 +4805,7 @@ export async function probe(work, names, closure, jobs, isolate = false) {
   }
   if (failures.length) throw new AggregateError(failures, "Disagreement checks failed");
   assert.equal(disagreements, separate.reduce((n,c) => n + c.row.modes.length, 0));
+  compareDates(separate,work.inventory.harness);
   compareReentry(separate,work.inventory.harness);
   const findings = observeDiagnosticSelection(diagnostics,work.inventory.harness);
   assert.equal(findings,diagnostics.reduce((n,c) => n + c.row.modes.length,0));
@@ -4811,11 +4820,12 @@ export function verify(work, parts) {
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
   const proxyChecks = compareProxies();
   const moduleChecks = compareModules(work.inventory.harness);
-  const { assignmentChecks, flagOrderChecks, indexedGroupChecks } = compareAssignments(work.inventory.harness);
+  const { assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
   const observations = compareCases(work);
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
+  const dateReentry = compareDates(work.separate,work.inventory.harness);
   const iteratorReentry = compareReentry(work.separate,work.inventory.harness);
-  return { ...result, globals, ...observations, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, proxyChecks,
+  return { ...result, globals, ...observations, dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks, proxyChecks,
     moduleChecks, engineMs: Math.round(performance.now() - start) };
 }
 
@@ -4919,7 +4929,7 @@ export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
-    if (row.path === uninitializedDelete || reentryPaths.includes(row.path) || isPropertyScript(row.path)) continue;
+    if (row.path === uninitializedDelete || reentryPaths.includes(row.path) || datePaths.includes(row.path) || isPropertyScript(row.path)) continue;
     const trap = row.phase === "positive" && row.path.startsWith("test/language/statements/class/elements/") &&
         row.features.includes("class-fields-public") && !row.features.includes("cross-realm") &&
         [["",""],["","compareArray.js"],["onlyStrict",""]].some(([f,h]) =>

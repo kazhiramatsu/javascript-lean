@@ -37148,8 +37148,6 @@
   "dateMutation": [
     "test/built-ins/Date/prototype/setDate/date-value-read-before-tonumber-when-date-is-invalid.js",
     "test/built-ins/Date/prototype/setDate/date-value-read-before-tonumber-when-date-is-valid.js",
-    "test/built-ins/Date/prototype/setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js",
-    "test/built-ins/Date/prototype/setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js",
     "test/built-ins/Date/prototype/setFullYear/date-value-read-before-tonumber-when-date-is-invalid.js",
     "test/built-ins/Date/prototype/setFullYear/date-value-read-before-tonumber-when-date-is-valid.js",
     "test/built-ins/Date/prototype/setHours/date-value-read-before-tonumber-when-date-is-invalid.js",
@@ -37164,8 +37162,6 @@
     "test/built-ins/Date/prototype/setSeconds/date-value-read-before-tonumber-when-date-is-valid.js",
     "test/built-ins/Date/prototype/setUTCDate/date-value-read-before-tonumber-when-date-is-invalid.js",
     "test/built-ins/Date/prototype/setUTCDate/date-value-read-before-tonumber-when-date-is-valid.js",
-    "test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js",
-    "test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js",
     "test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-when-date-is-invalid.js",
     "test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-when-date-is-valid.js",
     "test/built-ins/Date/prototype/setUTCHours/date-value-read-before-tonumber-when-date-is-invalid.js",

@@ -11,6 +11,7 @@ import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { evalDifferences, evalMissingThrow } from "./eval-arguments.mjs";
+import { datePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
@@ -1130,6 +1131,58 @@ test("only the registered RegExp program may store the realm-local print functio
   new Script("Array.print=function(){};").runInContext(one);
   assert.throws(verify);
   assert.ok(!("print" in scriptContext()));
+});
+
+test("a Date disagreement requires the receiver, nested call and complete post-state", () => {
+  const path = datePaths.find(p => p.includes("setFullYear/") && p.endsWith("-invalid.js"));
+  const clock = -62135596800000;
+  const raw = {outcome:"hours value still intact Expected SameValue(«0», «1») to be true",
+    state:[1,clock,clock,1,0,1,0,0,0,0],events:[
+      ["setHours","enter",true,0,null,[1,2,3,4]],["setHours","exit",3723004,3723004,null],
+      ["setFullYear","enter",true,3723004,0,["value"]],["setTime","enter",true,3723004,1,["NaN"]],
+      ["setTime","exit","NaN","NaN",1],["setFullYear","exit",clock,clock,1],
+    ]};
+  checkDateTrace(path,raw);
+  for (const p of datePaths.filter(p => p !== path)) assert.throws(() => checkDateTrace(p,raw));
+  for (const change of [{outcome:"pass"},{events:raw.events.slice(1)},{state:raw.state.with(1,0)},
+    {state:raw.state.with(5,2)},{state:raw.state.with(9,4)}]) {
+    assert.throws(() => checkDateTrace(path,{...raw,...change}));
+  }
+  for (const [index,slot,bad] of [[0,2,false],[1,3,0],[2,5,["other"]],[3,4,2],[4,2,"-0"],[5,3,0]]) {
+    const events = raw.events.with(index,raw.events[index].with(slot,bad));
+    assert.throws(() => checkDateTrace(path,{...raw,events}));
+  }
+});
+
+test("Date changes on conversion stay outside the coverage total", () => {
+  const profile = "dateMutation";
+  const input = file("dt.setUTCFullYear(value);");
+  const files = new Map(datePaths.map(path => [path,{...input.row,path}]));
+  const inventory = {...corpus,files,read:() => input.source};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",
+    files:datePaths};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const result = disagreements(inventory,[],manifest);
+  assert.equal(result.length,4);
+  const first = result[0];
+  assert.throws(() => disagreements(inventory,[first],manifest));
+  for (const change of [{files:datePaths.slice(1)}, {message:"wrong"}, {observed:"normal"}]) {
+    assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  }
+  for (const change of [{path:"other"}, {includes:["compareArray.js"]}, {modes:["strict"]},
+    {flags:["async"]}, {features:["Temporal"]}, {harness:[]}]) {
+    assert.throws(() => validateDate({...first.row,...change}));
+  }
+  const proofs = result.map(({row}) => ({...proof,path:row.path,profile,sha256:row.sha256}));
+  assert.throws(() => coverage(inventory,proofs),/unexpected credit/);
+  const {summary,rows} = coverage(inventory,[],proofs);
+  assert.deepEqual(summary.divergences,{files:4,variants:8});
+  assert.equal(summary.totals.proved,0);
+  const report = differences(summary,rows);
+  assert.match(report,/Date setters/);
+  assert.match(report,/0001-01-01 01:02:03\.004/);
+  assert.match(report,/0001-01-02 12:00:00\.000/);
+  for (const path of datePaths) assert.equal(report.split(path).length,2);
 });
 
 test("an iterator exception on the wrong call cannot explain a closing failure", () => {
