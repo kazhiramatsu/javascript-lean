@@ -36616,5 +36616,49 @@
     "test/language/statements/while/S12.6.2_A11.js",
     "test/language/statements/while/S12.6.2_A14_T1.js",
     "test/language/statements/while/S12.6.2_A14_T2.js"
+  ],
+  "regExpArguments": [
+    "test/built-ins/RegExp/prototype/Symbol.replace/fn-invoke-args-empty-result.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/fn-invoke-args.js"
+  ],
+  "whileAbrupt": [
+    "test/language/statements/do-while/S12.6.1_A2.js",
+    "test/language/statements/do-while/S12.6.1_A4_T1.js",
+    "test/language/statements/do-while/S12.6.1_A9.js",
+    "test/language/statements/while/S12.6.2_A2.js",
+    "test/language/statements/while/S12.6.2_A4_T1.js",
+    "test/language/statements/while/S12.6.2_A9.js"
+  ],
+  "regExpThisStrict": [
+    "test/built-ins/RegExp/prototype/Symbol.replace/fn-invoke-this-strict.js"
+  ],
+  "regExpThisSloppy": [
+    "test/built-ins/RegExp/prototype/Symbol.replace/fn-invoke-this-no-strict.js"
+  ],
+  "iteratorAccess": [
+    "test/built-ins/Iterator/prototype/drop/get-next-method-only-once.js",
+    "test/built-ins/Iterator/prototype/drop/this-plain-iterator.js",
+    "test/built-ins/Iterator/prototype/every/get-next-method-only-once.js",
+    "test/built-ins/Iterator/prototype/every/this-plain-iterator.js",
+    "test/built-ins/Iterator/prototype/filter/get-next-method-only-once.js",
+    "test/built-ins/Iterator/prototype/filter/this-plain-iterator.js",
+    "test/built-ins/Iterator/prototype/find/get-next-method-only-once.js",
+    "test/built-ins/Iterator/prototype/find/this-plain-iterator.js",
+    "test/built-ins/Iterator/prototype/flatMap/get-next-method-only-once.js",
+    "test/built-ins/Iterator/prototype/flatMap/this-plain-iterator.js",
+    "test/built-ins/Iterator/prototype/forEach/get-next-method-only-once.js",
+    "test/built-ins/Iterator/prototype/forEach/this-plain-iterator.js",
+    "test/built-ins/Iterator/prototype/map/get-next-method-only-once.js",
+    "test/built-ins/Iterator/prototype/map/this-plain-iterator.js",
+    "test/built-ins/Iterator/prototype/reduce/get-next-method-only-once.js",
+    "test/built-ins/Iterator/prototype/some/get-next-method-only-once.js",
+    "test/built-ins/Iterator/prototype/some/this-plain-iterator.js",
+    "test/built-ins/Iterator/prototype/take/get-next-method-only-once.js",
+    "test/built-ins/Iterator/prototype/take/this-plain-iterator.js"
+  ],
+  "iteratorAccessArray": [
+    "test/built-ins/Iterator/prototype/reduce/this-plain-iterator.js",
+    "test/built-ins/Iterator/prototype/toArray/get-next-method-only-once.js",
+    "test/built-ins/Iterator/prototype/toArray/this-plain-iterator.js"
   ]
 }

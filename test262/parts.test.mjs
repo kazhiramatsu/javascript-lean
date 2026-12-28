@@ -115,6 +115,17 @@ test("scope traces use small groups while retaining global case numbers", () => 
   assert.deepEqual(plan(tails, [], 2).batches.map(b => b.cases.length), [1,1]);
 });
 
+test("stream arrays have independent heaps and retain stable case numbers", () => {
+  const inputs = ["iteratorStream", "iteratorStream", "iteratorStreamArray", "iteratorStreamArray",
+    "iteratorStreamArray", "iteratorStreamArray", "iteratorAccess", "iteratorAccess"]
+    .map((profile, i) => sample(i, "positive", profile));
+  for (const workers of [1, 4]) {
+    const { batches } = plan(inputs, [], workers);
+    assert.deepEqual(batches.map(b => [b.offset, b.cases.length]), [[0,2],[2,1],[3,1],[4,1],[5,1],[6,2]]);
+    assert.deepEqual(batches.flatMap(b => b.cases), inputs);
+  }
+});
+
 test("a large positive source gets a separate process and keeps its case number", () => {
   const inputs = cases.slice(0, 7).map((item, i) => ({ ...item,
     source: "é".repeat(i === 0 || i === 3 || i === 4 || i === 6 ? 2048 : 2047) }));

@@ -160,6 +160,7 @@ export function compareAssignments(harness) {
     ["Test262RegExpResultValue", 6], ["Test262RegExpResultName", 6], ["Test262RegExpResultStop", 9], ["Test262RegExpResultBad", 6],
     ["Test262RegExpSeriesPath", 4], ["Test262RegExpSeriesEmpty", 4], ["Test262RegExpSeriesBad", 4],
     ["Test262RegExpCallbackCall", 6], ["Test262RegExpCallbackExit", 3], ["Test262RegExpCallbackBad", 4],
+    ["Test262RegExpArgumentsArgs", 5], ["Test262RegExpArgumentsBad", 5],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -237,6 +238,13 @@ export function compareAssignments(harness) {
     for (const [, id, source, loose, strict] of modes) {
       cases.push([null, id, "false", source, loose, "sloppy"], [null, id, "false", source, strict, "strict"]);
     }
+  }
+  for (const label of ["Strict", "Sloppy"]) {
+    const file = "../tests/Test262RegExpThis" + label + ".lean";
+    const probes = readFileSync(new URL(file, import.meta.url), "utf8");
+    const pairs = [...probes.matchAll(/theorem (\w+) : checked r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
+    assert.equal(pairs.length, 5, file);
+    for (const [, id, source, valid] of pairs) cases.push([null, id, "false", source, valid, label.toLowerCase()]);
   }
   const bindings = readFileSync(new URL("../tests/Test262BindingControls.lean", import.meta.url), "utf8");
   const bindingCases = [...bindings.matchAll(/theorem (\w+) : checked (true|false) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
