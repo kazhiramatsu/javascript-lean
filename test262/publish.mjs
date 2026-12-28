@@ -108,11 +108,12 @@ export function markdown(summary, series, pages) {
     ...table("Outcome", Object.fromEntries(Object.entries(outcomes).map(([phase, name]) => [name, phases[phase]]))), "",
     ...(summary.queue?.native.files ? [
       "## Promise queue semantics", "",
-      "These files carry a [separate source theorem](../../lean/Test262PromiseSpecSource.lean) for reaction delivery. " +
-      "They already appear in the conformance totals. The second row is a subset of the first.", "",
+      "These [additional proofs](../../test262/README.md#promise-queue-semantics) share their sources with the conformance totals. " +
+      "The first two obligations apply to the same files. The third checks a throwing getter during generator return.", "",
       "| Proof obligation | Files | Mode variants |", "| --- | ---: | ---: |",
       ...[["Native queue and rejection tracking",summary.queue.native],
-        ["Also checked against separate callback rules",summary.queue.reactions]]
+        ["Independent callback rules",summary.queue.reactions],
+        ["Async generator return and a throwing constructor getter",summary.queue.returnProtocol]]
         .map(([label,n]) => "| " + label + " | " + format(n.files) + " | " + format(n.variants) + " |"),
       "", "Separate [diagnostics](differences.md#separate-diagnostics) with verified callback rules and a residual rejection remain pending (" +
         format(summary.queue.diagnostics.files) + " " + (summary.queue.diagnostics.files === 1 ? "file" : "files") +

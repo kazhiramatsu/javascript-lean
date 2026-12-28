@@ -13,7 +13,7 @@ import Test262AsyncYieldFlowRules
 import Test262AsyncWithMask
 import Test262AsyncNamedScope
 import Test262AsyncGeneratorBrandRules
-import Test262AsyncGeneratorGetter
+import Test262AsyncGeneratorDrainGetter
 import Test262AsyncGeneratorRequestsRules
 import Test262AsyncGeneratorQueueRules
 import Test262SyncEvalParams

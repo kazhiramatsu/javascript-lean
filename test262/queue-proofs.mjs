@@ -15,6 +15,10 @@ export function queueTheorems(profile, diagnostic) {
     assert.equal(diagnostic, true, "rejection is diagnostic only");
     return ["reactions"];
   }
+  if (profile === "asyncGeneratorGetter") {
+    assert.equal(diagnostic, false, profile);
+    return ["returnProtocol"];
+  }
   if (!native.has(profile)) return [];
   assert.equal(diagnostic, false, profile);
   return ["queue", "reactions"];
@@ -22,7 +26,7 @@ export function queueTheorems(profile, diagnostic) {
 
 export function queueCoverage(proofs, diagnostics) {
   const count = () => ({ files: 0, variants: 0 });
-  const result = { native: count(), reactions: count(), diagnostics: count() };
+  const result = { native: count(), reactions: count(), returnProtocol: count(), diagnostics: count() };
   for (const [rows, diagnostic] of [[proofs,false],[diagnostics,true]]) {
     for (const { profile, modes, path, audit } of rows) {
       const extra = queueTheorems(profile,diagnostic);
@@ -35,7 +39,7 @@ export function queueCoverage(proofs, diagnostics) {
       for (const key of names)
         assert.deepEqual(audit[key],audit[key].length ? ["propext"] : [],key);
       for (const key of extra) {
-        const group = diagnostic ? result.diagnostics : key === "queue" ? result.native : result.reactions;
+        const group = diagnostic ? result.diagnostics : key === "queue" ? result.native : result[key];
         group.files++;
         group.variants += modes.length;
       }
