@@ -17,19 +17,6 @@ import Test262TypedSetDetach
 import Test262TypedSetEffects
 import Test262TypedSetLate
 import Test262TypedSetPayload
-import Test262TypedSetTables
-import Test262TypedSetSlots
-import Test262TypedSetPrimitive
-import Test262TypedSetBigInt
-import Test262TypedSetWidth
-import Test262TypedSetContent
-import Test262TypedRange
-import Test262TypedRangeGate
-import Test262TypedRangeFill
-import Test262TypedRangeDetach
-import Test262TypedRangeReturn
-import Test262TypedWindow
-import Test262TypedWindowGate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -205,110 +192,6 @@ private def typedSetPayloadCandidate (body : String) : Bool :=
     | some p => TypedSetPayload.verify p
     | none => false
 
-private def typedSetTablesCandidate (body : String) : Bool :=
-  match TypedSetTables.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetTables.parse ts with
-    | some p => TypedSetTables.verify p
-    | none => false
-
-private def typedSetSlotsCandidate (body : String) : Bool :=
-  match TypedSetSlots.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetSlots.parse ts with
-    | some p => TypedSetSlots.verify p
-    | none => false
-
-private def typedSetPrimitiveCandidate (body : String) : Bool :=
-  match TypedSetPrimitive.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetPrimitive.parse ts with
-    | some p => TypedSetPrimitive.verify p
-    | none => false
-
-private def typedSetBigIntCandidate (body : String) : Bool :=
-  match TypedSetBigInt.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetBigInt.parse ts with
-    | some p => TypedSetBigInt.verify p
-    | none => false
-
-private def typedSetWidthCandidate (body : String) : Bool :=
-  match TypedSetWidth.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetWidth.parse ts with
-    | some p => TypedSetWidth.verify p
-    | none => false
-
-private def typedSetContentCandidate (body : String) : Bool :=
-  match TypedSetContent.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetContent.parse ts with
-    | some p => TypedSetContent.verify p
-    | none => false
-
-private def typedRangeCandidate (body : String) : Bool :=
-  match TypedRange.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedRange.parse ts with
-    | some p => TypedRange.verify p
-    | none => false
-
-private def typedRangeGateCandidate (body : String) : Bool :=
-  match TypedRangeGate.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedRangeGate.parse ts with
-    | some p => TypedRangeGate.verify p
-    | none => false
-
-private def typedRangeFillCandidate (body : String) : Bool :=
-  match TypedRangeFill.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedRangeFill.parse ts with
-    | some p => TypedRangeFill.verify p
-    | none => false
-
-private def typedRangeDetachCandidate (body : String) : Bool :=
-  match TypedRangeDetach.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedRangeDetach.parse ts with
-    | some p => TypedRangeDetach.verify p
-    | none => false
-
-private def typedRangeReturnCandidate (body : String) : Bool :=
-  match TypedRangeReturn.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedRangeReturn.parse ts with
-    | some p => TypedRangeReturn.verify p
-    | none => false
-
-private def typedWindowCandidate (body : String) : Bool :=
-  match TypedWindow.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedWindow.parse ts with
-    | some p => TypedWindow.verify p
-    | none => false
-
-private def typedWindowGateCandidate (body : String) : Bool :=
-  match TypedWindowGate.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedWindowGate.parse ts with
-    | some p => TypedWindowGate.verify p
-    | none => false
-
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -394,58 +277,6 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSetPayload"] => do
     guard (headerOK header)
     guard (typedSetPayloadCandidate body)
-    return kind
-  | ["typedSetTables"] => do
-    guard (headerOK header)
-    guard (typedSetTablesCandidate body)
-    return kind
-  | ["typedSetSlots"] => do
-    guard (headerOK header)
-    guard (typedSetSlotsCandidate body)
-    return kind
-  | ["typedSetPrimitive"] => do
-    guard (headerOK header)
-    guard (typedSetPrimitiveCandidate body)
-    return kind
-  | ["typedSetBigInt"] => do
-    guard (headerOK header)
-    guard (typedSetBigIntCandidate body)
-    return kind
-  | ["typedSetWidth"] => do
-    guard (headerOK header)
-    guard (typedSetWidthCandidate body)
-    return kind
-  | ["typedSetContent"] => do
-    guard (headerOK header)
-    guard (typedSetContentCandidate body)
-    return kind
-  | ["typedRange"] => do
-    guard (headerOK header)
-    guard (typedRangeCandidate body)
-    return kind
-  | ["typedRangeGate"] => do
-    guard (headerOK header)
-    guard (typedRangeGateCandidate body)
-    return kind
-  | ["typedRangeFill"] => do
-    guard (headerOK header)
-    guard (typedRangeFillCandidate body)
-    return kind
-  | ["typedRangeDetach"] => do
-    guard (headerOK header)
-    guard (typedRangeDetachCandidate body)
-    return kind
-  | ["typedRangeReturn"] => do
-    guard (headerOK header)
-    guard (typedRangeReturnCandidate body)
-    return kind
-  | ["typedWindow"] => do
-    guard (headerOK header)
-    guard (typedWindowCandidate body)
-    return kind
-  | ["typedWindowGate"] => do
-    guard (headerOK header)
-    guard (typedWindowGateCandidate body)
     return kind
   | _ => none
 

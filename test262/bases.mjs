@@ -158,8 +158,6 @@ const groups = {
   ReplayAsyncLiteralSuper: ["AsyncLiteralSuper"],
   ReplayAsyncPrivateCall: ["AsyncPrivateCall"],
   ReplayTemporalFieldOrder: ["TemporalFieldOrder"],
-  ReplayTemporalFactoryOption: ["TemporalFactoryOption"],
-  ReplayTemporalAccessor: ["TemporalAccessor"],
   ReplayTemporalStringOption: ["TemporalStringOption"],
   ReplayTemporalOverflow: ["TemporalOverflow"],
   ReplayTemporalDefault: ["TemporalDefault"],
@@ -231,7 +229,6 @@ const groups = {
     "AsyncDynamicArgument",
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
-  ReplayDynamicSource: ["DynamicSource"],
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayTemplateValues: ["TemplateValues"],
@@ -316,40 +313,6 @@ const groups = {
   ],
   ReplayEvalInherited: [
     "EvalInheritedSloppy", "EvalInheritedStrict",
-  ],
-  ReplayEvalForeign: [
-    "EvalForeignSloppy",
-  ],
-  ReplayCallCapture: [
-    "CallCapture",
-  ],
-  ReplayCallTail: ["CallTailStrict", "CallTailSloppy"],
-  ReplayCallBase: [
-    "CallBaseSloppy",
-  ],
-  ReplayReferencePrimitive: [
-    "ReferencePrimitiveRealm", "ReferencePrimitive",
-  ],
-  ReplayReferenceMissing: [
-    "ReferenceMissing", "ReferenceMissingStrict",
-  ],
-  ReplayReferenceDelete: [
-    "ReferenceDelete", "ReferenceDeleteSloppy",
-  ],
-  ReplayReferenceUpdate: [
-    "ReferenceUpdate",
-  ],
-  ReplayReferenceVoid: [
-    "ReferenceVoid", "ReferenceVoidSloppy",
-  ],
-  ReplayReferenceFields: [
-    "ReferenceFields",
-  ],
-  ReplayReferenceLineage: [
-    "ReferenceLineage",
-  ],
-  ReplayReferenceCounter: [
-    "ReferenceCounter",
   ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
@@ -1033,19 +996,6 @@ const groups = {
   ReplayTypedSetEffects: ["TypedSetEffects"],
   ReplayTypedSetLate: ["TypedSetLate"],
   ReplayTypedSetPayload: ["TypedSetPayload"],
-  ReplayTypedSetTables: ["TypedSetTables"],
-  ReplayTypedSetSlots: ["TypedSetSlots"],
-  ReplayTypedSetPrimitive: ["TypedSetPrimitive"],
-  ReplayTypedSetBigInt: ["TypedSetBigInt"],
-  ReplayTypedSetWidth: ["TypedSetWidth"],
-  ReplayTypedSetContent: ["TypedSetContent"],
-  ReplayTypedRange: ["TypedRange"],
-  ReplayTypedRangeGate: ["TypedRangeGate"],
-  ReplayTypedRangeFill: ["TypedRangeFill"],
-  ReplayTypedRangeDetach: ["TypedRangeDetach"],
-  ReplayTypedRangeReturn: ["TypedRangeReturn"],
-  ReplayTypedWindow: ["TypedWindow"],
-  ReplayTypedWindowGate: ["TypedWindowGate"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1060,16 +1010,6 @@ const groups = {
   ReplayEntryFailure: ["EntryFailure"],
   ReplayEntryArray: ["EntryArray","EntryArrayCompare"],
   ReplayEntrySequence: ["EntrySequence","EntrySequenceCompare"],
-  ReplayPrototypeChange: ["PrototypeChange","PrototypeAccessor"],
-  ReplayPrototypeBoundary: ["PrototypeBoundary","PrototypeBoundaryLegacy"],
-  ReplayPrototypeAttributes: ["PrototypeAttributes"],
-  ReplayBoundNewTarget: ["BoundNewTarget"],
-  ReplayBoundMetadata: ["BoundMetadata"],
-  ReplayReflectAbrupt: ["ReflectAbrupt"],
-  ReplayReflectData: ["ReflectData","ReflectDataCompare"],
-  ReplayReflectSetter: ["ReflectSetter"],
-  ReplayReflectExtensible: ["ReflectExtensible"],
-  ReplayReflectConstruct: ["ReflectConstruct"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

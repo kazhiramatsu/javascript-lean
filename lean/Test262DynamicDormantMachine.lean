@@ -27,7 +27,7 @@ def Form.place : Form → Place
 
 structure Closure where
   strict : Bool
-  code : Option (Form × Request)
+  code : Option (Form × DynamicSyntax.Expr)
   deriving Repr
 
 inductive Result where

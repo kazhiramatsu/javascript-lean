@@ -144,40 +144,11 @@ const source = `
   \`).runInContext(context);
   const calendars = new Script('typeof Intl === "object" && typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("calendar") : null')
     .runInContext(context);
-  async function importCalls(selector) {
-    const source = 'import.' + selector + '("data:text/javascript,export%20%7B%7D")';
-    const phases = [];
-    const marker = {};
-    const result = { phases };
-    try {
-      const script = new Script(source, { importModuleDynamically(name, referrer, attributes, phase) {
-        phases.push({name,phase,keys:Object.keys(attributes)});
-        throw marker;
-      }});
-      result.syntax = true;
-      try { await script.runInContext(context); result.refused = false; }
-      catch (error) { result.refused = error === marker; }
-    } catch (error) {
-      if (error.name !== "SyntaxError") throw error;
-      return { syntax:false };
-    }
-    try {
-      const native = new Script(source, { importModuleDynamically:constants.USE_MAIN_CONTEXT_DEFAULT_LOADER });
-      await native.runInContext(context);
-      result.native = "normal";
-    } catch (error) {
-      result.native = { name:error.name, code:error.code, message:error.message.slice(0,168) };
-    }
-    return result;
-  }
-  (async () => {
-    const calls = { source:await importCalls("source"), defer:await importCalls("defer") };
-    console.log(JSON.stringify({
-    calls, temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+  console.log(JSON.stringify({
+    temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
-    }));
-  })().catch(error => { console.error(error); process.exitCode = 1; });
+  }));
 `;
 
 function probe(flags, executable = process.execPath) {

@@ -25,12 +25,7 @@ def coerce : Reader Binding
     return (some (x,thrown),← take [.semi,.rc,.rc,.semi] t)
   | ts => some (none,ts)
 
-/-- A phase-specific request reader plus the outer name that must remain visible. -/
-structure Operand where
-  outer : Option String
-  read : Reader Argument
-
-def distinct (obj : Operand) (x : String) := !obj.outer.any (· == x)
+def distinct (obj : Binding) (x : String) := !obj.any (fun p => p.1 == x)
 
 def request (obj : Binding) (ts : Tokens) : Option (Argument × Tokens) := do
   let ts ← take [.word "import",.lp] ts
@@ -66,8 +61,8 @@ def handler (ts : Tokens) : Option (Assertion × Tokens) := do
     .word "$DONE",.comma,.word "$DONE",.rp,.semi] t
   return (a,t)
 
-def chain (obj : Operand) (frame : Frame) (ts : Tokens) : Option (Program × Tokens) := do
-  let (arg,t) ← obj.read ts
+def chain (obj : Binding) (frame : Frame) (ts : Tokens) : Option (Program × Tokens) := do
+  let (arg,t) ← request obj ts
   let (a,t) ← handler t
   return (⟨frame,arg,a⟩,t)
 

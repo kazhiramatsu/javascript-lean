@@ -51,7 +51,7 @@ theorem Program.no_call {σ} (p : Program) (strict : Bool) (host : Host σ) (x :
   rw [eval,code,instantiated]
   rfl
 
-theorem Program.duplicate_preserved (form : Form) (body : Request) (strict : Bool) :
+theorem Program.duplicate_preserved (form : Form) (body : DynamicSyntax.Expr) (strict : Bool) :
     let p : Program := ⟨true,form,body⟩
     let t := p.final strict
     (.smoosh,0) ∈ t.globals ∧
@@ -59,7 +59,7 @@ theorem Program.duplicate_preserved (form : Form) (body : Request) (strict : Boo
   cases form <;> first | exact ⟨.head _,rfl⟩ | exact ⟨.tail _ (.head _),rfl⟩
 
 structure Normal (strict : Bool) (p : Program) : Prop where
-  grammar : p.body.Grammar strict
+  grammar : ∀ suffix ∈ p.body.tails, Negative.Imports.Permitted strict suffix.site
   unused : ∀ {σ} (host : Host σ) (x : σ), p.eval strict host x = some (p.final strict,x)
   stored : (p.final strict).functions =
     (environment strict p.duplicate).functions ++ [p.closure strict]
