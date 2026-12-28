@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262ResourceStack
+import Test262ArrayProbes
+import Test262ArrayOffset
 import Test262ArrayNeedle
 import Test262ArrayHost
 import Test262ArrayEdge
@@ -248,4 +251,22 @@ elab "arrayNeedleSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayNeedle.lexAll body | throwError "unsupported arrayNeedle token"
   let some p := ArrayNeedle.parse ts | throwError "unsupported arrayNeedle script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayOffsetSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayOffset.lexAll body | throwError "unsupported arrayOffset token"
+  let some p := ArrayOffset.parse ts | throwError "unsupported arrayOffset script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayProbesSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayProbes.lexAll body | throwError "unsupported arrayProbesSloppy token"
+  let some p := ArrayProbes.parse ts | throwError "unsupported arrayProbesSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceStackSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceStack.lexAll body | throwError "unsupported resourceStack token"
+  let some p := ResourceStack.parse ts | throwError "unsupported resourceStack program"
   return Lean.toExpr (ts,p)

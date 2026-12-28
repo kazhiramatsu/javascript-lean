@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262EvalMeta
 import Test262EvalVisibility
 import Test262EvalCells
 import Test262EvalGlobal
@@ -140,4 +141,10 @@ elab "evalVisibilityStrict%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := EvalVisibility.lex body | throwError "unsupported eval environment visibility token"
   let some p := EvalVisibility.read .strict ts | throwError "invalid eval environment visibility test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalMeta%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalMeta.lex body | throwError "unsupported EvalMeta token"
+  let some p := EvalMeta.parse ts | throwError "invalid EvalMeta test syntax"
   return Lean.toExpr (ts,p)

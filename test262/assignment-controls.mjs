@@ -253,6 +253,7 @@ export function compareAssignments(harness) {
     ["Test262RegExpCellFlow", 6], ["Test262RegExpCellWrong", 6],
     ["Test262RegExpLinkLinked", 7], ["Test262RegExpLinkWrong", 5],
     ["Test262RegExpNameEvalThrows", 5], ["Test262RegExpNameEvalWrong", 4],
+    ["Test262RegExpTextPath", 6], ["Test262RegExpTextWrong", 5],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
