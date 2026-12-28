@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { observer as optionalLoop } from "./optional-loop.mjs";
 import { forInScope, forInScopeEval } from "./for-in-scope.mjs";
 import { forInHead, forInHeadSloppy } from "./for-in-head.mjs";
+import { classicForDeep, classicForDeepSloppy } from "./classic-for-deep.mjs";
 import { observer as forInOrder } from "./for-in-order.mjs";
 import { observer as forInReturn } from "./for-in-return.mjs";
 import { observer as forInGuard } from "./for-in-guard.mjs";
@@ -27,7 +28,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -47,7 +48,7 @@ export function forOfMetadata(row,profile) {
   const spec = observers[profile].get(path);
   assert.equal(row.sha256,spec.sha256,path);
   if (profile === "forOfUsingDraft") forOfUsingDraftMetadata(row,profile);
-  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","forInScopeEval"].includes(profile);
+  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","forInScopeEval"].includes(profile);
   const includes = profile === "forOfResize" ? ["compareArray.js","resizableArrayBufferUtils.js"] :
     profile === "forInOrder" ? ["compareArray.js"] : [];
   assert.deepEqual([row.phase,row.type,row.flags,row.includes,row.modes,row.harness],

@@ -36095,5 +36095,59 @@
     "test/language/statements/for/S12.6.3_A2.js",
     "test/language/statements/for/S12.6.3_A3.js",
     "test/language/statements/for/S12.6.3_A6.js"
+  ],
+  "regExpAttributes": [
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-success-g-set-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-success-g-set-lastindex.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-y-coerce-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/exec-return-type-invalid.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/exec-return-type-valid.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-get-exec-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/get-exec-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/get-global-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/get-unicode-error.js"
+  ],
+  "temporalNumeric": [
+    "test/built-ins/Temporal/PlainDate/compare/argument-number.js",
+    "test/built-ins/Temporal/PlainDate/from/argument-number.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/argument-number.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/argument-number.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-number.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-number.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/argument-number.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/argument-number.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-number.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/argument-number.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/argument-number.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/argument-number.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-number.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/argument-number.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-number.js",
+    "test/built-ins/Temporal/PlainTime/compare/argument-number.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-number.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/argument-number.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/argument-number.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/argument-number.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/argument-number.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/argument-number.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-number.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-number.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-number.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-number.js"
+  ],
+  "classicForDeep": [
+    "test/language/statements/for/S12.6.3_A10.1_T2.js",
+    "test/language/statements/for/S12.6.3_A10_T2.js"
+  ],
+  "classicForDeepSloppy": [
+    "test/language/statements/for/S12.6.3_A10.1_T1.js",
+    "test/language/statements/for/S12.6.3_A10_T1.js"
+  ],
+  "regExpZero": [
+    "test/built-ins/RegExp/prototype/Symbol.match/g-coerce-result-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-match-empty-coerce-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-match-empty-set-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-match-no-coerce-lastindex.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-match-no-set-lastindex.js"
   ]
 }

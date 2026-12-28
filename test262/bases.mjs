@@ -48,6 +48,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalNumeric",
     "TemporalCalendar",
     "TemporalInfinity",
     "TemporalTypes",
@@ -107,6 +108,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "ClassicForDeep", "ClassicForDeepSloppy",
     "ClassicForTrap",
     "ClassicForLabel",
     "ForInResize",
@@ -201,6 +203,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpZero",
+    "RegExpAttributes",
     "RegExpItems",
     "RegExpNamed",
     "RegExpMatches",

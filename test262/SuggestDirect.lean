@@ -1,3 +1,4 @@
+import Test262TemporalNumeric
 import Test262TemporalCalendar
 import Test262TemporalInfinity
 import Test262TemporalTypes
@@ -74,6 +75,9 @@ import Test262RegExpNamed
 import Test262ClassicForLabel
 import Test262RegExpItems
 import Test262ClassicForTrap
+import Test262RegExpAttributes
+import Test262ClassicForDeep
+import Test262RegExpZero
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -317,6 +321,12 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpItems.lexAll body then
       if let some p := RegExpItems.parse ts then
         if RegExpItems.check p then return "regExpItems"
+    if let .ok ts := RegExpAttributes.lexAll body then
+      if let some p := RegExpAttributes.parse ts then
+        if RegExpAttributes.check p then return "regExpAttributes"
+    if let .ok ts := RegExpZero.lexAll body then
+      if let some p := RegExpZero.parse ts then
+        if RegExpZero.check p then return "regExpZero"
     let .ok ts := RegExpMatches.lexAll body | none
     let p ← RegExpMatches.parse ts
     guard (RegExpMatches.check p)
@@ -410,6 +420,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AsyncFromSync.lexAll body | none
     let p ← ForInHead.read .sloppy ts
     guard (ForInHead.check p)
+    return kind
+  | ["classicForDeep"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForLabel.lex body | none
+    let p ← ClassicForDeep.read .both ts
+    guard (ClassicForDeep.check p)
+    return kind
+  | ["classicForDeepSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForLabel.lex body | none
+    let p ← ClassicForDeep.read .sloppy ts
+    guard (ClassicForDeep.check p)
     return kind
   | ["forInOrder"] => do
     guard (headerOK header)
@@ -605,6 +627,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalCalendar.lexAll body | none
     let p ← TemporalCalendar.parse ts
     guard (TemporalCalendar.check p)
+    return kind
+  | ["temporalNumeric"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalNumeric.lexAll body | none
+    let p ← TemporalNumeric.parse ts
+    guard (TemporalNumeric.check p)
     return kind
   | _ => none
 
