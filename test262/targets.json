@@ -43023,5 +43023,36 @@
   ],
   "relationBrandSloppy": [
     "test/language/expressions/in/rhs-yield-absent-non-strict.js"
+  ],
+  "relationRhs": [
+    "test/language/expressions/in/private-field-rhs-non-object.js",
+    "test/language/expressions/in/private-field-rhs-unresolvable.js"
+  ],
+  "arrayShadow": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-167.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-168.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-169.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-171.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-172.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-173.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-187.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-188.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-189.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-191.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-192.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-193.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-163.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-171.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-172.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-173.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-175.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-176.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-177.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-187.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-192.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-193.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-196.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-197.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-198.js"
   ]
 }

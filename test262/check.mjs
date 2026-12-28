@@ -3185,8 +3185,16 @@ const modules = [
   "Test262RelationBrandSyntax", "Test262RelationBrandSlots", "Test262RelationBrandClass",
   "Test262RelationBrandIterator", "Test262RelationBrandRead", "Test262RelationBrandParse",
   "Test262RelationBrandObserve", "Test262RelationBrand",
+  "Test262RelationRhsShift", "Test262RelationRhsRead", "Test262RelationRhsAction",
+  "Test262RelationRhs",
+  "Test262ArrayShadowStore", "Test262ArrayShadowShrink", "Test262ArrayShadowLocal",
+  "Test262ArrayShadowRun", "Test262ArrayShadowData", "Test262ArrayShadowSyntax",
+  "Test262ArrayShadowRead", "Test262ArrayShadow",
 ];
 const checks = [
+  "Test262ArrayShadowAudit", "Test262ArrayShadowOrdinary", "Test262ArrayShadowWrong",
+  "Test262ArrayShadowBoundary",
+  "Test262RelationRhsTests",
   "Test262RelationBrandTests",
   "Test262KeyOperandAudit", "Test262KeyOperandOrdinary", "Test262KeyOperandWrong",
   "Test262KeyOperandBoundary",
@@ -5924,6 +5932,8 @@ const profiles = {
   keyOperand: { phase: "positive", template: "KeyOperand" },
   relationBrand: { phase: "positive", template: "RelationBrand" },
   relationBrandSloppy: { phase: "positive", template: "RelationBrandSloppy" },
+  relationRhs: { phase: "positive", template: "RelationRhs" },
+  arrayShadow: { phase: "positive", template: "ArrayShadow" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6348,7 +6358,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7534,6 +7544,7 @@ export function selectorFor(kind) {
   if (kind === "dynamicLength") return "test262/SuggestDynamicLength.lean";
   if (kind === "keyIteration") return "test262/SuggestKeyIteration.lean";
   if (kind === "keyOperand") return "test262/SuggestKeyOperand.lean";
+  if (kind === "arrayShadow") return "test262/SuggestArrayShadow.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7594,6 +7605,7 @@ export function selectorFor(kind) {
   if (["relationCode"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["relationMethod"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["relationBrand","relationBrandSloppy"].includes(kind)) return "test262/SuggestRelation.lean";
+  if (["relationRhs"].includes(kind)) return "test262/SuggestRelation.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7766,6 +7778,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Object\/(?:getOwnPropertyDescriptor\/15\.2\.3\.3|defineProperty\/15\.2\.3\.6)-2-/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"keyOperand",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Object\/(?:defineProperties\/15\.2\.3\.7-6-|defineProperty\/15\.2\.3\.6-4-)/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"arrayShadow",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
