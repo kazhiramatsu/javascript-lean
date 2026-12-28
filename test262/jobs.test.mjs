@@ -4,6 +4,7 @@ import { metadata } from "./inventory.mjs";
 import { observe, route } from "./check.mjs";
 import { observeAsync } from "./jobs.mjs";
 import { createContext, Script } from "node:vm";
+import { monitorResourceEffects, resourceEffectMetadata } from "./resource-effects.mjs";
 import { monitorOptionalAwait } from "./optional-await.mjs";
 
 const harness = new Map([
@@ -179,4 +180,34 @@ test("for-await profiles distinguish a sloppy declaration from asyncTest and bar
   assert.throws(() => route(script("", "async, noStrict").row, "asyncHead"));
   assert.throws(() => observeAsync([script("asyncTest(async () => { throw Error(); });",
     "async", "asyncHelpers.js")], harness));
+});
+
+test("resource helpers are specific to the exact Script and their declared order", () => {
+  const path = "test/built-ins/AsyncDisposableStack/prototype/use/gets-value-Symbol.dispose-property-after-trying-Symbol.asyncDispose.js";
+  const row = metadata("/*---\nfeatures: [explicit-resource-management]\nflags: [async]\nincludes: [deepEqual.js, asyncHelpers.js]\n---*/\n",path);
+  const profile = "resourceEffectOrder";
+  route(row,profile);
+  assert.equal(resourceEffectMetadata(row,profile), true);
+  for (const changes of [{ flags: [] }, { path: path + ".js" }, { features: [] },
+    { includes: row.includes.toReversed() }, { modes: ["strict"] }, { harness: row.harness.toReversed() }]) {
+    assert.throws(() => resourceEffectMetadata({ ...row,...changes },profile));
+  }
+  assert.throws(() => route(row,"resourceEffectMoveAsync"));
+  assert.throws(() => observeAsync([{ row, profile: "asyncHead", source: "" }],harness));
+});
+
+test("disposal observations require each registration and assertion in order", () => {
+  const path = "test/built-ins/DisposableStack/prototype/adopt/adds-value-onDispose.js";
+  function replay(sequence) {
+    const ctx = createContext({});
+    new Script("class DisposableStack { adopt() {} dispose() {} } function assert() {} assert.sameValue = () => {};").runInContext(ctx);
+    const finish = monitorResourceEffects(ctx,path);
+    new Script("var stack = new DisposableStack();" + sequence).runInContext(ctx);
+    finish();
+  }
+  replay("stack.adopt(); stack.dispose(); assert.sameValue();");
+  for (const invalid of ["stack.dispose(); assert.sameValue();", "stack.adopt(); stack.dispose();",
+    "assert.sameValue(); stack.adopt(); stack.dispose();", "stack.adopt(); stack.dispose(); stack.dispose(); assert.sameValue();"]) {
+    assert.throws(() => replay(invalid));
+  }
 });

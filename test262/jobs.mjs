@@ -3,6 +3,7 @@
 // Script realm. Host timers and other sources of asynchronous work are
 // outside this profile.
 import assert from "node:assert/strict";
+import { resourceEffectMetadata, monitorResourceEffects } from "./resource-effects.mjs";
 import { optionalAwaitMetadata, monitorOptionalAwait } from "./optional-await.mjs";
 import { interleavedMetadata, monitorInterleaved } from "./interleaved.mjs";
 import { forOfUsingDraftMetadata, monitorForOfUsing } from "./for-of-using-draft.mjs";
@@ -62,7 +63,8 @@ export function observeAsync(cases, harness) {
       assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
       assert.deepEqual(row.includes, ["isConstructor.js"], row.path);
     }
-    assert.ok(constructorProbe || tryArgs || fromAsync || row.includes.length === 0 ||
+    const resourceEffect = resourceEffectMetadata(row,profile);
+    assert.ok(resourceEffect || constructorProbe || tryArgs || fromAsync || row.includes.length === 0 ||
       (row.includes.length === 1 && extras.includes(row.includes[0])) ||
       compareAndSequence(row.includes), row.path);
     assert.deepEqual(row.harness, [...helpers, ...row.includes], row.path);
@@ -91,7 +93,7 @@ export function observeAsync(cases, harness) {
     const forbidden = profile === "asyncForbidden";
     if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
-    return { path: row.path, modes: row.modes, extras: row.includes, source, fromAsync,
+    return { path: row.path, modes: row.modes, extras: row.includes, source, fromAsync, resourceEffect,
       doneArity: profile === "asyncIteratorFinally" ? 1 : 0, named, mask,
       activation: activationProfile(profile) ? activationMetadata(row,profile) : null,
       defaults: evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null,
@@ -186,7 +188,7 @@ export function completionMonitor(ctx, label, expectedFailure = false, expectedC
   };
 }
 
-async function drain(test, mode, init, traceIterator = false) {
+async function drain(test, mode, init, inspect = false) {
   // Keep the two reserved Script globals in sync with Realm.scriptNames.
   // Only the private closure can report a successful call.
   const unexpected = () => { throw new Error("unexpected host call in " + test.path); };
@@ -233,10 +235,12 @@ async function drain(test, mode, init, traceIterator = false) {
   const verifyFromHelpers = test.fromHelpers ? monitorFromHelpers(ctx,test.path) : null;
   const verifyFromSync = test.fromSync ? monitorFromSync(ctx,test.path,true) : null;
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
-  const verifyIterator = traceIterator ? monitorFromAsync(ctx,test.path) : null;
+  const verifyIterator = inspect && test.fromAsync ? monitorFromAsync(ctx,test.path) : null;
+  const verifyEffects = inspect && test.resourceEffect ? monitorResourceEffects(ctx,test.path) : null;
   const result = body.runInContext(ctx, { timeout: 1000 });
   await check();
   verifyIterator?.(result);
+  verifyEffects?.();
   verifyActivation?.(result);
   verifyDefault?.(result);
   verifyMethod?.(result);
@@ -267,7 +271,7 @@ if (process.argv[1] === entry) {
     try {
       await drain(test, mode, init);
       pass = "inspection";
-      if (test.fromAsync) await drain(test, mode, init, true);
+      if (test.fromAsync || test.resourceEffect) await drain(test, mode, init, true);
     } catch (error) {
       console.error("Failed async Script",test.path,mode,pass);
       throw error;

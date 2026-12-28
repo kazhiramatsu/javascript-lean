@@ -18,6 +18,11 @@ import Test262ValueChoice
 import Test262BranchValue
 import Test262BranchSyntax
 import Test262BranchSyntaxEval
+import Test262ChainFlow
+import Test262ChainKey
+import Test262ChainReceiver
+import Test262ChainOperand
+import Test262ChainEval
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -280,6 +285,46 @@ private def branchSyntaxEvalCandidate (body : String) : Bool :=
     | some p => BranchSyntaxEval.check p
     | none => false
 
+private def chainFlowCandidate (body : String) : Bool :=
+  match ChainFlow.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainFlow.parse ts with
+    | some p => ChainFlow.check p
+    | none => false
+
+private def chainKeyCandidate (body : String) : Bool :=
+  match ChainKey.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainKey.parse ts with
+    | some p => ChainKey.check p
+    | none => false
+
+private def chainReceiverCandidate (body : String) : Bool :=
+  match ChainReceiver.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainReceiver.parse ts with
+    | some p => ChainReceiver.check p
+    | none => false
+
+private def chainOperandCandidate (body : String) : Bool :=
+  match ChainOperand.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainOperand.parse ts with
+    | some p => ChainOperand.check p
+    | none => false
+
+private def chainEvalCandidate (body : String) : Bool :=
+  match ChainEval.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainEval.parse ts with
+    | some p => ChainEval.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -405,6 +450,26 @@ private def choose (kind header body : String) : Option String :=
   | ["branchSyntax"] => do
     guard (headerOK header)
     guard (branchSyntaxCandidate body)
+    return kind
+  | ["chainFlow"] => do
+    guard (headerOK header)
+    guard (chainFlowCandidate body)
+    return kind
+  | ["chainKey"] => do
+    guard (headerOK header)
+    guard (chainKeyCandidate body)
+    return kind
+  | ["chainReceiver"] => do
+    guard (headerOK header)
+    guard (chainReceiverCandidate body)
+    return kind
+  | ["chainOperand"] => do
+    guard (headerOK header)
+    guard (chainOperandCandidate body)
+    return kind
+  | ["chainEval"] => do
+    guard (headerOK header)
+    guard (chainEvalCandidate body)
     return kind
   | _ => none
 

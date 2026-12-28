@@ -178,7 +178,9 @@ export function realmInventory(harness) {
   const names = new Set();
   for (const extra of [[], ["compareArray.js"], ["propertyHelper.js"], ["doneprintHandle.js"],
     ["compareArray.js", "propertyHelper.js"], ["doneprintHandle.js", "promiseHelper.js"],
-    ["doneprintHandle.js", "asyncHelpers.js"],
+    ["doneprintHandle.js", "asyncHelpers.js"], ["deepEqual.js"],
+    ["doneprintHandle.js", "deepEqual.js", "asyncHelpers.js"],
+    ["doneprintHandle.js", "asyncHelpers.js", "deepEqual.js"],
     ["doneprintHandle.js", "compareArray.js"], ["doneprintHandle.js", "propertyHelper.js"]]) {
     const async = extra.includes("doneprintHandle.js");
     const ctx = async ? createContext({ report() {}, assertionFailure() {}, print() {} }) : scriptContext();

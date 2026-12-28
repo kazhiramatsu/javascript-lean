@@ -941,6 +941,27 @@ def classesAndIterators:
   and .profiles.regExpLegacyReuse.files >= 1 and .profiles.regExpLegacyReuse.variants == 2 * .profiles.regExpLegacyReuse.files
   and .profiles.arrayBorrow.files >= 5 and .profiles.arrayBorrow.variants == 2 * .profiles.arrayBorrow.files
   and .profiles.arrayBorrowCompare.files >= 1 and .profiles.arrayBorrowCompare.variants == 2 * .profiles.arrayBorrowCompare.files
+  and .profiles.chainFlow.files >= 5 and .profiles.chainFlow.variants == 2 * .profiles.chainFlow.files
+  and .profiles.regExpLegacyBehind.files >= 1 and .profiles.regExpLegacyBehind.variants == 2 * .profiles.regExpLegacyBehind.files
+  and .profiles.arrayHook.files >= 8 and .profiles.arrayHook.variants == 2 * .profiles.arrayHook.files
+  and .profiles.regExpLegacyNames.files >= 1 and .profiles.regExpLegacyNames.variants == 2 * .profiles.regExpLegacyNames.files
+  and .profiles.resourceEffect.files >= 14 and .profiles.resourceEffect.variants == 2 * .profiles.resourceEffect.files
+  and .profiles.resourceEffectAsync.files >= 18 and .profiles.resourceEffectAsync.variants == 2 * .profiles.resourceEffectAsync.files
+  and .profiles.resourceEffectMove.files >= 1 and .profiles.resourceEffectMove.variants == 2 * .profiles.resourceEffectMove.files
+  and .profiles.resourceEffectMoveAsync.files >= 1 and .profiles.resourceEffectMoveAsync.variants == 2 * .profiles.resourceEffectMoveAsync.files
+  and .profiles.resourceEffectOrder.files >= 1 and .profiles.resourceEffectOrder.variants == 2 * .profiles.resourceEffectOrder.files
+  and .profiles.chainKey.files >= 3 and .profiles.chainKey.variants == 2 * .profiles.chainKey.files
+  and .profiles.arrayRangeAbrupt.files >= 7 and .profiles.arrayRangeAbrupt.variants == 2 * .profiles.arrayRangeAbrupt.files
+  and .profiles.resourceSymbols.files >= 2 and .profiles.resourceSymbols.variants == 2 * .profiles.resourceSymbols.files
+  and .profiles.resourceSymbolsRealm.files >= 3 and .profiles.resourceSymbolsRealm.variants == 2 * .profiles.resourceSymbolsRealm.files
+  and .profiles.resourceSymbolsProperties.files >= 3 and .profiles.resourceSymbolsProperties.variants == 2 * .profiles.resourceSymbolsProperties.files
+  and .profiles.regExpGrid.files >= 1 and .profiles.regExpGrid.variants == 2 * .profiles.regExpGrid.files
+  and .profiles.regExpStatement.files >= 8 and .profiles.regExpStatement.variants == 2 * .profiles.regExpStatement.files
+  and .profiles.arrayCut.files >= 4 and .profiles.arrayCut.variants == 2 * .profiles.arrayCut.files
+  and .profiles.regExpStatementEval.files >= 2 and .profiles.regExpStatementEval.variants == 2 * .profiles.regExpStatementEval.files
+  and .profiles.chainReceiver.files >= 2 and .profiles.chainReceiver.variants == 2 * .profiles.chainReceiver.files
+  and .profiles.chainOperand.files >= 2 and .profiles.chainOperand.variants == 2 * .profiles.chainOperand.files
+  and .profiles.chainEval.files >= 1 and .profiles.chainEval.variants == 2 * .profiles.chainEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1289,7 +1310,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9501 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9589 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

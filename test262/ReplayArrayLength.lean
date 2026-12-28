@@ -1,0 +1,176 @@
+import ReplayBasis
+import Test262ArrayLive
+import Test262ArrayCreated
+import Test262ArrayFormals
+import Test262ArrayHolder
+import Test262ArrayDelete
+import Test262ArrayBarrier
+import Test262ArrayOrder
+import Test262ArraySparse
+import Test262ArrayZero
+import Test262ArrayInherited
+import Test262ArrayEffects
+import Test262ArrayPrepare
+import Test262ArrayThis
+import Test262ArraySequence
+import Test262ArraySizeOrder
+import Test262ArraySize
+import Test262ArrayLocked
+import Test262ArrayOf
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 32000
+set_option exponentiation.threshold 4096
+open JsProof.Test262 JsProof.Values
+
+elab "arrayOfSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayOf.lexAll body | throwError "unsupported arrayOf token"
+  let some p := ArrayOf.parse ts | throwError "unsupported arrayOf script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayOfHelperSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayOf.lexAll body | throwError "unsupported arrayOfHelper token"
+  let some p := ArrayOf.parse ts | throwError "unsupported arrayOfHelper script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayLockedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayLocked.lexAll body | throwError "unsupported arrayLocked token"
+  let some p := ArrayLocked.parse ts | throwError "unsupported arrayLocked script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayLockedStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayLocked.lexAll body | throwError "unsupported arrayLockedStrict token"
+  let some p := ArrayLocked.parse ts | throwError "unsupported arrayLockedStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayLockedSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayLocked.lexAll body | throwError "unsupported arrayLockedSloppy token"
+  let some p := ArrayLocked.parse ts | throwError "unsupported arrayLockedSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySizeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySize.lexAll body | throwError "unsupported arraySize token"
+  let some p := ArraySize.parse ts | throwError "unsupported arraySize script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySizeRealmSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySize.lexAll body | throwError "unsupported arraySizeRealm token"
+  let some p := ArraySize.parse ts | throwError "unsupported arraySizeRealm script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySizeOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySizeOrder.lexAll body | throwError "unsupported arraySizeOrder token"
+  let some p := ArraySizeOrder.parse ts | throwError "unsupported arraySizeOrder script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySizeOrderHintsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySizeOrder.lexAll body | throwError "unsupported arraySizeOrderHints token"
+  let some p := ArraySizeOrder.parse ts | throwError "unsupported arraySizeOrderHints script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySequenceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySequence.lexAll body | throwError "unsupported arraySequence token"
+  let some p := ArraySequence.parse ts | throwError "unsupported arraySequence script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySequenceConstructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySequence.lexAll body | throwError "unsupported arraySequenceConstructor token"
+  let some p := ArraySequence.parse ts | throwError "unsupported arraySequenceConstructor script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayThisSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayThis.lexAll body | throwError "unsupported arrayThis token"
+  let some p := ArrayThis.parse ts | throwError "unsupported arrayThis script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayThisSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayThis.lexAll body | throwError "unsupported arrayThisSloppy token"
+  let some p := ArrayThis.parse ts | throwError "unsupported arrayThisSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayPrepareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayPrepare.lexAll body | throwError "unsupported arrayPrepare token"
+  let some p := ArrayPrepare.parse ts | throwError "unsupported arrayPrepare script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayEffectsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayEffects.lexAll body | throwError "unsupported arrayEffects token"
+  let some p := ArrayEffects.parse ts | throwError "unsupported arrayEffects script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayInheritedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayInherited.lexAll body | throwError "unsupported arrayInherited token"
+  let some p := ArrayInherited.parse ts | throwError "unsupported arrayInherited script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayZeroSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayZero.lexAll body | throwError "unsupported arrayZero token"
+  let some p := ArrayZero.parse ts | throwError "unsupported arrayZero script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySparseSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySparse.lexAll body | throwError "unsupported arraySparse token"
+  let some p := ArraySparse.parse ts | throwError "unsupported arraySparse script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayOrder.lexAll body | throwError "unsupported arrayOrder token"
+  let some p := ArrayOrder.parse ts | throwError "unsupported arrayOrder script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayBarrierSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayBarrier.lexAll body | throwError "unsupported arrayBarrierSloppy token"
+  let some p := ArrayBarrier.parse ts | throwError "unsupported arrayBarrierSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayDeleteSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayDelete.lexAll body | throwError "unsupported arrayDelete token"
+  let some p := ArrayDelete.parse ts | throwError "unsupported arrayDelete script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayHolderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayHolder.lexAll body | throwError "unsupported arrayHolder token"
+  let some p := ArrayHolder.parse ts | throwError "unsupported arrayHolder script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayFormalsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayFormals.lexAll body | throwError "unsupported arrayFormals token"
+  let some p := ArrayFormals.parse ts | throwError "unsupported arrayFormals script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayCreatedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayCreated.lexAll body | throwError "unsupported arrayCreated token"
+  let some p := ArrayCreated.parse ts | throwError "unsupported arrayCreated script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayLiveSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayLive.lexAll body | throwError "unsupported arrayLive token"
+  let some p := ArrayLive.parse ts | throwError "unsupported arrayLive script"
+  return Lean.toExpr (ts,p)

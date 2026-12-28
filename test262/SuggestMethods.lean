@@ -42,6 +42,17 @@ import Test262ResourceTargetRealmCase
 import Test262ArrayCopy
 import Test262ArrayCopyOrder
 import Test262ArrayBorrow
+import Test262ArrayHook
+import Test262ResourceEffect
+import Test262ResourceEffectAsync
+import Test262ResourceEffectMove
+import Test262ResourceEffectMoveAsync
+import Test262ResourceEffectOrder
+import Test262ArrayRangeAbrupt
+import Test262ResourceSymbols
+import Test262ResourceSymbolsRealm
+import Test262ResourceSymbolsProperties
+import Test262ArrayCut
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -311,6 +322,72 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayBorrow.lexAll body | none
     let p ← ArrayBorrow.parse ts
     guard (ArrayBorrow.verify (kind == "arrayBorrowCompare") p)
+    return kind
+  | ["arrayHook"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayHook.lexAll body | none
+    let p ← ArrayHook.parse ts
+    guard (ArrayHook.verify p)
+    return kind
+  | ["resourceEffect"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceEffect.lexAll body | none
+    let p ← ResourceEffect.parse ts
+    guard (ResourceEffect.check p)
+    return kind
+  | ["resourceEffectAsync"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceEffectAsync.lexAll body | none
+    let p ← ResourceEffectAsync.parse ts
+    guard (ResourceEffectAsync.check p)
+    return kind
+  | ["resourceEffectMove"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceEffectMove.lexAll body | none
+    let p ← ResourceEffectMove.parse ts
+    guard (ResourceEffectMove.check p)
+    return kind
+  | ["resourceEffectMoveAsync"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceEffectMoveAsync.lexAll body | none
+    let p ← ResourceEffectMoveAsync.parse ts
+    guard (ResourceEffectMoveAsync.check p)
+    return kind
+  | ["resourceEffectOrder"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceEffectOrder.lexAll body | none
+    let p ← ResourceEffectOrder.parse ts
+    guard (ResourceEffectOrder.check p)
+    return kind
+  | ["arrayRangeAbrupt"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayRangeAbrupt.lexAll body | none
+    let p ← ArrayRangeAbrupt.parse ts
+    guard (ArrayRangeAbrupt.verify p)
+    return kind
+  | ["resourceSymbols"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceSymbols.lexAll body | none
+    let p ← ResourceSymbols.parse ts
+    guard (ResourceSymbols.check p)
+    return kind
+  | ["resourceSymbolsRealm"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceSymbolsRealm.lexAll body | none
+    let p ← ResourceSymbolsRealm.parse ts
+    guard (ResourceSymbolsRealm.check p)
+    return kind
+  | ["resourceSymbolsProperties"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceSymbolsProperties.lexAll body | none
+    let p ← ResourceSymbolsProperties.parse ts
+    guard (ResourceSymbolsProperties.check p)
+    return kind
+  | ["arrayCut"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayCut.lexAll body | none
+    let p ← ArrayCut.parse ts
+    guard (ArrayCut.verify p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

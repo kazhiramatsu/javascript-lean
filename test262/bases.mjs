@@ -5,7 +5,12 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
-  ReplayBuiltinMethods: ["ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare", "ResourceTargetRealmCase", "ResourceNewTarget", "ArrayAt", "ResourceReject", "ResourceTurn", "ArrayIncludes", "ArrayIncludesCompare", "ResourceInspect", "ResourceIsConstructor", "ResourceConstruct", "ArrayHas", "ResourceBrand", "ResourceStack", "ArrayProbesSloppy", "ArrayOffset", "ArrayNeedle", "ArrayHost", "ArrayEdge", "ArrayEdgeCompare", "ArrayBrands", "AtomicsMetadata", "EditionMetadata", "ArrayLive", "ResourceMetadata", "ArrayCreated", "ArrayFormals", "ArrayHolder", "ArrayDelete", "ArrayBarrierSloppy", "ArrayOrder", "ArraySparse", "ArrayZero", "ArrayInherited", "ArrayEffects", "ArrayPrepare", "ArrayThis", "ArrayThisSloppy", "ArraySequence", "ArraySequenceConstructor", "ArrayPrimitive", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
+  ReplayBuiltinMethods: ["AtomicsMetadata", "EditionMetadata", "MethodBuiltin", "MethodBuiltin26"],
+  ReplayResources: ["ResourceSymbolsProperties", "ResourceSymbolsRealm", "ResourceSymbols", "ResourceEffectOrder", "ResourceEffectMoveAsync", "ResourceEffectMove", "ResourceEffectAsync", "ResourceEffect", "ResourceTargetRealmCase", "ResourceNewTarget", "ResourceReject", "ResourceTurn", "ResourceInspect", "ResourceIsConstructor", "ResourceConstruct", "ResourceBrand", "ResourceStack", "ResourceMetadata"],
+  ReplayArrayCoercion: ["ArrayPrimitive"],
+  ReplayArrayLength: ["ArrayLive", "ArrayCreated", "ArrayFormals", "ArrayHolder", "ArrayDelete", "ArrayBarrierSloppy", "ArrayOrder", "ArraySparse", "ArrayZero", "ArrayInherited", "ArrayEffects", "ArrayPrepare", "ArrayThis", "ArrayThisSloppy", "ArraySequence", "ArraySequenceConstructor", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper"],
+  ReplayArrayIndices: ["ArrayAt", "ArrayIncludes", "ArrayIncludesCompare", "ArrayHas", "ArrayProbesSloppy", "ArrayOffset", "ArrayNeedle", "ArrayHost", "ArrayEdge", "ArrayEdgeCompare", "ArrayBrands"],
+  ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
     "DateOrder", "DateOrderArray",
@@ -195,6 +200,11 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "ChainEval",
+    "ChainOperand",
+    "ChainReceiver",
+    "ChainKey",
+    "ChainFlow",
     "BranchSyntaxEval", "BranchSyntax",
     "BranchValue",
     "ValueChoice",
@@ -400,6 +410,11 @@ const groups = {
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpPassage: ["RegExpPassage"],
   ReplayRegExpSearch: [
+    "RegExpStatementEval",
+    "RegExpStatement",
+    "RegExpGrid",
+    "RegExpLegacyNames",
+    "RegExpLegacyBehind",
     "RegExpLegacyReuse",
     "RegExpLegacyArray",
     "RegExpLegacyParts",
@@ -439,7 +454,7 @@ const groups = {
     "RegExpPunctuation",
     "RegExpSweep",
   ],
-  ReplayRegExpCalls: [
+  ReplayRegExpForms: [
     "RegExpShadow",
     "RegExpArrow",
     "RegExpAlternative",
@@ -452,6 +467,8 @@ const groups = {
     "RegExpAccessor",
     "RegExpRelation",
     "RegExpColumns",
+  ],
+  ReplayRegExpCharacter: [
     "RegExpControl",
     "RegExpDot",
     "RegExpPoint",
@@ -463,6 +480,8 @@ const groups = {
     "RegExpEscapeType",
     "RegExpGuard",
     "RegExpModifierParts",
+  ],
+  ReplayRegExpBuild: [
     "RegExpKind",
     "RegExpBuilt",
     "RegExpCoercion",
@@ -474,6 +493,8 @@ const groups = {
     "RegExpContext",
     "RegExpLiteral",
     "RegExpPairEdition",
+  ],
+  ReplayRegExpSeparator: [
     "RegExpUnicodeFlag",
     "RegExpUnicodeExec",
     "RegExpUnicodeMatch",
@@ -484,10 +505,13 @@ const groups = {
     "RegExpSplitCapture",
     "RegExpSplitSpecies",
     "RegExpSplitEarly",
+  ],
+  ReplayRegExpReplacement: [
     "RegExpParts",
     "RegExpHint",
     "RegExpGroups",
-    "RegExpThisSloppy", "RegExpThisStrict",
+    "RegExpThisSloppy",
+    "RegExpThisStrict",
     "RegExpArguments",
     "RegExpCallback",
     "RegExpSeries",
@@ -495,6 +519,8 @@ const groups = {
     "RegExpReplaceState",
     "RegExpGlobalPrint",
     "RegExpSubstitution",
+  ],
+  ReplayRegExpObservation: [
     "RegExpFlagError",
     "RegExpGlobal",
     "RegExpInvocation",
@@ -513,6 +539,8 @@ const groups = {
     "RegExpCompare",
     "RegExpArray",
     "RegExpCount",
+  ],
+  ReplayRegExpCalls: [
     "RegExpCursor",
     "RegExpMatchOrder",
     "RegExpMatchSnapshot",

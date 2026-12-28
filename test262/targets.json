@@ -41130,5 +41130,135 @@
   ],
   "arrayBorrowCompare": [
     "test/built-ins/Array/prototype/with/this-value-boolean.js"
+  ],
+  "chainFlow": [
+    "test/language/expressions/optional-chaining/optional-call-preserves-this.js",
+    "test/language/expressions/optional-chaining/optional-chain-expression-optional-expression.js",
+    "test/language/expressions/optional-chaining/optional-expression.js",
+    "test/language/expressions/optional-chaining/runtime-semantics-evaluation.js",
+    "test/language/expressions/optional-chaining/short-circuiting.js"
+  ],
+  "regExpLegacyBehind": [
+    "test/annexB/built-ins/RegExp/named-groups/non-unicode-malformed-lookbehind.js"
+  ],
+  "arrayHook": [
+    "test/built-ins/Array/prototype/pop/set-length-array-is-frozen.js",
+    "test/built-ins/Array/prototype/pop/set-length-array-length-is-non-writable.js",
+    "test/built-ins/Array/prototype/push/set-length-array-is-frozen.js",
+    "test/built-ins/Array/prototype/push/set-length-array-length-is-non-writable.js",
+    "test/built-ins/Array/prototype/shift/set-length-array-is-frozen.js",
+    "test/built-ins/Array/prototype/shift/set-length-array-length-is-non-writable.js",
+    "test/built-ins/Array/prototype/unshift/set-length-array-is-frozen.js",
+    "test/built-ins/Array/prototype/unshift/set-length-array-length-is-non-writable.js"
+  ],
+  "regExpLegacyNames": [
+    "test/annexB/built-ins/RegExp/named-groups/non-unicode-malformed.js"
+  ],
+  "resourceEffect": [
+    "test/built-ins/AsyncDisposableStack/prototype/move/does-not-dispose-resources.js",
+    "test/built-ins/DisposableStack/prototype/adopt/adds-value-onDispose.js",
+    "test/built-ins/DisposableStack/prototype/adopt/puts-value-onDispose-on-top-of-stack.js",
+    "test/built-ins/DisposableStack/prototype/defer/adds-onDispose.js",
+    "test/built-ins/DisposableStack/prototype/defer/puts-onDispose-on-top-of-stack.js",
+    "test/built-ins/DisposableStack/prototype/dispose/disposes-resources-in-reverse-order.js",
+    "test/built-ins/DisposableStack/prototype/dispose/does-not-reinvoke-disposers-if-already-disposed.js",
+    "test/built-ins/DisposableStack/prototype/dispose/throws-error-as-is-if-only-one-error-during-disposal.js",
+    "test/built-ins/DisposableStack/prototype/dispose/throws-suppressederror-if-multiple-errors-during-disposal.js",
+    "test/built-ins/DisposableStack/prototype/move/does-not-dispose-resources.js",
+    "test/built-ins/DisposableStack/prototype/use/Symbol.dispose-getter.js",
+    "test/built-ins/DisposableStack/prototype/use/adds-value.js",
+    "test/built-ins/DisposableStack/prototype/use/gets-value-Symbol.dispose-property-once.js",
+    "test/built-ins/DisposableStack/prototype/use/puts-value-on-top-of-stack.js"
+  ],
+  "resourceEffectAsync": [
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/adds-value-onDisposeAsync.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/puts-value-onDisposeAsync-on-top-of-stack.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/adds-onDisposeAsync.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/puts-onDisposeAsync-on-top-of-stack.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/Symbol.asyncDispose-method-not-async.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/disposes-resources-in-reverse-order.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/does-not-reinvoke-disposers-if-already-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/does-not-reinvoke-disposers-if-dispose-already-started.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/rejects-with-error-as-is-if-only-one-error-during-disposal.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/rejects-with-suppressederror-if-multiple-errors-during-disposal.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/resolves-to-undefined.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/Symbol.asyncDispose-getter.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/Symbol.dispose-getter.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/adds-async-disposable-value.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/adds-sync-disposable-value.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/gets-value-Symbol.asyncDispose-property-once.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/gets-value-Symbol.dispose-property-once.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/puts-value-on-top-of-stack.js"
+  ],
+  "resourceEffectMove": [
+    "test/built-ins/DisposableStack/prototype/move/returns-new-disposablestack-that-contains-moved-resources.js"
+  ],
+  "resourceEffectMoveAsync": [
+    "test/built-ins/AsyncDisposableStack/prototype/move/returns-new-asyncdisposablestack-that-contains-moved-resources.js"
+  ],
+  "resourceEffectOrder": [
+    "test/built-ins/AsyncDisposableStack/prototype/use/gets-value-Symbol.dispose-property-after-trying-Symbol.asyncDispose.js"
+  ],
+  "chainKey": [
+    "test/language/expressions/optional-chaining/optional-chain-prod-expression.js",
+    "test/language/expressions/optional-chaining/optional-chain-prod-identifiername.js",
+    "test/language/expressions/optional-chaining/optional-chain.js"
+  ],
+  "arrayRangeAbrupt": [
+    "test/built-ins/Array/prototype/copyWithin/return-abrupt-from-delete-proxy-target.js",
+    "test/built-ins/Array/prototype/copyWithin/return-abrupt-from-delete-target.js",
+    "test/built-ins/Array/prototype/copyWithin/return-abrupt-from-has-start.js",
+    "test/built-ins/Array/prototype/copyWithin/return-abrupt-from-set-target-value.js",
+    "test/built-ins/Array/prototype/fill/return-abrupt-from-setting-property-value.js",
+    "test/built-ins/Array/prototype/reverse/array-has-one-entry.js",
+    "test/built-ins/Array/prototype/unshift/read-only-property.js"
+  ],
+  "resourceSymbols": [
+    "test/built-ins/Symbol/asyncDispose/no-key.js",
+    "test/built-ins/Symbol/dispose/no-key.js"
+  ],
+  "resourceSymbolsRealm": [
+    "test/built-ins/Symbol/asyncDispose/cross-realm.js",
+    "test/built-ins/Symbol/dispose/cross-realm.js",
+    "test/staging/explicit-resource-management/Symbol/dispose/cross-realm.js"
+  ],
+  "resourceSymbolsProperties": [
+    "test/built-ins/Symbol/asyncDispose/prop-desc.js",
+    "test/built-ins/Symbol/dispose/prop-desc.js",
+    "test/staging/explicit-resource-management/Symbol/dispose/prop-desc.js"
+  ],
+  "regExpGrid": [
+    "test/annexB/built-ins/RegExp/buffer-boundaries/not-supported-outside-unicode-modes.js"
+  ],
+  "regExpStatement": [
+    "test/language/statementList/block-regexp-literal-flags.js",
+    "test/language/statementList/block-regexp-literal.js",
+    "test/language/statementList/block-with-statment-regexp-literal-flags.js",
+    "test/language/statementList/block-with-statment-regexp-literal.js",
+    "test/language/statementList/class-regexp-literal-flags.js",
+    "test/language/statementList/class-regexp-literal.js",
+    "test/language/statementList/fn-regexp-literal-flags.js",
+    "test/language/statementList/fn-regexp-literal.js"
+  ],
+  "arrayCut": [
+    "test/built-ins/Array/prototype/slice/S15.4.4.10_A3_T1.js",
+    "test/built-ins/Array/prototype/slice/S15.4.4.10_A3_T2.js",
+    "test/built-ins/Array/prototype/splice/S15.4.4.12_A6.1_T3.js",
+    "test/built-ins/Array/prototype/splice/set_length_no_args.js"
+  ],
+  "regExpStatementEval": [
+    "test/language/statementList/eval-block-with-statment-regexp-literal-flags.js",
+    "test/language/statementList/eval-block-with-statment-regexp-literal.js"
+  ],
+  "chainReceiver": [
+    "test/language/expressions/optional-chaining/new-target-optional-call.js",
+    "test/language/expressions/optional-chaining/super-property-optional-call.js"
+  ],
+  "chainOperand": [
+    "test/language/expressions/optional-chaining/optional-chain-prod-arguments.js",
+    "test/language/expressions/optional-chaining/punctuator-decimal-lookahead.js"
+  ],
+  "chainEval": [
+    "test/language/expressions/optional-chaining/eval-optional-call.js"
   ]
 }
