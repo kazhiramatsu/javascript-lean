@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpUnicodeError
+import Test262RegExpEscapeLoop
 import Test262RegExpEscapeType
 import Test262RegExpEscapeParts
 import Test262RegExpEscape
@@ -597,5 +599,19 @@ elab "regExpEscapeTypeSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpEscapeType.lexAll body | throwError "unsupported token"
   let some ss := RegExpEscapeType.parse ts | throwError "unsupported RegExp.escape type rejection script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpEscapeLoopSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpEscapeLoop.lexAll body | throwError "unsupported token"
+  let some ss := RegExpEscapeLoop.parse ts | throwError "unsupported RegExp.escape traversal and substitution script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpEscapeLoopScan.first a,RegExpEscapeLoopScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpUnicodeErrorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpUnicodeError.lexAll body | throwError "unsupported token"
+  let some ss := RegExpUnicodeError.parse ts | throwError "unsupported strict Unicode RegExp errors script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

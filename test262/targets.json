@@ -38156,5 +38156,36 @@
   "iteratorBuildProperties": [
     "test/built-ins/Array/from/iter-set-elem-prop-non-writable.js",
     "test/built-ins/Array/from/source-object-length-set-elem-prop-non-writable.js"
+  ],
+  "regExpEscapeLoop": [
+    "test/built-ins/RegExp/escape/escaped-otherpunctuators.js",
+    "test/built-ins/RegExp/escape/escaped-whitespace.js",
+    "test/built-ins/RegExp/escape/not-escaped.js"
+  ],
+  "jumpGroup": [
+    "test/language/statements/continue/labeled-continue-label-set-nested.js",
+    "test/language/statements/continue/labeled-continue-label-set.js"
+  ],
+  "iteratorCells": [
+    "test/built-ins/Array/from/from-array.js",
+    "test/built-ins/Array/from/from-string.js",
+    "test/built-ins/Array/from/items-is-arraybuffer.js",
+    "test/built-ins/Array/from/mapfn-throws-exception.js",
+    "test/built-ins/Array/from/source-object-length.js",
+    "test/built-ins/Array/from/source-object-missing.js",
+    "test/built-ins/Array/from/source-object-without.js"
+  ],
+  "iteratorCellsArray": [
+    "test/built-ins/Array/from/array-like-has-length-but-no-indexes-with-values.js"
+  ],
+  "regExpUnicodeError": [
+    "test/built-ins/RegExp/unicode_restricted_brackets.js",
+    "test/built-ins/RegExp/unicode_restricted_character_class_escape.js",
+    "test/built-ins/RegExp/unicode_restricted_identity_escape_u.js",
+    "test/built-ins/RegExp/unicode_restricted_identity_escape_x.js",
+    "test/built-ins/RegExp/unicode_restricted_incomplete_quantifier.js",
+    "test/built-ins/RegExp/unicode_restricted_octal_escape.js",
+    "test/built-ins/RegExp/unicode_restricted_quantifiable_assertion.js",
+    "test/built-ins/RegExp/unicode_restricted_quantifier_without_atom.js"
   ]
 }

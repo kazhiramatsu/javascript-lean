@@ -692,6 +692,11 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.jumpLet.files >= 7 and .profiles.jumpLet.variants == 2 * .profiles.jumpLet.files
   and .profiles.iteratorBuild.files >= 4 and .profiles.iteratorBuild.variants == 2 * .profiles.iteratorBuild.files
   and .profiles.iteratorBuildProperties.files >= 2 and .profiles.iteratorBuildProperties.variants == 2 * .profiles.iteratorBuildProperties.files
+  and .profiles.regExpEscapeLoop.files >= 3 and .profiles.regExpEscapeLoop.variants == 2 * .profiles.regExpEscapeLoop.files
+  and .profiles.jumpGroup.files >= 2 and .profiles.jumpGroup.variants == 2 * .profiles.jumpGroup.files
+  and .profiles.iteratorCells.files >= 7 and .profiles.iteratorCells.variants == 2 * .profiles.iteratorCells.files
+  and .profiles.iteratorCellsArray.files >= 1 and .profiles.iteratorCellsArray.variants == 2 * .profiles.iteratorCellsArray.files
+  and .profiles.regExpUnicodeError.files >= 8 and .profiles.regExpUnicodeError.variants == 2 * .profiles.regExpUnicodeError.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1026,7 +1031,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 7815 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 7883 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

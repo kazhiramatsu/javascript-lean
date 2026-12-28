@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262JumpGroup
 import Test262JumpLet
 import Test262JumpEval
 import Test262JumpSum
@@ -443,4 +444,10 @@ elab "jumpLet%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := JumpLet.lex body | throwError "unsupported lexical continue token"
   let some p := JumpLet.parse ts | throwError "invalid lexical continue test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpGroup%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpGroup.lex body | throwError "unsupported multi-label jumps token"
+  let some p := JumpGroup.parse ts | throwError "invalid multi-label jumps test syntax"
   return Lean.toExpr (ts,p)

@@ -58,6 +58,7 @@ import Test262IteratorRegrow
 import Test262IteratorCopy
 import Test262IteratorMap
 import Test262IteratorBuild
+import Test262IteratorCells
 import Lean.Data.Json
 
 /- These specialized grammars check the entire body. For compound
@@ -352,10 +353,13 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := IteratorMap.lexAll body then
       if let some p := IteratorMap.parse ts then
         if p.both then return "iteratorMap"
-    let .ok ts := IteratorBuild.lexAll body | none
-    let p ← IteratorBuild.parse ts
+    if let .ok ts := IteratorBuild.lexAll body then
+      if let some p := IteratorBuild.parse ts then
+        if p.both then return "iteratorBuild"
+    let .ok ts := IteratorCells.lexAll body | none
+    let p ← IteratorCells.parse ts
     guard p.both
-    return "iteratorBuild"
+    return "iteratorCells"
   | ["iteratorMapStrict"] | ["iteratorMapSloppy"] => do
     guard (headerOK header)
     let .ok ts := IteratorMap.lexAll body | none
@@ -366,6 +370,12 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     let .ok ts := IteratorBuild.lexAll body | none
     let p ← IteratorBuild.parse ts
+    guard p.helpers
+    return kind
+  | ["iteratorCellsArray"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorCells.lexAll body | none
+    let p ← IteratorCells.parse ts
     guard p.helpers
     return kind
   | ["iteratorIndexed"] => do
