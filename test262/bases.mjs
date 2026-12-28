@@ -195,6 +195,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "EvalSyntax",
     "EvalResult",
   ],
   ReplayFunctionProperties: [
@@ -381,6 +382,7 @@ const groups = {
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpPassage: ["RegExpPassage"],
   ReplayRegExpSearch: [
+    "RegExpDetached",
     "RegExpSequence",
     "RegExpPatternReplace",
     "RegExpOutput",
