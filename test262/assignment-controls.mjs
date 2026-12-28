@@ -10,7 +10,7 @@ export function compareAssignments(harness) {
   const text = readFileSync(new URL("../tests/Test262AssignControls.lean", import.meta.url), "utf8");
   const cases = [...text.matchAll(/theorem (\w+) : checked (true|false) r#"((?:(?!"#)[\s\S])*)"# = (true|false) := by kernel_rfl/g)];
   assert.equal(cases.length, 20);
-  const getterOrder = [];
+  const getterOrder = [], indexedGroups = [];
   const substr = readFileSync(new URL("../tests/Test262StringSubstrReferenceValue.lean",import.meta.url),"utf8");
   const staged = [...substr.matchAll(/namespace (value_\w+)\s*def header[^\n]*\ndef body := r#"((?:(?!"#)[\s\S])*)"#/g)];
   assert.equal(staged.length,2,"substr reference controls");
@@ -157,7 +157,8 @@ export function compareAssignments(harness) {
     ["Test262RegExpSubstitutionTerm", 8], ["Test262RegExpSubstitutionInput", 6], ["Test262RegExpSubstitutionBad", 6],
     ["Test262RegExpGlobalPrintSupply", 4], ["Test262RegExpGlobalPrintBad", 4],
     ["Test262RegExpReplaceStateEdit", 5], ["Test262RegExpReplaceStateTrap", 4], ["Test262RegExpReplaceStateBad", 5],
-    ["Test262RegExpResultValue", 6], ["Test262RegExpResultName", 5], ["Test262RegExpResultStop", 9], ["Test262RegExpResultBad", 6],
+    ["Test262RegExpResultValue", 6], ["Test262RegExpResultName", 6], ["Test262RegExpResultStop", 9], ["Test262RegExpResultBad", 6],
+    ["Test262RegExpSeriesPath", 4], ["Test262RegExpSeriesEmpty", 4], ["Test262RegExpSeriesBad", 4],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -182,6 +183,10 @@ export function compareAssignments(harness) {
       assert.equal(arrayCases.length + 1,total,file);
     } else assert.equal(arrayCases.length, total, file);
     for (const [, id, source, valid] of arrayCases) {
+      if (file === "Test262RegExpResultName" && (id === "name_box" || id === "name_box_skipped")) {
+        indexedGroups.push({id,source,valid});
+        continue;
+      }
       if (file === "Test262RegexpFlagsEffects" && (id === "effects_order" || id === "effects_order_bad")) {
         getterOrder.push({ id, source, valid });
         continue;
@@ -334,7 +339,8 @@ export function compareAssignments(harness) {
       count++;
     }
   }
-  return { assignmentChecks: count, flagOrderChecks: compareFlagOrder(harness, getterOrder) };
+  return { assignmentChecks: count, flagOrderChecks: compareFlagOrder(harness, getterOrder),
+    indexedGroupChecks: compareIndexedGroups(harness,indexedGroups) };
 }
 
 // These two authored controls pin opposite traces. ES2025 reads
@@ -362,6 +368,44 @@ export function compareFlagOrder(harness, pairs) {
           e.message === 'Expected SameValue(«"AZV"», «"AVZ"») to be true', id);
       } else assert.doesNotThrow(run, id);
       assert.equal(ctx.seen, "AZV", id);
+      count++;
+    }
+  }
+  return count;
+}
+
+// The numeric string "2" is a property name in GetSubstitution.
+// Require the primary engine's exact opposite result in the controls,
+// and independently record which keys it requests on a proxy.
+export function compareIndexedGroups(harness,pairs) {
+  assert.deepEqual(pairs.map(({id,valid}) => [id,valid]),[["name_box","true"],["name_box_skipped","false"]]);
+  const stem = `var matcher=/u/;var result={index:0,0:'x',length:1,groups:'xyz'};matcher.exec=function(){return result;};`;
+  const call = 'matcher[Symbol.replace]("xy","$<length>$<2>")';
+  let count = 0;
+  for (const {id,source,valid} of pairs) {
+    const spec = valid === "true";
+    const value = spec ? "3zy" : "3y";
+    assert.equal(source,stem+'assert.sameValue('+call+',"'+value+'");',id);
+    for (const strict of [false,true]) {
+      const ctx = scriptContext();
+      for (const name of ["assert.js","sta.js"])
+        new Script(harness.get(name),{filename:name}).runInContext(ctx,{timeout:1000});
+      const script = new Script((strict ? '"use strict";\n' : '')+source,{filename:id});
+      const run = () => script.runInContext(ctx,{timeout:1000});
+      if (spec) {
+        const error = ctx.Test262Error;
+        assert.throws(run,e => e instanceof error && e.constructor === error &&
+          e.message === 'Expected SameValue(«"3y"», «"3zy"») to be true',id);
+      } else assert.doesNotThrow(run,id);
+      assert.equal(ctx.result.groups[2],"z");
+      const trace = new Script(`(() => {
+        const keys = [];
+        result.groups = new Proxy(Object(result.groups),{
+          get(o,k,self) { keys.push(k); return Reflect.get(o,k,self); }
+        });
+        return JSON.stringify([${call},keys]);
+      })()`).runInContext(ctx,{timeout:1000});
+      assert.deepEqual(JSON.parse(trace),["3y",["length"]],id);
       count++;
     }
   }

@@ -36488,5 +36488,23 @@
     "test/language/statements/for/let-identifier-with-newline.js",
     "test/language/statements/while/let-block-with-newline.js",
     "test/language/statements/while/let-identifier-with-newline.js"
+  ],
+  "regExpSeries": [
+    "test/built-ins/RegExp/prototype/Symbol.replace/coerce-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/g-pos-decrement.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/g-pos-increment.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-matched-global.js"
+  ],
+  "iteratorArguments": [
+    "test/built-ins/Iterator/prototype/drop/next-method-called-with-zero-arguments.js",
+    "test/built-ins/Iterator/prototype/drop/return-method-called-with-zero-arguments.js",
+    "test/built-ins/Iterator/prototype/filter/next-method-called-with-zero-arguments.js",
+    "test/built-ins/Iterator/prototype/filter/return-method-called-with-zero-arguments.js",
+    "test/built-ins/Iterator/prototype/flatMap/next-method-called-with-zero-arguments.js",
+    "test/built-ins/Iterator/prototype/flatMap/return-method-called-with-zero-arguments.js",
+    "test/built-ins/Iterator/prototype/map/next-method-called-with-zero-arguments.js",
+    "test/built-ins/Iterator/prototype/map/return-method-called-with-zero-arguments.js",
+    "test/built-ins/Iterator/prototype/take/next-method-called-with-zero-arguments.js",
+    "test/built-ins/Iterator/prototype/take/return-method-called-with-zero-arguments.js"
   ]
 }
