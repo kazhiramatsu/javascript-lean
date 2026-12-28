@@ -48,6 +48,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalNumeric",
     "TemporalCalendar",
     "TemporalInfinity",
     "TemporalTypes",
@@ -201,6 +202,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpAttributes",
     "RegExpItems",
     "RegExpNamed",
     "RegExpMatches",

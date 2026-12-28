@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpAttributes
 import Test262RegExpItems
 import Test262RegExpNamed
 import Test262RegExpMatches
@@ -204,5 +205,12 @@ elab "regExpItemsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpItems.lexAll body | throwError "unsupported token"
   let some ss := RegExpItems.parse ts | throwError "unsupported Match array properties script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpAttributesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpAttributes.lexAll body | throwError "unsupported token"
+  let some ss := RegExpAttributes.parse ts | throwError "unsupported Dynamic RegExp descriptors and returned identities script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

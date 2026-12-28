@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalNumeric
 import Test262TemporalCalendar
 import Test262TemporalInfinity
 import Test262TemporalTypes
@@ -122,4 +123,10 @@ elab "temporalCalendarSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalCalendar.lexAll body | throwError "unsupported temporalCalendar token"
   let some p := TemporalCalendar.parse ts | throwError "unsupported temporalCalendar program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalNumericSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalNumeric.lexAll body | throwError "unsupported temporalNumeric token"
+  let some p := TemporalNumeric.parse ts | throwError "unsupported temporalNumeric program"
   return Lean.toExpr (ts,p)
