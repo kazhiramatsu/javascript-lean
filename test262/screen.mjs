@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkScheduled } from "../tests/lean.mjs";
-import { importNames, modelImport, slots } from "../tests/lean-schedule.mjs";
+import { importNames, imports, modelImport, schedule, slots } from "../tests/lean-schedule.mjs";
 import { inventory, pin, project, sha256 } from "./inventory.mjs";
 
 const read = name => readFileSync(join(project, name), "utf8");
@@ -107,34 +107,48 @@ export function compareSuggestions(expected, hits) {
   return [...expected].map(([path,profile]) => ({ path, profile, selected:actual.get(path) ?? null }));
 }
 
+// Keep the files produced by completed passes inside one private Lean
+// directory. A later pass can import them directly. A failed build exits
+// before resuming the selector, and no compiled file survives this probe.
+export async function selectWithImports(plan, jobs, { lean, compile, driver, source }) {
+  const built = new Set(), stages = [];
+  let pass = plan.next();
+  while (!pass.done) {
+    const { name, size } = pass.value;
+    const graph = screenImports(driver(name),source);
+    const missing = graph.filter(module => !built.has(module));
+    const dependencies = imports(missing,source);
+    await schedule(missing,jobs,compile,{ dependencies });
+    for (const module of missing) built.add(module);
+    stages.push({ name, size, compiled:missing.length, reused:graph.length-missing.length });
+    pass = plan.next(lean);
+  }
+  return { hits:pass.value, stages };
+}
+
 async function probeSuggestions(profiles,jobs) {
   const { selectorPasses, suggestionInputs, route } = await import("./check.mjs");
   const corpus = inventory();
   const { expected, rows } = selection(corpus.files,json("targets"),profiles);
   const candidates = suggestionInputs({ ...corpus, files:rows });
   assert.ok(candidates.length,"no selectable inputs");
-  const selectors = [], plan = selectorPasses(candidates);
-  let pass = plan.next(), version;
-  while (!pass.done) {
-    const {name,size} = pass.value;
-    selectors.push(name);
-    const modules = screenImports(read(name),sourceFor);
-    console.error("Checking",name,"for",size,"sources using",modules.length,"modules");
-    const result = await checkScheduled({ modules }, jobs, ({ lean }) => {
-      pass = plan.next(lean);
-      return {};
-    });
-    version ??= result.lean;
-    assert.equal(version,result.lean);
-  }
+  const result = await checkScheduled({ modules:[] }, jobs, ({ lean, child, dir }) =>
+    selectWithImports(selectorPasses(candidates),jobs,{
+      lean, driver:read, source:sourceFor,
+      async compile(name) {
+        const args = ["--root=lean","-o",join(dir,name+".olean"),"lean/"+name+".lean"];
+        assert.equal(await child(name,args),"",name);
+      },
+    }));
+  const { hits, stages } = result;
+  for (const stage of stages) console.error("Selector",stage);
+  const selectors = stages.map(stage => stage.name);
   const program = selectors.map(read).join("\n");
-  const hits = pass.value;
   for (const [profile,path] of hits) route(rows.get(path),profile);
-  const report = { results:compareSuggestions(expected,hits), lean:version };
-  const changed = report.results.filter(row => row.selected !== row.profile);
+  const changed = compareSuggestions(expected,hits).filter(row => row.selected !== row.profile);
   console.error("Discovery matched",rows.size - changed.length,"of",rows.size,"profiles");
   return { schema:"js-lean.selection/1", profiles, tested:rows.size, inputs:candidates.length,
-    changed, selectors, revision:pin.revision, selectorSha256:sha256(program), lean:report.lean, jobs };
+    changed, selectors, stages, revision:pin.revision, selectorSha256:sha256(program), lean:result.lean, jobs };
 }
 
 function sourceFor(name) {

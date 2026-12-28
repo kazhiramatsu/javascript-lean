@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { observer as optionalLoop } from "./optional-loop.mjs";
+import { forInScope, forInScopeEval } from "./for-in-scope.mjs";
+import { forInHead, forInHeadSloppy } from "./for-in-head.mjs";
 import { observer as forInOrder } from "./for-in-order.mjs";
+import { observer as forInReturn } from "./for-in-return.mjs";
+import { observer as forInGuard } from "./for-in-guard.mjs";
+import { observer as forInEval, permitsEval as permitsForInEval } from "./for-in-eval.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -18,7 +23,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -38,7 +43,7 @@ export function forOfMetadata(row,profile) {
   const spec = observers[profile].get(path);
   assert.equal(row.sha256,spec.sha256,path);
   if (profile === "forOfUsingDraft") forOfUsingDraftMetadata(row,profile);
-  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval"].includes(profile);
+  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","forInScopeEval"].includes(profile);
   const includes = profile === "forOfResize" ? ["compareArray.js","resizableArrayBufferUtils.js"] :
     profile === "forInOrder" ? ["compareArray.js"] : [];
   assert.deepEqual([row.phase,row.type,row.flags,row.includes,row.modes,row.harness],
@@ -51,11 +56,13 @@ export function forOfPlan(row,source,profile,harness) {
   const spec = forOfMetadata(row,profile);
   assert.equal(createHash("sha256").update(source).digest("hex"),spec.sha256,row.path);
   const observe = (ctx,mode) => observers[profile].monitor(ctx,row,mode,spec);
-  // One fixed Script uses direct eval. A separate pinned helper creates
+  // Pinned scripts use direct eval. A separate pinned helper creates
   // the TypedArray subclass constructors with Function. Authenticate its
   // entire ordered harness before creating a realm that permits strings.
-  observe.strings = (profile === "forOfScopeEval" &&
+  observe.strings = (profile === "forInEval" && permitsForInEval(row)) ||
+    (profile === "forOfScopeEval" &&
     row.path === "test/language/statements/for-of/scope-head-var-none.js") ||
+    (profile === "forInScopeEval" && row.path === "test/language/statements/for-in/scope-head-var-none.js") ||
     (profile === "forOfResize" && verifyResizeHarness(row,harness));
   return observe;
 }

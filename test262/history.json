@@ -134,6 +134,12 @@
       "proved": 33910,
       "provedVariants": 65689,
       "digest": "e33df092fb22caba6b912688ca311715cb0e54fa2a4f811429e2069c268b0362"
+    },
+    {
+      "label": "Native Map insertion and regular expressions",
+      "proved": 34131,
+      "provedVariants": 66129,
+      "digest": "0e93b1cbaeaa3b63e04655c60c36aa10ae3803852905dd80c17962de60d93077"
     }
   ]
 }

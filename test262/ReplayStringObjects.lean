@@ -1,4 +1,12 @@
 import ReplayBasis
+import Test262RegExpThrow
+import Test262RegExpArrayTail
+import Test262RegExpOffset
+import Test262RegExpCollect
+import Test262RegExpBorrow
+import Test262RegExpCompare
+import Test262RegExpArray
+import Test262RegExpCount
 import Test262RegExpCursor
 import Test262RegExpMatchOrder
 import Test262RegExpMatchSnapshot
@@ -300,5 +308,61 @@ elab "regExpCursorSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpCursor.lexAll body | throwError "unsupported token"
   let some ss := RegExpCursor.parse ts | throwError "unsupported RegExp cursor and matching script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCountSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCount.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCount.parse ts | throwError "unsupported RegExp observable lastIndex conversion script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpArray.lexAll body | throwError "unsupported token"
+  let some ss := RegExpArray.parse ts | throwError "unsupported RegExp result array observations script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCompareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCompare.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCompare.parse ts | throwError "unsupported RegExp test versus later exec script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpBorrowSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpBorrow.lexAll body | throwError "unsupported token"
+  let some ss := RegExpBorrow.parse ts | throwError "unsupported RegExp methods on non-RegExp receivers script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCollectSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCollect.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCollect.parse ts | throwError "unsupported RegExp exec post-test loop script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpOffsetSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpOffset.lexAll body | throwError "unsupported token"
+  let some ss := RegExpOffset.parse ts | throwError "unsupported RegExp lastIndex and result assertions script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpArrayTailSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpArrayTail.lexAll body | throwError "unsupported token"
+  let some ss := RegExpArrayTail.parse ts | throwError "unsupported RegExp result array and retained receiver script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpThrowSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpThrow.lexAll body | throwError "unsupported token"
+  let some ss := RegExpThrow.parse ts | throwError "unsupported RegExp conversion throw script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
