@@ -4,6 +4,7 @@ import Test262AnnexLabel
 import Test262AnnexEval
 import Test262AnnexConflict
 import Test262AnnexBinding
+import Test262AnnexClosure
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -13,6 +14,12 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["annexClosure"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexClosure.lex body | none
+    let p ← AnnexClosure.parse ts
+    guard (AnnexClosure.check p)
+    return kind
   | ["annexCatch"] => do
     guard (headerOK header)
     let .ok ts := AnnexCatch.lex body | none
