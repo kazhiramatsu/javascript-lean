@@ -155,6 +155,7 @@ const groups = {
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayAsyncPrivateCall: ["AsyncPrivateCall"],
+  ReplayTemporalObserved: ["TemporalObserved"],
   ReplayTemporalIncrement: ["TemporalIncrement"],
   ReplayTemporal: [
     "TemporalDelta",
@@ -252,6 +253,9 @@ const groups = {
   ],
   ReplayRelationCode: [
     "RelationCode",
+  ],
+  ReplayRelationMethod: [
+    "RelationMethod",
   ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
