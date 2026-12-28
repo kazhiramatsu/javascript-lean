@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262ResourceTargetRealmCase
+import Test262ResourceNewTarget
+import Test262ArrayAt
 import Test262ResourceReject
 import Test262ResourceTurn
 import Test262ArrayIncludes
@@ -331,4 +334,22 @@ elab "resourceRejectSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ResourceReject.lexAll body | throwError "unsupported resourceReject token"
   let some p := ResourceReject.parse ts | throwError "unsupported resourceReject program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayAtSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayAt.lexAll body | throwError "unsupported arrayAt token"
+  let some p := ArrayAt.parse ts | throwError "unsupported arrayAt script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceNewTargetSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceNewTarget.lexAll body | throwError "unsupported resourceNewTarget token"
+  let some p := ResourceNewTarget.parse ts | throwError "unsupported resourceNewTarget program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceTargetRealmCaseSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceTargetRealmCase.lexAll body | throwError "unsupported resourceTargetRealmCase token"
+  let some p := ResourceTargetRealmCase.parse ts | throwError "unsupported resourceTargetRealmCase program"
   return Lean.toExpr (ts,p)

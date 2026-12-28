@@ -13,6 +13,7 @@ import Test262BlockBindings
 import Test262BlockLeave
 import Test262BlockMissing
 import Test262BlockRedeclare
+import Test262BlockKeys
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -234,6 +235,14 @@ private def blockRedeclareCandidate (body : String) : Bool :=
     | some p => BlockRedeclare.check p
     | none => false
 
+private def blockKeysCandidate (body : String) : Bool :=
+  match BlockKeys.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BlockKeys.parse ts with
+    | some p => BlockKeys.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -339,6 +348,10 @@ private def choose (kind header body : String) : Option String :=
   | ["blockRedeclare"] => do
     guard (headerOK header)
     guard (blockRedeclareCandidate body)
+    return kind
+  | ["blockKeys"] => do
+    guard (headerOK header)
+    guard (blockKeysCandidate body)
     return kind
   | _ => none
 

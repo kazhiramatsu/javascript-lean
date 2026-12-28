@@ -40994,5 +40994,33 @@
   ],
   "regExpCompileProperties": [
     "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-props.js"
+  ],
+  "blockKeys": [
+    "test/language/block-scope/syntax/for-in/acquire-properties-from-array.js",
+    "test/language/block-scope/syntax/for-in/acquire-properties-from-object.js",
+    "test/language/block-scope/syntax/for-in/mixed-values-in-iteration.js"
+  ],
+  "arrayAt": [
+    "test/built-ins/Array/prototype/at/index-argument-tointeger.js",
+    "test/built-ins/Array/prototype/at/index-non-numeric-argument-tointeger-invalid.js",
+    "test/built-ins/Array/prototype/at/index-non-numeric-argument-tointeger.js",
+    "test/built-ins/Array/prototype/at/return-abrupt-from-this.js"
+  ],
+  "regExpCompileFlags": [
+    "test/annexB/built-ins/RegExp/prototype/flags/order-after-compile.js"
+  ],
+  "resourceNewTarget": [
+    "test/built-ins/AsyncDisposableStack/newtarget-prototype-is-not-object.js",
+    "test/built-ins/AsyncDisposableStack/prototype-from-newtarget-abrupt.js",
+    "test/built-ins/AsyncDisposableStack/prototype-from-newtarget-custom.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/still-returns-new-asyncdisposablestack-when-subclassed.js",
+    "test/built-ins/DisposableStack/newtarget-prototype-is-not-object.js",
+    "test/built-ins/DisposableStack/prototype-from-newtarget-abrupt.js",
+    "test/built-ins/DisposableStack/prototype-from-newtarget-custom.js",
+    "test/built-ins/DisposableStack/prototype/move/still-returns-new-disposablestack-when-subclassed.js"
+  ],
+  "resourceTargetRealmCase": [
+    "test/built-ins/AsyncDisposableStack/proto-from-ctor-realm.js",
+    "test/built-ins/DisposableStack/proto-from-ctor-realm.js"
   ]
 }

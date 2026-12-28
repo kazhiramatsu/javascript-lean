@@ -921,6 +921,11 @@ def classesAndIterators:
   and .profiles.resourceReject.files >= 2 and .profiles.resourceReject.variants == 2 * .profiles.resourceReject.files
   and .profiles.iteratorFloat.files >= 2 and .profiles.iteratorFloat.variants == 2 * .profiles.iteratorFloat.files
   and .profiles.regExpCompileProperties.files >= 1 and .profiles.regExpCompileProperties.variants == 2 * .profiles.regExpCompileProperties.files
+  and .profiles.blockKeys.files >= 3 and .profiles.blockKeys.variants == 2 * .profiles.blockKeys.files
+  and .profiles.arrayAt.files >= 4 and .profiles.arrayAt.variants == 2 * .profiles.arrayAt.files
+  and .profiles.regExpCompileFlags.files >= 1 and .profiles.regExpCompileFlags.variants == 2 * .profiles.regExpCompileFlags.files
+  and .profiles.resourceNewTarget.files >= 8 and .profiles.resourceNewTarget.variants == 2 * .profiles.resourceNewTarget.files
+  and .profiles.resourceTargetRealmCase.files >= 2 and .profiles.resourceTargetRealmCase.variants == 2 * .profiles.resourceTargetRealmCase.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1267,7 +1272,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9385 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9403 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
