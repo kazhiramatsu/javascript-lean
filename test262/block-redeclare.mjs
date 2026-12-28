@@ -4,8 +4,6 @@ import { bindings, makeObserver, noFailure } from "./try-flow.mjs";
 import { expectData } from "./annex-eval-common.mjs";
 
 const cases = new Map([
-  ["test/language/block-scope/syntax/function-declarations/in-statement-position-case-expression-statement-list.js",{"sha256":"88abe3f158cca8986dcac1ee53a1b70e374fd8627a0cbcf9bb48391dd922e853","kind":"selected","generated":false}],
-  ["test/language/block-scope/syntax/function-declarations/in-statement-position-default-statement-list.js",{"sha256":"eb2eb379a08dda274c344910a5cda5e76a9026c7869f527d4cef49568ecf5069","kind":"fallback","generated":false}],
   ["test/language/block-scope/syntax/redeclaration-global/allowed-to-declare-function-with-function-declaration.js",{"sha256":"9ba6932fff0a9854819903218bdb7edf7e3e0606f9cc0620f78283a5d3701597","kind":"fn","generated":false}],
   ["test/language/block-scope/syntax/redeclaration-global/allowed-to-redeclare-function-declaration-with-var.js",{"sha256":"055cfe0cd25770547eb2fc4096eb72789c134a55f24a3a9c358214f7f501f0b9","kind":"fnVar","generated":false}],
   ["test/language/block-scope/syntax/redeclaration-global/allowed-to-redeclare-var-with-function-declaration.js",{"sha256":"9c8297301965d71f751e6140aab6e4f886018939d2b3f065688b85fde9fd051f","kind":"varFn","generated":false}],
