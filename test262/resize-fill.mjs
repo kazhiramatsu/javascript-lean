@@ -50,7 +50,7 @@ export function observeFill(ctx,path,roster) {
       const expected = [big ? 3n : 3,1,2];
       const n = conversions;
       if (!before()) {
-        const value = args[slot];
+        const value = args[slot], scalar = expected[slot];
         assert.ok(value && !objects.has(value) && Object.hasOwn(value,"valueOf"),path);
         objects.add(value);
         value.valueOf = new Proxy(value.valueOf,{
@@ -60,7 +60,7 @@ export function observeFill(ctx,path,roster) {
             assert.equal(params.length,0,path);
             assert.equal(conversions++,n,path);
             const result = Reflect.apply(get,receiver,params);
-            assert.equal(result,expected[slot],path);
+            assert.equal(result,scalar,path);
             return result;
           },
         });
