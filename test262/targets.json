@@ -41130,5 +41130,15 @@
   ],
   "arrayBorrowCompare": [
     "test/built-ins/Array/prototype/with/this-value-boolean.js"
+  ],
+  "chainFlow": [
+    "test/language/expressions/optional-chaining/optional-call-preserves-this.js",
+    "test/language/expressions/optional-chaining/optional-chain-expression-optional-expression.js",
+    "test/language/expressions/optional-chaining/optional-expression.js",
+    "test/language/expressions/optional-chaining/runtime-semantics-evaluation.js",
+    "test/language/expressions/optional-chaining/short-circuiting.js"
+  ],
+  "regExpLegacyBehind": [
+    "test/annexB/built-ins/RegExp/named-groups/non-unicode-malformed-lookbehind.js"
   ]
 }

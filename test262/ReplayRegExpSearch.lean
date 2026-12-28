@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpLegacyBehind
 import Test262RegExpLegacyReuse
 import Test262RegExpLegacyArray
 import Test262RegExpLegacyParts
@@ -338,5 +339,12 @@ elab "regExpLegacyReuseSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpLegacyReuse.lexAll body | throwError "unsupported token"
   let some ss := RegExpLegacyReuse.parse ts | throwError "unsupported repeated legacy regexp tests script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpLegacyBehindSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpLegacyBehind.lexAll body | throwError "unsupported token"
+  let some ss := RegExpLegacyBehind.parse ts | throwError "unsupported Legacy escapes in fixed-word lookbehind script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

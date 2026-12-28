@@ -125,6 +125,7 @@ import Test262RegExpLegacyMatch
 import Test262RegExpLegacyParts
 import Test262RegExpLegacyArray
 import Test262RegExpLegacyReuse
+import Test262RegExpLegacyBehind
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -307,6 +308,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpLegacyReuse.lexAll body then
       if let some p := RegExpLegacyReuse.parse ts then
         if RegExpLegacyReuse.check p then return "regExpLegacyReuse"
+    if let .ok ts := RegExpLegacyBehind.lexAll body then
+      if let some p := RegExpLegacyBehind.parse ts then
+        if RegExpLegacyBehind.check p then return "regExpLegacyBehind"
     if let .ok ts := RegExpLegacyArray.lexAll body then
       if let some p := RegExpLegacyArray.parse ts then
         if RegExpLegacyArray.check p then return "regExpLegacyArray"

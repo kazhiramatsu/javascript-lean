@@ -195,6 +195,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "ChainFlow",
     "BranchSyntaxEval", "BranchSyntax",
     "BranchValue",
     "ValueChoice",
@@ -400,6 +401,7 @@ const groups = {
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpPassage: ["RegExpPassage"],
   ReplayRegExpSearch: [
+    "RegExpLegacyBehind",
     "RegExpLegacyReuse",
     "RegExpLegacyArray",
     "RegExpLegacyParts",
