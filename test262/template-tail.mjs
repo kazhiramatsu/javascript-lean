@@ -22,6 +22,7 @@ const helper = "tcoHelper.js";
 const helpers = new Map([...scripts, [helper,
   "a533b07378e41044c98199e250e1c78a28610a783ad0814cb467e9ea2f5de8fa"]]);
 
+export const tailPaths = Object.freeze([...tests.keys()]);
 export const tailPath = path => tests.has(path);
 
 export function validateTemplateTail(row,profile) {

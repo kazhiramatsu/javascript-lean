@@ -228,6 +228,7 @@ const groups = {
   ReplayTemplateCache: ["TemplateCache", "TemplateCacheCompile"],
   ReplayTemplateCacheLoop: ["TemplateCacheLoop", "TemplateCacheEval"],
   ReplayTemplateCacheRealm: ["TemplateCacheRealm"],
+  ReplayTemplateTailStrict: ["TemplateTailStrict"],
   ReplayTemplateTags: ["TemplateTags", "TemplateTagsSloppy", "TemplateTagsStrict"],
   ReplayTemplateFlow: ["TemplateFlow"],
   ReplayTemplateFrozen: ["TemplateFrozenSloppy", "TemplateFrozenStrict", "TemplateFrozen"],
