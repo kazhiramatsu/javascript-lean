@@ -570,6 +570,10 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.regExpThisSloppy.files >= 1 and .profiles.regExpThisSloppy.variants == .profiles.regExpThisSloppy.files
   and .profiles.iteratorAccess.files >= 19 and .profiles.iteratorAccess.variants == 2 * .profiles.iteratorAccess.files
   and .profiles.iteratorAccessArray.files >= 3 and .profiles.iteratorAccessArray.variants == 2 * .profiles.iteratorAccessArray.files
+  and .profiles.regExpGroups.files >= 1 and .profiles.regExpGroups.variants == 2 * .profiles.regExpGroups.files
+  and .profiles.whileLabel.files >= 8 and .profiles.whileLabel.variants == 2 * .profiles.whileLabel.files
+  and .profiles.iteratorShape.files >= 31 and .profiles.iteratorShape.variants == 2 * .profiles.iteratorShape.files
+  and .profiles.regExpHint.files >= 1 and .profiles.regExpHint.variants == 2 * .profiles.regExpHint.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -902,7 +906,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6907 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6945 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

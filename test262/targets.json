@@ -36660,5 +36660,54 @@
     "test/built-ins/Iterator/prototype/reduce/this-plain-iterator.js",
     "test/built-ins/Iterator/prototype/toArray/get-next-method-only-once.js",
     "test/built-ins/Iterator/prototype/toArray/this-plain-iterator.js"
+  ],
+  "regExpGroups": [
+    "test/built-ins/RegExp/prototype/Symbol.replace/named-groups-fn.js"
+  ],
+  "whileLabel": [
+    "test/language/statements/do-while/S12.6.1_A4_T2.js",
+    "test/language/statements/do-while/S12.6.1_A4_T3.js",
+    "test/language/statements/do-while/S12.6.1_A4_T4.js",
+    "test/language/statements/do-while/S12.6.1_A4_T5.js",
+    "test/language/statements/while/S12.6.2_A4_T2.js",
+    "test/language/statements/while/S12.6.2_A4_T3.js",
+    "test/language/statements/while/S12.6.2_A4_T4.js",
+    "test/language/statements/while/S12.6.2_A4_T5.js"
+  ],
+  "iteratorShape": [
+    "test/built-ins/Iterator/from/non-constructible.js",
+    "test/built-ins/Iterator/from/proto.js",
+    "test/built-ins/Iterator/newtarget-or-active-function-object.js",
+    "test/built-ins/Iterator/prototype/drop/non-constructible.js",
+    "test/built-ins/Iterator/prototype/drop/proto.js",
+    "test/built-ins/Iterator/prototype/drop/result-is-iterator.js",
+    "test/built-ins/Iterator/prototype/every/non-constructible.js",
+    "test/built-ins/Iterator/prototype/every/proto.js",
+    "test/built-ins/Iterator/prototype/filter/non-constructible.js",
+    "test/built-ins/Iterator/prototype/filter/proto.js",
+    "test/built-ins/Iterator/prototype/filter/result-is-iterator.js",
+    "test/built-ins/Iterator/prototype/find/non-constructible.js",
+    "test/built-ins/Iterator/prototype/find/proto.js",
+    "test/built-ins/Iterator/prototype/flatMap/non-constructible.js",
+    "test/built-ins/Iterator/prototype/flatMap/proto.js",
+    "test/built-ins/Iterator/prototype/flatMap/result-is-iterator.js",
+    "test/built-ins/Iterator/prototype/forEach/non-constructible.js",
+    "test/built-ins/Iterator/prototype/forEach/proto.js",
+    "test/built-ins/Iterator/prototype/map/non-constructible.js",
+    "test/built-ins/Iterator/prototype/map/proto.js",
+    "test/built-ins/Iterator/prototype/map/result-is-iterator.js",
+    "test/built-ins/Iterator/prototype/reduce/non-constructible.js",
+    "test/built-ins/Iterator/prototype/reduce/proto.js",
+    "test/built-ins/Iterator/prototype/some/non-constructible.js",
+    "test/built-ins/Iterator/prototype/some/proto.js",
+    "test/built-ins/Iterator/prototype/take/non-constructible.js",
+    "test/built-ins/Iterator/prototype/take/proto.js",
+    "test/built-ins/Iterator/prototype/take/result-is-iterator.js",
+    "test/built-ins/Iterator/prototype/toArray/non-constructible.js",
+    "test/built-ins/Iterator/prototype/toArray/proto.js",
+    "test/built-ins/Iterator/subclassable.js"
+  ],
+  "regExpHint": [
+    "test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-index-undefined.js"
   ]
 }
