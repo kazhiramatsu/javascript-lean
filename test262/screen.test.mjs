@@ -8,7 +8,7 @@ import { selectWithImports, selection, compareSuggestions, probeNames, screenNam
 test("only the stand-alone selector can use the larger memory allowance", () => {
   assert.equal(memoryLimit(["--run","test262/Suggest.lean"]),"-M4096");
   for (const args of [["test262/Suggest.lean"],["--run","tests/Suggest.lean"],["--run","test262/SuggestDirect.lean"],
-      ["--run","test262/SuggestControl.lean"],["--run","test262/SuggestRegExp.lean"],
+      ["--run","test262/SuggestControl.lean"],["--run","test262/SuggestAsync.lean"],["--run","test262/SuggestRegExp.lean"],
       ["--run","test262/Suggest.lean","input"],["--run","test262/ReplayBasis.lean"],
       ["tests/Check.lean"],["--root=lean","-o","app.olean","lean/App.lean"]]) {
     assert.equal(memoryLimit(args),"-M1300");
@@ -87,7 +87,7 @@ test("the output has one known decision per input and cannot carry proof receipt
 
 test("closed routes go to exactly one dedicated selector", () => {
   const seen = new Set();
-  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames","Functions","Intl","Methods","Eval"]) {
+  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames","Functions","Intl","Methods","Eval","Async"]) {
     const file = "test262/Suggest"+name+".lean";
     const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
     const tags = [...text.matchAll(/\| \["(\w+)"\](?= \|| => do$)/gm)].map(m => m[1]);
@@ -102,6 +102,25 @@ test("closed routes go to exactly one dedicated selector", () => {
   assert.ok(seen.size >= 130);
   for (const kind of ["__proto__","constructor","../file","temporalUnknown","forOfUnknown","annexUnknown","asyncIteratorUnknown"])
     assert.equal(selectorFor(kind),"test262/Suggest.lean");
+});
+
+test("async helpers and Script modes select only their own driver", () => {
+  const exact = ["asyncNull","asyncPromiseTryArgs","asyncPromiseFinallyConstructor",
+    "asyncBindingCompare","asyncPromiseSequence","asyncPromiseOrderCompare"];
+  for (const tag of ["async","asyncBindingProperties"])
+    for (const mode of ["both","sloppy","strict"]) exact.push(tag + "/" + mode);
+  const inputs = exact.map((kind,i) => JSON.stringify(["a"+i,kind,"header","body"]));
+  const calls = [];
+  const hits = scanCandidates(inputs,(_,args,stdin) => {
+    calls.push(args);
+    assert.equal(stdin,inputs.join("\n")+"\n");
+    return JSON.stringify(["asyncGeneratorBrand","a6"]);
+  });
+  assert.deepEqual(calls,[["--run","test262/SuggestAsync.lean"]]);
+  assert.deepEqual(hits,[["asyncGeneratorBrand","a6"]]);
+  for (const tag of ["async","async/both/strict","async/bothx","asyncBindingProperties/onlyStrict",
+      "asyncNull/positive","asyncHelper","asyncPromiseOrder","moduleAsyncJSON"])
+    assert.equal(selectorFor(tag),"test262/Suggest.lean",tag);
 });
 
 test("mixed discovery preserves order and rejects cross-selector and duplicate input", () => {
