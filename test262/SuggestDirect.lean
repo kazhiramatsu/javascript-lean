@@ -149,6 +149,17 @@ import Test262DateOrder
 import Test262SwitchMatch
 import Test262RegExpInvalid
 import Test262TryInteger
+import Test262RegExpModifier
+import Test262RegExpModeError
+import Test262RegExpCopy
+import Test262RegExpSource
+import Test262RegExpIdentity
+import Test262StaticArrow
+import Test262StaticArrowUsing
+import Test262SwitchScope
+import Test262SwitchScopeEval
+import Test262IfChoice
+import Test262IfChoiceEval
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -539,13 +550,28 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpCursor.lexAll body then
       if let some p := RegExpCursor.parse ts then
         if RegExpCursor.check p then return kind
+    if let .ok ts := RegExpContext.lexAll body then
+      if let some p := RegExpContext.parse ts then
+        if RegExpContext.check p then return "regExpContext"
     if let .ok ts := RegExpLiteral.lexAll body then
       if let some p := RegExpLiteral.parse ts then
         if RegExpLiteral.check p then return "regExpLiteral"
-    let .ok ts := RegExpContext.lexAll body | none
-    let p ← RegExpContext.parse ts
-    guard (RegExpContext.check p)
-    return "regExpContext"
+    if let .ok ts := RegExpIdentity.lexAll body then
+      if let some p := RegExpIdentity.parse ts then
+        if RegExpIdentity.check p then return "regExpIdentity"
+    if let .ok ts := RegExpSource.lexAll body then
+      if let some p := RegExpSource.parse ts then
+        if RegExpSource.check p then return "regExpSource"
+    if let .ok ts := RegExpCopy.lexAll body then
+      if let some p := RegExpCopy.parse ts then
+        if RegExpCopy.check p then return "regExpCopy"
+    if let .ok ts := RegExpModeError.lexAll body then
+      if let some p := RegExpModeError.parse ts then
+        if RegExpModeError.check p then return "regExpModeError"
+    if let .ok ts := RegExpModifier.lexAll body then
+      if let some p := RegExpModifier.parse ts then
+        if RegExpModifier.check p then return "regExpModifier"
+    none
   | ["regExpMatchIterator"] => do
     guard (headerOK header)
     if let .ok ts := RegExpMatchSnapshot.lexAll body then
@@ -911,6 +937,42 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TryInteger.lex body | none
     let p ← TryInteger.parse ts
     guard (TryInteger.check p)
+    return kind
+  | ["staticArrow"] => do
+    guard (headerOK header)
+    let .ok ts := StaticArrow.lex body | none
+    let p ← StaticArrow.parse ts
+    guard (StaticArrow.check p)
+    return kind
+  | ["staticArrowUsing"] => do
+    guard (headerOK header)
+    let .ok ts := StaticArrowUsing.lex body | none
+    let p ← StaticArrowUsing.parse ts
+    guard (StaticArrowUsing.check p)
+    return kind
+  | ["switchScope"] => do
+    guard (headerOK header)
+    let .ok ts := SwitchScope.lex body | none
+    let p ← SwitchScope.parse ts
+    guard (SwitchScope.check p)
+    return kind
+  | ["switchScopeEval"] => do
+    guard (headerOK header)
+    let .ok ts := SwitchScopeEval.lex body | none
+    let p ← SwitchScopeEval.parse ts
+    guard (SwitchScopeEval.check p)
+    return kind
+  | ["ifChoice"] => do
+    guard (headerOK header)
+    let .ok ts := IfChoice.lex body | none
+    let p ← IfChoice.parse ts
+    guard (IfChoice.check p)
+    return kind
+  | ["ifChoiceEval"] => do
+    guard (headerOK header)
+    let .ok ts := IfChoiceEval.lex body | none
+    let p ← IfChoiceEval.parse ts
+    guard (IfChoiceEval.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

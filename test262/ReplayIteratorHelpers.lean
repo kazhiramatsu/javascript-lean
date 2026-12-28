@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorBuffer
 import Test262IteratorActuals
 import Test262IteratorReentry
 import Test262IteratorIndexed
@@ -233,4 +234,10 @@ elab "iteratorActualsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorActuals.lexAll body | throwError "unsupported iteratorActuals token"
   let some p := IteratorActuals.parse ts | throwError "unsupported iteratorActuals script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorBufferSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorBuffer.lexAll body | throwError "unsupported iteratorBuffer token"
+  let some p := IteratorBuffer.parse ts | throwError "unsupported iteratorBuffer script"
   return Lean.toExpr (ts,p)

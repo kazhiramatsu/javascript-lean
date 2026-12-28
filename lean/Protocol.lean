@@ -39,7 +39,7 @@ def Ticket.json (t : Ticket) := Json.mkObj
    ("verdict", match t.answer with | .proved => .str "proved" | .refuted _ => .str "refuted"),
    ("actual", match t.answer with | .proved => .null | .refuted c => c.json)]
 
-private def readValue : Json → Except String Value
+def readValue : Json → Except String Value
   | .str s => match signedBigInt (bytes s) with
     | some i => .ok (.big i)
     | none => .error "invalid BigInt"
@@ -68,5 +68,28 @@ def readTickets (text : String) : Except String (List Ticket) := do
 def readInputs : IO (String × String × String) := do
   return (← IO.FS.readFile "module.txt", ← IO.FS.readFile "source.mjs",
     ← IO.FS.readFile "contract.json")
+
+-- Split by zero/nonzero for BigInt and both boolean values, then replay
+-- the actual machine. Ground reductions are themselves kernel-checked.
+macro "replayInputs " prog:ident ts:ident : tactic => `(tactic| (
+  try unfold $prog:ident
+  try unfold $ts:ident
+  repeat' (intro x; first | (by_cases h : (x : Int) = 0 <;> try subst x) | cases x)
+  all_goals simp (config := {ground := true}) only [
+    ForInputs, CheckAt, condition, interpret, expected, atIndex, Value.eqv, decide_false,
+    Bool.not_false, Bool.not_true, ↓reduceIte, Option.map_some, start,
+    List.zip_cons_cons, run, tick, List.lookup, Value.truth, ne_eq,
+    not_false_eq_true, decide_true, lookup, List.find?, enter, List.reverse_cons,
+    List.reverse_nil, List.cons_append, List.nil_append, calculate, stop, AllAllowed, Allowed, Admits,
+    Typed, List.map_cons, Value.kind, List.map_nil, and_self, true_and, and_true, ResultOK,
+    Int.tdiv_one, Int.zero_tdiv, Int.neg_neg, Int.add_zero, Int.zero_add, Int.sub_zero,
+    Int.mul_one, Int.one_mul, Int.mul_zero, Int.zero_mul, Int.sub_self, Int.neg_eq_zero, *]
+))
+
+macro "replayTicket " prog:ident ts:ident : tactic => `(tactic| (
+  refine certify ⟨rfl, rfl, rfl⟩ ⟨rfl, rfl⟩ ?_ ?_
+  · replayInputs $prog $ts
+  · first | exact True.intro | exact ⟨rfl, by decide +kernel⟩
+))
 
 end JsProof

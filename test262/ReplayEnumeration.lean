@@ -1,4 +1,10 @@
 import ReplayBasis
+import Test262IfChoice
+import Test262IfChoiceEval
+import Test262SwitchScope
+import Test262SwitchScopeEval
+import Test262StaticArrow
+import Test262StaticArrowUsing
 import Test262TryInteger
 import Test262SwitchMatch
 import Test262TrySwitch
@@ -338,4 +344,40 @@ elab "tryInteger%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryInteger.lex body | throwError "unsupported numeric constructor token"
   let some p := TryInteger.parse ts | throwError "invalid numeric constructor test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "staticArrow%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StaticArrow.lex body | throwError "unsupported static arrow token"
+  let some p := StaticArrow.parse ts | throwError "invalid static arrow test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "staticArrowUsing%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StaticArrowUsing.lex body | throwError "unsupported resource arrow token"
+  let some p := StaticArrowUsing.parse ts | throwError "invalid resource arrow test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "switchScope%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SwitchScope.lex body | throwError "unsupported switch lexical scope token"
+  let some p := SwitchScope.parse ts | throwError "invalid switch lexical scope test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "switchScopeEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SwitchScopeEval.lex body | throwError "unsupported switch var eval token"
+  let some p := SwitchScopeEval.parse ts | throwError "invalid switch var eval test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ifChoice%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IfChoice.lex body | throwError "unsupported conditional statement token"
+  let some p := IfChoice.parse ts | throwError "invalid conditional statement test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ifChoiceEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IfChoiceEval.lex body | throwError "unsupported Boolean eval token"
+  let some p := IfChoiceEval.parse ts | throwError "invalid Boolean eval test syntax"
   return Lean.toExpr (ts,p)
