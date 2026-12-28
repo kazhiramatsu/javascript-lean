@@ -11,6 +11,7 @@ import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { evalDifferences, evalMissingThrow } from "./eval-arguments.mjs";
+import { tailPaths, templateTailProfile, validateTemplateTail, stageTailHelper } from "./template-tail.mjs";
 import { datePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
@@ -1266,6 +1267,36 @@ test("a Date disagreement requires the receiver, nested call and complete post-s
     const events = raw.events.with(index,raw.events[index].with(slot,bad));
     assert.throws(() => checkDateTrace(path,{...raw,events}));
   }
+});
+
+test("a stack limit is distinct from a proven strict tail call", () => {
+  const profile = templateTailProfile;
+  const hashes = ["43bf6ad98c060a309bbd630e6bb64ff1d07a211513f7e606b7384612380ddf5c",
+    "2eb3b051c3cd031040fd7c5d3915601daaefa8e2e779276c04af65b506a655f0"];
+  const files = new Map(tailPaths.map((path,i) => [path,{...row,path,sha256:hashes[i],
+    flags:["onlyStrict"],modes:["strict"],includes:["tcoHelper.js"],features:["tail-call-optimization"],
+    harness:["assert.js","sta.js","tcoHelper.js"]}]));
+  const inventory = {...corpus,files,read:() => ""};
+  const group = {profile,phase:"positive",expected:null,observed:"stack-limit",
+    message:"Maximum call stack size exceeded",files:tailPaths};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const records = disagreements(inventory,[],manifest);
+  assert.equal(records.length,2);
+  const [first] = records;
+  for (const change of [{flags:[]},{modes:["sloppy"]},{features:[]},{harness:[]},{includes:[]},{sha256:hashes[1]}])
+    assert.throws(() => validateTemplateTail({...first.row,...change},profile));
+  for (const change of [{message:"other"},{observed:"RangeError"},{files:tailPaths.slice(0,1)}])
+    assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(() => disagreements(inventory,[first],manifest));
+  assert.throws(() => stageTailHelper({harness:new Map([["tcoHelper.js","var $MAX_ITERATIONS = 1;"]])}),
+    error => error.code === "ERR_ASSERTION" && error.message.includes("tcoHelper.js"));
+  assert.throws(() => observeDisagreement(first,new Map()),/tco-call/);
+  const proofs = records.map(({row}) => ({...proof,path:row.path,profile,sha256:row.sha256,modes:row.modes}));
+  assert.throws(() => coverage(inventory,proofs),/unexpected credit/);
+  const {summary,rows} = coverage(inventory,[],proofs);
+  assert.deepEqual(summary.divergences,{files:2,variants:2});
+  assert.equal(summary.totals.proved,0);
+  assert.equal(differences(summary,rows).match(/Maximum call stack size exceeded/g).length,2);
 });
 
 test("Date changes on conversion stay outside the coverage total", () => {

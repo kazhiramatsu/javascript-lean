@@ -774,6 +774,17 @@
         "test/language/eval-code/indirect/non-definable-function-with-function.js",
         "test/language/eval-code/indirect/non-definable-function-with-variable.js"
       ]
+    },
+    {
+      "profile": "templateTailStrict",
+      "phase": "positive",
+      "expected": null,
+      "observed": "stack-limit",
+      "message": "Maximum call stack size exceeded",
+      "files": [
+        "test/language/expressions/tagged-template/tco-call.js",
+        "test/language/expressions/tagged-template/tco-member.js"
+      ]
     }
   ],
   "noDiagnostic": [
