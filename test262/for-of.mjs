@@ -75,6 +75,8 @@ import { observer as variableFrame } from "./variable-frame.mjs";
 import { statementTrail, statementTrailSloppy } from "./statement-trail.mjs";
 import { observer as expressionEval, verifyEval as verifyExpressionEval } from "./expression-eval.mjs";
 import { observer as annexCatch } from "./annex-catch.mjs";
+import { observer as annexForIn } from "./annex-for-in.mjs";
+import { observer as annexLabel } from "./annex-label.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -91,7 +93,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { annexCatch, expressionEval, statementTrail, statementTrailSloppy, variableFrame, withTyped, withStatement, withConstructorRejected, withConstructorStrict, withCapture, withCaptureEval, withEval, variableGlobal, variableGlobalSloppy, variableHoist, variableHoistEval, lexicalDynamic, lexicalDynamicStrict, lexicalDirectSloppy, lexicalNamesSloppy, returnFlow, blockAbrupt, lexicalCapture, lexicalShadow, lexicalUpdate, lexicalSwitch, lexicalFor, lexicalInit, jumpBlock, jumpGroup, jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { annexLabel, annexForIn, annexCatch, expressionEval, statementTrail, statementTrailSloppy, variableFrame, withTyped, withStatement, withConstructorRejected, withConstructorStrict, withCapture, withCaptureEval, withEval, variableGlobal, variableGlobalSloppy, variableHoist, variableHoistEval, lexicalDynamic, lexicalDynamicStrict, lexicalDirectSloppy, lexicalNamesSloppy, returnFlow, blockAbrupt, lexicalCapture, lexicalShadow, lexicalUpdate, lexicalSwitch, lexicalFor, lexicalInit, jumpBlock, jumpGroup, jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -111,7 +113,7 @@ export function forOfMetadata(row,profile) {
   const spec = observers[profile].get(path);
   assert.equal(row.sha256,spec.sha256,path);
   if (profile === "forOfUsingDraft") forOfUsingDraftMetadata(row,profile);
-  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","classicForLet","tryScopeEval","tryReceiver","tryDelete","tryWith","switchScopeEval","letLine","labelYield","lexicalDirectSloppy","lexicalNamesSloppy","variableHoistEval","variableGlobalSloppy","withEval","withCapture","withCaptureEval","withStatement","withConstructorRejected","withTyped","statementTrailSloppy","forInScopeEval"].includes(profile);
+  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","classicForLet","tryScopeEval","tryReceiver","tryDelete","tryWith","switchScopeEval","letLine","labelYield","lexicalDirectSloppy","lexicalNamesSloppy","variableHoistEval","variableGlobalSloppy","withEval","withCapture","withCaptureEval","withStatement","withConstructorRejected","withTyped","statementTrailSloppy","annexForIn","annexLabel","forInScopeEval"].includes(profile);
   const strict = profile === "lexicalDynamicStrict" || profile === "withConstructorStrict";
   const flags = profile === "switchScope" && spec.kind === "bare" ? ["generated"] :
     sloppy ? ["noStrict"] : strict ? ["onlyStrict"] : [];
