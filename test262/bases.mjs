@@ -16,6 +16,7 @@ const groups = {
   ReplayArrayFlat: ["ArrayFlat", "ArrayFlatCompare", "ArrayFlatStrict"],
   ReplayArrayFlatLike: ["ArrayFlatLike", "ArrayFlatLikeCompare"],
   ReplayArrayFlatTyped: ["ArrayFlatTyped"],
+  ReplayArrayAlphabet: ["ArrayAlphabet"],
   ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [

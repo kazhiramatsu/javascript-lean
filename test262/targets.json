@@ -41402,5 +41402,15 @@
   "regExpInvalidControl": [
     "test/annexB/built-ins/RegExp/RegExp-control-escape-russian-letter.js",
     "test/annexB/built-ins/RegExp/RegExp-invalid-control-escape-character-class.js"
+  ],
+  "arrayAlphabet": [
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.1_T1.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.1_T2.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.1_T3.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.2_T1.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.2_T2.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.2_T3.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A3_T1.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A3_T2.js"
   ]
 }

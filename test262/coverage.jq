@@ -988,6 +988,7 @@ def classesAndIterators:
   and .profiles.arrayFlatTyped.files >= 2 and .profiles.arrayFlatTyped.variants == 2 * .profiles.arrayFlatTyped.files
   and .profiles.arrowShape.files >= 6 and .profiles.arrowShape.variants == 2 * .profiles.arrowShape.files
   and .profiles.regExpInvalidControl.files >= 2 and .profiles.regExpInvalidControl.variants == 2 * .profiles.regExpInvalidControl.files
+  and .profiles.arrayAlphabet.files >= 8 and .profiles.arrayAlphabet.variants == 2 * .profiles.arrayAlphabet.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
