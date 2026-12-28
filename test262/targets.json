@@ -38559,5 +38559,17 @@
     "test/built-ins/RegExp/S15.10.2.10_A3.1_T2.js",
     "test/built-ins/RegExp/S15.10.2.10_A4.1_T2.js",
     "test/built-ins/RegExp/S15.10.2.10_A4.1_T3.js"
+  ],
+  "returnFlow": [
+    "test/language/statements/return/12.9-1.js",
+    "test/language/statements/return/S12.9_A3.js",
+    "test/language/statements/return/S12.9_A5.js",
+    "test/language/statements/return/line-terminators.js"
+  ],
+  "regExpRelation": [
+    "test/built-ins/RegExp/call_with_non_regexp_same_constructor.js",
+    "test/built-ins/RegExp/call_with_regexp_match_falsy.js",
+    "test/built-ins/RegExp/call_with_regexp_not_same_constructor.js",
+    "test/built-ins/RegExp/from-regexp-like-short-circuit.js"
   ]
 }

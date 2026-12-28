@@ -970,3 +970,7 @@ JSCert の [for の規則](https://github.com/jscert/jscert/blob/891828c11308350
 ### 正規表現のグループ内での大文字小文字の同一視
 
 JSCert の [組み込みコンストラクターの証明](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L2697-L2704) では RegExp が対象から外れている。ここでは [ECMA-262 の UpdateModifiers](https://tc39.es/ecma262/2025/multipage/text-processing.html#sec-updatemodifiers) を使い、グループの内側に渡すフラグと、後続の照合で使うフラグを分けた。[文字の正規化](../../../lean/ObjectRegExpCanonical.lean) は ASCII、長い s、ケルビン記号に限定する。[二つの処理系を使う検査](../../../test262/fold-versions.mjs) ではパターンと入力を入れ替えた場合も調べる。
+
+### 反復の途中でバッファの長さが変わるとき
+
+JSCert の [for 文の正しさ](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L3785) と [push の正しさ](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L4933) を参考に、コールバックに渡した状態と配列への追加を実行順に記録する。ES5 の規則からは、バッファの縮小で固定長ビューの先頭まで範囲外になることは導けない。[Lean の反復モデル](../../../lean/Test262IteratorResizeCallback.lean) はメソッド開始時に反復上限を固定し、各添字について現在のバッファからアクセス可否を計算する。たとえば縮小後の `findLastIndex` は欠けた添字を `undefined` として観察し、`reduceRight` は同じ添字を飛ばす。Node 側も元のソースを一度そのまま実行し、別の realm でサイズ変更前後のバイト数と実際のコールバック列を比較する。

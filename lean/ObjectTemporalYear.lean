@@ -50,7 +50,10 @@ def Calendar.interval : Calendar → Nat × Nat
   | .roc => (1,389)
   | .indian => (1800,2200)
   | .coptic => (1600,2000)
-  | .ethioaa | .ethiopic => (7300,7700)
+  | .ethioaa => (7300,7700)
+  -- Extended Amete Alem years before the Amete Mihret epoch use
+  -- negative provider indices. start and extra both use floor division.
+  | .ethiopic => (1800,7700)
   | .civil | .tbla => (1300,1600)
   | .persian => (1300,1500)
 

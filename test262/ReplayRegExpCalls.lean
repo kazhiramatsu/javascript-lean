@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpRelation
 import Test262RegExpColumns
 import Test262RegExpControl
 import Test262RegExpDot
@@ -633,3 +634,10 @@ elab "regExpColumnsSnapshot%" filename:str : term => do
   let some ss := RegExpColumns.parse ts | throwError "unsupported Arrayed character escapes script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpGuardScan.first a,RegExpGuardScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpRelationSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpRelation.lexAll body | throwError "unsupported token"
+  let some ss := RegExpRelation.parse ts | throwError "unsupported RegExp identity and public overrides script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
