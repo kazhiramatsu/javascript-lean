@@ -260,6 +260,9 @@ const groups = {
   ReplayRelationBrand: [
     "RelationBrand", "RelationBrandSloppy",
   ],
+  ReplayRelationRhs: [
+    "RelationRhs",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -903,6 +906,7 @@ const groups = {
   ReplayKeyIteration: ["KeyIteration"],
   ReplayKeySequence: ["KeySequence"],
   ReplayKeyOperand: ["KeyOperand"],
+  ReplayArrayShadow: ["ArrayShadow"],
   ReplayFreshSeal: ["FreshSeal"],
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],
