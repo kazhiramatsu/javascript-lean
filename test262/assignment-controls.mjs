@@ -198,7 +198,7 @@ export function compareAssignments(harness) {
     ["Test262RegExpEscapeInitial", 6], ["Test262RegExpEscapeUnits", 6], ["Test262RegExpEscapeBad", 6],
     ["Test262RegExpEscapePartsUnits", 4], ["Test262RegExpEscapePartsBad", 3],
     ["Test262RegExpEscapeTypeInput", 5], ["Test262RegExpEscapeTypeBad", 3],
-    ["Test262RegExpEscapeLoopUnits", 5], ["Test262RegExpEscapeLoopDigits", 4], ["Test262RegExpEscapeLoopBad", 6],
+    ["Test262RegExpEscapeLoopUnits", 5], ["Test262RegExpEscapeLoopDigits", 5], ["Test262RegExpEscapeLoopBad", 7],
     ["Test262RegExpUnicodeErrorMarks", 5], ["Test262RegExpUnicodeErrorDigits", 5], ["Test262RegExpUnicodeErrorBad", 9],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
