@@ -38620,5 +38620,15 @@
     "test/built-ins/RegExp/prototype/S15.10.6_A1_T1.js",
     "test/built-ins/RegExp/prototype/S15.10.6_A1_T2.js",
     "test/built-ins/RegExp/prototype/no-regexp-matcher.js"
+  ],
+  "variableHoist": [
+    "test/language/statements/variable/S12.2_A10.js",
+    "test/language/statements/variable/S12.2_A12.js",
+    "test/language/statements/variable/S12.2_A6_T1.js",
+    "test/language/statements/variable/S12.2_A6_T2.js",
+    "test/language/statements/variable/S12.2_A7.js"
+  ],
+  "variableHoistEval": [
+    "test/language/statements/variable/S12.2_A5.js"
   ]
 }

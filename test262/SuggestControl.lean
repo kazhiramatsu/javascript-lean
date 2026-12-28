@@ -68,6 +68,7 @@ import Test262LexicalCapture
 import Test262BlockAbrupt
 import Test262ReturnFlow
 import Test262LexicalDynamic
+import Test262VariableHoist
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -535,6 +536,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AsyncFromSync.lexAll body | none
     let p ← LexicalDynamic.read .names ts
     guard (LexicalDynamic.check p)
+    return kind
+  | ["variableHoist"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← VariableHoist.read .both ts
+    guard (VariableHoist.check p)
+    return kind
+  | ["variableHoistEval"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← VariableHoist.read .sloppy ts
+    guard (VariableHoist.check p)
     return kind
   | ["jumpEval"] => do
     guard (headerOK header)
