@@ -27,6 +27,14 @@ const direct = new Set([
   "undefined-end"
 ]);
 
+const filled = new Set([
+  "coerced-indexes",
+  "fill-values-custom-start-and-end",
+  "fill-values-relative-end",
+  "fill-values-relative-start",
+  "fill-values"
+]);
+
 function plan(path) {
   const matched = root.exec(path);
   if (!matched) return;
@@ -35,6 +43,7 @@ function plan(path) {
   if (method === "copyWithin" && direct.has(name)) {
     return {method,name,big,profile:"typedRange",path};
   }
+  if (method === "fill" && filled.has(name)) return {method,name,big,profile:"typedRangeFill",path};
   const bad = method === "copyWithin" ? /^return-abrupt-from-(end|target|start)(-is-symbol)?$/ :
     /^(fill-values-symbol-throws|return-abrupt-from-((end|start)(-as-symbol)?|set-value))$/;
   if (bad.test(name)) return {method,name,big,profile:"typedRangeGate",path};
@@ -109,6 +118,24 @@ function copy(state,fn,self,args) {
   return result;
 }
 
+function fill(state,fn,self,args) {
+  const {path,view,cells,info} = state;
+  assert.equal(state.phase,"ready",path);
+  assert.equal(self,view,path);
+  assert.ok(1 <= args.length && args.length <= 3,path);
+  const xs = cells.slice();
+  const value = info.big ? BigInt(args[0]) : Number(args[0]);
+  const start = offset(args[1],xs.length);
+  const stop = args[2] === undefined ? xs.length : offset(args[2],xs.length);
+  for (let i=start; i<stop; i++) xs[i] = value;
+  const result = Reflect.apply(fn,self,args);
+  assert.equal(result,self,path);
+  assert.deepEqual(Array.from(view),xs,path);
+  state.expected = xs;
+  state.phase = "check";
+  return result;
+}
+
 function badPosition(info) {
   const {name,big,method} = info;
   const copy = method === "copyWithin", symbolic = name.includes("symbol");
@@ -153,7 +180,7 @@ function intercept(ctx,state,fn,self,args) {
       if (info.method === "fill" && marked.length > 1) {
         assert.equal(v,ctx[marked.length === 2 ? "start" : "end"],path);
       }
-      if (info.method === "copyWithin" && (second || marked.length === 1)) assert.equal(v,ctx.o,path);
+      if (expected === "bad" && info.method === "copyWithin" && (second || marked.length === 1)) assert.equal(v,ctx.o,path);
       assert.ok(Object.hasOwn(v,"valueOf"),path);
       const original = v.valueOf;
       restore.push(() => { v.valueOf = original; });
@@ -215,10 +242,17 @@ function inputs(state,make) {
   });
   const ctor = new Proxy(C,{
     construct(fn,args,newTarget) {
-      assert.equal(state.phase,"build",path);
       assert.equal(newTarget,ctor,path);
-      assert.equal(args.length,1,path);
-      assert.equal(args[0],state.input,path);
+      if (args.length === 0) {
+        assert.equal(state.info.name,"fill-values",path);
+        assert.equal(state.phase,"input",path);
+        assert.equal(state.rows,0,path);
+        state.cells = [];
+      } else {
+        assert.equal(state.phase,"build",path);
+        assert.equal(args.length,1,path);
+        assert.equal(args[0],state.input,path);
+      }
       const view = Reflect.construct(fn,args,fn);
       assert.equal(Object.getPrototypeOf(view),C.prototype,path);
       assert.deepEqual(Array.from(view),state.cells,path);
@@ -238,7 +272,11 @@ function observe(ctx,info) {
   const gate = info.profile === "typedRangeGate";
   const proto = ctx.TypedArray.prototype;
   proto[method] = new Proxy(proto[method],{
-    apply(fn,self,args) { return gate ? intercept(ctx,active,fn,self,args) : copy(active,fn,self,args); }
+    apply(fn,self,args) {
+      if (gate) return intercept(ctx,active,fn,self,args);
+      if (method === "fill") return fill(active,fn,self,args);
+      return copy(active,fn,self,args);
+    }
   });
   if (!gate) ctx.compareArray = new Proxy(ctx.compareArray,{
     apply(fn,self,args) {

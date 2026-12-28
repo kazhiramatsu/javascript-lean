@@ -1213,6 +1213,9 @@ def classesAndIterators:
   and .profiles.referenceDeleteSloppy.files >= 3 and .profiles.referenceDeleteSloppy.variants == .profiles.referenceDeleteSloppy.files
   and .profiles.typedRange.files >= 28 and .profiles.typedRange.variants == 2 * .profiles.typedRange.files
   and .profiles.typedRangeGate.files >= 24 and .profiles.typedRangeGate.variants == 2 * .profiles.typedRangeGate.files
+  and .profiles.referenceUpdate.files >= 7 and .profiles.referenceUpdate.variants == 2 * .profiles.referenceUpdate.files
+  and .profiles.reflectAbrupt.files >= 31 and .profiles.reflectAbrupt.variants == 2 * .profiles.reflectAbrupt.files
+  and .profiles.typedRangeFill.files >= 10 and .profiles.typedRangeFill.variants == 2 * .profiles.typedRangeFill.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1586,7 +1589,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10695 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 10731 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -3390,8 +3390,20 @@ const modules = [
   "ObjectTypedRangePrepare", "Test262TypedRangeRead", "Test262TypedRangeRealm",
   "Test262TypedRangeSource", "Test262TypedRangeObserve", "Test262TypedRange",
   "Test262TypedRangeGateRead", "Test262TypedRangeGateEffect", "Test262TypedRangeGate",
+  "Test262ReferenceUpdatePosition", "Test262ReferenceUpdateGetter", "Test262ReferenceUpdateRun",
+  "Test262ReferenceUpdateRead", "Test262ReferenceUpdate",
+  "ObjectReflect", "ObjectReflectRules", "ObjectReflectTrap", "ObjectReflectOrdinary",
+  "Test262ReflectAbruptSyntax", "Test262ReflectAbruptRealm", "Test262ReflectAbruptCall",
+  "Test262ReflectAbruptRun", "Test262ReflectAbruptTerms", "Test262ReflectAbruptRead",
+  "Test262ReflectAbrupt",
+  "Test262TypedRangeFillRead", "Test262TypedRangeFillWrites", "Test262TypedRangeFillObserve",
+  "Test262TypedRangeFill",
 ];
 const checks = [
+  "Test262TypedRangeFillTests",
+  "Test262ReflectAbruptAudit", "Test262ReflectAbruptOrdinary", "Test262ReflectAbruptWrong",
+  "Test262ReflectAbruptBoundary",
+  "Test262ReferenceUpdateTests",
   "Test262TypedRangeGateTests",
   "Test262TypedRangeTests",
   "Test262ReferenceDeleteTests",
@@ -6327,6 +6339,9 @@ const profiles = {
   referenceDeleteSloppy: { phase: "positive", template: "ReferenceDeleteSloppy" },
   typedRange: { phase: "positive", template: "TypedRange", includes: ["compareArray.js","testTypedArray.js"] },
   typedRangeGate: { phase: "positive", template: "TypedRangeGate", includes: ["testTypedArray.js"] },
+  referenceUpdate: { phase: "positive", template: "ReferenceUpdate" },
+  reflectAbrupt: { phase: "positive", template: "ReflectAbrupt" },
+  typedRangeFill: { phase: "positive", template: "TypedRangeFill", includes: ["compareArray.js","testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6429,6 +6444,7 @@ function validateIntl(row,profile) {
 }
 
 const typedRangeProfiles = new Set([
+  "typedRangeFill",
   "typedRangeGate",
   "typedRange",
 ]);
@@ -6786,7 +6802,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -8002,6 +8018,7 @@ export function selectorFor(kind) {
   if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
+  if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -8058,6 +8075,7 @@ export function selectorFor(kind) {
   if (["typedSetContent"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedRange"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedRangeGate"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedRangeFill"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8124,6 +8142,7 @@ export function selectorFor(kind) {
   if (["referencePrimitiveRealm","referencePrimitive"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceMissing","referenceMissingStrict"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceDelete","referenceDeleteSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceUpdate"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8263,6 +8282,11 @@ export function suggestionInputs(inventory) {
         !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       const kind = row.includes.length ? "boundMetadataHelper" : "boundMetadata";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Reflect\/(?:(?:defineProperty|deleteProperty|get|getOwnPropertyDescriptor|getPrototypeOf|has|isExtensible|preventExtensions|set)\/return-abrupt-from-|defineProperty\/target-is-symbol-|(?:deleteProperty|get|getOwnPropertyDescriptor|has|isExtensible|preventExtensions|set)\/target-is-)/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"reflectAbrupt",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5\.[12]-4-/.test(row.path) && row.phase === "positive" &&
