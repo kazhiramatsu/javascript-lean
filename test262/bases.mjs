@@ -137,6 +137,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "ThrowAlias",
     "TryFinally",
     "TryLoop",
     "ThrowValue",
@@ -247,6 +248,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpSplitDynamic",
     "RegExpSplitCapture",
     "RegExpSplitSpecies",
     "RegExpSplitEarly",

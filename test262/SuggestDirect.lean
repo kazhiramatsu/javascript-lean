@@ -115,6 +115,8 @@ import Test262TryLoop
 import Test262RegExpSplitCapture
 import Test262TryFinally
 import Test262DateBrand
+import Test262ThrowAlias
+import Test262RegExpSplitDynamic
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -436,6 +438,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpSplitCapture.lexAll body then
       if let some p := RegExpSplitCapture.parse ts then
         if RegExpSplitCapture.check p then return "regExpSplitCapture"
+    if let .ok ts := RegExpSplitDynamic.lexAll body then
+      if let some p := RegExpSplitDynamic.parse ts then
+        if RegExpSplitDynamic.check p then return "regExpSplitDynamic"
     let .ok ts := RegExpParts.lexAll body | none
     let p ← RegExpParts.parse ts
     guard (RegExpParts.check p)
@@ -691,6 +696,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalLex.lexAll body | none
     let p ← DateBrand.parse ts
     guard (DateBrand.check p)
+    return kind
+  | ["throwAlias"] => do
+    guard (headerOK header)
+    let .ok ts := ThrowAlias.lex body | none
+    let p ← ThrowAlias.parse ts
+    guard (ThrowAlias.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
