@@ -38522,5 +38522,9 @@
     "test/language/statements/block/scope-lex-close.js",
     "test/language/statements/block/scope-lex-open.js",
     "test/language/statements/block/scope-var-none.js"
+  ],
+  "regExpControl": [
+    "test/built-ins/RegExp/S15.10.2.10_A2.1_T1.js",
+    "test/built-ins/RegExp/S15.10.2.10_A2.1_T2.js"
   ]
 }

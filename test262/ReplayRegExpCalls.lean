@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpControl
 import Test262RegExpDot
 import Test262RegExpPoint
 import Test262RegExpDelimiter
@@ -617,3 +618,10 @@ elab "regExpDotSnapshot%" filename:str : term => do
   let some ss := RegExpDot.parse ts | throwError "unsupported Anchored dot via array iteration script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpControlSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpControl.lexAll body | throwError "unsupported token"
+  let some ss := RegExpControl.parse ts | throwError "unsupported Control-letter constructor script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpGuardScan.first a,RegExpGuardScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

@@ -33,7 +33,7 @@ def clockText (inc zone : String) :=
 
 theorem coptic : checked (clockText "++" "UTC") = true := by kernel_rfl
 theorem zone : checked (clockText "++" "Etc/GMT+1") = false := by kernel_rfl
-theorem postfix : checked (clockText "/*\n*/++" "UTC") = false := by kernel_rfl
+theorem postfixLineBreak : checked (clockText "/*\n*/++" "UTC") = false := by kernel_rfl
 theorem century : check ⟨.gregory,2099,2102,.yearMonth,.leap,.includes []⟩ = true := by kernel_rfl
 theorem wrong : check ⟨.gregory,2099,2102,.yearMonth,.leap,.includes [2100]⟩ = false := by kernel_rfl
 theorem order : check ⟨.japanese,1999,2006,.date,.leap,.includes [2004,2000,2000]⟩ = true := by kernel_rfl
@@ -83,7 +83,7 @@ end JsProof.Test262.TemporalYear.Controls
 #print axioms JsProof.Test262.TemporalYear.Controls.trailing
 #print axioms JsProof.Test262.TemporalYear.Controls.coptic
 #print axioms JsProof.Test262.TemporalYear.Controls.zone
-#print axioms JsProof.Test262.TemporalYear.Controls.postfix
+#print axioms JsProof.Test262.TemporalYear.Controls.postfixLineBreak
 #print axioms JsProof.Test262.TemporalYear.Controls.century
 #print axioms JsProof.Test262.TemporalYear.Controls.wrong
 #print axioms JsProof.Test262.TemporalYear.Controls.order
