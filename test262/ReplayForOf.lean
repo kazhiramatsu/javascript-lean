@@ -1,12 +1,4 @@
 import ReplayBasis
-import Test262ClassicFor
-import Test262ForInAccumulate
-import Test262ForInEval
-import Test262ForInGuard
-import Test262ForInReturn
-import Test262ForInHead
-import Test262ForInScope
-import Test262ForInOrder
 import Test262OptionalLoop
 import Test262UsingOf
 import Test262AsyncOptionalAwait
@@ -156,64 +148,4 @@ elab "optionalLoop%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Optional.lex body | throwError "unsupported optional iteration token"
   let some p := OptionalLoop.parse ts | throwError "invalid optional iteration test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "forInOrder%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported property order token"
-  let some p := ForInOrder.parse ts | throwError "invalid property order test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "forInScope%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := ForInScope.lex body | throwError "unsupported scope token"
-  let some p := ForInScope.read .both ts | throwError "invalid lexical iteration test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "forInScopeEval%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := ForInScope.lex body | throwError "unsupported scope token"
-  let some p := ForInScope.read .eval ts | throwError "invalid lexical iteration test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "forInHead%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported iteration token"
-  let some p := ForInHead.read .both ts | throwError "invalid iteration test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "forInHeadSloppy%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported iteration token"
-  let some p := ForInHead.read .sloppy ts | throwError "invalid iteration test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "forInReturn%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported return in enumeration token"
-  let some p := ForInReturn.parse ts | throwError "invalid return in enumeration test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "forInGuard%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := ForInGuard.lex body | throwError "unsupported guarded enumeration token"
-  let some p := ForInGuard.parse ts | throwError "invalid guarded enumeration test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "forInEval%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := ForInEval.lex body | throwError "unsupported nested enumeration token"
-  let some p := ForInEval.parse ts | throwError "invalid nested enumeration test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "forInAccumulate%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := ForInAccumulate.lex body | throwError "unsupported string accumulation token"
-  let some p := ForInAccumulate.parse ts | throwError "invalid string accumulation test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "classicFor%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported classic loop token"
-  let some p := ClassicFor.parse ts | throwError "invalid classic loop test syntax"
   return Lean.toExpr (ts,p)
