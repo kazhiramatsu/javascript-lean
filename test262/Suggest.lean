@@ -1,5 +1,8 @@
 import Test262DescriptorView
 import Test262DescriptorFlow
+import Test262DescriptorLine
+import Test262ArrayShadow
+import Test262LengthOperand
 import Test262SelectValues
 import Test262SelectErrors
 import Test262Methods
@@ -1261,6 +1264,13 @@ private def descriptorCandidate (mode : String) (helpers : Bool) (header body : 
   if objectLiteralCandidate helpers body then
     return if helpers then "objectLiteralProperties" else "objectLiteral"
   if !helpers && scopeEvalCandidate wanted body then return "scopeEval"
+  if !helpers && mode == "both" then
+    if let .ok ts := ArrayShadow.lexAll body then
+      if let some p := ArrayShadow.parse ts then
+        if ArrayShadow.check p then return "arrayShadow"
+    if let .ok ts := LengthOperand.lexAll body then
+      if let some p := LengthOperand.parse ts then
+        if LengthOperand.check p then return "lengthOperand"
   let .ok ts := SearchScripts.lexAll body | none
   if let some p := ArgumentScripts.parseProgram ts then
     if ArgumentScripts.check wanted helpers p then
@@ -1287,9 +1297,13 @@ private def descriptorCandidate (mode : String) (helpers : Bool) (header body : 
   if let some p := DescriptorView.parse ts then
     if DescriptorView.check .both helpers p then
       return if helpers then "descriptorViewHelper" else "descriptorView"
-  let p ← DescriptorFlow.parse ts
-  guard (DescriptorFlow.check .both helpers p)
-  return if helpers then "descriptorFlowHelper" else "descriptorFlow"
+  if let some p := DescriptorFlow.parse ts then
+    if DescriptorFlow.check .both helpers p then
+      return if helpers then "descriptorFlowHelper" else "descriptorFlow"
+  guard (!helpers)
+  let p ← DescriptorLine.parse ts
+  guard (DescriptorLine.check .both false p)
+  return "descriptorLine"
 
 private def typedConcrete (kind body : String) : Option String := do
   let (helper,profile) ← match kind with
