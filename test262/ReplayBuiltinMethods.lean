@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayDelete
 import Test262ArrayBarrier
 import Test262ArrayOrder
 import Test262ArraySparse
@@ -158,4 +159,10 @@ elab "arrayBarrierSloppySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayBarrier.lexAll body | throwError "unsupported arrayBarrierSloppy token"
   let some p := ArrayBarrier.parse ts | throwError "unsupported arrayBarrierSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayDeleteSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayDelete.lexAll body | throwError "unsupported arrayDelete token"
+  let some p := ArrayDelete.parse ts | throwError "unsupported arrayDelete script"
   return Lean.toExpr (ts,p)

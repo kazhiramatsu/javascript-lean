@@ -848,6 +848,7 @@ def classesAndIterators:
   and .profiles.evalResult.files >= 25 and .profiles.evalResult.variants == 2 * .profiles.evalResult.files
   and .profiles.regExpDetached.files >= 1 and .profiles.regExpDetached.variants == 2 * .profiles.regExpDetached.files
   and .profiles.evalSyntax.files >= 11 and .profiles.evalSyntax.variants == 2 * .profiles.evalSyntax.files
+  and .profiles.arrayDelete.files >= 14 and .profiles.arrayDelete.variants == 2 * .profiles.arrayDelete.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
