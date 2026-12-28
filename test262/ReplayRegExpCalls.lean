@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpPairEdition
 import Test262RegExpUnicodeFlag
 import Test262RegExpUnicodeExec
 import Test262RegExpUnicodeMatch
@@ -414,3 +415,10 @@ elab "regExpUnicodeFlagSnapshot%" filename:str : term => do
   let some ss := RegExpUnicodeFlag.parse ts | throwError "unsupported RegExp public Unicode controls script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpPairEditionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpPairEdition.lexAll body | throwError "unsupported token"
+  let some ss := RegExpPairEdition.parse ts | throwError "unsupported RegExp pair edition diagnostic script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

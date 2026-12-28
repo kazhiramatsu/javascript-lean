@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TryErrors
 import Test262TryWith
 import Test262TryDelete
 import Test262TryReceiver
@@ -303,4 +304,10 @@ elab "tryWith%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryWith.lex body | throwError "unsupported with environment transfer token"
   let some p := TryWith.parse ts | throwError "invalid with environment transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryErrors%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryErrors.lex body | throwError "unsupported error construction under catch token"
+  let some p := TryErrors.parse ts | throwError "invalid error construction under catch test syntax"
   return Lean.toExpr (ts,p)

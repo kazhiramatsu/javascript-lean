@@ -15,6 +15,7 @@ import { renderingProfile, validateRendering, observeRendering } from "./async-r
 import { clockProfile, validateClock } from "./import-clock.mjs";
 import { observeActive, observeModules, observeImportScripts } from "./modules.mjs";
 import { importRefusal, validateActive } from "./dynamic-script.mjs";
+import { regExpPairEdition, validateRegExpPairEdition, observeRegExpPairEdition } from "./regexp-pair-edition.mjs";
 import { stringEdition, validateStringEdition, observeStringEdition } from "./string-edition.mjs";
 import { validateOrder } from "./module-order.mjs";
 import { completionMonitor } from "./jobs.mjs";
@@ -33,6 +34,8 @@ export const diagnosticTemplates = Object.freeze({
   [closedProfile]: "ClassPrivateClosedStrict",
   [renderingProfile]: "AsyncRendering",
   [clockProfile]: "AsyncDynamicClock",
+  regExpPairEdition: "RegExpPairEdition",
+  regExpPairEditionArray: "RegExpPairEdition",
   stringEdition: "StringEdition",
   stringEditionArray: "StringEdition",
   dynamicCoveredRejected: "DynamicCoveredRejected",
@@ -73,6 +76,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === renderingProfile) return validateRendering(row,profile);
   if (profile === clockProfile) return validateClock(row);
   if (importRefusal(profile)) return validateActive(row, profile);
+  if (regExpPairEdition(profile)) return validateRegExpPairEdition(row,profile);
   if (stringEdition(profile)) return validateStringEdition(row,profile);
   if (profile === "moduleOrderEdition") return validateOrder(row);
   const includes = profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
@@ -96,7 +100,8 @@ export function diagnosticCases(inventory) {
 
 const promiseOrEdition = c =>
   !iteratorEdition(c.profile) && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
-  c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile);
+  c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
+  !regExpPairEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
   assert.deepEqual(all.map(c => c.row.path), records.map(r => r.path));
@@ -114,6 +119,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeResizeOrder(all.filter(c => c.profile === resizeOrderProfile),harness)
     + observeClosed(all.filter(c => c.profile === closedProfile),harness)
     + observeRendering(all.filter(c => c.profile === renderingProfile),harness)
+    + observeRegExpPairEdition(all.filter(c => regExpPairEdition(c.profile)),harness)
     + observeStringEdition(all.filter(c => stringEdition(c.profile)),harness);
   const cases = all.filter(promiseOrEdition);
   if (!cases.length) return extra;

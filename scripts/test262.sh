@@ -636,6 +636,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.iteratorConcatArray.files >= 2 and .profiles.iteratorConcatArray.variants == 2 * .profiles.iteratorConcatArray.files
   and .profiles.iteratorConcatShape.files >= 5 and .profiles.iteratorConcatShape.variants == 2 * .profiles.iteratorConcatShape.files
   and .profiles.iteratorConcatMeta.files >= 3 and .profiles.iteratorConcatMeta.variants == 2 * .profiles.iteratorConcatMeta.files
+  and .profiles.tryErrors.files >= 2 and .profiles.tryErrors.variants == 2 * .profiles.tryErrors.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -925,7 +926,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftEffects")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftGetter")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftLimit")] | length) == 2
-  and .summary.pending["Edition difference"] == 38 and .summary.pending["Unhandled rejection"] == 50
+  and ([.diagnostics.proofs[] | select(.profile == "regExpPairEdition")] | length) == 2
+  and ([.diagnostics.proofs[] | select(.profile == "regExpPairEditionArray")] | length) == 2
+  and .summary.pending["Edition difference"] == 42 and .summary.pending["Unhandled rejection"] == 50
   and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicCoveredRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1

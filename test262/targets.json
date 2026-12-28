@@ -37379,5 +37379,9 @@
     "test/built-ins/Iterator/concat/length.js",
     "test/built-ins/Iterator/concat/name.js",
     "test/built-ins/Iterator/concat/prop-desc.js"
+  ],
+  "tryErrors": [
+    "test/language/statements/try/S12.14_A19_T1.js",
+    "test/language/statements/try/S12.14_A19_T2.js"
   ]
 }
