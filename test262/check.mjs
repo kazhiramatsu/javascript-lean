@@ -29,10 +29,18 @@ import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
+import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
+import { observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
-import { attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
-import { speciesMetadata, speciesProfile, typedSpeciesPlan } from "./typed-species.mjs";
+import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
+import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
+import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
+import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
+import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
+import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
+import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPlan } from "./typed-species.mjs";
+import { regionProfile, regionPaths, regionPath, validateRegionArgs } from "./species-region.mjs";
 import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
@@ -3069,9 +3077,169 @@ const modules = [
   "Test262TemporalIncrementSource", "Test262TemporalIncrementSpread",
   "Test262TemporalIncrementBag", "Test262TemporalIncrementRealm",
   "Test262TemporalIncrementInvoke", "Test262TemporalIncrement",
+  "Test262TypedSpeciesDefaultCreate", "Test262TypedSpeciesDefaultTransfer",
+  "Test262TypedSpeciesDefaultRun", "Test262TypedSpeciesDefaultRead", "Test262TypedSpeciesDefault",
+  "Test262TypedSpeciesInherited",
+  "ObjectFunctionDispatch", "Test262ForwardReceiverSyntax", "Test262ForwardReceiverScope",
+  "Test262ForwardReceiverRun", "Test262ForwardReceiverTerms", "Test262ForwardReceiverCall",
+  "Test262ForwardReceiverRead", "Test262ForwardReceiver",
+  "Test262AsyncPrivateCallLex", "Test262AsyncPrivateCallField", "Test262AsyncPrivateCallRead",
+  "Test262AsyncPrivateCallStore", "Test262AsyncPrivateCallCall", "Test262AsyncPrivateCallIssue",
+  "Test262AsyncPrivateCallJobs", "Test262AsyncPrivateCallOrder", "Test262AsyncPrivateCallResult",
+  "Test262AsyncPrivateCall",
+  "ObjectCallableKeys", "ObjectCallableKeysHeap", "Test262CallableKeys",
+  "Test262TypedSpeciesRegionArgsView", "Test262TypedSpeciesRegionArgsCapture",
+  "Test262TypedSpeciesRegionArgsRead", "Test262TypedSpeciesRegionArgs",
+  "ObjectFunctionArguments", "Test262ForwardArgumentsSyntax", "Test262ForwardArgumentsDynamic",
+  "Test262ForwardArgumentsFrame", "Test262ForwardArgumentsCall", "Test262ForwardArgumentsRun",
+  "Test262ForwardArgumentsTerms", "Test262ForwardArgumentsExpr", "Test262ForwardArgumentsOuter",
+  "Test262ForwardArgumentsObserve", "Test262ForwardArgumentsRead", "Test262ForwardArguments",
+  "ObjectResizableView", "Test262TypedSpeciesResizeRead", "Test262TypedSpeciesResizeRun",
+  "Test262TypedSpeciesResize",
+  "Test262AccessorCaptureArray", "Test262AccessorCaptureRead", "Test262AccessorCaptureEffect",
+  "Test262AccessorCapture",
+  "Test262PrivateExponentRead", "Test262PrivateExponentState", "Test262PrivateExponentExecute",
+  "Test262PrivateExponent",
+  "Test262TypedSpeciesCountImage", "Test262TypedSpeciesCountStore", "Test262TypedSpeciesCountRead",
+  "Test262TypedSpeciesCount",
+  "ObjectFunctionGate", "Test262FunctionGateRealm", "Test262FunctionGateFrame",
+  "Test262FunctionGateRun", "Test262FunctionGateTerms", "Test262FunctionGateCatch",
+  "Test262FunctionGateRead", "Test262FunctionGate",
+  "Test262ComputedOrderSyntax", "Test262ComputedOrderRead", "Test262ComputedOrderParse",
+  "Test262ComputedOrderStore", "Test262ComputedOrderObserve", "Test262ComputedOrder",
+  "Test262TypedSpeciesIdentityMemory", "Test262TypedSpeciesIdentityWindow",
+  "Test262TypedSpeciesIdentityRead", "Test262TypedSpeciesIdentityStore",
+  "Test262TypedSpeciesIdentity",
+  "Test262ForwardFailureSyntax", "Test262ForwardFailureCause", "Test262ForwardFailureRun",
+  "Test262ForwardFailureLex", "Test262ForwardFailureTerms", "Test262ForwardFailureRead",
+  "Test262ForwardFailure",
+  "Test262ComputedReservedSyntax", "Test262ComputedReservedParse", "Test262ComputedReservedDefine",
+  "Test262ComputedReservedRun", "Test262ComputedReserved",
+  "Test262TypedSpeciesDestinationRead", "Test262TypedSpeciesDestinationViews",
+  "Test262TypedSpeciesDestination",
+  "ObjectHasInstance", "Test262FunctionThisRealm", "Test262FunctionThisFrames",
+  "Test262FunctionThisRun", "Test262FunctionThisRead", "Test262FunctionThis",
+  "Test262ComputedAccessSyntax", "Test262ComputedAccessParse", "Test262ComputedAccessStore",
+  "Test262ComputedAccessSelect", "Test262ComputedAccessAction", "Test262ComputedAccessFlow",
+  "Test262ComputedAccess",
+  "Test262TypedRABCallbackRead", "Test262TypedRABCallbackRun", "Test262TypedRABCallbackTarget",
+  "Test262TypedRABCallbackObserve", "Test262TypedRABCallback",
+  "Test262ComputedHomeSyntax", "Test262ComputedHomeStore", "Test262ComputedHomeSuper",
+  "Test262ComputedHomeCall", "Test262ComputedHome",
+  "Test262TypedRABIteratorRead", "Test262TypedRABIteratorStart", "Test262TypedRABIterator",
+  "ObjectHasInstanceWalk", "Test262FunctionInstanceRealm", "Test262FunctionInstanceFrame",
+  "Test262FunctionInstanceRun", "Test262FunctionInstanceTerms", "Test262FunctionInstanceRead",
+  "Test262FunctionInstance",
+  "Test262ComputedCoerceSyntax", "Test262ComputedCoerceParse", "Test262ComputedCoerceHooks",
+  "Test262ComputedCoerceConvert", "Test262ComputedCoerceRun", "Test262ComputedCoerce",
+  "ObjectArgumentReads", "ObjectArgumentStop", "ObjectArgumentList", "ObjectApplyArguments",
+  "ObjectArgumentOrdinary", "ObjectArgumentLaws", "Test262ApplyEffectsData",
+  "Test262ApplyEffectsSyntax", "Test262ApplyEffectsTerms", "Test262ApplyEffectsRead",
+  "Test262ApplyEffectsTrace", "Test262ApplyEffectsReject", "Test262ApplyEffectsResults",
+  "Test262ApplyEffectsRest", "Test262ApplyEffects",
+  "ObjectDynamicFunction", "Test262DynamicFunctionState", "Test262DynamicFunctionCoerce",
+  "Test262DynamicFunctionSyntax", "Test262DynamicFunctionHeap", "Test262DynamicFunctionCall",
+  "Test262DynamicFunctionCreate", "Test262DynamicFunctionRun", "Test262DynamicFunctionTerms",
+  "Test262DynamicFunctionControl", "Test262DynamicFunctionRead", "Test262DynamicFunction",
+  "Test262ComputedNumericInterval", "Test262ComputedNumericUnique", "Test262ComputedNumericRender",
+  "Test262ComputedNumericParse", "Test262ComputedNumericKeys", "Test262ComputedNumeric",
+  "Test262TypedRABAttemptSyntax", "Test262TypedRABAttemptRead", "Test262TypedRABAttemptMachine",
+  "Test262TypedRABAttemptCodec", "Test262TypedRABAttemptObserve", "Test262TypedRABAttemptSchedule",
+  "Test262TypedRABAttemptTrace", "Test262TypedRABAttempt", "Test262TypedRABAttemptStage",
+  "Test262DynamicLengthLaws", "Test262DynamicLengthRun", "Test262DynamicLengthLex",
+  "Test262DynamicLengthTerms", "Test262DynamicLengthProbe", "Test262DynamicLengthRead",
+  "Test262DynamicLength",
+  "Test262TypedViewLengthRead", "Test262TypedViewLengthGet", "Test262TypedViewLengthRun",
+  "Test262TypedViewLength",
+  "Test262RelationOrderRules", "Test262RelationOrderSyntax", "Test262RelationOrderRealm",
+  "Test262RelationOrderTerms", "Test262RelationOrderEval", "Test262RelationOrderActions",
+  "Test262RelationOrderRead", "Test262RelationOrderParse", "Test262RelationOrder",
+  "Test262KeyIterationWorld", "Test262KeyIterationBuild", "Test262KeyIterationUpdate",
+  "Test262KeyIterationExtract", "Test262KeyIterationObserve", "Test262KeyIterationRun",
+  "Test262KeyIterationSeed", "Test262KeyIterationFields", "Test262KeyIterationTerms",
+  "Test262KeyIterationLoop", "Test262KeyIterationRead", "Test262KeyIteration",
+  "ObjectTypedConstruction", "Test262TypedCtorProtoRead", "Test262TypedCtorProtoRealm",
+  "Test262TypedCtorProtoRun", "Test262TypedCtorProto",
+  "Test262TypedCtorRealm",
+  "Test262RelationCodeSyntax", "Test262RelationCodeStrings", "Test262RelationCodeRead",
+  "Test262RelationCodeCreate", "Test262RelationCodeActions", "Test262RelationCode",
+  "ObjectEnumerateMembership", "ObjectEnumerateMembershipShape", "Test262KeySequenceState",
+  "Test262KeySequenceStep", "Test262KeySequenceRun", "Test262KeySequenceSyntax",
+  "Test262KeySequenceLoop", "Test262KeySequenceRead", "Test262KeySequence",
+  "Test262RelationMethodSyntax", "Test262RelationMethodRead", "Test262RelationMethodRealm",
+  "Test262RelationMethodDispatch", "Test262RelationMethodInstall", "Test262RelationMethodActions",
+  "Test262RelationMethod",
+  "ObjectTemporalObservedPlan", "ObjectTemporalObservedValidation", "ObjectTemporalObservedReads",
+  "ObjectTemporalObservedFailure", "ObjectTemporalObservedEarly", "ObjectTemporalObservedCause",
+  "Test262TemporalObservedTrap", "Test262TemporalObservedConversions",
+  "Test262TemporalObservedLog", "Test262TemporalObservedRead", "Test262TemporalObservedCheck",
+  "Test262TemporalObservedSetup", "Test262TemporalObserved",
+  "ObjectTypedExtensibility", "ObjectTypedEntry", "Test262TypedCtorNewSyntax",
+  "Test262TypedCtorNewRead", "Test262TypedCtorNewProjection", "Test262TypedCtorNewData",
+  "Test262TypedCtorNewPrepare", "Test262TypedCtorNewObserve", "Test262TypedCtorNewCall",
+  "Test262TypedCtorNew",
+  "Test262DecimalOptions", "Test262KeyOperandLex", "ObjectStringHintKey", "Test262KeyOperandWorld",
+  "Test262KeyOperandSetup", "Test262KeyOperandAccess", "Test262KeyOperandObserve",
+  "Test262KeyOperandRun", "Test262KeyOperandSyntax", "Test262KeyOperandStatements",
+  "Test262KeyOperandRead", "Test262KeyOperand",
+  "Test262RelationBrandSyntax", "Test262RelationBrandSlots", "Test262RelationBrandClass",
+  "Test262RelationBrandIterator", "Test262RelationBrandRead", "Test262RelationBrandParse",
+  "Test262RelationBrandObserve", "Test262RelationBrand",
 ];
 const checks = [
-  "Test262TemporalIncrementTests",
+  "Test262RelationBrandTests",
+  "Test262KeyOperandAudit", "Test262KeyOperandOrdinary", "Test262KeyOperandWrong",
+  "Test262KeyOperandBoundary",
+  "Test262TypedCtorNewTests",
+  "Test262RelationMethodTests",
+  "Test262KeySequenceAudit", "Test262KeySequenceOrdinary", "Test262KeySequenceWrong",
+  "Test262KeySequenceBoundary",
+  "Test262RelationCodeTests",
+  "Test262TypedCtorProtoTests",
+  "Test262KeyIterationAudit", "Test262KeyIterationOrdinary", "Test262KeyIterationWrong",
+  "Test262KeyIterationBoundary",
+  "Test262RelationOrderTests",
+  "Test262TypedViewLengthTests",
+  "Test262DynamicLengthAudit", "Test262DynamicLengthOrdinary", "Test262DynamicLengthWrong",
+  "Test262DynamicLengthProperties", "Test262DynamicLengthBoundary",
+  "Test262TypedRABAttemptTests",
+  "Test262ComputedNumericTests",
+  "Test262DynamicFunctionAudit", "Test262DynamicFunctionOrdinary", "Test262DynamicFunctionWrong",
+  "Test262DynamicFunctionBoundary",
+  "Test262ApplyEffectsAudit", "Test262ApplyEffectsOrdinary", "Test262ApplyEffectsRestControls",
+  "Test262ApplyEffectsBoundary", "Test262ApplyEffectsMutation",
+  "Test262ComputedCoerceTests",
+  "Test262FunctionInstanceAudit", "Test262FunctionInstanceOrdinary", "Test262FunctionInstanceWrong",
+  "Test262FunctionInstanceBoundary",
+  "Test262TypedRABIteratorTests",
+  "Test262ComputedHomeTests",
+  "Test262TypedRABCallbackTests",
+  "Test262ComputedAccessTests",
+  "Test262FunctionThisStrict", "Test262FunctionThisForeign", "Test262FunctionThisBoundary",
+  "Test262FunctionThisAudit",
+  "Test262TypedSpeciesDestinationTests",
+  "Test262ComputedReservedTests",
+  "Test262ForwardFailureAudit", "Test262ForwardFailureOrdinary", "Test262ForwardFailureRealm",
+  "Test262ForwardFailureBoundary",
+  "Test262TypedSpeciesIdentityTests",
+  "Test262ComputedOrderTests",
+  "Test262FunctionGateAudit", "Test262FunctionGateOrdinary", "Test262FunctionGateDynamic",
+  "Test262FunctionGateBoundary",
+  "Test262TypedSpeciesCountTests",
+  "Test262PrivateExponentTests",
+  "Test262AccessorCaptureTests",
+  "Test262TypedSpeciesResizeTests",
+  "Test262ForwardArgumentsAudit", "Test262ForwardArgumentsOrdinary", "Test262ForwardArgumentsWrong",
+  "Test262ForwardArgumentsBoundary",
+  "Test262TypedSpeciesRegionArgsTests",
+  "Test262CallableKeysTests",
+  "Test262AsyncPrivateCallTests",
+  "Test262ForwardReceiverAudit", "Test262ForwardReceiverOrdinary", "Test262ForwardReceiverDynamic",
+  "Test262ForwardReceiverSloppy", "Test262ForwardReceiverDynamicSloppy",
+  "Test262ForwardReceiverBoundary",
+  "Test262TypedSpeciesInheritedTests",
+  "Test262TypedSpeciesDefaultTests",
+  "Test262TemporalIncrementTests", "Test262TemporalObservedTests",
   "Test262ComputedPowerTests",
   "Test262BoundSurfaceAudit", "Test262BoundSurfaceOrdinary", "Test262BoundSurfaceWrong",
   "Test262BoundSurfaceBoundary",
@@ -5025,6 +5193,7 @@ const profiles = {
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
+  temporalObserved: { phase: "positive", template: "TemporalObserved", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalIncrement: { phase: "positive", template: "TemporalIncrement" },
   temporalOptions: { phase: "positive", template: "TemporalOptions" },
   temporalTypes: { phase: "positive", template: "TemporalTypes" },
@@ -5707,6 +5876,54 @@ const profiles = {
   typedSpeciesGate: { phase: "positive", template: "TypedSpeciesGate", includes: ["testTypedArray.js"] },
   boundSurface: { phase: "positive", template: "BoundSurface" },
   computedPower: { phase: "positive", template: "ComputedPower" },
+  typedSpeciesDefault: { phase: "positive", template: "TypedSpeciesDefault", includes: ["testTypedArray.js"] },
+  typedSpeciesInherited: { phase: "positive", template: "TypedSpeciesInherited", includes: ["testTypedArray.js"] },
+  forwardReceiver: { phase: "positive", template: "ForwardReceiver" },
+  forwardReceiverDynamic: { phase: "positive", template: "ForwardReceiver" },
+  forwardReceiverSloppy: { phase: "positive", template: "ForwardReceiverSloppy" },
+  forwardReceiverDynamicSloppy: { phase: "positive", template: "ForwardReceiverSloppy" },
+  asyncPrivateCall: { phase: "positive", template: "AsyncPrivateCall" },
+  typedSpeciesRegionArgs: { phase: "positive", template: "TypedSpeciesRegionArgs", includes: ["compareArray.js","testTypedArray.js"] },
+  forwardArguments: { phase: "positive", template: "ForwardArguments" },
+  typedSpeciesResize: { phase: "positive", template: "TypedSpeciesResize", includes: ["testTypedArray.js"] },
+  accessorCapture: { phase: "positive", template: "AccessorCapture" },
+  typedSpeciesCount: { phase: "positive", template: "TypedSpeciesCount", includes: ["testTypedArray.js"] },
+  functionGate: { phase: "positive", template: "FunctionGate" },
+  functionGateDynamic: { phase: "positive", template: "FunctionGate" },
+  computedOrder: { phase: "positive", template: "ComputedOrder", includes: ["compareArray.js"] },
+  typedSpeciesIdentity: { phase: "positive", template: "TypedSpeciesIdentity", includes: ["testTypedArray.js","compareArray.js"] },
+  forwardFailure: { phase: "positive", template: "ForwardFailure" },
+  forwardFailureRealm: { phase: "positive", template: "ForwardFailure", hosts: 1 },
+  computedReserved: { phase: "positive", template: "ComputedReserved" },
+  typedSpeciesDestination: { phase: "positive", template: "TypedSpeciesDestination", includes: ["testTypedArray.js"] },
+  functionThisStrict: { phase: "positive", template: "FunctionThisStrict" },
+  functionThisRealm: { phase: "positive", template: "FunctionThisRealm", hosts: 1 },
+  computedAccess: { phase: "positive", template: "ComputedAccess" },
+  typedRABCallback: { phase: "positive", template: "TypedRABCallback", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  computedHome: { phase: "positive", template: "ComputedHome" },
+  typedRABIterator: { phase: "positive", template: "TypedRABIterator", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  functionInstance: { phase: "positive", template: "FunctionInstance" },
+  computedCoerce: { phase: "positive", template: "ComputedCoerce", includes: ["compareArray.js"] },
+  applyEffects: { phase: "positive", template: "ApplyEffects" },
+  applyEffectsRest: { phase: "positive", template: "ApplyEffects", includes: ["compareArray.js"] },
+  dynamicFunction: { phase: "positive", template: "DynamicFunction" },
+  computedNumeric: { phase: "positive", template: "ComputedNumeric" },
+  typedAttempt: { phase: "positive", template: "TypedRABAttempt", includes: ["testTypedArray.js","compareArray.js"] },
+  dynamicLength: { phase: "positive", template: "DynamicLength" },
+  dynamicLengthHelper: { phase: "positive", template: "DynamicLengthHelper", includes: ["propertyHelper.js"] },
+  typedViewLength: { phase: "positive", template: "TypedViewLength", includes: ["testTypedArray.js"] },
+  relationOrder: { phase: "positive", template: "RelationOrder" },
+  relationOrderSloppy: { phase: "positive", template: "RelationOrderSloppy" },
+  keyIteration: { phase: "positive", template: "KeyIteration" },
+  typedCtorProto: { phase: "positive", template: "TypedCtorProto", includes: ["testTypedArray.js"] },
+  typedCtorRealm: { phase: "positive", hosts: 1, template: "TypedCtorRealm", includes: ["testTypedArray.js"] },
+  relationCode: { phase: "positive", template: "RelationCode" },
+  keySequence: { phase: "positive", template: "KeySequence" },
+  relationMethod: { phase: "positive", template: "RelationMethod" },
+  typedCtorNew: { phase: "positive", template: "TypedCtorNew", includes: ["testTypedArray.js"] },
+  keyOperand: { phase: "positive", template: "KeyOperand" },
+  relationBrand: { phase: "positive", template: "RelationBrand" },
+  relationBrandSloppy: { phase: "positive", template: "RelationBrandSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -5823,6 +6040,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.features,["explicit-resource-management"],row.path);
   }
+  if (profile === regionProfile || regionPath(row.path)) validateRegionArgs(row,profile);
   if (profile === templateTailProfile || tailPath(row.path)) validateTemplateTail(row,profile);
   if (profile === "editionMetadata") {
     assert.ok(/^test\/built-ins\/(?:Uint8Array\/(?:from(?:Hex|Base64)|prototype\/(?:setFrom|to)(?:Hex|Base64))|Error\/isError|Math\/sumPrecise|JSON\/(?:isRawJSON|rawJSON))\/(?:name|length|descriptor|prop-desc)\.js$/.test(row.path),row.path);
@@ -5942,7 +6160,10 @@ export function route(row, profile) {
   if (flowProfile(profile)) return flowMetadata(row,profile);
   if (resourceLoopFor(row.path) || ["asyncForOfUsingDraft","moduleAsyncForOfUsingDraft"].includes(profile))
     return forOfUsingDraftMetadata(row,profile);
-  if (profile === "iteratorAttempt") return attemptMetadata(row);
+  if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
+  if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
+  if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
+  if (profile === "iteratorAttempt" || profile === "typedAttempt") return attemptMetadata(row,profile);
   if (resizeObserver(profile)) return resizeMetadata(row,profile);
   if (forOfProfile(profile)) return forOfMetadata(row,profile);
   if (profile === "usingLookaheadDraft") return usingLookaheadDraftMetadata(row);
@@ -5980,7 +6201,7 @@ export function route(row, profile) {
   if (profile === "asyncReturned" || profile === "asyncYieldStar" || profile === "asyncSpread" || profile === "asyncSpreadCompare" ||
       profile === "asyncDelegate" || profile === "asyncReject" || profile === "asyncParams" ||
       profile === "asyncElements" || profile === "asyncClassAll" ||
-      profile === "asyncClassBare" || profile === "asyncArgumentCalls") {
+      profile === "asyncPrivateCall" || profile === "asyncClassBare" || profile === "asyncArgumentCalls") {
     assert.deepEqual(row.flags, ["generated", "async"], row.path);
   }
   if (["arraySpeciesRealm", "arraySpecies", "arraySpeciesProperty", "arraySpeciesEdit",
@@ -6113,9 +6334,21 @@ export function route(row, profile) {
       profile === "typedArrayUpdateDetach" || profile === "typedArrayBigConversion") {
     assert.deepEqual(row.flags, [], row.path);
   }
+  if (profile === "applyEffects" || profile === "applyEffectsRest") applyMetadata(row,profile);
+  if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
   if (callbackKind(profile)) callbackMetadata(row,profile);
-  if (["boundInvocation","boundSurface","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (profile === "functionThisStrict" || profile === "functionThisRealm") {
+    const local = profile === "functionThisStrict";
+    assert.deepEqual(row.flags,local ? ["onlyStrict"] : [],row.path);
+    assert.deepEqual(row.modes,local ? ["strict"] : ["sloppy","strict"],row.path);
+  }
+  if (profile.startsWith("forwardReceiver")) {
+    const sloppy = profile.endsWith("Sloppy");
+    assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
+    assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
+  }
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6258,7 +6491,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -6311,6 +6544,7 @@ function inputs(inventory, targets) {
       assert.ok(!environmentChange(path),"reserved captured-reference disagreement " + path);
       assert.ok(!keyProfile(path), "reserved computed-key disagreement " + path);
       assert.ok(!publicationPath(path), "reserved eval publication disagreement " + path);
+      assert.ok(!regionPath(path), "reserved subarray constructor disagreement " + path);
       assert.ok(!tailPath(path), "reserved strict tail call disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
@@ -6409,6 +6643,8 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         .replaceAll("EXPECT_POWER", profile === "stringExoticPower" ? "[(2,32)]" : "[]")
         .replaceAll("EXPECT_HELPER", String(profile === "stringExoticProperties"))
         .replaceAll("OBSERVED_MESSAGE", JSON.stringify(closedMessage))
+        .replaceAll("FORWARD_REMOTE", String(profile === "forwardFailureRealm"))
+        .replaceAll("FORWARD_DYNAMIC", String(compileProfile(profile)))
         .replaceAll("SEAL_DYNAMIC", String(profile === "freshSealDynamic"))
         .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
@@ -6497,6 +6733,36 @@ function realm(row, harness, ctx = scriptContext()) {
   return ctx;
 }
 
+// A missing third argument can be distinguished from explicit undefined
+// by a custom species constructor. Keep the original Test262 failure and
+// the trace of the first differing comparison in separate fresh realms.
+function observeRegionDifference({row,source,profile},harness) {
+  validateRegionArgs(row,profile);
+  const plan = typedSpeciesRegionPlan(row,source,harness,profile,true);
+  for (const mode of row.modes) {
+    const text = (mode === "strict" ? '"use strict";\n' : "") + source;
+    const script = new Script(text,{filename:row.path});
+    const fresh = () => realm(row,harness,scriptContext({codeGeneration:{strings:false,wasm:false}}));
+    function run(ctx) {
+      const proto = ctx.Test262Error.prototype;
+      try {
+        script.runInContext(ctx,{timeout:1000});
+      } catch (e) {
+        assert.equal(Object.getPrototypeOf(e),proto,row.path);
+        return e;
+      }
+      assert.fail("Review the subarray species disagreement for " + row.path);
+    }
+    const original = run(fresh());
+    const traced = fresh();
+    const finish = plan(traced);
+    const error = run(traced);
+    finish(error);
+    assert.equal(error.message,original.message,row.path);
+  }
+  return row.modes.length;
+}
+
 // Only the caller feature profile assumes a stable non-strict extension.
 // Probe a separate realm, then run the unmodified Test262 file in its own.
 function requireCallerFeature() {
@@ -6538,26 +6804,23 @@ export function observe({ row, source, profile }, harness) {
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const control = flowProfile(profile) ? flowPlan(row,source,profile) : null;
-  const attempts = profile === "iteratorAttempt" ? attemptPlan(row,source,harness) : null;
-  const typed = callbackKind(profile)
+  const attempts = profile === "typedViewLength" ? viewLengthPlan(row,source,harness)
+    : profile === "iteratorAttempt" || profile === "typedAttempt" ? attemptPlan(row,source,harness,profile) : null;
+  // The pinned resize helper creates three subclasses via new Function.
+  // Verify its digest before enabling strings in either observation realm.
+  const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
+  const typed = profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
+    : profile === "typedCtorProto" || profile === "typedCtorRealm"
+    ? typedCtorPlan(row,source,harness,profile)
+    : callbackKind(profile)
     ? typedCallbackPlan(row,source,harness,profile)
-    : profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null;
+    : rab ?? (profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null);
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
-  const compileSeal = profile === "freshSealDynamic";
-  if (compileSeal) {
-    route(row,profile);
-    // Only the six fixed constructors require VM string compilation.
-    const allowed = {
-      "test/built-ins/Object/seal/seal-arrowfunction.js": "4dd7bb817c696b6d66d9e2d6dcebcb978867ccc0fddbf48c0b628563d95d041b",
-      "test/built-ins/Object/seal/seal-asyncarrowfunction.js": "48f7230da8535634b556e62f6572c8815ece7fd64451f9de3385ddd4c776f7d6",
-      "test/built-ins/Object/seal/seal-asyncfunction.js": "a95f0c51d33b4e89ca6e7e7b3defa42ecbee2804ca547707230935a36782351d",
-      "test/built-ins/Object/seal/seal-asyncgeneratorfunction.js": "1cc1943dbab77f7620b62253343b46d26f7464094d200b6cb9a1abcca791a9c2",
-      "test/built-ins/Object/seal/seal-function.js": "ed3208f9066908c64f2966f3da996965499e4915c4d21790555c596de67933b1",
-      "test/built-ins/Object/seal/seal-generatorfunction.js": "90a89f92c865fb8b50ce1d8ca7b81806324ca7302d02452ed07b346dea577cec"
-    };
-    assert.equal(sha256(source),allowed[row.path],row.path);
-  }
+  const auditApply = profile === "applyEffects" || profile === "applyEffectsRest"
+    ? applyPlan(row,profile,source) : null;
+  const compileConstructor = constructorScript(row,profile,source);
+  if (compileConstructor) route(row,profile);
   const statementEval = profile === "regExpStatementEval";
   if (statementEval) {
     statementMetadata(row,profile);
@@ -6579,7 +6842,7 @@ export function observe({ row, source, profile }, harness) {
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
     const execution = control ?? draft ?? declarations ?? (lookahead ? { strings:false } : null);
-    const ctx = scriptContext((resize || regExpEval || statementEval || compileSeal) ? { codeGeneration: { strings:true, wasm:false } }
+    const ctx = scriptContext((resize || rab || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
       : loop ? { codeGeneration: { strings: loop.strings, wasm: false } }
       : execution ? { codeGeneration: { strings: execution.strings, wasm: false } }
       : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
@@ -6660,14 +6923,23 @@ export function observe({ row, source, profile }, harness) {
         shield?.(result);
         detachedCall?.(script,realm(row,harness));
         attempts?.(()=>realm(row,harness),script,result);
+        if (auditApply) {
+          const traced = scriptContext({codeGeneration:{strings:compileConstructor,wasm:false}});
+          const finish = auditApply(realm(row,harness,traced));
+          const completion = script.runInContext(traced,{timeout:1000});
+          assert.equal(completion,result,filename);
+          finish();
+        }
         if (typed) {
-          const traced = scriptContext({codeGeneration:{strings:false,wasm:false}});
+          const traced = scriptContext({codeGeneration:{strings:!!rab,wasm:false}});
           const checkTrace = detaches(profile) ? detachHost(traced) : undefined;
+          const checkForeign = profile === "typedCtorRealm" ? factoryHost(traced,1) : null;
           const finish = typed(realm(row,harness,traced));
           const completion = script.runInContext(traced,{timeout:1000});
           assert.equal(completion,result,filename);
           detachCount = finish(completion);
           checkTrace?.(detachCount);
+          checkForeign?.();
         }
         if (resize) {
           const traced = realm(row,harness,scriptContext({ codeGeneration: { strings:true, wasm:false } }));
@@ -6728,6 +7000,7 @@ export function disagreements(inventory, cases, manifest) {
       moduleNamespace: ["positive", null, "Test262Error"],
       evalPreflight: ["positive", null, "published binding"],
       evalPreflightSloppy: ["positive", null, "published binding"],
+      [regionProfile]: ["positive", null, "Test262Error"],
       [templateTailProfile]: ["positive", null, "stack-limit"],
       editionMetadata: ["positive", null, "missing method"],
       intlBrand: ["positive", null, "missing getter"],
@@ -6801,6 +7074,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (publicationProfile(profile)) {
       assert.equal(message,undefined);
       assert.deepEqual(files,publicationPaths(profile));
+    } else if (profile === regionProfile) {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,regionPaths);
     } else if (profile === templateTailProfile) {
       assert.equal(message,"Maximum call stack size exceeded");
       assert.deepEqual(files,tailPaths);
@@ -6850,6 +7126,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
+  if (profile === regionProfile) return observeRegionDifference({row,source,profile},harness);
   if (profile === templateTailProfile) return observeTailDifference({row,source,profile},harness);
   if (profile === "editionMetadata") return observeSum(row,source,() => realm(row,harness));
   if (profile === "intlGetter" || profile === "intlBrand")
@@ -7242,15 +7519,37 @@ export function selectorFor(kind) {
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackExtra","typedCallbackThisStrict","typedCallbackThisSloppy"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
+  if (kind === "temporalObserved") return "test262/SuggestTemporalObserved.lean";
   if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
+  if (kind === "forwardArguments") return "test262/SuggestForwardArguments.lean";
+  if (kind === "applyEffects") return "test262/SuggestApplyEffects.lean";
+  if (kind === "functionGate") return "test262/SuggestFunctionGate.lean";
+  if (kind === "functionThisStrict") return "test262/SuggestFunctionThis.lean";
+  if (kind === "forwardFailure") return "test262/SuggestForwardFailure.lean";
+  if (kind === "functionInstance") return "test262/SuggestFunctionInstance.lean";
+  if (kind === "dynamicFunction") return "test262/SuggestDynamicFunction.lean";
+  if (kind === "dynamicLength") return "test262/SuggestDynamicLength.lean";
+  if (kind === "keyIteration") return "test262/SuggestKeyIteration.lean";
+  if (kind === "keyOperand") return "test262/SuggestKeyOperand.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackDetach","typedPredicateDetach"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackPredicate"].includes(kind)) return "test262/SuggestTyped.lean";
-  if (["typedSpeciesGate"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedSpeciesGate"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedSpeciesDefault","typedSpeciesInherited"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedSpeciesResize"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedSpeciesCount"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedSpeciesIdentity"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedSpeciesDestination"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedRABCallback"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedRABIterator","typedAttempt"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7282,8 +7581,19 @@ export function selectorFor(kind) {
   if (["statementPair"].includes(kind)) return "test262/SuggestEval.lean";
   if (["statementPairEval"].includes(kind)) return "test262/SuggestEval.lean";
   if (["literalSpace"].includes(kind)) return "test262/SuggestEval.lean";
-  if (["computedAsync"].includes(kind)) return "test262/SuggestEval.lean";
-  if (["computedPower"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["computedAsync"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedPower"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["accessorCapture"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedOrder"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedReserved"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedAccess"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedHome"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedCoerce"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedNumeric"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["relationOrder","relationOrderSloppy"].includes(kind)) return "test262/SuggestRelation.lean";
+  if (["relationCode"].includes(kind)) return "test262/SuggestRelation.lean";
+  if (["relationMethod"].includes(kind)) return "test262/SuggestRelation.lean";
+  if (["relationBrand","relationBrandSloppy"].includes(kind)) return "test262/SuggestRelation.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7405,7 +7715,7 @@ function resourceStackCase(path) {
 export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || tailPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
+    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5\.[12]-4-/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
@@ -7417,14 +7727,83 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"boundSurface",...split(inventory.read(row))]));
       continue;
     }
+    if (/^test\/built-ins\/Function\/prototype\/(?:apply\/S15\.3\.4\.3_A7|call\/S15\.3\.4\.4_A6)_T/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"forwardArguments",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/(?:apply\/(?:S15\.3\.4\.3_A[18]_T|argarray-not-object\.js$)|call\/S15\.3\.4\.4_(?:A[17]_T|A1[345]\.)|bind\/(?:15\.3\.4\.5-2-|S15\.3\.4\.5_A1[345]\.))/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"functionGate",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:Function\/prototype\/(?:apply\/(?:argarray-not-object-realm|this-not-callable(?:-realm)?)|(?:bind|call)\/S15\.3\.4\.[45]_A16)|Reflect\/apply\/target-is-not-callable-throws)\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"forwardFailure",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/Symbol\.hasInstance\/(?:value-|this-val-)/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"functionInstance",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/S15\.3\.2\.1_A[123]_T\d+\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"dynamicFunction",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/(?:length\/S15\.3\.5\.1_A[1234]|prototype\/S15\.3\.5\.2_A1)_T\d+\.js$/.test(row.path) && row.phase === "positive" &&
+        (!row.includes.length || row.includes.join(",") === "propertyHelper.js") &&
+        !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"dynamicLength",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Object\/(?:getOwnPropertyNames|keys)\//.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"keyIteration",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Object\/(?:getOwnPropertyDescriptor\/15\.2\.3\.3|defineProperty\/15\.2\.3\.6)-2-/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"keyOperand",...split(inventory.read(row))]));
+      continue;
+    }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
       continue;
     }
+    if (observedPath(row.path)) {
+      temporalMetadata(row,"temporalObserved");
+      candidates.push(JSON.stringify([row.path,"temporalObserved",...split(inventory.read(row))]));
+      continue;
+    }
     if (incrementPath(row.path)) {
       temporalMetadata(row,"temporalIncrement");
       candidates.push(JSON.stringify([row.path,"temporalIncrement",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/(?:apply\/S15\.3\.4\.3|call\/S15\.3\.4\.4)_A[35]_T/.test(row.path) &&
+        row.phase === "positive" && !row.includes.length && ["","noStrict"].includes(row.flags.join(","))) {
+      const kind = row.flags.length ? "forwardReceiverSloppy" : "forwardReceiver";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/(?:call-bind-this-realm-(?:undef|value)|prototype\/(?:apply|call)\/15\.3\.4\.[34]-[123]-s)\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.includes.length && ["onlyStrict",""].includes(row.flags.join(","))) {
+      candidates.push(JSON.stringify([row.path,"functionThisStrict",...split(inventory.read(row))]));
+      continue;
+    }
+    const effect = applyProfile(row.path);
+    if (effect) {
+      applyMetadata(row,effect);
+      candidates.push(JSON.stringify([row.path,"applyEffects",...split(inventory.read(row))]));
+      continue;
+    }
+    const rab = rabProfile(row.path);
+    if (rab && row.phase === "positive") {
+      rabMetadata(row,rab);
+      candidates.push(JSON.stringify([row.path,rab,...split(inventory.read(row))]));
       continue;
     }
     const species = speciesProfile(row.path);
@@ -8150,6 +8529,22 @@ export function suggestionInputs(inventory) {
       const kind = !row.flags.length ? "iteratorCopy" :
         row.flags[0] === "noStrict" ? "iteratorMapSloppy" : "iteratorMapStrict";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedCtorNewProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,"typedCtorNew",...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedCtorProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedCtorProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    if (viewLengthProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,"typedViewLength",...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedAttemptMethod(row.path)) {
+      candidates.push(JSON.stringify([row.path,"typedAttempt",...split(inventory.read(row))]));
       continue;
     }
     if (attemptMethod(row.path)) {

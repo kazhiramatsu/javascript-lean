@@ -785,6 +785,16 @@
         "test/language/expressions/tagged-template/tco-call.js",
         "test/language/expressions/tagged-template/tco-member.js"
       ]
+    },
+    {
+      "profile": "typedSpeciesRegionArgs",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/built-ins/TypedArray/prototype/subarray/BigInt/speciesctor-get-species-custom-ctor-invocation.js",
+        "test/built-ins/TypedArray/prototype/subarray/speciesctor-get-species-custom-ctor-invocation.js"
+      ]
     }
   ],
   "noDiagnostic": [

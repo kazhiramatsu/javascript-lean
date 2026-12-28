@@ -212,6 +212,12 @@
       "proved": 39815,
       "provedVariants": 76748,
       "digest": "da29df038b1e40ef67c1360e220f6d3b2c592289cbc592d643c8c95e280e90da"
+    },
+    {
+      "label": "40386 plus audited species arity splits",
+      "proved": 40386,
+      "provedVariants": 77871,
+      "digest": "f52cc6f2944f25d30ce08eef09b38f83dabedfe4bfaac8d510e33e4b664fa00c"
     }
   ]
 }
