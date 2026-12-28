@@ -1130,6 +1130,9 @@ def classesAndIterators:
   and .profiles.asyncLiteralSuper.files >= 2 and .profiles.asyncLiteralSuper.variants == 2 * .profiles.asyncLiteralSuper.files
   and .profiles.typedSearchNaN.files >= 3 and .profiles.typedSearchNaN.variants == 2 * .profiles.typedSearchNaN.files
   and .profiles.descriptorBag.files >= 21 and .profiles.descriptorBag.variants == 2 * .profiles.descriptorBag.files
+  and .profiles.typedStaticGate.files >= 37 and .profiles.typedStaticGate.variants == 2 * .profiles.typedStaticGate.files
+  and .profiles.literalKeys.files >= 6 and .profiles.literalKeys.variants == 2 * .profiles.literalKeys.files
+  and .profiles.literalKeysSloppy.files >= 6 and .profiles.literalKeysSloppy.variants == .profiles.literalKeysSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

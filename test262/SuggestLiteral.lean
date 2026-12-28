@@ -1,5 +1,6 @@
 import Test262LiteralMethod
 import Test262LiteralSuper
+import Test262LiteralKeys
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -31,6 +32,22 @@ private def literalSuperCandidate (body : String) : Bool :=
     | some p => LiteralSuper.check p
     | none => false
 
+private def literalKeysCandidate (body : String) : Bool :=
+  match LiteralKeys.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match LiteralKeys.parse ts with
+    | some p => LiteralKeys.check p
+    | none => false
+
+private def literalKeysSloppyCandidate (body : String) : Bool :=
+  match LiteralKeys.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match LiteralKeys.parse ts with
+    | some p => LiteralKeys.succeeds false p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["literalMethod"] => do
@@ -44,6 +61,14 @@ private def choose (kind header body : String) : Option String :=
   | ["literalSuper"] => do
     guard (headerOK header)
     guard (literalSuperCandidate body)
+    return kind
+  | ["literalKeys"] => do
+    guard (headerOK header)
+    guard (literalKeysCandidate body)
+    return kind
+  | ["literalKeysSloppy"] => do
+    guard (headerOK header)
+    guard (literalKeysSloppyCandidate body)
     return kind
   | _ => none
 
