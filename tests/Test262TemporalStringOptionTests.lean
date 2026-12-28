@@ -76,6 +76,48 @@ theorem finest : precise "Instant" "1n" "3600000002004n" "hour" "0,0,0,0,1,0,0,0
 theorem illegal : precise "PlainTime" "12,34" "12,34" "year" "0,0,0,0,0,0,0,0,0,0" =
     some false := by kernel_rfl
 
+private def printed (value field reply bag s : String) :=
+  run ("const time=new Temporal." ++ value ++ ";" ++ call field reply
+    ("time.toString({" ++ bag ++ "})") ("assert.sameValue(result,'" ++ s ++ "',descr)"))
+
+theorem trim :
+    printed "PlainDateTime(1999,12,31,0,0,0,0,40)" "calendarName" "auto" "calendarName"
+      "1999-12-31T00:00:00.00004" = some true := by kernel_rfl
+theorem padding :
+    printed "Instant(1000n)" "smallestUnit" "microsecond" "smallestUnit"
+      "1970-01-01T00:00:00.000001Z" = some true := by kernel_rfl
+theorem no_padding :
+    printed "Instant(0n)" "smallestUnit" "microsecond" "smallestUnit"
+      "1970-01-01T00:00:00Z" = some false := by kernel_rfl
+theorem utc_display :
+    printed "ZonedDateTime(0n,'UTC','iso8601')" "calendarName" "auto" "calendarName"
+      "1970-01-01T00:00:00+00:00[UTC]" = some true := by kernel_rfl
+theorem other_calendar :
+    printed "ZonedDateTime(0n,'UTC','gregory')" "calendarName" "auto" "calendarName"
+      "1970-01-01T00:00:00+00:00[UTC]" = some false := by kernel_rfl
+theorem displayed_month :
+    printed "PlainYearMonth(1,2,'iso8601')" "calendarName" "auto" "calendarName"
+      "0001-02" = some true := by kernel_rfl
+theorem unbalanced :
+    printed "Duration(0,0,0,0,2,0,3,0,0,999)" "roundingMode" "trunc"
+      "smallestUnit:'microsecond',roundingMode" "PT2H3.000000S" = some true := by kernel_rfl
+
+private def hours (duration expected : String) :=
+  run ("const duration=new Temporal.Duration(" ++ duration ++ ");" ++
+    call "unit" "hour" "duration.total({unit})" ("assert.sameValue(result," ++ expected ++ ",descr)"))
+
+theorem one_day_back : hours "0,0,0,-1" "-24" = some true := by kernel_rfl
+theorem extra_minute : hours "0,0,0,0,1,1" "1" = some false := by kernel_rfl
+theorem relative_missing : hours "0,1" "720" = some false := by kernel_rfl
+
+private def balanced (n : String) :=
+  run ("const duration=new Temporal.Duration(0,0,0,0,2,3); " ++
+    call "largestUnit" "minute" "duration.round({largestUnit})"
+       ("TemporalHelpers.assertDuration(result,0,0,0,0,0," ++ n ++ ",0,0,0,0,descr)"))
+
+theorem full_minutes : balanced "123" = some true := by kernel_rfl
+theorem just_minutes : balanced "3" = some false := by kernel_rfl
+
 end JsProof.Test262.TemporalStringOption.Control
 
 #print axioms JsProof.Objects.Temporal.CoerceOption.no_hook
@@ -124,6 +166,18 @@ end JsProof.Test262.TemporalStringOption.Control
 #print axioms JsProof.Objects.Temporal.Exact.computed
 #print axioms JsProof.Test262.TemporalStringOption.differs
 #print axioms JsProof.Test262.TemporalStringOption.Difference.valid
+#print axioms JsProof.Objects.Temporal.Render.same
+#print axioms JsProof.Objects.Temporal.Render.checkedISO
+#print axioms JsProof.Objects.Temporal.Render.inverse
+#print axioms JsProof.Objects.Temporal.Render.widths
+#print axioms JsProof.Objects.Temporal.Render.rounded
+#print axioms JsProof.Objects.Temporal.Render.described
+#print axioms JsProof.Objects.Temporal.Render.displayed
+#print axioms JsProof.Objects.Temporal.Render.checked
+#print axioms JsProof.Test262.TemporalStringOption.emit
+#print axioms JsProof.Test262.TemporalStringOption.payload
+#print axioms JsProof.Test262.TemporalStringOption.periodResult
+#print axioms JsProof.Test262.TemporalStringOption.totalResult
 #print axioms JsProof.Test262.TemporalStringOption.Control.tie
 #print axioms JsProof.Test262.TemporalStringOption.Control.before_epoch
 #print axioms JsProof.Test262.TemporalStringOption.Control.wrong_rounding
@@ -149,3 +203,15 @@ end JsProof.Test262.TemporalStringOption.Control
 #print axioms JsProof.Test262.TemporalStringOption.Control.year_month
 #print axioms JsProof.Test262.TemporalStringOption.Control.finest
 #print axioms JsProof.Test262.TemporalStringOption.Control.illegal
+#print axioms JsProof.Test262.TemporalStringOption.Control.trim
+#print axioms JsProof.Test262.TemporalStringOption.Control.padding
+#print axioms JsProof.Test262.TemporalStringOption.Control.no_padding
+#print axioms JsProof.Test262.TemporalStringOption.Control.utc_display
+#print axioms JsProof.Test262.TemporalStringOption.Control.other_calendar
+#print axioms JsProof.Test262.TemporalStringOption.Control.displayed_month
+#print axioms JsProof.Test262.TemporalStringOption.Control.unbalanced
+#print axioms JsProof.Test262.TemporalStringOption.Control.one_day_back
+#print axioms JsProof.Test262.TemporalStringOption.Control.extra_minute
+#print axioms JsProof.Test262.TemporalStringOption.Control.relative_missing
+#print axioms JsProof.Test262.TemporalStringOption.Control.full_minutes
+#print axioms JsProof.Test262.TemporalStringOption.Control.just_minutes

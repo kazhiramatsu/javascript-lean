@@ -40,10 +40,21 @@ const effects = new Set([
   "array-arg-src-values-are-not-cached"
 ]);
 
+const tables = new Set([
+  "typedarray-arg-set-values-diff-buffer-other-type-sab",
+  "typedarray-arg-set-values-diff-buffer-other-type",
+  "typedarray-arg-set-values-diff-buffer-same-type-sab",
+  "typedarray-arg-set-values-diff-buffer-same-type",
+  "typedarray-arg-set-values-same-buffer-same-type-sab",
+  "typedarray-arg-set-values-same-buffer-same-type"
+]);
+
 function plan(path) {
   const match = root.exec(path);
   if (!match) return;
   const [,group,name] = match, big = !!group;
+  if (tables.has(name)) return {path,name,big,profile:"typedSetTables",
+    shared:name.endsWith("-sab"),alias:name.includes("-same-buffer-"),mixed:name.includes("-other-type")};
   if (!big && name === "bit-precision") return {path,name,big,profile:"typedSetPayload"};
   if (!big && name === "array-arg-targetbuffer-detached-on-get-src-value-no-throw")
     return {path,name,big,profile:"typedSetLate"};
@@ -60,10 +71,11 @@ export function typedSetMetadata(row,profile) {
   assert.ok(info,path);
   assert.equal(profile,info.profile,path);
   const {name,big} = info;
-  const features = [...(big ? ["BigInt"] : []),...(name.endsWith("-symbol") ? ["Symbol"] : []),"TypedArray"];
+  const features = [...(big ? ["BigInt"] : []),...(info.shared ? ["SharedArrayBuffer"] : []),
+    ...(name.endsWith("-symbol") ? ["Symbol"] : []),"TypedArray"];
   const includes = profile === "typedSetPayload" ? ["nans.js","compareArray.js","testTypedArray.js"] : ["testTypedArray.js"];
   if (profile === "typedSetDetach" || profile === "typedSetLate") includes.push("detachArrayBuffer.js");
-  if (profile === "typedSetEffects") includes.push("compareArray.js");
+  if (profile === "typedSetEffects" || profile === "typedSetTables") includes.push("compareArray.js");
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],path);
 }
@@ -561,12 +573,152 @@ function observePayload(ctx,info) {
   };
 }
 
+function tableRoster(ctx,info) {
+  const {path,big,shared,alias} = info;
+  if (!shared) return factoryRoster(ctx,big,false,true);
+  assert.equal(typeof ctx.SharedArrayBuffer,"function",path);
+  if (big) return factoryRoster(ctx,true,alias,true);
+  const kinds = [ctx.Int8Array,ctx.Uint8Array,ctx.Int16Array,ctx.Uint16Array,ctx.Int32Array,ctx.Uint32Array];
+  const roster = factoryRoster(ctx,false,false,true);
+  const names = [...new Set(roster.map(x => x.name))];
+  // The shared-prefix numeric source passes no factory filter. Its
+  // callback ignores makeCtorArg entirely, including the immutable one.
+  if (alias && ctx.makeImmutableArrayBuffer) names.push("bound makeImmutableArrayBuffer");
+  return names.flatMap(name => kinds.map(ctor => ({name,ctor})));
+}
+
+function tableSchedule(ctx,info,C) {
+  const {big,alias,shared,mixed} = info;
+  const other = big ? (C === ctx.BigInt64Array ? ctx.BigUint64Array : ctx.BigInt64Array)
+    : (C === ctx.Float32Array ? ctx.Float64Array : ctx.Float32Array);
+  const first = mixed ? (shared && !big ? ctx.Int32Array : other) : C;
+  const later = mixed ? (big ? ctx.BigInt64Array : ctx.Int32Array) : C;
+  const offsets = mixed || alias ? [0,1,2] : [1,0,2];
+  const dst = big ? [1n,2n,3n,4n] : [1,2,3,4];
+  const src = alias ? dst.slice(0,2) : big ? [42n,43n] : [42,43];
+  const groups = shared && !alias ? [[true,false,first],[false,true,later],[true,true,later]]
+    : [[shared,shared,first]];
+  return groups.flatMap(([a,b,ctor],stage) => offsets.map((offset,i) => {
+    const make = [];
+    if (i === 0 && !mixed && !alias && !a) make.push(src);
+    if (!b) make.push(dst);
+    const expected = dst.slice();
+    expected.splice(offset,2,...src);
+    return {a,b,ctor,stage,offset,make,expected,src,dst};
+  }));
+}
+
+function observeTables(ctx,info) {
+  const {path,big,shared,alias} = info;
+  const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
+  const roster = tableRoster(ctx,info);
+  const observed = new Set();
+  const proto = ctx.TypedArray.prototype;
+  let active, visits = 0, helpers = 0;
+  const bytes = view => Array.from(new Uint8Array(view.buffer));
+  proto.set = new Proxy(proto.set,{
+    apply(fn,self,args) {
+      const {C,pending,schedule,sources} = active;
+      const row = schedule[active.index++];
+      assert.deepEqual(pending.splice(0),row.make,path);
+      assert.equal(args.length,2,path);
+      assert.equal(args[1],row.offset,path);
+      const source = args[0];
+      assert.notEqual(self,source,path);
+      assert.equal(Object.getPrototypeOf(self),C.prototype,path);
+      assert.equal(Object.getPrototypeOf(source),row.ctor.prototype,path);
+      assert.equal(source.buffer === self.buffer,alias,path);
+      assert.equal(source.byteOffset,0,path);
+      assert.equal(self.byteOffset,0,path);
+      assert.equal(self.byteLength,self.buffer.byteLength,path);
+      const kind = sab => sab ? ctx.SharedArrayBuffer : ctx.ArrayBuffer;
+      assert.equal(Object.getPrototypeOf(source.buffer),kind(row.a).prototype,path);
+      assert.equal(Object.getPrototypeOf(self.buffer),kind(row.b).prototype,path);
+      assert.ok(!observed.has(self.buffer),path);
+      observed.add(self.buffer);
+      if (!alias) {
+        assert.equal(source.byteLength,source.buffer.byteLength,path);
+        if (sources[row.stage] === undefined) {
+          assert.ok(!observed.has(source.buffer),path);
+          observed.add(source.buffer);
+          sources[row.stage] = source;
+        }
+        assert.equal(source,sources[row.stage],path);
+      }
+      assert.deepEqual(Array.from(source),row.src,path);
+      assert.deepEqual(Array.from(self),row.dst,path);
+      const oldSource = bytes(source), before = bytes(self);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,undefined,path);
+      assert.deepEqual(Array.from(self),row.expected,path);
+      if (!alias) assert.deepEqual(bytes(source),oldSource,path);
+      const after = bytes(self), start = row.offset*C.BYTES_PER_ELEMENT;
+      const end = start + source.length*C.BYTES_PER_ELEMENT;
+      assert.deepEqual(after.slice(0,start),before.slice(0,start),path);
+      assert.deepEqual(after.slice(end),before.slice(end),path);
+      if (row.ctor === C) assert.deepEqual(after.slice(start,end),oldSource.slice(0,source.byteLength),path);
+      return result;
+    }
+  });
+  ctx[helper] = new Proxy(ctx[helper],{
+    apply(fn,self,args) {
+      assert.equal(helpers++,0,path);
+      const integerFilter = shared && !big;
+      assert.equal(args.length,shared && alias ? big ? 3 : 2 : 4,path);
+      if (integerFilter) {
+        assert.equal(args[1],ctx.int_views,path);
+        assert.deepEqual(Array.from(args[1]),roster.slice(0,6).map(x => x.ctor),path);
+      } else assert.equal(args[1],null,path);
+      if (shared && alias) {
+        if (big) assert.deepEqual(Array.from(args[2]),["passthrough"],path);
+      } else {
+        assert.equal(args[2],null,path);
+        assert.deepEqual(Array.from(args[3]),["immutable"],path);
+      }
+      const callback = new Proxy(args[0],{
+        apply(body,receiver,pair) {
+          const row = roster[visits++];
+          const [C,make] = pair;
+          assert.equal(pair.length,2,path);
+          assert.equal(C,row.ctor,path);
+          assert.equal(make.name,row.name,path);
+          active = {C,index:0,pending:[],sources:[],schedule:tableSchedule(ctx,info,C)};
+          const wrapped = new Proxy(make,{
+            apply(bound,that,inputs) {
+              assert.equal(inputs.length,1,path);
+              assert.ok(Array.isArray(inputs[0]),path);
+              active.pending.push(Array.from(inputs[0]));
+              return Reflect.apply(bound,that,inputs);
+            }
+          });
+          // Keep the constructor identity used in the source ternary.
+          const result = Reflect.apply(body,receiver,[C,wrapped]);
+          assert.equal(active.index,active.schedule.length,path);
+          assert.equal(active.pending.length,0,path);
+          active = undefined;
+          return result;
+        }
+      });
+      return Reflect.apply(fn,self,[callback,...args.slice(1)]);
+    }
+  });
+  return result => {
+    assert.equal(result,undefined,path);
+    assert.equal(active,undefined,path);
+    assert.deepEqual([helpers,visits],[1,roster.length],path);
+  };
+}
+
 export function typedSetPlan(row,source,harness,profile) {
   typedSetMetadata(row,profile);
   const {path} = row;
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
+  if (profile === "typedSetTables") {
+    assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
+    return ctx => observeTables(ctx,info);
+  }
   if (profile === "typedSetPayload") {
     assert.equal(sha256(harness.get("nans.js")),"cfc08a1415d798879d544b58e11bee1e368f7ca52e1bbf3652c77737050bc90d",path);
     assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);

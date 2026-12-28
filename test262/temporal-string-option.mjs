@@ -4,14 +4,38 @@
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
 
-const pathShape = /^test\/built-ins\/Temporal\/(Instant|PlainDate|PlainTime|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/(round|since|until)\/(roundingmode|smallestunit|largestunit)-wrong-type\.js$/;
+const pathShape = /^test\/built-ins\/Temporal\/(Duration|Instant|PlainDate|PlainTime|PlainDateTime|PlainMonthDay|PlainYearMonth|ZonedDateTime)\/prototype\/(round|since|until|toString|total)\/(roundingmode|smallestunit|largestunit|unit|calendarname|offset|timezonename)-wrong-type\.js$/;
 const initial = new Script("({Temporal, Object, RangeError, TypeError})");
 const timeout = { timeout:1000 };
 
 export function stringOptionPath(path) {
   const [,type,op,field] = pathShape.exec(path) ?? [];
-  return !!type && (op !== "round" ||
-    (field !== "largestunit" && !["PlainDate","PlainYearMonth"].includes(type)));
+  return !!type && optionOrder(type,op).includes(fields[field]);
+}
+
+const fields = {
+  roundingmode:"roundingMode",smallestunit:"smallestUnit",largestunit:"largestUnit",
+  unit:"unit",calendarname:"calendarName",offset:"offset",timezonename:"timeZoneName",
+};
+
+function optionOrder(type,op) {
+  const plainCalendar = ["PlainDate","PlainYearMonth","PlainMonthDay"].includes(type);
+  const tail = ["roundingMode","smallestUnit"];
+  if (op === "total") return type === "Duration" ? ["relativeTo","unit"] : [];
+  if (op === "round") {
+    if (plainCalendar) return [];
+    const prefix = type === "Duration" ? ["largestUnit","relativeTo"] : [];
+    return [...prefix,"roundingIncrement",...tail];
+  }
+  if (op !== "toString") return ["Duration","PlainMonthDay"].includes(type)
+    ? [] : ["largestUnit","roundingIncrement",...tail];
+  if (plainCalendar) return ["calendarName"];
+  const zoned = type === "ZonedDateTime";
+  return [
+    ...(zoned || type === "PlainDateTime" ? ["calendarName"] : []),
+    "fractionalSecondDigits", ...(zoned ? ["offset"] : []), ...tail,
+    ...(zoned ? ["timeZoneName"] : type === "Instant" ? ["timeZone"] : []),
+  ];
 }
 
 function traceConversion(input,log,path) {
@@ -37,10 +61,11 @@ function traceConversion(input,log,path) {
 export function observeStringOption(row,script,ctx) {
   const {path} = row;
   const [,type,op,option] = pathShape.exec(path);
-  const field = {roundingmode:"roundingMode",smallestunit:"smallestUnit",largestunit:"largestUnit"}[option];
+  const field = fields[option];
   const {Temporal:T,Object:Obj,RangeError:Range,TypeError:Type} = initial.runInContext(ctx,timeout);
-  const proto = T[type].prototype, round = op === "round";
-  const keys = [...(round ? [] : ["largestUnit"]),"roundingIncrement","roundingMode","smallestUnit"];
+  const proto = T[type].prototype, pair = op === "since" || op === "until";
+  const keys = optionOrder(type,op);
+  assert.ok(keys.includes(field),path);
   const samples = [null,true,false,Symbol(),2,2n,{},{}];
   const bags = new Set(), errors = new Set();
   let receiver, other, index = 0;
@@ -48,18 +73,18 @@ export function observeStringOption(row,script,ctx) {
     apply(native,self,args) {
       const n = index++;
       assert.ok(n < samples.length,path);
-      assert.equal(args.length,round ? 1 : 2,path);
+      assert.equal(args.length,pair ? 2 : 1,path);
       if (!n) {
         receiver = self;
         assert.equal(Object.getPrototypeOf(self),proto,path);
-        if (!round) {
+        if (pair) {
           other = args[0];
           assert.notEqual(self,other,path);
           assert.equal(Object.getPrototypeOf(other),proto,path);
         }
       }
       assert.equal(self,receiver,path);
-      if (!round) assert.equal(args[0],other,path);
+      if (pair) assert.equal(args[0],other,path);
       const bag = args.at(-1);
       assert.equal(Object.getPrototypeOf(bag),Obj.prototype,path);
       assert.ok(!bags.has(bag),path);
@@ -87,7 +112,13 @@ export function observeStringOption(row,script,ctx) {
         expected.push(...keys.slice(keys.indexOf(field)+1));
         const result = Reflect.apply(native,self,args);
         assert.deepEqual(log,expected,path);
-        assert.equal(Object.getPrototypeOf(result),round ? proto : T.Duration.prototype,path);
+        if (op === "toString") assert.equal(typeof result,"string",path);
+        else if (op === "total") assert.equal(typeof result,"number",path);
+        else {
+          assert.notEqual(result,receiver,path);
+          assert.notEqual(result,other,path);
+          assert.equal(Object.getPrototypeOf(result),pair ? T.Duration.prototype : proto,path);
+        }
         return result;
       }
       try {

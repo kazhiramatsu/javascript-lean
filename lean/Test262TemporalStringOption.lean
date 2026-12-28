@@ -22,12 +22,12 @@ open TemporalTypes (Global TypeErrorInfo)
 open TemporalOptions (Clean)
 open Rounding (Mode)
 
-variable {p : Program} {a b out : Point} {arg : Option Point} {m : Mode} {u : Text}
+variable {p : Program} {a b : Point} {out : Output} {arg : Option Point} {m : Mode} {u : Text}
   {S : Type} {r : Realm} {e : TypeErrorInfo} {i j : ObjectId} {w t v z : World S}
   {strict : Bool} {s : Sample}
 
 def Executed (strict : Bool) (r : Realm) (e : TypeErrorInfo) (p : Program)
-    (m : Mode) (u : Text) (a : Point) (arg : Option Point) (out : Point) (w z : World S) :=
+    (m : Mode) (u : Text) (a : Point) (arg : Option Point) (out : Output) (w z : World S) :=
   ∃ i args t v,
     Setup r w p a arg i args t ∧ Walk strict r e p a arg i args negatives t v ∧
       Returns strict r p a arg i args m u out v z ∧ w.extendsHeap z

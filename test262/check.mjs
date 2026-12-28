@@ -3240,7 +3240,10 @@ const modules = [
   "ObjectTemporalCoerceOptionGate", "ObjectTemporalCoerceOptionStops", "Test262TemporalStringOptionSyntax",
   "ObjectTemporalExactDate", "ObjectTemporalExactMaximal", "ObjectTemporalExactBalance",
   "ObjectTemporalExactDifference", "Test262TemporalStringOptionDelta",
-  "Test262TemporalStringOptionRead", "Test262TemporalStringOptionCompute", "Test262TemporalStringOptionSample",
+  "ObjectTemporalRenderFields", "ObjectTemporalRenderISO",
+  "ObjectTemporalRenderDuration", "ObjectTemporalRenderResult",
+  "Test262TemporalStringOptionRead", "Test262TemporalStringOptionValue",
+  "Test262TemporalStringOptionPeriod", "Test262TemporalStringOptionCompute", "Test262TemporalStringOptionSample",
   "Test262TemporalStringOptionObject", "Test262TemporalStringOptionContext", "Test262TemporalStringOptionInvoke",
   "Test262TemporalStringOptionLoop", "Test262TemporalStringOption",
   "Test262TemporalOverflowSyntax", "Test262TemporalOverflowRead", "Test262TemporalOverflowOptions",
@@ -3331,8 +3334,18 @@ const modules = [
   "Test262EntrySequenceCode", "Test262EntrySequenceRealm", "Test262EntrySequenceStep",
   "Test262EntrySequenceCall", "Test262EntrySequenceRun", "Test262EntrySequenceHooks",
   "Test262EntrySequenceLoop", "Test262EntrySequenceRead", "Test262EntrySequence",
+  "Test262EvalForeignRead", "Test262EvalForeignRoute", "Test262EvalForeignEffects",
+  "Test262EvalForeign",
+  "Test262TypedSetTablesNumeric", "Test262TypedSetTablesRun", "Test262TypedSetTablesSyntax",
+  "Test262TypedSetTablesRead", "Test262TypedSetTablesReady", "Test262TypedSetTablesEntry",
+  "Test262TypedSetTables",
+  "Test262CallCaptureRead", "Test262CallCaptureWorld", "Test262CallCaptureLaws",
+  "Test262CallCaptureProbe", "Test262CallCapture",
 ];
 const checks = [
+  "Test262CallCaptureTests",
+  "Test262TypedSetTablesTests",
+  "Test262EvalForeignTests",
   "Test262EntrySequenceCompare",
   "Test262EntrySequenceAudit", "Test262EntrySequenceOrdinary", "Test262EntrySequenceWrong",
   "Test262EntrySequenceBoundary",
@@ -6214,6 +6227,9 @@ const profiles = {
   evalInheritedStrict: { phase: "positive", template: "EvalInheritedStrict" },
   entrySequence: { phase: "positive", template: "EntrySequence" },
   entrySequenceCompare: { phase: "positive", template: "EntrySequenceCompare", includes: ["compareArray.js"] },
+  evalForeignSloppy: { phase: "positive", template: "EvalForeignSloppy" },
+  typedSetTables: { phase: "positive", template: "TypedSetTables", includes: ["testTypedArray.js","compareArray.js"] },
+  callCapture: { phase: "positive", template: "CallCapture" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6316,6 +6332,7 @@ function validateIntl(row,profile) {
 }
 
 const typedSetProfiles = new Set([
+  "typedSetTables",
   "typedSetPayload",
   "typedSetEffects", "typedSetLate",
   "typedSetDetach",
@@ -7915,6 +7932,7 @@ export function selectorFor(kind) {
   if (["typedSetDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetEffects","typedSetLate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetPayload"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetTables"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7975,6 +7993,8 @@ export function selectorFor(kind) {
   if (["callOrderSloppy","callOrder"].includes(kind)) return "test262/SuggestCall.lean";
   if (["evalArguments"].includes(kind)) return "test262/SuggestCall.lean";
   if (["evalInheritedSloppy","evalInheritedStrict"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["evalForeignSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["callCapture"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

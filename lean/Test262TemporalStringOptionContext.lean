@@ -21,7 +21,7 @@ open TemporalTypes (Global TypeErrorInfo)
 open TemporalOptions (Clean)
 open Rounding (Mode)
 
-variable {p : Program} {a b out : Point} {arg : Option Point} {m : Mode} {u : Text}
+variable {p : Program} {a b : Point} {out : Output} {arg : Option Point} {m : Mode} {u : Text}
   {S : Type} {r : Realm} {e : TypeErrorInfo} {i j : ObjectId} {w t v z : World S}
   {strict : Bool} {s : Sample}
 
@@ -50,9 +50,13 @@ theorem Bound.ready (h : Bound r w p a arg i args) : Ready r w p.site.family i :
   rw [← h.brand]
   exact h.self.ready
 
+def Test.unary : Test → Bool
+  | .pair .. => false
+  | _ => true
+
 inductive Setup (r : Realm) (w : World S) (p : Program) :
     Point → Option Point → ObjectId → List V → World S → Prop where
-  | single {a i view y v : _} : p.test = .round view y → Converted p.input a →
+  | single {a i v : _} : p.test.unary = true → Converted p.input a →
       Created r w a i v → Setup r w p a none i [] v
   | pair {a b i j second first since xs t v : _} :
       p.test = .pair second first since xs → Converted p.input a → Converted second b →
@@ -63,9 +67,9 @@ inductive Setup (r : Realm) (w : World S) (p : Program) :
 theorem setup (r : Realm) (w : World S) (h : Computes p m u a arg out) :
     ∃ i args t, Setup r w p a arg i args t ∧ Bound r t p a arg i args ∧ w.extendsHeap t := by
   cases h with
-  | round eq init _ _ =>
+  | round eq init _ _ | display eq init _ _ _ _ | period eq init _ _ | total eq init _ =>
     obtain ⟨_,_,made,held,ext⟩ := TemporalRound.create r w init.valid
-    exact ⟨_,_,_,.single eq init made,⟨held,init.family,.none⟩,ext⟩
+    exact ⟨_,_,_,.single (by rw [eq]; rfl) init made,⟨held,init.family,.none⟩,ext⟩
   | @pair x y second first since xs d eq a b _ _ family _ =>
     obtain ⟨i,t,left,hx,wt⟩ := TemporalRound.create r w a.valid
     obtain ⟨j,v,right,hy,tv⟩ := TemporalRound.create r t b.valid

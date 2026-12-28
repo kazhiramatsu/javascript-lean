@@ -314,6 +314,12 @@ const groups = {
   ReplayEvalInherited: [
     "EvalInheritedSloppy", "EvalInheritedStrict",
   ],
+  ReplayEvalForeign: [
+    "EvalForeignSloppy",
+  ],
+  ReplayCallCapture: [
+    "CallCapture",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -996,6 +1002,7 @@ const groups = {
   ReplayTypedSetEffects: ["TypedSetEffects"],
   ReplayTypedSetLate: ["TypedSetLate"],
   ReplayTypedSetPayload: ["TypedSetPayload"],
+  ReplayTypedSetTables: ["TypedSetTables"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
