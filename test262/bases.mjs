@@ -5,7 +5,7 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
-  ReplayBuiltinMethods: ["ArrayPrimitive", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
+  ReplayBuiltinMethods: ["ArraySequence", "ArraySequenceConstructor", "ArrayPrimitive", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
     "DateOrder", "DateOrderArray",
@@ -122,6 +122,7 @@ const groups = {
     "KeyedEachStrict",
     "KeyedBrand",
   ],
+  ReplayTemporalSubclass: ["TemporalSubclass"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayTemporal: [
@@ -367,6 +368,8 @@ const groups = {
   ReplayRegExpNames: ["RegExpIdentifierError", "RegExpNameAccess", "RegExpNameMatch"],
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpCalls: [
+    "RegExpSetAlias",
+    "RegExpSetFold",
     "RegExpSpaceLoop",
     "RegExpSpace",
     "RegExpNest",

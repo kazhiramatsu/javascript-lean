@@ -39728,5 +39728,71 @@
   "arrayPrimitive": [
     "test/built-ins/Array/S15.4_A1.1_T9.js",
     "test/built-ins/Array/length/S15.4.5.1_A1.3_T2.js"
+  ],
+  "regExpSetFold": [
+    "test/built-ins/RegExp/unicodeSets/character-class-complement-ignorecase.js",
+    "test/built-ins/RegExp/unicodeSets/class-string-disjunction-ignorecase.js",
+    "test/built-ins/RegExp/unicodeSets/property-escape-complement-ignorecase.js",
+    "test/built-ins/RegExp/unicodeSets/property-escape-ignorecase-simple-case-folding.js"
+  ],
+  "regExpSetAlias": [
+    "test/built-ins/RegExp/property-escapes/character-class.js",
+    "test/built-ins/RegExp/property-escapes/special-property-value-Script_Extensions-Unknown.js",
+    "test/built-ins/RegExp/regexp-class-chars.js"
+  ],
+  "arraySequence": [
+    "test/built-ins/Array/S15.4.1_A2.2_T1.js",
+    "test/built-ins/Array/S15.4.2.1_A2.2_T1.js",
+    "test/built-ins/Array/S15.4_A1.1_T10.js"
+  ],
+  "arraySequenceConstructor": [
+    "test/built-ins/Array/is-a-constructor.js"
+  ],
+  "temporalSubclass": [
+    "test/built-ins/Temporal/Duration/from/subclassing-ignored.js",
+    "test/built-ins/Temporal/Duration/prototype/abs/subclassing-ignored.js",
+    "test/built-ins/Temporal/Duration/prototype/add/subclassing-ignored.js",
+    "test/built-ins/Temporal/Duration/prototype/negated/subclassing-ignored.js",
+    "test/built-ins/Temporal/Duration/prototype/round/subclassing-ignored.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/subclassing-ignored.js",
+    "test/built-ins/Temporal/Duration/prototype/with/subclassing-ignored.js",
+    "test/built-ins/Temporal/Instant/from/subclassing-ignored.js",
+    "test/built-ins/Temporal/Instant/fromEpochMilliseconds/subclassing-ignored.js",
+    "test/built-ins/Temporal/Instant/fromEpochNanoseconds/subclassing-ignored.js",
+    "test/built-ins/Temporal/Instant/prototype/add/subclassing-ignored.js",
+    "test/built-ins/Temporal/Instant/prototype/round/subclassing-ignored.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDate/from/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDate/prototype/with/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDate/prototype/withCalendar/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDateTime/from/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withCalendar/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/with/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainTime/from/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/subclassing-ignored.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/subclassing-ignored.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/subclassing-ignored.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/subclassing-ignored.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/subclassing-ignored.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/startOfDay/subclassing-ignored.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/subclassing-ignored.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/subclassing-ignored.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/subclassing-ignored.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/subclassing-ignored.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/subclassing-ignored.js"
   ]
 }

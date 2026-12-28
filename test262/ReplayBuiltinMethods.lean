@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArraySequence
 import Test262ArrayPrimitive
 import Test262ArraySizeOrder
 import Test262ArraySize
@@ -83,4 +84,16 @@ elab "arrayPrimitiveSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayPrimitive.lexAll body | throwError "unsupported arrayPrimitive token"
   let some p := ArrayPrimitive.parse ts | throwError "unsupported arrayPrimitive script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySequenceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySequence.lexAll body | throwError "unsupported arraySequence token"
+  let some p := ArraySequence.parse ts | throwError "unsupported arraySequence script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySequenceConstructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySequence.lexAll body | throwError "unsupported arraySequenceConstructor token"
+  let some p := ArraySequence.parse ts | throwError "unsupported arraySequenceConstructor script"
   return Lean.toExpr (ts,p)
