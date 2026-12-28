@@ -3237,6 +3237,8 @@ const modules = [
   "Test262TemporalDefaultPrepare", "Test262TemporalDefaultResult", "Test262TemporalDefault",
   "ObjectTemporalCoerceOptionRealm", "ObjectTemporalCoerceOptionTrace", "ObjectTemporalCoerceOptionBag",
   "ObjectTemporalCoerceOptionGate", "ObjectTemporalCoerceOptionStops", "Test262TemporalStringOptionSyntax",
+  "ObjectTemporalExactDate", "ObjectTemporalExactMaximal", "ObjectTemporalExactBalance",
+  "ObjectTemporalExactDifference", "Test262TemporalStringOptionDelta",
   "Test262TemporalStringOptionRead", "Test262TemporalStringOptionCompute", "Test262TemporalStringOptionSample",
   "Test262TemporalStringOptionObject", "Test262TemporalStringOptionContext", "Test262TemporalStringOptionInvoke",
   "Test262TemporalStringOptionLoop", "Test262TemporalStringOption",
@@ -3308,8 +3310,17 @@ const modules = [
   "Test262CallActualRead", "Test262CallActualFrame", "Test262CallActualRun", "Test262CallActual",
   "Test262TypedSetDetachSyntax", "Test262TypedSetDetachRealm", "Test262TypedSetDetachGeometry",
   "Test262TypedSetDetach",
+  "Test262CallOrderRead", "Test262CallOrderFrame", "Test262CallOrderRules", "Test262CallOrderRun",
+  "Test262CallOrder",
+  "Test262TypedSetStore", "Test262TypedSetStoreWrites", "Test262TypedSetStoreReceiver",
+  "Test262TypedSetEffectsSyntax", "Test262TypedSetEffectsRead", "Test262TypedSetEffectsRealm",
+  "Test262TypedSetEffectsObserve", "Test262TypedSetEffects",
+  "Test262TypedSetLate",
 ];
 const checks = [
+
+  "Test262TypedSetEffectsTests",
+  "Test262CallOrderTests",
   "Test262TypedSetDetachTests",
   "Test262CallActualTests",
   "Test262EntryFailureAudit", "Test262EntryFailureOrdinary", "Test262EntryFailureWrong",
@@ -6165,6 +6176,10 @@ const profiles = {
   entryFailure: { phase: "positive", template: "EntryFailure" },
   callActual: { phase: "positive", template: "CallActual" },
   typedSetDetach: { phase: "positive", template: "TypedSetDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  callOrderSloppy: { phase: "positive", template: "CallOrderSloppy" },
+  callOrder: { phase: "positive", template: "CallOrder" },
+  typedSetEffects: { phase: "positive", template: "TypedSetEffects", includes: ["testTypedArray.js","compareArray.js"] },
+  typedSetLate: { phase: "positive", template: "TypedSetLate", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6267,6 +6282,7 @@ function validateIntl(row,profile) {
 }
 
 const typedSetProfiles = new Set([
+  "typedSetEffects", "typedSetLate",
   "typedSetDetach",
   "typedSetGate",
 ]);
@@ -7061,6 +7077,7 @@ export function observe({ row, source, profile }, harness) {
     requireCallerFeature();
   }
   const detachTyped = detaches(profile) || profile === "typedCtorDetach" ||
+    ["typedSetLate"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
   const needsDetach = detachTyped || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
@@ -7854,6 +7871,7 @@ export function selectorFor(kind) {
   if (["typedStaticAbrupt"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetGate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetEffects","typedSetLate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7911,6 +7929,7 @@ export function selectorFor(kind) {
   if (["callInvalid"].includes(kind)) return "test262/SuggestCall.lean";
   if (["newCapture","newCaptureRealm"].includes(kind)) return "test262/SuggestCall.lean";
   if (["callActual"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["callOrderSloppy","callOrder"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

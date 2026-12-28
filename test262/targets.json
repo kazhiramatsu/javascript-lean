@@ -43789,34 +43789,46 @@
   "temporalStringOption": [
     "test/built-ins/Temporal/Instant/prototype/round/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/round/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/Instant/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/since/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/Instant/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/until/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/until/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainDate/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainDate/prototype/since/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainDate/prototype/until/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainDate/prototype/until/smallestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/round/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/since/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/until/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/until/smallestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/round/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/since/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/until/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/until/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/since/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/smallestunit-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/round/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/smallestunit-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/smallestunit-wrong-type.js"
   ],
@@ -43879,5 +43891,29 @@
     "test/built-ins/TypedArray/prototype/set/array-arg-targetbuffer-detached-throws.js",
     "test/built-ins/TypedArray/prototype/set/typedarray-arg-srcbuffer-detached-during-tointeger-offset-throws.js",
     "test/built-ins/TypedArray/prototype/set/typedarray-arg-targetbuffer-detached-during-tointeger-offset-throws.js"
+  ],
+  "callOrderSloppy": [
+    "test/language/expressions/call/S11.2.4_A1.4_T1.js",
+    "test/language/expressions/call/S11.2.4_A1.4_T3.js"
+  ],
+  "callOrder": [
+    "test/language/expressions/call/S11.2.4_A1.4_T2.js",
+    "test/language/expressions/call/S11.2.4_A1.4_T4.js",
+    "test/language/expressions/call/trailing-comma.js"
+  ],
+  "typedSetEffects": [
+    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-return-abrupt-from-src-get-value.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-return-abrupt-from-src-tonumber-value-symbol.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-return-abrupt-from-src-tonumber-value.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-set-values-in-order.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-src-values-are-not-cached.js",
+    "test/built-ins/TypedArray/prototype/set/array-arg-return-abrupt-from-src-get-value.js",
+    "test/built-ins/TypedArray/prototype/set/array-arg-return-abrupt-from-src-tonumber-value-symbol.js",
+    "test/built-ins/TypedArray/prototype/set/array-arg-return-abrupt-from-src-tonumber-value.js",
+    "test/built-ins/TypedArray/prototype/set/array-arg-set-values-in-order.js",
+    "test/built-ins/TypedArray/prototype/set/array-arg-src-values-are-not-cached.js"
+  ],
+  "typedSetLate": [
+    "test/built-ins/TypedArray/prototype/set/array-arg-targetbuffer-detached-on-get-src-value-no-throw.js"
   ]
 }
