@@ -117,6 +117,11 @@ def civil (ns : Int) (t : Tokens) : Option (Expect × Tokens) := do
 
 def callback (ts : Tokens) : Option (Expect × Tokens) := do
   if let some t := take [.lc] ts then
+    if let some (.helper fn fields,t) := helper t then
+      let t ← take [.semi] t
+      if let some t := take [.rc] t then return (.helper fn fields,t)
+      let (.text cal,t) ← field "calendarId" t | none
+      return (.dated fn fields cal,← take [.semi,.rc] t)
     let (.big n,t) ← field "epochNanoseconds" t | none
     let t ← take [.semi] t
     if let some t := take [.rc] t then return (.epoch n,t)

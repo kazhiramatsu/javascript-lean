@@ -18,6 +18,7 @@ open Values (Text)
 
 inductive Expect where
   | helper (fn : TemporalHelpers.Helper) (fields : List Literal)
+  | dated (fn : TemporalHelpers.Helper) (fields : List Literal) (calendar : Text)
   | epoch (n : Int)
   | civil (n : Int) (d : Date) (t : Time) (calendar : Option Text)
   deriving Repr, Lean.ToExpr
@@ -25,8 +26,15 @@ inductive Expect where
 def wall (n : Int) (z : ZoneString.Zone) : Int :=
   n + ZoneString.minutes z * 60 * nsPerSecond
 
+/-- ISO-only payloads of these two families expose calendarId. -/
+def dateCalendar : Payload → Option Text
+  | .date _ | .dateTime .. => some (ascii "iso8601")
+  | _ => none
+
 def callback (y : ResultValue) : Expect → Bool
   | .helper fn fields => TemporalHelpers.check y.payload fn fields
+  | .dated fn fields calendar => TemporalHelpers.check y.payload fn fields &&
+      decide (dateCalendar y.payload = some calendar)
   | .epoch n => match y.payload with
     | .instant x => decide (x = n)
     | _ => false
@@ -38,6 +46,8 @@ def callback (y : ResultValue) : Expect → Bool
 inductive Observed (y : ResultValue) : Expect → Prop where
   | helper {fn fields} : TemporalHelpers.Matches y.payload fn fields →
       Observed y (.helper fn fields)
+  | dated {fn fields calendar} : TemporalHelpers.Matches y.payload fn fields →
+      dateCalendar y.payload = some calendar → Observed y (.dated fn fields calendar)
   | instant {n} : y.payload = .instant n → Observed y (.epoch n)
   | zoned {n d t c} : y.payload = .zonedUTC n → d.dateTime t = true →
       d.utc t = wall n y.zone → (c = none ∨ c = some (ascii "iso8601")) →
@@ -46,6 +56,9 @@ inductive Observed (y : ResultValue) : Expect → Prop where
 theorem observed {y e} (ok : callback y e = true) : Observed y e := by
   cases e with
   | helper => exact .helper (TemporalHelpers.matches_check ok)
+  | dated =>
+    rw [callback,Bool.and_eq_true,decide_eq_true_eq] at ok
+    exact .dated (TemporalHelpers.matches_check ok.1) ok.2
   | epoch n =>
     rw [callback] at ok
     cases h : y.payload <;> rw [h] at ok <;> try cases ok

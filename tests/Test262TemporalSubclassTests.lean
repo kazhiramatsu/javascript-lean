@@ -48,6 +48,15 @@ theorem negativeZero : accepts
 theorem hook : accepts
     "TemporalHelpers.checkSubclassingIgnored(Temporal.PlainDate, [2030,7,3], \"add\", [{get days() {throw 1;}}], (result) => TemporalHelpers.assertPlainDate(result, 2030, 7, \"M07\", 4),);" = false := by kernel_rfl
 
+theorem leapCalendar : accepts
+    "TemporalHelpers.checkSubclassingIgnored(Temporal.PlainDate, [2024,2,29], \"withCalendar\", [\"iso8601\"], (result) => { TemporalHelpers.assertPlainDate(result, 2024, 2, \"M02\", 29); assert.sameValue(result.calendarId, \"iso8601\", \"calendar\"); },);" = true := by kernel_rfl
+
+theorem otherCalendar : accepts
+    "TemporalHelpers.checkSubclassingIgnored(Temporal.PlainDate, [2024,2,29], \"withCalendar\", [\"iso8601\"], (result) => { TemporalHelpers.assertPlainDate(result, 2024, 2, \"M02\", 29); assert.sameValue(result.calendarId, \"gregory\", \"calendar\"); },);" = false := by kernel_rfl
+
+theorem otherDate : accepts
+    "TemporalHelpers.checkSubclassingIgnored(Temporal.PlainDate, [2024,2,29], \"withCalendar\", [\"iso8601\"], (result) => { TemporalHelpers.assertPlainDate(result, 2024, 2, \"M02\", 28); assert.sameValue(result.calendarId, \"iso8601\", \"calendar\"); },);" = false := by kernel_rfl
+
 end JsProof.Test262.TemporalSubclass.Controls
 
 #print axioms JsProof.Objects.Temporal.FullDuration.fraction_exact
@@ -104,3 +113,6 @@ end JsProof.Test262.TemporalSubclass.Controls
 #print axioms JsProof.Test262.TemporalSubclass.Controls.wrongThis
 #print axioms JsProof.Test262.TemporalSubclass.Controls.negativeZero
 #print axioms JsProof.Test262.TemporalSubclass.Controls.hook
+#print axioms JsProof.Test262.TemporalSubclass.Controls.leapCalendar
+#print axioms JsProof.Test262.TemporalSubclass.Controls.otherCalendar
+#print axioms JsProof.Test262.TemporalSubclass.Controls.otherDate
