@@ -195,6 +195,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "EvalOtherRealm",
     "EvalMeta",
     "EvalVisibilitySloppy", "EvalVisibilityStrict", "EvalVisibility",
     "EvalCellsSloppy",

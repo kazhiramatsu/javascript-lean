@@ -72,12 +72,6 @@ theorem reject_mode : sample "var arr=[4,5,6,7,8];\nObject.defineProperty(arr,\"
 #print axioms JsProof.Objects.ArraySearch.final_key
 #print axioms JsProof.Objects.ArraySearch.Visits.type_error
 
-#print axioms JsProof.Objects.Arrays.Barrier.evidence
-#print axioms JsProof.Objects.Arrays.Barrier.writable
-#print axioms JsProof.Objects.Arrays.Barrier.Evidence.sets
-#print axioms JsProof.Objects.Arrays.Barrier.Evidence.both
-#print axioms JsProof.Objects.Arrays.Barrier.Evidence.retains
-
 theorem only_sloppy (p : Program) : verify (some true) p = false ∧ verify none p = false :=
   ⟨rfl,rfl⟩
 #print axioms JsProof.Test262.ArrayProbes.only_sloppy
