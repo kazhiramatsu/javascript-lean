@@ -17,6 +17,8 @@ inductive Binding where
   | catchParameter
   | usingName
   | varName
+  | varArray
+  | varObject
   deriving Lean.ToExpr, DecidableEq
 
 inductive Goal where

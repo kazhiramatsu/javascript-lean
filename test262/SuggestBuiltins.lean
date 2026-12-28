@@ -1,3 +1,4 @@
+import Test262AsyncIteratorCopy
 import Test262KeyedExtras
 import Test262ClassNative
 import Test262ClassBound
@@ -55,6 +56,8 @@ import Test262IteratorArrayMeta
 import Test262IteratorDetach
 import Test262IteratorResize
 import Test262IteratorRegrow
+import Test262IteratorLocate
+import Test262IteratorStable
 import Test262IteratorAttempt
 import Test262IteratorResizeCallback
 import Test262IteratorCopy
@@ -357,6 +360,36 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     let .ok ts := IteratorAttempt.lexAll body | none
     let p ← IteratorAttempt.parse ts
+    guard p.both
+    return kind
+  | ["iteratorStableArray"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorStable.lexAll body | none
+    let p ← IteratorStable.parse ts
+    guard (IteratorStable.verify true p)
+    return kind
+  | ["iteratorStable"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorStable.lexAll body | none
+    let p ← IteratorStable.parse ts
+    guard (IteratorStable.verify false p)
+    return kind
+  | ["asyncIteratorCopy"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorCopy.lexAll body | none
+    let p ← AsyncIteratorCopy.parse ts
+    guard (AsyncIteratorCopy.verify false p)
+    return kind
+  | ["asyncIteratorCopyValues"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorCopy.lexAll body | none
+    let p ← AsyncIteratorCopy.parse ts
+    guard (AsyncIteratorCopy.verify true p)
+    return kind
+  | ["iteratorLocate"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorLocate.lexAll body | none
+    let p ← IteratorLocate.parse ts
     guard p.both
     return kind
   | ["iteratorRegrow"] => do

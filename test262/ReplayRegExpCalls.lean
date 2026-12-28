@@ -1,4 +1,10 @@
 import ReplayBasis
+import Test262RegExpAlternative
+import Test262RegExpTemplate
+import Test262RegExpIndexView
+import Test262RegExpOverride
+import Test262RegExpFlagRows
+import Test262RegExpProperties
 import Test262RegExpHierarchy
 import Test262RegExpAccessor
 import Test262RegExpRelation
@@ -21,7 +27,6 @@ import Test262RegExpIdentity
 import Test262RegExpSource
 import Test262RegExpCopy
 import Test262RegExpModeError
-import Test262RegExpModifier
 import Test262RegExpInvalid
 import Test262RegExpContext
 import Test262RegExpLiteral
@@ -470,13 +475,6 @@ elab "regExpInvalidSnapshot%" filename:str : term => do
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
 
-elab "regExpModifierSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := RegExpModifier.lexAll body | throwError "unsupported token"
-  let some ss := RegExpModifier.parse ts | throwError "unsupported RegExp modifier script"
-  let (a,b) := ArrayScan.chunks body
-  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
-
 elab "regExpModeErrorSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpModeError.lexAll body | throwError "unsupported token"
@@ -655,5 +653,47 @@ elab "regExpHierarchySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpHierarchy.lexAll body | throwError "unsupported token"
   let some ss := RegExpHierarchy.parse ts | throwError "unsupported RegExp receiver inheritance script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpProperties.lexAll body | throwError "unsupported token"
+  let some ss := RegExpProperties.parse ts | throwError "unsupported RegExp constructor own properties script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpGuardScan.first a,RegExpGuardScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpFlagRowsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpFlagRows.lexAll body | throwError "unsupported token"
+  let some ss := RegExpFlagRows.parse ts | throwError "unsupported RegExp empty initialization flags script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpOverrideSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpOverride.lexAll body | throwError "unsupported token"
+  let some ss := RegExpOverride.parse ts | throwError "unsupported RegExp explicit override syntax errors script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpIndexViewSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpIndexView.lexAll body | throwError "unsupported token"
+  let some ss := RegExpIndexView.parse ts | throwError "unsupported RegExp match indices script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpTemplateSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpTemplate.lexAll body | throwError "unsupported token"
+  let some ss := RegExpTemplate.parse ts | throwError "unsupported RegExp capture substitution script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpAlternativeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpAlternative.lexAll body | throwError "unsupported token"
+  let some ss := RegExpAlternative.parse ts | throwError "unsupported RegExp grouped literal search and substitution script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

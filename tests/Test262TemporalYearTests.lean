@@ -45,7 +45,16 @@ theorem farvardin : Calendar.persian.epoch 1399 = (Date.mk 2020 3 20).epochDays 
 theorem muharram : Calendar.civil.epoch 1445 = (Date.mk 2023 7 19).epochDays := by kernel_rfl
 theorem tabular : Calendar.tbla.epoch 1445 + 1 = Calendar.civil.epoch 1445 := by kernel_rfl
 
+-- Different offsets give the same leap cycle. Check the absolute day too.
+theorem mihret : Calendar.ethiopic.epoch 1963 = (Date.mk 1970 9 11).epochDays := by kernel_rfl
+theorem alem : Calendar.ethioaa.epoch 7463 = Calendar.ethiopic.epoch 1963 := by kernel_rfl
+theorem distinctStyles : Calendar.ethiopic.epoch 7463 ≠ Calendar.ethioaa.epoch 7463 := by decide
+
 end JsProof.Test262.TemporalYear.Controls
+
+#print axioms JsProof.Test262.TemporalYear.Controls.mihret
+#print axioms JsProof.Test262.TemporalYear.Controls.alem
+#print axioms JsProof.Test262.TemporalYear.Controls.distinctStyles
 
 #print axioms JsProof.Test262.TemporalYear.pass
 #print axioms JsProof.Test262.TemporalYear.verified

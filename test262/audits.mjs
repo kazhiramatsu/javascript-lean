@@ -4,19 +4,22 @@
 import assert from "node:assert/strict";
 
 export function auditManifest(checks, read) {
-  const audit = [];
-  assert.equal(new Set(checks).size, checks.length, "duplicate audit file");
+  const audit = [], owners = new Map(), seen = new Set();
   const groups = checks.map(name => {
+    assert.ok(!seen.has(name), "duplicate audit file " + name);
+    seen.add(name);
     const source = read("tests/" + name + ".lean");
     const start = audit.length;
     for (const [,key] of source.matchAll(/^#print axioms (\S+)$/gm)) {
       assert.match(key, /^JsProof\./, name);
+      if (owners.has(key)) assert.fail("duplicate audited theorem " + key +
+        " in " + owners.get(key) + " and " + name);
+      owners.set(key,name);
       audit.push(key);
     }
     assert.ok(audit.length > start, "empty audit file " + name);
     return { name, start, end: audit.length, bytes: Buffer.byteLength(source) };
   });
-  assert.equal(new Set(audit).size, audit.length, "duplicate audited theorem");
   return { groups, audit };
 }
 

@@ -74,6 +74,12 @@ import Test262RegExpColumns
 import Test262RegExpRelation
 import Test262RegExpAccessor
 import Test262RegExpHierarchy
+import Test262RegExpProperties
+import Test262RegExpFlagRows
+import Test262RegExpOverride
+import Test262RegExpIndexView
+import Test262RegExpTemplate
+import Test262RegExpAlternative
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -232,6 +238,24 @@ private def choose (kind header body : String) : Option String :=
     none
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpAlternative.lexAll body then
+      if let some p := RegExpAlternative.parse ts then
+        if RegExpAlternative.check p then return "regExpAlternative"
+    if let .ok ts := RegExpTemplate.lexAll body then
+      if let some p := RegExpTemplate.parse ts then
+        if RegExpTemplate.check p then return "regExpTemplate"
+    if let .ok ts := RegExpIndexView.lexAll body then
+      if let some p := RegExpIndexView.parse ts then
+        if RegExpIndexView.check p then return "regExpIndexView"
+    if let .ok ts := RegExpOverride.lexAll body then
+      if let some p := RegExpOverride.parse ts then
+        if RegExpOverride.check p then return "regExpOverride"
+    if let .ok ts := RegExpFlagRows.lexAll body then
+      if let some p := RegExpFlagRows.parse ts then
+        if RegExpFlagRows.check p then return "regExpFlagRows"
+    if let .ok ts := RegExpProperties.lexAll body then
+      if let some p := RegExpProperties.parse ts then
+        if RegExpProperties.check p then return "regExpProperties"
     if let .ok ts := RegExpHierarchy.lexAll body then
       if let some p := RegExpHierarchy.parse ts then
         if RegExpHierarchy.check p then return "regExpHierarchy"
@@ -268,12 +292,13 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpBuilt.lexAll body then
       if let some p := RegExpBuilt.parse ts then
         if RegExpBuilt.check p then return "regExpBuilt"
-    if let .ok ts := RegExpCoercion.lexAll body then
-      if let some p := RegExpCoercion.parse ts then
-        if RegExpCoercion.check p then return "regExpCoercion"
+    -- Prefer the literal-only grammar over the general conversion grammar.
     if let .ok ts := RegExpInvalid.lexAll body then
       if let some p := RegExpInvalid.parse ts then
         if RegExpInvalid.check p then return "regExpInvalid"
+    if let .ok ts := RegExpCoercion.lexAll body then
+      if let some p := RegExpCoercion.parse ts then
+        if RegExpCoercion.check p then return "regExpCoercion"
     if let .ok ts := RegExpUnicodeExec.lexAll body then
       if let some p := RegExpUnicodeExec.parse ts then
         if RegExpUnicodeExec.check p then return "regExpUnicodeExec"

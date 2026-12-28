@@ -37722,7 +37722,8 @@
     "test/built-ins/RegExp/S15.10.2.15_A1_T9.js",
     "test/built-ins/RegExp/S15.10.4.1_A5_T4.js",
     "test/built-ins/RegExp/S15.10.4.1_A9_T1.js",
-    "test/built-ins/RegExp/S15.10.4.1_A9_T2.js"
+    "test/built-ins/RegExp/S15.10.4.1_A9_T2.js",
+    "test/built-ins/RegExp/S15.10.4.1_A9_T3.js"
   ],
   "tryInteger": [
     "test/language/statements/try/S12.14_A17.js"
@@ -37900,6 +37901,8 @@
     "test/language/statements/function/static-init-await-binding-valid.js",
     "test/language/statements/let/static-init-await-binding-valid.js",
     "test/language/statements/try/static-init-await-binding-valid.js",
+    "test/language/statements/variable/dstr/ary-ptrn-elem-id-static-init-await-valid.js",
+    "test/language/statements/variable/dstr/obj-ptrn-elem-id-static-init-await-valid.js",
     "test/language/statements/variable/static-init-await-binding-valid.js"
   ],
   "staticArrowUsing": [
@@ -38620,5 +38623,193 @@
     "test/built-ins/RegExp/prototype/S15.10.6_A1_T1.js",
     "test/built-ins/RegExp/prototype/S15.10.6_A1_T2.js",
     "test/built-ins/RegExp/prototype/no-regexp-matcher.js"
+  ],
+  "variableHoist": [
+    "test/language/statements/variable/S12.2_A10.js",
+    "test/language/statements/variable/S12.2_A12.js",
+    "test/language/statements/variable/S12.2_A6_T1.js",
+    "test/language/statements/variable/S12.2_A6_T2.js",
+    "test/language/statements/variable/S12.2_A7.js"
+  ],
+  "variableHoistEval": [
+    "test/language/statements/variable/S12.2_A5.js"
+  ],
+  "regExpProperties": [
+    "test/built-ins/RegExp/Symbol.species/return-value.js",
+    "test/built-ins/RegExp/prototype/S15.10.5.1_A1.js",
+    "test/built-ins/RegExp/prototype/S15.10.5.1_A2.js"
+  ],
+  "variableGlobal": [
+    "test/language/statements/variable/S12.2_A11.js",
+    "test/language/statements/variable/S12.2_A4.js",
+    "test/language/statements/variable/S12.2_A9.js"
+  ],
+  "variableGlobalSloppy": [
+    "test/language/statements/variable/S12.2_A2.js"
+  ],
+  "iteratorStable": [
+    "test/built-ins/Array/prototype/every/resizable-buffer.js",
+    "test/built-ins/Array/prototype/find/resizable-buffer.js",
+    "test/built-ins/Array/prototype/findIndex/resizable-buffer.js",
+    "test/built-ins/Array/prototype/findLast/resizable-buffer.js",
+    "test/built-ins/Array/prototype/findLastIndex/resizable-buffer.js",
+    "test/built-ins/Array/prototype/some/resizable-buffer.js"
+  ],
+  "iteratorStableArray": [
+    "test/built-ins/Array/prototype/filter/resizable-buffer.js",
+    "test/built-ins/Array/prototype/forEach/resizable-buffer.js",
+    "test/built-ins/Array/prototype/map/resizable-buffer.js",
+    "test/built-ins/Array/prototype/reduce/resizable-buffer.js",
+    "test/built-ins/Array/prototype/reduceRight/resizable-buffer.js"
+  ],
+  "regExpFlagRows": [
+    "test/built-ins/RegExp/duplicate-flags.js"
+  ],
+  "regExpOverride": [
+    "test/built-ins/RegExp/S15.10.3.1_A2_T1.js",
+    "test/built-ins/RegExp/S15.10.3.1_A2_T2.js",
+    "test/built-ins/RegExp/S15.10.4.1_A2_T2.js"
+  ],
+  "withEval": [
+    "test/language/statements/with/S12.10_A4_T1.js",
+    "test/language/statements/with/S12.10_A4_T2.js",
+    "test/language/statements/with/S12.10_A4_T3.js",
+    "test/language/statements/with/S12.10_A4_T4.js",
+    "test/language/statements/with/S12.10_A4_T5.js",
+    "test/language/statements/with/S12.10_A4_T6.js",
+    "test/language/statements/with/S12.10_A5_T1.js",
+    "test/language/statements/with/S12.10_A5_T2.js",
+    "test/language/statements/with/S12.10_A5_T3.js",
+    "test/language/statements/with/S12.10_A5_T4.js",
+    "test/language/statements/with/S12.10_A5_T5.js",
+    "test/language/statements/with/S12.10_A5_T6.js"
+  ],
+  "temporalMonth": [
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-buddhist.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-coptic.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-ethioaa.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-ethiopic.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-indian.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-islamic-civil.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-persian.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-roc.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-buddhist.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-coptic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-ethioaa.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-ethiopic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-indian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-islamic-civil.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-islamic-tbla.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-persian.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-roc.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-buddhist.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-coptic.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-ethioaa.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-ethiopic.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-gregory.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-indian.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-islamic-civil.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-islamic-tbla.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-japanese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-persian.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-roc.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-buddhist.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-coptic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-ethioaa.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-ethiopic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-indian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-islamic-civil.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-islamic-tbla.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-persian.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-roc.js"
+  ],
+  "iteratorLocate": [
+    "test/built-ins/Array/prototype/includes/resizable-buffer.js",
+    "test/built-ins/Array/prototype/indexOf/resizable-buffer.js",
+    "test/built-ins/Array/prototype/join/resizable-buffer.js",
+    "test/built-ins/Array/prototype/lastIndexOf/resizable-buffer.js"
+  ],
+  "regExpIndexView": [
+    "test/built-ins/RegExp/match-indices/indices-array-element.js",
+    "test/built-ins/RegExp/match-indices/indices-array-unmatched.js",
+    "test/built-ins/RegExp/match-indices/indices-array.js",
+    "test/built-ins/RegExp/match-indices/no-indices-array.js"
+  ],
+  "withCapture": [
+    "test/language/statements/with/12.10-0-1.js",
+    "test/language/statements/with/12.10-0-10.js",
+    "test/language/statements/with/12.10-0-11.js",
+    "test/language/statements/with/12.10-0-12.js",
+    "test/language/statements/with/12.10-0-3.js",
+    "test/language/statements/with/12.10-0-7.js",
+    "test/language/statements/with/12.10-0-9.js",
+    "test/language/statements/with/12.10-2-1.js",
+    "test/language/statements/with/12.10-2-2.js",
+    "test/language/statements/with/12.10-2-3.js",
+    "test/language/statements/with/12.10-2-4.js",
+    "test/language/statements/with/12.10-2-5.js",
+    "test/language/statements/with/12.10-7-1.js",
+    "test/language/statements/with/scope-var-close.js"
+  ],
+  "withCaptureEval": [
+    "test/language/statements/with/scope-var-open.js"
+  ],
+  "asyncIteratorCopy": [
+    "test/built-ins/Array/fromAsync/asyncitems-array-add-to-empty.js",
+    "test/built-ins/Array/fromAsync/asyncitems-array-add-to-singleton.js",
+    "test/built-ins/Array/fromAsync/asyncitems-array-add.js",
+    "test/built-ins/Array/fromAsync/asyncitems-array-mutate.js",
+    "test/built-ins/Array/fromAsync/asyncitems-array-remove.js",
+    "test/built-ins/Array/fromAsync/asyncitems-arraybuffer.js",
+    "test/built-ins/Array/fromAsync/asyncitems-arraylike-holes.js",
+    "test/built-ins/Array/fromAsync/asyncitems-bigint.js",
+    "test/built-ins/Array/fromAsync/asyncitems-boolean.js",
+    "test/built-ins/Array/fromAsync/asyncitems-function.js",
+    "test/built-ins/Array/fromAsync/asyncitems-number.js",
+    "test/built-ins/Array/fromAsync/asyncitems-object-not-arraylike.js",
+    "test/built-ins/Array/fromAsync/asyncitems-string.js",
+    "test/built-ins/Array/fromAsync/asyncitems-symbol.js"
+  ],
+  "asyncIteratorCopyValues": [
+    "test/built-ins/Array/fromAsync/non-iterable-input-with-thenable.js",
+    "test/built-ins/Array/fromAsync/non-iterable-input.js",
+    "test/built-ins/Array/fromAsync/sync-iterable-input-with-thenable.js",
+    "test/built-ins/Array/fromAsync/sync-iterable-input.js"
+  ],
+  "withStatement": [
+    "test/language/statements/with/12.10.1-13-s.js",
+    "test/language/statements/with/let-block-with-newline.js",
+    "test/language/statements/with/let-identifier-with-newline.js"
+  ],
+  "withConstructorRejected": [
+    "test/language/statements/with/12.10.1-4-s.js",
+    "test/language/statements/with/12.10.1-8-s.js"
+  ],
+  "withConstructorStrict": [
+    "test/language/statements/with/12.10.1-5-s.js"
+  ],
+  "regExpTemplate": [
+    "test/built-ins/RegExp/named-groups/string-replace-escaped.js",
+    "test/built-ins/RegExp/named-groups/string-replace-get.js",
+    "test/built-ins/RegExp/named-groups/string-replace-missing.js",
+    "test/built-ins/RegExp/named-groups/string-replace-nocaptures.js",
+    "test/built-ins/RegExp/named-groups/string-replace-numbered.js",
+    "test/built-ins/RegExp/named-groups/string-replace-unclosed.js",
+    "test/built-ins/RegExp/named-groups/string-replace-undefined.js"
+  ],
+  "withTyped": [
+    "test/language/statements/with/set-mutable-binding-binding-deleted-with-typed-array-in-proto-chain.js"
+  ],
+  "regExpAlternative": [
+    "test/built-ins/RegExp/named-groups/duplicate-names-replace.js",
+    "test/built-ins/RegExp/named-groups/duplicate-names-replaceall.js",
+    "test/built-ins/RegExp/named-groups/duplicate-names-search.js"
   ]
 }

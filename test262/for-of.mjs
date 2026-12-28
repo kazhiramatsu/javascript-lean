@@ -65,6 +65,12 @@ import { observer as lexicalCapture } from "./lexical-capture.mjs";
 import { observer as blockAbrupt } from "./block-abrupt.mjs";
 import { observer as returnFlow } from "./return-flow.mjs";
 import { lexicalDynamic, lexicalDynamicStrict, lexicalDirectSloppy, lexicalNamesSloppy, verifyEval as verifyLexicalEval } from "./lexical-dynamic.mjs";
+import { variableHoist, variableHoistEval, verifyEval as verifyVariableHoistEval } from "./variable-hoist.mjs";
+import { variableGlobal, variableGlobalSloppy } from "./variable-global.mjs";
+import { observer as withEval, verifyEval as verifyWithEval } from "./with-eval.mjs";
+import { withCapture, withCaptureEval, verifyEval as verifyWithCaptureEval } from "./with-capture.mjs";
+import { withStatement, withConstructorRejected, withConstructorStrict, verifyEval as verifyWithStrictEval } from "./with-strict.mjs";
+import { observer as withTyped } from "./with-typed.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -81,7 +87,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { lexicalDynamic, lexicalDynamicStrict, lexicalDirectSloppy, lexicalNamesSloppy, returnFlow, blockAbrupt, lexicalCapture, lexicalShadow, lexicalUpdate, lexicalSwitch, lexicalFor, lexicalInit, jumpBlock, jumpGroup, jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { withTyped, withStatement, withConstructorRejected, withConstructorStrict, withCapture, withCaptureEval, withEval, variableGlobal, variableGlobalSloppy, variableHoist, variableHoistEval, lexicalDynamic, lexicalDynamicStrict, lexicalDirectSloppy, lexicalNamesSloppy, returnFlow, blockAbrupt, lexicalCapture, lexicalShadow, lexicalUpdate, lexicalSwitch, lexicalFor, lexicalInit, jumpBlock, jumpGroup, jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -101,8 +107,8 @@ export function forOfMetadata(row,profile) {
   const spec = observers[profile].get(path);
   assert.equal(row.sha256,spec.sha256,path);
   if (profile === "forOfUsingDraft") forOfUsingDraftMetadata(row,profile);
-  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","classicForLet","tryScopeEval","tryReceiver","tryDelete","tryWith","switchScopeEval","letLine","labelYield","lexicalDirectSloppy","lexicalNamesSloppy","forInScopeEval"].includes(profile);
-  const strict = profile === "lexicalDynamicStrict";
+  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","classicForLet","tryScopeEval","tryReceiver","tryDelete","tryWith","switchScopeEval","letLine","labelYield","lexicalDirectSloppy","lexicalNamesSloppy","variableHoistEval","variableGlobalSloppy","withEval","withCapture","withCaptureEval","withStatement","withConstructorRejected","withTyped","forInScopeEval"].includes(profile);
+  const strict = profile === "lexicalDynamicStrict" || profile === "withConstructorStrict";
   const flags = profile === "switchScope" && spec.kind === "bare" ? ["generated"] :
     sloppy ? ["noStrict"] : strict ? ["onlyStrict"] : [];
   const includes = profile === "forOfResize" ? ["compareArray.js","resizableArrayBufferUtils.js"] :
@@ -120,7 +126,11 @@ export function forOfPlan(row,source,profile,harness) {
   // Pinned scripts use direct eval. A separate pinned helper creates
   // the TypedArray subclass constructors with Function. Authenticate its
   // entire ordered harness before creating a realm that permits strings.
-  observe.strings = verifyLexicalEval(row,profile,harness) ||
+  observe.strings = verifyVariableHoistEval(row,profile,harness) ||
+    verifyWithEval(row,profile,harness) ||
+    verifyWithCaptureEval(row,profile,harness) ||
+    verifyWithStrictEval(row,profile,harness) ||
+    verifyLexicalEval(row,profile,harness) ||
     (profile === "whileEval" && permitsWhileEval(row)) ||
     (profile === "jumpEval" && permitsJumpEval(row)) ||
     (profile === "switchScopeEval" && permitsSwitchScopeEval(row)) ||

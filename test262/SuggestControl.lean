@@ -68,6 +68,12 @@ import Test262LexicalCapture
 import Test262BlockAbrupt
 import Test262ReturnFlow
 import Test262LexicalDynamic
+import Test262VariableHoist
+import Test262VariableGlobal
+import Test262WithEval
+import Test262WithCapture
+import Test262WithStrict
+import Test262WithTyped
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -535,6 +541,72 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AsyncFromSync.lexAll body | none
     let p ← LexicalDynamic.read .names ts
     guard (LexicalDynamic.check p)
+    return kind
+  | ["variableHoist"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← VariableHoist.read .both ts
+    guard (VariableHoist.check p)
+    return kind
+  | ["variableHoistEval"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← VariableHoist.read .sloppy ts
+    guard (VariableHoist.check p)
+    return kind
+  | ["variableGlobal"] => do
+    guard (headerOK header)
+    let .ok ts := VariableGlobal.lex body | none
+    let p ← VariableGlobal.read .both ts
+    guard (VariableGlobal.check p)
+    return kind
+  | ["variableGlobalSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := VariableGlobal.lex body | none
+    let p ← VariableGlobal.read .sloppy ts
+    guard (VariableGlobal.check p)
+    return kind
+  | ["withEval"] => do
+    guard (headerOK header)
+    let .ok ts := WithEval.lex body | none
+    let p ← WithEval.parse ts
+    guard (WithEval.check p)
+    return kind
+  | ["withCapture"] => do
+    guard (headerOK header)
+    let .ok ts := WithCapture.lex body | none
+    let p ← WithCapture.read .script ts
+    guard (WithCapture.check p)
+    return kind
+  | ["withCaptureEval"] => do
+    guard (headerOK header)
+    let .ok ts := WithCapture.lex body | none
+    let p ← WithCapture.read .eval ts
+    guard (WithCapture.check p)
+    return kind
+  | ["withStatement"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← WithStrict.read .statement ts
+    guard (WithStrict.check p)
+    return kind
+  | ["withConstructorRejected"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← WithStrict.read .rejected ts
+    guard (WithStrict.check p)
+    return kind
+  | ["withConstructorStrict"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← WithStrict.read .strict ts
+    guard (WithStrict.check p)
+    return kind
+  | ["withTyped"] => do
+    guard (headerOK header)
+    let .ok ts := WithTyped.lex body | none
+    let p ← WithTyped.parse ts
+    guard (WithTyped.check p)
     return kind
   | ["jumpEval"] => do
     guard (headerOK header)

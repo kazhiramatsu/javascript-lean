@@ -30,9 +30,11 @@ export function verifyResizeHarness(row,harness) {
   return verifyResizeHelpers(row,harness);
 }
 
-export function verifyResizeHelpers(row,harness) {
-  assert.deepEqual(row.harness,[...digests.keys()],row.path);
-  for (const [name,expected] of digests) {
+export function verifyResizeHelpers(row,harness,compareArray=true) {
+  const names = [...digests.keys()].filter(name => compareArray || name !== "compareArray.js");
+  assert.deepEqual(row.harness,names,row.path);
+  for (const name of names) {
+    const expected = digests.get(name);
     assert.equal(createHash("sha256").update(harness.get(name)).digest("hex"),expected,name);
   }
   return true;
