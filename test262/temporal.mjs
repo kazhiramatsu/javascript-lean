@@ -1,4 +1,4 @@
-// Registered Temporal and upsert programs use a second pinned runtime.
+// Registered Temporal, upsert and Iterator.concat programs use a second pinned runtime.
 // Keep their observations separate, with a fresh realm per Script.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
+import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, validateConcatStep,
+  concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
 import { scriptContext } from "./realm.mjs";
 
@@ -74,14 +76,21 @@ export function checkCalendars(calendars) {
 }
 
 function checked({ row, source, profile }, family) {
-  if (family === "upsert") upsertMetadata(row,profile);
-  else temporalMetadata(row,profile);
+  if (family === "Iterator.concat step") validateConcatStep(row,profile);
+  else if (family === "upsert") upsertMetadata(row,profile);
+  else if (family === "Iterator.concat") {
+    assert.notEqual(row.path,concatStepPath,"reserved Iterator.concat disagreement");
+    concatMetadata(row,profile);
+  } else temporalMetadata(row,profile);
   assert.equal(createHash("sha256").update(source).digest("hex"),row.sha256,row.path);
 }
 
 // The child returns a receipt for every path, source digest and mode, in
 // order. A failed or missing execution cannot be offset by a duplicate.
 export const observeTemporal = (cases,harness) => observeNative("Temporal",cases,harness);
+export const observeConcatStep = (item,harness) =>
+  observeNative("Iterator.concat step",[item],harness).observations;
+export const observeConcat = (cases,harness) => observeNative("Iterator.concat",cases,harness);
 export const observeUpsert = (cases,harness) => observeNative("upsert",cases,harness);
 
 function observeNative(family,cases,harness) {
@@ -116,14 +125,15 @@ function observeNative(family,cases,harness) {
 if (process.argv[1] === entry) {
   assert.equal(process.version,temporalNode);
   const { family, cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
-  assert.ok(family === "Temporal" || family === "upsert");
+  const concatStep = family === "Iterator.concat step";
+  assert.ok(family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalRecord","temporalRecordHelper"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   const scripts = new Map(helpers.map(([name,source]) =>
     [name,new Script(source,{ filename:"harness/"+name })]));
   // First access must occur in the Script's own realm. A host read of
   // ctx.Temporal can initialize lazy intrinsics under the host context.
-  const init = new Script(family === "upsert" ? `(() => {
+  const init = new Script(concatStep || family === "Iterator.concat" ? concatIntrinsics : family === "upsert" ? `(() => {
     const result = [];
     for (const ctor of [Map, WeakMap]) {
       result.push(ctor, ctor.prototype);
@@ -149,6 +159,11 @@ if (process.argv[1] === entry) {
     }
     return result;
   })()`);
+  if (concatStep) {
+    const context = scriptContext({ codeGeneration:{ strings:false, wasm:false } });
+    const sample = new Script("(" + concatStepCapabilities.toString() + ")()").runInContext(context,{ timeout:1000 });
+    checkConcatStepCases(JSON.parse(JSON.stringify(sample)));
+  }
   const seen = new WeakSet();
   const runs = [];
   for (const item of cases) {
@@ -164,7 +179,13 @@ if (process.argv[1] === entry) {
         }
         for (const name of row.harness) scripts.get(name).runInContext(ctx,{ timeout:1000 });
         const text = (mode === "strict" ? '"use strict";\n' : "") + source;
-        new Script(text,{ filename:row.path }).runInContext(ctx,{ timeout:1000 });
+        const script = new Script(text,{ filename:row.path });
+        if (concatStep) {
+          const proto = new Script("Test262Error.prototype").runInContext(ctx,{ timeout:1000 });
+          assert.throws(() => script.runInContext(ctx,{ timeout:1000 }), error =>
+            Object.getPrototypeOf(error) === proto && error.message === concatStepMessage);
+          assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
+        } else script.runInContext(ctx,{ timeout:1000 });
       } catch (error) {
         console.error(family+" Script failed",row.path,mode,error?.message);
         throw error;

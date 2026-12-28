@@ -126,6 +126,29 @@ import Test262TryFunction
 import Test262DateMutation
 import Test262RegExpUnicodeSplit
 import Test262DateSetter
+import Test262RegExpUnicodeMatch
+import Test262RegExpUnicodeExec
+import Test262TryBindings
+import Test262TryScope
+import Test262TryScopeEval
+import Test262DateClip
+import Test262TryCatch
+import Test262RegExpUnicodeFlag
+import Test262ThrowCall
+import Test262DateFailure
+import Test262TryReceiver
+import Test262TryDelete
+import Test262DateValue
+import Test262TryWith
+import Test262TryErrors
+import Test262RegExpLiteral
+import Test262TryCompletion
+import Test262RegExpContext
+import Test262TrySwitch
+import Test262DateOrder
+import Test262SwitchMatch
+import Test262RegExpInvalid
+import Test262TryInteger
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -354,6 +377,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpQuery"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpUnicodeMatch.lexAll body then
+      if let some p := RegExpUnicodeMatch.parse ts then
+        if RegExpUnicodeMatch.check p then return "regExpUnicodeMatch"
     if let .ok ts := RegExpCustom.lexAll body then
       if let some p := RegExpCustom.parse ts then
         if RegExpCustom.check p then return "regExpCustom"
@@ -363,6 +389,12 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpMatches"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpUnicodeFlag.lexAll body then
+      if let some p := RegExpUnicodeFlag.parse ts then
+        if RegExpUnicodeFlag.check p then return "regExpUnicodeFlag"
+    if let .ok ts := RegExpUnicodeMatch.lexAll body then
+      if let some p := RegExpUnicodeMatch.parse ts then
+        if RegExpUnicodeMatch.check p then return "regExpUnicodeMatch"
     if let .ok ts := RegExpNamed.lexAll body then
       if let some p := RegExpNamed.parse ts then
         if RegExpNamed.check p then return "regExpNamed"
@@ -402,6 +434,12 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpInvocation"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpUnicodeFlag.lexAll body then
+      if let some p := RegExpUnicodeFlag.parse ts then
+        if RegExpUnicodeFlag.check p then return "regExpUnicodeFlag"
+    if let .ok ts := RegExpUnicodeMatch.lexAll body then
+      if let some p := RegExpUnicodeMatch.parse ts then
+        if RegExpUnicodeMatch.check p then return "regExpUnicodeMatch"
     if let .ok ts := RegExpFlagError.lexAll body then
       if let some p := RegExpFlagError.parse ts then
         if RegExpFlagError.check p then return "regExpFlagError"
@@ -468,6 +506,12 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpInvalid.lexAll body then
+      if let some p := RegExpInvalid.parse ts then
+        if RegExpInvalid.check p then return "regExpInvalid"
+    if let .ok ts := RegExpUnicodeExec.lexAll body then
+      if let some p := RegExpUnicodeExec.parse ts then
+        if RegExpUnicodeExec.check p then return "regExpUnicodeExec"
     if let .ok ts := RegExpCount.lexAll body then
       if let some p := RegExpCount.parse ts then
         if RegExpCount.check p then return "regExpCount"
@@ -492,10 +536,16 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpThrow.lexAll body then
       if let some p := RegExpThrow.parse ts then
         if RegExpThrow.check p then return "regExpThrow"
-    let .ok ts := RegExpCursor.lexAll body | none
-    let p ← RegExpCursor.parse ts
-    guard (RegExpCursor.check p)
-    return kind
+    if let .ok ts := RegExpCursor.lexAll body then
+      if let some p := RegExpCursor.parse ts then
+        if RegExpCursor.check p then return kind
+    if let .ok ts := RegExpLiteral.lexAll body then
+      if let some p := RegExpLiteral.parse ts then
+        if RegExpLiteral.check p then return "regExpLiteral"
+    let .ok ts := RegExpContext.lexAll body | none
+    let p ← RegExpContext.parse ts
+    guard (RegExpContext.check p)
+    return "regExpContext"
   | ["regExpMatchIterator"] => do
     guard (headerOK header)
     if let .ok ts := RegExpMatchSnapshot.lexAll body then
@@ -759,6 +809,108 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalLex.lexAll body | none
     let p ← DateSetter.parse ts
     guard (DateSetter.check p)
+    return kind
+  | ["tryBindings"] => do
+    guard (headerOK header)
+    let .ok ts := TryBindings.lex body | none
+    let p ← TryBindings.parse ts
+    guard (TryBindings.check p)
+    return kind
+  | ["tryScope"] => do
+    guard (headerOK header)
+    let .ok ts := TryScope.lex body | none
+    let p ← TryScope.parse ts
+    guard (TryScope.check p)
+    return kind
+  | ["tryScopeEval"] => do
+    guard (headerOK header)
+    let .ok ts := TryScopeEval.lex body | none
+    let p ← TryScopeEval.parse ts
+    guard (TryScopeEval.check p)
+    return kind
+  | ["dateClip"] => do
+    guard (headerOK header)
+    let .ok ts := DateWhole.lexAll body | none
+    let p ← DateClip.parse ts
+    guard (DateClip.check p)
+    return kind
+  | ["tryCatch"] => do
+    guard (headerOK header)
+    let .ok ts := TryCatch.lex body | none
+    let p ← TryCatch.parse ts
+    guard (TryCatch.check p)
+    return kind
+  | ["throwCall"] => do
+    guard (headerOK header)
+    let .ok ts := ThrowCall.lex body | none
+    let p ← ThrowCall.parse ts
+    guard (ThrowCall.check p)
+    return kind
+  | ["dateFailure"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← DateFailure.parse ts
+    guard (DateFailure.check p)
+    return kind
+  | ["tryReceiver"] => do
+    guard (headerOK header)
+    let .ok ts := TryReceiver.lex body | none
+    let p ← TryReceiver.parse ts
+    guard (TryReceiver.check p)
+    return kind
+  | ["tryDelete"] => do
+    guard (headerOK header)
+    let .ok ts := TryDelete.lex body | none
+    let p ← TryDelete.parse ts
+    guard (TryDelete.check p)
+    return kind
+  | ["dateValue"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← DateValue.parse ts
+    guard (DateValue.check p)
+    return kind
+  | ["tryWith"] => do
+    guard (headerOK header)
+    let .ok ts := TryWith.lex body | none
+    let p ← TryWith.parse ts
+    guard (TryWith.check p)
+    return kind
+  | ["tryErrors"] => do
+    guard (headerOK header)
+    let .ok ts := TryErrors.lex body | none
+    let p ← TryErrors.parse ts
+    guard (TryErrors.check p)
+    return kind
+  | ["tryCompletion"] => do
+    guard (headerOK header)
+    let .ok ts := TryCompletion.lex body | none
+    let p ← TryCompletion.parse ts
+    guard (TryCompletion.check p)
+    return kind
+  | ["trySwitch"] => do
+    guard (headerOK header)
+    let .ok ts := TrySwitch.lex body | none
+    let p ← TrySwitch.parse ts
+    guard (TrySwitch.check p)
+    return kind
+  | ["dateOrder"] | ["dateOrderArray"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← DateOrder.parse ts
+    guard (p.goal.array == (kind == "dateOrderArray") && DateOrder.check p)
+    return kind
+  | ["switchMatch"] => do
+    guard (headerOK header)
+    let .ok ts := SwitchMatch.lex body | none
+    let p ← SwitchMatch.parse ts
+    guard (SwitchMatch.check p)
+    return kind
+  | ["tryInteger"] => do
+    guard (headerOK header)
+    let .ok ts := TryInteger.lex body | none
+    let p ← TryInteger.parse ts
+    guard (TryInteger.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

@@ -164,6 +164,12 @@
       "proved": 35614,
       "provedVariants": 69078,
       "digest": "113795d76143f8c341f1b9b90e02bce3ac9f0032757d17f63684e2e92b04a75c"
+    },
+    {
+      "label": "Date effects and RegExp context",
+      "proved": 36055,
+      "provedVariants": 69945,
+      "digest": "ea984a7f37ba1aee41ab3260b5c803c3441e230f2f9d091329dab759d38eb4b3"
     }
   ]
 }

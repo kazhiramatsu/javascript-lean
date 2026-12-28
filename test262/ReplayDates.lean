@@ -1,4 +1,8 @@
 import ReplayBasis
+import Test262DateOrder
+import Test262DateValue
+import Test262DateFailure
+import Test262DateClip
 import Test262DateSetter
 import Test262DateMutation
 import Test262DateGetter
@@ -33,4 +37,28 @@ elab "dateSetterSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalLex.lexAll body | throwError "unsupported dateSetter token"
   let some p := DateSetter.parse ts | throwError "unsupported dateSetter program"
+  return Lean.toExpr (ts,p)
+
+elab "dateClipSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := DateWhole.lexAll body | throwError "unsupported dateClip token"
+  let some p := DateClip.parse ts | throwError "unsupported dateClip program"
+  return Lean.toExpr (ts,p)
+
+elab "dateFailureSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalLex.lexAll body | throwError "unsupported dateFailure token"
+  let some p := DateFailure.parse ts | throwError "unsupported dateFailure program"
+  return Lean.toExpr (ts,p)
+
+elab "dateValueSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalLex.lexAll body | throwError "unsupported dateValue token"
+  let some p := DateValue.parse ts | throwError "unsupported dateValue program"
+  return Lean.toExpr (ts,p)
+
+elab "dateOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalLex.lexAll body | throwError "unsupported dateOrder token"
+  let some p := DateOrder.parse ts | throwError "unsupported dateOrder program"
   return Lean.toExpr (ts,p)

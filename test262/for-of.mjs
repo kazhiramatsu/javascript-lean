@@ -31,6 +31,18 @@ import { observer as throwAlias } from "./throw-alias.mjs";
 import { observer as throwArray } from "./throw-array.mjs";
 import { observer as tryForIn } from "./try-for-in.mjs";
 import { observer as tryFunction } from "./try-function.mjs";
+import { observer as tryBindings } from "./try-bindings.mjs";
+import { tryScope, tryScopeEval, permitsEval as permitsTryScopeEval } from "./try-scope.mjs";
+import { observer as tryCatch } from "./try-catch.mjs";
+import { observer as throwCall } from "./throw-call.mjs";
+import { observer as tryReceiver } from "./try-receiver.mjs";
+import { observer as tryDelete } from "./try-delete.mjs";
+import { observer as tryWith } from "./try-with.mjs";
+import { observer as tryErrors } from "./try-errors.mjs";
+import { observer as tryCompletion, permitsEval as permitsTryCompletionEval } from "./try-completion.mjs";
+import { observer as trySwitch } from "./try-switch.mjs";
+import { observer as switchMatch } from "./switch-match.mjs";
+import { observer as tryInteger } from "./try-integer.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -47,7 +59,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -67,7 +79,7 @@ export function forOfMetadata(row,profile) {
   const spec = observers[profile].get(path);
   assert.equal(row.sha256,spec.sha256,path);
   if (profile === "forOfUsingDraft") forOfUsingDraftMetadata(row,profile);
-  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","classicForLet","forInScopeEval"].includes(profile);
+  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","classicForLet","tryScopeEval","tryReceiver","tryDelete","tryWith","forInScopeEval"].includes(profile);
   const includes = profile === "forOfResize" ? ["compareArray.js","resizableArrayBufferUtils.js"] :
     ["forInOrder","classicForContinue"].includes(profile) ? ["compareArray.js"] : [];
   assert.deepEqual([row.phase,row.type,row.flags,row.includes,row.modes,row.harness],
@@ -87,6 +99,8 @@ export function forOfPlan(row,source,profile,harness) {
     (profile === "classicForCellsEval" && permitsClassicForCellsEval(row)) ||
     (profile === "classicForInEval" && permitsClassicForInEval(row)) ||
     (profile === "classicForEval" && permitsClassicForEval(row)) ||
+    (profile === "tryCompletion" && permitsTryCompletionEval(row)) ||
+    (profile === "tryScopeEval" && permitsTryScopeEval(row)) ||
     (profile === "forInEval" && permitsForInEval(row)) ||
     (profile === "forOfScopeEval" &&
     row.path === "test/language/statements/for-of/scope-head-var-none.js") ||

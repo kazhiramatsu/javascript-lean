@@ -682,6 +682,16 @@
         "test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js",
         "test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js"
       ]
+    },
+    {
+      "profile": "iteratorConcatSteps",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "return is not called on the underlying iterator Expected SameValue(«1», «0») to be true",
+      "files": [
+        "test/built-ins/Iterator/concat/underlying-iterator-not-closed-when-step-throws.js"
+      ]
     }
   ],
   "noDiagnostic": [

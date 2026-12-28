@@ -1,4 +1,13 @@
 import ReplayBasis
+import Test262IteratorActuals
+import Test262IteratorReentry
+import Test262IteratorIndexed
+import Test262IteratorConcatSteps
+import Test262IteratorConcatMeta
+import Test262IteratorConcatArrays
+import Test262IteratorConcatOpen
+import Test262IteratorConcat
+import Test262IteratorLimit
 import Test262IteratorCounter
 import Test262IteratorNested
 import Test262IteratorInner
@@ -152,4 +161,76 @@ elab "iteratorCounterArraySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorCounter.lexAll body | throwError "unsupported iteratorCounterArray token"
   let some p := IteratorCounter.parse ts | throwError "unsupported iteratorCounterArray script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorLimitSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorLimit.lexAll body | throwError "unsupported iteratorLimit token"
+  let some p := IteratorLimit.parse ts | throwError "unsupported iteratorLimit script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorLimitArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorLimit.lexAll body | throwError "unsupported iteratorLimitArray token"
+  let some p := IteratorLimit.parse ts | throwError "unsupported iteratorLimitArray script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcat.lexAll body | throwError "unsupported iteratorConcat token"
+  let some p := IteratorConcat.parse ts | throwError "unsupported iteratorConcat script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatOpenSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcatOpen.lexAll body | throwError "unsupported iteratorConcatOpen token"
+  let some p := IteratorConcatOpen.parse ts | throwError "unsupported iteratorConcatOpen script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatSequenceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcatArrays.lexAll body | throwError "unsupported iteratorConcatSequence token"
+  let some p := IteratorConcatArrays.parse ts | throwError "unsupported iteratorConcatSequence script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcatArrays.lexAll body | throwError "unsupported iteratorConcatArray token"
+  let some p := IteratorConcatArrays.parse ts | throwError "unsupported iteratorConcatArray script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatShapeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcatMeta.lexAll body | throwError "unsupported iteratorConcatShape token"
+  let some p := IteratorConcatMeta.parse ts | throwError "unsupported iteratorConcatShape script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatMetaSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcatMeta.lexAll body | throwError "unsupported iteratorConcatMeta token"
+  let some p := IteratorConcatMeta.parse ts | throwError "unsupported iteratorConcatMeta script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatStepsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcatSteps.lexAll body | throwError "unsupported iteratorConcatSteps token"
+  let some p := IteratorConcatSteps.parse ts | throwError "unsupported iteratorConcatSteps script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorIndexedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorIndexed.lexAll body | throwError "unsupported iteratorIndexed token"
+  let some p := IteratorIndexed.parse ts | throwError "unsupported iteratorIndexed script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorReentrySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorReentry.lexAll body | throwError "unsupported iteratorReentry token"
+  let some p := IteratorReentry.parse ts | throwError "unsupported iteratorReentry script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorActualsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorActuals.lexAll body | throwError "unsupported iteratorActuals token"
+  let some p := IteratorActuals.parse ts | throwError "unsupported iteratorActuals script"
   return Lean.toExpr (ts,p)

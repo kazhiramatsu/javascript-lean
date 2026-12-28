@@ -2,13 +2,27 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { differences } from "./publish.mjs";
 import { evalPaths } from "./eval-arguments.mjs";
 import { uninitializedDelete } from "./delete-reference.mjs";
 import { cyclePath } from "./import-cycle.mjs";
 
+const coverage = new URL("./coverage.jq", import.meta.url);
+
+test("the entire controller gate compiles and runs every group", () => {
+  // Compile the actual filter without input. This also catches jq bytecode
+  // limits on a runner that would otherwise reach the final collector.
+  execFileSync("jq", ["--argjson", "findings", "[]", "-f", fileURLToPath(coverage), "/dev/null"]);
+  const filter = readFileSync(coverage, "utf8");
+  const groups = [...filter.matchAll(/^def (\w+):$/gm)].map(m => m[1]);
+  const calls = [...filter.matchAll(/^(?:and )?\((\w+) or error\(/gm)].map(m => m[1]);
+  assert.ok(groups.length > 1);
+  assert.deepEqual(calls, groups);
+});
+
 test("the published file gates agree with the manifest before replay starts", () => {
-  const script = readFileSync(new URL("../scripts/test262.sh", import.meta.url), "utf8");
+  const script = readFileSync(coverage, "utf8");
   const read = name => JSON.parse(readFileSync(new URL(name + ".json", import.meta.url), "utf8"));
   const { groups, noDiagnostic } = read("divergences");
   const targets = read("targets");
@@ -44,7 +58,7 @@ test("publication lists each pending eval case, uninitialized receiver and unobs
 // Positive templates certify both Script modes with a universal theorem.
 // Negative templates instead emit one theorem for each requested mode.
 test("the CI gate checks universal and per-mode disagreement receipts", () => {
-  const script = readFileSync(new URL("../scripts/test262.sh", import.meta.url), "utf8");
+  const script = readFileSync(coverage, "utf8");
   const gate = script.match(/^  and (all\(\.differences\.proofs\[\];\n[\s\S]*?)(?=\n  and )/m);
   assert.ok(gate, "missing CI disagreement check");
   const check = (...proofs) => execFileSync("jq", ["-e", gate[1]], {
