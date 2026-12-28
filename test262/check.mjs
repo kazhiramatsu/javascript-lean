@@ -3305,8 +3305,13 @@ const modules = [
   "ObjectFromEntriesWrite", "ObjectFromEntries", "ObjectFromEntriesLaws", "Test262EntryFailureTerms",
   "Test262EntryFailureRealm", "Test262EntryFailureCall", "Test262EntryFailureRun",
   "Test262EntryFailureSyntax", "Test262EntryFailureRead", "Test262EntryFailure",
+  "Test262CallActualRead", "Test262CallActualFrame", "Test262CallActualRun", "Test262CallActual",
+  "Test262TypedSetDetachSyntax", "Test262TypedSetDetachRealm", "Test262TypedSetDetachGeometry",
+  "Test262TypedSetDetach",
 ];
 const checks = [
+  "Test262TypedSetDetachTests",
+  "Test262CallActualTests",
   "Test262EntryFailureAudit", "Test262EntryFailureOrdinary", "Test262EntryFailureWrong",
   "Test262EntryFailureBoundary",
   "Test262NewCaptureTests",
@@ -6158,6 +6163,8 @@ const profiles = {
   newCapture: { phase: "positive", template: "NewCapture" },
   newCaptureRealm: { phase: "positive", template: "NewCaptureRealm" },
   entryFailure: { phase: "positive", template: "EntryFailure" },
+  callActual: { phase: "positive", template: "CallActual" },
+  typedSetDetach: { phase: "positive", template: "TypedSetDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6260,6 +6267,7 @@ function validateIntl(row,profile) {
 }
 
 const typedSetProfiles = new Set([
+  "typedSetDetach",
   "typedSetGate",
 ]);
 const typedStaticProfiles = new Set([
@@ -7052,7 +7060,8 @@ export function observe({ row, source, profile }, harness) {
     route(row, profile);
     requireCallerFeature();
   }
-  const detachTyped = detaches(profile) || profile === "typedCtorDetach" || profile === "typedSearchDetach";
+  const detachTyped = detaches(profile) || profile === "typedCtorDetach" ||
+    profile === "typedSearchDetach" || profile === "typedSetDetach";
   const needsDetach = detachTyped || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
@@ -7844,6 +7853,7 @@ export function selectorFor(kind) {
   if (["typedStaticCustom"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedStaticAbrupt"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetGate"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7900,6 +7910,7 @@ export function selectorFor(kind) {
   if (["callMember","callMemberSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["callInvalid"].includes(kind)) return "test262/SuggestCall.lean";
   if (["newCapture","newCaptureRealm"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["callActual"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

@@ -23,10 +23,19 @@ const gates = new Set([
   "typedarray-arg-src-range-greather-than-target-throws-rangeerror",
 ]);
 
+const detachDigest = "d487a9c3c7d51b7e9d66c5fce89929ab3d09a6341d21a833e38f9caba6bf2e0e";
+const cuts = new Set([
+  "array-arg-targetbuffer-detached-on-tointeger-offset-throws",
+  "array-arg-targetbuffer-detached-throws",
+  "typedarray-arg-srcbuffer-detached-during-tointeger-offset-throws",
+  "typedarray-arg-targetbuffer-detached-during-tointeger-offset-throws"
+]);
+
 function plan(path) {
   const match = root.exec(path);
   if (!match) return;
   const [,group,name] = match, big = !!group;
+  if (cuts.has(name)) return {path,name,big,profile:"typedSetDetach"};
   if (gates.has(name)) return {path,name,big,profile:"typedSetGate"};
 }
 
@@ -39,8 +48,10 @@ export function typedSetMetadata(row,profile) {
   assert.equal(profile,info.profile,path);
   const {name,big} = info;
   const features = [...(big ? ["BigInt"] : []),...(name.endsWith("-symbol") ? ["Symbol"] : []),"TypedArray"];
+  const includes = ["testTypedArray.js"];
+  if (profile === "typedSetDetach") includes.push("detachArrayBuffer.js");
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
-    ["positive",null,[],["sloppy","strict"],features,["testTypedArray.js"],[...helpers.keys()]],path);
+    ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],path);
 }
 
 function capture(state,op) {
@@ -165,6 +176,15 @@ function markedInputs(state,make,expected) {
   const ctor = new Proxy(C,{
     construct(original,args,newTarget) {
       assert.equal(newTarget,ctor,path);
+      if (expected[state.views.length] === empty) {
+        assert.equal(state.request,undefined,path);
+        assert.equal(args.length,0,path);
+        const view = Reflect.construct(original,args,original);
+        assert.equal(Object.getPrototypeOf(view),C.prototype,path);
+        assert.equal(view.length,0,path);
+        state.views.push({view,values:[]});
+        return view;
+      }
       assert.equal(args.length,1,path);
       const {input,values} = state.request;
       assert.equal(args[0],input,path);
@@ -180,14 +200,31 @@ function markedInputs(state,make,expected) {
 }
 
 function observeGate(ctx,info) {
+  return visitMutable(ctx,info,{
+    set: gateCall,
+    inputs(state) {
+      const attempts = gate(ctx,info);
+      state.attempts = attempts;
+      return attempts[0].source === "typed" ? attempts.flatMap(x => x.alloc) : attempts[0].alloc;
+    },
+    finished(state) { assert.equal(state.index,state.attempts.length,state.path); }
+  });
+}
+
+// All observed constructors are native. Preserve direct new TA() and
+// distinguish it from a wrapped 0 passed to makeCtorArg.
+const empty = Symbol("new TA()");
+
+function visitMutable(ctx,info,spec) {
   const {path,big} = info;
-  let active, visits = 0, calls = 0;
   const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
   const roster = factoryRoster(ctx,big,false,true);
+  let calls = 0, visits = 0, active;
   const proto = ctx.TypedArray.prototype;
   proto.set = new Proxy(proto.set,{
-    apply(fn,self,args) { return gateCall(ctx,active,fn,self,args); }
+    apply(fn,self,args) { return spec.set(ctx,active,fn,self,args); }
   });
+  spec.install?.(ctx,() => active);
   ctx[helper] = new Proxy(ctx[helper],{
     apply(fn,self,args) {
       assert.equal(calls++,0,path);
@@ -195,19 +232,18 @@ function observeGate(ctx,info) {
       assert.equal(args[1],null,path);
       assert.equal(args[2],null,path);
       assert.deepEqual(Array.from(args[3]),["immutable"],path);
-      const attempts = gate(ctx,info);
-      const inputs = attempts[0].source === "typed" ? attempts.flatMap(x => x.alloc) : attempts[0].alloc;
       const callback = new Proxy(args[0],{
         apply(body,receiver,pair) {
           const row = roster[visits++];
           assert.equal(pair.length,2,path);
           assert.equal(pair[0],row.ctor,path);
           assert.equal(pair[1].name,row.name,path);
-          active = {path,info,C:row.ctor,attempts,views:[],index:0};
+          active = {path,info,C:row.ctor,views:[],events:[],index:0};
+          const inputs = spec.inputs(active);
           const result = Reflect.apply(body,receiver,markedInputs(active,pair[1],inputs));
           assert.equal(active.request,undefined,path);
           assert.equal(active.views.length,inputs.length,path);
-          assert.equal(active.index,attempts.length,path);
+          spec.finished(active);
           active = undefined;
           return result;
         }
@@ -217,9 +253,80 @@ function observeGate(ctx,info) {
   });
   return completion => {
     assert.equal(completion,undefined,path);
+    assert.equal(active,undefined,path);
     assert.deepEqual([calls,visits],[1,roster.length],path);
+    return spec.hostCount?.(visits);
   };
 }
+
+const detach = {
+  inputs(state) {
+    const {name} = state.info;
+    state.before = name === "array-arg-targetbuffer-detached-throws";
+    state.src = name.includes("-srcbuffer-");
+    state.typed = name.startsWith("typedarray-");
+    return state.src ? [empty,0] : state.typed ? [2,1] : [2];
+  },
+  install(ctx,current) {
+    ctx.$DETACHBUFFER = new Proxy(ctx.$DETACHBUFFER,{
+      apply(fn,self,args) {
+        const state = current();
+        const {path,views,src,events,before} = state;
+        const {view} = views[src ? 1 : 0];
+        assert.equal(args.length,1,path);
+        assert.equal(args[0],view.buffer,path);
+        assert.equal(args[0].detached,false,path);
+        assert.deepEqual(events,before ? [] : ["set",...cast(0)],path);
+        events.push("detach");
+        const result = Reflect.apply(fn,self,args);
+        assert.equal(result,undefined,path);
+        assert.equal(args[0].detached,true,path);
+        assert.equal(view.buffer,args[0],path);
+        return result;
+      }
+    });
+  },
+  set(ctx,state,fn,self,args) {
+    const {path,views,before,typed,events,info} = state;
+    const i = state.index++;
+    assert.equal(self,views[0].view,path);
+    assert.equal(self.buffer.detached,before,path);
+    assert.equal(args.length,before ? 1 : 2,path);
+    const forwarded = [...args];
+    events.push("set");
+    if (typed) {
+      assert.equal(args[0],views[1].view,path);
+      assert.notEqual(args[0].buffer,self.buffer,path);
+      assert.equal(args[0].buffer.detached,false,path);
+    } else {
+      if (i === 0) {
+        assert.ok(Array.isArray(args[0]),path);
+        assert.deepEqual(Array.from(args[0]),[info.big ? 1n : 1],path);
+      } else assert.equal(args[0],ctx.obj,path);
+      forwarded[0] = watch(state,args[0]);
+    }
+    if (!before) forwarded[1] = watch(state,args[1]);
+    let error;
+    try { Reflect.apply(fn,self,forwarded); }
+    catch (e) { error = e; }
+    assert.equal(error?.constructor,ctx.TypeError,path);
+    assert.equal(state.error,undefined,path);
+    events.push("type");
+    throw error;
+  },
+  finished(state) {
+    const {path,views,src,before,events} = state;
+    assert.deepEqual(events,before ? ["detach","set","type","set","type"]
+      : ["set",...cast(0),"detach","type"],path);
+    for (const [i,{view,values}] of views.entries()) {
+      const cut = i === (src ? 1 : 0);
+      assert.equal(view.buffer.detached,cut,path);
+      if (cut) assert.deepEqual([view.length,view.byteOffset,view.byteLength],[0,0,0],path);
+      else assert.deepEqual(Array.from(view),values,path);
+    }
+  },
+  hostCount: n => n,
+};
 
 export function typedSetPlan(row,source,harness,profile) {
   typedSetMetadata(row,profile);
@@ -227,6 +334,10 @@ export function typedSetPlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
+  if (profile === "typedSetDetach") {
+    assert.equal(sha256(harness.get("detachArrayBuffer.js")),detachDigest,path);
+    return ctx => visitMutable(ctx,info,detach);
+  }
   if (profile === "typedSetGate") return ctx => observeGate(ctx,info);
   assert.fail(path);
 }

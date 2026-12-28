@@ -43863,5 +43863,21 @@
     "test/built-ins/Object/fromEntries/iterator-not-closed-for-throwing-done-accessor.js",
     "test/built-ins/Object/fromEntries/iterator-not-closed-for-throwing-next.js",
     "test/built-ins/Object/fromEntries/iterator-not-closed-for-uncallable-next.js"
+  ],
+  "callActual": [
+    "test/language/expressions/call/S11.2.4_A1.1_T1.js",
+    "test/language/expressions/call/S11.2.4_A1.1_T2.js",
+    "test/language/expressions/call/S11.2.4_A1.2_T1.js",
+    "test/language/expressions/call/S11.2.4_A1.2_T2.js"
+  ],
+  "typedSetDetach": [
+    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-targetbuffer-detached-on-tointeger-offset-throws.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-targetbuffer-detached-throws.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-srcbuffer-detached-during-tointeger-offset-throws.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-targetbuffer-detached-during-tointeger-offset-throws.js",
+    "test/built-ins/TypedArray/prototype/set/array-arg-targetbuffer-detached-on-tointeger-offset-throws.js",
+    "test/built-ins/TypedArray/prototype/set/array-arg-targetbuffer-detached-throws.js",
+    "test/built-ins/TypedArray/prototype/set/typedarray-arg-srcbuffer-detached-during-tointeger-offset-throws.js",
+    "test/built-ins/TypedArray/prototype/set/typedarray-arg-targetbuffer-detached-during-tointeger-offset-throws.js"
   ]
 }

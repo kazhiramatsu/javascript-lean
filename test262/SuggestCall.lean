@@ -1,6 +1,7 @@
 import Test262CallMember
 import Test262CallInvalid
 import Test262NewCapture
+import Test262CallActual
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -48,6 +49,14 @@ private def newCaptureRealmCandidate (body : String) : Bool :=
     | some p => NewCapture.check true p
     | none => false
 
+private def callActualCandidate (body : String) : Bool :=
+  match CallActual.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallActual.parse ts with
+    | some p => CallActual.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -69,6 +78,10 @@ private def choose (kind header body : String) : Option String :=
   | ["newCaptureRealm"] => do
     guard (headerOK header)
     guard (newCaptureRealmCandidate body)
+    return kind
+  | ["callActual"] => do
+    guard (headerOK header)
+    guard (callActualCandidate body)
     return kind
   | _ => none
 
