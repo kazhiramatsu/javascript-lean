@@ -926,6 +926,8 @@ const groups = {
   ReplayTypedCtorProto: ["TypedCtorProto"],
   ReplayTypedCtorRealm: ["TypedCtorRealm"],
   ReplayTypedCtorNew: ["TypedCtorNew"],
+  ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
+  ReplayTypedCtorDetach: ["TypedCtorDetach"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [

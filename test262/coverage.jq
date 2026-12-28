@@ -1109,6 +1109,8 @@ def classesAndIterators:
   and .profiles.relationBrandSloppy.files >= 1 and .profiles.relationBrandSloppy.variants == .profiles.relationBrandSloppy.files
   and .profiles.relationRhs.files >= 2 and .profiles.relationRhs.variants == 2 * .profiles.relationRhs.files
   and .profiles.arrayShadow.files >= 25 and .profiles.arrayShadow.variants == 2 * .profiles.arrayShadow.files
+  and .profiles.typedCtorBuffer.files >= 68 and .profiles.typedCtorBuffer.variants == 2 * .profiles.typedCtorBuffer.files
+  and .profiles.typedCtorDetach.files >= 6 and .profiles.typedCtorDetach.variants == 2 * .profiles.typedCtorDetach.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
