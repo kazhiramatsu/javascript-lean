@@ -40812,5 +40812,8 @@
     "test/built-ins/DisposableStack/prototype/use/throws-if-value-Symbol.dispose-property-not-callable.js",
     "test/built-ins/DisposableStack/prototype/use/throws-if-value-missing-Symbol.dispose.js",
     "test/built-ins/DisposableStack/prototype/use/throws-if-value-not-object.js"
+  ],
+  "evalOtherRealm": [
+    "test/language/eval-code/indirect/realm.js"
   ]
 }

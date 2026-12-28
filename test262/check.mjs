@@ -2662,8 +2662,11 @@ const modules = [
   "ObjectResourceUse", "ObjectResourceRegister", "Test262ResourceRealm", "Test262ResourceSyntax",
   "Test262ResourceRead", "Test262ResourceMachine", "Test262ResourceInvoke",
   "Test262ResourceEvaluate", "Test262ResourceStack",
+  "Test262EvalOtherRealmContext", "Test262EvalOtherRealmRoute", "Test262EvalOtherRealmParse",
+  "Test262EvalOtherRealmProof", "Test262EvalOtherRealm",
 ];
 const checks = [
+  "Test262EvalOtherRealmTests",
   "Test262ResourceStackTests",
   "Test262ArrayProbesTests",
   "Test262RegExpTextAudit", "Test262RegExpTextPath", "Test262RegExpTextWrong",
@@ -4963,6 +4966,7 @@ const profiles = {
   regExpText: { phase: "positive", template: "RegExpText" },
   arrayProbesSloppy: { phase: "positive", template: "ArrayProbesSloppy" },
   resourceStack: { phase: "positive", template: "ResourceStack", includes: [] },
+  evalOtherRealm: { phase: "positive", template: "EvalOtherRealm" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },

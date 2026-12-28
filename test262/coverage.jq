@@ -899,6 +899,7 @@ def classesAndIterators:
   and .profiles.regExpText.files >= 1 and .profiles.regExpText.variants == 2 * .profiles.regExpText.files
   and .profiles.arrayProbesSloppy.files >= 2 and .profiles.arrayProbesSloppy.variants == .profiles.arrayProbesSloppy.files
   and .profiles.resourceStack.files >= 49 and .profiles.resourceStack.variants == 2 * .profiles.resourceStack.files
+  and .profiles.evalOtherRealm.files >= 1 and .profiles.evalOtherRealm.variants == 2 * .profiles.evalOtherRealm.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

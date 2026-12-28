@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262EvalOtherRealm
 import Test262EvalMeta
 import Test262EvalVisibility
 import Test262EvalCells
@@ -147,4 +148,10 @@ elab "evalMeta%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := EvalMeta.lex body | throwError "unsupported EvalMeta token"
   let some p := EvalMeta.parse ts | throwError "invalid EvalMeta test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalOtherRealm%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalOtherRealm.lex body | throwError "unsupported EvalOtherRealm token"
+  let some p := EvalOtherRealm.parse ts | throwError "invalid EvalOtherRealm test syntax"
   return Lean.toExpr (ts,p)

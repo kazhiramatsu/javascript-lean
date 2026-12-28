@@ -8,6 +8,7 @@ import Test262EvalGlobal
 import Test262EvalCells
 import Test262EvalVisibility
 import Test262EvalMeta
+import Test262EvalOtherRealm
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -189,6 +190,14 @@ private def evalMetaCandidate (body : String) : Bool :=
     | some p => EvalMeta.check p
     | none => false
 
+private def evalOtherRealmCandidate (body : String) : Bool :=
+  match EvalOtherRealm.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalOtherRealm.parse ts with
+    | some p => EvalOtherRealm.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -274,6 +283,10 @@ private def choose (kind header body : String) : Option String :=
   | ["evalMeta"] => do
     guard (headerOK header)
     guard (evalMetaCandidate body)
+    return kind
+  | ["evalOtherRealm"] => do
+    guard (headerOK header)
+    guard (evalOtherRealmCandidate body)
     return kind
   | _ => none
 
