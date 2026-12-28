@@ -37065,5 +37065,56 @@
     "test/built-ins/RegExp/prototype/Symbol.split/str-set-lastindex-err.js",
     "test/built-ins/RegExp/prototype/Symbol.split/str-set-lastindex-match.js",
     "test/built-ins/RegExp/prototype/Symbol.split/str-set-lastindex-no-match.js"
+  ],
+  "dateGetter": [
+    "test/built-ins/Date/prototype/getDate/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getDate/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getDay/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getDay/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getFullYear/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getFullYear/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getHours/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getHours/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getMilliseconds/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getMilliseconds/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getMinutes/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getMinutes/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getMonth/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getMonth/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getSeconds/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getSeconds/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getTime/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getTime/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getTimezoneOffset/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getTimezoneOffset/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getUTCDate/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getUTCDate/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getUTCDay/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getUTCDay/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getUTCFullYear/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getUTCFullYear/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getUTCHours/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getUTCHours/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getUTCMilliseconds/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getUTCMilliseconds/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getUTCMinutes/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getUTCMinutes/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getUTCMonth/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getUTCMonth/this-value-valid-date.js",
+    "test/built-ins/Date/prototype/getUTCSeconds/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/getUTCSeconds/this-value-valid-date.js"
+  ],
+  "iteratorBox": [
+    "test/built-ins/Iterator/from/iterable-primitives.js",
+    "test/built-ins/Iterator/prototype/flatMap/iterable-primitives-are-not-flattened.js",
+    "test/built-ins/Iterator/prototype/flatMap/strings-are-not-flattened.js"
+  ],
+  "throwArray": [
+    "test/language/statements/throw/S12.13_A2_T7.js",
+    "test/language/statements/throw/S12.13_A3_T4.js",
+    "test/language/statements/try/S12.14_A18_T7.js"
+  ],
+  "regExpSplitClamp": [
+    "test/built-ins/RegExp/prototype/Symbol.split/last-index-exceeds-str-size.js"
   ]
 }

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpSplitClamp
 import Test262RegExpSplitDynamic
 import Test262RegExpSplitCapture
 import Test262RegExpSplitSpecies
@@ -364,5 +365,12 @@ elab "regExpSplitDynamicSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpSplitDynamic.lexAll body | throwError "unsupported token"
   let some ss := RegExpSplitDynamic.parse ts | throwError "unsupported RegExp custom split state script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpSplitClampSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpSplitClamp.lexAll body | throwError "unsupported token"
+  let some ss := RegExpSplitClamp.parse ts | throwError "unsupported RegExp split with inherited exec script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
