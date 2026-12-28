@@ -36,6 +36,7 @@ import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, tempo
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
+import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
 import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
 import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
 import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
@@ -3203,8 +3204,11 @@ const modules = [
   "Test262LengthOperandCalls", "Test262LengthOperandTwice", "Test262LengthOperandBuild",
   "Test262LengthOperandCollect", "Test262LengthOperandRun", "Test262LengthOperandLex",
   "Test262LengthOperandSyntax", "Test262LengthOperandRead", "Test262LengthOperand",
+  "ObjectArrayDenseTable", "Test262TypedCtorIndexRead", "Test262TypedCtorIndexInput",
+  "Test262TypedCtorIndexRun", "Test262TypedCtorIndex",
 ];
 const checks = [
+  "Test262TypedCtorIndexTests",
   "Test262LengthOperandAudit", "Test262LengthOperandOrdinary", "Test262LengthOperandWrong",
   "Test262LengthOperandBoundary",
   "Test262AsyncRelationBrandTests",
@@ -5958,6 +5962,7 @@ const profiles = {
   typedCtorDetach: { phase: "positive", template: "TypedCtorDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   asyncRelationBrand: { phase: "positive", template: "AsyncRelationBrand" },
   lengthOperand: { phase: "positive", template: "LengthOperand" },
+  typedCtorIndex: { phase: "positive", template: "TypedCtorIndex", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6196,6 +6201,7 @@ export function route(row, profile) {
     return forOfUsingDraftMetadata(row,profile);
   if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
+  if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
   if (profile === "iteratorAttempt" || profile === "typedAttempt") return attemptMetadata(row,profile);
@@ -6846,7 +6852,8 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = profile === "typedCtorBuffer" || profile === "typedCtorDetach"
+  const typed = profile === "typedCtorIndex" ? typedCtorIndexPlan(row,source,harness,profile)
+    : profile === "typedCtorBuffer" || profile === "typedCtorDetach"
     ? typedCtorBufferPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
@@ -7643,6 +7650,7 @@ export function selectorFor(kind) {
   if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedCtorIndex"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8642,6 +8650,10 @@ export function suggestionInputs(inventory) {
     }
     if (typedCtorNewProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,"typedCtorNew",...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedCtorIndexProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
       continue;
     }
     if (typedCtorProfile(row.path)) {

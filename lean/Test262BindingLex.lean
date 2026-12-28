@@ -162,7 +162,6 @@ theorem lexLatin_eq (body : String) : lexAll body = lexLatin body := by
   unfold lexAll lexLatin
   dsimp only
   rw [same_latin]
-  cases scan ((bytes body).length+1) false (bytes body) <;> rfl
 
 def lexSize (body : String) : Result Tokens :=
   let chars := bytes body
@@ -174,7 +173,6 @@ theorem lexSize_eq (body : String) : lexAll body = lexSize body := by
   unfold lexAll lexSize
   dsimp only
   rw [nbytes]
-  cases scan (body.utf8ByteSize+1) false (bytes body) <;> rfl
 
 def lexSizedLatin (body : String) : Result Tokens :=
   let chars := latin body
@@ -186,6 +184,5 @@ theorem lexSizedLatin_eq (body : String) : lexAll body = lexSizedLatin body := b
   unfold lexAll lexSizedLatin
   dsimp only
   rw [same_latin,nbytes]
-  cases scan (body.utf8ByteSize+1) false (bytes body) <;> rfl
 
 end JsProof.Test262.Destructuring
