@@ -1,0 +1,191 @@
+import assert from "node:assert/strict";
+
+// The four identities in order of construction are fixed, fixed with
+// offset, tracking, tracking with offset. Preserve repeated calls to the
+// same identity, including when all four views temporarily have length 0.
+const sizes = [4,3,1,0,6];
+export function schedule(method,size) {
+  if (["includes","indexOf","lastIndexOf"].includes(method)) {
+    // Each group repeats the search on one view with different needles
+    // and offsets. At one cell includes probes only the three empty views.
+    if (size === 1) return method === "includes" ? [0,1,3] : [0,1,3,2];
+    if (size === 0) return [0,1,3,2,2];
+    const counts = size === 3 ? [1,1,2,3] : size === 6 ? [3,4,3,4] :
+      method === "includes" ? [6,7,6,7] :
+      method === "indexOf" ? [9,5,4,5] : [9,5,7,6];
+    return counts.flatMap((n,i) => Array(n).fill(i));
+  }
+  const doubled = method === "some" || method === "every";
+  if (doubled) {
+    if (size >= 4) return [0,0,1,1,2,2,3,3];
+    return size === 3 ? [0,1,2,2,3,3] : [0,1,3,2,2];
+  }
+  if (size === 1 && ["reduce","reduceRight","forEach"].includes(method)) return [0,1,2];
+  return size < 2 ? [0,1,3,2] : [0,1,2,3];
+}
+
+export function block(method,size,big) {
+  return Array.from({length:size},(_,i) => {
+    const n = method === "indexOf" || method === "lastIndexOf" ? Math.floor(i/2) :
+      method === "filter" ? i :
+      method.startsWith("find") && size === 6 ? [0,0,0,0,2,4][i] : 2*i;
+    return big ? BigInt(n) : n;
+  });
+}
+
+function expected(method,values,second) {
+  const fold = method === "reduce" || method === "reduceRight";
+  const reverse = method.startsWith("findLast") || method === "reduceRight";
+  const calls = [], array = [];
+  let result = method === "every" ? true : method === "some" ? false :
+    method.endsWith("Index") ? -1 : fold ? "initial value" : undefined;
+  for (let j=0; j<values.length; j++) {
+    const i = reverse ? values.length-1-j : j;
+    const v = values[i], n = Number(v);
+    let answer;
+    if (method === "map") answer = typeof v === "bigint" ? v+1n : v+1;
+    if (method === "filter") answer = n % 2 === 0;
+    if (method.startsWith("find")) answer = n === 2 || n === 4;
+    if (method === "some") answer = second ? n > 10 : n % 3 === 0;
+    if (method === "every") answer = second ? n % 2 === 0 : n % 3 === 0;
+    calls.push({i,v,answer,acc:result});
+    if (fold) result = answer;
+    if (method === "map") array.push(answer);
+    if (method === "filter" && answer) array.push(v);
+    if ((method === "some" && answer) || (method === "every" && !answer)) {
+      result = answer;
+      break;
+    }
+    if (method.startsWith("find") && answer) {
+      result = method.endsWith("Index") ? i : v;
+      break;
+    }
+  }
+  return {calls,fold,result:method === "map" || method === "filter" ? array : result};
+}
+
+// Every value in this fragment is a small nonnegative integer or
+// BigInt. No NaN, holes or object-to-primitive hooks are admitted.
+export function locate(method,values,args) {
+  if (method === "join") {
+    assert.equal(args.length,0);
+    let text = "";
+    for (const v of values) text += (text.length ? "," : "") + String(v);
+    return text;
+  }
+  const back = method === "lastIndexOf", test = method === "includes";
+  const [needle,from=back ? values.length-1 : 0] = args;
+  assert.ok(args.length === 1 || args.length === 2);
+  assert.ok(Number.isSafeInteger(from));
+  assert.ok(needle === undefined || typeof needle === "bigint" || Number.isSafeInteger(needle));
+  const at = from < 0 ? values.length+from : from;
+  const start = back ? Math.min(at,values.length-1) : Math.max(0,at);
+  for (let i=start; i>=0 && i<values.length; i+=back ? -1 : 1) {
+    if (values[i] === needle) return test ? true : i;
+  }
+  return test ? false : -1;
+}
+
+// Only used in the second realm. No callback is evaluated twice.
+export function observeStable(ctx,path,roster) {
+  const method = path.split("/").at(-2);
+  const buffers = new Set();
+  let index = 0, phase = 0, count = 0, views = new Map(), buffer;
+  const size = () => sizes[phase];
+  const order = () => schedule(method,size());
+  const ready = () => {
+    assert.equal(count,order().length,path);
+    assert.equal(views.size,4,path);
+  };
+  const proto = ctx.ArrayBuffer.prototype;
+  proto.resize = new Proxy(proto.resize,{
+    apply(fn,self,args) {
+      ready();
+      assert.equal(self,buffer,path);
+      const C = roster[index], width = C.BYTES_PER_ELEMENT;
+      const before = Array.from(new C(buffer)), next = sizes[phase+1];
+      assert.equal(args.length,1,path);
+      assert.equal(args[0],next*width,path);
+      const result = Reflect.apply(fn,self,args);
+      const zero = C.name.includes("Big") ? 0n : 0;
+      assert.deepEqual(Array.from(new C(buffer)),Array.from({length:next},(_,i) => before[i] ?? zero),path);
+      phase++;
+      count = 0;
+      return result;
+    }
+  });
+  const methods = ctx.Array.prototype;
+  methods[method] = new Proxy(methods[method],{
+    apply(fn,self,args) {
+      if (!ArrayBuffer.isView(self)) return Reflect.apply(fn,self,args);
+      if (buffer && self.buffer !== buffer) {
+        ready();
+        assert.equal(phase,sizes.length-1,path);
+        index++;
+        phase = count = 0;
+        views = new Map();
+        buffer = undefined;
+      }
+      const C = roster[index];
+      assert.ok(C && self.constructor === C,path);
+      if (!buffer) {
+        buffer = self.buffer;
+        assert.ok(!buffers.has(buffer),path);
+        buffers.add(buffer);
+        assert.equal(buffer.maxByteLength,8*C.BYTES_PER_ELEMENT,path);
+      }
+      const shape = order()[count];
+      assert.notEqual(shape,undefined,path);
+      if (!views.has(shape)) views.set(shape,self);
+      assert.equal(views.get(shape),self,path);
+      assert.equal(new Set(views.values()).size,views.size,path);
+      const words = block(method,size(),C.name.includes("Big"));
+      assert.deepEqual(Array.from(new C(buffer)),words,path);
+      const offset = 2*(shape%2);
+      const limit = shape < 2 ? size() < 4 ? 0 : 4 : size();
+      const values = words.slice(offset,limit);
+      assert.equal(self.length,values.length,path);
+      for (let i=0; i<values.length; i++) assert.equal(self[i],values[i],path);
+      if (["join","includes","indexOf","lastIndexOf"].includes(method)) {
+        count++;
+        const want = locate(method,values,args);
+        const value = Reflect.apply(fn,self,args);
+        assert.equal(value,want,path);
+        return value;
+      }
+      const plan = expected(method,values,count > 0 && order()[count-1] === shape);
+      count++;
+      assert.equal(args.length,plan.fold ? 2 : 1,path);
+      if (plan.fold) assert.equal(args[1],"initial value",path);
+      let visits = 0;
+      args[0] = new Proxy(args[0],{
+        apply(callback,receiver,params) {
+          const event = plan.calls[visits++];
+          assert.ok(event,path);
+          assert.equal(receiver,undefined,path);
+          assert.equal(params.length,plan.fold ? 4 : 3,path);
+          const shift = Number(plan.fold);
+          if (plan.fold) assert.equal(params[0],event.acc,path);
+          assert.equal(params[shift],event.v,path);
+          assert.equal(params[shift+1],event.i,path);
+          assert.equal(params[shift+2],self,path);
+          const answer = Reflect.apply(callback,receiver,params);
+          assert.equal(answer,event.answer,path);
+          return answer;
+        }
+      });
+      const value = Reflect.apply(fn,self,args);
+      assert.equal(visits,plan.calls.length,path);
+      if (Array.isArray(plan.result)) {
+        assert.ok(Array.isArray(value) && Object.getPrototypeOf(value) === methods,path);
+        assert.deepEqual(Array.from(value),plan.result,path);
+      } else assert.equal(value,plan.result,path);
+      return value;
+    }
+  });
+  return () => {
+    ready();
+    assert.equal(phase,sizes.length-1,path);
+    assert.equal(buffers.size,roster.length,path);
+  };
+}

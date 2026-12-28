@@ -1,4 +1,4 @@
-# regExpInvalid · 1–61 of 61
+# regExpInvalid · 1–65 of 65
 
 [Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
 
@@ -65,3 +65,7 @@
 | [<code>built-ins/RegExp/S15.10.2.15_A1_T7.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/S15.10.2.15_A1_T7.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/RegExp/S15.10.2.15_A1_T8.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/S15.10.2.15_A1_T8.js) | Normal completion | sloppy, strict |
 | [<code>built-ins/RegExp/S15.10.2.15_A1_T9.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/S15.10.2.15_A1_T9.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/S15.10.4.1_A5_T4.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/S15.10.4.1_A5_T4.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/S15.10.4.1_A9_T1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/S15.10.4.1_A9_T1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/S15.10.4.1_A9_T2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/S15.10.4.1_A9_T2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/S15.10.4.1_A9_T3.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/S15.10.4.1_A9_T3.js) | Normal completion | sloppy, strict |

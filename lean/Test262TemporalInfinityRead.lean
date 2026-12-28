@@ -55,7 +55,8 @@ def field (p : Program) : Option String := do
 
 def object (p : Program) (value : String) (ts : Tokens) : Option Tokens := do
   let t ← take [.lc] ts
-  let t ← if p.spread then take [.word "#spread",.word "base",.comma] t else some t
+  let t ← if p.spread then take [.word "#spread",.word "base",.comma] t
+    else if p.gregorian then take [.word "era",.colon,.str (ascii "ad"),.comma] t else some t
   let t ← if p.computed then take [.lb,.word "prop",.rb] t else take [.word (← field p)] t
   take [.colon,.word value,.rc] t
 

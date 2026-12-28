@@ -34,26 +34,7 @@ theorem binding : Bound file source spec program := by
   refine ⟨_, _, rfl, rfl, rfl, rfl, rfl, (by intro h; cases h), ?_⟩
   exact checkNames (by decide +kernel) (by decide +kernel) rfl rfl
 
--- Split by zero/nonzero for BigInt and both boolean values, then replay
--- the actual machine. Ground reductions are themselves kernel-checked.
-macro "checkInputs" : tactic => `(tactic| (
-  repeat' (intro x; first | (by_cases h : (x : Int) = 0 <;> try subst x) | cases x)
-  all_goals simp (config := {ground := true}) only [
-    ForInputs, CheckAt, condition, interpret, expected, atIndex, Value.eqv, decide_false,
-    Bool.not_false, Bool.not_true, ↓reduceIte, Option.map_some, program, tickets, start,
-    List.zip_cons_cons, run, tick, List.lookup, Value.truth, ne_eq,
-    not_false_eq_true, decide_true, lookup, List.find?, enter, List.reverse_cons,
-    List.reverse_nil, List.cons_append, List.nil_append, calculate, stop, AllAllowed, Allowed, Admits,
-    Typed, List.map_cons, Value.kind, List.map_nil, and_self, true_and, and_true, ResultOK,
-    Int.tdiv_one, Int.zero_tdiv, Int.neg_neg, Int.add_zero, Int.zero_add, Int.sub_zero,
-    Int.mul_one, Int.one_mul, Int.mul_zero, Int.zero_mul, Int.sub_self, Int.neg_eq_zero, *]
-))
-
-macro "checkTicket" : tactic => `(tactic| (
-  refine certify ⟨rfl, rfl, rfl⟩ ⟨rfl, rfl⟩ ?_ ?_
-  · checkInputs
-  · first | exact True.intro | exact ⟨rfl, by decide +kernel⟩
-))
+macro "checkTicket" : tactic => `(tactic| replayTicket program tickets)
 
 def echo : IO Unit := IO.println ("data " ++ (Lean.Json.mkObj [
   ("allProved", .bool (allProved tickets)),

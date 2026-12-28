@@ -53,9 +53,10 @@ test("an independent second check must exist and agree, even for permitted depen
 
 test("the manifest rejects absent, duplicated and truncated checks", () => {
   assert.throws(() => manifest({ Outer: "" }));
-  assert.throws(() => manifest({ Small: source.Middle }));
+  assert.throws(() => manifest({ Small: source.Middle }), /JsProof\.three in Middle and Small/);
+  assert.throws(() => manifest({ Last: source.Last + source.Last }), /JsProof\.five in Last and Last/);
   assert.throws(() => manifest({ Small: "#print axioms short\n" }));
-  assert.throws(() => manifest({}, ["Last","Last"]));
+  assert.throws(() => manifest({}, ["Last","Last"]), /duplicate audit file Last/);
   for (const [worker, workers] of [[0,0],[0,129],[-1,4],[2,2],[0.5,1],[1,2.5]]) {
     assert.throws(() => auditShare(expected,worker,workers));
   }

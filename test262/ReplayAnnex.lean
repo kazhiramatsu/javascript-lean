@@ -1,0 +1,51 @@
+import ReplayBasis
+import Test262AnnexBinding
+import Test262AnnexConflict
+import Test262AnnexEval
+import Test262AnnexLabel
+import Test262AnnexForIn
+import Test262AnnexCatch
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 32000
+set_option exponentiation.threshold 4096
+open JsProof.Test262 JsProof.Values
+
+elab "annexEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexEval.lex body | throwError "unsupported Annex B eval publication token"
+  let some p := AnnexEval.parse ts | throwError "invalid Annex B eval publication test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "annexLabel%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexLabel.lex body | throwError "unsupported Annex B labelled declaration token"
+  let some p := AnnexLabel.parse ts | throwError "invalid Annex B labelled declaration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "annexForIn%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexForIn.lex body | throwError "unsupported Annex B for-in initializer token"
+  let some p := AnnexForIn.parse ts | throwError "invalid Annex B for-in initializer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "annexCatch%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexCatch.lex body | throwError "unsupported Annex B catch variable token"
+  let some p := AnnexCatch.parse ts | throwError "invalid Annex B catch variable test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "annexConflict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexConflict.lex body | throwError "unsupported Annex B eval conflict token"
+  let some p := AnnexConflict.parse ts | throwError "invalid Annex B eval conflict test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "annexBinding%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexBinding.lex body | throwError "unsupported Annex B eval variable token"
+  let some p := AnnexBinding.parse ts | throwError "invalid Annex B eval variable test syntax"
+  return Lean.toExpr (ts,p)

@@ -960,3 +960,33 @@ JSCert の [Error の規則](https://github.com/jscert/jscert/blob/891828c113083
 ### 正規表現の照合開始位置
 
 JSCert の [文字列の添字アクセス](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L5099-L5111) と [配列の構築](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L795-L842) は、照合結果を観測する側の手がかりになる。ES5 より後に加わった Unicode モードでは、照合器への入力と結果に使う UTF-16 の添字を区別する。特に `lastIndex` がサロゲートペアの途中にあるとき、[両規則の計算](../../../lean/Test262RegExpPairEdition.lean) は同じ開始状態から実行し、結果の文字列、照合範囲、終了時の位置を別々に検査する。版による違いは通常の達成率に含めない。
+
+### 年を順に調べるループ
+
+JSCert の [for の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L351-L425) と [参照実装](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2237-L2278) は条件、本文、更新式のそれぞれが残した状態を引き継ぐ。[Lean の回数付きループ](../../../lean/ObjectCountedLoopRun.lean) は、本文がカウンターを書き換えず正常終了する場合に、各回の不変条件と有限区間の検査を停止証明に使う。Script の `var` が作るグローバルプロパティ、数値の比較、加算が正確に表現できる範囲を明示する。
+
+[暦のテスト](../../../lean/Test262TemporalYear.lean) は入力の配列を一度だけ作り、同じ配列に `includes` を繰り返す。各年で新しい引数オブジェクトと日付を作り、継承された getter に日付自身を渡す。日付を返すホストのモデルには [ICU のインド暦](https://github.com/unicode-org/icu/blob/release-78.1/icu4c/source/i18n/indiancal.cpp)、[コプト暦とエチオピア暦の共通部分](https://github.com/unicode-org/icu/blob/release-78.1/icu4c/source/i18n/cecal.cpp)、[ペルシャ暦](https://github.com/unicode-org/icu/blob/release-78.1/icu4c/source/i18n/persncal.cpp)、[イスラム暦の算術方式](https://github.com/unicode-org/icu/blob/release-78.1/icu4c/source/i18n/islamcal.cpp) の式を使う。対象年と地域を限定している。証明したのはこのモデルでの結果で、ICU の各実装自体の正しさは含まない。
+
+### 正規表現のグループ内での大文字小文字の同一視
+
+JSCert の [組み込みコンストラクターの証明](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L2697-L2704) では RegExp が対象から外れている。ここでは [ECMA-262 の UpdateModifiers](https://tc39.es/ecma262/2025/multipage/text-processing.html#sec-updatemodifiers) を使い、グループの内側に渡すフラグと、後続の照合で使うフラグを分けた。[文字の正規化](../../../lean/ObjectRegExpCanonical.lean) は ASCII、長い s、ケルビン記号に限定する。[二つの処理系を使う検査](../../../test262/fold-versions.mjs) ではパターンと入力を入れ替えた場合も調べる。
+
+### 反復の途中でバッファの長さが変わるとき
+
+JSCert の [for 文の正しさ](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L3785) と [push の正しさ](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L4933) を参考に、コールバックに渡した状態と配列への追加を実行順に記録する。ES5 の規則からは、バッファの縮小で固定長ビューの先頭まで範囲外になることは導けない。[Lean の反復モデル](../../../lean/Test262IteratorResizeCallback.lean) はメソッド開始時に反復上限を固定し、各添字について現在のバッファからアクセス可否を計算する。たとえば縮小後の `findLastIndex` は欠けた添字を `undefined` として観察し、`reduceRight` は同じ添字を飛ばす。Node 側も元のソースを一度そのまま実行し、別の realm でサイズ変更前後のバイト数と実際のコールバック列を比較する。
+
+### 右辺の実行で削除された変数の書き込み先
+
+JSCert の [変数宣言の三段階の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L172-L189) は、識別子から得た参照を保管し、右辺の評価後に同じ参照で書き込む。[オブジェクト環境の更新](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L874-L884) はその環境のオブジェクトに値を渡す。
+
+現行の [変数宣言](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-variable-statement-runtime-semantics-evaluation) でもこの順序を使う。[Lean の証明](../../../lean/Test262WithCaptureMutation.lean) は `with` のオブジェクトから右辺がプロパティを削除しても、初期値によらず同じオブジェクトに `true` が再作成されることを示す。外側の変数は `undefined` を保つ。
+
+厳格なコールバックが捕捉した環境では、[SetMutableBinding](https://tc39.es/ecma262/2025/multipage/executable-code-and-execution-contexts.html#sec-object-environment-records-setmutablebinding-n-v-s) が書き込み時にプロパティの存在を再確認する。[整数添字の判定](../../../lean/Test262WithTypedIndex.lean) で `NaN` は無効なので、プロトタイプの Int32Array から同名のプロパティは継承されない。[実行結果](../../../lean/Test262WithTypedRun.lean) は厳格な関数で ReferenceError、非厳格な文で正常終了になり、どちらのバッファも元の全バイトを保持する。
+
+[GitHub Actions](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52250697479) の Node.js 25.2.1 と 26.15.1 では、前者の変数宣言で外側に `true` が入り、後者の厳格なコールバックで TypeError が発生した。[観測処理](../../../test262/binding-resolution.mjs) は原文と調査用の対照を別の realm で実行する。証明と実装観測の両方が一致した件数にはこの 2 件を含めない。
+
+### すでに例外があるときの AsyncIteratorClose
+
+JSCert の [try 文の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L685-L728) は、実行中の状態と保留中の完了値を分けて持つ。非同期イテレータを閉じる場合も、どの例外を外側へ渡すかを判定するまで元の完了値を保持する。[Array.fromAsync](https://tc39.es/ecma262/2026/multipage/indexed-collections.html#sec-array.fromasync) の変換関数が失敗すると、[AsyncIteratorClose](https://tc39.es/ecma262/2026/multipage/abstract-operations.html#sec-asynciteratorclose) は `return` を呼び、返された値を await する。その結果も拒否なら、呼び出し元に元の例外を伝える。
+
+[keeps_payload](../../../lean/Test262AsyncIteratorCloseReturn.lean) では任意の拒否理由について、結果の Promise と既存の全購読者に渡る値が同じであることを示す。[pending_all](../../../lean/Test262AsyncIteratorWaitSpin.lean) では、外部から解決されるまでの待ち時間を、他の仕事がないキューに対する任意の有限回の中断として表す。二重の拒否を試す [実装観測](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52252221768) は完了しなかった。時間制限に達した事実からプログラムの停止性は判断できない。

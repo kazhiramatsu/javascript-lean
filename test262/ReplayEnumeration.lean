@@ -1,4 +1,39 @@
 import ReplayBasis
+import Test262ExpressionEval
+import Test262StatementTrail
+import Test262VariableFrame
+import Test262WithTyped
+import Test262WithStrict
+import Test262WithCapture
+import Test262WithEval
+import Test262VariableGlobal
+import Test262VariableHoist
+import Test262LexicalDynamic
+import Test262ReturnFlow
+import Test262BlockAbrupt
+import Test262LexicalCapture
+import Test262LexicalShadow
+import Test262LexicalUpdate
+import Test262LexicalSwitch
+import Test262LexicalFor
+import Test262LexicalInit
+import Test262JumpBlock
+import Test262JumpGroup
+import Test262JumpLet
+import Test262JumpEval
+import Test262JumpSum
+import Test262JumpLine
+import Test262JumpCatch
+import Test262LabelBreak
+import Test262LabelAwait
+import Test262LabelYield
+import Test262LetLine
+import Test262IfChoice
+import Test262IfChoiceEval
+import Test262SwitchScope
+import Test262SwitchScopeEval
+import Test262StaticArrow
+import Test262StaticArrowUsing
 import Test262TryInteger
 import Test262SwitchMatch
 import Test262TrySwitch
@@ -12,12 +47,10 @@ import Test262TryCatch
 import Test262TryScope
 import Test262TryScopeEval
 import Test262TryBindings
-import Test262TryFunction
 import Test262TryForIn
 import Test262ThrowArray
 import Test262ThrowAlias
 import Test262TryFinally
-import Test262TryLoop
 import Test262ThrowValue
 import Test262WhileEval
 import Test262WhileLabel
@@ -225,12 +258,6 @@ elab "throwValue%" filename:str : term => do
   let some p := ThrowValue.parse ts | throwError "invalid throw operand test syntax"
   return Lean.toExpr (ts,p)
 
-elab "tryLoop%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := TryLoop.lex body | throwError "unsupported try block token"
-  let some p := TryLoop.parse ts | throwError "invalid try block test syntax"
-  return Lean.toExpr (ts,p)
-
 elab "tryFinally%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryFinally.lex body | throwError "unsupported function cleanup token"
@@ -253,12 +280,6 @@ elab "tryForIn%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryForIn.lex body | throwError "unsupported protected for-in token"
   let some p := TryForIn.parse ts | throwError "invalid protected for-in test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "tryFunction%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := TryFunction.lex body | throwError "unsupported protected call token"
-  let some p := TryFunction.parse ts | throwError "invalid protected call test syntax"
   return Lean.toExpr (ts,p)
 
 elab "tryBindings%" filename:str : term => do
@@ -338,4 +359,269 @@ elab "tryInteger%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryInteger.lex body | throwError "unsupported numeric constructor token"
   let some p := TryInteger.parse ts | throwError "invalid numeric constructor test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "staticArrow%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StaticArrow.lex body | throwError "unsupported static arrow token"
+  let some p := StaticArrow.parse ts | throwError "invalid static arrow test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "staticArrowUsing%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StaticArrowUsing.lex body | throwError "unsupported resource arrow token"
+  let some p := StaticArrowUsing.parse ts | throwError "invalid resource arrow test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "switchScope%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SwitchScope.lex body | throwError "unsupported switch lexical scope token"
+  let some p := SwitchScope.parse ts | throwError "invalid switch lexical scope test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "switchScopeEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SwitchScopeEval.lex body | throwError "unsupported switch var eval token"
+  let some p := SwitchScopeEval.parse ts | throwError "invalid switch var eval test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ifChoice%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IfChoice.lex body | throwError "unsupported conditional statement token"
+  let some p := IfChoice.parse ts | throwError "invalid conditional statement test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ifChoiceEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IfChoiceEval.lex body | throwError "unsupported Boolean eval token"
+  let some p := IfChoiceEval.parse ts | throwError "invalid Boolean eval test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "letLine%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LetLine.lex body | throwError "unsupported non-strict let ASI token"
+  let some p := LetLine.parse ts | throwError "invalid non-strict let ASI test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "labelAwait%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LabelAwait.lex body | throwError "unsupported top-level await label token"
+  let some p := LabelAwait.parse ts | throwError "invalid top-level await label test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "labelYield%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LabelYield.lex body | throwError "unsupported sloppy yield label token"
+  let some p := LabelYield.parse ts | throwError "invalid sloppy yield label test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "labelBreak%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LabelBreak.lex body | throwError "unsupported labelled break token"
+  let some p := LabelBreak.parse ts | throwError "invalid labelled break test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpCatch%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpCatch.lex body | throwError "unsupported jump in catch token"
+  let some p := JumpCatch.parse ts | throwError "invalid jump in catch test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpLine%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpLine.lex body | throwError "unsupported line-sensitive transfer token"
+  let some p := JumpLine.parse ts | throwError "invalid line-sensitive transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpSum%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpSum.lex body | throwError "unsupported sum before transfer token"
+  let some p := JumpSum.parse ts | throwError "invalid sum before transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpEval.lex body | throwError "unsupported invalid eval jump token"
+  let some p := JumpEval.parse ts | throwError "invalid invalid eval jump test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpLet%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpLet.lex body | throwError "unsupported lexical continue token"
+  let some p := JumpLet.parse ts | throwError "invalid lexical continue test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpGroup%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpGroup.lex body | throwError "unsupported multi-label jumps token"
+  let some p := JumpGroup.parse ts | throwError "invalid multi-label jumps test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpBlock%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpBlock.lex body | throwError "unsupported block transfer token"
+  let some p := JumpBlock.parse ts | throwError "invalid block transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalInit%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalInit.lex body | throwError "unsupported pre-initialization access token"
+  let some p := LexicalInit.parse ts | throwError "invalid pre-initialization access test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalFor%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalFor.lex body | throwError "unsupported lexical for loop capture token"
+  let some p := LexicalFor.parse ts | throwError "invalid lexical for loop capture test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalSwitch%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalSwitch.lex body | throwError "unsupported single lexical switch token"
+  let some p := LexicalSwitch.parse ts | throwError "invalid single lexical switch test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalUpdate%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalUpdate.lex body | throwError "unsupported const loop assignment token"
+  let some p := LexicalUpdate.parse ts | throwError "invalid const loop assignment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalShadow%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalShadow.lex body | throwError "unsupported nested lexical bindings token"
+  let some p := LexicalShadow.parse ts | throwError "invalid nested lexical bindings test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalCapture%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalCapture.lex body | throwError "unsupported lexical closure token"
+  let some p := LexicalCapture.parse ts | throwError "invalid lexical closure test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockAbrupt%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockAbrupt.lex body | throwError "unsupported abrupt block token"
+  let some p := BlockAbrupt.parse ts | throwError "invalid abrupt block test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "returnFlow%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ReturnFlow.lex body | throwError "unsupported function return token"
+  let some p := ReturnFlow.parse ts | throwError "invalid function return test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalDynamic%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported restricted-binding token"
+  let some p := LexicalDynamic.read .both ts | throwError "invalid restricted-binding test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalDynamicStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported restricted-binding token"
+  let some p := LexicalDynamic.read .strict ts | throwError "invalid restricted-binding test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalDirectSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported restricted-binding token"
+  let some p := LexicalDynamic.read .direct ts | throwError "invalid restricted-binding test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalNamesSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported restricted-binding token"
+  let some p := LexicalDynamic.read .names ts | throwError "invalid restricted-binding test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "variableHoist%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported declaration token"
+  let some p := VariableHoist.read .both ts | throwError "invalid declaration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "variableHoistEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported declaration token"
+  let some p := VariableHoist.read .sloppy ts | throwError "invalid declaration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "variableGlobal%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := VariableGlobal.lex body | throwError "unsupported global declaration token"
+  let some p := VariableGlobal.read .both ts | throwError "invalid global declaration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "variableGlobalSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := VariableGlobal.lex body | throwError "unsupported global declaration token"
+  let some p := VariableGlobal.read .sloppy ts | throwError "invalid global declaration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WithEval.lex body | throwError "unsupported with environment transfer token"
+  let some p := WithEval.parse ts | throwError "invalid with environment transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withCapture%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WithCapture.lex body | throwError "unsupported object environment token"
+  let some p := WithCapture.read .script ts | throwError "invalid object environment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withCaptureEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WithCapture.lex body | throwError "unsupported object environment token"
+  let some p := WithCapture.read .eval ts | throwError "invalid object environment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withStatement%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported strictness token"
+  let some p := WithStrict.read .statement ts | throwError "invalid strictness test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "withConstructorRejected%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported strictness token"
+  let some p := WithStrict.read .rejected ts | throwError "invalid strictness test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withConstructorStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported strictness token"
+  let some p := WithStrict.read .strict ts | throwError "invalid strictness test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withTyped%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WithTyped.lex body | throwError "unsupported with environment transfer token"
+  let some p := WithTyped.parse ts | throwError "invalid with environment transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "variableFrame%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := VariableFrame.lex body | throwError "unsupported var declaration order token"
+  let some p := VariableFrame.parse ts | throwError "invalid var declaration order test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "statementTrail%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StatementTrail.lex body | throwError "unsupported statement completion token"
+  let some p := StatementTrail.read .both ts | throwError "invalid statement completion test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "statementTrailSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StatementTrail.lex body | throwError "unsupported statement completion token"
+  let some p := StatementTrail.read .sloppy ts | throwError "invalid statement completion test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "expressionEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ExpressionEval.lex body | throwError "unsupported direct expression token"
+  let some p := ExpressionEval.parse ts | throwError "invalid direct expression test syntax"
   return Lean.toExpr (ts,p)

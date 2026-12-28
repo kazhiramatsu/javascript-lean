@@ -234,6 +234,15 @@ GetThisBinding throws before the computed key can call the base constructor. Bot
 | --- | --- | --- | --- |
 | [`super-property-uninitialized-this.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/delete/super-property-uninitialized-this.js) | sloppy, strict | ReferenceError | Test262Error |
 
+## A binding removed by its own initializer or right operand
+
+The reference selects the object environment before the property disappears. The two pinned runtimes run the original source in a fresh realm. Separate controls check the target property, the global binding and the callback exception.
+
+| Upstream source | Mode | Expected and proved | Node.js |
+| --- | --- | --- | --- |
+| [`binding-resolution.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/variable/binding-resolution.js) | sloppy | Object property is `true`, global is `undefined` | Property absent, global is `true` |
+| [`set-mutable-binding-binding-deleted-with-typed-array-in-proto-chain-strict-mode.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/with/set-mutable-binding-binding-deleted-with-typed-array-in-proto-chain-strict-mode.js) | sloppy | Strict callback throws ReferenceError | Strict callback throws TypeError |
+
 ## Assignment references across changes to scope
 
 A getter or right operand changes the scope after the reference has captured its environment. The table gives the values at the first failing guard for each Script.
@@ -520,10 +529,11 @@ The Lean proof expects a syntax error during parsing. Node.js accepts these Scri
 
 ## No engine result
 
-The engine returned no usable result for four syntax checks and one asynchronous module cycle. CI checks the Lean proof only. These entries do not count as engine disagreements.
+The engine returned no usable result for four syntax checks, an asynchronous module cycle and an iterator close. CI checks the Lean proof only. These entries do not count as engine disagreements.
 
 | Upstream source | Expected and proved | Modes |
 | --- | --- | --- |
+| [`mapfn-throws-close-rejection-not-masked.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/fromAsync/mapfn-throws-close-rejection-not-masked.js) | The original mapper error survives the close rejection | sloppy, strict |
 | [`import-fulfilled-member-of-errored-cycle.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/dynamic-import/import-fulfilled-member-of-errored-cycle.js) | Both imports reject with the same Error | sloppy, strict |
 | [`await-using-invalid-arraybindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/syntax/await-using-invalid-arraybindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |
 | [`await-using-invalid-objectbindingpattern-after-bindingidentifier.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/syntax/await-using-invalid-objectbindingpattern-after-bindingidentifier.js) | SyntaxError | sloppy, strict |

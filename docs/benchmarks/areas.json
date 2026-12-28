@@ -838,6 +838,35 @@
         "annexB": 0,
         "staging": 21
       }
+    },
+    {
+      "digest": "a84ec20f96e2bc1b05ac1dd960f26a21dedd43590123c8318064559922e4384c",
+      "counts": {
+        "errors": 4826,
+        "destructuring": 6887,
+        "classes": 3589,
+        "functions": 894,
+        "expressions": 2722,
+        "statements": 1908,
+        "modules": 383,
+        "language": 393,
+        "objects": 2831,
+        "proxy": 258,
+        "arrays": 2655,
+        "binary": 1428,
+        "strings": 984,
+        "regexp": 1481,
+        "promise": 619,
+        "iterator": 572,
+        "collections": 817,
+        "temporal": 1991,
+        "date": 395,
+        "numeric": 533,
+        "other": 605,
+        "intl402": 205,
+        "annexB": 383,
+        "staging": 21
+      }
     }
   ]
 }

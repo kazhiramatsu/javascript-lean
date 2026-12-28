@@ -5,7 +5,9 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { differences } from "./publish.mjs";
 import { evalPaths } from "./eval-arguments.mjs";
+import { bindingPath, typedPath } from "./binding-resolution.mjs";
 import { uninitializedDelete } from "./delete-reference.mjs";
+import { rejectedClosePath } from "./inventory.mjs";
 import { cyclePath } from "./import-cycle.mjs";
 
 const coverage = new URL("./coverage.jq", import.meta.url);
@@ -39,18 +41,21 @@ test("the published file gates agree with the manifest before replay starts", ()
   }
 });
 
-test("publication lists each pending eval case, uninitialized receiver and unobserved cycle once", () => {
-  const affected = [...evalPaths, uninitializedDelete];
-  const rows = [...affected, cyclePath].map(path => ({
+test("publication lists every eval, deleted binding, receiver and unobserved cycle once", () => {
+  const affected = [...evalPaths, uninitializedDelete, bindingPath, typedPath];
+  const rows = [...affected, cyclePath, rejectedClosePath].map(path => ({
     path, phase: "positive", status: "pending",
-    reason: path === cyclePath ? "No engine result" : "Engine disagreement",
-    modes: evalPaths.has(path) ? ["sloppy"] : ["sloppy","strict"],
+    reason: path === cyclePath || path === rejectedClosePath ? "No engine result" : "Engine disagreement",
+    modes: evalPaths.has(path) || path === bindingPath || path === typedPath ? ["sloppy"] : ["sloppy","strict"],
   }));
   const output = differences({
-    revision:"fixture", divergences:{ files:affected.length, variants:evalPaths.size + 2 },
-    unobserved:{ files:1, variants:2 },
+    revision:"fixture", divergences:{ files:affected.length, variants:evalPaths.size + 4 },
+    unobserved:{ files:2, variants:4 },
   }, rows);
   for (const {path} of rows) assert.equal(output.split("/fixture/" + path + ")").length,2,path);
+  assert.match(output,/Property absent, global is `true`/);
+  assert.match(output,/Strict callback throws TypeError/);
+  assert.match(output,/original mapper error survives the close rejection/);
   assert.match(output,/Both imports reject with the same Error/);
 });
 
@@ -75,7 +80,7 @@ test("the CI gate checks universal and per-mode disagreement receipts", () => {
       assert.throws(() => check({ ...receipt, ...invalid }), /unexpected disagreement audit/);
     }
   }
-  for (const profile of ["asyncEvalParams", "generatorEvalParams", "syncEvalParams", "assignmentEnv", "compoundEnv", "updateEnv"]) {
+  for (const profile of ["asyncEvalParams", "generatorEvalParams", "syncEvalParams", "assignmentEnv", "compoundEnv", "updateEnv", "withCapture", "withTyped"]) {
     const receipt = { ...both, profile, modes: ["sloppy"] };
     assert.equal(check(receipt), "true\n");
     for (const invalid of [{ audit: split }, { modes: both.modes }, { modes: ["strict"] },

@@ -10,6 +10,8 @@ import { Script } from "node:vm";
 import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, validateConcatStep,
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
+import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
+import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { scriptContext } from "./realm.mjs";
 
 const entry = fileURLToPath(import.meta.url);
@@ -24,6 +26,9 @@ const profiles = {
   temporalWrong: [],
   temporalNumeric: [],
   temporalCalendar: [],
+  temporalMonth: [],
+  temporalYear: [],
+  temporalEra: ["compareArray.js","temporalHelpers.js"],
   temporalInfinity: ["compareArray.js","temporalHelpers.js"],
   temporalTypes: [],
   temporalOptions: [],
@@ -45,7 +50,13 @@ export const temporalProfile = profile => Object.hasOwn(profiles,profile);
 export function temporalMetadata(row,profile) {
   const { path } = row;
   assert.ok(temporalProfile(profile),path);
-  assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
+  if (profile === "temporalYear" || profile === "temporalMonth") {
+    assert.ok(profile === "temporalYear" ? isCalendarLoop(path) : isMonthLoop(path),path);
+    assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+  } else if (profile === "temporalEra") {
+    assert.ok(path.startsWith("test/intl402/Temporal/") && path.endsWith("/infinity-throws-rangeerror.js"),path);
+    assert.deepEqual(row.features,["Temporal"],path);
+  } else assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
   const helpers = profiles[profile];
   if (["temporalRecord","temporalRecordHelper","temporalDelta","temporalRound","temporalRoundHelper"].includes(profile)) assert.deepEqual(row.features,["Temporal"],path);
   if (profile === "temporalCalendar") {
@@ -60,6 +71,7 @@ export function temporalMetadata(row,profile) {
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (["temporalTypes","temporalCalendar","temporalWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
+    ((profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
@@ -129,6 +141,8 @@ if (process.argv[1] === entry) {
   assert.ok(family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalRecord","temporalRecordHelper"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
+  if (cases.some(c => c.profile === "temporalEra"))
+    assert.ok(Intl.supportedValuesOf("calendar").includes("gregory"),"missing Gregorian calendar");
   const scripts = new Map(helpers.map(([name,source]) =>
     [name,new Script(source,{ filename:"harness/"+name })]));
   // First access must occur in the Script's own realm. A host read of
@@ -165,19 +179,25 @@ if (process.argv[1] === entry) {
     checkConcatStepCases(JSON.parse(JSON.stringify(sample)));
   }
   const seen = new WeakSet();
+  // Both the original and the trace must initialize lazy constructors
+  // inside their own realm, before the host can touch ctx.Temporal.
+  function initialized(row,strings = false) {
+    const ctx = scriptContext({ codeGeneration:{ strings, wasm:false } });
+    for (const intrinsic of init.runInContext(ctx,{ timeout:1000 })) {
+      assert.ok(!seen.has(intrinsic),"reused "+family+" intrinsic in "+row.path);
+      seen.add(intrinsic);
+    }
+    for (const name of row.harness) scripts.get(name).runInContext(ctx,{ timeout:1000 });
+    return ctx;
+  }
   const runs = [];
   for (const item of cases) {
     checked(item,family);
     const { row,source } = item;
     for (const mode of row.modes) {
       const strings = family === "upsert" && item.profile === "keyedExtrasDynamic";
-      const ctx = scriptContext({ codeGeneration:{ strings, wasm:false } });
       try {
-        for (const intrinsic of init.runInContext(ctx,{ timeout:1000 })) {
-          assert.ok(!seen.has(intrinsic),"reused "+family+" intrinsic");
-          seen.add(intrinsic);
-        }
-        for (const name of row.harness) scripts.get(name).runInContext(ctx,{ timeout:1000 });
+        const ctx = initialized(row,strings);
         const text = (mode === "strict" ? '"use strict";\n' : "") + source;
         const script = new Script(text,{ filename:row.path });
         if (concatStep) {
@@ -185,7 +205,11 @@ if (process.argv[1] === entry) {
           assert.throws(() => script.runInContext(ctx,{ timeout:1000 }), error =>
             Object.getPrototypeOf(error) === proto && error.message === concatStepMessage);
           assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
-        } else script.runInContext(ctx,{ timeout:1000 });
+        } else {
+          script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalMonth") observeMonths(row,source,script,ctx,initialized(row));
+          if (item.profile === "temporalYear") observeYears(row,source,script,ctx,initialized(row));
+        }
       } catch (error) {
         console.error(family+" Script failed",row.path,mode,error?.message);
         throw error;

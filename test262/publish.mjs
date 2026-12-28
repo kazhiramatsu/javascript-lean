@@ -5,11 +5,12 @@ import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
 import { datePaths } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage } from "./iterator-reentry.mjs";
+import { bindingPath, typedPath } from "./binding-resolution.mjs";
 import { uninitializedDelete, deleteMessage } from "./delete-reference.mjs";
 import { coveredPath } from "./import-covered.mjs";
 import { unaryPath } from "./import-unary.mjs";
 import { cyclePath } from "./import-cycle.mjs";
-import { concatLimit, project } from "./inventory.mjs";
+import { concatLimit, project, rejectedClosePath } from "./inventory.mjs";
 import { regExpPairDiagnostic } from "./regexp-pair-edition.mjs";
 import { stringDiagnostic } from "./string-edition.mjs";
 import { changedProperty, propertyObservation } from "./property-proof.mjs";
@@ -298,6 +299,21 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | ReferenceError | Test262Error |");
     }
   }
+  const deleted = normal.filter(r => r.path === bindingPath || r.path === typedPath);
+  if (deleted.length) {
+    lines.push("", "## A binding removed by its own initializer or right operand", "",
+      "The reference selects the object environment before the property disappears. " +
+      "The two pinned runtimes run the original source in a fresh realm. " +
+      "Separate controls check the target property, the global binding and the callback exception.", "",
+      "| Upstream source | Mode | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of deleted) {
+      const result = r.path === bindingPath
+        ? "Object property is `true`, global is `undefined` | Property absent, global is `true`"
+        : "Strict callback throws ReferenceError | Strict callback throws TypeError";
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
+        ") | " + r.modes.join(", ") + " | " + result + " |");
+    }
+  }
   const environments = normal.filter(r => environmentChange(r.path));
   if (environments.length) {
     lines.push("", "## Assignment references across changes to scope", "",
@@ -352,7 +368,8 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+    if (r.path === bindingPath || r.path === typedPath ||
+        r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
@@ -389,13 +406,14 @@ export function differences(summary, rows) {
   assert.equal(unavailable.length, summary.unobserved.files);
   assert.equal(unavailable.reduce((n,r) => n + r.modes.length, 0), summary.unobserved.variants);
   lines.push("", "## No engine result", "",
-    "The engine returned no usable result for four syntax checks and one asynchronous module cycle. " +
+    "The engine returned no usable result for four syntax checks, an asynchronous module cycle and an iterator close. " +
       "CI checks the Lean proof only. These entries do not count as engine disagreements.", "",
     "| Upstream source | Expected and proved | Modes |", "| --- | --- | --- |");
   for (const r of unavailable) {
-    const cycle = r.path === cyclePath;
-    assert.equal(r.phase, cycle ? "positive" : "parse");
-    const expected = cycle ? "Both imports reject with the same Error" : "SyntaxError";
+    const cycle = r.path === cyclePath, closing = r.path === rejectedClosePath;
+    assert.equal(r.phase, cycle || closing ? "positive" : "parse");
+    const expected = cycle ? "Both imports reject with the same Error"
+      : closing ? "The original mapper error survives the close rejection" : "SyntaxError";
     lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " + expected + " | " +
       r.modes.join(", ") + " |");
   }

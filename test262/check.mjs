@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { arrayPrintHost, arrayPrintPath, printMetadata } from "./array-print.mjs";
-import { concatLimit, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
+import { concatLimit, modes, noDiagnostic, rejectedClosePath, pin, sha256 } from "./inventory.mjs";
 import { datePaths, validateDate, observeDate, compareDates } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, observeReentry, compareReentry } from "./iterator-reentry.mjs";
 import { uninitializedDelete, deleteMessage, deleteReplay, observeDeleteDifference } from "./delete-reference.mjs";
@@ -22,7 +22,13 @@ import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, concatStepMessage, validateConcatStep } from "./iterator-concat.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
+import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } from "./binding-resolution.mjs";
+import { compareFolding } from "./fold-versions.mjs";
+import { isMonthLoop } from "./temporal-month.mjs";
+import { isCalendarLoop } from "./temporal-year.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
+import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
 import { usingLookaheadFor, usingLookaheadDraftPlan, usingLookaheadDraftMetadata,
@@ -73,6 +79,7 @@ import { argumentScript, argumentScripts, validateArgument, absentRequest, asser
   dormant, validateDormant, observeDormant, validateNamespace, compareModules, dependenciesFor, graphSources, linkDiagnostics,
   observeOptions, observeActive, observeReuse, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, foreignArrayHost, localArrayHost, scriptContext } from "./realm.mjs";
+import { fromAsyncKind, fromAsyncProfile, fromAsyncMetadata } from "./iterator-from-async.mjs";
 import { asyncAndCompare, compareAndSequence, observeAsync } from "./jobs.mjs";
 import { compareProxies } from "../tests/proxy-controls.mjs";
 import { compareObjects } from "../tests/compare-objects.mjs";
@@ -1737,6 +1744,7 @@ const modules = [
   "Test262TemporalInfinitySetup", "Test262TemporalInfinityArguments", "Test262TemporalInfinityCall",
   "Test262TemporalInfinityLoop", "Test262TemporalInfinityRun", "Test262TemporalInfinityLex",
   "Test262TemporalInfinityRead", "Test262TemporalInfinityParse", "Test262TemporalInfinity",
+  "Test262TemporalEraSetup", "Test262TemporalEraOrder", "Test262TemporalEra",
   "Test262ForInAccumulateRemove", "Test262ForInAccumulateRemaining",
   "Test262ForInAccumulateDeletion", "Test262ForInAccumulateMatrix", "Test262ForInAccumulateFactory",
   "Test262ForInAccumulateGuards", "Test262ForInAccumulateProgram", "Test262ForInAccumulateLayout",
@@ -2045,8 +2053,433 @@ const modules = [
   "Test262TryIntegerRun", "Test262TryIntegerRead", "Test262TryInteger",
   "Test262IteratorActualsRead", "Test262IteratorActualsFrame", "Test262IteratorActualsWrites",
   "Test262IteratorActualsRun", "Test262IteratorActuals",
+  "ObjectRegExpAllocation", "Test262RegExpModifierPattern", "Test262RegExpModifierCreate",
+  "Test262RegExpModifierTest", "Test262RegExpModifierRun", "Test262RegExpModifierRead",
+  "Test262RegExpModifier",
+  "ObjectRegExpModeHeader", "ObjectRegExpSyntaxError", "Test262RegExpModeErrorRun",
+  "Test262RegExpModeErrorRead", "Test262RegExpModeError",
+  "ObjectRegExpDispatch", "ObjectRegExpDispatchLaws", "Test262RegExpCopyCreate",
+  "Test262RegExpCopyRun", "Test262RegExpCopyInput", "Test262RegExpCopyRead", "Test262RegExpCopy",
+  "ObjectRegExpDisplay", "Test262RegExpSourceRealm", "Test262RegExpSourceRun",
+  "Test262RegExpSourceRead", "Test262RegExpSource",
+  "Test262RegExpObservation", "Test262RegExpUndefined", "Test262RegExpIdentityAlias",
+  "Test262RegExpIdentityRun", "Test262RegExpIdentityInput", "Test262RegExpIdentityRead",
+  "Test262RegExpIdentity",
+  "Test262StaticArrowScope", "Test262StaticArrowHeap", "Test262StaticArrowRun",
+  "Test262StaticArrowRead", "Test262StaticArrow", "Test262StaticArrowUsing",
+  "Test262SwitchScopeCell", "Test262SwitchScopeBlock", "Test262SwitchScopeFrame",
+  "Test262SwitchScopeCheck", "Test262SwitchScopeReadBlock", "Test262SwitchScopeRead",
+  "Test262SwitchScopeGlobal", "Test262SwitchScopeEvalProof", "Test262SwitchScope",
+  "Test262SwitchScopeEval",
+  "Test262IfChoiceRule", "Test262IfChoiceInput", "Test262IfChoiceExpr", "Test262IfChoiceSemantics",
+  "Test262IfChoiceCheck", "Test262IfChoiceLex", "Test262IfChoiceRead", "Test262IfChoice",
+  "Test262IfChoiceEval",
+  "ObjectIteratorIndexedTransfer", "ObjectIteratorIndexedDrain", "Test262IteratorBufferRead",
+  "Test262IteratorBufferImage", "Test262IteratorBufferData", "Test262IteratorBufferEdition",
+  "Test262IteratorBufferRealm", "Test262IteratorBufferRun", "Test262IteratorBuffer",
+  "ObjectRegExpInputs", "ObjectRegExpInputRules", "Test262RegExpCoercionValue",
+  "Test262RegExpCoercionRealm", "Test262RegExpCoercionInput", "Test262RegExpCoercionRun",
+  "Test262RegExpCoercionRead", "Test262RegExpCoercion",
+  "Test262LetLineRule", "Test262LetLineAct", "Test262LetLinePost", "Test262LetLine",
+  "Test262IteratorArrayMetaRead", "Test262IteratorArrayMetaRealm", "Test262IteratorArrayMeta",
+  "Test262RegExpBuiltValue", "Test262RegExpBuiltField", "Test262RegExpBuiltRun",
+  "Test262RegExpBuiltRead", "Test262RegExpBuilt",
+  "Test262RegExpKindRealm", "Test262RegExpKindCreation", "Test262RegExpKindInstance",
+  "Test262RegExpKindRun", "Test262RegExpKindQuery", "Test262RegExpKindRead", "Test262RegExpKind",
+  "Test262LabelValueSyntax", "Test262LabelValueScope", "Test262LabelValue", "Test262LabelAwait",
+  "Test262LabelYield",
+  "Test262LabelBreakFirst", "Test262LabelBreakStep", "Test262LabelBreakCheck", "Test262LabelBreak",
+  "ObjectIteratorIndexedView", "Test262IteratorDetachRead", "Test262IteratorDetachLoop",
+  "Test262IteratorDetach",
+  "Test262IteratorResizeMemory", "Test262IteratorResizeView", "Test262IteratorResizeReadByte",
+  "Test262IteratorResizeTrace", "Test262IteratorResizeSyntax", "Test262IteratorResize",
+  "ObjectIteratorDense", "ObjectIteratorDenseList", "Test262IteratorRegrowSyntax",
+  "Test262IteratorRegrowConsume", "Test262IteratorRegrowRun", "Test262IteratorRegrow",
+  "Test262JumpCatchRoute", "Test262JumpCatchBody", "Test262JumpCatchStep", "Test262JumpCatchTrace",
+  "Test262JumpCatchCost", "Test262JumpCatchCheck", "Test262JumpCatch",
+  "Test262RegExpModifierSlices", "Test262RegExpModifierCheckpoint", "Test262RegExpModifierParts",
+  "Test262JumpLineLoop", "Test262JumpLineLaws", "Test262JumpLineSeries", "Test262JumpLine",
+  "Test262RegExpGuardScan", "Test262RegExpGuardField", "Test262RegExpGuardRange",
+  "Test262RegExpGuardRun", "Test262RegExpGuardTerms", "Test262RegExpGuardRead", "Test262RegExpGuard",
+  "Test262JumpSumArith", "Test262JumpSumLoop", "Test262JumpSumTrace", "Test262JumpSumProgram",
+  "Test262JumpSum",
+  "Test262JumpEvalSyntax", "Test262JumpEvalRealm", "Test262JumpEvalFlow", "Test262JumpEvalCheck",
+  "Test262JumpEval",
+  "ObjectArrayFrom", "ObjectArrayFromRun", "ObjectArrayFromRules", "ObjectArrayFromLaws",
+  "ObjectArrayFromWrites", "Test262IteratorCopySyntax", "Test262IteratorCopyRead",
+  "Test262IteratorCopyRealm", "Test262IteratorCopyTarget", "Test262IteratorCopy",
+  "ObjectRegExpEscapeHex", "ObjectRegExpEscape", "ObjectRegExpEscapeRules",
+  "ObjectRegExpEscapeInvoke", "Test262RegExpEscapeCall", "Test262RegExpEscapeScript",
+  "Test262RegExpEscapeRead", "Test262RegExpEscape",
+  "Test262RegExpEscapeBlocks", "Test262RegExpEscapeParts",
+  "Test262IteratorMapSyntax", "Test262IteratorMapRead", "Test262IteratorMapRealm",
+  "Test262IteratorMapMapper", "Test262IteratorMapObserve", "Test262IteratorMapRun",
+  "Test262IteratorMap",
+  "Test262RegExpEscapeTypeArgument", "Test262RegExpEscapeTypeRun", "Test262RegExpEscapeTypeRead",
+  "Test262RegExpEscapeType",
+  "Test262JumpLetCell", "Test262JumpLetTrace", "Test262JumpLetSimple", "Test262JumpLetInner",
+  "Test262JumpLetNested", "Test262JumpLetProgram", "Test262JumpLet",
+  "Test262IteratorBuildSyntax", "Test262IteratorBuildRead", "Test262IteratorBuildRealm",
+  "Test262IteratorBuildConstruct", "Test262IteratorBuildObserve", "Test262IteratorBuild",
+  "ObjectArrayDenseForEach", "ObjectArrayDenseTrace", "ObjectArrayDenseLookup",
+  "Test262RegExpEscapeLoopScan", "Test262RegExpEscapeLoopHex", "Test262RegExpEscapeLoopMethods",
+  "Test262RegExpEscapeLoopEach", "Test262RegExpEscapeLoopRun", "Test262RegExpEscapeLoopTerms",
+  "Test262RegExpEscapeLoopRead", "Test262RegExpEscapeLoop",
+  "Test262JumpGroupStack", "Test262JumpGroupBody", "Test262JumpGroupLoop", "Test262JumpGroupStep",
+  "Test262JumpGroupTrace", "Test262JumpGroupPair", "Test262JumpGroupKeys", "Test262JumpGroupValues",
+  "Test262JumpGroupProgram", "Test262JumpGroupRead", "Test262JumpGroup",
+  "ObjectArrayFromText", "Test262IteratorCellsSyntax", "Test262IteratorCellsRead",
+  "Test262IteratorCellsRealm", "Test262IteratorCellsMethod", "Test262IteratorCellsConstruct",
+  "Test262IteratorCellsCompare", "Test262IteratorCellsRun", "Test262IteratorCells",
+  "ObjectRegExpStrictEscape", "ObjectRegExpStrictGrammar", "Test262RegExpUnicodeErrorRealm",
+  "Test262RegExpUnicodeErrorRun", "Test262RegExpUnicodeErrorRead", "Test262RegExpUnicodeError",
+  "Test262RegExpUnicodeLoopGuards", "Test262RegExpUnicodeLoopFor", "Test262RegExpUnicodeLoopRun",
+  "Test262RegExpUnicodeLoopFunctions", "Test262RegExpUnicodeLoopBody",
+  "Test262RegExpUnicodeLoopRead", "Test262RegExpUnicodeLoop",
+  "Test262JumpBlockBinding", "Test262JumpBlockState", "Test262JumpBlockLoop", "Test262JumpBlockBody",
+  "Test262JumpBlockProjection", "Test262JumpBlockGuard", "Test262JumpBlockProgram",
+  "Test262JumpBlockRead", "Test262JumpBlock",
+  "Test262IteratorMutateSyntax", "Test262IteratorMutateRead", "Test262IteratorMutateWrites",
+  "Test262IteratorMutateMapper", "Test262IteratorMutateCounter", "Test262IteratorMutateRun",
+  "Test262IteratorMutate",
+  "ObjectTemporalYear", "ObjectTemporalYearFloor", "ObjectTemporalYearRule",
+  "ObjectTemporalYearLaws", "ObjectTemporalYearAnchor", "ObjectTemporalYearProjection",
+  "ObjectArrayDenseIncludes", "ObjectCountedLoop", "ObjectCountedLoopRun",
+  "Test262TemporalYearSyntax", "Test262TemporalYearRead", "Test262TemporalYearIncludes",
+  "Test262TemporalYearRealm", "Test262TemporalYearBag", "Test262TemporalYearCreation",
+  "Test262TemporalYearTable", "Test262TemporalYearRun", "Test262TemporalYear",
+  "ObjectRegExpCanonical", "ObjectRegExpUppercase", "ObjectRegExpFold", "ObjectRegExpFoldExec",
+  "Test262RegExpFoldPattern", "Test262RegExpFoldCreate", "Test262RegExpFoldTest",
+  "Test262RegExpFoldRun", "Test262RegExpFoldRead", "Test262RegExpFold",
+  "Test262RegExpDelimiterScan", "Test262RegExpDelimiterClass", "Test262RegExpDelimiterPattern",
+  "Test262RegExpDelimiterRead", "Test262RegExpDelimiter",
+  "Test262LexicalInitCell", "Test262LexicalInitAccess", "Test262LexicalInitEval",
+  "Test262LexicalInitAfter", "Test262LexicalInitAttempt", "Test262LexicalInitScenario",
+  "Test262LexicalInitProgram", "Test262LexicalInit",
+  "Test262IteratorFindSyntax", "Test262IteratorFindRead", "Test262IteratorFindEdit",
+  "Test262IteratorFindRealm", "Test262IteratorFindCalls", "Test262IteratorFindObserve",
+  "Test262IteratorFind",
+  "Test262IteratorBooleanSyntax", "Test262IteratorBooleanRealm", "Test262IteratorBooleanMethods",
+  "Test262IteratorBooleanCalls", "Test262IteratorBoolean",
+  "Test262IteratorMembersRealm", "Test262IteratorMembersRead", "Test262IteratorMembersSpecies",
+  "Test262IteratorMembersLength", "Test262IteratorMembers",
+  "Test262LexicalForCell", "Test262LexicalForHistory", "Test262LexicalForStore",
+  "Test262LexicalForRun", "Test262LexicalForArray", "Test262LexicalForProbe",
+  "Test262LexicalForFormula", "Test262LexicalForConsumer", "Test262LexicalForProgram",
+  "Test262LexicalFor",
+  "Test262IteratorAsyncMetaRead", "Test262IteratorAsyncMeta",
+  "Test262LexicalSwitchBlock", "Test262LexicalSwitchCells", "Test262LexicalSwitch",
+  "Test262IteratorScopeRead", "Test262IteratorScopeWrite", "Test262IteratorScopeSeries",
+  "Test262IteratorScopeLoop", "Test262IteratorScope",
+  "ObjectRegExpPointClass", "Test262RegExpAttempt", "Test262RegExpPointPattern",
+  "Test262RegExpPointRun", "Test262RegExpPointRead", "Test262RegExpPoint",
+  "Test262LexicalUpdateInc", "Test262LexicalUpdateArray", "Test262LexicalUpdateClassic",
+  "Test262LexicalUpdateIterable", "Test262LexicalUpdateCheck", "Test262LexicalUpdate",
+  "Test262RegExpEscapePrefix", "Test262RegExpEscapeSpelling", "Test262RegExpEscapeJoin",
+  "Test262LexicalShadowCell", "Test262LexicalShadowLoop", "Test262LexicalShadowRestore",
+  "Test262LexicalShadowBlocks", "Test262LexicalShadow",
+  "ObjectRegExpAnchoredDot", "ObjectRegExpDotSearch", "ObjectArrayIteratorBody",
+  "Test262RegExpDotTest", "Test262RegExpDotArray", "Test262RegExpDotRun", "Test262RegExpDotRead",
+  "Test262RegExpDot",
+  "Test262IteratorFragments", "Test262IteratorRegrowStage",
+  "Test262LexicalCaptureCell", "Test262LexicalCaptureObject", "Test262LexicalCaptureCheck",
+  "Test262LexicalCapture",
+  "Test262RegExpGlyph", "Test262RegExpGlyphExec", "Test262RegExpControlLoop",
+  "Test262RegExpControlRead", "Test262RegExpControl",
+  "Test262IteratorResizeCallbackSyntax", "Test262IteratorResizeCallbackRead",
+  "Test262IteratorResizeCallbackView", "Test262IteratorResizeCallbackProbe",
+  "Test262IteratorResizeCallbackCalls", "Test262IteratorResizeCallbackBytes",
+  "Test262IteratorResizeCallbackTrace", "Test262IteratorResizeCallbackObserve",
+  "Test262IteratorResizeCallbackLog", "Test262IteratorResizeCallback",
+  "Test262IteratorResizeCallbackStage",
+  "Test262BlockAbruptSequence", "Test262BlockAbruptThrow", "Test262BlockAbruptChain",
+  "Test262BlockAbrupt",
+  "Test262RegExpColumnsArray", "Test262RegExpColumnsLoop", "Test262RegExpColumnsRun",
+  "Test262RegExpColumnsRead", "Test262RegExpColumns",
+  "Test262ReturnFlowCall", "Test262ReturnFlowCounter", "Test262ReturnFlowSum",
+  "Test262ReturnFlowTotal", "Test262ReturnFlowGuard", "Test262ReturnFlowLines", "Test262ReturnFlow",
+  "ObjectRegExpReuse", "Test262RegExpMark", "Test262RegExpMarkRead", "Test262RegExpRelationStart",
+  "Test262RegExpRelationStep", "Test262RegExpRelationRun", "Test262RegExpRelationRead",
+  "Test262RegExpRelation",
+  "Test262IteratorAttemptSyntax", "Test262IteratorAttemptBindings", "Test262IteratorAttemptRead",
+  "Test262IteratorAttemptMachine", "Test262IteratorAttemptBytes", "Test262IteratorAttemptTrace",
+  "Test262IteratorAttemptTrigger", "Test262IteratorAttemptExpect", "Test262IteratorAttemptVerify",
+  "Test262IteratorAttemptRealm", "Test262IteratorAttempt", "Test262IteratorAttemptStage",
+  "Test262RegExpAccessorDefine", "Test262RegExpAccessorInstall", "Test262RegExpAccessorThrow",
+  "Test262RegExpAccessorOrder", "Test262RegExpAccessorRun", "Test262RegExpAccessorTerms",
+  "Test262RegExpAccessorRead", "Test262RegExpAccessor",
+  "Test262LexicalDynamicState", "Test262LexicalDynamicEval", "Test262LexicalDynamicCall",
+  "Test262LexicalDynamicRun", "Test262LexicalDynamicLaws", "Test262LexicalDynamicBody",
+  "Test262LexicalDynamicRead", "Test262LexicalDynamic",
+  "Test262RegExpHierarchyRealm", "Test262RegExpHierarchyTag", "Test262RegExpHierarchyChain",
+  "Test262RegExpHierarchyRun", "Test262RegExpHierarchyPath", "Test262RegExpHierarchyRead",
+  "Test262RegExpHierarchy",
+  "Test262VariableHoistCells", "Test262VariableHoistReadback", "Test262VariableHoistLayout",
+  "Test262VariableHoistProgram", "Test262VariableHoistRead", "Test262VariableHoist",
+  "ObjectForInHidden", "Test262RegExpPropertiesRealm", "Test262RegExpPropertiesSpecies",
+  "Test262RegExpPropertiesRun", "Test262RegExpPropertiesTerms", "Test262RegExpPropertiesRead",
+  "Test262RegExpProperties",
+  "Test262VariableGlobalStore", "Test262VariableGlobalEnumerate", "Test262VariableGlobalStable",
+  "Test262VariableGlobalAmbient", "Test262VariableGlobalProgram", "Test262VariableGlobalLex",
+  "Test262VariableGlobalRead", "Test262VariableGlobal",
+  "Test262IteratorStableSyntax", "Test262IteratorStableGrammar", "Test262IteratorStableWrites",
+  "Test262IteratorStableTape", "Test262IteratorStableHelpers", "Test262IteratorStableRead",
+  "Test262IteratorStableCall", "Test262IteratorStableObserve", "Test262IteratorStableTrace",
+  "Test262IteratorStable", "Test262IteratorStableStage",
+  "ObjectRegExpFlagSpelling", "Test262RegExpFlagRowsAllocation", "Test262RegExpFlagRowsStep",
+  "Test262RegExpFlagRowsRun", "Test262RegExpFlagRowsRead", "Test262RegExpFlagRows",
+  "ObjectRegExpOverride", "ObjectRegExpOverrideRules", "Test262RegExpOverrideArguments",
+  "Test262RegExpOverridePrepare", "Test262RegExpOverrideRun", "Test262RegExpOverrideTerms",
+  "Test262RegExpOverrideRead", "Test262RegExpOverride",
+  "Test262WithEvalReference", "Test262WithEvalHeap", "Test262WithEvalEffects",
+  "Test262WithEvalObserve", "Test262WithEvalProgram", "Test262WithEvalLiteral",
+  "Test262WithEvalRead", "Test262WithEval",
+  "ObjectEnumeratePair", "ObjectTemporalMonth", "Test262TemporalMonthSyntax",
+  "Test262TemporalMonthRead", "Test262TemporalMonthBag", "Test262TemporalMonthRealm",
+  "Test262TemporalMonthCreation", "Test262TemporalMonthMessage", "Test262TemporalMonthBounds",
+  "Test262TemporalMonthTable", "Test262TemporalMonthEntries", "Test262TemporalMonthIterator",
+  "Test262TemporalMonthBinding", "Test262TemporalMonthRow", "Test262TemporalMonthLiteral",
+  "Test262TemporalMonthSetup", "Test262TemporalMonthExpected", "Test262TemporalMonthLoop",
+  "Test262TemporalMonthGlobals", "Test262TemporalMonthHead", "Test262TemporalMonthOuter",
+  "Test262TemporalMonth",
+  "Test262IteratorLocateSyntax", "Test262IteratorLocateScalars", "Test262IteratorLocateResolve",
+  "Test262IteratorLocateProbe", "Test262IteratorLocateSearch", "Test262IteratorLocateJoin",
+  "Test262IteratorLocate", "Test262IteratorLocateStage",
+  "Test262WithCaptureControl", "Test262WithCaptureClosure", "Test262WithCaptureMutation",
+  "Test262WithCaptureFrames", "Test262WithCaptureProgram", "Test262WithCaptureLookupRead",
+  "Test262WithCaptureEffectRead", "Test262WithCaptureFramesRead", "Test262WithCaptureRead",
+  "Test262WithCapture",
+  "ObjectRegExpFinalCapture", "ObjectRegExpCapturedSpan", "ObjectRegExpRangeList",
+  "Test262RegExpIndexViewRealm", "Test262RegExpIndexViewCall", "Test262RegExpIndexViewRun",
+  "Test262RegExpIndexViewBase", "Test262RegExpIndexViewQuery", "Test262RegExpIndexViewObserve",
+  "Test262RegExpIndexViewInput", "Test262RegExpIndexViewTerms", "Test262RegExpIndexViewRead",
+  "Test262RegExpIndexView",
+  "Test262AsyncIteratorCopySyntax", "Test262AsyncIteratorCopyRead", "Test262AsyncIteratorCopyRealm",
+  "Test262AsyncIteratorCopySetup", "Test262AsyncIteratorCopyEdits",
+  "Test262AsyncIteratorCopyAdapter", "Test262AsyncIteratorCopyWatch",
+  "Test262AsyncIteratorCopyCapture", "Test262AsyncIteratorCopyJobs", "Test262AsyncIteratorCopy",
+  "Test262WithStrictCode", "Test262WithStrictDecode", "Test262WithStrictObserve",
+  "Test262WithStrictRead", "Test262WithStrict",
+  "ObjectRegExpGroupNames", "ObjectRegExpNamedArray", "ObjectRegExpNamedExec",
+  "ObjectRegExpNamedMethod", "Test262RegExpLabel", "Test262RegExpTemplateRealm",
+  "Test262RegExpTemplateCall", "Test262RegExpTemplateFactory", "Test262RegExpTemplateStep",
+  "Test262RegExpTemplateRun", "Test262RegExpTemplateRead", "Test262RegExpTemplate",
+  "Test262WithTypedIndex", "Test262WithTypedDelegate", "Test262WithTypedStore",
+  "Test262WithTypedRun", "Test262WithTypedRead", "Test262WithTyped",
+  "Test262RegExpAlternativeSearch", "Test262RegExpAlternativeCall", "Test262RegExpAlternativeRun",
+  "Test262RegExpAlternativeRead", "Test262RegExpAlternative",
+  "Test262VariableFrameScope", "Test262VariableFrameInit", "Test262VariableFrameSelect",
+  "Test262VariableFrameRun", "Test262VariableFrameRead", "Test262VariableFrame",
+  "Test262StatementTrailTail", "Test262StatementTrailRead", "Test262StatementTrail",
+  "Test262RegExpArrowTerm", "Test262RegExpArrowBody", "Test262RegExpArrowStep",
+  "Test262RegExpArrowDispatch", "Test262RegExpArrowCall", "Test262RegExpArrowRun",
+  "Test262RegExpArrowScan", "Test262RegExpArrowExpression", "Test262RegExpArrowBlock",
+  "Test262RegExpArrowInput", "Test262RegExpArrowRead", "Test262RegExpArrow",
+  "Test262AsyncIteratorRejectHarness", "Test262AsyncIteratorRejectHarnessLaws",
+  "Test262AsyncIteratorRejectSyntax", "Test262AsyncIteratorRejectLoop",
+  "Test262AsyncIteratorRejectRead", "Test262AsyncIteratorRejectProbe",
+  "Test262AsyncIteratorRejectSelect", "Test262AsyncIteratorRejectDispatch",
+  "Test262AsyncIteratorReject",
+  "Test262AsyncIteratorCloseSyntax", "Test262AsyncIteratorCloseRead",
+  "Test262AsyncIteratorCloseRealm", "Test262AsyncIteratorCloseRequest",
+  "Test262AsyncIteratorCloseReturn", "Test262AsyncIteratorCloseEffects", "Test262AsyncIteratorClose",
+  "Test262AsyncIteratorWaitRead", "Test262AsyncIteratorWaitJobs", "Test262AsyncIteratorWaitSpin",
+  "Test262AsyncIteratorWait",
+  "Test262ExpressionEvalMath", "Test262ExpressionEvalGroup", "Test262ExpressionEvalDirect",
+  "Test262ExpressionEvalRun", "Test262ExpressionEvalRead", "Test262ExpressionEval",
+  "ObjectRegExpGroupLookup", "Test262RegExpShadowRealm", "Test262RegExpShadowWrite",
+  "Test262RegExpShadowClass", "Test262RegExpShadowResult", "Test262RegExpShadowExec",
+  "Test262RegExpShadowCall", "Test262RegExpShadowObserve", "Test262RegExpShadowRun",
+  "Test262RegExpShadowTerms", "Test262RegExpShadowInput", "Test262RegExpShadowRead",
+  "Test262RegExpShadow",
+  "Test262AnnexCatchLocal", "Test262AnnexCatchSources", "Test262AnnexCatchLoop",
+  "Test262AnnexCatchCheck", "Test262AnnexCatchRead", "Test262AnnexCatch",
+  "Test262AsyncIteratorThenableSyntax", "Test262AsyncIteratorThenableRead",
+  "Test262AsyncIteratorThenableGenerator", "Test262AsyncIteratorThenableRealm",
+  "Test262AsyncIteratorThenableAssimilate", "Test262AsyncIteratorThenableAssimilateLaws",
+  "Test262AsyncIteratorThenableBridge", "Test262AsyncIteratorThenableWrite",
+  "Test262AsyncIteratorThenableObserve", "Test262AsyncIteratorThenable",
+  "ObjectRegExpIdentifierDecode", "ObjectRegExpIdentifier", "ObjectRegExpIdentifierFault",
+  "Test262RegExpIdentifierErrorRun", "Test262RegExpIdentifierErrorRead",
+  "Test262RegExpIdentifierError",
+  "Test262AnnexForInHead", "Test262AnnexForInWalk", "Test262AnnexForInExact",
+  "Test262AnnexForInCheck", "Test262AnnexForInRead", "Test262AnnexForIn",
+  "Test262AnnexLabelTree", "Test262AnnexLabelGlobal", "Test262AnnexLabelCheck",
+  "Test262AnnexLabelRead", "Test262AnnexLabel",
+  "Test262RegExpNameRaw", "Test262RegExpNameScan", "Test262RegExpNamePattern",
+  "Test262RegExpNameCreate", "Test262RegExpNameAccessExec", "Test262RegExpNameAccessRun",
+  "Test262RegExpNameAccessTerms", "Test262RegExpNameAccessRead", "Test262RegExpNameAccess",
+  "Test262AsyncIteratorMapSyntax", "Test262AsyncIteratorMapRead", "Test262AsyncIteratorMapLoop",
+  "Test262AsyncIteratorMapRealm", "Test262AsyncIteratorMapRequest", "Test262AsyncIteratorMapPull",
+  "Test262AsyncIteratorMapCallback", "Test262AsyncIteratorMapCallbackLaws",
+  "Test262AsyncIteratorMapJobs", "Test262AsyncIteratorMap",
+  "Test262AnnexEvalSyntax", "Test262AnnexEvalEnvironment", "Test262AnnexEvalPublication",
+  "Test262AnnexEvalBindings", "Test262AnnexEvalStep", "Test262AnnexEvalTrace", "Test262AnnexEvalRun",
+  "Test262AnnexEvalBranchRead", "Test262AnnexEvalBodyRead", "Test262AnnexEvalRead",
+  "Test262AnnexEval",
+  "ObjectRegExpReferenceNames", "ObjectRegExpNamedSearch", "ObjectRegExpNamedRun",
+  "ObjectRegExpNamedDispatch", "Test262RegExpNameAtoms", "Test262RegExpNameCompile",
+  "Test262RegExpNameMatches", "Test262RegExpNameMatchCall", "Test262RegExpNameMatchScope",
+  "Test262RegExpNameMatchObserve", "Test262RegExpNameMatchState", "Test262RegExpNameMatchTerms",
+  "Test262RegExpNameMatchRead", "Test262RegExpNameMatch", "Test262RegExpNameMatchSource",
+  "Test262RegExpNameMatchBlocks", "Test262RegExpNameMatchParts",
+  "Test262AsyncIteratorConstructSyntax", "Test262AsyncIteratorConstructRead",
+  "Test262AsyncIteratorConstructTarget", "Test262AsyncIteratorConstructDescriptors",
+  "Test262AsyncIteratorConstructAcquire", "Test262AsyncIteratorConstructFinish",
+  "Test262AsyncIteratorConstructLoop", "Test262AsyncIteratorConstructObserve",
+  "Test262AsyncIteratorConstructJobs", "Test262AsyncIteratorConstruct",
+  "Test262AnnexConflictPolicy", "Test262AnnexConflictScope", "Test262AnnexConflictExecution",
+  "Test262AnnexConflictObservation", "Test262AnnexConflictArgument", "Test262AnnexConflictRead",
+  "Test262AnnexConflict",
+  "Test262AnnexBindingSetup", "Test262AnnexBindingPublication", "Test262AnnexBindingReadback",
+  "Test262AnnexBindingCases", "Test262AnnexBindingBodyRead", "Test262AnnexBindingRead",
+  "Test262AnnexBinding",
 ];
 const checks = [
+  "Test262AnnexBindingTests",
+  "Test262AnnexConflictTests",
+  "Test262AsyncIteratorConstructTests",
+  "Test262RegExpNameMatchAudit", "Test262RegExpNameMatchBoundary", "Test262RegExpNameMatchBad",
+  "Test262RegExpNameMatchDirect", "Test262RegExpNameMatchSaved",
+  "Test262AnnexEvalTests",
+  "Test262AsyncIteratorMapTests",
+  "Test262RegExpNameAccessAudit", "Test262RegExpNameAccessBoundary", "Test262RegExpNameAccessBad",
+  "Test262RegExpNameAccessName", "Test262RegExpNameAccessCall",
+  "Test262AnnexLabelTests",
+  "Test262AnnexForInTests",
+  "Test262RegExpIdentifierErrorAudit", "Test262RegExpIdentifierErrorBoundary",
+  "Test262RegExpIdentifierErrorBad", "Test262RegExpIdentifierErrorFirst",
+  "Test262RegExpIdentifierErrorLater",
+  "Test262AsyncIteratorThenableTests",
+  "Test262AnnexCatchTests",
+  "Test262RegExpShadowAudit", "Test262RegExpShadowBoundary", "Test262RegExpShadowBuiltin",
+  "Test262RegExpShadowCustom", "Test262RegExpShadowBad",
+  "Test262ExpressionEvalTests",
+  "Test262AsyncIteratorWaitTests",
+  "Test262AsyncIteratorCloseTests",
+  "Test262AsyncIteratorRejectTests",
+  "Test262RegExpArrowAudit", "Test262RegExpArrowBoundary", "Test262RegExpArrowUse",
+  "Test262RegExpArrowBad",
+  "Test262StatementTrailTests",
+  "Test262VariableFrameTests",
+  "Test262RegExpAlternativeAudit", "Test262RegExpAlternativeBoundary",
+  "Test262RegExpAlternativeFind", "Test262RegExpAlternativeSwap", "Test262RegExpAlternativeBad",
+  "Test262WithTypedTests",
+  "Test262RegExpTemplateAudit", "Test262RegExpTemplateBoundary", "Test262RegExpTemplateName",
+  "Test262RegExpTemplateRow", "Test262RegExpTemplateBad",
+  "Test262WithStrictTests",
+  "Test262AsyncIteratorCopyTests",
+  "Test262RegExpIndexViewAudit", "Test262RegExpIndexViewArrays", "Test262RegExpIndexViewSpan",
+  "Test262RegExpIndexViewBad", "Test262RegExpIndexViewBoundary",
+  "Test262WithCaptureTests",
+  "Test262IteratorLocateTests",
+  "Test262TemporalMonthTests",
+  "Test262WithEvalTests",
+  "Test262RegExpOverrideAudit", "Test262RegExpOverrideConstruct", "Test262RegExpOverrideApply",
+  "Test262RegExpOverrideBad", "Test262RegExpOverrideBoundary",
+  "Test262RegExpFlagRowsAudit", "Test262RegExpFlagRowsNormal", "Test262RegExpFlagRowsError",
+  "Test262RegExpFlagRowsBoundary",
+  "Test262IteratorStableTests",
+  "Test262VariableGlobalTests",
+  "Test262RegExpUpperDash",
+  "Test262RegExpPropertiesAudit", "Test262RegExpPropertiesQuery", "Test262RegExpPropertiesLoop",
+  "Test262RegExpPropertiesBoundary",
+  "Test262VariableHoistTests",
+  "Test262RegExpHierarchyAudit", "Test262RegExpHierarchyLookup", "Test262RegExpHierarchyAlias",
+  "Test262RegExpHierarchyLabels", "Test262RegExpHierarchyBad", "Test262RegExpHierarchyBoundary",
+  "Test262IteratorResizeCallbackFixTests",
+  "Test262LexicalDynamicTests",
+  "Test262RegExpAccessorAudit", "Test262RegExpAccessorCtor", "Test262RegExpAccessorField",
+  "Test262RegExpAccessorFlow", "Test262RegExpAccessorBad", "Test262RegExpAccessorBoundary",
+  "Test262IteratorAttemptTests",
+  "Test262RegExpRelationAudit", "Test262RegExpRelationFlag", "Test262RegExpRelationPlain",
+  "Test262RegExpRelationCtor", "Test262RegExpRelationBad", "Test262RegExpRelationBoundary",
+  "Test262ReturnFlowTests",
+  "Test262RegExpColumnsAudit", "Test262RegExpColumnsHex", "Test262RegExpColumnsWide",
+  "Test262RegExpColumnsReset", "Test262RegExpColumnsBad", "Test262RegExpColumnsBoundary",
+  "Test262BlockAbruptTests",
+  "Test262IteratorResizeCallbackTests",
+  "Test262RegExpControlAudit", "Test262RegExpControlUpper", "Test262RegExpControlLower",
+  "Test262RegExpControlBad", "Test262RegExpControlBoundary",
+  "Test262LexicalCaptureTests",
+  "Test262IteratorRegrowStageTests",
+  "Test262RegExpDotAudit", "Test262RegExpDotFlags", "Test262RegExpDotPairs", "Test262RegExpDotBad",
+  "Test262RegExpDotBoundary",
+  "Test262LexicalShadowTests",
+  "Test262RegExpEscapeJoinAudit", "Test262RegExpEscapeJoinSamples",
+  "Test262LexicalUpdateTests",
+  "Test262RegExpPointAudit", "Test262RegExpPointAtom", "Test262RegExpPointFold",
+  "Test262RegExpPointBad", "Test262RegExpPointBoundary",
+  "Test262IteratorScopeTests",
+  "Test262LexicalSwitchTests",
+  "Test262IteratorAsyncMetaTests",
+  "Test262LexicalForTests",
+  "Test262RegExpFoldVersions",
+  "Test262IteratorMembersTests",
+  "Test262IteratorBooleanTests",
+  "Test262IteratorFindTests",
+  "Test262LexicalInitTests",
+  "Test262RegExpDelimiterAudit", "Test262RegExpDelimiterUnit", "Test262RegExpDelimiterLine",
+  "Test262RegExpDelimiterBad", "Test262RegExpDelimiterBoundary",
+  "Test262RegExpFoldAudit", "Test262RegExpFoldScope", "Test262RegExpFoldWord",
+  "Test262RegExpFoldClass", "Test262RegExpFoldBad", "Test262RegExpFoldBoundary",
+  "Test262TemporalYearTests",
+  "Test262IteratorMutateTests",
+  "Test262JumpBlockTests",
+  "Test262RegExpUnicodeLoopAudit", "Test262RegExpUnicodeLoopChars", "Test262RegExpUnicodeLoopTable",
+  "Test262RegExpUnicodeLoopBad", "Test262RegExpUnicodeLoopBoundary",
+  "Test262RegExpUnicodeErrorAudit", "Test262RegExpUnicodeErrorMarks",
+  "Test262RegExpUnicodeErrorDigits", "Test262RegExpUnicodeErrorBad",
+  "Test262RegExpUnicodeErrorBoundary",
+  "Test262IteratorCellsTests",
+  "Test262JumpGroupTests",
+  "Test262RegExpEscapeLoopAudit", "Test262RegExpEscapeLoopUnits", "Test262RegExpEscapeLoopDigits",
+  "Test262RegExpEscapeLoopBad", "Test262RegExpEscapeLoopBoundary",
+  "Test262IteratorBuildTests",
+  "Test262JumpLetTests",
+  "Test262RegExpEscapeTypeAudit", "Test262RegExpEscapeTypeInput", "Test262RegExpEscapeTypeBad",
+  "Test262RegExpEscapeTypeBoundary",
+  "Test262IteratorMapTests",
+  "Test262RegExpEscapePartsAudit", "Test262RegExpEscapePartsUnits", "Test262RegExpEscapePartsBad",
+  "Test262RegExpEscapePartsBoundary", "Test262RegExpEscapePartsExamples",
+  "Test262RegExpEscapeAudit", "Test262RegExpEscapeInitial", "Test262RegExpEscapeUnits",
+  "Test262RegExpEscapeBad", "Test262RegExpEscapeBoundary",
+  "Test262IteratorCopyTests",
+  "Test262JumpEvalTests",
+  "Test262JumpSumTests",
+  "Test262RegExpGuardAudit", "Test262RegExpGuardChars", "Test262RegExpGuardCaptures",
+  "Test262RegExpGuardBad", "Test262RegExpGuardBoundary",
+  "Test262JumpLineTests",
+  "Test262RegExpModifierPartsAudit", "Test262RegExpModifierPartsScan",
+  "Test262RegExpModifierPartsBad", "Test262RegExpModifierPartsBoundary",
+  "Test262JumpCatchTests",
+  "Test262IteratorRegrowTests",
+  "Test262IteratorResizeTests",
+  "Test262IteratorDetachTests",
+  "Test262LabelBreakTests",
+  "Test262LabelValueTests",
+  "Test262RegExpKindAudit", "Test262RegExpKindErrors", "Test262RegExpKindObjects",
+  "Test262RegExpKindBad", "Test262RegExpKindBoundary",
+  "Test262RegExpBuiltAudit", "Test262RegExpBuiltValues", "Test262RegExpBuiltMethods",
+  "Test262RegExpBuiltBad", "Test262RegExpBuiltBoundary",
+  "Test262IteratorArrayMetaTests",
+  "Test262LetLineTests",
+  "Test262RegExpCoercionAudit", "Test262RegExpCoercionErrors", "Test262RegExpCoercionThrows",
+  "Test262RegExpCoercionBad", "Test262RegExpCoercionBoundary",
+  "Test262IteratorBufferTests",
+  "Test262IfChoiceTests",
+  "Test262SwitchScopeTests",
+  "Test262StaticArrowTests",
+  "Test262RegExpIdentityAudit", "Test262RegExpIdentityCalls", "Test262RegExpIdentityCopies",
+  "Test262RegExpIdentityBad", "Test262RegExpIdentityBoundary",
+  "Test262RegExpSourceAudit", "Test262RegExpSourceObjects", "Test262RegExpSourceValues",
+  "Test262RegExpSourceBad", "Test262RegExpSourceBoundary",
+  "Test262RegExpCopyAudit", "Test262RegExpCopyFlags", "Test262RegExpCopyInputs",
+  "Test262RegExpCopyBad", "Test262RegExpCopyBoundary",
+  "Test262RegExpModeErrorAudit", "Test262RegExpModeErrorSymbols", "Test262RegExpModeErrorLists",
+  "Test262RegExpModeErrorBad", "Test262RegExpModeErrorBoundary",
+  "Test262RegExpModifierAudit", "Test262RegExpModifierModes", "Test262RegExpModifierSources",
+  "Test262RegExpModifierBad", "Test262RegExpModifierBoundary",
   "Test262IteratorActualsTests",
   "Test262TryIntegerTests",
   "Test262RegExpInvalidAudit", "Test262RegExpInvalidRanges", "Test262RegExpInvalidQuantifiers",
@@ -2200,7 +2633,7 @@ const checks = [
   "Test262RegExpQueryAudit", "Test262RegExpQueryLiteral", "Test262RegExpQueryErrors",
   "Test262RegExpQueryBad", "Test262RegExpQueryBoundary",
   "Test262ForInAccumulateTests",
-  "Test262TemporalInfinityTests",
+  "Test262TemporalInfinityTests", "Test262TemporalEraTests",
   "Test262WeakLifeTests",
   "Test262RegExpThrowAudit", "Test262RegExpThrowSubjectCases", "Test262RegExpThrowPositionCases",
   "Test262RegExpThrowBad", "Test262RegExpThrowBoundary",
@@ -3539,6 +3972,9 @@ const profiles = {
   temporalWall: { phase: "positive", template: "TemporalWall" },
   temporalOptions: { phase: "positive", template: "TemporalOptions" },
   temporalTypes: { phase: "positive", template: "TemporalTypes" },
+  temporalMonth: { phase: "positive", template: "TemporalMonth" },
+  temporalYear: { phase: "positive", template: "TemporalYear" },
+  temporalEra: { phase: "positive", template: "TemporalEra", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalInfinity: { phase: "positive", template: "TemporalInfinity", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalCalendar: { phase: "positive", template: "TemporalCalendar" },
   temporalNumeric: { phase: "positive", template: "TemporalNumeric" },
@@ -3787,6 +4223,135 @@ const profiles = {
   regExpInvalid: { phase: "positive", template: "RegExpInvalid" },
   tryInteger: { phase: "positive", template: "TryInteger" },
   iteratorActuals: { phase: "positive", template: "IteratorActuals" },
+  regExpModifier: { phase: "positive", template: "RegExpModifier" },
+  regExpModeError: { phase: "positive", template: "RegExpModeError" },
+  regExpCopy: { phase: "positive", template: "RegExpCopy" },
+  regExpSource: { phase: "positive", template: "RegExpSource" },
+  regExpIdentity: { phase: "positive", template: "RegExpIdentity" },
+  staticArrow: { phase: "positive", template: "StaticArrow" },
+  staticArrowUsing: { phase: "positive", template: "StaticArrowUsing" },
+  switchScope: { phase: "positive", template: "SwitchScope" },
+  switchScopeEval: { phase: "positive", template: "SwitchScopeEval" },
+  ifChoice: { phase: "positive", template: "IfChoice" },
+  ifChoiceEval: { phase: "positive", template: "IfChoiceEval" },
+  iteratorBuffer: { phase: "positive", template: "IteratorBuffer" },
+  regExpCoercion: { phase: "positive", template: "RegExpCoercion" },
+  letLine: { phase: "positive", template: "LetLine" },
+  iteratorArrayMeta: { phase: "positive", template: "IteratorArrayMeta", includes: ["propertyHelper.js"] },
+  iteratorArrayCtor: { phase: "positive", template: "IteratorArrayCtor", includes: ["isConstructor.js"] },
+  regExpBuilt: { phase: "positive", template: "RegExpBuilt" },
+  regExpKind: { phase: "positive", template: "RegExpKind" },
+  labelAwait: { phase: "positive", template: "LabelAwait" },
+  labelYield: { phase: "positive", template: "LabelYield" },
+  labelBreak: { phase: "positive", template: "LabelBreak" },
+  iteratorDetach: { phase: "positive", template: "IteratorDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  iteratorResize: { phase: "positive", template: "IteratorResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  iteratorResizeCallback: { phase: "positive", template: "IteratorResizeCallback", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  iteratorAttempt: { phase: "positive", template: "IteratorAttempt", includes: ["testTypedArray.js","compareArray.js"] },
+  iteratorStableArray: { phase: "positive", template: "IteratorStableArray", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  iteratorStable: { phase: "positive", template: "IteratorStable", includes: ["resizableArrayBufferUtils.js"] },
+  iteratorLocate: { phase: "positive", template: "IteratorLocate", includes: ["resizableArrayBufferUtils.js"] },
+  iteratorRegrow: { phase: "positive", template: "IteratorRegrow", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  jumpCatch: { phase: "positive", template: "JumpCatch" },
+  regExpModifierParts: { phase: "positive", template: "RegExpModifierParts" },
+  jumpLine: { phase: "positive", template: "JumpLine" },
+  regExpGuard: { phase: "positive", template: "RegExpGuard" },
+  jumpSum: { phase: "positive", template: "JumpSum" },
+  jumpEval: { phase: "positive", template: "JumpEval" },
+  iteratorCopy: { phase: "positive", template: "IteratorCopy" },
+  regExpEscape: { phase: "positive", template: "RegExpEscape" },
+  regExpEscapeParts: { phase: "positive", template: "RegExpEscapeParts" },
+  iteratorMap: { phase: "positive", template: "IteratorMap" },
+  iteratorMapSloppy: { phase: "positive", template: "IteratorMapSloppy" },
+  iteratorMapStrict: { phase: "positive", template: "IteratorMapStrict" },
+  regExpEscapeType: { phase: "positive", template: "RegExpEscapeType" },
+  jumpLet: { phase: "positive", template: "JumpLet" },
+  iteratorBuild: { phase: "positive", template: "IteratorBuild" },
+  iteratorBuildProperties: { phase: "positive", template: "IteratorBuildProperties", includes: ["propertyHelper.js"] },
+  regExpEscapeLoop: { phase: "positive", template: "RegExpEscapeLoop" },
+  jumpGroup: { phase: "positive", template: "JumpGroup" },
+  iteratorCells: { phase: "positive", template: "IteratorCells" },
+  iteratorCellsArray: { phase: "positive", template: "IteratorCellsArray", includes: ["compareArray.js"] },
+  regExpUnicodeError: { phase: "positive", template: "RegExpUnicodeError" },
+  regExpUnicodeLoop: { phase: "positive", template: "RegExpUnicodeLoop" },
+  jumpBlock: { phase: "positive", template: "JumpBlock" },
+  iteratorMutate: { phase: "positive", template: "IteratorMutate" },
+  regExpFold: { phase: "positive", template: "RegExpFold" },
+  regExpDelimiter: { phase: "positive", template: "RegExpDelimiter" },
+  lexicalInit: { phase: "positive", template: "LexicalInit" },
+  iteratorFind: { phase: "positive", template: "IteratorFind" },
+  iteratorFindStrict: { phase: "positive", template: "IteratorFindStrict" },
+  iteratorFindSloppy: { phase: "positive", template: "IteratorFindSloppy" },
+  iteratorBoolean: { phase: "positive", template: "IteratorBoolean" },
+  iteratorBooleanArray: { phase: "positive", template: "IteratorBooleanArray", includes: ["compareArray.js"] },
+  iteratorMembers: { phase: "positive", template: "IteratorMembers" },
+  iteratorMembersProperties: { phase: "positive", template: "IteratorMembersProperties", includes: ["propertyHelper.js"] },
+  lexicalFor: { phase: "positive", template: "LexicalFor" },
+  iteratorAsyncMeta: { phase: "positive", template: "IteratorAsyncMeta", includes: ["propertyHelper.js"] },
+  iteratorAsyncCtor: { phase: "positive", template: "IteratorAsyncCtor", includes: ["isConstructor.js"] },
+  lexicalSwitch: { phase: "positive", template: "LexicalSwitch" },
+  iteratorScope: { phase: "positive", template: "IteratorScope", includes: ["propertyHelper.js"] },
+  regExpPoint: { phase: "positive", template: "RegExpPoint" },
+  lexicalUpdate: { phase: "positive", template: "LexicalUpdate" },
+  lexicalShadow: { phase: "positive", template: "LexicalShadow" },
+  regExpDot: { phase: "positive", template: "RegExpDot" },
+  lexicalCapture: { phase: "positive", template: "LexicalCapture" },
+  regExpControl: { phase: "positive", template: "RegExpControl" },
+  blockAbrupt: { phase: "positive", template: "BlockAbrupt" },
+  regExpColumns: { phase: "positive", template: "RegExpColumns" },
+  returnFlow: { phase: "positive", template: "ReturnFlow" },
+  regExpRelation: { phase: "positive", template: "RegExpRelation" },
+  regExpAccessor: { phase: "positive", template: "RegExpAccessor" },
+  lexicalDynamic: { phase: "positive", template: "LexicalDynamic" },
+  lexicalDynamicStrict: { phase: "positive", template: "LexicalDynamicStrict" },
+  lexicalDirectSloppy: { phase: "positive", template: "LexicalDirectSloppy" },
+  lexicalNamesSloppy: { phase: "positive", template: "LexicalNamesSloppy" },
+  regExpHierarchy: { phase: "positive", template: "RegExpHierarchy" },
+  variableHoist: { phase: "positive", template: "VariableHoist" },
+  variableHoistEval: { phase: "positive", template: "VariableHoistEval" },
+  regExpProperties: { phase: "positive", template: "RegExpProperties" },
+  variableGlobal: { phase: "positive", template: "VariableGlobal" },
+  variableGlobalSloppy: { phase: "positive", template: "VariableGlobalSloppy" },
+  regExpFlagRows: { phase: "positive", template: "RegExpFlagRows" },
+  regExpOverride: { phase: "positive", template: "RegExpOverride" },
+  withEval: { phase: "positive", template: "WithEval" },
+  withCapture: { phase: "positive", template: "WithCapture" },
+  withCaptureEval: { phase: "positive", template: "WithCaptureEval" },
+  regExpIndexView: { phase: "positive", template: "RegExpIndexView" },
+  asyncIteratorCopy: { phase: "positive", template: "AsyncIteratorCopy", includes: ["asyncHelpers.js", "compareArray.js"] },
+  asyncIteratorCopyValues: { phase: "positive", template: "AsyncIteratorCopyValues", includes: ["compareArray.js", "asyncHelpers.js"] },
+  withStatement: { phase: "positive", template: "WithStatement" },
+  withConstructorRejected: { phase: "positive", template: "WithConstructorRejected" },
+  withConstructorStrict: { phase: "positive", template: "WithConstructorStrict" },
+  regExpTemplate: { phase: "positive", template: "RegExpTemplate" },
+  withTyped: { phase: "positive", template: "WithTyped" },
+  regExpAlternative: { phase: "positive", template: "RegExpAlternative" },
+  variableFrame: { phase: "positive", template: "VariableFrame" },
+  statementTrail: { phase: "positive", template: "StatementTrail" },
+  statementTrailSloppy: { phase: "positive", template: "StatementTrailSloppy" },
+  regExpArrow: { phase: "positive", template: "RegExpArrow" },
+  asyncIteratorReject: { phase: "positive", template: "AsyncIteratorReject", includes: ["asyncHelpers.js"] },
+  asyncIteratorClose: { phase: "positive", template: "AsyncIteratorClose", includes: ["asyncHelpers.js"] },
+  asyncIteratorWait: { phase: "positive", template: "AsyncIteratorWait", includes: ["asyncHelpers.js"] },
+  expressionEval: { phase: "positive", template: "ExpressionEval" },
+  regExpShadow: { phase: "positive", template: "RegExpShadow" },
+  annexCatch: { phase: "positive", template: "AnnexCatch" },
+  asyncIteratorThenable: { phase: "positive", template: "AsyncIteratorThenable", includes: ["asyncHelpers.js"] },
+  asyncIteratorThenableValues: { phase: "positive", template: "AsyncIteratorThenableValues", includes: ["compareArray.js","asyncHelpers.js"] },
+  asyncIteratorFinally: { phase: "positive", template: "AsyncIteratorFinally", includes: ["asyncHelpers.js"] },
+  regExpIdentifierError: { phase: "positive", template: "RegExpIdentifierError" },
+  annexForIn: { phase: "positive", template: "AnnexForIn" },
+  annexLabel: { phase: "positive", template: "AnnexLabel" },
+  regExpNameAccess: { phase: "positive", template: "RegExpNameAccess" },
+  asyncIteratorMap: { phase: "positive", template: "AsyncIteratorMap", includes: ["asyncHelpers.js","compareArray.js"] },
+  asyncIteratorMapCounter: { phase: "positive", template: "AsyncIteratorMapCounter", includes: ["asyncHelpers.js"] },
+  asyncIteratorMapValues: { phase: "positive", template: "AsyncIteratorMapValues", includes: ["compareArray.js","asyncHelpers.js"] },
+  annexEval: { phase: "positive", template: "AnnexEval" },
+  regExpNameMatch: { phase: "positive", template: "RegExpNameMatch" },
+  asyncIteratorConstruct: { phase: "positive", template: "AsyncIteratorConstruct", includes: ["asyncHelpers.js"] },
+  asyncIteratorConstructValues: { phase: "positive", template: "AsyncIteratorConstructValues", includes: ["compareArray.js","asyncHelpers.js"] },
+  annexConflict: { phase: "positive", template: "AnnexConflict" },
+  annexBinding: { phase: "positive", template: "AnnexBinding" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -3874,9 +4439,12 @@ export function route(row, profile) {
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
+  if (fromAsyncMetadata(row,profile)) return;
   if (flowProfile(profile)) return flowMetadata(row,profile);
   if (resourceLoopFor(row.path) || ["asyncForOfUsingDraft","moduleAsyncForOfUsingDraft"].includes(profile))
     return forOfUsingDraftMetadata(row,profile);
+  if (profile === "iteratorAttempt") return attemptMetadata(row);
+  if (resizeObserver(profile)) return resizeMetadata(row,profile);
   if (forOfProfile(profile)) return forOfMetadata(row,profile);
   if (profile === "usingLookaheadDraft") return usingLookaheadDraftMetadata(row);
   if (profile === "completionUsingDraft") return usingDraftMetadata(row);
@@ -3956,15 +4524,15 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["iteratorActuals", "compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "superErrorsSloppy", "assignmentSilent"].includes(profile)) {
+  if (["iteratorFindSloppy", "iteratorMapSloppy", "iteratorActuals", "compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "superErrorsSloppy", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["keyedRequestStrict", "keyedGroupStrict", "objectLocaleStrict", "compoundMissingStrict", "compoundWrite", "deleteOrdinaryStrict", "deleteFinalStrict", "superErrorsStrict", "assignmentReadonly"].includes(profile)) {
+  if (["iteratorFindStrict", "iteratorMapStrict", "keyedRequestStrict", "keyedGroupStrict", "objectLocaleStrict", "compoundMissingStrict", "compoundWrite", "deleteOrdinaryStrict", "deleteFinalStrict", "superErrorsStrict", "assignmentReadonly"].includes(profile)) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "keyedIterator", "keyedEach", "keyedRecord", "keyedCombine", "keyedCombineArray", "keyedLike", "keyedLikeArray", "keyedEffects", "keyedEffectsArray", "keyedConstructor", "keyedAdder", "keyedAdderArray", "keyedShape", "keyedShapeProperties", "keyedShapeConstructors", "keyedGroup", "keyedGroupArray", "keyedValid", "keyedValidNaN", "keyedInsert", "keyedInsertProperties", "keyedInsertConstructors", "keyedRequest", "keyedExtras", "keyedExtrasArray", "keyedExtrasDynamic", "keyedTable", "keyedBrand", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCreation", "stringMutation", "stringSurface", "stringSurfaceHelper", "stringIntrinsic", "stringGate", "stringHint", "stringOverride", "stringCustom", "stringGlobal", "stringEvalVar", "stringTrimBox", "stringTrimJoin", "stringTrimTypes", "stringTrimCallable", "protocolProperty", "protocolConstructor", "stringIteration", "stringIterationError", "iteratorBrand", "iteratorProperty", "iteratorLineage", "arrayIteratorTag", "arrayIteratorProperty", "regExpWordIterator", "regExpWordFallback", "regExpExecError", "regExpExecReuse", "regExpExecArguments", "regExpMatchReject", "regExpMatchError", "regExpMatchPoison", "regExpMatchIterator", "regExpMatchSnapshot", "regExpMatchOrder", "regExpCursor", "regExpCount", "regExpArray", "regExpCompare", "regExpBorrow", "regExpCollect", "regExpOffset", "regExpArrayTail", "regExpThrow", "regExpQuery", "regExpCustom", "regExpMatches", "regExpNamed", "regExpItems", "iteratorGuard", "iteratorGuardArray", "iteratorPlan", "regExpAttributes", "regExpZero", "regExpInvocation", "regExpGlobal", "iteratorResume", "regExpFlagError", "iteratorTrace", "regExpSubstitution", "regExpGlobalPrint", "regExpReplaceState", "regExpResult", "iteratorStream", "iteratorStreamArray", "regExpSeries", "iteratorArguments", "regExpCallback", "regExpArguments", "iteratorAccess", "iteratorAccessArray", "regExpGroups", "iteratorShape", "regExpHint", "regExpParts", "iteratorProps", "iteratorMetadata", "iteratorDispose", "iteratorDisposeMetadata", "regExpSplitEarly", "regExpSplitSpecies", "regExpSplitCapture", "iteratorFrom", "iteratorFromArray", "iteratorObserver", "dateBrand", "regExpSplitDynamic", "dateGetter", "iteratorBox", "regExpSplitClamp", "iteratorInner", "regExpSplitForeign", "iteratorNested", "dateMutation", "iteratorCounter", "iteratorCounterArray", "regExpUnicodeSplit", "dateSetter", "regExpUnicodeMatch", "regExpUnicodeExec", "iteratorLimit", "iteratorLimitArray", "dateClip", "regExpUnicodeFlag", "dateFailure", "iteratorConcat", "iteratorConcatOpen", "dateValue", "iteratorConcatSequence", "iteratorConcatArray", "iteratorConcatShape", "iteratorConcatMeta", "regExpLiteral", "iteratorConcatSteps", "regExpContext", "iteratorIndexed", "dateOrder", "dateOrderArray", "iteratorReentry", "regExpInvalid", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classNative", "classNativeTyped", "classBound", "classRegExp", "classRegExpProperties", "weakTarget", "weakConstruct", "weakFresh", "weakLife", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "keyedIterator", "keyedEach", "keyedRecord", "keyedCombine", "keyedCombineArray", "keyedLike", "keyedLikeArray", "keyedEffects", "keyedEffectsArray", "keyedConstructor", "keyedAdder", "keyedAdderArray", "keyedShape", "keyedShapeProperties", "keyedShapeConstructors", "keyedGroup", "keyedGroupArray", "keyedValid", "keyedValidNaN", "keyedInsert", "keyedInsertProperties", "keyedInsertConstructors", "keyedRequest", "keyedExtras", "keyedExtrasArray", "keyedExtrasDynamic", "keyedTable", "keyedBrand", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCreation", "stringMutation", "stringSurface", "stringSurfaceHelper", "stringIntrinsic", "stringGate", "stringHint", "stringOverride", "stringCustom", "stringGlobal", "stringEvalVar", "stringTrimBox", "stringTrimJoin", "stringTrimTypes", "stringTrimCallable", "protocolProperty", "protocolConstructor", "stringIteration", "stringIterationError", "iteratorBrand", "iteratorProperty", "iteratorLineage", "arrayIteratorTag", "arrayIteratorProperty", "regExpWordIterator", "regExpWordFallback", "regExpExecError", "regExpExecReuse", "regExpExecArguments", "regExpMatchReject", "regExpMatchError", "regExpMatchPoison", "regExpMatchIterator", "regExpMatchSnapshot", "regExpMatchOrder", "regExpCursor", "regExpCount", "regExpArray", "regExpCompare", "regExpBorrow", "regExpCollect", "regExpOffset", "regExpArrayTail", "regExpThrow", "regExpQuery", "regExpCustom", "regExpMatches", "regExpNamed", "regExpItems", "iteratorGuard", "iteratorGuardArray", "iteratorPlan", "regExpAttributes", "regExpZero", "regExpInvocation", "regExpGlobal", "iteratorResume", "regExpFlagError", "iteratorTrace", "regExpSubstitution", "regExpGlobalPrint", "regExpReplaceState", "regExpResult", "iteratorStream", "iteratorStreamArray", "regExpSeries", "iteratorArguments", "regExpCallback", "regExpArguments", "iteratorAccess", "iteratorAccessArray", "regExpGroups", "iteratorShape", "regExpHint", "regExpParts", "iteratorProps", "iteratorMetadata", "iteratorDispose", "iteratorDisposeMetadata", "regExpSplitEarly", "regExpSplitSpecies", "regExpSplitCapture", "iteratorFrom", "iteratorFromArray", "iteratorObserver", "dateBrand", "regExpSplitDynamic", "dateGetter", "iteratorBox", "regExpSplitClamp", "iteratorInner", "regExpSplitForeign", "iteratorNested", "dateMutation", "iteratorCounter", "iteratorCounterArray", "regExpUnicodeSplit", "dateSetter", "regExpUnicodeMatch", "regExpUnicodeExec", "iteratorLimit", "iteratorLimitArray", "dateClip", "regExpUnicodeFlag", "dateFailure", "iteratorConcat", "iteratorConcatOpen", "dateValue", "iteratorConcatSequence", "iteratorConcatArray", "iteratorConcatShape", "iteratorConcatMeta", "regExpLiteral", "iteratorConcatSteps", "regExpContext", "iteratorScope", "iteratorAsyncMeta", "iteratorAsyncCtor", "iteratorMembers", "iteratorMembersProperties", "iteratorFind", "iteratorBoolean", "iteratorBooleanArray", "iteratorMutate", "iteratorCells", "iteratorCellsArray", "iteratorBuild", "iteratorBuildProperties", "iteratorMap", "iteratorCopy", "iteratorArrayMeta", "iteratorArrayCtor", "iteratorBuffer", "iteratorIndexed", "dateOrder", "dateOrderArray", "iteratorReentry", "regExpInvalid", "regExpModifier", "regExpModeError", "regExpCopy", "regExpSource", "regExpIdentity", "regExpCoercion", "regExpBuilt", "regExpKind", "regExpModifierParts", "regExpGuard", "regExpEscape", "regExpEscapeParts", "regExpEscapeType", "regExpEscapeLoop", "regExpUnicodeError", "regExpUnicodeLoop", "regExpFold", "regExpDelimiter", "regExpPoint", "regExpDot", "regExpControl", "regExpColumns", "regExpRelation", "regExpAccessor", "regExpHierarchy", "regExpProperties", "regExpFlagRows", "regExpOverride", "regExpIndexView", "regExpTemplate", "regExpAlternative", "regExpArrow", "regExpShadow", "regExpIdentifierError", "regExpNameAccess", "regExpNameMatch", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classNative", "classNativeTyped", "classBound", "classRegExp", "classRegExpProperties", "weakTarget", "weakConstruct", "weakFresh", "weakLife", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "stringExotic", "stringExoticProperties", "stringExoticPower", "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberFormat", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm") || profile === "regExpSplitForeign", row.path);
@@ -4040,7 +4608,7 @@ export function route(row, profile) {
       profile === "dataViewDetach" || profile === "typedArrayDetach" ||
       profile === "typedArrayIndex" || profile === "typedArrayIndexDetach" ||
       profile === "typedArrayOrdinary" || profile === "typedArrayOrdinaryDetach" ||
-      profile === "typedArrayDelete" || profile === "typedArrayDeleteDetach" ||
+      profile === "typedArrayDelete" || profile === "typedArrayDeleteDetach" || profile === "iteratorDetach" ||
       profile === "typedArrayIndexRealm" || profile === "typedArrayUpdate" ||
       profile === "typedArrayUpdateDetach" || profile === "typedArrayBigConversion") {
     assert.deepEqual(row.flags, [], row.path);
@@ -4445,10 +5013,13 @@ export function observe({ row, source, profile }, harness) {
   const needsDetach = profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
-    profile === "typedArrayDeleteDetach";
+    profile === "typedArrayDeleteDetach" || profile === "iteratorDetach";
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const control = flowProfile(profile) ? flowPlan(row,source,profile) : null;
+  const attempts = profile === "iteratorAttempt" ? attemptPlan(row,source,harness) : null;
+  const resize = resizeObserver(profile)
+    ? resizePlan(row,source,profile,harness) : null;
   const loop = forOfProfile(profile) ? forOfPlan(row,source,profile,harness) : null;
   const lookahead = profile === "usingLookaheadDraft" ? usingLookaheadDraftPlan(row,source) : null;
   const draft = profile === "completionUsingDraft" ? usingDraftPlan(row,source) : null;
@@ -4463,7 +5034,8 @@ export function observe({ row, source, profile }, harness) {
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
     const execution = control ?? draft ?? declarations ?? (lookahead ? { strings:false } : null);
-    const ctx = scriptContext(loop ? { codeGeneration: { strings: loop.strings, wasm: false } }
+    const ctx = scriptContext(resize ? { codeGeneration: { strings:true, wasm:false } }
+      : loop ? { codeGeneration: { strings: loop.strings, wasm: false } }
       : execution ? { codeGeneration: { strings: execution.strings, wasm: false } }
       : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
       : scope ? { codeGeneration: { strings: scope.strings, wasm: false } }
@@ -4527,6 +5099,14 @@ export function observe({ row, source, profile }, harness) {
         const result = script.runInContext(ctx, { timeout: 1000 });
         verifyFlow?.(result);
         verifyLoop?.(result);
+        attempts?.(()=>realm(row,harness),script,result);
+        if (resize) {
+          const traced = realm(row,harness,scriptContext({ codeGeneration: { strings:true, wasm:false } }));
+          const finish = resize(traced);
+          const completion = script.runInContext(traced,{timeout:1000});
+          assert.equal(completion,result,filename);
+          finish();
+        }
         verifyLookahead?.(result);
         verifyDraft?.(result);
         verifyFlat?.(result);
@@ -4587,6 +5167,8 @@ export function disagreements(inventory, cases, manifest) {
       iteratorConcatSteps: ["positive", null, "Test262Error"],
       dateMutation: ["positive", null, "Test262Error"],
       iteratorResume: ["positive", null, "Test262Error"],
+      withCapture: ["positive", null, "Test262Error"],
+      withTyped: ["positive", null, "Test262Error"],
       deleteReference: ["positive", null, "Test262Error"],
       assignmentEnv: ["positive", null, "Test262Error"],
       compoundEnv: ["positive", null, "Test262Error"],
@@ -4625,6 +5207,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "iteratorResume") {
       assert.equal(message,reentryMessage);
       assert.deepEqual(files,reentryPaths);
+    } else if (profile === "withCapture" || profile === "withTyped") {
+      assert.equal(message,profile === "withCapture" ? bindingMessage : typedMessage);
+      assert.deepEqual(files,[profile === "withCapture" ? bindingPath : typedPath]);
     } else if (profile === "deleteReference") {
       assert.equal(message,deleteMessage);
       assert.deepEqual(files,[uninitializedDelete]);
@@ -4670,6 +5255,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (profile === "iteratorResume") return observeReentry(row,source,harness);
+  if (profile === "withCapture" || profile === "withTyped") return observeBinding(row,source,harness);
   if (profile === "deleteReference") return observeDeleteDifference(row,source,() => realm(row,harness));
   if (evalProfile(profile)) return observeEvalDifference({ row, source, profile }, harness);
   if (profile === "proxyWith" || profile === "proxyWithLog") {
@@ -4758,7 +5344,8 @@ export function prepare(inventory, targets, manifest, workers = 1) {
   assert.deepEqual(manifest.noDiagnostic, noDiagnostic);
   const kernelOnly = noDiagnostic.map(path => {
     const row = inventory.files.get(path);
-    const profile = path === cyclePath ? cycleProfile : "resourceErrors";
+    const profile = path === cyclePath ? cycleProfile
+      : path === rejectedClosePath ? "asyncIteratorClose" : "resourceErrors";
     route(row, profile);
     assert.deepEqual(row.modes, ["sloppy", "strict"]);
     return { row, profile, source: inventory.read(row) };
@@ -4884,11 +5471,16 @@ export function engineReview(work, names) {
     const { assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
     const proxyChecks = compareProxies();
     const moduleChecks = compareModules(work.inventory.harness);
-    controls = { assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks, proxyChecks, moduleChecks };
+    controls = { foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks, proxyChecks, moduleChecks };
     console.error("Control comparisons", controls);
   });
   let matched = 0, disagreements = 0, findings = 0;
-  for (const [profile,cases] of groups) review(profile,() => {
+  // Keep ordered sets of Temporal Scripts in one native child, as in
+  // publication. A per-profile restart could hide a stale intrinsic.
+  const calendars = work.cases.filter(c => temporalProfile(c.profile) && (!selected || selected.has(c.profile)));
+  const requested = new Map([...groups].filter(([p]) => !temporalProfile(p)));
+  if (calendars.length) requested.set(calendars[0].profile,calendars);
+  for (const [profile,cases] of requested) review(profile,() => {
     const result = compareCases({ cases, inventory: work.inventory },true);
     assert.equal(result.observations,cases.reduce((n,c) => n + c.row.modes.length,0));
     matched += result.observations;
@@ -4988,7 +5580,7 @@ export function verify(work, parts) {
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
   const dateReentry = compareDates(work.separate,work.inventory.harness);
   const iteratorReentry = compareReentry(work.separate,work.inventory.harness);
-  return { ...result, globals, ...observations, dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks, proxyChecks,
+  return { ...result, globals, ...observations, foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks, proxyChecks,
     moduleChecks, engineMs: Math.round(performance.now() - start) };
 }
 
@@ -4996,17 +5588,25 @@ const generalSelector = "test262/Suggest.lean";
 const builtinSelector = "test262/SuggestBuiltins.lean";
 
 export function selectorFor(kind) {
+  if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
+  if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
+  if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
-       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorActuals","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
+       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorLocate","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
        "keyedValidNaN","keyedCombineArray","keyedEachStrict","keyedEachSloppy"].includes(kind) ||
       /^(?:keyedBrand|stringExotic|(?:methodTraits\/)?stringGuard)\//.test(kind)) return builtinSelector;
+  if (forOfProfile(kind) && !kind.startsWith("forOf")) return "test262/SuggestControl.lean";
+  if (["regExpQuery","regExpMatches","regExpThisStrict","regExpThisSloppy","regExpInvocation",
+       "regExpSplitForeign","regExpParts","regExpEscape","regExpCursor","regExpMatchIterator",
+       "regExpMatchReject","regExpWordIterator","regExpWordFallback"].includes(kind))
+    return "test262/SuggestRegExp.lean";
   return temporalProfile(kind) || forOfProfile(kind) ||
     kind === "asyncForOfUsingDraft" || kind === "moduleAsyncForOfUsingDraft" ||
-    ["usingLookaheadDraft","asyncOptionalAwait","asyncInterleaved","keyedGroup","keyedGroupArray","keyedGroupStrict","regExpMatchReject","regExpMatchIterator",
+    ["usingLookaheadDraft","asyncOptionalAwait","asyncInterleaved","keyedGroup","keyedGroupArray","keyedGroupStrict",
       "protocolProperty","protocolConstructor","iteratorBrand","iteratorLineage",
       "iteratorProperty","arrayIteratorTag","arrayIteratorProperty",
-      "dateBrand","dateGetter","regExpSplitForeign","dateMutation","dateSetter","dateClip","dateFailure","dateValue","dateOrder","dateOrderArray","regExpQuery","regExpMatches","regExpInvocation","regExpThisStrict","regExpThisSloppy","regExpParts","regExpCursor","regExpWordIterator","regExpWordFallback"].includes(kind)
+      "dateBrand","dateGetter","dateMutation","dateSetter","dateClip","dateFailure","dateValue","dateOrder","dateOrderArray"].includes(kind)
     ? "test262/SuggestDirect.lean" : generalSelector;
 }
 
@@ -5092,6 +5692,7 @@ export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
+    if (row.path === bindingPath || row.path === typedPath) continue;
     if (row.path === concatStepPath || row.path === uninitializedDelete || reentryPaths.includes(row.path) || datePaths.includes(row.path) || isPropertyScript(row.path)) continue;
     const trap = row.phase === "positive" && row.path.startsWith("test/language/statements/class/elements/") &&
         row.features.includes("class-fields-public") && !row.features.includes("cross-realm") &&
@@ -5174,7 +5775,12 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
       continue;
     }
-    if (/^test\/built-ins\/RegExp\/(?:S15\.10\.[12][._]|15\.10\.)[^/]+\.js$/.test(row.path) &&
+    if (/^test\/built-ins\/RegExp\/named-groups\/(?:non-unicode|unicode)-property-names(?:-valid|-invalid)?\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && !row.includes.length && !row.features.includes("cross-realm")) {
+      candidates.push(JSON.stringify([row.path,"regExpPropertyName",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/RegExp\/(?:S15\.10\.[1-7][._]|15\.10\.|call_with_|duplicate-|from-regexp-like-|dotall\/|unicode_(?:restricted_|character_class_|full_case_|identity_)|valid-flags-|early-err-modifiers-|syntax-err-arithmetic-modifiers-|regexp-modifiers\/(?:syntax\/valid\/)?|match-indices\/|named-groups\/(?:string-replace-|duplicate-names-|functional-replace-|groups-object-)|Symbol\.species\/|prototype\/(?:source\/|S?15\.10\.|no-regexp-))[^/]+\.js$/.test(row.path) &&
         row.phase === "positive" && !row.flags.length && !row.includes.length && !row.features.includes("cross-realm")) {
       candidates.push(JSON.stringify([row.path,"regExpCursor",...split(inventory.read(row))]));
       continue;
@@ -5241,6 +5847,81 @@ export function suggestionInputs(inventory) {
         row.phase === "positive" && !row.flags.length && row.includes.join(",") === "propertyHelper.js" &&
         !row.features.includes("cross-realm")) {
       candidates.push(JSON.stringify([row.path,"iteratorMetadata",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:Array\/prototype\/Symbol\.iterator[./]|ArrayIteratorPrototype\/next\/)/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
+        ["propertyHelper.js","isConstructor.js"].includes(row.includes.join(","))) {
+      const kind = row.includes[0] === "propertyHelper.js" ? "iteratorArrayMeta" : "iteratorArrayCtor";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/ArrayIteratorPrototype/next/") &&
+        row.phase === "positive" && !row.flags.length &&
+        row.includes.join(",") === "testTypedArray.js,detachArrayBuffer.js") {
+      candidates.push(JSON.stringify([row.path,"iteratorDetach",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/RegExp/escape/") && row.phase === "positive" &&
+        !row.flags.length && !row.includes.length && !row.features.includes("cross-realm")) {
+      candidates.push(JSON.stringify([row.path,"regExpEscape",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Array\/(?:Symbol\.species\/[^/]+|prototype\/(?:length|Symbol\.unscopables\/prop-desc|(?:findLast|findLastIndex|flat|flatMap)\/(?:length|name)))\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
+        ["","propertyHelper.js"].includes(row.includes.join(","))) {
+      const kind = row.includes.length ? "iteratorMembersProperties" : "iteratorMembers";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Array/prototype/Symbol.unscopables/") &&
+        row.phase === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
+        row.includes.join(",") === "propertyHelper.js") {
+      candidates.push(JSON.stringify([row.path,"iteratorScope",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Array/prototype/") && row.path.endsWith("/call-with-boolean.js") &&
+        row.phase === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
+        ["","compareArray.js"].includes(row.includes.join(","))) {
+      const kind = row.includes.length ? "iteratorBooleanArray" : "iteratorBoolean";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Array\/prototype\/find(?:Last)?(?:Index)?\/[^/]+\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.includes.length && !row.features.includes("cross-realm") &&
+        ["","noStrict","onlyStrict"].includes(row.flags.join(","))) {
+      const kind = !row.flags.length ? "iteratorFind" :
+        row.flags[0] === "noStrict" ? "iteratorFindSloppy" : "iteratorFindStrict";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Array/fromAsync/") && row.phase === "positive" && !row.flags.length &&
+        !row.features.includes("cross-realm") && ["propertyHelper.js","isConstructor.js"].includes(row.includes.join(","))) {
+      const kind = row.includes[0] === "propertyHelper.js" ? "iteratorAsyncMeta" : "iteratorAsyncCtor";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Array/from/") && row.phase === "positive" &&
+        !row.flags.length && ["propertyHelper.js","compareArray.js"].includes(row.includes.join(",")) &&
+        !row.features.includes("cross-realm")) {
+      const kind = row.includes[0] === "propertyHelper.js" ? "iteratorBuildProperties" : "iteratorCellsArray";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Array/from/") && row.phase === "positive" &&
+        !row.includes.length && !row.features.includes("cross-realm") &&
+        ["","onlyStrict","noStrict"].includes(row.flags.join(","))) {
+      const kind = !row.flags.length ? "iteratorCopy" :
+        row.flags[0] === "noStrict" ? "iteratorMapSloppy" : "iteratorMapStrict";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (attemptMethod(row.path)) {
+      candidates.push(JSON.stringify([row.path,"iteratorAttempt",...split(inventory.read(row))]));
+      continue;
+    }
+    if (resizeProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,resizeProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/ArrayIteratorPrototype/next/") &&
@@ -5460,6 +6141,16 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalTypes",...split(inventory.read(row))]));
       continue;
     }
+    if ((isCalendarLoop(row.path) || isMonthLoop(row.path)) && row.phase === "positive" && !row.flags.length &&
+        !row.includes.length && row.features.join(",") === "Temporal,Intl.Era-monthcode") {
+      candidates.push(JSON.stringify([row.path,isMonthLoop(row.path) ? "temporalMonth" : "temporalYear",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/intl402/Temporal/") && row.path.endsWith("/infinity-throws-rangeerror.js") &&
+        row.phase === "positive" && !row.flags.length && row.includes.join(",") === "compareArray.js,temporalHelpers.js") {
+      candidates.push(JSON.stringify([row.path,"temporalEra",...split(inventory.read(row))]));
+      continue;
+    }
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/infinity-throws-rangeerror.js") &&
         row.phase === "positive" && !row.flags.length && row.includes.join(",") === "compareArray.js,temporalHelpers.js") {
       candidates.push(JSON.stringify([row.path,"temporalInfinity",...split(inventory.read(row))]));
@@ -5639,6 +6330,13 @@ export function suggestionInputs(inventory) {
     if (row.phase === "positive" && row.flags.includes("module") && !row.includes.length &&
         row.flags.every(f => f === "module" || f === "generated")) {
       candidates.push(JSON.stringify([row.path, "moduleLocal", ...split(inventory.read(row))]));
+      continue;
+    }
+    const fromAsync = fromAsyncProfile(row.path);
+    if (fromAsync) {
+      const source = inventory.read(row);
+      fromAsyncMetadata(row,fromAsync,source);
+      candidates.push(JSON.stringify([row.path,fromAsync,...split(source)]));
       continue;
     }
     if (row.phase === "positive" && asyncAndCompare(row.includes) &&

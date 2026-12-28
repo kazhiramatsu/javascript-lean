@@ -16,7 +16,7 @@ open Values (Text Datum)
 inductive Part where
   | calendar | day | hour | microsecond | millisecond | minute | month | monthCode
   | nanosecond | offset | second | timeZone | year | days | hours | microseconds
-  | milliseconds | minutes | months | nanoseconds | seconds | weeks | years
+  | milliseconds | minutes | months | nanoseconds | seconds | weeks | years | era | eraYear
   deriving DecidableEq, Lean.ToExpr
 
 def Part.name : Part → String
@@ -43,6 +43,8 @@ def Part.name : Part → String
   | .seconds => "seconds"
   | .weeks => "weeks"
   | .years => "years"
+  | .era => "era"
+  | .eraYear => "eraYear"
 
 def part : String → Option Part
   | "calendar" => some .calendar
@@ -68,6 +70,8 @@ def part : String → Option Part
   | "seconds" => some .seconds
   | "weeks" => some .weeks
   | "years" => some .years
+  | "era" => some .era
+  | "eraYear" => some .eraYear
   | _ => none
 
 theorem spelling (k : Part) : part k.name = some k := by cases k <;> rfl
@@ -77,7 +81,7 @@ def Part.key (k : Part) : Key := GeneratorMeta.key k.name
 def parts : List Part :=
   [.calendar,.day,.hour,.microsecond,.millisecond,.minute,.month,.monthCode,
    .nanosecond,.offset,.second,.timeZone,.year,.days,.hours,.microseconds,
-   .milliseconds,.minutes,.months,.nanoseconds,.seconds,.weeks,.years]
+   .milliseconds,.minutes,.months,.nanoseconds,.seconds,.weeks,.years,.era,.eraYear]
 
 def named (k : Key) := parts.find? (fun p => decide (p.key = k))
 

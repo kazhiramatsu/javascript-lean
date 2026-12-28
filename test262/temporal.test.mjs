@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { checkCalendars, observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
+import { firstDay } from "./temporal-epoch.mjs";
 import { signatures, validateReceivers } from "./temporal-api.mjs";
 
 test("signature extraction separates required arguments, optional parameters and accessors", () => {
@@ -63,6 +64,12 @@ test("calendar and infinity loops require their own features and helper order", 
   const infinity = { ...base,path:"test/built-ins/Temporal/PlainDate/from/infinity-throws-rangeerror.js",
     includes,harness:[...base.harness,...includes] };
   temporalMetadata(infinity,"temporalInfinity");
+  const era = { ...infinity,path:infinity.path.replace("built-ins","intl402") };
+  temporalMetadata(era,"temporalEra");
+  assert.throws(() => temporalMetadata(era,"temporalInfinity"));
+  assert.throws(() => temporalMetadata(infinity,"temporalEra"));
+  assert.throws(() => temporalMetadata({ ...era,features:[] },"temporalEra"));
+  assert.throws(() => temporalMetadata({ ...era,harness:base.harness },"temporalEra"));
   assert.throws(() => temporalMetadata({ ...infinity,includes:includes.toReversed() },"temporalInfinity"));
 });
 
@@ -159,4 +166,84 @@ test("native ISO parsing distinguishes wrong observations, invalid strings and z
   assert.equal(cases.length,16);
   assert.deepEqual(observeTemporal(cases,controls),
     { node:temporalNode,files:cases.length,observations:2*cases.length });
+});
+
+function yearCase(tail = "") {
+  const source = `const calendar = "gregory";
+    const options = { overflow: "reject" };
+    for (var year = 1999; year < 2002; year++) {
+      const date = Temporal.PlainDate.from({ year, month: 1, calendar, day: 1 });
+      assert.sameValue(date.monthsInYear, 12);
+      ${tail}
+    }`;
+  const row = { ...example().row,includes:[],harness:["assert.js","sta.js"],
+    path:"test/intl402/Temporal/PlainDate/prototype/monthsInYear/basic-gregory.js",
+    features:["Temporal","Intl.Era-monthcode"],sha256:createHash("sha256").update(source).digest("hex") };
+  return { row,source,profile:"temporalYear" };
+}
+
+test("annual calendars require a supported identifier, object and feature set", () => {
+  const { row } = yearCase();
+  temporalMetadata(row,"temporalYear");
+  assert.throws(() => temporalMetadata(row,"temporalEra"));
+  assert.throws(() => temporalMetadata({...row,features:["Temporal"]},"temporalYear"));
+  for (const [from,to] of [["gregory","islamic-umalqura"],["intl402","built-ins"],
+      ["PlainDate","PlainTime"],["monthsInYear","dayOfWeek"]])
+    assert.throws(() => temporalMetadata({...row,path:row.path.replace(from,to)},"temporalYear"));
+});
+
+test("a second realm detects skipped assertions in annual calendar loops",
+    { skip: !process.env.TEST262_TEMPORAL_NODE }, () => {
+  const helpers = new Map([["sta.js",""],["assert.js",`const assert = { sameValue(a,b) {
+    if (!Object.is(a,b)) throw new Error("unexpected annual result");
+  }};`]]);
+  assert.deepEqual(observeTemporal([yearCase()],helpers),{node:temporalNode,files:1,observations:2});
+  assert.throws(() => observeTemporal([yearCase("if (year === 1999) year++;")],helpers));
+  assert.throws(() => observeTemporal([yearCase("assert.sameValue(12,12);")],helpers));
+});
+
+test("Ethiopian year labels agree only after the 5500-year shift", () => {
+  const iso = Date.UTC(1970,8,11)/86400000;
+  assert.equal(firstDay("ethiopic",1963),iso);
+  assert.equal(firstDay("ethioaa",7463),iso);
+  assert.notEqual(firstDay("ethiopic",7463),iso);
+  assert.equal(firstDay("islamic-civil",1390)-firstDay("islamic-tbla",1390),1);
+  assert.throws(() => firstDay("unknown",2000));
+});
+
+function monthCase(message = "String(date)") {
+  const source = `const calendar = "gregory";
+    const options = { overflow:"reject" };
+    const sampleYears = {2000:[31,29,0],2100:[31,28,0]};
+    for (var [year, daysInMonth] of Object.entries(sampleYears)) {
+      for (var month=1; month<daysInMonth.length; month++) {
+        const date = Temporal.PlainDate.from({ year, month, day:1, calendar });
+        assert.sameValue(date.daysInMonth,daysInMonth[month-1],${message});
+      }
+    }`;
+  const row = { ...yearCase().row,path:"test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-gregory.js",
+    sha256:createHash("sha256").update(source).digest("hex") };
+  return { row,source,profile:"temporalMonth" };
+}
+
+test("month loops cannot use the annual observer", () => {
+  const {row} = monthCase();
+  temporalMetadata(row,"temporalMonth");
+  assert.throws(() => temporalMetadata(row,"temporalYear"));
+  assert.throws(() => temporalMetadata(yearCase().row,"temporalMonth"));
+  assert.throws(() => temporalMetadata({...row,features:["Temporal"]},"temporalMonth"));
+});
+
+test("check the message conversion even when the first two arguments agree",
+    {skip:!process.env.TEST262_TEMPORAL_NODE}, () => {
+  const helpers = new Map([["sta.js",""],["assert.js",`const assert = {sameValue(a,b) {
+    if (!Object.is(a,b)) throw new Error("wrong month width");
+  }};`]]);
+  assert.deepEqual(observeTemporal([monthCase()],helpers),{node:temporalNode,files:1,observations:2});
+  // The annual trace stringifies dates inside from. If the next trace
+  // reuses that constructor it sees a spurious print before its first call.
+  for (const cases of [[yearCase(),monthCase()],[monthCase(),yearCase()]])
+    assert.deepEqual(observeTemporal(cases,helpers),{node:temporalNode,files:2,observations:4});
+  assert.throws(() => observeTemporal([monthCase("'other'")],helpers));
+  assert.throws(() => observeTemporal([monthCase("String(date) + '!'")],helpers));
 });

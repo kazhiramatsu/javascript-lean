@@ -8,6 +8,7 @@ import { selectWithImports, selection, compareSuggestions, probeNames, screenNam
 test("only the stand-alone selector can use the larger memory allowance", () => {
   assert.equal(memoryLimit(["--run","test262/Suggest.lean"]),"-M4096");
   for (const args of [["test262/Suggest.lean"],["--run","tests/Suggest.lean"],["--run","test262/SuggestDirect.lean"],
+      ["--run","test262/SuggestControl.lean"],["--run","test262/SuggestRegExp.lean"],
       ["--run","test262/Suggest.lean","input"],["--run","test262/ReplayBasis.lean"],
       ["tests/Check.lean"],["--root=lean","-o","app.olean","lean/App.lean"]]) {
     assert.equal(memoryLimit(args),"-M1300");
@@ -84,22 +85,27 @@ test("the output has one known decision per input and cannot carry proof receipt
   for (const out of ["", "selected", "lex\nlex\n", "proved\n"]) assert.throws(() => screenOutput(rows, out));
 });
 
-test("closed selector handles only the single-tag routes it declares", () => {
-  const file = "test262/SuggestDirect.lean";
-  const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
-  const tags = [...text.matchAll(/^  \| \["(\w+)"\] => do$/gm)].map(m => m[1]);
-  assert.ok(tags.length >= 32);
-  assert.equal(new Set(tags).size,tags.length);
-  for (const tag of tags) {
-    assert.equal(selectorFor(tag),file);
-    assert.equal(selectorFor(tag+"/positive"),"test262/Suggest.lean");
+test("closed routes go to exactly one dedicated selector", () => {
+  const seen = new Set();
+  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames"]) {
+    const file = "test262/Suggest"+name+".lean";
+    const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
+    const tags = [...text.matchAll(/\| \["(\w+)"\](?= \|| => do$)/gm)].map(m => m[1]);
+    assert.ok(tags.length > 0,file);
+    for (const tag of tags) {
+      assert.ok(!seen.has(tag),tag);
+      seen.add(tag);
+      assert.equal(selectorFor(tag),file,tag);
+      assert.equal(selectorFor(tag+"/positive"),"test262/Suggest.lean");
+    }
   }
-  for (const kind of ["__proto__","constructor","../file","temporalUnknown","forOfUnknown"])
+  assert.ok(seen.size >= 130);
+  for (const kind of ["__proto__","constructor","../file","temporalUnknown","forOfUnknown","annexUnknown","asyncIteratorUnknown"])
     assert.equal(selectorFor(kind),"test262/Suggest.lean");
 });
 
 test("mixed discovery preserves order and rejects cross-selector and duplicate input", () => {
-  const input = ["temporalGetter","positive","forOfResize","binary/positive","iteratorBrand"]
+  const input = ["temporalGetter","positive","forOfResize","binary/positive","iteratorBrand","jumpCatch","regExpCursor"]
     .map((kind,i) => JSON.stringify(["s"+i,kind,"",""]));
   const calls = [];
   const hits = scanCandidates(input,(name,args,lines) => {
@@ -108,8 +114,9 @@ test("mixed discovery preserves order and rejects cross-selector and duplicate i
     return rows.reverse().filter(([id]) => id !== "s1").map(([id,k]) => JSON.stringify([k,id])).join("\n");
   });
   assert.deepEqual(calls,[["candidates-0","test262/SuggestDirect.lean",3],
-    ["candidates-3","test262/Suggest.lean",2]]);
-  assert.deepEqual(hits.map(h => h[1]),["s0","s2","s3","s4"]);
+    ["candidates-3","test262/SuggestControl.lean",1],["candidates-4","test262/SuggestRegExp.lean",1],
+    ["candidates-5","test262/Suggest.lean",2]]);
+  assert.deepEqual(hits.map(h => h[1]),["s0","s2","s3","s4","s5","s6"]);
   assert.throws(() => scanCandidates(input,() => '["positive","s1"]'));
   assert.throws(() => scanCandidates([...input,JSON.stringify(["s0","positive","",""])],() => ""));
 });

@@ -4,7 +4,7 @@ def summaryAndTools:
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 35614 and .summary.totals.provedVariants >= 69078
+  and .summary.totals.proved >= 36055 and .summary.totals.provedVariants >= 69945
   and .summary.totals.proved == (.proofs | length)
   and .iteratorConcat.node == "v26.15.1" and .iteratorConcat == .summary.iteratorConcat
   and .iteratorConcat.files == ([.proofs[] | select(.path | startswith("test/built-ins/Iterator/concat/"))] | length)
@@ -13,8 +13,8 @@ def summaryAndTools:
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
-  and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/"))] | length)
-  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
+  and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/"))] | length)
+  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -24,7 +24,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 398 and .summary.divergences.variants == 588
+  and .summary.divergences.files == 400 and .summary.divergences.variants == 590
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -40,12 +40,14 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 5 and .summary.unobserved.variants == 10
+  and .summary.unobserved.files == 6 and .summary.unobserved.variants == 12
   and (.kernelOnly.proofs | length) == .summary.unobserved.files
   and ([.kernelOnly.proofs[].modes | length] | add) == .summary.unobserved.variants
   and ([.kernelOnly.proofs[] | select(.profile == "resourceErrors" and (.audit | length) == 2)] | length) == 4
   and ([.kernelOnly.proofs[] | select(.profile == "asyncDynamicCycle" and (.audit | length) == 1
     and (.dependencies | length) == 5 and .modes == ["sloppy","strict"])] | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "asyncIteratorClose" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"] and .path == "test/built-ins/Array/fromAsync/mapfn-throws-close-rejection-not-masked.js")] | length) == 1
   and .summary.kernel.files == (.summary.totals.proved + .summary.divergences.files + .summary.unobserved.files)
   and .summary.kernel.variants == (.observations + .differences.observations + .summary.unobserved.variants)
   and (.summary | all(["parse", "resolution", "runtime"][] as $p | .kernel.phases[$p].files == .phases[$p].files and .kernel.phases[$p].variants == .phases[$p].variants; .))
@@ -624,9 +626,141 @@ def classesAndIterators:
   and .profiles.dateOrderArray.files >= 8 and .profiles.dateOrderArray.variants == 2 * .profiles.dateOrderArray.files
   and .profiles.switchMatch.files >= 5 and .profiles.switchMatch.variants == 2 * .profiles.switchMatch.files
   and .profiles.iteratorReentry.files >= 1 and .profiles.iteratorReentry.variants == 2 * .profiles.iteratorReentry.files
-  and .profiles.regExpInvalid.files >= 61 and .profiles.regExpInvalid.variants == 2 * .profiles.regExpInvalid.files
+  and .profiles.regExpInvalid.files >= 65 and .profiles.regExpInvalid.variants == 2 * .profiles.regExpInvalid.files
   and .profiles.tryInteger.files >= 1 and .profiles.tryInteger.variants == 2 * .profiles.tryInteger.files
   and .profiles.iteratorActuals.files >= 8 and .profiles.iteratorActuals.variants == .profiles.iteratorActuals.files
+  and .profiles.regExpModifier.files >= 52 and .profiles.regExpModifier.variants == 2 * .profiles.regExpModifier.files
+  and .profiles.regExpModeError.files >= 77 and .profiles.regExpModeError.variants == 2 * .profiles.regExpModeError.files
+  and .profiles.regExpCopy.files >= 5 and .profiles.regExpCopy.variants == 2 * .profiles.regExpCopy.files
+  and .profiles.regExpSource.files >= 3 and .profiles.regExpSource.variants == 2 * .profiles.regExpSource.files
+  and .profiles.regExpIdentity.files >= 10 and .profiles.regExpIdentity.variants == 2 * .profiles.regExpIdentity.files
+  and .profiles.staticArrow.files >= 8 and .profiles.staticArrow.variants == 2 * .profiles.staticArrow.files
+  and .profiles.staticArrowUsing.files >= 1 and .profiles.staticArrowUsing.variants == 2 * .profiles.staticArrowUsing.files
+  and .profiles.switchScope.files >= 5 and .profiles.switchScope.variants == 2 * .profiles.switchScope.files
+  and .profiles.switchScopeEval.files >= 2 and .profiles.switchScopeEval.variants == .profiles.switchScopeEval.files
+  and .profiles.ifChoice.files >= 16 and .profiles.ifChoice.variants == 2 * .profiles.ifChoice.files
+  and .profiles.ifChoiceEval.files >= 1 and .profiles.ifChoiceEval.variants == 2 * .profiles.ifChoiceEval.files
+  and .profiles.iteratorBuffer.files >= 9 and .profiles.iteratorBuffer.variants == 2 * .profiles.iteratorBuffer.files
+  and .profiles.regExpCoercion.files >= 10 and .profiles.regExpCoercion.variants == 2 * .profiles.regExpCoercion.files
+  and .profiles.letLine.files >= 4 and .profiles.letLine.variants == .profiles.letLine.files
+  and .profiles.iteratorArrayMeta.files >= 4 and .profiles.iteratorArrayMeta.variants == 2 * .profiles.iteratorArrayMeta.files
+  and .profiles.iteratorArrayCtor.files >= 1 and .profiles.iteratorArrayCtor.variants == 2 * .profiles.iteratorArrayCtor.files
+  and .profiles.regExpBuilt.files >= 16 and .profiles.regExpBuilt.variants == 2 * .profiles.regExpBuilt.files
+  and .profiles.regExpKind.files >= 8 and .profiles.regExpKind.variants == 2 * .profiles.regExpKind.files
+  and .profiles.labelAwait.files >= 2 and .profiles.labelAwait.variants == 2 * .profiles.labelAwait.files
+  and .profiles.labelYield.files >= 2 and .profiles.labelYield.variants == .profiles.labelYield.files
+  and .profiles.labelBreak.files >= 1 and .profiles.labelBreak.variants == 2 * .profiles.labelBreak.files
+  and .profiles.iteratorDetach.files >= 1 and .profiles.iteratorDetach.variants == 2 * .profiles.iteratorDetach.files
+  and .profiles.iteratorResize.files >= 6 and .profiles.iteratorResize.variants == 2 * .profiles.iteratorResize.files
+  and .profiles.iteratorRegrow.files >= 3 and .profiles.iteratorRegrow.variants == 2 * .profiles.iteratorRegrow.files
+  and .profiles.jumpCatch.files >= 4 and .profiles.jumpCatch.variants == 2 * .profiles.jumpCatch.files
+  and .profiles.regExpModifierParts.files >= 1 and .profiles.regExpModifierParts.variants == 2 * .profiles.regExpModifierParts.files
+  and .profiles.jumpLine.files >= 2 and .profiles.jumpLine.variants == 2 * .profiles.jumpLine.files
+  and .profiles.regExpGuard.files >= 14 and .profiles.regExpGuard.variants == 2 * .profiles.regExpGuard.files
+  and .profiles.jumpSum.files >= 2 and .profiles.jumpSum.variants == 2 * .profiles.jumpSum.files
+  and .profiles.jumpEval.files >= 2 and .profiles.jumpEval.variants == 2 * .profiles.jumpEval.files
+  and .profiles.iteratorCopy.files >= 12 and .profiles.iteratorCopy.variants == 2 * .profiles.iteratorCopy.files
+  and .profiles.regExpEscape.files >= 8 and .profiles.regExpEscape.variants == 2 * .profiles.regExpEscape.files
+  and .profiles.temporalYear.files >= 132 and .profiles.temporalYear.variants == 2 * .profiles.temporalYear.files
+  and .profiles.temporalEra.files >= 22 and .profiles.temporalEra.variants == 2 * .profiles.temporalEra.files
+  and .profiles.regExpEscapeParts.files >= 2 and .profiles.regExpEscapeParts.variants == 2 * .profiles.regExpEscapeParts.files
+  and .profiles.iteratorMap.files >= 6 and .profiles.iteratorMap.variants == 2 * .profiles.iteratorMap.files
+  and .profiles.iteratorMapSloppy.files >= 2 and .profiles.iteratorMapSloppy.variants == .profiles.iteratorMapSloppy.files
+  and .profiles.iteratorMapStrict.files >= 2 and .profiles.iteratorMapStrict.variants == .profiles.iteratorMapStrict.files
+  and .profiles.regExpEscapeType.files >= 1 and .profiles.regExpEscapeType.variants == 2 * .profiles.regExpEscapeType.files
+  and .profiles.jumpLet.files >= 7 and .profiles.jumpLet.variants == 2 * .profiles.jumpLet.files
+  and .profiles.iteratorBuild.files >= 4 and .profiles.iteratorBuild.variants == 2 * .profiles.iteratorBuild.files
+  and .profiles.iteratorBuildProperties.files >= 2 and .profiles.iteratorBuildProperties.variants == 2 * .profiles.iteratorBuildProperties.files
+  and .profiles.regExpEscapeLoop.files >= 3 and .profiles.regExpEscapeLoop.variants == 2 * .profiles.regExpEscapeLoop.files
+  and .profiles.jumpGroup.files >= 2 and .profiles.jumpGroup.variants == 2 * .profiles.jumpGroup.files
+  and .profiles.iteratorCells.files >= 7 and .profiles.iteratorCells.variants == 2 * .profiles.iteratorCells.files
+  and .profiles.iteratorCellsArray.files >= 1 and .profiles.iteratorCellsArray.variants == 2 * .profiles.iteratorCellsArray.files
+  and .profiles.regExpUnicodeError.files >= 8 and .profiles.regExpUnicodeError.variants == 2 * .profiles.regExpUnicodeError.files
+  and .profiles.regExpUnicodeLoop.files >= 3 and .profiles.regExpUnicodeLoop.variants == 2 * .profiles.regExpUnicodeLoop.files
+  and .profiles.jumpBlock.files >= 4 and .profiles.jumpBlock.variants == 2 * .profiles.jumpBlock.files
+  and .profiles.iteratorMutate.files >= 6 and .profiles.iteratorMutate.variants == 2 * .profiles.iteratorMutate.files
+  and .profiles.regExpFold.files >= 15 and .profiles.regExpFold.variants == 2 * .profiles.regExpFold.files
+  and .profiles.regExpDelimiter.files >= 11 and .profiles.regExpDelimiter.variants == 2 * .profiles.regExpDelimiter.files
+  and .profiles.lexicalInit.files >= 17 and .profiles.lexicalInit.variants == 2 * .profiles.lexicalInit.files
+  and .profiles.iteratorFind.files >= 26 and .profiles.iteratorFind.variants == 2 * .profiles.iteratorFind.files
+  and .profiles.iteratorFindStrict.files >= 4 and .profiles.iteratorFindStrict.variants == .profiles.iteratorFindStrict.files
+  and .profiles.iteratorFindSloppy.files >= 4 and .profiles.iteratorFindSloppy.variants == .profiles.iteratorFindSloppy.files
+  and .profiles.iteratorBoolean.files >= 9 and .profiles.iteratorBoolean.variants == 2 * .profiles.iteratorBoolean.files
+  and .profiles.iteratorBooleanArray.files >= 6 and .profiles.iteratorBooleanArray.variants == 2 * .profiles.iteratorBooleanArray.files
+  and .profiles.iteratorMembers.files >= 1 and .profiles.iteratorMembers.variants == 2 * .profiles.iteratorMembers.files
+  and .profiles.iteratorMembersProperties.files >= 13 and .profiles.iteratorMembersProperties.variants == 2 * .profiles.iteratorMembersProperties.files
+  and .profiles.lexicalFor.files >= 5 and .profiles.lexicalFor.variants == 2 * .profiles.lexicalFor.files
+  and .profiles.iteratorAsyncMeta.files >= 3 and .profiles.iteratorAsyncMeta.variants == 2 * .profiles.iteratorAsyncMeta.files
+  and .profiles.iteratorAsyncCtor.files >= 1 and .profiles.iteratorAsyncCtor.variants == 2 * .profiles.iteratorAsyncCtor.files
+  and .profiles.lexicalSwitch.files >= 6 and .profiles.lexicalSwitch.variants == 2 * .profiles.lexicalSwitch.files
+  and .profiles.iteratorScope.files >= 4 and .profiles.iteratorScope.variants == 2 * .profiles.iteratorScope.files
+  and .profiles.regExpPoint.files >= 3 and .profiles.regExpPoint.variants == 2 * .profiles.regExpPoint.files
+  and .profiles.lexicalUpdate.files >= 3 and .profiles.lexicalUpdate.variants == 2 * .profiles.lexicalUpdate.files
+  and .profiles.lexicalShadow.files >= 4 and .profiles.lexicalShadow.variants == 2 * .profiles.lexicalShadow.files
+  and .profiles.regExpDot.files >= 4 and .profiles.regExpDot.variants == 2 * .profiles.regExpDot.files
+  and .profiles.lexicalCapture.files >= 3 and .profiles.lexicalCapture.variants == 2 * .profiles.lexicalCapture.files
+  and .profiles.regExpControl.files >= 2 and .profiles.regExpControl.variants == 2 * .profiles.regExpControl.files
+  and .profiles.iteratorResizeCallback.files >= 22 and .profiles.iteratorResizeCallback.variants == 2 * .profiles.iteratorResizeCallback.files
+  and .profiles.blockAbrupt.files >= 2 and .profiles.blockAbrupt.variants == 2 * .profiles.blockAbrupt.files
+  and .profiles.regExpColumns.files >= 3 and .profiles.regExpColumns.variants == 2 * .profiles.regExpColumns.files
+  and .profiles.returnFlow.files >= 4 and .profiles.returnFlow.variants == 2 * .profiles.returnFlow.files
+  and .profiles.regExpRelation.files >= 4 and .profiles.regExpRelation.variants == 2 * .profiles.regExpRelation.files
+  and .profiles.iteratorAttempt.files >= 11 and .profiles.iteratorAttempt.variants == 2 * .profiles.iteratorAttempt.files
+  and .profiles.regExpAccessor.files >= 3 and .profiles.regExpAccessor.variants == 2 * .profiles.regExpAccessor.files
+  and .profiles.lexicalDynamic.files >= 7 and .profiles.lexicalDynamic.variants == 2 * .profiles.lexicalDynamic.files
+  and .profiles.lexicalDynamicStrict.files >= 2 and .profiles.lexicalDynamicStrict.variants == .profiles.lexicalDynamicStrict.files
+  and .profiles.lexicalDirectSloppy.files >= 1 and .profiles.lexicalDirectSloppy.variants == .profiles.lexicalDirectSloppy.files
+  and .profiles.lexicalNamesSloppy.files >= 3 and .profiles.lexicalNamesSloppy.variants == .profiles.lexicalNamesSloppy.files
+  and .profiles.regExpHierarchy.files >= 8 and .profiles.regExpHierarchy.variants == 2 * .profiles.regExpHierarchy.files
+  and .profiles.variableHoist.files >= 5 and .profiles.variableHoist.variants == 2 * .profiles.variableHoist.files
+  and .profiles.variableHoistEval.files >= 1 and .profiles.variableHoistEval.variants == .profiles.variableHoistEval.files
+  and .profiles.regExpProperties.files >= 3 and .profiles.regExpProperties.variants == 2 * .profiles.regExpProperties.files
+  and .profiles.variableGlobal.files >= 3 and .profiles.variableGlobal.variants == 2 * .profiles.variableGlobal.files
+  and .profiles.variableGlobalSloppy.files >= 1 and .profiles.variableGlobalSloppy.variants == .profiles.variableGlobalSloppy.files
+  and .profiles.iteratorStable.files >= 6 and .profiles.iteratorStable.variants == 2 * .profiles.iteratorStable.files
+  and .profiles.iteratorStableArray.files >= 5 and .profiles.iteratorStableArray.variants == 2 * .profiles.iteratorStableArray.files
+  and .profiles.regExpFlagRows.files >= 1 and .profiles.regExpFlagRows.variants == 2 * .profiles.regExpFlagRows.files
+  and .profiles.regExpOverride.files >= 3 and .profiles.regExpOverride.variants == 2 * .profiles.regExpOverride.files
+  and .profiles.withEval.files >= 12 and .profiles.withEval.variants == .profiles.withEval.files
+  and .profiles.temporalMonth.files >= 44 and .profiles.temporalMonth.variants == 2 * .profiles.temporalMonth.files
+  and .profiles.iteratorLocate.files >= 4 and .profiles.iteratorLocate.variants == 2 * .profiles.iteratorLocate.files
+  and .profiles.withCapture.files >= 14 and .profiles.withCapture.variants == .profiles.withCapture.files
+  and .profiles.withCaptureEval.files >= 1 and .profiles.withCaptureEval.variants == .profiles.withCaptureEval.files
+  and .profiles.regExpIndexView.files >= 4 and .profiles.regExpIndexView.variants == 2 * .profiles.regExpIndexView.files
+  and .profiles.asyncIteratorCopy.files >= 14 and .profiles.asyncIteratorCopy.variants == 2 * .profiles.asyncIteratorCopy.files
+  and .profiles.asyncIteratorCopyValues.files >= 4 and .profiles.asyncIteratorCopyValues.variants == 2 * .profiles.asyncIteratorCopyValues.files
+  and .profiles.withStatement.files >= 3 and .profiles.withStatement.variants == .profiles.withStatement.files
+  and .profiles.withConstructorRejected.files >= 2 and .profiles.withConstructorRejected.variants == .profiles.withConstructorRejected.files
+  and .profiles.withConstructorStrict.files >= 1 and .profiles.withConstructorStrict.variants == .profiles.withConstructorStrict.files
+  and .profiles.regExpTemplate.files >= 7 and .profiles.regExpTemplate.variants == 2 * .profiles.regExpTemplate.files
+  and .profiles.withTyped.files >= 1 and .profiles.withTyped.variants == .profiles.withTyped.files
+  and .profiles.regExpAlternative.files >= 3 and .profiles.regExpAlternative.variants == 2 * .profiles.regExpAlternative.files
+  and .profiles.variableFrame.files >= 3 and .profiles.variableFrame.variants == 2 * .profiles.variableFrame.files
+  and .profiles.statementTrail.files >= 2 and .profiles.statementTrail.variants == 2 * .profiles.statementTrail.files
+  and .profiles.statementTrailSloppy.files >= 1 and .profiles.statementTrailSloppy.variants == .profiles.statementTrailSloppy.files
+  and .profiles.regExpArrow.files >= 2 and .profiles.regExpArrow.variants == 2 * .profiles.regExpArrow.files
+  and .profiles.asyncIteratorReject.files >= 11 and .profiles.asyncIteratorReject.variants == 2 * .profiles.asyncIteratorReject.files
+  and .profiles.asyncIteratorClose.files >= 10 and .profiles.asyncIteratorClose.variants == 2 * .profiles.asyncIteratorClose.files
+  and .profiles.asyncIteratorWait.files >= 1 and .profiles.asyncIteratorWait.variants == 2 * .profiles.asyncIteratorWait.files
+  and .profiles.expressionEval.files >= 2 and .profiles.expressionEval.variants == 2 * .profiles.expressionEval.files
+  and .profiles.regExpShadow.files >= 3 and .profiles.regExpShadow.variants == 2 * .profiles.regExpShadow.files
+  and .profiles.annexCatch.files >= 5 and .profiles.annexCatch.variants == 2 * .profiles.annexCatch.files
+  and .profiles.asyncIteratorThenable.files >= 13 and .profiles.asyncIteratorThenable.variants == 2 * .profiles.asyncIteratorThenable.files
+  and .profiles.asyncIteratorThenableValues.files >= 2 and .profiles.asyncIteratorThenableValues.variants == 2 * .profiles.asyncIteratorThenableValues.files
+  and .profiles.asyncIteratorFinally.files >= 1 and .profiles.asyncIteratorFinally.variants == 2 * .profiles.asyncIteratorFinally.files
+  and .profiles.regExpIdentifierError.files >= 2 and .profiles.regExpIdentifierError.variants == 2 * .profiles.regExpIdentifierError.files
+  and .profiles.annexForIn.files >= 1 and .profiles.annexForIn.variants == .profiles.annexForIn.files
+  and .profiles.annexLabel.files >= 1 and .profiles.annexLabel.variants == .profiles.annexLabel.files
+  and .profiles.regExpNameAccess.files >= 2 and .profiles.regExpNameAccess.variants == 2 * .profiles.regExpNameAccess.files
+  and .profiles.asyncIteratorMap.files >= 6 and .profiles.asyncIteratorMap.variants == 2 * .profiles.asyncIteratorMap.files
+  and .profiles.asyncIteratorMapCounter.files >= 2 and .profiles.asyncIteratorMapCounter.variants == 2 * .profiles.asyncIteratorMapCounter.files
+  and .profiles.asyncIteratorMapValues.files >= 2 and .profiles.asyncIteratorMapValues.variants == 2 * .profiles.asyncIteratorMapValues.files
+  and .profiles.annexEval.files >= 168 and .profiles.annexEval.variants == .profiles.annexEval.files
+  and .profiles.regExpNameMatch.files >= 2 and .profiles.regExpNameMatch.variants == 2 * .profiles.regExpNameMatch.files
+  and .profiles.asyncIteratorConstruct.files >= 7 and .profiles.asyncIteratorConstruct.variants == 2 * .profiles.asyncIteratorConstruct.files
+  and .profiles.asyncIteratorConstructValues.files >= 2 and .profiles.asyncIteratorConstructValues.variants == 2 * .profiles.asyncIteratorConstructValues.files
+  and .profiles.annexConflict.files >= 144 and .profiles.annexConflict.variants == .profiles.annexConflict.files
+  and .profiles.annexBinding.files >= 64 and .profiles.annexBinding.variants == .profiles.annexBinding.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -969,9 +1103,12 @@ def modesAndDiagnostics:
   else .timing.usage == null end);
 
 def comparisonsAndAudits:
-  .assignmentChecks == 7441 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
+  and .assignmentChecks == 8469 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
+  and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
+  and ([.differences.proofs[] | select(.profile == "withTyped")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
   and ([.differences.proofs[] | select(.profile == "updateAccess")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "propertyEscapes")] | length) == 79
@@ -984,7 +1121,7 @@ def comparisonsAndAudits:
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
-     elif (.profile == "assignmentEnv" or .profile == "compoundEnv" or .profile == "updateEnv"
+     elif (.profile == "withCapture" or .profile == "withTyped" or .profile == "assignmentEnv" or .profile == "compoundEnv" or .profile == "updateEnv"
            or .profile == "asyncEvalParams" or .profile == "generatorEvalParams" or .profile == "syncEvalParams") then
        .modes == ["sloppy"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))

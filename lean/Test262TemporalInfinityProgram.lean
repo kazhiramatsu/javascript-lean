@@ -21,9 +21,13 @@ structure Program where
   computed : Bool
   keys : List Part
   overflow : List Text
+  gregorian : Bool
   deriving Lean.ToExpr
 
-def Program.values (p : Program) := p.base.getD []
+/-- The Gregorian PlainMonthDay.toPlainDate call creates its own
+era field directly. The other Gregorian cases copy a base object. -/
+def Program.values (p : Program) := p.base.getD
+  (if p.gregorian then [(.era,.text (ascii "ad"))] else [])
 
 def Program.spread (p : Program) :=
   match p.site.op with
@@ -33,8 +37,19 @@ def Program.spread (p : Program) :=
 def Program.options (p : Program) :=
   decide (p.site.op = .fromString ∨ p.site.op = .withFields)
 
+/-- In a Gregorian realm CalendarExtraFields adds era and eraYear
+when year was requested. The calendar lookup precedes the sorted
+fields. Conversion stops at eraYear, before hour, month and year. -/
+def eraOrder (s : Site) : List Part :=
+  if s.op = .toPlainDate then [.era,.eraYear,.year]
+  else
+    let fields := TemporalTypes.fields false s.family
+    .calendar :: (if s.family = .yearMonth then [] else [.day]) ++
+      [.era,.eraYear] ++ fields.filter (fun k => decide (k ≠ .day))
+
 def Program.order (p : Program) :=
-  if p.site.op = .toPlainDate then
+  if p.gregorian then eraOrder p.site
+  else if p.site.op = .toPlainDate then
     if p.site.family = .yearMonth then [Part.day] else [.year]
   else TemporalTypes.order (decide (p.site.op = .withFields)) p.site.family
 
@@ -54,7 +69,8 @@ def Program.variants (p : Program) : List (Option Text) :=
 
 def Program.fits (p : Program) :=
   decide (p.spread = p.base.isSome) &&
-  TemporalTypes.admissible (TemporalTypes.fields false p.site.family) p.values &&
+  TemporalTypes.admissible ((if p.gregorian then [.era,.calendar] else []) ++
+    TemporalTypes.fields false p.site.family) p.values &&
   decide (p.options = !p.overflow.isEmpty)
 
 def Program.bounded (p : Program) :=
