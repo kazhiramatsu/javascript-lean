@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorMutate
 import Test262IteratorCells
 import Test262IteratorBuild
 import Test262IteratorMap
@@ -312,4 +313,10 @@ elab "iteratorCellsArraySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorCells.lexAll body | throwError "unsupported iteratorCellsArray token"
   let some p := IteratorCells.parse ts | throwError "unsupported iteratorCellsArray script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorMutateSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorMutate.lexAll body | throwError "unsupported iteratorMutate token"
+  let some p := IteratorMutate.parse ts | throwError "unsupported iteratorMutate script"
   return Lean.toExpr (ts,p)

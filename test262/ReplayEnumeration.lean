@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262JumpBlock
 import Test262JumpGroup
 import Test262JumpLet
 import Test262JumpEval
@@ -450,4 +451,10 @@ elab "jumpGroup%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := JumpGroup.lex body | throwError "unsupported multi-label jumps token"
   let some p := JumpGroup.parse ts | throwError "invalid multi-label jumps test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpBlock%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpBlock.lex body | throwError "unsupported block transfer token"
+  let some p := JumpBlock.parse ts | throwError "invalid block transfer test syntax"
   return Lean.toExpr (ts,p)
