@@ -99,9 +99,45 @@ The [second entry](examples/esm/contracts/unsafe.mjs) calls `quotient(0n)`. The 
 
 **Scope.** The [entry theorem](lean/LinkedLaws.lean) assumes callers supply the declared arity and primitive argument kinds. Every entry export must have `"pre": true`. Private helpers and dependency exports may require stronger conditions. Lean checks every declaration, even one never called from the entry. An unrelated consumer that imports a dependency directly must establish its own obligations. A library can also keep a restricted function private and export a checked wrapper.
 
-The [reader](lean/LinkedSource.lean) accepts leading named imports such as `import { quotient as divide } from "./math.mjs";` and the M1 function fragment below. The [linker](lean/LinkedGraph.lean) resolves direct calls from source. Unknown or private imports, missing or unrelated files, recursive calls, passing a function as a value and callbacks such as `xs.map(quotient)` leave the claim unproved (exit 2). See [caller obligations](docs/design/javascript-lean/callers.md).
+The [reader](lean/LinkedSource.lean) accepts leading named imports such as `import { quotient as divide } from "./math.mjs";` and the M1 function fragment below. The [linker](lean/LinkedGraph.lean) resolves direct calls from source. Unknown or private imports, missing or unrelated files, recursive calls and arbitrary function values leave the claim unproved (exit 2). A dedicated entry form supports one imported callback as described below. See [caller obligations](docs/design/javascript-lean/callers.md).
 
 The bundle contains only `linked.json`. Replay reconstructs the proof from the snapshot. With `--source`, replay also compares the module names, order, sources and contracts byte for byte. A successful proof exits 0. A checked violation or a refuted postcondition exits 1. Unsupported code, invalid evidence and exhausted budgets exit 2.
+
+### Prove an imported callback for a dense array
+
+For a single exported function of the form `return xs.map(callback);`, use
+a [map contract](examples/esm/contracts/batch.spec.json) at the entry and
+ordinary contracts for its dependencies.
+
+```sh
+dir=examples/esm/contracts
+./js-proof linked verify "$dir/batch.mjs" "$dir/batch.spec.json" \
+  "$dir/entry.mjs" "$dir/entry.spec.json" "$dir/math.mjs" "$dir/math.spec.json"
+
+# Exit 1. The single input array [0n] reaches quotient with element 0n.
+./js-proof linked verify "$dir/unsafe-batch.mjs" "$dir/unsafe-batch.spec.json" \
+  "$dir/math.mjs" "$dir/math.spec.json"
+```
+
+The [first entry](examples/esm/contracts/batch.mjs) maps `guarded`. The
+[second](examples/esm/contracts/unsafe-batch.mjs) maps `quotient` directly.
+`post.map` specifies the result for each `$element`. Lean proves the
+[pointwise equivalence](lean/LinkedMapLaws.lean) for arbitrary lengths,
+including zero. The report describes arrays at the entry, with a proof
+budget per element. A callback failure on one element gives a singleton
+input array. The recorded `actual` values correspond to the target's formal
+parameters. A nested call can be the first one to violate a contract.
+
+The [model](lean/LinkedMap.lean) assumes an ordinary dense array of BigInts
+or booleans, data elements, the standard
+[`Array.prototype.map`](https://tc39.es/ecma262/2025/multipage/indexed-collections.html#sec-array.prototype.map)
+and default result construction. The array length is below 2³². The callback
+is a single named import with one simple parameter. Its grammar excludes
+`arguments`, `this`, mutation and rest parameters. The model supplies the
+index and array and proves that only the element is bound. The guarantee covers
+the sequence of results, visit order and call contracts. Sparse arrays,
+accessors, proxies, custom species and overridden methods are outside the
+assumptions. The verifier cannot inspect the runtime objects a host supplies.
 
 ## Verify a synchronous module graph
 

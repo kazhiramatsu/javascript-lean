@@ -1,4 +1,5 @@
 import Frontend
+import LinkedMap
 
 /-!
 Read a closed set of strict modules from exact string triples. Each
@@ -24,6 +25,7 @@ structure UnitSource where
   file : String
   imports : List Import
   declarations : Program
+  mapping : Option Mapping
   deriving Lean.ToExpr, Repr
 
 namespace Reader
@@ -84,14 +86,72 @@ def imports (size : Nat) : Nat → Chars → Result (List Import × Chars)
     let (more,tail) ← imports size n tail
     return (names.map (fun (id,a) => ⟨file,id,a,pos⟩) ++ more,tail)
 
+private def mapError (msg : String) : Result α := reject "unsupported-map" msg
+
+private def word (k : String) (xs : Chars) : Result Chars := do
+  let (s,tail) := token xs
+  if s != k then mapError ("expected " ++ k)
+  return tail
+
+private def punct (c : Char) (xs : Chars) : Result Chars := do
+  let x::tail := skip xs | mapError "incomplete map expression"
+  if x != c then mapError ("expected " ++ String.singleton c)
+  return tail
+
+/-- This grammar deliberately restricts the whole module after a single
+import to an exported function returning parameter.map(importedName).
+Reject line terminators after return, shadowing and trailing statements. -/
+private def mapDecl (file : String) (size : Nat) (links : List Import) (xs : Chars)
+    (fields : List (String × Contract.Json)) : Result Mapping := do
+  let [edge] := links | mapError "expected exactly one imported callback"
+  let offset := size - (skip xs).length
+  let (fn,tail) ← named (← word "function" (← word "export" xs))
+  let (param,tail) ← named (← punct '(' tail)
+  let tail ← word "return" (← punct '{' (← punct ')' tail))
+  if (tail.takeWhile whitespace).any (fun c => c == '\n' || c == '\r') then
+    mapError "line terminator after return"
+  let receiver := size - (skip tail).length
+  let tail ← punct '(' (← word "map" (← punct '.' (← word param tail)))
+  let argument := size - (skip tail).length
+  let (target,tail) ← named tail
+  let tail ← punct '}' (← punct ';' (← punct ')' tail))
+  if !(skip tail).isEmpty then mapError "trailing source"
+  if target != edge.aliasName then mapError "callback must refer to the import"
+  if fn == target || param == target || param == fn then mapError "ambiguous binding"
+  if fields.length != 7 then mapError "unexpected map contract fields"
+  let some (.str moduleName) := fields.lookup "module" | mapError "expected module"
+  let some (.str "strict-module") := fields.lookup "mode" | mapError "expected strict-module"
+  let some (.str name) := fields.lookup "function" | mapError "expected function"
+  let some (.obj [(arg,.str array)]) := fields.lookup "args" | mapError "expected one array parameter"
+  let some (.boolean true) := fields.lookup "pre" | reject "open-precondition" fn offset
+  let some (.obj [("map",formula)]) := fields.lookup "post" | mapError "expected a map postcondition"
+  if moduleName != file || name != fn || arg != param then mapError "source and contract disagree"
+  let kind ← match array with
+    | "bigint[]" => pure Kind.bigint
+    | "boolean[]" => pure Kind.boolean
+    | _ => mapError "expected bigint[] or boolean[]"
+  -- The element formula has its own binder. Contract.link resolves it
+  -- to a positional index before substitution into the unary obligation.
+  let decl : Decl := ⟨fn,offset,true,["element"],.var "element" receiver⟩
+  let spec : Contract.Entry := ⟨fn,[("element",kind)],.boolean true,.obj [("return",formula)]⟩
+  let [f] ← Contract.link [decl] [spec] | mapError "expected one element contract"
+  let .ret post := f.post | mapError "expected a result for each element"
+  return ⟨fn,offset,param,receiver,target,argument,kind,post⟩
+
 def unit (file source contract : String) : Result UnitSource := do
   if !fileName file then reject "invalid-module" file
   let (links,tail) ← imports source.utf8ByteSize 256 (bytes source)
-  let ds ← Source.parseAt (source.utf8ByteSize - tail.length) tail
+  let result := Source.parseAt (source.utf8ByteSize - tail.length) tail
+  if let .error d := result then
+    let .ok (.obj fields) := Contract.parseJson contract | throw d
+    let some (.str "js-lean.map-contract/1") := fields.lookup "schema" | throw d
+    let m ← mapDecl file source.utf8ByteSize links tail fields
+    return ⟨file,links,[m.point],some m⟩
+  let ds ← result
   let locals := links.map Import.aliasName ++ ds.map Decl.name
   if locals.eraseDups.length != locals.length then reject "duplicate-binding" file
   let specs ← Contract.parseAll file contract
-  return ⟨file,links,← Contract.link ds specs⟩
+  return ⟨file,links,← Contract.link ds specs,none⟩
 
 def row : Contract.Json → Result UnitSource
   | .arr [.str file,.str source,.str spec] => unit file source spec

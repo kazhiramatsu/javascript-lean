@@ -26,6 +26,7 @@ structure Graph where
   program : Program
   entryPoints : List String
   imports : List Link
+  mapping : Option Mapping
   deriving Lean.ToExpr, Repr
 
 def qualify (file name : String) := file ++ "::" ++ name
@@ -90,7 +91,11 @@ def unrestricted (p : Program) (id : String) :=
   | none => false
 
 def compile (units : List UnitSource) : Result Graph := do
-  let entry::_ := units | reject "empty-graph" "expected an entry module"
+  let entry::dependencies := units | reject "empty-graph" "expected an entry module"
+  for u in dependencies do
+    if u.mapping.isSome then reject "map-entry-only" u.file
+    if entry.mapping.isSome && u.imports.any (fun a => a.file == entry.file) then
+      reject "map-reimport" "a dependency cannot invoke the array entry as a scalar"
   let parts ← units.mapM (compileUnit units)
   let seen := reachable units units.length [entry.file]
   for u in units do
@@ -104,7 +109,12 @@ def compile (units : List UnitSource) : Result Graph := do
   if ids.isEmpty then reject "empty-boundary" "the entry module must export a function"
   for id in ids do
     if !unrestricted p id then reject "open-precondition" id
-  return ⟨p,ids,parts.flatMap Prod.snd⟩
+  let mapping ← match entry.mapping with
+    | none => pure none
+    | some m => do
+      let [a] := entry.imports | reject "unsupported-map" "expected one callback"
+      pure (some { m with name := qualify entry.file m.name, target := qualify a.file a.imported })
+  return ⟨p,ids,parts.flatMap Prod.snd,mapping⟩
 
 def link (raw : String) : Result Graph := do
   compile (← Reader.read raw)

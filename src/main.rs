@@ -38,6 +38,7 @@ js-proof descent bench MODULE --spec CONTRACT.json [--iterations 20]
 js-proof linked verify ENTRY CONTRACT [MODULE CONTRACT ...] [--bundle DIR] [--budget STEPS]
 js-proof linked replay DIR [--source ENTRY CONTRACT [MODULE CONTRACT ...]]
 The linked profile checks exported entry calls at their declared arities and kinds.
+A map contract requires a standard dense array, original map and default species.
 Direct third-party calls into dependencies are outside this guarantee.
 js-proof modules verify ENTRY [DEPENDENCY ...] [--bundle DIR]
 js-proof modules replay DIR [--source ENTRY [DEPENDENCY ...]]
