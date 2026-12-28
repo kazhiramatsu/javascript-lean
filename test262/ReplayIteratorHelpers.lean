@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorLimit
 import Test262IteratorCounter
 import Test262IteratorNested
 import Test262IteratorInner
@@ -152,4 +153,16 @@ elab "iteratorCounterArraySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorCounter.lexAll body | throwError "unsupported iteratorCounterArray token"
   let some p := IteratorCounter.parse ts | throwError "unsupported iteratorCounterArray script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorLimitSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorLimit.lexAll body | throwError "unsupported iteratorLimit token"
+  let some p := IteratorLimit.parse ts | throwError "unsupported iteratorLimit script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorLimitArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorLimit.lexAll body | throwError "unsupported iteratorLimitArray token"
+  let some p := IteratorLimit.parse ts | throwError "unsupported iteratorLimitArray script"
   return Lean.toExpr (ts,p)

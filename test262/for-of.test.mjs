@@ -2,7 +2,28 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { forOfMetadata, forOfPlan, loopProfileFor } from "./for-of.mjs";
 import { observer, verifyResizeHarness } from "./for-of-resize.mjs";
+import { tryScope, tryScopeEval, permitsEval as permitsTryScopeEval } from "./try-scope.mjs";
 import { observer as evalObserver, permitsEval } from "./for-in-eval.mjs";
+
+test("only the exact sloppy catch parameter can evaluate a generated declaration", () => {
+  assert.equal(tryScopeEval.paths.length,1);
+  assert.equal(tryScope.paths.length,5);
+  const [path] = tryScopeEval.paths;
+  const profile = loopProfileFor(path);
+  assert.equal(profile,"tryScopeEval");
+  const { sha256 } = tryScopeEval.get(path);
+  const row = {path,sha256,phase:"positive",type:null,flags:["noStrict"],includes:[],
+    modes:["sloppy"],harness:["assert.js","sta.js"]};
+  assert.ok(permitsTryScopeEval(row));
+  assert.equal(forOfMetadata(row,profile).sha256,sha256);
+  for (const edit of [{path:tryScope.paths[0]},{sha256:""},{modes:["strict"]},{modes:["sloppy","strict"]}]) {
+    assert.equal(permitsTryScopeEval({...row,...edit}),false);
+    assert.throws(() => forOfMetadata({...row,...edit},profile));
+  }
+  for (const edit of [{flags:[]},{harness:[]},{includes:["propertyHelper.js"]}])
+    assert.throws(() => forOfMetadata({...row,...edit},profile));
+  assert.throws(() => forOfPlan(row,"changed source",profile,new Map()));
+});
 
 test("direct eval in for-in requires the pinned source, both modes and the original harness", () => {
   assert.equal(evalObserver.paths.length,4);
