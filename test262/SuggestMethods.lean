@@ -41,6 +41,7 @@ import Test262ResourceNewTarget
 import Test262ResourceTargetRealmCase
 import Test262ArrayCopy
 import Test262ArrayCopyOrder
+import Test262ArrayBorrow
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -304,6 +305,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayCopyOrder.lexAll body | none
     let p ← ArrayCopyOrder.parse ts
     guard (ArrayCopyOrder.verify p)
+    return kind
+  | ["arrayBorrow"] | ["arrayBorrowCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayBorrow.lexAll body | none
+    let p ← ArrayBorrow.parse ts
+    guard (ArrayBorrow.verify (kind == "arrayBorrowCompare") p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

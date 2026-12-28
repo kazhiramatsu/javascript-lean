@@ -939,6 +939,8 @@ def classesAndIterators:
   and .profiles.arrayCopyOrder.files >= 7 and .profiles.arrayCopyOrder.variants == 2 * .profiles.arrayCopyOrder.files
   and .profiles.regExpLegacyArray.files >= 1 and .profiles.regExpLegacyArray.variants == 2 * .profiles.regExpLegacyArray.files
   and .profiles.regExpLegacyReuse.files >= 1 and .profiles.regExpLegacyReuse.variants == 2 * .profiles.regExpLegacyReuse.files
+  and .profiles.arrayBorrow.files >= 5 and .profiles.arrayBorrow.variants == 2 * .profiles.arrayBorrow.files
+  and .profiles.arrayBorrowCompare.files >= 1 and .profiles.arrayBorrowCompare.variants == 2 * .profiles.arrayBorrowCompare.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

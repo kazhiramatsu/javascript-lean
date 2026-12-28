@@ -41120,5 +41120,15 @@
   ],
   "regExpLegacyReuse": [
     "test/annexB/built-ins/RegExp/RegExp-invalid-control-escape-character-class-range.js"
+  ],
+  "arrayBorrow": [
+    "test/built-ins/Array/prototype/pop/throws-with-string-receiver.js",
+    "test/built-ins/Array/prototype/push/throws-with-string-receiver.js",
+    "test/built-ins/Array/prototype/shift/throws-when-this-value-length-is-writable-false.js",
+    "test/built-ins/Array/prototype/sort/call-with-primitive.js",
+    "test/built-ins/Array/prototype/unshift/throws-with-string-receiver.js"
+  ],
+  "arrayBorrowCompare": [
+    "test/built-ins/Array/prototype/with/this-value-boolean.js"
   ]
 }
