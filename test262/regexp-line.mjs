@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { pinned } from "./function-checked.mjs";
 
 const prefix = "test/language/literals/regexp/";
-const profiles = new Map([["regExpLine",{flags:[],modes:["sloppy","strict"]}]]);
+const profiles = new Map(["regExpLine","regExpNameEval"].map(p => [p,{flags:[],modes:["sloppy","strict"]}]));
 const cases = new Map([
   ["7.8.5-1.js","a6be59e7fd42dc2a0120b6feac8da0e2591f6f8a4b248f41213ecaf607a8b8d9"],
   ["S7.8.5_A1.3_T2.js","dd3b70471bac6f4a9394eb0a40fd6fde9fc26092b9b896dead78e7fd3eca3371"],
@@ -26,15 +26,20 @@ const cases = new Map([
 ].map(([file,sha256]) => [prefix+file,{
   sha256,profile:"regExpLine",dynamic:true,helper:file === "7.8.5-1.js"
 }]));
+cases.set(prefix+"named-groups/invalid-lone-surrogate-groupname.js",{
+  sha256:"de193a558c653c4bad094ea68bcbaa38173bc4522481df5fc44982f3d912639d",
+  profile:"regExpNameEval",dynamic:true,helper:true,errors:4
+});
 const { verifyEval, requireSource, trace } = pinned(cases,profiles);
 
 function observe(ctx,spec,path) {
-  let caught = 0;
+  const caught = new Set();
   const intrinsic = ctx.eval;
   const SyntaxError = ctx.SyntaxError;
   function inspect(error) {
     assert.equal(Object.getPrototypeOf(error),SyntaxError.prototype,path);
-    ++caught;
+    assert.equal(caught.has(error),false,path);
+    caught.add(error);
   }
   if (spec.helper) {
     const original = ctx.assert.throws;
@@ -54,7 +59,7 @@ function observe(ctx,spec,path) {
   }
   return () => {
     assert.equal(ctx.eval,intrinsic,path);
-    assert.equal(caught,1,path);
+    assert.equal(caught.size,spec.errors ?? 1,path);
   };
 }
 

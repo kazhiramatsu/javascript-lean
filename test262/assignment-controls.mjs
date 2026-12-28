@@ -252,6 +252,20 @@ export function compareAssignments(harness) {
     ["Test262RegExpCodePointUnit", 8], ["Test262RegExpCodePointWrong", 6],
     ["Test262RegExpCellFlow", 6], ["Test262RegExpCellWrong", 6],
     ["Test262RegExpLinkLinked", 7], ["Test262RegExpLinkWrong", 5],
+    ["Test262RegExpNameEvalThrows", 5], ["Test262RegExpNameEvalWrong", 4],
+    ["Test262RegExpTextPath", 6], ["Test262RegExpTextWrong", 5],
+    ["Test262RegExpCompileTraitsEntry", 3], ["Test262RegExpCompileTraitsWrong", 3],
+    ["Test262RegExpRecompileKeep", 4], ["Test262RegExpRecompileCommit", 5], ["Test262RegExpRecompileWrong", 6],
+    ["Test262RegExpCompileAliasShare", 6], ["Test262RegExpCompileAliasWrong", 6],
+    ["Test262RegExpCompileGuardBrand", 5], ["Test262RegExpCompileGuardGuard", 3], ["Test262RegExpCompileGuardWrong", 4],
+    ["Test262RegExpCompileCoercionHook", 6], ["Test262RegExpCompileCoercionWrong", 4],
+    ["Test262RegExpCompilePropertiesProbe", 6], ["Test262RegExpCompilePropertiesWrong", 4],
+    ["Test262RegExpCompileFlagsDirect", 5], ["Test262RegExpCompileFlagsWrong", 4],
+    ["Test262RegExpCompileSplitGetter", 3], ["Test262RegExpCompileSplitLimit", 4], ["Test262RegExpCompileSplitWrong", 4],
+    ["Test262RegExpLegacyMatchEscape", 6], ["Test262RegExpLegacyMatchRange", 5], ["Test262RegExpLegacyMatchWrong", 5],
+    ["Test262RegExpLegacyPartsBlock", 3], ["Test262RegExpLegacyPartsWrong", 3],
+    ["Test262RegExpLegacyArrayEntry", 5], ["Test262RegExpLegacyArrayWrong", 3],
+    ["Test262RegExpLegacyReuseLive", 5], ["Test262RegExpLegacyReuseWrong", 3],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -308,6 +322,8 @@ export function compareAssignments(harness) {
         file.startsWith("Test262ArrayIteratorProperty") ? "properties"
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
         : /^Test262RegExpLastIndex(?:Data|Wrong)$/.test(file) ? "properties"
+        : /^Test262RegExpCompileTraits(?:Entry|Wrong)$/.test(file) ? "properties"
+        : /^Test262RegExpNameEval(?:Throws|Wrong)$/.test(file) ? "eval"
         : /^Test262RegExpLine(?:Edge|Caught|Wrong)$/.test(file) ? "eval"
         : /^Test262RegExpQuote(?:Construct|Literal|Wrong|Unicode(?:Units|Rebind|Wrong))$/.test(file) ? "eval"
         : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"

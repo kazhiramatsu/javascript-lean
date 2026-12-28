@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262IteratorAt
+import Test262IteratorFloat
+import Test262IteratorSearch
 import Test262IteratorRegrowStage
 import Test262IteratorResize
 import Test262IteratorResizeCallbackStage
@@ -302,3 +305,71 @@ elab "iteratorLocateSnapshot%" filename:str : term => do
     tail := mkApp3 (mkConst ``List.cons [.zero]) actionTy a tail
   let ran := mkApp3 (mkConst ``Staged.checked) program init complete
   return mkApp5 (mkConst ``Staged.Certificate.mk) (toExpr source) root program parse ran
+
+open Lean Meta IteratorReplayFragments in
+elab "iteratorSearchSnapshot%" filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let mut parts : Array (String × IteratorSearch.Case) := #[]
+  let mut pending : List String := []
+  for line in source.splitOn "\n" do
+    if line.trimAsciiStart.startsWith "for" && !pending.isEmpty then
+      let text := String.intercalate "\n" pending.reverse
+      if let some c := IteratorSearch.read text then
+        parts := parts.push (text,c)
+        pending := []
+    pending := line :: pending
+  let text := String.intercalate "\n" pending.reverse
+  let some c := IteratorSearch.read text | throwError "unsupported iteratorSearch loop {parts.size}"
+  parts := parts.push (text,c)
+  let ty := mkConst ``IteratorSearch.Case
+  let reader := mkConst ``IteratorSearch.read
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let mut tail := toExpr ([] : List IteratorSearch.Case)
+  let mut all := mkConst ``IteratorSearch.Staged.empty
+  for (_,x) in parts.reverse do
+    let loop := toExpr x
+    let ok ← prove (mkApp (mkConst ``IteratorSearch.Case.check) loop) (toExpr true)
+    all := mkApp4 (mkConst ``IteratorSearch.Staged.cons) loop tail ok all
+    tail := mkApp3 (mkConst ``List.cons [.zero]) ty loop tail
+  return mkApp5 (mkConst ``IteratorSearch.Staged.Certificate.mk)
+    (toExpr source) root tail (← prove items tail) all
+
+elab "iteratorFloatSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorFloat.lexAll body | throwError "unsupported iteratorFloat token"
+  let some p := IteratorFloat.parse ts | throwError "unsupported iteratorFloat script"
+  return Lean.toExpr (ts,p)
+
+open Lean Meta IteratorReplayFragments in
+elab "iteratorAtSnapshot%" filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let mut parts : Array (String × IteratorAt.Piece) := #[]
+  let mut pending : List String := []
+  for line in source.splitOn "\n" do
+    pending := line :: pending
+    let edge := line.trimAsciiEnd
+    unless edge.endsWith ";" || edge.endsWith "}" do continue
+    let raw := String.intercalate "\n" pending.reverse
+    let some item := IteratorAt.read raw | continue
+    parts := parts.push (raw,item)
+    pending := []
+  unless pending.isEmpty do
+    let some (last,_) := parts.back? | throwError "no complete iteratorAt statement"
+    let raw := last ++ "\n" ++ String.intercalate "\n" pending.reverse
+    let some item := IteratorAt.read raw | throwError "incomplete iteratorAt tail"
+    parts := parts.pop.push (raw,item)
+  let some p := IteratorAt.grouped (parts.toList.map Prod.snd) |
+    throwError "unsupported iteratorAt layout"
+  let ty := mkConst ``IteratorAt.Piece
+  let reader := mkConst ``IteratorAt.read
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let program := toExpr p
+  let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``IteratorAt.Program) program
+  let parsed ← prove (mkApp (mkConst ``IteratorAt.grouped) items) target
+  let tested ← prove (mkApp (mkConst ``IteratorAt.verify) program) (toExpr true)
+  return mkApp5 (mkConst ``IteratorAt.Staged.Certificate.mk)
+    (toExpr source) root program parsed tested

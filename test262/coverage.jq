@@ -4,7 +4,7 @@ def summaryAndTools:
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 38095 and .summary.totals.provedVariants >= 73395
+  and .summary.totals.proved >= 38508 and .summary.totals.provedVariants >= 74172
   and .summary.totals.proved == (.proofs | length)
   and .iteratorConcat.node == "v26.15.1" and .iteratorConcat == .summary.iteratorConcat
   and .iteratorConcat.files == ([.proofs[] | select(.path | startswith("test/built-ins/Iterator/concat/"))] | length)
@@ -892,6 +892,55 @@ def classesAndIterators:
   and .profiles.evalVisibilityStrict.files >= 5 and .profiles.evalVisibilityStrict.variants == .profiles.evalVisibilityStrict.files
   and .profiles.evalVisibility.files >= 6 and .profiles.evalVisibility.variants == 2 * .profiles.evalVisibility.files
   and .profiles.regExpLink.files >= 1 and .profiles.regExpLink.variants == 2 * .profiles.regExpLink.files
+  and .profiles.arrayNeedle.files >= 8 and .profiles.arrayNeedle.variants == 2 * .profiles.arrayNeedle.files
+  and .profiles.regExpNameEval.files >= 1 and .profiles.regExpNameEval.variants == 2 * .profiles.regExpNameEval.files
+  and .profiles.evalMeta.files >= 16 and .profiles.evalMeta.variants == 2 * .profiles.evalMeta.files
+  and .profiles.arrayOffset.files >= 8 and .profiles.arrayOffset.variants == 2 * .profiles.arrayOffset.files
+  and .profiles.regExpText.files >= 1 and .profiles.regExpText.variants == 2 * .profiles.regExpText.files
+  and .profiles.arrayProbesSloppy.files >= 2 and .profiles.arrayProbesSloppy.variants == .profiles.arrayProbesSloppy.files
+  and .profiles.resourceStack.files >= 49 and .profiles.resourceStack.variants == 2 * .profiles.resourceStack.files
+  and .profiles.evalOtherRealm.files >= 1 and .profiles.evalOtherRealm.variants == 2 * .profiles.evalOtherRealm.files
+  and .profiles.regExpCompileTraits.files >= 3 and .profiles.regExpCompileTraits.variants == 2 * .profiles.regExpCompileTraits.files
+  and .profiles.resourceBrand.files >= 22 and .profiles.resourceBrand.variants == 2 * .profiles.resourceBrand.files
+  and .profiles.arrayHas.files >= 2 and .profiles.arrayHas.variants == 2 * .profiles.arrayHas.files
+  and .profiles.resourceConstruct.files >= 10 and .profiles.resourceConstruct.variants == 2 * .profiles.resourceConstruct.files
+  and .profiles.resourceIsConstructor.files >= 12 and .profiles.resourceIsConstructor.variants == 2 * .profiles.resourceIsConstructor.files
+  and .profiles.blockBindings.files >= 17 and .profiles.blockBindings.variants == 2 * .profiles.blockBindings.files
+  and .profiles.regExpRecompile.files >= 7 and .profiles.regExpRecompile.variants == 2 * .profiles.regExpRecompile.files
+  and .profiles.resourceInspect.files >= 14 and .profiles.resourceInspect.variants == 2 * .profiles.resourceInspect.files
+  and .profiles.arrayIncludes.files >= 2 and .profiles.arrayIncludes.variants == 2 * .profiles.arrayIncludes.files
+  and .profiles.arrayIncludesCompare.files >= 1 and .profiles.arrayIncludesCompare.variants == 2 * .profiles.arrayIncludesCompare.files
+  and .profiles.blockLeave.files >= 14 and .profiles.blockLeave.variants == 2 * .profiles.blockLeave.files
+  and .profiles.regExpCompileAlias.files >= 4 and .profiles.regExpCompileAlias.variants == 2 * .profiles.regExpCompileAlias.files
+  and .profiles.blockMissing.files >= 1 and .profiles.blockMissing.variants == 2 * .profiles.blockMissing.files
+  and .profiles.resourceTurn.files >= 7 and .profiles.resourceTurn.variants == 2 * .profiles.resourceTurn.files
+  and .profiles.regExpCompileGuard.files >= 3 and .profiles.regExpCompileGuard.variants == 2 * .profiles.regExpCompileGuard.files
+  and .profiles.blockRedeclare.files >= 6 and .profiles.blockRedeclare.variants == 2 * .profiles.blockRedeclare.files
+  and .profiles.regExpCompileCoercion.files >= 2 and .profiles.regExpCompileCoercion.variants == 2 * .profiles.regExpCompileCoercion.files
+  and .profiles.iteratorSearch.files >= 5 and .profiles.iteratorSearch.variants == 2 * .profiles.iteratorSearch.files
+  and .profiles.resourceReject.files >= 2 and .profiles.resourceReject.variants == 2 * .profiles.resourceReject.files
+  and .profiles.iteratorFloat.files >= 2 and .profiles.iteratorFloat.variants == 2 * .profiles.iteratorFloat.files
+  and .profiles.regExpCompileProperties.files >= 1 and .profiles.regExpCompileProperties.variants == 2 * .profiles.regExpCompileProperties.files
+  and .profiles.blockKeys.files >= 3 and .profiles.blockKeys.variants == 2 * .profiles.blockKeys.files
+  and .profiles.arrayAt.files >= 4 and .profiles.arrayAt.variants == 2 * .profiles.arrayAt.files
+  and .profiles.regExpCompileFlags.files >= 1 and .profiles.regExpCompileFlags.variants == 2 * .profiles.regExpCompileFlags.files
+  and .profiles.resourceNewTarget.files >= 8 and .profiles.resourceNewTarget.variants == 2 * .profiles.resourceNewTarget.files
+  and .profiles.resourceTargetRealmCase.files >= 2 and .profiles.resourceTargetRealmCase.variants == 2 * .profiles.resourceTargetRealmCase.files
+  and .profiles.iteratorAt.files >= 2 and .profiles.iteratorAt.variants == 2 * .profiles.iteratorAt.files
+  and .profiles.valueChoice.files >= 20 and .profiles.valueChoice.variants == 2 * .profiles.valueChoice.files
+  and .profiles.regExpCompileSplit.files >= 2 and .profiles.regExpCompileSplit.variants == 2 * .profiles.regExpCompileSplit.files
+  and .profiles.arrayCopy.files >= 9 and .profiles.arrayCopy.variants == 2 * .profiles.arrayCopy.files
+  and .profiles.arrayCopyCompare.files >= 4 and .profiles.arrayCopyCompare.variants == 2 * .profiles.arrayCopyCompare.files
+  and .profiles.branchValue.files >= 14 and .profiles.branchValue.variants == 2 * .profiles.branchValue.files
+  and .profiles.regExpLegacyMatch.files >= 6 and .profiles.regExpLegacyMatch.variants == 2 * .profiles.regExpLegacyMatch.files
+  and .profiles.branchSyntaxEval.files >= 1 and .profiles.branchSyntaxEval.variants == 2 * .profiles.branchSyntaxEval.files
+  and .profiles.branchSyntax.files >= 1 and .profiles.branchSyntax.variants == 2 * .profiles.branchSyntax.files
+  and .profiles.regExpLegacyParts.files >= 4 and .profiles.regExpLegacyParts.variants == 2 * .profiles.regExpLegacyParts.files
+  and .profiles.arrayCopyOrder.files >= 7 and .profiles.arrayCopyOrder.variants == 2 * .profiles.arrayCopyOrder.files
+  and .profiles.regExpLegacyArray.files >= 1 and .profiles.regExpLegacyArray.variants == 2 * .profiles.regExpLegacyArray.files
+  and .profiles.regExpLegacyReuse.files >= 1 and .profiles.regExpLegacyReuse.variants == 2 * .profiles.regExpLegacyReuse.files
+  and .profiles.arrayBorrow.files >= 5 and .profiles.arrayBorrow.variants == 2 * .profiles.arrayBorrow.files
+  and .profiles.arrayBorrowCompare.files >= 1 and .profiles.arrayBorrowCompare.variants == 2 * .profiles.arrayBorrowCompare.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1180,6 +1229,8 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
   and .summary.pending["Implementation-defined rendering"] == 12
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
+  and .summary.pending["Switch completion"] == 2
+  and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
   and .summary.pending["Enumeration order"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
   and .summary.pending["Implementation-defined approximation"] == 1
@@ -1238,7 +1289,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9215 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9501 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

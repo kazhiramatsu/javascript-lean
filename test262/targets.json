@@ -40713,5 +40713,422 @@
   "regExpLink": [
     "test/language/literals/regexp/named-groups/forward-reference.js",
     "test/language/literals/regexp/u-surrogate-pairs-atom-escape-decimal.js"
+  ],
+  "arrayNeedle": [
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-10-1.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-9-2.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-9-8.js",
+    "test/built-ins/Array/prototype/indexOf/fromindex-zero-conversion.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-2.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-8.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-9-1.js",
+    "test/built-ins/Array/prototype/lastIndexOf/fromindex-zero-conversion.js"
+  ],
+  "regExpNameEval": [
+    "test/language/literals/regexp/named-groups/invalid-lone-surrogate-groupname.js"
+  ],
+  "evalMeta": [
+    "test/language/eval-code/direct/new.target-arrow.js",
+    "test/language/eval-code/direct/new.target-fn.js",
+    "test/language/eval-code/direct/new.target.js",
+    "test/language/eval-code/direct/super-call-arrow.js",
+    "test/language/eval-code/direct/super-call-fn.js",
+    "test/language/eval-code/direct/super-call-method.js",
+    "test/language/eval-code/direct/super-call.js",
+    "test/language/eval-code/direct/super-prop-arrow.js",
+    "test/language/eval-code/direct/super-prop-dot-no-home.js",
+    "test/language/eval-code/direct/super-prop-expr-no-home-no-eval.js",
+    "test/language/eval-code/direct/super-prop-expr-no-home.js",
+    "test/language/eval-code/direct/super-prop-method.js",
+    "test/language/eval-code/direct/super-prop.js",
+    "test/language/eval-code/indirect/new.target.js",
+    "test/language/eval-code/indirect/super-call.js",
+    "test/language/eval-code/indirect/super-prop.js"
+  ],
+  "arrayOffset": [
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-4-8.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-3-16.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-3-19.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-3-21.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-4-4.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-4-7.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-4-8.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-5-21.js"
+  ],
+  "regExpText": [
+    "test/language/literals/regexp/u-null-character-escape.js"
+  ],
+  "arrayProbesSloppy": [
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-9-a-19.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-a-19.js"
+  ],
+  "resourceStack": [
+    "test/built-ins/AsyncDisposableStack/instance-extensible.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/allows-any-value.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/returns-value.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/throws-if-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/throws-if-onDisposeAsync-not-callable.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/returns-undefined.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/throws-if-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/throws-if-onDisposeAsync-not-callable.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/returns-promise.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/returns-false-when-not-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/returns-true-when-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/returns-new-asyncdisposablestack-that-is-still-pending.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/returns-new-asyncdisposablestack.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/sets-state-to-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/throws-if-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/returns-value.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/throws-if-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/throws-if-value-Symbol.asyncDispose-property-is-null-or-undefined.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/throws-if-value-Symbol.asyncDispose-property-not-callable.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/throws-if-value-Symbol.dispose-property-is-null-or-undefined.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/throws-if-value-Symbol.dispose-property-not-callable.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/throws-if-value-missing-Symbol.asyncDispose-and-Symbol.dispose.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/throws-if-value-not-object.js",
+    "test/built-ins/DisposableStack/instance-extensible.js",
+    "test/built-ins/DisposableStack/prototype/adopt/allows-any-value.js",
+    "test/built-ins/DisposableStack/prototype/adopt/returns-value.js",
+    "test/built-ins/DisposableStack/prototype/adopt/throws-if-disposed.js",
+    "test/built-ins/DisposableStack/prototype/adopt/throws-if-onDispose-not-callable.js",
+    "test/built-ins/DisposableStack/prototype/defer/returns-undefined.js",
+    "test/built-ins/DisposableStack/prototype/defer/throws-if-disposed.js",
+    "test/built-ins/DisposableStack/prototype/defer/throws-if-onDispose-not-callable.js",
+    "test/built-ins/DisposableStack/prototype/dispose/does-not-throw-if-already-disposed.js",
+    "test/built-ins/DisposableStack/prototype/dispose/returns-undefined.js",
+    "test/built-ins/DisposableStack/prototype/dispose/sets-state-to-disposed.js",
+    "test/built-ins/DisposableStack/prototype/disposed/returns-false-when-not-disposed.js",
+    "test/built-ins/DisposableStack/prototype/disposed/returns-true-when-disposed.js",
+    "test/built-ins/DisposableStack/prototype/move/returns-new-disposablestack-that-is-still-pending.js",
+    "test/built-ins/DisposableStack/prototype/move/returns-new-disposablestack.js",
+    "test/built-ins/DisposableStack/prototype/move/sets-state-to-disposed.js",
+    "test/built-ins/DisposableStack/prototype/move/throws-if-disposed.js",
+    "test/built-ins/DisposableStack/prototype/use/allows-null-value.js",
+    "test/built-ins/DisposableStack/prototype/use/allows-undefined-value.js",
+    "test/built-ins/DisposableStack/prototype/use/returns-value.js",
+    "test/built-ins/DisposableStack/prototype/use/throws-if-disposed.js",
+    "test/built-ins/DisposableStack/prototype/use/throws-if-value-Symbol.dispose-property-is-null.js",
+    "test/built-ins/DisposableStack/prototype/use/throws-if-value-Symbol.dispose-property-is-undefined.js",
+    "test/built-ins/DisposableStack/prototype/use/throws-if-value-Symbol.dispose-property-not-callable.js",
+    "test/built-ins/DisposableStack/prototype/use/throws-if-value-missing-Symbol.dispose.js",
+    "test/built-ins/DisposableStack/prototype/use/throws-if-value-not-object.js"
+  ],
+  "evalOtherRealm": [
+    "test/language/eval-code/indirect/realm.js"
+  ],
+  "regExpCompileTraits": [
+    "test/annexB/built-ins/RegExp/prototype/compile/B.RegExp.prototype.compile.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/length.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/name.js"
+  ],
+  "resourceBrand": [
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/this-does-not-have-internal-asyncdisposablestate-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/this-not-object-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/this-does-not-have-internal-asyncdisposablestate-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/this-not-object-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/does-not-have-asyncdisposablestate-internal-slot.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/this-not-object-throw.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/this-does-not-have-internal-asyncdisposablestate-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/this-not-object-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/this-does-not-have-internal-asyncdisposablestate-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/this-not-object-throws.js",
+    "test/built-ins/DisposableStack/prototype/adopt/this-does-not-have-internal-disposablestate-throws.js",
+    "test/built-ins/DisposableStack/prototype/adopt/this-not-object-throws.js",
+    "test/built-ins/DisposableStack/prototype/defer/this-does-not-have-internal-disposablestate-throws.js",
+    "test/built-ins/DisposableStack/prototype/defer/this-not-object-throws.js",
+    "test/built-ins/DisposableStack/prototype/dispose/this-does-not-have-internal-disposablestate-throws.js",
+    "test/built-ins/DisposableStack/prototype/dispose/this-not-object-throws.js",
+    "test/built-ins/DisposableStack/prototype/disposed/does-not-have-disposablestate-internal-slot.js",
+    "test/built-ins/DisposableStack/prototype/disposed/this-not-object-throw.js",
+    "test/built-ins/DisposableStack/prototype/move/this-does-not-have-internal-disposablestate-throws.js",
+    "test/built-ins/DisposableStack/prototype/move/this-not-object-throws.js",
+    "test/built-ins/DisposableStack/prototype/use/this-does-not-have-internal-disposablestate-throws.js",
+    "test/built-ins/DisposableStack/prototype/use/this-not-object-throws.js"
+  ],
+  "arrayHas": [
+    "test/built-ins/Array/prototype/indexOf/calls-only-has-on-prototype-after-length-zeroed.js",
+    "test/built-ins/Array/prototype/lastIndexOf/calls-only-has-on-prototype-after-length-zeroed.js"
+  ],
+  "resourceConstruct": [
+    "test/built-ins/AsyncDisposableStack/constructor.js",
+    "test/built-ins/AsyncDisposableStack/proto.js",
+    "test/built-ins/AsyncDisposableStack/prototype-from-newtarget.js",
+    "test/built-ins/AsyncDisposableStack/prototype/proto.js",
+    "test/built-ins/AsyncDisposableStack/undefined-newtarget-throws.js",
+    "test/built-ins/DisposableStack/constructor.js",
+    "test/built-ins/DisposableStack/proto.js",
+    "test/built-ins/DisposableStack/prototype-from-newtarget.js",
+    "test/built-ins/DisposableStack/prototype/proto.js",
+    "test/built-ins/DisposableStack/undefined-newtarget-throws.js"
+  ],
+  "resourceIsConstructor": [
+    "test/built-ins/AsyncDisposableStack/is-a-constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/not-a-constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/not-a-constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/not-a-constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/not-a-constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/not-a-constructor.js",
+    "test/built-ins/DisposableStack/is-a-constructor.js",
+    "test/built-ins/DisposableStack/prototype/adopt/not-a-constructor.js",
+    "test/built-ins/DisposableStack/prototype/defer/not-a-constructor.js",
+    "test/built-ins/DisposableStack/prototype/dispose/not-a-constructor.js",
+    "test/built-ins/DisposableStack/prototype/move/not-a-constructor.js",
+    "test/built-ins/DisposableStack/prototype/use/not-a-constructor.js"
+  ],
+  "blockBindings": [
+    "test/language/block-scope/return-from/block-const.js",
+    "test/language/block-scope/return-from/block-let.js",
+    "test/language/block-scope/shadowing/catch-parameter-shadowing-catch-parameter.js",
+    "test/language/block-scope/shadowing/catch-parameter-shadowing-function-parameter-name.js",
+    "test/language/block-scope/shadowing/catch-parameter-shadowing-let-declaration.js",
+    "test/language/block-scope/shadowing/catch-parameter-shadowing-var-variable.js",
+    "test/language/block-scope/shadowing/const-declaration-shadowing-catch-parameter.js",
+    "test/language/block-scope/shadowing/const-declarations-shadowing-parameter-name-let-const-and-var-variables.js",
+    "test/language/block-scope/shadowing/dynamic-lookup-from-closure.js",
+    "test/language/block-scope/shadowing/dynamic-lookup-in-and-through-block-contexts.js",
+    "test/language/block-scope/shadowing/hoisting-var-declarations-out-of-blocks.js",
+    "test/language/block-scope/shadowing/let-declaration-shadowing-catch-parameter.js",
+    "test/language/block-scope/shadowing/let-declarations-shadowing-parameter-name-let-const-and-var.js",
+    "test/language/block-scope/shadowing/lookup-from-closure.js",
+    "test/language/block-scope/shadowing/lookup-in-and-through-block-contexts.js",
+    "test/language/block-scope/shadowing/parameter-name-shadowing-catch-parameter.js",
+    "test/language/block-scope/shadowing/parameter-name-shadowing-parameter-name-let-const-and-var.js"
+  ],
+  "regExpRecompile": [
+    "test/annexB/built-ins/RegExp/prototype/compile/flags-string-invalid.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/flags-to-string.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-immutable-lastindex.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-string-invalid-u.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-string-invalid.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-string-u.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-string.js"
+  ],
+  "resourceInspect": [
+    "test/built-ins/AsyncDisposableStack/prototype/Symbol.asyncDispose.js",
+    "test/built-ins/AsyncDisposableStack/prototype/Symbol.toStringTag.js",
+    "test/built-ins/AsyncDisposableStack/prototype/constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/getter.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/length.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/name.js",
+    "test/built-ins/AsyncDisposableStack/prototype/prop-desc.js",
+    "test/built-ins/DisposableStack/prototype/Symbol.dispose.js",
+    "test/built-ins/DisposableStack/prototype/Symbol.toStringTag.js",
+    "test/built-ins/DisposableStack/prototype/constructor.js",
+    "test/built-ins/DisposableStack/prototype/disposed/getter.js",
+    "test/built-ins/DisposableStack/prototype/disposed/length.js",
+    "test/built-ins/DisposableStack/prototype/disposed/name.js",
+    "test/built-ins/DisposableStack/prototype/prop-desc.js"
+  ],
+  "arrayIncludes": [
+    "test/built-ins/Array/prototype/includes/this-is-not-object.js",
+    "test/built-ins/Array/prototype/includes/values-are-not-cached.js"
+  ],
+  "arrayIncludesCompare": [
+    "test/built-ins/Array/prototype/includes/get-prop.js"
+  ],
+  "blockLeave": [
+    "test/language/block-scope/leave/finally-block-let-declaration-only-shadows-outer-parameter-value-1.js",
+    "test/language/block-scope/leave/finally-block-let-declaration-only-shadows-outer-parameter-value-2.js",
+    "test/language/block-scope/leave/for-loop-block-let-declaration-only-shadows-outer-parameter-value-1.js",
+    "test/language/block-scope/leave/for-loop-block-let-declaration-only-shadows-outer-parameter-value-2.js",
+    "test/language/block-scope/leave/nested-block-let-declaration-only-shadows-outer-parameter-value-1.js",
+    "test/language/block-scope/leave/nested-block-let-declaration-only-shadows-outer-parameter-value-2.js",
+    "test/language/block-scope/leave/try-block-let-declaration-only-shadows-outer-parameter-value-1.js",
+    "test/language/block-scope/leave/try-block-let-declaration-only-shadows-outer-parameter-value-2.js",
+    "test/language/block-scope/leave/verify-context-in-finally-block.js",
+    "test/language/block-scope/leave/verify-context-in-for-loop-block.js",
+    "test/language/block-scope/leave/verify-context-in-labelled-block.js",
+    "test/language/block-scope/leave/verify-context-in-try-block.js",
+    "test/language/block-scope/leave/x-after-break-to-label.js",
+    "test/language/block-scope/leave/x-before-continue.js"
+  ],
+  "regExpCompileAlias": [
+    "test/annexB/built-ins/RegExp/prototype/compile/flags-undefined.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-distinct.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-same.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-undefined.js"
+  ],
+  "blockMissing": [
+    "test/language/block-scope/leave/outermost-binding-updated-in-catch-block-nested-block-let-declaration-unseen-outside-of-block.js"
+  ],
+  "resourceTurn": [
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/does-not-reject-if-already-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/explicit-await-for-null.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/explicit-await-for-undefined.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/explicit-await-skipped-when-empty.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/sets-state-to-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/allows-null-value.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/allows-undefined-value.js"
+  ],
+  "regExpCompileGuard": [
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-flags-defined.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/this-not-object.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/this-obj-not-regexp.js"
+  ],
+  "blockRedeclare": [
+    "test/language/block-scope/syntax/redeclaration-global/allowed-to-declare-function-with-function-declaration.js",
+    "test/language/block-scope/syntax/redeclaration-global/allowed-to-redeclare-function-declaration-with-var.js",
+    "test/language/block-scope/syntax/redeclaration-global/allowed-to-redeclare-var-with-function-declaration.js",
+    "test/language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-var.js",
+    "test/language/block-scope/syntax/redeclaration/inner-block-var-name-redeclaration-attempt-with-var.js",
+    "test/language/block-scope/syntax/redeclaration/var-name-redeclaration-attempt-with-var.js"
+  ],
+  "regExpCompileCoercion": [
+    "test/annexB/built-ins/RegExp/prototype/compile/flags-to-string-err.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-to-string-err.js"
+  ],
+  "iteratorSearch": [
+    "test/built-ins/Array/prototype/includes/coerced-searchelement-fromindex-resize.js",
+    "test/built-ins/Array/prototype/indexOf/coerced-searchelement-fromindex-grow.js",
+    "test/built-ins/Array/prototype/indexOf/coerced-searchelement-fromindex-shrink.js",
+    "test/built-ins/Array/prototype/lastIndexOf/coerced-position-grow.js",
+    "test/built-ins/Array/prototype/lastIndexOf/coerced-position-shrink.js"
+  ],
+  "resourceReject": [
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/this-does-not-have-internal-asyncdisposablestate-rejects.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/this-not-object-rejects.js"
+  ],
+  "iteratorFloat": [
+    "test/built-ins/Array/prototype/includes/resizable-buffer-special-float-values.js",
+    "test/built-ins/Array/prototype/indexOf/resizable-buffer-special-float-values.js"
+  ],
+  "regExpCompileProperties": [
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-props.js"
+  ],
+  "blockKeys": [
+    "test/language/block-scope/syntax/for-in/acquire-properties-from-array.js",
+    "test/language/block-scope/syntax/for-in/acquire-properties-from-object.js",
+    "test/language/block-scope/syntax/for-in/mixed-values-in-iteration.js"
+  ],
+  "arrayAt": [
+    "test/built-ins/Array/prototype/at/index-argument-tointeger.js",
+    "test/built-ins/Array/prototype/at/index-non-numeric-argument-tointeger-invalid.js",
+    "test/built-ins/Array/prototype/at/index-non-numeric-argument-tointeger.js",
+    "test/built-ins/Array/prototype/at/return-abrupt-from-this.js"
+  ],
+  "regExpCompileFlags": [
+    "test/annexB/built-ins/RegExp/prototype/flags/order-after-compile.js"
+  ],
+  "resourceNewTarget": [
+    "test/built-ins/AsyncDisposableStack/newtarget-prototype-is-not-object.js",
+    "test/built-ins/AsyncDisposableStack/prototype-from-newtarget-abrupt.js",
+    "test/built-ins/AsyncDisposableStack/prototype-from-newtarget-custom.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/still-returns-new-asyncdisposablestack-when-subclassed.js",
+    "test/built-ins/DisposableStack/newtarget-prototype-is-not-object.js",
+    "test/built-ins/DisposableStack/prototype-from-newtarget-abrupt.js",
+    "test/built-ins/DisposableStack/prototype-from-newtarget-custom.js",
+    "test/built-ins/DisposableStack/prototype/move/still-returns-new-disposablestack-when-subclassed.js"
+  ],
+  "resourceTargetRealmCase": [
+    "test/built-ins/AsyncDisposableStack/proto-from-ctor-realm.js",
+    "test/built-ins/DisposableStack/proto-from-ctor-realm.js"
+  ],
+  "iteratorAt": [
+    "test/built-ins/Array/prototype/at/coerced-index-resize.js",
+    "test/built-ins/Array/prototype/at/typed-array-resizable-buffer.js"
+  ],
+  "valueChoice": [
+    "test/language/expressions/coalesce/abrupt-is-a-short-circuit.js",
+    "test/language/expressions/coalesce/chainable-if-parenthesis-covered-logical-and.js",
+    "test/language/expressions/coalesce/chainable-if-parenthesis-covered-logical-or.js",
+    "test/language/expressions/coalesce/chainable-with-bitwise-and.js",
+    "test/language/expressions/coalesce/chainable-with-bitwise-or.js",
+    "test/language/expressions/coalesce/chainable-with-bitwise-xor.js",
+    "test/language/expressions/coalesce/chainable.js",
+    "test/language/expressions/coalesce/follows-null.js",
+    "test/language/expressions/coalesce/follows-undefined.js",
+    "test/language/expressions/coalesce/short-circuit-number-0.js",
+    "test/language/expressions/coalesce/short-circuit-number-42.js",
+    "test/language/expressions/coalesce/short-circuit-number-empty-string.js",
+    "test/language/expressions/coalesce/short-circuit-number-false.js",
+    "test/language/expressions/coalesce/short-circuit-number-object.js",
+    "test/language/expressions/coalesce/short-circuit-number-string.js",
+    "test/language/expressions/coalesce/short-circuit-number-symbol.js",
+    "test/language/expressions/coalesce/short-circuit-number-true.js",
+    "test/language/expressions/coalesce/short-circuit-prevents-evaluation.js",
+    "test/language/expressions/conditional/coalesce-expr-ternary.js",
+    "test/language/expressions/conditional/symbol-conditional-evaluation.js"
+  ],
+  "regExpCompileSplit": [
+    "test/annexB/built-ins/RegExp/prototype/Symbol.split/Symbol.match-getter-recompiles-source.js",
+    "test/annexB/built-ins/RegExp/prototype/Symbol.split/toint32-limit-recompiles-source.js"
+  ],
+  "arrayCopy": [
+    "test/built-ins/Array/prototype/toReversed/ignores-species.js",
+    "test/built-ins/Array/prototype/toReversed/this-value-nullish.js",
+    "test/built-ins/Array/prototype/toSorted/ignores-species.js",
+    "test/built-ins/Array/prototype/toSorted/this-value-nullish.js",
+    "test/built-ins/Array/prototype/toSpliced/ignores-species.js",
+    "test/built-ins/Array/prototype/toSpliced/this-value-nullish.js",
+    "test/built-ins/Array/prototype/with/ignores-species.js",
+    "test/built-ins/Array/prototype/with/index-throw-completion.js",
+    "test/built-ins/Array/prototype/with/this-value-nullish.js"
+  ],
+  "arrayCopyCompare": [
+    "test/built-ins/Array/prototype/toReversed/length-tolength.js",
+    "test/built-ins/Array/prototype/toSorted/length-tolength.js",
+    "test/built-ins/Array/prototype/toSpliced/length-tolength.js",
+    "test/built-ins/Array/prototype/with/length-tolength.js"
+  ],
+  "branchValue": [
+    "test/language/expressions/conditional/S11.12_A2.1_T1.js",
+    "test/language/expressions/conditional/S11.12_A2.1_T2.js",
+    "test/language/expressions/conditional/S11.12_A2.1_T3.js",
+    "test/language/expressions/conditional/S11.12_A2.1_T4.js",
+    "test/language/expressions/conditional/S11.12_A2.1_T5.js",
+    "test/language/expressions/conditional/S11.12_A2.1_T6.js",
+    "test/language/expressions/conditional/S11.12_A3_T1.js",
+    "test/language/expressions/conditional/S11.12_A3_T2.js",
+    "test/language/expressions/conditional/S11.12_A3_T3.js",
+    "test/language/expressions/conditional/S11.12_A3_T4.js",
+    "test/language/expressions/conditional/S11.12_A4_T1.js",
+    "test/language/expressions/conditional/S11.12_A4_T2.js",
+    "test/language/expressions/conditional/S11.12_A4_T3.js",
+    "test/language/expressions/conditional/S11.12_A4_T4.js"
+  ],
+  "regExpLegacyMatch": [
+    "test/annexB/built-ins/RegExp/RegExp-decimal-escape-not-capturing.js",
+    "test/annexB/built-ins/RegExp/incomplete_hex_unicode_escape.js",
+    "test/annexB/language/literals/regexp/extended-pattern-char.js",
+    "test/annexB/language/literals/regexp/identity-escape.js",
+    "test/annexB/language/literals/regexp/non-empty-class-ranges-no-dash.js",
+    "test/annexB/language/literals/regexp/non-empty-class-ranges.js"
+  ],
+  "branchSyntaxEval": [
+    "test/language/expressions/conditional/S11.12_A1.js"
+  ],
+  "branchSyntax": [
+    "test/language/expressions/conditional/in-branch-1.js"
+  ],
+  "regExpLegacyParts": [
+    "test/annexB/language/literals/regexp/class-escape.js",
+    "test/annexB/language/literals/regexp/legacy-octal-escape.js",
+    "test/annexB/language/literals/regexp/quantifiable-assertion-followed-by.js",
+    "test/annexB/language/literals/regexp/quantifiable-assertion-not-followed-by.js"
+  ],
+  "arrayCopyOrder": [
+    "test/built-ins/Array/prototype/toReversed/get-descending-order.js",
+    "test/built-ins/Array/prototype/toReversed/length-increased-while-iterating.js",
+    "test/built-ins/Array/prototype/toSpliced/discarded-element-not-read.js",
+    "test/built-ins/Array/prototype/toSpliced/elements-read-in-order.js",
+    "test/built-ins/Array/prototype/toSpliced/length-increased-while-iterating.js",
+    "test/built-ins/Array/prototype/toSpliced/mutate-while-iterating.js",
+    "test/built-ins/Array/prototype/with/length-increased-while-iterating.js"
+  ],
+  "regExpLegacyArray": [
+    "test/annexB/built-ins/RegExp/RegExp-decimal-escape-class-range.js"
+  ],
+  "regExpLegacyReuse": [
+    "test/annexB/built-ins/RegExp/RegExp-invalid-control-escape-character-class-range.js"
+  ],
+  "arrayBorrow": [
+    "test/built-ins/Array/prototype/pop/throws-with-string-receiver.js",
+    "test/built-ins/Array/prototype/push/throws-with-string-receiver.js",
+    "test/built-ins/Array/prototype/shift/throws-when-this-value-length-is-writable-false.js",
+    "test/built-ins/Array/prototype/sort/call-with-primitive.js",
+    "test/built-ins/Array/prototype/unshift/throws-with-string-receiver.js"
+  ],
+  "arrayBorrowCompare": [
+    "test/built-ins/Array/prototype/with/this-value-boolean.js"
   ]
 }

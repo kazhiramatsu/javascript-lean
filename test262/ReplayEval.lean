@@ -1,4 +1,16 @@
 import ReplayBasis
+import Test262BranchSyntax
+import Test262BranchSyntaxEval
+import Test262BranchValue
+import Test262ValueChoice
+import Test262BlockSwitchResult
+import Test262BlockKeys
+import Test262BlockRedeclare
+import Test262BlockMissing
+import Test262BlockLeave
+import Test262BlockBindings
+import Test262EvalOtherRealm
+import Test262EvalMeta
 import Test262EvalVisibility
 import Test262EvalCells
 import Test262EvalGlobal
@@ -140,4 +152,76 @@ elab "evalVisibilityStrict%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := EvalVisibility.lex body | throwError "unsupported eval environment visibility token"
   let some p := EvalVisibility.read .strict ts | throwError "invalid eval environment visibility test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalMeta%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalMeta.lex body | throwError "unsupported EvalMeta token"
+  let some p := EvalMeta.parse ts | throwError "invalid EvalMeta test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalOtherRealm%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalOtherRealm.lex body | throwError "unsupported EvalOtherRealm token"
+  let some p := EvalOtherRealm.parse ts | throwError "invalid EvalOtherRealm test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockBindings%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockBindings.lex body | throwError "unsupported BlockBindings token"
+  let some p := BlockBindings.parse ts | throwError "invalid BlockBindings test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockLeave%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockLeave.lex body | throwError "unsupported BlockLeave token"
+  let some p := BlockLeave.parse ts | throwError "invalid BlockLeave test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockMissing%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockMissing.lex body | throwError "unsupported BlockMissing token"
+  let some p := BlockMissing.parse ts | throwError "invalid BlockMissing test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockRedeclare%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockRedeclare.lex body | throwError "unsupported BlockRedeclare token"
+  let some p := BlockRedeclare.parse ts | throwError "invalid BlockRedeclare test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockKeys%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockKeys.lex body | throwError "unsupported BlockKeys token"
+  let some p := BlockKeys.parse ts | throwError "invalid BlockKeys test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockSwitchResult%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockRedeclare.lex body | throwError "unsupported switch token"
+  let some fallback := BlockSwitchResult.parse ts | throwError "invalid switch diagnostic syntax"
+  return Lean.toExpr (ts,fallback)
+
+elab "valueChoice%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ValueChoice.lex body | throwError "unsupported ValueChoice token"
+  let some p := ValueChoice.parse ts | throwError "invalid ValueChoice test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "branchValue%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BranchValue.lex body | throwError "unsupported BranchValue token"
+  let some p := BranchValue.parse ts | throwError "invalid BranchValue test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "branchSyntax%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BranchSyntax.lex body | throwError "unsupported BranchSyntax token"
+  let some p := BranchSyntax.parse ts | throwError "invalid BranchSyntax test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "branchSyntaxEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BranchSyntaxEval.lex body | throwError "unsupported BranchSyntaxEval token"
+  let some p := BranchSyntaxEval.parse ts | throwError "invalid BranchSyntaxEval test syntax"
   return Lean.toExpr (ts,p)

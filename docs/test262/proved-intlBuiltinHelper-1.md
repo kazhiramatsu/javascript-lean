@@ -1,0 +1,27 @@
+# intlBuiltinHelper · 1–21 of 21
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>intl402/BigInt/prototype/toLocaleString/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/BigInt/prototype/toLocaleString/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Collator/prototype/resolvedOptions/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Collator/prototype/resolvedOptions/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Collator/supportedLocalesOf/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Collator/supportedLocalesOf/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Date/prototype/toLocaleDateString/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Date/prototype/toLocaleDateString/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Date/prototype/toLocaleString/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Date/prototype/toLocaleString/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Date/prototype/toLocaleTimeString/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Date/prototype/toLocaleTimeString/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/DateTimeFormat/prototype/formatRange/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DateTimeFormat/prototype/formatRange/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/DateTimeFormat/prototype/formatRangeToParts/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DateTimeFormat/prototype/formatRangeToParts/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/DateTimeFormat/prototype/resolvedOptions/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DateTimeFormat/prototype/resolvedOptions/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/DateTimeFormat/supportedLocalesOf/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DateTimeFormat/supportedLocalesOf/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/DurationFormat/prototype/format/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DurationFormat/prototype/format/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>intl402/DurationFormat/prototype/formatToParts/not-a-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DurationFormat/prototype/formatToParts/not-a-constructor.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Intl/supportedValuesOf/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Intl/supportedValuesOf/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Number/prototype/toLocaleString/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Number/prototype/toLocaleString/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/NumberFormat/prototype/formatRange/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/NumberFormat/prototype/formatRange/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/NumberFormat/prototype/formatRangeToParts/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/NumberFormat/prototype/formatRangeToParts/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/NumberFormat/prototype/resolvedOptions/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/NumberFormat/prototype/resolvedOptions/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/NumberFormat/supportedLocalesOf/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/NumberFormat/supportedLocalesOf/builtin.js) | Normal completion | sloppy, strict |
+| [<code>intl402/PluralRules/prototype/resolvedOptions/builtins.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/PluralRules/prototype/resolvedOptions/builtins.js) | Normal completion | sloppy, strict |
+| [<code>intl402/PluralRules/supportedLocalesOf/supportedLocalesOf.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/PluralRules/supportedLocalesOf/supportedLocalesOf.js) | Normal completion | sloppy, strict |
+| [<code>intl402/String/prototype/localeCompare/builtin.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/String/prototype/localeCompare/builtin.js) | Normal completion | sloppy, strict |

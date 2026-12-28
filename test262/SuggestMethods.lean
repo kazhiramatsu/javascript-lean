@@ -24,6 +24,24 @@ import Test262AtomicsMetadata
 import Test262ArrayBrands
 import Test262ArrayEdge
 import Test262ArrayHost
+import Test262ArrayNeedle
+import Test262ArrayOffset
+import Test262ArrayProbes
+import Test262ResourceStack
+import Test262ResourceBrand
+import Test262ArrayHas
+import Test262ResourceConstruct
+import Test262ResourceIsConstructor
+import Test262ResourceInspect
+import Test262ArrayIncludes
+import Test262ResourceTurn
+import Test262ResourceReject
+import Test262ArrayAt
+import Test262ResourceNewTarget
+import Test262ResourceTargetRealmCase
+import Test262ArrayCopy
+import Test262ArrayCopyOrder
+import Test262ArrayBorrow
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -185,6 +203,114 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayHost.lexAll body | none
     let p ← ArrayHost.parse ts
     guard (ArrayHost.verify false p)
+    return kind
+  | ["arrayNeedle"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayNeedle.lexAll body | none
+    let p ← ArrayNeedle.parse ts
+    guard (ArrayNeedle.verify false p)
+    return kind
+  | ["arrayOffset"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayOffset.lexAll body | none
+    let p ← ArrayOffset.parse ts
+    guard (ArrayOffset.verify false p)
+    return kind
+  | ["arrayProbesSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayProbes.lexAll body | none
+    let p ← ArrayProbes.parse ts
+    guard (ArrayProbes.verify (some false) p)
+    return kind
+  | ["resourceStack"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceStack.lexAll body | none
+    let p ← ResourceStack.parse ts
+    guard (ResourceStack.check p)
+    return kind
+  | ["resourceBrand"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceBrand.lexAll body | none
+    let p ← ResourceBrand.parse ts
+    guard (ResourceBrand.check p)
+    return kind
+  | ["arrayHas"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayHas.lexAll body | none
+    let p ← ArrayHas.parse ts
+    guard (ArrayHas.verify true p)
+    return kind
+  | ["resourceConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceConstruct.lexAll body | none
+    let p ← ResourceConstruct.parse ts
+    guard (ResourceConstruct.check p)
+    return kind
+  | ["resourceIsConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceIsConstructor.lexAll body | none
+    let p ← ResourceIsConstructor.parse ts
+    guard (ResourceIsConstructor.check p)
+    return kind
+  | ["resourceInspect"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceInspect.lexAll body | none
+    let p ← ResourceInspect.parse ts
+    guard (ResourceInspect.check p)
+    return kind
+  | ["arrayIncludes"] | ["arrayIncludesCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayIncludes.lexAll body | none
+    let p ← ArrayIncludes.parse ts
+    guard (ArrayIncludes.verify (kind == "arrayIncludesCompare") p)
+    return kind
+  | ["resourceTurn"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceTurn.lexAll body | none
+    let p ← ResourceTurn.parse ts
+    guard (ResourceTurn.check p)
+    return kind
+  | ["resourceReject"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceReject.lexAll body | none
+    let p ← ResourceReject.parse ts
+    guard (ResourceReject.check p)
+    return kind
+  | ["arrayAt"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayAt.lexAll body | none
+    let p ← ArrayAt.parse ts
+    guard (ArrayAt.verify p)
+    return kind
+  | ["resourceNewTarget"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceNewTarget.lexAll body | none
+    let p ← ResourceNewTarget.parse ts
+    guard (ResourceNewTarget.check p)
+    return kind
+  | ["resourceTargetRealmCase"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceTargetRealmCase.lexAll body | none
+    let p ← ResourceTargetRealmCase.parse ts
+    guard (ResourceTargetRealmCase.check p)
+    return kind
+  | ["arrayCopy"] | ["arrayCopyCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayCopy.lexAll body | none
+    let p ← ArrayCopy.parse ts
+    guard (ArrayCopy.verify (kind == "arrayCopyCompare") p)
+    return kind
+  | ["arrayCopyOrder"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayCopyOrder.lexAll body | none
+    let p ← ArrayCopyOrder.parse ts
+    guard (ArrayCopyOrder.verify p)
+    return kind
+  | ["arrayBorrow"] | ["arrayBorrowCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayBorrow.lexAll body | none
+    let p ← ArrayBorrow.parse ts
+    guard (ArrayBorrow.verify (kind == "arrayBorrowCompare") p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

@@ -182,6 +182,12 @@
       "proved": 38095,
       "provedVariants": 73395,
       "digest": "12e0f1aaea670b4c4e12e7c3946deaafc072fdc008071d370216cddd815a5c30"
+    },
+    {
+      "label": "eval RegExp and array effects 38508",
+      "proved": 38508,
+      "provedVariants": 74172,
+      "digest": "b3f2c80016fa58f26178389ab8d4b623e4d5f2a206add740b97284fb5fdb734a"
     }
   ]
 }

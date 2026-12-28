@@ -1,4 +1,22 @@
 import ReplayBasis
+import Test262ArrayBorrow
+import Test262ArrayCopyOrder
+import Test262ArrayCopy
+import Test262ResourceTargetRealmCase
+import Test262ResourceNewTarget
+import Test262ArrayAt
+import Test262ResourceReject
+import Test262ResourceTurn
+import Test262ArrayIncludes
+import Test262ResourceInspect
+import Test262ResourceIsConstructor
+import Test262ResourceConstruct
+import Test262ArrayHas
+import Test262ResourceBrand
+import Test262ResourceStack
+import Test262ArrayProbes
+import Test262ArrayOffset
+import Test262ArrayNeedle
 import Test262ArrayHost
 import Test262ArrayEdge
 import Test262ArrayBrands
@@ -241,4 +259,130 @@ elab "arrayHostSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayHost.lexAll body | throwError "unsupported arrayHost token"
   let some p := ArrayHost.parse ts | throwError "unsupported arrayHost script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayNeedleSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayNeedle.lexAll body | throwError "unsupported arrayNeedle token"
+  let some p := ArrayNeedle.parse ts | throwError "unsupported arrayNeedle script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayOffsetSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayOffset.lexAll body | throwError "unsupported arrayOffset token"
+  let some p := ArrayOffset.parse ts | throwError "unsupported arrayOffset script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayProbesSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayProbes.lexAll body | throwError "unsupported arrayProbesSloppy token"
+  let some p := ArrayProbes.parse ts | throwError "unsupported arrayProbesSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceStackSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceStack.lexAll body | throwError "unsupported resourceStack token"
+  let some p := ResourceStack.parse ts | throwError "unsupported resourceStack program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceBrandSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceBrand.lexAll body | throwError "unsupported resourceBrand token"
+  let some p := ResourceBrand.parse ts | throwError "unsupported resourceBrand program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayHasSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayHas.lexAll body | throwError "unsupported arrayHas token"
+  let some p := ArrayHas.parse ts | throwError "unsupported arrayHas script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceConstructSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceConstruct.lexAll body | throwError "unsupported resourceConstruct token"
+  let some p := ResourceConstruct.parse ts | throwError "unsupported resourceConstruct program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceIsConstructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceIsConstructor.lexAll body | throwError "unsupported resourceIsConstructor token"
+  let some p := ResourceIsConstructor.parse ts | throwError "unsupported resourceIsConstructor program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceInspectSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceInspect.lexAll body | throwError "unsupported resourceInspect token"
+  let some p := ResourceInspect.parse ts | throwError "unsupported resourceInspect program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayIncludesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayIncludes.lexAll body | throwError "unsupported arrayIncludes token"
+  let some p := ArrayIncludes.parse ts | throwError "unsupported arrayIncludes script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayIncludesCompareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayIncludes.lexAll body | throwError "unsupported arrayIncludesCompare token"
+  let some p := ArrayIncludes.parse ts | throwError "unsupported arrayIncludesCompare script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceTurnSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceTurn.lexAll body | throwError "unsupported resourceTurn token"
+  let some p := ResourceTurn.parse ts | throwError "unsupported resourceTurn program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceRejectSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceReject.lexAll body | throwError "unsupported resourceReject token"
+  let some p := ResourceReject.parse ts | throwError "unsupported resourceReject program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayAtSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayAt.lexAll body | throwError "unsupported arrayAt token"
+  let some p := ArrayAt.parse ts | throwError "unsupported arrayAt script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceNewTargetSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceNewTarget.lexAll body | throwError "unsupported resourceNewTarget token"
+  let some p := ResourceNewTarget.parse ts | throwError "unsupported resourceNewTarget program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceTargetRealmCaseSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceTargetRealmCase.lexAll body | throwError "unsupported resourceTargetRealmCase token"
+  let some p := ResourceTargetRealmCase.parse ts | throwError "unsupported resourceTargetRealmCase program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayCopySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayCopy.lexAll body | throwError "unsupported arrayCopy token"
+  let some p := ArrayCopy.parse ts | throwError "unsupported arrayCopy script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayCopyCompareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayCopy.lexAll body | throwError "unsupported arrayCopyCompare token"
+  let some p := ArrayCopy.parse ts | throwError "unsupported arrayCopyCompare script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayCopyOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayCopyOrder.lexAll body | throwError "unsupported arrayCopyOrder token"
+  let some p := ArrayCopyOrder.parse ts | throwError "unsupported arrayCopyOrder script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayBorrowSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayBorrow.lexAll body | throwError "unsupported arrayBorrow token"
+  let some p := ArrayBorrow.parse ts | throwError "unsupported arrayBorrow script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayBorrowCompareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayBorrow.lexAll body | throwError "unsupported arrayBorrowCompare token"
+  let some p := ArrayBorrow.parse ts | throwError "unsupported arrayBorrowCompare script"
   return Lean.toExpr (ts,p)

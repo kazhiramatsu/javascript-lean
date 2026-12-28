@@ -1,0 +1,31 @@
+# evalResult · 1–25 of 25
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>language/eval-code/direct/cptn-nrml-empty-block.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/cptn-nrml-empty-block.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/cptn-nrml-empty-do-while.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/cptn-nrml-empty-do-while.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/cptn-nrml-empty-empty.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/cptn-nrml-empty-empty.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/cptn-nrml-empty-for.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/cptn-nrml-empty-for.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/cptn-nrml-empty-if.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/cptn-nrml-empty-if.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/cptn-nrml-empty-switch.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/cptn-nrml-empty-switch.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/cptn-nrml-empty-var.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/cptn-nrml-empty-var.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/cptn-nrml-empty-while.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/cptn-nrml-empty-while.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/cptn-nrml-expr-obj.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/cptn-nrml-expr-obj.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/cptn-nrml-expr-prim.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/cptn-nrml-expr-prim.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/cptn-thrw-prim.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/cptn-thrw-prim.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/non-string-object.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/non-string-object.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/direct/non-string-primitive.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/non-string-primitive.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/cptn-nrml-empty-block.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/cptn-nrml-empty-block.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/cptn-nrml-empty-do-while.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/cptn-nrml-empty-do-while.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/cptn-nrml-empty-empty.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/cptn-nrml-empty-empty.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/cptn-nrml-empty-for.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/cptn-nrml-empty-for.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/cptn-nrml-empty-if.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/cptn-nrml-empty-if.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/cptn-nrml-empty-switch.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/cptn-nrml-empty-switch.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/cptn-nrml-empty-var.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/cptn-nrml-empty-var.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/cptn-nrml-empty-while.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/cptn-nrml-empty-while.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/cptn-nrml-expr-obj.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/cptn-nrml-expr-obj.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/cptn-nrml-expr-prim.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/cptn-nrml-expr-prim.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/non-string-object.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/non-string-object.js) | Normal completion | sloppy, strict |
+| [<code>language/eval-code/indirect/non-string-primitive.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/non-string-primitive.js) | Normal completion | sloppy, strict |

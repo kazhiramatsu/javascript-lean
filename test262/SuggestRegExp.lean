@@ -111,6 +111,20 @@ import Test262RegExpFactory
 import Test262RegExpCodePoint
 import Test262RegExpCell
 import Test262RegExpLink
+import Test262RegExpNameEval
+import Test262RegExpText
+import Test262RegExpCompileTraits
+import Test262RegExpRecompile
+import Test262RegExpCompileAlias
+import Test262RegExpCompileGuard
+import Test262RegExpCompileCoercion
+import Test262RegExpCompileProperties
+import Test262RegExpCompileFlags
+import Test262RegExpCompileSplit
+import Test262RegExpLegacyMatch
+import Test262RegExpLegacyParts
+import Test262RegExpLegacyArray
+import Test262RegExpLegacyReuse
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -281,12 +295,52 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpLastIndex"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpCompileTraits.lexAll body then
+      if let some p := RegExpCompileTraits.parse ts then
+        if RegExpCompileTraits.check p then return "regExpCompileTraits"
     let .ok ts := RegExpLastIndex.lexAll body | none
     let p ← RegExpLastIndex.parse ts
     guard (RegExpLastIndex.check p)
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpLegacyReuse.lexAll body then
+      if let some p := RegExpLegacyReuse.parse ts then
+        if RegExpLegacyReuse.check p then return "regExpLegacyReuse"
+    if let .ok ts := RegExpLegacyArray.lexAll body then
+      if let some p := RegExpLegacyArray.parse ts then
+        if RegExpLegacyArray.check p then return "regExpLegacyArray"
+    if let .ok ts := RegExpLegacyMatch.lexAll body then
+      if let some p := RegExpLegacyMatch.parse ts then
+        if RegExpLegacyMatch.check p then
+          return if body.utf8ByteSize > 1024 then "regExpLegacyParts" else "regExpLegacyMatch"
+    if let .ok ts := RegExpCompileSplit.lexAll body then
+      if let some p := RegExpCompileSplit.parse ts then
+        if RegExpCompileSplit.check p then return "regExpCompileSplit"
+    if let .ok ts := RegExpCompileFlags.lexAll body then
+      if let some p := RegExpCompileFlags.parse ts then
+        if RegExpCompileFlags.check p then return "regExpCompileFlags"
+    if let .ok ts := RegExpCompileProperties.lexAll body then
+      if let some p := RegExpCompileProperties.parse ts then
+        if RegExpCompileProperties.check p then return "regExpCompileProperties"
+    if let .ok ts := RegExpCompileCoercion.lexAll body then
+      if let some p := RegExpCompileCoercion.parse ts then
+        if RegExpCompileCoercion.check p then return "regExpCompileCoercion"
+    if let .ok ts := RegExpCompileGuard.lexAll body then
+      if let some p := RegExpCompileGuard.parse ts then
+        if RegExpCompileGuard.check p then return "regExpCompileGuard"
+    if let .ok ts := RegExpCompileAlias.lexAll body then
+      if let some p := RegExpCompileAlias.parse ts then
+        if RegExpCompileAlias.check p then return "regExpCompileAlias"
+    if let .ok ts := RegExpRecompile.lexAll body then
+      if let some p := RegExpRecompile.parse ts then
+        if RegExpRecompile.check p then return "regExpRecompile"
+    if let .ok ts := RegExpText.lexAll body then
+      if let some p := RegExpText.parse ts then
+        if RegExpText.check p then return "regExpText"
+    if let .ok ts := RegExpNameEval.lexAll body then
+      if let some p := RegExpNameEval.parse ts then
+        if RegExpNameEval.check p then return "regExpNameEval"
     if let .ok ts := RegExpLink.lexAll body then
       if let some p := RegExpLink.parse ts then
         if RegExpLink.check p then return "regExpLink"

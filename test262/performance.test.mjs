@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { chart, render, sample, table, validate } from "../scripts/ci-performance.mjs";
+import { chart, render, sample, spreads, table, validate, workerReference } from "../scripts/ci-performance.mjs";
 import { sha256 } from "./inventory.mjs";
 
 const load = name => JSON.parse(readFileSync(new URL(name, import.meta.url)));
@@ -58,4 +58,28 @@ test("a sample checks coverage inputs and the longest worker before archiving ti
     { proofs: [{ ...proofs[0], profile: "changed" }] }]) {
     assert.throws(() => archive(invalid));
   }
+});
+
+test("worker comparison uses the intersection of module builds and pairs timings by worker", () => {
+  const report = {
+    workers: 3, workerMs: [100,120,200], modules: ["A","B","A","C"],
+    usage: { commands: Object.fromEntries([
+      ["2/B",40],["1/B",15],["0/B",10],["0/A",10],["2/A",40],["1/A",15],
+      ["0/C",500],["1/C",500],["2/batch-1",200],["0/version",20],
+    ].map(([k,ms]) => [k, { userMs: ms-5, systemMs: 5 }])) },
+  };
+  const ref = workerReference(report);
+  assert.deepEqual(ref, { sharedModules: 2, workerMs: [100,120,200], sharedCpuMs: [20,30,80] });
+  assert.deepEqual(spreads(ref), [2,4,2]);
+  assert.equal(workerReference({ ...report, modules: ["C"] }), undefined);
+  assert.equal(workerReference({ ...report, workers: 1 }), undefined);
+  const point = { ...points[0], workers: 3, reference: ref };
+  assert.match(chart([point]), /Worker variation/);
+  validate([point], history);
+  for (const changes of [{ sharedModules: 0 }, { workerMs: [1,2] }, { sharedCpuMs: [1,0,1] },
+    { workerMs: [1,2,point.totalMs+1] }]) {
+    assert.throws(() => validate([{ ...point, reference: { ...ref, ...changes } }], history));
+  }
+  report.usage.commands["2/A"].systemMs = -1;
+  assert.throws(() => workerReference(report));
 });
