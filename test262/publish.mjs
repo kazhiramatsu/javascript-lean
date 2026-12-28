@@ -16,6 +16,7 @@ import { stringDiagnostic } from "./string-edition.mjs";
 import { changedProperty, propertyObservation } from "./property-proof.mjs";
 import { environmentChange } from "./assignment-env.mjs";
 import { keyProfile } from "./key-conversion.mjs";
+import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
 import { throwTypeDiagnostics } from "./throw-type.mjs";
@@ -351,6 +352,18 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | Normal completion | " + propertyObservation(r.path) + " |");
     }
   }
+  const folded = normal.filter(r => regExpSetFoldPath(r.path));
+  if (folded.length) {
+    lines.push("", "## Case folding with Unicode sets", "",
+      "Lean checks all assertions using simple case folding before set operations. " +
+        "Node.js 25.2.1 fails the first assertion in each of these Scripts.", "",
+      "| Upstream source | Modes | Expected and proved | First Node.js assertion failure |",
+      "| --- | --- | --- | --- |");
+    for (const r of folded) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | Normal completion | " + regExpSetFoldMessage(r.path) + " |");
+    }
+  }
   const unicode = normal.filter(r => unicodeGap.includes(r.path));
   if (unicode.length) {
     lines.push("", "## Unicode versions", "",
@@ -371,7 +384,7 @@ export function differences(summary, rows) {
     if (r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

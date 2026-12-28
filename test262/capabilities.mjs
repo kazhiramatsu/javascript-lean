@@ -4,42 +4,7 @@ import { concatStepCapabilities } from "./iterator-concat.mjs";
 import { regExpPairCapabilities } from "./regexp-pair-edition.mjs";
 import { spawnSync } from "node:child_process";
 
-// ECMA-262 UnicodeSets folding happens before set operations. Positive
-// and negative controls distinguish complement timing from a missing
-// case equivalence. No capability probe changes the proof selector.
-function foldedSets() {
-  return {
-    ascii: ["s","S","ſ","K","k","É","é"].map(s => [
-      /\p{ASCII}/iv.test(s), /\P{ASCII}/iv.test(s), /[^\p{ASCII}]/iv.test(s),
-    ]),
-    quoted: [
-      /[\q{a}]/iv.test("A"), /[^\q{a}]/iv.test("A"),
-      /[\p{Any}--\q{K}]/iv.test("k"), /[\p{ASCII}&&\q{K}]/iv.test("k"),
-      /^[\q{sk}--\q{ſK}]$/iv.test("sk"), /^[\q{SK}&&\q{ſK}]$/iv.test("sk"),
-      /^[\q{sk}--\q{ſK}]$/v.test("sk"),
-    ],
-    controls: {
-      ascii_omission: /\P{ASCII}/iv.test("K"),
-      ascii_upper: /[\p{gc=Lu}&&a]/iv.test("A"),
-      ascii_extra: /[^\p{ASCII}]/vi.test("AÉ"),
-      ascii_folded: /[\p{ASCII}&&\q{K}]/iv.test("K"),
-      ascii_distinct: /\p{ASCII}/v.test("ſ"),
-      ascii_subtract: /[\p{Any}--\p{ASCII}]/iv.test("é"),
-      quoted_equal: /^[\q{SK}--\q{ſK}]$/vi.test("ſk"),
-      quoted_different: /^[\q{sk}--\q{ſK}]$/v.test("sk"),
-      quoted_union: /[\q{SS}\q{éK}]/iv.test("?ÉK"),
-      quoted_upper: /[\p{gc=Lu}&&\q{é}]/iv.test("é"),
-      quoted_intersection: /^[\q{SK}&&\q{ſK}]$/iv.test("sK"),
-      quoted_suffix: /^[\q{abc}]$/vi.test("abc!"),
-      bad_early: /\P{ASCII}/iv.test("ſ"),
-      bad_invert: /[^\q{K}]/iv.test("k"),
-      bad_ungrouped: /^[\q{sk}]$/iv.test("Xsk"),
-      bad_inner: /[\q{SS}&&\q{ſA}]/iv.test("ſA"),
-      bad_missing_i: /[\p{gc=Lu}&&k]/v.test("k"),
-      bad_missing_v: /[\p{Any}--\q{K}]/v.test("k"),
-    },
-  };
-}
+import { regExpSetFoldCapabilities as foldedSets } from "./regexp-set-fold.mjs";
 
 const source = `
   const { Script, SourceTextModule, constants, createContext } = require("node:vm");

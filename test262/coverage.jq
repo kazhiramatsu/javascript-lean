@@ -24,7 +24,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 400 and .summary.divergences.variants == 590
+  and .summary.divergences.files == 404 and .summary.divergences.variants == 598
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -811,11 +811,12 @@ def classesAndIterators:
   and .profiles.ordinaryResolutionSloppy.files >= 3 and .profiles.ordinaryResolutionSloppy.variants == .profiles.ordinaryResolutionSloppy.files
   and .profiles.regExpSpaceLoop.files >= 1 and .profiles.regExpSpaceLoop.variants == 2 * .profiles.regExpSpaceLoop.files
   and .profiles.arrayPrimitive.files >= 2 and .profiles.arrayPrimitive.variants == 2 * .profiles.arrayPrimitive.files
-  and .profiles.regExpSetFold.files >= 4 and .profiles.regExpSetFold.variants == 2 * .profiles.regExpSetFold.files
   and .profiles.regExpSetAlias.files >= 3 and .profiles.regExpSetAlias.variants == 2 * .profiles.regExpSetAlias.files
   and .profiles.arraySequence.files >= 3 and .profiles.arraySequence.variants == 2 * .profiles.arraySequence.files
   and .profiles.arraySequenceConstructor.files >= 1 and .profiles.arraySequenceConstructor.variants == 2 * .profiles.arraySequenceConstructor.files
   and .profiles.temporalSubclass.files >= 45 and .profiles.temporalSubclass.variants == 2 * .profiles.temporalSubclass.files
+  and .profiles.ordinaryArgumentsSloppy.files >= 16 and .profiles.ordinaryArgumentsSloppy.variants == .profiles.ordinaryArgumentsSloppy.files
+  and .profiles.ordinaryArguments.files >= 8 and .profiles.ordinaryArguments.variants == 2 * .profiles.ordinaryArguments.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1168,11 +1169,12 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
   and ([.differences.proofs[] | select(.profile == "updateAccess")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "propertyEscapes")] | length) == 79
+  and ([.differences.proofs[] | select(.profile == "regExpSetFold")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "unicodeDeclarations")] | length) == 8
   and ([.differences.proofs[] | select(.profile == "classElements")] | length) == 20
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
-    (if (.profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
+    (if (.profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and

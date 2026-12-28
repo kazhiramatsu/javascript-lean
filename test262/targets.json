@@ -39729,12 +39729,6 @@
     "test/built-ins/Array/S15.4_A1.1_T9.js",
     "test/built-ins/Array/length/S15.4.5.1_A1.3_T2.js"
   ],
-  "regExpSetFold": [
-    "test/built-ins/RegExp/unicodeSets/character-class-complement-ignorecase.js",
-    "test/built-ins/RegExp/unicodeSets/class-string-disjunction-ignorecase.js",
-    "test/built-ins/RegExp/unicodeSets/property-escape-complement-ignorecase.js",
-    "test/built-ins/RegExp/unicodeSets/property-escape-ignorecase-simple-case-folding.js"
-  ],
   "regExpSetAlias": [
     "test/built-ins/RegExp/property-escapes/character-class.js",
     "test/built-ins/RegExp/property-escapes/special-property-value-Script_Extensions-Unknown.js",
@@ -39794,5 +39788,33 @@
     "test/built-ins/Temporal/ZonedDateTime/prototype/withCalendar/subclassing-ignored.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/subclassing-ignored.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/withTimeZone/subclassing-ignored.js"
+  ],
+  "ordinaryArgumentsSloppy": [
+    "test/language/statements/function/S13_A11_T1.js",
+    "test/language/statements/function/S13_A11_T2.js",
+    "test/language/statements/function/S13_A15_T1.js",
+    "test/language/statements/function/S13_A15_T2.js",
+    "test/language/statements/function/S13_A15_T3.js",
+    "test/language/statements/function/S13_A15_T4.js",
+    "test/language/statements/function/S13_A15_T5.js",
+    "test/language/statements/function/arguments-with-arguments-fn.js",
+    "test/language/statements/function/arguments-with-arguments-lex.js",
+    "test/language/statements/function/name-arguments-non-strict.js",
+    "test/language/statements/function/name-eval-non-strict.js",
+    "test/language/statements/function/param-arguments-non-strict.js",
+    "test/language/statements/function/param-duplicated-non-strict.js",
+    "test/language/statements/function/param-duplicated-trailing-comma-non-strict.js",
+    "test/language/statements/function/param-eval-non-strict-is-correct-value.js",
+    "test/language/statements/function/param-eval-non-strict.js"
+  ],
+  "ordinaryArguments": [
+    "test/language/statements/function/S13_A11_T3.js",
+    "test/language/statements/function/S13_A11_T4.js",
+    "test/language/statements/function/S13_A13_T1.js",
+    "test/language/statements/function/S13_A13_T2.js",
+    "test/language/statements/function/S13_A13_T3.js",
+    "test/language/statements/function/S13_A8_T1.js",
+    "test/language/statements/function/S13_A8_T2.js",
+    "test/language/statements/function/line-terminator.js"
   ]
 }
