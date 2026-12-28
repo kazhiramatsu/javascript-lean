@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { fromAsyncRoot as root, pinnedAsync } from "./iterator-async-metadata.mjs";
 import { types } from "node:util";
 import { Script } from "node:vm";
 
-const root = "test/built-ins/Array/fromAsync/";
 const plans = new Map([
   ["non-iterable-input-with-thenable-async-mapped-callback-err.js",{sha256:"3a01500e2104594dd78882eb1c930000dc36f4333cc705a3d71be952280828b0",
     then:"resolve",map:"async",throws:true,early:true}],
@@ -51,14 +50,7 @@ export function thenableMetadata(row,profile,source) {
   const path = row.path, spec = lookup(path);
   assert.ok(spec && thenableProfile(path) === profile,path);
   const includes = spec.values ? ["compareArray.js","asyncHelpers.js"] : ["asyncHelpers.js"];
-  assert.equal(row.sha256,spec.sha256,path);
-  if (source !== undefined) {
-    assert.equal(typeof source,"string",path);
-    assert.equal(createHash("sha256").update(source).digest("hex"),spec.sha256,path);
-  }
-  assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
-    ["positive",null,["async"],["sloppy","strict"],["Array.fromAsync"],includes,
-      ["assert.js","sta.js","doneprintHandle.js",...includes]],path);
+  pinnedAsync(row,source,spec.sha256,includes);
 }
 
 const timeout = {timeout:1000};

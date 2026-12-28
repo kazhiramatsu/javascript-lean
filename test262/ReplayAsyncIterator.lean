@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncIteratorMap
 import Test262AsyncIteratorThenable
 import Test262AsyncIteratorWait
 import Test262AsyncIteratorClose
@@ -58,4 +59,22 @@ elab "asyncIteratorFinallySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncIteratorThenable.lexAll body | throwError "unsupported asyncIteratorFinally token"
   let some p := AsyncIteratorThenable.parse ts | throwError "unsupported asyncIteratorFinally script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncIteratorMapSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncIteratorMap.lexAll body | throwError "unsupported asyncIteratorMap token"
+  let some p := AsyncIteratorMap.parse ts | throwError "unsupported asyncIteratorMap script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncIteratorMapCounterSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncIteratorMap.lexAll body | throwError "unsupported asyncIteratorMapCounter token"
+  let some p := AsyncIteratorMap.parse ts | throwError "unsupported asyncIteratorMapCounter script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncIteratorMapValuesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncIteratorMap.lexAll body | throwError "unsupported asyncIteratorMapValues token"
+  let some p := AsyncIteratorMap.parse ts | throwError "unsupported asyncIteratorMapValues script"
   return Lean.toExpr (ts,p)

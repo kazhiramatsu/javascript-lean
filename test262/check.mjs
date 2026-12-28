@@ -79,9 +79,7 @@ import { argumentScript, argumentScripts, validateArgument, absentRequest, asser
   dormant, validateDormant, observeDormant, validateNamespace, compareModules, dependenciesFor, graphSources, linkDiagnostics,
   observeOptions, observeActive, observeReuse, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, foreignArrayHost, localArrayHost, scriptContext } from "./realm.mjs";
-import { thenableProfile, thenableMetadata } from "./iterator-thenable.mjs";
-import { rejectProfile, rejectMetadata } from "./iterator-reject.mjs";
-import { copyProfile, copyMetadata } from "./iterator-copy.mjs";
+import { fromAsyncProfile, fromAsyncMetadata } from "./iterator-from-async.mjs";
 import { asyncAndCompare, compareAndSequence, observeAsync } from "./jobs.mjs";
 import { compareProxies } from "../tests/proxy-controls.mjs";
 import { compareObjects } from "../tests/compare-objects.mjs";
@@ -2311,8 +2309,13 @@ const modules = [
   "Test262RegExpNameRaw", "Test262RegExpNameScan", "Test262RegExpNamePattern",
   "Test262RegExpNameCreate", "Test262RegExpNameAccessExec", "Test262RegExpNameAccessRun",
   "Test262RegExpNameAccessTerms", "Test262RegExpNameAccessRead", "Test262RegExpNameAccess",
+  "Test262AsyncIteratorMapSyntax", "Test262AsyncIteratorMapRead", "Test262AsyncIteratorMapLoop",
+  "Test262AsyncIteratorMapRealm", "Test262AsyncIteratorMapRequest", "Test262AsyncIteratorMapPull",
+  "Test262AsyncIteratorMapCallback", "Test262AsyncIteratorMapCallbackLaws",
+  "Test262AsyncIteratorMapJobs", "Test262AsyncIteratorMap",
 ];
 const checks = [
+  "Test262AsyncIteratorMapTests",
   "Test262RegExpNameAccessAudit", "Test262RegExpNameAccessBoundary", "Test262RegExpNameAccessBad",
   "Test262RegExpNameAccessName", "Test262RegExpNameAccessCall",
   "Test262AnnexLabelTests",
@@ -4313,6 +4316,9 @@ const profiles = {
   annexForIn: { phase: "positive", template: "AnnexForIn" },
   annexLabel: { phase: "positive", template: "AnnexLabel" },
   regExpNameAccess: { phase: "positive", template: "RegExpNameAccess" },
+  asyncIteratorMap: { phase: "positive", template: "AsyncIteratorMap", includes: ["asyncHelpers.js","compareArray.js"] },
+  asyncIteratorMapCounter: { phase: "positive", template: "AsyncIteratorMapCounter", includes: ["asyncHelpers.js"] },
+  asyncIteratorMapValues: { phase: "positive", template: "AsyncIteratorMapValues", includes: ["compareArray.js","asyncHelpers.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -4400,12 +4406,7 @@ export function route(row, profile) {
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
-  if (thenableProfile(row.path) || ["asyncIteratorThenable","asyncIteratorThenableValues","asyncIteratorFinally"].includes(profile))
-    return thenableMetadata(row,profile);
-  if (rejectProfile(row.path) || ["asyncIteratorReject","asyncIteratorClose","asyncIteratorWait"].includes(profile))
-    return rejectMetadata(row,profile);
-  if (copyProfile(row.path) || ["asyncIteratorCopy","asyncIteratorCopyValues"].includes(profile))
-    return copyMetadata(row,profile);
+  if (fromAsyncMetadata(row,profile)) return;
   if (flowProfile(profile)) return flowMetadata(row,profile);
   if (resourceLoopFor(row.path) || ["asyncForOfUsingDraft","moduleAsyncForOfUsingDraft"].includes(profile))
     return forOfUsingDraftMetadata(row,profile);
@@ -5556,7 +5557,7 @@ const builtinSelector = "test262/SuggestBuiltins.lean";
 export function selectorFor(kind) {
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
-       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorLocate","asyncIteratorCopy","asyncIteratorThenable","asyncIteratorThenableValues","asyncIteratorFinally","asyncIteratorWait","asyncIteratorClose","asyncIteratorReject","asyncIteratorCopyValues","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
+       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorLocate","asyncIteratorCopy","asyncIteratorMap","asyncIteratorMapCounter","asyncIteratorMapValues","asyncIteratorThenable","asyncIteratorThenableValues","asyncIteratorFinally","asyncIteratorWait","asyncIteratorClose","asyncIteratorReject","asyncIteratorCopyValues","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
        "keyedValidNaN","keyedCombineArray","keyedEachStrict","keyedEachSloppy"].includes(kind) ||
       /^(?:keyedBrand|stringExotic|(?:methodTraits\/)?stringGuard)\//.test(kind)) return builtinSelector;
   if (forOfProfile(kind) && !kind.startsWith("forOf")) return "test262/SuggestControl.lean";
@@ -6290,25 +6291,11 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path, "moduleLocal", ...split(inventory.read(row))]));
       continue;
     }
-    const thenable = thenableProfile(row.path);
-    if (thenable) {
+    const fromAsync = fromAsyncProfile(row.path);
+    if (fromAsync) {
       const source = inventory.read(row);
-      thenableMetadata(row,thenable,source);
-      candidates.push(JSON.stringify([row.path,thenable,...split(source)]));
-      continue;
-    }
-    const rejected = rejectProfile(row.path);
-    if (rejected) {
-      const source = inventory.read(row);
-      rejectMetadata(row,rejected,source);
-      candidates.push(JSON.stringify([row.path,rejected,...split(source)]));
-      continue;
-    }
-    const copy = copyProfile(row.path);
-    if (copy) {
-      const source = inventory.read(row);
-      copyMetadata(row,copy,source);
-      candidates.push(JSON.stringify([row.path,copy,...split(source)]));
+      fromAsyncMetadata(row,fromAsync,source);
+      candidates.push(JSON.stringify([row.path,fromAsync,...split(source)]));
       continue;
     }
     if (row.phase === "positive" && asyncAndCompare(row.includes) &&
