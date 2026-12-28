@@ -95,6 +95,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ForInScope", "ForInScopeEval",
     "ForInOrder",
     "OptionalLoop",
     "UsingLookaheadDraft",
@@ -177,6 +178,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpCount",
     "RegExpCursor",
     "RegExpMatchOrder",
     "RegExpMatchSnapshot",

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpCount
 import Test262RegExpCursor
 import Test262RegExpMatchOrder
 import Test262RegExpMatchSnapshot
@@ -300,5 +301,12 @@ elab "regExpCursorSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpCursor.lexAll body | throwError "unsupported token"
   let some ss := RegExpCursor.parse ts | throwError "unsupported RegExp cursor and matching script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCountSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCount.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCount.parse ts | throwError "unsupported RegExp observable lastIndex conversion script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

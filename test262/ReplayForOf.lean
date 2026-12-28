@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ForInScope
 import Test262ForInOrder
 import Test262OptionalLoop
 import Test262UsingOf
@@ -155,4 +156,16 @@ elab "forInOrder%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported property order token"
   let some p := ForInOrder.parse ts | throwError "invalid property order test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forInScope%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForInScope.lex body | throwError "unsupported scope token"
+  let some p := ForInScope.read .both ts | throwError "invalid lexical iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forInScopeEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForInScope.lex body | throwError "unsupported scope token"
+  let some p := ForInScope.read .eval ts | throwError "invalid lexical iteration test syntax"
   return Lean.toExpr (ts,p)
