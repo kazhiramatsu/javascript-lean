@@ -760,6 +760,7 @@ def classesAndIterators:
   and .profiles.asyncIteratorConstruct.files >= 7 and .profiles.asyncIteratorConstruct.variants == 2 * .profiles.asyncIteratorConstruct.files
   and .profiles.asyncIteratorConstructValues.files >= 2 and .profiles.asyncIteratorConstructValues.variants == 2 * .profiles.asyncIteratorConstructValues.files
   and .profiles.annexConflict.files >= 144 and .profiles.annexConflict.variants == .profiles.annexConflict.files
+  and .profiles.annexBinding.files >= 64 and .profiles.annexBinding.variants == .profiles.annexBinding.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

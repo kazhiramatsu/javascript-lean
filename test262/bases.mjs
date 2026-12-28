@@ -189,6 +189,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayAnnex: [
+    "AnnexBinding",
     "AnnexConflict","AnnexEval", "AnnexLabel", "AnnexForIn", "AnnexCatch"],
   ReplayEnumeration: [
     "ExpressionEval",
@@ -347,10 +348,8 @@ const groups = {
   ],
   ReplayRegExpEscape: ["RegExpEscape", "RegExpEscapeParts"],
   ReplayRegExpModifier: ["RegExpModifier"],
+  ReplayRegExpNames: ["RegExpIdentifierError", "RegExpNameAccess", "RegExpNameMatch"],
   ReplayRegExpCalls: [
-    "RegExpNameMatch",
-    "RegExpNameAccess",
-    "RegExpIdentifierError",
     "RegExpShadow",
     "RegExpArrow",
     "RegExpAlternative",

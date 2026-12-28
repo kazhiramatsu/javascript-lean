@@ -77,11 +77,6 @@ import Test262WithTyped
 import Test262VariableFrame
 import Test262StatementTrail
 import Test262ExpressionEval
-import Test262AnnexCatch
-import Test262AnnexForIn
-import Test262AnnexLabel
-import Test262AnnexEval
-import Test262AnnexConflict
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -639,36 +634,6 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ExpressionEval.lex body | none
     let p ← ExpressionEval.parse ts
     guard (ExpressionEval.check p)
-    return kind
-  | ["annexCatch"] => do
-    guard (headerOK header)
-    let .ok ts := AnnexCatch.lex body | none
-    let p ← AnnexCatch.parse ts
-    guard (AnnexCatch.check p)
-    return kind
-  | ["annexForIn"] => do
-    guard (headerOK header)
-    let .ok ts := AnnexForIn.lex body | none
-    let p ← AnnexForIn.parse ts
-    guard (AnnexForIn.check p)
-    return kind
-  | ["annexLabel"] => do
-    guard (headerOK header)
-    let .ok ts := AnnexLabel.lex body | none
-    let p ← AnnexLabel.parse ts
-    guard (AnnexLabel.check p)
-    return kind
-  | ["annexEval"] => do
-    guard (headerOK header)
-    let .ok ts := AnnexEval.lex body | none
-    let p ← AnnexEval.parse ts
-    guard (AnnexEval.check p)
-    return kind
-  | ["annexConflict"] => do
-    guard (headerOK header)
-    let .ok ts := AnnexConflict.lex body | none
-    let p ← AnnexConflict.parse ts
-    guard (AnnexConflict.check p)
     return kind
   | ["jumpEval"] => do
     guard (headerOK header)

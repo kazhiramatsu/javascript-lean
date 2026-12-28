@@ -22,6 +22,8 @@ for (const [keys,,metadata,monitor] of groups) for (const key of keys) {
   profiles.set(name,{metadata,monitor});
 }
 
+export const fromAsyncKind = kind => profiles.has(kind);
+
 export function fromAsyncProfile(path) {
   if (!path.startsWith(fromAsyncRoot)) return;
   const names = groups.map(([,lookup]) => lookup(path)).filter(Boolean);
