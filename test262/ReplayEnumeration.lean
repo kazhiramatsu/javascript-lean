@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TryLoop
 import Test262ThrowValue
 import Test262WhileEval
 import Test262WhileLabel
@@ -204,4 +205,10 @@ elab "throwValue%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ThrowValue.lex body | throwError "unsupported throw operand token"
   let some p := ThrowValue.parse ts | throwError "invalid throw operand test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryLoop%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryLoop.lex body | throwError "unsupported try block token"
+  let some p := TryLoop.parse ts | throwError "invalid try block test syntax"
   return Lean.toExpr (ts,p)

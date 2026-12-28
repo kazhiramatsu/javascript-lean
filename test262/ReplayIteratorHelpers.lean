@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorFrom
 import Test262IteratorProps
 import Test262IteratorShape
 import Test262IteratorAccess
@@ -98,4 +99,16 @@ elab "iteratorDisposeMetadataSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorProps.lexAll body | throwError "unsupported iteratorDisposeMetadata token"
   let some p := IteratorProps.parse ts | throwError "unsupported iteratorDisposeMetadata script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorFromSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorFrom.lexAll body | throwError "unsupported iteratorFrom token"
+  let some p := IteratorFrom.parse ts | throwError "unsupported iteratorFrom script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorFromArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorFrom.lexAll body | throwError "unsupported iteratorFromArray token"
+  let some p := IteratorFrom.parse ts | throwError "unsupported iteratorFromArray script"
   return Lean.toExpr (ts,p)
