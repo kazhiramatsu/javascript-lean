@@ -14,6 +14,7 @@ const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
   temporalGetter: [],
+  temporalWrong: [],
   temporalNumeric: [],
   temporalCalendar: [],
   temporalInfinity: ["compareArray.js","temporalHelpers.js"],
@@ -45,12 +46,12 @@ export function temporalMetadata(row,profile) {
       ? ["Temporal","arrow-function"] : ["Temporal"];
     assert.deepEqual(row.features,features,path);
   }
-  if (profile === "temporalTypes") assert.deepEqual(row.features,["BigInt","Symbol","Temporal"],path);
+  if (profile === "temporalTypes" || profile === "temporalWrong") assert.deepEqual(row.features,["BigInt","Symbol","Temporal"],path);
   if (profile === "temporalBrand") assert.deepEqual(row.features,["Symbol","Temporal"],path);
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
-    (["temporalTypes","temporalCalendar"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
+    (["temporalTypes","temporalCalendar","temporalWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }

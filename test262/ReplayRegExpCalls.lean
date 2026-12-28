@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpReplaceState
+import Test262RegExpGlobalPrint
 import Test262RegExpSubstitution
 import Test262RegExpFlagError
 import Test262RegExpGlobal
@@ -252,5 +254,19 @@ elab "regExpSubstitutionSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpSubstitution.lexAll body | throwError "unsupported token"
   let some ss := RegExpSubstitution.parse ts | throwError "unsupported RegExp substitutions script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpGlobalPrintSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpGlobalPrint.lexAll body | throwError "unsupported token"
+  let some ss := RegExpGlobalPrint.parse ts | throwError "unsupported RegExp global with a host print binding script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpReplaceStateSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpReplaceState.lexAll body | throwError "unsupported token"
+  let some ss := RegExpReplaceState.parse ts | throwError "unsupported RegExp replacement on mutable receivers script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

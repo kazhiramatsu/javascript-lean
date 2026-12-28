@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
+import { arrayPrintHost } from "./array-print.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
 
 // The controls are the very same strings that Lean checks. Count the
@@ -154,6 +155,8 @@ export function compareAssignments(harness) {
     ["Test262RegExpGlobalTruth", 5], ["Test262RegExpGlobalBad", 5],
     ["Test262RegExpFlagErrorGet", 3], ["Test262RegExpFlagErrorCast", 5],
     ["Test262RegExpSubstitutionTerm", 8], ["Test262RegExpSubstitutionInput", 6], ["Test262RegExpSubstitutionBad", 6],
+    ["Test262RegExpGlobalPrintSupply", 4], ["Test262RegExpGlobalPrintBad", 4],
+    ["Test262RegExpReplaceStateEdit", 5], ["Test262RegExpReplaceStateTrap", 4], ["Test262RegExpReplaceStateBad", 5],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -195,6 +198,7 @@ export function compareAssignments(harness) {
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
+        : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);
       const mode = file.startsWith("Test262StringWith") ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);
@@ -274,6 +278,7 @@ export function compareAssignments(harness) {
         print: value => prints.push(value),
         record: result => reports.push(result),
       }, { codeGeneration, microtaskMode: "afterEvaluate" }) : scriptContext({ codeGeneration });
+      const checkPrint = compare === "storePrint" ? arrayPrintHost(ctx) : undefined;
       const checkRealms = compare === "realm" ? factoryHost(ctx, 1) : undefined;
       const helpers = ["assert.js", "sta.js"];
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
@@ -323,6 +328,7 @@ export function compareAssignments(harness) {
           assert.throws(run, e => e?.constructor === expected && e instanceof expected, id);
         }
       }
+      checkPrint?.();
       checkRealms?.();
       count++;
     }

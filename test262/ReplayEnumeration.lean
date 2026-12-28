@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassicForCount
 import Test262ClassicForCellsEval
 import Test262ClassicForCells
 import Test262ClassicForInEval
@@ -148,4 +149,10 @@ elab "classicForCellsEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassicForCellsEval.lex body | throwError "unsupported loop eval closure token"
   let some p := ClassicForCellsEval.parse ts | throwError "invalid loop eval closure test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForCount%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForCount.lex body | throwError "unsupported lexical count token"
+  let some p := ClassicForCount.parse ts | throwError "invalid lexical count test syntax"
   return Lean.toExpr (ts,p)
