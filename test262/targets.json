@@ -37383,5 +37383,31 @@
   "tryErrors": [
     "test/language/statements/try/S12.14_A19_T1.js",
     "test/language/statements/try/S12.14_A19_T2.js"
+  ],
+  "regExpLiteral": [
+    "test/built-ins/RegExp/S15.10.2.7_A1_T2.js",
+    "test/built-ins/RegExp/S15.10.2.8_A3_T24.js",
+    "test/built-ins/RegExp/S15.10.2.8_A3_T26.js",
+    "test/built-ins/RegExp/S15.10.2.8_A3_T27.js",
+    "test/built-ins/RegExp/S15.10.2.8_A3_T29.js",
+    "test/built-ins/RegExp/S15.10.2.8_A3_T30.js",
+    "test/built-ins/RegExp/S15.10.2.8_A3_T31.js",
+    "test/built-ins/RegExp/S15.10.2.8_A3_T32.js",
+    "test/built-ins/RegExp/S15.10.2.8_A3_T33.js",
+    "test/built-ins/RegExp/S15.10.2.8_A4_T1.js",
+    "test/built-ins/RegExp/S15.10.2.8_A4_T2.js",
+    "test/built-ins/RegExp/S15.10.2.8_A4_T3.js",
+    "test/built-ins/RegExp/S15.10.2.8_A4_T4.js",
+    "test/built-ins/RegExp/S15.10.2.8_A4_T5.js",
+    "test/built-ins/RegExp/S15.10.2.8_A4_T6.js",
+    "test/built-ins/RegExp/S15.10.2.8_A4_T7.js",
+    "test/built-ins/RegExp/S15.10.2.8_A4_T8.js",
+    "test/built-ins/RegExp/S15.10.2.8_A4_T9.js",
+    "test/built-ins/RegExp/S15.10.2.8_A5_T1.js",
+    "test/built-ins/RegExp/S15.10.2.8_A5_T2.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T16.js"
+  ],
+  "tryCompletion": [
+    "test/language/statements/try/completion-values.js"
   ]
 }

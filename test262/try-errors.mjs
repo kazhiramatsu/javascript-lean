@@ -82,14 +82,15 @@ export const observer=makeObserver(cases,(ctx,row,mode,spec,source)=>{
     assert.equal(result,undefined,path);
     checked();
     passed();
-    const bound=new Map([["c3",0],["c6",0]]),cleanup=spec.kind==="cleanup";
-    if(cleanup) bound.set("fin",1);
+    const cleanup=spec.kind==="cleanup";
+    // Only the version without finally declares c6.
+    const bound=new Map([["c3",0],cleanup ? ["fin",1] : ["c6",0]]);
     bindings(ctx,path,names,bound);
     instrument(row,mode,spec,source,other=>{
       const checkedAgain=watch(other,path,true),events=[];
       for(let n=1;n<=sequence.length;n++) {
         if(cleanup) events.push(["set","fin",0]);
-        if(n===3||n===6) events.push(["set","c"+n,0]);
+        if(n===3||(!cleanup&&n===6)) events.push(["set","c"+n,0]);
         if(cleanup) events.push(["set","fin",1],["get","fin",1]);
       }
       const count=counters(other,path,bound.keys(),events);
