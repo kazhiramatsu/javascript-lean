@@ -18,6 +18,8 @@ const groups = {
   ReplayArrayFlatTyped: ["ArrayFlatTyped"],
   ReplayRegExpStatementRendering: ["RegExpStatementRendering"],
   ReplayTemplateDisplay: ["TemplateDisplay"],
+  ReplayRegExpReplacementRendering: ["RegExpReplacementRendering"],
+  ReplayRegExpLiteralRendering: ["RegExpLiteralRendering"],
   ReplayArrowTemplate: ["ArrowTemplate"],
   ReplayArraySortShort: ["ArraySortShort"],
   ReplayArrayAlphabet: ["ArrayAlphabet"],
@@ -226,6 +228,8 @@ const groups = {
   ReplayTemplateCache: ["TemplateCache", "TemplateCacheCompile"],
   ReplayTemplateCacheLoop: ["TemplateCacheLoop", "TemplateCacheEval"],
   ReplayTemplateCacheRealm: ["TemplateCacheRealm"],
+  ReplayTemplateTags: ["TemplateTags", "TemplateTagsSloppy", "TemplateTagsStrict"],
+  ReplayTemplateFlow: ["TemplateFlow"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",

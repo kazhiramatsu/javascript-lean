@@ -41591,5 +41591,21 @@
   ],
   "iteratorSavedSlice": [
     "test/built-ins/Array/prototype/slice/resizable-buffer.js"
+  ],
+  "templateTags": [
+    "test/language/expressions/tagged-template/call-expression-argument-list-evaluation.js",
+    "test/language/expressions/tagged-template/member-expression-argument-list-evaluation.js",
+    "test/language/expressions/tagged-template/member-expression-context.js"
+  ],
+  "templateTagsSloppy": [
+    "test/language/expressions/tagged-template/call-expression-context-no-strict.js"
+  ],
+  "templateTagsStrict": [
+    "test/language/expressions/tagged-template/call-expression-context-strict.js"
+  ],
+  "templateFlow": [
+    "test/language/expressions/tagged-template/chained-application.js",
+    "test/language/expressions/tagged-template/constructor-invocation.js",
+    "test/language/expressions/tagged-template/template-object-template-map.js"
   ]
 }

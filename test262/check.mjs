@@ -2927,6 +2927,14 @@ const modules = [
   "Test262RegExpStatementRenderingEngine", "Test262RegExpStatementRenderingPrint",
   "Test262RegExpStatementRenderingRealm", "Test262RegExpStatementRenderingRun",
   "Test262RegExpStatementRenderingRead", "Test262RegExpStatementRendering",
+  "Test262RegExpLiteralRenderingScan", "Test262RegExpLiteralRenderingStep",
+  "Test262RegExpLiteralRenderingRun", "Test262RegExpLiteralRenderingRead",
+  "Test262RegExpLiteralRendering",
+  "ObjectRegExpNeutralGroup", "Test262RegExpReplacementOrigin",
+  "Test262RegExpReplacementRealm", "ObjectBoundForward",
+  "Test262RegExpReplacementCall", "Test262RegExpReplacementSearch",
+  "Test262RegExpReplacementValue", "Test262RegExpReplacementRenderingRun",
+  "Test262RegExpReplacementRenderingRead", "Test262RegExpReplacementRendering",
   "Test262TemplateValuesUnit", "Test262TemplateValuesSection", "Test262TemplateValuesLex",
   "Test262TemplateValuesObject", "Test262TemplateValuesMap", "Test262TemplateValuesLiteral",
   "Test262TemplateValuesTags", "Test262TemplateValuesCalls", "Test262TemplateValuesEval",
@@ -2988,8 +2996,16 @@ const modules = [
   "Test262IteratorResizeSlice",
   "Test262IteratorSavedSliceRead", "Test262IteratorSavedSliceValue",
   "Test262IteratorSavedSliceSteps", "Test262IteratorSavedSlice", "Test262IteratorSavedSliceStage",
+  "Test262TemplateTagsActual", "Test262TemplateTagsList", "Test262TemplateTagsBody",
+  "Test262TemplateTagsThis", "Test262TemplateTagsMember", "Test262TemplateTagsRead",
+  "Test262TemplateTags",
+  "Test262TemplateFlowRun", "Test262TemplateFlowChain", "Test262TemplateFlowChainRun",
+  "Test262TemplateFlowCache", "Test262TemplateFlowCacheRun", "Test262TemplateFlowNew",
+  "Test262TemplateFlowNewRun", "Test262TemplateFlowRead", "Test262TemplateFlow",
 ];
 const checks = [
+  "Test262TemplateFlowTests",
+  "Test262TemplateTagsTests",
   "Test262IteratorSavedSliceTests",
   "Test262IteratorResizeSliceTests",
   "Test262TemplateCacheRealmTests",
@@ -3016,6 +3032,12 @@ const checks = [
   "Test262RegExpSeparatorObjectBoundary",
   "Test262RegExpStatementRenderingAudit", "Test262RegExpStatementRenderingInner",
   "Test262RegExpStatementRenderingWrong", "Test262RegExpStatementRenderingBoundary",
+  "Test262RegExpLiteralRenderingAudit", "Test262RegExpLiteralRenderingDirect",
+  "Test262RegExpLiteralRenderingNested", "Test262RegExpLiteralRenderingWrong",
+  "Test262RegExpLiteralRenderingBoundary",
+  "Test262RegExpReplacementRenderingAudit", "Test262RegExpReplacementRenderingSearch",
+  "Test262RegExpReplacementRenderingValue", "Test262RegExpReplacementRenderingWrong",
+  "Test262RegExpReplacementRenderingBoundary",
   "Test262ArraySortHooksTests",
   "Test262RegExpNumberSplitAudit", "Test262RegExpNumberSplitDirect", "Test262RegExpNumberSplitLimit",
   "Test262RegExpNumberSplitWrong", "Test262RegExpNumberSplitBoundary",
@@ -5551,6 +5573,10 @@ const profiles = {
   templateCacheRealm: { phase: "positive", template: "TemplateCacheRealm" },
   iteratorResizeSlice: { phase: "positive", template: "IteratorResizeSlice", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   iteratorSavedSlice: { phase: "positive", template: "IteratorSavedSlice", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  templateTags: { phase: "positive", template: "TemplateTags" },
+  templateTagsSloppy: { phase: "positive", template: "TemplateTagsSloppy" },
+  templateTagsStrict: { phase: "positive", template: "TemplateTagsStrict" },
+  templateFlow: { phase: "positive", template: "TemplateFlow" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7055,6 +7081,8 @@ export function selectorFor(kind) {
   if (["templateCache","templateCacheCompile"].includes(kind)) return "test262/SuggestEval.lean";
   if (["templateCacheLoop","templateCacheEval"].includes(kind)) return "test262/SuggestEval.lean";
   if (["templateCacheRealm"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["templateTags","templateTagsSloppy","templateTagsStrict"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["templateFlow"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

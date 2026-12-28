@@ -179,6 +179,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       features: ["top-level-await", "promise-with-resolvers"], includes: ["compareArray.js"],
       harness: [...row.harness,"doneprintHandle.js","compareArray.js"],
     }];
+    if (["regExpLiteralRendering","regExpReplacementRendering"].includes(f.profile)) return [f.path, {
+      ...row, path:f.path, sha256:f.sha256, flags:[], features:f.path.includes("/replaceAll/")
+        ? ["String.prototype.replaceAll","Symbol.replace"] : f.path.includes("/mongolian-vowel-") ? ["u180e"] : [],
+    }];
     if (f.profile === "regExpStatementRendering") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["generated"], features:f.path.includes("/eval-class-") ? ["class"] : [],
     }];
@@ -199,9 +203,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 122, variants: 237 });
+  assert.deepEqual(summary.findings, { files: 130, variants: 253 });
   assert.equal(summary.pending["Proposal difference"], 2);
-  assert.equal(summary.pending["Implementation-defined rendering"], 20);
+  assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 1);
   assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
@@ -219,6 +223,18 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     const base = files.get(item.path);
     assert.throws(() => route(base,"regExpStatementEval"),/diagnostic cannot receive coverage/);
     for (const patch of [{flags:[]},{modes:["strict"]},{features:base.features.length ? [] : ["class"]},
+      {includes:["compareArray.js"]},{harness:[]},{sha256:""}]) {
+      const changed = new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.match(/RegExp spelling affects/g).length,2);
+  assert.equal(notes.match(/Equivalent RegExp source spelling changes/g).length,6);
+  for (const item of reports.filter(f => ["regExpLiteralRendering","regExpReplacementRendering"].includes(f.profile))) {
+    const base = files.get(item.path);
+    assert.throws(() => route(base,"regExpStatementEval"),/diagnostic cannot receive coverage/);
+    for (const patch of [{flags:["async"]},{modes:["strict"]},{features:base.features.length ? [] : ["u180e"]},
       {includes:["compareArray.js"]},{harness:[]},{sha256:""}]) {
       const changed = new Map(files);
       changed.set(item.path,{...base,...patch});

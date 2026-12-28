@@ -608,5 +608,45 @@
     "path": "test/language/expressions/template-literal/division-after-template-tail.js",
     "profile": "templateDisplay",
     "sha256": "d876afad33c6701ab10d672abd1b2e05e36f438930714b48495f8cd3bb1d05e4"
+  },
+  {
+    "path": "test/built-ins/String/prototype/replace/replaceValue-evaluation-order-regexp-object.js",
+    "profile": "regExpReplacementRendering",
+    "sha256": "6b7c89c9e02851624c9bed27279235e1701c3d1f84e970abf0c75b50b70415d6"
+  },
+  {
+    "path": "test/built-ins/String/prototype/replaceAll/searchValue-tostring-regexp.js",
+    "profile": "regExpReplacementRendering",
+    "sha256": "013c0f9cbf456ab9ba07fc679777dbcb1cfc9e65195d0d5bcaf1ca7d863e67e2"
+  },
+  {
+    "path": "test/language/literals/regexp/S7.8.5_A1.1_T1.js",
+    "profile": "regExpLiteralRendering",
+    "sha256": "143373d24d3d76e48d5fc20c4d87a0777dc972989825c77d9ee2dfb8e07a8ac3"
+  },
+  {
+    "path": "test/language/literals/regexp/S7.8.5_A1.4_T1.js",
+    "profile": "regExpLiteralRendering",
+    "sha256": "e5a02a0c91faea716ae5842f48530b7402a91344d95d7e35002e5d5d506b7799"
+  },
+  {
+    "path": "test/language/literals/regexp/S7.8.5_A2.1_T1.js",
+    "profile": "regExpLiteralRendering",
+    "sha256": "3a9d95407e7fa7281fb7f9f0325fe5c15132f1960e99c33f5e9420c24faba376"
+  },
+  {
+    "path": "test/language/literals/regexp/S7.8.5_A2.4_T1.js",
+    "profile": "regExpLiteralRendering",
+    "sha256": "247f5f585de46c6d59a1bb83bb51e30e7f3e2817e7e50fbc18dc743c2a2c51db"
+  },
+  {
+    "path": "test/language/literals/regexp/mongolian-vowel-separator-eval.js",
+    "profile": "regExpLiteralRendering",
+    "sha256": "203ffcfe642a721b6a2299d9f0be40413f086a54746dae97bf39c83c425459f0"
+  },
+  {
+    "path": "test/language/literals/regexp/mongolian-vowel-separator.js",
+    "profile": "regExpLiteralRendering",
+    "sha256": "609f92de6627ab9b791c1f8dfc8bad547df3dd35df65729e478bfd287c1692bd"
   }
 ]

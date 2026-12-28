@@ -272,6 +272,8 @@ export function compareAssignments(harness) {
     ["Test262RegExpGridRow", 5], ["Test262RegExpGridWrong", 4],
     ["Test262RegExpStatementBlock", 4], ["Test262RegExpStatementDecl", 4],
     ["Test262RegExpStatementEvalInner", 6],
+    ["Test262RegExpLiteralRenderingDirect", 3], ["Test262RegExpLiteralRenderingNested", 1], ["Test262RegExpLiteralRenderingWrong", 4],
+    ["Test262RegExpReplacementRenderingSearch", 2], ["Test262RegExpReplacementRenderingValue", 2], ["Test262RegExpReplacementRenderingWrong", 4],
     ["Test262RegExpStatementRenderingInner", 4], ["Test262RegExpStatementRenderingWrong", 4],
     ["Test262RegExpTextSearchText", 3], ["Test262RegExpTextSearchWrong", 3],
     ["Test262RegExpTextMatchText", 3], ["Test262RegExpTextMatchWrong", 3],
@@ -371,6 +373,7 @@ export function compareAssignments(harness) {
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
         : file.startsWith("Test262RegExpStatementRendering") ? "eval"
+        : file.startsWith("Test262RegExpLiteralRendering") && ["nested_eval","wrong_eval"].includes(id) ? "eval"
         : file === "Test262RegExpStatementEvalInner" ? "statementEval"
         : file.startsWith("Test262RegExpStatement") ? "statement"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"

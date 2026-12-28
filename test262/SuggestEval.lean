@@ -37,6 +37,8 @@ import Test262TemplateSteps
 import Test262TemplateCache
 import Test262TemplateCacheLoop
 import Test262TemplateCacheRealm
+import Test262TemplateTags
+import Test262TemplateFlow
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -511,6 +513,40 @@ private def templateCacheRealmCandidate (body : String) : Bool :=
     | some p => TemplateCacheRealm.check p
     | none => false
 
+private def templateTagsSloppyCandidate (body : String) : Bool :=
+  match TemplateTags.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateTags.read .sloppy ts with
+    | some p => TemplateTags.check p
+    | none => false
+
+
+private def templateTagsCandidate (body : String) : Bool :=
+  match TemplateTags.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateTags.read .both ts with
+    | some p => TemplateTags.check p
+    | none => false
+
+
+private def templateTagsStrictCandidate (body : String) : Bool :=
+  match TemplateTags.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateTags.read .strict ts with
+    | some p => TemplateTags.check p
+    | none => false
+
+private def templateFlowCandidate (body : String) : Bool :=
+  match TemplateFlow.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateFlow.parse ts with
+    | some p => TemplateFlow.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -740,6 +776,22 @@ private def choose (kind header body : String) : Option String :=
   | ["templateCacheRealm"] => do
     guard (headerOK header)
     guard (templateCacheRealmCandidate body)
+    return kind
+  | ["templateTags"] => do
+    guard (headerOK header)
+    guard (templateTagsCandidate body)
+    return kind
+  | ["templateTagsSloppy"] => do
+    guard (headerOK header)
+    guard (templateTagsSloppyCandidate body)
+    return kind
+  | ["templateTagsStrict"] => do
+    guard (headerOK header)
+    guard (templateTagsStrictCandidate body)
+    return kind
+  | ["templateFlow"] => do
+    guard (headerOK header)
+    guard (templateFlowCandidate body)
     return kind
   | _ => none
 
