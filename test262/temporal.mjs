@@ -11,7 +11,7 @@ import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, va
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
 import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
-import { observeNow, validateNow, observeZone, validateZone, observeZoneWrong, validateZoneWrong } from "./temporal-now.mjs";
+import { observeNow, validateNow, observeZone, validateZone, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { scriptContext } from "./realm.mjs";
 
@@ -22,6 +22,7 @@ const profiles = {
   temporalNow: [],
   temporalZone: [],
   temporalZoneWrong: [],
+  temporalOverride: ["compareArray.js"],
   temporalDelta: ["temporalHelpers.js"],
   temporalRoundHelper: ["temporalHelpers.js"],
   temporalRound: [],
@@ -64,6 +65,10 @@ export function temporalMetadata(row,profile) {
   if (profile === "temporalNow") validateNow(row);
   if (profile === "temporalZone") validateZone(row);
   if (profile === "temporalZoneWrong") validateZoneWrong(row);
+  if (profile === "temporalOverride") {
+    assert.equal(path,"test/built-ins/Temporal/Now/plainTimeISO/toPlainTime-override.js",path);
+    assert.deepEqual(row.features,["Temporal"],path);
+  }
   const helpers = profiles[profile];
   if (["temporalRecord","temporalRecordHelper","temporalDelta","temporalRound","temporalRoundHelper"].includes(profile)) assert.deepEqual(row.features,["Temporal"],path);
   if (profile === "temporalCalendar") {
@@ -214,6 +219,7 @@ if (process.argv[1] === entry) {
           assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
         } else {
           script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalOverride") observeOverride(row,script,ctx,initialized(row));
           if (item.profile === "temporalZoneWrong") observeZoneWrong(row,script,ctx,initialized(row));
           if (item.profile === "temporalZone") observeZone(row,script,ctx,initialized(row));
           if (item.profile === "temporalNow") observeNow(row,script,ctx,initialized(row));

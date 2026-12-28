@@ -198,3 +198,42 @@ export function observeZoneWrong(row,script,original,ctx) {
   script.runInContext(ctx,timeout);
   assert.deepEqual([supplied.length,errors.size,conversions],[9,9,0],path);
 }
+
+const overrideRead = new Script("[actual, expected, result]");
+
+// Inspect the original script only after its assertions have completed.
+// Exercise the installed accessor in an independent realm as a control.
+export function observeOverride({path},script,original,ctx) {
+  let prior;
+  for (const current of [original,ctx]) {
+    const T = read.runInContext(current,timeout);
+    const proto = T.PlainDateTime.prototype;
+    assert.notEqual(proto,prior,path);
+    if (current === ctx) {
+      const native = Object.getOwnPropertyDescriptor(proto,"toPlainTime");
+      assert.equal(typeof native.value,"function",path);
+      assert.deepEqual([native.writable,native.enumerable,native.configurable],[true,false,true],path);
+      script.runInContext(current,timeout);
+    }
+    const [actual,expected,result] = overrideRead.runInContext(current,timeout);
+    assert.notEqual(actual,expected,path);
+    assert.deepEqual([[...actual],[...expected]],[[],[]],path);
+    assert.equal(Object.getPrototypeOf(result),T.PlainTime.prototype,path);
+    const attr = Object.getOwnPropertyDescriptor(proto,"toPlainTime");
+    assert.equal(typeof attr.get,"function",path);
+    assert.deepEqual([attr.set,attr.enumerable,attr.configurable],[undefined,false,true],path);
+    if (current === ctx) {
+      const fn = new Script("const observed = Temporal.PlainDateTime.prototype.toPlainTime; observed")
+        .runInContext(ctx,timeout);
+      assert.equal(typeof fn,"function",path);
+      assert.deepEqual([...actual],["get Temporal.PlainDateTime.prototype.toPlainTime"],path);
+      assert.equal(new Script("observed.call(Temporal.PlainDateTime.prototype)").runInContext(ctx,timeout),
+        undefined,path);
+      assert.deepEqual([...actual],["get Temporal.PlainDateTime.prototype.toPlainTime",
+        "call Temporal.PlainDateTime.prototype.toPlainTime"],path);
+      assert.deepEqual([...expected],[],path);
+    }
+    prior = proto;
+  }
+  assert.deepEqual([...overrideRead.runInContext(original,timeout)[0]],[],path);
+}
