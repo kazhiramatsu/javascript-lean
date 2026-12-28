@@ -42,6 +42,7 @@ import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } 
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
 import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
+import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
 import { typedStaticProfile, typedStaticMetadata, typedStaticPlan } from "./typed-static.mjs";
 import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
@@ -3385,8 +3386,14 @@ const modules = [
   "Test262BoundMetadataRead", "Test262BoundMetadata",
   "Test262ReferenceDeleteState", "Test262ReferenceDeleteRun", "Test262ReferenceDeleteRead",
   "Test262ReferenceDelete",
+  "ObjectTypedRangeBytes", "ObjectTypedRangeLimit", "ObjectTypedRangeLanes",
+  "ObjectTypedRangePrepare", "Test262TypedRangeRead", "Test262TypedRangeRealm",
+  "Test262TypedRangeSource", "Test262TypedRangeObserve", "Test262TypedRange",
+  "Test262TypedRangeGateRead", "Test262TypedRangeGateEffect", "Test262TypedRangeGate",
 ];
 const checks = [
+  "Test262TypedRangeGateTests",
+  "Test262TypedRangeTests",
   "Test262ReferenceDeleteTests",
   "Test262BoundMetadataAudit", "Test262BoundMetadataOrdinary", "Test262BoundMetadataHelper",
   "Test262BoundMetadataWrong", "Test262BoundMetadataBoundary",
@@ -6318,6 +6325,8 @@ const profiles = {
   boundMetadataHelper: { phase: "positive", template: "BoundMetadata", includes: ["propertyHelper.js"] },
   referenceDelete: { phase: "positive", template: "ReferenceDelete" },
   referenceDeleteSloppy: { phase: "positive", template: "ReferenceDeleteSloppy" },
+  typedRange: { phase: "positive", template: "TypedRange", includes: ["compareArray.js","testTypedArray.js"] },
+  typedRangeGate: { phase: "positive", template: "TypedRangeGate", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6419,6 +6428,10 @@ function validateIntl(row,profile) {
     "Intl.DisplayNames","Intl-enumeration","Symbol.toStringTag"].includes(f)),row.path);
 }
 
+const typedRangeProfiles = new Set([
+  "typedRangeGate",
+  "typedRange",
+]);
 const typedSetProfiles = new Set([
   "typedSetContent",
   "typedSetBigInt", "typedSetWidth",
@@ -6577,6 +6590,7 @@ export function route(row, profile) {
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
+  if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
   if (typedStaticProfiles.has(profile)) return typedStaticMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
@@ -7239,7 +7253,8 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
+  const typed = typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
+    : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
     : typedStaticProfiles.has(profile) ? typedStaticPlan(row,source,harness,profile)
     : profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach"
     ? typedSearchPlan(row,source,harness,profile)
@@ -8041,6 +8056,8 @@ export function selectorFor(kind) {
   if (["typedSetPrimitive"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetBigInt","typedSetWidth"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetContent"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedRange"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedRangeGate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -9136,6 +9153,11 @@ export function suggestionInputs(inventory) {
     }
     if (typedCtorIndexProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
+      continue;
+    }
+    const rangeProfile = typedRangeProfile(row.path);
+    if (rangeProfile) {
+      candidates.push(JSON.stringify([row.path,rangeProfile,...split(inventory.read(row))]));
       continue;
     }
     const setProfile = typedSetProfile(row.path);
