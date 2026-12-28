@@ -39,6 +39,7 @@ export function compareAssignments(harness) {
     }
   }
   for (const [file, total] of [
+    ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
     ["Test262AssignArrayControls", 26],
     ["Test262ArrayControls", 32],
     ["Test262SortControls", 44], ["Test262SortAccessorControls", 38],
@@ -438,7 +439,6 @@ export function compareAssignments(harness) {
     ["Test262UnmappedControls",24], ["Test262LogicalControls",18],
     ["Test262ArgumentsControls3",22], ["Test262ArgumentsControls4",22],
     ["Test262ArgumentsControls1",22], ["Test262ArgumentsControls2",22],
-    ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
     ["Test262DescriptorViewOrdinary",5], ["Test262DescriptorViewHelper",1], ["Test262DescriptorViewWrong",3],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],

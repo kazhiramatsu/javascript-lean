@@ -3041,8 +3041,11 @@ const modules = [
   "Test262StatementPairEvalRun", "Test262StatementPairEval",
   "ObjectFreshSeal", "ObjectFreshSealIndexed", "ObjectFreshSealForward", "Test262FreshSealInit",
   "Test262FreshSealAllocation", "Test262FreshSealRead", "Test262FreshSeal",
+  "Test262TypedCallbackChangeTape", "Test262TypedCallbackChangeMutable",
+  "Test262TypedCallbackChangeProof", "Test262TypedCallbackChangeRead", "Test262TypedCallbackChange",
 ];
 const checks = [
+  "Test262TypedCallbackChangeTests",
   "Test262FreshSealAudit", "Test262FreshSealBoundary", "Test262FreshSealOrdinary",
   "Test262FreshSealDynamic",
   "Test262StatementPairEvalTests",
@@ -5655,6 +5658,7 @@ const profiles = {
   statementPairEval: { phase: "positive", template: "StatementPairEval" },
   freshSeal: { phase: "positive", template: "FreshSeal" },
   freshSealDynamic: { phase: "positive", template: "FreshSeal" },
+  typedCallbackChange: { phase: "positive", template: "TypedCallbackChange", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7187,6 +7191,7 @@ export function selectorFor(kind) {
   if (["typedCallbackExtra","typedCallbackThisStrict","typedCallbackThisSloppy"].includes(kind)) return "test262/SuggestTyped.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
