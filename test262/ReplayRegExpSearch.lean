@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpLegacyMatch
 import Test262RegExpCompileSplit
 import Test262RegExpCompileFlags
 import Test262RegExpCompileProperties
@@ -277,3 +278,10 @@ elab "regExpCompileSplitSnapshot%" filename:str : term => do
   let some ss := RegExpCompileSplit.parse ts | throwError "unsupported RegExp compile during symbolic split script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpLegacyMatchSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpLegacyMatch.lexAll body | throwError "unsupported token"
+  let some ss := RegExpLegacyMatch.parse ts | throwError "unsupported Annex B regexp escapes and ranges script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

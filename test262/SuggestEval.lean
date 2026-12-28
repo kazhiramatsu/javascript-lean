@@ -15,6 +15,7 @@ import Test262BlockMissing
 import Test262BlockRedeclare
 import Test262BlockKeys
 import Test262ValueChoice
+import Test262BranchValue
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -253,6 +254,14 @@ private def valueChoiceCandidate (body : String) : Bool :=
     | some p => ValueChoice.check p
     | none => false
 
+private def branchValueCandidate (body : String) : Bool :=
+  match BranchValue.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BranchValue.parse ts with
+    | some p => BranchValue.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -366,6 +375,10 @@ private def choose (kind header body : String) : Option String :=
   | ["valueChoice"] => do
     guard (headerOK header)
     guard (valueChoiceCandidate body)
+    return kind
+  | ["branchValue"] => do
+    guard (headerOK header)
+    guard (branchValueCandidate body)
     return kind
   | _ => none
 
