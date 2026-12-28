@@ -80,4 +80,21 @@ theorem noCall : accepted "asyncTest(async function(){const input=[].values();co
 
 theorem lock : accepted "asyncTest(async function(){function MyArray(){Object.defineProperty(this,0,{enumerable:true,writable:true,configurable:false,value:0});}let closed=false;const iterator={next(){return {value:3,done:false};},return(){closed=true;return {done:true};},[Symbol.iterator](){return this;}}\nawait assert.throwsAsync(TypeError,()=>Array.fromAsync.call(MyArray,iterator));assert(closed);});" = true :=
   by kernel_rfl
+-- Different errors may have the same constructor. The payload and
+-- the reactions received by every subscriber still use the first one.
+theorem same_constructor_distinct_objects {s t : World} {dst a b ks}
+    (distinct : a ≠ b) (waiting : s.tasks.lookup dst = some (.pending ks))
+    (done : resumeThrow s dst (.object a) (.rejected (.object b)) = some t) :
+    t.tasks.lookup dst ≠ some (.settled (.rejected (.object b))) ∧
+    t.tasks.queue = s.tasks.queue ++ Async.jobs ks (.rejected (.object a)) := by
+  obtain ⟨settled,_,queued⟩ := keeps_payload waiting done
+  refine ⟨?_,queued⟩
+  rw [settled]
+  intro h
+  cases h
+  exact distinct rfl
+
 end JsProof.Test262.AsyncIteratorClose
+
+#print axioms JsProof.Test262.AsyncIteratorClose.keeps_payload
+#print axioms JsProof.Test262.AsyncIteratorClose.same_constructor_distinct_objects

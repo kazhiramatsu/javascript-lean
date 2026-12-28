@@ -984,3 +984,9 @@ JSCert の [変数宣言の三段階の規則](https://github.com/jscert/jscert/
 厳格なコールバックが捕捉した環境では、[SetMutableBinding](https://tc39.es/ecma262/2025/multipage/executable-code-and-execution-contexts.html#sec-object-environment-records-setmutablebinding-n-v-s) が書き込み時にプロパティの存在を再確認する。[整数添字の判定](../../../lean/Test262WithTypedIndex.lean) で `NaN` は無効なので、プロトタイプの Int32Array から同名のプロパティは継承されない。[実行結果](../../../lean/Test262WithTypedRun.lean) は厳格な関数で ReferenceError、非厳格な文で正常終了になり、どちらのバッファも元の全バイトを保持する。
 
 [GitHub Actions](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52250697479) の Node.js 25.2.1 と 26.15.1 では、前者の変数宣言で外側に `true` が入り、後者の厳格なコールバックで TypeError が発生した。[観測処理](../../../test262/binding-resolution.mjs) は原文と調査用の対照を別の realm で実行する。証明と実装観測の両方が一致した件数にはこの 2 件を含めない。
+
+### すでに例外があるときの AsyncIteratorClose
+
+JSCert の [try 文の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L685-L728) は、実行中の状態と保留中の完了値を分けて持つ。非同期イテレータを閉じる場合も、どの例外を外側へ渡すかを判定するまで元の完了値を保持する。[Array.fromAsync](https://tc39.es/ecma262/2026/multipage/indexed-collections.html#sec-array.fromasync) の変換関数が失敗すると、[AsyncIteratorClose](https://tc39.es/ecma262/2026/multipage/abstract-operations.html#sec-asynciteratorclose) は `return` を呼び、返された値を await する。その結果も拒否なら、呼び出し元に元の例外を伝える。
+
+[keeps_payload](../../../lean/Test262AsyncIteratorCloseReturn.lean) では任意の拒否理由について、結果の Promise と既存の全購読者に渡る値が同じであることを示す。[pending_all](../../../lean/Test262AsyncIteratorWaitSpin.lean) では、外部から解決されるまでの待ち時間を、他の仕事がないキューに対する任意の有限回の中断として表す。二重の拒否を試す [実装観測](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52252221768) は完了しなかった。時間制限に達した事実からプログラムの停止性は判断できない。

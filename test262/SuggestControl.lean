@@ -77,6 +77,7 @@ import Test262WithTyped
 import Test262VariableFrame
 import Test262StatementTrail
 import Test262ExpressionEval
+import Test262AnnexCatch
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -634,6 +635,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ExpressionEval.lex body | none
     let p ← ExpressionEval.parse ts
     guard (ExpressionEval.check p)
+    return kind
+  | ["annexCatch"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexCatch.lex body | none
+    let p ← AnnexCatch.parse ts
+    guard (AnnexCatch.check p)
     return kind
   | ["jumpEval"] => do
     guard (headerOK header)
