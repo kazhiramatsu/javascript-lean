@@ -18,7 +18,8 @@ def Attached (g : Graph) : Prop :=
   match g.mapping with
   | none => True
   | some m =>
-    g.entryPoints = [m.name] ∧ lookup g.program m.name = some m.point ∧
+    g.entryPoints = [m.name] ∧ g.program.head? = some m.point ∧
+      lookup g.program m.name = some m.point ∧
       ∃ callback, DenseMap.Resolved g.program m callback
 
 /-- Quantify over source-level inputs. Only the map declaration uses
@@ -44,7 +45,7 @@ theorem liftContracts (a : Attached g) :
   | none => exact Iff.rfl
   | some m =>
     rw [h] at a
-    obtain ⟨_,point,callback,resolved⟩ := a
+    obtain ⟨_,_,point,callback,resolved⟩ := a
     constructor
     · intro all
       have valid := all _ (List.mem_of_find?_eq_some point)
@@ -85,21 +86,12 @@ theorem badElement (a : Attached g) (entry : g.mapping = some m)
     (root : v.caller = m.name) (failed : Violated g v) : BadElement g.program m v := by
   unfold Attached at a
   rw [entry] at a
-  obtain ⟨_,point,callback,resolved⟩ := a
+  obtain ⟨_,_,point,callback,resolved⟩ := a
   obtain ⟨fn,target,out,tr,w⟩ := failed
   have same := w.caller
   rw [root,point] at same
   cases Option.some.inj same
-  have typed := w.admitted.1
-  change v.args.map Value.kind = [m.kind] at typed
-  obtain ⟨x,e,h⟩ : ∃ x, v.args = [x] ∧ x.kind = m.kind := by
-    cases eq : v.args with
-    | nil => rw [eq] at typed; cases typed
-    | cons x xs =>
-      rw [eq] at typed
-      cases xs with
-      | nil => exact ⟨x,rfl,(List.cons.inj typed).1⟩
-      | cons => cases (List.cons.inj typed).2
+  obtain ⟨x,e,h⟩ := DenseMap.unary (m := m) w.admitted.1
   have ran := sound w.execution
   rw [e] at ran
   refine ⟨callback,x,_,tr,resolved,e,h,DenseMap.single resolved ran,seen w.present,?_⟩
@@ -109,5 +101,47 @@ theorem badElement (a : Attached g) (entry : g.mapping = some m)
   intro accepted
   have no := w.rejected.symm.trans (show Admits target v.actual from accepted).2
   cases no
+
+/-- The report wraps a normal scalar result in a singleton array.
+An exception propagates and never produces a partial array. The
+observed output violates the array postcondition on this input. -/
+def BadResult (p : Program) (m : Mapping) (args : Args) (actual : Completion) : Prop :=
+  ∃ f x tr, DenseMap.Resolved p m f ∧ args = [x] ∧ x.kind = m.kind ∧
+    DenseMap.Walk p f [x] 0 [x] (DenseMap.singletonOutput actual) [⟨0,x,tr⟩] ∧
+    ¬ ∃ ys, DenseMap.singletonOutput actual = .normal ys ∧
+      DenseMap.Matches p m 0 [x] ys [⟨0,x,tr⟩]
+
+private theorem firstClaim {p fs : Program} {f : Function} {t : Ticket} {ts : List Ticket}
+    (head : fs.head? = some f) (all : Inventory p fs (t::ts)) : Claim p f t := by
+  cases all with
+  | cons claim _ =>
+    cases Option.some.inj head
+    exact claim
+
+theorem badResult {t : Ticket} {ts : List Ticket} {actual : Completion}
+    (a : Attached g) (entry : g.mapping = some m)
+    (all : Inventory g.program g.program (t::ts)) (bad : t.answer = .refuted actual) :
+    BadResult g.program m t.sample actual := by
+  unfold Attached at a
+  rw [entry] at a
+  obtain ⟨_,head,_,callback,resolved⟩ := a
+  have result := (firstClaim head all).2.2.2
+  rw [bad] at result
+  obtain ⟨pre,⟨tr,ran⟩,mismatch⟩ := result.1
+  obtain ⟨x,e,kind⟩ := DenseMap.unary (m := m) pre.1
+  rw [e] at ran mismatch
+  refine ⟨callback,x,tr,resolved,e,kind,DenseMap.single resolved ran,?_⟩
+  rintro ⟨ys,out,post⟩
+  cases actual with
+  | rangeError => cases out
+  | ret y =>
+    change DenseMap.Output.normal [y] = .normal ys at out
+    cases out
+    cases post with
+    | item value _ _ =>
+      apply mismatch
+      change (interpret [x] m.post).map Completion.ret = _
+      rw [value]
+      rfl
 
 end JsProof.Linked

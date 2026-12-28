@@ -33,7 +33,7 @@ theorem binding : Linked.Bound raw graph := ⟨rfl,(by intro h; cases h),rfl⟩
 theorem attached : Attached graph := by
   first
   | exact True.intro
-  | exact ⟨rfl,rfl,_,rfl,rfl,⟨_,rfl⟩,rfl⟩
+  | exact ⟨rfl,rfl,rfl,_,rfl,rfl,⟨_,rfl⟩,rfl⟩
 
 def program := graph.program
 def tickets := match evidence with
@@ -65,6 +65,13 @@ theorem singleton {m : Mapping} {v : Violation}
   rw [bad] at proof
   exact badElement attached entry root proof
 
+theorem mismatch {m : Mapping} {t : Ticket} {ts : List Ticket} {actual : Completion}
+    (entry : graph.mapping = some m) (inventory : evidence = .tickets (t::ts))
+    (bad : t.answer = .refuted actual) : BadResult program m t.sample actual := by
+  have proof := checked
+  rw [inventory] at proof
+  exact badResult attached entry proof bad
+
 end CheckedLinked
 
 #print axioms CheckedLinked.binding
@@ -72,6 +79,7 @@ end CheckedLinked
 #print axioms CheckedLinked.boundary
 #print axioms CheckedLinked.mapped
 #print axioms CheckedLinked.singleton
+#print axioms CheckedLinked.mismatch
 
 open CheckedLinked in
 #eval IO.println ("data " ++ (Linked.echo raw graph evidence).compress)

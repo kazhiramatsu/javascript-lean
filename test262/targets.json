@@ -37742,7 +37742,6 @@
     "test/built-ins/RegExp/regexp-modifiers/add-dotAll-does-not-affect-dotAll-property.js",
     "test/built-ins/RegExp/regexp-modifiers/add-dotAll-does-not-affect-ignoreCase-flag.js",
     "test/built-ins/RegExp/regexp-modifiers/add-dotAll-does-not-affect-multiline-flag.js",
-    "test/built-ins/RegExp/regexp-modifiers/add-dotAll.js",
     "test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-backreferences.js",
     "test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-affects-characterClasses.js",
     "test/built-ins/RegExp/regexp-modifiers/add-ignoreCase-does-not-affect-alternatives-outside.js",
@@ -38036,5 +38035,28 @@
     "test/language/statements/break/S12.8_A9_T2.js",
     "test/language/statements/continue/S12.7_A9_T1.js",
     "test/language/statements/continue/S12.7_A9_T2.js"
+  ],
+  "regExpModifierParts": [
+    "test/built-ins/RegExp/regexp-modifiers/add-dotAll.js"
+  ],
+  "jumpLine": [
+    "test/language/statements/break/line-terminators.js",
+    "test/language/statements/continue/line-terminators.js"
+  ],
+  "regExpGuard": [
+    "test/built-ins/RegExp/S15.10.2.10_A1.1_T1.js",
+    "test/built-ins/RegExp/S15.10.2.10_A1.2_T1.js",
+    "test/built-ins/RegExp/S15.10.2.10_A1.3_T1.js",
+    "test/built-ins/RegExp/S15.10.2.10_A1.4_T1.js",
+    "test/built-ins/RegExp/S15.10.2.10_A1.5_T1.js",
+    "test/built-ins/RegExp/S15.10.2.10_A3.1_T1.js",
+    "test/built-ins/RegExp/S15.10.2.10_A4.1_T1.js",
+    "test/built-ins/RegExp/S15.10.2.11_A1_T1.js",
+    "test/built-ins/RegExp/S15.10.2.11_A1_T4.js",
+    "test/built-ins/RegExp/S15.10.2.11_A1_T5.js",
+    "test/built-ins/RegExp/S15.10.2.11_A1_T6.js",
+    "test/built-ins/RegExp/S15.10.2.11_A1_T7.js",
+    "test/built-ins/RegExp/S15.10.2.11_A1_T8.js",
+    "test/built-ins/RegExp/S15.10.2.11_A1_T9.js"
   ]
 }

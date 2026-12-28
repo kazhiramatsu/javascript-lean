@@ -167,6 +167,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "JumpLine",
     "JumpCatch",
     "LabelBreak",
     "LabelAwait", "LabelYield",
@@ -300,6 +301,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpGuard",
+    "RegExpModifierParts",
     "RegExpKind",
     "RegExpBuilt",
     "RegExpCoercion",

@@ -51,6 +51,7 @@ const GATES: &[&str] = &[
     "JsProof.Linked.source_iff",
     "JsProof.Linked.mapBoundary",
     "JsProof.Linked.badElement",
+    "JsProof.Linked.badResult",
 ];
 const GOALS: &[&str] = &[
     "CheckedLinked.binding",
@@ -58,6 +59,7 @@ const GOALS: &[&str] = &[
     "CheckedLinked.boundary",
     "CheckedLinked.mapped",
     "CheckedLinked.singleton",
+    "CheckedLinked.mismatch",
 ];
 
 fn model_id() -> String {
