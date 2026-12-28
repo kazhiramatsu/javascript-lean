@@ -970,6 +970,10 @@ def classesAndIterators:
   and .profiles.asyncChainAwait.files >= 3 and .profiles.asyncChainAwait.variants == 2 * .profiles.asyncChainAwait.files
   and .profiles.asyncChainReturn.files >= 1 and .profiles.asyncChainReturn.variants == 2 * .profiles.asyncChainReturn.files
   and .profiles.regExpTextReplace.files >= 1 and .profiles.regExpTextReplace.variants == 2 * .profiles.regExpTextReplace.files
+  and .profiles.arrayFlatSpecies.files >= 1 and .profiles.arrayFlatSpecies.variants == 2 * .profiles.arrayFlatSpecies.files
+  and .profiles.arrayFlatSpeciesCompare.files >= 3 and .profiles.arrayFlatSpeciesCompare.variants == 2 * .profiles.arrayFlatSpeciesCompare.files
+  and .profiles.arrayFlatSpeciesProperties.files >= 1 and .profiles.arrayFlatSpeciesProperties.variants == 2 * .profiles.arrayFlatSpeciesProperties.files
+  and .profiles.chainCall.files >= 1 and .profiles.chainCall.variants == 2 * .profiles.chainCall.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

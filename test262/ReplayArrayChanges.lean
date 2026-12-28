@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayFlatSpecies
 import Test262ArrayFlat
 import Test262ArrayCut
 import Test262ArrayRangeAbrupt
@@ -78,4 +79,22 @@ elab "arrayFlatStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayFlat.lexAll body | throwError "unsupported arrayFlatStrict token"
   let some p := ArrayFlat.parse ts | throwError "unsupported arrayFlatStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayFlatSpeciesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayFlatSpecies.lexAll body | throwError "unsupported arrayFlatSpecies token"
+  let some p := ArrayFlatSpecies.parse ts | throwError "unsupported arrayFlatSpecies script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayFlatSpeciesCompareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayFlatSpecies.lexAll body | throwError "unsupported arrayFlatSpeciesCompare token"
+  let some p := ArrayFlatSpecies.parse ts | throwError "unsupported arrayFlatSpeciesCompare script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayFlatSpeciesPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayFlatSpecies.lexAll body | throwError "unsupported arrayFlatSpeciesProperties token"
+  let some p := ArrayFlatSpecies.parse ts | throwError "unsupported arrayFlatSpeciesProperties script"
   return Lean.toExpr (ts,p)
