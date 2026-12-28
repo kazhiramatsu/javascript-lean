@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262ArrayLive
+import Test262ResourceMetadata
 import Test262ArrayCreated
 import Test262ArrayFormals
 import Test262ArrayHolder
@@ -186,4 +188,16 @@ elab "arrayCreatedSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayCreated.lexAll body | throwError "unsupported arrayCreated token"
   let some p := ArrayCreated.parse ts | throwError "unsupported arrayCreated script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceMetadataSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceMetadata.lexAll body | throwError "unsupported resourceMetadata token"
+  let some p := ResourceMetadata.parse ts | throwError "unsupported resourceMetadata program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayLiveSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayLive.lexAll body | throwError "unsupported arrayLive token"
+  let some p := ArrayLive.parse ts | throwError "unsupported arrayLive script"
   return Lean.toExpr (ts,p)

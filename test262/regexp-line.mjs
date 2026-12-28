@@ -1,0 +1,72 @@
+// The unmodified Script runs first. Observe the caught error in an
+// independent realm so that eval itself remains a direct intrinsic call.
+import assert from "node:assert/strict";
+import { pinned } from "./function-checked.mjs";
+
+const prefix = "test/language/literals/regexp/";
+const profiles = new Map([["regExpLine",{flags:[],modes:["sloppy","strict"]}]]);
+const cases = new Map([
+  ["7.8.5-1.js","a6be59e7fd42dc2a0120b6feac8da0e2591f6f8a4b248f41213ecaf607a8b8d9"],
+  ["S7.8.5_A1.3_T2.js","dd3b70471bac6f4a9394eb0a40fd6fde9fc26092b9b896dead78e7fd3eca3371"],
+  ["S7.8.5_A1.3_T4.js","b1aeb423feb6713d95e1fd6ca58a7340f0a3a37b48154c735c0eecac0fda13d4"],
+  ["S7.8.5_A1.3_T5.js","d2821f3fa9de01e860dec5e9d7c39853e587baaee1282c75987f83bea5dc92eb"],
+  ["S7.8.5_A1.3_T6.js","9ee65d856b659043eb6f69487a5716624bb7e16de91f3f771da97a7701e20339"],
+  ["S7.8.5_A1.5_T2.js","041a59362cd045000c151f75265f611e5ba754a83aaa67e965688a6367df67b3"],
+  ["S7.8.5_A1.5_T4.js","df812550aa0fdf7d02a0a1167026fa4ec1522bf628b62dfde2b6c814de0e17a0"],
+  ["S7.8.5_A1.5_T5.js","ee7ff79ff0eaccc6f234fef57c240f570c7d0e383826b13aa2a18b7ae6bba981"],
+  ["S7.8.5_A1.5_T6.js","ce5590ba72f7b4b95ee1ed7bb760944b166f6adae57d940fa342800df72358ee"],
+  ["S7.8.5_A2.3_T2.js","184db7e0ffc74c569aa69a626a259a996ea6fe5cc033f05f3c1cee1d03bfa95b"],
+  ["S7.8.5_A2.3_T4.js","a27901bd70394f22b7971aeb45b5c4ac08e558e9445acd72e49c6ee8301b7e0d"],
+  ["S7.8.5_A2.3_T5.js","abb9d17ac402148dc109db33e4a4f4426a5c016e195b059f692bf022a848533b"],
+  ["S7.8.5_A2.3_T6.js","f889fe2a683ac2e9d5597d4113f1e59d020e71cd11cf960fb6e2f6d9ed5b09d4"],
+  ["S7.8.5_A2.5_T2.js","e21c74ffbbb70216c703fded54dd487382eb9ae957a44f2a195d877dbd269449"],
+  ["S7.8.5_A2.5_T4.js","2ae8906d591cffaaff47d0bce0cd4ea4aceb8bd919b59efc4624c12a7b575e3b"],
+  ["S7.8.5_A2.5_T5.js","519f96b0fd183b5fefee07b927562a2e7e8e796b2ff657ea029e3c947a708513"],
+  ["S7.8.5_A2.5_T6.js","d324e3e0177fde19a2865877858cfdbfe94f7179beaab42d79b0dd3505a57312"],
+].map(([file,sha256]) => [prefix+file,{
+  sha256,profile:"regExpLine",dynamic:true,helper:file === "7.8.5-1.js"
+}]));
+const { verifyEval, requireSource, trace } = pinned(cases,profiles);
+
+function observe(ctx,spec,path) {
+  let caught = 0;
+  const intrinsic = ctx.eval;
+  const SyntaxError = ctx.SyntaxError;
+  function inspect(error) {
+    assert.equal(Object.getPrototypeOf(error),SyntaxError.prototype,path);
+    ++caught;
+  }
+  if (spec.helper) {
+    const original = ctx.assert.throws;
+    ctx.assert.throws = (ctor,body,...rest) => {
+      assert.equal(ctor,SyntaxError,path);
+      return Reflect.apply(original,ctx.assert,[ctor,() => {
+        try { return body(); }
+        catch (error) { inspect(error); throw error; }
+      },...rest]);
+    };
+  } else {
+    const original = SyntaxError[Symbol.hasInstance];
+    Object.defineProperty(SyntaxError,Symbol.hasInstance,{value(error) {
+      inspect(error);
+      return Reflect.apply(original,this,[error]);
+    }});
+  }
+  return () => {
+    assert.equal(ctx.eval,intrinsic,path);
+    assert.equal(caught,1,path);
+  };
+}
+
+export function linePlan(row,profile,source,harness) {
+  assert.equal(verifyEval(row,profile,harness),true,row.path);
+  const spec = cases.get(row.path);
+  requireSource(row,spec,source);
+  return (ctx,mode) => {
+    const intrinsic = ctx.eval;
+    return () => {
+      assert.equal(ctx.eval,intrinsic,row.path);
+      trace(row,mode,spec,source,other => observe(other,spec,row.path));
+    };
+  };
+}

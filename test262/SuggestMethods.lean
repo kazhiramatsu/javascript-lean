@@ -17,6 +17,8 @@ import Test262ArrayDelete
 import Test262ArrayHolder
 import Test262ArrayFormals
 import Test262ArrayCreated
+import Test262ResourceMetadata
+import Test262ArrayLive
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -136,6 +138,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayCreated.lexAll body | none
     let p ← ArrayCreated.parse ts
     guard (ArrayCreated.verify false p)
+    return kind
+  | ["resourceMetadata"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceMetadata.lexAll body | none
+    let p ← ResourceMetadata.parse ts
+    guard (ResourceMetadata.check p)
+    return kind
+  | ["arrayLive"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayLive.lexAll body | none
+    let p ← ArrayLive.parse ts
+    guard (ArrayLive.verify false p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)
