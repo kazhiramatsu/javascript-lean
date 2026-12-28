@@ -3239,7 +3239,7 @@ const modules = [
   "Test262DescriptorBagWorld", "Test262DescriptorBagEffect", "Test262DescriptorBagInstall",
   "Test262DescriptorBagChild", "Test262DescriptorBagCollect", "Test262DescriptorBagRun",
   "Test262DescriptorBagSeed", "Test262DescriptorBagTerms", "Test262DescriptorBagRead",
-  "Test262DescriptorBag", "Test262SelectDescriptor",
+  "Test262DescriptorBag",
   "ObjectTypedStatic", "ObjectTypedStaticRun", "ObjectTypedStaticLaws",
   "Test262TypedStaticGateSyntax", "Test262TypedStaticGateRead", "Test262TypedStaticGateRealm",
   "Test262TypedStaticGate",
@@ -3247,8 +3247,18 @@ const modules = [
   "Test262LiteralKeysScan", "Test262LiteralKeysGenerator", "Test262LiteralKeysObserve",
   "Test262LiteralKeysOrder", "Test262LiteralKeysYieldRead", "Test262LiteralKeysRead",
   "Test262LiteralKeys",
+  "Test262DescriptorMirrorFields", "Test262DescriptorMirrorCollect", "Test262DescriptorMirrorImage",
+  "Test262DescriptorMirrorDistinct", "Test262DescriptorMirrorExec", "Test262DescriptorMirrorObserve",
+  "Test262DescriptorMirrorStep", "Test262DescriptorMirrorRun", "Test262DescriptorMirrorTerms",
+  "Test262DescriptorMirrorRead", "Test262DescriptorMirror", "Test262SelectDescriptor",
+  "Test262LiteralProtoField", "Test262LiteralProtoContrast", "Test262LiteralProtoRealm",
+  "Test262LiteralProtoMethod", "Test262LiteralProtoRead", "Test262LiteralProtoRun",
+  "Test262LiteralProto",
 ];
 const checks = [
+  "Test262LiteralProtoTests",
+  "Test262DescriptorMirrorAudit", "Test262DescriptorMirrorOrdinary", "Test262DescriptorMirrorWrong",
+  "Test262DescriptorMirrorBoundary",
   "Test262LiteralKeysTests",
   "Test262TypedStaticGateTests",
   "Test262DescriptorBagAudit", "Test262DescriptorBagOrdinary", "Test262DescriptorBagWrong",
@@ -6039,6 +6049,8 @@ const profiles = {
   typedStaticGate: { phase: "positive", template: "TypedStaticGate", includes: ["testTypedArray.js"] },
   literalKeys: { phase: "positive", template: "LiteralKeys" },
   literalKeysSloppy: { phase: "positive", template: "LiteralKeysSloppy" },
+  descriptorMirror: { phase: "positive", template: "DescriptorMirror" },
+  literalProto: { phase: "positive", template: "LiteralProto" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6473,7 +6485,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7746,6 +7758,7 @@ export function selectorFor(kind) {
   if (["literalMethod","literalMethodSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalSuper"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalKeys","literalKeysSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalProto"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

@@ -276,6 +276,9 @@ const groups = {
   ReplayLiteralKeys: [
     "LiteralKeys", "LiteralKeysSloppy",
   ],
+  ReplayLiteralProto: [
+    "LiteralProto",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -952,6 +955,7 @@ const groups = {
   ReplayDescriptorFactory: ["DescriptorFactory"],
   ReplayStrictCaller: ["StrictCaller"],
   ReplayDescriptorBag: ["DescriptorBag"],
+  ReplayDescriptorMirror: ["DescriptorMirror"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

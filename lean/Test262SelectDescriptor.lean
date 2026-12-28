@@ -1,6 +1,7 @@
 import Test262DescriptorView
 import Test262DescriptorFlow
 import Test262DescriptorFactory
+import Test262DescriptorMirror
 import Test262DescriptorLine
 import Test262ArrayShadow
 import Test262LengthOperand
@@ -30,6 +31,8 @@ def descriptorTokens (wanted : Destructuring.Write.Modes) (helpers : Bool)
     if DescriptorFactory.check .both helpers p then
       return if helpers then "descriptorFactoryHelper" else "descriptorFactory"
   guard (!helpers)
+  if let some p := DescriptorMirror.parse ts then
+    if DescriptorMirror.check .both false p then return "descriptorMirror"
   let p ← DescriptorLine.parse ts
   guard (DescriptorLine.check .both false p)
   return "descriptorLine"
