@@ -36,6 +36,7 @@ import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, tempo
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
+import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
 import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
 import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
 import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
@@ -3214,8 +3215,14 @@ const modules = [
   "Test262LiteralMethodRealm", "Test262LiteralMethodFrame", "Test262LiteralMethodInvoke",
   "Test262LiteralMethodPromise", "Test262LiteralMethodObserve", "Test262LiteralMethodStatic",
   "Test262LiteralMethodScript", "Test262LiteralMethod",
+  "ObjectTypedSearch", "ObjectTypedSearchRun", "Test262TypedSearchKey", "Test262TypedSearchSnapshot",
+  "Test262TypedSearchRead", "Test262TypedSearchConvert", "Test262TypedSearchBuild",
+  "Test262TypedSearch",
+  "Test262TypedSearchDetach",
 ];
 const checks = [
+
+  "Test262TypedSearchTests",
   "Test262LiteralMethodTests",
   "Test262DescriptorFactoryAudit", "Test262DescriptorFactoryOrdinary",
   "Test262DescriptorFactoryHelper", "Test262DescriptorFactoryWrong",
@@ -5982,6 +5989,8 @@ const profiles = {
   descriptorFactoryHelper: { phase: "positive", template: "DescriptorFactory", includes: ["propertyHelper.js"] },
   literalMethod: { phase: "positive", template: "LiteralMethod" },
   literalMethodSloppy: { phase: "positive", template: "LiteralMethodSloppy" },
+  typedSearch: { phase: "positive", template: "TypedSearch", includes: ["testTypedArray.js"] },
+  typedSearchDetach: { phase: "positive", template: "TypedSearchDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6220,6 +6229,7 @@ export function route(row, profile) {
     return forOfUsingDraftMetadata(row,profile);
   if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
+  if (profile === "typedSearch" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
@@ -6858,7 +6868,7 @@ export function observe({ row, source, profile }, harness) {
     route(row, profile);
     requireCallerFeature();
   }
-  const detachTyped = detaches(profile) || profile === "typedCtorDetach";
+  const detachTyped = detaches(profile) || profile === "typedCtorDetach" || profile === "typedSearchDetach";
   const needsDetach = detachTyped || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
@@ -6871,7 +6881,9 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = profile === "typedCtorIndex" ? typedCtorIndexPlan(row,source,harness,profile)
+  const typed = profile === "typedSearch" || profile === "typedSearchDetach"
+    ? typedSearchPlan(row,source,harness,profile)
+    : profile === "typedCtorIndex" ? typedCtorIndexPlan(row,source,harness,profile)
     : profile === "typedCtorBuffer" || profile === "typedCtorDetach"
     ? typedCtorBufferPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
@@ -7618,6 +7630,7 @@ export function selectorFor(kind) {
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorIndex"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSearch","typedSearchDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8604,6 +8617,11 @@ export function suggestionInputs(inventory) {
       const kind = !row.flags.length ? "iteratorCopy" :
         row.flags[0] === "noStrict" ? "iteratorMapSloppy" : "iteratorMapStrict";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedSearch = typedSearchProfile(row.path);
+    if (typedSearch) {
+      candidates.push(JSON.stringify([row.path,typedSearch,...split(inventory.read(row))]));
       continue;
     }
     const bufferForm = typedCtorBufferProfile(row.path);
