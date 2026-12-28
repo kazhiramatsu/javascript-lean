@@ -4,6 +4,20 @@ import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
+  ["test/built-ins/Function/15.3.2.1-10-6gs.js",["dynamicFormals","65f19e5b986f34401d1185edfc8ed2d18f0ee4606a7c709c4fb1ec7e60d781a9"]],
+  ["test/built-ins/Function/15.3.2.1-11-1-s.js",["dynamicFormals","0f04348d109c895c067024df960b868bcdbd0cc61c8c12651dc4843fa648eedf"]],
+  ["test/built-ins/Function/15.3.2.1-11-1.js",["dynamicFormals","adf6d2ae368b5c49e3c5e08c334383af60cc90bbb5ebe4b6eb770cac76f2db8a"]],
+  ["test/built-ins/Function/15.3.2.1-11-2-s.js",["dynamicFormals","094bb020ce154bc34192855342136badec91594b7c22f5541ad7cafa765b1eea"]],
+  ["test/built-ins/Function/15.3.2.1-11-3-s.js",["dynamicFormals","06c10eb321c764889d607c326b824f6fd2f818942ce57c1ba05ed98322d105ea"]],
+  ["test/built-ins/Function/15.3.2.1-11-3.js",["dynamicFormals","8cfe951f639203f37b25fc42617562e7cb496ec4db910fbcc9f3ff0054a5eca9"]],
+  ["test/built-ins/Function/15.3.2.1-11-4-s.js",["dynamicFormals","680fb83202d7ff828cc08b96b673b65cf9d6ec9d0063733d6ca7b34c9f2cf82b"]],
+  ["test/built-ins/Function/15.3.2.1-11-5-s.js",["dynamicFormals","07ff29e0033c729dd043c7602432515d3af2a4317d7a543ed4d8901e08169e18"]],
+  ["test/built-ins/Function/15.3.2.1-11-5.js",["dynamicFormals","cf1233fcaecb69c13b5f6bc927ec9730084061fe4723d4cea605253721737793"]],
+  ["test/built-ins/Function/15.3.2.1-11-6-s.js",["dynamicFormals","c569c95a0299d73a5d3c43d0da011b7de7c7375a16a66778e0f78f02e0174527"]],
+  ["test/built-ins/Function/15.3.2.1-11-7-s.js",["dynamicFormals","bc484ea9fdd4c8cd31bf085a417d86338a0acf37894dad7b2d158f41604afc88"]],
+  ["test/built-ins/Function/15.3.2.1-11-8-s.js",["dynamicFormals","21d656be99252ac2a0dcced823e2bf78e8e3746405073614f66c9f0e767fc03f"]],
+  ["test/built-ins/Function/15.3.2.1-11-9-s.js",["dynamicFormals","f795f13df7423eb03b5e95a43aa611f3be00dc66c76a9efde81a31053f5cdb4e"]],
+  ["test/built-ins/Function/StrictFunction_reservedwords_with.js",["dynamicFormals","32c00ed5c8601ada64f71f65e592b0e886ff1f81b29db949c5d27ce2ec9c2333"]],
   ["test/built-ins/Function/15.3.5.4_2-11gs.js",["strictCallerEval","d0c98863bd7b884733ddccff220eeb9149f8004aac8789a863ee0e1d9df80b02"]],
   ["test/built-ins/Function/15.3.5.4_2-13gs.js",["strictCallerEval","0a1a3c08ad56924092af405bcb85e95e01e0e576749dd60194871ee8ee8eee9d"]],
   ["test/built-ins/Function/15.3.5.4_2-7gs.js",["strictCallerEval","82a43a0e9bf4d85b40d1bd600fc89a5a23d7ae0fca41c646f39963c98b2e1146"]],

@@ -354,6 +354,9 @@ const groups = {
   ReplayReferenceAliases: [
     "ReferenceAliases",
   ],
+  ReplayAccessorBuiltin: [
+    "AccessorBuiltin",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1050,6 +1053,7 @@ const groups = {
   ReplayTypedWindow: ["TypedWindow"],
   ReplayTypedWindowGate: ["TypedWindowGate"],
   ReplayTypedWindowSizes: ["TypedWindowSizes"],
+  ReplayTypedJoin: ["TypedJoin"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1075,6 +1079,8 @@ const groups = {
   ReplayReflectExtensible: ["ReflectExtensible"],
   ReplayReflectConstruct: ["ReflectConstruct"],
   ReplayObjectIdentity: ["ObjectIdentity"],
+  ReplayDynamicFormals: ["DynamicFormals"],
+  ReplayDescriptorSnapshot: ["DescriptorSnapshot"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

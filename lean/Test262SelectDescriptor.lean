@@ -5,6 +5,7 @@ import Test262DescriptorMirror
 import Test262DescriptorReceiver
 import Test262PrototypeObservation
 import Test262PrototypeChain
+import Test262DescriptorSnapshot
 import Test262DescriptorRecovery
 import Test262DescriptorHidden
 import Test262DescriptorLine
@@ -50,6 +51,8 @@ def descriptorTokens (wanted : Destructuring.Write.Modes) (helpers : Bool)
     if PrototypeObservation.check .both helpers p then
       return if helpers then "prototypeObservationHelper" else "prototypeObservation"
   if helpers then
+    if let some p := DescriptorSnapshot.parse ts then
+      if DescriptorSnapshot.check .both true p then return "descriptorSnapshotHelper"
     if let some p := DescriptorRecovery.parse ts then
       if DescriptorRecovery.check .both true p then return "descriptorRecoveryHelper"
   if let some p := PrototypeChain.parse ts then

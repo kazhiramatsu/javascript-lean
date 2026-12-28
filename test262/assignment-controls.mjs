@@ -57,6 +57,7 @@ export function compareAssignments(harness) {
     ["Test262KeySequenceOrdinary",7], ["Test262KeySequenceWrong",5],
     ["Test262KeyOperandOrdinary",9], ["Test262KeyOperandWrong",6],
     ["Test262DescriptorBagOrdinary",7], ["Test262DescriptorBagWrong",5],
+    ["Test262DynamicFormalsOrdinary",7], ["Test262DynamicFormalsWrong",3],
     ["Test262ArrayShadowOrdinary",8], ["Test262ArrayShadowWrong",6],
     ["Test262LengthOperandOrdinary",7], ["Test262LengthOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
@@ -394,7 +395,7 @@ export function compareAssignments(harness) {
         : file === "Test262ApplyEffectsRestControls" ? "emptyFunction"
         : file === "Test262FunctionGateDynamic" || file === "Test262FreshSealDynamic" || file.startsWith("Test262ForwardReceiverDynamic") ||
           file.startsWith("Test262ForwardArguments") ||
-          file.startsWith("Test262DynamicFunction") || file.startsWith("Test262DynamicLength") ? "eval"
+          file.startsWith("Test262DynamicFormals") || file.startsWith("Test262DynamicFunction") || file.startsWith("Test262DynamicLength") ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
@@ -490,6 +491,7 @@ export function compareAssignments(harness) {
     ["Test262ReflectExtensibleOrdinary",5], ["Test262ReflectExtensibleWrong",4],
     ["Test262ReflectConstructOrdinary",3], ["Test262ReflectConstructWrong",3],
     ["Test262ObjectIdentityOrdinary",5], ["Test262ObjectIdentityWrong",5],
+    ["Test262DescriptorSnapshotHelper",5], ["Test262DescriptorSnapshotWrong",4],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],
