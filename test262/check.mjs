@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { compareScripts } from "./script-workers.mjs";
 import { chainAwaitMetadata } from "./chain-await.mjs";
 import { optionalAwaitMetadata } from "./optional-await.mjs";
 import { interleavedMetadata } from "./interleaved.mjs";
@@ -6552,9 +6553,24 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
   return part;
 }
 
+const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
+
+export function ordinaryScript(c) {
+  return !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
+    !dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) &&
+    !c.row.flags.some(f => f === "module" || f === "async");
+}
+
+export async function scriptReview(work) {
+  const start = performance.now();
+  const scripts = work.cases.filter(ordinaryScript);
+  const stats = await compareScripts(scripts, work.inventory.harness);
+  assert.equal(stats.observations,scripts.reduce((n,c) => n + c.row.modes.length,0));
+  return { schema: "js-lean.scripts/1", ...stats, ms: Math.round(performance.now() - start) };
+}
+
 function compareCases(work, diagnose = false) {
   const failures = [];
-  const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
   const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module") && !usesCache(c));
   const reused = observeReuse(work.cases.filter(c => usesCache(c) && !c.row.flags.includes("module")), work.inventory.harness);
   const asyncObservations = reused.async + observeAsync(pending.filter(c => !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
@@ -6574,7 +6590,7 @@ function compareCases(work, diagnose = false) {
     activeObservations + optionObservations + (temporal?.observations ?? 0) + (upsert?.observations ?? 0) +
     (iteratorConcat?.observations ?? 0);
   for (const c of work.cases) {
-    if (!concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) && !dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) && !c.row.flags.some(f => f === "module" || f === "async")) {
+    if (ordinaryScript(c)) {
       try { observations += observe(c, work.inventory.harness); }
       catch (error) {
         if (!diagnose) throw error;
@@ -6708,9 +6724,25 @@ export async function probe(work, names, closure, jobs, isolate = false) {
     files: cases.length, batches: tasks.length, modules: modules.length, checks: checks.length, ...summary };
 }
 
-export function verify(work, parts) {
+export async function verify(work, parts) {
+  // No engine code is started before collect has verified all kernel receipts.
   const result = collect(work.schedule, work.environment, parts);
   const start = performance.now();
+  if (work.schedule.workers === 1) {
+    const summary = compareRemaining(work,result);
+    return { ...summary, engineMs: Math.round(performance.now() - start) };
+  }
+  const scripts = [], special = [];
+  for (const c of work.cases) (ordinaryScript(c) ? scripts : special).push(c);
+  const [scriptTiming,summary] = await Promise.all([
+    compareScripts(scripts,work.inventory.harness),
+    Promise.resolve().then(() => compareRemaining({ ...work, cases: special },result))
+  ]);
+  return { ...summary, observations: summary.observations + scriptTiming.observations,
+    scriptTiming, engineMs: Math.round(performance.now() - start) };
+}
+
+function compareRemaining(work, result) {
   result.diagnostics.observations = observeDiagnostics(work.diagnostics, work.inventory.harness);
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
   const proxyChecks = compareProxies();
@@ -6721,7 +6753,7 @@ export function verify(work, parts) {
   const dateReentry = compareDates(work.separate,work.inventory.harness);
   const iteratorReentry = compareReentry(work.separate,work.inventory.harness);
   return { ...result, globals, ...observations, foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks, proxyChecks,
-    moduleChecks, engineMs: Math.round(performance.now() - start) };
+    moduleChecks };
 }
 
 const generalSelector = "test262/Suggest.lean";

@@ -192,10 +192,11 @@ async function screen(input, path, jobs) {
       const { checkCatalogue } = await import("./property-cross-check.mjs");
       checkCatalogue();
     }
-    const { prepare, probe, engineReview } = await import("./check.mjs");
+    const { prepare, probe, engineReview, scriptReview } = await import("./check.mjs");
     const work = prepare(inventory(), json("targets"), json("divergences"));
     const closure = (roots, groups) => screenBuilds(roots, groups, read, sourceFor);
-    const report = names[0] === "Engines" ? engineReview(work,names.slice(1))
+    const report = names.length === 2 && names[0] === "Engines" && names[1] === "Scripts" ? await scriptReview(work)
+      : names[0] === "Engines" ? engineReview(work,names.slice(1))
       : names[0] === "Isolate" ? await probe(work,names.slice(1),closure,jobs,true)
       : await probe(work, names, closure, jobs);
     console.log(JSON.stringify(report));
