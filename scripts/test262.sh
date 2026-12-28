@@ -690,6 +690,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.iteratorMapStrict.files >= 2 and .profiles.iteratorMapStrict.variants == .profiles.iteratorMapStrict.files
   and .profiles.regExpEscapeType.files >= 1 and .profiles.regExpEscapeType.variants == 2 * .profiles.regExpEscapeType.files
   and .profiles.jumpLet.files >= 7 and .profiles.jumpLet.variants == 2 * .profiles.jumpLet.files
+  and .profiles.iteratorBuild.files >= 4 and .profiles.iteratorBuild.variants == 2 * .profiles.iteratorBuild.files
+  and .profiles.iteratorBuildProperties.files >= 2 and .profiles.iteratorBuildProperties.variants == 2 * .profiles.iteratorBuildProperties.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

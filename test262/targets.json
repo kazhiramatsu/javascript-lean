@@ -38146,5 +38146,15 @@
     "test/language/statements/continue/no-label-continue.js",
     "test/language/statements/continue/shadowing-loop-variable-in-same-scope-as-continue.js",
     "test/language/statements/continue/simple-and-labeled.js"
+  ],
+  "iteratorBuild": [
+    "test/built-ins/Array/from/Array.from_forwards-length-for-array-likes.js",
+    "test/built-ins/Array/from/iter-cstm-ctor.js",
+    "test/built-ins/Array/from/source-object-constructor.js",
+    "test/built-ins/Array/from/this-null.js"
+  ],
+  "iteratorBuildProperties": [
+    "test/built-ins/Array/from/iter-set-elem-prop-non-writable.js",
+    "test/built-ins/Array/from/source-object-length-set-elem-prop-non-writable.js"
   ]
 }

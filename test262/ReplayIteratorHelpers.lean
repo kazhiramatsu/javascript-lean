@@ -1,8 +1,7 @@
 import ReplayBasis
+import Test262IteratorBuild
 import Test262IteratorMap
 import Test262IteratorCopy
-import Test262IteratorRegrow
-import Test262IteratorResize
 import Test262IteratorDetach
 import Test262IteratorArrayMeta
 import Test262IteratorBuffer
@@ -266,18 +265,6 @@ elab "iteratorDetachSnapshot%" filename:str : term => do
   let some p := IteratorDetach.parse ts | throwError "unsupported iteratorDetach script"
   return Lean.toExpr (ts,p)
 
-elab "iteratorResizeSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := IteratorResize.lexAll body | throwError "unsupported iteratorResize token"
-  let some p := IteratorResize.parse ts | throwError "unsupported iteratorResize script"
-  return Lean.toExpr (ts,p)
-
-elab "iteratorRegrowSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := IteratorRegrow.lexAll body | throwError "unsupported iteratorRegrow token"
-  let some p := IteratorRegrow.parse ts | throwError "unsupported iteratorRegrow script"
-  return Lean.toExpr (ts,p)
-
 elab "iteratorCopySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorCopy.lexAll body | throwError "unsupported iteratorCopy token"
@@ -300,4 +287,16 @@ elab "iteratorMapStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorMap.lexAll body | throwError "unsupported iteratorMapStrict token"
   let some p := IteratorMap.parse ts | throwError "unsupported iteratorMapStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorBuildSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorBuild.lexAll body | throwError "unsupported iteratorBuild token"
+  let some p := IteratorBuild.parse ts | throwError "unsupported iteratorBuild script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorBuildPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorBuild.lexAll body | throwError "unsupported iteratorBuildProperties token"
+  let some p := IteratorBuild.parse ts | throwError "unsupported iteratorBuildProperties script"
   return Lean.toExpr (ts,p)
