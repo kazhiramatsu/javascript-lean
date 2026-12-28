@@ -49,6 +49,7 @@ export function compareAssignments(harness) {
     ["Test262FunctionThisStrict",4], ["Test262FunctionThisForeign",6],
     ["Test262ForwardFailureOrdinary",3], ["Test262ForwardFailureRealm",5],
     ["Test262FunctionInstanceOrdinary",7], ["Test262FunctionInstanceWrong",6],
+    ["Test262DynamicFunctionOrdinary",12], ["Test262DynamicFunctionWrong",7],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
     ["Test262AssignArrayControls", 26],
     ["Test262ArrayControls", 32],
@@ -382,7 +383,8 @@ export function compareAssignments(harness) {
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
         : file === "Test262ApplyEffectsRestControls" ? "emptyFunction"
         : file === "Test262FunctionGateDynamic" || file === "Test262FreshSealDynamic" || file.startsWith("Test262ForwardReceiverDynamic") ||
-          file.startsWith("Test262ForwardArguments") ? "eval"
+          file.startsWith("Test262ForwardArguments") ||
+          file.startsWith("Test262DynamicFunction") ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"

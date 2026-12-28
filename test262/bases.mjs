@@ -46,7 +46,7 @@ const groups = {
     "DateBrand",
   ],
   // Keep the large resizable buffer token streams independent of the helper imports.
-  ReplayIteratorResize: ["IteratorFillResize", "IteratorResizeEdit", "IteratorSavedSlice", "IteratorResizeSlice", "IteratorAt", "IteratorFloat", "IteratorSearch", "IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
+  ReplayIteratorResize: ["IteratorFillResize", "IteratorResizeEdit", "IteratorSavedSlice", "IteratorResizeSlice", "IteratorAt", "IteratorFloat", "IteratorSearch", "IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "TypedRABAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
   ReplayAsyncIteratorThis: ["AsyncIteratorThis","AsyncIteratorThisSloppy","AsyncIteratorThisStrict"],
   ReplayAsyncIteratorObserve: ["AsyncIteratorObserve", "AsyncIteratorNames"],
   ReplayAsyncIterator: ["AsyncIteratorProxy", "AsyncIteratorTwin", "AsyncIteratorIsolation", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
@@ -246,6 +246,7 @@ const groups = {
   ReplayComputedAccess: ["ComputedAccess"],
   ReplayComputedHome: ["ComputedHome"],
   ReplayComputedCoerce: ["ComputedCoerce"],
+  ReplayComputedNumeric: ["ComputedNumeric"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -884,6 +885,7 @@ const groups = {
   ReplayFunctionThis: ["FunctionThisStrict","FunctionThisRealm"],
   ReplayForwardFailure: ["ForwardFailure"],
   ReplayFunctionInstance: ["FunctionInstance"],
+  ReplayDynamicFunction: ["DynamicFunction"],
   ReplayFreshSeal: ["FreshSeal"],
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],

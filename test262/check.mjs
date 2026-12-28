@@ -32,7 +32,7 @@ import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
-import { attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
+import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
 import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
 import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPlan } from "./typed-species.mjs";
@@ -3133,8 +3133,21 @@ const modules = [
   "Test262ApplyEffectsSyntax", "Test262ApplyEffectsTerms", "Test262ApplyEffectsRead",
   "Test262ApplyEffectsTrace", "Test262ApplyEffectsReject", "Test262ApplyEffectsResults",
   "Test262ApplyEffectsRest", "Test262ApplyEffects",
+  "ObjectDynamicFunction", "Test262DynamicFunctionState", "Test262DynamicFunctionCoerce",
+  "Test262DynamicFunctionSyntax", "Test262DynamicFunctionHeap", "Test262DynamicFunctionCall",
+  "Test262DynamicFunctionCreate", "Test262DynamicFunctionRun", "Test262DynamicFunctionTerms",
+  "Test262DynamicFunctionControl", "Test262DynamicFunctionRead", "Test262DynamicFunction",
+  "Test262ComputedNumericInterval", "Test262ComputedNumericUnique", "Test262ComputedNumericRender",
+  "Test262ComputedNumericParse", "Test262ComputedNumericKeys", "Test262ComputedNumeric",
+  "Test262TypedRABAttemptSyntax", "Test262TypedRABAttemptRead", "Test262TypedRABAttemptMachine",
+  "Test262TypedRABAttemptCodec", "Test262TypedRABAttemptObserve", "Test262TypedRABAttemptSchedule",
+  "Test262TypedRABAttemptTrace", "Test262TypedRABAttempt", "Test262TypedRABAttemptStage",
 ];
 const checks = [
+  "Test262TypedRABAttemptTests",
+  "Test262ComputedNumericTests",
+  "Test262DynamicFunctionAudit", "Test262DynamicFunctionOrdinary", "Test262DynamicFunctionWrong",
+  "Test262DynamicFunctionBoundary",
   "Test262ApplyEffectsAudit", "Test262ApplyEffectsOrdinary", "Test262ApplyEffectsRestControls",
   "Test262ApplyEffectsBoundary",
   "Test262ComputedCoerceTests",
@@ -5834,6 +5847,9 @@ const profiles = {
   computedCoerce: { phase: "positive", template: "ComputedCoerce", includes: ["compareArray.js"] },
   applyEffects: { phase: "positive", template: "ApplyEffects" },
   applyEffectsRest: { phase: "positive", template: "ApplyEffects", includes: ["compareArray.js"] },
+  dynamicFunction: { phase: "positive", template: "DynamicFunction" },
+  computedNumeric: { phase: "positive", template: "ComputedNumeric" },
+  typedAttempt: { phase: "positive", template: "TypedRABAttempt", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6070,7 +6086,7 @@ export function route(row, profile) {
   if (flowProfile(profile)) return flowMetadata(row,profile);
   if (resourceLoopFor(row.path) || ["asyncForOfUsingDraft","moduleAsyncForOfUsingDraft"].includes(profile))
     return forOfUsingDraftMetadata(row,profile);
-  if (profile === "iteratorAttempt") return attemptMetadata(row);
+  if (profile === "iteratorAttempt" || profile === "typedAttempt") return attemptMetadata(row,profile);
   if (resizeObserver(profile)) return resizeMetadata(row,profile);
   if (forOfProfile(profile)) return forOfMetadata(row,profile);
   if (profile === "usingLookaheadDraft") return usingLookaheadDraftMetadata(row);
@@ -6255,7 +6271,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6711,7 +6727,8 @@ export function observe({ row, source, profile }, harness) {
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const control = flowProfile(profile) ? flowPlan(row,source,profile) : null;
-  const attempts = profile === "iteratorAttempt" ? attemptPlan(row,source,harness) : null;
+  const attempts = profile === "iteratorAttempt" || profile === "typedAttempt"
+    ? attemptPlan(row,source,harness,profile) : null;
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
@@ -7430,6 +7447,7 @@ export function selectorFor(kind) {
   if (kind === "functionThisStrict") return "test262/SuggestFunctionThis.lean";
   if (kind === "forwardFailure") return "test262/SuggestForwardFailure.lean";
   if (kind === "functionInstance") return "test262/SuggestFunctionInstance.lean";
+  if (kind === "dynamicFunction") return "test262/SuggestDynamicFunction.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7442,7 +7460,7 @@ export function selectorFor(kind) {
   if (["typedSpeciesIdentity"].includes(kind)) return "test262/SuggestSpecies.lean";
   if (["typedSpeciesDestination"].includes(kind)) return "test262/SuggestSpecies.lean";
   if (["typedRABCallback"].includes(kind)) return "test262/SuggestResizable.lean";
-  if (["typedRABIterator"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedRABIterator","typedAttempt"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7482,6 +7500,7 @@ export function selectorFor(kind) {
   if (["computedAccess"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["computedHome"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["computedCoerce"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedNumeric"].includes(kind)) return "test262/SuggestComputed.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7633,6 +7652,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Function\/prototype\/Symbol\.hasInstance\/(?:value-|this-val-)/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"functionInstance",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/S15\.3\.2\.1_A[123]_T\d+\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"dynamicFunction",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
@@ -8391,6 +8415,10 @@ export function suggestionInputs(inventory) {
       const kind = !row.flags.length ? "iteratorCopy" :
         row.flags[0] === "noStrict" ? "iteratorMapSloppy" : "iteratorMapStrict";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedAttemptMethod(row.path)) {
+      candidates.push(JSON.stringify([row.path,"typedAttempt",...split(inventory.read(row))]));
       continue;
     }
     if (attemptMethod(row.path)) {
