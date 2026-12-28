@@ -108,11 +108,12 @@ export function markdown(summary, series, pages) {
     ...table("Outcome", Object.fromEntries(Object.entries(outcomes).map(([phase, name]) => [name, phases[phase]]))), "",
     ...(summary.queue?.native.files ? [
       "## Promise queue semantics", "",
-      "These files carry a [separate source theorem](../../lean/Test262PromiseSpecSource.lean) for reaction delivery. " +
-      "They already appear in the conformance totals. The second row is a subset of the first.", "",
+      "These [additional proofs](../../test262/README.md#promise-queue-semantics) share their sources with the conformance totals. " +
+      "The first two obligations apply to the same files. The third checks a throwing getter during generator return.", "",
       "| Proof obligation | Files | Mode variants |", "| --- | ---: | ---: |",
       ...[["Native queue and rejection tracking",summary.queue.native],
-        ["Also checked against separate callback rules",summary.queue.reactions]]
+        ["Independent callback rules",summary.queue.reactions],
+        ["Async generator return and a throwing constructor getter",summary.queue.returnProtocol]]
         .map(([label,n]) => "| " + label + " | " + format(n.files) + " | " + format(n.variants) + " |"),
       "", "Separate [diagnostics](differences.md#separate-diagnostics) with verified callback rules and a residual rejection remain pending (" +
         format(summary.queue.diagnostics.files) + " " + (summary.queue.diagnostics.files === 1 ? "file" : "files") +
@@ -504,6 +505,16 @@ export function differences(summary, rows) {
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
+        : r.path.endsWith("/template-literal/division-after-template-tail.js")
+          ? "Both source getters run. An equivalent spelling of either regular expression changes the assigned text and fails the last comparison"
+        : r.path.endsWith("/arrow-function/dflt-params-template-literal-division.js")
+          ? "Four arithmetic checks pass. Equivalent RegExp source text can fail the fifth or sixth comparison"
+        : r.reason === "Implementation-defined rendering" && r.path.includes("/String/prototype/replace")
+          ? "RegExp spelling affects the replacement string or the search string after @@replace is hidden"
+        : r.reason === "Implementation-defined rendering" && r.path.includes("/literals/regexp/")
+          ? "Equivalent RegExp source spelling changes the literal comparison"
+        : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")
+          ? "Direct eval returns a RegExp. Equivalent source spelling changes the final toString comparison"
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
         : r.path.includes("/Iterator/prototype/") ? (r.path.endsWith("/argument-validation-failure-closes-underlying.js")
           ? "At 2^53 the engine reaches the throwing next getter, the draft closes first"

@@ -69,6 +69,14 @@ theorem check_iff (law : Implements d c) :
     rw [(exactRun fuel).mpr le,Option.any_some]
     exact decide_eq_true ⟨(law.accept _).mpr accepted,rep.clean.mpr clean⟩
 
+/-- The concrete driver witnesses the same accepted trace, even when
+the client observes the precise order in which callbacks were invoked. -/
+theorem Conforms.execution (h : Conforms c jobs) (law : Implements d c) :
+    ∃ s t, AsyncEdge.Execution d s jobs t := by
+  obtain ⟨_,_,ev,accepted,clean⟩ := h
+  obtain ⟨s,final,init,path,rep⟩ := ev.execute law
+  exact ⟨s,_,init,path,(law.accept _).mpr accepted,rep.clean.mpr clean⟩
+
 theorem passes_iff (law : Implements d c) :
     d.Passes ↔ ∃ jobs, Conforms c jobs := by
   constructor
@@ -76,7 +84,8 @@ theorem passes_iff (law : Implements d c) :
     obtain ⟨_,ev,rep⟩ := start_sound law h.start h.steps
     exact ⟨_,_,_,ev,(law.accept _).mp h.accepted.1,rep.clean.mp h.accepted.2⟩
   · rintro ⟨js,pass⟩
-    exact AsyncEdge.Driver.checked ((check_iff law).mpr ⟨js,pass,Nat.le_refl _⟩)
+    obtain ⟨s,t,exec⟩ := pass.execution law
+    exact ⟨s,js,t,exec⟩
 
 /-- All derivations for a realized specification agree extensionally.
 No axiom of function extensionality or choice is required. -/

@@ -20,7 +20,11 @@ theorem queue : ∀ strict, PromiseSpec.Source AsyncConstruct.lexAll AsyncConstr
   apply PromiseSpec.source_iff.mpr
   exact proved strict
 
+theorem reactions : ∀ strict, AsyncConstruct.Interpreted strict (script strict raw) :=
+  fun strict => AsyncConstruct.interpreted_iff.mpr (proved strict)
+
 end Case0
 #print axioms Case0.proved
 #print axioms Case0.queue
+#print axioms Case0.reactions
 #eval echo Case0.raw

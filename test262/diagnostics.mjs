@@ -7,6 +7,11 @@ import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { promiseHooks } from "node:v8";
+import { regExpStatementRenderingProfile, validateRegExpStatementRendering, observeRegExpStatementRendering } from "./regexp-statement-rendering.mjs";
+import { templateDisplayProfile, validateTemplateDisplay, observeTemplateDisplay } from "./template-display.mjs";
+import { regExpReplacementRenderingProfile, validateRegExpReplacementRendering, observeRegExpReplacementRendering } from "./regexp-replacement-rendering.mjs";
+import { regExpLiteralRenderingProfile, validateRegExpLiteralRendering, observeRegExpLiteralRendering } from "./regexp-literal-rendering.mjs";
+import { arrowTemplateProfile, validateArrowTemplate, observeArrowTemplate } from "./arrow-template.mjs";
 import { sortShortProfile, validateSortShort, observeSortShort } from "./array-sort-short.mjs";
 import { observeSwitch, validateSwitch } from "./block-switch-result.mjs";
 import { diagnoseSine } from "./sine-accuracy.mjs";
@@ -31,6 +36,11 @@ const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 export const diagnosticTemplates = Object.freeze({
+  [regExpStatementRenderingProfile]: "RegExpStatementRendering",
+  [templateDisplayProfile]: "TemplateDisplay",
+  [regExpReplacementRenderingProfile]: "RegExpReplacementRendering",
+  [regExpLiteralRenderingProfile]: "RegExpLiteralRendering",
+  [arrowTemplateProfile]: "ArrowTemplate",
   [sortShortProfile]: "ArraySortShort",
   blockSwitchResult: "BlockSwitchResult",
   iteratorDraftEffects: "IteratorDraftEffects",
@@ -69,7 +79,10 @@ export function diagnosticReason(profile) {
   if (profile === resizeOrderProfile) return "Enumeration order";
   if (profile === "blockSwitchResult") return "Switch completion";
   if (profile === closedProfile) return "Proposal difference";
-  if (profile === renderingProfile) return "Implementation-defined rendering";
+  if ([renderingProfile, regExpLiteralRenderingProfile, regExpReplacementRenderingProfile,
+    templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
+    return "Implementation-defined rendering";
+  }
   if (profile === clockProfile || profile === "temporalClock") return "Host assumption";
   return (importRefusal(profile) || profile.endsWith("Rejected")) ? "Unhandled rejection" : "Edition difference";
 }
@@ -81,6 +94,11 @@ export function validateDiagnostic(row, profile) {
   assert.ok(item && Object.hasOwn(diagnosticTemplates, profile), row.path);
   assert.equal(item.profile, profile, row.path);
   assert.equal(row.sha256, item.sha256, row.path);
+  if (profile === regExpStatementRenderingProfile) return validateRegExpStatementRendering(row,profile);
+  if (profile === templateDisplayProfile) return validateTemplateDisplay(row,profile);
+  if (profile === regExpReplacementRenderingProfile) return validateRegExpReplacementRendering(row,profile);
+  if (profile === regExpLiteralRenderingProfile) return validateRegExpLiteralRendering(row,profile);
+  if (profile === arrowTemplateProfile) return validateArrowTemplate(row,profile);
   if (profile === sortShortProfile) return validateSortShort(row,profile);
   if (profile === "blockSwitchResult") return validateSwitch(row);
   if (iteratorEdition(profile)) return validateIteratorEdition(row,profile);
@@ -116,7 +134,10 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
-  c.profile !== sortShortProfile && c.profile !== "blockSwitchResult" &&
+  c.profile !== regExpReplacementRenderingProfile &&
+  c.profile !== regExpLiteralRenderingProfile &&
+  c.profile !== regExpStatementRenderingProfile &&
+  c.profile !== templateDisplayProfile && c.profile !== arrowTemplateProfile && c.profile !== sortShortProfile && c.profile !== "blockSwitchResult" &&
   !iteratorEdition(c.profile) && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
   c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
   !regExpPairEdition(c.profile);
@@ -143,6 +164,11 @@ export function observeDiagnosticSelection(all,harness) {
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
     + observeIteratorEdition(all.filter(c => iteratorEdition(c.profile)),harness)
     + observeResizeOrder(all.filter(c => c.profile === resizeOrderProfile),harness)
+    + observeRegExpStatementRendering(all.filter(c => c.profile === regExpStatementRenderingProfile),harness)
+    + observeTemplateDisplay(all.filter(c => c.profile === templateDisplayProfile),harness)
+    + observeRegExpReplacementRendering(all.filter(c => c.profile === regExpReplacementRenderingProfile),harness)
+    + observeRegExpLiteralRendering(all.filter(c => c.profile === regExpLiteralRenderingProfile),harness)
+    + observeArrowTemplate(all.filter(c => c.profile === arrowTemplateProfile),harness)
     + observeSortShort(all.filter(c => c.profile === sortShortProfile),harness,"draft")
     + observeSwitch(all.filter(c => c.profile === "blockSwitchResult"),harness)
     + observeClosed(all.filter(c => c.profile === closedProfile),harness)

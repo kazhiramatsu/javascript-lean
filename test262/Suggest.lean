@@ -49,8 +49,6 @@ import Test262LoopExit
 import Test262Assign
 import Test262AssignProxy
 import Test262AssignArray
-import Test262Async
-import Test262AsyncGen
 import Test262StringEvalVar
 import Test262StringGlobal
 import Test262StringWith
@@ -82,21 +80,17 @@ import Test262StringAnnexProperties
 import Test262StringAnnexSubstr
 import Test262ClassAccessorKeys
 import Test262StringPrimitiveCall
-import Test262AsyncYieldMethod
 import Test262ClassDescriptor
 import Test262StringEvalCall
 import Test262StringFactory
-import Test262AsyncYieldTicks
 import Test262StringOwnMethod
 import Test262RadixPoisonRead
 import Test262StringBorrowed
 import Test262ClassFieldTrap
-import Test262AsyncYieldIdentifier
 import Test262StringCharLoop
 import Test262RadixAlphabetRead
 import Test262StringIndexLoop
 import Test262RadixScript
-import Test262AsyncYieldFlow
 import Test262ClassFieldKeys
 import Test262StringConcatEffect
 import Test262AsyncWithMask
@@ -135,7 +129,6 @@ import Test262StringNullSplit
 import Test262StringNullReplace
 import Test262ClassStatic
 import Test262StringCast
-import Test262AsyncFromHelpers
 import Test262ClassExtends
 import Test262AsyncFromSync
 import Test262StringCallbackLog
@@ -148,7 +141,6 @@ import Test262StringExotic
 import Test262LongLiteral
 import Test262StringMatchIterator
 import Test262ClassDefault
-import Test262AsyncForbidden
 import Test262StringMatchCreation
 import Test262SuperPoison
 import Test262StringNonCallable
@@ -236,25 +228,20 @@ import Test262UnicodeScript
 import Test262UnicodeProposal
 import Test262Compound
 import Test262ObjectLocale
-import Test262AsyncGeneratorBrand
 import Test262StringMethodRealm
 import Test262StringMethod
-import Test262AsyncGeneratorGetter
 import Test262ObjectTag
 import Test262BoxedMethod
 import Test262SymbolConversion
 import Test262SymbolInstance
 import Test262LegacyAccessors
-import Test262AsyncGeneratorRequests
 import Test262WrapperConversion
-import Test262AsyncGeneratorQueue
 import Test262ObjectCreateTail
 import Test262SymbolDescriptor
 import Test262SymbolMethod
 import Test262SymbolWrite
 import Test262SymbolAutoBox
 import Test262ObjectCreate
-import Test262AsyncReturned
 import Test262SymbolRegistryRealm
 import Test262SymbolRegistry
 import Test262SymbolRealm
@@ -268,12 +255,10 @@ import Test262PrimitiveConstructor
 import Test262BigIntMethodRealm
 import Test262BigIntMethod
 import Test262ObjectBox
-import Test262AsyncYieldStar
 import Test262BigIntWidth
 import Test262EnumerateTraps
 import Test262TypedArrayBigConversion
 import Test262BigIntConversion
-import Test262AsyncSpread
 import Test262EnumerateProxy
 import Test262TypedArrayUpdateDetach
 import Test262PromiseTail
@@ -316,56 +301,41 @@ import Test262ProxyEffects
 import Test262DataViewConstruct
 import Test262PromiseTry
 import Test262ProxyOrigin
-import Test262AsyncPromiseTry
 import Test262DataViewResize
 import Test262FunctionOrigin
 import Test262TypedArrayResize
-import Test262AsyncPromiseMixed
 import Test262ProtoRealm
 import Test262TypedArrayDetach
-import Test262AsyncPromiseCapability
 import Test262ThrowType
 import Test262ErrorFamily
-import Test262AsyncPromiseFinally
 import Test262DataViewBytes
-import Test262AsyncPromisePrototype
 import Test262GeneratorMeta
 import Test262AsyncMeta
 import Test262DataViewDetach
 import Test262DataViewRange
 import Test262DataViewBrand
 import Test262TypedArrayConcrete
-import Test262AsyncPromiseInputs
-import Test262AsyncPromiseReaction
 import Test262GeneratorControl
 import Test262YieldSpread
 import Test262YieldDelegate
-import Test262AsyncPromiseResolve
 import Test262TypedArrayInheritance
 import Test262TypedArrayConstructor
 import Test262TypedArrayProperty
 import Test262TypedArrayBrand
 import Test262GeneratorMethod
-import Test262AsyncPromiseOrder
 import Test262SpeciesCapture
 import Test262ObjectLiteral
-import Test262AsyncThenable
 import Test262SpeciesProbe
 import Test262ClassBindings
 import Test262SpeciesEditProperty
-import Test262AsyncPromiseDispatch
 import Test262ScopeEval
 import Test262SpeciesEdit
 import Test262ParameterScope
-import Test262AsyncPromiseInvoke
 import Test262SpeciesProperty
 import Test262ArgumentDefaults
-import Test262AsyncPromiseIter
 import Test262Species
 import Test262FunctionMetadata
 import Test262Setter
-import Test262AsyncClassBare
-import Test262AsyncClassAll
 import Test262ObjectDefaults
 import Test262Accessor
 import Test262FunctionForbidden
@@ -373,42 +343,32 @@ import Test262ClassForbidden
 import Test262Forward
 import Test262ClassReturn
 import Test262ArgumentCalls
-import Test262AsyncElements
 import Test262ClassGrammar
 import Test262Frame
 import Test262AsyncPatternThrow
 import Test262ComputedAbrupt
 import Test262SortSplit
 import Test262AsyncParamThrow
-import Test262AsyncParams
 import Test262ComputedYield
 import Test262ComputedDecimal
 import Test262ClassPrivateEval
 import Test262JoinSplit
 import Test262ClassFactory
-import Test262AsyncReject
 import Test262ConcatSplit
 import Test262ClassEval
-import Test262AsyncDelegate
 import Test262ClassFresh
 import Test262RangeSplit
 import Test262ClassStamp
 import Test262AsyncLet
-import Test262AsyncHead
-import Test262AsyncNull
 import Test262Defaults
 import Test262EditSplit
-import Test262AsyncTicks
 import Test262PrivateScope
-import Test262AsyncForYield
 import Test262PrivateGenerator
 import Test262Inherited
-import Test262AsyncForWritePromise
 import Test262Field
 import Test262CallbackBranch
 import Test262Callback
 import Test262Heritage
-import Test262PromiseMethod
 import Test262SearchEffects
 import Test262ClassElements
 import Test262ArraySearchPower
@@ -420,15 +380,12 @@ import Test262LegacyCaller
 import Test262ArgumentContext
 import Test262ArgumentProbe
 import Test262Unmapped
-import Test262AsyncForBinding
 import Test262Literal
 import Test262Computed
 import Test262Super
 import Test262Copy
-import Test262AsyncBinding
 import Test262Spread
 import Test262IsArray
-import Test262AsyncClose
 import Test262Array
 import TestNegativeStrict
 import TestNegativeTargetsStrict
@@ -552,31 +509,13 @@ private def classStampCandidate (helpers : Bool) (body : String) : Bool :=
     | some p => p.check helpers
     | none => false
 
-private def asyncFromHelpersCandidate (body : String) : Bool :=
-  match AsyncFromHelpers.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncFromHelpers.parse ts with
-    | some p => p.check
-    | none => false
-
-private def asyncReentryCandidate (asyncFlag : Bool) (body : String) : Bool :=
+private def asyncReentryCandidate (body : String) : Bool :=
   match AsyncReentry.lexAll body with
   | .error _ => false
   | .ok ts =>
     match AsyncReentry.parse ts with
-    | some p => AsyncReentry.checkFor asyncFlag p
+    | some p => AsyncReentry.checkFor false p
     | none => false
-
-
-private def asyncConstructCandidate (body : String) : Bool :=
-  match AsyncConstruct.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncConstruct.parse ts with
-    | some p => AsyncConstruct.checked p
-    | none => false
-
 
 
 private def foreignConstructCandidate (count : Nat) (body : String) : Bool :=
@@ -625,38 +564,6 @@ private def asyncWithMaskCandidate (asyn : Bool) (body : String) : Bool :=
   | .ok ts =>
     match AsyncWithMask.parse ts with
     | some p => AsyncWithMask.check asyn p
-    | none => false
-
-private def asyncYieldFlowCandidate (policy : Bool) (body : String) : Bool :=
-  match AsyncYieldFlow.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncYieldFlow.parse ts with
-    | some p => AsyncYieldFlow.check policy p
-    | none => false
-
-private def asyncYieldIdentifierCandidate (asyn : Bool) (body : String) : Bool :=
-  match AsyncYieldIdentifier.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncYieldIdentifier.parse ts with
-    | some p => AsyncYieldIdentifier.check asyn p
-    | none => false
-
-private def asyncYieldTicksCandidate (body : String) : Bool :=
-  match AsyncYieldTicks.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncYieldTicks.parse ts with
-    | some p => AsyncYieldTicks.check p
-    | none => false
-
-private def asyncYieldMethodCandidate (body : String) : Bool :=
-  match AsyncYieldMethod.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncYieldMethod.parse ts with
-    | some p => AsyncYieldMethod.check p
     | none => false
 
 private def asyncEvalDefaultCandidate (asyn : Bool) (body : String) : Bool :=
@@ -711,20 +618,12 @@ def numberFormatCandidate (body : String) : Bool :=
 private def flowCandidate (sloppy : Bool) (body : String) : Bool :=
   completionCandidate (Completions.Flow.driver sloppy) sloppy body
 
-private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
+private def asyncFromSyncCandidate (body : String) : Bool :=
   match AsyncFromSync.lexAll body with
   | .error _ => false
   | .ok ts =>
     match AsyncFromSync.parse ts with
-    | some p => AsyncFromSync.checkFor asyncFlag p
-    | none => false
-
-private def asyncForbiddenCandidate (body : String) : Bool :=
-  match AsyncForbidden.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncForbidden.parse ts with
-    | some p => p.check
+    | some p => AsyncFromSync.checkFor false p
     | none => false
 
 private def functionForbiddenCandidate (body : String) : Bool :=
@@ -825,20 +724,10 @@ private def classProperties (body : String) : Bool := Id.run do
   let some p := Classes.WithProperties.parse ts | return false
   return !p.statements.isEmpty && p.check
 
-private def asyncGen (body : String) : Bool := Id.run do
-  let .ok ts := AsyncGen.lexAll body | return false
-  let some p := AsyncGen.parse ts | return false
-  return p.check
-
 private def evalParams (promise : Bool) (body : String) : Bool := Id.run do
   let .ok ts := AsyncEvalParams.lexAll body | return false
   let some p := AsyncEvalParams.parse promise ts | return false
   return AsyncEvalParams.check .sloppy p
-
-private def asyncParams (body : String) : Bool := Id.run do
-  let .ok ts := AsyncParams.lexAll body | return false
-  let some p := AsyncParams.parse ts | return false
-  return p.check
 
 private def generatorPatternThrow (body : String) : Bool := Id.run do
   let .ok ts := AsyncPatternThrow.lexAll body | return false
@@ -848,21 +737,6 @@ private def generatorPatternThrow (body : String) : Bool := Id.run do
 private def generatorParamThrow (body : String) : Bool := Id.run do
   let .ok ts := AsyncParamThrow.lexAll body | return false
   let some p := AsyncParamThrow.parse ts | return false
-  return p.check
-
-private def asyncReject (body : String) : Bool := Id.run do
-  let .ok ts := AsyncReject.lexAll body | return false
-  let some p := AsyncReject.parse ts | return false
-  return p.check
-
-private def asyncDelegate (body : String) : Bool := Id.run do
-  let .ok ts := AsyncDelegate.lexAll body | return false
-  let some p := AsyncDelegate.parse ts | return false
-  return p.check
-
-private def asyncClose (body : String) : Bool := Id.run do
-  let .ok ts := AsyncClose.lexAll body | return false
-  let some p := AsyncClose.parse ts | return false
   return p.check
 
 private def superCall (variant : SuperScripts.Profile) (body : String) : Bool := Id.run do
@@ -1010,30 +884,10 @@ private def isArray (body : String) : Bool := Id.run do
   let some ss := IsArrayScripts.parse ts | return false
   return !ss.isEmpty && IsArrayScripts.check ss
 
-private def asynchronous (body : String) : Bool := Id.run do
-  let .ok ts := Async.lexAll body | return false
-  let some p := Async.parse ts | return false
-  return p.check
-
 private def assigns (compare : Bool) (body : String) : Bool := Id.run do
   let .ok ts := Assignments.lexAll body | return false
   let some ss := Assignments.parse ts | return false
   return Assignments.check compare ss
-
-private def promiseMethod (helper : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := PromiseMethod.lexAll body | return false
-  let some p := PromiseMethod.parse ts | return false
-  return p.check helper
-
-private def asyncForBinding (helper : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := AsyncForBinding.lexAll body | return false
-  let some p := AsyncForBinding.parse ts | return false
-  return p.check helper
-
-private def asyncBinding (helper : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := AsyncBinding.lexAll body | return false
-  let some p := AsyncBinding.parse ts | return false
-  return p.check helper
 
 private def binding (helper : Bool) (body : String) : Bool := Id.run do
   let .ok ts := Destructuring.lexAll body | return false
@@ -1177,16 +1031,6 @@ private def privateGeneratorCandidate (helpers : Bool) (body : String) : Bool :=
     | some p => p.check helpers
     | none => false
 
-private def asyncForYieldCandidate (body : String) : Bool := Id.run do
-  let .ok ts := AsyncForYield.lexAll body | return false
-  let some p := AsyncForYield.parse ts | return false
-  return p.all
-
-private def asyncTicksCandidate (body : String) : Bool := Id.run do
-  let .ok ts := AsyncTicks.lexAll body | return false
-  let some p := AsyncTicks.parse ts | return false
-  return p.check
-
 private def defaultsCandidate (body : String) : Bool :=
   match Defaults.lexAll body with
   | .error _ => false
@@ -1225,184 +1069,10 @@ private def admitsAsyncLet (body : String) : Bool := Id.run do
   let some p := AsyncLet.parse false ts | return false
   return p.check
 
-private def admitsAsyncHead (body : String) : Bool := Id.run do
-  let .ok ts := AsyncHead.lexAll body | return false
-  let some p := AsyncHead.parse ts | return false
-  return p.check
-
-private def admitsAsyncNull (body : String) : Bool := Id.run do
-  let .ok ts := AsyncNull.lexAll body | return false
-  let some p := AsyncNull.parse ts | return false
-  return p.check
-
-private def argumentCalls (asyncFlag : Bool) (body : String) : Bool := Id.run do
+private def argumentCalls (body : String) : Bool := Id.run do
   let .ok ts := ArgumentCalls.lexAll body | return false
   let some p := ArgumentCalls.parse ts | return false
-  return p.check asyncFlag
-
-private def asyncClassBare (body : String) : Bool := Id.run do
-  let .ok ts := AsyncClassAll.lexAll body | return false
-  let some p := AsyncClassBare.parse ts | return false
-  return p.check
-
-private def asyncClassAll (body : String) : Bool := Id.run do
-  let .ok ts := AsyncClassAll.lexAll body | return false
-  let some p := AsyncClassAll.parse ts | return false
-  return p.check
-
-private def asyncElements (body : String) : Bool := Id.run do
-  let .ok ts := AsyncElements.lexAll body | return false
-  let some p := AsyncElements.read ts | return false
-  return p.check
-
-private def asyncPromiseIter (body : String) : Bool := Id.run do
-  let .ok ts := AsyncPromiseIter.lexAll body | return false
-  let some p := AsyncPromiseIter.parse ts | return false
-  return p.check
-
-private def asyncPromiseInvoke (body : String) : Bool := Id.run do
-  let .ok ts := AsyncPromiseInvoke.lexAll body | return false
-  let some p := AsyncPromiseInvoke.parse ts | return false
-  return p.check
-
-private def asyncPromiseResolve (helper : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := AsyncPromiseResolve.lexAll body | return false
-  let some p := AsyncPromiseResolve.parse helper ts | return false
-  return p.check
-
-private def asyncThenable (helper : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := AsyncThenable.lexAll body | return false
-  let some p := AsyncThenable.parse helper ts | return false
-  return p.check
-
-private def asyncPromiseDispatch (body : String) : Bool := Id.run do
-  let .ok ts := AsyncPromiseDispatch.lexAll body | return false
-  let some p := AsyncPromiseDispatch.parse ts | return false
-  return p.check
-
-private def promiseReaction (helper : Bool) (mode : Destructuring.Write.Modes) (body : String) : Bool :=
-  match AsyncPromiseReaction.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncPromiseReaction.parse helper ts with
-    | some p => AsyncPromiseReaction.check mode p
-    | none => false
-
-private def promiseFinally (helper : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := AsyncPromiseFinally.lexAll body | return false
-  let some p := AsyncPromiseFinally.parse helper ts | return false
-  return p.check
-
-private def promiseCapability (body : String) : Bool := Id.run do
-  let .ok ts := AsyncPromiseCapability.lexAll body | return false
-  let some p := AsyncPromiseCapability.parse ts | return false
-  return p.check
-
-private def promisePrototype (body : String) : Bool := Id.run do
-  let .ok ts := AsyncPromisePrototype.lexAll body | return false
-  let some p := AsyncPromisePrototype.parse ts | return false
-  return p.check
-
-private def promiseInputs (helper : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := AsyncPromiseInputs.lexAll body | return false
-  let some p := AsyncPromiseInputs.parse helper ts | return false
-  return p.check
-
-private def promiseMixed (helper : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := AsyncPromiseMixed.lexAll body | return false
-  let some p := AsyncPromiseMixed.parse helper ts | return false
-  return p.check
-
-private def promiseTry (helper : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := AsyncPromiseTry.lexAll body | return false
-  let some p := AsyncPromiseTry.parse helper ts | return false
-  return p.check
-
-private def asyncGeneratorGetter (body : String) : Bool := Id.run do
-  let .ok ts := AsyncGeneratorGetter.lexAll body | return false
-  let some p := AsyncGeneratorGetter.parse ts | return false
-  return p.check
-
-private def asyncGeneratorBrand (body : String) : Bool := Id.run do
-  let .ok ts := AsyncGeneratorBrand.lexAll body | return false
-  let some p := AsyncGeneratorBrand.parse ts | return false
-  return p.check
-
-private def asyncGeneratorRequests (helper : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := AsyncGeneratorRequests.lexAll body | return false
-  let some p := AsyncGeneratorRequests.parse helper ts | return false
-  return p.check
-
-private def asyncGeneratorQueue (body : String) : Bool := Id.run do
-  let .ok ts := AsyncGeneratorQueue.lexAll body | return false
-  let some p := AsyncGeneratorQueue.parse ts | return false
-  return p.check
-
-private def asyncReturned (body : String) : Bool := Id.run do
-  let .ok ts := AsyncReturned.lexAll body | return false
-  let some p := AsyncReturned.parse ts | return false
-  return p.check
-
-private def asyncYieldStar (body : String) : Bool := Id.run do
-  let .ok ts := AsyncYieldStar.lexAll body | return false
-  let some p := AsyncYieldStar.parse ts | return false
-  return p.check
-
-private def asyncSpread (helper : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := AsyncSpread.lexAll body | return false
-  let some p := AsyncSpread.parse ts | return false
-  return p.check helper
-
-private def chooseAsync (kind mode header body : String) : Option String := do
-  guard (headerOK header)
-  let helper := kind == "asyncBindingProperties"
-  if !helper then
-    if mode == "both" && asyncConstructCandidate body then return "asyncGeneratorConstruct"
-    if mode == "both" && asyncReentryCandidate true body then return "asyncGeneratorReentry"
-    if mode == "both" && asyncFromSyncCandidate true body then return "asyncFromSync"
-    if mode == "sloppy" && asyncForbiddenCandidate body then return "asyncForbidden"
-    if asynchronous body then return "async"
-    if asyncGen body then return "asyncGen"
-    if mode == "both" && asyncSpread false body then return "asyncSpread"
-    if mode == "both" && asyncYieldStar body then return "asyncYieldStar"
-    if mode == "both" && asyncGeneratorGetter body then return "asyncGeneratorGetter"
-    if mode == "both" && asyncGeneratorBrand body then return "asyncGeneratorBrand"
-    if mode == "both" && asyncGeneratorRequests false body then return "asyncGeneratorRequests"
-    if mode == "both" && asyncGeneratorQueue body then return "asyncGeneratorQueue"
-    if mode == "both" && asyncReturned body then return "asyncReturned"
-    if mode == "both" && asyncParams body then return "asyncParams"
-    if mode == "both" && asyncClassBare body then return "asyncClassBare"
-    if mode == "both" && argumentCalls true body then return "asyncArgumentCalls"
-    if mode == "both" && asyncReject body then return "asyncReject"
-    if mode == "both" && asyncDelegate body then return "asyncDelegate"
-    if asyncClose body then return "asyncClose"
-    if mode == "both" && admitsAsyncHead body then return "asyncHead"
-    if asyncForYieldCandidate body then return "asyncForYield"
-  if helper && mode == "both" && asyncElements body then return "asyncElements"
-  if helper && mode == "both" && asyncClassAll body then return "asyncClassAll"
-  if asyncBinding helper body then return if helper then "asyncBindingProperties" else "asyncBinding"
-  if asyncForBinding helper body then return if helper then "asyncForBindingProperties" else "asyncForBinding"
-  if !helper && promiseMethod false body then return "asyncPromiseMethod"
-  if !helper && mode == "both" && asyncPromiseIter body then return "asyncPromiseIter"
-  if !helper && mode == "both" && asyncPromiseInvoke body then return "asyncPromiseInvoke"
-  if !helper && mode == "both" && asyncPromiseDispatch body then return "asyncPromiseDispatch"
-  if !helper && mode == "both" && asyncThenable false body then return "asyncThenable"
-  if !helper && mode == "both" && asyncPromiseResolve false body then return "asyncPromiseResolve"
-  let modes : Destructuring.Write.Modes ← match mode with
-    | "both" => some .both
-    | "strict" => some .strict
-    | "sloppy" => some .sloppy
-    | _ => none
-  if !helper && promiseReaction false modes body then return "asyncPromiseReaction"
-  if !helper && mode == "both" && promiseFinally false body then return "asyncPromiseFinally"
-  if !helper && mode == "both" && promiseCapability body then return "asyncPromiseCapability"
-  if !helper && mode == "both" && promisePrototype body then return "asyncPromisePrototype"
-  if !helper && mode == "both" && promiseMixed false body then return "asyncPromiseMixed"
-  if !helper && mode == "both" && promiseInputs false body then return "asyncPromiseInputs"
-  let .ok ts := AsyncForWrite.lexAll body | none
-  let p ← AsyncForWrite.parse ts
-  guard (p.all modes helper)
-  return if helper then "asyncForWriteProperties" else "asyncForWrite"
+  return p.check false
 
 private def choosePattern (kind mode header body : String) : Option String := do
   guard (headerOK header)
@@ -1526,11 +1196,6 @@ private def typedArrayBrand (body : String) : Bool := Id.run do
   let some p := TypedArrayBrands.parse ts | return false
   return TypedArrayBrands.check p
 
-private def asyncPromiseOrder (compare : Bool) (body : String) : Bool := Id.run do
-  let .ok ts := AsyncPromiseOrder.lexAll body | return false
-  let some p := AsyncPromiseOrder.parse compare ts | return false
-  return p.check
-
 private def candidate (kind header body : String) (mode : String := "both") : Option String :=
   match kind with
   | "moduleLive" =>
@@ -1598,16 +1263,6 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
   | "sloppy" => negative false (header ++ body)
   | "strict" => negative true (header ++ body)
   | "letLoop" => if headerOK header && admitsAsyncLet body then some kind else none
-  | "asyncPromiseTryArgs" =>
-    if headerOK header && promiseTry true body then some kind else none
-  | "asyncNull" =>
-    if !headerOK header then none
-    else if asyncFromHelpersCandidate body then some "asyncFromHelpers"
-    else if admitsAsyncNull body then some kind
-    else if asyncGeneratorRequests true body then some "asyncGeneratorAwaitRequests"
-    else if promiseTry false body then some "asyncPromiseTry"
-    else if asyncPromiseResolve true body then some "asyncPromiseResolveHelper"
-    else none
   | "positive" =>
     if !headerOK header then none
     else if positive body then some kind
@@ -1688,23 +1343,6 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if typedArrayUpdate body then some "typedArrayUpdate"
     else if typedArrayBigConversion body then some "typedArrayBigConversion"
     else none
-  | "asyncPromiseOrderCompare" =>
-    if headerOK header && asyncPromiseOrder true body then some kind else none
-  | "asyncPromiseSequence" =>
-    if !headerOK header then none
-    else if promiseMethod true body then some kind
-    else if mode == "both" && asyncThenable true body then some "asyncThenableHelper"
-    else if mode == "both" && asyncPromiseOrder false body then some "asyncPromiseOrder"
-    else if mode == "both" && promiseReaction true .both body then some "asyncPromiseReactionHelper"
-    else if mode == "both" && promiseMixed true body then some "asyncPromiseMixedHelper"
-    else if mode == "both" && promiseInputs true body then some "asyncPromiseInputsHelper"
-    else none
-  | "asyncBindingCompare" =>
-    if !headerOK header then none
-    else if asyncBinding false body then some kind
-    else if asyncTicksCandidate body then some "asyncTicks"
-    else if asyncSpread true body then some "asyncSpreadCompare"
-    else none
   | "assign" =>
     if !headerOK header then none
     else if assigns false body then some kind
@@ -1771,7 +1409,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if computedAbruptCandidate body then some "computedAbrupt"
     else if computedYieldCandidate body then some "computedYield"
     else none
-  | "argumentCalls" => if headerOK header && argumentCalls false body then some kind else none
+  | "argumentCalls" => if headerOK header && argumentCalls body then some kind else none
   | "directConstructors" => if headerOK header && direct body then some kind else none
   | "constructors" =>
     if !headerOK header then none
@@ -1793,9 +1431,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if privateGeneratorCandidate true body then some "privateGeneratorProperties"
     else none
   | _ => match kind.splitOn "/" with
-    | [k,m] =>
-      if k == "async" || k == "asyncBindingProperties" then chooseAsync k m header body
-      else choosePattern k m header body
+    | [k,m] => choosePattern k m header body
     | _ => none
 
 private def scopeEvalCandidate (wanted : Destructuring.Write.Modes) (body : String) : Bool :=
@@ -2180,8 +1816,6 @@ private def errorFamily (kind body : String) : Option String := do
 
 private def primary (kind header body : String) : Option String :=
   match kind.splitOn "/" with
-  | ["asyncPromiseFinallyConstructor"] =>
-    if headerOK header && promiseFinally true body then some kind else none
   | ["throwType"] | ["throwTypeHelper"] =>
     if headerOK header && throwTypeCandidate (kind == "throwTypeHelper") body then some kind else none
   | ["errorFamily",k] =>
@@ -2284,22 +1918,6 @@ private def primary (kind header body : String) : Option String :=
   | ["evalDefaultSloppy"] | ["asyncEvalDefaultSloppy"] => do
     guard (headerOK header)
     guard (asyncEvalDefaultCandidate (kind == "asyncEvalDefaultSloppy") body)
-    return kind
-  | ["asyncYieldMethod"] => do
-    guard (headerOK header)
-    guard (asyncYieldMethodCandidate body)
-    return kind
-  | ["asyncYieldTicks"] => do
-    guard (headerOK header)
-    guard (asyncYieldTicksCandidate body)
-    return kind
-  | ["yieldIdentifierSloppy"] | ["asyncYieldIdentifierSloppy"] => do
-    guard (headerOK header)
-    guard (asyncYieldIdentifierCandidate (kind == "asyncYieldIdentifierSloppy") body)
-    return kind
-  | ["asyncYieldFlow"] | ["asyncYieldFlowConstructor"] => do
-    guard (headerOK header)
-    guard (asyncYieldFlowCandidate (kind == "asyncYieldFlowConstructor") body)
     return kind
   | ["stringIntrinsic"] => do
     guard (headerOK header)
@@ -2715,7 +2333,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
         if foreignConstructCandidate 1 body then return "generatorConstructRealm"
         guard (foreignConstructCandidate 2 body)
         return "generatorConstructRealms"
-      if tag == "generatorSyncPromise" && asyncReentryCandidate false body then return tag
+      if tag == "generatorSyncPromise" && asyncReentryCandidate body then return tag
       if tag == "generatorAsyncMeta" || tag == "generatorAsyncMetaProperty" || tag == "generatorSyncPromise" then
         let helpers := tag == "generatorAsyncMetaProperty"
         if asyncMetaCandidate ⟨helpers,false⟩ body then
@@ -2936,7 +2554,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           guard (RegexpFlagAccess.check p)
           return "regexpFlagAccess"
       if tag == "syncAdapterPromise" then
-        guard (asyncFromSyncCandidate false body)
+        guard (asyncFromSyncCandidate body)
         return tag
       if tag == "binary" || tag == "binarySloppy" then
         let .ok ts := BinaryScript.lexAll body | none

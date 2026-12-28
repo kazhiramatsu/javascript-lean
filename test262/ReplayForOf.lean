@@ -2,7 +2,7 @@ import ReplayBasis
 import Test262PromiseSpecSource
 import Test262OptionalLoop
 import Test262UsingOf
-import Test262AsyncOptionalAwait
+import Test262AsyncOptionalAwaitRules
 import Test262AsyncInterleaved
 import Test262ForOfUsing
 import Test262ForOfResize
