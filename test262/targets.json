@@ -42617,5 +42617,34 @@
     "test/language/computed-property-names/object/accessor/getter.js",
     "test/language/computed-property-names/object/accessor/setter-duplicates.js",
     "test/language/computed-property-names/object/accessor/setter.js"
+  ],
+  "typedRABCallback": [
+    "test/built-ins/TypedArray/prototype/every/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/every/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/filter/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/filter/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/find/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/find/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/findIndex/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/findIndex/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/findLast/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/findLast/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/forEach/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/forEach/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/map/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/map/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/reduce/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/reduce/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/some/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/TypedArray/prototype/some/resizable-buffer-shrink-mid-iteration.js"
+  ],
+  "computedHome": [
+    "test/language/computed-property-names/object/accessor/getter-super.js",
+    "test/language/computed-property-names/object/accessor/setter-super.js",
+    "test/language/computed-property-names/object/method/super.js"
   ]
 }

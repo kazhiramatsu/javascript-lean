@@ -4,6 +4,7 @@ import Test262AccessorCapture
 import Test262ComputedOrder
 import Test262ComputedReserved
 import Test262ComputedAccess
+import Test262ComputedHome
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -59,6 +60,14 @@ private def computedAccessCandidate (body : String) : Bool :=
     | some p => ComputedAccess.check p
     | none => false
 
+private def computedHomeCandidate (body : String) : Bool :=
+  match ComputedHome.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ComputedHome.parse ts with
+    | some p => ComputedHome.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["computedAsync"] => do
@@ -84,6 +93,10 @@ private def choose (kind header body : String) : Option String :=
   | ["computedAccess"] => do
     guard (headerOK header)
     guard (computedAccessCandidate body)
+    return kind
+  | ["computedHome"] => do
+    guard (headerOK header)
+    guard (computedHomeCandidate body)
     return kind
   | _ => none
 

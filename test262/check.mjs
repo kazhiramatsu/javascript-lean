@@ -33,6 +33,7 @@ import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
+import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
 import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPlan } from "./typed-species.mjs";
 import { regionProfile, regionPaths, regionPath, validateRegionArgs } from "./species-region.mjs";
 import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
@@ -3116,8 +3117,14 @@ const modules = [
   "Test262ComputedAccessSyntax", "Test262ComputedAccessParse", "Test262ComputedAccessStore",
   "Test262ComputedAccessSelect", "Test262ComputedAccessAction", "Test262ComputedAccessFlow",
   "Test262ComputedAccess",
+  "Test262TypedRABCallbackRead", "Test262TypedRABCallbackRun", "Test262TypedRABCallbackTarget",
+  "Test262TypedRABCallbackObserve", "Test262TypedRABCallback",
+  "Test262ComputedHomeSyntax", "Test262ComputedHomeStore", "Test262ComputedHomeSuper",
+  "Test262ComputedHomeCall", "Test262ComputedHome",
 ];
 const checks = [
+  "Test262ComputedHomeTests",
+  "Test262TypedRABCallbackTests",
   "Test262ComputedAccessTests",
   "Test262FunctionThisStrict", "Test262FunctionThisForeign", "Test262FunctionThisBoundary",
   "Test262FunctionThisAudit",
@@ -5802,6 +5809,8 @@ const profiles = {
   functionThisStrict: { phase: "positive", template: "FunctionThisStrict" },
   functionThisRealm: { phase: "positive", template: "FunctionThisRealm", hosts: 1 },
   computedAccess: { phase: "positive", template: "ComputedAccess" },
+  typedRABCallback: { phase: "positive", template: "TypedRABCallback", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  computedHome: { phase: "positive", template: "ComputedHome" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6209,6 +6218,7 @@ export function route(row, profile) {
       profile === "typedArrayUpdateDetach" || profile === "typedArrayBigConversion") {
     assert.deepEqual(row.flags, [], row.path);
   }
+  if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
   if (callbackKind(profile)) callbackMetadata(row,profile);
   if (profile === "functionThisStrict" || profile === "functionThisRealm") {
@@ -6680,6 +6690,7 @@ export function observe({ row, source, profile }, harness) {
   const attempts = profile === "iteratorAttempt" ? attemptPlan(row,source,harness) : null;
   const typed = callbackKind(profile)
     ? typedCallbackPlan(row,source,harness,profile)
+    : profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile)
     : profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null;
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
@@ -7393,6 +7404,7 @@ export function selectorFor(kind) {
   if (["typedSpeciesCount"].includes(kind)) return "test262/SuggestSpecies.lean";
   if (["typedSpeciesIdentity"].includes(kind)) return "test262/SuggestSpecies.lean";
   if (["typedSpeciesDestination"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedRABCallback"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7430,6 +7442,7 @@ export function selectorFor(kind) {
   if (["computedOrder"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["computedReserved"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["computedAccess"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedHome"].includes(kind)) return "test262/SuggestComputed.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7597,6 +7610,12 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Function\/(?:call-bind-this-realm-(?:undef|value)|prototype\/(?:apply|call)\/15\.3\.4\.[34]-[123]-s)\.js$/.test(row.path) &&
         row.phase === "positive" && !row.includes.length && ["onlyStrict",""].includes(row.flags.join(","))) {
       candidates.push(JSON.stringify([row.path,"functionThisStrict",...split(inventory.read(row))]));
+      continue;
+    }
+    const rab = rabProfile(row.path);
+    if (rab && row.phase === "positive") {
+      rabMetadata(row,rab);
+      candidates.push(JSON.stringify([row.path,rab,...split(inventory.read(row))]));
       continue;
     }
     const species = speciesProfile(row.path);

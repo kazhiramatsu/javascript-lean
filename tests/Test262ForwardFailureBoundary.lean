@@ -25,6 +25,11 @@ theorem excluded_unsupported_new : admitted r#"var child=$262.createRealm().glob
 theorem excluded_invalid_number : admitted r#"var child=$262.createRealm().global; var runIt=new child.Function(); assert.throws(child.TypeError,function(){runIt.apply(null,021.5678);}); assert.throws(child.TypeError,function(){runIt.apply(null,Symbol("tag"));}); "# = false := by kernel_rfl
 theorem excluded_ignored_tail : admitted r#"var child=$262.createRealm().global; var passArgs=child.Function.prototype.apply; assert.throws(child.TypeError,function(){passArgs.call(/entry/,{},[]);}); assert.throws(child.TypeError,function(){passArgs.call(undefined,{},[]);});  hazard();"# = false := by kernel_rfl
 
+theorem excluded_catch_reserved : admitted r#"var matcher = (/alpha/); if (typeof matcher === "function") { Function.prototype.call.call(matcher,undefined,"u"); } else { try {Function.prototype.bind.call(matcher,undefined); throw new Test262Error("first" + "second");} catch(TypeError) { assert(TypeError instanceof TypeError,"category"); } }"# = false := by kernel_rfl
+theorem excluded_local_reserved : admitted r#"var Function = (/alpha/); if (typeof Function === "function") { Function.prototype.call.call(Function,undefined,"u"); } else { try {Function.prototype.bind.call(Function,undefined); throw new Test262Error("first" + "second");} catch(thrown) { assert(thrown instanceof TypeError,"category"); } }"# = false := by kernel_rfl
+
+#print axioms JsProof.Test262.ForwardFailure.Boundary.excluded_catch_reserved
+#print axioms JsProof.Test262.ForwardFailure.Boundary.excluded_local_reserved
 #print axioms JsProof.Test262.ForwardFailure.Boundary.excluded_literal_with_flags
 #print axioms JsProof.Test262.ForwardFailure.Boundary.excluded_escaped_division
 #print axioms JsProof.Test262.ForwardFailure.Boundary.excluded_unsafe_guard

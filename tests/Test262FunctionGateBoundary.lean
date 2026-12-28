@@ -26,6 +26,11 @@ theorem excluded_trailing_effect : admitted r#"assert.throws(TypeError,function(
 theorem excluded_caught_name : admitted r#"try{var sample=new Function.call;throw new Test262Error("unexpected success");}catch(fault){assert(unknown instanceof TypeError, "kind");}"# = false := by kernel_rfl
 theorem excluded_new_invocation : admitted r#"try{var res=new(Function("this.index=3").apply());throw new Test262Error("unexpected success");}catch(fault){assert(fault instanceof TypeError, "kind");}"# = false := by kernel_rfl
 
+theorem excluded_catch_reserved : admitted r#"try{var sample=new Function.call;throw new Test262Error("unexpected success");}catch(TypeError){assert(TypeError instanceof TypeError, "kind");}"# = false := by kernel_rfl
+theorem excluded_local_reserved : admitted r#"try{var Function=new Function.call;throw new Test262Error("unexpected success");}catch(fault){assert(fault instanceof TypeError, "kind");}"# = false := by kernel_rfl
+
+#print axioms JsProof.Test262.FunctionGate.Boundary.excluded_catch_reserved
+#print axioms JsProof.Test262.FunctionGate.Boundary.excluded_local_reserved
 #print axioms JsProof.Test262.FunctionGate.Boundary.excluded_unknown_global
 #print axioms JsProof.Test262.FunctionGate.Boundary.excluded_built_in_shadow
 #print axioms JsProof.Test262.FunctionGate.Boundary.excluded_incompatible_method

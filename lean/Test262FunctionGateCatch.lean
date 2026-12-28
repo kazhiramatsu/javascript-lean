@@ -8,7 +8,7 @@ set_option backward.match.sparseCases false
 set_option maxRecDepth 18000
 namespace JsProof.Test262.FunctionGate
 open Objects.FunctionGate (Method)
-open BoundInvocation (Input Reader identifier distinct safeReturn)
+open BoundInvocation (Input Reader distinct safeReturn)
 open JsProof.Test262.Runtime (Tokens)
 
 def safeThrow : Tokens → Bool
@@ -20,7 +20,7 @@ def caught : Input → Option Input
   | .word "throw" :: .word "new" :: .word "Test262Error" :: .lp :: .str _ :: .rp :: .semi ::
     .rc :: .word "catch" :: .lp :: .word name :: .rp :: .lc ::
     .word "assert" :: .lp :: .word x :: .word "instanceof" :: .word "TypeError" :: ts => do
-    guard (identifier name && name == x)
+    guard (BoundInvocation.identifier name && name == x)
     let .rc :: tail ← finalCall ts | none
     return tail
   | _ => none
@@ -42,7 +42,7 @@ def construct : Reader (Bool × Method)
 def newProbe : Reader Site
   | .word "var" :: .word x :: .eq :: ts => do
     if let some ((dynamic,m),rest) := construct ts then
-      guard (identifier x)
+      guard (BoundInvocation.identifier x)
       return (.construct dynamic m,rest)
     let ((dynamic,m),.semi :: after) ← getMethod ts | none
     let (y,more) ← allocate x after

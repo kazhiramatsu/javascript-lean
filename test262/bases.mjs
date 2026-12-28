@@ -244,6 +244,7 @@ const groups = {
   ReplayComputedOrder: ["ComputedOrder"],
   ReplayComputedReserved: ["ComputedReserved"],
   ReplayComputedAccess: ["ComputedAccess"],
+  ReplayComputedHome: ["ComputedHome"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -893,6 +894,7 @@ const groups = {
   ReplayTypedSpeciesCount: ["TypedSpeciesCount"],
   ReplayTypedSpeciesIdentity: ["TypedSpeciesIdentity"],
   ReplayTypedSpeciesDestination: ["TypedSpeciesDestination"],
+  ReplayTypedRABCallback: ["TypedRABCallback"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
