@@ -26,8 +26,15 @@ set_option maxRecDepth 18000
 open JsProof.Test262 JsProof.Values
 namespace JsProof.Discovery
 
+-- Both grammars reject a bare call on the left of a logical assignment.
+-- Prefer the target-specific derivation in that intersection. A declaration
+-- before the call still needs the complete statement grammar.
 def negative (strict : Bool) (raw : String) : Option String :=
-  if Negative.rejects strict raw then some "parse"
+  if Negative.rejects strict raw then
+    match Negative.Targets.inspect strict raw with
+    | some (use, .call) =>
+      if Negative.Targets.invalid strict use .call then some "assignment" else some "parse"
+    | _ => some "parse"
   else if Negative.Targets.rejects strict raw then some "assignment"
   else if Negative.Names.rejects strict raw then some "names"
   else if Negative.Numerics.rejects strict raw then some "numerics"
