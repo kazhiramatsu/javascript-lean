@@ -62,7 +62,7 @@ for (const smallestUnit of ["hour","day"]) {
 theorem once : checked r#"const duration = new Temporal.Duration(0, 0, 0, 48);
 assert.throws(RangeError, () => duration.total({unit: "decades"}));"# = some true := by kernel_rfl
 
-theorem protected : checked r#"const duration = new Temporal.Duration(0, 0, 0, 48);
+theorem protectedUnit : checked r#"const duration = new Temporal.Duration(0, 0, 0, 48);
 assert.throws(RangeError, () => duration.total({unit: "weeks"}));"# = some false := by kernel_rfl
 
 end JsProof.Test262.TemporalOptions.Controls
@@ -104,7 +104,7 @@ end JsProof.Test262.TemporalOptions.Controls
 #print axioms JsProof.Test262.TemporalOptions.Controls.roundTo
 #print axioms JsProof.Test262.TemporalOptions.Controls.unitValid
 #print axioms JsProof.Test262.TemporalOptions.Controls.once
-#print axioms JsProof.Test262.TemporalOptions.Controls.protected
+#print axioms JsProof.Test262.TemporalOptions.Controls.protectedUnit
 #print axioms JsProof.Objects.Temporal.Options.singular_plural
 #print axioms JsProof.Objects.Temporal.Options.invalid_not_group
 #print axioms JsProof.Objects.Temporal.Options.first_error
