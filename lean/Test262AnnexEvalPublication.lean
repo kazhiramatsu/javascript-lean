@@ -72,7 +72,7 @@ theorem publish_iff {home b s t} : publish home b s = some t ↔ Installed home 
     obtain ⟨fn,table,calls⟩ := write_frames ok
     refine ⟨ok,read_write ok,?_,?_,calls⟩
     · rw [invoke,fn,table]
-      exact newly_callable .. 
+      exact newly_callable ..
     · rintro rfl
       exact (local_written ok).2
   · exact fun ok => ok.frame
