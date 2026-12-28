@@ -64,6 +64,7 @@ import Test262IteratorFind
 import Test262IteratorBoolean
 import Test262IteratorMembers
 import Test262IteratorAsyncMeta
+import Test262IteratorScope
 import Lean.Data.Json
 
 /- These specialized grammars check the entire body. For compound
@@ -409,6 +410,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IteratorAsyncMeta.lexAll body | none
     let p ← IteratorAsyncMeta.parse ts
     guard (if kind == "iteratorAsyncCtor" then p.both else p.helpers)
+    return kind
+  | ["iteratorScope"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorScope.lexAll body | none
+    let p ← IteratorScope.parse ts
+    guard p.both
     return kind
   | ["iteratorIndexed"] => do
     guard (headerOK header)

@@ -1,6 +1,6 @@
 import ReplayBasis
 import Test262RegExpEscape
-import Test262RegExpEscapeParts
+import Test262RegExpEscapeJoin
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -43,4 +43,10 @@ elab "regExpEscapePartsSnapshot%" filename:str : term => do
     pieces := pieces.push ⟨⟨s,offset,width,ts⟩,block,next.take (next.length-env.length)⟩
     env := next
     offset := offset + width
-  return Lean.toExpr pieces.toList
+  -- Pair neighbouring source texts only. The last join is checked
+  -- against the complete body read from disk in the adapter.
+  let mut spans := pieces.map (fun b => b.source.text)
+  let links : Array (Nat × Nat) := #[(1,2),(0,28),(3,4),(5,6),(30,31),(29,32),(8,9),(7,34),(10,11),(12,13),(36,37),(35,38),(33,39),(15,16),(14,41),(17,18),(19,20),(43,44),(42,45),(22,23),(21,47),(24,25),(26,27),(49,50),(48,51),(46,52)]
+  for (a,b) in links do
+    spans := spans.push (spans[a]?.getD "" ++ spans[b]?.getD "")
+  return Lean.toExpr (pieces.toList,spans.toList.drop 28)

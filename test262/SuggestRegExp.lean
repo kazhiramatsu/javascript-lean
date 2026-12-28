@@ -67,6 +67,7 @@ import Test262RegExpUnicodeError
 import Test262RegExpUnicodeLoop
 import Test262RegExpFold
 import Test262RegExpDelimiter
+import Test262RegExpPoint
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -222,6 +223,9 @@ private def choose (kind header body : String) : Option String :=
     return if body.utf8ByteSize > 4096 then "regExpEscapeParts" else kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpPoint.lexAll body then
+      if let some p := RegExpPoint.parse ts then
+        if RegExpPoint.check p then return "regExpPoint"
     if let .ok ts := RegExpUnicodeLoop.lexAll body then
       if let some p := RegExpUnicodeLoop.parse ts then
         if RegExpUnicodeLoop.check p then return "regExpUnicodeLoop"

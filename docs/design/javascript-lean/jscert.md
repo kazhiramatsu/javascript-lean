@@ -960,3 +960,13 @@ JSCert の [Error の規則](https://github.com/jscert/jscert/blob/891828c113083
 ### 正規表現の照合開始位置
 
 JSCert の [文字列の添字アクセス](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L5099-L5111) と [配列の構築](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L795-L842) は、照合結果を観測する側の手がかりになる。ES5 より後に加わった Unicode モードでは、照合器への入力と結果に使う UTF-16 の添字を区別する。特に `lastIndex` がサロゲートペアの途中にあるとき、[両規則の計算](../../../lean/Test262RegExpPairEdition.lean) は同じ開始状態から実行し、結果の文字列、照合範囲、終了時の位置を別々に検査する。版による違いは通常の達成率に含めない。
+
+### 年を順に調べるループ
+
+JSCert の [for の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L351-L425) と [参照実装](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2237-L2278) は条件、本文、更新式のそれぞれが残した状態を引き継ぐ。[Lean の回数付きループ](../../../lean/ObjectCountedLoopRun.lean) は、本文がカウンターを書き換えず正常終了する場合に、各回の不変条件と有限区間の検査を停止証明に使う。Script の `var` が作るグローバルプロパティ、数値の比較、加算が正確に表現できる範囲を明示する。
+
+[暦のテスト](../../../lean/Test262TemporalYear.lean) は入力の配列を一度だけ作り、同じ配列に `includes` を繰り返す。各年で新しい引数オブジェクトと日付を作り、継承された getter に日付自身を渡す。日付を返すホストのモデルには [ICU のインド暦](https://github.com/unicode-org/icu/blob/release-78.1/icu4c/source/i18n/indiancal.cpp)、[コプト暦とエチオピア暦の共通部分](https://github.com/unicode-org/icu/blob/release-78.1/icu4c/source/i18n/cecal.cpp)、[ペルシャ暦](https://github.com/unicode-org/icu/blob/release-78.1/icu4c/source/i18n/persncal.cpp)、[イスラム暦の算術方式](https://github.com/unicode-org/icu/blob/release-78.1/icu4c/source/i18n/islamcal.cpp) の式を使う。対象年と地域を限定している。証明したのはこのモデルでの結果で、ICU の各実装自体の正しさは含まない。
+
+### 正規表現のグループ内での大文字小文字の同一視
+
+JSCert の [組み込みコンストラクターの証明](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L2697-L2704) では RegExp が対象から外れている。ここでは [ECMA-262 の UpdateModifiers](https://tc39.es/ecma262/2025/multipage/text-processing.html#sec-updatemodifiers) を使い、グループの内側に渡すフラグと、後続の照合で使うフラグを分けた。[文字の正規化](../../../lean/ObjectRegExpCanonical.lean) は ASCII、長い s、ケルビン記号に限定する。[二つの処理系を使う検査](../../../test262/fold-versions.mjs) ではパターンと入力を入れ替えた場合も調べる。

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpPoint
 import Test262RegExpDelimiter
 import Test262RegExpFold
 import Test262RegExpUnicodeLoop
@@ -599,5 +600,12 @@ elab "regExpDelimiterSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpDelimiter.lexAll body | throwError "unsupported token"
   let some ss := RegExpDelimiter.parse ts | throwError "unsupported Class backspace and escaped slashes script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpDelimiterScan.first a,RegExpDelimiterScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpPointSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpPoint.lexAll body | throwError "unsupported token"
+  let some ss := RegExpPoint.parse ts | throwError "unsupported Unicode class tests and simple case folding script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpDelimiterScan.first a,RegExpDelimiterScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
