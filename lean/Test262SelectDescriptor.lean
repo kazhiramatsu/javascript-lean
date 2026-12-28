@@ -50,16 +50,29 @@ def descriptorExtras (helpers : Bool) (body : String) : Option String := do
   guard (DescriptorBag.check p)
   return "descriptorBag"
 
+private def descriptorMode (kind : String) : Option (Bool × Destructuring.Write.Modes) := do
+  match kind.splitOn "/descriptor/" with
+  | [before,after] =>
+    let some base := (before.splitOn "/").getLast? | none
+    guard (["positive","properties","arrayScript","classComputed","spread"].contains base)
+    let some mode := (after.splitOn "/").head? | none
+    let wanted : Destructuring.Write.Modes ← match mode with
+      | "both" => some .both
+      | "strict" => some .strict
+      | "sloppy" => some .sloppy
+      | _ => none
+    return (base == "properties",wanted)
+  | [other] =>
+    guard (["intrinsicOwn","intrinsicIntegrity","ownCheck"].contains other)
+    return (false,.both)
+  | _ => none
+
 def descriptors (kind header body : String) : Option String := do
   guard (headerOK header)
-  let helpers ← match kind.splitOn "/" with
-    | ["properties","descriptor","both"] => some true
-    | ["arrayScript","descriptor","both"] | ["classComputed","descriptor","both"]
-    | ["positive","descriptor","both"] | ["spread","descriptor","both"]
-    | ["intrinsicOwn"] | ["intrinsicIntegrity"] | ["ownCheck"] => some false
-    | _ => none
+  let (helpers,wanted) ← descriptorMode kind
   if let .ok ts := SearchScripts.lexAll body then
-    if let some profile := descriptorTokens .both helpers ts then return profile
+    if let some profile := descriptorTokens wanted helpers ts then return profile
+  let .both := wanted | none
   descriptorExtras helpers body
 
 end JsProof.Discovery
