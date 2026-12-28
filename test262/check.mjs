@@ -2799,8 +2799,10 @@ const modules = [
   "Test262ChainReceiver",
   "Test262ChainOperandLex", "Test262ChainOperandChoice", "Test262ChainOperandSpread",
   "Test262ChainOperandCall", "Test262ChainOperandScript", "Test262ChainOperand",
+  "Test262ChainEvalScope", "Test262ChainEvalCall", "Test262ChainEvalProgram", "Test262ChainEval",
 ];
 const checks = [
+  "Test262ChainEvalTests",
   "Test262ChainOperandTests",
   "Test262ChainReceiverTests",
   "Test262RegExpStatementEvalAudit", "Test262RegExpStatementEvalInner",
@@ -5235,6 +5237,7 @@ const profiles = {
   regExpStatementEval: { phase: "positive", template: "RegExpStatementEval" },
   chainReceiver: { phase: "positive", template: "ChainReceiver" },
   chainOperand: { phase: "positive", template: "ChainOperand" },
+  chainEval: { phase: "positive", template: "ChainEval" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6651,7 +6654,7 @@ export function selectorFor(kind) {
   if (["chainFlow"].includes(kind)) return "test262/SuggestEval.lean";
   if (["chainKey"].includes(kind)) return "test262/SuggestEval.lean";
   if (["chainReceiver"].includes(kind)) return "test262/SuggestEval.lean";
-  if (["chainOperand"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["chainOperand","chainEval"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

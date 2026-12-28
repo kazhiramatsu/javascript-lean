@@ -961,6 +961,7 @@ def classesAndIterators:
   and .profiles.regExpStatementEval.files >= 2 and .profiles.regExpStatementEval.variants == 2 * .profiles.regExpStatementEval.files
   and .profiles.chainReceiver.files >= 2 and .profiles.chainReceiver.variants == 2 * .profiles.chainReceiver.files
   and .profiles.chainOperand.files >= 2 and .profiles.chainOperand.variants == 2 * .profiles.chainOperand.files
+  and .profiles.chainEval.files >= 1 and .profiles.chainEval.variants == 2 * .profiles.chainEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
