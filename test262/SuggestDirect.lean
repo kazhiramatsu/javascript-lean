@@ -1,3 +1,4 @@
+import Test262TemporalRecord
 import Test262TemporalWrong
 import Test262TemporalNumeric
 import Test262TemporalCalendar
@@ -95,6 +96,8 @@ import Test262RegExpResult
 import Test262ClassicForContinue
 import Test262ClassicForLet
 import Test262RegExpSeries
+import Test262RegExpCallback
+import Test262WhileGuard
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -377,6 +380,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpSeries.lexAll body then
       if let some p := RegExpSeries.parse ts then
         if RegExpSeries.check p then return "regExpSeries"
+    if let .ok ts := RegExpCallback.lexAll body then
+      if let some p := RegExpCallback.parse ts then
+        if RegExpCallback.check p then return "regExpCallback"
     let .ok ts := RegExpInvocation.lexAll body | none
     let p ← RegExpInvocation.parse ts
     guard (RegExpInvocation.check p)
@@ -585,6 +591,12 @@ private def choose (kind header body : String) : Option String :=
     let p ← ClassicForLet.parse ts
     guard (ClassicForLet.check p)
     return kind
+  | ["whileGuard"] => do
+    guard (headerOK header)
+    let .ok ts := WhileGuard.lex body | none
+    let p ← WhileGuard.parse ts
+    guard (WhileGuard.check p)
+    return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
     let .ok ts := Optional.lex body | none
@@ -743,6 +755,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalWrong.lexAll body | none
     let p ← TemporalWrong.parse ts
     guard (TemporalWrong.check p)
+    return kind
+  | ["temporalRecord"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRecord.lexAll body | none
+    let p ← TemporalRecord.parse ts
+    guard (TemporalRecord.check false p)
+    return kind
+  | ["temporalRecordHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRecord.lexAll body | none
+    let p ← TemporalRecord.parse ts
+    guard (TemporalRecord.check true p)
     return kind
   | _ => none
 

@@ -14,6 +14,8 @@ const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
   temporalGetter: [],
+  temporalRecordHelper: ["temporalHelpers.js"],
+  temporalRecord: [],
   temporalWrong: [],
   temporalNumeric: [],
   temporalCalendar: [],
@@ -40,6 +42,7 @@ export function temporalMetadata(row,profile) {
   assert.ok(temporalProfile(profile),path);
   assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
   const helpers = profiles[profile];
+  if (profile === "temporalRecord" || profile === "temporalRecordHelper") assert.deepEqual(row.features,["Temporal"],path);
   if (profile === "temporalCalendar") {
     const features = path.endsWith("/argument-propertybag-calendar-wrong-type.js")
       ? ["BigInt","Symbol","Temporal"] : path.endsWith("/argument-propertybag-calendar-year-zero.js")
@@ -111,7 +114,7 @@ if (process.argv[1] === entry) {
   assert.equal(process.version,temporalNode);
   const { family, cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
   assert.ok(family === "Temporal" || family === "upsert");
-  if (cases.some(c => c.profile === "temporalCalendar"))
+  if (cases.some(c => ["temporalCalendar","temporalRecord","temporalRecordHelper"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   const scripts = new Map(helpers.map(([name,source]) =>
     [name,new Script(source,{ filename:"harness/"+name })]));

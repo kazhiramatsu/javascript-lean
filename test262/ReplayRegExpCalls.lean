@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpCallback
 import Test262RegExpSeries
 import Test262RegExpResult
 import Test262RegExpReplaceState
@@ -284,5 +285,12 @@ elab "regExpSeriesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpSeries.lexAll body | throwError "unsupported token"
   let some ss := RegExpSeries.parse ts | throwError "unsupported RegExp exec result series script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCallbackSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCallback.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCallback.parse ts | throwError "unsupported RegExp replacement callback script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
