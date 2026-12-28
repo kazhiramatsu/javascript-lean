@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262LexicalInit
 import Test262JumpBlock
 import Test262JumpGroup
 import Test262JumpLet
@@ -457,4 +458,10 @@ elab "jumpBlock%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := JumpBlock.lex body | throwError "unsupported block transfer token"
   let some p := JumpBlock.parse ts | throwError "invalid block transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalInit%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalInit.lex body | throwError "unsupported pre-initialization access token"
+  let some p := LexicalInit.parse ts | throwError "invalid pre-initialization access test syntax"
   return Lean.toExpr (ts,p)

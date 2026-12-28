@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpDelimiter
+import Test262RegExpFold
 import Test262RegExpUnicodeLoop
 import Test262RegExpUnicodeError
 import Test262RegExpEscapeLoop
@@ -623,3 +625,17 @@ elab "regExpUnicodeLoopSnapshot%" filename:str : term => do
   let some ss := RegExpUnicodeLoop.parse ts | throwError "unsupported Unicode escape trial loops script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpGuardScan.first a,RegExpGuardScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpFoldSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpFold.lexAll body | throwError "unsupported token"
+  let some ss := RegExpFold.parse ts | throwError "unsupported RegExp local Unicode case folding script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpDelimiterSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpDelimiter.lexAll body | throwError "unsupported token"
+  let some ss := RegExpDelimiter.parse ts | throwError "unsupported Class backspace and escaped slashes script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpDelimiterScan.first a,RegExpDelimiterScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

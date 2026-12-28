@@ -19,6 +19,11 @@ const groups = {
   // Keep the large resizable buffer token streams independent of the helper imports.
   ReplayIteratorResize: ["IteratorRegrow", "IteratorResize"],
   ReplayIteratorHelpers: [
+    "IteratorBooleanArray",
+    "IteratorBoolean",
+    "IteratorFindSloppy",
+    "IteratorFindStrict",
+    "IteratorFind",
     "IteratorMutate",
     "IteratorCellsArray",
     "IteratorCells",
@@ -177,6 +182,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "LexicalInit",
     "JumpBlock",
     "JumpGroup",
     "JumpLet",
@@ -316,6 +322,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpDelimiter",
+    "RegExpFold",
     "RegExpUnicodeLoop",
     "RegExpUnicodeError",
     "RegExpEscapeLoop",
