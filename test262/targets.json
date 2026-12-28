@@ -41153,5 +41153,55 @@
   ],
   "regExpLegacyNames": [
     "test/annexB/built-ins/RegExp/named-groups/non-unicode-malformed.js"
+  ],
+  "resourceEffect": [
+    "test/built-ins/AsyncDisposableStack/prototype/move/does-not-dispose-resources.js",
+    "test/built-ins/DisposableStack/prototype/adopt/adds-value-onDispose.js",
+    "test/built-ins/DisposableStack/prototype/adopt/puts-value-onDispose-on-top-of-stack.js",
+    "test/built-ins/DisposableStack/prototype/defer/adds-onDispose.js",
+    "test/built-ins/DisposableStack/prototype/defer/puts-onDispose-on-top-of-stack.js",
+    "test/built-ins/DisposableStack/prototype/dispose/disposes-resources-in-reverse-order.js",
+    "test/built-ins/DisposableStack/prototype/dispose/does-not-reinvoke-disposers-if-already-disposed.js",
+    "test/built-ins/DisposableStack/prototype/dispose/throws-error-as-is-if-only-one-error-during-disposal.js",
+    "test/built-ins/DisposableStack/prototype/dispose/throws-suppressederror-if-multiple-errors-during-disposal.js",
+    "test/built-ins/DisposableStack/prototype/move/does-not-dispose-resources.js",
+    "test/built-ins/DisposableStack/prototype/use/Symbol.dispose-getter.js",
+    "test/built-ins/DisposableStack/prototype/use/adds-value.js",
+    "test/built-ins/DisposableStack/prototype/use/gets-value-Symbol.dispose-property-once.js",
+    "test/built-ins/DisposableStack/prototype/use/puts-value-on-top-of-stack.js"
+  ],
+  "resourceEffectAsync": [
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/adds-value-onDisposeAsync.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/puts-value-onDisposeAsync-on-top-of-stack.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/adds-onDisposeAsync.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/puts-onDisposeAsync-on-top-of-stack.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/Symbol.asyncDispose-method-not-async.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/disposes-resources-in-reverse-order.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/does-not-reinvoke-disposers-if-already-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/does-not-reinvoke-disposers-if-dispose-already-started.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/rejects-with-error-as-is-if-only-one-error-during-disposal.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/rejects-with-suppressederror-if-multiple-errors-during-disposal.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/resolves-to-undefined.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/Symbol.asyncDispose-getter.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/Symbol.dispose-getter.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/adds-async-disposable-value.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/adds-sync-disposable-value.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/gets-value-Symbol.asyncDispose-property-once.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/gets-value-Symbol.dispose-property-once.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/puts-value-on-top-of-stack.js"
+  ],
+  "resourceEffectMove": [
+    "test/built-ins/DisposableStack/prototype/move/returns-new-disposablestack-that-contains-moved-resources.js"
+  ],
+  "resourceEffectMoveAsync": [
+    "test/built-ins/AsyncDisposableStack/prototype/move/returns-new-asyncdisposablestack-that-contains-moved-resources.js"
+  ],
+  "resourceEffectOrder": [
+    "test/built-ins/AsyncDisposableStack/prototype/use/gets-value-Symbol.dispose-property-after-trying-Symbol.asyncDispose.js"
+  ],
+  "chainKey": [
+    "test/language/expressions/optional-chaining/optional-chain-prod-expression.js",
+    "test/language/expressions/optional-chaining/optional-chain-prod-identifiername.js",
+    "test/language/expressions/optional-chaining/optional-chain.js"
   ]
 }

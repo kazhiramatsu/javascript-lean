@@ -945,6 +945,12 @@ def classesAndIterators:
   and .profiles.regExpLegacyBehind.files >= 1 and .profiles.regExpLegacyBehind.variants == 2 * .profiles.regExpLegacyBehind.files
   and .profiles.arrayHook.files >= 8 and .profiles.arrayHook.variants == 2 * .profiles.arrayHook.files
   and .profiles.regExpLegacyNames.files >= 1 and .profiles.regExpLegacyNames.variants == 2 * .profiles.regExpLegacyNames.files
+  and .profiles.resourceEffect.files >= 14 and .profiles.resourceEffect.variants == 2 * .profiles.resourceEffect.files
+  and .profiles.resourceEffectAsync.files >= 18 and .profiles.resourceEffectAsync.variants == 2 * .profiles.resourceEffectAsync.files
+  and .profiles.resourceEffectMove.files >= 1 and .profiles.resourceEffectMove.variants == 2 * .profiles.resourceEffectMove.files
+  and .profiles.resourceEffectMoveAsync.files >= 1 and .profiles.resourceEffectMoveAsync.variants == 2 * .profiles.resourceEffectMoveAsync.files
+  and .profiles.resourceEffectOrder.files >= 1 and .profiles.resourceEffectOrder.variants == 2 * .profiles.resourceEffectOrder.files
+  and .profiles.chainKey.files >= 3 and .profiles.chainKey.variants == 2 * .profiles.chainKey.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
