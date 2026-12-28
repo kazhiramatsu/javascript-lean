@@ -16,6 +16,8 @@ import { stringDiagnostic } from "./string-edition.mjs";
 import { changedProperty, propertyObservation } from "./property-proof.mjs";
 import { environmentChange } from "./assignment-env.mjs";
 import { keyProfile } from "./key-conversion.mjs";
+import { variantPath, variantField } from "./intl-variants.mjs";
+import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
 import { throwTypeDiagnostics } from "./throw-type.mjs";
@@ -351,6 +353,29 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | Normal completion | " + propertyObservation(r.path) + " |");
     }
   }
+  const variants = normal.filter(r => variantPath(r.path));
+  if (variants.length) {
+    lines.push("", "## Locale variants", "",
+      "The [ECMA-402 accessor](https://tc39.es/ecma402/2026/#sec-Intl.Locale.prototype.variants) is missing in Node.js 25.2.1. " +
+      "Lean checks its descriptor and getter metadata in the specified realm. A separate trace confirms the missing lookup.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
+    for (const r of variants) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | Normal completion | TypeError reading `" + variantField(r.path) + "` of undefined |");
+    }
+  }
+  const folded = normal.filter(r => regExpSetFoldPath(r.path));
+  if (folded.length) {
+    lines.push("", "## Case folding with Unicode sets", "",
+      "Lean checks all assertions using simple case folding before set operations. " +
+        "Node.js 25.2.1 fails the first assertion in each of these Scripts.", "",
+      "| Upstream source | Modes | Expected and proved | First Node.js assertion failure |",
+      "| --- | --- | --- | --- |");
+    for (const r of folded) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | Normal completion | " + regExpSetFoldMessage(r.path) + " |");
+    }
+  }
   const unicode = normal.filter(r => unicodeGap.includes(r.path));
   if (unicode.length) {
     lines.push("", "## Unicode versions", "",
@@ -371,7 +396,7 @@ export function differences(summary, rows) {
     if (r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -439,6 +464,8 @@ export function differences(summary, rows) {
           : r.path.endsWith("/argument-effect-order.js") ? "At 2^53 the engine gets next after valueOf, the draft stops first"
           : "At 2^53 the engine returns a helper, the draft throws RangeError")
         : r.reason === "Enumeration order" ? "TypedArray indices visited as 012, another permitted order 021 fails the assertion"
+        : r.path === "test/built-ins/Temporal/Now/instant/return-value-value.js"
+          ? "Clock enclosure checked per sample. Rewinding or rounding before 1970 can invalidate it"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

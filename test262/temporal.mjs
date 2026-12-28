@@ -11,13 +11,23 @@ import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, va
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
 import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
+import { observeNow, validateNow, observeZone, validateZone, validateRegion, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
+import { observeSubclass } from "./temporal-subclass.mjs";
+import { observeClock } from "./temporal-clock.mjs";
 import { scriptContext } from "./realm.mjs";
 
 const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
   temporalGetter: [],
+  temporalSubclass: ["temporalHelpers.js"],
+  temporalNow: [],
+  temporalZone: [],
+  temporalZoneWrong: [],
+  temporalOverride: ["compareArray.js"],
+  temporalRegion: [],
+  temporalClock: [],
   temporalDelta: ["temporalHelpers.js"],
   temporalRoundHelper: ["temporalHelpers.js"],
   temporalRound: [],
@@ -53,10 +63,27 @@ export function temporalMetadata(row,profile) {
   if (profile === "temporalYear" || profile === "temporalMonth") {
     assert.ok(profile === "temporalYear" ? isCalendarLoop(path) : isMonthLoop(path),path);
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+  } else if (profile === "temporalRegion") {
+    validateRegion(row);
   } else if (profile === "temporalEra") {
     assert.ok(path.startsWith("test/intl402/Temporal/") && path.endsWith("/infinity-throws-rangeerror.js"),path);
     assert.deepEqual(row.features,["Temporal"],path);
   } else assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
+  if (profile === "temporalClock") {
+    assert.equal(path,"test/built-ins/Temporal/Now/instant/return-value-value.js",path);
+    assert.deepEqual(row.features,["BigInt","Temporal"],path);
+  }
+  if (profile === "temporalNow") validateNow(row);
+  if (profile === "temporalZone") validateZone(row);
+  if (profile === "temporalZoneWrong") validateZoneWrong(row);
+  if (profile === "temporalSubclass") {
+    assert.ok(path.endsWith("/subclassing-ignored.js"),path);
+    assert.deepEqual(row.features,["Temporal"],path);
+  }
+  if (profile === "temporalOverride") {
+    assert.equal(path,"test/built-ins/Temporal/Now/plainTimeISO/toPlainTime-override.js",path);
+    assert.deepEqual(row.features,["Temporal"],path);
+  }
   const helpers = profiles[profile];
   if (["temporalRecord","temporalRecordHelper","temporalDelta","temporalRound","temporalRoundHelper"].includes(profile)) assert.deepEqual(row.features,["Temporal"],path);
   if (profile === "temporalCalendar") {
@@ -70,7 +97,8 @@ export function temporalMetadata(row,profile) {
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
-    (["temporalTypes","temporalCalendar","temporalWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
+    (profile === "temporalClock" && feature === "BigInt") ||
+    (["temporalTypes","temporalCalendar","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     ((profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
@@ -85,6 +113,21 @@ export function checkCalendars(calendars) {
   const ids = new Set(JSON.parse(table[1]));
   assert.ok(calendars.includes("iso8601"),"missing ISO 8601");
   for (const id of calendars) assert.ok(ids.has(id),"unmodeled calendar "+id);
+}
+
+// The Lean projection needs only a lower bound on supported names.
+// Temporal exposes the Identifier of a Link even if an Intl formatter
+// currently uses another spelling for the primary time zone.
+export function checkRegions(lookup) {
+  const source = readFileSync(new URL("../lean/ObjectTemporalRegion.lean",import.meta.url),"utf8");
+  const table = /^def names : List String :=\s*(\[[^\]]+\])/m.exec(source);
+  assert.ok(table,"missing region identifiers");
+  const names = JSON.parse(table[1]);
+  assert.ok(names.length > 0);
+  assert.equal(new Set(names.map(x => x.toLowerCase())).size,names.length);
+  for (const id of names) {
+    for (const spelling of [id,id.toLowerCase(),id.toUpperCase()]) assert.equal(lookup(spelling),id,spelling);
+  }
 }
 
 function checked({ row, source, profile }, family) {
@@ -125,7 +168,7 @@ function observeNative(family,cases,harness) {
   const input = JSON.stringify({ family, cases, helpers: [...helpers] });
   const output = execFileSync(executable, ["--unhandled-rejections=strict",entry], {
     input,encoding:"utf8",timeout:90000,maxBuffer:8*1024*1024,
-    env:{ ...process.env, NODE_OPTIONS:"", NODE_PATH:"" },
+    env:{ ...process.env, NODE_OPTIONS:"", NODE_PATH:"", TZ:"UTC" },
     stdio:["pipe","pipe","inherit"],
   });
   const { node, runs } = JSON.parse(output);
@@ -141,6 +184,8 @@ if (process.argv[1] === entry) {
   assert.ok(family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalRecord","temporalRecordHelper"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
+  if (cases.some(c => c.profile === "temporalRegion"))
+    checkRegions(id => new Temporal.ZonedDateTime(0n,id).timeZoneId);
   if (cases.some(c => c.profile === "temporalEra"))
     assert.ok(Intl.supportedValuesOf("calendar").includes("gregory"),"missing Gregorian calendar");
   const scripts = new Map(helpers.map(([name,source]) =>
@@ -205,8 +250,16 @@ if (process.argv[1] === entry) {
           assert.throws(() => script.runInContext(ctx,{ timeout:1000 }), error =>
             Object.getPrototypeOf(error) === proto && error.message === concatStepMessage);
           assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
+        } else if (item.profile === "temporalClock") {
+          observeClock(row,script,ctx,initialized(row));
         } else {
           script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalSubclass") observeSubclass(row,script,initialized(row));
+          if (item.profile === "temporalOverride") observeOverride(row,script,ctx,initialized(row));
+          if (item.profile === "temporalZoneWrong") observeZoneWrong(row,script,ctx,initialized(row));
+          if (item.profile === "temporalZone" || item.profile === "temporalRegion")
+            observeZone(row,script,ctx,initialized(row));
+          if (item.profile === "temporalNow") observeNow(row,script,ctx,initialized(row));
           if (item.profile === "temporalMonth") observeMonths(row,source,script,ctx,initialized(row));
           if (item.profile === "temporalYear") observeYears(row,source,script,ctx,initialized(row));
         }

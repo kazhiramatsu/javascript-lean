@@ -41,6 +41,17 @@ test("only known template names select a proof prelude", () => {
   assert.notEqual(basisFor("StringObserver"), basisFor("BigIntWidth"));
 });
 
+test("each replay prelude has a single registry entry", () => {
+  const code = readFileSync(new URL("./bases.mjs",import.meta.url),"utf8");
+  const labels = [...code.matchAll(/^  (Replay\w+): \[/gm)].map(m => m[1]);
+  assert.ok(labels.length > 0);
+  const unique = new Set();
+  for (const name of labels) {
+    assert.ok(!unique.has(name),"duplicate replay prelude "+name);
+    unique.add(name);
+  }
+});
+
 test("each template's snapshot elaborator belongs to its assigned replay prelude", () => {
   const sources = new Map();
   const source = name => {

@@ -4,6 +4,11 @@ import Test262AnnexLabel
 import Test262AnnexEval
 import Test262AnnexConflict
 import Test262AnnexBinding
+import Test262AnnexClosure
+import Test262AnnexOverwrite
+import Test262AnnexProperty
+import Test262AnnexResolution
+import Test262AnnexRealm
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -13,6 +18,36 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["annexClosure"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexClosure.lex body | none
+    let p ← AnnexClosure.parse ts
+    guard (AnnexClosure.check p)
+    return kind
+  | ["annexOverwrite"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexOverwrite.lex body | none
+    let p ← AnnexOverwrite.parse ts
+    guard (AnnexOverwrite.check p)
+    return kind
+  | ["annexProperty"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexProperty.lex body | none
+    let p ← AnnexProperty.parse ts
+    guard (AnnexProperty.check p)
+    return kind
+  | ["annexResolution"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexResolution.lex body | none
+    let p ← AnnexResolution.parse ts
+    guard (AnnexResolution.check p)
+    return kind
+  | ["annexRealm"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexRealm.lex body | none
+    let p ← AnnexRealm.parse ts
+    guard (AnnexRealm.check p)
+    return kind
   | ["annexCatch"] => do
     guard (headerOK header)
     let .ok ts := AnnexCatch.lex body | none

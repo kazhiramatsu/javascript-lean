@@ -14,8 +14,13 @@ on:
 permissions:
   contents: read
 concurrency:
-  # Engine-only probes can finish while a longer manual proof is running.
-  group: js-lean-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{ (inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || startsWith(inputs.preview, 'probe/Engines,')) && '-engine' || '' }}
+  # Selector builds, engine checks and proof replay use independent jobs and
+  # per-run artifacts. Each kind keeps one active run and one pending request.
+  group: >-
+    js-lean-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}${{
+      (inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || startsWith(inputs.preview, 'probe/Engines,')) && '-engine' ||
+      startsWith(inputs.preview, 'probe/Suggest,') && '-selector' ||
+      startsWith(inputs.preview, 'probe/') && '-replay' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

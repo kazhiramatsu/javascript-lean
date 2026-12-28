@@ -2,6 +2,7 @@
 // describe the development environment only. They cannot produce a receipt.
 import { concatStepCapabilities } from "./iterator-concat.mjs";
 import { regExpPairCapabilities } from "./regexp-pair-edition.mjs";
+import { regExpSetFoldCapabilities as foldedSets } from "./regexp-set-fold.mjs";
 import { spawnSync } from "node:child_process";
 
 const source = `
@@ -111,12 +112,40 @@ const source = `
       return {primitive:run("xyz"),boxed:run(Object("xyz")),ordinary:run({length:3,2:"z"})};
     })()
   \`).runInContext(context,{timeout:1000});
+  const regExpSets = new Script(${JSON.stringify("(" + foldedSets.toString() + ")()")})
+    .runInContext(context,{timeout:1000});
   const regExpPairs = new Script(${JSON.stringify("(" + regExpPairCapabilities.toString() + ")()")})
     .runInContext(context,{timeout:1000});
+  function argumentProbe(access) {
+    const ctx = createContext(constants.DONT_CONTEXTIFY);
+    const run = code => new Script(code).runInContext(ctx,{timeout:1000});
+    const local = run("Array.prototype.values");
+    run("var saved; function getArgs(x=saved=arguments){function arguments(){}} getArgs()");
+    const foreign = () => Object.getOwnPropertyDescriptor(ctx.saved,Symbol.iterator).value;
+    const own = () => run("Object.getOwnPropertyDescriptor(saved, Symbol.iterator).value");
+    const iterator = access === "host" ? foreign() : own();
+    return {
+      access, local: iterator === local, host: iterator === Array.prototype.values,
+      localFunction: Object.getPrototypeOf(iterator) === run("Function.prototype"),
+      inContext: run("saved[Symbol.iterator] === Array.prototype.values"),
+      stable: iterator === foreign() && iterator === own(),
+    };
+  }
+  const argumentIterators = ["script","host"].map(argumentProbe);
+  const localeProperties = new Script(\`
+    ["caseFirst","numeric","variants","firstDayOfWeek"].map(name => {
+      const d = Object.getOwnPropertyDescriptor(Intl.Locale.prototype,name);
+      if (!d) return {name,present:false};
+      let brandError = false;
+      try { Reflect.apply(d.get,{},[]); } catch (e) { brandError = e instanceof TypeError; }
+      return {name,present:true,get:d.get.name,arity:d.get.length,set:d.set !== undefined,
+        enumerable:d.enumerable, configurable:d.configurable, brandError};
+    })
+  \`).runInContext(context);
   const calendars = new Script('typeof Intl === "object" && typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("calendar") : null')
     .runInContext(context);
   console.log(JSON.stringify({
-    temporalIsolation, iterator, substitutions, regExpPairs, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
   }));

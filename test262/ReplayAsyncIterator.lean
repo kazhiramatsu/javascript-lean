@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262AsyncIteratorProxy
+import Test262AsyncIteratorTwin
+import Test262AsyncIteratorIsolation
 import Test262AsyncIteratorConstruct
 import Test262AsyncIteratorMap
 import Test262AsyncIteratorThenable
@@ -90,4 +93,22 @@ elab "asyncIteratorConstructValuesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncIteratorConstruct.lexAll body | throwError "unsupported asyncIteratorConstructValues token"
   let some p := AsyncIteratorConstruct.parse ts | throwError "unsupported asyncIteratorConstructValues script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncIteratorIsolationSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncIteratorIsolation.lexAll body | throwError "unsupported asyncIteratorIsolation token"
+  let some p := AsyncIteratorIsolation.parse ts | throwError "unsupported asyncIteratorIsolation script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncIteratorTwinSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncIteratorTwin.lexAll body | throwError "unsupported asyncIteratorTwin token"
+  let some p := AsyncIteratorTwin.parse ts | throwError "unsupported asyncIteratorTwin script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncIteratorProxySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncIteratorProxy.lexAll body | throwError "unsupported asyncIteratorProxy token"
+  let some p := AsyncIteratorProxy.parse ts | throwError "unsupported asyncIteratorProxy script"
   return Lean.toExpr (ts,p)
