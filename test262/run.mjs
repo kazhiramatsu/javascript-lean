@@ -56,6 +56,8 @@ if (discover) {
       result.diagnostics.proofs);
     const summary = metrics.summary;
     assert.equal(result.observations, summary.totals.provedVariants, "differential count mismatch");
+    assert.deepEqual(result.upsert,summary.upsert.files ? summary.upsert : null,
+      "upsert execution count or runtime mismatch");
     assert.deepEqual(result.temporal,summary.temporal.files ? summary.temporal : null,
       "Temporal execution count or runtime mismatch");
     assert.equal(result.asyncObservations, summary.asyncVariants.scripts, "async Script execution count");

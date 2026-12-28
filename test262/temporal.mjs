@@ -1,5 +1,5 @@
-// Only registered Temporal programs use the second native runtime. These
-// are fresh ordinary Scripts, without a polyfill or an extension to PATH.
+// Registered Temporal and upsert programs use a second pinned runtime.
+// Keep their observations separate, with a fresh realm per Script.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
+import { upsertMetadata } from "./upsert.mjs";
 import { scriptContext } from "./realm.mjs";
 
 const entry = fileURLToPath(import.meta.url);
@@ -42,20 +43,24 @@ export function temporalMetadata(row,profile) {
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
 
-function checked({ row, source, profile }) {
-  temporalMetadata(row,profile);
+function checked({ row, source, profile }, family) {
+  if (family === "upsert") upsertMetadata(row,profile);
+  else temporalMetadata(row,profile);
   assert.equal(createHash("sha256").update(source).digest("hex"),row.sha256,row.path);
 }
 
 // The child returns a receipt for every path, source digest and mode, in
 // order. A failed or missing execution cannot be offset by a duplicate.
-export function observeTemporal(cases,harness) {
+export const observeTemporal = (cases,harness) => observeNative("Temporal",cases,harness);
+export const observeUpsert = (cases,harness) => observeNative("upsert",cases,harness);
+
+function observeNative(family,cases,harness) {
   if (!cases.length) return null;
   const executable = process.env.TEST262_TEMPORAL_NODE;
   assert.ok(executable && isAbsolute(executable),"set TEST262_TEMPORAL_NODE to the absolute path of Node.js "+temporalNode);
   const helpers = new Map(), expected = [], known = new Set();
   for (const item of cases) {
-    checked(item);
+    checked(item,family);
     const { row } = item;
     assert.ok(!known.has(row.path),row.path);
     known.add(row.path);
@@ -66,7 +71,7 @@ export function observeTemporal(cases,harness) {
     }
     for (const mode of row.modes) expected.push([row.path,row.sha256,mode]);
   }
-  const input = JSON.stringify({ cases, helpers: [...helpers] });
+  const input = JSON.stringify({ family, cases, helpers: [...helpers] });
   const output = execFileSync(executable, ["--unhandled-rejections=strict",entry], {
     input,encoding:"utf8",timeout:90000,maxBuffer:8*1024*1024,
     env:{ ...process.env, NODE_OPTIONS:"", NODE_PATH:"" },
@@ -74,18 +79,31 @@ export function observeTemporal(cases,harness) {
   });
   const { node, runs } = JSON.parse(output);
   assert.equal(node,temporalNode);
-  assert.deepEqual(runs,expected,"incomplete Temporal observations");
+  assert.deepEqual(runs,expected,"incomplete "+family+" observations");
   return { node, files:cases.length, observations:runs.length };
 }
 
 if (process.argv[1] === entry) {
   assert.equal(process.version,temporalNode);
-  const { cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
+  const { family, cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
+  assert.ok(family === "Temporal" || family === "upsert");
   const scripts = new Map(helpers.map(([name,source]) =>
     [name,new Script(source,{ filename:"harness/"+name })]));
   // First access must occur in the Script's own realm. A host read of
   // ctx.Temporal can initialize lazy intrinsics under the host context.
-  const init = new Script(`(() => {
+  const init = new Script(family === "upsert" ? `(() => {
+    const result = [];
+    for (const ctor of [Map, WeakMap]) {
+      result.push(ctor, ctor.prototype);
+      for (const key of ["getOrInsert", "getOrInsertComputed"]) {
+        const fn = Object.getOwnPropertyDescriptor(ctor.prototype, key)?.value;
+        if (typeof fn !== "function" || Object.getPrototypeOf(fn) !== Function.prototype)
+          throw new TypeError("missing local " + ctor.name + ".prototype." + key);
+        result.push(fn);
+      }
+    }
+    return result;
+  })()` : `(() => {
     if (typeof Temporal !== "object" || Object.getPrototypeOf(Temporal) !== Object.prototype)
       throw new TypeError("missing local Temporal namespace");
     const keys = Object.getOwnPropertyNames(Temporal);
@@ -102,20 +120,21 @@ if (process.argv[1] === entry) {
   const seen = new WeakSet();
   const runs = [];
   for (const item of cases) {
-    checked(item);
+    checked(item,family);
     const { row,source } = item;
     for (const mode of row.modes) {
-      const ctx = scriptContext({ codeGeneration:{ strings:false, wasm:false } });
+      const strings = family === "upsert" && item.profile === "keyedExtrasDynamic";
+      const ctx = scriptContext({ codeGeneration:{ strings, wasm:false } });
       try {
         for (const intrinsic of init.runInContext(ctx,{ timeout:1000 })) {
-          assert.ok(!seen.has(intrinsic),"reused Temporal intrinsic");
+          assert.ok(!seen.has(intrinsic),"reused "+family+" intrinsic");
           seen.add(intrinsic);
         }
         for (const name of row.harness) scripts.get(name).runInContext(ctx,{ timeout:1000 });
         const text = (mode === "strict" ? '"use strict";\n' : "") + source;
         new Script(text,{ filename:row.path }).runInContext(ctx,{ timeout:1000 });
       } catch (error) {
-        console.error("Temporal Script failed",row.path,mode,error?.message);
+        console.error(family+" Script failed",row.path,mode,error?.message);
         throw error;
       }
       runs.push([row.path,row.sha256,mode]);

@@ -32,8 +32,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/lean
-      - name: Prepare the separate Temporal runtime
-        if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, 'temporal')
+      - name: Prepare the separate native runtime
+        if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, 'temporal') || contains(inputs.preview, 'keyed') || contains(inputs.preview, 'ReplayCollections')
         run: bash scripts/temporal-node.sh
       - name: Screen the pinned inventory without issuing proof receipts
         env:
@@ -128,7 +128,7 @@ jobs:
           pattern: kernel-worker-${{ github.run_id }}-*
           merge-multiple: true
           path: ${{ runner.temp }}/parts
-      - name: Prepare the separate Temporal runtime
+      - name: Prepare the separate native runtime
         run: bash scripts/temporal-node.sh
       - name: Validate coverage, compare with Node.js and verify the graph
         env:

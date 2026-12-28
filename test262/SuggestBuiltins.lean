@@ -1,3 +1,4 @@
+import Test262KeyedExtras
 import Test262KeyedShape
 import Test262KeyedAdder
 import Test262KeyedConstructor
@@ -186,6 +187,12 @@ private def choose (kind header body : String) : Option String :=
   | ["keyedValidNaN"] => do
     guard (headerOK header && keyedValidNaNCandidate body)
     return kind
+  | ["keyedExtrasArray"] => do
+    guard (headerOK header)
+    let .ok ts := KeyedExtras.lexAll body | none
+    let p ← KeyedExtras.parse ts
+    guard p.helpers
+    return kind
   | ["keyedRequestStrict"] => do
     guard (headerOK header)
     let .ok ts := KeyedRequest.lexAll body | none
@@ -195,6 +202,10 @@ private def choose (kind header body : String) : Option String :=
   | ["keyedInsert"] | ["keyedInsertProperties"] | ["keyedInsertConstructors"] => do
     guard (headerOK header)
     if kind == "keyedInsert" then
+      if let .ok ts := KeyedExtras.lexAll body then
+        if let some p := KeyedExtras.parse ts then
+          if p.both then return "keyedExtras"
+          if p.dynamic then return "keyedExtrasDynamic"
       if let .ok ts := KeyedRequest.lexAll body then
         if let some p := KeyedRequest.parse ts then
           if p.both then return "keyedRequest"
