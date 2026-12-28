@@ -61,6 +61,35 @@ function probe(flags, executable = process.execPath) {
   return { flags, ...JSON.parse(child.stdout) };
 }
 
+function reentry(inputs, executable = process.execPath) {
+  const entry = new URL("./iterator-reentry.mjs",import.meta.url);
+  const program = `
+    import { readFileSync } from "node:fs";
+    import { reentryTrials } from ${JSON.stringify(entry.href)};
+    const {cases,helpers} = JSON.parse(readFileSync(0,"utf8"));
+    const rows = cases.map(test => ({path:test.row.path, trials:reentryTrials(test,new Map(helpers))}));
+    console.log(JSON.stringify({node:process.versions.node, v8:process.versions.v8, rows}));
+  `;
+  const child = spawnSync(executable,["--input-type=module","-e",program],
+    {input:inputs,encoding:"utf8",timeout:30_000});
+  if (child.error) throw child.error;
+  if (child.status !== 0) throw new Error(child.stderr.slice(0,1024));
+  return JSON.parse(child.stdout);
+}
+
+export async function reentryCapabilities(inv) {
+  const { reentryPaths } = await import("./iterator-reentry.mjs");
+  const cases = reentryPaths.map(path => {
+    const row = inv.files.get(path);
+    return {row,source:inv.read(row)};
+  });
+  const helpers = ["sta.js","assert.js"].map(key => [key,inv.harness.get(key)]);
+  const input = JSON.stringify({cases,helpers});
+  const reports = [reentry(input)];
+  if (process.env.TEST262_TEMPORAL_NODE) reports.push(reentry(input,process.env.TEST262_TEMPORAL_NODE));
+  return reports;
+}
+
 export function capabilities() {
   const standard = probe([]);
   if (standard.module !== true) throw new Error("Missing SourceTextModule in the standard environment");

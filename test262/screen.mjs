@@ -166,8 +166,9 @@ async function screen(input, path, jobs) {
     }
     if (names[0] === "Capabilities") {
       assert.equal(names.length, 1);
-      const { capabilities } = await import("./capabilities.mjs");
+      const { capabilities, reentryCapabilities } = await import("./capabilities.mjs");
       const report = capabilities();
+      report.reentry = await reentryCapabilities(inventory());
       console.log(JSON.stringify(report));
       writeFileSync(path, JSON.stringify(report, null, 2) + "\n");
       return;
