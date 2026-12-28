@@ -8,6 +8,7 @@ import Test262EvalInherited
 import Test262EvalForeign
 import Test262CallCapture
 import Test262CallBase
+import Test262ReferencePrimitive
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -127,6 +128,22 @@ private def callBaseSloppyCandidate (body : String) : Bool :=
     | some p => CallBase.check p
     | none => false
 
+private def referencePrimitiveCandidate (body : String) : Bool :=
+  match ReferencePrimitive.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferencePrimitive.parse ts with
+    | some p => ReferencePrimitive.check false p
+    | none => false
+
+private def referencePrimitiveRealmCandidate (body : String) : Bool :=
+  match ReferencePrimitive.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferencePrimitive.parse ts with
+    | some p => ReferencePrimitive.check true p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -184,6 +201,14 @@ private def choose (kind header body : String) : Option String :=
   | ["callBaseSloppy"] => do
     guard (headerOK header)
     guard (callBaseSloppyCandidate body)
+    return kind
+  | ["referencePrimitiveRealm"] => do
+    guard (headerOK header)
+    guard (referencePrimitiveRealmCandidate body)
+    return kind
+  | ["referencePrimitive"] => do
+    guard (headerOK header)
+    guard (referencePrimitiveCandidate body)
     return kind
   | _ => none
 

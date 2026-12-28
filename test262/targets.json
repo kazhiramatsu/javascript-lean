@@ -44087,5 +44087,41 @@
     "test/built-ins/Function/prototype/bind/instance-construct-newtarget-boundtarget.js",
     "test/built-ins/Function/prototype/bind/instance-construct-newtarget-self-new.js",
     "test/built-ins/Function/prototype/bind/instance-construct-newtarget-self-reflect.js"
+  ],
+  "typedSetBigInt": [
+    "test/built-ins/TypedArray/prototype/set/BigInt/boolean-tobigint.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/null-tobigint.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/number-tobigint.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/string-nan-tobigint.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/string-tobigint.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/symbol-tobigint.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/undefined-tobigint.js"
+  ],
+  "typedSetWidth": [
+    "test/built-ins/TypedArray/prototype/set/BigInt/bigint-tobigint64.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/bigint-tobiguint64.js"
+  ],
+  "referencePrimitiveRealm": [
+    "test/language/types/reference/get-value-prop-base-primitive-realm.js",
+    "test/language/types/reference/put-value-prop-base-primitive-realm.js"
+  ],
+  "referencePrimitive": [
+    "test/language/types/reference/get-value-prop-base-primitive.js",
+    "test/language/types/reference/put-value-prop-base-primitive.js"
+  ],
+  "typedSetContent": [
+    "test/built-ins/TypedArray/prototype/set/BigInt/src-typedarray-big.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/src-typedarray-not-big-throws.js",
+    "test/built-ins/TypedArray/prototype/set/src-typedarray-big-throws.js"
+  ],
+  "temporalFactoryOption": [
+    "test/built-ins/Temporal/PlainDate/from/overflow-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/from/overflow-wrong-type.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/overflow-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/from/overflow-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/overflow-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/disambiguation-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/offset-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/overflow-wrong-type.js"
   ]
 }

@@ -20,6 +20,9 @@ import Test262TypedSetPayload
 import Test262TypedSetTables
 import Test262TypedSetSlots
 import Test262TypedSetPrimitive
+import Test262TypedSetBigInt
+import Test262TypedSetWidth
+import Test262TypedSetContent
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -219,6 +222,30 @@ private def typedSetPrimitiveCandidate (body : String) : Bool :=
     | some p => TypedSetPrimitive.verify p
     | none => false
 
+private def typedSetBigIntCandidate (body : String) : Bool :=
+  match TypedSetBigInt.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetBigInt.parse ts with
+    | some p => TypedSetBigInt.verify p
+    | none => false
+
+private def typedSetWidthCandidate (body : String) : Bool :=
+  match TypedSetWidth.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetWidth.parse ts with
+    | some p => TypedSetWidth.verify p
+    | none => false
+
+private def typedSetContentCandidate (body : String) : Bool :=
+  match TypedSetContent.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetContent.parse ts with
+    | some p => TypedSetContent.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -316,6 +343,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSetPrimitive"] => do
     guard (headerOK header)
     guard (typedSetPrimitiveCandidate body)
+    return kind
+  | ["typedSetBigInt"] => do
+    guard (headerOK header)
+    guard (typedSetBigIntCandidate body)
+    return kind
+  | ["typedSetWidth"] => do
+    guard (headerOK header)
+    guard (typedSetWidthCandidate body)
+    return kind
+  | ["typedSetContent"] => do
+    guard (headerOK header)
+    guard (typedSetContentCandidate body)
     return kind
   | _ => none
 

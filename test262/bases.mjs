@@ -158,6 +158,7 @@ const groups = {
   ReplayAsyncLiteralSuper: ["AsyncLiteralSuper"],
   ReplayAsyncPrivateCall: ["AsyncPrivateCall"],
   ReplayTemporalFieldOrder: ["TemporalFieldOrder"],
+  ReplayTemporalFactoryOption: ["TemporalFactoryOption"],
   ReplayTemporalStringOption: ["TemporalStringOption"],
   ReplayTemporalOverflow: ["TemporalOverflow"],
   ReplayTemporalDefault: ["TemporalDefault"],
@@ -323,6 +324,9 @@ const groups = {
   ReplayCallTail: ["CallTailStrict", "CallTailSloppy"],
   ReplayCallBase: [
     "CallBaseSloppy",
+  ],
+  ReplayReferencePrimitive: [
+    "ReferencePrimitiveRealm", "ReferencePrimitive",
   ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
@@ -1009,6 +1013,9 @@ const groups = {
   ReplayTypedSetTables: ["TypedSetTables"],
   ReplayTypedSetSlots: ["TypedSetSlots"],
   ReplayTypedSetPrimitive: ["TypedSetPrimitive"],
+  ReplayTypedSetBigInt: ["TypedSetBigInt"],
+  ReplayTypedSetWidth: ["TypedSetWidth"],
+  ReplayTypedSetContent: ["TypedSetContent"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],

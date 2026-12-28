@@ -31,7 +31,7 @@ import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
-import { stringOptionPath } from "./temporal-string-option.mjs";
+import { stringOptionPath, factoryOptionPath } from "./temporal-string-option.mjs";
 import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
@@ -3254,6 +3254,11 @@ const modules = [
   "Test262TemporalOverflowSyntax", "Test262TemporalOverflowRead", "Test262TemporalOverflowOptions",
   "Test262TemporalOverflowItems", "Test262TemporalOverflowConversion", "Test262TemporalOverflowInvoke",
   "Test262TemporalOverflowLoop", "Test262TemporalOverflowMethod", "Test262TemporalOverflow",
+  "Test262TemporalFactoryOptionSyntax", "Test262TemporalFactoryOptionRead",
+  "Test262TemporalFactoryOptionFields", "Test262TemporalFactoryOptionResult",
+  "Test262TemporalFactoryOptionCheck", "Test262TemporalFactoryOptionEntry",
+  "Test262TemporalFactoryOptionWalk", "Test262TemporalFactoryOptionArray",
+  "Test262TemporalFactoryOptionBlock", "Test262TemporalFactoryOption",
   "Test262AsyncLiteralSuperRead", "Test262AsyncLiteralSuperEnter", "Test262AsyncLiteralSuperJobs",
   "Test262AsyncLiteralSuper",
   "Test262TypedColumnConvert", "Test262TypedColumnWrites", "Test262TypedColumn",
@@ -3364,8 +3369,20 @@ const modules = [
   "Test262TypedSetPrimitiveRun", "Test262TypedSetPrimitiveTrace", "Test262TypedSetPrimitive",
   "ObjectBoundChain", "Test262BoundNewTargetRealm", "Test262BoundNewTargetRun",
   "Test262BoundNewTargetRead", "Test262BoundNewTarget",
+  "Test262TypedSetBigIntSyntax", "Test262TypedSetBigIntRead", "Test262TypedSetBigIntMachine",
+  "Test262TypedSetBigIntStep", "Test262TypedSetBigIntOrder", "Test262TypedSetBigInt",
+  "Test262TypedSetWidth",
+  "ObjectPrimitivePut", "ObjectPrimitivePutLaws", "Test262ReferencePrimitiveRealm",
+  "Test262ReferencePrimitiveTrap", "Test262ReferencePrimitiveRun", "Test262ReferencePrimitiveRules",
+  "Test262ReferencePrimitiveTrace", "Test262ReferencePrimitiveRead", "Test262ReferencePrimitive",
+  "Test262TypedSetContentRead", "Test262TypedSetContentEffect", "Test262TypedSetContentVisit",
+  "Test262TypedSetContent",
 ];
 const checks = [
+  "Test262TypedSetContentTests",
+  "Test262ReferencePrimitiveTests",
+
+  "Test262TypedSetBigIntTests",
   "Test262BoundNewTargetAudit", "Test262BoundNewTargetOrdinary", "Test262BoundNewTargetWrong",
   "Test262BoundNewTargetBoundary",
   "Test262TypedSetPrimitiveTests",
@@ -3503,7 +3520,7 @@ const checks = [
   "Test262ForwardReceiverBoundary",
   "Test262TypedSpeciesInheritedTests",
   "Test262TypedSpeciesDefaultTests",
-  "Test262TemporalStringOptionTests",
+  "Test262TemporalStringOptionTests", "Test262TemporalFactoryOptionTests",
   "Test262TemporalOverflowTests",
   "Test262TemporalDefaultTests", "Test262TemporalFieldOrderTests",
   "Test262TemporalIncrementTests", "Test262TemporalObservedTests",
@@ -5460,6 +5477,7 @@ const profiles = {
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
+  temporalFactoryOption: { phase: "positive", template: "TemporalFactoryOption", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalStringOption: { phase: "positive", template: "TemporalStringOption", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalOverflow: { phase: "positive", template: "TemporalOverflow" },
   temporalDefault: { phase: "positive", template: "TemporalDefault" },
@@ -6277,6 +6295,11 @@ const profiles = {
   prototypeAttributes: { phase: "positive", template: "PrototypeAttributes", includes: ["propertyHelper.js"] },
   typedSetPrimitive: { phase: "positive", template: "TypedSetPrimitive", includes: ["testTypedArray.js","compareArray.js"] },
   boundNewTarget: { phase: "positive", template: "BoundNewTarget" },
+  typedSetBigInt: { phase: "positive", template: "TypedSetBigInt", includes: ["testTypedArray.js"] },
+  typedSetWidth: { phase: "positive", template: "TypedSetWidth", includes: [] },
+  referencePrimitiveRealm: { phase: "positive", template: "ReferencePrimitiveRealm" },
+  referencePrimitive: { phase: "positive", template: "ReferencePrimitive" },
+  typedSetContent: { phase: "positive", template: "TypedSetContent", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6379,6 +6402,8 @@ function validateIntl(row,profile) {
 }
 
 const typedSetProfiles = new Set([
+  "typedSetContent",
+  "typedSetBigInt", "typedSetWidth",
   "typedSetPrimitive",
   "typedSetSlots",
   "typedSetTables",
@@ -7947,6 +7972,7 @@ export function selectorFor(kind) {
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
   if (["entries","entriesProperty","entriesCompare"].includes(kind)) return "test262/SuggestEntries.lean";
+  if (kind === "temporalFactoryOption") return "test262/SuggestTemporalFactoryOption.lean";
   if (kind === "temporalStringOption") return "test262/SuggestTemporalStringOption.lean";
   if (kind === "temporalOverflow") return "test262/SuggestTemporalOverflow.lean";
   if (kind === "temporalDefault") return "test262/SuggestTemporalDefault.lean";
@@ -7994,6 +8020,8 @@ export function selectorFor(kind) {
   if (["typedSetTables"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetSlots"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetPrimitive"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetBigInt","typedSetWidth"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetContent"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8057,6 +8085,7 @@ export function selectorFor(kind) {
   if (["evalForeignSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["callCapture"].includes(kind)) return "test262/SuggestCall.lean";
   if (["callBaseSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referencePrimitiveRealm","referencePrimitive"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8278,6 +8307,11 @@ export function suggestionInputs(inventory) {
         candidates.push(JSON.stringify([row.path,tag,...split(inventory.read(row))]));
         continue;
       }
+    }
+    if (factoryOptionPath(row.path)) {
+      temporalMetadata(row,"temporalFactoryOption");
+      candidates.push(JSON.stringify([row.path,"temporalFactoryOption",...split(inventory.read(row))]));
+      continue;
     }
     if (stringOptionPath(row.path)) {
       temporalMetadata(row,"temporalStringOption");
