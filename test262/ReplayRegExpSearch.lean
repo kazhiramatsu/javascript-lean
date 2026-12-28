@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpGrid
 import Test262RegExpLegacyNames
 import Test262RegExpLegacyBehind
 import Test262RegExpLegacyReuse
@@ -354,5 +355,12 @@ elab "regExpLegacyNamesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpLegacyNames.lexAll body | throwError "unsupported token"
   let some ss := RegExpLegacyNames.parse ts | throwError "unsupported Legacy named-capture resolution script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpGridSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpGrid.lexAll body | throwError "unsupported token"
+  let some ss := RegExpGrid.parse ts | throwError "unsupported RegExp table iteration script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
