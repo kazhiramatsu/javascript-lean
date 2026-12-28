@@ -47,7 +47,8 @@ function checked(harness,name) {
 
 // Stage once per isolated Lean build, before starting any parallel batches.
 export function stageTailHelper({dir,harness}) {
-  writeFileSync(join(dir,helper),checked(harness,helper));
+  const text = checked(harness,helper);
+  writeFileSync(join(dir,helper),text);
 }
 
 function frame(ctx,path) {

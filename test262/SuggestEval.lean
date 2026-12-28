@@ -40,6 +40,7 @@ import Test262TemplateCacheRealm
 import Test262TemplateTags
 import Test262TemplateFlow
 import Test262TemplateFrozen
+import Test262StatementPair
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -574,6 +575,14 @@ private def templateFrozenStrictCandidate (body : String) : Bool :=
     | some p => TemplateFrozen.check p
     | none => false
 
+private def statementPairCandidate (body : String) : Bool :=
+  match StatementPair.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match StatementPair.parse ts with
+    | some p => StatementPair.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -831,6 +840,10 @@ private def choose (kind header body : String) : Option String :=
   | ["templateFrozen"] => do
     guard (headerOK header)
     guard (templateFrozenCandidate body)
+    return kind
+  | ["statementPair"] => do
+    guard (headerOK header)
+    guard (statementPairCandidate body)
     return kind
   | _ => none
 
