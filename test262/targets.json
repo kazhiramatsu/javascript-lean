@@ -44464,5 +44464,33 @@
     "test/built-ins/Reflect/enumerate/undefined.js",
     "test/built-ins/Reflect/preventExtensions/prevent-extensions.js",
     "test/built-ins/Reflect/preventExtensions/return-boolean-from-proxy-object.js"
+  ],
+  "referenceCounter": [
+    "test/language/types/object/S8.6.2_A5_T1.js",
+    "test/language/types/object/S8.6.2_A5_T2.js",
+    "test/language/types/object/S8.6.2_A5_T3.js",
+    "test/language/types/object/S8.6.2_A5_T4.js",
+    "test/language/types/reference/S8.7_A6.js"
+  ],
+  "typedWindow": [
+    "test/built-ins/TypedArray/prototype/slice/BigInt/infinity.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/minus-zero.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/tointeger-end.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/tointeger-start.js",
+    "test/built-ins/TypedArray/prototype/slice/infinity.js",
+    "test/built-ins/TypedArray/prototype/slice/minus-zero.js",
+    "test/built-ins/TypedArray/prototype/slice/tointeger-end.js",
+    "test/built-ins/TypedArray/prototype/slice/tointeger-start.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/infinity.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/minus-zero.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/tointeger-begin.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/tointeger-end.js",
+    "test/built-ins/TypedArray/prototype/subarray/infinity.js",
+    "test/built-ins/TypedArray/prototype/subarray/minus-zero.js",
+    "test/built-ins/TypedArray/prototype/subarray/tointeger-begin.js",
+    "test/built-ins/TypedArray/prototype/subarray/tointeger-end.js"
+  ],
+  "reflectConstruct": [
+    "test/built-ins/Reflect/construct/arguments-list-is-not-array-like.js"
   ]
 }

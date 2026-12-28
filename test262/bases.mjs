@@ -348,6 +348,9 @@ const groups = {
   ReplayReferenceLineage: [
     "ReferenceLineage",
   ],
+  ReplayReferenceCounter: [
+    "ReferenceCounter",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1041,6 +1044,7 @@ const groups = {
   ReplayTypedRangeFill: ["TypedRangeFill"],
   ReplayTypedRangeDetach: ["TypedRangeDetach"],
   ReplayTypedRangeReturn: ["TypedRangeReturn"],
+  ReplayTypedWindow: ["TypedWindow"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1064,6 +1068,7 @@ const groups = {
   ReplayReflectData: ["ReflectData","ReflectDataCompare"],
   ReplayReflectSetter: ["ReflectSetter"],
   ReplayReflectExtensible: ["ReflectExtensible"],
+  ReplayReflectConstruct: ["ReflectConstruct"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -1,3 +1,4 @@
+import Test262ReflectConstruct
 import Test262ReflectExtensible
 import Test262ReflectSetter
 import Test262ReflectData
@@ -17,6 +18,8 @@ private def select (kind header body : String) : Option String := do
         if ReflectSetter.check .both false p then return "reflectSetter"
   let .ok ts := SearchScripts.lexAll body | none
   if kind == "reflectRead" then
+    if let some p := ReflectConstruct.parse ts then
+      if ReflectConstruct.check .both false p then return "reflectConstruct"
     if let some p := ReflectExtensible.parse ts then
       if ReflectExtensible.check .both false p then return "reflectExtensible"
   if let some p := ReflectData.parse ts then
