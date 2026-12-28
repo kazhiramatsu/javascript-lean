@@ -51,6 +51,31 @@ theorem reversed : date "earlier" "later" "-2" = some true := by kernel_rfl
 theorem wrong_sign : date "earlier" "later" "2" = some false := by kernel_rfl
 theorem same_binding : date "earlier" "earlier" "0" = none := by kernel_rfl
 
+private def precise (ctor earlier later largest fields : String) :=
+  run ("const earlier=new Temporal." ++ ctor ++ "(" ++ earlier ++ ");" ++
+    "const later=new Temporal." ++ ctor ++ "(" ++ later ++ ");" ++
+    call "largestUnit" largest "earlier.until(later,{largestUnit})"
+      ("TemporalHelpers.assertDuration(result," ++ fields ++ ",descr)"))
+
+theorem leap : precise "PlainDate" "2024,2,29" "2025,2,28" "year" "0,11,0,30,0,0,0,0,0,0" =
+    some true := by kernel_rfl
+theorem before_constrain : precise "PlainDate" "2024,2,29" "2025,2,28" "year" "1,0,0,0,0,0,0,0,0,0" =
+    some false := by kernel_rfl
+theorem end_of_month : precise "PlainDate" "1999,6,30" "1999,5,31" "year" "0,0,0,-30,0,0,0,0,0,0" =
+    some true := by kernel_rfl
+theorem elapsed : precise "PlainDateTime" "2022,5,31,23,10" "2022,7,1,0,10" "year" "0,0,0,30,1,0,0,0,0,0" =
+    some true := by kernel_rfl
+theorem midnight : precise "ZonedDateTime" "0n,'UTC'" "86400000000001n,'UTC'" "year" "0,0,0,1,0,0,0,0,0,1" =
+    some true := by kernel_rfl
+theorem other_zone : precise "ZonedDateTime" "0n,'UTC'" "0n,'+01:00'" "year" "0,0,0,0,0,0,0,0,0,0" =
+    some false := by kernel_rfl
+theorem year_month : precise "PlainYearMonth" "2000,8" "1999,2" "month" "0,-18,0,0,0,0,0,0,0,0" =
+    some true := by kernel_rfl
+theorem finest : precise "Instant" "1n" "3600000002004n" "hour" "0,0,0,0,1,0,0,0,2,3" =
+    some true := by kernel_rfl
+theorem illegal : precise "PlainTime" "12,34" "12,34" "year" "0,0,0,0,0,0,0,0,0,0" =
+    some false := by kernel_rfl
+
 end JsProof.Test262.TemporalStringOption.Control
 
 #print axioms JsProof.Objects.Temporal.CoerceOption.no_hook
@@ -86,6 +111,19 @@ end JsProof.Test262.TemporalStringOption.Control
 #print axioms JsProof.Test262.TemporalStringOption.verified
 #print axioms JsProof.Test262.TemporalStringOption.realized
 #print axioms JsProof.Test262.TemporalStringOption.pass
+#print axioms JsProof.Objects.Temporal.Exact.boundary
+#print axioms JsProof.Objects.Temporal.Exact.split
+#print axioms JsProof.Objects.Temporal.Exact.farther
+#print axioms JsProof.Objects.Temporal.Exact.Boundary.earlier
+#print axioms JsProof.Objects.Temporal.Exact.Boundary.beyond
+#print axioms JsProof.Objects.Temporal.Exact.balanced
+#print axioms JsProof.Objects.Temporal.Exact.finished
+#print axioms JsProof.Objects.Temporal.Exact.exact_calendar
+#print axioms JsProof.Objects.Temporal.Exact.derive
+#print axioms JsProof.Objects.Temporal.Exact.Derivation.valid
+#print axioms JsProof.Objects.Temporal.Exact.computed
+#print axioms JsProof.Test262.TemporalStringOption.differs
+#print axioms JsProof.Test262.TemporalStringOption.Difference.valid
 #print axioms JsProof.Test262.TemporalStringOption.Control.tie
 #print axioms JsProof.Test262.TemporalStringOption.Control.before_epoch
 #print axioms JsProof.Test262.TemporalStringOption.Control.wrong_rounding
@@ -102,3 +140,12 @@ end JsProof.Test262.TemporalStringOption.Control
 #print axioms JsProof.Test262.TemporalStringOption.Control.reversed
 #print axioms JsProof.Test262.TemporalStringOption.Control.wrong_sign
 #print axioms JsProof.Test262.TemporalStringOption.Control.same_binding
+#print axioms JsProof.Test262.TemporalStringOption.Control.leap
+#print axioms JsProof.Test262.TemporalStringOption.Control.before_constrain
+#print axioms JsProof.Test262.TemporalStringOption.Control.end_of_month
+#print axioms JsProof.Test262.TemporalStringOption.Control.elapsed
+#print axioms JsProof.Test262.TemporalStringOption.Control.midnight
+#print axioms JsProof.Test262.TemporalStringOption.Control.other_zone
+#print axioms JsProof.Test262.TemporalStringOption.Control.year_month
+#print axioms JsProof.Test262.TemporalStringOption.Control.finest
+#print axioms JsProof.Test262.TemporalStringOption.Control.illegal

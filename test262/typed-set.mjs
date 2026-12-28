@@ -31,10 +31,22 @@ const cuts = new Set([
   "typedarray-arg-targetbuffer-detached-during-tointeger-offset-throws"
 ]);
 
+const compareDigest = "3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d";
+const effects = new Set([
+  "array-arg-return-abrupt-from-src-get-value",
+  "array-arg-return-abrupt-from-src-tonumber-value-symbol",
+  "array-arg-return-abrupt-from-src-tonumber-value",
+  "array-arg-set-values-in-order",
+  "array-arg-src-values-are-not-cached"
+]);
+
 function plan(path) {
   const match = root.exec(path);
   if (!match) return;
   const [,group,name] = match, big = !!group;
+  if (!big && name === "array-arg-targetbuffer-detached-on-get-src-value-no-throw")
+    return {path,name,big,profile:"typedSetLate"};
+  if (effects.has(name)) return {path,name,big,profile:"typedSetEffects"};
   if (cuts.has(name)) return {path,name,big,profile:"typedSetDetach"};
   if (gates.has(name)) return {path,name,big,profile:"typedSetGate"};
 }
@@ -49,7 +61,8 @@ export function typedSetMetadata(row,profile) {
   const {name,big} = info;
   const features = [...(big ? ["BigInt"] : []),...(name.endsWith("-symbol") ? ["Symbol"] : []),"TypedArray"];
   const includes = ["testTypedArray.js"];
-  if (profile === "typedSetDetach") includes.push("detachArrayBuffer.js");
+  if (profile === "typedSetDetach" || profile === "typedSetLate") includes.push("detachArrayBuffer.js");
+  if (profile === "typedSetEffects") includes.push("compareArray.js");
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],path);
 }
@@ -328,12 +341,136 @@ const detach = {
   hostCount: n => n,
 };
 
+function checkedAt(view,current,path) {
+  if (current) {
+    assert.equal(view.buffer.detached,false,path);
+    assert.deepEqual(Array.from(view),current,path);
+  } else {
+    assert.equal(view.buffer.detached,true,path);
+    assert.deepEqual([view.length,view.byteOffset,view.byteLength],[0,0,0],path);
+  }
+}
+
+function effectsObserver(info) {
+  const {path,big,name,profile} = info;
+  const cut = profile === "typedSetLate";
+  const order = name.endsWith("-in-order");
+  const update = name.endsWith("-not-cached");
+  const getter = name.endsWith("-get-value");
+  const symbol = name.endsWith("-symbol");
+  const coercion = name.endsWith("-tonumber-value");
+  const fail = getter || coercion || symbol;
+  const target = order || update ? 5 : cut ? [1,2,3] : [1,2,3,4];
+  const length = order || cut ? 3 : update ? 5 : 4;
+  const convert = v => big ? BigInt(v) : v;
+  const start = order ? 1 : 0;
+  return {
+    inputs(state) {
+      state.pending = false;
+      state.cuts = 0;
+      return [Array.isArray(target) ? target.map(convert) : target];
+    },
+    install(ctx,current) {
+      if (!cut) return;
+      ctx.$DETACHBUFFER = new Proxy(ctx.$DETACHBUFFER,{
+        apply(fn,self,args) {
+          const state = current();
+          assert.equal(state.pending,true,path);
+          assert.equal(state.cuts++,0,path);
+          const {view} = state.views[0];
+          checkedAt(view,[42,2,3],path);
+          assert.equal(args.length,1,path);
+          assert.equal(args[0],view.buffer,path);
+          state.events.push("detach");
+          const result = Reflect.apply(fn,self,args);
+          checkedAt(view,null,path);
+          return result;
+        }
+      });
+    },
+    set(ctx,state,fn,self,args) {
+      const {views,events} = state;
+      const {view,values} = views[0];
+      assert.equal(state.index++,0,path);
+      assert.equal(view,self,path);
+      assert.equal(args.length,order ? 2 : 1,path);
+      if (order) assert.equal(args[1],1,path);
+      let current = [...values], reads = 0;
+      checkedAt(view,current,path);
+      const source = new Proxy(args[0],{
+        get(original,key,receiver) {
+          assert.equal(receiver,source,path);
+          checkedAt(view,current,path);
+          events.push(key);
+          if (key === "length") {
+            const n = Reflect.get(original,key,original);
+            assert.equal(n,length,path);
+            return n;
+          }
+          const i = reads++;
+          assert.equal(key,String(i),path);
+          if (update && i === 0)
+            for (let j=1; j<5; ++j) assert.equal(original[j],convert(7),path);
+          state.pending = cut && i === 1;
+          const x = capture(state,() => Reflect.get(original,key,original));
+          state.pending = false;
+          if (fail && i === 2) {
+            if (symbol) {
+              assert.equal(typeof x,"symbol",path);
+              return x;
+            }
+            assert.ok(coercion,path);
+            assert.equal(typeof x,"object",path);
+            return watch(state,x);
+          }
+          const want = cut && i > 0 ? i === 1 ? undefined : 2 : convert(42+i);
+          assert.equal(x,want,path);
+          if (cut && i > 0) current = null;
+          else {
+            if (update && i === 0)
+              for (let j=1; j<5; ++j) assert.equal(original[j],convert(42+j),path);
+            current[start+i] = x;
+          }
+          return x;
+        }
+      });
+      let result, thrown;
+      try { result = Reflect.apply(fn,self,[source,...args.slice(1)]); }
+      catch (e) { thrown = e; }
+      checkedAt(view,current,path);
+      const sequence = ["length","0","1"];
+      if (cut) sequence.push("detach");
+      sequence.push("2");
+      if (coercion) sequence.push(...cast(0));
+      if (update) sequence.push("3","4");
+      assert.deepEqual(events,sequence,path);
+      if (fail) {
+        assert.equal(thrown?.constructor,symbol ? ctx.TypeError : ctx.Test262Error,path);
+        if (!symbol) assert.equal(thrown,state.error,path);
+        throw thrown;
+      }
+      if (thrown) throw thrown;
+      assert.equal(result,undefined,path);
+      return result;
+    },
+    finished(state) {
+      assert.deepEqual([state.index,state.cuts,state.pending],[1,cut ? 1 : 0,false],path);
+    },
+    hostCount: n => cut ? n : undefined,
+  };
+}
+
 export function typedSetPlan(row,source,harness,profile) {
   typedSetMetadata(row,profile);
   const {path} = row;
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
+  if (profile === "typedSetEffects" || profile === "typedSetLate") {
+    if (profile === "typedSetLate") assert.equal(sha256(harness.get("detachArrayBuffer.js")),detachDigest,path);
+    else assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
+    return ctx => visitMutable(ctx,info,effectsObserver(info));
+  }
   if (profile === "typedSetDetach") {
     assert.equal(sha256(harness.get("detachArrayBuffer.js")),detachDigest,path);
     return ctx => visitMutable(ctx,info,detach);

@@ -55,7 +55,9 @@ def Program.plan (p : Program) := TemporalStringOption.plan p.test.kind p.input.
 def Program.spelling (p : Program) :=
   (p.bag.lookup p.reply .roundingMode).getD (ascii p.test.defaultMode.name)
 
-def Program.smallest (p : Program) := p.bag.lookup p.reply .smallestUnit
+def Program.unitValue (p : Program) :=
+  let field := if p.bag.field = .largestUnit then Field.largestUnit else Field.smallestUnit
+  p.bag.lookup p.reply field
 
 theorem member (p : Program) : p.site.op.proto = true := by
   change p.test.op.proto = true

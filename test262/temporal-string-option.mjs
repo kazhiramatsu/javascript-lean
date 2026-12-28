@@ -4,13 +4,14 @@
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
 
-const pathShape = /^test\/built-ins\/Temporal\/(Instant|PlainDate|PlainTime|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/(round|since|until)\/(roundingmode|smallestunit)-wrong-type\.js$/;
+const pathShape = /^test\/built-ins\/Temporal\/(Instant|PlainDate|PlainTime|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/(round|since|until)\/(roundingmode|smallestunit|largestunit)-wrong-type\.js$/;
 const initial = new Script("({Temporal, Object, RangeError, TypeError})");
 const timeout = { timeout:1000 };
 
 export function stringOptionPath(path) {
-  const [,type,op] = pathShape.exec(path) ?? [];
-  return !!type && (op !== "round" || !["PlainDate","PlainYearMonth"].includes(type));
+  const [,type,op,field] = pathShape.exec(path) ?? [];
+  return !!type && (op !== "round" ||
+    (field !== "largestunit" && !["PlainDate","PlainYearMonth"].includes(type)));
 }
 
 function traceConversion(input,log,path) {
@@ -36,7 +37,7 @@ function traceConversion(input,log,path) {
 export function observeStringOption(row,script,ctx) {
   const {path} = row;
   const [,type,op,option] = pathShape.exec(path);
-  const field = option === "roundingmode" ? "roundingMode" : "smallestUnit";
+  const field = {roundingmode:"roundingMode",smallestunit:"smallestUnit",largestunit:"largestUnit"}[option];
   const {Temporal:T,Object:Obj,RangeError:Range,TypeError:Type} = initial.runInContext(ctx,timeout);
   const proto = T[type].prototype, round = op === "round";
   const keys = [...(round ? [] : ["largestUnit"]),"roundingIncrement","roundingMode","smallestUnit"];
@@ -63,7 +64,7 @@ export function observeStringOption(row,script,ctx) {
       assert.equal(Object.getPrototypeOf(bag),Obj.prototype,path);
       assert.ok(!bags.has(bag),path);
       bags.add(bag);
-      assert.deepEqual(Reflect.ownKeys(bag),field === "smallestUnit" ? [field] : ["smallestUnit",field],path);
+      assert.deepEqual(Reflect.ownKeys(bag),field === "roundingMode" ? ["smallestUnit",field] : [field],path);
       const value = bag[field];
       if (n === 3) assert.equal(typeof value,"symbol",path);
       else if (n < 6) assert.equal(value,samples[n],path);

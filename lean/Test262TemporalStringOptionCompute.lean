@@ -1,4 +1,4 @@
-import Test262TemporalStringOptionSyntax
+import Test262TemporalStringOptionDelta
 
 /-!
 Resolve each option from the returned string or its method default.
@@ -27,7 +27,7 @@ variable {p : Program} {a b out : Point} {arg : Option Point} {m : Mode} {u : Te
 
 def choose (first : Bool) (a b : Point) : Point := if first then a else b
 
-def compare (x : Input) (m : Mode) (u : Text) (a : Point) : Test → Bool
+def compare (field : Field) (x : Input) (m : Mode) (u : Text) (a : Point) : Test → Bool
   | .round view expected =>
     TemporalRound.test a view m ⟨u,expected⟩
   | .pair y first since xs =>
@@ -35,13 +35,13 @@ def compare (x : Input) (m : Mode) (u : Text) (a : Point) : Test → Bool
     | none => false
     | some b =>
       decide (a.offset = 0 ∧ b.offset = 0 ∧ x.family = b.payload.family) &&
-        TemporalDelta.test since false m (choose first a b) (choose first b a) u xs
+        delta field since m (choose first a b) (choose first b a) u xs
 
 def check (p : Program) :=
   p.site.target.admitted && p.plan.valid p.input.family p.bag p.reply &&
-  match TemporalRound.prepare p.input, Rounding.readMode p.spelling, p.smallest with
+  match TemporalRound.prepare p.input, Rounding.readMode p.spelling, p.unitValue with
   | some a, some m, some u =>
-    decide (p.spelling = ascii m.name) && compare p.input m u a p.test
+    decide (p.spelling = ascii m.name) && compare p.bag.field p.input m u a p.test
   | _,_,_ => false
 
 inductive Computes (p : Program) (m : Mode) (u : Text) :
@@ -55,7 +55,7 @@ inductive Computes (p : Program) (m : Mode) (u : Text) :
       p.test = .pair y first since xs →
       Converted p.input a → Converted y b →
       a.offset = 0 → b.offset = 0 → p.input.family = b.payload.family →
-      TemporalDelta.Correct since false m (choose first a b) (choose first b a) u xs d →
+      Difference p.bag.field since m (choose first a b) (choose first b a) u xs d →
       Computes p m u (choose first a b) (some (choose first b a)) ⟨.duration d,0⟩
 
 structure Checked (p : Program) (m : Mode) (u : Text) (a : Point)
@@ -64,7 +64,7 @@ structure Checked (p : Program) (m : Mode) (u : Text) (a : Point)
   order : CoerceOption.Valid p.plan p.input.family p.bag p.reply
   mode : Rounding.readMode p.spelling = some m
   spelling : p.spelling = ascii m.name
-  smallest : p.smallest = some u
+  unit : p.unitValue = some u
   evaluation : Computes p m u a arg out
 
 theorem checked (ok : check p = true) :
@@ -75,7 +75,7 @@ theorem checked (ok : check p = true) :
   · cases go
   cases mode : Rounding.readMode p.spelling <;> rw [mode] at go
   · cases go
-  cases unit : p.smallest <;> rw [unit] at go
+  cases unit : p.unitValue <;> rw [unit] at go
   · cases go
   obtain ⟨spell,test⟩ := Bool.and_eq_true_iff.mp go
   have h := TemporalRound.converted init
@@ -93,7 +93,7 @@ theorem checked (ok : check p = true) :
     · cases test
     obtain ⟨same,test⟩ := Bool.and_eq_true_iff.mp test
     obtain ⟨az,bz,fam⟩ := of_decide_eq_true same
-    obtain ⟨_,correct⟩ := TemporalDelta.correct test
+    obtain ⟨_,correct⟩ := differs test
     exact ⟨_,_,_,_,_,listed,field,mode,named,unit,
       .pair shape h (TemporalRound.converted second) az bz fam correct⟩
 
