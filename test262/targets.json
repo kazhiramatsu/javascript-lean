@@ -36759,5 +36759,59 @@
     "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-halfFloor.js",
     "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-halfTrunc.js",
     "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-trunc.js"
+  ],
+  "regExpParts": [
+    "test/built-ins/RegExp/prototype/Symbol.split/coerce-limit-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/coerce-limit.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/coerce-string-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/coerce-string.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/str-adv-thru-empty-match.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/str-empty-match.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/str-empty-no-match.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/str-limit-capturing.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/str-limit.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/str-trailing-chars.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/this-val-non-obj.js"
+  ],
+  "throwValue": [
+    "test/language/statements/throw/S12.13_A1.js",
+    "test/language/statements/throw/S12.13_A2_T1.js",
+    "test/language/statements/throw/S12.13_A2_T2.js",
+    "test/language/statements/throw/S12.13_A2_T3.js",
+    "test/language/statements/throw/S12.13_A2_T4.js",
+    "test/language/statements/throw/S12.13_A2_T5.js",
+    "test/language/statements/throw/S12.13_A3_T1.js",
+    "test/language/statements/throw/S12.13_A3_T2.js",
+    "test/language/statements/throw/S12.13_A3_T3.js",
+    "test/language/statements/throw/S12.13_A3_T5.js",
+    "test/language/statements/try/S12.14_A18_T1.js",
+    "test/language/statements/try/S12.14_A18_T2.js",
+    "test/language/statements/try/S12.14_A18_T3.js",
+    "test/language/statements/try/S12.14_A18_T4.js",
+    "test/language/statements/try/S12.14_A18_T5.js"
+  ],
+  "iteratorProps": [
+    "test/built-ins/Iterator/prototype/Symbol.iterator/is-function.js",
+    "test/built-ins/Iterator/prototype/Symbol.iterator/return-val.js",
+    "test/built-ins/Iterator/prototype/Symbol.toStringTag/prop-desc.js",
+    "test/built-ins/Iterator/prototype/Symbol.toStringTag/weird-setter.js",
+    "test/built-ins/Iterator/prototype/constructor/prop-desc.js",
+    "test/built-ins/Iterator/prototype/constructor/weird-setter.js"
+  ],
+  "iteratorMetadata": [
+    "test/built-ins/Iterator/from/prop-desc.js",
+    "test/built-ins/Iterator/prototype/Symbol.iterator/length.js",
+    "test/built-ins/Iterator/prototype/Symbol.iterator/name.js",
+    "test/built-ins/Iterator/prototype/Symbol.iterator/prop-desc.js"
+  ],
+  "iteratorDispose": [
+    "test/built-ins/Iterator/prototype/Symbol.dispose/invokes-return.js",
+    "test/built-ins/Iterator/prototype/Symbol.dispose/is-function.js",
+    "test/built-ins/Iterator/prototype/Symbol.dispose/return-val.js"
+  ],
+  "iteratorDisposeMetadata": [
+    "test/built-ins/Iterator/prototype/Symbol.dispose/length.js",
+    "test/built-ins/Iterator/prototype/Symbol.dispose/name.js",
+    "test/built-ins/Iterator/prototype/Symbol.dispose/prop-desc.js"
   ]
 }

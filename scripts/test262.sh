@@ -577,6 +577,12 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.whileEval.files >= 8 and .profiles.whileEval.variants == 2 * .profiles.whileEval.files
   and .profiles.temporalRound.files >= 18 and .profiles.temporalRound.variants == 2 * .profiles.temporalRound.files
   and .profiles.temporalRoundHelper.files >= 18 and .profiles.temporalRoundHelper.variants == 2 * .profiles.temporalRoundHelper.files
+  and .profiles.regExpParts.files >= 11 and .profiles.regExpParts.variants == 2 * .profiles.regExpParts.files
+  and .profiles.throwValue.files >= 15 and .profiles.throwValue.variants == 2 * .profiles.throwValue.files
+  and .profiles.iteratorProps.files >= 6 and .profiles.iteratorProps.variants == 2 * .profiles.iteratorProps.files
+  and .profiles.iteratorMetadata.files >= 4 and .profiles.iteratorMetadata.variants == 2 * .profiles.iteratorMetadata.files
+  and .profiles.iteratorDispose.files >= 3 and .profiles.iteratorDispose.variants == 2 * .profiles.iteratorDispose.files
+  and .profiles.iteratorDisposeMetadata.files >= 3 and .profiles.iteratorDisposeMetadata.variants == 2 * .profiles.iteratorDisposeMetadata.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -909,7 +915,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6945 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6989 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
