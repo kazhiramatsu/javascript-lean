@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorInner
 import Test262IteratorBox
 import Test262IteratorObserver
 import Test262IteratorFrom
@@ -125,4 +126,10 @@ elab "iteratorBoxSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorBox.lexAll body | throwError "unsupported iteratorBox token"
   let some p := IteratorBox.parse ts | throwError "unsupported iteratorBox script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorInnerSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorInner.lexAll body | throwError "unsupported iteratorInner token"
+  let some p := IteratorInner.parse ts | throwError "unsupported iteratorInner script"
   return Lean.toExpr (ts,p)

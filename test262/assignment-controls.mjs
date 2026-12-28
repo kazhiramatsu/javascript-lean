@@ -171,6 +171,7 @@ export function compareAssignments(harness) {
     ["Test262RegExpSplitDynamicStop", 6], ["Test262RegExpSplitDynamicSeen", 5], ["Test262RegExpSplitDynamicNumber", 4], ["Test262RegExpSplitDynamicBad", 7],
     ["Test262DateGetterTests", 10],
     ["Test262RegExpSplitClampEnd", 5], ["Test262RegExpSplitClampBad", 3],
+    ["Test262RegExpSplitForeignValid", 5], ["Test262RegExpSplitForeignBad", 3],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -224,7 +225,7 @@ export function compareAssignments(harness) {
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
-        : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);
+        : (file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
       const mode = file.startsWith("Test262StringWith") ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);
     }

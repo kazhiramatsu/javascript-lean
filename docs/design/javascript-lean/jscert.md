@@ -930,3 +930,15 @@ JSCert の [通常のプロパティ取得](https://github.com/jscert/jscert/blo
 ### 時刻の丸め
 
 日付時刻の演算には [Temporal の RoundTime](https://tc39.es/proposal-temporal/#sec-temporal-roundtime) を使う。ES5 の数値演算をそのまま適用すると、ナノ秒単位の座標で整数の精度が失われる。[丸めの証明](../../../lean/ObjectTemporalRoundInterval.lean)では任意の正の刻みに対して入力をはさむ隣接する倍数を求め、絶対時刻と差のそれぞれに適用する。[オプションの読取り](../../../lean/Test262TemporalRoundOptions.lean)は通常オブジェクトに対する取得規則を再利用する。各回で新しい引数オブジェクトを作り、指定しなかったプロパティもプロトタイプまで調べる。
+
+[期間の丸め](../../../lean/ObjectTemporalRoundWindow.lean)では実際の暦から境界を作る。月や年の長さは一定でないため、起点を整数単位ずつ移して得た隣接する二つの日時が目標を挟むことを検査する。[NudgeToCalendarUnit](https://tc39.es/proposal-temporal/#sec-temporal-nudgetocalendarunit) を参照し、起点からの方向と各境界までの距離を分けて証明した。`since` では丸めの向きを反転し、最後に符号を戻す。[表示に使う各フィールド](../../../lean/ObjectTemporalRoundDuration.lean)から元の符号付き量を復元できることも確認する。
+
+### 例外の後に残る状態
+
+JSCert の [throw、catch、finally の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L674-L727) と [処理系](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2197-L2227) を参照した。[Lean の規則](../../../lean/Test262ThrowValueControl.lean)では、保留している終了理由とストアの変化を独立に追う。`finally` が正常終了した場合、その中の書き込みは残り、呼び出し元には元の終了理由が届く。[入れ子のループ](../../../lean/Test262TryLoop.lean)では、同名の catch 変数の有効範囲も追う。捕捉された失敗を成功と数えないため、テストの失敗回数は終了理由とは別に検査する。
+
+### Date の内部スロット
+
+JSCert の [初期化](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInit.v#L489-L500) は `Date.prototype` の登録を保留している。[Number の valueOf](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2788-L2803) ではレシーバの検査と内部値の取得が分かれている。これを参考に、[Date の入口](../../../lean/ObjectDate.lean)ではスロットの有無を `Option Epoch` で表した。`none` ならその後の処理が何であっても引数の変換前に TypeError になる。`some .invalid` は NaN を持つ Date なので、その後の手順は各メソッドが決める。
+
+[日付の分解](../../../lean/ObjectDateCalendar.lean)は UTC でのミリ秒を Temporal のナノ秒に変換し、暦の妥当性と逆変換を検査する。月番号は Date が 0 起点、Temporal が 1 起点である。[現在時刻の観測](../../../lean/Test262DateGetter.lean)は各読み取りに有効な任意の値を許す。ローカル時刻の演算について、いまの検証条件は UTC に固定したホストである。

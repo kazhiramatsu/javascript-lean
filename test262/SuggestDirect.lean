@@ -120,6 +120,9 @@ import Test262RegExpSplitDynamic
 import Test262DateGetter
 import Test262ThrowArray
 import Test262RegExpSplitClamp
+import Test262TryForIn
+import Test262RegExpSplitForeign
+import Test262TryFunction
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -430,6 +433,12 @@ private def choose (kind header body : String) : Option String :=
     let p ← RegExpInvocation.parse ts
     guard (RegExpInvocation.check p)
     return kind
+  | ["regExpSplitForeign"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSplitForeign.lexAll body | none
+    let p ← RegExpSplitForeign.parse ts
+    guard (RegExpSplitForeign.check p)
+    return kind
   | ["regExpParts"] => do
     guard (headerOK header)
     if let .ok ts := RegExpSplitEarly.lexAll body then
@@ -720,6 +729,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ThrowArray.lex body | none
     let p ← ThrowArray.parse ts
     guard (ThrowArray.check p)
+    return kind
+  | ["tryForIn"] => do
+    guard (headerOK header)
+    let .ok ts := TryForIn.lex body | none
+    let p ← TryForIn.parse ts
+    guard (TryForIn.check p)
+    return kind
+  | ["tryFunction"] => do
+    guard (headerOK header)
+    let .ok ts := TryFunction.lex body | none
+    let p ← TryFunction.parse ts
+    guard (TryFunction.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

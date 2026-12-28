@@ -152,6 +152,12 @@
       "proved": 34746,
       "provedVariants": 67351,
       "digest": "62550b5250754d1f263aafd6894f846d820f0e302b5ae67e63036dafc31634b8"
+    },
+    {
+      "label": "Iterator reentry and calendar fields",
+      "proved": 35217,
+      "provedVariants": 68284,
+      "digest": "cadf70effdc7ae06928c52b2f2b8a0eec8b918101464b5db25ebe199cdd9b39a"
     }
   ]
 }
