@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpFactory
 import Test262RegExpLastIndex
 import Test262RegExpBirth
 import Test262RegExpLine
@@ -164,5 +165,12 @@ elab "regExpLastIndexSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpLastIndex.lexAll body | throwError "unsupported token"
   let some ss := RegExpLastIndex.parse ts | throwError "unsupported RegExp lastIndex descriptor script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpFactorySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpFactory.lexAll body | throwError "unsupported token"
+  let some ss := RegExpFactory.parse ts | throwError "unsupported RegExp factory script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

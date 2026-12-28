@@ -411,7 +411,7 @@ import Test262Heritage
 import Test262PromiseMethod
 import Test262SearchEffects
 import Test262ClassElements
-import Test262ArraySearch
+import Test262ArraySearchPower
 import Test262Descriptor
 import Test262Arguments
 import Test262EvalErrors
@@ -992,7 +992,7 @@ private def searchEffects (body : String) : Bool := Id.run do
 
 private def arraySearch (body : String) : Bool := Id.run do
   let .ok ts := SearchScripts.lexAll body | return false
-  let some ss := SearchScripts.parse ts | return false
+  let some ss := SearchScripts.Power.parse ts | return false
   return !ss.isEmpty && SearchScripts.check ss
 
 private def arrayLiteral (body : String) : Bool := Id.run do

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262EvalGlobal
 import Test262EvalPreflight
 import Test262EvalLexical
 import Test262EvalScopes
@@ -86,4 +87,30 @@ elab "evalPreflightStrict%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := EvalPreflight.lex body | throwError "unsupported eval declaration preflight token"
   let some p := EvalPreflight.read .strict ts | throwError "invalid eval declaration preflight test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalGlobalSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalGlobal.lex body | throwError "unsupported global eval initialization token"
+  let some p := EvalGlobal.read true .sloppy ts | throwError "invalid global eval initialization test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "evalGlobal%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalGlobal.lex body | throwError "unsupported global eval initialization token"
+  let some p := EvalGlobal.read true .both ts | throwError "invalid global eval initialization test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalGlobalMultiSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalGlobal.lex body | throwError "unsupported global eval initialization token"
+  let some p := EvalGlobal.read false .sloppy ts | throwError "invalid global eval initialization test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "evalGlobalMulti%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalGlobal.lex body | throwError "unsupported global eval initialization token"
+  let some p := EvalGlobal.read false .both ts | throwError "invalid global eval initialization test syntax"
   return Lean.toExpr (ts,p)

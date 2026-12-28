@@ -40620,5 +40620,36 @@
   ],
   "regExpLastIndex": [
     "test/language/literals/regexp/lastIndex.js"
+  ],
+  "arrayEdge": [
+    "test/built-ins/Array/prototype/copyWithin/length-near-integer-limit.js",
+    "test/built-ins/Array/prototype/fill/length-near-integer-limit.js",
+    "test/built-ins/Array/prototype/push/length-near-integer-limit-set-failure.js"
+  ],
+  "arrayEdgeCompare": [
+    "test/built-ins/Array/prototype/reduceRight/length-near-integer-limit.js"
+  ],
+  "evalGlobalSloppy": [
+    "test/language/eval-code/direct/var-env-func-init-global-new.js",
+    "test/language/eval-code/direct/var-env-func-init-global-update-configurable.js",
+    "test/language/eval-code/direct/var-env-func-init-global-update-non-configurable.js",
+    "test/language/eval-code/direct/var-env-var-init-global-exstng.js",
+    "test/language/eval-code/direct/var-env-var-init-global-new.js"
+  ],
+  "evalGlobal": [
+    "test/language/eval-code/indirect/var-env-func-init-global-new.js",
+    "test/language/eval-code/indirect/var-env-func-init-global-update-configurable.js",
+    "test/language/eval-code/indirect/var-env-func-init-global-update-non-configurable.js",
+    "test/language/eval-code/indirect/var-env-var-init-global-exstng.js",
+    "test/language/eval-code/indirect/var-env-var-init-global-new.js"
+  ],
+  "evalGlobalMultiSloppy": [
+    "test/language/eval-code/direct/var-env-func-init-multi.js"
+  ],
+  "evalGlobalMulti": [
+    "test/language/eval-code/indirect/var-env-func-init-multi.js"
+  ],
+  "regExpFactory": [
+    "test/language/literals/regexp/inequality.js"
   ]
 }
