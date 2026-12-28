@@ -155,8 +155,10 @@ const groups = {
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayAsyncRelationBrand: ["AsyncRelationBrand"],
+  ReplayAsyncLiteralSuper: ["AsyncLiteralSuper"],
   ReplayAsyncPrivateCall: ["AsyncPrivateCall"],
   ReplayTemporalFieldOrder: ["TemporalFieldOrder"],
+  ReplayTemporalDefault: ["TemporalDefault"],
   ReplayTemporalObserved: ["TemporalObserved"],
   ReplayTemporalIncrement: ["TemporalIncrement"],
   ReplayTemporal: [
@@ -940,6 +942,7 @@ const groups = {
   ReplayTypedCtorIndex: ["TypedCtorIndex"],
   ReplayTypedSearch: ["TypedSearch"],
   ReplayTypedSearchDetach: ["TypedSearchDetach"],
+  ReplayTypedSearchNaN: ["TypedSearchNaN"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],

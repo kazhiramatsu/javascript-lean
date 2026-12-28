@@ -22,7 +22,8 @@ function plan(path) {
   const symbol = name === "return-abrupt-tointeger-fromindex-symbol";
   const detach = name === "detached-buffer-during-fromIndex-returns-"+miss+"-for-zero" ||
     name === "detached-buffer-during-fromIndex-returns-"+(boolean ? "true" : "minus-one")+"-for-undefined";
-  if (!direct && !symbol && !detach && ![
+  const nan = !big && name === (boolean ? "samevaluezero" : "strict-comparison");
+  if (!direct && !symbol && !detach && !nan && ![
     "fromIndex-infinity","fromIndex-minus-zero","length-zero-returns-"+miss,
     "return-abrupt-tointeger-fromindex","search-found-returns-"+(boolean ? "true" : "index"),
     "search-not-found-returns-"+miss,"tointeger-fromindex",
@@ -30,8 +31,8 @@ function plan(path) {
     ...(boolean && !big ? ["searchelement-not-integer"] : []),
     ...(method === "lastIndexOf" ? [] : ["fromIndex-equal-or-greater-length-returns-"+miss]),
   ].includes(name)) return;
-  const profile = detach ? "typedSearchDetach" : "typedSearch";
-  return {path,method,big,name,direct,symbol,detach,profile};
+  const profile = nan ? "typedSearchNaN" : detach ? "typedSearchDetach" : "typedSearch";
+  return {path,method,big,name,direct,symbol,detach,nan,profile};
 }
 
 export const typedSearchProfile = path => plan(path)?.profile;
@@ -101,7 +102,12 @@ function invoke(ctx,info,sizeOf,state,fn,self,args) {
   const offset = args[1];
   const convert = state.conversion = {count:0,active:false,released:false};
   const object = offset !== null && typeof offset === "object";
-  assert.equal(args.length === 0,name === "no-arg",path);
+  if (method === "includes" && name === "length-zero-returns-false") {
+    assert.equal(n,0,path);
+    assert.equal(args.length,[1,0,2][state.calls],path);
+    if (state.calls === 0) assert.equal(args[0],0,path);
+    if (state.calls === 2) assert.equal(args[0],info.big ? 0n : 0,path);
+  } else assert.equal(args.length === 0,name === "no-arg",path);
   assert.ok(args.length <= 2,path);
   if (object && !detach) assert.equal(offset,name === "tointeger-fromindex" ? ctx.obj : ctx.fromIndex,path);
   if (symbol) assert.equal(offset,ctx.fromIndex,path);
@@ -143,14 +149,18 @@ export function typedSearchPlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
-  const {big,method,direct,detach,name} = info;
+  const {big,method,direct,detach,name,nan} = info;
   if (detach) assert.equal(sha256(harness.get("detachArrayBuffer.js")),detachDigest,path);
   const code = source.replace(/\/\*[^]*?\*\/|\/\/[^\r\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g," ");
-  const queries = code.match(/\bassert\s*\.\s*(?:throws|sameValue)\s*\(/g)?.length;
-  assert.ok(queries,path);
+  const counts = code.split(/\btestWith(?:BigInt)?TypedArrayConstructors\s*\(/g).slice(1)
+    .map(block => block.match(/\bassert\s*\.\s*(?:throws|sameValue)\s*\(/g)?.length);
+  assert.equal(counts.length,nan && method === "includes" ? 2 : 1,path);
+  assert.ok(counts.every(x => x > 0),path);
   return ctx => {
     const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
-    const roster = factoryRoster(ctx,big,direct,detach);
+    const first = factoryRoster(ctx,big,direct,detach);
+    const second = counts.length === 2 ? first.filter(x => x.ctor.name.startsWith("Float")) : [];
+    const roster = first.concat(second);
     const proto = ctx.TypedArray.prototype;
     const length = Object.getOwnPropertyDescriptor(proto,"length").get;
     const sizeOf = view => Reflect.apply(length,view,[]);
@@ -176,8 +186,15 @@ export function typedSearchPlan(row,source,harness,profile) {
     });
     ctx[helper] = new Proxy(ctx[helper],{
       apply(fn,self,args) {
-        assert.equal(callbacks++,0,path);
-        assert.equal(args.length,detach ? 4 : direct ? 3 : 1,path);
+        const index = callbacks++;
+        assert.ok(index < counts.length,path);
+        const queries = counts[index];
+        assert.equal(visits,index === 0 ? 0 : first.length,path);
+        assert.equal(args.length,index === 1 ? 2 : detach ? 4 : direct ? 3 : 1,path);
+        if (index === 1) {
+          assert.equal(args[1],ctx.floatArrayConstructors,path);
+          assert.deepEqual(Array.from(args[1]),Array.from(new Set(second.map(x => x.ctor))),path);
+        }
         if (detach || direct) assert.equal(args[1],null,path);
         if (detach) assert.equal(args[2],null,path);
         if (detach || direct) assert.deepEqual(Array.from(args.at(-1)),[detach ? "immutable" : "passthrough"],path);
@@ -196,6 +213,13 @@ export function typedSearchPlan(row,source,harness,profile) {
                 assert.equal(xs.length,1,path);
                 const raw = xs[0];
                 state.cells = typeof raw === "number" ? Array(raw).fill(big ? 0n : 0) : Array.from(raw);
+                if (nan) {
+                  const floating = C.name.startsWith("Float");
+                  state.cells = state.cells.map(x => {
+                    if (x === undefined || Number.isNaN(x)) return floating ? NaN : 0;
+                    return !floating && x === 0 ? 0 : x;
+                  });
+                }
                 return input = Reflect.apply(original,self,xs);
               }
             });
@@ -228,7 +252,7 @@ export function typedSearchPlan(row,source,harness,profile) {
     });
     return completion => {
       assert.equal(completion,undefined,path);
-      assert.deepEqual([callbacks,visits,releases],[1,roster.length,detach ? roster.length : 0],path);
+      assert.deepEqual([callbacks,visits,releases],[counts.length,roster.length,detach ? roster.length : 0],path);
       return detach ? releases : undefined;
     };
   };

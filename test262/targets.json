@@ -43363,5 +43363,49 @@
     "test/language/expressions/object/method-definition/name-super-prop-param.js",
     "test/language/expressions/object/method.js",
     "test/language/expressions/object/setter-super-prop.js"
+  ],
+  "temporalDefault": [
+    "test/built-ins/Temporal/PlainDate/from/options-undefined.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/options-undefined.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/options-undefined.js",
+    "test/built-ins/Temporal/PlainDate/prototype/with/options-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/from/options-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/options-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/options-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/options-undefined.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/with/options-undefined.js",
+    "test/built-ins/Temporal/PlainTime/from/options-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/options-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/options-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/options-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/overflow-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/options-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/overflow-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/options-undefined.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/overflow-undefined.js"
+  ],
+  "temporalDefaultHelper": [
+    "test/built-ins/Temporal/PlainDate/prototype/add/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainDate/prototype/with/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/options-undefined.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/with/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/options-undefined.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/overflow-undefined.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/overflow-undefined.js"
+  ],
+  "asyncLiteralSuper": [
+    "test/language/expressions/object/method-definition/async-super-call-body.js",
+    "test/language/expressions/object/method-definition/async-super-call-param.js"
+  ],
+  "typedSearchNaN": [
+    "test/built-ins/TypedArray/prototype/includes/samevaluezero.js",
+    "test/built-ins/TypedArray/prototype/indexOf/strict-comparison.js",
+    "test/built-ins/TypedArray/prototype/lastIndexOf/strict-comparison.js"
   ]
 }
