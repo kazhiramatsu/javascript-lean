@@ -38727,5 +38727,11 @@
     "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-japanese.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-persian.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-roc.js"
+  ],
+  "iteratorLocate": [
+    "test/built-ins/Array/prototype/includes/resizable-buffer.js",
+    "test/built-ins/Array/prototype/indexOf/resizable-buffer.js",
+    "test/built-ins/Array/prototype/join/resizable-buffer.js",
+    "test/built-ins/Array/prototype/lastIndexOf/resizable-buffer.js"
   ]
 }

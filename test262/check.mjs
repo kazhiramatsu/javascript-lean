@@ -2240,8 +2240,12 @@ const modules = [
   "Test262TemporalMonthSetup", "Test262TemporalMonthExpected", "Test262TemporalMonthLoop",
   "Test262TemporalMonthGlobals", "Test262TemporalMonthHead", "Test262TemporalMonthOuter",
   "Test262TemporalMonth",
+  "Test262IteratorLocateSyntax", "Test262IteratorLocateScalars", "Test262IteratorLocateResolve",
+  "Test262IteratorLocateProbe", "Test262IteratorLocateSearch", "Test262IteratorLocateJoin",
+  "Test262IteratorLocate", "Test262IteratorLocateStage",
 ];
 const checks = [
+  "Test262IteratorLocateTests",
   "Test262TemporalMonthTests",
   "Test262WithEvalTests",
   "Test262RegExpOverrideAudit", "Test262RegExpOverrideConstruct", "Test262RegExpOverrideApply",
@@ -4119,6 +4123,7 @@ const profiles = {
   iteratorAttempt: { phase: "positive", template: "IteratorAttempt", includes: ["testTypedArray.js","compareArray.js"] },
   iteratorStableArray: { phase: "positive", template: "IteratorStableArray", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   iteratorStable: { phase: "positive", template: "IteratorStable", includes: ["resizableArrayBufferUtils.js"] },
+  iteratorLocate: { phase: "positive", template: "IteratorLocate", includes: ["resizableArrayBufferUtils.js"] },
   iteratorRegrow: { phase: "positive", template: "IteratorRegrow", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   jumpCatch: { phase: "positive", template: "JumpCatch" },
   regExpModifierParts: { phase: "positive", template: "RegExpModifierParts" },
@@ -5408,7 +5413,7 @@ const builtinSelector = "test262/SuggestBuiltins.lean";
 export function selectorFor(kind) {
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
-       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
+       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorLocate","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
        "keyedValidNaN","keyedCombineArray","keyedEachStrict","keyedEachSloppy"].includes(kind) ||
       /^(?:keyedBrand|stringExotic|(?:methodTraits\/)?stringGuard)\//.test(kind)) return builtinSelector;
   if (forOfProfile(kind) && !kind.startsWith("forOf")) return "test262/SuggestControl.lean";

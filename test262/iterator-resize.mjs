@@ -43,6 +43,10 @@ const callbacks = new Map([
 ]);
 
 const stable = new Map([
+  ["includes/resizable-buffer.js",{sha256:"da489221fcfe59cc967d7567da8614c57a3aa3c84d39e79a53b3e6e6001e797e",profile:"iteratorLocate"}],
+  ["indexOf/resizable-buffer.js",{sha256:"240d1db5bb2486a702e778007d75c17e956835abd78c31e0db6b4be5567477b5",profile:"iteratorLocate"}],
+  ["join/resizable-buffer.js",{sha256:"bab34d3cb1980d9b962e1d696cc656ab00d4dcc9d6377692b8cb5858da5ae571",profile:"iteratorLocate"}],
+  ["lastIndexOf/resizable-buffer.js",{sha256:"09b749af1b71c21d79348aaa1ee74faf47bff807c66a125633f17add16f20501",profile:"iteratorLocate"}],
   ["every/resizable-buffer.js",{sha256:"82c3edb5ea53af2d4c7e21e4e1548bb526d74c389ba7e6b9c64961babd1ef73b",profile:"iteratorStable"}],
   ["find/resizable-buffer.js",{sha256:"cd9535c5771262151c3c555427272d3d6a4a24a8ee318d94455caff7ee54710c",profile:"iteratorStable"}],
   ["findIndex/resizable-buffer.js",{sha256:"8a1fd3caa4aca1c9a0cfd825cc3675f5d677a443660568314963be0cf182ef3c",profile:"iteratorStable"}],
@@ -61,7 +65,7 @@ const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
 
 export function resizeObserver(profile) {
   return ["iteratorResize","iteratorRegrow","iteratorResizeCallback",
-          "iteratorStable","iteratorStableArray"].includes(profile);
+          "iteratorStable","iteratorStableArray","iteratorLocate"].includes(profile);
 }
 
 export function resizeProfile(path) {
@@ -78,7 +82,7 @@ export function resizeMetadata(row,profile) {
   const manifest = profile === "iteratorResizeCallback" ? callbacks : files;
   const key = path.slice(root.length);
   assert.equal(stable.get(key)?.sha256 ?? manifest.get(key),row.sha256,path);
-  const required = profile === "iteratorStable" ? includes.slice(1) : includes;
+  const required = (profile === "iteratorStable" || profile === "iteratorLocate") ? includes.slice(1) : includes;
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.includes,row.harness],
     ["positive",null,["sloppy","strict"],[],required,["assert.js","sta.js",...required]],path);
 }
@@ -87,7 +91,7 @@ export function resizePlan(row,source,profile,harness) {
   const {path} = row;
   resizeMetadata(row,profile);
   assert.equal(createHash("sha256").update(source).digest("hex"),row.sha256,path);
-  verifyResizeHelpers(row,harness,profile !== "iteratorStable");
+  verifyResizeHelpers(row,harness,profile !== "iteratorStable" && profile !== "iteratorLocate");
   return ctx => {
     const roster = constructors(ctx,path);
     if (stable.has(path.slice(root.length))) return observeStable(ctx,path,roster);

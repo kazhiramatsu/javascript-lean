@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
 import { scriptContext } from "./realm.mjs";
-import { schedule, block, observeStable } from "./resize-stable.mjs";
+import { schedule, block, locate, observeStable } from "./resize-stable.mjs";
 
 test("repeated probes retain receiver identity and the selected numeric kind", () => {
   assert.deepEqual(schedule("some",1),[0,1,3,2,2]);
@@ -10,6 +10,18 @@ test("repeated probes retain receiver identity and the selected numeric kind", (
   assert.deepEqual(schedule("map",6),[0,1,2,3]);
   assert.deepEqual(block("findLast",6,true),[0n,0n,0n,0n,2n,4n]);
   assert.deepEqual(block("filter",3,false),[0,1,2]);
+});
+
+test("offsets, absent elements and type differences survive a resize", () => {
+  const values = block("indexOf",6,true);
+  assert.deepEqual(values,[0n,0n,1n,1n,2n,2n]);
+  assert.equal(locate("indexOf",values,[1n,-3]),3);
+  assert.equal(locate("lastIndexOf",values,[1n,-4]),2);
+  assert.equal(locate("lastIndexOf",values,[0n,-7]),-1);
+  assert.equal(locate("includes",values,[1]),false);
+  assert.equal(locate("includes",[],[undefined]),false);
+  assert.equal(locate("join",values,[]),"0,0,1,1,2,2");
+  assert.equal(locate("join",[],[]),"");
 });
 
 function observe(body) {
