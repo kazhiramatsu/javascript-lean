@@ -9,7 +9,7 @@ import Test262AsyncEvalDefault
 import Test262AsyncYieldMethod
 import Test262AsyncYieldTicksRules
 import Test262AsyncYieldIdentifierRules
-import Test262AsyncYieldFlow
+import Test262AsyncYieldFlowRules
 import Test262AsyncWithMask
 import Test262AsyncNamedScope
 import Test262AsyncGeneratorBrandRules

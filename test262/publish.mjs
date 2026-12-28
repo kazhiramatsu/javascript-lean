@@ -504,6 +504,8 @@ export function differences(summary, rows) {
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
+        : r.path.endsWith("/template-literal/division-after-template-tail.js")
+          ? "Both source getters run. An equivalent spelling of either regular expression changes the assigned text and fails the last comparison"
         : r.path.endsWith("/arrow-function/dflt-params-template-literal-division.js")
           ? "Four arithmetic checks pass. Equivalent RegExp source text can fail the fifth or sixth comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")

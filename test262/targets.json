@@ -41548,5 +41548,8 @@
   ],
   "regExpSubclassReplace": [
     "test/built-ins/String/prototype/replaceAll/searchValue-replacer-RegExp-call.js"
+  ],
+  "arrayConcatAccess": [
+    "test/built-ins/Array/prototype/concat/is-concat-spreadable-get-order.js"
   ]
 }

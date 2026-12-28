@@ -603,5 +603,10 @@
     "path": "test/language/statementList/eval-fn-regexp-literal.js",
     "profile": "regExpStatementRendering",
     "sha256": "77a3d4296ae15d99f1a779e623e504fbb181dde57e37a4587e97eb4e5035fb91"
+  },
+  {
+    "path": "test/language/expressions/template-literal/division-after-template-tail.js",
+    "profile": "templateDisplay",
+    "sha256": "d876afad33c6701ab10d672abd1b2e05e36f438930714b48495f8cd3bb1d05e4"
   }
 ]
