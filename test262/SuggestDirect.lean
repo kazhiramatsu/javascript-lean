@@ -113,6 +113,7 @@ import Test262RegExpSplitEarly
 import Test262RegExpSplitSpecies
 import Test262TryLoop
 import Test262RegExpSplitCapture
+import Test262TryFinally
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -677,6 +678,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TryLoop.lex body | none
     let p ← TryLoop.parse ts
     guard (TryLoop.check p)
+    return kind
+  | ["tryFinally"] => do
+    guard (headerOK header)
+    let .ok ts := TryFinally.lex body | none
+    let p ← TryFinally.parse ts
+    guard (TryFinally.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

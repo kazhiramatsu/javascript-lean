@@ -191,6 +191,13 @@ export function compareAssignments(harness) {
       assert.equal(arrayCases.length + 1,total,file);
     } else assert.equal(arrayCases.length, total, file);
     for (const [, id, source, valid] of arrayCases) {
+      // These calls have no assert.throws wrapper. A null constructor
+      // and a non-constructible species fail inside SpeciesConstructor.
+      if (file === "Test262RegExpSplitSpeciesBad" && ["bad_null", "bad_unchecked"].includes(id)) {
+        assert.equal(valid, "false", id);
+        cases.push([null, id, "false", source, "typeError"]);
+        continue;
+      }
       if (file === "Test262RegExpResultName" && (id === "name_box" || id === "name_box_skipped")) {
         indexedGroups.push({id,source,valid});
         continue;
