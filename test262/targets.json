@@ -37948,5 +37948,32 @@
     "test/built-ins/ArrayIteratorPrototype/next/Uint32Array.js",
     "test/built-ins/ArrayIteratorPrototype/next/Uint8Array.js",
     "test/built-ins/ArrayIteratorPrototype/next/Uint8ClampedArray.js"
+  ],
+  "regExpCoercion": [
+    "test/built-ins/RegExp/S15.10.4.1_A5_T1.js",
+    "test/built-ins/RegExp/S15.10.4.1_A5_T6.js",
+    "test/built-ins/RegExp/S15.10.4.1_A5_T7.js",
+    "test/built-ins/RegExp/S15.10.4.1_A5_T8.js",
+    "test/built-ins/RegExp/S15.10.4.1_A5_T9.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T12.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T13.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T6.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T7.js",
+    "test/built-ins/RegExp/S15.10.4.1_A8_T8.js"
+  ],
+  "letLine": [
+    "test/language/statements/if/let-block-with-newline.js",
+    "test/language/statements/if/let-identifier-with-newline.js",
+    "test/language/statements/labeled/let-block-with-newline.js",
+    "test/language/statements/labeled/let-identifier-with-newline.js"
+  ],
+  "iteratorArrayMeta": [
+    "test/built-ins/Array/prototype/Symbol.iterator.js",
+    "test/built-ins/ArrayIteratorPrototype/next/length.js",
+    "test/built-ins/ArrayIteratorPrototype/next/name.js",
+    "test/built-ins/ArrayIteratorPrototype/next/property-descriptor.js"
+  ],
+  "iteratorArrayCtor": [
+    "test/built-ins/Array/prototype/Symbol.iterator/not-a-constructor.js"
   ]
 }

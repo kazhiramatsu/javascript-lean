@@ -45,7 +45,30 @@ example : legal .module .ordinary .catchParameter = false := by kernel_rfl
 example : legal .script .ordinary .catchParameter = true := by kernel_rfl
 
 
+example (h : Objects.Heap Unit) (b : Binding) :
+    scriptEnd true (done h b) = .normal (GeneratorMeta.str "use strict") := rfl
+example (h : Objects.Heap Unit) (b : Binding) :
+    scriptEnd false (done h b) = .normal .undef := rfl
+example :
+    finishScript (appendValue (directive true) (.normal (some .undef))) = .normal .undef := rfl
+example (x : V) :
+    finishScript (appendValue (directive true) (.throwValue x)) = .throwValue x := rfl
+
 end JsProof.Test262.StaticArrow.Tests
+
+#print axioms JsProof.Test262.StaticArrow.appendValue
+#print axioms JsProof.Test262.StaticArrow.finishScript
+#print axioms JsProof.Test262.StaticArrow.directive
+#print axioms JsProof.Test262.StaticArrow.scriptEnd
+#print axioms JsProof.Test262.StaticArrow.expected
+#print axioms JsProof.Test262.StaticArrow.empty_slot
+#print axioms JsProof.Test262.StaticArrow.explicit_slot
+#print axioms JsProof.Test262.StaticArrow.preserve_throw
+#print axioms JsProof.Test262.StaticArrow.revealed
+#print axioms JsProof.Test262.StaticArrow.Reading
+#print axioms JsProof.Test262.StaticArrow.ObservedIn.reading
+#print axioms JsProof.Test262.StaticArrow.Pass.reading
+#print axioms JsProof.Test262.StaticArrowUsing.Pass.reading
 
 #print axioms JsProof.Test262.StaticArrow.Binding
 #print axioms JsProof.Test262.StaticArrow.Goal

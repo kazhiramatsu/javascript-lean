@@ -51,6 +51,7 @@ import Test262KeyedValidCompact
 import Test262KeyedInsert
 import Test262KeyedRequest
 import Test262IteratorBuffer
+import Test262IteratorArrayMeta
 import Lean.Data.Json
 
 /- These specialized grammars check the entire body. For compound
@@ -312,6 +313,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IteratorActuals.lexAll body | none
     let p ← IteratorActuals.parse ts
     guard (p.check false)
+    return kind
+  | ["iteratorArrayMeta"] | ["iteratorArrayCtor"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorArrayMeta.lexAll body | none
+    let p ← IteratorArrayMeta.parse ts
+    guard (if kind == "iteratorArrayMeta" then p.helpers else p.both)
     return kind
   | ["iteratorIndexed"] => do
     guard (headerOK header)

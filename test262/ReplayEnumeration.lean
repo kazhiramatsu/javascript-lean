@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262LetLine
 import Test262IfChoice
 import Test262IfChoiceEval
 import Test262SwitchScope
@@ -380,4 +381,10 @@ elab "ifChoiceEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IfChoiceEval.lex body | throwError "unsupported Boolean eval token"
   let some p := IfChoiceEval.parse ts | throwError "invalid Boolean eval test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "letLine%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LetLine.lex body | throwError "unsupported non-strict let ASI token"
+  let some p := LetLine.parse ts | throwError "invalid non-strict let ASI test syntax"
   return Lean.toExpr (ts,p)

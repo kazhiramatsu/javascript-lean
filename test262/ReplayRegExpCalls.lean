@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpCoercion
 import Test262RegExpIdentity
 import Test262RegExpSource
 import Test262RegExpCopy
@@ -484,5 +485,12 @@ elab "regExpIdentitySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpIdentity.lexAll body | throwError "unsupported token"
   let some ss := RegExpIdentity.parse ts | throwError "unsupported RegExp identity script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCoercionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCoercion.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCoercion.parse ts | throwError "unsupported RegExp conversions and caught exceptions script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
