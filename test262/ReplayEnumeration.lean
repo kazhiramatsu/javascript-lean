@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262TryFunction
+import Test262TryForIn
 import Test262ThrowArray
 import Test262ThrowAlias
 import Test262TryFinally
@@ -232,4 +234,16 @@ elab "throwArray%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ThrowArray.lex body | throwError "unsupported caught arrays token"
   let some p := ThrowArray.parse ts | throwError "invalid caught arrays test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryForIn%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryForIn.lex body | throwError "unsupported protected for-in token"
+  let some p := TryForIn.parse ts | throwError "invalid protected for-in test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryFunction%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryFunction.lex body | throwError "unsupported protected call token"
+  let some p := TryFunction.parse ts | throwError "invalid protected call test syntax"
   return Lean.toExpr (ts,p)

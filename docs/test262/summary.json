@@ -1,14 +1,14 @@
 {
   "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
-  "digest": "62550b5250754d1f263aafd6894f846d820f0e302b5ae67e63036dafc31634b8",
+  "digest": "cadf70effdc7ae06928c52b2f2b8a0eec8b918101464b5db25ebe199cdd9b39a",
   "fixtures": 314,
   "helpers": 44,
   "totals": {
     "files": 54112,
-    "proved": 34746,
-    "remaining": 19366,
+    "proved": 35217,
+    "remaining": 18895,
     "variants": 103972,
-    "provedVariants": 67351
+    "provedVariants": 68284
   },
   "sections": {
     "annexB": {
@@ -20,10 +20,10 @@
     },
     "built-ins": {
       "files": 24008,
-      "proved": 13624,
-      "remaining": 10384,
+      "proved": 14042,
+      "remaining": 9966,
       "variants": 47703,
-      "provedVariants": 27176
+      "provedVariants": 28010
     },
     "harness": {
       "files": 119,
@@ -41,10 +41,10 @@
     },
     "language": {
       "files": 23988,
-      "proved": 21068,
-      "remaining": 2920,
+      "proved": 21121,
+      "remaining": 2867,
       "variants": 45017,
-      "provedVariants": 40081
+      "provedVariants": 40180
     },
     "staging": {
       "files": 1487,
@@ -57,10 +57,10 @@
   "phases": {
     "positive": {
       "files": 49225,
-      "proved": 29920,
-      "remaining": 19305,
+      "proved": 30391,
+      "remaining": 18834,
       "variants": 94907,
-      "provedVariants": 58394
+      "provedVariants": 59327
     },
     "runtime": {
       "files": 40,
@@ -87,11 +87,11 @@
   "modes": {
     "sloppy": {
       "required": 52552,
-      "proved": 33561
+      "proved": 34031
     },
     "strict": {
       "required": 50543,
-      "proved": 33080
+      "proved": 33543
     },
     "raw": {
       "required": 30,
@@ -108,8 +108,8 @@
   },
   "temporal": {
     "node": "v26.15.1",
-    "files": 1728,
-    "observations": 3456
+    "files": 1883,
+    "observations": 3766
   },
   "upsert": {
     "node": "v26.15.1",
@@ -117,11 +117,11 @@
     "observations": 142
   },
   "pending": {
-    "Synchronous script": 11720,
-    "Additional harness": 6520,
+    "Synchronous script": 11312,
+    "Additional harness": 6445,
     "Async completion": 467,
     "Module": 155,
-    "Engine disagreement": 381,
+    "Engine disagreement": 393,
     "Agent blocking policy": 9,
     "Edition difference": 38,
     "Implementation-defined rendering": 12,
@@ -133,8 +133,8 @@
     "Enumeration order": 1
   },
   "divergences": {
-    "files": 381,
-    "variants": 554
+    "files": 393,
+    "variants": 578
   },
   "unobserved": {
     "files": 5,
@@ -145,12 +145,12 @@
     "variants": 201
   },
   "kernel": {
-    "files": 35132,
-    "variants": 67915,
+    "files": 35615,
+    "variants": 68872,
     "phases": {
       "positive": {
-        "files": 30245,
-        "variants": 58850
+        "files": 30728,
+        "variants": 59807
       },
       "parse": {
         "files": 4813,

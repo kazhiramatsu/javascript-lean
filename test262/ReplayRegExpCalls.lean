@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpSplitForeign
 import Test262RegExpSplitClamp
 import Test262RegExpSplitDynamic
 import Test262RegExpSplitCapture
@@ -372,5 +373,12 @@ elab "regExpSplitClampSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpSplitClamp.lexAll body | throwError "unsupported token"
   let some ss := RegExpSplitClamp.parse ts | throwError "unsupported RegExp split with inherited exec script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpSplitForeignSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpSplitForeign.lexAll body | throwError "unsupported token"
+  let some ss := RegExpSplitForeign.parse ts | throwError "unsupported RegExp split foreign constructor script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

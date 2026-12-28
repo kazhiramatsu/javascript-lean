@@ -32,6 +32,7 @@ import Test262IteratorProps
 import Test262IteratorFrom
 import Test262IteratorObserver
 import Test262IteratorBox
+import Test262IteratorInner
 import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
@@ -250,6 +251,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["iteratorGuardArray"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorInner.lexAll body then
+      if let some p := IteratorInner.parse ts then
+        if p.both then return "iteratorInner"
     if let .ok ts := IteratorBox.lexAll body then
       if let some p := IteratorBox.parse ts then
         if p.both then return "iteratorBox"
