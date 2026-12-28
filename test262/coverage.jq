@@ -1114,6 +1114,7 @@ def classesAndIterators:
   and .profiles.temporalFieldOrder.files >= 12 and .profiles.temporalFieldOrder.variants == 2 * .profiles.temporalFieldOrder.files
   and .profiles.asyncRelationBrand.files >= 1 and .profiles.asyncRelationBrand.variants == 2 * .profiles.asyncRelationBrand.files
   and .profiles.lengthOperand.files >= 14 and .profiles.lengthOperand.variants == 2 * .profiles.lengthOperand.files
+  and .profiles.typedCtorIndex.files >= 10 and .profiles.typedCtorIndex.variants == 2 * .profiles.typedCtorIndex.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -43165,5 +43165,17 @@
     "test/built-ins/Object/defineProperty/15.2.3.6-4-149.js",
     "test/built-ins/Object/defineProperty/15.2.3.6-4-150.js",
     "test/built-ins/Object/defineProperty/15.2.3.6-4-151.js"
+  ],
+  "typedCtorIndex": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/buffer-arg/toindex-bytelength-sab.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/buffer-arg/toindex-bytelength.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/buffer-arg/toindex-byteoffset-sab.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/buffer-arg/toindex-byteoffset.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/length-arg/toindex-length.js",
+    "test/built-ins/TypedArrayConstructors/ctors/buffer-arg/toindex-bytelength-sab.js",
+    "test/built-ins/TypedArrayConstructors/ctors/buffer-arg/toindex-bytelength.js",
+    "test/built-ins/TypedArrayConstructors/ctors/buffer-arg/toindex-byteoffset-sab.js",
+    "test/built-ins/TypedArrayConstructors/ctors/buffer-arg/toindex-byteoffset.js",
+    "test/built-ins/TypedArrayConstructors/ctors/length-arg/toindex-length.js"
   ]
 }
