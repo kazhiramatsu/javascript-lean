@@ -543,5 +543,10 @@
     "path": "test/language/statements/for-in/resizable-buffer.js",
     "profile": "forInResize",
     "sha256": "f3cb58eba8a5ccbc6036d95359d317cace7986f72e7ced811d5068e2596bb810"
+  },
+  {
+    "path": "test/language/statements/function/S13.2.1_A5_T2.js",
+    "profile": "sineAccuracyDiagnostic",
+    "sha256": "b656c453c88eb0e25aa5204f2f3405258e8d4849c5960d6fe187ddbd90f8c6e7"
   }
 ]

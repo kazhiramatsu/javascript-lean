@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262SineAccuracy
 import Test262SineClosure
 import Test262CallbackOrder
 import Test262CallParameter
@@ -196,3 +197,9 @@ elab "ordinarySine%" filename:str : term => do
   let .ok ts := SineClosure.lex body | throwError "unsupported SineClosure token"
   let some p := SineClosure.parse ts | throwError "invalid SineClosure test syntax"
   return Lean.toExpr (ts,p)
+
+elab "sineAccuracy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SineAccuracy.lex body | throwError "unsupported threshold token"
+  unless SineAccuracy.matchesScript ts do throwError "invalid derivative threshold syntax"
+  return Lean.toExpr ts

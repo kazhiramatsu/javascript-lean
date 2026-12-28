@@ -2543,8 +2543,11 @@ const modules = [
   "ObjectArrayCallbackPosition", "Test262ArrayOrderSyntax", "Test262ArrayOrderRead",
   "Test262ArrayOrderRealm", "Test262ArrayOrderMarks", "Test262ArrayOrderProbe",
   "Test262ArrayOrderCall", "Test262ArrayOrderTrace", "Test262ArrayOrder",
+  "Test262SineAccuracyTrial", "Test262SineAccuracyOutcome", "Test262SineAccuracyParse",
+  "Test262SineAccuracy",
 ];
 const checks = [
+  "Test262SineAccuracyTests",
   "Test262ArrayOrderTests",
   "Test262SineClosureTests",
   "Test262IntlBrandTests",

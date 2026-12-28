@@ -448,7 +448,8 @@ export function differences(summary, rows) {
   }
   if (summary.findings?.files) {
     const findings = rows.filter(r => r.status === "pending" &&
-      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Proposal difference", "Implementation-defined rendering"].includes(r.reason));
+      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Proposal difference", "Implementation-defined rendering",
+        "Implementation-defined approximation"].includes(r.reason));
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
     lines.push("", "## Separate diagnostics", "",
@@ -461,6 +462,8 @@ export function differences(summary, rows) {
         : r.path.endsWith("-empty-str-is-valid-assign-expr.js") ? "One unhandled import rejection for an empty specifier"
         : r.path === coveredPath ? "Three unhandled import rejections after parenthesized new operands"
         : r.path === unaryPath ? "Eight unhandled import rejections from unary expressions"
+        : r.reason === "Implementation-defined approximation"
+          ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
         : r.path.includes("/Iterator/prototype/") ? (r.path.endsWith("/argument-validation-failure-closes-underlying.js")

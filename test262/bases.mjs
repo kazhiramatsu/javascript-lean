@@ -195,6 +195,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayFunctionProperties: [
+    "SineAccuracyDiagnostic",
     "OrdinarySine",
     "OrdinaryComparator",
     "OrdinaryParameterSloppy",

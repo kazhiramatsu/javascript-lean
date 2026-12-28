@@ -7,6 +7,7 @@ import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { promiseHooks } from "node:v8";
+import { diagnoseSine } from "./sine-accuracy.mjs";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
 import { iteratorEdition, observeIteratorEdition, validateIteratorEdition } from "./iterator-edition.mjs";
 import { resizeOrderProfile, validateResizeOrder, observeResizeOrder } from "./for-in-resize.mjs";
@@ -36,6 +37,7 @@ export const diagnosticTemplates = Object.freeze({
   [renderingProfile]: "AsyncRendering",
   [clockProfile]: "AsyncDynamicClock",
   temporalClock: "TemporalClock",
+  sineAccuracyDiagnostic: "SineAccuracyDiagnostic",
   regExpPairEdition: "RegExpPairEdition",
   regExpPairEditionArray: "RegExpPairEdition",
   stringEdition: "StringEdition",
@@ -58,6 +60,7 @@ export const diagnosticTemplates = Object.freeze({
 
 export function diagnosticReason(profile) {
   assert.ok(Object.hasOwn(diagnosticTemplates, profile));
+  if (profile === "sineAccuracyDiagnostic") return "Implementation-defined approximation";
   if (profile === resizeOrderProfile) return "Enumeration order";
   if (profile === closedProfile) return "Proposal difference";
   if (profile === renderingProfile) return "Implementation-defined rendering";
@@ -77,6 +80,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === closedProfile) return validateClosed(row);
   if (profile === renderingProfile) return validateRendering(row,profile);
   if (profile === clockProfile) return validateClock(row);
+  if (profile === "sineAccuracyDiagnostic") assert.deepEqual(row.features,[],row.path);
   if (profile === "temporalClock") return temporalMetadata(row,profile);
   if (importRefusal(profile)) return validateActive(row, profile);
   if (regExpPairEdition(profile)) return validateRegExpPairEdition(row,profile);
@@ -103,7 +107,7 @@ export function diagnosticCases(inventory) {
 
 const promiseOrEdition = c =>
   !iteratorEdition(c.profile) && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
-  c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
+  c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
   !regExpPairEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
@@ -115,7 +119,14 @@ export function observeDiagnosticSelection(all,harness) {
   const profiles = new Set(all.map(c => c.profile));
   assert.deepEqual(all.map(c => c.row.path), records.filter(r => profiles.has(r.profile)).map(r => r.path));
   const modules = all.filter(c => c.profile === "moduleOrderEdition");
-  const extra = (modules.length ? observeModules(modules,harness) : 0)
+  const sine = all.filter(c => c.profile === "sineAccuracyDiagnostic")
+    .flatMap(({row,source}) => diagnoseSine(row,source,harness));
+  if (sine.length) {
+    assert.deepEqual(sine.map(r => r.mode),["sloppy","strict"]);
+    assert.deepEqual(sine.map(r => r.calls),[4,4]);
+    console.error("Math.sin threshold observations",JSON.stringify(sine));
+  }
+  const extra = sine.length + (modules.length ? observeModules(modules,harness) : 0)
     + (observeTemporal(all.filter(c => c.profile === "temporalClock"),harness)?.observations ?? 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
