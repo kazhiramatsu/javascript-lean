@@ -191,7 +191,7 @@ const groups = {
   ],
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
-  ReplayFunctions: [
+  ReplayFunctionProperties: [
     "FunctionAccess", "FunctionAccessStrict", "FunctionAccessSloppy",
   ],
   ReplayAnnex: [

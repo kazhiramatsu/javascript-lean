@@ -38,8 +38,9 @@ theorem getter_is_unsupported :
 theorem previous_missing :
     TryFlow.run .undef readF (some remember) none initial =
       some (.normal (some (reference initial).1),
-        {(reference initial).2 with globals := initial.globals.put (GeneratorMeta.key "err")
-          (.data (reference initial).1 true true false)}) := by kernel_rfl
+        { (reference initial).2 with
+          globals := initial.globals.put (GeneratorMeta.key "err")
+            (.data (reference initial).1 true true false) }) := by kernel_rfl
 
 end JsProof.Test262.AnnexResolution.Tests
 
