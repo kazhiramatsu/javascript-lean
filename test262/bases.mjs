@@ -1008,6 +1008,7 @@ const groups = {
   ReplayTypedSetPayload: ["TypedSetPayload"],
   ReplayTypedSetTables: ["TypedSetTables"],
   ReplayTypedSetSlots: ["TypedSetSlots"],
+  ReplayTypedSetPrimitive: ["TypedSetPrimitive"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],

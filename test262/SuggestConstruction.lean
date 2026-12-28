@@ -19,6 +19,7 @@ import Test262TypedSetLate
 import Test262TypedSetPayload
 import Test262TypedSetTables
 import Test262TypedSetSlots
+import Test262TypedSetPrimitive
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -210,6 +211,14 @@ private def typedSetSlotsCandidate (body : String) : Bool :=
     | some p => TypedSetSlots.verify p
     | none => false
 
+private def typedSetPrimitiveCandidate (body : String) : Bool :=
+  match TypedSetPrimitive.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetPrimitive.parse ts with
+    | some p => TypedSetPrimitive.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -303,6 +312,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSetSlots"] => do
     guard (headerOK header)
     guard (typedSetSlotsCandidate body)
+    return kind
+  | ["typedSetPrimitive"] => do
+    guard (headerOK header)
+    guard (typedSetPrimitiveCandidate body)
     return kind
   | _ => none
 

@@ -61,6 +61,7 @@ function plan(path) {
   const match = root.exec(path);
   if (!match) return;
   const [,group,name] = match, big = !!group;
+  if (name === "array-arg-primitive-toobject") return {path,name,big,profile:"typedSetPrimitive"};
   if (slots.has(name)) return {path,name,big,profile:"typedSetSlots"};
   if (tables.has(name)) return {path,name,big,profile:"typedSetTables",
     shared:name.endsWith("-sab"),alias:name.includes("-same-buffer-"),mixed:name.includes("-other-type")};
@@ -82,9 +83,10 @@ export function typedSetMetadata(row,profile) {
   const {name,big} = info;
   const features = [...(big ? ["BigInt"] : []),...(info.shared ? ["SharedArrayBuffer"] : []),
     ...(name.endsWith("-symbol") ? ["Symbol"] : []),"TypedArray"];
+  if (profile === "typedSetPrimitive") features.push("Symbol");
   const includes = profile === "typedSetPayload" ? ["nans.js","compareArray.js","testTypedArray.js"] : ["testTypedArray.js"];
   if (profile === "typedSetDetach" || profile === "typedSetLate") includes.push("detachArrayBuffer.js");
-  if (profile === "typedSetEffects" || profile === "typedSetTables") includes.push("compareArray.js");
+  if (profile === "typedSetEffects" || profile === "typedSetTables" || profile === "typedSetPrimitive") includes.push("compareArray.js");
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],path);
 }
@@ -839,12 +841,77 @@ function observeSlots(ctx,info) {
   };
 }
 
+// This observer does not proxy the source primitive. In particular
+// Symbol descriptions and string values are passed through verbatim.
+const primitive = {
+  inputs(s) {
+    s.steps = s.info.big ? [
+      [[1n,2n,3n,4n],["567"],[5n,6n,7n,4n],"string"],
+      [[1n,2n,3n],[-10,2],[1n,2n,3n],"number"],
+      [[1n],[false],[1n],"boolean"],
+      [[1n,2n],[null,0],[1n,2n],"symbol"],
+      [[1n,2n],[4n,1],[1n,2n],"bigint"]
+    ] : [
+      [[1,2,3,4,5],["678",1],[1,6,7,8,5],"string"],
+      [[1,2,3],[0],[1,2,3],"number"],
+      [[1,2,3],[true,2],[1,2,3],"boolean"],
+      [[1],[null],[1],"symbol"]
+    ];
+    return s.steps.map(row => row[0]);
+  },
+  install(ctx,current) {
+    ctx.assert.compareArray = new Proxy(ctx.assert.compareArray,{
+      apply(fn,self,args) {
+        const s = current(), {path,index} = s;
+        const [, ,expected,label] = s.steps[index];
+        assert.equal(s.awaiting,true,path);
+        assert.equal(args.length,3,path);
+        assert.equal(args[0],s.views[index].view,path);
+        assert.deepEqual(Array.from(args[0]),expected,path);
+        assert.deepEqual(Array.from(args[1]),expected,path);
+        assert.equal(args[2],label,path);
+        const result = Reflect.apply(fn,self,args);
+        s.awaiting=false;
+        s.index++;
+        return result;
+      }
+    });
+  },
+  set(ctx,s,fn,self,args) {
+    const {path,index} = s;
+    const [before,inputs,expected,label] = s.steps[index];
+    assert.ok(!s.awaiting,path);
+    assert.equal(s.views.length,index+1,path);
+    assert.equal(s.views[index].view,self,path);
+    assert.equal(typeof args[0],label,path);
+    if (label === "symbol") {
+      assert.equal(args[0].description,s.info.big?"desc":undefined,path);
+      assert.equal(Symbol.keyFor(args[0]),undefined,path);
+      assert.deepEqual(Array.from(args).slice(1),inputs.slice(1),path);
+    } else assert.deepEqual(Array.from(args),inputs,path);
+    assert.deepEqual(Array.from(self),before,path);
+    const result = Reflect.apply(fn,self,args);
+    assert.equal(result,undefined,path);
+    assert.deepEqual(Array.from(self),expected,path);
+    s.awaiting=true;
+    return result;
+  },
+  finished(s) {
+    assert.equal(s.awaiting,false,s.path);
+    assert.equal(s.index,s.steps.length,s.path);
+  }
+};
+
 export function typedSetPlan(row,source,harness,profile) {
   typedSetMetadata(row,profile);
   const {path} = row;
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
+  if (profile === "typedSetPrimitive") {
+    assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
+    return ctx => visitMutable(ctx,info,primitive);
+  }
   if (profile === "typedSetSlots") return ctx => observeSlots(ctx,info);
   if (profile === "typedSetTables") {
     assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
