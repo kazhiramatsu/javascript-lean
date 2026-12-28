@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpText
 import Test262RegExpNameEval
 import Test262RegExpLink
 import Test262RegExpCell
@@ -206,3 +207,10 @@ elab "regExpNameEvalSnapshot%" filename:str : term => do
   let some ss := RegExpNameEval.parse ts | throwError "unsupported Named evaluation failures script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpArrowScan.first a,RegExpArrowScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpTextSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpText.lexAll body | throwError "unsupported token"
+  let some ss := RegExpText.parse ts | throwError "unsupported Unicode String and RegExp script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

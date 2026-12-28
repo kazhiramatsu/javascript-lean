@@ -7,6 +7,7 @@ import Test262EvalPreflight
 import Test262EvalGlobal
 import Test262EvalCells
 import Test262EvalVisibility
+import Test262EvalMeta
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -180,6 +181,14 @@ private def evalVisibilityStrictCandidate (body : String) : Bool :=
     | some p => EvalVisibility.check p
     | none => false
 
+private def evalMetaCandidate (body : String) : Bool :=
+  match EvalMeta.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalMeta.parse ts with
+    | some p => EvalMeta.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -261,6 +270,10 @@ private def choose (kind header body : String) : Option String :=
   | ["evalVisibility"] => do
     guard (headerOK header)
     guard (evalVisibilityCandidate body)
+    return kind
+  | ["evalMeta"] => do
+    guard (headerOK header)
+    guard (evalMetaCandidate body)
     return kind
   | _ => none
 
