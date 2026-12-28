@@ -144,6 +144,33 @@ const source = `
   \`).runInContext(context);
   const calendars = new Script('typeof Intl === "object" && typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("calendar") : null')
     .runInContext(context);
+  async function sourceObject() {
+    const trace = [], values = [];
+    const { registerHooks } = require("node:module");
+    if (!registerHooks) return { hooks:false };
+    const hook = registerHooks({ resolve(name, attributes) {
+      trace.push([name,Reflect.ownKeys(attributes.importAttributes || {})]);
+      if (name !== "<module source>") throw Error("unexpected source request");
+      return { shortCircuit:true, url:"data:application/wasm;base64,AGFzbQEAAAA=" };
+    }});
+    try {
+      for (let i=0; i<2; i++) {
+        const script = new Script("import.source('<module source>')", {
+          importModuleDynamically:constants.USE_MAIN_CONTEXT_DEFAULT_LOADER,
+        });
+        const promise = script.runInContext(context,{timeout:1000});
+        const value = await promise;
+        values.push({
+          local:promise instanceof context.Promise, wasm:value instanceof WebAssembly.Module,
+          tag:Object.prototype.toString.call(value), imports:WebAssembly.Module.imports(value).length,
+          exports:WebAssembly.Module.exports(value).length,
+        });
+      }
+    } catch (error) {
+      return {trace,values,error:{name:error.name,code:error.code,message:error.message.slice(0,160)}};
+    } finally { hook.deregister(); }
+    return {trace,values};
+  }
   async function importCalls(selector) {
     const source = 'import.' + selector + '("data:text/javascript,export%20%7B%7D")';
     const phases = [];
@@ -171,7 +198,7 @@ const source = `
     return result;
   }
   (async () => {
-    const calls = { source:await importCalls("source"), defer:await importCalls("defer") };
+    const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject() };
     console.log(JSON.stringify({
     calls, temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
