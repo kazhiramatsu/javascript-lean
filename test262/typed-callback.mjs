@@ -11,7 +11,12 @@ const ordinary = /^(?:callbackfn-(?:arguments-(?:with(?:out)?-thisarg|(?:custom|
 
 export function callbackProfile(path) {
   const name = prefix.exec(path)?.[3];
-  if (name === "callbackfn-not-callable-throws") return "typedCallbackGate";
+  if (["callbackfn-not-callable-throws","callbackfn-is-not-callable","callbackfn-is-not-callable-throws",
+    "predicate-is-not-callable-throws"].includes(name)) return "typedCallbackGate";
+  if (name === "predicate-call-parameters" ||
+      /^callbackfn-no-(interaction|iteration)-over-non-integer(-properties)?$/.test(name)) return "typedCallbackExtra";
+  if (name === "predicate-call-this-strict") return "typedCallbackThisStrict";
+  if (name === "predicate-call-this-non-strict") return "typedCallbackThisSloppy";
   if (name && ordinary.test(name)) return "typedCallback";
 }
 
@@ -19,11 +24,16 @@ export function callbackMetadata(row,profile) {
   const path = row.path;
   assert.ok(profile && profile === callbackProfile(path),path);
   const [,method,group] = prefix.exec(path);
+  const strict = profile === "typedCallbackThisStrict", sloppy = profile === "typedCallbackThisSloppy";
+  const flags = strict ? ["onlyStrict"] : sloppy ? ["noStrict"] : [];
+  const modes = strict ? ["strict"] : sloppy ? ["sloppy"] : ["sloppy","strict"];
+  const symbol = profile === "typedCallbackExtra" ? !method.startsWith("find") :
+    profile === "typedCallbackGate" && ["every","filter","some","reduce","reduceRight"].includes(method);
   const features = [...(group ? ["BigInt"] : []),
-    ...(profile === "typedCallbackGate" && ["every","filter","some","reduce","reduceRight"].includes(method) ? ["Symbol"] : []),
+    ...(symbol ? ["Symbol"] : []),
     "TypedArray",...(method.startsWith("findLast") ? ["array-find-from-last"] : [])];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
-    ["positive",null,[],["sloppy","strict"],features,["testTypedArray.js"],[...helpers.keys()]],path);
+    ["positive",null,flags,modes,features,["testTypedArray.js"],[...helpers.keys()]],path);
 }
 
 // Check the exact realm capabilities covered by the Lean traversal. Earlier

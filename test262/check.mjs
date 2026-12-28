@@ -3022,8 +3022,16 @@ const modules = [
   "Test262TypedCallbackImage", "Test262TypedCallbackTrace", "Test262TypedCallbackRead",
   "Test262TypedCallback",
   "Test262TypedCallbackGateRead", "Test262TypedCallbackGate",
+  "Test262TypedCallbackExtraRead", "Test262TypedCallbackExtra",
+  "Test262TypedCallbackThis",
+  "Test262DescriptorBreak", "Test262DescriptorException", "Test262DescriptorBlock",
+  "Test262DescriptorFlowSyntax", "Test262DescriptorFlowRead", "Test262DescriptorFlow",
 ];
 const checks = [
+  "Test262DescriptorFlowAudit", "Test262DescriptorFlowOrdinary", "Test262DescriptorFlowHelper",
+  "Test262DescriptorFlowWrong", "Test262DescriptorFlowBoundary",
+  "Test262TypedCallbackThisTests",
+  "Test262TypedCallbackExtraTests",
   "Test262TypedCallbackGateTests",
   "Test262TypedCallbackTests",
   "Test262DescriptorViewAudit", "Test262DescriptorViewOrdinary", "Test262DescriptorViewHelper",
@@ -5613,6 +5621,11 @@ const profiles = {
   descriptorViewHelper: { phase: "positive", template: "DescriptorView", includes: ["propertyHelper.js"] },
   typedCallback: { phase: "positive", template: "TypedCallback", includes: ["testTypedArray.js"] },
   typedCallbackGate: { phase: "positive", template: "TypedCallbackGate", includes: ["testTypedArray.js"] },
+  typedCallbackExtra: { phase: "positive", template: "TypedCallbackExtra", includes: ["testTypedArray.js"] },
+  typedCallbackThisStrict: { phase: "positive", template: "TypedCallbackThisStrict", includes: ["testTypedArray.js"] },
+  typedCallbackThisSloppy: { phase: "positive", template: "TypedCallbackThisSloppy", includes: ["testTypedArray.js"] },
+  descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
+  descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6018,8 +6031,8 @@ export function route(row, profile) {
       profile === "typedArrayUpdateDetach" || profile === "typedArrayBigConversion") {
     assert.deepEqual(row.flags, [], row.path);
   }
-  if (profile === "typedCallback" || profile === "typedCallbackGate") callbackMetadata(row,profile);
-  if (profile === "descriptorView" || profile === "descriptorViewHelper") {
+  if (profile.startsWith("typedCallback")) callbackMetadata(row,profile);
+  if (["descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6441,7 +6454,7 @@ export function observe({ row, source, profile }, harness) {
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const control = flowProfile(profile) ? flowPlan(row,source,profile) : null;
   const attempts = profile === "iteratorAttempt" ? attemptPlan(row,source,harness) : null;
-  const typed = profile === "typedCallback" || profile === "typedCallbackGate"
+  const typed = profile.startsWith("typedCallback")
     ? typedCallbackPlan(row,source,harness,profile) : null;
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
@@ -7118,6 +7131,7 @@ export function selectorFor(kind) {
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedCallbackExtra","typedCallbackThisStrict","typedCallbackThisSloppy"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7270,7 +7284,8 @@ export function suggestionInputs(inventory) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     const callback = callbackProfile(row.path);
-    if (callback && row.phase === "positive" && !row.flags.length && row.includes.join(",") === "testTypedArray.js") {
+    if (callback && row.phase === "positive" && row.includes.join(",") === "testTypedArray.js") {
+      callbackMetadata(row,callback);
       candidates.push(JSON.stringify([row.path,callback,...split(inventory.read(row))]));
       continue;
     }

@@ -12,6 +12,12 @@ test("typed callback profiles bind the content kind, methods and helper list", (
   callbackMetadata(row,name);
   assert.equal(callbackProfile(row.path),name);
   assert.equal(callbackProfile(root+"map/callbackfn-this.js"),"typedCallback");
+  assert.equal(callbackProfile(root+"find/predicate-is-not-callable-throws.js"),name);
+  assert.equal(callbackProfile(root+"reduce/callbackfn-is-not-callable-throws.js"),name);
+  assert.equal(callbackProfile(root+"forEach/callbackfn-is-not-callable.js"),name);
+  const strict = {...row,path:root+"find/predicate-call-this-strict.js",flags:["onlyStrict"],modes:["strict"],features:["TypedArray"]};
+  callbackMetadata(strict,"typedCallbackThisStrict");
+  assert.throws(() => callbackMetadata({...strict,flags:[]},"typedCallbackThisStrict"));
   for (const file of ["map/callbackfn-thisx.js","reduce/Other/callbackfn-this.js","join/callbackfn-this.js"])
     assert.equal(callbackProfile(root+file),undefined);
   for (const patch of [{flags:["generated"]},{features:["Symbol","TypedArray"]},{includes:[]},
