@@ -9,7 +9,6 @@ const native = new Set([
   "asyncYieldTicks", "asyncSpread", "asyncSpreadCompare", "asyncYieldFlow", "asyncYieldFlowConstructor",
   "asyncYieldIdentifierSloppy",
 ]);
-const separateRules = new Set(["asyncChainAwait", "asyncChainReturn", "asyncOptionalAwait", "asyncYieldFlow", "asyncYieldFlowConstructor", "asyncYieldIdentifierSloppy", "asyncYieldTicks", "asyncGeneratorConstruct", "asyncGeneratorReentry", "generatorSyncPromise", "asyncGeneratorRequests", "asyncGeneratorAwaitRequests", "asyncGeneratorBrand", "asyncGeneratorQueue", "asyncSpread", "asyncSpreadCompare", "asyncHead", "asyncNull"]);
 
 export function queueTheorems(profile, diagnostic) {
   if (profile === "asyncChainRejected") {
@@ -18,7 +17,7 @@ export function queueTheorems(profile, diagnostic) {
   }
   if (!native.has(profile)) return [];
   assert.equal(diagnostic, false, profile);
-  return separateRules.has(profile) ? ["queue", "reactions"] : ["queue"];
+  return ["queue", "reactions"];
 }
 
 export function queueCoverage(proofs, diagnostics) {

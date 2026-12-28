@@ -41572,5 +41572,14 @@
   "arrayConcatProto": [
     "test/built-ins/Array/prototype/concat/Array.prototype.concat_spreadable-function.js",
     "test/built-ins/Array/prototype/concat/Array.prototype.concat_spreadable-reg-exp.js"
+  ],
+  "arrayConcatSparse": [
+    "test/built-ins/Array/prototype/concat/Array.prototype.concat_spreadable-sparse-object.js"
+  ],
+  "templateCacheLoop": [
+    "test/language/expressions/tagged-template/cache-same-site-top-level.js"
+  ],
+  "templateCacheEval": [
+    "test/language/expressions/tagged-template/cache-eval-inner-function.js"
   ]
 }

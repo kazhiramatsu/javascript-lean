@@ -72,6 +72,7 @@ import Test262ArrayConcatCreate
 import Test262ArrayConcatClass
 import Test262ArrayConcatAccess
 import Test262ArrayConcatProto
+import Test262ArrayConcatSparse
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -555,6 +556,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayConcatProto.lexAll body | none
     let p ← ArrayConcatProto.parse ts
     guard (ArrayConcatProto.verify p)
+    return kind
+  | ["arrayConcatSparse"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConcatSparse.lexAll body | none
+    let p ← ArrayConcatSparse.parse ts
+    guard (ArrayConcatSparse.verify p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)
