@@ -2,6 +2,7 @@ import Test262EvalResult
 import Test262EvalSyntax
 import Test262EvalStrictness
 import Test262EvalScopes
+import Test262EvalLexical
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -75,6 +76,14 @@ private def evalScopesStrictCandidate (body : String) : Bool :=
     | some p => EvalScopes.check p
     | none => false
 
+private def evalLexicalCandidate (body : String) : Bool :=
+  match EvalLexical.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalLexical.parse ts with
+    | some p => EvalLexical.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -108,6 +117,10 @@ private def choose (kind header body : String) : Option String :=
   | ["evalScopesStrict"] => do
     guard (headerOK header)
     guard (evalScopesStrictCandidate body)
+    return kind
+  | ["evalLexical"] => do
+    guard (headerOK header)
+    guard (evalLexicalCandidate body)
     return kind
   | _ => none
 

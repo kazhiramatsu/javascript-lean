@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpFunction
 import Test262RegExpQuoteUnicode
 import Test262RegExpQuote
 import Test262RegExpDetached
@@ -134,3 +135,10 @@ elab "regExpQuoteUnicodeSnapshot%" filename:str : term => do
   let some ss := RegExpQuoteUnicode.parse ts | throwError "unsupported RegExp Unicode source eval script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpDelimiterScan.first a,RegExpDelimiterScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpFunctionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpFunction.lexAll body | throwError "unsupported token"
+  let some ss := RegExpFunction.parse body ts | throwError "unsupported RegExp declaration argument script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
