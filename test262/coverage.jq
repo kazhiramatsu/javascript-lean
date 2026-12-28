@@ -951,6 +951,7 @@ def classesAndIterators:
   and .profiles.resourceEffectMoveAsync.files >= 1 and .profiles.resourceEffectMoveAsync.variants == 2 * .profiles.resourceEffectMoveAsync.files
   and .profiles.resourceEffectOrder.files >= 1 and .profiles.resourceEffectOrder.variants == 2 * .profiles.resourceEffectOrder.files
   and .profiles.chainKey.files >= 3 and .profiles.chainKey.variants == 2 * .profiles.chainKey.files
+  and .profiles.arrayRangeAbrupt.files >= 7 and .profiles.arrayRangeAbrupt.variants == 2 * .profiles.arrayRangeAbrupt.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

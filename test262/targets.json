@@ -41203,5 +41203,14 @@
     "test/language/expressions/optional-chaining/optional-chain-prod-expression.js",
     "test/language/expressions/optional-chaining/optional-chain-prod-identifiername.js",
     "test/language/expressions/optional-chaining/optional-chain.js"
+  ],
+  "arrayRangeAbrupt": [
+    "test/built-ins/Array/prototype/copyWithin/return-abrupt-from-delete-proxy-target.js",
+    "test/built-ins/Array/prototype/copyWithin/return-abrupt-from-delete-target.js",
+    "test/built-ins/Array/prototype/copyWithin/return-abrupt-from-has-start.js",
+    "test/built-ins/Array/prototype/copyWithin/return-abrupt-from-set-target-value.js",
+    "test/built-ins/Array/prototype/fill/return-abrupt-from-setting-property-value.js",
+    "test/built-ins/Array/prototype/reverse/array-has-one-entry.js",
+    "test/built-ins/Array/prototype/unshift/read-only-property.js"
   ]
 }

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayRangeAbrupt
 import Test262ResourceEffectOrder
 import Test262ResourceEffectMoveAsync
 import Test262ResourceEffectMove
@@ -427,4 +428,10 @@ elab "resourceEffectOrderSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ResourceEffectOrder.lexAll body | throwError "unsupported resourceEffectOrder token"
   let some p := ResourceEffectOrder.parse ts | throwError "unsupported resourceEffectOrder program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayRangeAbruptSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayRangeAbrupt.lexAll body | throwError "unsupported arrayRangeAbrupt token"
+  let some p := ArrayRangeAbrupt.parse ts | throwError "unsupported arrayRangeAbrupt script"
   return Lean.toExpr (ts,p)
