@@ -464,6 +464,7 @@ export function compareAssignments(harness) {
     ["Test262DescriptorViewOrdinary",5], ["Test262DescriptorViewHelper",1], ["Test262DescriptorViewWrong",3],
     ["Test262DescriptorLineOrdinary",3], ["Test262DescriptorLineWrong",3],
     ["Test262DescriptorFactoryOrdinary",6], ["Test262DescriptorFactoryHelper",2], ["Test262DescriptorFactoryWrong",4],
+    ["Test262StrictCallerOrdinary",7], ["Test262StrictCallerDynamic",4],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],
@@ -475,7 +476,7 @@ export function compareAssignments(harness) {
     const writeCases = [...writes.matchAll(/theorem (\w+) : checked \.(both|sloppy|strict) (true|false) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
     assert.equal(writeCases.length, total, file);
     for (const [, id, mode, helpers, source, valid] of writeCases) {
-      const directEval = ["Test262ArgumentContextControls", "Test262EvalErrorsControls", "Test262ScopeEvalTests"]
+      const directEval = ["Test262StrictCallerDynamic", "Test262ArgumentContextControls", "Test262EvalErrorsControls", "Test262ScopeEvalTests"]
         .includes(file) && helpers === "false";
       const kind = directEval ? "eval" : helpers === "true" ? "properties" : "false";
       cases.push([null, id, kind, source, valid, mode]);

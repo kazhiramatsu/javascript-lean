@@ -4,6 +4,10 @@ import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
+  ["test/built-ins/Function/15.3.5.4_2-11gs.js",["strictCallerEval","d0c98863bd7b884733ddccff220eeb9149f8004aac8789a863ee0e1d9df80b02"]],
+  ["test/built-ins/Function/15.3.5.4_2-13gs.js",["strictCallerEval","0a1a3c08ad56924092af405bcb85e95e01e0e576749dd60194871ee8ee8eee9d"]],
+  ["test/built-ins/Function/15.3.5.4_2-7gs.js",["strictCallerEval","82a43a0e9bf4d85b40d1bd600fc89a5a23d7ae0fca41c646f39963c98b2e1146"]],
+  ["test/built-ins/Function/15.3.5.4_2-9gs.js",["strictCallerEval","314c2b2a9719acd6634244b9fb5618967729474c3f82dbfada512e7acaf5fc86"]],
   ["test/built-ins/Function/length/S15.3.5.1_A1_T1.js",["dynamicLength","173facc6342c10c557a7d7afccc31281bb9af84276796e044f1c9d1488ce864e"]],
   ["test/built-ins/Function/length/S15.3.5.1_A1_T2.js",["dynamicLength","a1756700c2764e44dbdcccb2011702fec5b41300a83fa31ced2ad98e6035263f"]],
   ["test/built-ins/Function/length/S15.3.5.1_A1_T3.js",["dynamicLength","1b0211595c7d5031fbcb51f1bfeb3270238e4664b18c36df8852fbf945ea9e17"]],
