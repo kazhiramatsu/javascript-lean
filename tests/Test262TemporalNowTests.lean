@@ -1,6 +1,7 @@
 import Test262Reflexivity
 import Test262TemporalNow
 
+set_option backward.match.sparseCases false
 set_option maxHeartbeats 3600000
 set_option maxRecDepth 14000
 set_option exponentiation.threshold 4096

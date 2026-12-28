@@ -58,6 +58,7 @@ import Test262DateValue
 import Test262DateOrder
 import Test262TemporalNow
 import Test262TemporalZone
+import Test262TemporalZoneWrong
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -265,6 +266,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalZone.lexAll body | none
     let p ← TemporalZone.parse ts
     guard (TemporalZone.check p)
+    return kind
+  | ["temporalZoneWrong"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalZoneWrong.lexAll body | none
+    let p ← TemporalZoneWrong.parse ts
+    guard (TemporalZoneWrong.check p)
     return kind
   | ["temporalGetter"] => do
     guard (headerOK header)

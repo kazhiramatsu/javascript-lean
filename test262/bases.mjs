@@ -122,7 +122,7 @@ const groups = {
     "KeyedEachStrict",
     "KeyedBrand",
   ],
-  ReplayTemporalNow: ["TemporalZone", "TemporalNow"],
+  ReplayTemporalNow: ["TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayTemporal: [
     "TemporalDelta",
@@ -193,6 +193,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayFunctionProperties: [
+    "OrdinaryNew", "OrdinaryNewProperty",
     "FunctionAccess", "FunctionAccessStrict", "FunctionAccessSloppy",
   ],
   ReplayAnnex: [

@@ -11,7 +11,7 @@ import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, va
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
 import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
-import { observeNow, validateNow, observeZone, validateZone } from "./temporal-now.mjs";
+import { observeNow, validateNow, observeZone, validateZone, observeZoneWrong, validateZoneWrong } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { scriptContext } from "./realm.mjs";
 
@@ -21,6 +21,7 @@ const profiles = {
   temporalGetter: [],
   temporalNow: [],
   temporalZone: [],
+  temporalZoneWrong: [],
   temporalDelta: ["temporalHelpers.js"],
   temporalRoundHelper: ["temporalHelpers.js"],
   temporalRound: [],
@@ -62,6 +63,7 @@ export function temporalMetadata(row,profile) {
   } else assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
   if (profile === "temporalNow") validateNow(row);
   if (profile === "temporalZone") validateZone(row);
+  if (profile === "temporalZoneWrong") validateZoneWrong(row);
   const helpers = profiles[profile];
   if (["temporalRecord","temporalRecordHelper","temporalDelta","temporalRound","temporalRoundHelper"].includes(profile)) assert.deepEqual(row.features,["Temporal"],path);
   if (profile === "temporalCalendar") {
@@ -75,7 +77,7 @@ export function temporalMetadata(row,profile) {
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
-    (["temporalTypes","temporalCalendar","temporalWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
+    (["temporalTypes","temporalCalendar","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     ((profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
@@ -212,6 +214,7 @@ if (process.argv[1] === entry) {
           assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
         } else {
           script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalZoneWrong") observeZoneWrong(row,script,ctx,initialized(row));
           if (item.profile === "temporalZone") observeZone(row,script,ctx,initialized(row));
           if (item.profile === "temporalNow") observeNow(row,script,ctx,initialized(row));
           if (item.profile === "temporalMonth") observeMonths(row,source,script,ctx,initialized(row));

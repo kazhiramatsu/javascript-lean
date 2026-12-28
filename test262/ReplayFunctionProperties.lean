@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262FunctionNew
 import Test262FunctionAccess
 
 set_option Elab.async false
@@ -25,4 +26,17 @@ elab "functionAccessStrict%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := FunctionAccess.lex body | throwError "unsupported function property token"
   let some p := FunctionAccess.read .strict ts | throwError "invalid function property test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ordinaryNew%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := FunctionNew.lex body | throwError "unsupported ordinary constructor token"
+  let some p := FunctionNew.read .plain ts | throwError "invalid ordinary constructor test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "ordinaryNewProperty%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := FunctionNew.lex body | throwError "unsupported ordinary constructor token"
+  let some p := FunctionNew.read .properties ts | throwError "invalid ordinary constructor test syntax"
   return Lean.toExpr (ts,p)
