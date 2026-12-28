@@ -21,7 +21,11 @@ theorem queue : ∀ strict, PromiseSpec.Source AsyncReentry.lexAll AsyncReentry.
   obtain ⟨ts,p,tokens,read,_,pass⟩ := proved strict
   exact ⟨ts,p,tokens,read,pass⟩
 
+theorem reactions : ∀ strict, AsyncReentry.Interpreted false strict (script strict raw) :=
+  fun strict => AsyncReentry.interpreted_iff.mpr (proved strict)
+
 end Case0
 #print axioms Case0.proved
 #print axioms Case0.queue
+#print axioms Case0.reactions
 #eval echo Case0.raw

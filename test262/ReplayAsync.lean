@@ -2,7 +2,7 @@ import ReplayBasis
 import Test262PromiseSpecSource
 import Test262AsyncConstruct
 import Test262AsyncConstructRealmScript
-import Test262AsyncReentry
+import Test262AsyncReentryRules
 import Test262AsyncFromHelpers
 import Test262AsyncFromSync
 import Test262AsyncForbidden

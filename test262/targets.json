@@ -41499,5 +41499,37 @@
   ],
   "arrayConcatItemsSloppy": [
     "test/built-ins/Array/prototype/concat/Array.prototype.concat_sloppy-arguments-with-dupes.js"
+  ],
+  "arrayConcatProxy": [
+    "test/built-ins/Array/prototype/concat/arg-length-exceeding-integer-limit.js",
+    "test/built-ins/Array/prototype/concat/is-concat-spreadable-is-array-proxy-revoked.js",
+    "test/built-ins/Array/prototype/concat/is-concat-spreadable-proxy-revoked.js",
+    "test/built-ins/Array/prototype/concat/is-concat-spreadable-proxy.js"
+  ],
+  "templateExpressions": [
+    "test/language/expressions/template-literal/literal-expr-abrupt.js",
+    "test/language/expressions/template-literal/literal-expr-function.js",
+    "test/language/expressions/template-literal/literal-expr-member-expr.js",
+    "test/language/expressions/template-literal/literal-expr-method.js",
+    "test/language/expressions/template-literal/literal-expr-obj.js",
+    "test/language/expressions/template-literal/literal-expr-primitive.js",
+    "test/language/expressions/template-literal/literal-expr-template.js",
+    "test/language/expressions/template-literal/literal-expr-tostr-error.js",
+    "test/language/expressions/template-literal/middle-list-many-expr-abrupt.js",
+    "test/language/expressions/template-literal/middle-list-many-expr-function.js",
+    "test/language/expressions/template-literal/middle-list-many-expr-member-expr.js",
+    "test/language/expressions/template-literal/middle-list-many-expr-method.js",
+    "test/language/expressions/template-literal/middle-list-many-expr-obj.js",
+    "test/language/expressions/template-literal/middle-list-many-expr-primitive.js",
+    "test/language/expressions/template-literal/middle-list-many-expr-template.js",
+    "test/language/expressions/template-literal/middle-list-many-expr-tostr-error.js",
+    "test/language/expressions/template-literal/middle-list-one-expr-abrupt.js",
+    "test/language/expressions/template-literal/middle-list-one-expr-function.js",
+    "test/language/expressions/template-literal/middle-list-one-expr-member-expr.js",
+    "test/language/expressions/template-literal/middle-list-one-expr-method.js",
+    "test/language/expressions/template-literal/middle-list-one-expr-obj.js",
+    "test/language/expressions/template-literal/middle-list-one-expr-primitive.js",
+    "test/language/expressions/template-literal/middle-list-one-expr-template.js",
+    "test/language/expressions/template-literal/middle-list-one-expr-tostr-error.js"
   ]
 }
