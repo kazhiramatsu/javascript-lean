@@ -38481,5 +38481,29 @@
   ],
   "iteratorAsyncCtor": [
     "test/built-ins/Array/fromAsync/not-a-constructor.js"
+  ],
+  "lexicalSwitch": [
+    "test/language/statements/const/syntax/with-initializer-case-expression-statement-list.js",
+    "test/language/statements/const/syntax/with-initializer-default-statement-list.js",
+    "test/language/statements/let/syntax/with-initialisers-in-statement-positions-case-expression-statement-list.js",
+    "test/language/statements/let/syntax/with-initialisers-in-statement-positions-default-statement-list.js",
+    "test/language/statements/let/syntax/without-initialisers-in-statement-positions-case-expression-statement-list.js",
+    "test/language/statements/let/syntax/without-initialisers-in-statement-positions-default-statement-list.js"
+  ],
+  "iteratorScope": [
+    "test/built-ins/Array/prototype/Symbol.unscopables/array-find-from-last.js",
+    "test/built-ins/Array/prototype/Symbol.unscopables/at.js",
+    "test/built-ins/Array/prototype/Symbol.unscopables/change-array-by-copy.js",
+    "test/built-ins/Array/prototype/Symbol.unscopables/value.js"
+  ],
+  "regExpPoint": [
+    "test/built-ins/RegExp/unicode_character_class_backspace_escape.js",
+    "test/built-ins/RegExp/unicode_full_case_folding.js",
+    "test/built-ins/RegExp/unicode_identity_escape.js"
+  ],
+  "lexicalUpdate": [
+    "test/language/statements/const/syntax/const-invalid-assignment-next-expression-for.js",
+    "test/language/statements/const/syntax/const-invalid-assignment-statement-body-for-in.js",
+    "test/language/statements/const/syntax/const-invalid-assignment-statement-body-for-of.js"
   ]
 }

@@ -690,6 +690,10 @@ def classesAndIterators:
   and .profiles.lexicalFor.files >= 5 and .profiles.lexicalFor.variants == 2 * .profiles.lexicalFor.files
   and .profiles.iteratorAsyncMeta.files >= 3 and .profiles.iteratorAsyncMeta.variants == 2 * .profiles.iteratorAsyncMeta.files
   and .profiles.iteratorAsyncCtor.files >= 1 and .profiles.iteratorAsyncCtor.variants == 2 * .profiles.iteratorAsyncCtor.files
+  and .profiles.lexicalSwitch.files >= 6 and .profiles.lexicalSwitch.variants == 2 * .profiles.lexicalSwitch.files
+  and .profiles.iteratorScope.files >= 4 and .profiles.iteratorScope.variants == 2 * .profiles.iteratorScope.files
+  and .profiles.regExpPoint.files >= 3 and .profiles.regExpPoint.variants == 2 * .profiles.regExpPoint.files
+  and .profiles.lexicalUpdate.files >= 3 and .profiles.lexicalUpdate.variants == 2 * .profiles.lexicalUpdate.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1033,7 +1037,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 7983 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 8013 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

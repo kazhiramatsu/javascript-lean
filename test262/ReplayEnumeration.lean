@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262LexicalUpdate
+import Test262LexicalSwitch
 import Test262LexicalFor
 import Test262LexicalInit
 import Test262JumpBlock
@@ -471,4 +473,16 @@ elab "lexicalFor%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := LexicalFor.lex body | throwError "unsupported lexical for loop capture token"
   let some p := LexicalFor.parse ts | throwError "invalid lexical for loop capture test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalSwitch%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalSwitch.lex body | throwError "unsupported single lexical switch token"
+  let some p := LexicalSwitch.parse ts | throwError "invalid single lexical switch test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalUpdate%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalUpdate.lex body | throwError "unsupported const loop assignment token"
+  let some p := LexicalUpdate.parse ts | throwError "invalid const loop assignment test syntax"
   return Lean.toExpr (ts,p)

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorScope
 import Test262IteratorAsyncMeta
 import Test262IteratorMembers
 import Test262IteratorBoolean
@@ -377,4 +378,10 @@ elab "iteratorAsyncCtorSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorAsyncMeta.lexAll body | throwError "unsupported iteratorAsyncCtor token"
   let some p := IteratorAsyncMeta.parse ts | throwError "unsupported iteratorAsyncCtor script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorScopeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorScope.lexAll body | throwError "unsupported iteratorScope token"
+  let some p := IteratorScope.parse ts | throwError "unsupported iteratorScope script"
   return Lean.toExpr (ts,p)
