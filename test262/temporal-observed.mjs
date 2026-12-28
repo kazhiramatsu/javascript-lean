@@ -26,7 +26,7 @@ export function observeOptions(row,script,ctx) {
   const expected = [];
   const wrapped = new Set();
   const conversions = [];
-  let log, proxy, failure, compared = 0, checks = 0;
+  let log, proxy, values, failure, compared = 0, checks = 0;
   const inputs = [];
   H.propertyBagObserver = new Proxy(H.propertyBagObserver,{
     apply(fn,self,args) {
@@ -37,6 +37,7 @@ export function observeOptions(row,script,ctx) {
       assert.equal(Object.getPrototypeOf(args[1]),Obj.prototype,path);
       assert.equal(args[2],"options",path);
       assert.deepEqual(Reflect.ownKeys(args[1]).sort(),[...order].sort(),path);
+      values = args[1];
       for (const k of order) {
         const v = args[1][k];
         expected.push("get options." + k);
@@ -89,7 +90,8 @@ export function observeOptions(row,script,ctx) {
       return result;
     },
   });
-  proto[method] = new Proxy(proto[method],{
+  const original = proto[method];
+  proto[method] = new Proxy(original,{
     apply(fn,self,args) {
       assert.equal(inputs.length,difference ? 2 : 1,path);
       assert.equal(self,inputs[0],path);
@@ -130,4 +132,14 @@ export function observeOptions(row,script,ctx) {
   });
   script.runInContext(ctx,timeout);
   assert.deepEqual([checks,compared],[1,1],path);
+  // The last independent option and the later unit check can both
+  // produce RangeError. Change one value at a time on fresh bags.
+  if (type === "ZonedDateTime" && method === "toString") {
+    assert.deepEqual([values.timeZoneName,values.smallestUnit],["always","month"],path);
+    const run = (timeZoneName,smallestUnit) =>
+      Reflect.apply(original,inputs[0],[{...values,timeZoneName,smallestUnit}]);
+    assert.throws(()=>run("always","second"),Range,path);
+    assert.throws(()=>run("auto","month"),Range,path);
+    assert.equal(typeof run("auto","second"),"string",path);
+  }
 }

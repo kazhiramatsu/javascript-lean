@@ -1038,3 +1038,9 @@ JSCert の [規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8
 Lean の [正常な読み取り](../../../lean/ObjectArgumentReads.lean) と [途中の例外](../../../lean/ObjectArgumentStop.lean) は、引数の値、何番目まで読んだか、各時点のヒープを関係付ける。最初の長さの読み取りと数値変換も失敗する可能性があるので、[三つの失敗点](../../../lean/ObjectArgumentList.lean) を別々に扱う。十分な予算で一度完了すれば、[予算を増やしても結果は変わらない](../../../lean/ObjectArgumentLaws.lean)。固定のデータプロパティからなる引数リストでは [dense_agrees](../../../lean/ObjectArgumentOrdinary.lean) によって以前の読み取り処理と同じ結果が得られる。
 
 [Function.prototype.apply](https://tc39.es/ecma262/2025/multipage/fundamental-objects.html#sec-function.prototype.apply) は引数リストが null または undefined のときに空のリストで呼び出す。[Reflect.apply](https://tc39.es/ecma262/2025/multipage/reflection.html#sec-reflect.apply) はここで TypeError を返す。[共通の呼び出し規則](../../../lean/ObjectApplyArguments.lean) は入力がオブジェクトのときに成立する。[原文に対する証明](../../../lean/Test262ApplyEffects.lean) は対象とする getter や関数本体を明示し、[観測](../../../test262/apply-effects.mjs) では元のテストが成功した後、別の Realm で読み取りと呼び出しを記録する。
+
+## オプションの読み取り順と変換
+
+JSRef は [プロパティ取得](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L164-L218) と [プリミティブへの変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L292) の間で状態を引き継ぐ。この順序を [Proxy の get トラップ](../../../lean/Test262TemporalObservedTrap.lean) と [ラッパーの変換](../../../lean/Test262TemporalObservedConversions.lean) に適用した。ES5 以降に追加された Symbol.toPrimitive の確認を先に行い、通常の変換に進んだ場合は、呼び出し時の receiver と引数も調べる。
+
+[GetDifferenceSettings](https://tc39.es/proposal-temporal/#sec-temporal-getdifferencesettings) は入力を一つずつ取得して変換したあと、許される単位や大小関係を確認する。[実行定理](../../../lean/Test262TemporalObserved.lean) では、入力から得た期待値と、例外に至るまでの実際の読み取りの記録を最後に比較する。各変換内でしか使われない一時オブジェクトには局所的な識別子を与える。[独立した観測](../../../test262/temporal-observed.mjs) では各ラッパーが新しく、例外が投げられた時点ですべての操作が記録されていることも確認する。

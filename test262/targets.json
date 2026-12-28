@@ -42983,5 +42983,31 @@
     "test/built-ins/TypedArrayConstructors/ctors/object-arg/undefined-newtarget-throws.js",
     "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/new-instance-extensibility.js",
     "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/undefined-newtarget-throws.js"
+  ],
+  "keyOperand": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-14.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-15.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-16.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-28.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-29.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-30.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-31.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-37.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-43.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-44.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-45.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-46.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-47.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-2-48.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-16.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-17.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-18.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-30.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-42.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-43.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-44.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-45.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-46.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-47.js"
   ]
 }

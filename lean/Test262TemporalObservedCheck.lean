@@ -31,7 +31,7 @@ def Program.labels (p : Program) : List Objects.Value :=
   p.expected.map fun s => .primitive (.text s)
 
 def recorded (p : Program) : Bool :=
-  match evaluate p.kind p.site.family p.bag with
+  match diagnose p.kind p.site.family p.bag with
   | some (_,log,_) => agrees (log.map Event.label) p.expected
   | none => false
 
@@ -50,7 +50,7 @@ structure Checked (p : Program) : Prop where
   input : TemporalInvalid.appropriate p.site.family p.first.input = true
   other : p.auxiliary = true
   size : p.labels.length ≤ Arrays.maxLength
-  matchLog : ∃ q events err, Late p.kind p.site.family p.bag q events err ∧
+  matchLog : ∃ q events err, Rejection p.kind p.site.family p.bag q events err ∧
     events.map Event.label = p.expected
 
 variable {p : Program}
@@ -62,11 +62,11 @@ theorem checked (ok : check p = true) : Checked p := by
   unfold recorded at log
   split at log
   · rename_i q events err h
-    exact ⟨q,events,err,late_iff.mp h,agrees_iff.mp log⟩
+    exact ⟨q,events,err,diagnose_iff.mp h,agrees_iff.mp log⟩
   · cases log
 
 theorem Checked.mismatch {q events err} (ok : Checked p)
-    (wrong : Late p.kind p.site.family p.bag q events err)
+    (wrong : Rejection p.kind p.site.family p.bag q events err)
     (ne : events.map Event.label ≠ p.expected) : False := by
   obtain ⟨_,_,_,yes,eq⟩ := ok.matchLog
   exact ne ((congrArg (List.map Event.label) (wrong.unique yes).2.1).trans eq)
