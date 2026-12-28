@@ -1606,7 +1606,7 @@ test("candidate scans keep records intact across input and byte limits", () => {
     JSON.stringify([String(i), "positive", "", i === 2049 ? "あ".repeat(700000) : ""]));
   const commands = [];
   const hits = scanCandidates(sources, (id, args, input) => {
-    assert.deepEqual(args, ["--run", "test262/Suggest.lean"]);
+    assert.deepEqual(args, ["--run", "test262/SuggestValues.lean"]);
     const batch = input.trimEnd().split("\n");
     commands.push([id, batch.length]);
     return batch.map(line => JSON.stringify(["positive", JSON.parse(line)[0]])).join("\n") + "\n";
