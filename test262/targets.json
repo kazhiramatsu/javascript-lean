@@ -40547,5 +40547,51 @@
     "test/built-ins/Array/prototype/reduce/15.4.4.21-2-4.js",
     "test/built-ins/Array/prototype/reduceRight/15.4.4.22-4-12.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-7-1.js"
+  ],
+  "editionMetadata": [
+    "test/built-ins/Error/isError/prop-desc.js",
+    "test/built-ins/JSON/isRawJSON/length.js",
+    "test/built-ins/JSON/isRawJSON/name.js",
+    "test/built-ins/JSON/isRawJSON/prop-desc.js",
+    "test/built-ins/JSON/rawJSON/length.js",
+    "test/built-ins/JSON/rawJSON/name.js",
+    "test/built-ins/JSON/rawJSON/prop-desc.js",
+    "test/built-ins/Math/sumPrecise/length.js",
+    "test/built-ins/Math/sumPrecise/name.js",
+    "test/built-ins/Math/sumPrecise/prop-desc.js",
+    "test/built-ins/Uint8Array/fromBase64/descriptor.js",
+    "test/built-ins/Uint8Array/fromBase64/length.js",
+    "test/built-ins/Uint8Array/fromBase64/name.js",
+    "test/built-ins/Uint8Array/fromHex/descriptor.js",
+    "test/built-ins/Uint8Array/fromHex/length.js",
+    "test/built-ins/Uint8Array/fromHex/name.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/descriptor.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/length.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/name.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/descriptor.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/length.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/name.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/descriptor.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/length.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/name.js",
+    "test/built-ins/Uint8Array/prototype/toHex/descriptor.js",
+    "test/built-ins/Uint8Array/prototype/toHex/length.js",
+    "test/built-ins/Uint8Array/prototype/toHex/name.js"
+  ],
+  "atomicsMetadata": [
+    "test/built-ins/Atomics/pause/descriptor.js",
+    "test/built-ins/Atomics/pause/length.js",
+    "test/built-ins/Atomics/pause/name.js"
+  ],
+  "regExpBirth": [
+    "test/language/literals/regexp/7.8.5-2gs.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T1.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T2.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T3.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T4.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T5.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T6.js",
+    "test/language/literals/regexp/S7.8.5_A4.1.js",
+    "test/language/literals/regexp/S7.8.5_A4.2.js"
   ]
 }

@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262AtomicsMetadata
+import Test262EditionMetadata
 import Test262ArrayLive
 import Test262ResourceMetadata
 import Test262ArrayCreated
@@ -200,4 +202,16 @@ elab "arrayLiveSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayLive.lexAll body | throwError "unsupported arrayLive token"
   let some p := ArrayLive.parse ts | throwError "unsupported arrayLive script"
+  return Lean.toExpr (ts,p)
+
+elab "editionMetadataSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EditionMetadata.lexAll body | throwError "unsupported editionMetadata token"
+  let some p := EditionMetadata.parse ts | throwError "unsupported editionMetadata program"
+  return Lean.toExpr (ts,p)
+
+elab "atomicsMetadataSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AtomicsMetadata.lexAll body | throwError "unsupported atomicsMetadata token"
+  let some p := AtomicsMetadata.parse ts | throwError "unsupported atomicsMetadata program"
   return Lean.toExpr (ts,p)
