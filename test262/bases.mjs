@@ -902,6 +902,7 @@ const groups = {
   ReplayTypedSpeciesDestination: ["TypedSpeciesDestination"],
   ReplayTypedRABCallback: ["TypedRABCallback"],
   ReplayTypedRABIterator: ["TypedRABIterator"],
+  ReplayTypedViewLength: ["TypedViewLength"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [

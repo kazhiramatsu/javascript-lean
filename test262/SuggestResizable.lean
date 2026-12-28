@@ -1,6 +1,7 @@
 import Test262TypedRABCallback
 import Test262TypedRABIterator
 import Test262TypedRABAttempt
+import Test262TypedViewLength
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -32,6 +33,14 @@ private def typedRABAttemptCandidate (body : String) : Bool :=
     | some p => TypedRABAttempt.verify p
     | none => false
 
+private def typedViewLengthCandidate (body : String) : Bool :=
+  match TypedViewLength.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedViewLength.parse ts with
+    | some p => TypedViewLength.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedRABCallback"] => do
@@ -45,6 +54,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedAttempt"] => do
     guard (headerOK header)
     guard (typedRABAttemptCandidate body)
+    return kind
+  | ["typedViewLength"] => do
+    guard (headerOK header)
+    guard (typedViewLengthCandidate body)
     return kind
   | _ => none
 

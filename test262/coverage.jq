@@ -1093,6 +1093,7 @@ def classesAndIterators:
   and .profiles.typedAttempt.files >= 11 and .profiles.typedAttempt.variants == 2 * .profiles.typedAttempt.files
   and .profiles.dynamicLength.files >= 9 and .profiles.dynamicLength.variants == 2 * .profiles.dynamicLength.files
   and .profiles.dynamicLengthHelper.files >= 5 and .profiles.dynamicLengthHelper.variants == 2 * .profiles.dynamicLengthHelper.files
+  and .profiles.typedViewLength.files >= 12 and .profiles.typedViewLength.variants == 2 * .profiles.typedViewLength.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
