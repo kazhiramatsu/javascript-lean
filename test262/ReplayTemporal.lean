@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalDelta
 import Test262TemporalRound
 import Test262TemporalRecord
 import Test262TemporalWrong
@@ -162,4 +163,10 @@ elab "temporalRoundHelperSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalRound.lexAll body | throwError "unsupported temporalRoundHelper token"
   let some p := TemporalRound.parse ts | throwError "unsupported temporalRoundHelper program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalDeltaSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalDelta.lexAll body | throwError "unsupported temporalDelta token"
+  let some p := TemporalDelta.parse ts | throwError "unsupported temporalDelta program"
   return Lean.toExpr (ts,p)

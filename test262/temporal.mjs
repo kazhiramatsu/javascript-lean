@@ -14,6 +14,7 @@ const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
   temporalGetter: [],
+  temporalDelta: ["temporalHelpers.js"],
   temporalRoundHelper: ["temporalHelpers.js"],
   temporalRound: [],
   temporalRecordHelper: ["temporalHelpers.js"],
@@ -44,7 +45,7 @@ export function temporalMetadata(row,profile) {
   assert.ok(temporalProfile(profile),path);
   assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
   const helpers = profiles[profile];
-  if (["temporalRecord","temporalRecordHelper","temporalRound","temporalRoundHelper"].includes(profile)) assert.deepEqual(row.features,["Temporal"],path);
+  if (["temporalRecord","temporalRecordHelper","temporalDelta","temporalRound","temporalRoundHelper"].includes(profile)) assert.deepEqual(row.features,["Temporal"],path);
   if (profile === "temporalCalendar") {
     const features = path.endsWith("/argument-propertybag-calendar-wrong-type.js")
       ? ["BigInt","Symbol","Temporal"] : path.endsWith("/argument-propertybag-calendar-year-zero.js")

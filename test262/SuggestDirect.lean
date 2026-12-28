@@ -1,3 +1,4 @@
+import Test262TemporalDelta
 import Test262TemporalRound
 import Test262TemporalRecord
 import Test262TemporalWrong
@@ -108,6 +109,7 @@ import Test262RegExpHint
 import Test262WhileEval
 import Test262RegExpParts
 import Test262ThrowValue
+import Test262RegExpSplitEarly
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -420,6 +422,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpParts"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpSplitEarly.lexAll body then
+      if let some p := RegExpSplitEarly.parse ts then
+        if RegExpSplitEarly.check p then return "regExpSplitEarly"
     let .ok ts := RegExpParts.lexAll body | none
     let p ← RegExpParts.parse ts
     guard (RegExpParts.check p)
@@ -840,6 +845,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalRound.lexAll body | none
     let p ← TemporalRound.parse ts
     guard (TemporalRound.check true p)
+    return kind
+  | ["temporalDelta"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDelta.lexAll body | none
+    let p ← TemporalDelta.parse ts
+    guard (TemporalDelta.check p)
     return kind
   | _ => none
 
