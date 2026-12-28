@@ -38187,5 +38187,24 @@
     "test/built-ins/RegExp/unicode_restricted_octal_escape.js",
     "test/built-ins/RegExp/unicode_restricted_quantifiable_assertion.js",
     "test/built-ins/RegExp/unicode_restricted_quantifier_without_atom.js"
+  ],
+  "regExpUnicodeLoop": [
+    "test/built-ins/RegExp/unicode_restricted_identity_escape.js",
+    "test/built-ins/RegExp/unicode_restricted_identity_escape_alpha.js",
+    "test/built-ins/RegExp/unicode_restricted_identity_escape_c.js"
+  ],
+  "jumpBlock": [
+    "test/language/statements/break/S12.8_A3.js",
+    "test/language/statements/break/S12.8_A4_T1.js",
+    "test/language/statements/break/S12.8_A4_T2.js",
+    "test/language/statements/break/S12.8_A4_T3.js"
+  ],
+  "iteratorMutate": [
+    "test/built-ins/Array/from/elements-added-after.js",
+    "test/built-ins/Array/from/elements-deleted-after.js",
+    "test/built-ins/Array/from/elements-updated-after.js",
+    "test/built-ins/Array/from/source-array-boundary.js",
+    "test/built-ins/Array/from/source-object-iterator-1.js",
+    "test/built-ins/Array/from/source-object-iterator-2.js"
   ]
 }

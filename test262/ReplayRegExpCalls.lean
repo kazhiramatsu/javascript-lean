@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpUnicodeLoop
 import Test262RegExpUnicodeError
 import Test262RegExpEscapeLoop
 import Test262RegExpEscapeType
@@ -615,3 +616,10 @@ elab "regExpUnicodeErrorSnapshot%" filename:str : term => do
   let some ss := RegExpUnicodeError.parse ts | throwError "unsupported strict Unicode RegExp errors script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpUnicodeLoopSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpUnicodeLoop.lexAll body | throwError "unsupported token"
+  let some ss := RegExpUnicodeLoop.parse ts | throwError "unsupported Unicode escape trial loops script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpGuardScan.first a,RegExpGuardScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

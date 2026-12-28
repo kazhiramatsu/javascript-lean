@@ -32,7 +32,7 @@ export function environment(modules, checks) {
     "tests/IntrinsicInventory.lean", "tests/RealmInventory.lean", "tests/object-test262.json", "tests/ObjectCases.lean", "tests/proxy-controls.mjs",
     ...modules.map(m => "lean/" + m + ".lean"),
     ...checks.map(c => "tests/" + c + ".lean"),
-    ...readdirSync(join(project, "test262")).filter(f => /\.(lean|json|mjs)$/.test(f) &&
+    ...readdirSync(join(project, "test262")).filter(f => /\.(lean|json|mjs|jq)$/.test(f) &&
       !["history.json", "controls.test.mjs"].includes(f)).sort().map(f => "test262/" + f),
   ];
   const local = new Set(readdirSync(join(project, "lean")));
