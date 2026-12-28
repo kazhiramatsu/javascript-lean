@@ -30,6 +30,7 @@ import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
+import { observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
@@ -3164,8 +3165,16 @@ const modules = [
   "ObjectEnumerateMembership", "ObjectEnumerateMembershipShape", "Test262KeySequenceState",
   "Test262KeySequenceStep", "Test262KeySequenceRun", "Test262KeySequenceSyntax",
   "Test262KeySequenceLoop", "Test262KeySequenceRead", "Test262KeySequence",
+  "Test262RelationMethodSyntax", "Test262RelationMethodRead", "Test262RelationMethodRealm",
+  "Test262RelationMethodDispatch", "Test262RelationMethodInstall", "Test262RelationMethodActions",
+  "Test262RelationMethod",
+  "ObjectTemporalObservedPlan", "ObjectTemporalObservedValidation", "ObjectTemporalObservedReads",
+  "ObjectTemporalObservedFailure", "Test262TemporalObservedTrap", "Test262TemporalObservedConversions",
+  "Test262TemporalObservedLog", "Test262TemporalObservedRead", "Test262TemporalObservedCheck",
+  "Test262TemporalObservedSetup", "Test262TemporalObserved",
 ];
 const checks = [
+  "Test262RelationMethodTests",
   "Test262KeySequenceAudit", "Test262KeySequenceOrdinary", "Test262KeySequenceWrong",
   "Test262KeySequenceBoundary",
   "Test262RelationCodeTests",
@@ -3213,7 +3222,7 @@ const checks = [
   "Test262ForwardReceiverBoundary",
   "Test262TypedSpeciesInheritedTests",
   "Test262TypedSpeciesDefaultTests",
-  "Test262TemporalIncrementTests",
+  "Test262TemporalIncrementTests", "Test262TemporalObservedTests",
   "Test262ComputedPowerTests",
   "Test262BoundSurfaceAudit", "Test262BoundSurfaceOrdinary", "Test262BoundSurfaceWrong",
   "Test262BoundSurfaceBoundary",
@@ -5167,6 +5176,7 @@ const profiles = {
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
+  temporalObserved: { phase: "positive", template: "TemporalObserved", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalIncrement: { phase: "positive", template: "TemporalIncrement" },
   temporalOptions: { phase: "positive", template: "TemporalOptions" },
   temporalTypes: { phase: "positive", template: "TemporalTypes" },
@@ -5892,6 +5902,7 @@ const profiles = {
   typedCtorRealm: { phase: "positive", hosts: 1, template: "TypedCtorRealm", includes: ["testTypedArray.js"] },
   relationCode: { phase: "positive", template: "RelationCode" },
   keySequence: { phase: "positive", template: "KeySequence" },
+  relationMethod: { phase: "positive", template: "RelationMethod" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7488,6 +7499,7 @@ export function selectorFor(kind) {
   if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
+  if (kind === "temporalObserved") return "test262/SuggestTemporalObserved.lean";
   if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
   if (kind === "forwardArguments") return "test262/SuggestForwardArguments.lean";
   if (kind === "applyEffects") return "test262/SuggestApplyEffects.lean";
@@ -7555,6 +7567,7 @@ export function selectorFor(kind) {
   if (["computedNumeric"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["relationOrder","relationOrderSloppy"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["relationCode"].includes(kind)) return "test262/SuggestRelation.lean";
+  if (["relationMethod"].includes(kind)) return "test262/SuggestRelation.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7727,6 +7740,11 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
+      continue;
+    }
+    if (observedPath(row.path)) {
+      temporalMetadata(row,"temporalObserved");
+      candidates.push(JSON.stringify([row.path,"temporalObserved",...split(inventory.read(row))]));
       continue;
     }
     if (incrementPath(row.path)) {
