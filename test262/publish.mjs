@@ -16,6 +16,7 @@ import { stringDiagnostic } from "./string-edition.mjs";
 import { changedProperty, propertyObservation } from "./property-proof.mjs";
 import { environmentChange } from "./assignment-env.mjs";
 import { keyProfile } from "./key-conversion.mjs";
+import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
 import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
@@ -354,6 +355,20 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | Normal completion | " + propertyObservation(r.path) + " |");
     }
   }
+  const published = normal.filter(r => publicationPath(r.path));
+  if (published.length) {
+    lines.push("", "## Global declarations before eval failure", "",
+      "The [ES2025 declaration checks](https://tc39.es/ecma262/2025/multipage/global-object.html#sec-evaldeclarationinstantiation) " +
+      "reject the function named `NaN` before installing any new binding. In Node.js 25.2.1 " +
+      "the preceding declaration leaves a writable, enumerable and configurable own property. " +
+      "The primary observation uses the original Script and unmodified harness.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
+    for (const r of published) {
+      const name = r.path.split("/").slice(-2).join("/");
+      lines.push("| [`" + name + "`](" + link + r.path + ") | " + r.modes.join(", ") +
+        " | No new binding | Own property `" + publishedKey(r.path) + "` |");
+    }
+  }
   const sum = normal.filter(r => sumPath(r.path));
   if (sum.length) {
     lines.push("", "## Math.sumPrecise", "",
@@ -412,7 +427,7 @@ export function differences(summary, rows) {
     if (r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

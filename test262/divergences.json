@@ -754,6 +754,26 @@
         "test/built-ins/Math/sumPrecise/name.js",
         "test/built-ins/Math/sumPrecise/prop-desc.js"
       ]
+    },
+    {
+      "profile": "evalPreflightSloppy",
+      "phase": "positive",
+      "expected": null,
+      "observed": "published binding",
+      "files": [
+        "test/language/eval-code/direct/non-definable-function-with-function.js",
+        "test/language/eval-code/direct/non-definable-function-with-variable.js"
+      ]
+    },
+    {
+      "profile": "evalPreflight",
+      "phase": "positive",
+      "expected": null,
+      "observed": "published binding",
+      "files": [
+        "test/language/eval-code/indirect/non-definable-function-with-function.js",
+        "test/language/eval-code/indirect/non-definable-function-with-variable.js"
+      ]
     }
   ],
   "noDiagnostic": [

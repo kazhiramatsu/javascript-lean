@@ -37,6 +37,11 @@ const profiles = new Map([
 const {verifyEval,requireSource,trace} = pinned(cases,profiles);
 export {verifyEval};
 
+// These cases require separate observation of publication on failure.
+export const publicationCases = Object.freeze([...cases]
+  .filter(([,s]) => ["beforeFn","beforeVar","aroundFn","aroundVar"].includes(s.kind))
+  .map(([path,s]) => Object.freeze({path,...s})));
+
 const names = ["shouldNotBeDefined","shouldNotBeDefined1","shouldNotBeDefined2",
   "unlikelyVariableName","nonExtensible","x","error","caught","err","e"];
 const has = (kind,...ks) => ks.includes(kind);
