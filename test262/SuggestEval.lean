@@ -20,6 +20,8 @@ import Test262BranchSyntax
 import Test262BranchSyntaxEval
 import Test262ChainFlow
 import Test262ChainKey
+import Test262ChainReceiver
+import Test262ChainOperand
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -298,6 +300,22 @@ private def chainKeyCandidate (body : String) : Bool :=
     | some p => ChainKey.check p
     | none => false
 
+private def chainReceiverCandidate (body : String) : Bool :=
+  match ChainReceiver.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainReceiver.parse ts with
+    | some p => ChainReceiver.check p
+    | none => false
+
+private def chainOperandCandidate (body : String) : Bool :=
+  match ChainOperand.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainOperand.parse ts with
+    | some p => ChainOperand.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -431,6 +449,14 @@ private def choose (kind header body : String) : Option String :=
   | ["chainKey"] => do
     guard (headerOK header)
     guard (chainKeyCandidate body)
+    return kind
+  | ["chainReceiver"] => do
+    guard (headerOK header)
+    guard (chainReceiverCandidate body)
+    return kind
+  | ["chainOperand"] => do
+    guard (headerOK header)
+    guard (chainOperandCandidate body)
     return kind
   | _ => none
 

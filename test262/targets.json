@@ -41245,5 +41245,17 @@
     "test/built-ins/Array/prototype/slice/S15.4.4.10_A3_T2.js",
     "test/built-ins/Array/prototype/splice/S15.4.4.12_A6.1_T3.js",
     "test/built-ins/Array/prototype/splice/set_length_no_args.js"
+  ],
+  "regExpStatementEval": [
+    "test/language/statementList/eval-block-with-statment-regexp-literal-flags.js",
+    "test/language/statementList/eval-block-with-statment-regexp-literal.js"
+  ],
+  "chainReceiver": [
+    "test/language/expressions/optional-chaining/new-target-optional-call.js",
+    "test/language/expressions/optional-chaining/super-property-optional-call.js"
+  ],
+  "chainOperand": [
+    "test/language/expressions/optional-chaining/optional-chain-prod-arguments.js",
+    "test/language/expressions/optional-chaining/punctuator-decimal-lookahead.js"
   ]
 }

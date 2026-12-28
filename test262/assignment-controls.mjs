@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
-import { observeRegExpStatement } from "./regexp-statement.mjs";
+import { observeRegExpStatement, observeStatementEval } from "./regexp-statement.mjs";
 import { arrayPrintHost } from "./array-print.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
 import { regExpSetFoldControls, observeRegExpSetFoldControl } from "./regexp-set-fold.mjs";
@@ -271,6 +271,7 @@ export function compareAssignments(harness) {
     ["Test262RegExpLegacyNamesNames", 4], ["Test262RegExpLegacyNamesOctal", 3], ["Test262RegExpLegacyNamesWrong", 5],
     ["Test262RegExpGridRow", 5], ["Test262RegExpGridWrong", 4],
     ["Test262RegExpStatementBlock", 4], ["Test262RegExpStatementDecl", 4],
+    ["Test262RegExpStatementEvalInner", 6],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -337,6 +338,7 @@ export function compareAssignments(harness) {
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
+        : file === "Test262RegExpStatementEvalInner" ? "statementEval"
         : file.startsWith("Test262RegExpStatement") ? "statement"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
         : (file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
@@ -420,7 +422,7 @@ export function compareAssignments(harness) {
     for (const strict of mode === "both" ? [false, true] : [mode === "strict"]) {
       const reports = [], prints = [];
       const asyncCall = compare === "notify";
-      const codeGeneration = { strings: compare === "eval", wasm: false };
+      const codeGeneration = { strings: compare === "eval" || compare === "statementEval", wasm: false };
       const ctx = asyncCall ? createContext({
         print: value => prints.push(value),
         record: result => reports.push(result),
@@ -468,6 +470,7 @@ export function compareAssignments(harness) {
           assert.equal(Object.hasOwn(ctx,"uses") ? ctx.uses : 0,valid.poisoned,id);
           assert.equal(ctx.result,undefined,id);
         } else if (compare === "setFold") observeRegExpSetFoldControl(id,source,valid,ctx,run);
+        else if (compare === "statementEval" && valid === "true") observeStatementEval(ctx,source,run(),id,strict);
         else if (compare === "statement" && valid === "true") observeRegExpStatement(ctx,source,run(),id);
         else if (valid === "true") assert.doesNotThrow(run, id);
         else {

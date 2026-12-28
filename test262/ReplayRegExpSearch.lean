@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpStatementEval
 import Test262RegExpStatement
 import Test262RegExpGrid
 import Test262RegExpLegacyNames
@@ -370,5 +371,12 @@ elab "regExpStatementSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpStatement.lexAll body | throwError "unsupported token"
   let some ss := RegExpStatement.parse ts | throwError "unsupported RegExp statement completion script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpStatementEvalSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpStatementEval.lexAll body | throwError "unsupported token"
+  let some ss := RegExpStatementEval.parse ts | throwError "unsupported RegExp direct eval completion script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

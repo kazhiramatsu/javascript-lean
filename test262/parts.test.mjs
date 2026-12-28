@@ -115,6 +115,18 @@ test("scope traces use small groups while retaining global case numbers", () => 
   assert.deepEqual(plan(tails, [], 2).batches.map(b => b.cases.length), [1,1]);
 });
 
+test("heap-intensive key conversions and disposal traces use private reductions", () => {
+  for (const family of ["arrayPrimitive", "resourceEffect", "resourceEffectAsync", "resourceEffectMoveAsync"]) {
+    const inputs = ["arraySize", "arraySize", family, family, "arrayEdge", "arrayEdge"]
+      .map((profile,i) => sample(i, "positive", profile));
+    for (const workers of [1,4]) {
+      const { batches } = plan(inputs, [], workers);
+      assert.deepEqual(batches.map(b => [b.offset,b.cases.length]), [[0,2],[2,1],[3,1],[4,2]]);
+      assert.deepEqual(batches.flatMap(b => b.cases), inputs);
+    }
+  }
+});
+
 test("stream arrays have independent heaps and retain stable case numbers", () => {
   const inputs = ["iteratorStream", "iteratorStream", "iteratorStreamArray", "iteratorStreamArray",
     "iteratorStreamArray", "iteratorStreamArray", "iteratorAccess", "iteratorAccess"]
