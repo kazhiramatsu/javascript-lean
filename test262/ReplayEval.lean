@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ChainEval
 import Test262ChainOperand
 import Test262ChainReceiver
 import Test262ChainKey
@@ -252,4 +253,10 @@ elab "chainOperand%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ChainOperand.lex body | throwError "unsupported ChainOperand token"
   let some p := ChainOperand.parse ts | throwError "invalid ChainOperand test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "chainEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainEval.lex body | throwError "unsupported ChainEval token"
+  let some p := ChainEval.parse ts | throwError "invalid ChainEval test syntax"
   return Lean.toExpr (ts,p)

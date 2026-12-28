@@ -200,6 +200,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "ChainEval",
     "ChainOperand",
     "ChainReceiver",
     "ChainKey",
@@ -453,7 +454,7 @@ const groups = {
     "RegExpPunctuation",
     "RegExpSweep",
   ],
-  ReplayRegExpCalls: [
+  ReplayRegExpForms: [
     "RegExpShadow",
     "RegExpArrow",
     "RegExpAlternative",
@@ -466,6 +467,8 @@ const groups = {
     "RegExpAccessor",
     "RegExpRelation",
     "RegExpColumns",
+  ],
+  ReplayRegExpCharacter: [
     "RegExpControl",
     "RegExpDot",
     "RegExpPoint",
@@ -477,6 +480,8 @@ const groups = {
     "RegExpEscapeType",
     "RegExpGuard",
     "RegExpModifierParts",
+  ],
+  ReplayRegExpBuild: [
     "RegExpKind",
     "RegExpBuilt",
     "RegExpCoercion",
@@ -488,6 +493,8 @@ const groups = {
     "RegExpContext",
     "RegExpLiteral",
     "RegExpPairEdition",
+  ],
+  ReplayRegExpSeparator: [
     "RegExpUnicodeFlag",
     "RegExpUnicodeExec",
     "RegExpUnicodeMatch",
@@ -498,10 +505,13 @@ const groups = {
     "RegExpSplitCapture",
     "RegExpSplitSpecies",
     "RegExpSplitEarly",
+  ],
+  ReplayRegExpReplacement: [
     "RegExpParts",
     "RegExpHint",
     "RegExpGroups",
-    "RegExpThisSloppy", "RegExpThisStrict",
+    "RegExpThisSloppy",
+    "RegExpThisStrict",
     "RegExpArguments",
     "RegExpCallback",
     "RegExpSeries",
@@ -509,6 +519,8 @@ const groups = {
     "RegExpReplaceState",
     "RegExpGlobalPrint",
     "RegExpSubstitution",
+  ],
+  ReplayRegExpObservation: [
     "RegExpFlagError",
     "RegExpGlobal",
     "RegExpInvocation",
@@ -527,6 +539,8 @@ const groups = {
     "RegExpCompare",
     "RegExpArray",
     "RegExpCount",
+  ],
+  ReplayRegExpCalls: [
     "RegExpCursor",
     "RegExpMatchOrder",
     "RegExpMatchSnapshot",

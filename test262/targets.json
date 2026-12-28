@@ -41257,5 +41257,8 @@
   "chainOperand": [
     "test/language/expressions/optional-chaining/optional-chain-prod-arguments.js",
     "test/language/expressions/optional-chaining/punctuator-decimal-lookahead.js"
+  ],
+  "chainEval": [
+    "test/language/expressions/optional-chaining/eval-optional-call.js"
   ]
 }
