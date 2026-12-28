@@ -143,7 +143,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
     + observeIteratorEdition(all.filter(c => iteratorEdition(c.profile)),harness)
     + observeResizeOrder(all.filter(c => c.profile === resizeOrderProfile),harness)
-    + observeSortShort(all.filter(c => c.profile === sortShortProfile),harness)
+    + observeSortShort(all.filter(c => c.profile === sortShortProfile),harness,"draft")
     + observeSwitch(all.filter(c => c.profile === "blockSwitchResult"),harness)
     + observeClosed(all.filter(c => c.profile === closedProfile),harness)
     + observeRendering(all.filter(c => c.profile === renderingProfile),harness)
