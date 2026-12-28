@@ -721,6 +721,7 @@ def classesAndIterators:
   and .profiles.regExpOverride.files >= 3 and .profiles.regExpOverride.variants == 2 * .profiles.regExpOverride.files
   and .profiles.withEval.files >= 12 and .profiles.withEval.variants == .profiles.withEval.files
   and .profiles.temporalMonth.files >= 44 and .profiles.temporalMonth.variants == 2 * .profiles.temporalMonth.files
+  and .profiles.iteratorLocate.files >= 4 and .profiles.iteratorLocate.variants == 2 * .profiles.iteratorLocate.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -280,12 +280,13 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpBuilt.lexAll body then
       if let some p := RegExpBuilt.parse ts then
         if RegExpBuilt.check p then return "regExpBuilt"
-    if let .ok ts := RegExpCoercion.lexAll body then
-      if let some p := RegExpCoercion.parse ts then
-        if RegExpCoercion.check p then return "regExpCoercion"
+    -- Prefer the literal-only grammar over the general conversion grammar.
     if let .ok ts := RegExpInvalid.lexAll body then
       if let some p := RegExpInvalid.parse ts then
         if RegExpInvalid.check p then return "regExpInvalid"
+    if let .ok ts := RegExpCoercion.lexAll body then
+      if let some p := RegExpCoercion.parse ts then
+        if RegExpCoercion.check p then return "regExpCoercion"
     if let .ok ts := RegExpUnicodeExec.lexAll body then
       if let some p := RegExpUnicodeExec.parse ts then
         if RegExpUnicodeExec.check p then return "regExpUnicodeExec"

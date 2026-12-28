@@ -5,6 +5,16 @@ import assert from "node:assert/strict";
 // same identity, including when all four views temporarily have length 0.
 const sizes = [4,3,1,0,6];
 export function schedule(method,size) {
+  if (["includes","indexOf","lastIndexOf"].includes(method)) {
+    // Each group repeats the search on one view with different needles
+    // and offsets. At one cell includes probes only the three empty views.
+    if (size === 1) return method === "includes" ? [0,1,3] : [0,1,3,2];
+    if (size === 0) return [0,1,3,2,2];
+    const counts = size === 3 ? [1,1,2,3] : size === 6 ? [3,4,3,4] :
+      method === "includes" ? [6,7,6,7] :
+      method === "indexOf" ? [9,5,4,5] : [9,5,7,6];
+    return counts.flatMap((n,i) => Array(n).fill(i));
+  }
   const doubled = method === "some" || method === "every";
   if (doubled) {
     if (size >= 4) return [0,0,1,1,2,2,3,3];
@@ -16,7 +26,8 @@ export function schedule(method,size) {
 
 export function block(method,size,big) {
   return Array.from({length:size},(_,i) => {
-    const n = method === "filter" ? i :
+    const n = method === "indexOf" || method === "lastIndexOf" ? Math.floor(i/2) :
+      method === "filter" ? i :
       method.startsWith("find") && size === 6 ? [0,0,0,0,2,4][i] : 2*i;
     return big ? BigInt(n) : n;
   });
@@ -51,6 +62,28 @@ function expected(method,values,second) {
     }
   }
   return {calls,fold,result:method === "map" || method === "filter" ? array : result};
+}
+
+// Every value in this fragment is a small nonnegative integer or
+// BigInt. No NaN, holes or object-to-primitive hooks are admitted.
+export function locate(method,values,args) {
+  if (method === "join") {
+    assert.equal(args.length,0);
+    let text = "";
+    for (const v of values) text += (text.length ? "," : "") + String(v);
+    return text;
+  }
+  const back = method === "lastIndexOf", test = method === "includes";
+  const [needle,from=back ? values.length-1 : 0] = args;
+  assert.ok(args.length === 1 || args.length === 2);
+  assert.ok(Number.isSafeInteger(from));
+  assert.ok(needle === undefined || typeof needle === "bigint" || Number.isSafeInteger(needle));
+  const at = from < 0 ? values.length+from : from;
+  const start = back ? Math.min(at,values.length-1) : Math.max(0,at);
+  for (let i=start; i>=0 && i<values.length; i+=back ? -1 : 1) {
+    if (values[i] === needle) return test ? true : i;
+  }
+  return test ? false : -1;
 }
 
 // Only used in the second realm. No callback is evaluated twice.
@@ -113,6 +146,13 @@ export function observeStable(ctx,path,roster) {
       const values = words.slice(offset,limit);
       assert.equal(self.length,values.length,path);
       for (let i=0; i<values.length; i++) assert.equal(self[i],values[i],path);
+      if (["join","includes","indexOf","lastIndexOf"].includes(method)) {
+        count++;
+        const want = locate(method,values,args);
+        const value = Reflect.apply(fn,self,args);
+        assert.equal(value,want,path);
+        return value;
+      }
       const plan = expected(method,values,count > 0 && order()[count-1] === shape);
       count++;
       assert.equal(args.length,plan.fold ? 2 : 1,path);
