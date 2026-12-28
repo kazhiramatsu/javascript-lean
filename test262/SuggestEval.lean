@@ -33,6 +33,7 @@ import Test262ArrowSuper
 import Test262ArrowEnvironment
 import Test262TemplateValues
 import Test262TemplateExpressions
+import Test262TemplateSteps
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -457,6 +458,14 @@ private def templateExpressionsCandidate (body : String) : Bool :=
     | some p => TemplateExpressions.check p
     | none => false
 
+private def templateStepsCandidate (body : String) : Bool :=
+  match TemplateSteps.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateSteps.parse ts with
+    | some p => TemplateSteps.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -662,6 +671,10 @@ private def choose (kind header body : String) : Option String :=
   | ["templateExpressions"] => do
     guard (headerOK header)
     guard (templateExpressionsCandidate body)
+    return kind
+  | ["templateSteps"] => do
+    guard (headerOK header)
+    guard (templateStepsCandidate body)
     return kind
   | _ => none
 

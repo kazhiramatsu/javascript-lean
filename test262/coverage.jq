@@ -1010,6 +1010,9 @@ def classesAndIterators:
   and .profiles.templateExpressions.files >= 24 and .profiles.templateExpressions.variants == 2 * .profiles.templateExpressions.files
   and .profiles.arrayConcatCreate.files >= 1 and .profiles.arrayConcatCreate.variants == 2 * .profiles.arrayConcatCreate.files
   and .profiles.arrayConcatCreateProperty.files >= 2 and .profiles.arrayConcatCreateProperty.variants == 2 * .profiles.arrayConcatCreateProperty.files
+  and .profiles.templateSteps.files >= 2 and .profiles.templateSteps.variants == 2 * .profiles.templateSteps.files
+  and .profiles.arrayConcatClass.files >= 1 and .profiles.arrayConcatClass.variants == 2 * .profiles.arrayConcatClass.files
+  and .profiles.regExpSubclassReplace.files >= 1 and .profiles.regExpSubclassReplace.variants == 2 * .profiles.regExpSubclassReplace.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1353,7 +1356,7 @@ def modesAndDiagnostics:
          else (.audit | keys | length) == 1 end)
     and (.audit | keys[0] | endswith(".diagnostic")))
   and (.summary.queue.native.files >= 111 and .summary.queue.native.variants >= 214)
-  and (.summary.queue.reactions.files >= 81 and .summary.queue.reactions.variants >= 162)
+  and (.summary.queue.reactions.files >= 89 and .summary.queue.reactions.variants >= 170)
   and (.summary.queue.diagnostics.files == 1 and .summary.queue.diagnostics.variants == 2)
   and ([.proofs[] | select(any(.audit | keys[]; endswith(".queue")))] as $queued
     | .summary.queue.native == {files: ($queued | length), variants: ([$queued[].modes | length] | add)})
@@ -1373,7 +1376,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9783 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9801 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

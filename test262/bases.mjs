@@ -26,6 +26,7 @@ const groups = {
   ReplayArrayConcatItems: ["ArrayConcatItems", "ArrayConcatItemsCompare", "ArrayConcatItemsSloppy"],
   ReplayArrayConcatProxy: ["ArrayConcatProxy"],
   ReplayArrayConcatCreate: ["ArrayConcatCreate", "ArrayConcatCreateProperty"],
+  ReplayArrayConcatClass: ["ArrayConcatClass"],
   ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
@@ -217,6 +218,7 @@ const groups = {
   ReplayTryFunction: ["TryFunction"],
   ReplayTemplateValues: ["TemplateValues"],
   ReplayTemplateExpressions: ["TemplateExpressions"],
+  ReplayTemplateSteps: ["TemplateSteps"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -444,6 +446,7 @@ const groups = {
   ReplayRegExpTextSeparator: ["RegExpTextSeparator"],
   ReplayRegExpNumberSplit: ["RegExpNumberSplit"],
   ReplayRegExpSeparatorObject: ["RegExpSeparatorObject"],
+  ReplayRegExpSubclassReplace: ["RegExpSubclassReplace"],
   ReplayRegExpSearch: [
     "RegExpStatementEval",
     "RegExpStatement",

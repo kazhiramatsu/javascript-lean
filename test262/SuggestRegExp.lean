@@ -139,6 +139,7 @@ import Test262RegExpNewMatcher
 import Test262RegExpTextSeparator
 import Test262RegExpNumberSplit
 import Test262RegExpSeparatorObject
+import Test262RegExpSubclassReplace
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -369,6 +370,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpSeparatorObject.lexAll body | none
     let p ← RegExpSeparatorObject.parse ts
     guard (RegExpSeparatorObject.check p)
+    return kind
+  | ["regExpSubclassReplace"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSubclassReplace.lexAll body | none
+    let p ← RegExpSubclassReplace.parse ts
+    guard (RegExpSubclassReplace.check p)
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)

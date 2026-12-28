@@ -20,7 +20,11 @@ theorem queue : PromiseSpec.Source AsyncYieldIdentifier.lexAll AsyncYieldIdentif
   obtain ⟨ts,p,tokens,read,_,pass⟩ := proved
   exact ⟨ts,p,tokens,read,pass⟩
 
+theorem reactions : AsyncYieldIdentifier.Interpreted true (script false raw) :=
+  AsyncYieldIdentifier.interpreted_iff.mpr proved
+
 end Case0
 #print axioms Case0.proved
 #print axioms Case0.queue
+#print axioms Case0.reactions
 #eval echo Case0.raw

@@ -194,6 +194,12 @@
       "proved": 38915,
       "provedVariants": 74984,
       "digest": "abf4e95575ca046eac832425c275db5708f549620d1e2b51248f02b0b383fdb2"
+    },
+    {
+      "label": "39038 including Promise queue proofs",
+      "proved": 39038,
+      "provedVariants": 75215,
+      "digest": "9a544ab5f495ebd0f23fbff32f8cb77399fe3f8cdf7f5bffe998508475497edd"
     }
   ]
 }
