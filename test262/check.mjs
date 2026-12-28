@@ -33,6 +33,7 @@ import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
+import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
 import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPlan } from "./typed-species.mjs";
 import { regionProfile, regionPaths, regionPath, validateRegionArgs } from "./species-region.mjs";
@@ -3127,8 +3128,15 @@ const modules = [
   "Test262FunctionInstance",
   "Test262ComputedCoerceSyntax", "Test262ComputedCoerceParse", "Test262ComputedCoerceHooks",
   "Test262ComputedCoerceConvert", "Test262ComputedCoerceRun", "Test262ComputedCoerce",
+  "ObjectArgumentReads", "ObjectArgumentStop", "ObjectArgumentList", "ObjectApplyArguments",
+  "ObjectArgumentOrdinary", "ObjectArgumentLaws", "Test262ApplyEffectsData",
+  "Test262ApplyEffectsSyntax", "Test262ApplyEffectsTerms", "Test262ApplyEffectsRead",
+  "Test262ApplyEffectsTrace", "Test262ApplyEffectsReject", "Test262ApplyEffectsResults",
+  "Test262ApplyEffectsRest", "Test262ApplyEffects",
 ];
 const checks = [
+  "Test262ApplyEffectsAudit", "Test262ApplyEffectsOrdinary", "Test262ApplyEffectsRest",
+  "Test262ApplyEffectsBoundary",
   "Test262ComputedCoerceTests",
   "Test262FunctionInstanceAudit", "Test262FunctionInstanceOrdinary", "Test262FunctionInstanceWrong",
   "Test262FunctionInstanceBoundary",
@@ -5824,6 +5832,8 @@ const profiles = {
   typedRABIterator: { phase: "positive", template: "TypedRABIterator", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   functionInstance: { phase: "positive", template: "FunctionInstance" },
   computedCoerce: { phase: "positive", template: "ComputedCoerce", includes: ["compareArray.js"] },
+  applyEffects: { phase: "positive", template: "ApplyEffects" },
+  applyEffectsRest: { phase: "positive", template: "ApplyEffects", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6231,6 +6241,7 @@ export function route(row, profile) {
       profile === "typedArrayUpdateDetach" || profile === "typedArrayBigConversion") {
     assert.deepEqual(row.flags, [], row.path);
   }
+  if (profile === "applyEffects" || profile === "applyEffectsRest") applyMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
   if (callbackKind(profile)) callbackMetadata(row,profile);
@@ -6709,6 +6720,8 @@ export function observe({ row, source, profile }, harness) {
     : rab ?? (profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null);
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
+  const auditApply = profile === "applyEffects" || profile === "applyEffectsRest"
+    ? applyPlan(row,profile,source) : null;
   const compileConstructor = constructorScript(row,profile,source);
   if (compileConstructor) route(row,profile);
   const statementEval = profile === "regExpStatementEval";
@@ -6813,6 +6826,13 @@ export function observe({ row, source, profile }, harness) {
         shield?.(result);
         detachedCall?.(script,realm(row,harness));
         attempts?.(()=>realm(row,harness),script,result);
+        if (auditApply) {
+          const traced = scriptContext({codeGeneration:{strings:compileConstructor,wasm:false}});
+          const finish = auditApply(realm(row,harness,traced));
+          const completion = script.runInContext(traced,{timeout:1000});
+          assert.equal(completion,result,filename);
+          finish();
+        }
         if (typed) {
           const traced = scriptContext({codeGeneration:{strings:!!rab,wasm:false}});
           const checkTrace = detaches(profile) ? detachHost(traced) : undefined;
@@ -7405,6 +7425,7 @@ export function selectorFor(kind) {
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
   if (kind === "forwardArguments") return "test262/SuggestForwardArguments.lean";
+  if (kind === "applyEffects") return "test262/SuggestApplyEffects.lean";
   if (kind === "functionGate") return "test262/SuggestFunctionGate.lean";
   if (kind === "functionThisStrict") return "test262/SuggestFunctionThis.lean";
   if (kind === "forwardFailure") return "test262/SuggestForwardFailure.lean";
@@ -7633,6 +7654,12 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Function\/(?:call-bind-this-realm-(?:undef|value)|prototype\/(?:apply|call)\/15\.3\.4\.[34]-[123]-s)\.js$/.test(row.path) &&
         row.phase === "positive" && !row.includes.length && ["onlyStrict",""].includes(row.flags.join(","))) {
       candidates.push(JSON.stringify([row.path,"functionThisStrict",...split(inventory.read(row))]));
+      continue;
+    }
+    const effect = applyProfile(row.path);
+    if (effect) {
+      applyMetadata(row,effect);
+      candidates.push(JSON.stringify([row.path,"applyEffects",...split(inventory.read(row))]));
       continue;
     }
     const rab = rabProfile(row.path);

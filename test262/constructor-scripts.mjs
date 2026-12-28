@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
+  ["test/built-ins/Reflect/apply/arguments-list-is-not-array-like-but-still-valid.js",["applyEffectsRest","0031010c707d0d91e5836c0b903dbd3a2e2b52eb37cafd952f02e989d03c7d43"]],
   ["test/built-ins/Function/prototype/apply/S15.3.4.3_A1_T1.js",["functionGateDynamic","4ab4a3aed7d78970648ee19bfa3422424204c53f615da8cf0edd2c04d8127b61"]],
   ["test/built-ins/Function/prototype/apply/S15.3.4.3_A8_T4.js",["functionGateDynamic","9912dae15825f62b48faeb9f5848142226c46337af7554210fb70ebcdf67aee8"]],
   ["test/built-ins/Function/prototype/apply/S15.3.4.3_A8_T5.js",["functionGateDynamic","74f9f4abe9156584f7e7dd3fed8017b95d384d0d021ee6610a2a117f8156b4b7"]],
