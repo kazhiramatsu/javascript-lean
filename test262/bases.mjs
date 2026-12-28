@@ -268,6 +268,9 @@ const groups = {
   ReplayLiteralMethod: [
     "LiteralMethod", "LiteralMethodSloppy",
   ],
+  ReplayLiteralSuper: [
+    "LiteralSuper",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -940,6 +943,7 @@ const groups = {
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
+  ReplayStrictCaller: ["StrictCaller"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

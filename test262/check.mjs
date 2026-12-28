@@ -3219,8 +3219,17 @@ const modules = [
   "Test262TypedSearchRead", "Test262TypedSearchConvert", "Test262TypedSearchBuild",
   "Test262TypedSearch",
   "Test262TypedSearchDetach",
+  "Test262StrictCallerHook", "Test262StrictCallerWorld", "Test262StrictCallerRoute",
+  "Test262StrictCallerRun", "Test262StrictCallerNames", "Test262StrictCallerSites",
+  "Test262StrictCallerRead", "Test262StrictCaller",
+  "Test262LiteralSuperRealm", "Test262LiteralSuperParent", "Test262LiteralSuperReference",
+  "Test262LiteralSuperExecution", "Test262LiteralSuperLayout", "Test262LiteralSuperRead",
+  "Test262LiteralSuperObserve", "Test262LiteralSuper",
 ];
 const checks = [
+  "Test262LiteralSuperTests",
+  "Test262StrictCallerAudit", "Test262StrictCallerOrdinary", "Test262StrictCallerDynamic",
+  "Test262StrictCallerBoundary",
 
   "Test262TypedSearchTests",
   "Test262LiteralMethodTests",
@@ -5991,6 +6000,9 @@ const profiles = {
   literalMethodSloppy: { phase: "positive", template: "LiteralMethodSloppy" },
   typedSearch: { phase: "positive", template: "TypedSearch", includes: ["testTypedArray.js"] },
   typedSearchDetach: { phase: "positive", template: "TypedSearchDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  strictCaller: { phase: "positive", template: "StrictCaller" },
+  strictCallerEval: { phase: "positive", template: "StrictCaller" },
+  literalSuper: { phase: "positive", template: "LiteralSuper" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6413,6 +6425,10 @@ export function route(row, profile) {
     const local = profile === "functionThisStrict";
     assert.deepEqual(row.flags,local ? ["onlyStrict"] : [],row.path);
     assert.deepEqual(row.modes,local ? ["strict"] : ["sloppy","strict"],row.path);
+  }
+  if (profile === "strictCaller" || profile === "strictCallerEval") {
+    assert.deepEqual(row.flags,["onlyStrict"],row.path);
+    assert.deepEqual(row.modes,["strict"],row.path);
   }
   if (profile.startsWith("forwardReceiver")) {
     const sloppy = profile.endsWith("Sloppy");
@@ -7612,6 +7628,7 @@ export function selectorFor(kind) {
   if (kind === "dynamicLength") return "test262/SuggestDynamicLength.lean";
   if (kind === "keyIteration") return "test262/SuggestKeyIteration.lean";
   if (kind === "keyOperand") return "test262/SuggestKeyOperand.lean";
+  if (kind === "strictCaller") return "test262/SuggestStrictCaller.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7677,6 +7694,7 @@ export function selectorFor(kind) {
   if (["relationBrand","relationBrandSloppy"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["relationRhs"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["literalMethod","literalMethodSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalSuper"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7849,6 +7867,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Object\/(?:getOwnPropertyDescriptor\/15\.2\.3\.3|defineProperty\/15\.2\.3\.6)-2-/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"keyOperand",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Function/15.3.5.4_2-") && row.phase === "positive" &&
+        !row.includes.length && row.flags.join(",") === "onlyStrict" && row.modes.join(",") === "strict") {
+      candidates.push(JSON.stringify([row.path,"strictCaller",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&

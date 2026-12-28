@@ -43326,5 +43326,42 @@
     "test/built-ins/TypedArray/prototype/lastIndexOf/BigInt/detached-buffer-during-fromIndex-returns-minus-one-for-zero.js",
     "test/built-ins/TypedArray/prototype/lastIndexOf/detached-buffer-during-fromIndex-returns-minus-one-for-undefined.js",
     "test/built-ins/TypedArray/prototype/lastIndexOf/detached-buffer-during-fromIndex-returns-minus-one-for-zero.js"
+  ],
+  "strictCaller": [
+    "test/built-ins/Function/15.3.5.4_2-15gs.js",
+    "test/built-ins/Function/15.3.5.4_2-17gs.js",
+    "test/built-ins/Function/15.3.5.4_2-19gs.js",
+    "test/built-ins/Function/15.3.5.4_2-1gs.js",
+    "test/built-ins/Function/15.3.5.4_2-21gs.js",
+    "test/built-ins/Function/15.3.5.4_2-22gs.js",
+    "test/built-ins/Function/15.3.5.4_2-23gs.js",
+    "test/built-ins/Function/15.3.5.4_2-24gs.js",
+    "test/built-ins/Function/15.3.5.4_2-25gs.js",
+    "test/built-ins/Function/15.3.5.4_2-26gs.js",
+    "test/built-ins/Function/15.3.5.4_2-27gs.js",
+    "test/built-ins/Function/15.3.5.4_2-28gs.js",
+    "test/built-ins/Function/15.3.5.4_2-29gs.js",
+    "test/built-ins/Function/15.3.5.4_2-3gs.js",
+    "test/built-ins/Function/15.3.5.4_2-48gs.js",
+    "test/built-ins/Function/15.3.5.4_2-50gs.js",
+    "test/built-ins/Function/15.3.5.4_2-52gs.js",
+    "test/built-ins/Function/15.3.5.4_2-54gs.js",
+    "test/built-ins/Function/15.3.5.4_2-5gs.js"
+  ],
+  "strictCallerEval": [
+    "test/built-ins/Function/15.3.5.4_2-11gs.js",
+    "test/built-ins/Function/15.3.5.4_2-13gs.js",
+    "test/built-ins/Function/15.3.5.4_2-7gs.js",
+    "test/built-ins/Function/15.3.5.4_2-9gs.js"
+  ],
+  "literalSuper": [
+    "test/language/expressions/object/concise-generator.js",
+    "test/language/expressions/object/getter-super-prop.js",
+    "test/language/expressions/object/method-definition/generator-super-prop-body.js",
+    "test/language/expressions/object/method-definition/generator-super-prop-param.js",
+    "test/language/expressions/object/method-definition/name-super-prop-body.js",
+    "test/language/expressions/object/method-definition/name-super-prop-param.js",
+    "test/language/expressions/object/method.js",
+    "test/language/expressions/object/setter-super-prop.js"
   ]
 }
