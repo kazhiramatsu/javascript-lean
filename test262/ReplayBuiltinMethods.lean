@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayCopy
 import Test262ResourceTargetRealmCase
 import Test262ResourceNewTarget
 import Test262ArrayAt
@@ -352,4 +353,16 @@ elab "resourceTargetRealmCaseSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ResourceTargetRealmCase.lexAll body | throwError "unsupported resourceTargetRealmCase token"
   let some p := ResourceTargetRealmCase.parse ts | throwError "unsupported resourceTargetRealmCase program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayCopySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayCopy.lexAll body | throwError "unsupported arrayCopy token"
+  let some p := ArrayCopy.parse ts | throwError "unsupported arrayCopy script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayCopyCompareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayCopy.lexAll body | throwError "unsupported arrayCopyCompare token"
+  let some p := ArrayCopy.parse ts | throwError "unsupported arrayCopyCompare script"
   return Lean.toExpr (ts,p)

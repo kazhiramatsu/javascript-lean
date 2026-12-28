@@ -929,6 +929,8 @@ def classesAndIterators:
   and .profiles.iteratorAt.files >= 2 and .profiles.iteratorAt.variants == 2 * .profiles.iteratorAt.files
   and .profiles.valueChoice.files >= 20 and .profiles.valueChoice.variants == 2 * .profiles.valueChoice.files
   and .profiles.regExpCompileSplit.files >= 2 and .profiles.regExpCompileSplit.variants == 2 * .profiles.regExpCompileSplit.files
+  and .profiles.arrayCopy.files >= 9 and .profiles.arrayCopy.variants == 2 * .profiles.arrayCopy.files
+  and .profiles.arrayCopyCompare.files >= 4 and .profiles.arrayCopyCompare.variants == 2 * .profiles.arrayCopyCompare.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

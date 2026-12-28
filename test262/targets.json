@@ -41052,5 +41052,22 @@
   "regExpCompileSplit": [
     "test/annexB/built-ins/RegExp/prototype/Symbol.split/Symbol.match-getter-recompiles-source.js",
     "test/annexB/built-ins/RegExp/prototype/Symbol.split/toint32-limit-recompiles-source.js"
+  ],
+  "arrayCopy": [
+    "test/built-ins/Array/prototype/toReversed/ignores-species.js",
+    "test/built-ins/Array/prototype/toReversed/this-value-nullish.js",
+    "test/built-ins/Array/prototype/toSorted/ignores-species.js",
+    "test/built-ins/Array/prototype/toSorted/this-value-nullish.js",
+    "test/built-ins/Array/prototype/toSpliced/ignores-species.js",
+    "test/built-ins/Array/prototype/toSpliced/this-value-nullish.js",
+    "test/built-ins/Array/prototype/with/ignores-species.js",
+    "test/built-ins/Array/prototype/with/index-throw-completion.js",
+    "test/built-ins/Array/prototype/with/this-value-nullish.js"
+  ],
+  "arrayCopyCompare": [
+    "test/built-ins/Array/prototype/toReversed/length-tolength.js",
+    "test/built-ins/Array/prototype/toSorted/length-tolength.js",
+    "test/built-ins/Array/prototype/toSpliced/length-tolength.js",
+    "test/built-ins/Array/prototype/with/length-tolength.js"
   ]
 }
