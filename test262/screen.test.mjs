@@ -147,7 +147,7 @@ test("short drivers own only complete grammar and metadata chains", () => {
     assert.equal(selectorFor(tag),"test262/SuggestErrors.lean");
     assert.equal(selectorFor(tag+"/both"),"test262/Suggest.lean");
   }
-  for (const tag of ["binary/positive","classComputed/descriptor/both","valueScripts/argumentCalls",
+  for (const tag of ["binary/positive","classComputed/descriptor/strict","valueScripts/argumentCalls",
     "generatorSyncPromise/classComputed/generatorMeta/properties","generatorSyncPromise/positive"])
     assert.equal(selectorFor(tag),"test262/Suggest.lean");
 });
@@ -167,6 +167,25 @@ test("mixed discovery preserves order and rejects cross-selector and duplicate i
   assert.deepEqual(hits.map(h => h[1]),["s0","s2","s3","s4","s5","s6"]);
   assert.throws(() => scanCandidates(input,() => '["positive","s1"]'));
   assert.throws(() => scanCandidates([...input,JSON.stringify(["s0","positive","",""])],() => ""));
+});
+
+test("only unresolved descriptors reach general discovery with unchanged inputs", () => {
+  const tags = ["intrinsicOwn","intrinsicIntegrity","ownCheck","positive/descriptor/both",
+    "arrayScript/descriptor/both","classComputed/descriptor/both","properties/descriptor/both",
+    "spread/descriptor/both","classComputed/descriptor/sloppy","positive/descriptor/strict"];
+  const input = tags.map((kind,i) => JSON.stringify(["d"+i,kind,"header "+i,"body\n"+i]));
+  const driver = "test262/SuggestDescriptor.lean";
+  const general = "test262/Suggest.lean";
+  const calls = [];
+  const hits = scanCandidates(input,(_,args,lines) => {
+    calls.push([args[1],lines]);
+    return args[1] === driver ? '["descriptor","d5"]\n["descriptorLine","d0"]\n'
+      : '["objectLiteral","d3"]\n["ownCheck","d2"]\n';
+  });
+  const batch = ids => ids.map(i => input[i]+"\n").join("");
+  assert.deepEqual(calls,[[driver,batch([0,1,2,3,4,5,6,7])],[general,batch([8,9,1,2,3,4,6,7])]]);
+  assert.deepEqual(hits.map(h => h[1]),["d0","d2","d3","d5"]);
+  assert.equal(selectorFor("positive/descriptor/both/generator/both"),general);
 });
 
 test("only unresolved compound tags continue to the general selector", () => {

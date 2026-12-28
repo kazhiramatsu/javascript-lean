@@ -1,9 +1,4 @@
-import Test262DescriptorView
-import Test262DescriptorFlow
-import Test262DescriptorFactory
-import Test262DescriptorLine
-import Test262ArrayShadow
-import Test262LengthOperand
+import Test262SelectDescriptor
 import Test262SelectValues
 import Test262SelectErrors
 import Test262Methods
@@ -1265,13 +1260,6 @@ private def descriptorCandidate (mode : String) (helpers : Bool) (header body : 
   if objectLiteralCandidate helpers body then
     return if helpers then "objectLiteralProperties" else "objectLiteral"
   if !helpers && scopeEvalCandidate wanted body then return "scopeEval"
-  if !helpers && mode == "both" then
-    if let .ok ts := ArrayShadow.lexAll body then
-      if let some p := ArrayShadow.parse ts then
-        if ArrayShadow.check p then return "arrayShadow"
-    if let .ok ts := LengthOperand.lexAll body then
-      if let some p := LengthOperand.parse ts then
-        if LengthOperand.check p then return "lengthOperand"
   let .ok ts := SearchScripts.lexAll body | none
   if let some p := ArgumentScripts.parseProgram ts then
     if ArgumentScripts.check wanted helpers p then
@@ -1291,23 +1279,7 @@ private def descriptorCandidate (mode : String) (helpers : Bool) (header body : 
   if let some p := EvalErrors.parseProgram ts then
     if !helpers && EvalErrors.check wanted helpers p then
       return "evalErrors"
-  if let some p := DescriptorScripts.parse ts then
-    if DescriptorScripts.check wanted helpers p then
-      return if helpers then "descriptorProperties" else "descriptor"
-  guard (mode == "both")
-  if let some p := DescriptorView.parse ts then
-    if DescriptorView.check .both helpers p then
-      return if helpers then "descriptorViewHelper" else "descriptorView"
-  if let some p := DescriptorFlow.parse ts then
-    if DescriptorFlow.check .both helpers p then
-      return if helpers then "descriptorFlowHelper" else "descriptorFlow"
-  if let some p := DescriptorFactory.parse ts then
-    if DescriptorFactory.check .both helpers p then
-      return if helpers then "descriptorFactoryHelper" else "descriptorFactory"
-  guard (!helpers)
-  let p ← DescriptorLine.parse ts
-  guard (DescriptorLine.check .both false p)
-  return "descriptorLine"
+  descriptorTokens wanted helpers ts
 
 private def typedConcrete (kind body : String) : Option String := do
   let (helper,profile) ← match kind with

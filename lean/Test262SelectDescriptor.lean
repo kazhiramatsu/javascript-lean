@@ -1,0 +1,62 @@
+import Test262DescriptorView
+import Test262DescriptorFlow
+import Test262DescriptorFactory
+import Test262DescriptorLine
+import Test262ArrayShadow
+import Test262LengthOperand
+import Test262DescriptorBag
+import Test262Source
+
+/-! Fast descriptor discovery shares the general driver's parser order.
+Reuse search tokens across compatible grammars. Dynamic keys and length
+expressions need their own lexers, even when the search lexer fails. -/
+set_option backward.match.sparseCases false
+namespace JsProof.Discovery
+open JsProof.Test262 JsProof.Values
+
+def descriptorTokens (wanted : Destructuring.Write.Modes) (helpers : Bool)
+    (ts : Lex.Tokens) : Option String := do
+  if let some p := DescriptorScripts.parse ts then
+    if DescriptorScripts.check wanted helpers p then
+      return if helpers then "descriptorProperties" else "descriptor"
+  let .both := wanted | none
+  if let some p := DescriptorView.parse ts then
+    if DescriptorView.check .both helpers p then
+      return if helpers then "descriptorViewHelper" else "descriptorView"
+  if let some p := DescriptorFlow.parse ts then
+    if DescriptorFlow.check .both helpers p then
+      return if helpers then "descriptorFlowHelper" else "descriptorFlow"
+  if let some p := DescriptorFactory.parse ts then
+    if DescriptorFactory.check .both helpers p then
+      return if helpers then "descriptorFactoryHelper" else "descriptorFactory"
+  guard (!helpers)
+  let p ← DescriptorLine.parse ts
+  guard (DescriptorLine.check .both false p)
+  return "descriptorLine"
+
+def descriptorExtras (helpers : Bool) (body : String) : Option String := do
+  guard (!helpers)
+  if let .ok ts := ArrayShadow.lexAll body then
+    if let some p := ArrayShadow.parse ts then
+      if ArrayShadow.check p then return "arrayShadow"
+  if let .ok ts := LengthOperand.lexAll body then
+    if let some p := LengthOperand.parse ts then
+      if LengthOperand.check p then return "lengthOperand"
+  let .ok ts := DescriptorBag.lexAll body | none
+  let p ← DescriptorBag.parse ts
+  guard (DescriptorBag.check p)
+  return "descriptorBag"
+
+def descriptors (kind header body : String) : Option String := do
+  guard (headerOK header)
+  let helpers ← match kind.splitOn "/" with
+    | ["properties","descriptor","both"] => some true
+    | ["arrayScript","descriptor","both"] | ["classComputed","descriptor","both"]
+    | ["positive","descriptor","both"] | ["spread","descriptor","both"]
+    | ["intrinsicOwn"] | ["intrinsicIntegrity"] | ["ownCheck"] => some false
+    | _ => none
+  if let .ok ts := SearchScripts.lexAll body then
+    if let some profile := descriptorTokens .both helpers ts then return profile
+  descriptorExtras helpers body
+
+end JsProof.Discovery
