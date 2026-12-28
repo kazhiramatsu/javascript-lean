@@ -46,6 +46,7 @@ import Test262LiteralSpace
 import Test262ComputedAsync
 import Test262ComputedPower
 import Test262AccessorCapture
+import Test262ComputedOrder
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -628,6 +629,14 @@ private def accessorCaptureCandidate (body : String) : Bool :=
     | some p => AccessorCapture.check p
     | none => false
 
+private def computedOrderCandidate (body : String) : Bool :=
+  match ComputedOrder.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ComputedOrder.parse ts with
+    | some p => ComputedOrder.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -909,6 +918,10 @@ private def choose (kind header body : String) : Option String :=
   | ["accessorCapture"] => do
     guard (headerOK header)
     guard (accessorCaptureCandidate body)
+    return kind
+  | ["computedOrder"] => do
+    guard (headerOK header)
+    guard (computedOrderCandidate body)
     return kind
   | _ => none
 

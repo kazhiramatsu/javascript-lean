@@ -241,6 +241,7 @@ const groups = {
   ReplayComputedPower: ["ComputedPower"],
   ReplayPrivateExponent: ["PrivateExponent"],
   ReplayAccessorCapture: ["AccessorCapture"],
+  ReplayComputedOrder: ["ComputedOrder"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",

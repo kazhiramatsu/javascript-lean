@@ -3099,8 +3099,11 @@ const modules = [
   "ObjectFunctionGate", "Test262FunctionGateRealm", "Test262FunctionGateFrame",
   "Test262FunctionGateRun", "Test262FunctionGateTerms", "Test262FunctionGateCatch",
   "Test262FunctionGateRead", "Test262FunctionGate",
+  "Test262ComputedOrderSyntax", "Test262ComputedOrderRead", "Test262ComputedOrderParse",
+  "Test262ComputedOrderStore", "Test262ComputedOrderObserve", "Test262ComputedOrder",
 ];
 const checks = [
+  "Test262ComputedOrderTests",
   "Test262FunctionGateAudit", "Test262FunctionGateOrdinary", "Test262FunctionGateDynamic",
   "Test262FunctionGateBoundary",
   "Test262TypedSpeciesCountTests",
@@ -5767,6 +5770,7 @@ const profiles = {
   typedSpeciesCount: { phase: "positive", template: "TypedSpeciesCount", includes: ["testTypedArray.js"] },
   functionGate: { phase: "positive", template: "FunctionGate" },
   functionGateDynamic: { phase: "positive", template: "FunctionGate" },
+  computedOrder: { phase: "positive", template: "ComputedOrder", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7382,6 +7386,7 @@ export function selectorFor(kind) {
   if (["computedAsync"].includes(kind)) return "test262/SuggestEval.lean";
   if (["computedPower"].includes(kind)) return "test262/SuggestEval.lean";
   if (["accessorCapture"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["computedOrder"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
