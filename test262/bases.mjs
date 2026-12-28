@@ -1026,6 +1026,7 @@ const groups = {
   ReplayPrototypeChange: ["PrototypeChange","PrototypeAccessor"],
   ReplayPrototypeBoundary: ["PrototypeBoundary","PrototypeBoundaryLegacy"],
   ReplayPrototypeAttributes: ["PrototypeAttributes"],
+  ReplayBoundNewTarget: ["BoundNewTarget"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

@@ -44081,5 +44081,11 @@
   "typedSetPrimitive": [
     "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-primitive-toobject.js",
     "test/built-ins/TypedArray/prototype/set/array-arg-primitive-toobject.js"
+  ],
+  "boundNewTarget": [
+    "test/built-ins/Function/prototype/bind/instance-construct-newtarget-boundtarget-bound.js",
+    "test/built-ins/Function/prototype/bind/instance-construct-newtarget-boundtarget.js",
+    "test/built-ins/Function/prototype/bind/instance-construct-newtarget-self-new.js",
+    "test/built-ins/Function/prototype/bind/instance-construct-newtarget-self-reflect.js"
   ]
 }

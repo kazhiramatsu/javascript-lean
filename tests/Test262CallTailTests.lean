@@ -22,6 +22,19 @@ def alias (directive binding : String) :=
     ";if(n===0){callCount+=1;return;}return eval(n-1);}" ++ binding ++
     "f($MAX_ITERATIONS);})();assert.sameValue(callCount,1);"
 
+def scopedBody (endTokens : String) :=
+  "var callCount=0;var f,scope={};with(scope){f=function(n){'use strict';" ++
+    "if(n===0){callCount+=1;return;}return eval(n-1);}" ++ endTokens ++
+    "scope.eval=f;f($MAX_ITERATIONS);assert.sameValue(callCount,1);"
+
+theorem beforeBrace : parseScript (scopedBody "}") = some .viaWith := by kernel_rfl
+
+theorem explicitTerminator : parseScript (scopedBody ";}") = some .viaWith := by kernel_rfl
+
+theorem absentWithBrace : parseScript (scopedBody "\n") = none := by kernel_rfl
+
+theorem extraAssignment : parseScript (scopedBody ";f=eval;}") = none := by kernel_rfl
+
 theorem named : parseScript (simple "\n" " f") = some .self := by kernel_rfl
 
 theorem aliased : parseScript (alias "\"use strict\"" "eval(\"var eval = f;\");") =
@@ -180,3 +193,8 @@ end JsProof.Test262.CallTail.Tests
 #print axioms JsProof.Test262.CallTail.Tests.rejected
 #print axioms JsProof.Test262.CallTail.Tests.withReceiver
 #print axioms JsProof.Test262.CallTail.Tests.runs
+
+#print axioms JsProof.Test262.CallTail.Tests.beforeBrace
+#print axioms JsProof.Test262.CallTail.Tests.explicitTerminator
+#print axioms JsProof.Test262.CallTail.Tests.absentWithBrace
+#print axioms JsProof.Test262.CallTail.Tests.extraAssignment
