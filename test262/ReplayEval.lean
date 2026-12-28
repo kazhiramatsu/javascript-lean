@@ -7,7 +7,7 @@ import Test262ArrowShape
 import Test262ArrowBindings
 import Test262ChainMember
 import Test262ChainCall
-import Test262ChainAwait
+import Test262ChainAwaitRules
 import Test262ChainRejection
 import Test262ChainEval
 import Test262ChainOperand

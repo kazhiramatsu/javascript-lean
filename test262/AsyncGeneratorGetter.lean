@@ -14,6 +14,10 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, AsyncGeneratorGetter.Pass strict (script strict raw) :=
   AsyncGeneratorGetter.pass bind comment lex parse evaluated
 
+theorem returnProtocol : ∀ strict, AsyncGeneratorDrain.Checked strict (script strict raw) :=
+  fun strict => AsyncGeneratorDrain.checked_iff.mpr (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.returnProtocol
 #eval echo Case0.raw

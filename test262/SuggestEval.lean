@@ -31,6 +31,14 @@ import Test262ArrowShape
 import Test262ArrowCapture
 import Test262ArrowSuper
 import Test262ArrowEnvironment
+import Test262TemplateValues
+import Test262TemplateExpressions
+import Test262TemplateSteps
+import Test262TemplateCache
+import Test262TemplateCacheLoop
+import Test262TemplateCacheRealm
+import Test262TemplateTags
+import Test262TemplateFlow
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -439,6 +447,106 @@ private def arrowEnvironmentCandidate (body : String) : Bool :=
     | some p => ArrowEnvironment.check p
     | none => false
 
+private def templateValuesCandidate (body : String) : Bool :=
+  match TemplateValues.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateValues.parse ts with
+    | some p => TemplateValues.check p
+    | none => false
+
+private def templateExpressionsCandidate (body : String) : Bool :=
+  match TemplateExpressions.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateExpressions.parse ts with
+    | some p => TemplateExpressions.check p
+    | none => false
+
+private def templateStepsCandidate (body : String) : Bool :=
+  match TemplateSteps.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateSteps.parse ts with
+    | some p => TemplateSteps.check p
+    | none => false
+
+private def templateCacheCandidate (body : String) : Bool :=
+  match TemplateCache.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateCache.parse false ts with
+    | some p => TemplateCache.check p
+    | none => false
+
+
+private def templateCacheCompileCandidate (body : String) : Bool :=
+  match TemplateCache.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateCache.parse true ts with
+    | some p => TemplateCache.check p
+    | none => false
+
+private def templateCacheLoopCandidate (body : String) : Bool :=
+  match TemplateCacheLoop.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateCacheLoop.parse false ts with
+    | some p => TemplateCacheLoop.check p
+    | none => false
+
+
+private def templateCacheEvalCandidate (body : String) : Bool :=
+  match TemplateCacheLoop.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateCacheLoop.parse true ts with
+    | some p => TemplateCacheLoop.check p
+    | none => false
+
+private def templateCacheRealmCandidate (body : String) : Bool :=
+  match TemplateCacheRealm.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateCacheRealm.parse ts with
+    | some p => TemplateCacheRealm.check p
+    | none => false
+
+private def templateTagsSloppyCandidate (body : String) : Bool :=
+  match TemplateTags.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateTags.read .sloppy ts with
+    | some p => TemplateTags.check p
+    | none => false
+
+
+private def templateTagsCandidate (body : String) : Bool :=
+  match TemplateTags.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateTags.read .both ts with
+    | some p => TemplateTags.check p
+    | none => false
+
+
+private def templateTagsStrictCandidate (body : String) : Bool :=
+  match TemplateTags.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateTags.read .strict ts with
+    | some p => TemplateTags.check p
+    | none => false
+
+private def templateFlowCandidate (body : String) : Bool :=
+  match TemplateFlow.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateFlow.parse ts with
+    | some p => TemplateFlow.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -636,6 +744,54 @@ private def choose (kind header body : String) : Option String :=
   | ["arrowEnvironmentStrict"] => do
     guard (headerOK header)
     guard (arrowEnvironmentStrictCandidate body)
+    return kind
+  | ["templateValues"] => do
+    guard (headerOK header)
+    guard (templateValuesCandidate body)
+    return kind
+  | ["templateExpressions"] => do
+    guard (headerOK header)
+    guard (templateExpressionsCandidate body)
+    return kind
+  | ["templateSteps"] => do
+    guard (headerOK header)
+    guard (templateStepsCandidate body)
+    return kind
+  | ["templateCache"] => do
+    guard (headerOK header)
+    guard (templateCacheCandidate body)
+    return kind
+  | ["templateCacheCompile"] => do
+    guard (headerOK header)
+    guard (templateCacheCompileCandidate body)
+    return kind
+  | ["templateCacheLoop"] => do
+    guard (headerOK header)
+    guard (templateCacheLoopCandidate body)
+    return kind
+  | ["templateCacheEval"] => do
+    guard (headerOK header)
+    guard (templateCacheEvalCandidate body)
+    return kind
+  | ["templateCacheRealm"] => do
+    guard (headerOK header)
+    guard (templateCacheRealmCandidate body)
+    return kind
+  | ["templateTags"] => do
+    guard (headerOK header)
+    guard (templateTagsCandidate body)
+    return kind
+  | ["templateTagsSloppy"] => do
+    guard (headerOK header)
+    guard (templateTagsSloppyCandidate body)
+    return kind
+  | ["templateTagsStrict"] => do
+    guard (headerOK header)
+    guard (templateTagsStrictCandidate body)
+    return kind
+  | ["templateFlow"] => do
+    guard (headerOK header)
+    guard (templateFlowCandidate body)
     return kind
   | _ => none
 

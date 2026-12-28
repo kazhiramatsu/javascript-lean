@@ -179,6 +179,13 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       features: ["top-level-await", "promise-with-resolvers"], includes: ["compareArray.js"],
       harness: [...row.harness,"doneprintHandle.js","compareArray.js"],
     }];
+    if (["regExpLiteralRendering","regExpReplacementRendering"].includes(f.profile)) return [f.path, {
+      ...row, path:f.path, sha256:f.sha256, flags:[], features:f.path.includes("/replaceAll/")
+        ? ["String.prototype.replaceAll","Symbol.replace"] : f.path.includes("/mongolian-vowel-") ? ["u180e"] : [],
+    }];
+    if (f.profile === "regExpStatementRendering") return [f.path, {
+      ...row, path:f.path, sha256:f.sha256, flags:["generated"], features:f.path.includes("/eval-class-") ? ["class"] : [],
+    }];
     if (f.profile === "asyncChainRejected") return [f.path, {
       ...row, path: f.path, sha256: f.sha256, flags: ["async"], features: ["optional-chaining"],
       includes: ["asyncHelpers.js"], harness: [...row.harness,"doneprintHandle.js","asyncHelpers.js"],
@@ -196,9 +203,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 114, variants: 221 });
+  assert.deepEqual(summary.findings, { files: 130, variants: 253 });
   assert.equal(summary.pending["Proposal difference"], 2);
-  assert.equal(summary.pending["Implementation-defined rendering"], 12);
+  assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 1);
   assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
@@ -210,6 +217,46 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.match(notes, /Separate diagnostics/);
   assert.match(notes, /Five comparisons and \$DONE/);
   assert.match(notes,/At length one ES2025 gets and sets index 0/);
+  assert.match(notes,/Equivalent RegExp source text can fail the fifth or sixth comparison/);
+  assert.equal(notes.match(/Direct eval returns a RegExp/g).length,6);
+  for (const item of reports.filter(f => f.profile === "regExpStatementRendering")) {
+    const base = files.get(item.path);
+    assert.throws(() => route(base,"regExpStatementEval"),/diagnostic cannot receive coverage/);
+    for (const patch of [{flags:[]},{modes:["strict"]},{features:base.features.length ? [] : ["class"]},
+      {includes:["compareArray.js"]},{harness:[]},{sha256:""}]) {
+      const changed = new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.match(/RegExp spelling affects/g).length,2);
+  assert.equal(notes.match(/Equivalent RegExp source spelling changes/g).length,6);
+  for (const item of reports.filter(f => ["regExpLiteralRendering","regExpReplacementRendering"].includes(f.profile))) {
+    const base = files.get(item.path);
+    assert.throws(() => route(base,"regExpStatementEval"),/diagnostic cannot receive coverage/);
+    for (const patch of [{flags:["async"]},{modes:["strict"]},{features:base.features.length ? [] : ["u180e"]},
+      {includes:["compareArray.js"]},{harness:[]},{sha256:""}]) {
+      const changed = new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  const display = reports.find(f => f.profile === "templateDisplay");
+  const displayRow = files.get(display.path);
+  assert.throws(() => route(displayRow,"templateSteps"),/diagnostic cannot receive coverage/);
+  for (const patch of [{flags:["async"]},{modes:["sloppy"]},{features:["Proxy"]},{includes:["compareArray.js"]},{harness:[]},{sha256:""}]) {
+    const changed = new Map(files);
+    changed.set(display.path,{...displayRow,...patch});
+    assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
+  }
+  const arrow = reports.find(f => f.profile === "arrowTemplate");
+  const original = files.get(arrow.path);
+  assert.throws(() => route(original,"arrowEnvironment"),/diagnostic cannot receive coverage/);
+  for (const patch of [{flags:["async"]},{modes:["sloppy"]},{features:["Proxy"]},{includes:["compareArray.js"]},{harness:[]},{sha256:""}]) {
+    const changed = new Map(files);
+    changed.set(arrow.path,{...original,...patch});
+    assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
+  }
   const short = reports.find(f => f.profile === "arraySortShort");
   const sample = files.get(short.path);
   assert.throws(() => route(sample,"arrayAlphabet"),/diagnostic cannot receive coverage/);

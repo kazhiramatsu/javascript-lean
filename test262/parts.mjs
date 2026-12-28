@@ -56,7 +56,7 @@ export function environment(modules, checks) {
 // tree in one process. Give those cases the entire kernel memory budget.
 function solo({ profile, row, source }) {
   // Array traces and object literals retain snapshots of the evolving heap.
-  const limit = ["stringCreation", "numberFormat", "binary", "binaryEffects", "operatorSequence", "operatorTables", "binarySloppy", "searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare",
+  const limit = ["stringCreation", "numberFormat", "templateValues", "binary", "binaryEffects", "operatorSequence", "operatorTables", "binarySloppy", "searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare",
     "objectLiteral", "objectLiteralProperties", "temporalOffset", "temporalOffsetHelper",
     "temporalText", "temporalTextHelper", "temporalLimits", "temporalWall", "temporalDelta", "dateSetter", "dateValue"].includes(profile) ? 1536 : 4096;
   return row.phase === "positive" && typeof source === "string" && Buffer.byteLength(source) >= limit;

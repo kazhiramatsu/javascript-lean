@@ -998,6 +998,37 @@ def classesAndIterators:
   and .profiles.arrowEnvironmentSloppy.files >= 6 and .profiles.arrowEnvironmentSloppy.variants == .profiles.arrowEnvironmentSloppy.files
   and .profiles.arrowEnvironment.files >= 1 and .profiles.arrowEnvironment.variants == 2 * .profiles.arrowEnvironment.files
   and .profiles.arrowEnvironmentStrict.files >= 1 and .profiles.arrowEnvironmentStrict.variants == .profiles.arrowEnvironmentStrict.files
+  and .profiles.arraySortInvalid.files >= 2 and .profiles.arraySortInvalid.variants == 2 * .profiles.arraySortInvalid.files
+  and .profiles.regExpNumberSplit.files >= 2 and .profiles.regExpNumberSplit.variants == 2 * .profiles.regExpNumberSplit.files
+  and .profiles.arraySortHooks.files >= 1 and .profiles.arraySortHooks.variants == 2 * .profiles.arraySortHooks.files
+  and .profiles.regExpSeparatorObject.files >= 1 and .profiles.regExpSeparatorObject.variants == 2 * .profiles.regExpSeparatorObject.files
+  and .profiles.templateValues.files >= 17 and .profiles.templateValues.variants == 2 * .profiles.templateValues.files
+  and .profiles.arrayConcatItems.files >= 1 and .profiles.arrayConcatItems.variants == 2 * .profiles.arrayConcatItems.files
+  and .profiles.arrayConcatItemsCompare.files >= 3 and .profiles.arrayConcatItemsCompare.variants == 2 * .profiles.arrayConcatItemsCompare.files
+  and .profiles.arrayConcatItemsSloppy.files >= 1 and .profiles.arrayConcatItemsSloppy.variants == .profiles.arrayConcatItemsSloppy.files
+  and .profiles.arrayConcatProxy.files >= 4 and .profiles.arrayConcatProxy.variants == 2 * .profiles.arrayConcatProxy.files
+  and .profiles.templateExpressions.files >= 24 and .profiles.templateExpressions.variants == 2 * .profiles.templateExpressions.files
+  and .profiles.arrayConcatCreate.files >= 1 and .profiles.arrayConcatCreate.variants == 2 * .profiles.arrayConcatCreate.files
+  and .profiles.arrayConcatCreateProperty.files >= 2 and .profiles.arrayConcatCreateProperty.variants == 2 * .profiles.arrayConcatCreateProperty.files
+  and .profiles.templateSteps.files >= 2 and .profiles.templateSteps.variants == 2 * .profiles.templateSteps.files
+  and .profiles.arrayConcatClass.files >= 1 and .profiles.arrayConcatClass.variants == 2 * .profiles.arrayConcatClass.files
+  and .profiles.regExpSubclassReplace.files >= 1 and .profiles.regExpSubclassReplace.variants == 2 * .profiles.regExpSubclassReplace.files
+  and .profiles.arrayConcatAccess.files >= 1 and .profiles.arrayConcatAccess.variants == 2 * .profiles.arrayConcatAccess.files
+  and .profiles.regExpSubclassCallback.files >= 1 and .profiles.regExpSubclassCallback.variants == 2 * .profiles.regExpSubclassCallback.files
+  and .profiles.templateCache.files >= 6 and .profiles.templateCache.variants == 2 * .profiles.templateCache.files
+  and .profiles.templateCacheCompile.files >= 4 and .profiles.templateCacheCompile.variants == 2 * .profiles.templateCacheCompile.files
+  and .profiles.arrayConcatProto.files >= 2 and .profiles.arrayConcatProto.variants == 2 * .profiles.arrayConcatProto.files
+  and .profiles.arrayConcatSparse.files >= 1 and .profiles.arrayConcatSparse.variants == 2 * .profiles.arrayConcatSparse.files
+  and .profiles.templateCacheLoop.files >= 1 and .profiles.templateCacheLoop.variants == 2 * .profiles.templateCacheLoop.files
+  and .profiles.templateCacheEval.files >= 1 and .profiles.templateCacheEval.variants == 2 * .profiles.templateCacheEval.files
+  and .profiles.templateCacheRealm.files >= 1 and .profiles.templateCacheRealm.variants == 2 * .profiles.templateCacheRealm.files
+  and .profiles.iteratorResizeSlice.files >= 2 and .profiles.iteratorResizeSlice.variants == 2 * .profiles.iteratorResizeSlice.files
+  and .profiles.iteratorSavedSlice.files >= 1 and .profiles.iteratorSavedSlice.variants == 2 * .profiles.iteratorSavedSlice.files
+  and .profiles.templateTags.files >= 3 and .profiles.templateTags.variants == 2 * .profiles.templateTags.files
+  and .profiles.templateTagsSloppy.files >= 1 and .profiles.templateTagsSloppy.variants == .profiles.templateTagsSloppy.files
+  and .profiles.templateTagsStrict.files >= 1 and .profiles.templateTagsStrict.variants == .profiles.templateTagsStrict.files
+  and .profiles.templateFlow.files >= 3 and .profiles.templateFlow.variants == 2 * .profiles.templateFlow.files
+  and .profiles.iteratorResizeEdit.files >= 3 and .profiles.iteratorResizeEdit.variants == 2 * .profiles.iteratorResizeEdit.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1284,7 +1315,12 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
   and .summary.pending["Proposal difference"] == 2
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
-  and .summary.pending["Implementation-defined rendering"] == 12
+  and .summary.pending["Implementation-defined rendering"] == 28
+  and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 6
+  and ([.diagnostics.proofs[] | select(.profile == "regExpReplacementRendering")] | length) == 2
+  and ([.diagnostics.proofs[] | select(.profile == "templateDisplay")] | length) == 1
+  and ([.diagnostics.proofs[] | select(.profile == "regExpStatementRendering")] | length) == 6
+  and ([.diagnostics.proofs[] | select(.profile == "arrowTemplate")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Switch completion"] == 2
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
@@ -1339,7 +1375,11 @@ def modesAndDiagnostics:
          else (.audit | keys | length) == 1 end)
     and (.audit | keys[0] | endswith(".diagnostic")))
   and (.summary.queue.native.files >= 111 and .summary.queue.native.variants >= 214)
-  and (.summary.queue.reactions.files >= 38 and .summary.queue.reactions.variants >= 76)
+  and .summary.queue.reactions == .summary.queue.native
+  and (.summary.queue.returnProtocol.files >= 3 and .summary.queue.returnProtocol.variants >= 6)
+  and ([.proofs[] | select(any(.audit | keys[]; endswith(".returnProtocol")))] as $returns
+    | all($returns[]; .profile == "asyncGeneratorGetter")
+    and .summary.queue.returnProtocol == {files: ($returns | length), variants: ([$returns[].modes | length] | add)})
   and (.summary.queue.diagnostics.files == 1 and .summary.queue.diagnostics.variants == 2)
   and ([.proofs[] | select(any(.audit | keys[]; endswith(".queue")))] as $queued
     | .summary.queue.native == {files: ($queued | length), variants: ([$queued[].modes | length] | add)})
@@ -1359,7 +1399,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9727 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9849 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -64,6 +64,15 @@ import Test262ArrayFlatLike
 import Test262ArrayFlatTyped
 import Test262ArrayAlphabet
 import Test262ArrayRatings
+import Test262ArraySortInvalid
+import Test262ArraySortHooks
+import Test262ArrayConcatItems
+import Test262ArrayConcatProxy
+import Test262ArrayConcatCreate
+import Test262ArrayConcatClass
+import Test262ArrayConcatAccess
+import Test262ArrayConcatProto
+import Test262ArrayConcatSparse
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -487,6 +496,72 @@ private def choose (kind header body : String) : Option String :=
   | ["arrayRatings"] => do
     guard (headerOK header)
     guard (ArrayRatings.candidate body)
+    return kind
+  | ["arraySortInvalid"] => do
+    guard (headerOK header)
+    let .ok ts := ArraySortInvalid.lexAll body | none
+    let p ← ArraySortInvalid.parse ts
+    guard (ArraySortInvalid.verify p)
+    return kind
+  | ["arraySortHooks"] => do
+    guard (headerOK header)
+    let .ok ts := ArraySortHooks.lexAll body | none
+    let p ← ArraySortHooks.parse ts
+    guard (ArraySortHooks.verify p)
+    return kind
+  | ["arrayConcatItems"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConcatItems.lexAll body | none
+    let p ← ArrayConcatItems.parse ts
+    guard (ArrayConcatItems.verify .direct p)
+    return kind
+  | ["arrayConcatItemsCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConcatItems.lexAll body | none
+    let p ← ArrayConcatItems.parse ts
+    guard (ArrayConcatItems.verify .compare p)
+    return kind
+  | ["arrayConcatItemsSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConcatItems.lexAll body | none
+    let p ← ArrayConcatItems.parse ts
+    guard (ArrayConcatItems.verify .sloppy p)
+    return kind
+  | ["arrayConcatProxy"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConcatProxy.lexAll body | none
+    let p ← ArrayConcatProxy.parse ts
+    guard (ArrayConcatProxy.verify p)
+    return kind
+  | ["arrayConcatCreate"] | ["arrayConcatCreateProperty"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConcatCreate.lexAll body | none
+    let p ← ArrayConcatCreate.parse ts
+    guard (ArrayConcatCreate.verify (kind == "arrayConcatCreateProperty") p)
+    return kind
+  | ["arrayConcatClass"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConcatClass.lexAll body | none
+    let p ← ArrayConcatClass.parse ts
+    guard (ArrayConcatClass.verify p)
+    return kind
+  | ["arrayConcatAccess"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConcatAccess.lexAll body | none
+    let p ← ArrayConcatAccess.parse ts
+    guard (ArrayConcatAccess.verify p)
+    return kind
+  | ["arrayConcatProto"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConcatProto.lexAll body | none
+    let p ← ArrayConcatProto.parse ts
+    guard (ArrayConcatProto.verify p)
+    return kind
+  | ["arrayConcatSparse"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConcatSparse.lexAll body | none
+    let p ← ArrayConcatSparse.parse ts
+    guard (ArrayConcatSparse.verify p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

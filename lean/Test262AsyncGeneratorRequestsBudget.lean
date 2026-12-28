@@ -1,3 +1,4 @@
+import Test262PromiseSites
 import Test262AsyncGeneratorRequestsReact
 
 /-!
@@ -7,46 +8,14 @@ set_option Elab.async false
 set_option backward.match.sparseCases false
 
 namespace JsProof.Test262.AsyncGeneratorRequests
-def extract (x : Site) : List Site → Option (List Site)
-  | [] => none
-  | y :: ys => if x = y then some ys else do return y :: (← extract x ys)
-
-def covered : List Site → List Site → Bool
-  | [],xs => xs.isEmpty
-  | x :: rest,xs =>
-    match extract x xs with
-    | none => false
-    | some remaining => covered rest remaining
+abbrev extract := @PromiseSites.extract Site inferInstance
+abbrev covered := @PromiseSites.covered Site inferInstance
 
 theorem extracted {x : Site} {xs ys : List Site} (found : extract x xs = some ys) :
-    List.Perm (x :: ys) xs := by
-  induction xs generalizing ys with
-  | nil => cases found
-  | cons y rest ih =>
-    rw [extract] at found
-    by_cases eq : x = y
-    · rw [ite_eq_left eq] at found
-      cases found; subst y
-      exact List.Perm.refl _
-    · rw [ite_eq_right eq] at found
-      obtain ⟨_,next,found⟩ := AsyncEdge.bind_some found
-      cases found
-      exact (List.Perm.swap y x _).trans (.cons y (ih next))
+    List.Perm (x :: ys) xs := PromiseSites.extracted found
 
 theorem covered_order {actual declared : List Site} (ok : covered actual declared = true) :
-    List.Perm actual declared := by
-  induction actual generalizing declared with
-  | nil =>
-    cases declared with
-    | nil => exact .nil
-    | cons => cases ok
-  | cons x rest ih =>
-    rw [covered] at ok
-    cases h : extract x declared with
-    | none => rw [h] at ok; cases ok
-    | some remaining =>
-      rw [h] at ok
-      exact (List.Perm.cons x (ih ok)).trans (extracted h)
+    List.Perm actual declared := PromiseSites.covered_order ok
 
 structure State where
   actor : Actor
