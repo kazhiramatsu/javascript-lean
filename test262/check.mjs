@@ -3316,8 +3316,14 @@ const modules = [
   "Test262TypedSetEffectsSyntax", "Test262TypedSetEffectsRead", "Test262TypedSetEffectsRealm",
   "Test262TypedSetEffectsObserve", "Test262TypedSetEffects",
   "Test262TypedSetLate",
+  "Test262EntryArrayData", "Test262EntryArrayBuild", "Test262EntryArrayNext", "Test262EntryArrayKey",
+  "Test262EntryArrayObserve", "Test262EntryArrayRun", "Test262EntryArraySyntax",
+  "Test262EntryArrayRead", "Test262EntryArray",
 ];
 const checks = [
+  "Test262EntryArrayCompare",
+  "Test262EntryArrayAudit", "Test262EntryArrayOrdinary", "Test262EntryArrayHelper",
+  "Test262EntryArrayWrong", "Test262EntryArrayBoundary",
 
   "Test262TypedSetEffectsTests",
   "Test262CallOrderTests",
@@ -6180,6 +6186,9 @@ const profiles = {
   callOrder: { phase: "positive", template: "CallOrder" },
   typedSetEffects: { phase: "positive", template: "TypedSetEffects", includes: ["testTypedArray.js","compareArray.js"] },
   typedSetLate: { phase: "positive", template: "TypedSetLate", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  entryArray: { phase: "positive", template: "EntryArray" },
+  entryArrayHelper: { phase: "positive", template: "EntryArray", includes: ["propertyHelper.js"] },
+  entryArrayCompare: { phase: "positive", template: "EntryArrayCompare", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6626,7 +6635,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
