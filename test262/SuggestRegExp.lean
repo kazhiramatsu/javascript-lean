@@ -82,6 +82,22 @@ import Test262RegExpTemplate
 import Test262RegExpAlternative
 import Test262RegExpArrow
 import Test262RegExpShadow
+import Test262RegExpTrack
+import Test262RegExpGroupView
+import Test262RegExpNameReplace
+import Test262RegExpShield
+import Test262RegExpSweep
+import Test262RegExpPunctuation
+import Test262RegExpNest
+import Test262RegExpSpace
+import Test262RegExpSpaceLoop
+import Test262RegExpSetFold
+import Test262RegExpSetAlias
+import Test262RegExpLexicalMatch
+import Test262RegExpWide
+import Test262RegExpBehind
+import Test262RegExpOutput
+import Test262RegExpPatternReplace
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -153,6 +169,12 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpInvocation"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpShield.lexAll body then
+      if let some p := RegExpShield.parse ts then
+        if RegExpShield.check p then return "regExpShield"
+    if let .ok ts := RegExpNameReplace.lexAll body then
+      if let some p := RegExpNameReplace.parse ts then
+        if RegExpNameReplace.check p then return "regExpNameReplace"
     if let .ok ts := RegExpUnicodeFlag.lexAll body then
       if let some p := RegExpUnicodeFlag.parse ts then
         if RegExpUnicodeFlag.check p then return "regExpUnicodeFlag"
@@ -238,8 +260,53 @@ private def choose (kind header body : String) : Option String :=
       if let some p := RegExpEscapeType.parse ts then
         if RegExpEscapeType.check p then return "regExpEscapeType"
     none
+  | ["regExpGroupView"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpGroupView.lexAll body | none
+    let p ← RegExpGroupView.parse ts
+    guard (RegExpGroupView.check p)
+    return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpPatternReplace.lexAll body then
+      if let some p := RegExpPatternReplace.parse ts then
+        if RegExpPatternReplace.check p then return "regExpPatternReplace"
+    if let .ok ts := RegExpOutput.lexAll body then
+      if let some p := RegExpOutput.parse ts then
+        if RegExpOutput.check p then return "regExpOutput"
+    if let .ok ts := RegExpBehind.lexAll body then
+      if let some p := RegExpBehind.parse ts then
+        if RegExpBehind.check p then return "regExpBehind"
+    if let .ok ts := RegExpWide.lexAll body then
+      if let some p := RegExpWide.parse ts then
+        if RegExpWide.check p then return "regExpWide"
+    if let .ok ts := RegExpLexicalMatch.lexAll body then
+      if let some p := RegExpLexicalMatch.parse ts then
+        if RegExpLexicalMatch.check p then return "regExpLexicalMatch"
+    if let .ok ts := RegExpSetAlias.lexAll body then
+      if let some p := RegExpSetAlias.parse ts then
+        if RegExpSetAlias.check p then return "regExpSetAlias"
+    if let .ok ts := RegExpSetFold.lexAll body then
+      if let some p := RegExpSetFold.parse ts then
+        if RegExpSetFold.check p then return "regExpSetFold"
+    if let .ok ts := RegExpSpaceLoop.lexAll body then
+      if let some p := RegExpSpaceLoop.parse ts then
+        if RegExpSpaceLoop.check p then return "regExpSpaceLoop"
+    if let .ok ts := RegExpSpace.lexAll body then
+      if let some p := RegExpSpace.parse ts then
+        if RegExpSpace.check p then return "regExpSpace"
+    if let .ok ts := RegExpNest.lexAll body then
+      if let some p := RegExpNest.parse ts then
+        if RegExpNest.check p then return "regExpNest"
+    if let .ok ts := RegExpPunctuation.lexAll body then
+      if let some p := RegExpPunctuation.parse ts then
+        if RegExpPunctuation.check p then return "regExpPunctuation"
+    if let .ok ts := RegExpSweep.lexAll body then
+      if let some p := RegExpSweep.parse ts then
+        if RegExpSweep.check p then return "regExpSweep"
+    if let .ok ts := RegExpTrack.lexAll body then
+      if let some p := RegExpTrack.parse ts then
+        if RegExpTrack.check p then return "regExpTrack"
     if let .ok ts := RegExpShadow.lexAll body then
       if let some p := RegExpShadow.parse ts then
         if RegExpShadow.check p then return "regExpShadow"

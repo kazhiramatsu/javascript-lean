@@ -5,6 +5,12 @@ import Test262AsyncIteratorWait
 import Test262AsyncIteratorThenable
 import Test262AsyncIteratorMap
 import Test262AsyncIteratorConstruct
+import Test262AsyncIteratorThis
+import Test262AsyncIteratorObserve
+import Test262AsyncIteratorNames
+import Test262AsyncIteratorIsolation
+import Test262AsyncIteratorTwin
+import Test262AsyncIteratorProxy
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -91,6 +97,48 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AsyncIteratorConstruct.lexAll body | none
     let p ← AsyncIteratorConstruct.parse ts
     guard (AsyncIteratorConstruct.verify true p)
+    return kind
+  | ["asyncIteratorThis"] => do
+    guard (headerOK header)
+    guard (AsyncIteratorThis.candidate false body && AsyncIteratorThis.candidate true body)
+    return kind
+  | ["asyncIteratorThisSloppy"] => do
+    guard (headerOK header)
+    guard (AsyncIteratorThis.candidate false body)
+    return kind
+  | ["asyncIteratorThisStrict"] => do
+    guard (headerOK header)
+    guard (AsyncIteratorThis.candidate true body)
+    return kind
+  | ["asyncIteratorObserve"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorObserve.lexAll body | none
+    let some p := AsyncIteratorObserve.parse ts | none
+    guard p.both
+    return kind
+  | ["asyncIteratorNames"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorNames.lexAll body | none
+    let some p := AsyncIteratorNames.parse ts | none
+    guard p.both
+    return kind
+  | ["asyncIteratorIsolation"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorIsolation.lexAll body | none
+    let some p := AsyncIteratorIsolation.parse ts | none
+    guard p.both
+    return kind
+  | ["asyncIteratorTwin"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorTwin.lexAll body | none
+    let some p := AsyncIteratorTwin.parse ts | none
+    guard p.both
+    return kind
+  | ["asyncIteratorProxy"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorProxy.lexAll body | none
+    let some p := AsyncIteratorProxy.parse ts | none
+    guard p.both
     return kind
   | _ => none
 

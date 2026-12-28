@@ -4,7 +4,7 @@ import { Script } from "node:vm";
 
 const timeout = {timeout:1000};
 const realm = new Script(`({
-  Array, Object, Test262Error, TypeError, promise:Promise.prototype,
+  Array, Object, Proxy, Test262Error, TypeError, promise:Promise.prototype,
   observe(p,notify) { Promise.prototype.then.call(p,
     x => notify("fulfilled",x),e => notify("rejected",e)) }
 })`);

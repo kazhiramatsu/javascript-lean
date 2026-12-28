@@ -5,6 +5,7 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
+  ReplayBuiltinMethods: ["ArrayInherited", "ArrayEffects", "ArrayPrepare", "ArrayThis", "ArrayThisSloppy", "ArraySequence", "ArraySequenceConstructor", "ArrayPrimitive", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
     "DateOrder", "DateOrderArray",
@@ -18,7 +19,9 @@ const groups = {
   ],
   // Keep the large resizable buffer token streams independent of the helper imports.
   ReplayIteratorResize: ["IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
-  ReplayAsyncIterator: ["AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
+  ReplayAsyncIteratorThis: ["AsyncIteratorThis","AsyncIteratorThisSloppy","AsyncIteratorThisStrict"],
+  ReplayAsyncIteratorObserve: ["AsyncIteratorObserve", "AsyncIteratorNames"],
+  ReplayAsyncIterator: ["AsyncIteratorProxy", "AsyncIteratorTwin", "AsyncIteratorIsolation", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
   ReplayIteratorStream: ["IteratorStream", "IteratorStreamArray"],
   ReplayIteratorPlan: ["IteratorPlan"],
   ReplayIteratorConcatSteps: ["IteratorConcatSteps"],
@@ -119,6 +122,9 @@ const groups = {
     "KeyedEachStrict",
     "KeyedBrand",
   ],
+  ReplayTemporalSubclass: ["TemporalSubclass"],
+  ReplayIntl: ["IntlGetter", "IntlSurface", "IntlProperty"],
+  ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayTemporal: [
     "TemporalDelta",
@@ -188,7 +194,24 @@ const groups = {
   ],
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
+  ReplayFunctionProperties: [
+    "OrdinaryParameterSloppy",
+    "OrdinaryDynamicStrict", "OrdinaryDynamicSloppy", "OrdinaryDynamic",
+    "OrdinaryWithSloppy",
+    "OrdinaryCompute",
+    "OrdinaryArgumentsSloppy", "OrdinaryArguments",
+    "OrdinaryResolution", "OrdinaryResolutionSloppy",
+    "OrdinaryAlias", "OrdinaryAliasSloppy",
+    "OrdinaryReturn", "OrdinaryReturnSloppy",
+    "OrdinaryNew", "OrdinaryNewProperty",
+    "FunctionAccess", "FunctionAccessStrict", "FunctionAccessSloppy",
+  ],
   ReplayAnnex: [
+    "AnnexRealm",
+    "AnnexResolution",
+    "AnnexProperty",
+    "AnnexOverwrite",
+    "AnnexClosure",
     "AnnexBinding",
     "AnnexConflict","AnnexEval", "AnnexLabel", "AnnexForIn", "AnnexCatch"],
   ReplayEnumeration: [
@@ -349,6 +372,21 @@ const groups = {
   ReplayRegExpEscape: ["RegExpEscape", "RegExpEscapeParts"],
   ReplayRegExpModifier: ["RegExpModifier"],
   ReplayRegExpNames: ["RegExpIdentifierError", "RegExpNameAccess", "RegExpNameMatch"],
+  ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
+  ReplayRegExpSearch: [
+    "RegExpPatternReplace",
+    "RegExpOutput",
+    "RegExpBehind",
+    "RegExpWide",
+    "RegExpLexicalMatch",
+    "RegExpSetAlias",
+    "RegExpSetFold",
+    "RegExpSpaceLoop",
+    "RegExpSpace",
+    "RegExpNest",
+    "RegExpPunctuation",
+    "RegExpSweep",
+  ],
   ReplayRegExpCalls: [
     "RegExpShadow",
     "RegExpArrow",

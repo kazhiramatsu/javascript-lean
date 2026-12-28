@@ -86,22 +86,29 @@ theorem observed {s : Statement} {p : Site} {r : Option Read}
       rw [out] at ok
       exact ⟨value,(independent _ _ _).trans out,(Harness.accepts_iff _ _ _).mp ok⟩
 
-def check (program : Program) : Bool :=
+def checkFor (table : Statement → Table) (program : Program) : Bool :=
   let s := program.descriptor
   s.check (table s) && (Properties.lookup (table s) s).any (fun p => before s p program.initial)
 
-def Verified (program : Program) : Prop :=
+def VerifiedFor (table : Statement → Table) (program : Program) : Prop :=
   let s := program.descriptor
   ∃ p, Properties.lookup (table s) s = some p ∧ p.entry ∈ table s ∧
     p.entry.locate s = some p.field ∧ Observed s p program.initial ∧
     Matches s p ∧ Executes s p
 
-theorem verified {program : Program} (ok : check program = true) : Verified program := by
-  unfold check at ok
+theorem verifiedFor (table : Statement → Table) {program : Program}
+    (ok : checkFor table program = true) : VerifiedFor table program := by
+  unfold checkFor at ok
   rw [Bool.and_eq_true] at ok
   obtain ⟨p,hit,member,slot,_,_,attrs,run⟩ := (Statement.check_iff _ _).mp ok.1
   have init := ok.2
   rw [hit] at init
   exact ⟨p,hit,member,slot,observed init,attrs,run⟩
+
+def check := checkFor table
+def Verified := VerifiedFor table
+
+theorem verified {program : Program} (ok : check program = true) : Verified program :=
+  verifiedFor table ok
 
 end JsProof.Test262.TemporalMetadata

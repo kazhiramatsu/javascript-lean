@@ -712,6 +712,28 @@
       "files": [
         "test/language/statements/with/set-mutable-binding-binding-deleted-with-typed-array-in-proto-chain-strict-mode.js"
       ]
+    },
+    {
+      "profile": "regExpSetFold",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/built-ins/RegExp/unicodeSets/character-class-complement-ignorecase.js",
+        "test/built-ins/RegExp/unicodeSets/class-string-disjunction-ignorecase.js",
+        "test/built-ins/RegExp/unicodeSets/property-escape-complement-ignorecase.js",
+        "test/built-ins/RegExp/unicodeSets/property-escape-ignorecase-simple-case-folding.js"
+      ]
+    },
+    {
+      "profile": "intlGetter",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "files": [
+        "test/intl402/Locale/prototype/variants/name.js",
+        "test/intl402/Locale/prototype/variants/prop-desc.js"
+      ]
     }
   ],
   "noDiagnostic": [

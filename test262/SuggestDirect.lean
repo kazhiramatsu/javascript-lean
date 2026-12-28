@@ -56,6 +56,12 @@ import Test262DateClip
 import Test262DateFailure
 import Test262DateValue
 import Test262DateOrder
+import Test262TemporalNow
+import Test262TemporalZone
+import Test262TemporalZoneWrong
+import Test262TemporalOverride
+import Test262TemporalRegion
+import Test262TemporalSubclass
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -251,6 +257,42 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := Arrow.lexAll body | none
     let p ← TemporalNew.parse ts
     guard (TemporalNew.check p)
+    return kind
+  | ["temporalNow"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalNow.lexAll body | none
+    let p ← TemporalNow.parse ts
+    guard (TemporalNow.check p)
+    return kind
+  | ["temporalZone"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalZone.lexAll body | none
+    let p ← TemporalZone.parse ts
+    guard (TemporalZone.check p)
+    return kind
+  | ["temporalZoneWrong"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalZoneWrong.lexAll body | none
+    let p ← TemporalZoneWrong.parse ts
+    guard (TemporalZoneWrong.check p)
+    return kind
+  | ["temporalOverride"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOverride.lexAll body | none
+    let p ← TemporalOverride.parse ts
+    guard (TemporalOverride.check p)
+    return kind
+  | ["temporalRegion"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRegion.lexAll body | none
+    let p ← TemporalRegion.parse ts
+    guard (TemporalRegion.check p)
+    return kind
+  | ["temporalSubclass"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalSubclass.lexAll body | none
+    let p ← TemporalSubclass.parse ts
+    guard (TemporalSubclass.check p)
     return kind
   | ["temporalGetter"] => do
     guard (headerOK header)

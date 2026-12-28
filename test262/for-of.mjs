@@ -80,6 +80,21 @@ import { observer as annexLabel } from "./annex-label.mjs";
 import { observer as annexEval, verifyEval as verifyAnnexEval } from "./annex-eval.mjs";
 import { observer as annexConflict, verifyEval as verifyAnnexConflict } from "./annex-conflict.mjs";
 import { observer as annexBinding, verifyEval as verifyAnnexBinding } from "./annex-binding.mjs";
+import { observer as annexClosure, verifyEval as verifyAnnexClosure } from "./annex-closure.mjs";
+import { observer as annexOverwrite, verifyEval as verifyAnnexOverwrite } from "./annex-overwrite.mjs";
+import { observer as annexProperty, verifyEval as verifyAnnexProperty } from "./annex-property.mjs";
+import { observer as annexResolution, verifyEval as verifyAnnexResolution } from "./annex-resolution.mjs";
+import { observer as annexRealm, verifyEval as verifyAnnexRealm } from "./annex-realm.mjs";
+import { functionAccess, functionAccessStrict, functionAccessSloppy, verifyEval as verifyFunctionAccess } from "./function-access.mjs";
+import { ordinaryNew, ordinaryNewProperty, verifyEval as verifyFunctionNew } from "./ordinary-new.mjs";
+import { ordinaryReturn, ordinaryReturnSloppy, verifyEval as verifyFunctionReturn } from "./ordinary-return.mjs";
+import { ordinaryAlias, ordinaryAliasSloppy, verifyEval as verifyFunctionAlias } from "./ordinary-alias.mjs";
+import { ordinaryResolution, ordinaryResolutionSloppy, verifyEval as verifyFunctionResolution } from "./ordinary-resolution.mjs";
+import { ordinaryArgumentsSloppy, ordinaryArguments, verifyEval as verifyCallArguments } from "./ordinary-arguments.mjs";
+import { ordinaryCompute, verifyEval as verifyFunctionCompute } from "./ordinary-compute.mjs";
+import { ordinaryWithSloppy, verifyEval as verifyCallWith } from "./ordinary-with.mjs";
+import { ordinaryDynamicStrict, ordinaryDynamicSloppy, ordinaryDynamic, verifyEval as verifyOrdinaryDynamic } from "./ordinary-dynamic.mjs";
+import { ordinaryParameterSloppy, verifyEval as verifyCallParameter } from "./ordinary-parameter.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -96,7 +111,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { annexBinding, annexConflict, annexEval, annexLabel, annexForIn, annexCatch, expressionEval, statementTrail, statementTrailSloppy, variableFrame, withTyped, withStatement, withConstructorRejected, withConstructorStrict, withCapture, withCaptureEval, withEval, variableGlobal, variableGlobalSloppy, variableHoist, variableHoistEval, lexicalDynamic, lexicalDynamicStrict, lexicalDirectSloppy, lexicalNamesSloppy, returnFlow, blockAbrupt, lexicalCapture, lexicalShadow, lexicalUpdate, lexicalSwitch, lexicalFor, lexicalInit, jumpBlock, jumpGroup, jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { ordinaryParameterSloppy, ordinaryDynamicStrict, ordinaryDynamicSloppy, ordinaryDynamic, ordinaryWithSloppy, ordinaryCompute, ordinaryArgumentsSloppy, ordinaryArguments, ordinaryResolution, ordinaryResolutionSloppy, ordinaryAlias, ordinaryAliasSloppy, ordinaryReturn, ordinaryReturnSloppy, ordinaryNew, ordinaryNewProperty, functionAccess, functionAccessStrict, functionAccessSloppy, annexRealm, annexResolution, annexProperty, annexOverwrite, annexClosure, annexBinding, annexConflict, annexEval, annexLabel, annexForIn, annexCatch, expressionEval, statementTrail, statementTrailSloppy, variableFrame, withTyped, withStatement, withConstructorRejected, withConstructorStrict, withCapture, withCaptureEval, withEval, variableGlobal, variableGlobalSloppy, variableHoist, variableHoistEval, lexicalDynamic, lexicalDynamicStrict, lexicalDirectSloppy, lexicalNamesSloppy, returnFlow, blockAbrupt, lexicalCapture, lexicalShadow, lexicalUpdate, lexicalSwitch, lexicalFor, lexicalInit, jumpBlock, jumpGroup, jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -116,12 +131,15 @@ export function forOfMetadata(row,profile) {
   const spec = observers[profile].get(path);
   assert.equal(row.sha256,spec.sha256,path);
   if (profile === "forOfUsingDraft") forOfUsingDraftMetadata(row,profile);
-  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","classicForLet","tryScopeEval","tryReceiver","tryDelete","tryWith","switchScopeEval","letLine","labelYield","lexicalDirectSloppy","lexicalNamesSloppy","variableHoistEval","variableGlobalSloppy","withEval","withCapture","withCaptureEval","withStatement","withConstructorRejected","withTyped","statementTrailSloppy","annexForIn","annexLabel","annexEval","annexConflict","annexBinding","forInScopeEval"].includes(profile);
-  const strict = profile === "lexicalDynamicStrict" || profile === "withConstructorStrict";
-  const flags = ["annexEval","annexConflict","annexBinding"].includes(profile) ? ["generated","noStrict"] :
+  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","classicForLet","tryScopeEval","tryReceiver","tryDelete","tryWith","switchScopeEval","letLine","labelYield","lexicalDirectSloppy","lexicalNamesSloppy","variableHoistEval","variableGlobalSloppy","withEval","withCapture","withCaptureEval","withStatement","withConstructorRejected","withTyped","statementTrailSloppy","annexForIn","annexLabel","annexEval","annexConflict","annexBinding","annexClosure","annexOverwrite","annexProperty","annexResolution","functionAccessSloppy","ordinaryReturnSloppy","ordinaryAliasSloppy","ordinaryResolutionSloppy","ordinaryArgumentsSloppy","ordinaryWithSloppy","ordinaryDynamicSloppy","ordinaryParameterSloppy","forInScopeEval"].includes(profile);
+  const strict = profile === "ordinaryDynamicStrict" || profile === "functionAccessStrict" || profile === "lexicalDynamicStrict" || profile === "withConstructorStrict";
+  const flags = ["annexEval","annexConflict","annexBinding","annexClosure","annexOverwrite","annexProperty"].includes(profile) ? ["generated","noStrict"] :
     profile === "switchScope" && spec.kind === "bare" ? ["generated"] :
     sloppy ? ["noStrict"] : strict ? ["onlyStrict"] : [];
-  const includes = profile === "forOfResize" ? ["compareArray.js","resizableArrayBufferUtils.js"] :
+  const includes = profile === "ordinaryNewProperty" ? ["propertyHelper.js"] :
+    profile === "annexProperty" ? ["fnGlobalObject.js","propertyHelper.js"] :
+    profile === "annexOverwrite" ? ["fnGlobalObject.js"] :
+    profile === "forOfResize" ? ["compareArray.js","resizableArrayBufferUtils.js"] :
     ["forInOrder","classicForContinue"].includes(profile) ? ["compareArray.js"] : [];
   assert.deepEqual([row.phase,row.type,row.flags,row.includes,row.modes,row.harness],
     ["positive",null,flags,includes,sloppy ? ["sloppy"] : strict ? ["strict"] : ["sloppy","strict"],
@@ -144,6 +162,21 @@ export function forOfPlan(row,source,profile,harness) {
     verifyAnnexEval(row,profile,harness) ||
     verifyAnnexConflict(row,profile,harness) ||
     verifyAnnexBinding(row,profile,harness) ||
+    verifyAnnexClosure(row,profile,harness) ||
+    verifyAnnexOverwrite(row,profile,harness) ||
+    verifyAnnexProperty(row,profile,harness) ||
+    verifyAnnexResolution(row,profile,harness) ||
+    verifyAnnexRealm(row,profile,harness) ||
+    verifyFunctionAccess(row,profile,harness) ||
+    verifyFunctionNew(row,profile,harness) ||
+    verifyFunctionReturn(row,profile,harness) ||
+    verifyFunctionAlias(row,profile,harness) ||
+    verifyFunctionResolution(row,profile,harness) ||
+    verifyCallArguments(row,profile,harness) ||
+    verifyFunctionCompute(row,profile,harness) ||
+    verifyCallWith(row,profile,harness) ||
+    verifyOrdinaryDynamic(row,profile,harness) ||
+    verifyCallParameter(row,profile,harness) ||
     verifyLexicalEval(row,profile,harness) ||
     (profile === "whileEval" && permitsWhileEval(row)) ||
     (profile === "jumpEval" && permitsJumpEval(row)) ||

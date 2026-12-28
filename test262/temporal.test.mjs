@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { checkCalendars, observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
+import { checkCalendars, checkRegions, observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
+import { clockVerdict } from "./temporal-clock.mjs";
 import { firstDay } from "./temporal-epoch.mjs";
 import { signatures, validateReceivers } from "./temporal-api.mjs";
 
@@ -246,4 +247,59 @@ test("check the message conversion even when the first two arguments agree",
     assert.deepEqual(observeTemporal(cases,helpers),{node:temporalNode,files:2,observations:4});
   assert.throws(() => observeTemporal([monthCase("'other'")],helpers));
   assert.throws(() => observeTemporal([monthCase("String(date) + '!'")],helpers));
+});
+
+function nowCase(source) {
+  const row = { ...yearCase().row,path:"test/built-ins/Temporal/Now/instant/return-value-distinct.js",
+    features:["Temporal"],sha256:createHash("sha256").update(source).digest("hex") };
+  return {row,source,profile:"temporalNow"};
+}
+
+test("clock comparisons and other helpers cannot enter the fresh-object profile", () => {
+  const {row} = nowCase("");
+  temporalMetadata(row,"temporalNow");
+  for (const other of [{features:["BigInt","Temporal"]},{includes:["temporalHelpers.js"]},
+      {path:row.path.replace("-distinct","-value")},{path:row.path.replace("instant/","plainTimeISO/")}])
+    assert.throws(() => temporalMetadata({...row,...other},"temporalNow"));
+});
+
+test("Temporal.Now checks call count and argument presence in a separate realm",
+    {skip:!process.env.TEST262_TEMPORAL_NODE}, () => {
+  const helpers = new Map([["sta.js",""],["assert.js",""]]);
+  const call = "Temporal.Now.instant();";
+  assert.deepEqual(observeTemporal([nowCase(call+call)],helpers),{node:temporalNode,files:1,observations:2});
+  assert.throws(() => observeTemporal([nowCase(call)],helpers));
+  assert.throws(() => observeTemporal([nowCase(call+"Temporal.Now.instant(undefined);")],helpers));
+});
+
+test("a named zone requires the registered identifier and a matching profile", () => {
+  const {row} = nowCase("");
+  const path = "test/intl402/Temporal/Now/zonedDateTimeISO/timezone-string.js";
+  const region = {...row,path};
+  temporalMetadata(region,"temporalRegion");
+  assert.throws(() => temporalMetadata(region,"temporalZone"));
+  assert.throws(() => temporalMetadata({...region,flags:["onlyStrict"]},"temporalRegion"));
+  assert.throws(() => temporalMetadata({...region,path:path.replace("intl402","built-ins")},"temporalRegion"));
+  assert.throws(() => checkRegions(id => id));
+});
+
+test("zone observations read the returned slot after all calls",
+    {skip:!process.env.TEST262_TEMPORAL_NODE}, () => {
+  const helpers = new Map([["sta.js",""],["assert.js",""]]);
+  const sample = id => {
+    const {row,source} = nowCase("Temporal.Now.zonedDateTimeISO("+JSON.stringify(id)+");");
+    row.path = "test/intl402/Temporal/Now/zonedDateTimeISO/timezone-string.js";
+    return {row,source,profile:"temporalRegion"};
+  };
+  assert.deepEqual(observeTemporal([sample("america/los_angeles")],helpers),
+    {node:temporalNode,files:1,observations:2});
+  assert.throws(() => observeTemporal([sample("America/Vancouver")],helpers));
+});
+
+test("clock enclosure checks the first failure and rejects out-of-range samples", () => {
+  assert.equal(clockVerdict([0,1,1]),null);
+  assert.equal(clockVerdict([0,1,0]),"seconds <= nowAfter");
+  assert.equal(clockVerdict([-1,Number(-1n / 1000000n),-1]),"seconds <= nowAfter");
+  assert.equal(clockVerdict([1,0,-1]),"seconds >= nowBefore");
+  for (const invalid of [NaN,0.5,Infinity,-0,8640000000000001]) assert.throws(() => clockVerdict([0,invalid,1]));
 });

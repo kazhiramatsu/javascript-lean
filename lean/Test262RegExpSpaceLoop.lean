@@ -1,0 +1,18 @@
+import Test262RegExpSpaceLoopRead
+
+/-! Complete Script check for a complete UTF-16 code-unit interval. -/
+set_option backward.match.sparseCases false
+
+namespace JsProof.Test262.RegExpSpaceLoop
+def Pass (strict : Bool) (effective : String) : Prop :=
+  ∃ a b ts p, LexedWith (RegExpScan.lexCut a b) strict effective ts ∧
+    parse ts = some p ∧ Verified p
+
+theorem pass_cut {src header body a b : String} {ts : Lex.Tokens}
+    {program : Program} {strict : Bool}
+    (bind : src = header ++ body) (comment : headerOK header = true)
+    (tokens : RegExpScan.lexCut a b body = .ok ts) (parsed : parse ts = some program)
+    (ok : check program = true) : Pass strict (script strict src) :=
+  ⟨a,b,ts,program,lexedWith _ bind comment tokens strict,parsed,verified ok⟩
+
+end JsProof.Test262.RegExpSpaceLoop

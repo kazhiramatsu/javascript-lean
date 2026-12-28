@@ -1,0 +1,37 @@
+# intlGetter · 1–31 of 31
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>intl402/Collator/prototype/compare/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Collator/prototype/compare/length.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Collator/prototype/compare/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Collator/prototype/compare/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Collator/prototype/compare/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Collator/prototype/compare/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/DateTimeFormat/prototype/format/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DateTimeFormat/prototype/format/length.js) | Normal completion | sloppy, strict |
+| [<code>intl402/DateTimeFormat/prototype/format/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DateTimeFormat/prototype/format/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/DateTimeFormat/prototype/format/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/DateTimeFormat/prototype/format/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/baseName/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/baseName/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/baseName/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/baseName/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/calendar/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/calendar/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/calendar/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/calendar/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/caseFirst/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/caseFirst/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/caseFirst/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/caseFirst/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/collation/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/collation/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/collation/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/collation/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/firstDayOfWeek/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/firstDayOfWeek/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/firstDayOfWeek/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/firstDayOfWeek/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/hourCycle/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/hourCycle/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/hourCycle/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/hourCycle/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/language/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/language/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/language/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/language/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/numberingSystem/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/numberingSystem/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/numberingSystem/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/numberingSystem/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/numeric/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/numeric/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/numeric/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/numeric/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/region/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/region/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/region/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/region/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/script/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/script/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/Locale/prototype/script/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/script/prop-desc.js) | Normal completion | sloppy, strict |
+| [<code>intl402/NumberFormat/prototype/format/length.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/NumberFormat/prototype/format/length.js) | Normal completion | sloppy, strict |
+| [<code>intl402/NumberFormat/prototype/format/name.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/NumberFormat/prototype/format/name.js) | Normal completion | sloppy, strict |
+| [<code>intl402/NumberFormat/prototype/format/prop-desc.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/NumberFormat/prototype/format/prop-desc.js) | Normal completion | sloppy, strict |

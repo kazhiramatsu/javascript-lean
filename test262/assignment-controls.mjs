@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
 import { arrayPrintHost } from "./array-print.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
+import { regExpSetFoldControls, observeRegExpSetFoldControl } from "./regexp-set-fold.mjs";
 
 // The controls are the very same strings that Lean checks. Count the
 // observations separately so that they cannot contribute to coverage.
@@ -222,6 +223,22 @@ export function compareAssignments(harness) {
     ["Test262RegExpIdentifierErrorFirst", 7], ["Test262RegExpIdentifierErrorLater", 3], ["Test262RegExpIdentifierErrorBad", 6],
     ["Test262RegExpNameAccessName", 8], ["Test262RegExpNameAccessCall", 4], ["Test262RegExpNameAccessBad", 6],
     ["Test262RegExpNameMatchDirect", 5], ["Test262RegExpNameMatchSaved", 5], ["Test262RegExpNameMatchBad", 5],
+    ["Test262RegExpTrackChoice", 4], ["Test262RegExpTrackRepeat", 4], ["Test262RegExpTrackLexical", 3], ["Test262RegExpTrackBad", 4],
+    ["Test262RegExpGroupViewText", 4], ["Test262RegExpGroupViewIndex", 4], ["Test262RegExpGroupViewLoop", 3], ["Test262RegExpGroupViewBad", 4],
+    ["Test262RegExpNameReplaceNamed", 5], ["Test262RegExpNameReplaceMulti", 4], ["Test262RegExpNameReplaceLabel", 3], ["Test262RegExpNameReplaceBad", 4],
+    ["Test262RegExpShieldPlain", 3], ["Test262RegExpShieldCallback", 3], ["Test262RegExpShieldBad", 3],
+    ["Test262RegExpSweepWord", 4], ["Test262RegExpSweepUnit", 4], ["Test262RegExpSweepBad", 4],
+    ["Test262RegExpPunctuationChar", 4], ["Test262RegExpPunctuationVary", 3], ["Test262RegExpPunctuationBad", 3],
+    ["Test262RegExpNestDeep", 4], ["Test262RegExpNestSize", 3],
+    ["Test262RegExpSpaceUnit", 4], ["Test262RegExpSpaceLiteral", 3], ["Test262RegExpSpaceWrong", 3],
+    ["Test262RegExpSpaceLoopRange", 3], ["Test262RegExpSpaceLoopSkip", 3], ["Test262RegExpSpaceLoopFail", 4],
+    ["Test262RegExpSetFoldAscii", 6], ["Test262RegExpSetFoldQuoted", 6], ["Test262RegExpSetFoldBad", 6],
+    ["Test262RegExpSetAliasCode", 7], ["Test262RegExpSetAliasSlash", 4], ["Test262RegExpSetAliasBad", 5],
+    ["Test262RegExpLexicalMatchEmpty", 5], ["Test262RegExpLexicalMatchReuse", 5], ["Test262RegExpLexicalMatchWrong", 5],
+    ["Test262RegExpWideLimit", 5], ["Test262RegExpWideSpan", 5], ["Test262RegExpWideWrong", 4],
+    ["Test262RegExpBehindAtomic", 5], ["Test262RegExpBehindCut", 5], ["Test262RegExpBehindWrong", 4],
+    ["Test262RegExpOutputArray", 5], ["Test262RegExpOutputOmit", 5], ["Test262RegExpOutputWrong", 4],
+    ["Test262RegExpPatternReplacePack", 5], ["Test262RegExpPatternReplaceRule", 5], ["Test262RegExpPatternReplaceWrong", 4],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -245,6 +262,10 @@ export function compareAssignments(harness) {
       cases.push([null,id,"format",source,{reason,poisoned:+poisoned,called:+called}]);
       assert.equal(arrayCases.length + 1,total,file);
     } else assert.equal(arrayCases.length, total, file);
+    if (file.startsWith("Test262RegExpSetFold")) {
+      cases.push(...regExpSetFoldControls(file,arrayCases));
+      continue;
+    }
     for (const [, id, source, valid] of arrayCases) {
       // These calls have no assert.throws wrapper. A null constructor
       // and a non-constructible species fail inside SpeciesConstructor.
@@ -408,7 +429,8 @@ export function compareAssignments(harness) {
           assert.equal(ctx.count,valid.called,id);
           assert.equal(Object.hasOwn(ctx,"uses") ? ctx.uses : 0,valid.poisoned,id);
           assert.equal(ctx.result,undefined,id);
-        } else if (valid === "true") assert.doesNotThrow(run, id);
+        } else if (compare === "setFold") observeRegExpSetFoldControl(id,source,valid,ctx,run);
+        else if (valid === "true") assert.doesNotThrow(run, id);
         else {
           const constructor = valid === "reference" ? "ReferenceError" :
             valid === "typeError" ? "TypeError" : "Test262Error";
