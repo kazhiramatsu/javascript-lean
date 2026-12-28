@@ -100,3 +100,38 @@ test("ISO controls require a local RangeError for each call and exercise both co
   assert.deepEqual(observeTemporal(cases,controls),
     { node:temporalNode,files:cases.length,observations:2*cases.length });
 });
+
+test("Temporal text records require exactly the declared helper", () => {
+  const plain = { ...example().row, includes:[],harness:["assert.js","sta.js"] };
+  const helpers = { ...plain,includes:["temporalHelpers.js"],harness:[...plain.harness,"temporalHelpers.js"] };
+  temporalMetadata(plain,"temporalText");
+  temporalMetadata(helpers,"temporalTextHelper");
+  assert.throws(() => temporalMetadata(plain,"temporalTextHelper"));
+  assert.throws(() => temporalMetadata(helpers,"temporalText"));
+  assert.throws(() => temporalMetadata({ ...helpers, harness:plain.harness },"temporalTextHelper"));
+});
+
+test("native ISO parsing distinguishes wrong observations, invalid strings and zone identity",
+    { skip: !process.env.TEST262_TEMPORAL_NODE }, () => {
+  const lean = readFileSync(new URL("../tests/Test262TemporalTextTests.lean",import.meta.url),"utf8");
+  const scripts = [...lean.matchAll(/^theorem (\w+) : checked r#"([^\n]*)"# = some (true|false) := by kernel_rfl$/gm)]
+    .filter(([, , source]) => !source.includes("TemporalHelpers."));
+  const controls = new Map([["sta.js",""],["assert.js",`
+    class Mismatch extends Error {}
+    let calls = 0;
+    const assert = { sameValue(a,b) { calls++; if (!Object.is(a,b)) throw new Mismatch(); } };
+  `]]);
+  const malformed = new Set(["noOffset","critical","invalid"]);
+  const cases = scripts.map(([,id,body,expected]) => {
+    const expectedError = expected === "true" ? "null" : malformed.has(id) ? "RangeError" : "Mismatch";
+    const calls = malformed.has(id) ? 0 : ["both","lateFailure"].includes(id) ? 2 : 1;
+    const source = "let outcome = null; try {" + body + "} catch (e) { outcome = e.constructor; }" +
+      "if (outcome !== " + expectedError + " || calls !== " + calls + ") throw new Error('wrong outcome');";
+    const row = { ...example().row, path:"test/built-ins/Temporal/control/"+id+".js",
+      includes:[],harness:["assert.js","sta.js"],sha256:createHash("sha256").update(source).digest("hex") };
+    return { row,source,profile:"temporalText" };
+  });
+  assert.equal(cases.length,16);
+  assert.deepEqual(observeTemporal(cases,controls),
+    { node:temporalNode,files:cases.length,observations:2*cases.length });
+});

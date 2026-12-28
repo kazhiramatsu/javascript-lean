@@ -2,6 +2,7 @@
 // A parse-negative case never reaches linking. The loader accepts only
 // explicitly supplied same-directory sources, with no filesystem fallback.
 import assert from "node:assert/strict";
+import { forOfUsingDraftMetadata, monitorForOfUsing } from "./for-of-using-draft.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { setImmediate } from "node:timers/promises";
@@ -260,6 +261,11 @@ function runModules(cases, harness, controlsOnly) {
     }
     assert.deepEqual(row.modes, ["module"]);
     assert.ok(row.flags.includes("module"));
+    const resourceLoop = profile === "moduleAsyncForOfUsingDraft";
+    if (resourceLoop) {
+      forOfUsingDraftMetadata(row,profile,source);
+      assert.deepEqual(dependencies,[],row.path);
+    }
     const asynchronous = row.flags.includes("async");
     const once = isOnce(profile) ? validateOnce(row,profile,dependencies) : null;
     const reuse = isReuse(profile) ? validateReuse(row, profile, dependencies) : null;
@@ -285,7 +291,7 @@ function runModules(cases, harness, controlsOnly) {
     for (const name of row.harness) helpers[name] = harness.get(name);
     return { path: row.path, source, phase: row.phase, type: row.type,
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
-      reuse, once, order, metaConversion, rejectedOrder: profile === "moduleOrderEdition",
+      reuse, once, order, metaConversion, resourceLoop, rejectedOrder: profile === "moduleOrderEdition",
       computedKeys: profile === "moduleAsyncKeys",
       jsonModules: ["moduleJSON", "moduleJSONProperty", "moduleAsyncJSON"].includes(profile),
       controlsOnly, localBindings: profile === "moduleBindings", namespace: profile === "moduleAsyncSpace", rejection: profile === "moduleAsyncDynamic",
@@ -746,6 +752,7 @@ async function check(test, helpers) {
     const verifyReuse = test.reuse ? reuseAssertions(ctx, test) : null;
     const verifyOnce = test.once ? onceAssertions(ctx,test) : null;
     const verifyMeta = test.metaConversion ? metaAssertions(ctx,test.path) : null;
+    const verifyResourceLoop = test.resourceLoop ? monitorForOfUsing(ctx,test.path) : null;
     const verifyStream = test.stream ? streamAssertions(ctx,test,timeline) : null;
     let settled, result;
     if (test.mode) {
@@ -763,6 +770,7 @@ async function check(test, helpers) {
       if (record) settled = record(result);
     } else {
       const mod = parse();
+      if (test.resourceLoop) assert.equal(mod.moduleRequests.length,0,test.path);
       link(mod);
       await evaluate(mod);
       assert.equal(mod.status, "evaluated", test.path);
@@ -771,6 +779,7 @@ async function check(test, helpers) {
     if (settled) await settled();
     if (test.reuse?.fresh || test.once?.intrinsic) await setImmediate();
     const namespace = verifyRequests();
+    verifyResourceLoop?.(result);
     if (verifyReuse) await verifyReuse(result, namespace);
     if (verifyOnce) await verifyOnce(result, namespace);
     if (verifyMeta) await verifyMeta();

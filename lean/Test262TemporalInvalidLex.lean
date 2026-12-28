@@ -37,19 +37,21 @@ def big (c : Char) (cs : List Char) : Option (Nat × List Char) := do
   guard (c != '0' || cs.head? == some 'n')
   bigTail (c.toNat-48) cs
 
-def scan : Nat → Bool → List Char → Option Tokens
+def scanWith (readLabel : List Char → Option (Nat × List Char)) : Nat → Bool → List Char → Option Tokens
   | _,_,[] => some []
   | 0,_,_ => none
   | fuel+1,line,'`'::cs => do
-    let (scope,t) ← diagnostic 0 cs
-    return ⟨.js (.word (tag scope)),line⟩ :: (← scan fuel false t)
+    let (scope,t) ← readLabel cs
+    return ⟨.js (.word (tag scope)),line⟩ :: (← scanWith readLabel fuel false t)
   | fuel+1,line,c::cs => do
     if let some (n,t) := big c cs then
-      return ⟨.big n,line⟩ :: (← scan fuel false t)
+      return ⟨.big n,line⟩ :: (← scanWith readLabel fuel false t)
     let (p,t) ← Runtime.Lex.read false line c cs
     match p with
-    | .space next => scan fuel next t
-    | .symbol k => return ⟨.js k,line⟩ :: (← scan fuel false t)
+    | .space next => scanWith readLabel fuel next t
+    | .symbol k => return ⟨.js k,line⟩ :: (← scanWith readLabel fuel false t)
+
+abbrev scan := scanWith (diagnostic 0)
 
 def lexAll (s : String) : Result Tokens :=
   match scan (s.utf8ByteSize + 1) false (bytes s) with

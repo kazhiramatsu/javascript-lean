@@ -1,4 +1,8 @@
 import ReplayBasis
+import Test262KeyedGroup
+import Test262KeyedShape
+import Test262KeyedAdder
+import Test262KeyedConstructor
 import Test262KeyedEffects
 import Test262KeyedLike
 import Test262KeyedCombine
@@ -91,4 +95,58 @@ elab "keyedEffectsArraySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := KeyedEffects.lexAll body | throwError "unsupported keyedEffectsArray token"
   let some p := KeyedEffects.parse ts | throwError "unsupported keyedEffectsArray script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedConstructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedConstructor.lexAll body | throwError "unsupported keyedConstructor token"
+  let some p := KeyedConstructor.parse ts | throwError "unsupported keyedConstructor script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedAdderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedAdder.lexAll body | throwError "unsupported keyedAdder token"
+  let some p := KeyedAdder.parse ts | throwError "unsupported keyedAdder script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedAdderArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedAdder.lexAll body | throwError "unsupported keyedAdderArray token"
+  let some p := KeyedAdder.parse ts | throwError "unsupported keyedAdderArray script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedShapeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedShape.lexAll body | throwError "unsupported keyedShape token"
+  let some p := KeyedShape.parse ts | throwError "unsupported keyedShape script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedShapePropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedShape.lexAll body | throwError "unsupported keyedShapeProperties token"
+  let some p := KeyedShape.parse ts | throwError "unsupported keyedShapeProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedShapeConstructorsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedShape.lexAll body | throwError "unsupported keyedShapeConstructors token"
+  let some p := KeyedShape.parse ts | throwError "unsupported keyedShapeConstructors script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedGroupSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedGroup.lexAll body | throwError "unsupported keyedGroup token"
+  let some p := KeyedGroup.parse ts | throwError "unsupported keyedGroup script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedGroupArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedGroup.lexAll body | throwError "unsupported keyedGroupArray token"
+  let some p := KeyedGroup.parse ts | throwError "unsupported keyedGroupArray script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedGroupStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedGroup.lexAll body | throwError "unsupported keyedGroupStrict token"
+  let some p := KeyedGroup.parse ts | throwError "unsupported keyedGroupStrict script"
   return Lean.toExpr (ts,p)

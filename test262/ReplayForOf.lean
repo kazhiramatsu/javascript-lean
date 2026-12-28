@@ -1,4 +1,8 @@
 import ReplayBasis
+import Test262AsyncInterleaved
+import Test262ForOfUsing
+import Test262ForOfResize
+import Test262ForOfAssign
 import Test262ForOfValues
 import Test262ForOfScope
 import Test262ForOfArray
@@ -87,4 +91,40 @@ elab "forOfValues%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ForOf.lexAll body | throwError "unsupported loop token"
   let some p := ForOf.Sequence.profile.read ts | throwError "invalid loop syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfAssign%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.Target.lex body | throwError "unsupported head target token"
+  let some p := ForOf.Target.read ts | throwError "invalid head assignment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfResize%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForOf.Resize.lex body | throwError "unsupported resize token"
+  let some p := ForOf.Resize.parse ts | throwError "invalid resize test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forOfUsingDraft%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported resource token"
+  let some p := ForOf.Using.parse .ordinary ts | throwError "invalid resource iteration syntax"
+  return Lean.toExpr (ts,p)
+
+elab "asyncForOfUsingDraft%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported resource token"
+  let some p := ForOf.Using.parse .asyncScript ts | throwError "invalid resource iteration syntax"
+  return Lean.toExpr (ts,p)
+
+elab "moduleAsyncForOfUsingDraft%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported resource token"
+  let some p := ForOf.Using.parse .asyncModule ts | throwError "invalid resource iteration syntax"
+  return Lean.toExpr (ts,p)
+
+elab "asyncInterleaved%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := Interleaved.lex body | throwError "unsupported async interleaving token"
+  let some p := Interleaved.parse ts | throwError "invalid async interleaving test syntax"
   return Lean.toExpr (ts,p)
