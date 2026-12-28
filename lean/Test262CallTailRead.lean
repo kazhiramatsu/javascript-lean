@@ -82,7 +82,10 @@ def main : Reader Program
   | t => do
     let t ← take [.word "var",.word "f",.comma,.word "scope",.eq,.lc,.rc,.semi,
       .word "with",.lp,.word "scope",.rp,.lc,.word "f",.eq,.word "function"] t
-    let t ← take [.semi,.rc,.word "scope",.dot] (← strictBody t)
+    -- A right brace terminates the assignment by ASI (ES2025 §12.10.1).
+    -- The brace still belongs to with and must be consumed.
+    let t ← finish (← strictBody t)
+    let t ← take [.rc,.word "scope",.dot] t
     pure (.viaWith,← invoke (← assignment t))
 
 def script : Reader Program := fun ts => do
