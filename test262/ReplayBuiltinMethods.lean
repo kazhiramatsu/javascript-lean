@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262ArrayHas
+import Test262ResourceBrand
 import Test262ResourceStack
 import Test262ArrayProbes
 import Test262ArrayOffset
@@ -269,4 +271,16 @@ elab "resourceStackSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ResourceStack.lexAll body | throwError "unsupported resourceStack token"
   let some p := ResourceStack.parse ts | throwError "unsupported resourceStack program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceBrandSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceBrand.lexAll body | throwError "unsupported resourceBrand token"
+  let some p := ResourceBrand.parse ts | throwError "unsupported resourceBrand program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayHasSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayHas.lexAll body | throwError "unsupported arrayHas token"
+  let some p := ArrayHas.parse ts | throwError "unsupported arrayHas script"
   return Lean.toExpr (ts,p)

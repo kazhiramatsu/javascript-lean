@@ -40820,5 +40820,33 @@
     "test/annexB/built-ins/RegExp/prototype/compile/B.RegExp.prototype.compile.js",
     "test/annexB/built-ins/RegExp/prototype/compile/length.js",
     "test/annexB/built-ins/RegExp/prototype/compile/name.js"
+  ],
+  "resourceBrand": [
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/this-does-not-have-internal-asyncdisposablestate-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/this-not-object-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/this-does-not-have-internal-asyncdisposablestate-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/this-not-object-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/does-not-have-asyncdisposablestate-internal-slot.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/this-not-object-throw.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/this-does-not-have-internal-asyncdisposablestate-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/this-not-object-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/this-does-not-have-internal-asyncdisposablestate-throws.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/this-not-object-throws.js",
+    "test/built-ins/DisposableStack/prototype/adopt/this-does-not-have-internal-disposablestate-throws.js",
+    "test/built-ins/DisposableStack/prototype/adopt/this-not-object-throws.js",
+    "test/built-ins/DisposableStack/prototype/defer/this-does-not-have-internal-disposablestate-throws.js",
+    "test/built-ins/DisposableStack/prototype/defer/this-not-object-throws.js",
+    "test/built-ins/DisposableStack/prototype/dispose/this-does-not-have-internal-disposablestate-throws.js",
+    "test/built-ins/DisposableStack/prototype/dispose/this-not-object-throws.js",
+    "test/built-ins/DisposableStack/prototype/disposed/does-not-have-disposablestate-internal-slot.js",
+    "test/built-ins/DisposableStack/prototype/disposed/this-not-object-throw.js",
+    "test/built-ins/DisposableStack/prototype/move/this-does-not-have-internal-disposablestate-throws.js",
+    "test/built-ins/DisposableStack/prototype/move/this-not-object-throws.js",
+    "test/built-ins/DisposableStack/prototype/use/this-does-not-have-internal-disposablestate-throws.js",
+    "test/built-ins/DisposableStack/prototype/use/this-not-object-throws.js"
+  ],
+  "arrayHas": [
+    "test/built-ins/Array/prototype/indexOf/calls-only-has-on-prototype-after-length-zeroed.js",
+    "test/built-ins/Array/prototype/lastIndexOf/calls-only-has-on-prototype-after-length-zeroed.js"
   ]
 }
