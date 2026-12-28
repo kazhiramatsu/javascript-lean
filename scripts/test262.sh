@@ -642,6 +642,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ([.differences.proofs[] | select(.profile == "iteratorConcatSteps")] | length) == 1
   and .profiles.iteratorConcatSteps.files >= 2 and .profiles.iteratorConcatSteps.variants == 2 * .profiles.iteratorConcatSteps.files
   and .profiles.regExpContext.files >= 8 and .profiles.regExpContext.variants == 2 * .profiles.regExpContext.files
+  and .profiles.trySwitch.files >= 2 and .profiles.trySwitch.variants == 2 * .profiles.trySwitch.files
+  and .profiles.iteratorIndexed.files >= 18 and .profiles.iteratorIndexed.variants == 2 * .profiles.iteratorIndexed.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

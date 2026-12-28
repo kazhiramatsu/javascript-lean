@@ -41,6 +41,7 @@ import Test262IteratorConcatOpen
 import Test262IteratorConcatArrays
 import Test262IteratorConcatMeta
 import Test262IteratorConcatSteps
+import Test262IteratorIndexed
 import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
@@ -303,6 +304,12 @@ private def choose (kind header body : String) : Option String :=
       if let some p := IteratorObserver.parse ts then
         if p.both then return "iteratorObserver"
     none
+  | ["iteratorIndexed"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorIndexed.lexAll body | none
+    let p ← IteratorIndexed.parse ts
+    guard p.both
+    return kind
   | ["iteratorPlan"] => do
     guard (headerOK header)
     if let .ok ts := IteratorConcatSteps.lexAll body then

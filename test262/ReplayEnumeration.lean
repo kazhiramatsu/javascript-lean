@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TrySwitch
 import Test262TryCompletion
 import Test262TryErrors
 import Test262TryWith
@@ -317,4 +318,10 @@ elab "tryCompletion%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryCompletion.lex body | throwError "unsupported direct eval and finally token"
   let some p := TryCompletion.parse ts | throwError "invalid direct eval and finally test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "trySwitch%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TrySwitch.lex body | throwError "unsupported try switch token"
+  let some p := TrySwitch.parse ts | throwError "invalid try switch test syntax"
   return Lean.toExpr (ts,p)
