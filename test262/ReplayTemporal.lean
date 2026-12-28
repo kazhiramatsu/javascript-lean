@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalRecord
 import Test262TemporalWrong
 import Test262TemporalNumeric
 import Test262TemporalCalendar
@@ -136,4 +137,16 @@ elab "temporalWrongSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalWrong.lexAll body | throwError "unsupported temporalWrong token"
   let some p := TemporalWrong.parse ts | throwError "unsupported temporalWrong program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalRecordSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalRecord.lexAll body | throwError "unsupported temporalRecord token"
+  let some p := TemporalRecord.parse ts | throwError "unsupported temporalRecord program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalRecordHelperSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalRecord.lexAll body | throwError "unsupported temporalRecordHelper token"
+  let some p := TemporalRecord.parse ts | throwError "unsupported temporalRecordHelper program"
   return Lean.toExpr (ts,p)
