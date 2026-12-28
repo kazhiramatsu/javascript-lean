@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpColumns
 import Test262RegExpControl
 import Test262RegExpDot
 import Test262RegExpPoint
@@ -623,5 +624,12 @@ elab "regExpControlSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpControl.lexAll body | throwError "unsupported token"
   let some ss := RegExpControl.parse ts | throwError "unsupported Control-letter constructor script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpGuardScan.first a,RegExpGuardScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpColumnsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpColumns.lexAll body | throwError "unsupported token"
+  let some ss := RegExpColumns.parse ts | throwError "unsupported Arrayed character escapes script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpGuardScan.first a,RegExpGuardScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

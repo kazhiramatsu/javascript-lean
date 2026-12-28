@@ -38526,5 +38526,38 @@
   "regExpControl": [
     "test/built-ins/RegExp/S15.10.2.10_A2.1_T1.js",
     "test/built-ins/RegExp/S15.10.2.10_A2.1_T2.js"
+  ],
+  "iteratorResizeCallback": [
+    "test/built-ins/Array/prototype/every/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/every/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/filter/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/filter/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/find/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/find/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/findIndex/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/findIndex/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/findLast/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/findLast/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/findLastIndex/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/findLastIndex/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/forEach/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/forEach/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/map/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/map/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/reduce/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/reduce/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/reduceRight/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/reduceRight/resizable-buffer-shrink-mid-iteration.js",
+    "test/built-ins/Array/prototype/some/resizable-buffer-grow-mid-iteration.js",
+    "test/built-ins/Array/prototype/some/resizable-buffer-shrink-mid-iteration.js"
+  ],
+  "blockAbrupt": [
+    "test/language/statements/block/S12.1_A2.js",
+    "test/language/statements/block/S12.1_A5.js"
+  ],
+  "regExpColumns": [
+    "test/built-ins/RegExp/S15.10.2.10_A3.1_T2.js",
+    "test/built-ins/RegExp/S15.10.2.10_A4.1_T2.js",
+    "test/built-ins/RegExp/S15.10.2.10_A4.1_T3.js"
   ]
 }

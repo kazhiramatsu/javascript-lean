@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Script } from "node:vm";
+import { observeCallbacks } from "./resize-callback.mjs";
 import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
 
 const files = new Map([
@@ -15,11 +16,37 @@ const files = new Map([
   ["values/resizable-buffer.js","a0032919c96ad87d6d4a7cb6ae682f06e3f198ca1b08e6999f9675fff5ecb5e1"],
 ]);
 
+const callbacks = new Map([
+  ["every/resizable-buffer-grow-mid-iteration.js","8e8a00007b21cfa2433bb519d3ecf380d4c8f1069e3bbde19e03021fb29a94db"],
+  ["every/resizable-buffer-shrink-mid-iteration.js","e557992b598bfe89e119d7f40f70037c0acd85a7b6728369d0a54aabc481531a"],
+  ["filter/resizable-buffer-grow-mid-iteration.js","fc104d445e3db87995ebe873ab448b9ade80843dc5740ad481eb07676164e898"],
+  ["filter/resizable-buffer-shrink-mid-iteration.js","cda31b78caeb160e35faa91ec2e360cecd1e636e73e5d03db00f670d41d3a633"],
+  ["find/resizable-buffer-grow-mid-iteration.js","42ca1e689152410e146cf4057ce2e5723553137fc19a8367d3f2c8bfdb3571a2"],
+  ["find/resizable-buffer-shrink-mid-iteration.js","e2107b30f257ed0e8267634502af3a750c2a83323d147e7091f07e08237d5b56"],
+  ["findIndex/resizable-buffer-grow-mid-iteration.js","6ccecdb9abf971d1b3e9b8dfb43c1b9bf5ee133d4ce56b6b39f23adb305bb5de"],
+  ["findIndex/resizable-buffer-shrink-mid-iteration.js","01eceab38752983d55a5f653ee8b8f78327861e1eb7c7155224dcfb9d55b9d50"],
+  ["findLast/resizable-buffer-grow-mid-iteration.js","ba180a9b84ec75ff42ddeb101956ea80310cc55fe600306533f825f2ddc932e5"],
+  ["findLast/resizable-buffer-shrink-mid-iteration.js","f53e774e65f3f7ea10b0b4c5277dece7e2565c706b27466b639210371adebe59"],
+  ["findLastIndex/resizable-buffer-grow-mid-iteration.js","d23f8af00c29147037f36f7250c19514ec839117b286464dd77d9cf0afb5f796"],
+  ["findLastIndex/resizable-buffer-shrink-mid-iteration.js","2e66ebfbb6558807917579c9628441d6c235c2b02eb40d734575329f31c58ec0"],
+  ["forEach/resizable-buffer-grow-mid-iteration.js","8712a7fc92ff597612b6f02a4df5a96f5bd41ce149d2fa4f11a6f35297ddfe2d"],
+  ["forEach/resizable-buffer-shrink-mid-iteration.js","9644eab7411f5d29e546814cc9fd451717d3e8a0f91ce604879dc0f9b92a08b6"],
+  ["map/resizable-buffer-grow-mid-iteration.js","c1ace366e6c8d70db3c54cb9d6da3ec6b367adec3e6efd9846e0fcebe29f26a9"],
+  ["map/resizable-buffer-shrink-mid-iteration.js","5383a8f35c74d83dfbd712863e81f8e2af9da87202b3d268435b5869f2e6a07a"],
+  ["reduce/resizable-buffer-grow-mid-iteration.js","2a8de3c65082a67699ef8c1b76e4790f3d564212fd4bad6921f49aa723f3ee1b"],
+  ["reduce/resizable-buffer-shrink-mid-iteration.js","e85ec76ce663315ea1d3b1da10c66f6f09fbe2eeb9d5175f3c31c046eb048996"],
+  ["reduceRight/resizable-buffer-grow-mid-iteration.js","cd8c593ebbf5db31fc9debda8a76d5e138c9c1e202a2e75f6121e28bbe866164"],
+  ["reduceRight/resizable-buffer-shrink-mid-iteration.js","c7f2d226b392c74aa6e066a112f162eb4316651232ef209dd2048b9236e09da1"],
+  ["some/resizable-buffer-grow-mid-iteration.js","8bb3219d15f25b01cacfbba37860a55009d02edb606232439d07964cb23d277d"],
+  ["some/resizable-buffer-shrink-mid-iteration.js","30a5ae5c7cedd95f44dcaaeeb6debd3e4099b726d469c3f1ccd31d20c650e98a"],
+]);
+
 const root = "test/built-ins/Array/prototype/";
 const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
 
 export function resizeProfile(path) {
   const key = path.slice(root.length);
+  if (path.startsWith(root) && callbacks.has(key)) return "iteratorResizeCallback";
   if (path.startsWith(root) && files.has(key))
     return key.endsWith("/resizable-buffer.js") ? "iteratorRegrow" : "iteratorResize";
 }
@@ -27,7 +54,8 @@ export function resizeProfile(path) {
 export function resizeMetadata(row,profile) {
   const {path} = row;
   assert.ok(profile && profile === resizeProfile(path),path);
-  assert.equal(files.get(path.slice(root.length)),row.sha256,path);
+  const manifest = profile === "iteratorResizeCallback" ? callbacks : files;
+  assert.equal(manifest.get(path.slice(root.length)),row.sha256,path);
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.includes,row.harness],
     ["positive",null,["sloppy","strict"],[],includes,["assert.js","sta.js",...includes]],path);
 }
@@ -39,6 +67,7 @@ export function resizePlan(row,source,profile,harness) {
   verifyResizeHelpers(row,harness);
   return ctx => {
     const roster = constructors(ctx,path);
+    if (profile === "iteratorResizeCallback") return observeCallbacks(ctx,path,roster);
     if (profile === "iteratorRegrow") return observeRegrow(ctx,path,roster);
     return observeResize(ctx,path,roster);
   };
