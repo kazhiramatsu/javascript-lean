@@ -7660,11 +7660,15 @@ function compareRemaining(work, result) {
 const generalSelector = "test262/Suggest.lean";
 const builtinSelector = "test262/SuggestBuiltins.lean";
 const descriptorSelector = "test262/SuggestDescriptor.lean";
-const descriptorTags = new Set([
-  "intrinsicOwn", "intrinsicIntegrity", "ownCheck", "properties/descriptor/both",
-  "positive/descriptor/both", "arrayScript/descriptor/both", "classComputed/descriptor/both",
-  "spread/descriptor/both",
-]);
+// The broad driver tries descriptor programs before the surrounding
+// intrinsic and generator metadata fallbacks. Pass the full tag to both.
+const descriptorTags = new Set(["intrinsicOwn","intrinsicIntegrity","ownCheck"]);
+const descriptorComposite = new RegExp(
+  "^(?:(?:primitiveProto|primitiveDescriptor)/)?(?:(?:intrinsicType|intrinsicVerify)/)?" +
+  "(?:(?:enumerate|enumerateCompare)/)?(?:positive|properties|arrayScript|classComputed|spread)" +
+  "/descriptor/(?:both|sloppy|strict)(?:/generator/(?:both|sloppy|strict))?" +
+  "(?:/generatorMeta/(?:positive|properties|constructors))?$",
+);
 
 const asyncSelectors = new Set([
   "asyncPromiseFinallyConstructor", "asyncYieldMethod", "asyncYieldTicks",
@@ -7683,7 +7687,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
-  if (descriptorTags.has(kind)) return descriptorSelector;
+  if (descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -9615,7 +9619,7 @@ export function suggestionInputs(inventory) {
     }
     const generators = kind === "positive" && row.features.includes("generators");
     const descriptors = (kind === "positive" || kind === "properties") &&
-      (literal || /\b(?:Object|Reflect)\s*\.\s*(?:definePropert(?:y|ies)|create|getOwnPropertyDescriptor|isExtensible|preventExtensions|seal|freeze|isSealed|isFrozen)\s*\(/.test(body) ||
+      (literal || /\b(?:Object|Reflect)\s*\.\s*(?:definePropert(?:y|ies)|create|getOwnPropertyDescriptors?|isExtensible|preventExtensions|seal|freeze|isSealed|isFrozen)\s*\(/.test(body) ||
         /\barguments\b/.test(body) || (/\beval\s*\(/.test(body) && (/\bSyntaxError\b/.test(body) || /\beval\s*\(\s*["']\s*var\b/.test(body))));
     if (!negative && /\bsuper\s*\(/.test(body) && body.includes("...")) {
       if (kind === "positive") kind = "superItems";
