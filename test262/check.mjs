@@ -3159,8 +3159,11 @@ const modules = [
   "ObjectTypedConstruction", "Test262TypedCtorProtoRead", "Test262TypedCtorProtoRealm",
   "Test262TypedCtorProtoRun", "Test262TypedCtorProto",
   "Test262TypedCtorRealm",
+  "Test262RelationCodeSyntax", "Test262RelationCodeStrings", "Test262RelationCodeRead",
+  "Test262RelationCodeCreate", "Test262RelationCodeActions", "Test262RelationCode",
 ];
 const checks = [
+  "Test262RelationCodeTests",
   "Test262TypedCtorProtoTests",
   "Test262KeyIterationAudit", "Test262KeyIterationOrdinary", "Test262KeyIterationWrong",
   "Test262KeyIterationBoundary",
@@ -5882,6 +5885,7 @@ const profiles = {
   keyIteration: { phase: "positive", template: "KeyIteration" },
   typedCtorProto: { phase: "positive", template: "TypedCtorProto", includes: ["testTypedArray.js"] },
   typedCtorRealm: { phase: "positive", hosts: 1, template: "TypedCtorRealm", includes: ["testTypedArray.js"] },
+  relationCode: { phase: "positive", template: "RelationCode" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7544,6 +7548,7 @@ export function selectorFor(kind) {
   if (["computedCoerce"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["computedNumeric"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["relationOrder","relationOrderSloppy"].includes(kind)) return "test262/SuggestRelation.lean";
+  if (["relationCode"].includes(kind)) return "test262/SuggestRelation.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

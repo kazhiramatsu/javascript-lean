@@ -42881,5 +42881,23 @@
     "test/built-ins/TypedArrayConstructors/ctors/no-args/proto-from-ctor-realm.js",
     "test/built-ins/TypedArrayConstructors/ctors/object-arg/proto-from-ctor-realm.js",
     "test/built-ins/TypedArrayConstructors/ctors/typedarray-arg/proto-from-ctor-realm.js"
+  ],
+  "relationCode": [
+    "test/language/expressions/in/S11.8.7_A1.js",
+    "test/language/expressions/instanceof/S11.8.6_A1.js",
+    "test/language/expressions/instanceof/S11.8.6_A7_T3.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A1_T1.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A1_T2.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A1_T3.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A1_T4.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A1_T5.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A1_T6.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A1_T7.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A1_T8.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A2_T2.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A2_T5.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A2_T6.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A3_T1.js",
+    "test/language/expressions/instanceof/S15.3.5.3_A3_T2.js"
   ]
 }
