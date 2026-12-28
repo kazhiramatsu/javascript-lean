@@ -166,7 +166,7 @@ import { callInvalid, verifyEval as verifyCallInvalid } from "./call-invalid.mjs
 import { newCapture, newCaptureRealm, verifyEval as verifyNewCapture } from "./new-capture.mjs";
 import { callActual, verifyEval as verifyCallActual } from "./call-actual.mjs";
 import { callOrderSloppy, callOrder, verifyEval as verifyCallOrder } from "./call-order.mjs";
-import { evalArguments, verifyEval as verifyEvalArguments } from "./eval-arguments.mjs";
+import { evalArguments, verifyEval as verifyEvalArguments } from "./call-eval-arguments.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
