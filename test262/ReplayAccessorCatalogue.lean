@@ -8,38 +8,58 @@ set_option maxRecDepth 32000
 set_option exponentiation.threshold 4096
 open JsProof.Test262 JsProof.Values
 
+/-- Store spelling and parsed questions. The kernel computes the token list
+from these bytes for both the scanner and the parser certificates. -/
+structure CatalogueSpelling where
+  text : String
+  ticks : Nat
+  initial : Bool
+  out : Bool
+  lf : Bool
+  tests : AccessorCatalogue.Program
+  deriving Lean.ToExpr
+
+def CatalogueSpelling.tokens (c : CatalogueSpelling) : Runtime.Tokens :=
+  let input := JsProof.bytes c.text ++ (if c.lf then ['\n'] else [])
+  match FunctionAlias.Chunk.block c.ticks c.initial input with
+  | some (tokens,_,_) => tokens
+  | none => []
+
+def CatalogueSpelling.part (c : CatalogueSpelling) : AccessorCatalogue.Part :=
+  ⟨⟨c.text,c.ticks,c.out,c.tokens,c.lf⟩,c.tests⟩
+
 structure CataloguePieces where
-  c0 : AccessorCatalogue.Part
-  c1 : AccessorCatalogue.Part
-  c2 : AccessorCatalogue.Part
-  c3 : AccessorCatalogue.Part
-  c4 : AccessorCatalogue.Part
-  c5 : AccessorCatalogue.Part
-  c6 : AccessorCatalogue.Part
-  c7 : AccessorCatalogue.Part
-  c8 : AccessorCatalogue.Part
-  c9 : AccessorCatalogue.Part
-  c10 : AccessorCatalogue.Part
-  c11 : AccessorCatalogue.Part
-  c12 : AccessorCatalogue.Part
-  c13 : AccessorCatalogue.Part
-  c14 : AccessorCatalogue.Part
-  c15 : AccessorCatalogue.Part
-  c16 : AccessorCatalogue.Part
-  c17 : AccessorCatalogue.Part
-  c18 : AccessorCatalogue.Part
-  c19 : AccessorCatalogue.Part
-  c20 : AccessorCatalogue.Part
-  c21 : AccessorCatalogue.Part
-  c22 : AccessorCatalogue.Part
-  c23 : AccessorCatalogue.Part
+  c0 : CatalogueSpelling
+  c1 : CatalogueSpelling
+  c2 : CatalogueSpelling
+  c3 : CatalogueSpelling
+  c4 : CatalogueSpelling
+  c5 : CatalogueSpelling
+  c6 : CatalogueSpelling
+  c7 : CatalogueSpelling
+  c8 : CatalogueSpelling
+  c9 : CatalogueSpelling
+  c10 : CatalogueSpelling
+  c11 : CatalogueSpelling
+  c12 : CatalogueSpelling
+  c13 : CatalogueSpelling
+  c14 : CatalogueSpelling
+  c15 : CatalogueSpelling
+  c16 : CatalogueSpelling
+  c17 : CatalogueSpelling
+  c18 : CatalogueSpelling
+  c19 : CatalogueSpelling
+  c20 : CatalogueSpelling
+  c21 : CatalogueSpelling
+  c22 : CatalogueSpelling
+  c23 : CatalogueSpelling
   deriving Lean.ToExpr
 
 elab "accessorCatalogue%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let mut chars := JsProof.bytes body
   let mut line := false
-  let mut pieces : Array AccessorCatalogue.Part := #[]
+  let mut pieces : Array CatalogueSpelling := #[]
   for i in [:24] do
     let start := chars
     let initial := line
@@ -63,7 +83,7 @@ elab "accessorCatalogue%" filename:str : term => do
     let raw := (start.take (len - chars.length)).map (fun c => c.toNat.toUInt8)
     let some text := String.fromUTF8? raw.toByteArray | throwError "invalid catalogue UTF-8 boundary"
     let some tests := AccessorCatalogue.parse tokens | throwError "invalid catalogue statement"
-    pieces := pieces.push ⟨⟨text,ticks,line,tokens,boundary⟩,tests⟩
+    pieces := pieces.push ⟨text,ticks,initial,line,boundary,tests⟩
     if boundary then
       chars := chars.tail
       line := true
