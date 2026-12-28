@@ -17,6 +17,7 @@ function plan(path) {
   const [,method,folder,name] = matched;
   const big = !!folder;
   const start = method === "slice" ? "start" : "begin";
+  if (name === "results-with-different-length") return {method,name,big,profile:"typedWindowDiff",path};
   if (/^results-with-(empty|same)-length$/.test(name)) {
     return {method,name,big,profile:"typedWindowSizes",path};
   }
@@ -29,6 +30,7 @@ function plan(path) {
   }
 }
 
+const compares = profile => profile === "typedWindow" || profile === "typedWindowDiff";
 export const typedWindowProfile = path => plan(path)?.profile;
 
 export function typedWindowMetadata(row,profile) {
@@ -37,13 +39,18 @@ export function typedWindowMetadata(row,profile) {
   assert.equal(profile,info.profile,path);
   const features = [...(info.big ? ["BigInt"] : []),
     ...(info.name.endsWith("-symbol") ? ["Symbol"] : []),"TypedArray"];
-  const includes = profile !== "typedWindow" ? ["testTypedArray.js"] : ["testTypedArray.js","compareArray.js"];
+  const includes = !compares(profile) ? ["testTypedArray.js"] : ["testTypedArray.js","compareArray.js"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],path);
 }
 
 function requests(ctx,info) {
   const {name} = info;
+  if (info.profile === "typedWindowDiff") {
+    return [[1],[2],[3],[1,4],[2,4],[3,4],[0,1],[0,2],[0,3],[-1],[-2],[-3],[-1,4],
+      [-2,4],[-3,4],[0,-1],[0,-2],[0,-3],[-0,-1],[-0,-2],[-0,-3],[-2,-1],
+      [1,-1],[1,-2],[2,-1],[-1,5],[-2,4],[-3,4]];
+  }
   if (info.profile === "typedWindowSizes") {
     if (name === "results-with-same-length") return [[0],[-4],[-5],[0,4],[-4,4],[-5,4],[0,5],[-4,5],[-5,5]];
     // The pinned subarray variants repeat [4,4] and [5,4] even
@@ -281,6 +288,51 @@ function compareSize(state,args) {
   if (state.phase === "ready") state.rows++;
 }
 
+// Each testRes assertion formats its diagnostic argument after compareArray.
+// Observe the ordinary default-hint fallback and native join, in that order.
+function diagnostics(ctx,current,path) {
+  const proto = ctx.TypedArray.prototype;
+  for (const op of ["valueOf","toString","join"]) {
+    const original = proto[op];
+    proto[op] = new Proxy(original,{
+      apply(fn,self,args) {
+        const state = current();
+        assert.equal(state.phase,op,path);
+        assert.equal(self,state.result,path);
+        assert.equal(args.length,0,path);
+        const want = state.expected.map(String).join(",");
+        if (op === "toString") state.phase = "join";
+        const result = Reflect.apply(fn,self,args);
+        if (op === "valueOf") {
+          assert.equal(result,self,path);
+          state.phase = "toString";
+        } else if (op === "join") {
+          assert.equal(result,want,path);
+          state.phase = "joined";
+        } else {
+          assert.equal(state.phase,"joined",path);
+          assert.equal(result,want,path);
+          state.phase = "assert";
+        }
+        return result;
+      }
+    });
+  }
+  ctx.assert = new Proxy(ctx.assert,{
+    apply(fn,self,args) {
+      const state = current();
+      assert.equal(state.phase,"assert",path);
+      assert.equal(args.length,2,path);
+      assert.equal(args[0],true,path);
+      assert.ok(args[1].endsWith(", result: ["+state.expected.map(String).join(",")+"]"),path);
+      const result = Reflect.apply(fn,self,args);
+      state.rows++;
+      state.phase = "ready";
+      return result;
+    }
+  });
+}
+
 function observe(ctx,info) {
   const {path,method,big} = info;
   const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
@@ -315,7 +367,8 @@ function observe(ctx,info) {
       return Reflect.apply(fn,self,args);
     }
   });
-  if (info.profile === "typedWindow") ctx.compareArray = new Proxy(ctx.compareArray,{
+  if (info.profile === "typedWindowDiff") diagnostics(ctx,() => active,path);
+  if (compares(info.profile)) ctx.compareArray = new Proxy(ctx.compareArray,{
     apply(fn,self,args) {
       assert.equal(active.phase,"compare",path);
       assert.equal(args.length,2,path);
@@ -324,8 +377,12 @@ function observe(ctx,info) {
       assert.deepEqual(Array.from(args[1]),active.expected,path);
       const result = Reflect.apply(fn,self,args);
       assert.equal(result,true,path);
-      active.rows++;
-      active.phase = "ready";
+      if (info.profile === "typedWindowDiff") {
+        active.phase = "valueOf";
+      } else {
+        active.rows++;
+        active.phase = "ready";
+      }
       return result;
     }
   });
@@ -365,6 +422,6 @@ export function typedWindowPlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
-  if (info.profile === "typedWindow") assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
+  if (compares(info.profile)) assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
   return ctx => observe(ctx,info);
 }

@@ -41,7 +41,7 @@ structure Env where
   globals : List (Name × Nat) := []
   lexical : List (Name × Nat) := []
   completion : Option Result := none
-  entered : List DynamicSyntax.Expr := []
+  entered : List Request := []
   deriving Repr
 
 def initial (strict : Bool) : Env :=
@@ -58,10 +58,10 @@ def Env.create (s : Env) (place : Place) (body : Closure) : Env :=
 inductive Command where
   | instantiate (place : Place) (body : Closure)
   | repeatedVar (name : Name)
-  | evaluate (expr : DynamicSyntax.Expr)
+  | evaluate (expr : Request)
   deriving Repr
 
-abbrev Host (σ : Type) := DynamicSyntax.Expr → σ → Option (Nat × σ)
+abbrev Host (σ : Type) := Request → σ → Option (Nat × σ)
 
 def step {σ} (host : Host σ) (s : Env) (state : σ) : Command → Option (Env × σ)
   | .instantiate place body => some (s.create place body,state)

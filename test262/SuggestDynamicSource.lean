@@ -1,3 +1,4 @@
+import Test262DynamicSourceObjectProof
 import Test262DynamicSource
 import Test262DynamicPhased
 import Lean.Data.Json
@@ -10,13 +11,14 @@ open JsProof.Test262
 
 private def select (kind header body : String) : Option String := do
   guard header.isEmpty
-  if kind == "asyncSourceReject" then
+  if kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
     let .ok (.arr entries) := Lean.Json.parse body | none
     let mut files : Array Modules.File := #[]
     for pair in entries do
       let .arr #[.str path, .str source] := pair | none
       files := files.push ⟨path, source⟩
-    guard (DynamicSource.check false files.toList)
+    if kind == "asyncSourceReject" then guard (DynamicSource.check false files.toList)
+    else guard (DynamicSourceObject.check (kind == "dynamicSourceObject") files.toList)
     return kind
   guard (kind == "dynamicSourceDormant")
   if DynamicDormant.Phased.predicts .source body false then return kind

@@ -1030,6 +1030,7 @@ const modules = [
   "Test262StringSearchState", "Test262StringSearchRead", "Test262StringSearch",
   "Test262DynamicActiveSyntax", "Test262DynamicActiveRead", "Test262DynamicActiveRealm",
   "Test262DynamicActiveWith", "Test262DynamicActiveRequest", "Test262DynamicActiveScript",
+  "Test262DynamicSourceObject", "Test262DynamicSourceObjectProof",
   "Test262DynamicActiveTarget", "Test262DynamicActiveRun", "Test262DynamicLeaf",
   "Test262DynamicTiming", "Test262DynamicRefusal", "Test262DynamicDiagnostic",
   "ObjectCompoundEnv", "Test262CompoundEnvSyntax", "Test262CompoundEnvRead",
@@ -3443,8 +3444,14 @@ const modules = [
   "Test262TypedJoin",
   "Test262AccessorBuiltinFormat", "Test262AccessorBuiltinRealm", "Test262AccessorBuiltinProbe",
   "Test262AccessorBuiltinCatch", "Test262AccessorBuiltinRead", "Test262AccessorBuiltin",
+  "Test262TypedWindowDiffRead", "Test262TypedWindowDiffString", "Test262TypedWindowDiff",
+  "Test262TypedInternalRead", "Test262TypedInternalKeys", "Test262TypedInternal",
+  "Test262TypedJoinDetachRead", "Test262TypedJoinDetachChange", "Test262TypedJoinDetach",
 ];
 const checks = [
+  "Test262TypedJoinDetachTests",
+  "Test262TypedInternalTests",
+  "Test262TypedWindowDiffTests",
   "Test262AccessorBuiltinTests",
   "Test262TypedJoinTests",
   "Test262DescriptorSnapshotAudit", "Test262DescriptorSnapshotHelper",
@@ -4638,7 +4645,7 @@ const checks = [
   "Test262StringRegExpAudit", "Test262StringRegExpBoundary", "Test262StringRegExpGetter",
   "Test262StringRegExpMatch",
   "Test262CompoundEnvTests",
-  "Test262DynamicLeafTests", "Test262DynamicDiagnosticTests",
+  "Test262DynamicSourceObjectTests", "Test262DynamicLeafTests", "Test262DynamicDiagnosticTests",
   "Test262StringSearchAudit", "Test262StringSearchBoundary", "Test262StringSearchEffects",
   "Test262StringSearchWindow",
   "Test262UnicodeAudit", "Test262UnicodeScriptAudit",
@@ -5033,6 +5040,7 @@ const moduleGraphs = new Set([
   cycleProfile, metaProfile, "dynamicUnaryRejected", "dynamicCoveredRejected",
   ...onceProfiles,
   "dynamicFresh", "asyncDynamicReuse", "moduleAsyncReuse",
+  "dynamicSourceObject", "dynamicSourceObjectSloppy",
   "dynamicOptionOrder", "dynamicInvoke", "dynamicLeaf", "dynamicLeafSloppy", "dynamicDiagnostic", "dynamicDiagnosticSloppy",
   "moduleAsyncOrder", "moduleOrderEdition",
   ...importScripts, "moduleAsyncSpace", "moduleAsyncDynamic", "moduleAsyncThen",
@@ -5347,6 +5355,8 @@ const profiles = {
   propertyEscapes: { phase: "positive", template: "PropertyEscapes", includes: ["regExpUtils.js"] },
   unicodeDeclarations: { phase: "positive", template: "UnicodeDeclarations" },
   stringSearch: { phase: "positive", template: "StringSearch" },
+  dynamicSourceObject: { phase: "positive", template: "DynamicSourceObject" },
+  dynamicSourceObjectSloppy: { phase: "positive", template: "DynamicSourceObjectSloppy" },
   dynamicLeaf: { phase: "positive", template: "DynamicLeaf" },
   dynamicLeafSloppy: { phase: "positive", template: "DynamicLeafSloppy" },
   compoundEnv: { phase: "positive", template: "CompoundEnv" },
@@ -6439,6 +6449,9 @@ const profiles = {
   descriptorSnapshotHelper: { phase: "positive", template: "DescriptorSnapshot", includes: ["propertyHelper.js"] },
   typedJoin: { phase: "positive", template: "TypedJoin", includes: ["testTypedArray.js"] },
   accessorBuiltin: { phase: "positive", template: "AccessorBuiltin" },
+  typedWindowDiff: { phase: "positive", template: "TypedWindowDiff", includes: ["testTypedArray.js","compareArray.js"] },
+  typedInternal: { phase: "positive", template: "TypedInternal", includes: ["testTypedArray.js"] },
+  typedJoinDetach: { phase: "positive", template: "TypedJoinDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6542,9 +6555,11 @@ function validateIntl(row,profile) {
 }
 
 const typedJoinProfiles = new Set([
+  "typedInternal", "typedJoinDetach",
   "typedJoin",
 ]);
 const typedWindowProfiles = new Set([
+  "typedWindowDiff",
   "typedWindowSizes",
   "typedWindowGate",
   "typedWindow",
@@ -7372,6 +7387,7 @@ export function observe({ row, source, profile }, harness) {
   const detachTyped = detaches(profile) || profile === "typedCtorDetach" ||
     ["typedSetLate"].includes(profile) ||
     ["typedRangeDetach"].includes(profile) ||
+    ["typedJoinDetach"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
   const needsDetach = detachTyped || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
@@ -8137,7 +8153,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (kind === "asyncSourceReject" || kind === "dynamicSourceDormant") return "test262/SuggestDynamicSource.lean";
+  if (["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
@@ -8204,6 +8220,8 @@ export function selectorFor(kind) {
   if (["typedWindowGate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowSizes"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedJoin"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedWindowDiff"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedInternal","typedJoinDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";

@@ -32,6 +32,9 @@ import Test262TypedWindow
 import Test262TypedWindowGate
 import Test262TypedWindowSizes
 import Test262TypedJoin
+import Test262TypedWindowDiff
+import Test262TypedInternal
+import Test262TypedJoinDetach
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -327,6 +330,30 @@ private def typedJoinCandidate (body : String) : Bool :=
     | some p => TypedJoin.verify p
     | none => false
 
+private def typedWindowDiffCandidate (body : String) : Bool :=
+  match TypedWindowDiff.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWindowDiff.parse ts with
+    | some p => TypedWindowDiff.verify p
+    | none => false
+
+private def typedInternalCandidate (body : String) : Bool :=
+  match TypedInternal.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInternal.parse ts with
+    | some p => TypedInternal.verify p
+    | none => false
+
+private def typedJoinDetachCandidate (body : String) : Bool :=
+  match TypedJoinDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedJoinDetach.parse ts with
+    | some p => TypedJoinDetach.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -472,6 +499,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedJoin"] => do
     guard (headerOK header)
     guard (typedJoinCandidate body)
+    return kind
+  | ["typedWindowDiff"] => do
+    guard (headerOK header)
+    guard (typedWindowDiffCandidate body)
+    return kind
+  | ["typedInternal"] => do
+    guard (headerOK header)
+    guard (typedInternalCandidate body)
+    return kind
+  | ["typedJoinDetach"] => do
+    guard (headerOK header)
+    guard (typedJoinDetachCandidate body)
     return kind
   | _ => none
 
