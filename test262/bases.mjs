@@ -1045,6 +1045,7 @@ const groups = {
   ReplayTypedRangeDetach: ["TypedRangeDetach"],
   ReplayTypedRangeReturn: ["TypedRangeReturn"],
   ReplayTypedWindow: ["TypedWindow"],
+  ReplayTypedWindowGate: ["TypedWindowGate"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],

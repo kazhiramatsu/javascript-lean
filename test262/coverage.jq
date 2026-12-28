@@ -1231,6 +1231,7 @@ def classesAndIterators:
   and .profiles.referenceCounter.files >= 5 and .profiles.referenceCounter.variants == 2 * .profiles.referenceCounter.files
   and .profiles.typedWindow.files >= 16 and .profiles.typedWindow.variants == 2 * .profiles.typedWindow.files
   and .profiles.reflectConstruct.files >= 1 and .profiles.reflectConstruct.variants == 2 * .profiles.reflectConstruct.files
+  and .profiles.typedWindowGate.files >= 16 and .profiles.typedWindowGate.variants == 2 * .profiles.typedWindowGate.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

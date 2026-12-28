@@ -29,6 +29,7 @@ import Test262TypedRangeFill
 import Test262TypedRangeDetach
 import Test262TypedRangeReturn
 import Test262TypedWindow
+import Test262TypedWindowGate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -300,6 +301,14 @@ private def typedWindowCandidate (body : String) : Bool :=
     | some p => TypedWindow.verify p
     | none => false
 
+private def typedWindowGateCandidate (body : String) : Bool :=
+  match TypedWindowGate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWindowGate.parse ts with
+    | some p => TypedWindowGate.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -433,6 +442,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedWindow"] => do
     guard (headerOK header)
     guard (typedWindowCandidate body)
+    return kind
+  | ["typedWindowGate"] => do
+    guard (headerOK header)
+    guard (typedWindowGateCandidate body)
     return kind
   | _ => none
 

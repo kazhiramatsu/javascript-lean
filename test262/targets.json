@@ -44492,5 +44492,23 @@
   ],
   "reflectConstruct": [
     "test/built-ins/Reflect/construct/arguments-list-is-not-array-like.js"
+  ],
+  "typedWindowGate": [
+    "test/built-ins/TypedArray/prototype/slice/BigInt/return-abrupt-from-end-symbol.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/return-abrupt-from-end.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/return-abrupt-from-start-symbol.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/return-abrupt-from-start.js",
+    "test/built-ins/TypedArray/prototype/slice/return-abrupt-from-end-symbol.js",
+    "test/built-ins/TypedArray/prototype/slice/return-abrupt-from-end.js",
+    "test/built-ins/TypedArray/prototype/slice/return-abrupt-from-start-symbol.js",
+    "test/built-ins/TypedArray/prototype/slice/return-abrupt-from-start.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/return-abrupt-from-begin-symbol.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/return-abrupt-from-begin.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/return-abrupt-from-end-symbol.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/return-abrupt-from-end.js",
+    "test/built-ins/TypedArray/prototype/subarray/return-abrupt-from-begin-symbol.js",
+    "test/built-ins/TypedArray/prototype/subarray/return-abrupt-from-begin.js",
+    "test/built-ins/TypedArray/prototype/subarray/return-abrupt-from-end-symbol.js",
+    "test/built-ins/TypedArray/prototype/subarray/return-abrupt-from-end.js"
   ]
 }
