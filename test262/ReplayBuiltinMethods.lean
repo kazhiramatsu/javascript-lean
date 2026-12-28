@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262ResourceIsConstructor
+import Test262ResourceConstruct
 import Test262ArrayHas
 import Test262ResourceBrand
 import Test262ResourceStack
@@ -283,4 +285,16 @@ elab "arrayHasSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayHas.lexAll body | throwError "unsupported arrayHas token"
   let some p := ArrayHas.parse ts | throwError "unsupported arrayHas script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceConstructSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceConstruct.lexAll body | throwError "unsupported resourceConstruct token"
+  let some p := ResourceConstruct.parse ts | throwError "unsupported resourceConstruct program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceIsConstructorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceIsConstructor.lexAll body | throwError "unsupported resourceIsConstructor token"
+  let some p := ResourceIsConstructor.parse ts | throwError "unsupported resourceIsConstructor program"
   return Lean.toExpr (ts,p)

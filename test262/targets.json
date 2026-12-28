@@ -40848,5 +40848,31 @@
   "arrayHas": [
     "test/built-ins/Array/prototype/indexOf/calls-only-has-on-prototype-after-length-zeroed.js",
     "test/built-ins/Array/prototype/lastIndexOf/calls-only-has-on-prototype-after-length-zeroed.js"
+  ],
+  "resourceConstruct": [
+    "test/built-ins/AsyncDisposableStack/constructor.js",
+    "test/built-ins/AsyncDisposableStack/proto.js",
+    "test/built-ins/AsyncDisposableStack/prototype-from-newtarget.js",
+    "test/built-ins/AsyncDisposableStack/prototype/proto.js",
+    "test/built-ins/AsyncDisposableStack/undefined-newtarget-throws.js",
+    "test/built-ins/DisposableStack/constructor.js",
+    "test/built-ins/DisposableStack/proto.js",
+    "test/built-ins/DisposableStack/prototype-from-newtarget.js",
+    "test/built-ins/DisposableStack/prototype/proto.js",
+    "test/built-ins/DisposableStack/undefined-newtarget-throws.js"
+  ],
+  "resourceIsConstructor": [
+    "test/built-ins/AsyncDisposableStack/is-a-constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/not-a-constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/not-a-constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/not-a-constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/not-a-constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/not-a-constructor.js",
+    "test/built-ins/DisposableStack/is-a-constructor.js",
+    "test/built-ins/DisposableStack/prototype/adopt/not-a-constructor.js",
+    "test/built-ins/DisposableStack/prototype/defer/not-a-constructor.js",
+    "test/built-ins/DisposableStack/prototype/dispose/not-a-constructor.js",
+    "test/built-ins/DisposableStack/prototype/move/not-a-constructor.js",
+    "test/built-ins/DisposableStack/prototype/use/not-a-constructor.js"
   ]
 }

@@ -2670,8 +2670,13 @@ const modules = [
   "ObjectProxyHas", "ObjectProxyHasLaws", "ObjectPrototypeExotic", "Test262ArrayHasRead",
   "Test262ArrayHasTrap", "Test262ArrayHasOffset", "Test262ArrayHasVisits", "Test262ArrayHasCapture",
   "Test262ArrayHas",
+  "ObjectResourceConstructor", "Test262ResourceConstructRead", "Test262ResourceConstructRun",
+  "Test262ResourceConstruct",
+  "Test262ResourceIsConstructor",
 ];
 const checks = [
+  "Test262ResourceIsConstructorTests",
+  "Test262ResourceConstructTests",
   "Test262ArrayHasTests",
   "Test262ResourceBrandTests",
   "Test262RegExpCompileTraitsAudit", "Test262RegExpCompileTraitsEntry",
@@ -4980,6 +4985,8 @@ const profiles = {
   regExpCompileTraits: { phase: "positive", template: "RegExpCompileTraits", includes: ["propertyHelper.js"] },
   resourceBrand: { phase: "positive", template: "ResourceBrand", includes: [] },
   arrayHas: { phase: "positive", template: "ArrayHas", includes: ["proxyTrapsHelper.js"] },
+  resourceConstruct: { phase: "positive", template: "ResourceConstruct", includes: [] },
+  resourceIsConstructor: { phase: "positive", template: "ResourceIsConstructor", includes: ["isConstructor.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -5120,6 +5127,17 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.features,row.path.endsWith("/disposed/this-not-object-throw.js")
       ? ["explicit-resource-management","Symbol"] : ["explicit-resource-management"],row.path);
+  }
+  if (profile === "resourceConstruct") {
+    assert.ok(/^test\/built-ins\/(?:Async)?DisposableStack\/(?:constructor|proto|prototype\/proto|prototype-from-newtarget|undefined-newtarget-throws)\.js$/.test(row.path),row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    assert.deepEqual(row.features,["explicit-resource-management"],row.path);
+  }
+  if (profile === "resourceIsConstructor") {
+    assert.ok(/^test\/built-ins\/(?:Async)?DisposableStack\/(?:is-a-constructor|prototype\/(?:adopt|defer|dispose(?:Async)?|move|use)\/not-a-constructor)\.js$/.test(row.path),row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    assert.deepEqual(row.features,row.path.endsWith("/is-a-constructor.js")
+      ? ["explicit-resource-management","Reflect.construct"] : ["Reflect.construct","explicit-resource-management","arrow-function"],row.path);
   }
   const method = methodEdition(row.path);
   if (method || profile === "methodBuiltin" || profile === "methodBuiltin26") {
@@ -6322,7 +6340,7 @@ export function selectorFor(kind) {
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
   if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
   if (intlProfiles.has(kind)) return "test262/SuggestIntl.lean";
-  if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","methodBuiltin","methodBuiltin26"].includes(kind)) return "test262/SuggestMethods.lean";
+  if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","methodBuiltin","methodBuiltin26"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
        "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorLocate","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
@@ -6823,6 +6841,16 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Array\/prototype\/(?:indexOf|lastIndexOf)\/calls-only-has-on-prototype-after-length-zeroed\.js$/.test(row.path) &&
         row.phase === "positive" && !row.flags.length && row.includes.join(",") === "proxyTrapsHelper.js") {
       candidates.push(JSON.stringify([row.path,"arrayHas",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:Async)?DisposableStack\/(?:constructor|proto|prototype\/proto|prototype-from-newtarget|undefined-newtarget-throws)\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.flags.length && row.includes.join(",") === "") {
+      candidates.push(JSON.stringify([row.path,"resourceConstruct",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:Async)?DisposableStack\/(?:is-a-constructor|prototype\/(?:adopt|defer|dispose(?:Async)?|move|use)\/not-a-constructor)\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.flags.length && row.includes.join(",") === "isConstructor.js") {
+      candidates.push(JSON.stringify([row.path,"resourceIsConstructor",...split(inventory.read(row))]));
       continue;
     }
     const method = methodEdition(row.path);
