@@ -41554,5 +41554,23 @@
   ],
   "regExpSubclassCallback": [
     "test/built-ins/String/prototype/replaceAll/searchValue-replacer-RegExp-call-fn.js"
+  ],
+  "templateCache": [
+    "test/language/expressions/tagged-template/cache-different-functions-same-site.js",
+    "test/language/expressions/tagged-template/cache-differing-expressions.js",
+    "test/language/expressions/tagged-template/cache-differing-raw-strings.js",
+    "test/language/expressions/tagged-template/cache-differing-string-count.js",
+    "test/language/expressions/tagged-template/cache-identical-source.js",
+    "test/language/expressions/tagged-template/cache-same-site.js"
+  ],
+  "templateCacheCompile": [
+    "test/language/expressions/tagged-template/cache-differing-expressions-eval.js",
+    "test/language/expressions/tagged-template/cache-differing-expressions-new-function.js",
+    "test/language/expressions/tagged-template/cache-identical-source-eval.js",
+    "test/language/expressions/tagged-template/cache-identical-source-new-function.js"
+  ],
+  "arrayConcatProto": [
+    "test/built-ins/Array/prototype/concat/Array.prototype.concat_spreadable-function.js",
+    "test/built-ins/Array/prototype/concat/Array.prototype.concat_spreadable-reg-exp.js"
   ]
 }

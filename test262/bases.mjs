@@ -29,6 +29,7 @@ const groups = {
   ReplayArrayConcatCreate: ["ArrayConcatCreate", "ArrayConcatCreateProperty"],
   ReplayArrayConcatClass: ["ArrayConcatClass"],
   ReplayArrayConcatAccess: ["ArrayConcatAccess"],
+  ReplayArrayConcatProto: ["ArrayConcatProto"],
   ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
@@ -221,6 +222,7 @@ const groups = {
   ReplayTemplateValues: ["TemplateValues"],
   ReplayTemplateExpressions: ["TemplateExpressions"],
   ReplayTemplateSteps: ["TemplateSteps"],
+  ReplayTemplateCache: ["TemplateCache", "TemplateCacheCompile"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",

@@ -306,11 +306,14 @@ test("promise evidence stays separate from conformance and rejects stale worker 
   const linked = evidence(5,"asyncChainAwait","review");
   const rejected = evidence(6,"asyncChainRejected","diagnostics");
   assert.deepEqual(queueCoverage([head,linked],[rejected]),{
-    native:{files:2,variants:4},reactions:{files:1,variants:2},diagnostics:{files:1,variants:2},
+    native:{files:2,variants:4},reactions:{files:2,variants:4},diagnostics:{files:1,variants:2},
   });
   assert.throws(() => queueCoverage([rejected],[]));
   assert.throws(() => queueCoverage([],[head]));
-  assert.throws(() => queueCoverage([{...head,audit:linked.audit}],[]));
+  const missing = { "Case5.proved": [], "Case5.queue": [] };
+  assert.throws(() => queueCoverage([{...linked,audit:missing}],[]));
+  assert.throws(() => queueCoverage([{...linked,audit:{...missing,"Case4.reactions":[]}}],[]));
+  assert.throws(() => queueCoverage([{...linked,audit:{...linked.audit,"Case5.reactions":["Quot.sound"]}}],[]));
   assert.throws(() => queueCoverage([head],[{...rejected,audit:{"Case6.diagnostic":[]}}]));
   assert.throws(() => queueCoverage([{...head,audit:{...head.audit,"Case4.queue":["Classical.choice"]}}],[]));
   assert.throws(() => theoremNames({...row,phase:"parse"},0,"review","asyncHead"));
