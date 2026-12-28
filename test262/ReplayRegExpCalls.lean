@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpBehind
 import Test262RegExpWide
 import Test262RegExpLexicalMatch
 import Test262RegExpSetAlias
@@ -785,3 +786,10 @@ elab "regExpWideSnapshot%" filename:str : term => do
   let some ss := RegExpWide.parse ts | throwError "unsupported Quantifier bounds and string operands script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpBehindSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpBehind.lexAll body | throwError "unsupported token"
+  let some ss := RegExpBehind.parse ts | throwError "unsupported RegExp lookbehind capture order and slice boundaries script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

@@ -827,6 +827,10 @@ def classesAndIterators:
   and .profiles.intlSurface.files >= 31 and .profiles.intlSurface.variants == 2 * .profiles.intlSurface.files
   and .profiles.ordinaryWithSloppy.files >= 12 and .profiles.ordinaryWithSloppy.variants == .profiles.ordinaryWithSloppy.files
   and .profiles.arrayEffects.files >= 21 and .profiles.arrayEffects.variants == 2 * .profiles.arrayEffects.files
+  and .profiles.regExpBehind.files >= 2 and .profiles.regExpBehind.variants == 2 * .profiles.regExpBehind.files
+  and .profiles.ordinaryDynamicStrict.files >= 2 and .profiles.ordinaryDynamicStrict.variants == .profiles.ordinaryDynamicStrict.files
+  and .profiles.ordinaryDynamicSloppy.files >= 5 and .profiles.ordinaryDynamicSloppy.variants == .profiles.ordinaryDynamicSloppy.files
+  and .profiles.ordinaryDynamic.files >= 1 and .profiles.ordinaryDynamic.variants == 2 * .profiles.ordinaryDynamic.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1171,7 +1175,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8803 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 8831 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

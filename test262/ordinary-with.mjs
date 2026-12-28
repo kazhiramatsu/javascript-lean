@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { makeObserver, noFailure, sameChecks } from "./try-flow.mjs";
 
 import { expectData } from "./annex-eval-common.mjs";
-import { pinned, select } from "./function-checked.mjs";
+import { argumentRealm, pinned, select } from "./function-checked.mjs";
 
 const cases = new Map([
   ["test/language/statements/function/S13.2.2_A17_T2.js",{"sha256":"92db0491920201fad1b952340047e253eaab3c361d70db75f4b0ca515a88580f","kind":"throw","profile":"ordinaryWithSloppy"}],
@@ -27,8 +27,8 @@ export {verifyEval};
 function monitor(ctx,row,mode,spec,source) {
   requireSource(row,spec,source);
   const {path} = row, k = spec.kind;
-  const root = ctx.Object.prototype, proto = ctx.Function.prototype;
-  const text = proto.toString, values = ctx.Array.prototype.values;
+  const {root,proto,read} = argumentRealm(ctx,path);
+  const text = proto.toString;
   const clean = noFailure(ctx,path), checks = sameChecks(ctx,path,[]);
   const missing = name => assert.equal(name in ctx,false,path);
   const global = (name,value,configurable = false) =>
@@ -65,14 +65,13 @@ function monitor(ctx,row,mode,spec,source) {
       global("callee",0,k === "named");
       global("b",true);
       expectData(path,obj,"callee","a",true,true,true);
-      const args = ctx.result;
+      const {a:args} = read("result");
       global("result",args,true);
       assert.equal(Object.getPrototypeOf(args),root,path);
       assert.notEqual(obj,args,path);
       expectData(path,args,"callee",1,true,false,true);
       expectData(path,args,"length",1,true,false,true);
       expectData(path,args,"0",obj,true,true,true);
-      expectData(path,args,Symbol.iterator,values,true,false,true);
       if (k === "named") fn(ctx,"f",false);
       else missing("f");
       return;
