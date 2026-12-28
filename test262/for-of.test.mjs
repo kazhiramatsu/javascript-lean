@@ -5,6 +5,41 @@ import { observer, verifyResizeHarness } from "./for-of-resize.mjs";
 import { observer as tryCompletion, permitsEval as permitsTryCompletionEval } from "./try-completion.mjs";
 import { tryScope, tryScopeEval, permitsEval as permitsTryScopeEval } from "./try-scope.mjs";
 import { observer as evalObserver, permitsEval } from "./for-in-eval.mjs";
+import { switchScope, switchScopeEval, permitsEval as permitsSwitchEval } from "./switch-scope.mjs";
+import { evalObserver as ifChoiceEval, permitsEval as permitsIfEval } from "./if-choice.mjs";
+
+test("switch and if eval permissions require the exact script and modes", () => {
+  for (const [observer,profile,permit,flags,modes] of [
+    [switchScopeEval,"switchScopeEval",permitsSwitchEval,["noStrict"],["sloppy"]],
+    [ifChoiceEval,"ifChoiceEval",permitsIfEval,[],["sloppy","strict"]]
+  ]) {
+    assert.ok(observer.paths.length);
+    for (const path of observer.paths) {
+      const { sha256 } = observer.get(path);
+      const row = { path,sha256,phase:"positive",type:null,flags,includes:[],modes,harness:["assert.js","sta.js"] };
+      assert.equal(loopProfileFor(path),profile);
+      assert.ok(permit(row));
+      assert.equal(forOfMetadata(row,profile).sha256,sha256);
+      for (const edit of [{ path:path+"x" },{ sha256:"" },{ modes:["strict"] }]) {
+        assert.equal(permit({ ...row,...edit }),false);
+        assert.throws(() => forOfMetadata({ ...row,...edit },profile));
+      }
+      assert.throws(() => forOfPlan(row,"changed source",profile,new Map()));
+    }
+  }
+});
+
+test("only the generated redeclaration script accepts the generated flag", () => {
+  for (const path of switchScope.paths) {
+    const { sha256 } = switchScope.get(path);
+    const flags = path.includes("/syntax/redeclaration/") ? ["generated"] : [];
+    const row = { path,sha256,phase:"positive",type:null,flags,includes:[],modes:["sloppy","strict"],
+      harness:["assert.js","sta.js"] };
+    assert.equal(forOfMetadata(row,"switchScope").sha256,sha256);
+    assert.equal(permitsSwitchEval(row),false);
+    assert.throws(() => forOfMetadata({ ...row,flags:flags.length ? [] : ["generated"] },"switchScope"));
+  }
+});
 
 test("direct eval of try completions requires the unchanged script and both modes", () => {
   assert.equal(tryCompletion.paths.length,1);

@@ -83,10 +83,12 @@ export function forOfMetadata(row,profile) {
   assert.equal(row.sha256,spec.sha256,path);
   if (profile === "forOfUsingDraft") forOfUsingDraftMetadata(row,profile);
   const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","classicForLet","tryScopeEval","tryReceiver","tryDelete","tryWith","switchScopeEval","forInScopeEval"].includes(profile);
+  const flags = profile === "switchScope" && spec.kind === "bare" ? ["generated"] :
+    sloppy ? ["noStrict"] : [];
   const includes = profile === "forOfResize" ? ["compareArray.js","resizableArrayBufferUtils.js"] :
     ["forInOrder","classicForContinue"].includes(profile) ? ["compareArray.js"] : [];
   assert.deepEqual([row.phase,row.type,row.flags,row.includes,row.modes,row.harness],
-    ["positive",null,sloppy ? ["noStrict"] : [],includes,sloppy ? ["sloppy"] : ["sloppy","strict"],
+    ["positive",null,flags,includes,sloppy ? ["sloppy"] : ["sloppy","strict"],
       ["assert.js","sta.js",...includes]],path);
   return spec;
 }
