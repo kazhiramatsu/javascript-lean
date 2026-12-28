@@ -3142,14 +3142,19 @@ const modules = [
   "Test262TypedRABAttemptSyntax", "Test262TypedRABAttemptRead", "Test262TypedRABAttemptMachine",
   "Test262TypedRABAttemptCodec", "Test262TypedRABAttemptObserve", "Test262TypedRABAttemptSchedule",
   "Test262TypedRABAttemptTrace", "Test262TypedRABAttempt", "Test262TypedRABAttemptStage",
+  "Test262DynamicLengthLaws", "Test262DynamicLengthRun", "Test262DynamicLengthLex",
+  "Test262DynamicLengthTerms", "Test262DynamicLengthProbe", "Test262DynamicLengthRead",
+  "Test262DynamicLength",
 ];
 const checks = [
+  "Test262DynamicLengthAudit", "Test262DynamicLengthOrdinary", "Test262DynamicLengthWrong",
+  "Test262DynamicLengthProperties", "Test262DynamicLengthBoundary",
   "Test262TypedRABAttemptTests",
   "Test262ComputedNumericTests",
   "Test262DynamicFunctionAudit", "Test262DynamicFunctionOrdinary", "Test262DynamicFunctionWrong",
   "Test262DynamicFunctionBoundary",
   "Test262ApplyEffectsAudit", "Test262ApplyEffectsOrdinary", "Test262ApplyEffectsRestControls",
-  "Test262ApplyEffectsBoundary",
+  "Test262ApplyEffectsBoundary", "Test262ApplyEffectsMutation",
   "Test262ComputedCoerceTests",
   "Test262FunctionInstanceAudit", "Test262FunctionInstanceOrdinary", "Test262FunctionInstanceWrong",
   "Test262FunctionInstanceBoundary",
@@ -5850,6 +5855,8 @@ const profiles = {
   dynamicFunction: { phase: "positive", template: "DynamicFunction" },
   computedNumeric: { phase: "positive", template: "ComputedNumeric" },
   typedAttempt: { phase: "positive", template: "TypedRABAttempt", includes: ["testTypedArray.js","compareArray.js"] },
+  dynamicLength: { phase: "positive", template: "DynamicLength" },
+  dynamicLengthHelper: { phase: "positive", template: "DynamicLengthHelper", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6271,7 +6278,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7448,6 +7455,7 @@ export function selectorFor(kind) {
   if (kind === "forwardFailure") return "test262/SuggestForwardFailure.lean";
   if (kind === "functionInstance") return "test262/SuggestFunctionInstance.lean";
   if (kind === "dynamicFunction") return "test262/SuggestDynamicFunction.lean";
+  if (kind === "dynamicLength") return "test262/SuggestDynamicLength.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7657,6 +7665,12 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Function\/S15\.3\.2\.1_A[123]_T\d+\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"dynamicFunction",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/(?:length\/S15\.3\.5\.1_A[1234]|prototype\/S15\.3\.5\.2_A1)_T\d+\.js$/.test(row.path) && row.phase === "positive" &&
+        (!row.includes.length || row.includes.join(",") === "propertyHelper.js") &&
+        !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"dynamicLength",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&

@@ -42732,5 +42732,23 @@
     "test/built-ins/TypedArray/prototype/reduce/callbackfn-resize.js",
     "test/built-ins/TypedArray/prototype/reduceRight/callbackfn-resize.js",
     "test/built-ins/TypedArray/prototype/some/callbackfn-resize.js"
+  ],
+  "dynamicLength": [
+    "test/built-ins/Function/length/S15.3.5.1_A1_T1.js",
+    "test/built-ins/Function/length/S15.3.5.1_A1_T2.js",
+    "test/built-ins/Function/length/S15.3.5.1_A1_T3.js",
+    "test/built-ins/Function/length/S15.3.5.1_A2_T1.js",
+    "test/built-ins/Function/length/S15.3.5.1_A2_T2.js",
+    "test/built-ins/Function/length/S15.3.5.1_A2_T3.js",
+    "test/built-ins/Function/length/S15.3.5.1_A4_T1.js",
+    "test/built-ins/Function/length/S15.3.5.1_A4_T2.js",
+    "test/built-ins/Function/length/S15.3.5.1_A4_T3.js"
+  ],
+  "dynamicLengthHelper": [
+    "test/built-ins/Function/length/S15.3.5.1_A3_T1.js",
+    "test/built-ins/Function/length/S15.3.5.1_A3_T2.js",
+    "test/built-ins/Function/length/S15.3.5.1_A3_T3.js",
+    "test/built-ins/Function/prototype/S15.3.5.2_A1_T1.js",
+    "test/built-ins/Function/prototype/S15.3.5.2_A1_T2.js"
   ]
 }

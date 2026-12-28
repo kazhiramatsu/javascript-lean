@@ -886,6 +886,7 @@ const groups = {
   ReplayForwardFailure: ["ForwardFailure"],
   ReplayFunctionInstance: ["FunctionInstance"],
   ReplayDynamicFunction: ["DynamicFunction"],
+  ReplayDynamicLength: ["DynamicLength", "DynamicLengthHelper"],
   ReplayFreshSeal: ["FreshSeal"],
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],
