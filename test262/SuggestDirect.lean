@@ -101,6 +101,9 @@ import Test262WhileGuard
 import Test262RegExpArguments
 import Test262WhileAbrupt
 import Test262RegExpThis
+import Test262RegExpGroups
+import Test262WhileLabel
+import Test262RegExpHint
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -401,6 +404,12 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpArguments.lexAll body then
       if let some p := RegExpArguments.parse ts then
         if RegExpArguments.check p then return "regExpArguments"
+    if let .ok ts := RegExpGroups.lexAll body then
+      if let some p := RegExpGroups.parse ts then
+        if RegExpGroups.check p then return "regExpGroups"
+    if let .ok ts := RegExpHint.lexAll body then
+      if let some p := RegExpHint.parse ts then
+        if RegExpHint.check p then return "regExpHint"
     let .ok ts := RegExpInvocation.lexAll body | none
     let p ← RegExpInvocation.parse ts
     guard (RegExpInvocation.check p)
@@ -620,6 +629,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := WhileAbrupt.lex body | none
     let p ← WhileAbrupt.parse ts
     guard (WhileAbrupt.check p)
+    return kind
+  | ["whileLabel"] => do
+    guard (headerOK header)
+    let .ok ts := WhileLabel.lex body | none
+    let p ← WhileLabel.parse ts
+    guard (WhileLabel.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
