@@ -1,4 +1,8 @@
 import ReplayBasis
+import Test262JumpCatch
+import Test262LabelBreak
+import Test262LabelAwait
+import Test262LabelYield
 import Test262LetLine
 import Test262IfChoice
 import Test262IfChoiceEval
@@ -387,4 +391,28 @@ elab "letLine%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := LetLine.lex body | throwError "unsupported non-strict let ASI token"
   let some p := LetLine.parse ts | throwError "invalid non-strict let ASI test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "labelAwait%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LabelAwait.lex body | throwError "unsupported top-level await label token"
+  let some p := LabelAwait.parse ts | throwError "invalid top-level await label test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "labelYield%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LabelYield.lex body | throwError "unsupported sloppy yield label token"
+  let some p := LabelYield.parse ts | throwError "invalid sloppy yield label test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "labelBreak%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LabelBreak.lex body | throwError "unsupported labelled break token"
+  let some p := LabelBreak.parse ts | throwError "invalid labelled break test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpCatch%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpCatch.lex body | throwError "unsupported jump in catch token"
+  let some p := JumpCatch.parse ts | throwError "invalid jump in catch test syntax"
   return Lean.toExpr (ts,p)

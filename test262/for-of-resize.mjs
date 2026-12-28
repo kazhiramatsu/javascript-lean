@@ -27,6 +27,10 @@ const digests = new Map([
 // forOfMetadata and the source digest check in forOfPlan have passed.
 export function verifyResizeHarness(row,harness) {
   assert.ok(cases.has(row.path),row.path);
+  return verifyResizeHelpers(row,harness);
+}
+
+export function verifyResizeHelpers(row,harness) {
   assert.deepEqual(row.harness,[...digests.keys()],row.path);
   for (const [name,expected] of digests) {
     assert.equal(createHash("sha256").update(harness.get(name)).digest("hex"),expected,name);
@@ -38,7 +42,7 @@ function inspect(ctx,src) {
   return new Script(src,{ filename:"for-of-inspection.js" }).runInContext(ctx,{ timeout:1000 });
 }
 
-function constructors(ctx,path) {
+export function constructors(ctx,path) {
   const roster = Array.from(inspect(ctx,"ctors"));
   const names = ["Uint8Array","Int8Array","Uint16Array","Int16Array","Uint32Array",
     "Int32Array","Float32Array","Float64Array","Uint8ClampedArray"];

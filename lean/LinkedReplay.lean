@@ -1,4 +1,5 @@
 import LinkedSearch
+import LinkedBoundary
 import Lean.Elab.Term
 
 /- The elaborator proposes data. Kernel reduction ties that data to the
@@ -29,6 +30,11 @@ def evidence : Evidence := linkedEvidence%
 
 theorem binding : Linked.Bound raw graph := ⟨rfl,(by intro h; cases h),rfl⟩
 
+theorem attached : Attached graph := by
+  first
+  | exact True.intro
+  | exact ⟨rfl,rfl,_,rfl,rfl,⟨_,rfl⟩,rfl⟩
+
 def program := graph.program
 def tickets := match evidence with
   | .tickets ts => ts
@@ -41,17 +47,31 @@ theorem checked : Linked.Checked graph evidence := by
     repeat' first | apply Inventory.nil | apply Inventory.cons
     all_goals replayTicket program tickets
 
-theorem result : Linked.Verified raw ↔ evidence.passed = true :=
-  Linked.result binding checked
+theorem result : SourceVerified raw ↔ evidence.passed = true :=
+  (source_iff binding attached).trans (Linked.result binding checked)
 
 theorem boundary : evidence.passed = true → Public graph :=
-  fun passed => Linked.external binding (result.mpr passed)
+  fun passed => Linked.external binding ((source_iff binding attached).mp (result.mpr passed))
+
+theorem mapped {m : Mapping} (entry : graph.mapping = some m) (pass : evidence.passed = true) :
+    ∃ f, DenseMap.Resolved program m f ∧ DenseMap.Correct program m f ∧
+      ∀ x : Value, x.kind = m.kind → Admits f [x] :=
+  mapBoundary binding (result.mpr pass) entry
+
+theorem singleton {m : Mapping} {v : Violation}
+    (entry : graph.mapping = some m) (root : v.caller = m.name) (bad : evidence = .violation v) :
+    BadElement program m v := by
+  have proof := checked
+  rw [bad] at proof
+  exact badElement attached entry root proof
 
 end CheckedLinked
 
 #print axioms CheckedLinked.binding
 #print axioms CheckedLinked.result
 #print axioms CheckedLinked.boundary
+#print axioms CheckedLinked.mapped
+#print axioms CheckedLinked.singleton
 
 open CheckedLinked in
 #eval IO.println ("data " ++ (Linked.echo raw graph evidence).compress)

@@ -73,9 +73,15 @@ def inspect (raw : String) (budget : Nat) : Json :=
   | .error d => Json.mkObj [("error", d.json)]
   | .ok e => Json.mkObj [("evidence", e.json)]
 
+def Mapping.json (m : Mapping) : Json := Json.mkObj [
+  ("name",.str m.name), ("parameter",.str m.param), ("target",.str m.target),
+  ("receiverOffset",toJson m.receiver), ("callbackOffset",toJson m.argument),
+  ("elementKind",.str (match m.kind with | .bigint => "bigint" | .boolean => "boolean")),
+  ("elementPost",m.post.json ["element"])]
+
 def echo (raw : String) (g : Graph) (e : Evidence) : Json := Json.mkObj [
   ("input", .str raw), ("allProved", .bool e.passed), ("evidence",e.json),
   ("declarations", toJson (g.program.map Function.json)), ("entryPoints",toJson g.entryPoints),
-  ("imports",toJson (g.imports.map Link.json))]
+  ("mapping",toJson (g.mapping.map Mapping.json)), ("imports",toJson (g.imports.map Link.json))]
 
 end JsProof.Linked

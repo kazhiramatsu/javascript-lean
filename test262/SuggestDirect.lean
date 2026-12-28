@@ -162,6 +162,12 @@ import Test262IfChoice
 import Test262IfChoiceEval
 import Test262RegExpCoercion
 import Test262LetLine
+import Test262RegExpBuilt
+import Test262RegExpKind
+import Test262LabelAwait
+import Test262LabelYield
+import Test262LabelBreak
+import Test262JumpCatch
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -519,6 +525,12 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpKind.lexAll body then
+      if let some p := RegExpKind.parse ts then
+        if RegExpKind.check p then return "regExpKind"
+    if let .ok ts := RegExpBuilt.lexAll body then
+      if let some p := RegExpBuilt.parse ts then
+        if RegExpBuilt.check p then return "regExpBuilt"
     if let .ok ts := RegExpCoercion.lexAll body then
       if let some p := RegExpCoercion.parse ts then
         if RegExpCoercion.check p then return "regExpCoercion"
@@ -984,6 +996,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := LetLine.lex body | none
     let p ← LetLine.parse ts
     guard (LetLine.check p)
+    return kind
+  | ["labelAwait"] => do
+    guard (headerOK header)
+    let .ok ts := LabelAwait.lex body | none
+    let p ← LabelAwait.parse ts
+    guard (LabelAwait.check p)
+    return kind
+  | ["labelYield"] => do
+    guard (headerOK header)
+    let .ok ts := LabelYield.lex body | none
+    let p ← LabelYield.parse ts
+    guard (LabelYield.check p)
+    return kind
+  | ["labelBreak"] => do
+    guard (headerOK header)
+    let .ok ts := LabelBreak.lex body | none
+    let p ← LabelBreak.parse ts
+    guard (LabelBreak.check p)
+    return kind
+  | ["jumpCatch"] => do
+    guard (headerOK header)
+    let .ok ts := JumpCatch.lex body | none
+    let p ← JumpCatch.parse ts
+    guard (JumpCatch.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
