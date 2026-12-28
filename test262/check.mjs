@@ -6289,7 +6289,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
