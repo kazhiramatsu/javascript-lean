@@ -112,4 +112,3 @@ theorem unique (a : Executed ops p h i s x) (b : Executed ops p h i s y) :
     x = y := Option.some.inj ((run_iff.mpr a).symm.trans (run_iff.mpr b))
 
 end JsProof.Objects.RegExpNames
-

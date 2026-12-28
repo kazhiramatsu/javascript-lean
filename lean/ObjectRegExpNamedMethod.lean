@@ -87,4 +87,3 @@ theorem test_agrees (valid : Text.Representable s) (slot : slots i = some c)
   rw [dynamic lookup slot]
 
 end JsProof.Objects.RegExpNames
-

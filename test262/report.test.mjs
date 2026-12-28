@@ -75,7 +75,7 @@ test("the CI gate checks universal and per-mode disagreement receipts", () => {
       assert.throws(() => check({ ...receipt, ...invalid }), /unexpected disagreement audit/);
     }
   }
-  for (const profile of ["asyncEvalParams", "generatorEvalParams", "syncEvalParams", "assignmentEnv", "compoundEnv", "updateEnv"]) {
+  for (const profile of ["asyncEvalParams", "generatorEvalParams", "syncEvalParams", "assignmentEnv", "compoundEnv", "updateEnv", "withCapture", "withTyped"]) {
     const receipt = { ...both, profile, modes: ["sloppy"] };
     assert.equal(check(receipt), "true\n");
     for (const invalid of [{ audit: split }, { modes: both.modes }, { modes: ["strict"] },

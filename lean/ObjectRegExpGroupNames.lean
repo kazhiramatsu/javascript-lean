@@ -111,4 +111,3 @@ theorem property (x : Cursor) (ns : Names) (q : Text) :
   cases choose x q 1 ns <;> rfl
 
 end JsProof.Objects.RegExpNames
-

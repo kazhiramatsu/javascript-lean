@@ -74,4 +74,3 @@ theorem verified (ok : check p = true) : Verified p := by
   | some t => exact ⟨t,executed hit⟩
 
 end JsProof.Test262.RegExpTemplate
-

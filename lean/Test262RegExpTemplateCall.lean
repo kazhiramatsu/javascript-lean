@@ -75,4 +75,3 @@ theorem gate (x : Frame) (a : Call) (all : a.all = true)
   rfl
 
 end JsProof.Test262.RegExpTemplate
-

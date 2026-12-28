@@ -93,4 +93,3 @@ theorem looped {P : Frame → World → World → Prop} {body : Body}
   exact ⟨w,z,began first,iterated run walk,walk.exhausted,rfl⟩
 
 end JsProof.Test262.RegExpTemplate
-

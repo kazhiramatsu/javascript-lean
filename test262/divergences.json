@@ -692,6 +692,26 @@
       "files": [
         "test/built-ins/Iterator/concat/underlying-iterator-not-closed-when-step-throws.js"
       ]
+    },
+    {
+      "profile": "withCapture",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected SameValue(«undefined», «true») to be true",
+      "files": [
+        "test/language/statements/variable/binding-resolution.js"
+      ]
+    },
+    {
+      "profile": "withTyped",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected a ReferenceError but got a TypeError",
+      "files": [
+        "test/language/statements/with/set-mutable-binding-binding-deleted-with-typed-array-in-proto-chain-strict-mode.js"
+      ]
     }
   ],
   "noDiagnostic": [

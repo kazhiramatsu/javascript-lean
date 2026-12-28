@@ -105,4 +105,3 @@ theorem faithful (ok : compile s f = some p) :
   next => cases ok
 
 end JsProof.Test262.RegExpLabel
-

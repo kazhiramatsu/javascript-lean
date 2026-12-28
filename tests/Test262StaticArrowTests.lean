@@ -37,6 +37,15 @@ example : accepted (inside "class await{}") = false := by kernel_rfl
 example : accepted (inside "try{}catch(await){}") = false := by kernel_rfl
 example : accepted (inside "function await(){}") = false := by kernel_rfl
 
+example : accepted (inside "(()=>{var [await]=[];});") = true := by kernel_rfl
+example : accepted (inside "(()=>{var {await}={};});") = true := by kernel_rfl
+example : accepted (inside "(()=>{var [await];});") = false := by kernel_rfl
+example : accepted (inside "var {await}={};") = false := by kernel_rfl
+example : accepted (inside "(async()=>{var [await]=[];});") = false := by kernel_rfl
+example : accepted (inside "(()=>{var {await}={};})();") = false := by kernel_rfl
+example : acceptedDraft (inside "(()=>{var {await}={};});") = false := by kernel_rfl
+example : legal .module .ordinary .varArray = false := by kernel_rfl
+
 example : acceptedDraft (inside "(()=>{using/*ok*/await=null;});") = true := by kernel_rfl
 example : acceptedDraft (inside "(()=>{using/*\n*/await=null;});") = false := by kernel_rfl
 example : acceptedDraft (inside "(()=>{var await;});") = false := by kernel_rfl

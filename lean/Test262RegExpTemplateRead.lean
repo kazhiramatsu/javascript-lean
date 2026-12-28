@@ -71,4 +71,3 @@ def read : Tokens → Option Program
 end Parser
 def parse (ts : Lex.Tokens) := Parser.read (ts.map Lex.Token.kind)
 end JsProof.Test262.RegExpTemplate
-

@@ -3,6 +3,8 @@ import { Script } from "node:vm";
 import { makeObserver } from "./try-flow.mjs";
 
 const cases = new Map([
+  ["test/language/statements/variable/dstr/ary-ptrn-elem-id-static-init-await-valid.js",{"sha256":"d7baaaa7ac7b00b7e7ed00293d870b04da13724ac1e2529d8c967443f1377323","kind":"varArray"}],
+  ["test/language/statements/variable/dstr/obj-ptrn-elem-id-static-init-await-valid.js",{"sha256":"f876267f554ffabad10ef5821adcd56470f74ddca54b1acfbef8bfa9afe59a8d","kind":"varObject"}],
   ["test/language/statements/class/static-init-await-binding-valid.js",{"sha256":"8dc65fa4233528325855abdae9c67aea2aa4f86b49741164907eaaf257acc805","kind":"class"}],
   ["test/language/statements/const/static-init-await-binding-valid.js",{"sha256":"07fb7533d58ea525938c2820b9a98c5f4e15d7e313e2aaacaa3a9d9e6d191d07","kind":"const"}],
   ["test/language/statements/function/static-init-await-binding-valid.js",{"sha256":"9cd1c0730cedfcaf26a9b16bc79b79c9216e9453156ce5bf646ca60cbbe20393","kind":"function"}],

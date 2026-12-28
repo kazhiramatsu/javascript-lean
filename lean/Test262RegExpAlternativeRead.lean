@@ -51,4 +51,3 @@ def parse (ts : Lex.Tokens) : Option Program := do
   Parser.rows ts.length (ts.map Lex.Token.kind)
 
 end JsProof.Test262.RegExpAlternative
-
