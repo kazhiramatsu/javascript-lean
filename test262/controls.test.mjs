@@ -156,6 +156,14 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path, { ...row, path: f.path, sha256: f.sha256, features: ["dynamic-import"],
         flags: sloppy ? ["generated","noStrict"] : ["generated"], modes: sloppy ? ["sloppy"] : ["sloppy","strict"] }];
     }
+    if (f.profile.startsWith("regExpPairEdition")) {
+      const indices = f.profile === "regExpPairEditionArray";
+      const includes = indices ? ["compareArray.js"] : [];
+      const features = indices ? ["regexp-match-indices"] : [];
+      if (f.path.includes("/v-lastindex-")) features.push("regexp-v-flag");
+      return [f.path,{...row, path:f.path, sha256:f.sha256, features, includes,
+        harness:[...row.harness,...includes]}];
+    }
     if (f.profile.startsWith("stringEdition")) {
       const method = f.path.split("/").at(-2);
       const includes = f.profile === "stringEditionArray" ? ["compareArray.js"] : [];
@@ -180,17 +188,18 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 104, variants: 201 });
+  assert.deepEqual(summary.findings, { files: 108, variants: 209 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 12);
   assert.equal(summary.pending["Host assumption"], 1);
   assert.equal(summary.pending["Enumeration order"], 1);
-  assert.equal(summary.pending["Edition difference"], 38);
+  assert.equal(summary.pending["Edition difference"], 42);
   assert.equal(summary.pending["Unhandled rejection"], 50);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
   assert.match(notes, /TypedArray indices visited as 012/);
+  assert.equal(notes.match(/Whole surrogate pair as match 0/g).length, 4);
   assert.equal(notes.match(/At 2\^53 the engine/g).length, 6);
   const effect = reports.find(f => f.profile === "iteratorDraftEffects");
   for (const patch of [{includes:[]},{flags:["noStrict"]},{features:[]},{harness:row.harness},{sha256:""}]) {
