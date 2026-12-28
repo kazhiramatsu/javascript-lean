@@ -39842,5 +39842,22 @@
     "test/built-ins/Array/prototype/some/15.4.4.17-5-1-s.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-5-1.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-5-25.js"
+  ],
+  "regExpLexicalMatch": [
+    "test/built-ins/RegExp/nullable-quantifier.js"
+  ],
+  "ordinaryCompute": [
+    "test/language/statements/function/S13_A2_T1.js",
+    "test/language/statements/function/S13_A2_T2.js",
+    "test/language/statements/function/S13_A2_T3.js",
+    "test/language/statements/function/S13_A3_T1.js",
+    "test/language/statements/function/S13_A3_T2.js",
+    "test/language/statements/function/S13_A3_T3.js",
+    "test/language/statements/function/S13_A4_T1.js",
+    "test/language/statements/function/S13_A4_T2.js",
+    "test/language/statements/function/S13_A4_T3.js",
+    "test/language/statements/function/S13_A4_T4.js",
+    "test/language/statements/function/S13_A9.js",
+    "test/language/statements/function/S14_A2.js"
   ]
 }

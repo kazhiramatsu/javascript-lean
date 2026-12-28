@@ -21,20 +21,23 @@ private def close : Source.Tokens → Option Source.Tokens
   | ⟨.comma,_,_⟩ :: ⟨.text _,_,_⟩ :: ⟨.rp,_,_⟩ :: ⟨.semi,_,_⟩ :: ts => some ts
   | _ => none
 
-private def initial : Source.Tokens → Option (Option Read × Source.Tokens)
+private def initial (root : String) : Source.Tokens → Option (Option Read × Source.Tokens)
   | ⟨.word "assert",_,_⟩ :: ⟨.dot,_,_⟩ :: ⟨.word "sameValue",_,_⟩ :: ⟨.lp,_,_⟩ :: ts => do
     let (query,ts) := match ts with
       | ⟨.word "typeof",_,_⟩ :: xs => (true,xs)
       | xs => (false,xs)
-    let ⟨.word "Temporal",_,_⟩ :: tail := ts | none
-    let (p,lit :: rest) ← member ["Temporal"] tail | none
+    let ⟨.word name,_,_⟩ :: tail := ts | none
+    guard (name = root)
+    let (p,lit :: rest) ← member [name] tail | none
     return (some ⟨p,query,← value lit.kind⟩,← close rest)
   | ts => some (none,ts)
 
-def parse (ts : Source.Tokens) : Option Program := do
-  let (first,tail) ← initial ts
+def parseWith (root : String) (ts : Source.Tokens) : Option Program := do
+  let (first,tail) ← initial root ts
   let [s] ← Properties.parse tail | none
   return ⟨first,s⟩
+
+def parse := parseWith "Temporal"
 
 def Pass (strict : Bool) (effective : String) : Prop :=
   ∃ ts p, Lexed strict effective ts ∧ parse ts = some p ∧ Verified p
