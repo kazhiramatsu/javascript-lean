@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262WithEval
 import Test262VariableGlobal
 import Test262VariableHoist
 import Test262LexicalDynamic
@@ -564,4 +565,10 @@ elab "variableGlobalSloppy%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := VariableGlobal.lex body | throwError "unsupported global declaration token"
   let some p := VariableGlobal.read .sloppy ts | throwError "invalid global declaration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WithEval.lex body | throwError "unsupported with environment transfer token"
+  let some p := WithEval.parse ts | throwError "invalid with environment transfer test syntax"
   return Lean.toExpr (ts,p)
