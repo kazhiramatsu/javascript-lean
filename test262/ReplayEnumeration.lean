@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262BlockAbrupt
 import Test262LexicalCapture
 import Test262LexicalShadow
 import Test262LexicalUpdate
@@ -499,4 +500,10 @@ elab "lexicalCapture%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := LexicalCapture.lex body | throwError "unsupported lexical closure token"
   let some p := LexicalCapture.parse ts | throwError "invalid lexical closure test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockAbrupt%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockAbrupt.lex body | throwError "unsupported abrupt block token"
+  let some p := BlockAbrupt.parse ts | throwError "invalid abrupt block test syntax"
   return Lean.toExpr (ts,p)

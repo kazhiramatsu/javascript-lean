@@ -55,6 +55,7 @@ import Test262IteratorArrayMeta
 import Test262IteratorDetach
 import Test262IteratorResize
 import Test262IteratorRegrow
+import Test262IteratorResizeCallback
 import Test262IteratorCopy
 import Test262IteratorMap
 import Test262IteratorBuild
@@ -343,6 +344,12 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     let .ok ts := IteratorResize.lexAll body | none
     let p ← IteratorResize.parse ts
+    guard p.both
+    return kind
+  | ["iteratorResizeCallback"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorResizeCallback.lexAll body | none
+    let p ← IteratorResizeCallback.parse ts
     guard p.both
     return kind
   | ["iteratorRegrow"] => do

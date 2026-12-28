@@ -1,6 +1,7 @@
 import ReplayBasis
 import Test262IteratorRegrowStage
 import Test262IteratorResize
+import Test262IteratorResizeCallbackStage
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -109,3 +110,34 @@ elab "iteratorRegrowSnapshot%" filename:str : term => do
     tail := mkApp3 (mkConst ``List.cons [.zero]) (mkConst ``IteratorRegrow.Command) c tail
   let ran := mkApp3 (mkConst ``Staged.evaluated) program enabled complete
   return mkApp3 (mkConst ``Certificate.mk) (toExpr body) snapshot ran
+
+open Lean Meta IteratorResizeCallback IteratorResizeCallback.Staged IteratorReplayFragments in
+elab "iteratorResizeCallbackSnapshot%" filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let first :: blocks := source.splitOn "\nfor" | throwError "missing iteratorResizeCallback body"
+  let .ok ts := IteratorResizeCallback.lexAll first | throwError "unsupported callback declaration"
+  let some outer := Staged.header ts | throwError "unsupported callback header"
+  let mut parts := #[(first,Item.declaration)]
+  for block in blocks do
+    let raw := "for" ++ block
+    let some (.loop c) := Staged.read outer raw | throwError "unsupported callback loop {parts.size}"
+    parts := parts.push (raw,Item.loop c)
+  let some p := assemble (parts.toList.map Prod.snd) | throwError "expected callback loops"
+  let binding := toExpr outer
+  let ty := mkConst ``Item
+  let reader := mkApp (mkConst ``Staged.read) binding
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let program := toExpr p
+  let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``Program) program
+  let parse ← prove (mkApp (mkConst ``assemble) items) target
+  let mut tail := toExpr ([] : List IteratorResizeCallback.Case)
+  let mut all := mkConst ``Staged.empty
+  for c in p.cases.reverse do
+    let loop := toExpr c
+    let ok ← prove (mkApp (mkConst ``Case.check) loop) (toExpr true)
+    all := mkApp4 (mkConst ``Staged.cons) loop tail ok all
+    tail := mkApp3 (mkConst ``List.cons [.zero]) (mkConst ``IteratorResizeCallback.Case) loop tail
+  let ran := mkApp3 (mkConst ``Staged.checked) program (← mkEqRefl (toExpr true)) all
+  return mkApp6 (mkConst ``Staged.Certificate.mk) (toExpr source) binding root program parse ran

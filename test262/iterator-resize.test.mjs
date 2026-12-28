@@ -6,6 +6,7 @@ import { verifyResizeHelpers } from "./for-of-resize.mjs";
 const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
 const root = "test/built-ins/Array/prototype/";
 const scripts = [
+  ["every/resizable-buffer-grow-mid-iteration.js","8e8a00007b21cfa2433bb519d3ecf380d4c8f1069e3bbde19e03021fb29a94db","iteratorResizeCallback"],
   ["entries/resizable-buffer-grow-mid-iteration.js",
     "2b1ee89243907f069b62c4d0dac03a6f4cc43ed0044fd4153f9e0fa9bf35b156","iteratorResize"],
   ["keys/resizable-buffer-shrink-mid-iteration.js",
@@ -14,7 +15,7 @@ const scripts = [
     "a0032919c96ad87d6d4a7cb6ae682f06e3f198ca1b08e6999f9675fff5ecb5e1","iteratorRegrow"],
 ];
 
-test("the two resize observers are bound to distinct scripts and both modes", () => {
+test("the resize observers are bound to distinct scripts and both modes", () => {
   for (const [file,sha256,profile] of scripts) {
     const path = root + file;
     const row = {path,sha256,phase:"positive",type:null,flags:[],modes:["sloppy","strict"],
