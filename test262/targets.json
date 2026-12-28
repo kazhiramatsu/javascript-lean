@@ -41022,5 +41022,9 @@
   "resourceTargetRealmCase": [
     "test/built-ins/AsyncDisposableStack/proto-from-ctor-realm.js",
     "test/built-ins/DisposableStack/proto-from-ctor-realm.js"
+  ],
+  "iteratorAt": [
+    "test/built-ins/Array/prototype/at/coerced-index-resize.js",
+    "test/built-ins/Array/prototype/at/typed-array-resizable-buffer.js"
   ]
 }
