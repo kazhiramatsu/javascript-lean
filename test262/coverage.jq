@@ -1120,6 +1120,8 @@ def classesAndIterators:
   and .profiles.descriptorFactoryHelper.files >= 1 and .profiles.descriptorFactoryHelper.variants == 2 * .profiles.descriptorFactoryHelper.files
   and .profiles.literalMethod.files >= 14 and .profiles.literalMethod.variants == 2 * .profiles.literalMethod.files
   and .profiles.literalMethodSloppy.files >= 11 and .profiles.literalMethodSloppy.variants == .profiles.literalMethodSloppy.files
+  and .profiles.typedSearch.files >= 63 and .profiles.typedSearch.variants == 2 * .profiles.typedSearch.files
+  and .profiles.typedSearchDetach.files >= 12 and .profiles.typedSearchDetach.variants == 2 * .profiles.typedSearchDetach.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
