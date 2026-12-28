@@ -60,20 +60,31 @@ def complete (initial : Option (String × Seed)) (op : Invocation) (qs : List Ob
   guard (distinct (names p) && !reserved p && inScope p)
   return p
 
+-- The first two assignments in this additional production have no
+-- declarations. A named receiver must still be declared, including
+-- by a var at the end of the Script. Both writes are mode-checked.
+def start : Reader (Option (String × Seed) × Invocation)
+  | .word x :: .eq :: .word "function" :: xs => do
+    let (b,.semi :: .word y :: .eq :: tail) ← literal (.alias x) (.word "function" :: xs) | none
+    let (op,.semi :: after) ← invoke (some b) tail | none
+    let target := { op.target with origin := .implicitGlobal x }
+    return ((none,{ op with target, result := some y }),after)
+  | ts => do
+    let (held,xs) ← named ts
+    let (initial,more) ← subject xs
+    let (op,after) ← statement held more
+    return ((initial,op),after)
+
 def parse (ts : Tokens) : Option Program := do
   guard (safeReturn ts)
-  let (held,xs) ← named (ts.map Runtime.Token.lexeme)
-  let (initial,more) ← subject xs
-  let (op,after) ← statement held more
+  let ((initial,op),after) ← start (ts.map Runtime.Token.lexeme)
   let (qs,hoist) ← assertions 32 after
   complete initial op qs hoist
 
 theorem scoped_script {ts : Tokens} {p : Program} (ok : parse ts = some p) :
     safeReturn ts = true ∧ distinct (names p) = true ∧ reserved p = false ∧ inScope p = true := by
   obtain ⟨safe,s1⟩ := DescriptorScripts.guard_then.mp ok
-  obtain ⟨⟨_,_⟩,_,s2⟩ := Objects.Assign.bind_some_iff.mp s1
-  obtain ⟨⟨_,_⟩,_,s3⟩ := Objects.Assign.bind_some_iff.mp s2
-  obtain ⟨⟨_,_⟩,_,s4⟩ := Objects.Assign.bind_some_iff.mp s3
+  obtain ⟨⟨⟨_,_⟩,_⟩,_,s4⟩ := Objects.Assign.bind_some_iff.mp s1
   obtain ⟨⟨_,_⟩,_,s5⟩ := Objects.Assign.bind_some_iff.mp s4
   obtain ⟨_,_,tail⟩ := Objects.Assign.bind_some_iff.mp s5
   obtain ⟨scopedNames,eq⟩ := DescriptorScripts.guard_then.mp tail
