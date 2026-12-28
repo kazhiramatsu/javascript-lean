@@ -995,6 +995,9 @@ def classesAndIterators:
   and .profiles.arrowSuper.files >= 4 and .profiles.arrowSuper.variants == 2 * .profiles.arrowSuper.files
   and .profiles.arrayRatings.files >= 4 and .profiles.arrayRatings.variants == 2 * .profiles.arrayRatings.files
   and .profiles.regExpTextSeparator.files >= 1 and .profiles.regExpTextSeparator.variants == 2 * .profiles.regExpTextSeparator.files
+  and .profiles.arrowEnvironmentSloppy.files >= 6 and .profiles.arrowEnvironmentSloppy.variants == .profiles.arrowEnvironmentSloppy.files
+  and .profiles.arrowEnvironment.files >= 1 and .profiles.arrowEnvironment.variants == 2 * .profiles.arrowEnvironment.files
+  and .profiles.arrowEnvironmentStrict.files >= 1 and .profiles.arrowEnvironmentStrict.variants == .profiles.arrowEnvironmentStrict.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
