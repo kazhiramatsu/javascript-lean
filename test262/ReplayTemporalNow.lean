@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalRegion
 import Test262TemporalOverride
 import Test262TemporalZoneWrong
 import Test262TemporalZone
@@ -33,4 +34,10 @@ elab "temporalOverrideSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalOverride.lexAll body | throwError "unsupported temporalOverride token"
   let some p := TemporalOverride.parse ts | throwError "unsupported temporalOverride program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalRegionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalRegion.lexAll body | throwError "unsupported temporalRegion token"
+  let some p := TemporalRegion.parse ts | throwError "unsupported temporalRegion program"
   return Lean.toExpr (ts,p)

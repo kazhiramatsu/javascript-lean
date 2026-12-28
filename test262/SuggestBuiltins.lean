@@ -71,6 +71,7 @@ import Test262IteratorMembers
 import Test262IteratorAsyncMeta
 import Test262IteratorScope
 import Test262ArrayOf
+import Test262ArrayLocked
 import Lean.Data.Json
 
 /- These specialized grammars check the entire body. For compound
@@ -446,6 +447,13 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayOf.lexAll body | none
     let p ← ArrayOf.parse ts
     guard (ArrayOf.verify (kind == "arrayOfHelper") p)
+    return kind
+  | ["arrayLocked"] | ["arrayLockedStrict"] | ["arrayLockedSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayLocked.lexAll body | none
+    let p ← ArrayLocked.parse ts
+    let mode := if kind == "arrayLocked" then none else some (kind == "arrayLockedStrict")
+    guard (ArrayLocked.verify mode p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

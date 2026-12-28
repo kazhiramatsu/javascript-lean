@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayLocked
 import Test262ArrayOf
 import Test262MethodBuiltin
 
@@ -31,4 +32,22 @@ elab "arrayOfHelperSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayOf.lexAll body | throwError "unsupported arrayOfHelper token"
   let some p := ArrayOf.parse ts | throwError "unsupported arrayOfHelper script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayLockedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayLocked.lexAll body | throwError "unsupported arrayLocked token"
+  let some p := ArrayLocked.parse ts | throwError "unsupported arrayLocked script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayLockedStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayLocked.lexAll body | throwError "unsupported arrayLockedStrict token"
+  let some p := ArrayLocked.parse ts | throwError "unsupported arrayLockedStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayLockedSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayLocked.lexAll body | throwError "unsupported arrayLockedSloppy token"
+  let some p := ArrayLocked.parse ts | throwError "unsupported arrayLockedSloppy script"
   return Lean.toExpr (ts,p)

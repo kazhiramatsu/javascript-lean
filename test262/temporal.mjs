@@ -11,7 +11,7 @@ import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, va
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
 import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
-import { observeNow, validateNow, observeZone, validateZone, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
+import { observeNow, validateNow, observeZone, validateZone, validateRegion, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { scriptContext } from "./realm.mjs";
 
@@ -23,6 +23,7 @@ const profiles = {
   temporalZone: [],
   temporalZoneWrong: [],
   temporalOverride: ["compareArray.js"],
+  temporalRegion: [],
   temporalDelta: ["temporalHelpers.js"],
   temporalRoundHelper: ["temporalHelpers.js"],
   temporalRound: [],
@@ -58,6 +59,8 @@ export function temporalMetadata(row,profile) {
   if (profile === "temporalYear" || profile === "temporalMonth") {
     assert.ok(profile === "temporalYear" ? isCalendarLoop(path) : isMonthLoop(path),path);
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+  } else if (profile === "temporalRegion") {
+    validateRegion(row);
   } else if (profile === "temporalEra") {
     assert.ok(path.startsWith("test/intl402/Temporal/") && path.endsWith("/infinity-throws-rangeerror.js"),path);
     assert.deepEqual(row.features,["Temporal"],path);
@@ -97,6 +100,21 @@ export function checkCalendars(calendars) {
   const ids = new Set(JSON.parse(table[1]));
   assert.ok(calendars.includes("iso8601"),"missing ISO 8601");
   for (const id of calendars) assert.ok(ids.has(id),"unmodeled calendar "+id);
+}
+
+// The Lean projection needs only a lower bound on supported names.
+// Temporal exposes the Identifier of a Link even if an Intl formatter
+// currently uses another spelling for the primary time zone.
+export function checkRegions(lookup) {
+  const source = readFileSync(new URL("../lean/ObjectTemporalRegion.lean",import.meta.url),"utf8");
+  const table = /^def names : List String :=\s*(\[[^\]]+\])/m.exec(source);
+  assert.ok(table,"missing region identifiers");
+  const names = JSON.parse(table[1]);
+  assert.ok(names.length > 0);
+  assert.equal(new Set(names.map(x => x.toLowerCase())).size,names.length);
+  for (const id of names) {
+    for (const spelling of [id,id.toLowerCase(),id.toUpperCase()]) assert.equal(lookup(spelling),id,spelling);
+  }
 }
 
 function checked({ row, source, profile }, family) {
@@ -153,6 +171,8 @@ if (process.argv[1] === entry) {
   assert.ok(family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalRecord","temporalRecordHelper"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
+  if (cases.some(c => c.profile === "temporalRegion"))
+    checkRegions(id => new Temporal.ZonedDateTime(0n,id).timeZoneId);
   if (cases.some(c => c.profile === "temporalEra"))
     assert.ok(Intl.supportedValuesOf("calendar").includes("gregory"),"missing Gregorian calendar");
   const scripts = new Map(helpers.map(([name,source]) =>
@@ -221,7 +241,8 @@ if (process.argv[1] === entry) {
           script.runInContext(ctx,{ timeout:1000 });
           if (item.profile === "temporalOverride") observeOverride(row,script,ctx,initialized(row));
           if (item.profile === "temporalZoneWrong") observeZoneWrong(row,script,ctx,initialized(row));
-          if (item.profile === "temporalZone") observeZone(row,script,ctx,initialized(row));
+          if (item.profile === "temporalZone" || item.profile === "temporalRegion")
+            observeZone(row,script,ctx,initialized(row));
           if (item.profile === "temporalNow") observeNow(row,script,ctx,initialized(row));
           if (item.profile === "temporalMonth") observeMonths(row,source,script,ctx,initialized(row));
           if (item.profile === "temporalYear") observeYears(row,source,script,ctx,initialized(row));

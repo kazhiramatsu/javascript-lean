@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { checkCalendars, observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
+import { checkCalendars, checkRegions, observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
 import { firstDay } from "./temporal-epoch.mjs";
 import { signatures, validateReceivers } from "./temporal-api.mjs";
 
@@ -269,4 +269,28 @@ test("Temporal.Now checks call count and argument presence in a separate realm",
   assert.deepEqual(observeTemporal([nowCase(call+call)],helpers),{node:temporalNode,files:1,observations:2});
   assert.throws(() => observeTemporal([nowCase(call)],helpers));
   assert.throws(() => observeTemporal([nowCase(call+"Temporal.Now.instant(undefined);")],helpers));
+});
+
+test("a named zone requires the registered identifier and a matching profile", () => {
+  const {row} = nowCase("");
+  const path = "test/intl402/Temporal/Now/zonedDateTimeISO/timezone-string.js";
+  const region = {...row,path};
+  temporalMetadata(region,"temporalRegion");
+  assert.throws(() => temporalMetadata(region,"temporalZone"));
+  assert.throws(() => temporalMetadata({...region,flags:["onlyStrict"]},"temporalRegion"));
+  assert.throws(() => temporalMetadata({...region,path:path.replace("intl402","built-ins")},"temporalRegion"));
+  assert.throws(() => checkRegions(id => id));
+});
+
+test("zone observations read the returned slot after all calls",
+    {skip:!process.env.TEST262_TEMPORAL_NODE}, () => {
+  const helpers = new Map([["sta.js",""],["assert.js",""]]);
+  const sample = id => {
+    const {row,source} = nowCase("Temporal.Now.zonedDateTimeISO("+JSON.stringify(id)+");");
+    row.path = "test/intl402/Temporal/Now/zonedDateTimeISO/timezone-string.js";
+    return {row,source,profile:"temporalRegion"};
+  };
+  assert.deepEqual(observeTemporal([sample("america/los_angeles")],helpers),
+    {node:temporalNode,files:1,observations:2});
+  assert.throws(() => observeTemporal([sample("America/Vancouver")],helpers));
 });
