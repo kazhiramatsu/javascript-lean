@@ -3207,8 +3207,19 @@ const modules = [
   "ObjectArrayDenseTable", "Test262TypedCtorIndexRead", "Test262TypedCtorIndexInput",
   "Test262TypedCtorIndexRun", "Test262TypedCtorIndex",
   "Test262DescriptorLine",
+  "Test262DescriptorFactoryWorld", "Test262DescriptorFactoryInstall",
+  "Test262DescriptorFactoryAttach", "Test262DescriptorFactoryStep", "Test262DescriptorFactoryRun",
+  "Test262DescriptorFactoryRead", "Test262DescriptorFactory",
+  "Test262LiteralMethodSyntax", "Test262LiteralMethodStaticRead", "Test262LiteralMethodCallRead",
+  "Test262LiteralMethodRealm", "Test262LiteralMethodFrame", "Test262LiteralMethodInvoke",
+  "Test262LiteralMethodPromise", "Test262LiteralMethodObserve", "Test262LiteralMethodStatic",
+  "Test262LiteralMethodScript", "Test262LiteralMethod",
 ];
 const checks = [
+  "Test262LiteralMethodTests",
+  "Test262DescriptorFactoryAudit", "Test262DescriptorFactoryOrdinary",
+  "Test262DescriptorFactoryHelper", "Test262DescriptorFactoryWrong",
+  "Test262DescriptorFactoryBoundary",
   "Test262DescriptorLineAudit", "Test262DescriptorLineOrdinary", "Test262DescriptorLineWrong",
   "Test262DescriptorLineBoundary",
   "Test262TypedCtorIndexTests",
@@ -5967,6 +5978,10 @@ const profiles = {
   lengthOperand: { phase: "positive", template: "LengthOperand" },
   typedCtorIndex: { phase: "positive", template: "TypedCtorIndex", includes: ["testTypedArray.js"] },
   descriptorLine: { phase: "positive", template: "DescriptorLine" },
+  descriptorFactory: { phase: "positive", template: "DescriptorFactory" },
+  descriptorFactoryHelper: { phase: "positive", template: "DescriptorFactory", includes: ["propertyHelper.js"] },
+  literalMethod: { phase: "positive", template: "LiteralMethod" },
+  literalMethodSloppy: { phase: "positive", template: "LiteralMethodSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6394,7 +6409,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7648,6 +7663,7 @@ export function selectorFor(kind) {
   if (["relationMethod"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["relationBrand","relationBrandSloppy"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["relationRhs"].includes(kind)) return "test262/SuggestRelation.lean";
+  if (["literalMethod","literalMethodSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
