@@ -91,6 +91,9 @@ import Test262ClassicForCellsEval
 import Test262ClassicForCount
 import Test262RegExpGlobalPrint
 import Test262RegExpReplaceState
+import Test262RegExpResult
+import Test262ClassicForContinue
+import Test262ClassicForLet
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -367,6 +370,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpReplaceState.lexAll body then
       if let some p := RegExpReplaceState.parse ts then
         if RegExpReplaceState.check p then return "regExpReplaceState"
+    if let .ok ts := RegExpResult.lexAll body then
+      if let some p := RegExpResult.parse ts then
+        if RegExpResult.check p then return "regExpResult"
     let .ok ts := RegExpInvocation.lexAll body | none
     let p ← RegExpInvocation.parse ts
     guard (RegExpInvocation.check p)
@@ -562,6 +568,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ClassicForCount.lex body | none
     let p ← ClassicForCount.parse ts
     guard (ClassicForCount.check p)
+    return kind
+  | ["classicForContinue"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForContinue.lex body | none
+    let p ← ClassicForContinue.parse ts
+    guard (ClassicForContinue.check p)
+    return kind
+  | ["classicForLet"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForLet.lex body | none
+    let p ← ClassicForLet.parse ts
+    guard (ClassicForLet.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
