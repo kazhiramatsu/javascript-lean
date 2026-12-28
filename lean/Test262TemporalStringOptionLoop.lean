@@ -18,7 +18,6 @@ open Values (Number Text)
 
 open TemporalRound (Point Converted Held Created)
 open TemporalTypes (Global TypeErrorInfo)
-open TemporalOptions (Clean)
 open Rounding (Mode)
 
 variable {p : Program} {a b : Point} {out : Output} {arg : Option Point} {m : Mode} {u : Text}
@@ -35,7 +34,7 @@ inductive Walk (strict : Bool) (r : Realm) (e : TypeErrorInfo) (p : Program) (a 
       Walk strict r e p a arg i args xs v z →
       Walk strict r e p a arg i args (s::xs) w z
 
-theorem walk (strict : Bool) (g : Global r e p.site w) (clean : Clean r w)
+theorem walk (strict : Bool) (g : Global r e p.site w) (clean : Clear r w)
     (ctx : Bound r w p a arg i args) (ok : CoerceOption.Valid p.plan p.input.family p.bag p.reply)
     (xs : List Sample) (all : ∀ s, s ∈ xs → s ∈ negatives) :
     ∃ t, Walk strict r e p a arg i args xs w t ∧ w.extendsHeap t := by
@@ -64,7 +63,7 @@ structure Returns (strict : Bool) (r : Realm) (p : Program) (a : Point) (arg : O
     Computes p m u a arg out
   events : Sample.observer.trace.map (diagnostic p.bag.field) = expected p.bag.field
 
-theorem returns (strict : Bool) (g : Global r e p.site w) (clean : Clean r w)
+theorem returns (strict : Bool) (g : Global r e p.site w) (clean : Clear r w)
     (ctx : Bound r w p a arg i args) (h : Checked p m u a arg out) :
     ∃ t, Returns strict r p a arg i args m u out w t ∧ w.extendsHeap t := by
   obtain ⟨z,call,wz⟩ := enter strict g clean ctx .observer

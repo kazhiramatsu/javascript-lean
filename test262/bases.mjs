@@ -320,6 +320,7 @@ const groups = {
   ReplayCallCapture: [
     "CallCapture",
   ],
+  ReplayCallTail: ["CallTailStrict", "CallTailSloppy"],
   ReplayCallBase: [
     "CallBaseSloppy",
   ],
@@ -1006,6 +1007,7 @@ const groups = {
   ReplayTypedSetLate: ["TypedSetLate"],
   ReplayTypedSetPayload: ["TypedSetPayload"],
   ReplayTypedSetTables: ["TypedSetTables"],
+  ReplayTypedSetSlots: ["TypedSetSlots"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1021,6 +1023,8 @@ const groups = {
   ReplayEntryArray: ["EntryArray","EntryArrayCompare"],
   ReplayEntrySequence: ["EntrySequence","EntrySequenceCompare"],
   ReplayPrototypeChange: ["PrototypeChange","PrototypeAccessor"],
+  ReplayPrototypeBoundary: ["PrototypeBoundary","PrototypeBoundaryLegacy"],
+  ReplayPrototypeAttributes: ["PrototypeAttributes"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

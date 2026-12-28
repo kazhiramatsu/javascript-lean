@@ -1,5 +1,5 @@
 import Test262TemporalStringOptionDelta
-import Test262TemporalStringOptionPeriod
+import Test262TemporalStringOptionPatch
 
 /-!
 Resolve each option from the returned string or its method default.
@@ -29,6 +29,9 @@ variable {p : Program} {a b : Point} {out : Output} {arg : Option Point} {m : Mo
 def choose (first : Bool) (a b : Point) : Point := if first then a else b
 
 def compare (p : Program) (m : Mode) (u : Text) (a : Point) : Test → Bool
+  | .change extra exp => change p a extra exp
+  | .add y sub exp =>
+    (TemporalRound.prepare y).any (fun b => add p a b sub exp)
   | .display s => display p.input (p.bag.lookup p.reply) m a s
   | .period xs => period p.bag.field m u a xs
   | .total z => total a u z
@@ -50,6 +53,12 @@ def check (p : Program) :=
 
 inductive Computes (p : Program) (m : Mode) (u : Text) :
     Point → Option Point → Output → Prop where
+  | change {a extra exp value} : p.test = .change extra exp →
+      Converted p.input a → Changed p a extra exp value →
+      Computes p m u a none (.point ⟨value,0⟩)
+  | add {a b y sub exp value} : p.test = .add y sub exp →
+      Converted p.input a → Converted y b → Addition p a b sub exp value →
+      Computes p m u a (some b) (.point ⟨value,0⟩)
   | display {a s : _} : p.test = .display s → Converted p.input a →
       utcOnly p.input = true → a.offset = 0 → Strings.allowed s = true →
       Render.TextResult (p.bag.lookup p.reply) m a.payload s →
@@ -96,6 +105,17 @@ theorem checked (ok : check p = true) :
   have named := of_decide_eq_true spell
   have listed := TemporalBuiltin.listed admitted
   cases shape : p.test with
+  | change extra exp =>
+    rw [shape,compare] at test
+    obtain ⟨_,result⟩ := changed test
+    exact ⟨_,_,_,_,_,listed,field,mode,named,unit,.change shape h result⟩
+  | add y sub exp =>
+    rw [shape,compare] at test
+    cases second : TemporalRound.prepare y <;> rw [second] at test
+    · cases test
+    obtain ⟨_,result⟩ := added test
+    exact ⟨_,_,_,_,_,listed,field,mode,named,unit,
+      .add shape h (TemporalRound.converted second) result⟩
   | display s =>
     rw [shape,compare,display] at test
     simp only [Bool.and_eq_true,decide_eq_true_eq] at test
@@ -124,10 +144,19 @@ theorem checked (ok : check p = true) :
 
 theorem Computes.valid (h : Computes p m u a arg out) : out.valid = true := by
   cases h with
+  | change _ _ h => exact h.valid
+  | add _ _ _ h => exact h.valid
   | display _ _ _ _ ok _ => exact ok
   | period _ _ _ ok => exact ok
   | total _ _ h => exact h.exact
   | round _ _ result _ => exact result.valid
   | pair _ _ _ _ _ _ result => exact result.valid
+
+theorem Computes.admits (h : Computes p m u a arg out) : p.test.admits p.input.family := by
+  cases h with
+  | change shape init result => rw [shape]; exact result.admits init.family
+  | add shape | pair shape | round shape | display shape | period shape | total shape =>
+    rw [shape]
+    exact True.intro
 
 end JsProof.Test262.TemporalStringOption

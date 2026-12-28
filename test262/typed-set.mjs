@@ -49,10 +49,19 @@ const tables = new Set([
   "typedarray-arg-set-values-same-buffer-same-type"
 ]);
 
+const slots = new Set([
+  "array-arg-target-arraylength-internal",
+  "typedarray-arg-src-arraylength-internal",
+  "typedarray-arg-src-byteoffset-internal",
+  "typedarray-arg-target-arraylength-internal",
+  "typedarray-arg-target-byteoffset-internal"
+]);
+
 function plan(path) {
   const match = root.exec(path);
   if (!match) return;
   const [,group,name] = match, big = !!group;
+  if (slots.has(name)) return {path,name,big,profile:"typedSetSlots"};
   if (tables.has(name)) return {path,name,big,profile:"typedSetTables",
     shared:name.endsWith("-sab"),alias:name.includes("-same-buffer-"),mixed:name.includes("-other-type")};
   if (!big && name === "bit-precision") return {path,name,big,profile:"typedSetPayload"};
@@ -709,12 +718,134 @@ function observeTables(ctx,info) {
   };
 }
 
+// Capture the intrinsic accessors before the script shadows them. Do not
+// call an accessor installed by the test, even to check the shadow.
+function observeSlots(ctx,info) {
+  const {path,big,name} = info;
+  const byte = name.endsWith("-byteoffset-internal");
+  const src = name.includes("-src-");
+  const typed = name.startsWith("typedarray-");
+  const mutable = big && byte && !src;
+  const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
+  const roster = factoryRoster(ctx,big,!mutable,mutable);
+  const prop = byte ? "byteOffset" : "length";
+  const proto = ctx.TypedArray.prototype;
+  const length = Object.getOwnPropertyDescriptor(proto,"length").get;
+  const offset = Object.getOwnPropertyDescriptor(proto,"byteOffset").get;
+  const values = big ? [42n,43n] : [42,43];
+  const zero = big ? [0n,0n] : [0,0];
+  let active,helpers=0,visits=0,parent=0;
+  const shadowed = (subject,configurable=false) => {
+    const d = Object.getOwnPropertyDescriptor(subject,prop);
+    assert.equal(d.get,ctx.desc.get,path);
+    assert.equal(d.set,undefined,path);
+    assert.equal(d.enumerable,false,path);
+    assert.equal(d.configurable,configurable,path);
+  };
+  ctx.Object.defineProperty = new Proxy(ctx.Object.defineProperty,{
+    apply(fn,self,args) {
+      const [o,k,d] = args;
+      if (k !== prop || !d || d !== ctx.desc) return Reflect.apply(fn,self,args);
+      assert.equal(args.length,3,path);
+      if (active) {
+        assert.equal(active.calls,0,path);
+        if (active.defined.length === 0) assert.equal(o,active.C.prototype,path);
+        active.defined.push(o);
+      } else {
+        assert.equal(parent++,0,path);
+        assert.equal(o,proto,path);
+      }
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,o,path);
+      shadowed(o,o===proto);
+      return result;
+    }
+  });
+  function view(v,C) {
+    assert.equal(Object.getPrototypeOf(v),C.prototype,path);
+    assert.equal(Reflect.apply(length,v,[]),2,path);
+    assert.equal(Reflect.apply(offset,v,[]),0,path);
+  }
+  proto.set = new Proxy(proto.set,{
+    apply(fn,self,args) {
+      const {C,defined,inputs} = active;
+      const i = active.calls++;
+      if (i === 0) active.receiver=self;
+      assert.equal(self,active.receiver,path);
+      assert.equal(args.length,1,path);
+      assert.equal(ctx.getCalls,0,path);
+      assert.equal(defined.length,src && byte ? 4 : 2,path);
+      assert.equal(defined[src?i+1:1],src?args[0]:self,path);
+      shadowed(proto,true);
+      shadowed(C.prototype);
+      shadowed(src?args[0]:self);
+      view(self,C);
+      assert.deepEqual([self[0],self[1]],i?values:zero,path);
+      const source=args[0];
+      if (typed) {
+        const other=big ? (C===ctx.BigInt64Array ? ctx.BigUint64Array : ctx.BigInt64Array)
+          : (C===ctx.Uint8Array ? ctx.Int8Array : ctx.Uint8Array);
+        view(source,i===0?C:other);
+        assert.notEqual(source,self,path);
+        assert.equal(source.buffer===self.buffer,i===2,path);
+      } else assert.ok(Array.isArray(source),path);
+      const incoming=[source[0],source[1]];
+      if (i < 2) assert.deepEqual(incoming,values,path);
+      assert.deepEqual(inputs,!typed ? [2] : byte && !big ? [2,values,values] : [2,values],path);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,undefined,path);
+      assert.deepEqual([self[0],self[1]],incoming,path);
+      assert.equal(ctx.getCalls,0,path);
+      return result;
+    }
+  });
+  ctx[helper] = new Proxy(ctx[helper],{
+    apply(fn,self,args) {
+      assert.equal(helpers++,0,path);
+      assert.equal(parent,1,path);
+      assert.equal(args[1],null,path);
+      assert.equal(args.length,mutable?4:3,path);
+      if (mutable) assert.equal(args[2],null,path);
+      assert.deepEqual(Array.from(args.at(-1)),[mutable?"immutable":"passthrough"],path);
+      const callback = new Proxy(args[0],{
+        apply(body,receiver,pair) {
+          const row = roster[visits++];
+          const [C,make] = pair;
+          assert.equal(pair.length,2,path);
+          assert.equal(C,row.ctor,path);
+          assert.equal(make.name,row.name,path);
+          active={C,calls:0,defined:[],inputs:[]};
+          const wrapped = new Proxy(make,{
+            apply(bound,that,inputs) {
+              assert.equal(inputs.length,1,path);
+              active.inputs.push(Array.isArray(inputs[0]) ? Array.from(inputs[0]) : inputs[0]);
+              return Reflect.apply(bound,that,inputs);
+            }
+          });
+          const result = Reflect.apply(body,receiver,[C,wrapped]);
+          assert.equal(active.calls,byte?3:1,path);
+          assert.equal(ctx.getCalls,0,path);
+          active=undefined;
+          return result;
+        }
+      });
+      return Reflect.apply(fn,self,[callback,...args.slice(1)]);
+    }
+  });
+  return result => {
+    assert.equal(result,undefined,path);
+    assert.equal(active,undefined,path);
+    assert.deepEqual([parent,helpers,visits,ctx.getCalls],[1,1,roster.length,0],path);
+  };
+}
+
 export function typedSetPlan(row,source,harness,profile) {
   typedSetMetadata(row,profile);
   const {path} = row;
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
+  if (profile === "typedSetSlots") return ctx => observeSlots(ctx,info);
   if (profile === "typedSetTables") {
     assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
     return ctx => observeTables(ctx,info);

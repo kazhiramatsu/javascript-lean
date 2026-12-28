@@ -1,4 +1,4 @@
-import Test262TemporalStringOptionRead
+import Test262TemporalStringOptionInline
 import Test262TemporalStringOptionLoop
 
 /-!
@@ -19,7 +19,6 @@ open Values (Number Text)
 
 open TemporalRound (Point Converted Held Created)
 open TemporalTypes (Global TypeErrorInfo)
-open TemporalOptions (Clean)
 open Rounding (Mode)
 
 variable {p : Program} {a b : Point} {out : Output} {arg : Option Point} {m : Mode} {u : Text}
@@ -35,7 +34,7 @@ def Executed (strict : Bool) (r : Realm) (e : TypeErrorInfo) (p : Program)
 def Verified (strict : Bool) (p : Program) :=
   ∃ m u a arg out, Checked p m u a arg out ∧
     ∀ (S : Type) (r : Realm) (e : TypeErrorInfo) (w : World S),
-      Global r e p.site w → Clean r w → ∃ z, Executed strict r e p m u a arg out w z
+      Global r e p.site w → Clear r w → ∃ z, Executed strict r e p m u a arg out w z
 
 theorem verified (ok : check p = true) (strict : Bool) : Verified strict p := by
   obtain ⟨m,u,a,arg,out,h⟩ := checked ok
@@ -50,7 +49,7 @@ theorem verified (ok : check p = true) (strict : Bool) : Verified strict p := by
 
 open TemporalInvalid.Example in
 theorem realized (v : Verified strict p) :
-    ∃ r e m u a arg out, ∃ w t : World Unit, Global r e p.site w ∧ Clean r w ∧
+    ∃ r e m u a arg out, ∃ w t : World Unit, Global r e p.site w ∧ Clear r w ∧
       Checked p m u a arg out ∧ Executed strict r e p m u a arg out w t := by
   obtain ⟨m,u,a,arg,out,cert,go⟩ := v
   obtain ⟨_,node,_,pres⟩ := World.push_state (world p.site) (box "constructor" 9) none
@@ -59,7 +58,8 @@ theorem realized (v : Verified strict p) :
   have g : Global realm ⟨8,9⟩ p.site (start.push {} none) :=
     ⟨(live p.site).preserved (World.append pres later),
       ⟨_,(later.2 _ _ node).1,Object.own_put _ _ _⟩,by decide⟩
-  have clean : Clean realm (world p.site) := ⟨{},rfl,rfl,fun _ => rfl⟩
+  have clean : Clear realm (world p.site) :=
+    ⟨⟨{},rfl,rfl,fun _ => rfl⟩,⟨{},rfl,rfl,fun _ => rfl⟩⟩
   have ready := clean.preserved (World.append pres later)
   obtain ⟨t,run⟩ := go Unit _ _ _ g ready
   exact ⟨_,_,m,u,a,arg,out,_,t,g,ready,cert,run⟩
