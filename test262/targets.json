@@ -40918,5 +40918,34 @@
     "test/built-ins/DisposableStack/prototype/disposed/length.js",
     "test/built-ins/DisposableStack/prototype/disposed/name.js",
     "test/built-ins/DisposableStack/prototype/prop-desc.js"
+  ],
+  "arrayIncludes": [
+    "test/built-ins/Array/prototype/includes/this-is-not-object.js",
+    "test/built-ins/Array/prototype/includes/values-are-not-cached.js"
+  ],
+  "arrayIncludesCompare": [
+    "test/built-ins/Array/prototype/includes/get-prop.js"
+  ],
+  "blockLeave": [
+    "test/language/block-scope/leave/finally-block-let-declaration-only-shadows-outer-parameter-value-1.js",
+    "test/language/block-scope/leave/finally-block-let-declaration-only-shadows-outer-parameter-value-2.js",
+    "test/language/block-scope/leave/for-loop-block-let-declaration-only-shadows-outer-parameter-value-1.js",
+    "test/language/block-scope/leave/for-loop-block-let-declaration-only-shadows-outer-parameter-value-2.js",
+    "test/language/block-scope/leave/nested-block-let-declaration-only-shadows-outer-parameter-value-1.js",
+    "test/language/block-scope/leave/nested-block-let-declaration-only-shadows-outer-parameter-value-2.js",
+    "test/language/block-scope/leave/try-block-let-declaration-only-shadows-outer-parameter-value-1.js",
+    "test/language/block-scope/leave/try-block-let-declaration-only-shadows-outer-parameter-value-2.js",
+    "test/language/block-scope/leave/verify-context-in-finally-block.js",
+    "test/language/block-scope/leave/verify-context-in-for-loop-block.js",
+    "test/language/block-scope/leave/verify-context-in-labelled-block.js",
+    "test/language/block-scope/leave/verify-context-in-try-block.js",
+    "test/language/block-scope/leave/x-after-break-to-label.js",
+    "test/language/block-scope/leave/x-before-continue.js"
+  ],
+  "regExpCompileAlias": [
+    "test/annexB/built-ins/RegExp/prototype/compile/flags-undefined.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-distinct.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-same.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-undefined.js"
   ]
 }

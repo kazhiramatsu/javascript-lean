@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262BlockLeave
 import Test262BlockBindings
 import Test262EvalOtherRealm
 import Test262EvalMeta
@@ -161,4 +162,10 @@ elab "blockBindings%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := BlockBindings.lex body | throwError "unsupported BlockBindings token"
   let some p := BlockBindings.parse ts | throwError "invalid BlockBindings test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockLeave%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockLeave.lex body | throwError "unsupported BlockLeave token"
+  let some p := BlockLeave.parse ts | throwError "invalid BlockLeave test syntax"
   return Lean.toExpr (ts,p)
