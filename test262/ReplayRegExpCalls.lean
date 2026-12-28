@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpAlternative
+import Test262RegExpTemplate
 import Test262RegExpIndexView
 import Test262RegExpOverride
 import Test262RegExpFlagRows
@@ -679,5 +681,19 @@ elab "regExpIndexViewSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpIndexView.lexAll body | throwError "unsupported token"
   let some ss := RegExpIndexView.parse ts | throwError "unsupported RegExp match indices script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpTemplateSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpTemplate.lexAll body | throwError "unsupported token"
+  let some ss := RegExpTemplate.parse ts | throwError "unsupported RegExp capture substitution script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpAlternativeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpAlternative.lexAll body | throwError "unsupported token"
+  let some ss := RegExpAlternative.parse ts | throwError "unsupported RegExp grouped literal search and substitution script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

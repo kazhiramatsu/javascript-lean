@@ -18,7 +18,9 @@ const groups = {
   ],
   // Keep the large resizable buffer token streams independent of the helper imports.
   ReplayIteratorResize: ["IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
+  ReplayAsyncIterator: ["AsyncIteratorCopy", "AsyncIteratorCopyValues"],
   ReplayIteratorStream: ["IteratorStream", "IteratorStreamArray"],
+  ReplayIteratorPlan: ["IteratorPlan"],
   ReplayIteratorHelpers: [
     "IteratorScope",
     "IteratorAsyncCtor",
@@ -78,7 +80,6 @@ const groups = {
     "IteratorDraftEffects",
     "IteratorGuardArray",
     "IteratorGuard",
-    "IteratorPlan",
   ],
   ReplayWeak: [
     "WeakFresh",
@@ -185,7 +186,10 @@ const groups = {
     "AsyncDynamicArgument",
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
+  ReplayTryLoop: ["TryLoop"],
   ReplayEnumeration: [
+    "WithTyped",
+    "WithStatement", "WithConstructorRejected", "WithConstructorStrict",
     "WithCapture", "WithCaptureEval",
     "WithEval",
     "VariableGlobal", "VariableGlobalSloppy",
@@ -229,7 +233,6 @@ const groups = {
     "ThrowArray",
     "ThrowAlias",
     "TryFinally",
-    "TryLoop",
     "ThrowValue",
     "WhileEval",
     "WhileLabel",
@@ -340,6 +343,8 @@ const groups = {
   ReplayRegExpEscape: ["RegExpEscape", "RegExpEscapeParts"],
   ReplayRegExpModifier: ["RegExpModifier"],
   ReplayRegExpCalls: [
+    "RegExpAlternative",
+    "RegExpTemplate",
     "RegExpIndexView",
     "RegExpOverride",
     "RegExpFlagRows",

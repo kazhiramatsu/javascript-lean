@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262WithTyped
+import Test262WithStrict
 import Test262WithCapture
 import Test262WithEval
 import Test262VariableGlobal
@@ -47,7 +49,6 @@ import Test262TryForIn
 import Test262ThrowArray
 import Test262ThrowAlias
 import Test262TryFinally
-import Test262TryLoop
 import Test262ThrowValue
 import Test262WhileEval
 import Test262WhileLabel
@@ -253,12 +254,6 @@ elab "throwValue%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ThrowValue.lex body | throwError "unsupported throw operand token"
   let some p := ThrowValue.parse ts | throwError "invalid throw operand test syntax"
-  return Lean.toExpr (ts,p)
-
-elab "tryLoop%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := TryLoop.lex body | throwError "unsupported try block token"
-  let some p := TryLoop.parse ts | throwError "invalid try block test syntax"
   return Lean.toExpr (ts,p)
 
 elab "tryFinally%" filename:str : term => do
@@ -584,4 +579,29 @@ elab "withCaptureEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := WithCapture.lex body | throwError "unsupported object environment token"
   let some p := WithCapture.read .eval ts | throwError "invalid object environment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withStatement%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported strictness token"
+  let some p := WithStrict.read .statement ts | throwError "invalid strictness test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "withConstructorRejected%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported strictness token"
+  let some p := WithStrict.read .rejected ts | throwError "invalid strictness test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withConstructorStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported strictness token"
+  let some p := WithStrict.read .strict ts | throwError "invalid strictness test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withTyped%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WithTyped.lex body | throwError "unsupported with environment transfer token"
+  let some p := WithTyped.parse ts | throwError "invalid with environment transfer test syntax"
   return Lean.toExpr (ts,p)

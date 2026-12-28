@@ -34,7 +34,6 @@ import Test262IteratorArguments
 import Test262IteratorTrace
 import Test262IteratorResume
 import Test262IteratorGuard
-import Test262IteratorPlan
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -42,12 +41,6 @@ set_option maxHeartbeats 6000000
 set_option maxRecDepth 32000
 set_option exponentiation.threshold 4096
 open JsProof.Test262 JsProof.Values
-
-elab "iteratorPlanSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := IteratorPlan.lexAll body | throwError "unsupported iteratorPlan token"
-  let some p := IteratorPlan.parse ts | throwError "unsupported iteratorPlan script"
-  return Lean.toExpr (ts,p)
 
 elab "iteratorGuardSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString

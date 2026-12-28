@@ -48,6 +48,17 @@ def scalar (expected : String) :=
 theorem scalar_ok : accepted (scalar "8") = true := by kernel_rfl
 theorem scalar_bad : accepted (scalar "9") = false := by kernel_rfl
 
+def declarationGap (separator : String) :=
+  "this.p1='old';var myObj={p1:9,}" ++ separator ++
+  "eval('with(myObj){p1=8}');" ++ probe "myObj.p1!==8" ++ probe "myObj.p1==='old'"
+
+theorem insert_before_eval : accepted (declarationGap "\n") = true := by kernel_rfl
+theorem insert_after_comment :
+    accepted (declarationGap "/* line\nbreak */") = true := by kernel_rfl
+theorem same_line_eval : accepted (declarationGap " ") = false := by kernel_rfl
+theorem comment_without_line :
+    accepted (declarationGap "/**/") = false := by kernel_rfl
+
 def callBody (expr : String) :=
   "this.p1='z';var myObj={p1:function(){return 4;},};" ++
   "eval('with(myObj){p1=function(){return" ++ expr ++ ";}}');" ++
@@ -64,6 +75,11 @@ theorem value_not_error :
 theorem forbidden_mode (s) : ¬ Pass true s := no_strict s
 
 end JsProof.Test262.WithEval.Tests
+
+#print axioms JsProof.Test262.WithEval.Tests.insert_before_eval
+#print axioms JsProof.Test262.WithEval.Tests.insert_after_comment
+#print axioms JsProof.Test262.WithEval.Tests.same_line_eval
+#print axioms JsProof.Test262.WithEval.Tests.comment_without_line
 
 #print axioms JsProof.Test262.WithEval.context
 #print axioms JsProof.Test262.WithEval.environment

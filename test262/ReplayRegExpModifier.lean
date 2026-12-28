@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262EditLex
 import Test262RegExpModifier
 
 set_option Elab.async false

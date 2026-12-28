@@ -2,7 +2,10 @@ import Test262WithEvalProgram
 import Test262ForInGuardLex
 
 /-!
-The inner Script comes from the decoded direct eval argument. The reader accepts an explicit terminator or insertion at the final right brace. Invoked functions have a single return with no intervening line terminator.
+The inner Script comes from the decoded direct eval argument. In the outer
+Script the object initializer may end with a semicolon or a line break
+before eval. Invoked functions have a single return with no intervening
+line terminator.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -11,7 +14,7 @@ set_option exponentiation.threshold 4096
 
 namespace JsProof.Test262.WithEval
 open JsProof.Test262.Runtime (Lexeme Tokens)
-open AsyncFromSync (take textToken numberToken tight optionalComma)
+open AsyncFromSync (take textToken numberToken tight optionalComma finish)
 open GeneratorMeta (unpack)
 
 abbrev Reader (α : Type) := Tokens → Option (α × Tokens)
@@ -77,7 +80,8 @@ def initializeObject (ts : Tokens) : Option (Item × Update × Tokens) := do
       let rest ← take [.colon,.word "false"] more
       pure (true,rest)
     | _ => some (false,ts)
-  let (arg,t) ← textToken (← take [.rc,.semi,.word "eval",.lp] (optionalComma ts))
+  let next ← finish (← take [.rc] (optionalComma ts))
+  let (arg,t) ← textToken (← take [.word "eval",.lp] next)
   let op ← nested arg
   guard (op.deleting = added)
   pure (old,op,← take [.rp,.semi] t)
