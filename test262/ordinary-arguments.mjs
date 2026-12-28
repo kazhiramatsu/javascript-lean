@@ -127,7 +127,12 @@ function monitor(ctx,row,mode,spec,source) {
       case "three": fn("__func",3); break;
       case "defaultFunction": case "defaultLexical": {
         fn("f",0);
-        const a = ctx.args;
+        // The arguments object's iterator itself can also be lazy. Read its
+        // descriptor before the object escapes through the context wrapper.
+        const {a,descriptor} = new Script(`({
+          a:args, descriptor:Object.getOwnPropertyDescriptor(args,Symbol.iterator)
+        })`).runInContext(ctx,{timeout:1000});
+        assert.equal(descriptor.value,iterator,path+" iterator in realm");
         expectData(path,ctx,"args",a,true,true,false);
         assert.equal(Object.getPrototypeOf(a),root,path);
         expectData(path,a,"length",0,true,false,true);
