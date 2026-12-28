@@ -63,6 +63,12 @@ test("calendar and infinity loops require their own features and helper order", 
   const infinity = { ...base,path:"test/built-ins/Temporal/PlainDate/from/infinity-throws-rangeerror.js",
     includes,harness:[...base.harness,...includes] };
   temporalMetadata(infinity,"temporalInfinity");
+  const era = { ...infinity,path:infinity.path.replace("built-ins","intl402") };
+  temporalMetadata(era,"temporalEra");
+  assert.throws(() => temporalMetadata(era,"temporalInfinity"));
+  assert.throws(() => temporalMetadata(infinity,"temporalEra"));
+  assert.throws(() => temporalMetadata({ ...era,features:[] },"temporalEra"));
+  assert.throws(() => temporalMetadata({ ...era,harness:base.harness },"temporalEra"));
   assert.throws(() => temporalMetadata({ ...infinity,includes:includes.toReversed() },"temporalInfinity"));
 });
 

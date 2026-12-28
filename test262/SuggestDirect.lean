@@ -4,7 +4,7 @@ import Test262TemporalRecord
 import Test262TemporalWrong
 import Test262TemporalNumeric
 import Test262TemporalCalendar
-import Test262TemporalInfinity
+import Test262TemporalEra
 import Test262TemporalTypes
 import Test262TemporalOptions
 import Test262TemporalWall
@@ -173,6 +173,8 @@ import Test262JumpLine
 import Test262RegExpGuard
 import Test262JumpSum
 import Test262JumpEval
+import Test262RegExpEscape
+import Test262RegExpEscapeParts
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -528,6 +530,12 @@ private def choose (kind header body : String) : Option String :=
     let p ← RegExpParts.parse ts
     guard (RegExpParts.check p)
     return kind
+  | ["regExpEscape"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpEscape.lexAll body | none
+    let p ← RegExpEscape.parse ts
+    guard (RegExpEscape.check p)
+    return if body.utf8ByteSize > 4096 then "regExpEscapeParts" else kind
   | ["regExpCursor"] => do
     guard (headerOK header)
     if let .ok ts := RegExpGuard.lexAll body then
@@ -1188,6 +1196,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalInfinity.lexAll body | none
     let p ← TemporalInfinity.parse ts
     guard (TemporalInfinity.check p)
+    return kind
+  | ["temporalEra"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalEra.lexAll body | none
+    let p ← TemporalEra.parse ts
+    guard (TemporalEra.check p)
     return kind
   | ["temporalCalendar"] => do
     guard (headerOK header)

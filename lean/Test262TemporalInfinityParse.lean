@@ -55,7 +55,7 @@ def read (ts : Tokens) : Option Program := do
   let ks ← match fieldNames with
     | none => single args
     | some ks => some ks
-  let p : Program := ⟨s,b,xs,fieldNames.isSome,ks,opts⟩
+  let p : Program := ⟨s,b,xs,fieldNames.isSome,ks,opts,false⟩
   let t ← body p t
   let t ← if opts.isEmpty then some t else done t
   let t ← if p.computed then done t else some t

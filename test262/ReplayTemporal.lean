@@ -5,7 +5,7 @@ import Test262TemporalRecord
 import Test262TemporalWrong
 import Test262TemporalNumeric
 import Test262TemporalCalendar
-import Test262TemporalInfinity
+import Test262TemporalEra
 import Test262TemporalTypes
 import Test262TemporalOptions
 import Test262TemporalWall
@@ -121,6 +121,12 @@ elab "temporalInfinitySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalInfinity.lexAll body | throwError "unsupported temporalInfinity token"
   let some p := TemporalInfinity.parse ts | throwError "unsupported temporalInfinity program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalEraSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalEra.lexAll body | throwError "unsupported temporalEra token"
+  let some p := TemporalEra.parse ts | throwError "unsupported temporalEra program"
   return Lean.toExpr (ts,p)
 
 elab "temporalCalendarSnapshot%" filename:str : term => do
