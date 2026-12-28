@@ -37254,5 +37254,28 @@
   ],
   "tryScopeEval": [
     "test/language/statements/try/scope-catch-param-var-none.js"
+  ],
+  "dateClip": [
+    "test/built-ins/Date/prototype/setDate/new-value-time-clip.js",
+    "test/built-ins/Date/prototype/setFullYear/new-value-time-clip.js",
+    "test/built-ins/Date/prototype/setHours/new-value-time-clip.js",
+    "test/built-ins/Date/prototype/setMilliseconds/new-value-time-clip.js",
+    "test/built-ins/Date/prototype/setMinutes/new-value-time-clip.js",
+    "test/built-ins/Date/prototype/setMonth/new-value-time-clip.js",
+    "test/built-ins/Date/prototype/setSeconds/new-value-time-clip.js",
+    "test/built-ins/Date/prototype/setTime/new-value-time-clip.js"
+  ],
+  "tryCatch": [
+    "test/language/statements/try/12.14-3.js",
+    "test/language/statements/try/12.14-4.js",
+    "test/language/statements/try/12.14-6.js",
+    "test/language/statements/try/12.14-7.js",
+    "test/language/statements/try/12.14-8.js",
+    "test/language/statements/try/optional-catch-binding-lexical.js",
+    "test/language/statements/try/optional-catch-binding-throws.js"
+  ],
+  "regExpUnicodeFlag": [
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-infer-unicode.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/coerce-unicode.js"
   ]
 }

@@ -131,6 +131,9 @@ import Test262RegExpUnicodeExec
 import Test262TryBindings
 import Test262TryScope
 import Test262TryScopeEval
+import Test262DateClip
+import Test262TryCatch
+import Test262RegExpUnicodeFlag
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -371,6 +374,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpMatches"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpUnicodeFlag.lexAll body then
+      if let some p := RegExpUnicodeFlag.parse ts then
+        if RegExpUnicodeFlag.check p then return "regExpUnicodeFlag"
     if let .ok ts := RegExpUnicodeMatch.lexAll body then
       if let some p := RegExpUnicodeMatch.parse ts then
         if RegExpUnicodeMatch.check p then return "regExpUnicodeMatch"
@@ -413,6 +419,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpInvocation"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpUnicodeFlag.lexAll body then
+      if let some p := RegExpUnicodeFlag.parse ts then
+        if RegExpUnicodeFlag.check p then return "regExpUnicodeFlag"
     if let .ok ts := RegExpUnicodeMatch.lexAll body then
       if let some p := RegExpUnicodeMatch.parse ts then
         if RegExpUnicodeMatch.check p then return "regExpUnicodeMatch"
@@ -794,6 +803,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TryScopeEval.lex body | none
     let p ← TryScopeEval.parse ts
     guard (TryScopeEval.check p)
+    return kind
+  | ["dateClip"] => do
+    guard (headerOK header)
+    let .ok ts := DateWhole.lexAll body | none
+    let p ← DateClip.parse ts
+    guard (DateClip.check p)
+    return kind
+  | ["tryCatch"] => do
+    guard (headerOK header)
+    let .ok ts := TryCatch.lex body | none
+    let p ← TryCatch.parse ts
+    guard (TryCatch.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

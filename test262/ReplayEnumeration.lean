@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TryCatch
 import Test262TryScope
 import Test262TryScopeEval
 import Test262TryBindings
@@ -268,4 +269,10 @@ elab "tryScopeEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryScopeEval.lex body | throwError "unsupported non-strict catch evaluation token"
   let some p := TryScopeEval.parse ts | throwError "invalid non-strict catch evaluation test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryCatch%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryCatch.lex body | throwError "unsupported variable and lexical catches token"
+  let some p := TryCatch.parse ts | throwError "invalid variable and lexical catches test syntax"
   return Lean.toExpr (ts,p)
