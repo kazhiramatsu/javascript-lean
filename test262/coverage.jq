@@ -24,7 +24,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 407 and .summary.divergences.variants == 604
+  and .summary.divergences.files == 410 and .summary.divergences.variants == 610
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -869,9 +869,14 @@ def classesAndIterators:
   and .profiles.resourceMetadata.files >= 39 and .profiles.resourceMetadata.variants == 2 * .profiles.resourceMetadata.files
   and .profiles.regExpLine.files >= 17 and .profiles.regExpLine.variants == 2 * .profiles.regExpLine.files
   and .profiles.arrayLive.files >= 7 and .profiles.arrayLive.variants == 2 * .profiles.arrayLive.files
-  and .profiles.editionMetadata.files >= 28 and .profiles.editionMetadata.variants == 2 * .profiles.editionMetadata.files
+  and .profiles.editionMetadata.files >= 25 and .profiles.editionMetadata.variants == 2 * .profiles.editionMetadata.files
   and .profiles.atomicsMetadata.files >= 3 and .profiles.atomicsMetadata.variants == 2 * .profiles.atomicsMetadata.files
   and .profiles.regExpBirth.files >= 9 and .profiles.regExpBirth.variants == 2 * .profiles.regExpBirth.files
+  and .profiles.arrayBrands.files >= 4 and .profiles.arrayBrands.variants == 2 * .profiles.arrayBrands.files
+  and .profiles.evalPreflightSloppy.files >= 6 and .profiles.evalPreflightSloppy.variants == .profiles.evalPreflightSloppy.files
+  and .profiles.evalPreflightStrict.files >= 2 and .profiles.evalPreflightStrict.variants == .profiles.evalPreflightStrict.files
+  and .profiles.evalPreflight.files >= 11 and .profiles.evalPreflight.variants == 2 * .profiles.evalPreflight.files
+  and .profiles.regExpLastIndex.files >= 1 and .profiles.regExpLastIndex.variants == 2 * .profiles.regExpLastIndex.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1218,7 +1223,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9101 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9121 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -1226,6 +1231,7 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
   and ([.differences.proofs[] | select(.profile == "updateAccess")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "propertyEscapes")] | length) == 79
+  and ([.differences.proofs[] | select(.profile == "editionMetadata")] | length) == 3
   and ([.differences.proofs[] | select(.profile == "intlBrand")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "intlGetter")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "regExpSetFold")] | length) == 4
@@ -1233,7 +1239,7 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "classElements")] | length) == 20
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
-    (if (.profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
+    (if (.profile == "editionMetadata" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and

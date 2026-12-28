@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayBrands
 import Test262AtomicsMetadata
 import Test262EditionMetadata
 import Test262ArrayLive
@@ -214,4 +215,10 @@ elab "atomicsMetadataSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AtomicsMetadata.lexAll body | throwError "unsupported atomicsMetadata token"
   let some p := AtomicsMetadata.parse ts | throwError "unsupported atomicsMetadata program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayBrandsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayBrands.lexAll body | throwError "unsupported arrayBrands token"
+  let some p := ArrayBrands.parse ts | throwError "unsupported arrayBrands script"
   return Lean.toExpr (ts,p)

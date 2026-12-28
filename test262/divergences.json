@@ -743,6 +743,17 @@
         "test/intl402/Locale/prototype/variants/name.js",
         "test/intl402/Locale/prototype/variants/prop-desc.js"
       ]
+    },
+    {
+      "profile": "editionMetadata",
+      "phase": "positive",
+      "expected": null,
+      "observed": "missing method",
+      "files": [
+        "test/built-ins/Math/sumPrecise/length.js",
+        "test/built-ins/Math/sumPrecise/name.js",
+        "test/built-ins/Math/sumPrecise/prop-desc.js"
+      ]
     }
   ],
   "noDiagnostic": [

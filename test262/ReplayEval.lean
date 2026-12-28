@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262EvalPreflight
 import Test262EvalLexical
 import Test262EvalScopes
 import Test262EvalStrictness
@@ -66,4 +67,23 @@ elab "evalLexical%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := EvalLexical.lex body | throwError "unsupported EvalLexical token"
   let some p := EvalLexical.parse ts | throwError "invalid EvalLexical test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalPreflightSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalPreflight.lex body | throwError "unsupported eval declaration preflight token"
+  let some p := EvalPreflight.read .sloppy ts | throwError "invalid eval declaration preflight test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "evalPreflight%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalPreflight.lex body | throwError "unsupported eval declaration preflight token"
+  let some p := EvalPreflight.read .both ts | throwError "invalid eval declaration preflight test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalPreflightStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalPreflight.lex body | throwError "unsupported eval declaration preflight token"
+  let some p := EvalPreflight.read .strict ts | throwError "invalid eval declaration preflight test syntax"
   return Lean.toExpr (ts,p)

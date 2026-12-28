@@ -106,6 +106,7 @@ import Test262RegExpQuoteUnicode
 import Test262RegExpFunction
 import Test262RegExpLine
 import Test262RegExpBirth
+import Test262RegExpLastIndex
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -273,6 +274,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpGroupView.lexAll body | none
     let p ← RegExpGroupView.parse ts
     guard (RegExpGroupView.check p)
+    return kind
+  | ["regExpLastIndex"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpLastIndex.lexAll body | none
+    let p ← RegExpLastIndex.parse ts
+    guard (RegExpLastIndex.check p)
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
