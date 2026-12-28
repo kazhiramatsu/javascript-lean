@@ -187,6 +187,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "LexicalDynamic", "LexicalDynamicStrict", "LexicalDirectSloppy", "LexicalNamesSloppy",
     "ReturnFlow",
     "BlockAbrupt",
     "LexicalCapture",
@@ -335,6 +336,7 @@ const groups = {
   ],
   ReplayRegExpEscape: ["RegExpEscape", "RegExpEscapeParts"],
   ReplayRegExpCalls: [
+    "RegExpHierarchy",
     "RegExpAccessor",
     "RegExpRelation",
     "RegExpColumns",

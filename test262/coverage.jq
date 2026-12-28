@@ -705,6 +705,11 @@ def classesAndIterators:
   and .profiles.regExpRelation.files >= 4 and .profiles.regExpRelation.variants == 2 * .profiles.regExpRelation.files
   and .profiles.iteratorAttempt.files >= 11 and .profiles.iteratorAttempt.variants == 2 * .profiles.iteratorAttempt.files
   and .profiles.regExpAccessor.files >= 3 and .profiles.regExpAccessor.variants == 2 * .profiles.regExpAccessor.files
+  and .profiles.lexicalDynamic.files >= 7 and .profiles.lexicalDynamic.variants == 2 * .profiles.lexicalDynamic.files
+  and .profiles.lexicalDynamicStrict.files >= 2 and .profiles.lexicalDynamicStrict.variants == .profiles.lexicalDynamicStrict.files
+  and .profiles.lexicalDirectSloppy.files >= 1 and .profiles.lexicalDirectSloppy.variants == .profiles.lexicalDirectSloppy.files
+  and .profiles.lexicalNamesSloppy.files >= 3 and .profiles.lexicalNamesSloppy.variants == .profiles.lexicalNamesSloppy.files
+  and .profiles.regExpHierarchy.files >= 8 and .profiles.regExpHierarchy.variants == 2 * .profiles.regExpHierarchy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1048,7 +1053,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8137 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 8169 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

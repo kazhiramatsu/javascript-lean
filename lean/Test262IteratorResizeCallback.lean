@@ -33,6 +33,8 @@ structure Callback (c : Case) (le : Bool) (e : Element) : Prop where
   fresh : ∃ mem, Fill e le 4 4 zeros mem
   bytes : ∀ mem, Fill e le 4 4 zeros mem →
     ∃ after, Physical c e le (extent e 4 mem) after
+  receiverTest : c.handler.answer = .typedZero →
+    ∀ derived cell, zeroOf e derived = some (c.handler.answer.value (format e).big cell)
 
 structure Checked (c : Case) : Prop where
   setup : c.view.region.endPos ≤ 4 ∧ c.change.size ≤ 8
@@ -54,8 +56,11 @@ theorem case_iff : c.check = true ↔ Checked c := by
       · exact bigint
     refine ⟨ok,run,fun le enabled => TypedArrayFamily.visits_iff.mpr ?_⟩
     intro e _
-    exact ⟨IteratorResize.construct ok.1 e,run _,IteratorResize.fill e le
-      (by decide) (Nat.le_refl _) zeros,fun _ writes => physical ok.2 writes⟩
+    refine ⟨IteratorResize.construct ok.1 e,run _,IteratorResize.fill e le
+      (by decide) (Nat.le_refl _) zeros,fun _ writes => physical ok.2 writes,?_⟩
+    intro eq d x
+    rw [eq]
+    exact typed_zero e d x
   · intro checked
     exact ⟨checked.setup,checked.executes false,checked.executes true⟩
 
