@@ -40264,5 +40264,10 @@
     "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-4.js",
     "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-5.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-7-c-ii-5.js"
+  ],
+  "regExpPassage": [
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A3_T2.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A3_T3.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A3_T4.js"
   ]
 }
