@@ -2313,8 +2313,13 @@ const modules = [
   "Test262AsyncIteratorMapRealm", "Test262AsyncIteratorMapRequest", "Test262AsyncIteratorMapPull",
   "Test262AsyncIteratorMapCallback", "Test262AsyncIteratorMapCallbackLaws",
   "Test262AsyncIteratorMapJobs", "Test262AsyncIteratorMap",
+  "Test262AnnexEvalSyntax", "Test262AnnexEvalEnvironment", "Test262AnnexEvalPublication",
+  "Test262AnnexEvalBindings", "Test262AnnexEvalStep", "Test262AnnexEvalTrace", "Test262AnnexEvalRun",
+  "Test262AnnexEvalBranchRead", "Test262AnnexEvalBodyRead", "Test262AnnexEvalRead",
+  "Test262AnnexEval",
 ];
 const checks = [
+  "Test262AnnexEvalTests",
   "Test262AsyncIteratorMapTests",
   "Test262RegExpNameAccessAudit", "Test262RegExpNameAccessBoundary", "Test262RegExpNameAccessBad",
   "Test262RegExpNameAccessName", "Test262RegExpNameAccessCall",
@@ -4319,6 +4324,7 @@ const profiles = {
   asyncIteratorMap: { phase: "positive", template: "AsyncIteratorMap", includes: ["asyncHelpers.js","compareArray.js"] },
   asyncIteratorMapCounter: { phase: "positive", template: "AsyncIteratorMapCounter", includes: ["asyncHelpers.js"] },
   asyncIteratorMapValues: { phase: "positive", template: "AsyncIteratorMapValues", includes: ["compareArray.js","asyncHelpers.js"] },
+  annexEval: { phase: "positive", template: "AnnexEval" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
