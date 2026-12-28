@@ -36,7 +36,11 @@ export function environment(modules, checks) {
       !["history.json", "controls.test.mjs"].includes(f)).sort().map(f => "test262/" + f),
   ];
   const local = new Set(readdirSync(join(project, "lean")));
-  const registered = new Set(modules);
+  const registered = new Set();
+  for (const name of modules) {
+    assert.ok(!registered.has(name),"duplicate Lean module " + name);
+    registered.add(name);
+  }
   const files = paths.map(path => {
     const text = read(path);
     if (path.endsWith(".lean")) requireLocalImports(path, text, local, registered);
