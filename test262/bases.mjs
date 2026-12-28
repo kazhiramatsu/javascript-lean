@@ -5,7 +5,7 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
-  ReplayBuiltinMethods: ["ArrayCopy", "ArrayCopyCompare", "ResourceTargetRealmCase", "ResourceNewTarget", "ArrayAt", "ResourceReject", "ResourceTurn", "ArrayIncludes", "ArrayIncludesCompare", "ResourceInspect", "ResourceIsConstructor", "ResourceConstruct", "ArrayHas", "ResourceBrand", "ResourceStack", "ArrayProbesSloppy", "ArrayOffset", "ArrayNeedle", "ArrayHost", "ArrayEdge", "ArrayEdgeCompare", "ArrayBrands", "AtomicsMetadata", "EditionMetadata", "ArrayLive", "ResourceMetadata", "ArrayCreated", "ArrayFormals", "ArrayHolder", "ArrayDelete", "ArrayBarrierSloppy", "ArrayOrder", "ArraySparse", "ArrayZero", "ArrayInherited", "ArrayEffects", "ArrayPrepare", "ArrayThis", "ArrayThisSloppy", "ArraySequence", "ArraySequenceConstructor", "ArrayPrimitive", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
+  ReplayBuiltinMethods: ["ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare", "ResourceTargetRealmCase", "ResourceNewTarget", "ArrayAt", "ResourceReject", "ResourceTurn", "ArrayIncludes", "ArrayIncludesCompare", "ResourceInspect", "ResourceIsConstructor", "ResourceConstruct", "ArrayHas", "ResourceBrand", "ResourceStack", "ArrayProbesSloppy", "ArrayOffset", "ArrayNeedle", "ArrayHost", "ArrayEdge", "ArrayEdgeCompare", "ArrayBrands", "AtomicsMetadata", "EditionMetadata", "ArrayLive", "ResourceMetadata", "ArrayCreated", "ArrayFormals", "ArrayHolder", "ArrayDelete", "ArrayBarrierSloppy", "ArrayOrder", "ArraySparse", "ArrayZero", "ArrayInherited", "ArrayEffects", "ArrayPrepare", "ArrayThis", "ArrayThisSloppy", "ArraySequence", "ArraySequenceConstructor", "ArrayPrimitive", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
     "DateOrder", "DateOrderArray",
@@ -195,6 +195,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "BranchSyntaxEval", "BranchSyntax",
     "BranchValue",
     "ValueChoice",
     "BlockSwitchResult",
@@ -399,6 +400,7 @@ const groups = {
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpPassage: ["RegExpPassage"],
   ReplayRegExpSearch: [
+    "RegExpLegacyParts",
     "RegExpLegacyMatch",
     "RegExpCompileSplit",
     "RegExpCompileFlags",

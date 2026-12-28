@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpLegacyParts
 import Test262RegExpLegacyMatch
 import Test262RegExpCompileSplit
 import Test262RegExpCompileFlags
@@ -285,3 +286,41 @@ elab "regExpLegacyMatchSnapshot%" filename:str : term => do
   let some ss := RegExpLegacyMatch.parse ts | throwError "unsupported Annex B regexp escapes and ranges script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpLegacyPartsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let mut chunks : Array String := #[]
+  let mut pending := ""
+  let mut first := true
+  for line in body.splitOn "\n" do
+    if pending.utf8ByteSize >= 400 && (pending.endsWith ";" || pending.endsWith ";\r") then
+      chunks := chunks.push pending
+      pending := ""
+    pending := pending ++ (if first then "" else "\n") ++ line
+    first := false
+  chunks := chunks.push pending
+  if chunks.size > 16 then throwError "too many legacy segments"
+  let mut offset := 0
+  let mut pieces : Array RegExpModifierParts.Slice := #[]
+  for i in [:16] do
+    let s := chunks[i]?.getD ""
+    let width := s.utf8ByteSize
+    let some ts := RegExpModifierParts.scanAt offset width s |
+      throwError "unsupported RegExp legacy token"
+    pieces := pieces.push ⟨s,offset,width,ts⟩
+    offset := offset + width
+  let some program := RegExpLegacyMatch.parse (RegExpModifierParts.tokens pieces.toList) |
+    throwError "unsupported RegExp legacy script"
+  let block := RegExpLegacyParts.size
+  if program.rows.length > 12 * block then throwError "too many legacy calls"
+  let some rootFrame := RegExpLegacyMatch.start program.name |
+    throwError "invalid legacy regexp declaration"
+  let mut cursor := rootFrame
+  let mut deltas : Array RegExpLegacyParts.Delta := #[]
+  for j in [:12] do
+    let rows := (program.rows.drop (j*block)).take block
+    let some next := RegExpLegacyMatch.run program.name cursor rows |
+      throwError "failed legacy regexp observation"
+    deltas := deltas.push ⟨next.heap.nodes.drop cursor.heap.nodes.length,next.prior⟩
+    cursor := next
+  return Lean.toExpr (pieces.toList,program,deltas.toList)

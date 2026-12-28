@@ -21,6 +21,9 @@ inductive Task where
   | forward (target unused : Nat)
   | adopt (source target : Nat)
   | checkType (constructor result : Nat)
+  | dispose (out : Nat)
+  | relay (out : Nat)
+  | pair (out index unused : Nat)
   | observe
   deriving Repr, DecidableEq, Lean.ToExpr
 
@@ -68,6 +71,16 @@ def thenDo (s : State) (id : Nat) (task : Nat → Task) : Option (Nat × State) 
   let (result,t) := promise s
   return (result,← subscribe t id (task result))
 
+def collectOne (s : State) (r : Async.Outcome) (id index size : Nat) : Option State := do
+  guard (r = ResourcePromise.success ∧ index < size ∧ !s.indices.contains index)
+  let t := {s with indices := index :: s.indices}
+  if t.indices.length = size then
+    -- The fulfillment values are undefined. Only the identity of the
+    -- aggregate result is visible to the continuation.
+    let (i,h) := t.world.allocate {}
+    settle {t with world := h} id (.fulfilled (.object i))
+  else return t
+
 def dispatch (s : State) (r : Async.Outcome) : Task → Option State
   | .forward target unused => do
     -- Either resolving function returns undefined to its own .then.
@@ -92,15 +105,13 @@ def dispatch (s : State) (r : Async.Outcome) : Task → Option State
   | .push id label => do
     guard (!r.isRejection)
     settle {s with sequence := s.sequence ++ [label]} id
-  | .collect id index => do
-    guard (r = ResourcePromise.success ∧ index < 3 ∧ !s.indices.contains index)
-    let t := {s with indices := index :: s.indices}
-    if t.indices.length = 3 then
-      -- The three fulfillment values are all undefined. Allocate
-      -- the aggregate array identity. Its contents are not read.
-      let (i,h) := t.world.allocate {}
-      settle {t with world := h} id (.fulfilled (.object i))
-    else return t
+  | .collect id index => collectOne s r id index 3
+  | .pair id index unused => do
+    settle (← collectOne s r id index 2) unused
+  | .relay out => settle s out r
+  -- Only the disposal machine holds a cursor. It takes this case
+  -- itself. The ordinary job executor cannot skip a continuation.
+  | .dispose _ => none
 
 def handler : List Task → Nat → Option Task
   | [],_ => none
