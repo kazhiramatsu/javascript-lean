@@ -1421,7 +1421,7 @@ def arraysAndModules:
   and .profiles.asyncGen.files >= 388 and .profiles.assignArray.files >= 1
   and .profiles.resolution.files == 33 and .profiles.moduleRuntime.files == 8
   and all(.proofs[], .differences.proofs[];
-    if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree" or .profile == "moduleAsyncDynamic" or .profile == "asyncDynamic" or .profile == "asyncMissing" or .profile == "moduleAsyncThen" or .profile == "asyncThen" or .profile == "asyncThenGlobal"
+    if (.profile == "resolution" or .profile == "moduleRuntime" or .profile == "moduleJSON" or .profile == "moduleJSONProperty" or .profile == "moduleBindings" or .profile == "moduleHashbang" or .profile == "moduleLive" or .profile == "moduleGlobal" or .profile == "moduleNamespace" or .profile == "moduleMeta" or .profile == "moduleNames" or .profile == "moduleAsyncTree" or .profile == "moduleAsyncDynamic" or .profile == "asyncSourceReject" or .profile == "asyncDynamic" or .profile == "asyncMissing" or .profile == "moduleAsyncThen" or .profile == "asyncThen" or .profile == "asyncThenGlobal"
         or .profile == "asyncDynamicForAwait" or .profile == "asyncDynamicForAwaitGenerator"
         or .profile == "asyncDynamicYieldPair" or .profile == "asyncDynamicErrored"
         or .profile == "asyncDynamicCoerce" or .profile == "asyncDynamicThis" or .profile == "asyncDynamicUpdate" or .profile == "asyncDynamicIndirect" or .profile == "asyncDynamicEval"
@@ -1503,6 +1503,7 @@ def modesAndDiagnostics:
   and .profiles.asyncDynamicOptionLoadSloppy.files >= 1 and .profiles.asyncDynamicOptionLoadSloppy.variants == .profiles.asyncDynamicOptionLoadSloppy.files
   and .profiles.asyncDynamicArgument.files >= 22 and .profiles.asyncDynamicArgument.variants == 2 * .profiles.asyncDynamicArgument.files
   and .profiles.asyncDynamicArgumentSloppy.files >= 2 and .profiles.asyncDynamicArgumentSloppy.variants == .profiles.asyncDynamicArgumentSloppy.files
+  and .profiles.asyncSourceReject.files >= 48 and .profiles.asyncSourceReject.variants == 2 * .profiles.asyncSourceReject.files
   and .profiles.asyncDynamic.files >= 80 and .profiles.asyncDynamic.variants >= 160
   and .profiles.asyncMissing.files >= 16 and .profiles.asyncMissing.variants >= 32
   and .profiles.moduleAsyncTree.files >= 6 and .profiles.moduleAsyncTree.variants == .profiles.moduleAsyncTree.files

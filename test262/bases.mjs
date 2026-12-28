@@ -843,7 +843,7 @@ const groups = {
     "ModuleJSON", "ModuleJSONProperty", "ModuleAsyncJSON",
     "ModuleBindings", "ModuleHashbang",
     "Module", "ModuleAwait", "ModuleAsync", "ModuleJobs", "ModuleTree",
-    "ModuleDynamic", "AsyncDynamic", "AsyncMissing", "ModuleThen", "AsyncThen", "AsyncThenGlobal",
+    "ModuleDynamic", "AsyncDynamic", "AsyncSourceReject", "AsyncMissing", "ModuleThen", "AsyncThen", "AsyncThenGlobal",
     "ModuleGlobal", "ModuleLocal",
   ],
   ReplayParents: [

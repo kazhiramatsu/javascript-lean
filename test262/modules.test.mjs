@@ -380,6 +380,35 @@ const asyncHelpers = new Map([
   ["compareArray.js", "assert.compareArray = function () { throw new Error(); };"],
 ]);
 
+test("source requests distinguish coercion from a native rejection after loading", () => {
+  const make = (body, dependencies) => {
+    const source = "/*---\nflags: [generated, async]\nfeatures: [source-phase-imports, dynamic-import]\n---*/\n" + body;
+    const row = metadata(source, "test/language/expressions/dynamic-import/catch/generated.js");
+    const profile = "asyncSourceReject";
+    route(row, profile);
+    return { row, source, profile, dependencies };
+  };
+  const fixture = { specifier: "./leaf.mjs", source: "// empty\r\n" };
+  const catchName = ".catch(e=>{assert.sameValue(e.name,'SyntaxError');}).then($DONE,$DONE);";
+  const direct = make("import.source('./leaf.mjs')" + catchName, [fixture]);
+  const abrupt = make("const x={toString(){throw 'stopped';}};" +
+    "import.source(x).catch(e=>{assert.sameValue(e,'stopped');}).then($DONE,$DONE);", []);
+  const coerced = make("const x={toString(){return './leaf.mjs';}};import.source(x)" + catchName, [fixture]);
+  assert.equal(observeImportScripts([direct, abrupt, coerced], asyncHelpers), 6);
+  for (const broken of [
+    { ...abrupt, dependencies: [fixture] },
+    { ...direct, dependencies: [] },
+    { ...direct, source: direct.source.replace("import.source", "import") },
+    { ...direct, source: direct.source.replace("leaf.mjs", "other.mjs") },
+    { ...direct, source: direct.source.replace("SyntaxError", "TypeError") },
+    { ...direct, source: direct.source.replace("leaf.mjs'", "leaf.mjs', {with:{type:'json'}}") },
+    { ...direct, dependencies: [{ ...fixture, source: "export default 3;" }] },
+    { ...direct, dependencies: [{ ...fixture, source: "// text\u2028export default 1" }] },
+    { ...direct, row: { ...direct.row, features: ["dynamic-import"] } },
+    { ...direct, row: { ...direct.row, flags: ["generated"] } },
+  ]) assert.throws(() => observeImportScripts([broken], asyncHelpers));
+});
+
 test("two imports create distinct promises and reuse the actual static namespace", () => {
   const harness = new Map(asyncHelpers);
   harness.set("assert.js", harness.get("assert.js") + "assert.notSameValue=(x,y)=>{if(x===y)throw Error()};");

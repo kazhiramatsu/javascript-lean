@@ -103,7 +103,7 @@ import { meter } from "./replay-graph.mjs";
 import { compareNumbers } from "./number-strings.mjs";
 import { compareAssignments } from "./assignment-controls.mjs";
 import { argumentScript, argumentScripts, validateArgument, absentRequest, assertionCounts, namespaceGraph, namespaceScript, namespaceScripts,
-  dormant, validateDormant, observeDormant, validateNamespace, compareModules, dependenciesFor, graphSources, linkDiagnostics,
+  dormant, validateDormant, validateSourceReject, observeDormant, validateNamespace, compareModules, dependenciesFor, graphSources, linkDiagnostics,
   observeOptions, observeActive, observeReuse, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, foreignArrayHost, localArrayHost, scriptContext } from "./realm.mjs";
 import { fromAsyncKind, fromAsyncProfile, fromAsyncMetadata } from "./iterator-from-async.mjs";
@@ -1010,6 +1010,7 @@ const modules = [
   "Test262DynamicImport", "Test262DynamicImportRead", "Test262DynamicDormantRequest",
   "Test262DynamicDormantRead",
   "Test262DynamicDormantMachine", "Test262DynamicDormantProof", "Test262DynamicDormant", "Test262DynamicPhased",
+  "Test262DynamicSourceRead", "Test262DynamicSourceLoad", "Test262DynamicSource",
   "ObjectCompound", "ObjectCompoundOrder", "ObjectCompoundBinary", "Test262NumberExponent",
   "Test262CompoundNumbers",
   "Test262CompoundArithmetic", "Test262CompoundLex", "Test262CompoundSyntax", "Test262CompoundRead",
@@ -4631,7 +4632,7 @@ const checks = [
   "Test262StringPositionAudit", "Test262StringPositionBoundary", "Test262StringPositionDirect",
   "Test262StringPositionErrors",
   "Test262CompoundTests",
-  "Test262DynamicDormantTests", "Test262DynamicPhasedTests",
+  "Test262DynamicDormantTests", "Test262DynamicPhasedTests", "Test262DynamicSourceTests",
   "Test262ObjectLocaleTests",
   "Test262AsyncGeneratorBrandTests",
   "Test262StringMethodRealmAudit", "Test262StringMethodRealmBorrow",
@@ -5013,7 +5014,7 @@ const checks = [
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
   "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
-const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
+const importScripts = new Set([...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
   cycleProfile, metaProfile, "dynamicUnaryRejected", "dynamicCoveredRejected",
   ...onceProfiles,
@@ -6450,6 +6451,7 @@ const profiles = {
   moduleLocal: { phase: "positive", template: "ModuleLocal" },
   moduleAsync: { phase: "positive", template: "ModuleAsync", asyncModule: true },
   moduleAsyncDynamic: { phase: "positive", template: "ModuleDynamic", asyncModule: true },
+  asyncSourceReject: { phase: "positive", template: "AsyncSourceReject" },
   asyncDynamic: { phase: "positive", template: "AsyncDynamic" },
   asyncMissing: { phase: "positive", template: "AsyncMissing" },
   moduleAsyncSpace: { phase: "positive", template: "ModuleSpace", asyncModule: true },
@@ -6770,6 +6772,7 @@ export function route(row, profile) {
   if (isOnce(profile)) return validateOnce(row,profile);
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
+  if (profile === "asyncSourceReject") return validateSourceReject(row);
   if (dormant(profile)) return validateDormant(row,profile);
   if (profile === "compoundPrivate" || profile === "memberIdentifier") {
     assert.deepEqual(row.flags, ["generated"], row.path);
@@ -8107,7 +8110,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (kind === "dynamicSourceDormant") return "test262/SuggestDynamicSource.lean";
+  if (kind === "asyncSourceReject" || kind === "dynamicSourceDormant") return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
@@ -9767,6 +9770,7 @@ export function suggestionInputs(inventory) {
       const profile = row.path === metaPath ? metaProfile : streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
+          : row.features.includes("source-phase-imports") ? "asyncSourceReject"
           : row.features.includes("import-attributes") ? optionScript(row)
           : row.includes.includes("asyncHelpers.js") ? argumentScript(row)
           : source.includes(absentRequest) ? "asyncMissing"
