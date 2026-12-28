@@ -33,7 +33,8 @@ import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
-import { speciesMetadata, speciesProfile, typedSpeciesPlan } from "./typed-species.mjs";
+import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPlan } from "./typed-species.mjs";
+import { regionProfile, regionPaths, regionPath, validateRegionArgs } from "./species-region.mjs";
 import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
@@ -3081,8 +3082,11 @@ const modules = [
   "Test262AsyncPrivateCallJobs", "Test262AsyncPrivateCallOrder", "Test262AsyncPrivateCallResult",
   "Test262AsyncPrivateCall",
   "ObjectCallableKeys", "ObjectCallableKeysHeap", "Test262CallableKeys",
+  "Test262TypedSpeciesRegionArgsView", "Test262TypedSpeciesRegionArgsCapture",
+  "Test262TypedSpeciesRegionArgsRead", "Test262TypedSpeciesRegionArgs",
 ];
 const checks = [
+  "Test262TypedSpeciesRegionArgsTests",
   "Test262CallableKeysTests",
   "Test262AsyncPrivateCallTests",
   "Test262ForwardReceiverAudit", "Test262ForwardReceiverOrdinary", "Test262ForwardReceiverDynamic",
@@ -5733,6 +5737,7 @@ const profiles = {
   forwardReceiverSloppy: { phase: "positive", template: "ForwardReceiverSloppy" },
   forwardReceiverDynamicSloppy: { phase: "positive", template: "ForwardReceiverSloppy" },
   asyncPrivateCall: { phase: "positive", template: "AsyncPrivateCall" },
+  typedSpeciesRegionArgs: { phase: "positive", template: "TypedSpeciesRegionArgs", includes: ["compareArray.js","testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -5849,6 +5854,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.features,["explicit-resource-management"],row.path);
   }
+  if (profile === regionProfile || regionPath(row.path)) validateRegionArgs(row,profile);
   if (profile === templateTailProfile || tailPath(row.path)) validateTemplateTail(row,profile);
   if (profile === "editionMetadata") {
     assert.ok(/^test\/built-ins\/(?:Uint8Array\/(?:from(?:Hex|Base64)|prototype\/(?:setFrom|to)(?:Hex|Base64))|Error\/isError|Math\/sumPrecise|JSON\/(?:isRawJSON|rawJSON))\/(?:name|length|descriptor|prop-desc)\.js$/.test(row.path),row.path);
@@ -6342,6 +6348,7 @@ function inputs(inventory, targets) {
       assert.ok(!environmentChange(path),"reserved captured-reference disagreement " + path);
       assert.ok(!keyProfile(path), "reserved computed-key disagreement " + path);
       assert.ok(!publicationPath(path), "reserved eval publication disagreement " + path);
+      assert.ok(!regionPath(path), "reserved subarray constructor disagreement " + path);
       assert.ok(!tailPath(path), "reserved strict tail call disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
@@ -6527,6 +6534,36 @@ function realm(row, harness, ctx = scriptContext()) {
       .runInContext(ctx, { timeout: 1000 });
   }
   return ctx;
+}
+
+// A missing third argument can be distinguished from explicit undefined
+// by a custom species constructor. Keep the original Test262 failure and
+// the trace of the first differing comparison in separate fresh realms.
+function observeRegionDifference({row,source,profile},harness) {
+  validateRegionArgs(row,profile);
+  const plan = typedSpeciesRegionPlan(row,source,harness,profile,true);
+  for (const mode of row.modes) {
+    const text = (mode === "strict" ? '"use strict";\n' : "") + source;
+    const script = new Script(text,{filename:row.path});
+    const fresh = () => realm(row,harness,scriptContext({codeGeneration:{strings:false,wasm:false}}));
+    function run(ctx) {
+      const proto = ctx.Test262Error.prototype;
+      try {
+        script.runInContext(ctx,{timeout:1000});
+      } catch (e) {
+        assert.equal(Object.getPrototypeOf(e),proto,row.path);
+        return e;
+      }
+      assert.fail("Review the subarray species disagreement for " + row.path);
+    }
+    const original = run(fresh());
+    const traced = fresh();
+    const finish = plan(traced);
+    const error = run(traced);
+    finish(error);
+    assert.equal(error.message,original.message,row.path);
+  }
+  return row.modes.length;
 }
 
 // Only the caller feature profile assumes a stable non-strict extension.
@@ -6748,6 +6785,7 @@ export function disagreements(inventory, cases, manifest) {
       moduleNamespace: ["positive", null, "Test262Error"],
       evalPreflight: ["positive", null, "published binding"],
       evalPreflightSloppy: ["positive", null, "published binding"],
+      [regionProfile]: ["positive", null, "Test262Error"],
       [templateTailProfile]: ["positive", null, "stack-limit"],
       editionMetadata: ["positive", null, "missing method"],
       intlBrand: ["positive", null, "missing getter"],
@@ -6821,6 +6859,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (publicationProfile(profile)) {
       assert.equal(message,undefined);
       assert.deepEqual(files,publicationPaths(profile));
+    } else if (profile === regionProfile) {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,regionPaths);
     } else if (profile === templateTailProfile) {
       assert.equal(message,"Maximum call stack size exceeded");
       assert.deepEqual(files,tailPaths);
@@ -6870,6 +6911,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
+  if (profile === regionProfile) return observeRegionDifference({row,source,profile},harness);
   if (profile === templateTailProfile) return observeTailDifference({row,source,profile},harness);
   if (profile === "editionMetadata") return observeSum(row,source,() => realm(row,harness));
   if (profile === "intlGetter" || profile === "intlBrand")
@@ -7427,7 +7469,7 @@ function resourceStackCase(path) {
 export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || tailPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
+    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5\.[12]-4-/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {

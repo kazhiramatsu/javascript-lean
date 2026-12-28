@@ -879,6 +879,7 @@ const groups = {
   ReplayTypedSpeciesGate: ["TypedSpeciesGate"],
   ReplayTypedSpeciesDefault: ["TypedSpeciesDefault"],
   ReplayTypedSpeciesInherited: ["TypedSpeciesInherited"],
+  ReplayTypedSpeciesRegionArgs: ["TypedSpeciesRegionArgs"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
