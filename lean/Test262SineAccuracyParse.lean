@@ -40,12 +40,14 @@ def lex (src : String) : JsProof.Result Tokens :=
 def sample (ts : Tokens) : Option Tokens :=
   take [.word "derivative",.lp,.word "Math",.dot,.word "sin",.comma,increment,.rp,.lp] ts
 
+def threshold := [greaterEqual,.number 1,divide,.tenths 65536 0]
+
 def script (ts : Tokens) : Option Tokens := do
   let ts ← SineClosure.Read.factory ts
   let ts ← take [.word "if",.lp,.word "Math",.dot,.word "abs",.lp] ts
   let ts ← take [.number 0,.rp,.minus] (← sample ts)
-  let ts ← take [.number 2,.star,.word "Math",.dot,.word "PI",.rp,.rp,
-    greaterEqual,.number 1,divide,.tenths 65536 0] (← sample ts)
+  let ts ← take ([.number 2,.star,.word "Math",.dot,.word "PI",.rp,.rp] ++ threshold)
+    (← sample ts)
   guardEnd [] ts
 
 def matchesScript (ts : Tokens) : Bool :=
