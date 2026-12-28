@@ -7,6 +7,8 @@ import { verifyResizeHelpers } from "./for-of-resize.mjs";
 const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
 const root = "test/built-ins/Array/prototype/";
 const scripts = [
+  ["at/coerced-index-resize.js","80716d5a07ff0a427b647167fb427456b7f7287e6c4def8530eba9008b1d838e","iteratorAt"],
+  ["at/typed-array-resizable-buffer.js","dd5631552811c09019a873d0a0fd3a820f4e31b0d63a0ff681faa76d3fba224a","iteratorAt"],
   ["includes/resizable-buffer-special-float-values.js","afeae949d1a8b5fa8a7e4478fb7681d77e5d4909fa743ea38bac6e9e06154f71","iteratorFloat"],
   ["indexOf/resizable-buffer-special-float-values.js","e837258e42dc8eeb07b71ca567dcbf368123523833e2727acc1dc1fc706f69df","iteratorFloat"],
   ["includes/coerced-searchelement-fromindex-resize.js","e34d8d3aa89a3472516f482f78c9ea4ad58938f89ed4acc3d047435e71eaab2f","iteratorSearch"],
@@ -29,7 +31,7 @@ const scripts = [
 test("the resize observers are bound to distinct scripts and both modes", () => {
   for (const [file,sha256,profile] of scripts) {
     const path = root + file;
-    const required = ["iteratorStable","iteratorLocate","iteratorSearch","iteratorFloat"].includes(profile) ? includes.slice(1) : includes;
+    const required = ["iteratorStable","iteratorLocate","iteratorSearch","iteratorFloat","iteratorAt"].includes(profile) ? includes.slice(1) : includes;
     const row = {path,sha256,phase:"positive",type:null,flags:[],modes:["sloppy","strict"],
       includes:required,harness:["assert.js","sta.js",...required]};
     assert.equal(resizeProfile(path),profile);
