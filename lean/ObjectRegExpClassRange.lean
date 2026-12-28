@@ -48,9 +48,21 @@ def pieces : Nat → Chars → Option (List Piece)
   | k+1,c :: xs => do return .unit c.toNat :: (← pieces k xs)
   | _,_ => none
 
+/-- At the beginning of NonemptyClassRanges, a hyphen after the
+range separator is itself a ClassAtom. Restrict the reclassification to
+a literal left endpoint, before any overlapping ranges are possible.
+The caller separately excludes Unicode sets (where -- is subtraction). -/
+def headRange : List Piece → List Piece
+  | .unit a :: .dash :: .dash :: xs => .unit a :: .dash :: .unit 45 :: xs
+  | xs => xs
+
+theorem headRange_interval (a : Nat) (xs : List Piece) :
+    headRange (.unit a :: .dash :: .dash :: xs) =
+      .unit a :: .dash :: .unit '-'.toNat :: xs := rfl
+
 def classBody : Chars → Option (List Piece)
-  | '[' :: '^' :: xs | '^' :: '[' :: '^' :: xs => pieces xs.length xs
-  | '[' :: xs | '^' :: '[' :: xs => pieces xs.length xs
+  | '[' :: '^' :: xs | '^' :: '[' :: '^' :: xs => (pieces xs.length xs).map headRange
+  | '[' :: xs | '^' :: '[' :: xs => (pieces xs.length xs).map headRange
   | _ => none
 
 inductive BadRange : List Piece → Nat → Nat → Prop where
@@ -102,6 +114,10 @@ theorem BadRange.located (hit : BadRange ps lo hi) :
     obtain ⟨a,b,eq⟩ := ih
     rw [eq]
     exact ⟨_ :: a,b,rfl⟩
+
+theorem right_hyphen {a : Nat} (gt : 45 < a) (xs : List Piece) :
+    BadRange (headRange (.unit a :: .dash :: .dash :: xs)) a 45 :=
+  .reversed gt
 
 theorem skipped_range : descending 6 [.unit 97,.dash,.unit 122,.dash,.unit 98] = none := rfl
 

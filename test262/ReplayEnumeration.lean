@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262VariableGlobal
 import Test262VariableHoist
 import Test262LexicalDynamic
 import Test262ReturnFlow
@@ -551,4 +552,16 @@ elab "variableHoistEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported declaration token"
   let some p := VariableHoist.read .sloppy ts | throwError "invalid declaration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "variableGlobal%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := VariableGlobal.lex body | throwError "unsupported global declaration token"
+  let some p := VariableGlobal.read .both ts | throwError "invalid global declaration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "variableGlobalSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := VariableGlobal.lex body | throwError "unsupported global declaration token"
+  let some p := VariableGlobal.read .sloppy ts | throwError "invalid global declaration test syntax"
   return Lean.toExpr (ts,p)
