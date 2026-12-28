@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpNameAccess
 import Test262RegExpIdentifierError
 import Test262RegExpShadow
 import Test262RegExpArrow
@@ -721,3 +722,10 @@ elab "regExpIdentifierErrorSnapshot%" filename:str : term => do
   let some ss := RegExpIdentifierError.parse ts | throwError "unsupported RegExp identifier errors script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpNameAccessSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpNameAccess.lexAll body | throwError "unsupported token"
+  let some ss := RegExpNameAccess.parse ts | throwError "unsupported Unicode group access script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpNameScan.first a,RegExpNameScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

@@ -38903,5 +38903,9 @@
   ],
   "annexLabel": [
     "test/annexB/language/statements/labeled/function-declaration.js"
+  ],
+  "regExpNameAccess": [
+    "test/built-ins/RegExp/named-groups/non-unicode-property-names.js",
+    "test/built-ins/RegExp/named-groups/unicode-property-names.js"
   ]
 }

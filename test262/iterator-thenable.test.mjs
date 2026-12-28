@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { execFileSync } from "node:child_process";
 import { createContext, Script } from "node:vm";
 import { thenableProfile, thenableMetadata } from "./iterator-thenable.mjs";
 import { completionMonitor } from "./jobs.mjs";
@@ -42,4 +43,35 @@ test("a rejection reason of undefined reaches the reporter as one argument", asy
   await assert.rejects(report("$DONE(undefined)",0),/arity/);
   await assert.rejects(report("$DONE(undefined,undefined)",1),/arity/);
   await assert.rejects(report("$DONE(null)",1),/arity/);
+});
+
+test("distinguish invoking return on a completed generator from entering finally", () => {
+  // Independent of the Script harness. No proxies, vm hooks or helpers.
+  const program = `
+    const events = [];
+    const reason = {};
+    function* values() {
+      try {
+        yield { then(resolve,reject) { events.push("then"); reject(reason); } };
+      } finally { events.push("finally"); }
+    }
+    const input = values();
+    const close = input.return;
+    input.return = function (...args) {
+      if (this !== input || args.length) throw Error("invalid return");
+      events.push("return");
+      const result = close.apply(this,args);
+      if (!result.done || result.value !== undefined) throw Error("invalid close result");
+      return result;
+    };
+    try { await Array.fromAsync(input); }
+    catch (e) { if (e !== reason) throw e; events.push("rejected"); }
+    console.log(JSON.stringify({ node:process.version, events }));
+  `;
+  for (const binary of [process.execPath, process.env.TEST262_TEMPORAL_NODE].filter(Boolean)) {
+    const { node, events } = JSON.parse(execFileSync(binary,["--input-type=module","-e",program],
+      {encoding:"utf8",timeout:5000}));
+    console.log("Rejecting yielded thenable",node,events);
+    assert.deepEqual(events,["then","return","finally","return","rejected"],node);
+  }
 });

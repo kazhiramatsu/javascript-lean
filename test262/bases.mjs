@@ -349,6 +349,7 @@ const groups = {
   ReplayRegExpEscape: ["RegExpEscape", "RegExpEscapeParts"],
   ReplayRegExpModifier: ["RegExpModifier"],
   ReplayRegExpCalls: [
+    "RegExpNameAccess",
     "RegExpIdentifierError",
     "RegExpShadow",
     "RegExpArrow",
