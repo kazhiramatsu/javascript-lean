@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpCell
 import Test262RegExpCodePoint
 import Test262RegExpFactory
 import Test262RegExpLastIndex
@@ -180,5 +181,12 @@ elab "regExpCodePointSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpCodePoint.lexAll body | throwError "unsupported token"
   let some ss := RegExpCodePoint.parse ts | throwError "unsupported Unicode character values script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCellSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCell.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCell.parse ts | throwError "unsupported Mixed RegExp calls script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

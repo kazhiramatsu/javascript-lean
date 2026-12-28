@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayHost
 import Test262ArrayEdge
 import Test262ArrayBrands
 import Test262AtomicsMetadata
@@ -234,4 +235,10 @@ elab "arrayEdgeCompareSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayEdge.lexAll body | throwError "unsupported arrayEdgeCompare token"
   let some p := ArrayEdge.parse ts | throwError "unsupported arrayEdgeCompare script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayHostSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayHost.lexAll body | throwError "unsupported arrayHost token"
+  let some p := ArrayHost.parse ts | throwError "unsupported arrayHost script"
   return Lean.toExpr (ts,p)
