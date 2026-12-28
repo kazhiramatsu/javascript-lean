@@ -44696,5 +44696,20 @@
     "test/language/expressions/property-accessors/S11.2.1_A4_T7.js",
     "test/language/expressions/property-accessors/S11.2.1_A4_T8.js",
     "test/language/expressions/property-accessors/S11.2.1_A4_T9.js"
+  ],
+  "typedJoinGrowth": [
+    "test/built-ins/TypedArray/prototype/join/coerced-separator-grow.js",
+    "test/built-ins/TypedArray/prototype/join/coerced-separator-shrink.js"
+  ],
+  "typedJoinOnce": [
+    "test/built-ins/TypedArray/prototype/join/separator-tostring-once-after-resized.js"
+  ],
+  "boundIntrinsic": [
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-3.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-4.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-5.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-6.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-8.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-9.js"
   ]
 }
