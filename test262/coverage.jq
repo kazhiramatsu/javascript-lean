@@ -1103,6 +1103,7 @@ def classesAndIterators:
   and .profiles.keySequence.files >= 11 and .profiles.keySequence.variants == 2 * .profiles.keySequence.files
   and .profiles.relationMethod.files >= 9 and .profiles.relationMethod.variants == 2 * .profiles.relationMethod.files
   and .profiles.temporalObserved.files >= 20 and .profiles.temporalObserved.variants == 2 * .profiles.temporalObserved.files
+  and .profiles.typedCtorNew.files >= 36 and .profiles.typedCtorNew.variants == 2 * .profiles.typedCtorNew.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -1,5 +1,6 @@
 import Test262TypedCtorProto
 import Test262TypedCtorRealm
+import Test262TypedCtorNew
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -23,6 +24,14 @@ private def typedCtorRealmCandidate (body : String) : Bool :=
     | some p => TypedCtorRealm.verify p
     | none => false
 
+private def typedCtorNewCandidate (body : String) : Bool :=
+  match TypedCtorNew.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorNew.parse ts with
+    | some p => TypedCtorNew.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -32,6 +41,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedCtorRealm"] => do
     guard (headerOK header)
     guard (typedCtorRealmCandidate body)
+    return kind
+  | ["typedCtorNew"] => do
+    guard (headerOK header)
+    guard (typedCtorNewCandidate body)
     return kind
   | _ => none
 
