@@ -23,7 +23,7 @@ theorem excluded_mixed : accepted "assert(/(?is-i:k)/.test(\"k\"));" = false := 
 
 theorem excluded_bad_local : accepted "assert(/(?g:k)/.test(\"k\"));" = false := by kernel_rfl
 
-theorem excluded_trailing_minus : accepted "assert(/(?s-:k)/.test(\"k\"));" = false := by kernel_rfl
+theorem excluded_empty_modifiers : accepted "assert(/(?-:k)/.test(\"k\"));" = false := by kernel_rfl
 
 theorem excluded_lookbehind : accepted "assert(/(?<=a)k/.test(\"ak\"));" = false := by kernel_rfl
 
@@ -44,7 +44,7 @@ end JsProof.Test262.RegExpContext.Boundary
 #print axioms JsProof.Test262.RegExpContext.Boundary.excluded_duplicate
 #print axioms JsProof.Test262.RegExpContext.Boundary.excluded_mixed
 #print axioms JsProof.Test262.RegExpContext.Boundary.excluded_bad_local
-#print axioms JsProof.Test262.RegExpContext.Boundary.excluded_trailing_minus
+#print axioms JsProof.Test262.RegExpContext.Boundary.excluded_empty_modifiers
 #print axioms JsProof.Test262.RegExpContext.Boundary.excluded_lookbehind
 #print axioms JsProof.Test262.RegExpContext.Boundary.excluded_quantified
 #print axioms JsProof.Test262.RegExpContext.Boundary.excluded_unicode

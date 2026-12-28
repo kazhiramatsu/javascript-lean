@@ -17,6 +17,7 @@ const groups = {
     "DateBrand",
   ],
   ReplayIteratorHelpers: [
+    "IteratorReentry",
     "IteratorIndexed",
     "IteratorConcatSteps",
     "IteratorConcatMeta",
@@ -284,6 +285,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpInvalid",
     "RegExpContext",
     "RegExpLiteral",
     "RegExpPairEdition",

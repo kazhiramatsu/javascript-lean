@@ -948,3 +948,15 @@ JSCert の [初期化](https://github.com/jscert/jscert/blob/891828c11308350836c
 JSCert の [object_default_value](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L284) はメソッドを呼んだ後の状態を次の処理に渡す。Date ではこれに加えて、呼び出す前に読み取った時刻をローカル変数に保存する必要がある。[setFullYear](https://tc39.es/ecma262/2025/multipage/numbers-and-dates.html#sec-date.prototype.setfullyear) と [setUTCFullYear](https://tc39.es/ecma262/2025/multipage/numbers-and-dates.html#sec-date.prototype.setutcfullyear) の双方で、年の引数を数値に変換する前に時刻を取得する。
 
 [Lean の更新規則](../../../lean/ObjectDateUpdate.lean) は、保存した時刻から計算した値を、変換の副作用を反映済みのヒープへ書き込む。外側が書き込まずに終了する分岐では、内側の変更が残る。[同一レシーバへの再入](../../../lean/Test262DateMutation.lean) と [複数の更新の合成](../../../lean/Test262DateSetter.lean) を分けて証明した。[実測](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52217998806)では、Node.js 25.2.1 と 26.15.1 が年の変換中に変更された時刻を採用する例が4件あり、[個別の観測](../../../test262/date-reentry.mjs)で両方のバージョンを追跡する。
+
+### 変換順序とログの観測
+
+日付が無効な場合にも、引数を左から右に数値へ変換する。JSCert の [object_default_value](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L284) に沿って呼び出しの前後を別の状態にし、[引数のオブジェクト](../../../lean/Test262DateOrderHooks.lean)と関数を別々に確保する。同じ変数を繰り返し指定すると同じ関数が複数回呼ばれる。証明では[配列への書き込み](../../../lean/ObjectIteratorAppend.lean)を反映した後に[長さと各添字を読む](../../../lean/Test262DateOrderObserve.lean)。最後に元の日付の内部スロットを読む。配列は初期状態のプロトタイプを持ち、添字に対する継承セッターがない範囲を扱う。
+
+### Error のメッセージ
+
+JSCert の [Error の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L4648-L4664) はメッセージの文字列変換を含む。[参照処理系の build_error](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L79-L84) は `undefined` 以外の変換を保留している。[Lean の実装](../../../lean/Test262TryErrorsAllocate.lean)では変換が副作用を起こさないプリミティブを扱い、作成したオブジェクトから `name` と `message` を順に読む。メッセージにオブジェクトを渡す拡張には、文字列変換中の再入と例外を扱う別の証明が必要になる。
+
+### 正規表現の照合開始位置
+
+JSCert の [文字列の添字アクセス](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L5099-L5111) と [配列の構築](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L795-L842) は、照合結果を観測する側の手がかりになる。ES5 より後に加わった Unicode モードでは、照合器への入力と結果に使う UTF-16 の添字を区別する。特に `lastIndex` がサロゲートペアの途中にあるとき、[両規則の計算](../../../lean/Test262RegExpPairEdition.lean) は同じ開始状態から実行し、結果の文字列、照合範囲、終了時の位置を別々に検査する。版による違いは通常の達成率に含めない。

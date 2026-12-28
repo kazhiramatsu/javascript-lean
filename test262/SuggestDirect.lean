@@ -147,6 +147,7 @@ import Test262RegExpContext
 import Test262TrySwitch
 import Test262DateOrder
 import Test262SwitchMatch
+import Test262RegExpInvalid
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -504,6 +505,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpInvalid.lexAll body then
+      if let some p := RegExpInvalid.parse ts then
+        if RegExpInvalid.check p then return "regExpInvalid"
     if let .ok ts := RegExpLiteral.lexAll body then
       if let some p := RegExpLiteral.parse ts then
         if RegExpLiteral.check p then return "regExpLiteral"
