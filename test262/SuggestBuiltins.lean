@@ -2,6 +2,10 @@ import Test262KeyedExtras
 import Test262ClassNative
 import Test262ClassBound
 import Test262ClassRegExp
+import Test262WeakTarget
+import Test262WeakConstruct
+import Test262WeakFresh
+import Test262WeakLife
 import Test262KeyedShape
 import Test262KeyedAdder
 import Test262KeyedConstructor
@@ -17,6 +21,8 @@ import Test262StringTrimBox
 import Test262KeyedRecord
 import Test262KeyedEach
 import Test262KeyedIterator
+import Test262IteratorGuard
+import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
 import Test262KeyedValidCompact
@@ -213,6 +219,45 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ClassRegExp.lexAll body | none
     let p ← ClassRegExp.parse ts
     guard (if kind == "classRegExp" then p.both else p.helpers)
+    return kind
+  | ["weakTarget"] => do
+    guard (headerOK header)
+    let .ok ts := WeakTarget.lexAll body | none
+    let p ← WeakTarget.parse ts
+    guard p.both
+    return kind
+  | ["weakConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := WeakConstruct.lexAll body | none
+    let p ← WeakConstruct.parse ts
+    guard p.both
+    return kind
+  | ["weakFresh"] => do
+    guard (headerOK header)
+    let .ok ts := WeakFresh.lexAll body | none
+    let p ← WeakFresh.parse ts
+    guard p.both
+    return kind
+  | ["iteratorGuardArray"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorGuard.lexAll body | none
+    let p ← IteratorGuard.parse ts
+    guard p.helpers
+    return kind
+  | ["iteratorPlan"] => do
+    guard (headerOK header)
+    if let .ok ts := IteratorGuard.lexAll body then
+      if let some p := IteratorGuard.parse ts then
+        if p.both then return "iteratorGuard"
+    let .ok ts := IteratorPlan.lexAll body | none
+    let p ← IteratorPlan.parse ts
+    guard p.both
+    return kind
+  | ["weakLife"] => do
+    guard (headerOK header)
+    let .ok ts := WeakLife.lexAll body | none
+    let p ← WeakLife.parse ts
+    guard p.both
     return kind
   | ["keyedRequestStrict"] => do
     guard (headerOK header)

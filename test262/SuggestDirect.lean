@@ -1,3 +1,6 @@
+import Test262TemporalNumeric
+import Test262TemporalCalendar
+import Test262TemporalInfinity
 import Test262TemporalTypes
 import Test262TemporalOptions
 import Test262TemporalWall
@@ -63,6 +66,20 @@ import Test262RegExpOffset
 import Test262ForInEval
 import Test262RegExpArrayTail
 import Test262RegExpThrow
+import Test262ForInAccumulate
+import Test262RegExpQuery
+import Test262RegExpCustom
+import Test262ClassicFor
+import Test262RegExpMatches
+import Test262RegExpNamed
+import Test262ClassicForLabel
+import Test262RegExpItems
+import Test262ClassicForTrap
+import Test262RegExpAttributes
+import Test262ClassicForDeep
+import Test262RegExpZero
+import Test262RegExpInvocation
+import Test262ClassicForUpdate
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -289,6 +306,42 @@ private def choose (kind header body : String) : Option String :=
     let program ← ProtocolConstructor.parse ts
     guard (ProtocolConstructor.check program)
     return kind
+  | ["regExpQuery"] => do
+    guard (headerOK header)
+    if let .ok ts := RegExpCustom.lexAll body then
+      if let some p := RegExpCustom.parse ts then
+        if RegExpCustom.check p then return "regExpCustom"
+    let .ok ts := RegExpQuery.lexAll body | none
+    let p ← RegExpQuery.parse ts
+    guard (RegExpQuery.check p)
+    return kind
+  | ["regExpMatches"] => do
+    guard (headerOK header)
+    if let .ok ts := RegExpNamed.lexAll body then
+      if let some p := RegExpNamed.parse ts then
+        if RegExpNamed.check p then return "regExpNamed"
+    if let .ok ts := RegExpItems.lexAll body then
+      if let some p := RegExpItems.parse ts then
+        if RegExpItems.check p then return "regExpItems"
+    if let .ok ts := RegExpAttributes.lexAll body then
+      if let some p := RegExpAttributes.parse ts then
+        if RegExpAttributes.check p then return "regExpAttributes"
+    if let .ok ts := RegExpZero.lexAll body then
+      if let some p := RegExpZero.parse ts then
+        if RegExpZero.check p then return "regExpZero"
+    if let .ok ts := RegExpInvocation.lexAll body then
+      if let some p := RegExpInvocation.parse ts then
+        if RegExpInvocation.check p then return "regExpInvocation"
+    let .ok ts := RegExpMatches.lexAll body | none
+    let p ← RegExpMatches.parse ts
+    guard (RegExpMatches.check p)
+    return kind
+  | ["regExpInvocation"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpInvocation.lexAll body | none
+    let p ← RegExpInvocation.parse ts
+    guard (RegExpInvocation.check p)
+    return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
     if let .ok ts := RegExpCount.lexAll body then
@@ -379,6 +432,18 @@ private def choose (kind header body : String) : Option String :=
     let p ← ForInHead.read .sloppy ts
     guard (ForInHead.check p)
     return kind
+  | ["classicForDeep"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForLabel.lex body | none
+    let p ← ClassicForDeep.read .both ts
+    guard (ClassicForDeep.check p)
+    return kind
+  | ["classicForDeepSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForLabel.lex body | none
+    let p ← ClassicForDeep.read .sloppy ts
+    guard (ClassicForDeep.check p)
+    return kind
   | ["forInOrder"] => do
     guard (headerOK header)
     let .ok ts := AsyncFromSync.lexAll body | none
@@ -402,6 +467,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ForInEval.lex body | none
     let p ← ForInEval.parse ts
     guard (ForInEval.check p)
+    return kind
+  | ["forInAccumulate"] => do
+    guard (headerOK header)
+    let .ok ts := ForInAccumulate.lex body | none
+    let p ← ForInAccumulate.parse ts
+    guard (ForInAccumulate.check p)
+    return kind
+  | ["classicFor"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← ClassicFor.parse ts
+    guard (ClassicFor.check p)
+    return kind
+  | ["classicForLabel"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForLabel.lex body | none
+    let p ← ClassicForLabel.parse ts
+    guard (ClassicForLabel.check p)
+    return kind
+  | ["classicForTrap"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForLabel.lex body | none
+    let p ← ClassicForTrap.parse ts
+    guard (ClassicForTrap.check p)
+    return kind
+  | ["classicForUpdate"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForUpdate.lex body | none
+    let p ← ClassicForUpdate.parse ts
+    guard (ClassicForUpdate.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
@@ -537,6 +632,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalTypes.lexAll body | none
     let p ← TemporalTypes.parse ts
     guard (TemporalTypes.check p)
+    return kind
+  | ["temporalInfinity"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalInfinity.lexAll body | none
+    let p ← TemporalInfinity.parse ts
+    guard (TemporalInfinity.check p)
+    return kind
+  | ["temporalCalendar"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendar.lexAll body | none
+    let p ← TemporalCalendar.parse ts
+    guard (TemporalCalendar.check p)
+    return kind
+  | ["temporalNumeric"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalNumeric.lexAll body | none
+    let p ← TemporalNumeric.parse ts
+    guard (TemporalNumeric.check p)
     return kind
   | _ => none
 

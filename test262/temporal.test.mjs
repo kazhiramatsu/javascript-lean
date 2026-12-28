@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
+import { checkCalendars, observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
 import { signatures, validateReceivers } from "./temporal-api.mjs";
 
 test("signature extraction separates required arguments, optional parameters and accessors", () => {
@@ -39,6 +39,31 @@ test("receiver rules fail closed when the algorithm order or brand changes", () 
     original.replace("TypeError","RangeError"),
     original+getter, method+unconditional,
   ]) assert.throws(() => validateReceivers(edit,rows));
+});
+
+test("host calendars stay inside the Lean availability bound", () => {
+  checkCalendars(["iso8601"]);
+  checkCalendars(["gregory","islamicc","islamic-civil","iso8601"]);
+  assert.throws(() => checkCalendars(["buddhist"]),/missing ISO/);
+  assert.throws(() => checkCalendars(["iso8601","unlisted"]),/unmodeled/);
+});
+
+test("calendar and infinity loops require their own features and helper order", () => {
+  const { row } = example();
+  const base = { ...row,includes:[],harness:["assert.js","sta.js"] };
+  const typed = { ...base,path:"test/built-ins/Temporal/PlainDate/from/argument-propertybag-calendar-wrong-type.js",
+    features:["BigInt","Symbol","Temporal"] };
+  temporalMetadata(typed,"temporalCalendar");
+  assert.throws(() => temporalMetadata({ ...typed,features:["Temporal"] },"temporalCalendar"));
+  const zero = { ...base,path:"test/built-ins/Temporal/PlainDate/from/argument-propertybag-calendar-year-zero.js",
+    features:["Temporal","arrow-function"] };
+  temporalMetadata(zero,"temporalCalendar");
+  assert.throws(() => temporalMetadata({ ...zero,features:typed.features },"temporalCalendar"));
+  const includes = ["compareArray.js","temporalHelpers.js"];
+  const infinity = { ...base,path:"test/built-ins/Temporal/PlainDate/from/infinity-throws-rangeerror.js",
+    includes,harness:[...base.harness,...includes] };
+  temporalMetadata(infinity,"temporalInfinity");
+  assert.throws(() => temporalMetadata({ ...infinity,includes:includes.toReversed() },"temporalInfinity"));
 });
 
 const harness = new Map([["assert.js",""],["sta.js",""],["propertyHelper.js",""]]);

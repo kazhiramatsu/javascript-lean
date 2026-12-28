@@ -6,6 +6,20 @@ import { join } from "node:path";
 // name or source text from the corpus is used to construct an import.
 const groups = {
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
+  ReplayIteratorHelpers: [
+    "IteratorDraftLimit",
+    "IteratorDraftGetter",
+    "IteratorDraftEffects",
+    "IteratorGuardArray",
+    "IteratorGuard",
+    "IteratorPlan",
+  ],
+  ReplayWeak: [
+    "WeakFresh",
+    "WeakConstruct",
+    "WeakTarget",
+    "WeakLife",
+  ],
   ReplayCollections: [
     "KeyedExtrasDynamic",
     "KeyedExtrasArray",
@@ -39,6 +53,9 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalNumeric",
+    "TemporalCalendar",
+    "TemporalInfinity",
     "TemporalTypes",
     "TemporalOptions",
     "TemporalWall",
@@ -95,13 +112,22 @@ const groups = {
     "AsyncDynamicArgument",
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
-  ReplayForOf: [
+  ReplayEnumeration: [
+    "ClassicForUpdate",
+    "ClassicForDeep", "ClassicForDeepSloppy",
+    "ClassicForTrap",
+    "ClassicForLabel",
+    "ForInResize",
+    "ClassicFor",
+    "ForInAccumulate",
     "ForInEval",
     "ForInGuard",
     "ForInReturn",
     "ForInHead", "ForInHeadSloppy",
     "ForInScope", "ForInScopeEval",
     "ForInOrder",
+  ],
+  ReplayForOf: [
     "OptionalLoop",
     "UsingLookaheadDraft",
     "AsyncOptionalAwait",
@@ -182,7 +208,15 @@ const groups = {
     "StringEdition",
     "StringReplace",
   ],
-  ReplayStringObjects: [
+  ReplayRegExpCalls: [
+    "RegExpInvocation",
+    "RegExpZero",
+    "RegExpAttributes",
+    "RegExpItems",
+    "RegExpNamed",
+    "RegExpMatches",
+    "RegExpCustom",
+    "RegExpQuery",
     "RegExpThrow",
     "RegExpArrayTail",
     "RegExpOffset",
@@ -203,6 +237,8 @@ const groups = {
     "RegExpExecError",
     "RegExpWordFallback",
     "RegExpWordIterator",
+  ],
+  ReplayStringObjects: [
     "ArrayIteratorProperty",
     "ArrayIteratorTag",
     "IteratorLineage",

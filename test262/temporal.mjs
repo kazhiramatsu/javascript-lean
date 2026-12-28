@@ -14,6 +14,9 @@ const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
   temporalGetter: [],
+  temporalNumeric: [],
+  temporalCalendar: [],
+  temporalInfinity: ["compareArray.js","temporalHelpers.js"],
   temporalTypes: [],
   temporalOptions: [],
   temporalWall: [],
@@ -36,14 +39,31 @@ export function temporalMetadata(row,profile) {
   assert.ok(temporalProfile(profile),path);
   assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
   const helpers = profiles[profile];
+  if (profile === "temporalCalendar") {
+    const features = path.endsWith("/argument-propertybag-calendar-wrong-type.js")
+      ? ["BigInt","Symbol","Temporal"] : path.endsWith("/argument-propertybag-calendar-year-zero.js")
+      ? ["Temporal","arrow-function"] : ["Temporal"];
+    assert.deepEqual(row.features,features,path);
+  }
   if (profile === "temporalTypes") assert.deepEqual(row.features,["BigInt","Symbol","Temporal"],path);
   if (profile === "temporalBrand") assert.deepEqual(row.features,["Symbol","Temporal"],path);
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
-    (profile === "temporalTypes" && (feature === "Symbol" || feature === "BigInt")) ||
+    (["temporalTypes","temporalCalendar"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
+}
+
+// The Lean proof quantifies over any ISO-containing subset of this
+// calendar universe. Check the native runtime before observing a script.
+export function checkCalendars(calendars) {
+  const text = readFileSync(new URL("../lean/ObjectTemporalCalendarId.lean",import.meta.url),"utf8");
+  const table = /^def names : List String :=\s*(\[[^\]]+\])/m.exec(text);
+  assert.ok(table,"missing calendar identifiers");
+  const ids = new Set(JSON.parse(table[1]));
+  assert.ok(calendars.includes("iso8601"),"missing ISO 8601");
+  for (const id of calendars) assert.ok(ids.has(id),"unmodeled calendar "+id);
 }
 
 function checked({ row, source, profile }, family) {
@@ -90,6 +110,8 @@ if (process.argv[1] === entry) {
   assert.equal(process.version,temporalNode);
   const { family, cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
   assert.ok(family === "Temporal" || family === "upsert");
+  if (cases.some(c => c.profile === "temporalCalendar"))
+    checkCalendars(Intl.supportedValuesOf("calendar"));
   const scripts = new Map(helpers.map(([name,source]) =>
     [name,new Script(source,{ filename:"harness/"+name })]));
   // First access must occur in the Script's own realm. A host read of
