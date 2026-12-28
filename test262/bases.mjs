@@ -6,7 +6,22 @@ import { join } from "node:path";
 // name or source text from the corpus is used to construct an import.
 const groups = {
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
+  ReplayDates: [
+    "DateMutation",
+    "DateGetter",
+    "DateBrand",
+  ],
   ReplayIteratorHelpers: [
+    "IteratorNested",
+    "IteratorInner",
+    "IteratorBox",
+    "IteratorObserver",
+    "IteratorFromArray",
+    "IteratorFrom",
+    "IteratorDisposeMetadata",
+    "IteratorDispose",
+    "IteratorMetadata",
+    "IteratorProps",
     "IteratorShape",
     "IteratorAccessArray",
     "IteratorAccess",
@@ -61,6 +76,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalDelta",
     "TemporalRoundHelper",
     "TemporalRound",
     "TemporalRecordHelper",
@@ -126,6 +142,13 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "TryFunction",
+    "TryForIn",
+    "ThrowArray",
+    "ThrowAlias",
+    "TryFinally",
+    "TryLoop",
+    "ThrowValue",
     "WhileEval",
     "WhileLabel",
     "WhileAbrupt",
@@ -233,6 +256,13 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpSplitForeign",
+    "RegExpSplitClamp",
+    "RegExpSplitDynamic",
+    "RegExpSplitCapture",
+    "RegExpSplitSpecies",
+    "RegExpSplitEarly",
+    "RegExpParts",
     "RegExpHint",
     "RegExpGroups",
     "RegExpThisSloppy", "RegExpThisStrict",

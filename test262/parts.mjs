@@ -53,7 +53,7 @@ function solo({ profile, row, source }) {
   // Array traces and object literals retain snapshots of the evolving heap.
   const limit = ["stringCreation", "numberFormat", "binary", "binaryEffects", "operatorSequence", "operatorTables", "binarySloppy", "searchEffects", "arrayEdit", "arrayRange", "arrayRangeCompare",
     "objectLiteral", "objectLiteralProperties", "temporalOffset", "temporalOffsetHelper",
-    "temporalText", "temporalTextHelper", "temporalLimits", "temporalWall"].includes(profile) ? 1536 : 4096;
+    "temporalText", "temporalTextHelper", "temporalLimits", "temporalWall", "temporalDelta"].includes(profile) ? 1536 : 4096;
   return row.phase === "positive" && typeof source === "string" && Buffer.byteLength(source) >= limit;
 }
 

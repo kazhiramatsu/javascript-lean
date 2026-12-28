@@ -1,3 +1,4 @@
+import Test262TemporalDelta
 import Test262TemporalRound
 import Test262TemporalRecord
 import Test262TemporalWrong
@@ -106,6 +107,23 @@ import Test262RegExpGroups
 import Test262WhileLabel
 import Test262RegExpHint
 import Test262WhileEval
+import Test262RegExpParts
+import Test262ThrowValue
+import Test262RegExpSplitEarly
+import Test262RegExpSplitSpecies
+import Test262TryLoop
+import Test262RegExpSplitCapture
+import Test262TryFinally
+import Test262DateBrand
+import Test262ThrowAlias
+import Test262RegExpSplitDynamic
+import Test262DateGetter
+import Test262ThrowArray
+import Test262RegExpSplitClamp
+import Test262TryForIn
+import Test262RegExpSplitForeign
+import Test262TryFunction
+import Test262DateMutation
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -416,6 +434,33 @@ private def choose (kind header body : String) : Option String :=
     let p ← RegExpInvocation.parse ts
     guard (RegExpInvocation.check p)
     return kind
+  | ["regExpSplitForeign"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpSplitForeign.lexAll body | none
+    let p ← RegExpSplitForeign.parse ts
+    guard (RegExpSplitForeign.check p)
+    return kind
+  | ["regExpParts"] => do
+    guard (headerOK header)
+    if let .ok ts := RegExpSplitEarly.lexAll body then
+      if let some p := RegExpSplitEarly.parse ts then
+        if RegExpSplitEarly.check p then return "regExpSplitEarly"
+    if let .ok ts := RegExpSplitSpecies.lexAll body then
+      if let some p := RegExpSplitSpecies.parse ts then
+        if RegExpSplitSpecies.check p then return "regExpSplitSpecies"
+    if let .ok ts := RegExpSplitCapture.lexAll body then
+      if let some p := RegExpSplitCapture.parse ts then
+        if RegExpSplitCapture.check p then return "regExpSplitCapture"
+    if let .ok ts := RegExpSplitDynamic.lexAll body then
+      if let some p := RegExpSplitDynamic.parse ts then
+        if RegExpSplitDynamic.check p then return "regExpSplitDynamic"
+    if let .ok ts := RegExpSplitClamp.lexAll body then
+      if let some p := RegExpSplitClamp.parse ts then
+        if RegExpSplitClamp.check p then return "regExpSplitClamp"
+    let .ok ts := RegExpParts.lexAll body | none
+    let p ← RegExpParts.parse ts
+    guard (RegExpParts.check p)
+    return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
     if let .ok ts := RegExpCount.lexAll body then
@@ -644,6 +689,66 @@ private def choose (kind header body : String) : Option String :=
     let p ← WhileEval.parse ts
     guard (WhileEval.check p)
     return kind
+  | ["throwValue"] => do
+    guard (headerOK header)
+    let .ok ts := ThrowValue.lex body | none
+    let p ← ThrowValue.parse ts
+    guard (ThrowValue.check p)
+    return kind
+  | ["tryLoop"] => do
+    guard (headerOK header)
+    let .ok ts := TryLoop.lex body | none
+    let p ← TryLoop.parse ts
+    guard (TryLoop.check p)
+    return kind
+  | ["tryFinally"] => do
+    guard (headerOK header)
+    let .ok ts := TryFinally.lex body | none
+    let p ← TryFinally.parse ts
+    guard (TryFinally.check p)
+    return kind
+  | ["dateBrand"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← DateBrand.parse ts
+    guard (DateBrand.check p)
+    return kind
+  | ["throwAlias"] => do
+    guard (headerOK header)
+    let .ok ts := ThrowAlias.lex body | none
+    let p ← ThrowAlias.parse ts
+    guard (ThrowAlias.check p)
+    return kind
+  | ["dateGetter"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← DateGetter.parse ts
+    guard (DateGetter.check p)
+    return kind
+  | ["throwArray"] => do
+    guard (headerOK header)
+    let .ok ts := ThrowArray.lex body | none
+    let p ← ThrowArray.parse ts
+    guard (ThrowArray.check p)
+    return kind
+  | ["tryForIn"] => do
+    guard (headerOK header)
+    let .ok ts := TryForIn.lex body | none
+    let p ← TryForIn.parse ts
+    guard (TryForIn.check p)
+    return kind
+  | ["tryFunction"] => do
+    guard (headerOK header)
+    let .ok ts := TryFunction.lex body | none
+    let p ← TryFunction.parse ts
+    guard (TryFunction.check p)
+    return kind
+  | ["dateMutation"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← DateMutation.parse ts
+    guard (DateMutation.check p)
+    return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
     let .ok ts := Optional.lex body | none
@@ -826,6 +931,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalRound.lexAll body | none
     let p ← TemporalRound.parse ts
     guard (TemporalRound.check true p)
+    return kind
+  | ["temporalDelta"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDelta.lexAll body | none
+    let p ← TemporalDelta.parse ts
+    guard (TemporalDelta.check p)
     return kind
   | _ => none
 

@@ -1,0 +1,22 @@
+# regExpSubstitution · 1–16 of 16
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/arg-1-coerce-err.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/arg-1-coerce-err.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/arg-1-coerce.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/arg-1-coerce.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/arg-2-coerce-err.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/arg-2-coerce-err.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/arg-2-coerce.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/arg-2-coerce.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/match-failure.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/match-failure.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/replace-with-trailing.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/replace-with-trailing.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/replace-without-trailing.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/replace-without-trailing.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/subst-after.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/subst-after.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/subst-before.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/subst-before.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/subst-capture-idx-1.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/subst-capture-idx-1.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/subst-capture-idx-2.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/subst-capture-idx-2.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/subst-dollar.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/subst-dollar.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/subst-matched.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/subst-matched.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/this-val-non-obj.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/this-val-non-obj.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/y-fail-global-return.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/y-fail-global-return.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.replace/y-fail-return.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.replace/y-fail-return.js) | Normal completion | sloppy, strict |

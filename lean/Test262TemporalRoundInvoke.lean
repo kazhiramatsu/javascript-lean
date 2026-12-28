@@ -41,7 +41,7 @@ structure Call (strict : Bool) (r : Realm) (p : Point) (i : ObjectId)
   resolved : TemporalBuiltin.Resolved strict w.heap r.root r.fn p.site.target
   callable : r.calls r.fn = true
   method : TemporalInvalid.MemberLookup r p.site w i
-  body : ∃ j v out o, Settings r w ⟨b.unit,ascii m.name⟩ .round p.payload.family j v ∧
+  body : ∃ j v out o, Settings r w ⟨b.unit,ascii m.name,none⟩ .round p.payload.family j v ∧
     TemporalInvalid.Enters p.site v i [.object j] ∧ v.internal i = some p.payload ∧
     Result p m b.unit out ∧ Created r v ⟨out,p.offset⟩ o z ∧
     z.internal o = some out ∧ Observed view out b.target

@@ -28,6 +28,12 @@ import Test262IteratorStream
 import Test262IteratorArguments
 import Test262IteratorAccess
 import Test262IteratorShape
+import Test262IteratorProps
+import Test262IteratorFrom
+import Test262IteratorObserver
+import Test262IteratorBox
+import Test262IteratorInner
+import Test262IteratorNested
 import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
@@ -246,6 +252,15 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["iteratorGuardArray"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorInner.lexAll body then
+      if let some p := IteratorInner.parse ts then
+        if p.both then return "iteratorInner"
+    if let .ok ts := IteratorBox.lexAll body then
+      if let some p := IteratorBox.parse ts then
+        if p.both then return "iteratorBox"
+    if let .ok ts := IteratorFrom.lexAll body then
+      if let some p := IteratorFrom.parse ts then
+        if p.helpers then return "iteratorFromArray"
     if let .ok ts := IteratorAccess.lexAll body then
       if let some p := IteratorAccess.parse ts then
         if p.helpers then return "iteratorAccessArray"
@@ -256,8 +271,31 @@ private def choose (kind header body : String) : Option String :=
     let p ← IteratorGuard.parse ts
     guard p.helpers
     return kind
+  | ["iteratorMetadata"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorProps.lexAll body | none
+    let p ← IteratorProps.parse ts
+    if p.disposalHelpers then return "iteratorDisposeMetadata"
+    guard p.helpers
+    return kind
+  | ["iteratorObserver"] => do
+    guard (headerOK header)
+    if let .ok ts := IteratorObserver.lexAll body then
+      if let some p := IteratorObserver.parse ts then
+        if p.both then return "iteratorObserver"
+    none
   | ["iteratorPlan"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorNested.lexAll body then
+      if let some p := IteratorNested.parse ts then
+        if p.both then return "iteratorNested"
+    if let .ok ts := IteratorFrom.lexAll body then
+      if let some p := IteratorFrom.parse ts then
+        if p.both then return "iteratorFrom"
+    if let .ok ts := IteratorProps.lexAll body then
+      if let some p := IteratorProps.parse ts then
+        if p.disposal then return "iteratorDispose"
+        if p.both then return "iteratorProps"
     if let .ok ts := IteratorShape.lexAll body then
       if let some p := IteratorShape.parse ts then
         if p.both then return "iteratorShape"

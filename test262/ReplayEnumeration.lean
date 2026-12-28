@@ -1,4 +1,11 @@
 import ReplayBasis
+import Test262TryFunction
+import Test262TryForIn
+import Test262ThrowArray
+import Test262ThrowAlias
+import Test262TryFinally
+import Test262TryLoop
+import Test262ThrowValue
 import Test262WhileEval
 import Test262WhileLabel
 import Test262WhileAbrupt
@@ -197,4 +204,46 @@ elab "whileEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := WhileEval.lex body | throwError "unsupported while eval token"
   let some p := WhileEval.parse ts | throwError "invalid while eval test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "throwValue%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ThrowValue.lex body | throwError "unsupported throw operand token"
+  let some p := ThrowValue.parse ts | throwError "invalid throw operand test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryLoop%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryLoop.lex body | throwError "unsupported try block token"
+  let some p := TryLoop.parse ts | throwError "invalid try block test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryFinally%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryFinally.lex body | throwError "unsupported function cleanup token"
+  let some p := TryFinally.parse ts | throwError "invalid function cleanup test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "throwAlias%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ThrowAlias.lex body | throwError "unsupported caught object token"
+  let some p := ThrowAlias.parse ts | throwError "invalid caught object test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "throwArray%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ThrowArray.lex body | throwError "unsupported caught arrays token"
+  let some p := ThrowArray.parse ts | throwError "invalid caught arrays test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryForIn%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryForIn.lex body | throwError "unsupported protected for-in token"
+  let some p := TryForIn.parse ts | throwError "invalid protected for-in test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryFunction%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryFunction.lex body | throwError "unsupported protected call token"
+  let some p := TryFunction.parse ts | throwError "invalid protected call test syntax"
   return Lean.toExpr (ts,p)

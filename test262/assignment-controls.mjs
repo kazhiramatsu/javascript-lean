@@ -163,6 +163,16 @@ export function compareAssignments(harness) {
     ["Test262RegExpArgumentsArgs", 5], ["Test262RegExpArgumentsBad", 5],
     ["Test262RegExpGroupsLastCases", 6], ["Test262RegExpGroupsBad", 4],
     ["Test262RegExpHintHint", 5], ["Test262RegExpHintBad", 4],
+    ["Test262RegExpPartsPart", 7], ["Test262RegExpPartsLimit", 5], ["Test262RegExpPartsStop", 4], ["Test262RegExpPartsBad", 6],
+    ["Test262RegExpSplitEarlyStep", 5], ["Test262RegExpSplitEarlyError", 3],
+    ["Test262RegExpSplitSpeciesChoose", 4], ["Test262RegExpSplitSpeciesFail", 4], ["Test262RegExpSplitSpeciesBad", 5],
+    ["Test262RegExpSplitCaptureRecord", 5], ["Test262RegExpSplitCaptureBad", 5],
+    ["Test262DateBrandTests", 4],
+    ["Test262RegExpSplitDynamicStop", 6], ["Test262RegExpSplitDynamicSeen", 5], ["Test262RegExpSplitDynamicNumber", 4], ["Test262RegExpSplitDynamicBad", 7],
+    ["Test262DateGetterTests", 10],
+    ["Test262RegExpSplitClampEnd", 5], ["Test262RegExpSplitClampBad", 3],
+    ["Test262RegExpSplitForeignValid", 5], ["Test262RegExpSplitForeignBad", 3],
+    ["Test262DateMutationTests", 6],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -187,6 +197,13 @@ export function compareAssignments(harness) {
       assert.equal(arrayCases.length + 1,total,file);
     } else assert.equal(arrayCases.length, total, file);
     for (const [, id, source, valid] of arrayCases) {
+      // These calls have no assert.throws wrapper. A null constructor
+      // and a non-constructible species fail inside SpeciesConstructor.
+      if (file === "Test262RegExpSplitSpeciesBad" && ["bad_null", "bad_unchecked"].includes(id)) {
+        assert.equal(valid, "false", id);
+        cases.push([null, id, "false", source, "typeError"]);
+        continue;
+      }
       if (file === "Test262RegExpResultName" && (id === "name_box" || id === "name_box_skipped")) {
         indexedGroups.push({id,source,valid});
         continue;
@@ -209,7 +226,7 @@ export function compareAssignments(harness) {
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
-        : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);
+        : (file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
       const mode = file.startsWith("Test262StringWith") ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);
     }
