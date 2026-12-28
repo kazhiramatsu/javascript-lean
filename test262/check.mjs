@@ -3148,8 +3148,12 @@ const modules = [
   "Test262DynamicLength",
   "Test262TypedViewLengthRead", "Test262TypedViewLengthGet", "Test262TypedViewLengthRun",
   "Test262TypedViewLength",
+  "Test262RelationOrderRules", "Test262RelationOrderSyntax", "Test262RelationOrderRealm",
+  "Test262RelationOrderTerms", "Test262RelationOrderEval", "Test262RelationOrderActions",
+  "Test262RelationOrderRead", "Test262RelationOrderParse", "Test262RelationOrder",
 ];
 const checks = [
+  "Test262RelationOrderTests",
   "Test262TypedViewLengthTests",
   "Test262DynamicLengthAudit", "Test262DynamicLengthOrdinary", "Test262DynamicLengthWrong",
   "Test262DynamicLengthProperties", "Test262DynamicLengthBoundary",
@@ -5862,6 +5866,8 @@ const profiles = {
   dynamicLength: { phase: "positive", template: "DynamicLength" },
   dynamicLengthHelper: { phase: "positive", template: "DynamicLengthHelper", includes: ["propertyHelper.js"] },
   typedViewLength: { phase: "positive", template: "TypedViewLength", includes: ["testTypedArray.js"] },
+  relationOrder: { phase: "positive", template: "RelationOrder" },
+  relationOrderSloppy: { phase: "positive", template: "RelationOrderSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7329,56 +7335,7 @@ export function engineReview(work, names) {
 
 // A developer can check just a family on a hosted runner before a
 // full submission. Never return a worker payload to the caller.
-// Non-credit, paired developer probe. All variants replay the complete
-// raw source and every proof obligation on the same runner.
-async function paired(work,closure,jobs) {
-  const variants = ["original","byte","shared"];
-  const requests = [["binding",12],["asyncBinding",8]];
-  const samples = [];
-  for (const [profile,count] of requests) {
-    const { batches } = plan(work.cases.filter(c=>c.profile===profile), [], 1);
-    for (let i=0;i<count;i++) {
-      const b = batches[Math.floor((i+0.5)*batches.length/count)];
-      assert.equal(b.profile,profile);
-      samples.push(b);
-    }
-  }
-  const roots = new Set(["Prelude", ...samples.map(t=>basisFor(templateFor(t.profile)))]);
-  const { modules, checks } = closure([...roots], work.environment.groups);
-  console.error("Paired sample",samples.length,"batches",modules.length,"modules",checks.length,"audits");
-  const result = await checkScheduled({ modules, checks, measure:true },jobs,async tools=>{
-    const prelude = compilePrelude(tools);
-    for (const b of samples) prelude(templateFor(b.profile));
-    const tasks = samples.flatMap(({profile,cases},i)=>variants.map((_,j)=>{
-      const method = variants[(i+j)%variants.length];
-      const offset = 10000+8*(variants.length*i+j);
-      return { method,profile,cases,offset,i };
-    }));
-    await tools.review.run(tasks,jobs, async task=>{
-      const {method,profile,offset,cases} = task;
-      const src = path=>{
-        let text=tools.src(path);
-        if(path==="test262/"+templateFor(profile)+".lean"){
-          assert.ok(text.includes("theorem comment : headerOK header = true := by kernel_rfl"),path);
-          if(method==="original") text=text.replace("theorem comment : headerOK header = true := by kernel_rfl",
-            "theorem old : headerGrammar header = true := by kernel_rfl\ntheorem comment : headerOK header = true := (headerOK_eq header).trans old");
-          if(method==="shared") text=text.replace("Snapshot%","SharedSnapshot%");
-        }
-        return text;
-      };
-      await batch({...tools,src},cases,offset,prelude);
-    });
-    return { samples:tasks.map(({method,profile,cases,offset,i})=>({method,profile,offset,i,
-      paths:cases.map(c=>c.row.path),headerBytes:cases.reduce((n,c)=>n+Buffer.byteLength(split(c.source)[0]),0)})) };
-  });
-  return {schema:"js-lean.paired/1",samples:result.samples.map(t=>{
-    const key="batch-"+t.offset;
-    return {...t,ms:result.timingsMs[key],...result.usage.commands[key]};
-  })};
-}
-
 export async function probe(work, names, closure, jobs, isolate = false) {
-  if (names.length === 1 && names[0] === "Paired") return paired(work,closure,jobs);
   assert.ok(names.length, "a proof probe needs at least one family");
   const profiles = new Set([...work.cases, ...work.separate, ...work.kernelOnly, ...work.diagnostics].map(c => c.profile));
   const selected = new Set();
@@ -7565,6 +7522,7 @@ export function selectorFor(kind) {
   if (["computedHome"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["computedCoerce"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["computedNumeric"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["relationOrder","relationOrderSloppy"].includes(kind)) return "test262/SuggestRelation.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

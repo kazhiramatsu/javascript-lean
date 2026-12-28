@@ -247,6 +247,9 @@ const groups = {
   ReplayComputedHome: ["ComputedHome"],
   ReplayComputedCoerce: ["ComputedCoerce"],
   ReplayComputedNumeric: ["ComputedNumeric"],
+  ReplayRelationOrder: [
+    "RelationOrder", "RelationOrderSloppy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
