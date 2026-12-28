@@ -1006,6 +1006,8 @@ def classesAndIterators:
   and .profiles.arrayConcatItems.files >= 1 and .profiles.arrayConcatItems.variants == 2 * .profiles.arrayConcatItems.files
   and .profiles.arrayConcatItemsCompare.files >= 3 and .profiles.arrayConcatItemsCompare.variants == 2 * .profiles.arrayConcatItemsCompare.files
   and .profiles.arrayConcatItemsSloppy.files >= 1 and .profiles.arrayConcatItemsSloppy.variants == .profiles.arrayConcatItemsSloppy.files
+  and .profiles.arrayConcatProxy.files >= 4 and .profiles.arrayConcatProxy.variants == 2 * .profiles.arrayConcatProxy.files
+  and .profiles.templateExpressions.files >= 24 and .profiles.templateExpressions.variants == 2 * .profiles.templateExpressions.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1349,7 +1351,7 @@ def modesAndDiagnostics:
          else (.audit | keys | length) == 1 end)
     and (.audit | keys[0] | endswith(".diagnostic")))
   and (.summary.queue.native.files >= 111 and .summary.queue.native.variants >= 214)
-  and (.summary.queue.reactions.files >= 65 and .summary.queue.reactions.variants >= 130)
+  and (.summary.queue.reactions.files >= 72 and .summary.queue.reactions.variants >= 144)
   and (.summary.queue.diagnostics.files == 1 and .summary.queue.diagnostics.variants == 2)
   and ([.proofs[] | select(any(.audit | keys[]; endswith(".queue")))] as $queued
     | .summary.queue.native == {files: ($queued | length), variants: ([$queued[].modes | length] | add)})

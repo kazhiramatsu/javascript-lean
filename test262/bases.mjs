@@ -24,6 +24,7 @@ const groups = {
   ReplayArraySortInvalid: ["ArraySortInvalid"],
   ReplayArraySortHooks: ["ArraySortHooks"],
   ReplayArrayConcatItems: ["ArrayConcatItems", "ArrayConcatItemsCompare", "ArrayConcatItemsSloppy"],
+  ReplayArrayConcatProxy: ["ArrayConcatProxy"],
   ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
@@ -214,6 +215,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayTemplateValues: ["TemplateValues"],
+  ReplayTemplateExpressions: ["TemplateExpressions"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
