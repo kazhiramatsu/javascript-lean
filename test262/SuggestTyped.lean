@@ -11,6 +11,7 @@ import Test262TypedCallbackPredicate
 import Test262TypedSpeciesGate
 import Test262TypedSpeciesDefault
 import Test262TypedSpeciesInherited
+import Test262TypedSpeciesResize
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -130,6 +131,14 @@ private def typedSpeciesInheritedCandidate (body : String) : Bool :=
     | some p => TypedSpeciesInherited.verify p
     | none => false
 
+private def typedSpeciesResizeCandidate (body : String) : Bool :=
+  match TypedSpeciesResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSpeciesResize.parse ts with
+    | some p => TypedSpeciesResize.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCallback"] => do
@@ -187,6 +196,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSpeciesInherited"] => do
     guard (headerOK header)
     guard (typedSpeciesInheritedCandidate body)
+    return kind
+  | ["typedSpeciesResize"] => do
+    guard (headerOK header)
+    guard (typedSpeciesResizeCandidate body)
     return kind
   | _ => none
 

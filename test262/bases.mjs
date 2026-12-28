@@ -239,6 +239,7 @@ const groups = {
   ReplayLiteralSpace: ["LiteralSpace"],
   ReplayComputedAsync: ["ComputedAsync"],
   ReplayComputedPower: ["ComputedPower"],
+  ReplayAccessorCapture: ["AccessorCapture"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -871,6 +872,7 @@ const groups = {
   ReplayBoundInvocation: ["BoundInvocation"],
   ReplayBoundSurface: ["BoundSurface"],
   ReplayForwardReceiver: ["ForwardReceiver", "ForwardReceiverSloppy"],
+  ReplayForwardArguments: ["ForwardArguments"],
   ReplayFreshSeal: ["FreshSeal"],
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],
@@ -880,6 +882,7 @@ const groups = {
   ReplayTypedSpeciesDefault: ["TypedSpeciesDefault"],
   ReplayTypedSpeciesInherited: ["TypedSpeciesInherited"],
   ReplayTypedSpeciesRegionArgs: ["TypedSpeciesRegionArgs"],
+  ReplayTypedSpeciesResize: ["TypedSpeciesResize"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [

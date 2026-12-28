@@ -3084,8 +3084,20 @@ const modules = [
   "ObjectCallableKeys", "ObjectCallableKeysHeap", "Test262CallableKeys",
   "Test262TypedSpeciesRegionArgsView", "Test262TypedSpeciesRegionArgsCapture",
   "Test262TypedSpeciesRegionArgsRead", "Test262TypedSpeciesRegionArgs",
+  "ObjectFunctionArguments", "Test262ForwardArgumentsSyntax", "Test262ForwardArgumentsDynamic",
+  "Test262ForwardArgumentsFrame", "Test262ForwardArgumentsCall", "Test262ForwardArgumentsRun",
+  "Test262ForwardArgumentsTerms", "Test262ForwardArgumentsExpr", "Test262ForwardArgumentsOuter",
+  "Test262ForwardArgumentsObserve", "Test262ForwardArgumentsRead", "Test262ForwardArguments",
+  "ObjectResizableView", "Test262TypedSpeciesResizeRead", "Test262TypedSpeciesResizeRun",
+  "Test262TypedSpeciesResize",
+  "Test262AccessorCaptureArray", "Test262AccessorCaptureRead", "Test262AccessorCaptureEffect",
+  "Test262AccessorCapture",
 ];
 const checks = [
+  "Test262AccessorCaptureTests",
+  "Test262TypedSpeciesResizeTests",
+  "Test262ForwardArgumentsAudit", "Test262ForwardArgumentsOrdinary", "Test262ForwardArgumentsWrong",
+  "Test262ForwardArgumentsBoundary",
   "Test262TypedSpeciesRegionArgsTests",
   "Test262CallableKeysTests",
   "Test262AsyncPrivateCallTests",
@@ -5738,6 +5750,9 @@ const profiles = {
   forwardReceiverDynamicSloppy: { phase: "positive", template: "ForwardReceiverSloppy" },
   asyncPrivateCall: { phase: "positive", template: "AsyncPrivateCall" },
   typedSpeciesRegionArgs: { phase: "positive", template: "TypedSpeciesRegionArgs", includes: ["compareArray.js","testTypedArray.js"] },
+  forwardArguments: { phase: "positive", template: "ForwardArguments" },
+  typedSpeciesResize: { phase: "positive", template: "TypedSpeciesResize", includes: ["testTypedArray.js"] },
+  accessorCapture: { phase: "positive", template: "AccessorCapture" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6152,7 +6167,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7308,6 +7323,7 @@ export function selectorFor(kind) {
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
+  if (kind === "forwardArguments") return "test262/SuggestForwardArguments.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7315,6 +7331,7 @@ export function selectorFor(kind) {
   if (["typedCallbackPredicate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedSpeciesGate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedSpeciesDefault","typedSpeciesInherited"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedSpeciesResize"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7348,6 +7365,7 @@ export function selectorFor(kind) {
   if (["literalSpace"].includes(kind)) return "test262/SuggestEval.lean";
   if (["computedAsync"].includes(kind)) return "test262/SuggestEval.lean";
   if (["computedPower"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["accessorCapture"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7479,6 +7497,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Function\/prototype\/bind\/(?:15\.3\.4\.5-(?:6|8|9|10|11|16|20|21)-|BoundFunction_restricted-properties\.js$)/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"boundSurface",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/(?:apply\/S15\.3\.4\.3_A7|call\/S15\.3\.4\.4_A6)_T/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"forwardArguments",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&

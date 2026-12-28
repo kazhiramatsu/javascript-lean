@@ -18,6 +18,8 @@ const gate = new Set([
 
 export function speciesProfile(path) {
   const [,method,,name] = prefix.exec(path) ?? [];
+  if (method !== "subarray" && name === "species-custom-ctor-length-throws-resizable-arraybuffer")
+    return "typedSpeciesResize";
   if (method === "subarray" && name === "species-custom-ctor-invocation") return "typedSpeciesRegionArgs";
   if (name === "ctor-inherited") return "typedSpeciesInherited";
   if (["ctor","species","species-use-default-ctor"].includes(name)) return "typedSpeciesDefault";
@@ -32,6 +34,7 @@ export function speciesMetadata(row,profile) {
   const symbols = name.startsWith("species") ? ["Symbol.species"] :
     name === "ctor-returns-throws" ? ["Symbol"] : [];
   const features = [...(group ? ["BigInt"] : []),...symbols,"TypedArray"];
+  if (profile === "typedSpeciesResize") features.push("resizable-arraybuffer");
   const includes = profile === "typedSpeciesRegionArgs" ?
     ["compareArray.js","testTypedArray.js"] : ["testTypedArray.js"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
@@ -45,7 +48,8 @@ function planGate(ctx,{path,name,method,big}) {
   const wantsCallback = method === "filter" || method === "map";
   const getter = name.endsWith("-abrupt");
   const custom = name.startsWith("species-custom-");
-  const short = name === "species-custom-ctor-length-throws";
+  const resized = name === "species-custom-ctor-length-throws-resizable-arraybuffer";
+  const short = resized || name === "species-custom-ctor-length-throws";
   const invalid = name.endsWith("-returns-throws");
   const errorClass = getter ? ctx.Test262Error : ctx.TypeError;
   const expectedCalls = invalid ? 6 : 1;
@@ -97,6 +101,7 @@ function planGate(ctx,{path,name,method,big}) {
         const result = Reflect.construct(fn,args,newTarget);
         if (short) {
           assert.equal(Object.getPrototypeOf(result),invocation.ctor.prototype,path);
+          if (resized) assert.equal(result,invocation.tracking,path);
           assert.equal(result.length,0,path);
           assert.equal(result.buffer.byteLength,0,path);
           assert.notEqual(result.buffer,self.buffer,path);
@@ -150,7 +155,8 @@ function planGate(ctx,{path,name,method,big}) {
         const g = visit();
         assert.ok(g && !g.current && g.attempts < expectedCalls,path);
         assert.equal(args[0],errorClass,path);
-        const now = g.current = {ctor:g.ctor,events:[]};
+        if (resized) assert.ok(g.shrunk && g.tracking,path);
+        const now = g.current = {ctor:g.ctor,tracking:g.tracking,events:[]};
         const out = Reflect.apply(fn,self,args);
         assert.equal(out,undefined,path);
         assert.ok(now.error,path);
@@ -195,6 +201,7 @@ function planGate(ctx,{path,name,method,big}) {
           assert.deepEqual([descriptor.writable,descriptor.enumerable,descriptor.configurable],[true,true,true],path);
           if (invalid) inspectInvalid(descriptor.value,g.attempts);
         }
+        if (resized && method === "filter") assert.equal(descriptor.value,g.beforeResize,path);
         const restore = custom ? watchConstruction(holder,descriptor,self,now) : undefined;
         if (wantsCallback) {
           assert.equal(args.length,1,path);
@@ -383,6 +390,73 @@ function planDefault(ctx,{path,name,method,big}) {
   };
 }
 
+// Direct construction with a separate tracking view. Observe the
+// buffer before and after its actual resize and the position of the
+// two ordinary constructor writes relative to that call.
+function planResize(ctx,options) {
+  const {path,method} = options;
+  const gate = planGate(ctx,options);
+  return {
+    install(visit) {
+      gate.install(visit);
+      const p = ctx.ArrayBuffer.prototype;
+      p.resize = new Proxy(p.resize,{
+        apply(fn,buffer,args) {
+          const g = visit();
+          assert.ok(g.receiver && g.tracking && !g.shrunk && !g.current,path);
+          assert.equal(buffer,g.tracking.buffer,path);
+          assert.deepEqual(Array.from(args),[0],path);
+          const holder = Object.getOwnPropertyDescriptor(g.receiver,"constructor");
+          if (method === "filter") {
+            g.beforeResize = Object.getOwnPropertyDescriptor(holder.value,ctx.Symbol.species).value;
+            assert.equal(typeof g.beforeResize,"function",path);
+          } else assert.equal(holder,undefined,path);
+          const result = Reflect.apply(fn,buffer,args);
+          assert.equal(result,undefined,path);
+          assert.equal(buffer.byteLength,0,path);
+          assert.equal(buffer.maxByteLength,20,path);
+          assert.equal(g.tracking.length,0,path);
+          assert.equal(g.tracking.buffer,buffer,path);
+          assert.equal(g.receiver.length,2,path);
+          g.shrunk = true;
+          return result;
+        },
+      });
+    },
+    prepare(g) {
+      const wrapped = new Proxy(g.ctor,{
+        construct(ctor,args,newTarget) {
+          assert.equal(newTarget,wrapped,path);
+          assert.equal(args.length,1,path);
+          const out = Reflect.construct(ctor,args,ctor);
+          if (!g.receiver) {
+            assert.equal(args[0],2,path);
+            g.receiver = out;
+          } else {
+            assert.ok(!g.tracking,path);
+            const buffer = args[0];
+            assert.notEqual(buffer,g.receiver.buffer,path);
+            assert.equal(Object.getPrototypeOf(buffer),ctx.ArrayBuffer.prototype,path);
+            assert.equal(buffer.resizable,true,path);
+            assert.equal(buffer.byteLength,10,path);
+            assert.equal(buffer.maxByteLength,20,path);
+            assert.equal(out.buffer,buffer,path);
+            assert.equal(out.byteOffset,0,path);
+            assert.equal(out.length,Math.floor(10 / ctor.BYTES_PER_ELEMENT),path);
+            g.tracking = out;
+          }
+          return out;
+        },
+      });
+      return wrapped;
+    },
+    finish(g) {
+      assert.equal(g.shrunk,true,path);
+      gate.finish(g);
+    },
+  };
+}
+
 // subarray(1) with an omitted end. The second run records the real
 // argument list before the closure forwards its three formal parameters.
 // Passing extra=true is an explicit diagnostic for a third undefined.
@@ -508,11 +582,12 @@ function installPlan(row,source,harness,profile,extra) {
   const [,method,group,name] = prefix.exec(path);
   const big = !!group;
   return ctx => {
-    const direct = profile === "typedSpeciesInherited";
+    const direct = profile === "typedSpeciesInherited" || profile === "typedSpeciesResize";
     const roster = factoryRoster(ctx,big,direct);
     const key = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
     const make = profile === "typedSpeciesGate" ? planGate :
-      profile === "typedSpeciesRegionArgs" ? planRegion : planDefault;
+      profile === "typedSpeciesRegionArgs" ? planRegion :
+      profile === "typedSpeciesResize" ? planResize : planDefault;
     const plan = make(ctx,{path,name,method,big,extra});
     let entries = 0, visits = 0, active;
     plan.install(() => active);
@@ -541,8 +616,8 @@ function installPlan(row,source,harness,profile,extra) {
                 return Reflect.apply(make,that,inputs);
               },
             });
-            const result = Reflect.apply(body,self,[ctor,factory]);
-            assert.equal(active.allocations,1,path);
+            const result = Reflect.apply(body,self,[plan.prepare ? plan.prepare(active) : ctor,factory]);
+            assert.equal(active.allocations,profile === "typedSpeciesResize" ? 0 : 1,path);
             plan.finish(active);
             active = undefined;
             return result;
