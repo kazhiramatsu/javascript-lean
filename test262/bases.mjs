@@ -295,6 +295,9 @@ const groups = {
   ReplayCallMember: [
     "CallMember", "CallMemberSloppy",
   ],
+  ReplayCallInvalid: [
+    "CallInvalid",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -982,6 +985,7 @@ const groups = {
   ReplayPrototypeObservation: ["PrototypeObservation"],
   ReplayPrototypeChain: ["PrototypeChain"],
   ReplayDescriptorRecovery: ["DescriptorRecovery"],
+  ReplayDescriptorHidden: ["DescriptorHidden"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

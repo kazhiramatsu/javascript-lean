@@ -1159,6 +1159,8 @@ def classesAndIterators:
   and .profiles.descriptorRecoveryHelper.files >= 43 and .profiles.descriptorRecoveryHelper.variants == 2 * .profiles.descriptorRecoveryHelper.files
   and .profiles.callMember.files >= 7 and .profiles.callMember.variants == 2 * .profiles.callMember.files
   and .profiles.callMemberSloppy.files >= 1 and .profiles.callMemberSloppy.variants == .profiles.callMemberSloppy.files
+  and .profiles.descriptorHidden.files >= 12 and .profiles.descriptorHidden.variants == 2 * .profiles.descriptorHidden.files
+  and .profiles.callInvalid.files >= 22 and .profiles.callInvalid.variants == 2 * .profiles.callInvalid.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1532,7 +1534,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10493 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 10507 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

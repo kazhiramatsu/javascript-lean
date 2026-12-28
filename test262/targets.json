@@ -43747,5 +43747,43 @@
   ],
   "callMemberSloppy": [
     "test/language/expressions/call/11.2.3-3_8.js"
+  ],
+  "descriptorHidden": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-341.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-348.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-369.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-376.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-442.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-451.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-478.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-487.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-514.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-523.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-550.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-559.js"
+  ],
+  "callInvalid": [
+    "test/language/expressions/call/S11.2.3_A2.js",
+    "test/language/expressions/call/S11.2.3_A3_T1.js",
+    "test/language/expressions/call/S11.2.3_A3_T2.js",
+    "test/language/expressions/call/S11.2.3_A3_T3.js",
+    "test/language/expressions/call/S11.2.3_A3_T4.js",
+    "test/language/expressions/call/S11.2.3_A3_T5.js",
+    "test/language/expressions/call/S11.2.3_A4_T1.js",
+    "test/language/expressions/call/S11.2.3_A4_T2.js",
+    "test/language/expressions/call/S11.2.3_A4_T3.js",
+    "test/language/expressions/call/S11.2.3_A4_T4.js",
+    "test/language/expressions/call/S11.2.3_A4_T5.js",
+    "test/language/expressions/new/S11.2.2_A2.js",
+    "test/language/expressions/new/S11.2.2_A3_T1.js",
+    "test/language/expressions/new/S11.2.2_A3_T2.js",
+    "test/language/expressions/new/S11.2.2_A3_T3.js",
+    "test/language/expressions/new/S11.2.2_A3_T4.js",
+    "test/language/expressions/new/S11.2.2_A3_T5.js",
+    "test/language/expressions/new/S11.2.2_A4_T1.js",
+    "test/language/expressions/new/S11.2.2_A4_T2.js",
+    "test/language/expressions/new/S11.2.2_A4_T3.js",
+    "test/language/expressions/new/S11.2.2_A4_T4.js",
+    "test/language/expressions/new/S11.2.2_A4_T5.js"
   ]
 }
