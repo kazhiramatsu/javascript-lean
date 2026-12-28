@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262WithCapture
 import Test262WithEval
 import Test262VariableGlobal
 import Test262VariableHoist
@@ -571,4 +572,16 @@ elab "withEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := WithEval.lex body | throwError "unsupported with environment transfer token"
   let some p := WithEval.parse ts | throwError "invalid with environment transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withCapture%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WithCapture.lex body | throwError "unsupported object environment token"
+  let some p := WithCapture.read .script ts | throwError "invalid object environment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "withCaptureEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WithCapture.lex body | throwError "unsupported object environment token"
+  let some p := WithCapture.read .eval ts | throwError "invalid object environment test syntax"
   return Lean.toExpr (ts,p)

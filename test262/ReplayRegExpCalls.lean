@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpIndexView
 import Test262RegExpOverride
 import Test262RegExpFlagRows
 import Test262RegExpProperties
@@ -679,5 +680,12 @@ elab "regExpOverrideSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpOverride.lexAll body | throwError "unsupported token"
   let some ss := RegExpOverride.parse ts | throwError "unsupported RegExp explicit override syntax errors script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpIndexViewSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpIndexView.lexAll body | throwError "unsupported token"
+  let some ss := RegExpIndexView.parse ts | throwError "unsupported RegExp match indices script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

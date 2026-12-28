@@ -71,6 +71,7 @@ import Test262LexicalDynamic
 import Test262VariableHoist
 import Test262VariableGlobal
 import Test262WithEval
+import Test262WithCapture
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -568,6 +569,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := WithEval.lex body | none
     let p ← WithEval.parse ts
     guard (WithEval.check p)
+    return kind
+  | ["withCapture"] => do
+    guard (headerOK header)
+    let .ok ts := WithCapture.lex body | none
+    let p ← WithCapture.read .script ts
+    guard (WithCapture.check p)
+    return kind
+  | ["withCaptureEval"] => do
+    guard (headerOK header)
+    let .ok ts := WithCapture.lex body | none
+    let p ← WithCapture.read .eval ts
+    guard (WithCapture.check p)
     return kind
   | ["jumpEval"] => do
     guard (headerOK header)

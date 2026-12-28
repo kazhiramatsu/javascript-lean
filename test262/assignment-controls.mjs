@@ -214,6 +214,7 @@ export function compareAssignments(harness) {
     ["Test262RegExpUpperDash", 4],
     ["Test262RegExpFlagRowsNormal", 5], ["Test262RegExpFlagRowsError", 4],
     ["Test262RegExpOverrideConstruct", 3], ["Test262RegExpOverrideApply", 4], ["Test262RegExpOverrideBad", 4],
+    ["Test262RegExpIndexViewArrays", 5], ["Test262RegExpIndexViewSpan", 5], ["Test262RegExpIndexViewBad", 6],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
