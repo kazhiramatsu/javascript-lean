@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AnnexClosure
 import Test262AnnexBinding
 import Test262AnnexConflict
 import Test262AnnexEval
@@ -48,4 +49,10 @@ elab "annexBinding%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AnnexBinding.lex body | throwError "unsupported Annex B eval variable token"
   let some p := AnnexBinding.parse ts | throwError "invalid Annex B eval variable test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "annexClosure%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexClosure.lex body | throwError "unsupported Annex B closure token"
+  let some p := AnnexClosure.parse ts | throwError "invalid Annex B closure test syntax"
   return Lean.toExpr (ts,p)
