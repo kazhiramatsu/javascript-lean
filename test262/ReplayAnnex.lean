@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AnnexOverwrite
 import Test262AnnexClosure
 import Test262AnnexBinding
 import Test262AnnexConflict
@@ -55,4 +56,10 @@ elab "annexClosure%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AnnexClosure.lex body | throwError "unsupported Annex B closure token"
   let some p := AnnexClosure.parse ts | throwError "invalid Annex B closure test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "annexOverwrite%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexOverwrite.lex body | throwError "unsupported Annex B global overwrite token"
+  let some p := AnnexOverwrite.parse ts | throwError "invalid Annex B global overwrite test syntax"
   return Lean.toExpr (ts,p)

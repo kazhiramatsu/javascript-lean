@@ -5,6 +5,7 @@ import Test262AnnexEval
 import Test262AnnexConflict
 import Test262AnnexBinding
 import Test262AnnexClosure
+import Test262AnnexOverwrite
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -19,6 +20,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AnnexClosure.lex body | none
     let p ← AnnexClosure.parse ts
     guard (AnnexClosure.check p)
+    return kind
+  | ["annexOverwrite"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexOverwrite.lex body | none
+    let p ← AnnexOverwrite.parse ts
+    guard (AnnexOverwrite.check p)
     return kind
   | ["annexCatch"] => do
     guard (headerOK header)
