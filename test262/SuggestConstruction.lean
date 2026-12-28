@@ -17,12 +17,6 @@ import Test262TypedSetDetach
 import Test262TypedSetEffects
 import Test262TypedSetLate
 import Test262TypedSetPayload
-import Test262TypedSetTables
-import Test262TypedSetSlots
-import Test262TypedSetPrimitive
-import Test262TypedSetBigInt
-import Test262TypedSetWidth
-import Test262TypedSetContent
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -198,54 +192,6 @@ private def typedSetPayloadCandidate (body : String) : Bool :=
     | some p => TypedSetPayload.verify p
     | none => false
 
-private def typedSetTablesCandidate (body : String) : Bool :=
-  match TypedSetTables.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetTables.parse ts with
-    | some p => TypedSetTables.verify p
-    | none => false
-
-private def typedSetSlotsCandidate (body : String) : Bool :=
-  match TypedSetSlots.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetSlots.parse ts with
-    | some p => TypedSetSlots.verify p
-    | none => false
-
-private def typedSetPrimitiveCandidate (body : String) : Bool :=
-  match TypedSetPrimitive.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetPrimitive.parse ts with
-    | some p => TypedSetPrimitive.verify p
-    | none => false
-
-private def typedSetBigIntCandidate (body : String) : Bool :=
-  match TypedSetBigInt.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetBigInt.parse ts with
-    | some p => TypedSetBigInt.verify p
-    | none => false
-
-private def typedSetWidthCandidate (body : String) : Bool :=
-  match TypedSetWidth.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetWidth.parse ts with
-    | some p => TypedSetWidth.verify p
-    | none => false
-
-private def typedSetContentCandidate (body : String) : Bool :=
-  match TypedSetContent.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSetContent.parse ts with
-    | some p => TypedSetContent.verify p
-    | none => false
-
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -331,30 +277,6 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSetPayload"] => do
     guard (headerOK header)
     guard (typedSetPayloadCandidate body)
-    return kind
-  | ["typedSetTables"] => do
-    guard (headerOK header)
-    guard (typedSetTablesCandidate body)
-    return kind
-  | ["typedSetSlots"] => do
-    guard (headerOK header)
-    guard (typedSetSlotsCandidate body)
-    return kind
-  | ["typedSetPrimitive"] => do
-    guard (headerOK header)
-    guard (typedSetPrimitiveCandidate body)
-    return kind
-  | ["typedSetBigInt"] => do
-    guard (headerOK header)
-    guard (typedSetBigIntCandidate body)
-    return kind
-  | ["typedSetWidth"] => do
-    guard (headerOK header)
-    guard (typedSetWidthCandidate body)
-    return kind
-  | ["typedSetContent"] => do
-    guard (headerOK header)
-    guard (typedSetContentCandidate body)
     return kind
   | _ => none
 

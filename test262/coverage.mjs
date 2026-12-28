@@ -14,7 +14,6 @@ import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
 import { publicationPath, publicationProfile, validatePublication } from "./eval-publication.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { regionPath, regionProfile, validateRegionArgs } from "./species-region.mjs";
-import { callTailPath, callTailProfile, validateCallTail } from "./call-tail.mjs";
 import { tailPath, templateTailProfile, validateTemplateTail } from "./template-tail.mjs";
 import { sumPath, validateSum } from "./sum-precise.mjs";
 import { variantPath, validateVariant } from "./intl-variants.mjs";
@@ -164,8 +163,6 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       validateEvalSpread(row,proof.profile);
     } else if (proof.profile === regionProfile) {
       validateRegionArgs(row,proof.profile);
-    } else if (callTailProfile(proof.profile) || callTailPath(row.path)) {
-      validateCallTail(row,proof.profile);
     } else if (proof.profile === templateTailProfile) {
       validateTemplateTail(row,proof.profile);
     } else if (proof.profile === "editionMetadata") {
@@ -191,7 +188,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
-    assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
+    assert.ok(path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
     assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);

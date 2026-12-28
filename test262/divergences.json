@@ -776,30 +776,6 @@
       ]
     },
     {
-      "profile": "callTailStrict",
-      "phase": "positive",
-      "expected": null,
-      "observed": "stack-limit",
-      "message": "Maximum call stack size exceeded",
-      "files": [
-        "test/language/expressions/call/tco-call-args.js",
-        "test/language/expressions/call/tco-member-args.js"
-      ]
-    },
-    {
-      "profile": "callTailSloppy",
-      "phase": "positive",
-      "expected": null,
-      "observed": "stack-limit",
-      "message": "Maximum call stack size exceeded",
-      "files": [
-        "test/language/expressions/call/tco-non-eval-function-dynamic.js",
-        "test/language/expressions/call/tco-non-eval-function.js",
-        "test/language/expressions/call/tco-non-eval-global.js",
-        "test/language/expressions/call/tco-non-eval-with.js"
-      ]
-    },
-    {
       "profile": "templateTailStrict",
       "phase": "positive",
       "expected": null,

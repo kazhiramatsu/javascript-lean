@@ -5,10 +5,6 @@ import Test262CallActual
 import Test262CallOrder
 import Test262EvalArguments
 import Test262EvalInherited
-import Test262EvalForeign
-import Test262CallCapture
-import Test262CallBase
-import Test262ReferencePrimitive
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -104,46 +100,6 @@ private def evalInheritedSloppyCandidate (body : String) : Bool :=
     | some p => EvalInherited.succeeds false p
     | none => false
 
-private def evalForeignSloppyCandidate (body : String) : Bool :=
-  match EvalForeign.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match EvalForeign.parse ts with
-    | some p => EvalForeign.check p
-    | none => false
-
-private def callCaptureCandidate (body : String) : Bool :=
-  match CallCapture.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match CallCapture.parse ts with
-    | some p => CallCapture.check p
-    | none => false
-
-private def callBaseSloppyCandidate (body : String) : Bool :=
-  match CallBase.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match CallBase.parse ts with
-    | some p => CallBase.check p
-    | none => false
-
-private def referencePrimitiveCandidate (body : String) : Bool :=
-  match ReferencePrimitive.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match ReferencePrimitive.parse ts with
-    | some p => ReferencePrimitive.check false p
-    | none => false
-
-private def referencePrimitiveRealmCandidate (body : String) : Bool :=
-  match ReferencePrimitive.lex body with
-  | .error _ => false
-  | .ok ts =>
-    match ReferencePrimitive.parse ts with
-    | some p => ReferencePrimitive.check true p
-    | none => false
-
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -189,26 +145,6 @@ private def choose (kind header body : String) : Option String :=
   | ["evalInheritedStrict"] => do
     guard (headerOK header)
     guard (evalInheritedStrictCandidate body)
-    return kind
-  | ["evalForeignSloppy"] => do
-    guard (headerOK header)
-    guard (evalForeignSloppyCandidate body)
-    return kind
-  | ["callCapture"] => do
-    guard (headerOK header)
-    guard (callCaptureCandidate body)
-    return kind
-  | ["callBaseSloppy"] => do
-    guard (headerOK header)
-    guard (callBaseSloppyCandidate body)
-    return kind
-  | ["referencePrimitiveRealm"] => do
-    guard (headerOK header)
-    guard (referencePrimitiveRealmCandidate body)
-    return kind
-  | ["referencePrimitive"] => do
-    guard (headerOK header)
-    guard (referencePrimitiveCandidate body)
     return kind
   | _ => none
 
