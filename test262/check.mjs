@@ -1671,8 +1671,10 @@ const modules = [
   "Test262ForInOrderSetup", "Test262ForInOrderHistory", "Test262ForInOrderBridge",
   "Test262ForInOrderUpdate", "Test262ForInOrderCheck", "Test262ForInOrderTokens",
   "Test262ForInOrderRead", "Test262ForInOrder",
+  "Test262KeyedValidCompact",
 ];
 const checks = [
+  "Test262KeyedValidCompactTests",
   "Test262ForInOrderTests",
   "Test262KeyedRequestTests",
   "Test262RegExpMatchOrderAudit", "Test262RegExpMatchOrderEffects", "Test262RegExpMatchOrderBad",

@@ -901,6 +901,6 @@ JSCert の [環境レコードの読取り](https://github.com/jscert/jscert/blo
 
 ## 列挙と引数の読取り
 
-JSCert の [文の実行規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2384-L2388)では、`stat_for_in` と `stat_for_in_var` は未実装になっている。[Lean の規則](../../../lean/ObjectForInCursor.lean)ではオブジェクトごとの候補キーと訪問済みキーを区別する。列挙不可の own プロパティも訪問済みに入れるため、同じ名前の継承プロパティを隠す。変更のない通常オブジェクトについては、[全体の列挙結果](../../../lean/ObjectForInTotal.lean)を最初に見つかる記述子の属性と照合する。列挙開始後に対象へプロパティを追加した場合は[個別の定理](../../../lean/ObjectForInAddition.lean)で扱う。
+JSCert の [文の実行規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2384-L2388)では、`stat_for_in` と `stat_for_in_var` は未実装になっている。[Lean の規則](../../../lean/ObjectForInCursor.lean)ではオブジェクトごとの候補キーと訪問済みキーを区別する。列挙不可の own プロパティも訪問済みに入れるため、同じ名前の継承プロパティを隠す。変更のない通常オブジェクトについては、[全体の列挙結果](../../../lean/ObjectForInTotal.lean)を最初に見つかる記述子の属性と照合する。列挙開始後に対象へプロパティを追加した場合は[個別の定理](../../../lean/ObjectForInAddition.lean)で扱う。[列挙順の検証](../../../lean/Test262ForInOrderBridge.lean)では、変更がない場合の各ステップと既存の列挙関係が同値であることを示した。再定義と削除後の再作成を区別し、ループ中に追加したキーがオブジェクトに残ることも検査する。
 
 JSCert の [通常のプロパティ取得](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L168-L185)は、検索で見つからない場合の undefined と、取得の過程で生じる効果を区別している。[Temporal のオプション](../../../lean/Test262TemporalOptionsObject.lean)では引数のオブジェクトを実際に確保し、継承元に対象プロパティがないという前提の下で、指定した値と省略した値のそれぞれについて Get を導く。[読取りの順序](../../../lean/Test262TemporalOptionsTrace.lean)は、文字列の変換で生じる例外と、変換済みの値の組合せに対する検査を分けて記録する。

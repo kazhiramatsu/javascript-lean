@@ -15,7 +15,7 @@ import Test262KeyedEach
 import Test262KeyedIterator
 import Test262KeyedTable
 import Test262KeyedBrand
-import Test262KeyedValidSegments
+import Test262KeyedValidCompact
 import Test262KeyedInsert
 import Test262KeyedRequest
 import Lean.Data.Json
@@ -154,7 +154,10 @@ private def keyedValidCandidate (body : String) : Bool :=
     if blocks.isEmpty then return false
     let lines := first.splitOn "\n" ++ blocks.map (fun t => "{" ++ t)
     if body != KeyedValid.Segments.join lines then return false
-    let some items := lines.mapM KeyedValid.Segments.decode | return false
+    let some items := lines.mapM (fun text =>
+      match KeyedValid.Compact.hint text with
+      | some p => some p.item
+      | none => KeyedValid.Segments.decode text) | return false
     return KeyedValid.Segments.check [] false items
 
 private def keyedValidNaNCandidate (body : String) : Bool :=
