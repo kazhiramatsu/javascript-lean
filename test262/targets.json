@@ -39447,5 +39447,29 @@
   ],
   "asyncIteratorNames": [
     "test/built-ins/Array/fromAsync/mapfn-result-awaited-once-per-iteration.js"
+  ],
+  "regExpNameReplace": [
+    "test/built-ins/RegExp/prototype/Symbol.replace/named-groups.js"
+  ],
+  "temporalNow": [
+    "test/built-ins/Temporal/Now/instant/extensible.js",
+    "test/built-ins/Temporal/Now/instant/return-value-distinct.js",
+    "test/built-ins/Temporal/Now/instant/return-value-instance.js",
+    "test/built-ins/Temporal/Now/instant/return-value-prototype.js",
+    "test/built-ins/Temporal/Now/plainDateISO/return-value.js",
+    "test/built-ins/Temporal/Now/plainDateTimeISO/extensible.js",
+    "test/built-ins/Temporal/Now/plainDateTimeISO/return-value-calendar.js",
+    "test/built-ins/Temporal/Now/plainDateTimeISO/time-zone-undefined.js",
+    "test/built-ins/Temporal/Now/plainTimeISO/return-value.js",
+    "test/built-ins/Temporal/Now/timeZoneId/extensible.js",
+    "test/built-ins/Temporal/Now/timeZoneId/return-value.js",
+    "test/built-ins/Temporal/Now/toStringTag/string.js",
+    "test/built-ins/Temporal/Now/zonedDateTimeISO/extensible.js",
+    "test/built-ins/Temporal/Now/zonedDateTimeISO/return-value.js",
+    "test/built-ins/Temporal/Now/zonedDateTimeISO/time-zone-undefined.js"
+  ],
+  "asyncIteratorIsolation": [
+    "test/built-ins/Array/fromAsync/asyncitems-uses-intrinsic-iterator-symbols.js",
+    "test/built-ins/Array/fromAsync/non-iterable-input-does-not-use-array-prototype.js"
   ]
 }

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpNameReplaceParts
 import Test262RegExpGroupView
 import Test262RegExpTrack
 import Test262RegExpShadow
@@ -729,3 +730,20 @@ elab "regExpGroupViewSnapshot%" filename:str : term => do
   let some ss := RegExpGroupView.parse ts | throwError "unsupported RegExp group keys and spans script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpNameScan.first a,RegExpNameScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpNameReplaceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpNameReplace.lexAll body | throwError "unsupported token"
+  let some ss := RegExpNameReplace.parse ts | throwError "unsupported RegExp direct symbol replacement script"
+  let (a,b) := ArrayScan.chunks body
+  let mut heap := RegExpNameReplace.initial
+  let mut rest := ss
+  let mut cuts : Array RegExpNameReplace.Block := #[]
+  for k in [0:8] do
+    let group := if k+1 == 8 then rest else rest.take 2
+    let some next := RegExpNameReplace.execute group heap |
+      throwError "rejected direct replacement statement"
+    cuts := cuts.push ⟨group,next.nodes.drop heap.nodes.length⟩
+    rest := rest.drop 2
+    heap := next
+  return Lean.toExpr (a,b,RegExpNameScan.first a,RegExpNameScan.second a b,ts,cuts.toList,a.utf8ByteSize,b.utf8ByteSize)
