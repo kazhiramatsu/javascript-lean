@@ -39615,5 +39615,30 @@
   ],
   "arrayOfHelper": [
     "test/built-ins/Array/of/does-not-use-set-for-indices.js"
+  ],
+  "regExpNest": [
+    "test/built-ins/RegExp/S15.10.2.8_A3_T15.js",
+    "test/built-ins/RegExp/S15.10.2.8_A3_T16.js"
+  ],
+  "ordinaryReturn": [
+    "test/language/statements/function/S13.2.2_A10.js",
+    "test/language/statements/function/S13.2.2_A11.js",
+    "test/language/statements/function/S13.2.2_A12.js",
+    "test/language/statements/function/S13.2.2_A13.js",
+    "test/language/statements/function/S13.2.2_A5_T1.js",
+    "test/language/statements/function/S13.2.2_A5_T2.js",
+    "test/language/statements/function/S13.2.2_A6_T1.js",
+    "test/language/statements/function/S13.2.2_A6_T2.js",
+    "test/language/statements/function/S13.2.2_A7_T1.js",
+    "test/language/statements/function/S13.2.2_A7_T2.js",
+    "test/language/statements/function/S13.2.2_A8_T1.js",
+    "test/language/statements/function/S13.2.2_A8_T2.js",
+    "test/language/statements/function/S13.2.2_A8_T3.js",
+    "test/language/statements/function/S13.2.2_A9.js",
+    "test/language/statements/function/S13.2_A2_T1.js",
+    "test/language/statements/function/S13.2_A2_T2.js"
+  ],
+  "ordinaryReturnSloppy": [
+    "test/language/statements/function/S13.2.2_A14.js"
   ]
 }

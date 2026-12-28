@@ -193,6 +193,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayFunctionProperties: [
+    "OrdinaryReturn", "OrdinaryReturnSloppy",
     "OrdinaryNew", "OrdinaryNewProperty",
     "FunctionAccess", "FunctionAccessStrict", "FunctionAccessSloppy",
   ],
@@ -364,6 +365,7 @@ const groups = {
   ReplayRegExpNames: ["RegExpIdentifierError", "RegExpNameAccess", "RegExpNameMatch"],
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpCalls: [
+    "RegExpNest",
     "RegExpPunctuation",
     "RegExpSweep",
     "RegExpShadow",

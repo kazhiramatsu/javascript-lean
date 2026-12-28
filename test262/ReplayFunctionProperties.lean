@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262FunctionReturn
 import Test262FunctionNew
 import Test262FunctionAccess
 
@@ -39,4 +40,17 @@ elab "ordinaryNewProperty%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := FunctionNew.lex body | throwError "unsupported ordinary constructor token"
   let some p := FunctionNew.read .properties ts | throwError "invalid ordinary constructor test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ordinaryReturnSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := FunctionReturn.lex body | throwError "unsupported ordinary function result token"
+  let some p := FunctionReturn.read .sloppy ts | throwError "invalid ordinary function result test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "ordinaryReturn%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := FunctionReturn.lex body | throwError "unsupported ordinary function result token"
+  let some p := FunctionReturn.read .both ts | throwError "invalid ordinary function result test syntax"
   return Lean.toExpr (ts,p)
