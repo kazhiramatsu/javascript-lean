@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayInherited
 import Test262ArrayEffects
 import Test262ArrayPrepare
 import Test262ArrayThis
@@ -123,4 +124,10 @@ elab "arrayEffectsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayEffects.lexAll body | throwError "unsupported arrayEffects token"
   let some p := ArrayEffects.parse ts | throwError "unsupported arrayEffects script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayInheritedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayInherited.lexAll body | throwError "unsupported arrayInherited token"
+  let some p := ArrayInherited.parse ts | throwError "unsupported arrayInherited script"
   return Lean.toExpr (ts,p)

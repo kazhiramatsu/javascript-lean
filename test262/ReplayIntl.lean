@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IntlGetter
 import Test262IntlSurface
 import Test262IntlProperty
 
@@ -19,4 +20,10 @@ elab "intlSurfaceSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IntlSurface.lexAll body | throwError "unsupported intlSurface token"
   let some p := IntlSurface.parse ts | throwError "unsupported intlSurface program"
+  return Lean.toExpr (ts,p)
+
+elab "intlGetterSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntlGetter.lexAll body | throwError "unsupported intlGetter token"
+  let some p := IntlGetter.parse ts | throwError "unsupported intlGetter program"
   return Lean.toExpr (ts,p)

@@ -34,7 +34,19 @@ theorem toStringName : accepts
     "verifyProperty(Intl.Locale.prototype.toString, \"name\", {value: 'toString', writable: false, configurable: true, enumerable: false});" = true := by kernel_rfl
 
 theorem mismatch : accepts
-    "assert.sameValue(Intl.ListFormat.length, 0); verifyProperty(Intl.Collator, \"length\", {value: 0, writable: false, configurable: true, enumerable: false});" = false := by kernel_rfl
+    "assert.sameValue(Intl.DisplayNames.length, 0); verifyProperty(Intl.Collator, \"length\", {value: 0, writable: false, configurable: true, enumerable: false});" = false := by kernel_rfl
+
+theorem otherReceiver : accepts
+    "assert.sameValue(Intl.ListFormat.length, 0); verifyProperty(Intl.Collator, \"length\", {value: 0, writable: false, configurable: true, enumerable: false});" = true := by kernel_rfl
+
+theorem differentLengths : accepts
+    "assert.sameValue(Intl.DisplayNames.length, 2); verifyProperty(Intl.Collator, \"length\", {value: 0, writable: false, configurable: true, enumerable: false});" = true := by kernel_rfl
+
+theorem unlistedRead : accepts
+    "assert.sameValue(Intl.Unknown.length, 0); verifyProperty(Intl.Collator, \"length\", {value: 0, writable: false, configurable: true, enumerable: false});" = false := by kernel_rfl
+
+theorem wrongProbe : accepts
+    "assert.sameValue(Intl.DisplayNames.length, 2); verifyProperty(Intl.Collator, \"length\", {value: 2, writable: false, configurable: true, enumerable: false});" = false := by kernel_rfl
 
 theorem alias : accepts
     "assert.sameValue(typeof Intl.supportedValuesOf, \"function\"); verifyProperty(Intl, \"supportedValuesOf\", {writable:true, enumerable:false, configurable:true});" = true := by kernel_rfl
@@ -61,6 +73,11 @@ end JsProof.Test262.IntlProperty.Controls
 #print axioms JsProof.Test262.IntlProperty.Controls.optional
 #print axioms JsProof.Test262.IntlProperty.Controls.missing
 #print axioms JsProof.Test262.IntlProperty.Controls.toStringName
+#print axioms JsProof.Test262.IntlProperty.observed
 #print axioms JsProof.Test262.IntlProperty.Controls.mismatch
+#print axioms JsProof.Test262.IntlProperty.Controls.otherReceiver
+#print axioms JsProof.Test262.IntlProperty.Controls.differentLengths
+#print axioms JsProof.Test262.IntlProperty.Controls.unlistedRead
+#print axioms JsProof.Test262.IntlProperty.Controls.wrongProbe
 #print axioms JsProof.Test262.IntlProperty.Controls.alias
 #print axioms JsProof.Test262.IntlProperty.Controls.newProperty
