@@ -745,6 +745,22 @@ def classesAndIterators:
   and .profiles.expressionEval.files >= 2 and .profiles.expressionEval.variants == 2 * .profiles.expressionEval.files
   and .profiles.regExpShadow.files >= 3 and .profiles.regExpShadow.variants == 2 * .profiles.regExpShadow.files
   and .profiles.annexCatch.files >= 5 and .profiles.annexCatch.variants == 2 * .profiles.annexCatch.files
+  and .profiles.asyncIteratorThenable.files >= 13 and .profiles.asyncIteratorThenable.variants == 2 * .profiles.asyncIteratorThenable.files
+  and .profiles.asyncIteratorThenableValues.files >= 2 and .profiles.asyncIteratorThenableValues.variants == 2 * .profiles.asyncIteratorThenableValues.files
+  and .profiles.asyncIteratorFinally.files >= 1 and .profiles.asyncIteratorFinally.variants == 2 * .profiles.asyncIteratorFinally.files
+  and .profiles.regExpIdentifierError.files >= 2 and .profiles.regExpIdentifierError.variants == 2 * .profiles.regExpIdentifierError.files
+  and .profiles.annexForIn.files >= 1 and .profiles.annexForIn.variants == .profiles.annexForIn.files
+  and .profiles.annexLabel.files >= 1 and .profiles.annexLabel.variants == .profiles.annexLabel.files
+  and .profiles.regExpNameAccess.files >= 2 and .profiles.regExpNameAccess.variants == 2 * .profiles.regExpNameAccess.files
+  and .profiles.asyncIteratorMap.files >= 6 and .profiles.asyncIteratorMap.variants == 2 * .profiles.asyncIteratorMap.files
+  and .profiles.asyncIteratorMapCounter.files >= 2 and .profiles.asyncIteratorMapCounter.variants == 2 * .profiles.asyncIteratorMapCounter.files
+  and .profiles.asyncIteratorMapValues.files >= 2 and .profiles.asyncIteratorMapValues.variants == 2 * .profiles.asyncIteratorMapValues.files
+  and .profiles.annexEval.files >= 168 and .profiles.annexEval.variants == .profiles.annexEval.files
+  and .profiles.regExpNameMatch.files >= 2 and .profiles.regExpNameMatch.variants == 2 * .profiles.regExpNameMatch.files
+  and .profiles.asyncIteratorConstruct.files >= 7 and .profiles.asyncIteratorConstruct.variants == 2 * .profiles.asyncIteratorConstruct.files
+  and .profiles.asyncIteratorConstructValues.files >= 2 and .profiles.asyncIteratorConstructValues.variants == 2 * .profiles.asyncIteratorConstructValues.files
+  and .profiles.annexConflict.files >= 144 and .profiles.annexConflict.variants == .profiles.annexConflict.files
+  and .profiles.annexBinding.files >= 64 and .profiles.annexBinding.variants == .profiles.annexBinding.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1088,7 +1104,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8371 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 8469 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

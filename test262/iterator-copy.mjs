@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { fromAsyncRoot as root, pinnedAsync } from "./iterator-async-metadata.mjs";
 import { Script } from "node:vm";
 import { types } from "node:util";
 
-const root = "test/built-ins/Array/fromAsync/";
 // These observations are independent of the proof. Keep both original
 // helper orders, and authenticate every source before applying its plan.
 const cases = new Map([
@@ -57,14 +56,7 @@ export function copyMetadata(row,profile,source) {
   const spec = cases.get(path.slice(root.length));
   const includes = spec.values ? ["compareArray.js","asyncHelpers.js"] :
     ["asyncHelpers.js","compareArray.js"];
-  assert.equal(row.sha256,spec.sha256,path);
-  if (source !== undefined) {
-    assert.equal(typeof source,"string",path);
-    assert.equal(createHash("sha256").update(source).digest("hex"),spec.sha256,path);
-  }
-  assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
-    ["positive",null,["async"],["sloppy","strict"],["Array.fromAsync"],includes,
-      ["assert.js","sta.js","doneprintHandle.js",...includes]],path);
+  pinnedAsync(row,source,spec.sha256,includes);
 }
 
 // Do not consume any iterator while taking a snapshot.

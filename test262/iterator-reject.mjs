@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { fromAsyncRoot as root, pinnedAsync } from "./iterator-async-metadata.mjs";
 import { types } from "node:util";
 import { Script } from "node:vm";
 
-const root = "test/built-ins/Array/fromAsync/";
 const plans = new Map([
   ["mapfn-throws-close-async-iterator-awaited.js",{sha256:"21616b3fafcdeeb071f7246e895485bfb32b1fde8162326eb5c644095c292304",
     wait:true,errors:["Test262Error"],mapper:"sync",input:"async"}],
@@ -68,14 +67,7 @@ export function rejectMetadata(row,profile,source) {
   assert.ok(profile && rejectProfile(path) === profile,path);
   const plan = lookup(path);
   const features = plan.badMapper ? ["Array.fromAsync","BigInt","Symbol"] : ["Array.fromAsync"];
-  assert.equal(row.sha256,plan.sha256,path);
-  if (source !== undefined) {
-    assert.equal(typeof source,"string",path);
-    assert.equal(createHash("sha256").update(source).digest("hex"),plan.sha256,path);
-  }
-  assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
-    ["positive",null,["async"],["sloppy","strict"],features,["asyncHelpers.js"],
-      ["assert.js","sta.js","doneprintHandle.js","asyncHelpers.js"]],path);
+  pinnedAsync(row,source,plan.sha256,["asyncHelpers.js"],features);
 }
 
 const timeout = {timeout:1000};

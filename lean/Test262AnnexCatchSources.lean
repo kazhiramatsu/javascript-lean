@@ -65,8 +65,9 @@ def visitArray (strict : Bool) (v : V) (h : World) : Option World := do
 
 theorem exactly_once (strict v h) : visitArray strict v h = iteration strict v h := by
   rw [visitArray,(pulled v).1.computes]
-  cases hit : iteration strict v h with
-  | none => simp only [Bind.bind,Option.bind,hit]
-  | some t => simp only [Bind.bind,Option.bind,hit,(pulled v).2.computes];rfl
+  dsimp only [Bind.bind,Option.bind]
+  cases iteration strict v h with
+  | none => rfl
+  | some t => rw [(pulled v).2.computes]; rfl
 
 end JsProof.Test262.AnnexCatch
