@@ -4,6 +4,23 @@ import { concatStepCapabilities } from "./iterator-concat.mjs";
 import { regExpPairCapabilities } from "./regexp-pair-edition.mjs";
 import { spawnSync } from "node:child_process";
 
+// ECMA-262 UnicodeSets folding happens before set operations. Positive
+// and negative controls distinguish complement timing from a missing
+// case equivalence. No capability probe changes the proof selector.
+function foldedSets() {
+  return {
+    ascii: ["s","S","ſ","K","k","É","é"].map(s => [
+      /\p{ASCII}/iv.test(s), /\P{ASCII}/iv.test(s), /[^\p{ASCII}]/iv.test(s),
+    ]),
+    quoted: [
+      /[\q{a}]/iv.test("A"), /[^\q{a}]/iv.test("A"),
+      /[\p{Any}--\q{K}]/iv.test("k"), /[\p{ASCII}&&\q{K}]/iv.test("k"),
+      /^[\q{sk}--\q{ſK}]$/iv.test("sk"), /^[\q{SK}&&\q{ſK}]$/iv.test("sk"),
+      /^[\q{sk}--\q{ſK}]$/v.test("sk"),
+    ],
+  };
+}
+
 const source = `
   const { Script, SourceTextModule, constants, createContext } = require("node:vm");
   const context = createContext(constants.DONT_CONTEXTIFY);
@@ -111,12 +128,14 @@ const source = `
       return {primitive:run("xyz"),boxed:run(Object("xyz")),ordinary:run({length:3,2:"z"})};
     })()
   \`).runInContext(context,{timeout:1000});
+  const regExpSets = new Script(${JSON.stringify("(" + foldedSets.toString() + ")()")})
+    .runInContext(context,{timeout:1000});
   const regExpPairs = new Script(${JSON.stringify("(" + regExpPairCapabilities.toString() + ")()")})
     .runInContext(context,{timeout:1000});
   const calendars = new Script('typeof Intl === "object" && typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("calendar") : null')
     .runInContext(context);
   console.log(JSON.stringify({
-    temporalIsolation, iterator, substitutions, regExpPairs, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
   }));
