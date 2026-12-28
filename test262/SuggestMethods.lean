@@ -1,0 +1,100 @@
+import Test262MethodBuiltin
+import Test262ArrayOf
+import Test262ArrayLocked
+import Test262ArraySize
+import Test262ArraySizeOrder
+import Test262ArrayPrimitive
+import Test262ArraySequence
+import Test262ArrayThis
+import Test262ArrayPrepare
+import Test262ArrayEffects
+import Test262ArrayInherited
+import Lean.Data.Json
+
+/- Select only the closed array and method profiles here. The proof worker
+rechecks the original source independently of this selector. -/
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["arrayOf"] | ["arrayOfHelper"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayOf.lexAll body | none
+    let p ← ArrayOf.parse ts
+    guard (ArrayOf.verify (kind == "arrayOfHelper") p)
+    return kind
+  | ["arrayLocked"] | ["arrayLockedStrict"] | ["arrayLockedSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayLocked.lexAll body | none
+    let p ← ArrayLocked.parse ts
+    let mode := if kind == "arrayLocked" then none else some (kind == "arrayLockedStrict")
+    guard (ArrayLocked.verify mode p)
+    return kind
+  | ["arraySize"] | ["arraySizeRealm"] => do
+    guard (headerOK header)
+    let .ok ts := ArraySize.lexAll body | none
+    let p ← ArraySize.parse ts
+    guard (ArraySize.verify (kind == "arraySizeRealm") p)
+    return kind
+  | ["arraySizeOrder"] | ["arraySizeOrderHints"] => do
+    guard (headerOK header)
+    let .ok ts := ArraySizeOrder.lexAll body | none
+    let p ← ArraySizeOrder.parse ts
+    guard (ArraySizeOrder.verify (kind == "arraySizeOrderHints") p)
+    return kind
+  | ["arrayPrimitive"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayPrimitive.lexAll body | none
+    let p ← ArrayPrimitive.parse ts
+    guard (ArrayPrimitive.verify false p)
+    return kind
+  | ["arraySequence"] | ["arraySequenceConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := ArraySequence.lexAll body | none
+    let p ← ArraySequence.parse ts
+    guard (ArraySequence.verify (kind == "arraySequenceConstructor") p)
+    return kind
+  | ["arrayThis"] | ["arrayThisSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayThis.lexAll body | none
+    let p ← ArrayThis.parse ts
+    guard (ArrayThis.verify (if kind == "arrayThis" then none else some false) p)
+    return kind
+  | ["arrayPrepare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayPrepare.lexAll body | none
+    let p ← ArrayPrepare.parse ts
+    guard (ArrayPrepare.verify false p)
+    return kind
+  | ["arrayEffects"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayEffects.lexAll body | none
+    let p ← ArrayEffects.parse ts
+    guard (ArrayEffects.verify false p)
+    return kind
+  | ["arrayInherited"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayInherited.lexAll body | none
+    let p ← ArrayInherited.parse ts
+    guard (ArrayInherited.verify false p)
+    return kind
+  | ["methodBuiltin"] | ["methodBuiltin26"] => do
+    guard (headerOK header)
+    let .ok ts := MethodBuiltin.lexAll body | none
+    let p ← MethodBuiltin.parse ts
+    guard (MethodBuiltin.verify (kind == "methodBuiltin26") p)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

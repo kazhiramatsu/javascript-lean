@@ -40169,5 +40169,23 @@
     "test/built-ins/Array/prototype/some/15.4.4.17-7-c-i-2.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-7-c-i-4.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-7-c-i-7.js"
+  ],
+  "regExpOutput": [
+    "test/built-ins/RegExp/prototype/exec/15.10.6.2-9-e-1.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A12.js"
+  ],
+  "ordinaryParameterSloppy": [
+    "test/language/expressions/arrow-function/scope-param-rest-elem-var-close.js",
+    "test/language/expressions/arrow-function/scope-param-rest-elem-var-open.js",
+    "test/language/expressions/function/param-dflt-yield-non-strict.js",
+    "test/language/expressions/function/scope-param-rest-elem-var-close.js",
+    "test/language/expressions/function/scope-param-rest-elem-var-open.js",
+    "test/language/expressions/generators/scope-param-rest-elem-var-close.js",
+    "test/language/expressions/generators/scope-param-rest-elem-var-open.js",
+    "test/language/statements/function/param-dflt-yield-non-strict.js",
+    "test/language/statements/function/scope-param-rest-elem-var-close.js",
+    "test/language/statements/function/scope-param-rest-elem-var-open.js",
+    "test/language/statements/generators/scope-param-rest-elem-var-close.js",
+    "test/language/statements/generators/scope-param-rest-elem-var-open.js"
   ]
 }

@@ -7,6 +7,7 @@ import Test262CallArguments
 import Test262FunctionCompute
 import Test262CallWith
 import Test262OrdinaryDynamic
+import Test262CallParameter
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -165,6 +166,14 @@ private def ordinaryDynamicStrictCandidate (body : String) : Bool :=
     | some p => OrdinaryDynamic.check p
     | none => false
 
+private def ordinaryParameterSloppyCandidate (body : String) : Bool :=
+  match CallParameter.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallParameter.parse ts with
+    | some p => CallParameter.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["functionAccess"] => do
@@ -238,6 +247,10 @@ private def choose (kind header body : String) : Option String :=
   | ["ordinaryDynamic"] => do
     guard (headerOK header)
     guard (ordinaryDynamicCandidate body)
+    return kind
+  | ["ordinaryParameterSloppy"] => do
+    guard (headerOK header)
+    guard (ordinaryParameterSloppyCandidate body)
     return kind
   | _ => none
 

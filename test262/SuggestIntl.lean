@@ -1,0 +1,49 @@
+import Test262IntlProperty
+import Test262IntlSurface
+import Test262IntlGetter
+import Lean.Data.Json
+
+/- Select only the closed Intl profiles here. The proof worker
+rechecks the original source independently of this selector. -/
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["intlSurface"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSurface.lexAll body | none
+    let p ← IntlSurface.parse ts
+    guard (IntlSurface.check p)
+    return kind
+  | ["intlGetter"] => do
+    guard (headerOK header)
+    let .ok ts := IntlGetter.lexAll body | none
+    let p ← IntlGetter.parse ts
+    guard (IntlGetter.check p)
+    return kind
+  | ["intlProperty"] => do
+    guard (headerOK header)
+    if let .ok ts := IntlGetter.lexAll body then
+      if let some p := IntlGetter.parse ts then
+        if IntlGetter.check p then return "intlGetter"
+    if let .ok ts := IntlSurface.lexAll body then
+      if let some p := IntlSurface.parse ts then
+        if IntlSurface.check p then return "intlSurface"
+    let .ok ts := IntlProperty.lexAll body | none
+    let p ← IntlProperty.parse ts
+    guard (IntlProperty.check p)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

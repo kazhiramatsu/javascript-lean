@@ -1,4 +1,3 @@
-import Test262MethodBuiltin
 import Test262KeyedExtras
 import Test262ClassNative
 import Test262ClassBound
@@ -70,16 +69,6 @@ import Test262IteratorBoolean
 import Test262IteratorMembers
 import Test262IteratorAsyncMeta
 import Test262IteratorScope
-import Test262ArrayOf
-import Test262ArrayLocked
-import Test262ArraySize
-import Test262ArraySizeOrder
-import Test262ArrayPrimitive
-import Test262ArraySequence
-import Test262ArrayThis
-import Test262ArrayPrepare
-import Test262ArrayEffects
-import Test262ArrayInherited
 import Lean.Data.Json
 
 /- These specialized grammars check the entire body. For compound
@@ -449,73 +438,6 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IteratorMembers.lexAll body | none
     let p ← IteratorMembers.parse ts
     guard (if kind == "iteratorMembers" then p.both else p.helpers)
-    return kind
-  | ["arrayOf"] | ["arrayOfHelper"] => do
-    guard (headerOK header)
-    let .ok ts := ArrayOf.lexAll body | none
-    let p ← ArrayOf.parse ts
-    guard (ArrayOf.verify (kind == "arrayOfHelper") p)
-    return kind
-  | ["arrayLocked"] | ["arrayLockedStrict"] | ["arrayLockedSloppy"] => do
-    guard (headerOK header)
-    let .ok ts := ArrayLocked.lexAll body | none
-    let p ← ArrayLocked.parse ts
-    let mode := if kind == "arrayLocked" then none else some (kind == "arrayLockedStrict")
-    guard (ArrayLocked.verify mode p)
-    return kind
-  | ["arraySize"] | ["arraySizeRealm"] => do
-    guard (headerOK header)
-    let .ok ts := ArraySize.lexAll body | none
-    let p ← ArraySize.parse ts
-    guard (ArraySize.verify (kind == "arraySizeRealm") p)
-    return kind
-  | ["arraySizeOrder"] | ["arraySizeOrderHints"] => do
-    guard (headerOK header)
-    let .ok ts := ArraySizeOrder.lexAll body | none
-    let p ← ArraySizeOrder.parse ts
-    guard (ArraySizeOrder.verify (kind == "arraySizeOrderHints") p)
-    return kind
-  | ["arrayPrimitive"] => do
-    guard (headerOK header)
-    let .ok ts := ArrayPrimitive.lexAll body | none
-    let p ← ArrayPrimitive.parse ts
-    guard (ArrayPrimitive.verify false p)
-    return kind
-  | ["arraySequence"] | ["arraySequenceConstructor"] => do
-    guard (headerOK header)
-    let .ok ts := ArraySequence.lexAll body | none
-    let p ← ArraySequence.parse ts
-    guard (ArraySequence.verify (kind == "arraySequenceConstructor") p)
-    return kind
-  | ["arrayThis"] | ["arrayThisSloppy"] => do
-    guard (headerOK header)
-    let .ok ts := ArrayThis.lexAll body | none
-    let p ← ArrayThis.parse ts
-    guard (ArrayThis.verify (if kind == "arrayThis" then none else some false) p)
-    return kind
-  | ["arrayPrepare"] => do
-    guard (headerOK header)
-    let .ok ts := ArrayPrepare.lexAll body | none
-    let p ← ArrayPrepare.parse ts
-    guard (ArrayPrepare.verify false p)
-    return kind
-  | ["arrayEffects"] => do
-    guard (headerOK header)
-    let .ok ts := ArrayEffects.lexAll body | none
-    let p ← ArrayEffects.parse ts
-    guard (ArrayEffects.verify false p)
-    return kind
-  | ["arrayInherited"] => do
-    guard (headerOK header)
-    let .ok ts := ArrayInherited.lexAll body | none
-    let p ← ArrayInherited.parse ts
-    guard (ArrayInherited.verify false p)
-    return kind
-  | ["methodBuiltin"] | ["methodBuiltin26"] => do
-    guard (headerOK header)
-    let .ok ts := MethodBuiltin.lexAll body | none
-    let p ← MethodBuiltin.parse ts
-    guard (MethodBuiltin.verify (kind == "methodBuiltin26") p)
     return kind
   | ["iteratorAsyncMeta"] | ["iteratorAsyncCtor"] => do
     guard (headerOK header)

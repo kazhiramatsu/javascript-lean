@@ -20,18 +20,8 @@ def family (x : String) : Bool :=
   TemporalAPI.constructors.any (fun m => decide (m.key = x))
 
 theorem registered {x : String} (ok : family x = true) :
-    ∃ c, c ∈ TemporalAPI.constructors ∧ c.key = x := by
-  suffices ∀ ms : Properties.Table, ms.any (fun m => decide (m.key = x)) = true →
-      ∃ c, c ∈ ms ∧ c.key = x from this _ ok
-  intro ms
-  induction ms with
-  | nil => intro h; cases h
-  | cons m ms ih =>
-    rw [List.any_cons,Bool.or_eq_true,decide_eq_true_eq]
-    rintro (hit | tail)
-    · exact ⟨m,.head _,hit⟩
-    · obtain ⟨c,mem,key⟩ := ih tail
-      exact ⟨c,.tail _ mem,key⟩
+    ∃ c, c ∈ TemporalAPI.constructors ∧ c.key = x :=
+  DataProbe.registered TemporalAPI.constructors ok
 
 inductive Host where
   | root
