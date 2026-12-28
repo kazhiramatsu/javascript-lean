@@ -3254,7 +3254,7 @@ const modules = [
   "Test262DescriptorMirrorFields", "Test262DescriptorMirrorCollect", "Test262DescriptorMirrorImage",
   "Test262DescriptorMirrorDistinct", "Test262DescriptorMirrorExec", "Test262DescriptorMirrorObserve",
   "Test262DescriptorMirrorStep", "Test262DescriptorMirrorRun", "Test262DescriptorMirrorTerms",
-  "Test262DescriptorMirrorRead", "Test262DescriptorMirror", "Test262SelectDescriptor",
+  "Test262DescriptorMirrorRead", "Test262DescriptorMirror",
   "Test262LiteralProtoField", "Test262LiteralProtoContrast", "Test262LiteralProtoRealm",
   "Test262LiteralProtoMethod", "Test262LiteralProtoRead", "Test262LiteralProtoRun",
   "Test262LiteralProto",
@@ -3263,8 +3263,13 @@ const modules = [
   "Test262TypedStaticValuesRealm", "Test262TypedStaticValuesSimulation",
   "Test262TypedStaticValuesStorage", "Test262TypedStaticValuesResult", "Test262TypedStaticValues",
   "Test262LiteralParamsTransfer", "Test262LiteralParams",
+  "Test262DescriptorReceiverWorld", "Test262DescriptorReceiverScope",
+  "Test262DescriptorReceiverGuard", "Test262DescriptorReceiverRead", "Test262DescriptorReceiver", "Test262SelectDescriptor",
 ];
 const checks = [
+  "Test262DescriptorReceiverAudit", "Test262DescriptorReceiverOrdinary",
+  "Test262DescriptorReceiverHelper", "Test262DescriptorReceiverWrong",
+  "Test262DescriptorReceiverBoundary",
   "Test262LiteralParamsTests",
   "Test262TypedStaticValuesTests",
   "Test262LiteralWithTests",
@@ -6068,6 +6073,8 @@ const profiles = {
   literalWithSloppy: { phase: "positive", template: "LiteralWithSloppy" },
   typedStaticValues: { phase: "positive", template: "TypedStaticValues", includes: ["testTypedArray.js"] },
   literalParamsSloppy: { phase: "positive", template: "LiteralParamsSloppy" },
+  descriptorReceiver: { phase: "positive", template: "DescriptorReceiver" },
+  descriptorReceiverHelper: { phase: "positive", template: "DescriptorReceiver", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6502,7 +6509,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7662,9 +7669,11 @@ const builtinSelector = "test262/SuggestBuiltins.lean";
 const descriptorSelector = "test262/SuggestDescriptor.lean";
 // The broad driver tries descriptor programs before the surrounding
 // intrinsic and generator metadata fallbacks. Pass the full tag to both.
-const descriptorTags = new Set(["intrinsicOwn","intrinsicIntegrity","ownCheck"]);
+const descriptorTags = new Set(["intrinsicOwn","intrinsicIntegrity","ownCheck","objectLineage",
+  "intrinsicType/intrinsicOwn","intrinsicType/objectLineage"]);
 const descriptorComposite = new RegExp(
-  "^(?:(?:primitiveProto|primitiveDescriptor)/)?(?:(?:intrinsicType|intrinsicVerify)/)?" +
+  "^(?:(?:valueScripts|methodTraits|objectCreateHelper|assignmentReadonly|deleteOrdinaryStrict|deleteReference)/)?" +
+  "(?:(?:primitiveProto|primitiveDescriptor)/)?(?:(?:intrinsicType|intrinsicVerify)/)?" +
   "(?:(?:enumerate|enumerateCompare)/)?(?:positive|properties|arrayScript|classComputed|spread)" +
   "/descriptor/(?:both|sloppy|strict)(?:/generator/(?:both|sloppy|strict))?" +
   "(?:/generatorMeta/(?:positive|properties|constructors))?$",
@@ -7817,8 +7826,9 @@ function selectorGroups(candidates) {
     seen.add(path);
     const name = selectorFor(kind);
     if (!groups.has(name)) groups.set(name,[]);
-    groups.get(name).push({ path, line, index,
-      fallback:name === descriptorSelector || (name === builtinSelector && kind.includes("/")) });
+    const fallback = kind === "keyOperand" || kind === "freshSeal" ? descriptorSelector :
+      name === descriptorSelector || (name === builtinSelector && kind.includes("/")) ? generalSelector : null;
+    groups.get(name).push({ path, line, index, fallback });
   }
   return groups;
 }
@@ -7830,9 +7840,13 @@ export function* selectorPasses(candidates) {
   const groups = selectorGroups(candidates);
   const hits = new Array(candidates.length);
   let offset = 0;
-  const general = groups.get(generalSelector) ?? [];
-  groups.delete(generalSelector);
-  groups.set(generalSelector,general);
+  // Specific path probes can decline a valid descriptor script. Defer
+  // both of the shared passes and never append a retry to its own queue.
+  for (const name of [descriptorSelector,generalSelector]) {
+    const group = groups.get(name) ?? [];
+    groups.delete(name);
+    groups.set(name,group);
+  }
   for (const [name,group] of groups) {
     if (!group.length) continue;
     const lean = yield {name, size:group.length};
@@ -7856,8 +7870,8 @@ export function* selectorPasses(candidates) {
       offset += end - start;
       start = end;
     }
-    if (name !== generalSelector)
-      for (const item of group) if (item.fallback && !hits[item.index]) general.push(item);
+    for (const {index,fallback,path,line} of group)
+      if (fallback && !hits[index]) groups.get(fallback).push({ path, line, index, fallback:null });
   }
   return hits.filter(Boolean);
 }

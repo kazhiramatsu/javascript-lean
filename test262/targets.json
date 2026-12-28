@@ -43577,5 +43577,37 @@
     "test/language/expressions/object/scope-gen-meth-param-rest-elem-var-open.js",
     "test/language/expressions/object/scope-meth-param-rest-elem-var-close.js",
     "test/language/expressions/object/scope-meth-param-rest-elem-var-open.js"
+  ],
+  "descriptorReceiver": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-109.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-125.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-137.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-188.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-204.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-216.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-244.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-247.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-31.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-56.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-84.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-123.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-139-1.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-139.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-140-1.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-165-1.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-165.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-166-1.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-202.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-218-1.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-248-1.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-33-1.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-70.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-86-1.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-86.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-87-1.js"
+  ],
+  "descriptorReceiverHelper": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-151.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-163.js"
   ]
 }
