@@ -41438,5 +41438,8 @@
     "test/built-ins/Array/prototype/sort/stability-2048-elements.js",
     "test/built-ins/Array/prototype/sort/stability-5-elements.js",
     "test/built-ins/Array/prototype/sort/stability-513-elements.js"
+  ],
+  "regExpTextSeparator": [
+    "test/built-ins/String/prototype/split/separator-regexp.js"
   ]
 }

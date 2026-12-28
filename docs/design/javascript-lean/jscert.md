@@ -998,3 +998,15 @@ JSRef は [関数を一件ずつ作って束縛を書き込み](https://github.c
 ES2025 の [EvalDeclarationInstantiation](https://tc39.es/ecma262/2025/multipage/global-object.html#sec-evaldeclarationinstantiation) は、関数と変数の宣言が可能かを先に検査する。標準のグローバルオブジェクトの [NaN](https://tc39.es/ecma262/2025/multipage/global-object.html#sec-value-properties-of-the-global-object-nan) は再定義不可、書き込み不可であり、同名の関数を作れない。[Lean の判定](../../../lean/Test262EvalPreflightGate.lean) はこの規則に従う。検査で失敗すると、先に書いた関数や変数もグローバルオブジェクトに追加されない。この結論は、一般の副作用を例外時に取り消せることを意味しない。
 
 [GitHub Actions の Node.js 25.2.1](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52294659456) では、直接 eval 2 件と間接 eval 2 件の計 6 実行で、先行する関数または値が `undefined` の変数が残った。[観測処理](../../../test262/eval-publication.mjs) は、原文の失敗を確認した後、別の realm で失敗した比較の引数とプロパティ記述子を照合する。後続の宣言が存在せず、NaN の値と属性が変わらないことも要求する。4 件は実装との一致件数から除外する。
+
+## 参照実行器と Promise の対応
+
+[JSRef の正しさ定理](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L5927-L5947) は、呼び出す実行関数についての仮定を明示し、返された結果の導出を与える。ES5 の範囲に Promise はない。ここでは、実行器と別に導出規則を定義し、呼び出し先に対する証明責任を分離する考え方を使った。
+
+[規則](../../../lean/Test262PromiseSpec.lean) は Promise の番号から状態への部分関数、未処理の拒否を示す述語、順序のある反応待ち行列を使う。[実行器](../../../lean/Test262AsyncEdgeQueue.lean) は更新履歴を含むリストを使う。[表現の対応](../../../lean/Test262PromiseRepresentation.lean) で全番号の参照結果と未処理の有無、重複がないこと、キューの完全一致を示す。最初の決定は待機中の購読者を登録順に起動し、決定後の購読はジョブを末尾へ追加する。再決定で結果は変わらない。仕様上の根拠は [TriggerPromiseReactions](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-triggerpromisereactions) と [PerformPromiseThen](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-performpromisethen) にある。
+
+[一般定理](../../../lean/Test262PromiseSpecTheorems.lean) は成功、比較失敗、未処理の拒否を含む有限の実行結果を対象とする。実行に成功すれば導出があり、有限導出があればジョブ数以上の任意の予算で同じ結果が返る。導出間でジョブ列、コールバックが保持するヒープや観測値、各 Promise の状態が一致する。無限列の停止性や任意の thenable の同化は仮定していない。
+
+[コールバックの条件](../../../lean/Test262PromiseSpecQueue.lean) を別途満たすと、個々の命令列を含む導出が得られる。例は [同期イテレータの変換](../../../lean/Test262AsyncHeadRules.lean)、[途中終了](../../../lean/Test262AsyncNullRules.lean)、[オプショナルチェーン](../../../lean/Test262ChainRejectionClient.lean)。後者は全比較と終了通知が成功しても、元の Promise が未処理のまま残ることを証明する。通常の通過数には含めない。
+
+[HostPromiseRejectionTracker](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-host-promise-rejection-tracker) の報告方法はホストごとに異なる。末尾の要素を空いた位置へ移す削除について、残る番号の同一性と重複のなさを[別途証明](../../../lean/Test262PromiseSpecTracker.lean)した。報告順は変わり得る。ホスト側の索引やメモリ管理、ネイティブコードの実装を検証したという意味はない。
