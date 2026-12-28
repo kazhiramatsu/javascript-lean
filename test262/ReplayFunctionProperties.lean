@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262SineClosure
 import Test262CallbackOrder
 import Test262CallParameter
 import Test262OrdinaryDynamic
@@ -188,4 +189,10 @@ elab "ordinaryComparator%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := CallbackOrder.lex body | throwError "unsupported CallbackOrder token"
   let some p := CallbackOrder.parse ts | throwError "invalid CallbackOrder test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ordinarySine%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SineClosure.lex body | throwError "unsupported SineClosure token"
+  let some p := SineClosure.parse ts | throwError "invalid SineClosure test syntax"
   return Lean.toExpr (ts,p)

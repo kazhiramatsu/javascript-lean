@@ -40218,5 +40218,51 @@
     "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-1.js",
     "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-2.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-7-c-ii-2.js"
+  ],
+  "intlBrand": [
+    "test/intl402/DurationFormat/prototype/format/branding.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/branding.js",
+    "test/intl402/ListFormat/prototype/format/branding.js",
+    "test/intl402/ListFormat/prototype/formatToParts/branding.js",
+    "test/intl402/ListFormat/prototype/resolvedOptions/branding.js",
+    "test/intl402/Locale/prototype/baseName/branding.js",
+    "test/intl402/Locale/prototype/calendar/branding.js",
+    "test/intl402/Locale/prototype/caseFirst/branding.js",
+    "test/intl402/Locale/prototype/collation/branding.js",
+    "test/intl402/Locale/prototype/firstDayOfWeek/branding.js",
+    "test/intl402/Locale/prototype/getCalendars/branding.js",
+    "test/intl402/Locale/prototype/getCollations/branding.js",
+    "test/intl402/Locale/prototype/getHourCycles/branding.js",
+    "test/intl402/Locale/prototype/getNumberingSystems/branding.js",
+    "test/intl402/Locale/prototype/getTextInfo/branding.js",
+    "test/intl402/Locale/prototype/getTimeZones/branding.js",
+    "test/intl402/Locale/prototype/getWeekInfo/branding.js",
+    "test/intl402/Locale/prototype/hourCycle/branding.js",
+    "test/intl402/Locale/prototype/language/branding.js",
+    "test/intl402/Locale/prototype/maximize/branding.js",
+    "test/intl402/Locale/prototype/minimize/branding.js",
+    "test/intl402/Locale/prototype/numberingSystem/branding.js",
+    "test/intl402/Locale/prototype/numeric/branding.js",
+    "test/intl402/Locale/prototype/region/branding.js",
+    "test/intl402/Locale/prototype/script/branding.js",
+    "test/intl402/Locale/prototype/toString/branding.js",
+    "test/intl402/RelativeTimeFormat/prototype/format/branding.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/branding.js",
+    "test/intl402/RelativeTimeFormat/prototype/resolvedOptions/branding.js",
+    "test/intl402/Segmenter/prototype/resolvedOptions/branding.js",
+    "test/intl402/Segmenter/prototype/segment/branding.js"
+  ],
+  "ordinarySine": [
+    "test/language/statements/function/S13_A18.js"
+  ],
+  "arrayOrder": [
+    "test/built-ins/Array/prototype/every/15.4.4.16-7-c-ii-5.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-ii-5.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-7-c-ii-5.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-ii-5.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-c-ii-5.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-4.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-5.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-7-c-ii-5.js"
   ]
 }

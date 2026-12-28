@@ -24,7 +24,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 406 and .summary.divergences.variants == 602
+  and .summary.divergences.files == 407 and .summary.divergences.variants == 604
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -840,6 +840,9 @@ def classesAndIterators:
   and .profiles.regExpSequence.files >= 1 and .profiles.regExpSequence.variants == 2 * .profiles.regExpSequence.files
   and .profiles.ordinaryComparator.files >= 1 and .profiles.ordinaryComparator.variants == 2 * .profiles.ordinaryComparator.files
   and .profiles.arraySparse.files >= 9 and .profiles.arraySparse.variants == 2 * .profiles.arraySparse.files
+  and .profiles.intlBrand.files >= 31 and .profiles.intlBrand.variants == 2 * .profiles.intlBrand.files
+  and .profiles.ordinarySine.files >= 1 and .profiles.ordinarySine.variants == 2 * .profiles.ordinarySine.files
+  and .profiles.arrayOrder.files >= 8 and .profiles.arrayOrder.variants == 2 * .profiles.arrayOrder.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1192,13 +1195,14 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
   and ([.differences.proofs[] | select(.profile == "updateAccess")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "propertyEscapes")] | length) == 79
+  and ([.differences.proofs[] | select(.profile == "intlBrand")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "intlGetter")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "regExpSetFold")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "unicodeDeclarations")] | length) == 8
   and ([.differences.proofs[] | select(.profile == "classElements")] | length) == 20
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
-    (if (.profile == "intlGetter" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
+    (if (.profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and

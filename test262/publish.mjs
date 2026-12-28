@@ -16,7 +16,7 @@ import { stringDiagnostic } from "./string-edition.mjs";
 import { changedProperty, propertyObservation } from "./property-proof.mjs";
 import { environmentChange } from "./assignment-env.mjs";
 import { keyProfile } from "./key-conversion.mjs";
-import { variantPath, variantField } from "./intl-variants.mjs";
+import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
 import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
@@ -357,11 +357,15 @@ export function differences(summary, rows) {
   if (variants.length) {
     lines.push("", "## Locale variants", "",
       "The [ECMA-402 accessor](https://tc39.es/ecma402/2026/#sec-Intl.Locale.prototype.variants) is missing in Node.js 25.2.1. " +
-      "Lean checks its descriptor and getter metadata in the specified realm. A separate trace confirms the missing lookup.", "",
+      "Lean checks its descriptor, getter metadata and receiver guard. A separate trace confirms the missing lookup. " +
+      "The branding test catches eight TypeErrors, each raised before the getter could run.", "",
       "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
     for (const r of variants) {
+      const comparison = r.path === variantBrandPath
+        ? "Eight rejected receivers | Eight failures reading `get` of undefined"
+        : "Normal completion | TypeError reading `" + variantField(r.path) + "` of undefined";
       lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
-        r.modes.join(", ") + " | Normal completion | TypeError reading `" + variantField(r.path) + "` of undefined |");
+        r.modes.join(", ") + " | " + comparison + " |");
     }
   }
   const folded = normal.filter(r => regExpSetFoldPath(r.path));

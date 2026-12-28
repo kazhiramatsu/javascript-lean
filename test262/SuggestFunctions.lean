@@ -9,6 +9,7 @@ import Test262CallWith
 import Test262OrdinaryDynamic
 import Test262CallParameter
 import Test262CallbackOrder
+import Test262SineClosure
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -183,6 +184,14 @@ private def ordinaryComparatorCandidate (body : String) : Bool :=
     | some p => CallbackOrder.check p
     | none => false
 
+private def ordinarySineCandidate (body : String) : Bool :=
+  match SineClosure.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match SineClosure.parse ts with
+    | some p => SineClosure.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["functionAccess"] => do
@@ -264,6 +273,10 @@ private def choose (kind header body : String) : Option String :=
   | ["ordinaryComparator"] => do
     guard (headerOK header)
     guard (ordinaryComparatorCandidate body)
+    return kind
+  | ["ordinarySine"] => do
+    guard (headerOK header)
+    guard (ordinarySineCandidate body)
     return kind
   | _ => none
 
