@@ -17,6 +17,7 @@ import { changedProperty, propertyObservation } from "./property-proof.mjs";
 import { environmentChange } from "./assignment-env.mjs";
 import { keyProfile } from "./key-conversion.mjs";
 import { publicationPath, publishedKey } from "./eval-publication.mjs";
+import { evalSpreadPath } from "./call-eval-spread.mjs";
 import { regionPath } from "./species-region.mjs";
 import { tailPath } from "./template-tail.mjs";
 import { sumPath, sumObservation } from "./sum-precise.mjs";
@@ -384,6 +385,16 @@ export function differences(summary, rows) {
         " | No new binding | Own property `" + publishedKey(r.path) + "` |");
     }
   }
+  if (normal.some(r => r.path === evalSpreadPath)) {
+    lines.push("", "## Direct eval with a final spread", "",
+      "The [call algorithm](https://tc39.es/ecma262/2025/multipage/ecmascript-language-expressions.html#sec-function-calls-runtime-semantics-evaluation) " +
+      "evaluates the argument list before passing its first string to direct eval. In " +
+      "[`eval-spread.js`](" + link + evalSpreadPath + ") the [Lean proof](../../lean/Test262EvalArguments.lean) " +
+      "updates the local binding to 1 and preserves the outer string. " +
+      "In both modes Node.js 25.2.1 leaves the local string intact and updates the global binding to 1. " +
+      "Both evaluations advance the iterator three times. The observer pins the failing assertion, " +
+      "the exception identity, both bindings and the final iterator counter.");
+  }
   const regions = normal.filter(r => regionPath(r.path));
   if (regions.length) {
     lines.push("", "## TypedArray subarray constructor arguments", "",
@@ -469,7 +480,7 @@ export function differences(summary, rows) {
     if (r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPath(r.path) || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

@@ -43939,7 +43939,21 @@
     "test/language/expressions/call/eval-no-args.js",
     "test/language/expressions/call/eval-spread-empty-leading.js",
     "test/language/expressions/call/eval-spread-empty-trailing.js",
-    "test/language/expressions/call/eval-spread-empty.js",
-    "test/language/expressions/call/eval-spread.js"
+    "test/language/expressions/call/eval-spread-empty.js"
+  ],
+  "typedSetPayload": [
+    "test/built-ins/TypedArray/prototype/set/bit-precision.js"
+  ],
+  "evalInheritedSloppy": [
+    "test/language/expressions/call/eval-strictness-inherit-non-strict.js"
+  ],
+  "evalInheritedStrict": [
+    "test/language/expressions/call/eval-strictness-inherit-strict.js"
+  ],
+  "entrySequence": [
+    "test/built-ins/Object/fromEntries/uses-keys-not-iterator.js"
+  ],
+  "entrySequenceCompare": [
+    "test/built-ins/Object/fromEntries/evaluation-order.js"
   ]
 }

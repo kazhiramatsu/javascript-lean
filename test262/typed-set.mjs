@@ -44,6 +44,7 @@ function plan(path) {
   const match = root.exec(path);
   if (!match) return;
   const [,group,name] = match, big = !!group;
+  if (!big && name === "bit-precision") return {path,name,big,profile:"typedSetPayload"};
   if (!big && name === "array-arg-targetbuffer-detached-on-get-src-value-no-throw")
     return {path,name,big,profile:"typedSetLate"};
   if (effects.has(name)) return {path,name,big,profile:"typedSetEffects"};
@@ -60,7 +61,7 @@ export function typedSetMetadata(row,profile) {
   assert.equal(profile,info.profile,path);
   const {name,big} = info;
   const features = [...(big ? ["BigInt"] : []),...(name.endsWith("-symbol") ? ["Symbol"] : []),"TypedArray"];
-  const includes = ["testTypedArray.js"];
+  const includes = profile === "typedSetPayload" ? ["nans.js","compareArray.js","testTypedArray.js"] : ["testTypedArray.js"];
   if (profile === "typedSetDetach" || profile === "typedSetLate") includes.push("detachArrayBuffer.js");
   if (profile === "typedSetEffects") includes.push("compareArray.js");
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
@@ -460,12 +461,117 @@ function effectsObserver(info) {
   };
 }
 
+// Compare actual octets before and after the native copy. The host
+// chooses its own NaN encoding and may vary it across initializations.
+function observePayload(ctx,info) {
+  const {path} = info;
+  const floats = [ctx.Float64Array,ctx.Float32Array,...(ctx.Float16Array ? [ctx.Float16Array] : [])];
+  const roster = factoryRoster(ctx,false,false,true).filter(row => floats.includes(row.ctor));
+  assert.deepEqual(Array.from(ctx.floatArrayConstructors),floats,path);
+  assert.equal(ctx.NaNs.length,9,path);
+  assert.ok(Array.from(ctx.NaNs).every(Number.isNaN),path);
+  const bytes = view => Array.from(new Uint8Array(view.buffer));
+  let helpers = 0, visits = 0, active;
+  const proto = ctx.TypedArray.prototype;
+  proto.set = new Proxy(proto.set,{
+    apply(fn,self,args) {
+      const {source,target} = active;
+      assert.equal(active.calls++,0,path);
+      assert.equal(self,target,path);
+      assert.equal(args.length,1,path);
+      assert.equal(args[0],source,path);
+      assert.notEqual(source.buffer,target.buffer,path);
+      const before = bytes(source);
+      assert.equal(before.length,9*source.BYTES_PER_ELEMENT,path);
+      assert.deepEqual(bytes(target),Array(before.length).fill(0),path);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,undefined,path);
+      assert.deepEqual(bytes(source),before,path);
+      assert.deepEqual(bytes(target),before,path);
+      return result;
+    }
+  });
+  ctx.compareArray = new Proxy(ctx.compareArray,{
+    apply(fn,self,args) {
+      assert.equal(active.comparisons++,0,path);
+      assert.equal(active.calls,1,path);
+      assert.equal(args.length,2,path);
+      for (const [i,view] of [active.source,active.target].entries()) {
+        const u = args[i];
+        assert.equal(Object.getPrototypeOf(u),ctx.Uint8Array.prototype,path);
+        assert.equal(u.buffer,view.buffer,path);
+        assert.equal(u.byteOffset,0,path);
+        assert.equal(u.length,view.byteLength,path);
+      }
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,true,path);
+      return result;
+    }
+  });
+  ctx.testWithTypedArrayConstructors = new Proxy(ctx.testWithTypedArrayConstructors,{
+    apply(fn,receiver,args) {
+      assert.equal(helpers++,0,path);
+      assert.equal(args.length,4,path);
+      assert.equal(args[1],ctx.floatArrayConstructors,path);
+      assert.equal(args[2],null,path);
+      assert.deepEqual(Array.from(args[3]),["immutable"],path);
+      const callback = new Proxy(args[0],{
+        apply(body,self,pair) {
+          const row = roster[visits++];
+          assert.equal(pair.length,2,path);
+          assert.equal(row.ctor,pair[0],path);
+          assert.equal(row.name,pair[1].name,path);
+          active = {makes:0,constructions:0,calls:0,comparisons:0};
+          const make = new Proxy(pair[1],{
+            apply(original,that,inputs) {
+              assert.equal(active.makes++,0,path);
+              assert.equal(inputs.length,1,path);
+              assert.equal(inputs[0],ctx.NaNs,path);
+              active.input = Reflect.apply(original,that,inputs);
+              return active.input;
+            }
+          });
+          const wrapper = new Proxy(row.ctor,{
+            construct(ctor,inputs,newTarget) {
+              const first = active.constructions++ === 0;
+              assert.equal(newTarget,wrapper,path);
+              assert.equal(inputs.length,1,path);
+              assert.equal(inputs[0],first ? active.input : ctx.NaNs.length,path);
+              const view = Reflect.construct(ctor,inputs,ctor);
+              assert.equal(view.length,9,path);
+              assert.equal(Object.getPrototypeOf(view),row.ctor.prototype,path);
+              if (first) assert.ok(Array.from(view).every(Number.isNaN),path);
+              active[first ? "source" : "target"] = view;
+              return view;
+            }
+          });
+          const result = Reflect.apply(body,self,[wrapper,make]);
+          assert.deepEqual([active.makes,active.constructions,active.calls,active.comparisons],[1,2,1,1],path);
+          active = undefined;
+          return result;
+        }
+      });
+      return Reflect.apply(fn,receiver,[callback,...args.slice(1)]);
+    }
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.deepEqual([helpers,visits],[1,roster.length],path);
+    assert.equal(active,undefined,path);
+  };
+}
+
 export function typedSetPlan(row,source,harness,profile) {
   typedSetMetadata(row,profile);
   const {path} = row;
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
+  if (profile === "typedSetPayload") {
+    assert.equal(sha256(harness.get("nans.js")),"cfc08a1415d798879d544b58e11bee1e368f7ca52e1bbf3652c77737050bc90d",path);
+    assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
+    return ctx => observePayload(ctx,info);
+  }
   if (profile === "typedSetEffects" || profile === "typedSetLate") {
     if (profile === "typedSetLate") assert.equal(sha256(harness.get("detachArrayBuffer.js")),detachDigest,path);
     else assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
