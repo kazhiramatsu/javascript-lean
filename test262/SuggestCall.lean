@@ -14,6 +14,7 @@ import Test262ReferenceDelete
 import Test262ReferenceUpdate
 import Test262ReferenceVoid
 import Test262ReferenceFields
+import Test262ReferenceLineage
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -213,6 +214,14 @@ private def referenceFieldsCandidate (body : String) : Bool :=
     | some p => ReferenceFields.check p
     | none => false
 
+private def referenceLineageCandidate (body : String) : Bool :=
+  match ReferenceLineage.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceLineage.parse ts with
+    | some p => ReferenceLineage.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -310,6 +319,10 @@ private def choose (kind header body : String) : Option String :=
   | ["referenceFields"] => do
     guard (headerOK header)
     guard (referenceFieldsCandidate body)
+    return kind
+  | ["referenceLineage"] => do
+    guard (headerOK header)
+    guard (referenceLineageCandidate body)
     return kind
   | _ => none
 

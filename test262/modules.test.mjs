@@ -37,6 +37,25 @@ test("an unopened dynamic import does not call the host and preserves the correc
   assert.throws(() => observeDormant([{ ...expr, dependencies: [] }], helpers));
 });
 
+test("a captured source-phase import preserves the original Script completion without loading", () => {
+  const item = (profile,body) => {
+    const source = "/*---\nflags: [generated]\nfeatures: [source-phase-imports, source-phase-imports-module-source, dynamic-import]\n---*/\n" + body;
+    const row = metadata(source,"test/language/expressions/dynamic-import/syntax/valid/synthetic.js");
+    route(row,profile);
+    return { row, source, profile };
+  };
+  const decl = item("dynamicSourceDormant","function fn() { return import.source('unused.wasm'); }");
+  const expr = item("dynamicSourceClosure","(async () => await import.source('unused.wasm'));");
+  assert.equal(observeDormant([decl,expr],helpers),4);
+  assert.throws(() => route(decl.row,"dynamicDormant"));
+  for (const change of [{features:["dynamic-import"]}, {flags:["noStrict"]}, {modes:["sloppy"]},
+    {features:["import-defer","dynamic-import"]}, {includes:["propertyHelper.js"]}]) {
+    assert.throws(() => route({...decl.row,...change},decl.profile));
+  }
+  assert.throws(() => observeDormant([{...expr,profile:decl.profile}],helpers));
+  assert.throws(() => observeDormant([{...decl,source:"import.source('opened').catch(() => {}); void 0;"}],helpers));
+});
+
 test("active scripts isolate fulfilled imports, empty requests and nested refusals", () => {
   const harness = new Map(helpers);
   harness.set("assert.js", "var assert={sameValue(a,b){if(a!==b)throw Error('different');}};");
