@@ -917,6 +917,7 @@ const groups = {
   ReplayTypedViewLength: ["TypedViewLength"],
   ReplayTypedCtorProto: ["TypedCtorProto"],
   ReplayTypedCtorRealm: ["TypedCtorRealm"],
+  ReplayTypedCtorNew: ["TypedCtorNew"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [

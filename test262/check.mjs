@@ -34,6 +34,7 @@ import { observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
+import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
 import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
 import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
@@ -3172,8 +3173,13 @@ const modules = [
   "ObjectTemporalObservedFailure", "Test262TemporalObservedTrap", "Test262TemporalObservedConversions",
   "Test262TemporalObservedLog", "Test262TemporalObservedRead", "Test262TemporalObservedCheck",
   "Test262TemporalObservedSetup", "Test262TemporalObserved",
+  "ObjectTypedExtensibility", "ObjectTypedEntry", "Test262TypedCtorNewSyntax",
+  "Test262TypedCtorNewRead", "Test262TypedCtorNewProjection", "Test262TypedCtorNewData",
+  "Test262TypedCtorNewPrepare", "Test262TypedCtorNewObserve", "Test262TypedCtorNewCall",
+  "Test262TypedCtorNew",
 ];
 const checks = [
+  "Test262TypedCtorNewTests",
   "Test262RelationMethodTests",
   "Test262KeySequenceAudit", "Test262KeySequenceOrdinary", "Test262KeySequenceWrong",
   "Test262KeySequenceBoundary",
@@ -5903,6 +5909,7 @@ const profiles = {
   relationCode: { phase: "positive", template: "RelationCode" },
   keySequence: { phase: "positive", template: "KeySequence" },
   relationMethod: { phase: "positive", template: "RelationMethod" },
+  typedCtorNew: { phase: "positive", template: "TypedCtorNew", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6139,6 +6146,7 @@ export function route(row, profile) {
   if (flowProfile(profile)) return flowMetadata(row,profile);
   if (resourceLoopFor(row.path) || ["asyncForOfUsingDraft","moduleAsyncForOfUsingDraft"].includes(profile))
     return forOfUsingDraftMetadata(row,profile);
+  if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
   if (profile === "iteratorAttempt" || profile === "typedAttempt") return attemptMetadata(row,profile);
@@ -6787,7 +6795,8 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = profile === "typedCtorProto" || profile === "typedCtorRealm"
+  const typed = profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
+    : profile === "typedCtorProto" || profile === "typedCtorRealm"
     ? typedCtorPlan(row,source,harness,profile)
     : callbackKind(profile)
     ? typedCallbackPlan(row,source,harness,profile)
@@ -7525,6 +7534,7 @@ export function selectorFor(kind) {
   if (["typedRABIterator","typedAttempt"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8498,6 +8508,10 @@ export function suggestionInputs(inventory) {
       const kind = !row.flags.length ? "iteratorCopy" :
         row.flags[0] === "noStrict" ? "iteratorMapSloppy" : "iteratorMapStrict";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedCtorNewProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,"typedCtorNew",...split(inventory.read(row))]));
       continue;
     }
     if (typedCtorProfile(row.path)) {
