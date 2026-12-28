@@ -947,6 +947,7 @@ const groups = {
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
   ReplayStrictCaller: ["StrictCaller"],
+  ReplayDescriptorBag: ["DescriptorBag"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

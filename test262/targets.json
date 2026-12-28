@@ -43407,5 +43407,28 @@
     "test/built-ins/TypedArray/prototype/includes/samevaluezero.js",
     "test/built-ins/TypedArray/prototype/indexOf/strict-comparison.js",
     "test/built-ins/TypedArray/prototype/lastIndexOf/strict-comparison.js"
+  ],
+  "descriptorBag": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-10.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-11.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-12.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-13.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-14.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-4.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-6.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-8.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-2-9.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-3-4.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-3-5.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-3-6.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-3-7.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-3-8.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-a-12.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-a-15.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-a-2.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-a-3.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-a-4.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-a-5.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-a-6.js"
   ]
 }

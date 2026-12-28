@@ -3235,8 +3235,14 @@ const modules = [
   "Test262AsyncLiteralSuper",
   "Test262TypedColumnConvert", "Test262TypedColumnWrites", "Test262TypedColumn",
   "Test262TypedSearchNaNRead", "Test262TypedSearchNaN",
+  "Test262DescriptorBagWorld", "Test262DescriptorBagEffect", "Test262DescriptorBagInstall",
+  "Test262DescriptorBagChild", "Test262DescriptorBagCollect", "Test262DescriptorBagRun",
+  "Test262DescriptorBagSeed", "Test262DescriptorBagTerms", "Test262DescriptorBagRead",
+  "Test262DescriptorBag", "Test262SelectDescriptor",
 ];
 const checks = [
+  "Test262DescriptorBagAudit", "Test262DescriptorBagOrdinary", "Test262DescriptorBagWrong",
+  "Test262DescriptorBagBoundary",
   "Test262TypedSearchNaNTests",
   "Test262AsyncLiteralSuperTests",
   "Test262LiteralSuperTests",
@@ -6019,6 +6025,7 @@ const profiles = {
   literalSuper: { phase: "positive", template: "LiteralSuper" },
   asyncLiteralSuper: { phase: "positive", template: "AsyncLiteralSuper" },
   typedSearchNaN: { phase: "positive", template: "TypedSearchNaN", includes: ["testTypedArray.js"] },
+  descriptorBag: { phase: "positive", template: "DescriptorBag" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6452,7 +6459,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7608,6 +7615,12 @@ function compareRemaining(work, result) {
 
 const generalSelector = "test262/Suggest.lean";
 const builtinSelector = "test262/SuggestBuiltins.lean";
+const descriptorSelector = "test262/SuggestDescriptor.lean";
+const descriptorTags = new Set([
+  "intrinsicOwn", "intrinsicIntegrity", "ownCheck", "properties/descriptor/both",
+  "positive/descriptor/both", "arrayScript/descriptor/both", "classComputed/descriptor/both",
+  "spread/descriptor/both",
+]);
 
 const asyncSelectors = new Set([
   "asyncPromiseFinallyConstructor", "asyncYieldMethod", "asyncYieldTicks",
@@ -7626,6 +7639,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
+  if (descriptorTags.has(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7748,14 +7762,15 @@ function selectorGroups(candidates) {
     seen.add(path);
     const name = selectorFor(kind);
     if (!groups.has(name)) groups.set(name,[]);
-    groups.get(name).push({ path, line, index, fallback:name === builtinSelector && kind.includes("/") });
+    groups.get(name).push({ path, line, index,
+      fallback:name === descriptorSelector || (name === builtinSelector && kind.includes("/")) });
   }
   return groups;
 }
 
 // The same plan drives full discovery and selective builds. Run each
-// interpreter at most once per bounded chunk. Only an unclaimed compound
-// tag can fall through. Keep the exact input and the original position.
+// interpreter at most once per bounded chunk. Unclaimed descriptor and
+// compound builtin tags keep their exact input and original position.
 export function* selectorPasses(candidates) {
   const groups = selectorGroups(candidates);
   const hits = new Array(candidates.length);
@@ -7786,8 +7801,7 @@ export function* selectorPasses(candidates) {
       offset += end - start;
       start = end;
     }
-    if (name === builtinSelector)
-      for (const item of group) if (item.fallback && !hits[item.index]) general.push(item);
+    for (const item of group) if (item.fallback && !hits[item.index]) general.push(item);
   }
   return hits.filter(Boolean);
 }
