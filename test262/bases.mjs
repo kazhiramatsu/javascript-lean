@@ -245,6 +245,7 @@ const groups = {
   ReplayComputedReserved: ["ComputedReserved"],
   ReplayComputedAccess: ["ComputedAccess"],
   ReplayComputedHome: ["ComputedHome"],
+  ReplayComputedCoerce: ["ComputedCoerce"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",

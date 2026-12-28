@@ -1085,6 +1085,7 @@ def classesAndIterators:
   and .profiles.computedHome.files >= 3 and .profiles.computedHome.variants == 2 * .profiles.computedHome.files
   and .profiles.typedRABIterator.files >= 6 and .profiles.typedRABIterator.variants == 2 * .profiles.typedRABIterator.files
   and .profiles.functionInstance.files >= 8 and .profiles.functionInstance.variants == 2 * .profiles.functionInstance.files
+  and .profiles.computedCoerce.files >= 4 and .profiles.computedCoerce.variants == 2 * .profiles.computedCoerce.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
