@@ -12,7 +12,7 @@ private def choose (kind header body : String) : Option String := do
   let p ← ForwardReceiver.parse ts
   let both := kind == "forwardReceiver"
   guard (both || kind == "forwardReceiverSloppy")
-  guard (ForwardReceiver.check p.dynamic both)
+  guard (ForwardReceiver.check p.dynamic both p)
   return "forwardReceiver" ++ (if p.dynamic then "Dynamic" else "") ++
     (if both then "" else "Sloppy")
 
