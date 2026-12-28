@@ -8,6 +8,7 @@ import Test262TypedSearch
 import Test262TypedSearchDetach
 import Test262TypedSearchNaN
 import Test262TypedStaticGate
+import Test262TypedStaticValues
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -95,6 +96,14 @@ private def typedStaticGateCandidate (body : String) : Bool :=
     | some p => TypedStaticGate.verify p
     | none => false
 
+private def typedStaticValuesCandidate (body : String) : Bool :=
+  match TypedStaticValues.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticValues.parse ts with
+    | some p => TypedStaticValues.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -136,6 +145,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedStaticGate"] => do
     guard (headerOK header)
     guard (typedStaticGateCandidate body)
+    return kind
+  | ["typedStaticValues"] => do
+    guard (headerOK header)
+    guard (typedStaticValuesCandidate body)
     return kind
   | _ => none
 

@@ -22,12 +22,32 @@ const fromCases = new Map([
 const bothCases = new Set(["custom-ctor","custom-ctor-does-not-instantiate-ta-throws",
   "invoked-as-func","this-is-not-constructor"]);
 
+const valuesCases = {
+  from: ["mapfn-abrupt-completion","new-instance-from-ordinary-object","new-instance-from-sparse-array",
+    "new-instance-with-mapfn","new-instance-without-mapfn","property-abrupt-completion","source-value-is-symbol-throws"],
+  of: ["new-instance","argument-is-symbol-throws"]
+};
+
+function valuesPlan(path,method,big,stem) {
+  const split = !big && ["nan-conversion","new-instance-from-zero",
+    "new-instance-from-ordinary-object","new-instance-from-sparse-array"].includes(stem);
+  const symbol = stem === "argument-is-symbol-throws" || stem === "source-value-is-symbol-throws";
+  const custom = stem === "new-instance-using-custom-ctor";
+  const values = stem === "new-instance-from-ordinary-object" ||
+    (!big && stem === "new-instance-from-sparse-array");
+  if (!valuesCases[method].includes(stem) && !custom && stem !== "new-instance-empty" &&
+      (big || !["nan-conversion","new-instance-from-zero"].includes(stem))) return;
+  return {path,method,big,stem,split,symbol,custom,values,profile:"typedStaticValues"};
+}
+
 function plan(path) {
   const m = paths.exec(path);
   if (!m) return;
   const [,kind,method,group,stem] = m;
   const inside = kind === "TypedArrayConstructors", big = !!group;
   if (!inside && big) return;
+  const valueInfo = inside && valuesPlan(path,method,big,stem);
+  if (valueInfo) return valueInfo;
   const from = method === "from";
   if ((!from || !fromCases.has(stem)) && (!inside || !bothCases.has(stem))) return;
   const mapper = stem === "mapfn-is-not-callable";
@@ -45,7 +65,8 @@ export function typedStaticMetadata(row,profile) {
   assert.ok(info,path);
   assert.equal(profile,info.profile,path);
   const {big,stem,mapper} = info;
-  const features = [...(big ? ["BigInt"] : []),...(mapper ? ["Symbol"] : []),
+  const features = [...(big ? ["BigInt"] : []),...(info.values ? ["Array.prototype.values"] : []),
+    ...(mapper || info.symbol ? ["Symbol"] : []),
     ...(mapper || stem.startsWith("iter-") ? ["Symbol.iterator"] : []),"TypedArray"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,["testTypedArray.js"],[...helpers.keys()]],path);
@@ -158,12 +179,191 @@ function observeCall(ctx,info,caller,fn,self,args) {
   throw thrown;
 }
 
+
+function lifecycle(info,ctx) {
+  const {stem,big} = info;
+  const to = x => big ? BigInt(x) : x;
+  switch (stem) {
+    case "new-instance-empty": return {xs:[]};
+    case "nan-conversion": return {xs:[NaN,undefined]};
+    case "new-instance-from-zero": return {xs:[-0,0]};
+    case "new-instance-from-ordinary-object":
+      return {xs:big ? [42n,44n] : [42,undefined,44,undefined],like:true};
+    case "new-instance-from-sparse-array":
+      return {xs:big ? [undefined,42n] : [undefined,undefined,42,undefined,44,undefined],type:big};
+    case "new-instance": return {xs:big ? [42n,43n,0n] : [42,43,null]};
+    case "new-instance-with-mapfn": return {xs:[42,43,42].map(to),map:true};
+    case "new-instance-using-custom-ctor":
+    case "new-instance-without-mapfn": return {xs:[42,43,42].map(to)};
+    case "argument-is-symbol-throws":
+    case "source-value-is-symbol-throws": return {xs:[ctx.s],type:true};
+    case "property-abrupt-completion": return {xs:Array(2),like:true,test:true};
+    case "mapfn-abrupt-completion": return {xs:[to(42),undefined],like:true,map:true,test:true};
+    default: assert.fail(info.path);
+  }
+}
+
+function sequence(from,p) {
+  const events = [];
+  if (from) {
+    if (p.like) events.push("@@iterator","length");
+    else {
+      events.push("@@iterator","open","next");
+      for (let i=0; i<p.xs.length; ++i) events.push("advance","done","value");
+      events.push("advance","done");
+    }
+  }
+  events.push("construct");
+  if (p.like) events.push("0");
+  if (p.test) {
+    if (p.map) events.push("mapper");
+    return events;
+  }
+  for (let i=0; i<p.xs.length; ++i) {
+    if (i && p.like) events.push(String(i));
+    if (p.map) events.push("mapper");
+  }
+  return events;
+}
+
+function valuesCall(ctx,info,C,fn,self,args) {
+  const {path,method,custom,big,stem} = info;
+  const from = method === "from";
+  const p = lifecycle(info,ctx);
+  const state = {path,log:[]};
+  const size = p.xs.length;
+  assert.equal(fn.name,method,path);
+  assert.equal(self === C,!custom,path);
+  if (info.symbol) assert.equal(typeof ctx.s,"symbol",path);
+  const actual = args.slice();
+  let mapped = 0, created;
+  if (from) {
+    assert.equal(args.length,p.map ? 2 : 1,path);
+    const src = args[0];
+    assert.equal(Array.isArray(src),!p.like,path);
+    assert.equal(src.length,size,path);
+    for (let i=0; i<size; ++i) {
+      const d = Object.getOwnPropertyDescriptor(src,String(i));
+      if (stem === "property-abrupt-completion" && !i) assert.equal(typeof d?.get,"function",path);
+      else {
+        assert.equal(d?.value,p.xs[i],path);
+        if (stem === "new-instance-from-sparse-array" || p.like)
+          assert.equal(!!d,p.xs[i] !== undefined,path);
+      }
+    }
+    actual[0] = watched(state,src,"source");
+    if (p.map) actual[1] = new Proxy(args[1],{
+      apply(mapper,receiver,xs) {
+        assert.equal(receiver,undefined,path);
+        assert.deepEqual(Array.from(xs),[p.xs[mapped],mapped],path);
+        state.log.push("mapper");
+        mapped++;
+        const out = capture(state,() => Reflect.apply(mapper,receiver,xs));
+        assert.equal(out,xs[0]*(big ? 2n : 2),path);
+        return out;
+      }
+    });
+  } else assert.deepEqual(Array.from(args),p.xs,path);
+  const ctor = new Proxy(self,{
+    construct(construct,xs,newTarget) {
+      assert.equal(newTarget,ctor,path);
+      assert.deepEqual(Array.from(xs),[size],path);
+      state.log.push("construct");
+      assert.equal(created,undefined,path);
+      created = Reflect.construct(construct,xs,construct);
+      assert.equal(Object.getPrototypeOf(created),C.prototype,path);
+      assert.equal(created.constructor,C,path);
+      assert.equal(created.length,size,path);
+      for (let i=0; i<size; i++) assert.equal(created[i],big ? 0n : 0,path);
+      return created;
+    }
+  });
+  let result,thrown;
+  try {
+    result = Reflect.apply(fn,ctor,actual);
+  } catch (error) {
+    thrown = error;
+  }
+  assert.deepEqual(state.log,sequence(from,p),path);
+  assert.ok(created,path);
+  if (p.test || p.type) {
+    assert.equal(thrown?.constructor,p.test ? ctx.Test262Error : ctx.TypeError,path);
+    if (p.test) assert.equal(thrown,state.error,path);
+    for (let i=0; i<size; i++) assert.equal(created[i],big ? 0n : 0,path);
+    throw thrown;
+  }
+  assert.equal(thrown,undefined,path);
+  assert.equal(result,created,path);
+  const floating = C.name.startsWith("Float");
+  const column = p.xs.map(x => {
+    if (p.map) return x * (big ? 2n : 2);
+    if (x === undefined || Number.isNaN(x)) return floating ? NaN : 0;
+    if ((!floating && x === 0) || x === null) return 0;
+    return x;
+  });
+  assert.deepEqual(Array.from(result),column,path);
+  return result;
+}
+
+function observeValues(ctx,info) {
+  const {path,method,big,split} = info;
+  const all = factoryRoster(ctx,big,!split);
+  const groups = split ? [all.filter(x => x.ctor.name.startsWith("Float")),
+    all.filter(x => !x.ctor.name.startsWith("Float"))] : [all];
+  const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
+  let index = 0, current, count = 0;
+  ctx.TypedArray[method] = new Proxy(ctx.TypedArray[method],{
+    apply(fn,self,args) {
+      assert.equal(count++,0,path);
+      return valuesCall(ctx,info,current,fn,self,args);
+    }
+  });
+  ctx[helper] = new Proxy(ctx[helper],{
+    apply(fn,self,args) {
+      const i = index++;
+      const roster = groups[i];
+      assert.ok(roster,path);
+      assert.equal(args.length,split ? 2 : 3,path);
+      if (split) {
+        assert.equal(args[1],i ? ctx.intArrayConstructors : ctx.floatArrayConstructors,path);
+        assert.deepEqual(Array.from(args[1]),Array.from(new Set(roster.map(x => x.ctor))),path);
+      } else {
+        assert.equal(args[1],null,path);
+        assert.deepEqual(Array.from(args[2]),["passthrough"],path);
+      }
+      let visits = 0;
+      const callback = new Proxy(args[0],{
+        apply(body,receiver,pair) {
+          const item = roster[visits++];
+          assert.equal(pair.length,2,path);
+          assert.equal(pair[0],item.ctor,path);
+          assert.equal(pair[1].name,item.name,path);
+          current = item.ctor;
+          count = 0;
+          const value = Reflect.apply(body,receiver,pair);
+          assert.equal(count,1,path);
+          current = undefined;
+          return value;
+        }
+      });
+      const value = Reflect.apply(fn,self,[callback,...args.slice(1)]);
+      assert.equal(visits,roster.length,path);
+      return value;
+    }
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.equal(index,groups.length,path);
+  };
+}
+
 export function typedStaticPlan(row,source,harness,profile) {
   typedStaticMetadata(row,profile);
   const {path} = row;
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
+  if (profile === "typedStaticValues") return ctx => observeValues(ctx,info);
   const {inside,big,mapper,method} = info;
   return ctx => {
     const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";

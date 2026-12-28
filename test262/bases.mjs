@@ -283,6 +283,9 @@ const groups = {
   ReplayLiteralWith: [
     "LiteralWithSloppy",
   ],
+  ReplayLiteralParams: [
+    "LiteralParamsSloppy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -954,6 +957,7 @@ const groups = {
   ReplayTypedSearchDetach: ["TypedSearchDetach"],
   ReplayTypedSearchNaN: ["TypedSearchNaN"],
   ReplayTypedStaticGate: ["TypedStaticGate"],
+  ReplayTypedStaticValues: ["TypedStaticValues"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
