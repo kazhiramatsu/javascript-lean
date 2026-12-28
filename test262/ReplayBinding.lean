@@ -17,12 +17,6 @@ elab "bindingSnapshot%" filename:str : term => do
   let some p := Destructuring.parse ts | throwError "unsupported binding script"
   return Lean.toExpr (ts, p)
 
-elab "bindingSharedSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := Destructuring.lexAll body | throwError "unsupported binding token"
-  let some p := Destructuring.parse ts | throwError "unsupported binding script"
-  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts, p))
-
 elab "writeSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Destructuring.Write.lexAll body | throwError "unsupported target token"
