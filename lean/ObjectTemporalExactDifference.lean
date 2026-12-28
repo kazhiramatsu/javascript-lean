@@ -1,4 +1,4 @@
-import ObjectTemporalExactBalance
+import ObjectTemporalExactResidual
 
 /-!
 An exact difference uses the family's default precision. Calendar

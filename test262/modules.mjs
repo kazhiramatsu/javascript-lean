@@ -135,13 +135,24 @@ export function observeModules(cases, harness) {
   return runModules(cases, harness, false);
 }
 
-export const dormant = profile => ["dynamicDormant","dynamicClosure","dynamicYieldStar"].includes(profile);
+const sourceDormant = profile => ["dynamicSourceDormant","dynamicSourceClosure"].includes(profile);
+export const dormant = profile => sourceDormant(profile) ||
+  ["dynamicDormant","dynamicClosure","dynamicYieldStar"].includes(profile);
 
 export function validateDormant(row,profile) {
   assert.deepEqual([row.phase,row.type], ["positive",null], row.path);
   assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   assert.deepEqual(row.harness, ["assert.js","sta.js"], row.path);
   assert.deepEqual(row.includes, [], row.path);
+  if (sourceDormant(profile)) {
+    assert.ok(row.path.startsWith("test/language/expressions/dynamic-import/syntax/valid/"),row.path);
+    assert.deepEqual(row.flags,["generated"],row.path);
+    assert.deepEqual(row.features,[
+      "source-phase-imports","source-phase-imports-module-source","dynamic-import",
+      ...(row.features.includes("async-iteration") ? ["async-iteration"] : []),
+    ],row.path);
+    return;
+  }
   if (profile === "dynamicYieldStar") {
     assert.equal(row.path,"test/language/expressions/dynamic-import/assignment-expression/yield-star.js");
     assert.deepEqual(row.flags,[],row.path);
@@ -165,7 +176,7 @@ export function observeDormant(cases, harness) {
     assert.equal(dependencies, undefined, row.path);
     for (const mode of row.modes) {
       tests.push({ path: row.path, source, mode, harness: row.harness, dormant: true,
-        closure: profile === "dynamicClosure" });
+        closure: profile === "dynamicClosure" || profile === "dynamicSourceClosure" });
     }
   }
   const names = ["assert.js", "sta.js"];

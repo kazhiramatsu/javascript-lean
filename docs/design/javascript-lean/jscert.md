@@ -1056,3 +1056,17 @@ JSRef は [プロパティ取得](https://github.com/jscert/jscert/blob/891828c1
 参照版の [引数リスト](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L3099-L3113) と [関数呼び出し](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L3150-L3180) には証明スクリプトと `Admitted` が同居する。規則の順序を比較し、[Lean 側の呼び出し順序](../../../lean/ObjectCallSequence.lean) と途中停止は独立に証明する。
 
 ES5 の対象外である `Object.fromEntries` では、[AddEntriesFromIterable](https://tc39.es/ecma262/2025/multipage/keyed-collections.html#sec-add-entries-from-iterable) が [IteratorStepValue](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-iteratorstepvalue) の失敗をそのまま返す。一方、要素を得た後のキーや値の取得、プロパティキーへの変換が失敗すると `IteratorClose` が必要になる。どちらも同じ例外を投げうるので、[呼び出し回数](../../../lean/Test262EntryFailureRun.lean) と [別の実行環境での観測](../../../test262/entry-close-controls.mjs) で区別する。
+
+## 受け手と変換結果の観測
+
+[JSRef の Get](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L164-L188) はプロトタイプ上で発見した getter を元の受け手と空の引数リストで呼ぶ。この扱いを [Temporal の読み出し](../../../lean/Test262TemporalAccessorGet.lean) に使う。新規インスタンスを受け手にし、内部スロットが合わない呼び出しは値の計算前に拒否する。同じ変数への `typeof` が続く時も、その値を得るために改めて読み出す。[トップレベルの定数](../../../lean/ObjectGlobalConstants.lean) はまとめて宣言し、各初期化の前後で同一の環境を引き継ぐ。
+
+[JSRef の ToObject](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L656-L662) は `null` と `undefined` に対し TypeError を返す。[Object 関数](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2575-L2581) はこの二つの場合に新しいオブジェクトを返す。TypedArray の [配列状の入力](https://tc39.es/ecma262/multipage/indexed-collections.html#sec-settypedarrayfromarraylike) では前者を使い、文字列なら文字ごとの数値化まで観測する。[Mismatch.refutes](../../../lean/Test262TypedSetPrimitive.lean) は誤った結果を主張する原文に対し、値が相違する導出から正しいという仮定を否定する。構文解析が失敗しただけの入力にはこの証明を与えない。
+
+[JSRef の bind](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2902-L2938) からは、ラッパーを割り当ててから長さを読む順序を引き継いだ。現行の [Function.prototype.bind](https://tc39.es/ecma262/multipage/fundamental-objects.html#sec-function.prototype.bind) では、対象自身の `length` の有無と数値かどうかを調べる。[Lean の規則](../../../lean/ObjectBoundMetadataRules.lean) は長さの設定後に `name` を取得し、どちらの getter が例外を投げても、その時点のヒープを保存する。
+
+## Temporal の日数差の解釈
+
+[草案の反復](https://github.com/tc39/proposal-temporal/blob/b22a34546251139a9782f1bbd898687660b28f00/spec/calendar.html#L630-L657) で [ISODateSurpasses](https://github.com/tc39/proposal-temporal/blob/b22a34546251139a9782f1bbd898687660b28f00/spec/plaindate.html#L747-L758) が月数 0 で早期に戻ると、年の候補が許容範囲なら、後続の週数や日数は結果に影響しない。[反復の証明](../../../tests/Test262TemporalDraftDays.lean) はこの部分より後の計算を任意の関数として、有限の反復回数すべてで停止条件を満たせないことを示す。日付が初めから等しい場合の早期終了は別の経路である。
+
+ISO の実行規則では [同じ版の参照実装](https://github.com/tc39/proposal-temporal/blob/b22a34546251139a9782f1bbd898687660b28f00/polyfill/lib/calendar.mjs#L205-L241) に合わせ、年月の移動後に月末で日を制限してから通算日の差を取る。[残日数の一意性](../../../lean/ObjectTemporalExactResidual.lean) と、そこからもう一日進めたら行き過ぎることを示した。草案の版はリンクのコミットに固定している。
