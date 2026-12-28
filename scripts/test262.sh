@@ -498,7 +498,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.forInScope.files >= 10 and .profiles.forInScope.variants == 2 * .profiles.forInScope.files
   and .profiles.forInScopeEval.files >= 1 and .profiles.forInScopeEval.variants == .profiles.forInScopeEval.files
   and .profiles.temporalTypes.files >= 48 and .profiles.temporalTypes.variants == 2 * .profiles.temporalTypes.files
-  and .profiles.regExpArray.files >= 27 and .profiles.regExpArray.variants == 2 * .profiles.regExpArray.files
+  and .profiles.regExpArray.files >= 138 and .profiles.regExpArray.variants == 2 * .profiles.regExpArray.files
   and .profiles.regExpCompare.files >= 18 and .profiles.regExpCompare.variants == 2 * .profiles.regExpCompare.files
   and .profiles.forInHead.files >= 8 and .profiles.forInHead.variants == 2 * .profiles.forInHead.files
   and .profiles.forInHeadSloppy.files >= 5 and .profiles.forInHeadSloppy.variants == .profiles.forInHeadSloppy.files
@@ -639,6 +639,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.tryErrors.files >= 2 and .profiles.tryErrors.variants == 2 * .profiles.tryErrors.files
   and .profiles.regExpLiteral.files >= 21 and .profiles.regExpLiteral.variants == 2 * .profiles.regExpLiteral.files
   and .profiles.tryCompletion.files >= 1 and .profiles.tryCompletion.variants == 2 * .profiles.tryCompletion.files
+  and .profiles.iteratorConcatSteps.files >= 3 and .profiles.iteratorConcatSteps.variants == 2 * .profiles.iteratorConcatSteps.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

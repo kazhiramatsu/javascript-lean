@@ -27,6 +27,25 @@ const source = `
   const temporalIsolation = temporal && { hostFirst:fresh(true), scriptFirst:fresh(false) };
   const iterator = new Script(\`
     typeof Iterator !== "function" ? null : {
+      arrayReentry:["keys","values","entries"].map(method => {
+        const events = [];
+        const target = {
+          0:"zero", 1:"one",
+          get length() {
+            if (!events.length) {
+              events.push("length");
+              events.push(iter.next().value);
+            }
+            return 2;
+          }
+        };
+        const iter = Array.prototype[method].call(target);
+        try {
+          events.push(iter.next().value);
+          events.push(iter.next().value);
+          return { method, outcome:"normal", events };
+        } catch (e) { return { method, outcome:e.name, events }; }
+      }),
       dispose:(() => {
         const key = Symbol.dispose;
         if (typeof key !== "symbol") return { symbol:false, callable:false };
