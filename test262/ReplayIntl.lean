@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262IntlParent
+import Test262IntlBuiltin
 import Test262IntlBrand
 import Test262IntlGetter
 import Test262IntlSurface
@@ -33,4 +35,16 @@ elab "intlBrandSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IntlBrand.lexAll body | throwError "unsupported intlBrand token"
   let some p := IntlBrand.parse ts | throwError "unsupported intlBrand program"
+  return Lean.toExpr (ts,p)
+
+elab "intlBuiltinSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntlBuiltin.lexAll body | throwError "unsupported intlBuiltin token"
+  let some p := IntlBuiltin.parse ts | throwError "unsupported intlBuiltin program"
+  return Lean.toExpr (ts,p)
+
+elab "intlParentSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntlParent.lexAll body | throwError "unsupported intlParent token"
+  let some p := IntlParent.parse ts | throwError "unsupported intlParent program"
   return Lean.toExpr (ts,p)

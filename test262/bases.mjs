@@ -123,7 +123,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporalSubclass: ["TemporalSubclass"],
-  ReplayIntl: ["IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
+  ReplayIntl: ["IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayTemporal: [
