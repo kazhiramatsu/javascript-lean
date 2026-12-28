@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassNative
 import Test262FunctionOrigin
 import Test262ProtoRealm
 import Test262ClassPrivateEval
@@ -96,4 +97,16 @@ elab "functionOriginSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := FunctionOrigin.lexAll body | throwError "unsupported functionOrigin token"
   let some p := FunctionOrigin.parse ts | throwError "unsupported functionOrigin script"
+  return Lean.toExpr (ts,p)
+
+elab "classNativeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassNative.lexAll body | throwError "unsupported classNative token"
+  let some p := ClassNative.parse ts | throwError "unsupported classNative script"
+  return Lean.toExpr (ts,p)
+
+elab "classNativeTypedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassNative.lexAll body | throwError "unsupported classNativeTyped token"
+  let some p := ClassNative.parse ts | throwError "unsupported classNativeTyped script"
   return Lean.toExpr (ts,p)

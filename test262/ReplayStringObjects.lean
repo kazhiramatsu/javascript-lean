@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpCompare
+import Test262RegExpArray
 import Test262RegExpCount
 import Test262RegExpCursor
 import Test262RegExpMatchOrder
@@ -308,5 +310,19 @@ elab "regExpCountSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpCount.lexAll body | throwError "unsupported token"
   let some ss := RegExpCount.parse ts | throwError "unsupported RegExp observable lastIndex conversion script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpArray.lexAll body | throwError "unsupported token"
+  let some ss := RegExpArray.parse ts | throwError "unsupported RegExp result array observations script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCompareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCompare.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCompare.parse ts | throwError "unsupported RegExp test versus later exec script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
