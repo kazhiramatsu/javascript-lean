@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
 import { observeRegExpStatement, observeStatementEval } from "./regexp-statement.mjs";
+import { comparePrimitiveSet } from "./typed-set-controls.mjs";
 import { closeControl, compareEntryClose } from "./entry-close-controls.mjs";
 import { arrayPrintHost } from "./array-print.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
@@ -577,6 +578,7 @@ export function compareAssignments(harness) {
   return { assignmentChecks: count, flagOrderChecks: compareFlagOrder(harness, getterOrder),
     indexedGroupChecks: compareIndexedGroups(harness,indexedGroups),
     entryCloseChecks: compareEntryClose(harness,entryClose),
+    primitiveSetChecks: comparePrimitiveSet(harness),
     dateClockChecks: compareDateClock(harness,dateClock) };
 }
 

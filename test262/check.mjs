@@ -3360,8 +3360,11 @@ const modules = [
   "Test262PrototypeBoundaryRead", "Test262PrototypeBoundary",
   "Test262PrototypeAttributesBase", "Test262PrototypeAttributesRun",
   "Test262PrototypeAttributesRead", "Test262PrototypeAttributes",
+  "Test262TypedSetPrimitiveBox", "Test262TypedSetPrimitiveCast", "Test262TypedSetPrimitiveRead",
+  "Test262TypedSetPrimitiveRun", "Test262TypedSetPrimitiveTrace", "Test262TypedSetPrimitive",
 ];
 const checks = [
+  "Test262TypedSetPrimitiveTests",
   "Test262PrototypeAttributesAudit", "Test262PrototypeAttributesHelper",
   "Test262PrototypeAttributesWrong", "Test262PrototypeAttributesBoundary",
   "Test262PrototypeBoundaryAudit", "Test262PrototypeBoundaryOrdinary",
@@ -6268,6 +6271,7 @@ const profiles = {
   prototypeBoundary: { phase: "positive", template: "PrototypeBoundary" },
   prototypeBoundaryLegacy: { phase: "positive", template: "PrototypeBoundaryLegacy" },
   prototypeAttributes: { phase: "positive", template: "PrototypeAttributes", includes: ["propertyHelper.js"] },
+  typedSetPrimitive: { phase: "positive", template: "TypedSetPrimitive", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6370,6 +6374,7 @@ function validateIntl(row,profile) {
 }
 
 const typedSetProfiles = new Set([
+  "typedSetPrimitive",
   "typedSetSlots",
   "typedSetTables",
   "typedSetPayload",
@@ -7757,10 +7762,10 @@ export function engineReview(work, names) {
   }
   let controls;
   review("Controls", () => {
-    const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
+    const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
     const proxyChecks = compareProxies();
     const moduleChecks = compareModules(work.inventory.harness);
-    controls = { foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks, proxyChecks, moduleChecks };
+    controls = { foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, dateClockChecks, proxyChecks, moduleChecks };
     console.error("Control comparisons", controls);
   });
   let matched = 0, disagreements = 0, findings = 0;
@@ -7881,12 +7886,12 @@ function compareRemaining(work, result) {
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
   const proxyChecks = compareProxies();
   const moduleChecks = compareModules(work.inventory.harness);
-  const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
+  const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
   const observations = compareCases(work);
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
   const dateReentry = compareDates(work.separate,work.inventory.harness);
   const iteratorReentry = compareReentry(work.separate,work.inventory.harness);
-  return { ...result, globals, ...observations, foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks, proxyChecks,
+  return { ...result, globals, ...observations, foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, dateClockChecks, proxyChecks,
     moduleChecks };
 }
 
@@ -7982,6 +7987,7 @@ export function selectorFor(kind) {
   if (["typedSetPayload"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetTables"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetSlots"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetPrimitive"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
