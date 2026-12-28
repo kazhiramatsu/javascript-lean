@@ -159,6 +159,7 @@ const groups = {
   ReplayAsyncPrivateCall: ["AsyncPrivateCall"],
   ReplayTemporalFieldOrder: ["TemporalFieldOrder"],
   ReplayTemporalFactoryOption: ["TemporalFactoryOption"],
+  ReplayTemporalAccessor: ["TemporalAccessor"],
   ReplayTemporalStringOption: ["TemporalStringOption"],
   ReplayTemporalOverflow: ["TemporalOverflow"],
   ReplayTemporalDefault: ["TemporalDefault"],
@@ -336,6 +337,9 @@ const groups = {
   ],
   ReplayReferenceUpdate: [
     "ReferenceUpdate",
+  ],
+  ReplayReferenceVoid: [
+    "ReferenceVoid", "ReferenceVoidSloppy",
   ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
@@ -1028,6 +1032,7 @@ const groups = {
   ReplayTypedRange: ["TypedRange"],
   ReplayTypedRangeGate: ["TypedRangeGate"],
   ReplayTypedRangeFill: ["TypedRangeFill"],
+  ReplayTypedRangeDetach: ["TypedRangeDetach"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],

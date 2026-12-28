@@ -8,6 +8,7 @@ const helpers = new Map([
   ["testTypedArray.js","5123918585ff2c0865126a811d92952fcf75c352fb9f94de2d16477f95c2b0d0"],
 ]);
 
+const detachDigest = "d487a9c3c7d51b7e9d66c5fce89929ab3d09a6341d21a833e38f9caba6bf2e0e";
 const compareDigest = "3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d";
 const root = /^test\/built-ins\/TypedArray\/prototype\/(copyWithin|fill)\/(BigInt\/)?(.*)\.js$/;
 const direct = new Set([
@@ -44,6 +45,9 @@ function plan(path) {
     return {method,name,big,profile:"typedRange",path};
   }
   if (method === "fill" && filled.has(name)) return {method,name,big,profile:"typedRangeFill",path};
+  const detaches = method === "copyWithin" ? /^coerced-values-(end-detached(-prototype)?|start-detached)$/ :
+    /^coerced-(end|start|value)-detach$/;
+  if (!big && detaches.test(name)) return {method,name,big,profile:"typedRangeDetach",path};
   const bad = method === "copyWithin" ? /^return-abrupt-from-(end|target|start)(-is-symbol)?$/ :
     /^(fill-values-symbol-throws|return-abrupt-from-((end|start)(-as-symbol)?|set-value))$/;
   if (bad.test(name)) return {method,name,big,profile:"typedRangeGate",path};
@@ -58,7 +62,8 @@ export function typedRangeMetadata(row,profile) {
   assert.equal(profile,info.profile,path);
   const features = [...(info.big ? ["BigInt"] : []),
     ...(info.name.includes("symbol") ? ["Symbol"] : []),"TypedArray"];
-  const includes = profile === "typedRangeGate" ? ["testTypedArray.js"] : ["compareArray.js","testTypedArray.js"];
+  const includes = profile === "typedRangeDetach" ? ["testTypedArray.js","detachArrayBuffer.js"] :
+    profile === "typedRangeGate" ? ["testTypedArray.js"] : ["compareArray.js","testTypedArray.js"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],path);
 }
@@ -215,13 +220,124 @@ function intercept(ctx,state,fn,self,args) {
   throw thrown;
 }
 
+function detachInputs(state,input) {
+  const {path,info} = state;
+  if (info.method === "fill") {
+    assert.equal(input,10,path);
+    state.cells = Array(10).fill(0);
+  } else {
+    assert.equal(state.source,input,path);
+    assert.ok(Array.isArray(input),path);
+    assert.equal(input.length,10000,path);
+    state.cells = Array(10000).fill(7);
+    assert.deepEqual(Array.from(input),state.cells,path);
+  }
+}
+
+function detachHooks(ctx,current) {
+  const array = ctx.Array.prototype;
+  array.fill = new Proxy(array.fill,{
+    apply(fn,self,args) {
+      const state = current();
+      if (state?.info.method !== "copyWithin" || state.phase !== "input" || self.length !== 10000) {
+        return Reflect.apply(fn,self,args);
+      }
+      const {path} = state;
+      assert.equal(state.source,undefined,path);
+      assert.equal(Object.keys(self).length,0,path);
+      assert.deepEqual(Array.from(args),[7,0],path);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,self,path);
+      assert.equal(Object.keys(self).length,10000,path);
+      state.source = self;
+      return result;
+    }
+  });
+  ctx.$DETACHBUFFER = new Proxy(ctx.$DETACHBUFFER,{
+    apply(fn,self,args) {
+      const {view,path,events} = current();
+      assert.equal(args.length,1,path);
+      assert.equal(args[0],view.buffer,path);
+      assert.equal(args[0].detached,false,path);
+      assert.deepEqual(events,["valueOf"],path);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,undefined,path);
+      assert.equal(args[0].detached,true,path);
+      events.push("detach");
+      return result;
+    }
+  });
+  ctx.Object.setPrototypeOf = new Proxy(ctx.Object.setPrototypeOf,{
+    apply(fn,self,args) {
+      const state = current();
+      if (state?.view === undefined || args[0] !== state.view) return Reflect.apply(fn,self,args);
+      const {view,source,events,path} = state;
+      assert.equal(args.length,2,path);
+      assert.equal(args[1],source,path);
+      assert.equal(view.buffer.detached,true,path);
+      assert.deepEqual(events,["valueOf","detach"],path);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,view,path);
+      assert.equal(Object.getPrototypeOf(view),source,path);
+      events.push("prototype");
+      return result;
+    }
+  });
+}
+
+function detachCall(ctx,state,fn,self,args) {
+  const {path,info,view} = state;
+  const copy = info.method === "copyWithin";
+  const change = info.name.endsWith("-prototype");
+  const index = info.name.includes("-start-") ? 1 : info.name.includes("-end-") ? 2 : 0;
+  const returned = copy ? (change ? 101 : index === 1 ? 100 : 900) : [0x77,0,10][index];
+  const values = copy ? [0,100,1000] : [0x77,0,10];
+  assert.equal(state.phase,"ready",path);
+  assert.equal(self,view,path);
+  assert.equal(args.length,3,path);
+  const holder = args[index];
+  for (let i=0;i<args.length;i++) if (i !== index) assert.equal(args[i],values[i],path);
+  const buffer = view.buffer;
+  const getter = Object.getOwnPropertyDescriptor(ctx.TypedArray.prototype,"buffer").get;
+  const original = holder.valueOf;
+  const events = state.events = [];
+  holder.valueOf = new Proxy(original,{
+    apply(impl,receiver,actual) {
+      assert.equal(receiver,holder,path);
+      assert.equal(actual.length,0,path);
+      events.push("valueOf");
+      const result = Reflect.apply(impl,receiver,actual);
+      assert.equal(result,returned,path);
+      events.push("returned");
+      return result;
+    }
+  });
+  let thrown;
+  try {
+    Reflect.apply(fn,self,args);
+  } catch (e) {
+    thrown = e;
+  } finally {
+    holder.valueOf = original;
+  }
+  assert.equal(thrown?.constructor,ctx.TypeError,path);
+  assert.deepEqual(events,["valueOf","detach",...(change ? ["prototype"] : []),"returned"],path);
+  assert.equal(Reflect.apply(getter,self,[]),buffer,path);
+  assert.equal(buffer.detached,true,path);
+  state.phase = "input";
+  state.rows++;
+  throw thrown;
+}
+
 function inputs(state,make) {
   const {C,path} = state;
   const wrapped = new Proxy(make,{
     apply(fn,self,args) {
       assert.equal(state.phase,"input",path);
       assert.equal(args.length,1,path);
-      if (state.info.profile === "typedRangeGate") {
+      if (state.info.profile === "typedRangeDetach") {
+        detachInputs(state,args[0]);
+      } else if (state.info.profile === "typedRangeGate") {
         const {sample} = badPosition(state.info);
         if (Array.isArray(sample)) {
           assert.ok(Array.isArray(args[0]),path);
@@ -269,10 +385,13 @@ function observe(ctx,info) {
   const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
   const roster = factoryRoster(ctx,big,false,true);
   let calls = 0, visits = 0, active, total;
-  const gate = info.profile === "typedRangeGate";
+  const detaching = info.profile === "typedRangeDetach";
+  if (detaching) detachHooks(ctx,() => active);
+  const gate = detaching || info.profile === "typedRangeGate";
   const proto = ctx.TypedArray.prototype;
   proto[method] = new Proxy(proto[method],{
     apply(fn,self,args) {
+      if (detaching) return detachCall(ctx,active,fn,self,args);
       if (gate) return intercept(ctx,active,fn,self,args);
       if (method === "fill") return fill(active,fn,self,args);
       return copy(active,fn,self,args);
@@ -333,6 +452,7 @@ export function typedRangePlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
-  if (profile !== "typedRangeGate") assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
+  if (profile === "typedRangeDetach") assert.equal(sha256(harness.get("detachArrayBuffer.js")),detachDigest,path);
+  else if (profile !== "typedRangeGate") assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
   return ctx => observe(ctx,info);
 }

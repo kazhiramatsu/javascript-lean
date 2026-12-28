@@ -31,6 +31,7 @@ import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
+import { accessorPath } from "./temporal-accessor.mjs";
 import { stringOptionPath, factoryOptionPath } from "./temporal-string-option.mjs";
 import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
@@ -486,7 +487,7 @@ const modules = [
   "Test262SpeciesCaptureSlots", "Test262SpeciesCaptureCtor", "Test262SpeciesCaptureRead",
   "Test262SpeciesCaptureCall", "Test262SpeciesCaptureObservation", "Test262SpeciesCaptureLog",
   "Test262SpeciesCapture",
-  "ObjectGlobalBinding", "ObjectGlobalBindingRules",
+  "ObjectGlobalBinding", "ObjectGlobalBindingRules", "ObjectGlobalConstants",
   "Test262ModuleLocalSyntax", "Test262ModuleLocalRead", "Test262ModuleLocalExec",
   "Test262ModuleLocal",
   "Test262TlaLex", "Test262TlaSyntax", "Test262TlaOperand", "Test262TlaDeclaration",
@@ -3260,6 +3261,10 @@ const modules = [
   "Test262TemporalFactoryOptionCheck", "Test262TemporalFactoryOptionEntry",
   "Test262TemporalFactoryOptionWalk", "Test262TemporalFactoryOptionArray",
   "Test262TemporalFactoryOptionBlock", "Test262TemporalFactoryOption",
+  "ObjectTemporalProjection", "ObjectTemporalProjectionLaws",
+  "Test262TemporalAccessorSyntax", "Test262TemporalAccessorRead", "Test262TemporalAccessorCheck",
+  "Test262TemporalAccessorRealm", "Test262TemporalAccessorGet", "Test262TemporalAccessorRun",
+  "Test262TemporalAccessor",
   "Test262AsyncLiteralSuperRead", "Test262AsyncLiteralSuperEnter", "Test262AsyncLiteralSuperJobs",
   "Test262AsyncLiteralSuper",
   "Test262TypedColumnConvert", "Test262TypedColumnWrites", "Test262TypedColumn",
@@ -3398,8 +3403,14 @@ const modules = [
   "Test262ReflectAbrupt",
   "Test262TypedRangeFillRead", "Test262TypedRangeFillWrites", "Test262TypedRangeFillObserve",
   "Test262TypedRangeFill",
+  "Test262ReferenceVoidCall", "Test262ReferenceVoidRun", "Test262ReferenceVoidRead",
+  "Test262ReferenceVoid",
+  "ObjectArrayDenseFill", "Test262TypedRangeDetachRead", "Test262TypedRangeDetachShape",
+  "Test262TypedRangeDetachRealm", "Test262TypedRangeDetach",
 ];
 const checks = [
+  "Test262TypedRangeDetachTests",
+  "Test262ReferenceVoidTests",
   "Test262TypedRangeFillTests",
   "Test262ReflectAbruptAudit", "Test262ReflectAbruptOrdinary", "Test262ReflectAbruptWrong",
   "Test262ReflectAbruptBoundary",
@@ -3551,6 +3562,7 @@ const checks = [
   "Test262ForwardReceiverBoundary",
   "Test262TypedSpeciesInheritedTests",
   "Test262TypedSpeciesDefaultTests",
+  "Test262TemporalAccessorTests",
   "Test262TemporalDraftDays", "Test262TemporalStringOptionTests", "Test262TemporalFactoryOptionTests",
   "Test262TemporalOverflowTests",
   "Test262TemporalDefaultTests", "Test262TemporalFieldOrderTests",
@@ -5509,6 +5521,7 @@ const profiles = {
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
   temporalFactoryOption: { phase: "positive", template: "TemporalFactoryOption", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalAccessor: { phase: "positive", template: "TemporalAccessor" },
   temporalStringOption: { phase: "positive", template: "TemporalStringOption", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalOverflow: { phase: "positive", template: "TemporalOverflow" },
   temporalDefault: { phase: "positive", template: "TemporalDefault" },
@@ -6342,6 +6355,9 @@ const profiles = {
   referenceUpdate: { phase: "positive", template: "ReferenceUpdate" },
   reflectAbrupt: { phase: "positive", template: "ReflectAbrupt" },
   typedRangeFill: { phase: "positive", template: "TypedRangeFill", includes: ["compareArray.js","testTypedArray.js"] },
+  referenceVoid: { phase: "positive", template: "ReferenceVoid" },
+  referenceVoidSloppy: { phase: "positive", template: "ReferenceVoidSloppy" },
+  typedRangeDetach: { phase: "positive", template: "TypedRangeDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6444,6 +6460,7 @@ function validateIntl(row,profile) {
 }
 
 const typedRangeProfiles = new Set([
+  "typedRangeDetach",
   "typedRangeFill",
   "typedRangeGate",
   "typedRange",
@@ -7256,6 +7273,7 @@ export function observe({ row, source, profile }, harness) {
   }
   const detachTyped = detaches(profile) || profile === "typedCtorDetach" ||
     ["typedSetLate"].includes(profile) ||
+    ["typedRangeDetach"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
   const needsDetach = detachTyped || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
@@ -8024,6 +8042,7 @@ export function selectorFor(kind) {
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
   if (["entries","entriesProperty","entriesCompare"].includes(kind)) return "test262/SuggestEntries.lean";
   if (kind === "temporalFactoryOption") return "test262/SuggestTemporalFactoryOption.lean";
+  if (kind === "temporalAccessor") return "test262/SuggestTemporalAccessor.lean";
   if (kind === "temporalStringOption") return "test262/SuggestTemporalStringOption.lean";
   if (kind === "temporalOverflow") return "test262/SuggestTemporalOverflow.lean";
   if (kind === "temporalDefault") return "test262/SuggestTemporalDefault.lean";
@@ -8076,6 +8095,7 @@ export function selectorFor(kind) {
   if (["typedRange"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedRangeGate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedRangeFill"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedRangeDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8143,6 +8163,7 @@ export function selectorFor(kind) {
   if (["referenceMissing","referenceMissingStrict"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceDelete","referenceDeleteSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceUpdate"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceVoid","referenceVoidSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8376,6 +8397,11 @@ export function suggestionInputs(inventory) {
         candidates.push(JSON.stringify([row.path,tag,...split(inventory.read(row))]));
         continue;
       }
+    }
+    if (accessorPath(row.path)) {
+      temporalMetadata(row,"temporalAccessor");
+      candidates.push(JSON.stringify([row.path,"temporalAccessor",...split(inventory.read(row))]));
+      continue;
     }
     if (factoryOptionPath(row.path)) {
       temporalMetadata(row,"temporalFactoryOption");
