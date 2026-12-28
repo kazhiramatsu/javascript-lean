@@ -1,0 +1,9 @@
+{
+  "prefixes": [
+    "test/built-ins/Object/"
+  ],
+  "flags": [],
+  "includes": [
+    "propertyHelper.js"
+  ]
+}

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorFillResize
 import Test262IteratorResizeEditStage
 import Test262IteratorSavedSliceStage
 import Test262IteratorResizeSlice
@@ -511,3 +512,32 @@ elab "iteratorResizeEditSnapshot%" filename:str : term => do
       tail := mkApp3 (mkConst ``List.cons [.zero]) (mkConst ``IteratorResizeEdit.Command) item tail
     ok := mkApp ok complete
   return mkApp5 (mkConst ``Staged.Certificate.mk) (toExpr source) root program parse ok
+
+open Lean Meta IteratorReplayFragments in
+elab "iteratorFillResizeSnapshot%" filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let mut parts : Array (String × IteratorFillResize.Piece) := #[]
+  let mut pending : List String := []
+  for line in source.splitOn "\n" do
+    if line.trimAsciiStart.startsWith "for" && !pending.isEmpty then
+      let text := String.intercalate "\n" pending.reverse
+      if let some c := IteratorFillResize.read text then
+        parts := parts.push (text,c)
+        pending := []
+    pending := line :: pending
+  let text := String.intercalate "\n" pending.reverse
+  let some c := IteratorFillResize.read text | throwError "unsupported iteratorFillResize loop {parts.size}"
+  parts := parts.push (text,c)
+  let ty := mkConst ``IteratorFillResize.Piece
+  let reader := mkConst ``IteratorFillResize.read
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let mut xs : Array IteratorFillResize.Case := #[]
+  for (_,item) in parts do
+    if let .loop c := item then xs := xs.push c
+  let loops := toExpr xs.toList
+  let pieces := mkApp (mkConst ``IteratorFillResize.Staged.pieces) loops
+  let tested ← prove (mkApp (mkConst ``IteratorFillResize.verify) loops) (toExpr true)
+  return mkApp5 (mkConst ``IteratorFillResize.Staged.Certificate.mk)
+    (toExpr source) root loops (← prove items pieces) tested

@@ -200,6 +200,12 @@
       "proved": 39038,
       "provedVariants": 75215,
       "digest": "9a544ab5f495ebd0f23fbff32f8cb77399fe3f8cdf7f5bffe998508475497edd"
+    },
+    {
+      "label": "39133 including generator return proofs",
+      "proved": 39133,
+      "provedVariants": 75402,
+      "digest": "25599a1785f8541b4f11e8a690e37bb4b9e9c2c2fca2ee2b79cb346a71e3fbd7"
     }
   ]
 }
