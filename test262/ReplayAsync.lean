@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262PromiseSpecSource
 import Test262AsyncConstruct
 import Test262AsyncConstructRealmScript
 import Test262AsyncReentry
@@ -11,8 +12,8 @@ import Test262Async
 import Test262AsyncGen
 import Test262AsyncClose
 import Test262AsyncLet
-import Test262AsyncHead
-import Test262AsyncNull
+import Test262AsyncHeadRules
+import Test262AsyncNullRules
 import Test262AsyncTicks
 import Test262AsyncForYield
 import Test262PromiseMethod

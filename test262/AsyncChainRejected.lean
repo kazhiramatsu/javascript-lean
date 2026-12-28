@@ -14,6 +14,14 @@ theorem evaluated : ChainRejection.check proposal.2 = true := by kernel_rfl
 theorem diagnostic : ∀ strict, ChainRejection.Diagnostic strict (script strict raw) :=
   ChainRejection.diagnostic bind comment lex parse evaluated
 
+theorem reactions : ∀ strict, ∃ ts p,
+    LexedWith ChainRejection.lex strict (script strict raw) ts ∧
+    ChainRejection.Read.script ts = some (p,[]) ∧ ChainRejection.Witness p := by
+  intro strict
+  obtain ⟨ts,p,tokens,read,_,observed⟩ := diagnostic strict
+  exact ⟨ts,p,tokens,read,observed⟩
+
 end Case0
 #print axioms Case0.diagnostic
+#print axioms Case0.reactions
 #eval echo Case0.raw

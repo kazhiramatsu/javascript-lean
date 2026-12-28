@@ -63,6 +63,7 @@ import Test262ArrayFlatProxy
 import Test262ArrayFlatLike
 import Test262ArrayFlatTyped
 import Test262ArrayAlphabet
+import Test262ArrayRatings
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -482,6 +483,10 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayAlphabet.lexAll body | none
     let p ← ArrayAlphabet.parse ts
     guard (ArrayAlphabet.verify p)
+    return kind
+  | ["arrayRatings"] => do
+    guard (headerOK header)
+    guard (ArrayRatings.candidate body)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

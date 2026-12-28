@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262PromiseSpecSource
 import Test262OptionalLoop
 import Test262UsingOf
 import Test262AsyncOptionalAwait

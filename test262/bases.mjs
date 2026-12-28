@@ -17,6 +17,7 @@ const groups = {
   ReplayArrayFlatLike: ["ArrayFlatLike", "ArrayFlatLikeCompare"],
   ReplayArrayFlatTyped: ["ArrayFlatTyped"],
   ReplayArrayAlphabet: ["ArrayAlphabet"],
+  ReplayArrayRatings: ["ArrayRatings"],
   ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
@@ -207,6 +208,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "ArrowSuper",
     "ArrowCapture", "ArrowCaptureSloppy",
     "ArrowShape",
     "ArrowBindings", "ArrowBindingsSloppy",
@@ -427,6 +429,7 @@ const groups = {
   ReplayRegExpTextReplace: ["RegExpTextReplace"],
   ReplayRegExpTextCollect: ["RegExpTextCollect"],
   ReplayRegExpInvalidControl: ["RegExpInvalidControl"],
+  ReplayRegExpNewMatcher: ["RegExpNewMatcher"],
   ReplayRegExpSearch: [
     "RegExpStatementEval",
     "RegExpStatement",

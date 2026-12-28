@@ -190,7 +190,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     return [f.path, { ...row, path: f.path, sha256: f.sha256, flags, includes, harness: [...row.harness, ...extra] }];
   }));
   const inventory = { ...corpus, files };
-  const reports = findings.map(f => ({ ...f, modes: files.get(f.path).modes }));
+  const reports = findings.map((f,i) => ({ ...f, modes: files.get(f.path).modes,
+    ...(f.profile === "asyncChainRejected" ? {audit:{["Case"+i+".diagnostic"]:[],["Case"+i+".reactions"]:[]}} : {}) }));
   const { summary, rows } = coverage(inventory, [], [], [], reports);
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
@@ -1102,6 +1103,22 @@ test("normal completion of a known runtime disagreement also has a checked effec
   assert.equal(result.summary.totals.proved, 0);
   assert.equal(result.summary.divergences.variants, 1);
   assert.equal(result.rows[0].status, "pending");
+});
+
+test("queue and callback evidence belongs to the same source as the primary verdict", () => {
+  const c = {...file(),profile:"asyncHead"};
+  const names = ["Case13.proved","Case13.queue","Case13.reactions"];
+  const echo = "source " + JSON.stringify(source);
+  const lines = keys => [...keys.map(n => "'" + n + "' depends on axioms: [propext]"),echo];
+  const ok = receipts([c],[names],lines(names));
+  assert.deepEqual(Object.keys(ok[0].audit),names);
+  for (const forged of [names.slice(0,1),names.slice(0,2),[...names].reverse(),
+    [names[0],"Case14.queue",names[2]], [names[0],names[2],names[2]]]) {
+    assert.throws(() => receipts([c],[forged],lines(forged)));
+  }
+  const bad = lines(names);
+  bad[2] = bad[2].replace("propext","sorryAx");
+  assert.throws(() => receipts([c],[names],bad));
 });
 
 test("only exact Lean responses and source echoes pass the gate", () => {

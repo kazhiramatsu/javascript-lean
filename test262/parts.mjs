@@ -1,6 +1,7 @@
 // A CI worker proves disjoint, whole batches. Number the cases before
 // partitioning so serial and distributed replays have identical names.
 import assert from "node:assert/strict";
+import { queueTheorems } from "./queue-proofs.mjs";
 import { importNames, modelImport, slots } from "../tests/lean-schedule.mjs";
 import { auditManifest, auditShare, mergeAudits } from "./audits.mjs";
 import { readFileSync, readdirSync } from "node:fs";
@@ -77,7 +78,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
       // heaps. Run 52311853643 reached the 1300 MiB ceiling with both.
       // Resource callbacks likewise retain queue and closure snapshots.
       const limit = profile === "withScopeTail" || profile === "iteratorStreamArray" ||
-        profile === "arrayPrimitive" || profile === "arrayFlatTyped" || profile.startsWith("resourceEffect")
+        profile === "arrayPrimitive" || profile === "arrayFlatTyped" || profile === "arrayRatings" ||
+        profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
       let end = i + 1;
       if (!solo(rows[i])) {
@@ -114,9 +116,11 @@ export function buildFor(plan, expected, worker) {
   return build;
 }
 
-export function theoremNames(row, index, lane) {
+export function theoremNames(row, index, lane, profile) {
   const names = lane === "diagnostics" ? ["diagnostic"] : row.phase === "positive" ? ["proved"] : row.modes;
-  return names.map(name => "Case" + index + "." + name);
+  const more = queueTheorems(profile,lane === "diagnostics");
+  if (more.length) assert.equal(row.phase,"positive",row.path);
+  return [...names,...more].map(name => "Case" + index + "." + name);
 }
 
 export function dependencyReceipts(dependencies) {
@@ -197,7 +201,7 @@ export function validate(plan, expected, part, worker) {
       assert.equal(p.profile, profile, row.path);
       assert.deepEqual(p.modes, row.modes, row.path);
       assert.deepEqual(p.dependencies, dependencyReceipts(dependencies), row.path);
-      auditKeys(p.audit, theoremNames(row, task.offset + j, task.lane));
+      auditKeys(p.audit, theoremNames(row, task.offset + j, task.lane, profile));
     }
   }
 }
