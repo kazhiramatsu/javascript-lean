@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorAsyncMeta
 import Test262IteratorMembers
 import Test262IteratorBoolean
 import Test262IteratorFind
@@ -364,4 +365,16 @@ elab "iteratorMembersPropertiesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorMembers.lexAll body | throwError "unsupported iteratorMembersProperties token"
   let some p := IteratorMembers.parse ts | throwError "unsupported iteratorMembersProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorAsyncMetaSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorAsyncMeta.lexAll body | throwError "unsupported iteratorAsyncMeta token"
+  let some p := IteratorAsyncMeta.parse ts | throwError "unsupported iteratorAsyncMeta script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorAsyncCtorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorAsyncMeta.lexAll body | throwError "unsupported iteratorAsyncCtor token"
+  let some p := IteratorAsyncMeta.parse ts | throwError "unsupported iteratorAsyncCtor script"
   return Lean.toExpr (ts,p)
