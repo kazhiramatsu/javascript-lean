@@ -5,12 +5,14 @@ import { pinned } from "./function-checked.mjs";
 
 const prefix = "test/built-ins/RegExp/prototype/source/";
 const profiles = new Map([
+  ["regExpQuoteUnicode",{flags:[],modes:["sloppy","strict"]}],
   ["regExpQuote",{flags:[],modes:["sloppy","strict"]}],
 ]);
 const cases = new Map([
   ["value-empty.js","be08753476e6744bbb4466afdabd551d752a0c44394c94d60999ab8ebe8e6248",[1]],
   ["value-line-terminator.js","20b2d7f8d16f6b9c6b4f2cabf33e9697ee50abb7de02a762d6d4b4227f93a1f3",[5]],
   ["value-slash.js","72dcd9a8381f22942f9a297d04cf1a2986d8e64e6d6609c1dfe18378776283f7",[3]],
+  ["value-u.js","609fd7f0aecaed08412649ff96e566763df26199ff8b617b5731d8293c0233ac",[2,2],"regExpQuoteUnicode","u"],
   ["value.js","2bd0e7814243dd8fab3dfc608bbb0a4bfabcef1a16a822e526db64420046a41e",[12]],
 ].map(([file,sha256,counts,profile = "regExpQuote",flags = ""]) =>
   [prefix+file,{sha256,counts,profile,flags,dynamic:true}]));

@@ -5,7 +5,7 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
-  ReplayBuiltinMethods: ["ArrayHolder", "ArrayDelete", "ArrayBarrierSloppy", "ArrayOrder", "ArraySparse", "ArrayZero", "ArrayInherited", "ArrayEffects", "ArrayPrepare", "ArrayThis", "ArrayThisSloppy", "ArraySequence", "ArraySequenceConstructor", "ArrayPrimitive", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
+  ReplayBuiltinMethods: ["ArrayFormals", "ArrayHolder", "ArrayDelete", "ArrayBarrierSloppy", "ArrayOrder", "ArraySparse", "ArrayZero", "ArrayInherited", "ArrayEffects", "ArrayPrepare", "ArrayThis", "ArrayThisSloppy", "ArraySequence", "ArraySequenceConstructor", "ArrayPrimitive", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
     "DateOrder", "DateOrderArray",
@@ -195,6 +195,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "EvalScopes", "EvalScopesSloppy", "EvalScopesStrict",
     "EvalStrictnessSloppy", "EvalStrictnessStrict", "EvalStrictness",
     "EvalSyntax",
     "EvalResult",
@@ -383,6 +384,7 @@ const groups = {
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpPassage: ["RegExpPassage"],
   ReplayRegExpSearch: [
+    "RegExpQuoteUnicode",
     "RegExpQuote",
     "RegExpDetached",
     "RegExpSequence",

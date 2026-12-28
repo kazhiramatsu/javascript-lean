@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpQuoteUnicode
 import Test262RegExpQuote
 import Test262RegExpDetached
 import Test262RegExpSequence
@@ -124,5 +125,12 @@ elab "regExpQuoteSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpQuote.lexAll body | throwError "unsupported token"
   let some ss := RegExpQuote.parse ts | throwError "unsupported RegExp source eval script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpDelimiterScan.first a,RegExpDelimiterScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpQuoteUnicodeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpQuoteUnicode.lexAll body | throwError "unsupported token"
+  let some ss := RegExpQuoteUnicode.parse ts | throwError "unsupported RegExp Unicode source eval script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpDelimiterScan.first a,RegExpDelimiterScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

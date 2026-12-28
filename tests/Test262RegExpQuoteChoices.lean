@@ -43,4 +43,3 @@ end JsProof.Test262.RegExpQuote.Choices
 #print axioms JsProof.Test262.RegExpQuote.Choices.different
 #print axioms JsProof.Test262.RegExpQuote.Choices.denied_eval
 #print axioms JsProof.Test262.RegExpQuote.Choices.delimiter_injection
-

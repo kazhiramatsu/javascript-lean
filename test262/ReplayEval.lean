@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262EvalScopes
 import Test262EvalStrictness
 import Test262EvalSyntax
 import Test262EvalResult
@@ -39,4 +40,23 @@ elab "evalStrictnessStrict%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := EvalStrictness.lex body | throwError "unsupported eval strictness token"
   let some p := EvalStrictness.read .strict ts | throwError "invalid eval strictness test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalScopesSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalScopes.lex body | throwError "unsupported eval environment token"
+  let some p := EvalScopes.read .sloppy ts | throwError "invalid eval environment test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "evalScopes%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalScopes.lex body | throwError "unsupported eval environment token"
+  let some p := EvalScopes.read .both ts | throwError "invalid eval environment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalScopesStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalScopes.lex body | throwError "unsupported eval environment token"
+  let some p := EvalScopes.read .strict ts | throwError "invalid eval environment test syntax"
   return Lean.toExpr (ts,p)

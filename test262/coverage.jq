@@ -857,6 +857,11 @@ def classesAndIterators:
   and .profiles.evalStrictness.files >= 4 and .profiles.evalStrictness.variants == 2 * .profiles.evalStrictness.files
   and .profiles.arrayHolder.files >= 5 and .profiles.arrayHolder.variants == 2 * .profiles.arrayHolder.files
   and .profiles.regExpQuote.files >= 4 and .profiles.regExpQuote.variants == 2 * .profiles.regExpQuote.files
+  and .profiles.arrayFormals.files >= 4 and .profiles.arrayFormals.variants == 2 * .profiles.arrayFormals.files
+  and .profiles.regExpQuoteUnicode.files >= 1 and .profiles.regExpQuoteUnicode.variants == 2 * .profiles.regExpQuoteUnicode.files
+  and .profiles.evalScopes.files >= 13 and .profiles.evalScopes.variants == 2 * .profiles.evalScopes.files
+  and .profiles.evalScopesSloppy.files >= 4 and .profiles.evalScopesSloppy.variants == .profiles.evalScopesSloppy.files
+  and .profiles.evalScopesStrict.files >= 1 and .profiles.evalScopesStrict.variants == .profiles.evalScopesStrict.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1203,7 +1208,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8979 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9003 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

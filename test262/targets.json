@@ -40407,5 +40407,38 @@
     "test/built-ins/RegExp/prototype/source/value-line-terminator.js",
     "test/built-ins/RegExp/prototype/source/value-slash.js",
     "test/built-ins/RegExp/prototype/source/value.js"
+  ],
+  "arrayFormals": [
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-8-b-iii-1-29.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-c-i-29.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-8-b-iii-1-29.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-i-29.js"
+  ],
+  "regExpQuoteUnicode": [
+    "test/built-ins/RegExp/prototype/source/value-u.js"
+  ],
+  "evalScopes": [
+    "test/language/eval-code/direct/global-env-rec-catch.js",
+    "test/language/eval-code/direct/global-env-rec-eval.js",
+    "test/language/eval-code/direct/global-env-rec-fun.js",
+    "test/language/eval-code/direct/global-env-rec.js",
+    "test/language/eval-code/direct/lex-env-heritage.js",
+    "test/language/eval-code/direct/this-value-global.js",
+    "test/language/eval-code/indirect/global-env-rec-catch.js",
+    "test/language/eval-code/indirect/global-env-rec-eval.js",
+    "test/language/eval-code/indirect/global-env-rec-fun.js",
+    "test/language/eval-code/indirect/global-env-rec.js",
+    "test/language/eval-code/indirect/lex-env-heritage.js",
+    "test/language/eval-code/indirect/this-value-func.js",
+    "test/language/eval-code/indirect/this-value-global.js"
+  ],
+  "evalScopesSloppy": [
+    "test/language/eval-code/direct/global-env-rec-with.js",
+    "test/language/eval-code/direct/this-value-func-non-strict.js",
+    "test/language/eval-code/direct/this-value-func-strict-source.js",
+    "test/language/eval-code/indirect/global-env-rec-with.js"
+  ],
+  "evalScopesStrict": [
+    "test/language/eval-code/direct/this-value-func-strict-caller.js"
   ]
 }
