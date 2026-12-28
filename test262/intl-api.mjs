@@ -15,6 +15,7 @@ export function signatures(html) {
     const text = heading.replace(/<[^>]+>/g,"").slice(section.length+1);
     if (section.startsWith("8.2.")) {
       const [,name] = /^Intl\.(\w+) \( \. \. \. \)$/.exec(text);
+      assert.ok(!namespace.has(name),name);
       namespace.add(name);
       continue;
     }
@@ -38,9 +39,9 @@ export function signatures(html) {
     else methods.push(entry);
   }
   assert.deepEqual(ctors.map(([,key]) => key),[...namespace]);
-  assert.deepEqual([ctors.length,methods.length,getters.length],[10,46,15]);
   for (const [owner] of methods) {
     if (owner.length > 1) assert.ok(namespace.has(owner[1]));
+    assert.ok(owner.length <= 2 || (owner.length === 3 && owner[2] === "prototype"));
   }
   for (const [name] of getters) assert.ok(namespace.has(name));
   return {ctors,methods,getters};
@@ -49,6 +50,7 @@ export function signatures(html) {
 export function generate(html) {
   assert.equal(createHash("sha256").update(html).digest("hex"),digest);
   const {ctors,methods,getters} = signatures(html);
+  assert.deepEqual([ctors.length,methods.length,getters.length],[10,46,15]);
   const q = JSON.stringify;
   const lines = ["import Test262Properties","",
     "/-! ECMA-402 (2026), §§8 and 10–19. Generated from https://tc39.es/ecma402/2026/",
