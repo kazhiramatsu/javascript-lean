@@ -29,6 +29,8 @@ theorem flags_local_ref : checked r#"assert(/(Z)(?i:\1)/.test("Zz"));"# = some t
 
 theorem flags_code : checked r#"assert(/\cA\u002A\x7a\0/.test("\u0001*z\0"));"# = some true := by kernel_rfl
 
+theorem flags_trailing_minus : checked r#"assert(/(?s-:.)/.test("\n"));"# = some true := by kernel_rfl
+
 end JsProof.Test262.RegExpContext.Controls
 
 #print axioms JsProof.Test262.RegExpContext.Controls.flags_scoped
@@ -37,3 +39,4 @@ end JsProof.Test262.RegExpContext.Controls
 #print axioms JsProof.Test262.RegExpContext.Controls.flags_nesting
 #print axioms JsProof.Test262.RegExpContext.Controls.flags_local_ref
 #print axioms JsProof.Test262.RegExpContext.Controls.flags_code
+#print axioms JsProof.Test262.RegExpContext.Controls.flags_trailing_minus

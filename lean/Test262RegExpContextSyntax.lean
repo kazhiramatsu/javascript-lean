@@ -25,7 +25,7 @@ def edits (xs : Chars) : Option (Modes × Modes × Chars) := do
   let (negative,tail) ← match tail with
     | '-' :: rest => do
       let off := rest.takeWhile localFlag
-      guard (!off.isEmpty)
+      guard (!positive.isEmpty || !off.isEmpty)
       some (off,rest.dropWhile localFlag)
     | _ => some ([],tail)
   let ':' :: rest := tail | none

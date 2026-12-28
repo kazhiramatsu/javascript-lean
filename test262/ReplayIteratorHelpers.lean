@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorReentry
 import Test262IteratorIndexed
 import Test262IteratorConcatSteps
 import Test262IteratorConcatMeta
@@ -219,4 +220,10 @@ elab "iteratorIndexedSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorIndexed.lexAll body | throwError "unsupported iteratorIndexed token"
   let some p := IteratorIndexed.parse ts | throwError "unsupported iteratorIndexed script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorReentrySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorReentry.lexAll body | throwError "unsupported iteratorReentry token"
+  let some p := IteratorReentry.parse ts | throwError "unsupported iteratorReentry script"
   return Lean.toExpr (ts,p)
