@@ -19,13 +19,12 @@ inductive Cause where
   | conversion (message : Text)
   | unavailable
   | syntax
-  | noSource
   | linking (status : Modules.Status)
   | evaluation (error : Runtime.Error)
   deriving Repr, DecidableEq
 
 def Cause.name : Cause → Option String
-  | .syntax | .noSource | .linking _ => some "SyntaxError"
+  | .syntax | .linking _ => some "SyntaxError"
   | .evaluation .typeError => some "TypeError"
   | .evaluation .uri => some "URIError"
   | _ => none
