@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ChainKey
 import Test262ChainFlow
 import Test262BranchSyntax
 import Test262BranchSyntaxEval
@@ -231,4 +232,10 @@ elab "chainFlow%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ChainFlow.lex body | throwError "unsupported ChainFlow token"
   let some p := ChainFlow.parse ts | throwError "invalid ChainFlow test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "chainKey%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainKey.lex body | throwError "unsupported ChainKey token"
+  let some p := ChainKey.parse ts | throwError "invalid ChainKey test syntax"
   return Lean.toExpr (ts,p)

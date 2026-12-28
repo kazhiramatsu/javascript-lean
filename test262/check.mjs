@@ -81,6 +81,7 @@ import { argumentScript, argumentScripts, validateArgument, absentRequest, asser
   observeOptions, observeActive, observeReuse, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, foreignArrayHost, localArrayHost, scriptContext } from "./realm.mjs";
 import { fromAsyncKind, fromAsyncProfile, fromAsyncMetadata } from "./iterator-from-async.mjs";
+import { resourceEffectMetadata, resourceEffectProfile, monitorResourceEffects } from "./resource-effects.mjs";
 import { asyncAndCompare, compareAndSequence, observeAsync } from "./jobs.mjs";
 import { compareProxies } from "../tests/proxy-controls.mjs";
 import { compareObjects } from "../tests/compare-objects.mjs";
@@ -2767,8 +2768,19 @@ const modules = [
   "Test262ArrayHookObserve", "Test262ArrayHook",
   "Test262RegExpLegacyNamesCode", "Test262RegExpLegacyNamesCall", "Test262RegExpLegacyNamesRun",
   "Test262RegExpLegacyNamesRead", "Test262RegExpLegacyNames",
+  "Test262ResourceEffectSyntax", "Test262ResourceEffectFunction", "Test262ResourceEffectRead",
+  "Test262ResourceEffectParse", "Test262ResourceEffectRealm", "Test262ResourceEffectLog",
+  "Test262ResourceEffectCall", "Test262ResourceEffectRegister", "Test262ResourceEffectAwait",
+  "Test262ResourceEffectRunner", "Test262ResourceEffectStart", "Test262ResourceEffectPair",
+  "Test262ResourceEffectClose", "Test262ResourceEffectCompare", "Test262ResourceEffectStep",
+  "Test262ResourceEffect", "Test262ResourceEffectAsync", "Test262ResourceEffectMove",
+  "Test262ResourceEffectMoveAsync", "Test262ResourceEffectOrder",
+  "Test262ChainKeyLex", "Test262ChainKeyStep", "Test262ChainKeyRealm", "Test262ChainKeyProgram",
+  "Test262ChainKeyRead", "Test262ChainKeyMixed", "Test262ChainKey",
 ];
 const checks = [
+  "Test262ChainKeyTests",
+  "Test262ResourceEffectTests",
   "Test262RegExpLegacyNamesAudit", "Test262RegExpLegacyNamesNames", "Test262RegExpLegacyNamesOctal",
   "Test262RegExpLegacyNamesWrong", "Test262RegExpLegacyNamesBoundary",
   "Test262ArrayHookTests",
@@ -5174,6 +5186,12 @@ const profiles = {
   regExpLegacyBehind: { phase: "positive", template: "RegExpLegacyBehind" },
   arrayHook: { phase: "positive", template: "ArrayHook" },
   regExpLegacyNames: { phase: "positive", template: "RegExpLegacyNames", includes: ["compareArray.js"] },
+  resourceEffect: { phase: "positive", template: "ResourceEffect", includes: [] },
+  resourceEffectAsync: { phase: "positive", template: "ResourceEffectAsync", includes: ["asyncHelpers.js"] },
+  resourceEffectMove: { phase: "positive", template: "ResourceEffectMove", includes: ["deepEqual.js"] },
+  resourceEffectMoveAsync: { phase: "positive", template: "ResourceEffectMoveAsync", includes: ["asyncHelpers.js","deepEqual.js"] },
+  resourceEffectOrder: { phase: "positive", template: "ResourceEffectOrder", includes: ["deepEqual.js","asyncHelpers.js"] },
+  chainKey: { phase: "positive", template: "ChainKey" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -5303,6 +5321,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.features,["Atomics.pause"],row.path);
   }
+  resourceEffectMetadata(row,profile);
   if (profile === "resourceStack") {
     assert.ok(resourceStackCase(row.path),row.path);
     assert.deepEqual(row.flags,[],row.path);
@@ -5674,7 +5693,8 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AsyncArgumentCalls", "AsyncHead", "AsyncNull", "ResourceReject", "ResourceTurn", "PromiseMethod",
+    "AsyncClassAll", "AsyncClassBare", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
     "AsyncPromiseResolveHelper", "AsyncPromiseReaction", "AsyncPromiseReactionHelper",
@@ -6028,6 +6048,12 @@ export function observe({ row, source, profile }, harness) {
         const verifyFactory = profile.startsWith("generatorAsyncFactory") ? monitorAsyncFactory(ctx,row,profile) : null;
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: 1000 });
+        if (resourceEffectMetadata(row,profile)) {
+          const traced = realm(row,harness);
+          const finish = monitorResourceEffects(traced,row.path);
+          script.runInContext(traced, { timeout: 1000 });
+          finish();
+        }
         if (profile === "intlBrand") traceIntlBrand(realm(row,harness),script,row.path);
         verifyFlow?.(result);
         verifyLoop?.(result);
@@ -6557,12 +6583,13 @@ export function selectorFor(kind) {
   if (["valueChoice"].includes(kind)) return "test262/SuggestEval.lean";
   if (["branchValue"].includes(kind)) return "test262/SuggestEval.lean";
   if (["chainFlow"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["chainKey"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
   if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
   if (intlProfiles.has(kind)) return "test262/SuggestIntl.lean";
-  if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","arrayIncludes","arrayIncludesCompare","resourceTurn","resourceReject","arrayAt","resourceNewTarget","resourceTargetRealmCase","arrayCopy","arrayCopyCompare","arrayCopyOrder","arrayBorrow","arrayBorrowCompare","arrayHook","methodBuiltin","methodBuiltin26"].includes(kind)) return "test262/SuggestMethods.lean";
+  if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","arrayIncludes","arrayIncludesCompare","resourceTurn","resourceReject","arrayAt","resourceNewTarget","resourceTargetRealmCase","arrayCopy","arrayCopyCompare","arrayCopyOrder","arrayBorrow","arrayBorrowCompare","arrayHook","resourceEffect","resourceEffectAsync","resourceEffectMove","resourceEffectMoveAsync","resourceEffectOrder","methodBuiltin","methodBuiltin26"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
        "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorSearch","iteratorFloat","iteratorAt","iteratorLocate","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
@@ -7074,6 +7101,12 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Array\/prototype\/(?:indexOf\/15\.4\.4\.14-9|lastIndexOf\/15\.4\.4\.15-8)-a-19\.js$/.test(row.path) &&
         row.phase === "positive" && row.flags.join(",") === "noStrict" && !row.includes.length) {
       candidates.push(JSON.stringify([row.path,"arrayProbesSloppy",...split(inventory.read(row))]));
+      continue;
+    }
+    const resource = resourceEffectProfile(row.path);
+    if (resource) {
+      resourceEffectMetadata(row,resource);
+      candidates.push(JSON.stringify([row.path,resource,...split(inventory.read(row))]));
       continue;
     }
     if (resourceStackCase(row.path) && row.phase === "positive" &&

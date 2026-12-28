@@ -1,4 +1,9 @@
 import ReplayBasis
+import Test262ResourceEffectOrder
+import Test262ResourceEffectMoveAsync
+import Test262ResourceEffectMove
+import Test262ResourceEffectAsync
+import Test262ResourceEffect
 import Test262ArrayHook
 import Test262ArrayBorrow
 import Test262ArrayCopyOrder
@@ -392,4 +397,34 @@ elab "arrayHookSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayHook.lexAll body | throwError "unsupported arrayHook token"
   let some p := ArrayHook.parse ts | throwError "unsupported arrayHook script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceEffectSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceEffect.lexAll body | throwError "unsupported resourceEffect token"
+  let some p := ResourceEffect.parse ts | throwError "unsupported resourceEffect program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceEffectAsyncSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceEffectAsync.lexAll body | throwError "unsupported resourceEffectAsync token"
+  let some p := ResourceEffectAsync.parse ts | throwError "unsupported resourceEffectAsync program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceEffectMoveSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceEffectMove.lexAll body | throwError "unsupported resourceEffectMove token"
+  let some p := ResourceEffectMove.parse ts | throwError "unsupported resourceEffectMove program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceEffectMoveAsyncSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceEffectMoveAsync.lexAll body | throwError "unsupported resourceEffectMoveAsync token"
+  let some p := ResourceEffectMoveAsync.parse ts | throwError "unsupported resourceEffectMoveAsync program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceEffectOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceEffectOrder.lexAll body | throwError "unsupported resourceEffectOrder token"
+  let some p := ResourceEffectOrder.parse ts | throwError "unsupported resourceEffectOrder program"
   return Lean.toExpr (ts,p)

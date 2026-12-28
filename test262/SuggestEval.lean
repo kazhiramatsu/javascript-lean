@@ -19,6 +19,7 @@ import Test262BranchValue
 import Test262BranchSyntax
 import Test262BranchSyntaxEval
 import Test262ChainFlow
+import Test262ChainKey
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -289,6 +290,14 @@ private def chainFlowCandidate (body : String) : Bool :=
     | some p => ChainFlow.check p
     | none => false
 
+private def chainKeyCandidate (body : String) : Bool :=
+  match ChainKey.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainKey.parse ts with
+    | some p => ChainKey.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -418,6 +427,10 @@ private def choose (kind header body : String) : Option String :=
   | ["chainFlow"] => do
     guard (headerOK header)
     guard (chainFlowCandidate body)
+    return kind
+  | ["chainKey"] => do
+    guard (headerOK header)
+    guard (chainKeyCandidate body)
     return kind
   | _ => none
 

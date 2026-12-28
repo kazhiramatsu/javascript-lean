@@ -716,10 +716,11 @@ test("free names must exclude globals, inherited methods, helper bindings and ca
     ["compareArray.js", "var another;"], ["propertyHelper.js", "var fromPropertyHelper;"],
     ["promiseHelper.js", "function checkSequence() {}"], ["asyncHelpers.js", "function asyncTest() {}"],
     ["doneprintHandle.js", "Object.defineProperty(this,'foo',{value:1})"],
+    ["deepEqual.js", "var deepHelper;"],
   ]);
   const names = realmInventory(harness);
   for (const key of ["constructor", "toString", "assert", "print", "another", "report",
-    "foo", "Object", "Array", "Symbol", "asyncTest", "Error", "UserError", "TypeError", "checkSequence", "fromPropertyHelper", "undefined", "__proto__"]) assert.ok(names.includes(key), key);
+    "foo", "Object", "Array", "Symbol", "asyncTest", "Error", "UserError", "TypeError", "checkSequence", "fromPropertyHelper", "deepHelper", "undefined", "__proto__"]) assert.ok(names.includes(key), key);
   assert.equal(compareRealmNames(harness, names.toReversed()), names.length);
   assert.throws(() => compareRealmNames(harness, names.slice(1)));
   assert.throws(() => compareRealmNames(harness, [...names, "newGlobal"]));
