@@ -7,6 +7,7 @@ import { join } from "node:path";
 const groups = {
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
+    "DateValue",
     "DateFailure",
     "DateClip",
     "DateSetter",
@@ -151,6 +152,8 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "TryWith",
+    "TryDelete",
     "TryReceiver",
     "ThrowCall",
     "TryCatch",

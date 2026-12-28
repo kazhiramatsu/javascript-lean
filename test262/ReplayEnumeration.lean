@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262TryWith
+import Test262TryDelete
 import Test262TryReceiver
 import Test262ThrowCall
 import Test262TryCatch
@@ -289,4 +291,16 @@ elab "tryReceiver%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryReceiver.lex body | throwError "unsupported catch identifier receiver token"
   let some p := TryReceiver.parse ts | throwError "invalid catch identifier receiver test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryDelete%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryDelete.lex body | throwError "unsupported non-strict catch deletion token"
+  let some p := TryDelete.parse ts | throwError "invalid non-strict catch deletion test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryWith%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryWith.lex body | throwError "unsupported with environment transfer token"
+  let some p := TryWith.parse ts | throwError "invalid with environment transfer test syntax"
   return Lean.toExpr (ts,p)
