@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ValueChoice
 import Test262BlockSwitchResult
 import Test262BlockKeys
 import Test262BlockRedeclare
@@ -197,3 +198,9 @@ elab "blockSwitchResult%" filename:str : term => do
   let .ok ts := BlockRedeclare.lex body | throwError "unsupported switch token"
   let some fallback := BlockSwitchResult.parse ts | throwError "invalid switch diagnostic syntax"
   return Lean.toExpr (ts,fallback)
+
+elab "valueChoice%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ValueChoice.lex body | throwError "unsupported ValueChoice token"
+  let some p := ValueChoice.parse ts | throwError "invalid ValueChoice test syntax"
+  return Lean.toExpr (ts,p)

@@ -41026,5 +41026,31 @@
   "iteratorAt": [
     "test/built-ins/Array/prototype/at/coerced-index-resize.js",
     "test/built-ins/Array/prototype/at/typed-array-resizable-buffer.js"
+  ],
+  "valueChoice": [
+    "test/language/expressions/coalesce/abrupt-is-a-short-circuit.js",
+    "test/language/expressions/coalesce/chainable-if-parenthesis-covered-logical-and.js",
+    "test/language/expressions/coalesce/chainable-if-parenthesis-covered-logical-or.js",
+    "test/language/expressions/coalesce/chainable-with-bitwise-and.js",
+    "test/language/expressions/coalesce/chainable-with-bitwise-or.js",
+    "test/language/expressions/coalesce/chainable-with-bitwise-xor.js",
+    "test/language/expressions/coalesce/chainable.js",
+    "test/language/expressions/coalesce/follows-null.js",
+    "test/language/expressions/coalesce/follows-undefined.js",
+    "test/language/expressions/coalesce/short-circuit-number-0.js",
+    "test/language/expressions/coalesce/short-circuit-number-42.js",
+    "test/language/expressions/coalesce/short-circuit-number-empty-string.js",
+    "test/language/expressions/coalesce/short-circuit-number-false.js",
+    "test/language/expressions/coalesce/short-circuit-number-object.js",
+    "test/language/expressions/coalesce/short-circuit-number-string.js",
+    "test/language/expressions/coalesce/short-circuit-number-symbol.js",
+    "test/language/expressions/coalesce/short-circuit-number-true.js",
+    "test/language/expressions/coalesce/short-circuit-prevents-evaluation.js",
+    "test/language/expressions/conditional/coalesce-expr-ternary.js",
+    "test/language/expressions/conditional/symbol-conditional-evaluation.js"
+  ],
+  "regExpCompileSplit": [
+    "test/annexB/built-ins/RegExp/prototype/Symbol.split/Symbol.match-getter-recompiles-source.js",
+    "test/annexB/built-ins/RegExp/prototype/Symbol.split/toint32-limit-recompiles-source.js"
   ]
 }
