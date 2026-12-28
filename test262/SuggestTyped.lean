@@ -7,6 +7,7 @@ import Test262TypedCallbackCount
 import Test262TypedCallbackChange
 import Test262TypedCallbackDetach
 import Test262TypedPredicateDetach
+import Test262TypedCallbackPredicate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -94,6 +95,14 @@ private def typedPredicateDetachCandidate (body : String) : Bool :=
     | some p => TypedPredicateDetach.verify p
     | none => false
 
+private def typedCallbackPredicateCandidate (body : String) : Bool :=
+  match TypedCallbackPredicate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCallbackPredicate.parse ts with
+    | some p => TypedCallbackPredicate.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCallback"] => do
@@ -135,6 +144,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedPredicateDetach"] => do
     guard (headerOK header)
     guard (typedPredicateDetachCandidate body)
+    return kind
+  | ["typedCallbackPredicate"] => do
+    guard (headerOK header)
+    guard (typedCallbackPredicateCandidate body)
     return kind
   | _ => none
 

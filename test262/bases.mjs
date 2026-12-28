@@ -234,6 +234,7 @@ const groups = {
   ReplayTemplateFrozen: ["TemplateFrozenSloppy", "TemplateFrozenStrict", "TemplateFrozen"],
   ReplayStatementPair: ["StatementPair"],
   ReplayStatementPairEval: ["StatementPairEval"],
+  ReplayLiteralSpace: ["LiteralSpace"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -867,6 +868,7 @@ const groups = {
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],
   ReplayTypedPredicateDetach: ["TypedPredicateDetach"],
+  ReplayTypedCallbackPredicate: ["TypedCallbackPredicate"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [

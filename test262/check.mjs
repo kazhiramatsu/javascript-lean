@@ -3045,8 +3045,13 @@ const modules = [
   "Test262TypedCallbackChangeProof", "Test262TypedCallbackChangeRead", "Test262TypedCallbackChange",
   "Test262TypedCallbackDetachRead", "Test262TypedCallbackDetach",
   "Test262TypedPredicateDetach",
+  "Test262TypedCallbackPredicateRead", "Test262TypedCallbackPredicate",
+  "Test262LiteralSpaceRead", "Test262LiteralSpaceScan", "Test262LiteralSpaceCoverage",
+  "Test262LiteralSpaceEval", "Test262LiteralSpaceProbe", "Test262LiteralSpace",
 ];
 const checks = [
+  "Test262LiteralSpaceTests",
+  "Test262TypedCallbackPredicateTests",
   "Test262TypedPredicateDetachTests",
   "Test262TypedCallbackDetachTests",
   "Test262TypedCallbackChangeTests",
@@ -5665,6 +5670,8 @@ const profiles = {
   typedCallbackChange: { phase: "positive", template: "TypedCallbackChange", includes: ["testTypedArray.js"] },
   typedCallbackDetach: { phase: "positive", template: "TypedCallbackDetach", includes: ["detachArrayBuffer.js","testTypedArray.js"] },
   typedPredicateDetach: { phase: "positive", template: "TypedPredicateDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  typedCallbackPredicate: { phase: "positive", template: "TypedCallbackPredicate", includes: ["compareArray.js","testTypedArray.js"] },
+  literalSpace: { phase: "positive", template: "LiteralSpace" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7202,6 +7209,7 @@ export function selectorFor(kind) {
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackDetach","typedPredicateDetach"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedCallbackPredicate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7232,6 +7240,7 @@ export function selectorFor(kind) {
   if (["templateFrozenSloppy","templateFrozenStrict","templateFrozen"].includes(kind)) return "test262/SuggestEval.lean";
   if (["statementPair"].includes(kind)) return "test262/SuggestEval.lean";
   if (["statementPairEval"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["literalSpace"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
