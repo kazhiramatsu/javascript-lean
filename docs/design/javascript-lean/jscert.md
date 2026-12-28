@@ -1010,3 +1010,11 @@ ES2025 の [EvalDeclarationInstantiation](https://tc39.es/ecma262/2025/multipage
 [コールバックの条件](../../../lean/Test262PromiseSpecQueue.lean) を別途満たすと、個々の命令列を含む導出が得られる。例は [同期イテレータの変換](../../../lean/Test262AsyncHeadRules.lean)、[途中終了](../../../lean/Test262AsyncNullRules.lean)、[オプショナルチェーン](../../../lean/Test262ChainRejectionClient.lean)。後者は全比較と終了通知が成功しても、元の Promise が未処理のまま残ることを証明する。通常の通過数には含めない。
 
 [HostPromiseRejectionTracker](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-host-promise-rejection-tracker) の報告方法はホストごとに異なる。末尾の要素を空いた位置へ移す削除について、残る番号の同一性と重複のなさを[別途証明](../../../lean/Test262PromiseSpecTracker.lean)した。報告順は変わり得る。ホスト側の索引やメモリ管理、ネイティブコードの実装を検証したという意味はない。
+
+## 非同期ジェネレーターの終了処理
+
+JSRef の ES5 には非同期ジェネレーターがない。ここでは実行関数と独立の導出規則を対応させる設計を受け継ぎ、遷移の根拠には [AsyncGeneratorAwaitReturn](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-asyncgeneratorawaitreturn) と [AsyncGeneratorDrainQueue](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-asyncgeneratordrainqueue) を用いた。[原文ごとの定理](../../../lean/Test262AsyncGeneratorDrainGetter.lean)で、引数の Promise の `constructor` 取得が例外になるとき、開始前と終了後には要求が拒否され、`yield` 停止中には本体の `catch` に届く例を区別する。
+
+[終了後の機械](../../../lean/Test262AsyncGeneratorDrainModel.lean)では、先頭の `return` を残して引数の解決に進む。取得中に `next()` が再入しても後続要求は先を越せない。取得が例外になった場合は先頭を拒否して直ちに後続を処理する。[有限列の対応定理](../../../lean/Test262AsyncGeneratorDrainTrace.lean)は、初期状態からの処理済み要求と未処理要求を順に連結すると入力の番号列が復元できることを示す。
+
+要求の確定順とコールバックを観測する順序には違いがある。再入中の `next()` に先に購読を登録すると、外側の `return()` が先に拒否されても、[後から登録した拒否ハンドラー](../../../lean/Test262AsyncGeneratorDrainObservers.lean)が呼ばれるのは内側の反応より後になる。この接続では新しく相異なる Promise と、thenable にならないイテレーター結果を仮定する。任意の引数の解決が終了するかは扱わない。

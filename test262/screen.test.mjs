@@ -3,7 +3,21 @@ import assert from "node:assert/strict";
 import { scanCandidates, selectorFor, selectorPasses } from "./check.mjs";
 import { readFileSync } from "node:fs";
 import { memoryLimit } from "../tests/lean.mjs";
-import { selectWithImports, selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
+import { selectorCosts, selectWithImports, selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
+
+test("selector estimates count each source once and share imports across drivers", () => {
+  const drivers = { one:"import Test262One\n", two:"import Test262Two\n" };
+  const source = name => name === "Test262Both" ? "" : "import Test262Both\n";
+  const candidates = ["a","b/f","a"].map((tag,i) => JSON.stringify(["s"+i,tag,"","木"]));
+  const cost = input => selectorCosts(input,tag => tag === "a" ? "one" : "two",name => drivers[name],source);
+  const bytes = i => Buffer.byteLength(candidates[i])+1;
+  assert.deepEqual(cost(candidates),{inputs:3,modules:3,drivers:[
+    {name:"one",inputs:2,bytes:bytes(0)+bytes(2),modules:2,kinds:{a:2}},
+    {name:"two",inputs:1,bytes:bytes(1),modules:2,kinds:{"b/f":1}},
+  ]});
+  assert.throws(() => cost(candidates.concat(candidates)));
+  assert.deepEqual(cost([]),{inputs:0,modules:0,drivers:[]});
+});
 
 test("only the stand-alone selector can use the larger memory allowance", () => {
   assert.equal(memoryLimit(["--run","test262/Suggest.lean"]),"-M4096");
