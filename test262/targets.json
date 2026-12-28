@@ -40100,5 +40100,23 @@
     "test/built-ins/Array/prototype/some/15.4.4.17-7-c-ii-19.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-7-c-ii-8.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-8-13.js"
+  ],
+  "regExpBehind": [
+    "test/built-ins/RegExp/lookBehind/do-not-backtrack.js",
+    "test/built-ins/RegExp/lookBehind/sliced-strings.js"
+  ],
+  "ordinaryDynamicStrict": [
+    "test/language/statements/function/13.0-12-s.js",
+    "test/language/statements/function/13.0_4-17gs.js"
+  ],
+  "ordinaryDynamicSloppy": [
+    "test/language/statements/function/13.0-13-s.js",
+    "test/language/statements/function/13.0-14-s.js",
+    "test/language/statements/function/13.0-17-s.js",
+    "test/language/statements/function/13.1-41-s.js",
+    "test/language/statements/function/S13_A14_T1.js"
+  ],
+  "ordinaryDynamic": [
+    "test/language/statements/function/name-unicode.js"
   ]
 }

@@ -61,6 +61,29 @@ export function pinned(cases,profiles,helpers = scripts) {
   return { permitsEval, verifyEval, requireSource, trace };
 }
 
+// The first read of arguments[Symbol.iterator] in V8 can materialize the
+// values function of the observing realm. Both the intrinsic and the actual
+// descriptor must be read in the original Script context.
+export function argumentRealm(ctx,path) {
+  const {root,proto,originalEval,iterator,key} = new Script(`({
+    root:Object.prototype, proto:Function.prototype, originalEval:eval,
+    iterator:Array.prototype.values, key:Symbol.iterator
+  })`).runInContext(ctx,{timeout:1000});
+  assert.equal(key,Symbol.iterator,path);
+  assert.equal(Object.getPrototypeOf(iterator),proto,path);
+  function read(binding) {
+    assert.ok(binding === "args" || binding === "result",path);
+    const {a,descriptor,d} = new Script(`({
+      a:${binding}, descriptor:Object.getOwnPropertyDescriptor(${binding},Symbol.iterator),
+      d:Object.getOwnPropertyDescriptor(${binding},"callee")
+    })`).runInContext(ctx,{timeout:1000});
+    assert.deepEqual({...descriptor},
+      {value:iterator,writable:true,enumerable:false,configurable:true},path);
+    return {a,d};
+  }
+  return {root,proto,originalEval,read};
+}
+
 export function select(cases,profile) {
   return new Map([...cases].filter(([,spec]) => spec.profile === profile));
 }

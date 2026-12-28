@@ -6,6 +6,7 @@ import Test262FunctionResolution
 import Test262CallArguments
 import Test262FunctionCompute
 import Test262CallWith
+import Test262OrdinaryDynamic
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -139,6 +140,31 @@ private def ordinaryWithSloppyCandidate (body : String) : Bool :=
     | some p => CallWith.check p
     | none => false
 
+private def ordinaryDynamicSloppyCandidate (body : String) : Bool :=
+  match OrdinaryDynamic.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match OrdinaryDynamic.read .sloppy ts with
+    | some p => OrdinaryDynamic.check p
+    | none => false
+
+
+private def ordinaryDynamicCandidate (body : String) : Bool :=
+  match OrdinaryDynamic.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match OrdinaryDynamic.read .both ts with
+    | some p => OrdinaryDynamic.check p
+    | none => false
+
+private def ordinaryDynamicStrictCandidate (body : String) : Bool :=
+  match OrdinaryDynamic.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match OrdinaryDynamic.read .strict ts with
+    | some p => OrdinaryDynamic.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["functionAccess"] => do
@@ -200,6 +226,18 @@ private def choose (kind header body : String) : Option String :=
   | ["ordinaryWithSloppy"] => do
     guard (headerOK header)
     guard (ordinaryWithSloppyCandidate body)
+    return kind
+  | ["ordinaryDynamicStrict"] => do
+    guard (headerOK header)
+    guard (ordinaryDynamicStrictCandidate body)
+    return kind
+  | ["ordinaryDynamicSloppy"] => do
+    guard (headerOK header)
+    guard (ordinaryDynamicSloppyCandidate body)
+    return kind
+  | ["ordinaryDynamic"] => do
+    guard (headerOK header)
+    guard (ordinaryDynamicCandidate body)
     return kind
   | _ => none
 

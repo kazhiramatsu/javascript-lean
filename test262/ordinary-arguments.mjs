@@ -3,7 +3,7 @@ import { Script } from "node:vm";
 import { makeObserver, noFailure, sameChecks } from "./try-flow.mjs";
 
 import { expectData } from "./annex-eval-common.mjs";
-import { pinned, select } from "./function-checked.mjs";
+import { argumentRealm, pinned, select } from "./function-checked.mjs";
 
 const cases = new Map([
   ["test/language/statements/function/S13_A11_T1.js",{"sha256":"a4dd3a02a49fca4adc443d5e9e9da0dcd4b7883186d22decec2d7a5f484f167d","kind":"binding","profile":"ordinaryArgumentsSloppy"}],
@@ -77,14 +77,7 @@ function evalAssertions(ctx,path,root) {
 function monitor(ctx,row,mode,spec,source) {
   requireSource(row,spec,source);
   const {path} = row, k = spec.kind;
-  // Initialize the lazy iterator intrinsic in the realm of the Script.
-  // A first read through the host context can materialize a different values function.
-  const {root,proto,originalEval,iterator,key} = new Script(`({
-    root:Object.prototype, proto:Function.prototype, originalEval:eval,
-    iterator:Array.prototype.values, key:Symbol.iterator
-  })`).runInContext(ctx,{timeout:1000});
-  assert.equal(key,Symbol.iterator,path);
-  assert.equal(Object.getPrototypeOf(iterator),proto,path);
+  const {root,proto,originalEval,read} = argumentRealm(ctx,path);
   const clean = noFailure(ctx,path);
   const captures = k === "defaultFunction" || k === "defaultLexical";
   const checks = k === "call" ? evalAssertions(ctx,path,root) :
@@ -127,14 +120,7 @@ function monitor(ctx,row,mode,spec,source) {
       case "three": fn("__func",3); break;
       case "defaultFunction": case "defaultLexical": {
         fn("f",0);
-        // V8 can resolve the iterator to the observing realm's values function.
-        // Read both intrinsic descriptors in the realm running the Script.
-        const {a,descriptor,d} = new Script(`({
-          a:args, descriptor:Object.getOwnPropertyDescriptor(args,Symbol.iterator),
-          d:Object.getOwnPropertyDescriptor(args,"callee")
-        })`).runInContext(ctx,{timeout:1000});
-        assert.deepEqual({...descriptor},
-          {value:iterator,writable:true,enumerable:false,configurable:true},path);
+        const {a,d} = read("args");
         expectData(path,ctx,"args",a,true,true,false);
         assert.equal(Object.getPrototypeOf(a),root,path);
         expectData(path,a,"length",0,true,false,true);
