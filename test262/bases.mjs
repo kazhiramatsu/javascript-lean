@@ -19,6 +19,7 @@ const groups = {
   ReplayArraySortShort: ["ArraySortShort"],
   ReplayArrayAlphabet: ["ArrayAlphabet"],
   ReplayArrayRatings: ["ArrayRatings"],
+  ReplayArraySortInvalid: ["ArraySortInvalid"],
   ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
@@ -433,6 +434,7 @@ const groups = {
   ReplayRegExpInvalidControl: ["RegExpInvalidControl"],
   ReplayRegExpNewMatcher: ["RegExpNewMatcher"],
   ReplayRegExpTextSeparator: ["RegExpTextSeparator"],
+  ReplayRegExpNumberSplit: ["RegExpNumberSplit"],
   ReplayRegExpSearch: [
     "RegExpStatementEval",
     "RegExpStatement",

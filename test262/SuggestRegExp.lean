@@ -137,6 +137,7 @@ import Test262RegExpTextCollect
 import Test262RegExpInvalidControl
 import Test262RegExpNewMatcher
 import Test262RegExpTextSeparator
+import Test262RegExpNumberSplit
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -355,6 +356,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpTextSeparator.lexAll body | none
     let p ← RegExpTextSeparator.parse ts
     guard (RegExpTextSeparator.check p)
+    return kind
+  | ["regExpNumberSplit"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpNumberSplit.lexAll body | none
+    let p ← RegExpNumberSplit.parse ts
+    guard (RegExpNumberSplit.check p)
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
