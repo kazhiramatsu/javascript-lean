@@ -509,9 +509,6 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpInvalid.lexAll body then
       if let some p := RegExpInvalid.parse ts then
         if RegExpInvalid.check p then return "regExpInvalid"
-    if let .ok ts := RegExpLiteral.lexAll body then
-      if let some p := RegExpLiteral.parse ts then
-        if RegExpLiteral.check p then return "regExpLiteral"
     if let .ok ts := RegExpUnicodeExec.lexAll body then
       if let some p := RegExpUnicodeExec.parse ts then
         if RegExpUnicodeExec.check p then return "regExpUnicodeExec"
@@ -542,6 +539,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpCursor.lexAll body then
       if let some p := RegExpCursor.parse ts then
         if RegExpCursor.check p then return kind
+    if let .ok ts := RegExpLiteral.lexAll body then
+      if let some p := RegExpLiteral.parse ts then
+        if RegExpLiteral.check p then return "regExpLiteral"
     let .ok ts := RegExpContext.lexAll body | none
     let p ← RegExpContext.parse ts
     guard (RegExpContext.check p)
