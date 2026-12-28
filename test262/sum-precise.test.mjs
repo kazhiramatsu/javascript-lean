@@ -19,8 +19,10 @@ test("the missing sum method is restricted to its original metadata scripts", ()
     {features:[]},{sha256:"0".repeat(64)},{path:sumPaths[0]},{path:row.path + "2"}]) {
     assert.throws(() => validateSum({...row,...change}));
   }
-  assert.throws(() => observeSum(row,"",() => assert.fail("source hash must precede execution")),
-    e => e.code === "ERR_ASSERTION" && e.message === row.path);
+  let opened = false;
+  assert.throws(() => observeSum(row,"",() => { opened = true; }),
+    e => e.code === "ERR_ASSERTION" && e.expected === row.sha256 && e.actual !== row.sha256);
+  assert.equal(opened,false);
 });
 
 test("sum observations require the missing method and the correct realm's specific error", () => {
