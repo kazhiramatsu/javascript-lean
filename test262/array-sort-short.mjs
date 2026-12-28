@@ -56,7 +56,7 @@ export function sortShortProbe(mode) {
   return JSON.parse(new Script(text).runInContext(scriptContext(), {timeout:1000}));
 }
 
-export function observeSortShort(cases, harness, edition = "fixed") {
+export function observeSortShort(cases, harness, edition) {
   assert.ok(Object.hasOwn(rules, edition));
   const {trace, counts} = rules[edition];
   let n = 0;
