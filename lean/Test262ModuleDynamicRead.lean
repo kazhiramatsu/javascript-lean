@@ -16,7 +16,7 @@ namespace Read
 
 open ModuleAsync.Read (take name sameLine)
 
-def ordinary (obj : Binding) (isArrow : Bool) (ts : Tokens) : Option (Program × Tokens) := do
+def ordinary (obj : Operand) (isArrow : Bool) (ts : Tokens) : Option (Program × Tokens) := do
   let (f,t) ← name ts
   guard (distinct obj f)
   let t ← if isArrow then arrow false t else take [.lp,.rp] t
@@ -25,15 +25,15 @@ def ordinary (obj : Binding) (isArrow : Bool) (ts : Tokens) : Option (Program ×
   let t ← if isArrow then endDecl t else pure t
   return (p,← take [.semi] (← caller f false t))
 
-def outside (obj : Binding) (f : String) (generator returns block : Bool)
+def outside (obj : Operand) (f : String) (generator returns block : Bool)
     (ts : Tokens) : Option (Program × Tokens) := do
-  let (arg,t) ← request obj (← take [.word "await"] ts)
+  let (arg,t) ← obj.read (← take [.word "await"] ts)
   let t ← if block then take [.semi,.rc] t else pure t
   let t ← if generator then pure t else endDecl t
   let (a,t) ← handler (← caller f generator t)
   return (⟨.outside generator returns,arg,a⟩,t)
 
-def asyncArrow (obj : Binding) (ts : Tokens) : Option (Program × Tokens) := do
+def asyncArrow (obj : Operand) (ts : Tokens) : Option (Program × Tokens) := do
   let (f,t) ← name ts
   guard (distinct obj f)
   let t ← arrow true t
@@ -42,7 +42,7 @@ def asyncArrow (obj : Binding) (ts : Tokens) : Option (Program × Tokens) := do
     outside obj f false returns true t
   else outside obj f false true false t
 
-def asyncFunction (obj : Binding) (ts : Tokens) : Option (Program × Tokens) := do
+def asyncFunction (obj : Operand) (ts : Tokens) : Option (Program × Tokens) := do
   guard (sameLine ts)
   let t ← take [.word "function"] ts
   let (gen,t) := match t with
@@ -60,11 +60,11 @@ def asyncFunction (obj : Binding) (ts : Tokens) : Option (Program × Tokens) := 
     let (p,t) ← chain obj (.inside waits ret) t
     return (p,← take [.semi] (← caller f false (← take [.rc] t)))
 
-def block (obj : Binding) (scope : Surround) (ts : Tokens) : Option (Program × Tokens) := do
+def block (obj : Operand) (scope : Surround) (ts : Tokens) : Option (Program × Tokens) := do
   let (p,t) ← chain obj (.direct scope) (← take [.lc] ts)
   return (p,← take [.rc] t)
 
-def counted (obj : Binding) (ts : Tokens) : Option (Program × Tokens) := do
+def counted (obj : Operand) (ts : Tokens) : Option (Program × Tokens) := do
   let (x,t) ← name ts
   guard (distinct obj x)
   let ⟨.number n,_⟩ :: t ← take [.eq] t | none
@@ -72,7 +72,7 @@ def counted (obj : Binding) (ts : Tokens) : Option (Program × Tokens) := do
   let (p,t) ← chain obj (.direct (.count n)) (← take [.semi] t)
   return (p,← take [.rc] t)
 
-def entry (obj : Binding) : Reader Program
+def entry (obj : Operand) : Reader Program
   | ⟨.word "function",_⟩ :: t => ordinary obj false t
   | ⟨.word "async",_⟩ :: t => asyncFunction obj t
   | ⟨.word "const",_⟩ :: t => asyncArrow obj t
@@ -95,7 +95,7 @@ def entry (obj : Binding) : Reader Program
 
 def parse (ts : Tokens) : Option Program := do
   let (obj,t) ← coerce ts
-  let (p,t) ← entry obj t
+  let (p,t) ← entry ⟨obj.map Prod.fst,request obj⟩ t
   match t with
   | [] | [⟨.semi,_⟩] => return p
   | _ => none

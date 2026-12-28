@@ -17,6 +17,10 @@ function plan(path) {
   const [,method,folder,name] = matched;
   const big = !!folder;
   const start = method === "slice" ? "start" : "begin";
+  if ([start,"end"].some(key => ["","-symbol"].some(suffix =>
+      name === "return-abrupt-from-"+key+suffix))) {
+    return {method,name,big,profile:"typedWindowGate",path};
+  }
   if (["infinity","minus-zero","tointeger-end","tointeger-"+start].includes(name)) {
     return {method,name,big,profile:"typedWindow",path};
   }
@@ -28,14 +32,19 @@ export function typedWindowMetadata(row,profile) {
   const {path} = row, info = plan(path);
   assert.ok(info,path);
   assert.equal(profile,info.profile,path);
-  const features = [...(info.big ? ["BigInt"] : []),"TypedArray"];
-  const includes = ["testTypedArray.js","compareArray.js"];
+  const features = [...(info.big ? ["BigInt"] : []),
+    ...(info.name.endsWith("-symbol") ? ["Symbol"] : []),"TypedArray"];
+  const includes = profile === "typedWindowGate" ? ["testTypedArray.js"] : ["testTypedArray.js","compareArray.js"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],path);
 }
 
 function requests(ctx,info) {
   const {name} = info;
+  if (info.profile === "typedWindowGate") {
+    const xs = name.endsWith("-symbol") ? [ctx.s] : [ctx.o1,ctx.o2];
+    return xs.map(x => name.includes("-end") ? [0,x] : [x]);
+  }
   if (name === "infinity") return [[-Infinity],[Infinity],[0,-Infinity],[0,Infinity]];
   if (name === "minus-zero") return [[-0],[-0,4],[0,-0],[-0,-0]];
   const end = name === "tointeger-end";
@@ -103,15 +112,75 @@ function window(ctx,state,fn,self,args) {
   return result;
 }
 
+// Keep the thrown object from the relevant method. For o2 the inherited
+// valueOf must be called first and return the receiver, before toString.
+function abrupt(ctx,state,fn,self,args) {
+  const {path,info,view,events} = state;
+  const value = args.at(-1), symbol = info.name.endsWith("-symbol");
+  let thrown, original;
+  const restore = [];
+  function watch(key,own,throws) {
+    assert.equal(Object.hasOwn(value,key),own,path);
+    const method = value[key];
+    const proxy = new Proxy(method,{
+      apply(target,receiver,actual) {
+        assert.equal(receiver,value,path);
+        assert.equal(actual.length,0,path);
+        events.push(key);
+        try {
+          const result = Reflect.apply(target,receiver,actual);
+          assert.ok(!throws,path);
+          assert.equal(result,value,path);
+          return result;
+        } catch (error) {
+          if (throws) original = error;
+          throw error;
+        }
+      }
+    });
+    restore.push(() => own ? (value[key] = method) : Reflect.deleteProperty(value,key));
+    value[key] = proxy;
+  }
+  const second = !symbol && state.rows === 1;
+  try {
+    if (symbol) {
+      assert.equal(typeof value,"symbol",path);
+      assert.equal(value.description,"1",path);
+    } else {
+      watch("valueOf",!second,!second);
+      if (second) watch("toString",true,true);
+    }
+    try {
+      Reflect.apply(fn,self,args);
+    } catch (error) {
+      thrown = error;
+    }
+  } finally {
+    for (const undo of restore.reverse()) undo();
+  }
+  assert.equal(thrown?.constructor,symbol ? ctx.TypeError : ctx.Test262Error,path);
+  if (!symbol) assert.equal(thrown,original,path);
+  assert.deepEqual(events,symbol ? [] : second ? ["valueOf","toString"] : ["valueOf"],path);
+  assert.deepEqual(Array.from(view),[],path);
+  state.phase = "ready";
+  state.rows++;
+  throw thrown;
+}
+
 function inputs(state,make) {
   const {C,path,info} = state;
   const wrapped = new Proxy(make,{
     apply(fn,self,args) {
       assert.equal(state.phase,"input",path);
       assert.equal(args.length,1,path);
-      assert.ok(Array.isArray(args[0]),path);
-      state.cells = [40,41,42,43].map(info.big ? BigInt : Number);
-      assert.deepEqual(Array.from(args[0]),state.cells,path);
+      if (info.profile === "typedWindowGate") {
+        assert.equal(args[0],0,path);
+        state.cells = [];
+      } else {
+        assert.ok(Array.isArray(args[0]),path);
+        state.cells = [40,41,42,43].map(info.big ? BigInt : Number);
+        assert.deepEqual(Array.from(args[0]),state.cells,path);
+      }
       state.input = Reflect.apply(fn,self,args);
       state.phase = "build";
       return state.input;
@@ -168,10 +237,11 @@ function observe(ctx,info) {
       args.forEach((v,i) => assert.equal(v,expected[i],path));
       active.phase = "invoke";
       active.events = [];
+      if (info.profile === "typedWindowGate") return abrupt(ctx,active,fn,self,args);
       return window(ctx,active,fn,self,args);
     }
   });
-  ctx.compareArray = new Proxy(ctx.compareArray,{
+  if (info.profile !== "typedWindowGate") ctx.compareArray = new Proxy(ctx.compareArray,{
     apply(fn,self,args) {
       assert.equal(active.phase,"compare",path);
       assert.equal(args.length,2,path);
@@ -221,6 +291,6 @@ export function typedWindowPlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
-  assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
+  if (info.profile !== "typedWindowGate") assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
   return ctx => observe(ctx,info);
 }

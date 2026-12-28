@@ -3428,8 +3428,10 @@ const modules = [
   "Test262TypedWindowMemory", "Test262TypedWindowInvoke", "Test262TypedWindow",
   "ObjectReflectConstruct", "Test262ReflectConstructCall", "Test262ReflectConstructRun",
   "Test262ReflectConstructRead", "Test262ReflectConstruct",
+  "Test262TypedWindowGateRead", "Test262TypedWindowGateEffect", "Test262TypedWindowGate",
 ];
 const checks = [
+  "Test262TypedWindowGateTests",
   "Test262ReflectConstructAudit", "Test262ReflectConstructOrdinary", "Test262ReflectConstructWrong",
   "Test262ReflectConstructBoundary",
   "Test262TypedWindowTests",
@@ -6405,6 +6407,7 @@ const profiles = {
   referenceCounter: { phase: "positive", template: "ReferenceCounter" },
   typedWindow: { phase: "positive", template: "TypedWindow", includes: ["testTypedArray.js","compareArray.js"] },
   reflectConstruct: { phase: "positive", template: "ReflectConstruct" },
+  typedWindowGate: { phase: "positive", template: "TypedWindowGate", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6507,6 +6510,7 @@ function validateIntl(row,profile) {
 }
 
 const typedWindowProfiles = new Set([
+  "typedWindowGate",
   "typedWindow",
 ]);
 const typedRangeProfiles = new Set([
@@ -8153,6 +8157,7 @@ export function selectorFor(kind) {
   if (["typedRangeDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedRangeReturn"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindow"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedWindowGate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
