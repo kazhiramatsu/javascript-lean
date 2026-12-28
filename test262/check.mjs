@@ -34,6 +34,7 @@ import { observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
+import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
 import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
@@ -3190,8 +3191,14 @@ const modules = [
   "Test262ArrayShadowStore", "Test262ArrayShadowShrink", "Test262ArrayShadowLocal",
   "Test262ArrayShadowRun", "Test262ArrayShadowData", "Test262ArrayShadowSyntax",
   "Test262ArrayShadowRead", "Test262ArrayShadow",
+  "ObjectTypedRegion", "ObjectTypedRegionLaws", "Test262TypedCtorBufferSyntax",
+  "Test262TypedCtorBufferRead", "Test262TypedCtorBufferConversion", "Test262TypedCtorBufferObserve",
+  "Test262TypedCtorBufferRun", "Test262TypedCtorBuffer",
+  "Test262TypedCtorDetach",
 ];
 const checks = [
+
+  "Test262TypedCtorBufferTests",
   "Test262ArrayShadowAudit", "Test262ArrayShadowOrdinary", "Test262ArrayShadowWrong",
   "Test262ArrayShadowBoundary",
   "Test262RelationRhsTests",
@@ -5934,6 +5941,8 @@ const profiles = {
   relationBrandSloppy: { phase: "positive", template: "RelationBrandSloppy" },
   relationRhs: { phase: "positive", template: "RelationRhs" },
   arrayShadow: { phase: "positive", template: "ArrayShadow" },
+  typedCtorBuffer: { phase: "positive", template: "TypedCtorBuffer", includes: ["testTypedArray.js"] },
+  typedCtorDetach: { phase: "positive", template: "TypedCtorDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6170,6 +6179,7 @@ export function route(row, profile) {
   if (flowProfile(profile)) return flowMetadata(row,profile);
   if (resourceLoopFor(row.path) || ["asyncForOfUsingDraft","moduleAsyncForOfUsingDraft"].includes(profile))
     return forOfUsingDraftMetadata(row,profile);
+  if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
@@ -6807,7 +6817,8 @@ export function observe({ row, source, profile }, harness) {
     route(row, profile);
     requireCallerFeature();
   }
-  const needsDetach = detaches(profile) || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
+  const detachTyped = detaches(profile) || profile === "typedCtorDetach";
+  const needsDetach = detachTyped || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
     profile === "typedArrayDeleteDetach" || profile === "iteratorDetach";
@@ -6819,7 +6830,9 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
+  const typed = profile === "typedCtorBuffer" || profile === "typedCtorDetach"
+    ? typedCtorBufferPlan(row,source,harness,profile)
+    : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
     ? typedCtorPlan(row,source,harness,profile)
     : callbackKind(profile)
@@ -6942,7 +6955,7 @@ export function observe({ row, source, profile }, harness) {
         }
         if (typed) {
           const traced = scriptContext({codeGeneration:{strings:!!rab,wasm:false}});
-          const checkTrace = detaches(profile) ? detachHost(traced) : undefined;
+          const checkTrace = detachTyped ? detachHost(traced) : undefined;
           const checkForeign = profile === "typedCtorRealm" ? factoryHost(traced,1) : null;
           const finish = typed(realm(row,harness,traced));
           const completion = script.runInContext(traced,{timeout:1000});
@@ -7561,6 +7574,7 @@ export function selectorFor(kind) {
   if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8546,6 +8560,11 @@ export function suggestionInputs(inventory) {
       const kind = !row.flags.length ? "iteratorCopy" :
         row.flags[0] === "noStrict" ? "iteratorMapSloppy" : "iteratorMapStrict";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    const bufferForm = typedCtorBufferProfile(row.path);
+    if (bufferForm) {
+      candidates.push(JSON.stringify([row.path,bufferForm,...split(inventory.read(row))]));
       continue;
     }
     if (typedCtorNewProfile(row.path)) {
