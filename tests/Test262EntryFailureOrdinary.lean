@@ -23,6 +23,11 @@ theorem bad_done : checked .both false r#"function Fault(){} var seen=false; var
 theorem bad_value : checked .both false r#"function Fault(){} var seen=false; var src={ [Symbol.iterator]:function(){return {next:function(){return {done:false,get value(){throw new Fault();}};}, return:function(){if(seen){throw new Test262Error('twice');} seen=true;},};},}; assert.throws(Fault,function(){Object.fromEntries(src);}); assert(!seen,'visited');"# = some true := by kernel_rfl
 theorem open_step : checked .both false r#"function Fault(){} var seen=false; var src={ [Symbol.iterator]:function(){return {next:function(){throw new Fault();}, return:function(){if(seen){throw new Test262Error('twice');} seen=true;},};},}; assert.throws(Fault,function(){Object.fromEntries(src);}); assert(!seen,'visited');"# = some true := by kernel_rfl
 
+theorem primitive_result : checked .both false r#"var seen=false; var src={ [Symbol.iterator]:function(){return {next:function(){return 'bad';}, return:function(){if(seen){throw new Test262Error('twice');} seen=true;},};},}; assert.throws(TypeError,function(){Object.fromEntries(src);}); assert(!seen,'visited');"# = some true := by kernel_rfl
+theorem missing_next : checked .both false r#"var seen=false; var src={ [Symbol.iterator]:function(){return {next:null, return:function(){if(seen){throw new Test262Error('twice');} seen=true;},};},}; assert.throws(TypeError,function(){Object.fromEntries(src);}); assert(!seen,'visited');"# = some true := by kernel_rfl
+
+#print axioms JsProof.Test262.EntryFailure.Ordinary.primitive_result
+#print axioms JsProof.Test262.EntryFailure.Ordinary.missing_next
 #print axioms JsProof.Test262.EntryFailure.Ordinary.null_next
 #print axioms JsProof.Test262.EntryFailure.Ordinary.null_item
 #print axioms JsProof.Test262.EntryFailure.Ordinary.getter_one

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
 import { observeRegExpStatement, observeStatementEval } from "./regexp-statement.mjs";
+import { closeControl, compareEntryClose } from "./entry-close-controls.mjs";
 import { arrayPrintHost } from "./array-print.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
 import { regExpSetFoldControls, observeRegExpSetFoldControl } from "./regexp-set-fold.mjs";
@@ -12,7 +13,7 @@ export function compareAssignments(harness) {
   const text = readFileSync(new URL("../tests/Test262AssignControls.lean", import.meta.url), "utf8");
   const cases = [...text.matchAll(/theorem (\w+) : checked (true|false) r#"((?:(?!"#)[\s\S])*)"# = (true|false) := by kernel_rfl/g)];
   assert.equal(cases.length, 20);
-  const getterOrder = [], indexedGroups = [], dateClock = [];
+  const getterOrder = [], indexedGroups = [], dateClock = [], entryClose = [];
   const substr = readFileSync(new URL("../tests/Test262StringSubstrReferenceValue.lean",import.meta.url),"utf8");
   const staged = [...substr.matchAll(/namespace (value_\w+)\s*def header[^\n]*\ndef body := r#"((?:(?!"#)[\s\S])*)"#/g)];
   assert.equal(staged.length,2,"substr reference controls");
@@ -472,7 +473,7 @@ export function compareAssignments(harness) {
     ["Test262PrototypeChainOrdinary",4], ["Test262PrototypeChainHelper",1], ["Test262PrototypeChainWrong",3],
     ["Test262DescriptorRecoveryHelper",7], ["Test262DescriptorRecoveryWrong",3],
     ["Test262DescriptorHiddenOrdinary",4], ["Test262DescriptorHiddenWrong",3],
-    ["Test262EntryFailureOrdinary",8], ["Test262EntryFailureWrong",3],
+    ["Test262EntryFailureOrdinary",10], ["Test262EntryFailureWrong",3],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],
@@ -484,6 +485,12 @@ export function compareAssignments(harness) {
     const writeCases = [...writes.matchAll(/theorem (\w+) : checked \.(both|sloppy|strict) (true|false) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
     assert.equal(writeCases.length, total, file);
     for (const [, id, mode, helpers, source, valid] of writeCases) {
+      if (closeControl(file,id)) {
+        assert.equal(mode,"both",id);
+        assert.equal(helpers,"false",id);
+        entryClose.push({id,source,valid});
+        continue;
+      }
       const directEval = ["Test262StrictCallerDynamic", "Test262ArgumentContextControls", "Test262EvalErrorsControls", "Test262ScopeEvalTests"]
         .includes(file) && helpers === "false";
       const kind = directEval ? "eval" : helpers === "true" ? "properties" : "false";
@@ -562,6 +569,7 @@ export function compareAssignments(harness) {
   }
   return { assignmentChecks: count, flagOrderChecks: compareFlagOrder(harness, getterOrder),
     indexedGroupChecks: compareIndexedGroups(harness,indexedGroups),
+    entryCloseChecks: compareEntryClose(harness,entryClose),
     dateClockChecks: compareDateClock(harness,dateClock) };
 }
 
