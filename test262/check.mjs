@@ -6902,7 +6902,16 @@ function compareRemaining(work, result) {
 const generalSelector = "test262/Suggest.lean";
 const builtinSelector = "test262/SuggestBuiltins.lean";
 
+const asyncSelectors = new Set([
+  "asyncPromiseFinallyConstructor", "asyncYieldMethod", "asyncYieldTicks",
+  "yieldIdentifierSloppy", "asyncYieldIdentifierSloppy", "asyncYieldFlow",
+  "asyncYieldFlowConstructor", "asyncPromiseTryArgs", "asyncNull",
+  "asyncPromiseOrderCompare", "asyncPromiseSequence", "asyncBindingCompare",
+]);
+
 export function selectorFor(kind) {
+  if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
+    return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
   if (["blockBindings","blockLeave","blockMissing","branchSyntax","branchSyntaxEval"].includes(kind)) return "test262/SuggestEval.lean";
   if (["blockRedeclare"].includes(kind)) return "test262/SuggestEval.lean";
