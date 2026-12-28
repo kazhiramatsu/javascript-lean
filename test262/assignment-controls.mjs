@@ -55,6 +55,7 @@ export function compareAssignments(harness) {
     ["Test262KeySequenceOrdinary",7], ["Test262KeySequenceWrong",5],
     ["Test262KeyOperandOrdinary",9], ["Test262KeyOperandWrong",6],
     ["Test262ArrayShadowOrdinary",8], ["Test262ArrayShadowWrong",6],
+    ["Test262LengthOperandOrdinary",7], ["Test262LengthOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
     ["Test262AssignArrayControls", 26],
     ["Test262ArrayControls", 32],

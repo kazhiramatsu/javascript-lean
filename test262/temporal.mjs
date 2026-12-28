@@ -14,7 +14,7 @@ import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
 import { observeNow, validateNow, observeZone, validateZone, validateRegion, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { observeSubclass } from "./temporal-subclass.mjs";
-import { observedPath, observeOptions } from "./temporal-observed.mjs";
+import { fieldOrderPath, observedPath, observeOptions } from "./temporal-observed.mjs";
 import { incrementPath, observeIncrement } from "./temporal-increment.mjs";
 import { observeClock } from "./temporal-clock.mjs";
 import { scriptContext } from "./realm.mjs";
@@ -44,6 +44,7 @@ const profiles = {
   temporalInfinity: ["compareArray.js","temporalHelpers.js"],
   temporalTypes: [],
   temporalIncrement: [],
+  temporalFieldOrder: ["compareArray.js","temporalHelpers.js"],
   temporalObserved: ["compareArray.js","temporalHelpers.js"],
   temporalOptions: [],
   temporalWall: [],
@@ -77,8 +78,8 @@ export function temporalMetadata(row,profile) {
     assert.equal(path,"test/built-ins/Temporal/Now/instant/return-value-value.js",path);
     assert.deepEqual(row.features,["BigInt","Temporal"],path);
   }
-  if (profile === "temporalObserved") {
-    assert.ok(observedPath(row.path),path);
+  if (profile === "temporalObserved" || profile === "temporalFieldOrder") {
+    assert.ok((profile === "temporalObserved" ? observedPath : fieldOrderPath)(row.path),path);
     assert.deepEqual(row.features,["Temporal"],path);
   }
   if (profile === "temporalIncrement") {
@@ -266,7 +267,8 @@ if (process.argv[1] === entry) {
           observeClock(row,script,ctx,initialized(row));
         } else {
           script.runInContext(ctx,{ timeout:1000 });
-          if (item.profile === "temporalObserved") observeOptions(row,script,initialized(row));
+          if (item.profile === "temporalObserved" || item.profile === "temporalFieldOrder")
+            observeOptions(row,script,initialized(row));
           if (item.profile === "temporalIncrement") observeIncrement(row,script,initialized(row));
           if (item.profile === "temporalSubclass") observeSubclass(row,script,initialized(row));
           if (item.profile === "temporalOverride") observeOverride(row,script,ctx,initialized(row));

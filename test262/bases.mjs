@@ -154,7 +154,9 @@ const groups = {
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
+  ReplayAsyncRelationBrand: ["AsyncRelationBrand"],
   ReplayAsyncPrivateCall: ["AsyncPrivateCall"],
+  ReplayTemporalFieldOrder: ["TemporalFieldOrder"],
   ReplayTemporalObserved: ["TemporalObserved"],
   ReplayTemporalIncrement: ["TemporalIncrement"],
   ReplayTemporal: [
@@ -907,6 +909,7 @@ const groups = {
   ReplayKeySequence: ["KeySequence"],
   ReplayKeyOperand: ["KeyOperand"],
   ReplayArrayShadow: ["ArrayShadow"],
+  ReplayLengthOperand: ["LengthOperand"],
   ReplayFreshSeal: ["FreshSeal"],
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],

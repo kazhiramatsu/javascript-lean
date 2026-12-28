@@ -43132,5 +43132,38 @@
     "test/built-ins/TypedArrayConstructors/ctors/buffer-arg/byteoffset-to-number-detachbuffer.js",
     "test/built-ins/TypedArrayConstructors/ctors/buffer-arg/detachedbuffer.js",
     "test/built-ins/TypedArrayConstructors/ctors/buffer-arg/length-to-number-detachbuffer.js"
+  ],
+  "temporalFieldOrder": [
+    "test/built-ins/Temporal/PlainDate/from/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainDate/prototype/with/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainDateTime/from/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/with/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainTime/from/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/options-read-before-algorithmic-validation.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/options-read-before-algorithmic-validation.js"
+  ],
+  "asyncRelationBrand": [
+    "test/language/expressions/in/private-field-rhs-await-present.js"
+  ],
+  "lengthOperand": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-139.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-142.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-143.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-144.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-145.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-146.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-147.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-143.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-146.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-147.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-148.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-149.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-150.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-151.js"
   ]
 }
