@@ -299,6 +299,7 @@ export function compareAssignments(harness) {
         file.startsWith("Test262ProtocolProperty") || file.startsWith("Test262IteratorProperty") ||
         file.startsWith("Test262ArrayIteratorProperty") ? "properties"
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
+        : /^Test262RegExpQuote(?:Construct|Literal|Wrong|Unicode(?:Units|Rebind|Wrong))$/.test(file) ? "eval"
         : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"
         : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"

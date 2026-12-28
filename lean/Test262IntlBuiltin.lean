@@ -57,14 +57,16 @@ def helper (xs : List Lexeme) (t : Tokens) : Option Unit := do
   let [] ← ending (← take (assertion ++ [.word "isConstructor",.lp] ++ xs ++
     [.rp,.comma,.word "false"]) t) | none
 
-def standard (s : Site) (xs : List Lexeme) (t : Tokens) : Option Unit := do
+def functionAssertions (helperNeeded : Bool) (xs : List Lexeme) (t : Tokens) : Option Unit := do
   let t ← ending (← take [.rp,.comma,.str (ascii "[object Function]")] t)
   let t ← common xs true t
-  if s.helper then
+  if helperNeeded then
     let t ← ending (← take (assertion ++ xs ++ [.dot,.word "hasOwnProperty",.lp,
       .str (ascii "prototype"),.rp,.comma,.word "false"]) t)
     helper xs t
   else guard t.isEmpty
+
+def standard (s : Site) := functionAssertions s.helper
 
 def ordinary (ts : Tokens) : Option Program := do
   if let some u := take [.word "const"] ts then

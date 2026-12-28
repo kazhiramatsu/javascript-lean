@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IntlBound
 import Test262IntlParent
 import Test262IntlBuiltin
 import Test262IntlBrand
@@ -47,4 +48,10 @@ elab "intlParentSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IntlParent.lexAll body | throwError "unsupported intlParent token"
   let some p := IntlParent.parse ts | throwError "unsupported intlParent program"
+  return Lean.toExpr (ts,p)
+
+elab "intlBoundSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntlBound.lexAll body | throwError "unsupported intlBound token"
+  let some p := IntlBound.parse ts | throwError "unsupported intlBound program"
   return Lean.toExpr (ts,p)
