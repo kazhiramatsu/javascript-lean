@@ -44674,5 +44674,27 @@
     "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-source-script-code-valid.js",
     "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-source-empty-str-is-valid-assign-expr.js",
     "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-source-script-code-valid.js"
+  ],
+  "descriptorCallbacks": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-314.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-325-1.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-325.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-568.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-569.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-570.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-571.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-574.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-575.js"
+  ],
+  "accessorCatalogue": [
+    "test/language/expressions/property-accessors/S11.2.1_A4_T1.js",
+    "test/language/expressions/property-accessors/S11.2.1_A4_T2.js",
+    "test/language/expressions/property-accessors/S11.2.1_A4_T3.js",
+    "test/language/expressions/property-accessors/S11.2.1_A4_T4.js",
+    "test/language/expressions/property-accessors/S11.2.1_A4_T5.js",
+    "test/language/expressions/property-accessors/S11.2.1_A4_T6.js",
+    "test/language/expressions/property-accessors/S11.2.1_A4_T7.js",
+    "test/language/expressions/property-accessors/S11.2.1_A4_T8.js",
+    "test/language/expressions/property-accessors/S11.2.1_A4_T9.js"
   ]
 }

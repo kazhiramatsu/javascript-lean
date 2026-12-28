@@ -91,7 +91,8 @@ async function checkSource(ctx, { source, mode, path, scope }) {
   const local = ctx.Promise, then = local.prototype.then;
   ctx.assert.sameValue = new Proxy(ctx.assert.sameValue, {
     apply(fn, self, args) {
-      assertions.push(args.slice(0,2));
+      assert.equal(args.length, 2, path);
+      assertions.push([args[0],args[1]]);
       return Reflect.apply(fn, self, args);
     },
   });
