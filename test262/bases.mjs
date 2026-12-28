@@ -400,6 +400,7 @@ const groups = {
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpPassage: ["RegExpPassage"],
   ReplayRegExpSearch: [
+    "RegExpLegacyArray",
     "RegExpLegacyParts",
     "RegExpLegacyMatch",
     "RegExpCompileSplit",

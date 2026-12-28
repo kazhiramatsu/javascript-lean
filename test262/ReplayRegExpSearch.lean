@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpLegacyArray
 import Test262RegExpLegacyParts
 import Test262RegExpLegacyMatch
 import Test262RegExpCompileSplit
@@ -324,3 +325,10 @@ elab "regExpLegacyPartsSnapshot%" filename:str : term => do
     deltas := deltas.push ⟨next.heap.nodes.drop cursor.heap.nodes.length,next.prior⟩
     cursor := next
   return Lean.toExpr (pieces.toList,program,deltas.toList)
+
+elab "regExpLegacyArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpLegacyArray.lexAll body | throwError "unsupported token"
+  let some ss := RegExpLegacyArray.parse ts | throwError "unsupported Annex B regexp capture arrays script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
