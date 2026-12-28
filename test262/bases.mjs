@@ -286,6 +286,9 @@ const groups = {
   ReplayLiteralParams: [
     "LiteralParamsSloppy",
   ],
+  ReplayLiteralCopy: [
+    "LiteralCopyProperty", "LiteralCopy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -968,6 +971,7 @@ const groups = {
   ReplayDescriptorBag: ["DescriptorBag"],
   ReplayDescriptorMirror: ["DescriptorMirror"],
   ReplayDescriptorReceiver: ["DescriptorReceiver"],
+  ReplayPrototypeObservation: ["PrototypeObservation"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

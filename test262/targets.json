@@ -43623,5 +43623,37 @@
   "typedStaticMapStrict": [
     "test/built-ins/TypedArrayConstructors/from/BigInt/mapfn-this-without-thisarg-strict.js",
     "test/built-ins/TypedArrayConstructors/from/mapfn-this-without-thisarg-strict.js"
+  ],
+  "prototypeObservation": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-404.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-406.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-409.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-411.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-418.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-419.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-421.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-580.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-582.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-585.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-587.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-594.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-595.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-597.js"
+  ],
+  "prototypeObservationHelper": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-410.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-420.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-586.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-596.js"
+  ],
+  "literalCopyProperty": [
+    "test/language/expressions/object/dstr/object-rest-proxy-get-not-called-on-dontenum-keys.js",
+    "test/language/expressions/object/object-spread-proxy-get-not-called-on-dontenum-keys.js"
+  ],
+  "literalCopy": [
+    "test/language/expressions/object/dstr/object-rest-proxy-gopd-not-called-on-excluded-keys.js",
+    "test/language/expressions/object/dstr/object-rest-proxy-ownkeys-returned-keys-order.js",
+    "test/language/expressions/object/object-spread-proxy-no-excluded-keys.js",
+    "test/language/expressions/object/object-spread-proxy-ownkeys-returned-keys-order.js"
   ]
 }
