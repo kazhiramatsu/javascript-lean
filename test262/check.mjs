@@ -3259,8 +3259,14 @@ const modules = [
   "Test262LiteralProtoMethod", "Test262LiteralProtoRead", "Test262LiteralProtoRun",
   "Test262LiteralProto",
   "Test262LiteralWithBody", "Test262LiteralWithEnvironment", "Test262LiteralWith",
+  "ObjectTypedStaticAgreement", "Test262TypedStaticValuesSyntax", "Test262TypedStaticValuesRead",
+  "Test262TypedStaticValuesRealm", "Test262TypedStaticValuesSimulation",
+  "Test262TypedStaticValuesStorage", "Test262TypedStaticValuesResult", "Test262TypedStaticValues",
+  "Test262LiteralParamsTransfer", "Test262LiteralParams",
 ];
 const checks = [
+  "Test262LiteralParamsTests",
+  "Test262TypedStaticValuesTests",
   "Test262LiteralWithTests",
   "Test262LiteralProtoTests",
   "Test262DescriptorMirrorAudit", "Test262DescriptorMirrorOrdinary", "Test262DescriptorMirrorWrong",
@@ -6060,6 +6066,8 @@ const profiles = {
   descriptorMirror: { phase: "positive", template: "DescriptorMirror" },
   literalProto: { phase: "positive", template: "LiteralProto" },
   literalWithSloppy: { phase: "positive", template: "LiteralWithSloppy" },
+  typedStaticValues: { phase: "positive", template: "TypedStaticValues", includes: ["testTypedArray.js"] },
+  literalParamsSloppy: { phase: "positive", template: "LiteralParamsSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6300,7 +6308,7 @@ export function route(row, profile) {
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
-  if (profile === "typedStaticGate") return typedStaticMetadata(row,profile);
+  if (profile === "typedStaticValues" || profile === "typedStaticGate") return typedStaticMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
   if (profile === "iteratorAttempt" || profile === "typedAttempt") return attemptMetadata(row,profile);
@@ -6957,7 +6965,7 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = profile === "typedStaticGate" ? typedStaticPlan(row,source,harness,profile)
+  const typed = profile === "typedStaticValues" || profile === "typedStaticGate" ? typedStaticPlan(row,source,harness,profile)
     : profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach"
     ? typedSearchPlan(row,source,harness,profile)
     : profile === "typedCtorIndex" ? typedCtorIndexPlan(row,source,harness,profile)
@@ -7720,6 +7728,7 @@ export function selectorFor(kind) {
   if (["typedSearch","typedSearchDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSearchNaN"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedStaticGate"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedStaticValues"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7770,6 +7779,7 @@ export function selectorFor(kind) {
   if (["literalKeys","literalKeysSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalProto"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalWithSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalParamsSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8747,8 +8757,9 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
       continue;
     }
-    if (typedStaticProfile(row.path)) {
-      candidates.push(JSON.stringify([row.path,"typedStaticGate",...split(inventory.read(row))]));
+    const typedStatic = typedStaticProfile(row.path);
+    if (typedStatic) {
+      candidates.push(JSON.stringify([row.path,typedStatic,...split(inventory.read(row))]));
       continue;
     }
     if (typedCtorProfile(row.path)) {

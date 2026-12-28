@@ -1137,6 +1137,8 @@ def classesAndIterators:
   and .profiles.literalProto.files >= 4 and .profiles.literalProto.variants == 2 * .profiles.literalProto.files
   and .profiles.temporalOverflow.files >= 20 and .profiles.temporalOverflow.variants == 2 * .profiles.temporalOverflow.files
   and .profiles.literalWithSloppy.files >= 2 and .profiles.literalWithSloppy.variants == .profiles.literalWithSloppy.files
+  and .profiles.typedStaticValues.files >= 30 and .profiles.typedStaticValues.variants == 2 * .profiles.typedStaticValues.files
+  and .profiles.literalParamsSloppy.files >= 4 and .profiles.literalParamsSloppy.variants == .profiles.literalParamsSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
