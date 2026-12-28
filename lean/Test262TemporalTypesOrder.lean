@@ -42,7 +42,7 @@ def code : Text → Bool
   | _ => false
 
 def numberKey : Part → Bool
-  | .timeZone | .calendar | .monthCode | .offset => false
+  | .timeZone | .calendar | .monthCode | .offset | .era => false
   | _ => true
 
 def convert (k : Part) : Option Atom → Option Stage
@@ -53,7 +53,8 @@ def convert (k : Part) : Option Atom → Option Stage
     else none
   | some .inf => if k = .minute then some .range else none
   | some (.text x) =>
-    if (k = .timeZone ∧ x = ascii "UTC") ∨ (k = .monthCode ∧ code x = true)
+    if (k = .timeZone ∧ x = ascii "UTC") ∨ (k = .monthCode ∧ code x = true) ∨
+      (k = .calendar ∧ x = ascii "gregory") ∨ (k = .era ∧ x = ascii "ad")
     then some .proceed else none
 
 def scan (xs : Bag) : List Part → Option Stage
@@ -80,6 +81,8 @@ inductive Result (k : Part) : Option Atom → Stage → Prop where
       (k = .day ∨ k = .month) → z ≤ 0 → Result k (some (.int z)) .range
   | infinity : k = .minute → Result k (some .inf) .range
   | zone : k = .timeZone → Result k (some (.text (ascii "UTC"))) .proceed
+  | gregory : k = .calendar → Result k (some (.text (ascii "gregory"))) .proceed
+  | ad : k = .era → Result k (some (.text (ascii "ad"))) .proceed
   | month {x} : k = .monthCode → code x = true → Result k (some (.text x)) .proceed
 
 theorem converted {k v stage} (ok : convert k v = some stage) : Result k v stage := by
@@ -97,9 +100,11 @@ theorem converted {k v stage} (ok : convert k v = some stage) : Result k v stage
       split at ok
       · next valid =>
         cases ok
-        rcases valid with ⟨name,rfl⟩|⟨name,b⟩
+        rcases valid with ⟨name,rfl⟩|⟨name,b⟩|⟨name,rfl⟩|⟨name,rfl⟩
         · exact .zone name
         · exact .month name b
+        · exact .gregory name
+        · exact .ad name
       · cases ok
     | int z =>
       rw [convert] at ok

@@ -24,6 +24,7 @@ const profiles = {
   temporalWrong: [],
   temporalNumeric: [],
   temporalCalendar: [],
+  temporalEra: ["compareArray.js","temporalHelpers.js"],
   temporalInfinity: ["compareArray.js","temporalHelpers.js"],
   temporalTypes: [],
   temporalOptions: [],
@@ -45,7 +46,10 @@ export const temporalProfile = profile => Object.hasOwn(profiles,profile);
 export function temporalMetadata(row,profile) {
   const { path } = row;
   assert.ok(temporalProfile(profile),path);
-  assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
+  if (profile === "temporalEra") {
+    assert.ok(path.startsWith("test/intl402/Temporal/") && path.endsWith("/infinity-throws-rangeerror.js"),path);
+    assert.deepEqual(row.features,["Temporal"],path);
+  } else assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
   const helpers = profiles[profile];
   if (["temporalRecord","temporalRecordHelper","temporalDelta","temporalRound","temporalRoundHelper"].includes(profile)) assert.deepEqual(row.features,["Temporal"],path);
   if (profile === "temporalCalendar") {
@@ -129,6 +133,8 @@ if (process.argv[1] === entry) {
   assert.ok(family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalRecord","temporalRecordHelper"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
+  if (cases.some(c => c.profile === "temporalEra"))
+    assert.ok(Intl.supportedValuesOf("calendar").includes("gregory"),"missing Gregorian calendar");
   const scripts = new Map(helpers.map(([name,source]) =>
     [name,new Script(source,{ filename:"harness/"+name })]));
   // First access must occur in the Script's own realm. A host read of

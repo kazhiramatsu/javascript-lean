@@ -38080,5 +38080,43 @@
     "test/built-ins/Array/from/mapfn-is-not-callable-typeerror.js",
     "test/built-ins/Array/from/mapfn-is-symbol-throws.js",
     "test/built-ins/Array/from/source-object-length-set-elem-prop-err.js"
+  ],
+  "regExpEscape": [
+    "test/built-ins/RegExp/escape/escaped-control-characters.js",
+    "test/built-ins/RegExp/escape/escaped-lineterminator.js",
+    "test/built-ins/RegExp/escape/escaped-solidus-character-mixed.js",
+    "test/built-ins/RegExp/escape/escaped-solidus-character-simple.js",
+    "test/built-ins/RegExp/escape/escaped-syntax-characters-mixed.js",
+    "test/built-ins/RegExp/escape/escaped-syntax-characters-simple.js",
+    "test/built-ins/RegExp/escape/escaped-utf16encodecodepoint.js",
+    "test/built-ins/RegExp/escape/not-escaped-underscore.js"
+  ],
+  "temporalEra": [
+    "test/intl402/Temporal/PlainDate/compare/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainDate/from/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainDate/prototype/equals/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainDateTime/compare/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainDateTime/from/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/equals/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/equals/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/toPlainDate/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainYearMonth/compare/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainYearMonth/from/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/equals/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/ZonedDateTime/compare/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/ZonedDateTime/from/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/equals/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/infinity-throws-rangeerror.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/infinity-throws-rangeerror.js"
+  ],
+  "regExpEscapeParts": [
+    "test/built-ins/RegExp/escape/escaped-surrogates.js",
+    "test/built-ins/RegExp/escape/initial-char-escape.js"
   ]
 }

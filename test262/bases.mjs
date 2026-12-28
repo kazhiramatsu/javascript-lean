@@ -110,7 +110,7 @@ const groups = {
     "TemporalWrong",
     "TemporalNumeric",
     "TemporalCalendar",
-    "TemporalInfinity",
+    "TemporalEra", "TemporalInfinity",
     "TemporalTypes",
     "TemporalOptions",
     "TemporalWall",
@@ -304,6 +304,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpEscapeParts",
+    "RegExpEscape",
     "RegExpGuard",
     "RegExpModifierParts",
     "RegExpKind",
