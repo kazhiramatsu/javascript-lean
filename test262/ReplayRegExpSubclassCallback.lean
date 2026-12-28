@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262RegExpSubclassCallback
+import Test262RegExpSubclassCallbackReplay
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -37,13 +37,25 @@ elab "regExpSubclassCallbackSnapshot%" filename:str : term => do
   let runMode (strict : Bool) := do
     let mut cursor := RegExpSubclassCallback.initial
     let mut deltas : Array RegExpSubclass.ForOf.Cuts.Delta := #[]
+    let mut marks : Array RegExpSubclassCallback.Phases.Mark := #[]
     for j in [:16] do
-      let actions := (events.drop j).take 1
-      let some next := RegExpSubclass.ForOf.run (RegExpSubclassCallback.call strict program.thrown) cursor actions |
+      let some a := RegExpSubclassCallback.Phases.beginStep strict program.thrown cursor (events.drop j) |
+        throwError "failed callback preparation"
+      let some c := RegExpSubclassCallback.Phases.prepareCall strict program.thrown a |
+        throwError "failed callback method"
+      let some d := RegExpSubclassCallback.Phases.gather strict program.thrown c |
+        throwError "failed callback collection"
+      let some b := RegExpSubclassCallback.Phases.render strict program.thrown d |
+        throwError "failed callback invocation"
+      let some next := RegExpSubclassCallback.Phases.endStep strict b |
         throwError "failed callback log observation"
+      marks := marks.push ⟨RegExpSubclass.ForOf.Cuts.delta cursor a.1,a.2,
+        RegExpSubclass.ForOf.Cuts.delta cursor c.1,c.2,
+        RegExpSubclass.ForOf.Cuts.delta cursor d.1,d.2,
+        RegExpSubclass.ForOf.Cuts.delta cursor b.1,b.2⟩
       deltas := deltas.push (RegExpSubclass.ForOf.Cuts.delta cursor next)
       cursor := next
-    return deltas.toList
+    return (deltas.toList,marks.toList)
   let loose ← runMode false
   let strict ← runMode true
-  return Lean.toExpr (pieces.toList,program,loose,strict)
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (pieces.toList,program,loose,strict))

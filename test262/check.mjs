@@ -2958,6 +2958,9 @@ const modules = [
   "Test262RegExpSubclassCallbackLoop", "Test262RegExpSubclassCallbackCuts",
   "Test262RegExpSubclassCallbackSyntax", "Test262RegExpSubclassCallbackRead",
   "Test262RegExpSubclassCallback",
+  "Test262RegExpSubclassCallbackSplit", "Test262RegExpSubclassCallbackRoute",
+  "Test262RegExpSubclassCallbackNative", "Test262RegExpSubclassCallbackPipe",
+  "Test262RegExpSubclassCallbackReplay",
   "Test262TemplateCacheIdentity", "Test262TemplateCacheLex", "Test262TemplateCacheInvoke",
   "Test262TemplateCacheSite", "Test262TemplateCacheCaller", "Test262TemplateCacheCompile",
   "Test262TemplateCacheExecute", "Test262TemplateCacheProof", "Test262TemplateCacheRead",
@@ -2976,14 +2979,18 @@ const modules = [
   "Test262IteratorResizeSliceCall", "Test262IteratorResizeSliceConvert",
   "Test262IteratorResizeSliceReadback", "Test262IteratorResizeSliceEffects",
   "Test262IteratorResizeSlice",
+  "Test262IteratorSavedSliceRead", "Test262IteratorSavedSliceValue",
+  "Test262IteratorSavedSliceSteps", "Test262IteratorSavedSlice", "Test262IteratorSavedSliceStage",
 ];
 const checks = [
+  "Test262IteratorSavedSliceTests",
   "Test262IteratorResizeSliceTests",
   "Test262TemplateCacheRealmTests",
   "Test262TemplateCacheLoopTests",
   "Test262ArrayConcatSparseTests",
   "Test262ArrayConcatProtoTests",
   "Test262TemplateCacheTests",
+  "Test262RegExpSubclassCallbackReplayAudit",
   "Test262RegExpSubclassCallbackAudit", "Test262RegExpSubclassCallbackLog",
   "Test262RegExpSubclassCallbackWrong", "Test262RegExpSubclassCallbackBoundary",
   "Test262ArrayConcatAccessTests",
@@ -5535,6 +5542,7 @@ const profiles = {
   templateCacheEval: { phase: "positive", template: "TemplateCacheEval" },
   templateCacheRealm: { phase: "positive", template: "TemplateCacheRealm" },
   iteratorResizeSlice: { phase: "positive", template: "IteratorResizeSlice", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  iteratorSavedSlice: { phase: "positive", template: "IteratorSavedSlice", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7047,7 +7055,7 @@ export function selectorFor(kind) {
   if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","arrayIncludes","arrayIncludesCompare","resourceTurn","resourceReject","arrayAt","resourceNewTarget","resourceTargetRealmCase","arrayCopy","arrayCopyCompare","arrayCopyOrder","arrayBorrow","arrayBorrowCompare","arrayHook","resourceEffect","resourceEffectAsync","resourceEffectMove","resourceEffectMoveAsync","resourceEffectOrder","arrayRangeAbrupt","resourceSymbols","resourceSymbolsRealm","resourceSymbolsProperties","arrayCut","arrayFlat","arrayFlatCompare","arrayFlatStrict","arrayFlatSpecies","arrayFlatSpeciesCompare","arrayFlatSpeciesProperties","suppression","suppressionProperties","suppressionConstructor","suppressionRealmCase","arrayFlatProxy","arrayFlatLike","arrayFlatLikeCompare","arrayFlatTyped","arrayAlphabet","arrayRatings","arraySortInvalid","arraySortHooks","arrayConcatItems","arrayConcatItemsCompare","arrayConcatItemsSloppy","arrayConcatProxy","arrayConcatCreate","arrayConcatCreateProperty","arrayConcatClass","arrayConcatAccess","arrayConcatProto","arrayConcatSparse","methodBuiltin","methodBuiltin26"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
-       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorSearch","iteratorFloat","iteratorAt","iteratorLocate","iteratorResizeSlice","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
+       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorSearch","iteratorFloat","iteratorAt","iteratorLocate","iteratorResizeSlice","iteratorSavedSlice","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
        "keyedValidNaN","keyedCombineArray","keyedEachStrict","keyedEachSloppy"].includes(kind) ||
       /^(?:keyedBrand|stringExotic|(?:methodTraits\/)?stringGuard)\//.test(kind)) return builtinSelector;
   if (forOfProfile(kind) && !kind.startsWith("forOf")) return "test262/SuggestControl.lean";

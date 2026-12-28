@@ -3,12 +3,14 @@ namespace Case0
 def raw := include_str "Case0.raw"
 def header := include_str "Case0.header"
 def body := include_str "Case0.body"
-def proposal : List RegExpSubclass.Slices.Slice × RegExpSubclassCallback.Program × List RegExpSubclass.ForOf.Cuts.Delta × List RegExpSubclass.ForOf.Cuts.Delta :=
+def proposal : List RegExpSubclass.Slices.Slice × RegExpSubclassCallback.Program × (List RegExpSubclass.ForOf.Cuts.Delta × List RegExpSubclassCallback.Phases.Mark) × (List RegExpSubclass.ForOf.Cuts.Delta × List RegExpSubclassCallback.Phases.Mark) :=
   regExpSubclassCallbackSnapshot% "Case0.body"
 def part (n : Nat) := (proposal.1.drop n).headD ⟨"",0,0,[]⟩
 def program := proposal.2.1
-def plainUpdates := proposal.2.2.1
-def strictUpdates := proposal.2.2.2
+def plainUpdates := proposal.2.2.1.1
+def plainMarks := proposal.2.2.1.2
+def strictUpdates := proposal.2.2.2.1
+def strictMarks := proposal.2.2.2.2
 
 theorem bind : raw = header ++ body := by kernel_rfl
 theorem comment : headerOK header = true := by kernel_rfl
@@ -68,54 +70,38 @@ theorem covered : RegExpSubclass.Slices.Covered 0 pieces := by
 theorem spelling : body = RegExpSubclass.Slices.join (pieces.map RegExpSubclass.Slices.Slice.text) := by kernel_rfl
 theorem parsed : RegExpSubclassCallback.parse (RegExpSubclass.Slices.tokens pieces) = some program := by kernel_rfl
 
-theorem plain0 : RegExpSubclassCallback.Step false program plainUpdates 0 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain1 : RegExpSubclassCallback.Step false program plainUpdates 1 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain2 : RegExpSubclassCallback.Step false program plainUpdates 2 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain3 : RegExpSubclassCallback.Step false program plainUpdates 3 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain4 : RegExpSubclassCallback.Step false program plainUpdates 4 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain5 : RegExpSubclassCallback.Step false program plainUpdates 5 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain6 : RegExpSubclassCallback.Step false program plainUpdates 6 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain7 : RegExpSubclassCallback.Step false program plainUpdates 7 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain8 : RegExpSubclassCallback.Step false program plainUpdates 8 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain9 : RegExpSubclassCallback.Step false program plainUpdates 9 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain10 : RegExpSubclassCallback.Step false program plainUpdates 10 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain11 : RegExpSubclassCallback.Step false program plainUpdates 11 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain12 : RegExpSubclassCallback.Step false program plainUpdates 12 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain13 : RegExpSubclassCallback.Step false program plainUpdates 13 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain14 : RegExpSubclassCallback.Step false program plainUpdates 14 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem plain15 : RegExpSubclassCallback.Step false program plainUpdates 15 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
+theorem plain0 : RegExpSubclassCallback.Step false program plainUpdates 0 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain1 : RegExpSubclassCallback.Step false program plainUpdates 1 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain2 : RegExpSubclassCallback.Step false program plainUpdates 2 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain3 : RegExpSubclassCallback.Step false program plainUpdates 3 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain4 : RegExpSubclassCallback.Step false program plainUpdates 4 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain5 : RegExpSubclassCallback.Step false program plainUpdates 5 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain6 : RegExpSubclassCallback.Step false program plainUpdates 6 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain7 : RegExpSubclassCallback.Step false program plainUpdates 7 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain8 : RegExpSubclassCallback.Step false program plainUpdates 8 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain9 : RegExpSubclassCallback.Step false program plainUpdates 9 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain10 : RegExpSubclassCallback.Step false program plainUpdates 10 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain11 : RegExpSubclassCallback.Step false program plainUpdates 11 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain12 : RegExpSubclassCallback.Step false program plainUpdates 12 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain13 : RegExpSubclassCallback.Step false program plainUpdates 13 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain14 : RegExpSubclassCallback.Step false program plainUpdates 14 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem plain15 : RegExpSubclassCallback.Step false program plainUpdates 15 :=
+  RegExpSubclassCallback.Phases.staged plainMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem plainOk : RegExpSubclassCallback.checkMode false program = true := by
   apply RegExpSubclassCallback.checked (ds := plainUpdates) (by kernel_rfl)
   refine RegExpSubclassCallback.resume plain0 ?_
@@ -137,54 +123,38 @@ theorem plainOk : RegExpSubclassCallback.checkMode false program = true := by
   unfold RegExpSubclassCallback.Pending
   kernel_rfl
 
-theorem strict0 : RegExpSubclassCallback.Step true program strictUpdates 0 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict1 : RegExpSubclassCallback.Step true program strictUpdates 1 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict2 : RegExpSubclassCallback.Step true program strictUpdates 2 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict3 : RegExpSubclassCallback.Step true program strictUpdates 3 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict4 : RegExpSubclassCallback.Step true program strictUpdates 4 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict5 : RegExpSubclassCallback.Step true program strictUpdates 5 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict6 : RegExpSubclassCallback.Step true program strictUpdates 6 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict7 : RegExpSubclassCallback.Step true program strictUpdates 7 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict8 : RegExpSubclassCallback.Step true program strictUpdates 8 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict9 : RegExpSubclassCallback.Step true program strictUpdates 9 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict10 : RegExpSubclassCallback.Step true program strictUpdates 10 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict11 : RegExpSubclassCallback.Step true program strictUpdates 11 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict12 : RegExpSubclassCallback.Step true program strictUpdates 12 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict13 : RegExpSubclassCallback.Step true program strictUpdates 13 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict14 : RegExpSubclassCallback.Step true program strictUpdates 14 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
-theorem strict15 : RegExpSubclassCallback.Step true program strictUpdates 15 := by
-  unfold RegExpSubclassCallback.Step
-  kernel_rfl
+theorem strict0 : RegExpSubclassCallback.Step true program strictUpdates 0 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict1 : RegExpSubclassCallback.Step true program strictUpdates 1 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict2 : RegExpSubclassCallback.Step true program strictUpdates 2 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict3 : RegExpSubclassCallback.Step true program strictUpdates 3 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict4 : RegExpSubclassCallback.Step true program strictUpdates 4 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict5 : RegExpSubclassCallback.Step true program strictUpdates 5 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict6 : RegExpSubclassCallback.Step true program strictUpdates 6 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict7 : RegExpSubclassCallback.Step true program strictUpdates 7 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict8 : RegExpSubclassCallback.Step true program strictUpdates 8 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict9 : RegExpSubclassCallback.Step true program strictUpdates 9 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict10 : RegExpSubclassCallback.Step true program strictUpdates 10 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict11 : RegExpSubclassCallback.Step true program strictUpdates 11 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict12 : RegExpSubclassCallback.Step true program strictUpdates 12 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict13 : RegExpSubclassCallback.Step true program strictUpdates 13 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict14 : RegExpSubclassCallback.Step true program strictUpdates 14 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
+theorem strict15 : RegExpSubclassCallback.Step true program strictUpdates 15 :=
+  RegExpSubclassCallback.Phases.staged strictMarks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem strictOk : RegExpSubclassCallback.checkMode true program = true := by
   apply RegExpSubclassCallback.checked (ds := strictUpdates) (by kernel_rfl)
   refine RegExpSubclassCallback.resume strict0 ?_

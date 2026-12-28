@@ -1023,6 +1023,7 @@ def classesAndIterators:
   and .profiles.templateCacheEval.files >= 1 and .profiles.templateCacheEval.variants == 2 * .profiles.templateCacheEval.files
   and .profiles.templateCacheRealm.files >= 1 and .profiles.templateCacheRealm.variants == 2 * .profiles.templateCacheRealm.files
   and .profiles.iteratorResizeSlice.files >= 2 and .profiles.iteratorResizeSlice.variants == 2 * .profiles.iteratorResizeSlice.files
+  and .profiles.iteratorSavedSlice.files >= 1 and .profiles.iteratorSavedSlice.variants == 2 * .profiles.iteratorSavedSlice.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -41588,5 +41588,8 @@
   "iteratorResizeSlice": [
     "test/built-ins/Array/prototype/slice/coerced-start-end-grow.js",
     "test/built-ins/Array/prototype/slice/coerced-start-end-shrink.js"
+  ],
+  "iteratorSavedSlice": [
+    "test/built-ins/Array/prototype/slice/resizable-buffer.js"
   ]
 }
