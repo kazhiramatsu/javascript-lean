@@ -1115,6 +1115,7 @@ def classesAndIterators:
   and .profiles.asyncRelationBrand.files >= 1 and .profiles.asyncRelationBrand.variants == 2 * .profiles.asyncRelationBrand.files
   and .profiles.lengthOperand.files >= 14 and .profiles.lengthOperand.variants == 2 * .profiles.lengthOperand.files
   and .profiles.typedCtorIndex.files >= 10 and .profiles.typedCtorIndex.variants == 2 * .profiles.typedCtorIndex.files
+  and .profiles.descriptorLine.files >= 15 and .profiles.descriptorLine.variants == 2 * .profiles.descriptorLine.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1488,7 +1489,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10306 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 10318 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

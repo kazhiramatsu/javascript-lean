@@ -462,6 +462,7 @@ export function compareAssignments(harness) {
     ["Test262ArgumentsControls3",22], ["Test262ArgumentsControls4",22],
     ["Test262ArgumentsControls1",22], ["Test262ArgumentsControls2",22],
     ["Test262DescriptorViewOrdinary",5], ["Test262DescriptorViewHelper",1], ["Test262DescriptorViewWrong",3],
+    ["Test262DescriptorLineOrdinary",3], ["Test262DescriptorLineWrong",3],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],

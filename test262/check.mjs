@@ -3206,8 +3206,11 @@ const modules = [
   "Test262LengthOperandSyntax", "Test262LengthOperandRead", "Test262LengthOperand",
   "ObjectArrayDenseTable", "Test262TypedCtorIndexRead", "Test262TypedCtorIndexInput",
   "Test262TypedCtorIndexRun", "Test262TypedCtorIndex",
+  "Test262DescriptorLine",
 ];
 const checks = [
+  "Test262DescriptorLineAudit", "Test262DescriptorLineOrdinary", "Test262DescriptorLineWrong",
+  "Test262DescriptorLineBoundary",
   "Test262TypedCtorIndexTests",
   "Test262LengthOperandAudit", "Test262LengthOperandOrdinary", "Test262LengthOperandWrong",
   "Test262LengthOperandBoundary",
@@ -5963,6 +5966,7 @@ const profiles = {
   asyncRelationBrand: { phase: "positive", template: "AsyncRelationBrand" },
   lengthOperand: { phase: "positive", template: "LengthOperand" },
   typedCtorIndex: { phase: "positive", template: "TypedCtorIndex", includes: ["testTypedArray.js"] },
+  descriptorLine: { phase: "positive", template: "DescriptorLine" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6390,7 +6394,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7444,58 +7448,7 @@ export function engineReview(work, names) {
 
 // A developer can check just a family on a hosted runner before a
 // full submission. Never return a worker payload to the caller.
-// Non-credit, paired developer probe. All variants replay the complete
-// raw source and every proof obligation on the same runner.
-async function paired(work,closure,jobs) {
-  const variants = ["original","Latin","Size","SizedLatin"];
-  const requests = [["binding",10],["asyncBinding",6]];
-  const samples = [];
-  for (const [profile,count] of requests) {
-    const { batches } = plan(work.cases.filter(c=>c.profile===profile), [], 1);
-    for (let i=0;i<count;i++) {
-      const b = batches[Math.floor((i+0.5)*batches.length/count)];
-      assert.equal(b.profile,profile);
-      samples.push(b);
-    }
-  }
-  const roots = new Set(["Prelude", ...samples.map(t=>basisFor(templateFor(t.profile)))]);
-  const { modules, checks } = closure([...roots], work.environment.groups);
-  console.error("Paired sample",samples.length,"batches",modules.length,"modules",checks.length,"audits");
-  const result = await checkScheduled({ modules, checks, measure:true },jobs,async tools=>{
-    const prelude = compilePrelude(tools);
-    for (const b of samples) prelude(templateFor(b.profile));
-    const tasks = samples.flatMap(({profile,cases},i)=>variants.map((_,j)=>{
-      const method = variants[(i+j)%variants.length];
-      const offset = 10000+8*(variants.length*i+j);
-      return { method,profile,cases,offset,i };
-    }));
-    await tools.review.run(tasks,jobs, async task=>{
-      const {method,profile,offset,cases} = task;
-      const src = path=>{
-        let text=tools.src(path);
-        if(path==="test262/"+templateFor(profile)+".lean"){
-          const ns = profile==="binding" ? "Destructuring" : "AsyncBinding";
-          const original = "theorem lex : "+ns+".lexAll body = .ok proposal.1 := by kernel_rfl";
-          assert.ok(text.includes(original),path);
-          if(method!=="original") text=text.replace(original,
-            "theorem alt : Destructuring.lex"+method+" body = .ok proposal.1 := by kernel_rfl\n"+
-            "theorem lex : "+ns+".lexAll body = .ok proposal.1 := (Destructuring.lex"+method+"_eq body).trans alt");
-        }
-        return text;
-      };
-      await batch({...tools,src},cases,offset,prelude);
-    });
-    return { samples:tasks.map(({method,profile,cases,offset,i})=>({method,profile,offset,i,
-      paths:cases.map(c=>c.row.path),headerBytes:cases.reduce((n,c)=>n+Buffer.byteLength(split(c.source)[0]),0)})) };
-  });
-  return {schema:"js-lean.paired/1",samples:result.samples.map(t=>{
-    const key="batch-"+t.offset;
-    return {...t,ms:result.timingsMs[key],...result.usage.commands[key]};
-  })};
-}
-
 export async function probe(work, names, closure, jobs, isolate = false) {
-  if (names.length === 1 && names[0] === "Paired") return paired(work,closure,jobs);
   assert.ok(names.length, "a proof probe needs at least one family");
   const profiles = new Set([...work.cases, ...work.separate, ...work.kernelOnly, ...work.diagnostics].map(c => c.profile));
   const selected = new Set();
@@ -7632,7 +7585,6 @@ export function selectorFor(kind) {
   if (kind === "dynamicLength") return "test262/SuggestDynamicLength.lean";
   if (kind === "keyIteration") return "test262/SuggestKeyIteration.lean";
   if (kind === "keyOperand") return "test262/SuggestKeyOperand.lean";
-  if (kind === "arrayShadow") return "test262/SuggestArrayShadow.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7868,11 +7820,6 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Object\/(?:getOwnPropertyDescriptor\/15\.2\.3\.3|defineProperty\/15\.2\.3\.6)-2-/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"keyOperand",...split(inventory.read(row))]));
-      continue;
-    }
-    if (/^test\/built-ins\/Object\/(?:defineProperties\/15\.2\.3\.7-6-|defineProperty\/15\.2\.3\.6-4-)/.test(row.path) && row.phase === "positive" &&
-        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
-      candidates.push(JSON.stringify([row.path,"arrayShadow",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&

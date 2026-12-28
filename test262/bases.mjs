@@ -933,6 +933,7 @@ const groups = {
   ReplayTypedCtorDetach: ["TypedCtorDetach"],
   ReplayTypedCtorIndex: ["TypedCtorIndex"],
   ReplayDescriptorView: ["DescriptorView"],
+  ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
