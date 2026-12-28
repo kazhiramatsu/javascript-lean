@@ -30,6 +30,7 @@ import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
+import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
@@ -3225,8 +3226,19 @@ const modules = [
   "Test262LiteralSuperRealm", "Test262LiteralSuperParent", "Test262LiteralSuperReference",
   "Test262LiteralSuperExecution", "Test262LiteralSuperLayout", "Test262LiteralSuperRead",
   "Test262LiteralSuperObserve", "Test262LiteralSuper",
+  "ObjectTemporalConstrainBounds", "ObjectTemporalConstrainCivil", "ObjectTemporalConstrainShift",
+  "ObjectTemporalConstrainOptions", "Test262TemporalDefaultFields", "Test262TemporalDefaultSyntax",
+  "Test262TemporalDefaultPrefix", "Test262TemporalDefaultRead", "Test262TemporalDefaultObserve",
+  "Test262TemporalDefaultCompute", "Test262TemporalDefaultSetup", "Test262TemporalDefaultDuration",
+  "Test262TemporalDefaultPrepare", "Test262TemporalDefaultResult", "Test262TemporalDefault",
+  "Test262AsyncLiteralSuperRead", "Test262AsyncLiteralSuperEnter", "Test262AsyncLiteralSuperJobs",
+  "Test262AsyncLiteralSuper",
+  "Test262TypedColumnConvert", "Test262TypedColumnWrites", "Test262TypedColumn",
+  "Test262TypedSearchNaNRead", "Test262TypedSearchNaN",
 ];
 const checks = [
+  "Test262TypedSearchNaNTests",
+  "Test262AsyncLiteralSuperTests",
   "Test262LiteralSuperTests",
   "Test262StrictCallerAudit", "Test262StrictCallerOrdinary", "Test262StrictCallerDynamic",
   "Test262StrictCallerBoundary",
@@ -3299,7 +3311,7 @@ const checks = [
   "Test262ForwardReceiverBoundary",
   "Test262TypedSpeciesInheritedTests",
   "Test262TypedSpeciesDefaultTests",
-  "Test262TemporalFieldOrderTests",
+  "Test262TemporalDefaultTests", "Test262TemporalFieldOrderTests",
   "Test262TemporalIncrementTests", "Test262TemporalObservedTests",
   "Test262ComputedPowerTests",
   "Test262BoundSurfaceAudit", "Test262BoundSurfaceOrdinary", "Test262BoundSurfaceWrong",
@@ -5254,6 +5266,8 @@ const profiles = {
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
+  temporalDefault: { phase: "positive", template: "TemporalDefault" },
+  temporalDefaultHelper: { phase: "positive", template: "TemporalDefault", includes: ["temporalHelpers.js"] },
   temporalFieldOrder: { phase: "positive", template: "TemporalFieldOrder", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalObserved: { phase: "positive", template: "TemporalObserved", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalIncrement: { phase: "positive", template: "TemporalIncrement" },
@@ -6003,6 +6017,8 @@ const profiles = {
   strictCaller: { phase: "positive", template: "StrictCaller" },
   strictCallerEval: { phase: "positive", template: "StrictCaller" },
   literalSuper: { phase: "positive", template: "LiteralSuper" },
+  asyncLiteralSuper: { phase: "positive", template: "AsyncLiteralSuper" },
+  typedSearchNaN: { phase: "positive", template: "TypedSearchNaN", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6241,7 +6257,7 @@ export function route(row, profile) {
     return forOfUsingDraftMetadata(row,profile);
   if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
-  if (profile === "typedSearch" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
+  if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
@@ -6281,6 +6297,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["generated"], row.path);
   }
   if (profile === "asyncRelationBrand") assert.deepEqual(row.flags,["async"],row.path);
+  if (profile === "asyncLiteralSuper") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncReturned" || profile === "asyncYieldStar" || profile === "asyncSpread" || profile === "asyncSpreadCompare" ||
       profile === "asyncDelegate" || profile === "asyncReject" || profile === "asyncParams" ||
       profile === "asyncElements" || profile === "asyncClassAll" ||
@@ -6578,7 +6595,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -6731,6 +6748,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         .replaceAll("EXPECT_HELPER", String(profile === "stringExoticProperties"))
         .replaceAll("OBSERVED_MESSAGE", JSON.stringify(closedMessage))
         .replaceAll("FORWARD_REMOTE", String(profile === "forwardFailureRealm"))
+        .replaceAll("TEMPORAL_HELPER", String(row.includes.includes("temporalHelpers.js")))
         .replaceAll("FORWARD_DYNAMIC", String(compileProfile(profile)))
         .replaceAll("SEAL_DYNAMIC", String(profile === "freshSealDynamic"))
         .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
@@ -6897,7 +6915,7 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = profile === "typedSearch" || profile === "typedSearchDetach"
+  const typed = profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach"
     ? typedSearchPlan(row,source,harness,profile)
     : profile === "typedCtorIndex" ? typedCtorIndexPlan(row,source,harness,profile)
     : profile === "typedCtorBuffer" || profile === "typedCtorDetach"
@@ -7615,6 +7633,7 @@ export function selectorFor(kind) {
   if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
+  if (kind === "temporalDefault") return "test262/SuggestTemporalDefault.lean";
   if (kind === "temporalFieldOrder") return "test262/SuggestTemporalFieldOrder.lean";
   if (kind === "temporalObserved") return "test262/SuggestTemporalObserved.lean";
   if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
@@ -7648,6 +7667,7 @@ export function selectorFor(kind) {
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorIndex"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSearch","typedSearchDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSearchNaN"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7877,6 +7897,12 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
+      continue;
+    }
+    const defaults = defaultProfile(row.path);
+    if (defaults) {
+      temporalMetadata(row,defaults);
+      candidates.push(JSON.stringify([row.path,"temporalDefault",...split(inventory.read(row))]));
       continue;
     }
     if (fieldOrderPath(row.path)) {

@@ -3,6 +3,7 @@
 // Script realm. Host timers and other sources of asynchronous work are
 // outside this profile.
 import { relationBrandMetadata, monitorRelationBrand } from "./async-relation-brand.mjs";
+import { literalSuperMetadata, monitorLiteralSuper } from "./async-literal-super.mjs";
 import { privateCallMetadata, monitorPrivateCall } from "./async-private-call.mjs";
 import assert from "node:assert/strict";
 import { resourceEffectMetadata, monitorResourceEffects } from "./resource-effects.mjs";
@@ -100,6 +101,7 @@ export function observeAsync(cases, harness) {
     if (directEval) evalMetadata(row, profile);
     return { path: row.path, modes: row.modes, extras: row.includes, source, fromAsync, resourceEffect,
       relationBrand: relationBrandMetadata(row,profile,source),
+      literalSuper: literalSuperMetadata(row,profile,source),
       privateCall: privateCallMetadata(row,profile,source),
       doneArity: profile === "asyncIteratorFinally" ? 1 : 0, named, mask,
       activation: activationProfile(profile) ? activationMetadata(row,profile) : null,
@@ -216,6 +218,7 @@ async function drain(test, mode, init, inspect = false) {
   const check = test.fromAsync
     ? completionMonitor(ctx,label,false,undefined,false,true,test.doneArity)
     : test.relationBrand ? completionMonitor(ctx,label,false,test.relationBrand.probes,false,true,1)
+    : test.literalSuper ? completionMonitor(ctx,label,false,test.literalSuper.probes,false,true,1)
     : test.privateCall ? completionMonitor(ctx,label,false,test.privateCall.probes,false,true,1)
     : test.chainAwait ? completionMonitor(ctx,label,false,test.chainAwait.probes,false,true,test.chainAwait.helper ? 0 : 1)
     : test.named ? completionMonitor(ctx,label,false,test.named.checks,true,true)
@@ -247,12 +250,14 @@ async function drain(test, mode, init, inspect = false) {
   const verifyFromSync = test.fromSync ? monitorFromSync(ctx,test.path,true) : null;
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
   const verifyBrand = test.relationBrand ? monitorRelationBrand(ctx,test.path) : null;
+  const verifySuper = test.literalSuper ? monitorLiteralSuper(ctx,test.path) : null;
   const verifyPrivateCall = test.privateCall ? monitorPrivateCall(ctx,test.path,test.privateCall) : null;
   const verifyIterator = inspect && test.fromAsync ? monitorFromAsync(ctx,test.path) : null;
   const verifyEffects = inspect && test.resourceEffect ? monitorResourceEffects(ctx,test.path) : null;
   const result = body.runInContext(ctx, { timeout: 1000 });
   await check();
   verifyBrand?.(result);
+  verifySuper?.(result);
   verifyPrivateCall?.(result);
   verifyIterator?.(result);
   verifyEffects?.();
