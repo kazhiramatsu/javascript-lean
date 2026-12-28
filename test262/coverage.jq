@@ -1366,7 +1366,10 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
   and .summary.pending["Enumeration order"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
-  and .summary.pending["Implementation-defined approximation"] == 1
+  and .summary.pending["Implementation-defined approximation"] == 3
+  and ([.diagnostics.proofs[] | select(.profile == "privateExponent")] as $exp
+    | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
   and .summary.pending["Host assumption"] == 2
   and ([.diagnostics.proofs[] | select(.profile == "temporalClock")] | length) == 1

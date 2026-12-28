@@ -3092,8 +3092,11 @@ const modules = [
   "Test262TypedSpeciesResize",
   "Test262AccessorCaptureArray", "Test262AccessorCaptureRead", "Test262AccessorCaptureEffect",
   "Test262AccessorCapture",
+  "Test262PrivateExponentRead", "Test262PrivateExponentState", "Test262PrivateExponentExecute",
+  "Test262PrivateExponent",
 ];
 const checks = [
+  "Test262PrivateExponentTests",
   "Test262AccessorCaptureTests",
   "Test262TypedSpeciesResizeTests",
   "Test262ForwardArgumentsAudit", "Test262ForwardArgumentsOrdinary", "Test262ForwardArgumentsWrong",

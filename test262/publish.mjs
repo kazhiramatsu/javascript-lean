@@ -531,6 +531,8 @@ export function differences(summary, rows) {
         : r.path.endsWith("-empty-str-is-valid-assign-expr.js") ? "One unhandled import rejection for an empty specifier"
         : r.path === coveredPath ? "Three unhandled import rejections after parenthesized new operands"
         : r.path === unaryPath ? "Eight unhandled import rejections from unary expressions"
+        : r.path.includes("/compound-assignment/left-hand-side-private-reference-") && r.path.endsWith("-exp.js")
+          ? "The assignment and the updated private cell both yield 1000 for 10 ** 3. An unbranded receiver throws TypeError"
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"

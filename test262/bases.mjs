@@ -239,6 +239,7 @@ const groups = {
   ReplayLiteralSpace: ["LiteralSpace"],
   ReplayComputedAsync: ["ComputedAsync"],
   ReplayComputedPower: ["ComputedPower"],
+  ReplayPrivateExponent: ["PrivateExponent"],
   ReplayAccessorCapture: ["AccessorCapture"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
