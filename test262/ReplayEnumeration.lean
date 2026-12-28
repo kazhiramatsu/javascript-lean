@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ExpressionEval
 import Test262StatementTrail
 import Test262VariableFrame
 import Test262WithTyped
@@ -617,4 +618,10 @@ elab "statementTrailSloppy%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := StatementTrail.lex body | throwError "unsupported statement completion token"
   let some p := StatementTrail.read .sloppy ts | throwError "invalid statement completion test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "expressionEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ExpressionEval.lex body | throwError "unsupported direct expression token"
+  let some p := ExpressionEval.parse ts | throwError "invalid direct expression test syntax"
   return Lean.toExpr (ts,p)

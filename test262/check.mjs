@@ -2284,8 +2284,14 @@ const modules = [
   "Test262AsyncIteratorCloseSyntax", "Test262AsyncIteratorCloseRead",
   "Test262AsyncIteratorCloseRealm", "Test262AsyncIteratorCloseRequest",
   "Test262AsyncIteratorCloseReturn", "Test262AsyncIteratorCloseEffects", "Test262AsyncIteratorClose",
+  "Test262AsyncIteratorWaitRead", "Test262AsyncIteratorWaitJobs", "Test262AsyncIteratorWaitSpin",
+  "Test262AsyncIteratorWait",
+  "Test262ExpressionEvalMath", "Test262ExpressionEvalGroup", "Test262ExpressionEvalDirect",
+  "Test262ExpressionEvalRun", "Test262ExpressionEvalRead", "Test262ExpressionEval",
 ];
 const checks = [
+  "Test262ExpressionEvalTests",
+  "Test262AsyncIteratorWaitTests",
   "Test262AsyncIteratorCloseTests",
   "Test262AsyncIteratorRejectTests",
   "Test262RegExpArrowAudit", "Test262RegExpArrowBoundary", "Test262RegExpArrowUse",
@@ -4262,6 +4268,8 @@ const profiles = {
   regExpArrow: { phase: "positive", template: "RegExpArrow" },
   asyncIteratorReject: { phase: "positive", template: "AsyncIteratorReject", includes: ["asyncHelpers.js"] },
   asyncIteratorClose: { phase: "positive", template: "AsyncIteratorClose", includes: ["asyncHelpers.js"] },
+  asyncIteratorWait: { phase: "positive", template: "AsyncIteratorWait", includes: ["asyncHelpers.js"] },
+  expressionEval: { phase: "positive", template: "ExpressionEval" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -4349,7 +4357,7 @@ export function route(row, profile) {
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
-  if (rejectProfile(row.path) || ["asyncIteratorReject","asyncIteratorClose"].includes(profile))
+  if (rejectProfile(row.path) || ["asyncIteratorReject","asyncIteratorClose","asyncIteratorWait"].includes(profile))
     return rejectMetadata(row,profile);
   if (copyProfile(row.path) || ["asyncIteratorCopy","asyncIteratorCopyValues"].includes(profile))
     return copyMetadata(row,profile);
@@ -5386,6 +5394,18 @@ export function engineReview(work, names) {
     controls = { foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks, proxyChecks, moduleChecks };
     console.error("Control comparisons", controls);
   });
+  if (selected?.has("asyncIteratorClose") && selected.has("Controls")) {
+    for (const item of groups.get("asyncIteratorClose")) {
+      for (const runtime of [process.execPath,process.env.TEST262_TEMPORAL_NODE]) {
+        try {
+          const n = observeAsync([item],work.inventory.harness,runtime);
+          console.error("Iterator control",item.row.path,runtime,n);
+        } catch (err) {
+          console.error("Iterator control failed",item.row.path,runtime,String(err.stderr).slice(0,850));
+        }
+      }
+    }
+  }
   let matched = 0, disagreements = 0, findings = 0;
   // Keep ordered sets of Temporal Scripts in one native child, as in
   // publication. A per-profile restart could hide a stale intrinsic.
@@ -5502,7 +5522,7 @@ const builtinSelector = "test262/SuggestBuiltins.lean";
 export function selectorFor(kind) {
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
-       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorLocate","asyncIteratorCopy","asyncIteratorClose","asyncIteratorReject","asyncIteratorCopyValues","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
+       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorLocate","asyncIteratorCopy","asyncIteratorWait","asyncIteratorClose","asyncIteratorReject","asyncIteratorCopyValues","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
        "keyedValidNaN","keyedCombineArray","keyedEachStrict","keyedEachSloppy"].includes(kind) ||
       /^(?:keyedBrand|stringExotic|(?:methodTraits\/)?stringGuard)\//.test(kind)) return builtinSelector;
   if (forOfProfile(kind) && !kind.startsWith("forOf")) return "test262/SuggestControl.lean";

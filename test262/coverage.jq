@@ -739,6 +739,8 @@ def classesAndIterators:
   and .profiles.regExpArrow.files >= 2 and .profiles.regExpArrow.variants == 2 * .profiles.regExpArrow.files
   and .profiles.asyncIteratorReject.files >= 11 and .profiles.asyncIteratorReject.variants == 2 * .profiles.asyncIteratorReject.files
   and .profiles.asyncIteratorClose.files >= 11 and .profiles.asyncIteratorClose.variants == 2 * .profiles.asyncIteratorClose.files
+  and .profiles.asyncIteratorWait.files >= 1 and .profiles.asyncIteratorWait.variants == 2 * .profiles.asyncIteratorWait.files
+  and .profiles.expressionEval.files >= 2 and .profiles.expressionEval.variants == 2 * .profiles.expressionEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

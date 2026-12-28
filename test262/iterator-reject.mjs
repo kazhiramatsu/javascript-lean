@@ -5,6 +5,8 @@ import { Script } from "node:vm";
 
 const root = "test/built-ins/Array/fromAsync/";
 const plans = new Map([
+  ["mapfn-throws-close-async-iterator-awaited.js",{sha256:"21616b3fafcdeeb071f7246e895485bfb32b1fde8162326eb5c644095c292304",
+    wait:true,errors:["Test262Error"],mapper:"sync",input:"async"}],
   ["async-iterable-input-iteration-err.js",{sha256:"5b452e3c001f603815c5722b599e8bbf0c476bd736147df5f79dc1ab63fa45f8",
     errors:["Test262Error"]}],
   ["asyncitems-arraylike-length-accessor-throws.js",{sha256:"d59e280efbac8026d2c3b645deba2f41fd5891082d216f8640248f73da064260",
@@ -57,6 +59,7 @@ function lookup(path) {
 
 export function rejectProfile(path) {
   const plan = lookup(path);
+  if (plan?.wait) return "asyncIteratorWait";
   if (plan) return plan.close ? "asyncIteratorClose" : "asyncIteratorReject";
 }
 
@@ -111,7 +114,10 @@ export function monitorReject(ctx,path) {
         const value = Reflect.apply(fn,receiver,args);
         if (event === "open") assert.equal(value,input,path);
         else if (event === "step") step = value;
-        else returned = value;
+        else {
+          returned = value;
+          if (spec.wait) R.observe(promise(returned),state => events.push("return:"+state));
+        }
         return value;
       });
     }
@@ -157,6 +163,7 @@ export function monitorReject(ctx,path) {
     });
     const job = promise(Reflect.apply(fn,receiver,args));
     calls.push(job);
+    if (spec.wait) R.observe(job,state => events.push("result:"+state));
     return job;
   });
   observe(ctx.assert,"throwsAsync",(fn,receiver,[expected,action,...tail]) => {
@@ -178,8 +185,10 @@ export function monitorReject(ctx,path) {
     return checked;
   });
   observe(ctx.assert,"sameValue",(fn,self,args) => {
+    const pair = [...args].slice(0,2);
+    if (spec.wait) events.push(pair);
+    else assert.deepEqual(pair,[1,1],path);
     same++;
-    assert.deepEqual([...args].slice(0,2),[1,1],path);
     return Reflect.apply(fn,self,args);
   });
   observe(ctx,"assert",(fn,self,args) => {
@@ -209,7 +218,7 @@ export function monitorReject(ctx,path) {
     assert.equal(new Set(calls).size,calls.length,path);
     assert.equal(actions.length,calls.length,path);
     assert.equal(checks.length,calls.length,path);
-    assert.equal(same,spec.compare ? 1 : 0,path);
+    assert.equal(same,spec.wait ? 2 : spec.compare ? 1 : 0,path);
     assert.equal(flags,spec.input ? 1 : 0,path);
     const expected = [];
     if (spec.input) expected.push("open");
@@ -217,6 +226,8 @@ export function monitorReject(ctx,path) {
     if (spec.input) expected.push("step");
     if (spec.mapper) expected.push("map");
     if (spec.input) expected.push("close");
+    if (spec.wait) expected.push(["function","function"],[false,false],
+      "return:fulfilled","result:rejected");
     if (spec.unawaited) expected.push("done");
     for (const [i,ctor] of spec.errors.entries()) {
       expected.push([i,"fulfilled",undefined]);
@@ -239,7 +250,7 @@ export function monitorReject(ctx,path) {
         assert.notEqual(later,reason,path);
       } else {
         const closed = spec.input === "async" ? settlement(returned,"fulfilled") : returned;
-        assert.deepEqual({...closed},{done:true},path);
+        assert.deepEqual({...closed},spec.wait ? {} : {done:true},path);
       }
     }
     if (spec.define) assert.deepEqual(Object.getOwnPropertyDescriptor(output,0),
