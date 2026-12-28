@@ -35,6 +35,8 @@ import Test262TypedJoin
 import Test262TypedWindowDiff
 import Test262TypedInternal
 import Test262TypedJoinDetach
+import Test262TypedJoinGrowth
+import Test262TypedJoinOnce
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -354,6 +356,22 @@ private def typedJoinDetachCandidate (body : String) : Bool :=
     | some p => TypedJoinDetach.verify p
     | none => false
 
+private def typedJoinGrowthCandidate (body : String) : Bool :=
+  match TypedJoinGrowth.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedJoinGrowth.parse ts with
+    | some p => TypedJoinGrowth.verify p
+    | none => false
+
+private def typedJoinOnceCandidate (body : String) : Bool :=
+  match TypedJoinOnce.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedJoinOnce.parse ts with
+    | some p => TypedJoinOnce.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -511,6 +529,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedJoinDetach"] => do
     guard (headerOK header)
     guard (typedJoinDetachCandidate body)
+    return kind
+  | ["typedJoinGrowth"] => do
+    guard (headerOK header)
+    guard (typedJoinGrowthCandidate body)
+    return kind
+  | ["typedJoinOnce"] => do
+    guard (headerOK header)
+    guard (typedJoinOnceCandidate body)
     return kind
   | _ => none
 

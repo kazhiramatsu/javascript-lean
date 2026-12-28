@@ -43,6 +43,7 @@ import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } 
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
 import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
+import { joinResizeProfile, joinResizeMetadata, joinResizePlan } from "./typed-join-resize.mjs";
 import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join.mjs";
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
@@ -3452,8 +3453,16 @@ const modules = [
   "Test262DescriptorCallbacksRead", "Test262DescriptorCallbacks", "Test262SelectDescriptor",
   "Test262AccessorCatalogueRealm", "Test262AccessorCatalogueAccess", "Test262AccessorCatalogueProbe",
   "Test262AccessorCatalogueRead", "Test262AccessorCataloguePartition", "Test262AccessorCatalogue",
+  "Test262TypedJoinGrowthMemory", "Test262TypedJoinGrowthRead", "Test262TypedJoinGrowth",
+  "Test262TypedJoinResize", "Test262TypedJoinOnce",
+  "Test262BoundIntrinsicCall", "Test262BoundIntrinsicInstall", "Test262BoundIntrinsicObserve",
+  "Test262BoundIntrinsicRun", "Test262BoundIntrinsicRead", "Test262BoundIntrinsic",
 ];
 const checks = [
+  "Test262BoundIntrinsicAudit", "Test262BoundIntrinsicOrdinary", "Test262BoundIntrinsicWrong",
+  "Test262BoundIntrinsicBoundary",
+
+  "Test262TypedJoinResizeTests", "Test262TypedJoinGrowthTests",
   "Test262AccessorCatalogueTests",
   "Test262DescriptorCallbacksAudit", "Test262DescriptorCallbacksOrdinary",
   "Test262DescriptorCallbacksWrong", "Test262DescriptorCallbacksBoundary",
@@ -6462,6 +6471,9 @@ const profiles = {
   typedJoinDetach: { phase: "positive", template: "TypedJoinDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   descriptorCallbacks: { phase: "positive", template: "DescriptorCallbacks" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
+  typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
+  typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
+  boundIntrinsic: { phase: "positive", template: "BoundIntrinsic" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6739,6 +6751,7 @@ export function route(row, profile) {
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
+  if (profile === "typedJoinGrowth" || profile === "typedJoinOnce") return joinResizeMetadata(row,profile);
   if (typedJoinProfiles.has(profile)) return typedJoinMetadata(row,profile);
   if (typedWindowProfiles.has(profile)) return typedWindowMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
@@ -6938,7 +6951,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7411,7 +7424,10 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
+  const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
+    ? joinResizePlan(row,source,harness,profile) : null;
+  const stringsForResize = !!rab || profile === "typedJoinGrowth";
+  const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -7426,7 +7442,7 @@ export function observe({ row, source, profile }, harness) {
     ? typedCtorPlan(row,source,harness,profile)
     : callbackKind(profile)
     ? typedCallbackPlan(row,source,harness,profile)
-    : rab ?? (profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null);
+    : rab ?? (profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null));
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
   const auditApply = profile === "applyEffects" || profile === "applyEffectsRest"
@@ -7454,7 +7470,7 @@ export function observe({ row, source, profile }, harness) {
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
     const execution = control ?? draft ?? declarations ?? (lookahead ? { strings:false } : null);
-    const ctx = scriptContext((resize || rab || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
+    const ctx = scriptContext((resize || stringsForResize || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
       : loop ? { codeGeneration: { strings: loop.strings, wasm: false } }
       : execution ? { codeGeneration: { strings: execution.strings, wasm: false } }
       : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
@@ -7543,7 +7559,7 @@ export function observe({ row, source, profile }, harness) {
           finish();
         }
         if (typed) {
-          const traced = scriptContext({codeGeneration:{strings:!!rab,wasm:false}});
+          const traced = scriptContext({codeGeneration:{strings:stringsForResize,wasm:false}});
           const checkTrace = detachTyped ? detachHost(traced) : undefined;
           const checkForeign = profile === "typedCtorRealm" ? factoryHost(traced,1) : null;
           const finish = typed(realm(row,harness,traced));
@@ -7985,10 +8001,10 @@ export function engineReview(work, names) {
   }
   let controls;
   review("Controls", () => {
-    const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
+    const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
     const proxyChecks = compareProxies();
     const moduleChecks = compareModules(work.inventory.harness);
-    controls = { foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, dateClockChecks, proxyChecks, moduleChecks };
+    controls = { foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks, moduleChecks };
     console.error("Control comparisons", controls);
   });
   let matched = 0, disagreements = 0, findings = 0;
@@ -8109,12 +8125,12 @@ function compareRemaining(work, result) {
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
   const proxyChecks = compareProxies();
   const moduleChecks = compareModules(work.inventory.harness);
-  const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
+  const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
   const observations = compareCases(work);
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
   const dateReentry = compareDates(work.separate,work.inventory.harness);
   const iteratorReentry = compareReentry(work.separate,work.inventory.harness);
-  return { ...result, globals, ...observations, foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, dateClockChecks, proxyChecks,
+  return { ...result, globals, ...observations, foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, primitiveSetChecks, resizeJoinChecks, dateClockChecks, proxyChecks,
     moduleChecks };
 }
 
@@ -8165,6 +8181,7 @@ export function selectorFor(kind) {
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
   if (["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
+  if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -8232,6 +8249,7 @@ export function selectorFor(kind) {
   if (["typedJoin"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowDiff"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInternal","typedJoinDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedJoinGrowth","typedJoinOnce"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8450,6 +8468,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Reflect\/(?:(?:defineProperty|deleteProperty|get|getOwnPropertyDescriptor|getPrototypeOf|has|isExtensible|preventExtensions|set)\/return-abrupt-from-|defineProperty\/target-is-symbol-|(?:deleteProperty|get|getOwnPropertyDescriptor|has|isExtensible|preventExtensions|set)\/target-is-)/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"reflectAbrupt",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"boundIntrinsic",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5\.[12]-4-/.test(row.path) && row.phase === "positive" &&
@@ -9367,7 +9390,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
       continue;
     }
-    const joinProfile = typedJoinProfile(row.path);
+    const joinProfile = joinResizeProfile(row.path) ?? typedJoinProfile(row.path);
     if (joinProfile) {
       candidates.push(JSON.stringify([row.path,joinProfile,...split(inventory.read(row))]));
       continue;

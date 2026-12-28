@@ -1061,6 +1061,8 @@ const groups = {
   ReplayTypedWindowDiff: ["TypedWindowDiff"],
   ReplayTypedInternal: ["TypedInternal"],
   ReplayTypedJoinDetach: ["TypedJoinDetach"],
+  ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
+  ReplayTypedJoinOnce: ["TypedJoinOnce"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1089,6 +1091,7 @@ const groups = {
   ReplayDynamicFormals: ["DynamicFormals"],
   ReplayDescriptorSnapshot: ["DescriptorSnapshot"],
   ReplayDescriptorCallbacks: ["DescriptorCallbacks"],
+  ReplayBoundIntrinsic: ["BoundIntrinsic"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

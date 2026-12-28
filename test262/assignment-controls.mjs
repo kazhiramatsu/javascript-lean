@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
 import { observeRegExpStatement, observeStatementEval } from "./regexp-statement.mjs";
+import { compareResizeJoin } from "./typed-join-controls.mjs";
 import { comparePrimitiveSet } from "./typed-set-controls.mjs";
 import { closeControl, compareEntryClose } from "./entry-close-controls.mjs";
 import { arrayPrintHost } from "./array-print.mjs";
@@ -493,6 +494,7 @@ export function compareAssignments(harness) {
     ["Test262ObjectIdentityOrdinary",5], ["Test262ObjectIdentityWrong",5],
     ["Test262DescriptorSnapshotHelper",5], ["Test262DescriptorSnapshotWrong",4],
     ["Test262DescriptorCallbacksOrdinary",5], ["Test262DescriptorCallbacksWrong",6],
+    ["Test262BoundIntrinsicOrdinary",6], ["Test262BoundIntrinsicWrong",5],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],
@@ -590,6 +592,7 @@ export function compareAssignments(harness) {
     indexedGroupChecks: compareIndexedGroups(harness,indexedGroups),
     entryCloseChecks: compareEntryClose(harness,entryClose),
     primitiveSetChecks: comparePrimitiveSet(harness),
+    resizeJoinChecks: compareResizeJoin(),
     dateClockChecks: compareDateClock(harness,dateClock) };
 }
 
