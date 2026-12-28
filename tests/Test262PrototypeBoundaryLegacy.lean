@@ -17,9 +17,11 @@ private def checked (m : DescriptorScripts.Modes) (helper : Bool) (s : String) :
 
 theorem write_proxy : checked .both false r#"var blocker=function(){throw new Test262Error();};var pole=new Proxy({},{setPrototypeOf:blocker});assert.throws(Test262Error,function(){pole.__proto__=null;});assert.sameValue(Object.getPrototypeOf(pole),Object.prototype);"# = some true := by kernel_rfl
 theorem read_proxy : checked .both false r#"var view=Object.getOwnPropertyDescriptor(Object.prototype,'__proto__').get;var pole=new Proxy({},{getPrototypeOf:function(){throw new Test262Error();}});assert.throws(Test262Error,function(){view.call(pole);});"# = some true := by kernel_rfl
+theorem cyclic_identity : checked .both false r#"var a={};var b=new Proxy(Object.create(a),{});var c=Object.create(b);a.__proto__=c;assert.sameValue(Object.getPrototypeOf(a)===c,true);"# = some true := by kernel_rfl
 theorem exotic_guard : checked .both false r#"var a={};var b=new Proxy(Object.create(a),{});var c=Object.create(b);a.__proto__=c;assert.sameValue(Object.getPrototypeOf(a),c);"# = some true := by kernel_rfl
 
 #print axioms JsProof.Test262.PrototypeBoundary.Legacy.write_proxy
 #print axioms JsProof.Test262.PrototypeBoundary.Legacy.read_proxy
+#print axioms JsProof.Test262.PrototypeBoundary.Legacy.cyclic_identity
 #print axioms JsProof.Test262.PrototypeBoundary.Legacy.exotic_guard
 end JsProof.Test262.PrototypeBoundary.Legacy
