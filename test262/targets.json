@@ -43670,5 +43670,19 @@
   ],
   "literalBigInt": [
     "test/language/expressions/object/literal-property-name-bigint.js"
+  ],
+  "prototypeChain": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-412.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-413.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-414.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-416.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-588.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-589.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-590.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-592.js"
+  ],
+  "prototypeChainHelper": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-415.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-591.js"
   ]
 }

@@ -976,6 +976,7 @@ const groups = {
   ReplayDescriptorMirror: ["DescriptorMirror"],
   ReplayDescriptorReceiver: ["DescriptorReceiver"],
   ReplayPrototypeObservation: ["PrototypeObservation"],
+  ReplayPrototypeChain: ["PrototypeChain"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
