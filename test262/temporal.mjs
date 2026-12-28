@@ -13,6 +13,7 @@ import { upsertMetadata } from "./upsert.mjs";
 import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
 import { observeNow, validateNow, observeZone, validateZone, validateRegion, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
+import { observeSubclass } from "./temporal-subclass.mjs";
 import { observeClock } from "./temporal-clock.mjs";
 import { scriptContext } from "./realm.mjs";
 
@@ -20,6 +21,7 @@ const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
   temporalGetter: [],
+  temporalSubclass: ["temporalHelpers.js"],
   temporalNow: [],
   temporalZone: [],
   temporalZoneWrong: [],
@@ -74,6 +76,10 @@ export function temporalMetadata(row,profile) {
   if (profile === "temporalNow") validateNow(row);
   if (profile === "temporalZone") validateZone(row);
   if (profile === "temporalZoneWrong") validateZoneWrong(row);
+  if (profile === "temporalSubclass") {
+    assert.ok(path.endsWith("/subclassing-ignored.js"),path);
+    assert.deepEqual(row.features,["Temporal"],path);
+  }
   if (profile === "temporalOverride") {
     assert.equal(path,"test/built-ins/Temporal/Now/plainTimeISO/toPlainTime-override.js",path);
     assert.deepEqual(row.features,["Temporal"],path);
@@ -248,6 +254,7 @@ if (process.argv[1] === entry) {
           observeClock(row,script,ctx,initialized(row));
         } else {
           script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalSubclass") observeSubclass(row,script,initialized(row));
           if (item.profile === "temporalOverride") observeOverride(row,script,ctx,initialized(row));
           if (item.profile === "temporalZoneWrong") observeZoneWrong(row,script,ctx,initialized(row));
           if (item.profile === "temporalZone" || item.profile === "temporalRegion")

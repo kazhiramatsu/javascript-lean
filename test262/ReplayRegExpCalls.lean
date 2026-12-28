@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpSetAlias
+import Test262RegExpSetFold
 import Test262RegExpSpaceLoop
 import Test262RegExpSpace
 import Test262RegExpNest
@@ -753,3 +755,17 @@ elab "regExpSpaceLoopSnapshot%" filename:str : term => do
   let some ss := RegExpSpaceLoop.parse ts | throwError "unsupported Checked whitespace replacement loop script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpSetFoldSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpSetFold.lexAll body | throwError "unsupported token"
+  let some ss := RegExpSetFold.parse ts | throwError "unsupported Canonicalized Unicode sets script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpSetAliasSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpSetAlias.lexAll body | throwError "unsupported token"
+  let some ss := RegExpSetAlias.parse ts | throwError "unsupported Unicode property names and class characters script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
