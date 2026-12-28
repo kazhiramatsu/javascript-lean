@@ -62,6 +62,8 @@ function plan(path) {
   const short = stem === "custom-ctor-returns-smaller-instance-throws";
   if (inside && (short || stem === "custom-ctor-returns-other-instance"))
     return {path,method,big,stem,short,profile:"typedStaticCustom"};
+  if (inside && stem === (method === "from" ? "set-value-abrupt-completion" : "argument-number-value-throws"))
+    return {path,method,big,stem,failure:true,profile:"typedStaticAbrupt"};
   const valueInfo = inside && (mapPlan(path,method,big,stem) || valuesPlan(path,method,big,stem));
   if (valueInfo) return valueInfo;
   const from = method === "from";
@@ -376,6 +378,101 @@ function valuesCall(ctx,info,C,fn,self,args) {
   return result;
 }
 
+// Keep the identity of the throwing object. The original mapper stores
+// that reference in a variable checked after truncating the transfer.
+function conversionFailure(ctx,info,C,fn,self,args,index) {
+  const {path,method,big} = info;
+  const from = method === "from", mapped = from && index === 0;
+  const state = {path,log:[]};
+  const zero = big ? 0n : 0, value = big ? 42n : 42;
+  const fresh = [zero,zero,zero];
+  const committed = [value,zero,zero];
+  const src = from ? args[0] : args;
+  const original = src[0], throwing = src[1];
+  const actual = args.slice();
+  const restore = [];
+  let view;
+  assert.equal(self,C,path);
+  assert.equal(fn.name,method,path);
+  assert.equal(args.length,from ? mapped ? 2 : 1 : 3,path);
+  assert.equal(src.length,3,path);
+
+  function traceValue(item,fails) {
+    const old = Object.getOwnPropertyDescriptor(item,"valueOf");
+    assert.equal(typeof old?.value,"function",path);
+    const observed = new Proxy(old.value,{
+      apply(cb,receiver,values) {
+        assert.equal(receiver,item,path);
+        assert.equal(values.length,0,path);
+        assert.deepEqual(Array.from(view),fails ? committed : fresh,path);
+        state.log.push(fails ? "throw" : "convert");
+        const result = capture(state,() => Reflect.apply(cb,receiver,values));
+        assert.equal(fails,false,path);
+        assert.equal(result,value,path);
+        return result;
+      }
+    });
+    Object.defineProperty(item,"valueOf",{...old,value:observed});
+    restore.push(() => Object.defineProperty(item,"valueOf",old));
+  }
+
+  if (from) {
+    assert.ok(Array.isArray(src),path);
+    assert.equal(original,value,path);
+    assert.equal(src[2],big ? 1n : 1,path);
+    actual[0] = watched(state,src,"source");
+  } else {
+    assert.equal(original,src[2],path);
+    assert.notEqual(original,throwing,path);
+    traceValue(original,false);
+  }
+  traceValue(throwing,true);
+  let visits = 0;
+  if (mapped) actual[1] = new Proxy(args[1],{
+    apply(map,receiver,pair) {
+      const i = visits++;
+      state.log.push("mapper");
+      assert.equal(receiver,undefined,path);
+      assert.equal(pair.length,2,path);
+      assert.equal(pair[0],src[i],path);
+      assert.equal(pair[1],i,path);
+      assert.deepEqual(Array.from(view),i ? committed : fresh,path);
+      const result = Reflect.apply(map,receiver,pair);
+      assert.equal(result,src[i],path);
+      return result;
+    }
+  });
+  const ctor = new Proxy(C,{
+    construct(typed,xs,newTarget) {
+      assert.equal(newTarget,ctor,path);
+      assert.equal(view,undefined,path);
+      assert.deepEqual(Array.from(xs),[3],path);
+      state.log.push("construct");
+      view = Reflect.construct(typed,xs,typed);
+      assert.equal(Object.getPrototypeOf(view),C.prototype,path);
+      assert.deepEqual(Array.from(view),fresh,path);
+      return view;
+    }
+  });
+  let error;
+  try {
+    Reflect.apply(fn,ctor,actual);
+  } catch (thrown) {
+    error = thrown;
+  } finally {
+    for (const reset of restore) reset();
+  }
+  const expected = sequence(from,{xs:src});
+  if (mapped) expected.push("mapper","mapper");
+  if (!from) expected.push("convert");
+  expected.push("throw");
+  assert.deepEqual(state.log,expected,path);
+  assert.equal(error?.constructor,ctx.Test262Error,path);
+  assert.equal(error,state.error,path);
+  assert.deepEqual(Array.from(view),committed,path);
+  throw error;
+}
+
 function observeValues(ctx,info) {
   const {path,method,big,split} = info;
   const all = factoryRoster(ctx,big,!split);
@@ -383,9 +480,12 @@ function observeValues(ctx,info) {
     all.filter(x => !x.ctor.name.startsWith("Float"))] : [all];
   const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
   let index = 0, current, count = 0;
+  const perView = info.failure && method === "from" ? 2 : 1;
   ctx.TypedArray[method] = new Proxy(ctx.TypedArray[method],{
     apply(fn,self,args) {
-      assert.equal(count++,0,path);
+      assert.ok(count < perView,path);
+      const visit = count++;
+      if (info.failure) return conversionFailure(ctx,info,current,fn,self,args,visit);
       return valuesCall(ctx,info,current,fn,self,args);
     }
   });
@@ -412,7 +512,7 @@ function observeValues(ctx,info) {
           current = item.ctor;
           count = 0;
           const value = Reflect.apply(body,receiver,pair);
-          assert.equal(count,1,path);
+          assert.equal(count,perView,path);
           current = undefined;
           return value;
         }
@@ -586,7 +686,7 @@ export function typedStaticPlan(row,source,harness,profile) {
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
   if (profile === "typedStaticCustom") return ctx => observeCustom(ctx,info);
-  if (profile === "typedStaticValues" || info.mode !== undefined) return ctx => observeValues(ctx,info);
+  if (profile === "typedStaticValues" || info.failure || info.mode !== undefined) return ctx => observeValues(ctx,info);
   const {inside,big,mapper,method} = info;
   return ctx => {
     const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";

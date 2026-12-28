@@ -43684,5 +43684,11 @@
   "prototypeChainHelper": [
     "test/built-ins/Object/defineProperty/15.2.3.6-4-415.js",
     "test/built-ins/Object/defineProperty/15.2.3.6-4-591.js"
+  ],
+  "typedStaticAbrupt": [
+    "test/built-ins/TypedArrayConstructors/from/BigInt/set-value-abrupt-completion.js",
+    "test/built-ins/TypedArrayConstructors/from/set-value-abrupt-completion.js",
+    "test/built-ins/TypedArrayConstructors/of/BigInt/argument-number-value-throws.js",
+    "test/built-ins/TypedArrayConstructors/of/argument-number-value-throws.js"
   ]
 }

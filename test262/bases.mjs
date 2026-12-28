@@ -968,6 +968,7 @@ const groups = {
   ReplayTypedStaticMapSloppy: ["TypedStaticMapSloppy"],
   ReplayTypedStaticMapStrict: ["TypedStaticMapStrict"],
   ReplayTypedStaticCustom: ["TypedStaticCustom"],
+  ReplayTypedStaticAbrupt: ["TypedStaticAbrupt"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
