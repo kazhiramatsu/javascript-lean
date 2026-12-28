@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayIncludes
 import Test262ResourceInspect
 import Test262ResourceIsConstructor
 import Test262ResourceConstruct
@@ -304,4 +305,16 @@ elab "resourceInspectSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ResourceInspect.lexAll body | throwError "unsupported resourceInspect token"
   let some p := ResourceInspect.parse ts | throwError "unsupported resourceInspect program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayIncludesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayIncludes.lexAll body | throwError "unsupported arrayIncludes token"
+  let some p := ArrayIncludes.parse ts | throwError "unsupported arrayIncludes script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayIncludesCompareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayIncludes.lexAll body | throwError "unsupported arrayIncludesCompare token"
+  let some p := ArrayIncludes.parse ts | throwError "unsupported arrayIncludesCompare script"
   return Lean.toExpr (ts,p)
