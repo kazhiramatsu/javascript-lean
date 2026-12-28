@@ -127,18 +127,19 @@ function monitor(ctx,row,mode,spec,source) {
       case "three": fn("__func",3); break;
       case "defaultFunction": case "defaultLexical": {
         fn("f",0);
-        // The arguments object's iterator itself can also be lazy. Read its
-        // descriptor before the object escapes through the context wrapper.
-        const {a,descriptor} = new Script(`({
-          a:args, descriptor:Object.getOwnPropertyDescriptor(args,Symbol.iterator)
+        // V8 can resolve the iterator to the observing realm's values function.
+        // Read both intrinsic descriptors in the realm running the Script.
+        const {a,descriptor,d} = new Script(`({
+          a:args, descriptor:Object.getOwnPropertyDescriptor(args,Symbol.iterator),
+          d:Object.getOwnPropertyDescriptor(args,"callee")
         })`).runInContext(ctx,{timeout:1000});
-        assert.equal(descriptor.value,iterator,path+" iterator in realm");
+        assert.deepEqual({...descriptor},
+          {value:iterator,writable:true,enumerable:false,configurable:true},path);
         expectData(path,ctx,"args",a,true,true,false);
         assert.equal(Object.getPrototypeOf(a),root,path);
         expectData(path,a,"length",0,true,false,true);
-        expectData(path,a,key,iterator,true,false,true);
-        const d = Object.getOwnPropertyDescriptor(a,"callee");
         assert.ok(d && !d.enumerable && !d.configurable,path);
+        assert.equal(Object.getPrototypeOf(d.get),proto,path);
         assert.equal(typeof d.get,"function",path);
         assert.equal(d.get,d.set,path);
         assert.equal(Reflect.ownKeys(a).length,3,path);

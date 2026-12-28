@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpLexicalMatch
 import Test262RegExpSetAlias
 import Test262RegExpSetFold
 import Test262RegExpSpaceLoop
@@ -767,5 +768,12 @@ elab "regExpSetAliasSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpSetAlias.lexAll body | throwError "unsupported token"
   let some ss := RegExpSetAlias.parse ts | throwError "unsupported Unicode property names and class characters script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpLexicalMatchSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpLexicalMatch.lexAll body | throwError "unsupported token"
+  let some ss := RegExpLexicalMatch.parse ts | throwError "unsupported Lexical matches and nullable repetitions script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
