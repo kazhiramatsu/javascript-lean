@@ -3182,8 +3182,12 @@ const modules = [
   "Test262KeyOperandSetup", "Test262KeyOperandAccess", "Test262KeyOperandObserve",
   "Test262KeyOperandRun", "Test262KeyOperandSyntax", "Test262KeyOperandStatements",
   "Test262KeyOperandRead", "Test262KeyOperand",
+  "Test262RelationBrandSyntax", "Test262RelationBrandSlots", "Test262RelationBrandClass",
+  "Test262RelationBrandIterator", "Test262RelationBrandRead", "Test262RelationBrandParse",
+  "Test262RelationBrandObserve", "Test262RelationBrand",
 ];
 const checks = [
+  "Test262RelationBrandTests",
   "Test262KeyOperandAudit", "Test262KeyOperandOrdinary", "Test262KeyOperandWrong",
   "Test262KeyOperandBoundary",
   "Test262TypedCtorNewTests",
@@ -5918,6 +5922,8 @@ const profiles = {
   relationMethod: { phase: "positive", template: "RelationMethod" },
   typedCtorNew: { phase: "positive", template: "TypedCtorNew", includes: ["testTypedArray.js"] },
   keyOperand: { phase: "positive", template: "KeyOperand" },
+  relationBrand: { phase: "positive", template: "RelationBrand" },
+  relationBrandSloppy: { phase: "positive", template: "RelationBrandSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7587,6 +7593,7 @@ export function selectorFor(kind) {
   if (["relationOrder","relationOrderSloppy"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["relationCode"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["relationMethod"].includes(kind)) return "test262/SuggestRelation.lean";
+  if (["relationBrand","relationBrandSloppy"].includes(kind)) return "test262/SuggestRelation.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

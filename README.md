@@ -23,7 +23,7 @@ The long-term goal is to prove the expected outcome of every [TC39 Test262](http
 
 [Coverage by expected outcome](docs/test262/coverage.md#expected-outcomes) · [Breakdown and proved sources](docs/test262/coverage.md) · [Run the harness and explore all files](test262/README.md) · [Machine-readable counts](docs/test262/summary.json)
 
-[Argument list proofs](test262/README.md#observable-argument-lists) track getter effects and the first exception before a call. [Typed array proofs](test262/README.md#typed-arrays-callbacks-and-result-construction) track reads and writes across callbacks, resizing and buffer detachment. [Temporal proofs](test262/README.md#temporal-rounding-increments) connect the numeric range check to the first failing option read and the exception the caller receives.
+[Argument list proofs](test262/README.md#observable-argument-lists) track getter effects and the first exception before a call. [Typed array proofs](test262/README.md#typed-arrays-callbacks-and-result-construction) track reads and writes across callbacks, resizing and buffer detachment. [Temporal proofs](test262/README.md#temporal-option-access-order) distinguish the first invalid option from failures that occur only after the full option list has been read.
 
 Every script registered for [native Promise queue proofs](test262/README.md#promise-queue-semantics) needs both a queue derivation and independently specified callback behavior. The [coverage report](docs/test262/coverage.md#promise-queue-semantics) also tracks how an async generator handles a throwing `constructor` getter during `return()`. Each file counts once.
 

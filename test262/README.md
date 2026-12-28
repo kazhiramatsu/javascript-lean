@@ -112,6 +112,8 @@ For a length-tracking view and omitted end, [subarray](https://tc39.es/ecma262/2
 
 [Relational expressions](../lean/Test262RelationOrder.lean) distinguish an absent key from an inherited property with value `undefined`. The [method calls](../lean/Test262RelationMethod.lean) cover the receiver, argument count and first failing Get for `Symbol.hasInstance`. [Dynamic examples](../lean/Test262RelationCode.lean) keep pre-existing instances when a constructor's prototype changes.
 
+[Private membership](../lean/Test262RelationBrand.lean) compares identities from the lexical private environment. An inherited property with the same spelling cannot supply a private brand. The check also handles suspended generators and does not invoke a matching getter.
+
 ### Computed property names
 
 [Key order](../lean/Test262ComputedOrder.lean) accounts for array indices, the creation order of other strings and the creation order of symbols. [Class definitions](../lean/Test262ComputedReserved.lean) distinguish a computed `constructor` property from the actual constructor and check what happens to a non-configurable `prototype`. The [getter and setter proof](../lean/Test262ComputedAccess.lean) follows replacements and the surviving half of an accessor pair. [Super property reads](../lean/Test262ComputedHome.lean) separate the home object used for lookup from the receiver supplied at the call. [Key coercion](../lean/Test262ComputedCoerce.lean) tracks effects through conversion and exceptions.
@@ -119,6 +121,8 @@ For a length-tracking view and omitted end, [subarray](https://tc39.es/ecma262/2
 [Callable keys](../lean/ObjectCallableKeysHeap.lean) account for distinct functions producing equal strings. The model takes an explicit [source availability policy](../lean/ObjectCallableKeys.lean) and a stable fallback. The [async private field proof](../lean/Test262AsyncPrivateCall.lean) follows installation and lookup through the reaction jobs.
 
 [Numeric duplicates](../lean/Test262ComputedNumeric.lean) check when different spellings must denote the same property. The [enumeration result](../lean/Test262KeyIteration.lean) is itself an Array. A subsequent `for…in` may visit a property added to Array.prototype. The [descriptor examples](../lean/Test262KeySequence.lean) keep a snapshot across later writes and deletion.
+
+[Property key conversion](../lean/Test262KeyOperand.lean) follows method lookup and primitive conversion before descriptor operations. For long decimal literals the [numeric proof](../lean/Test262DecimalOptions.lean) admits the value only when both permitted choices round to the same binary64 number.
 
 ### Property creation, function calls and source text
 
@@ -138,6 +142,8 @@ The [Script theorem](../lean/Test262TemporalIncrement.lean) pairs each of these 
 [GetDifferenceSettings](https://tc39.es/proposal-temporal/#sec-temporal-getdifferencesettings) checks individual conversions before comparing units. The [plan](../lean/ObjectTemporalObservedPlan.lean) rejects mixed phases. The [late error theorem](../lean/ObjectTemporalObservedFailure.lean) fixes the order, converted input requirements and first validation error. This group covers the supported `since`, `until`, `round` and `toString` calls with ISO or UTC inputs.
 
 The [trap](../lean/Test262TemporalObservedTrap.lean) forwards to an ordinary data property and checks the Proxy invariant. A defined primitive produces a private wrapper. Its [conversion](../lean/Test262TemporalObservedConversions.lean) first looks for Symbol.toPrimitive, then reads and calls the preferred method. The [Script theorem](../lean/Test262TemporalObserved.lean) compares every UTF-16 log entry and checks the fresh RangeError in the originating realm. Wrapper identities are local to a single access. The only shared helper state in this model is the append-only log. A [second native run](temporal-observed.mjs) separately checks fresh wrappers, actual receivers, arguments and the trace at the throw.
+
+The [diagnosis theorem](../lean/ObjectTemporalObservedCause.lean) distinguishes a [failing conversion or value check](../lean/ObjectTemporalObservedEarly.lean) from subsequent unit validation. The pinned ZonedDateTime formatting Script supplies both `timeZoneName: "always"` and `smallestUnit: "month"`. [GetTemporalShowTimeZoneNameOption](https://tc39.es/proposal-temporal/#sec-temporal-gettemporalshowtimezonenameoption) rejects the former before the unit check. [Controls](../tests/Test262TemporalObservedTests.lean) change each value independently. An identical log and exception class can hide distinct failure sites.
 
 ### Other Script proofs
 

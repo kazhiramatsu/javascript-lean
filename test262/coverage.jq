@@ -1105,6 +1105,8 @@ def classesAndIterators:
   and .profiles.temporalObserved.files >= 20 and .profiles.temporalObserved.variants == 2 * .profiles.temporalObserved.files
   and .profiles.typedCtorNew.files >= 36 and .profiles.typedCtorNew.variants == 2 * .profiles.typedCtorNew.files
   and .profiles.keyOperand.files >= 24 and .profiles.keyOperand.variants == 2 * .profiles.keyOperand.files
+  and .profiles.relationBrand.files >= 9 and .profiles.relationBrand.variants == 2 * .profiles.relationBrand.files
+  and .profiles.relationBrandSloppy.files >= 1 and .profiles.relationBrandSloppy.variants == .profiles.relationBrandSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
