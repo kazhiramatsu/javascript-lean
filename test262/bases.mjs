@@ -10,7 +10,7 @@ const groups = {
   ReplayArrayCoercion: ["ArrayPrimitive"],
   ReplayArrayLength: ["ArrayLive", "ArrayCreated", "ArrayFormals", "ArrayHolder", "ArrayDelete", "ArrayBarrierSloppy", "ArrayOrder", "ArraySparse", "ArrayZero", "ArrayInherited", "ArrayEffects", "ArrayPrepare", "ArrayThis", "ArrayThisSloppy", "ArraySequence", "ArraySequenceConstructor", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper"],
   ReplayArrayIndices: ["ArrayAt", "ArrayIncludes", "ArrayIncludesCompare", "ArrayHas", "ArrayProbesSloppy", "ArrayOffset", "ArrayNeedle", "ArrayHost", "ArrayEdge", "ArrayEdgeCompare", "ArrayBrands"],
-  ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
+  ReplayArrayChanges: ["ArrayFlat", "ArrayFlatCompare", "ArrayFlatStrict", "ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
     "DateOrder", "DateOrderArray",
@@ -410,6 +410,7 @@ const groups = {
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpPassage: ["RegExpPassage"],
   ReplayRegExpSearch: [
+    "RegExpTextMatch",
     "RegExpTextSearch",
     "RegExpStatementEval",
     "RegExpStatement",

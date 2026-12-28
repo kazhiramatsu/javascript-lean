@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpTextMatch
 import Test262RegExpTextSearch
 import Test262RegExpStatementEval
 import Test262RegExpStatement
@@ -386,5 +387,12 @@ elab "regExpTextSearchSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpTextSearch.lexAll body | throwError "unsupported token"
   let some ss := RegExpTextSearch.parse ts | throwError "unsupported Unicode RegExp search script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpTextScan.first a,RegExpTextScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpTextMatchSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpTextMatch.lexAll body | throwError "unsupported token"
+  let some ss := RegExpTextMatch.parse ts | throwError "unsupported Unicode RegExp match script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpTextScan.first a,RegExpTextScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

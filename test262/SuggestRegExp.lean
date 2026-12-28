@@ -131,6 +131,7 @@ import Test262RegExpGrid
 import Test262RegExpStatement
 import Test262RegExpStatementEval
 import Test262RegExpTextSearch
+import Test262RegExpTextMatch
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -313,6 +314,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpTextSearch.lexAll body | none
     let p ← RegExpTextSearch.parse ts
     guard (RegExpTextSearch.check p)
+    return kind
+  | ["regExpTextMatch"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpTextMatch.lexAll body | none
+    let p ← RegExpTextMatch.parse ts
+    guard (RegExpTextMatch.check p)
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)

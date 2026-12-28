@@ -53,6 +53,7 @@ import Test262ResourceSymbols
 import Test262ResourceSymbolsRealm
 import Test262ResourceSymbolsProperties
 import Test262ArrayCut
+import Test262ArrayFlat
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -388,6 +389,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayCut.lexAll body | none
     let p ← ArrayCut.parse ts
     guard (ArrayCut.verify p)
+    return kind
+  | ["arrayFlat"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlat.lexAll body | none
+    let p ← ArrayFlat.parse ts
+    guard (ArrayFlat.verify .bare p)
+    return kind
+  | ["arrayFlatCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlat.lexAll body | none
+    let p ← ArrayFlat.parse ts
+    guard (ArrayFlat.verify .compare p)
+    return kind
+  | ["arrayFlatStrict"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlat.lexAll body | none
+    let p ← ArrayFlat.parse ts
+    guard (ArrayFlat.verify .strict p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)
