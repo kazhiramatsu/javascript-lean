@@ -677,6 +677,14 @@ def classesAndIterators:
   and .profiles.regExpUnicodeLoop.files >= 3 and .profiles.regExpUnicodeLoop.variants == 2 * .profiles.regExpUnicodeLoop.files
   and .profiles.jumpBlock.files >= 4 and .profiles.jumpBlock.variants == 2 * .profiles.jumpBlock.files
   and .profiles.iteratorMutate.files >= 6 and .profiles.iteratorMutate.variants == 2 * .profiles.iteratorMutate.files
+  and .profiles.regExpFold.files >= 15 and .profiles.regExpFold.variants == 2 * .profiles.regExpFold.files
+  and .profiles.regExpDelimiter.files >= 11 and .profiles.regExpDelimiter.variants == 2 * .profiles.regExpDelimiter.files
+  and .profiles.lexicalInit.files >= 17 and .profiles.lexicalInit.variants == 2 * .profiles.lexicalInit.files
+  and .profiles.iteratorFind.files >= 26 and .profiles.iteratorFind.variants == 2 * .profiles.iteratorFind.files
+  and .profiles.iteratorFindStrict.files >= 4 and .profiles.iteratorFindStrict.variants == .profiles.iteratorFindStrict.files
+  and .profiles.iteratorFindSloppy.files >= 4 and .profiles.iteratorFindSloppy.variants == .profiles.iteratorFindSloppy.files
+  and .profiles.iteratorBoolean.files >= 9 and .profiles.iteratorBoolean.variants == 2 * .profiles.iteratorBoolean.files
+  and .profiles.iteratorBooleanArray.files >= 6 and .profiles.iteratorBooleanArray.variants == 2 * .profiles.iteratorBooleanArray.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1019,7 +1027,7 @@ def modesAndDiagnostics:
   else .timing.usage == null end);
 
 def comparisonsAndAudits:
-  .assignmentChecks == 7911 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  .assignmentChecks == 7983 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

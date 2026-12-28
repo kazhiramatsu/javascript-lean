@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262IteratorBoolean
+import Test262IteratorFind
 import Test262IteratorMutate
 import Test262IteratorCells
 import Test262IteratorBuild
@@ -319,4 +321,34 @@ elab "iteratorMutateSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorMutate.lexAll body | throwError "unsupported iteratorMutate token"
   let some p := IteratorMutate.parse ts | throwError "unsupported iteratorMutate script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorFindSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorFind.lexAll body | throwError "unsupported iteratorFind token"
+  let some p := IteratorFind.parse ts | throwError "unsupported iteratorFind script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorFindStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorFind.lexAll body | throwError "unsupported iteratorFindStrict token"
+  let some p := IteratorFind.parse ts | throwError "unsupported iteratorFindStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorFindSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorFind.lexAll body | throwError "unsupported iteratorFindSloppy token"
+  let some p := IteratorFind.parse ts | throwError "unsupported iteratorFindSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorBooleanSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorBoolean.lexAll body | throwError "unsupported iteratorBoolean token"
+  let some p := IteratorBoolean.parse ts | throwError "unsupported iteratorBoolean script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorBooleanArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorBoolean.lexAll body | throwError "unsupported iteratorBooleanArray token"
+  let some p := IteratorBoolean.parse ts | throwError "unsupported iteratorBooleanArray script"
   return Lean.toExpr (ts,p)
