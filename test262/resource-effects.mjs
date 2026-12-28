@@ -30,7 +30,7 @@ for (const family of [sync, asyncStack]) {
   add("move/returns-new-" + (async ? "async" : "") + "disposablestack-that-contains-moved-resources",
     "defer defer move " + end + " deepEqual deepEqual", "resourceEffectMove" + suffix);
   add("use/Symbol.dispose-getter", "use " + end + one);
-  add("use/gets-value-Symbol.dispose-property-once", "use " + end + one.repeat(2));
+  add("use/gets-value-Symbol.dispose-property-once", "use " + end + one.repeat(async ? 2 : 1));
   add("use/puts-value-on-top-of-stack", "use use " + end + three);
   if (async) {
     add("disposeAsync/Symbol.asyncDispose-method-not-async", "use disposeAsync sameValue");
