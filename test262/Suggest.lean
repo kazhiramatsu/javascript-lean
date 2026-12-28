@@ -1,4 +1,5 @@
-import Test262Positive
+import Test262SelectValues
+import Test262SelectErrors
 import Test262Methods
 import Test262Class
 import Test262ClassProperties
@@ -6,21 +7,6 @@ import Test262Globals
 import Test262Constants
 import Test262Constructors
 import Test262DirectConstructors
-import TestNegativeStrings
-import TestNegativeRegExp
-import TestNegativeImports
-import TestNegativeBindings
-import TestNegativeClasses
-import TestNegativeScopes
-import TestNegativeModules
-import TestNegativeResources
-import TestNegativeLexical
-import TestNegativeControl
-import TestNegativeRaw
-import TestNegativeFunctions
-import TestNegativeIterations
-import TestNegativeUnicodeSets
-import TestNegativeBlocks
 import Test262Runtime
 import Test262Module
 import Test262ModuleLocal
@@ -120,7 +106,6 @@ import Test262ClassPrivateOrder
 import Test262StringCase
 import Test262StringEntrance
 import Test262ClassAsi
-import Test262AsyncReentry
 import Test262ClassShape
 import Test262StringCallable
 import Test262ClassSchedule
@@ -136,9 +121,7 @@ import Test262StringCallback
 import Test262ClassOverride
 import Test262ClassSuper
 import Test262StringReplacer
-import Test262Binary
 import Test262StringExotic
-import Test262LongLiteral
 import Test262StringMatchIterator
 import Test262ClassDefault
 import Test262StringMatchCreation
@@ -309,8 +292,6 @@ import Test262TypedArrayDetach
 import Test262ThrowType
 import Test262ErrorFamily
 import Test262DataViewBytes
-import Test262GeneratorMeta
-import Test262AsyncMeta
 import Test262DataViewDetach
 import Test262DataViewRange
 import Test262DataViewBrand
@@ -326,32 +307,21 @@ import Test262GeneratorMethod
 import Test262SpeciesCapture
 import Test262ObjectLiteral
 import Test262SpeciesProbe
-import Test262ClassBindings
 import Test262SpeciesEditProperty
 import Test262ScopeEval
 import Test262SpeciesEdit
-import Test262ParameterScope
 import Test262SpeciesProperty
 import Test262ArgumentDefaults
 import Test262Species
 import Test262FunctionMetadata
 import Test262Setter
-import Test262ObjectDefaults
 import Test262Accessor
-import Test262FunctionForbidden
-import Test262ClassForbidden
 import Test262Forward
 import Test262ClassReturn
-import Test262ArgumentCalls
 import Test262ClassGrammar
 import Test262Frame
 import Test262AsyncPatternThrow
-import Test262ComputedAbrupt
 import Test262SortSplit
-import Test262AsyncParamThrow
-import Test262ComputedYield
-import Test262ComputedDecimal
-import Test262ClassPrivateEval
 import Test262JoinSplit
 import Test262ClassFactory
 import Test262ConcatSplit
@@ -360,7 +330,6 @@ import Test262ClassFresh
 import Test262RangeSplit
 import Test262ClassStamp
 import Test262AsyncLet
-import Test262Defaults
 import Test262EditSplit
 import Test262PrivateScope
 import Test262PrivateGenerator
@@ -375,22 +344,16 @@ import Test262ArraySearchPower
 import Test262Descriptor
 import Test262Arguments
 import Test262EvalErrors
-import Test262ArgumentEscape
 import Test262LegacyCaller
 import Test262ArgumentContext
 import Test262ArgumentProbe
 import Test262Unmapped
 import Test262Literal
-import Test262Computed
 import Test262Super
 import Test262Copy
 import Test262Spread
 import Test262IsArray
 import Test262Array
-import TestNegativeStrict
-import TestNegativeTargetsStrict
-import TestNegativeNames
-import TestNegativeNumerics
 import Lean.Data.Json
 
 /- Fast candidate discovery only. The proof run separately rechecks every
@@ -398,12 +361,7 @@ source, intermediate result and proposition in the kernel. -/
 set_option Elab.async false
 set_option maxHeartbeats 6000000
 set_option maxRecDepth 18000
-open JsProof.Test262 JsProof.Values
-
-private def positive (body : String) : Bool := Id.run do
-  let .ok ts := Lex.lexAll body | return false
-  let some ss := Positive.parse ts | return false
-  return !ss.isEmpty && ss.all Positive.Statement.check
+open JsProof.Test262 JsProof.Values JsProof.Discovery
 
 private def stringAnnexProperties (body : String) : Bool := Id.run do
   let .ok ts := StringAnnexProperties.lexAll body | return false
@@ -476,14 +434,6 @@ private def classFactoryCandidate (realms : Bool) (body : String) : Bool :=
     | some p => p.check realms
     | none => false
 
-private def classPrivateEvalCandidate (body : String) : Bool :=
-  match Classes.PrivateEval.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match Classes.PrivateEval.parse ts with
-    | some p => p.check
-    | none => false
-
 private def classEvalCandidate (mode body : String) : Bool := Id.run do
   let .ok ts := Classes.FieldEval.lexAll body | return false
   let some p := Classes.FieldEval.parse ts | return false
@@ -508,15 +458,6 @@ private def classStampCandidate (helpers : Bool) (body : String) : Bool :=
     match Classes.Stamp.parse ts with
     | some p => p.check helpers
     | none => false
-
-private def asyncReentryCandidate (body : String) : Bool :=
-  match AsyncReentry.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncReentry.parse ts with
-    | some p => AsyncReentry.checkFor false p
-    | none => false
-
 
 private def foreignConstructCandidate (count : Nat) (body : String) : Bool :=
   match AsyncConstruct.lexAll body with
@@ -626,38 +567,6 @@ private def asyncFromSyncCandidate (body : String) : Bool :=
     | some p => AsyncFromSync.checkFor false p
     | none => false
 
-private def functionForbiddenCandidate (body : String) : Bool :=
-  match FunctionRestricted.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match FunctionRestricted.parse ts with
-    | some p => p.check
-    | none => false
-
-private def objectDefaultsCandidate (body : String) : Bool :=
-  match ObjectDefaults.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match ObjectDefaults.parse ts with
-    | some p => p.check
-    | none => false
-
-private def classBindingsCandidate (body : String) : Bool :=
-  match ClassBindings.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match ClassBindings.parse ts with
-    | some p => p.check
-    | none => false
-
-private def classForbiddenCandidate (body : String) : Bool :=
-  match Classes.Restricted.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match Classes.Restricted.parse ts with
-    | some p => p.check
-    | none => false
-
 private def classReturnCandidate (body : String) : Bool :=
   match Classes.Derived.lexAll body with
   | .error _ => false
@@ -682,38 +591,6 @@ private def classElementsCandidate (body : String) : Bool :=
     | some p => !p.assertions.isEmpty && p.check
     | none => false
 
-private def computedYieldCandidate (body : String) : Bool :=
-  match Classes.YieldKeys.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match Classes.YieldKeys.parse ts with
-    | some p => p.check
-    | none => false
-
-private def computedAbruptCandidate (body : String) : Bool :=
-  match Classes.KeyAbrupt.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match Classes.KeyAbrupt.parse ts with
-    | some p => p.check
-    | none => false
-
-private def computedDecimalCandidate (body : String) : Bool :=
-  match Classes.DecimalKeys.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match Classes.DecimalKeys.parse ts with
-    | some p => p.check
-    | none => false
-
-private def classComputedCandidate (body : String) : Bool :=
-  match Classes.WithComputed.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match Classes.WithComputed.parse ts with
-    | some p => !p.statements.isEmpty && p.check
-    | none => false
-
 private def classes (body : String) : Bool := Id.run do
   let .ok ts := Classes.lexAll body | return false
   let some p := Classes.parse ts | return false
@@ -732,11 +609,6 @@ private def evalParams (promise : Bool) (body : String) : Bool := Id.run do
 private def generatorPatternThrow (body : String) : Bool := Id.run do
   let .ok ts := AsyncPatternThrow.lexAll body | return false
   let some p := AsyncPatternThrow.parse ts | return false
-  return p.check
-
-private def generatorParamThrow (body : String) : Bool := Id.run do
-  let .ok ts := AsyncParamThrow.lexAll body | return false
-  let some p := AsyncParamThrow.parse ts | return false
   return p.check
 
 private def superCall (variant : SuperScripts.Profile) (body : String) : Bool := Id.run do
@@ -803,14 +675,6 @@ private def arraySpecies (body : String) : Option String := do
   guard (SpeciesScripts.check true ss)
   return "arraySpeciesRealm"
 
-private def parameterScopeCandidate (body : String) : Bool :=
-  match ParameterScope.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match ParameterScope.parse ts with
-    | some p => p.check
-    | none => false
-
 private def argumentDefaultsCandidate (body : String) : Bool :=
   match ArgumentDefaults.lexAll body with
   | .error _ => false
@@ -818,11 +682,6 @@ private def argumentDefaultsCandidate (body : String) : Bool :=
     match ArgumentDefaults.parse ts with
     | some p => p.check
     | none => false
-
-private def argumentEscape (body : String) : Bool := Id.run do
-  let .ok ts := ArgumentEscape.lexAll body | return false
-  let some p := ArgumentEscape.parse ts | return false
-  return ArgumentEscape.check p
 
 private def arraySetter (body : String) : Bool := Id.run do
   let .ok ts := SetterScripts.lexAll body | return false
@@ -921,26 +780,6 @@ private def constructors (body : String) : Bool := Id.run do
 
 -- A sloppy rejection also handles the prefixed variant via the respective
 -- strictness theorem. For strict-only cases the directive is mandatory.
-private def negative (strict : Bool) (raw : String) : Option String :=
-  if Negative.rejects strict raw then some "parse"
-  else if Negative.Targets.rejects strict raw then some "assignment"
-  else if Negative.Names.rejects strict raw then some "names"
-  else if Negative.Numerics.rejects strict raw then some "numerics"
-  else if Negative.Strings.rejects strict raw then some "strings"
-  else if Negative.RegExp.rejects strict raw then some "regexp"
-  else if Negative.Imports.rejects strict raw then some "imports"
-  else if Negative.Bindings.rejects strict raw then some "bindings"
-  else if Negative.Classes.rejects strict raw then some "classErrors"
-  else if Negative.Scopes.rejects strict raw then some "scopes"
-  else if Negative.ResourceErrors.rejects strict raw then some "resourceErrors"
-  else if Negative.LexicalErrors.rejects strict raw then some "lexicalErrors"
-  else if Negative.FunctionErrors.rejects strict raw then some "functions"
-  else if Negative.ControlErrors.rejects strict raw then some "control"
-  else if Negative.IterationErrors.rejects strict raw then some "iterations"
-  else if Negative.UnicodeSets.rejects strict raw then some "unicodeSets"
-  else if Negative.BlockErrors.rejects strict raw then some "blocks"
-  else none
-
 private def runtime (metadata source : String) : Bool := Id.run do
   let name :: modes := metadata.splitOn "/" | return false
   let some e := Runtime.errorName name | return false
@@ -1031,14 +870,6 @@ private def privateGeneratorCandidate (helpers : Bool) (body : String) : Bool :=
     | some p => p.check helpers
     | none => false
 
-private def defaultsCandidate (body : String) : Bool :=
-  match Defaults.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match Defaults.parse ts with
-    | some p => p.check
-    | none => false
-
 private def arrayJoin (body : String) : Bool := Id.run do
   let .ok tokens := JoinScripts.lexAll body | return false
   let some program := JoinScripts.parse tokens | return false
@@ -1068,11 +899,6 @@ private def admitsAsyncLet (body : String) : Bool := Id.run do
   let .ok ts := AsyncLet.lexAll body | return false
   let some p := AsyncLet.parse false ts | return false
   return p.check
-
-private def argumentCalls (body : String) : Bool := Id.run do
-  let .ok ts := ArgumentCalls.lexAll body | return false
-  let some p := ArgumentCalls.parse ts | return false
-  return p.check false
 
 private def choosePattern (kind mode header body : String) : Option String := do
   guard (headerOK header)
@@ -1245,7 +1071,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
   | "moduleAsyncSpace" | "asyncSpace" | "asyncSpaceStrict" | "asyncSpaceSloppy"
   | "moduleAsyncDynamic" | "asyncMissing" | "moduleAsyncThen" | "asyncThen" | "asyncThenGlobal" =>
     if graph kind header body then some kind else none
-  | "rawErrors" => if Negative.RawErrors.rejects body then some kind else none
+  | "rawErrors" => JsProof.Discovery.errors kind header body
   | "moduleAsync" =>
     if !headerOK header then none
     else if moduleAsync body then some kind
@@ -1258,17 +1084,12 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if moduleLocal body then some kind
     else if moduleAwait body then some "moduleAwait"
     else none
-  | "moduleErrors" => if Negative.ModuleErrors.rejects (header ++ body) then some kind else none
+  | "moduleErrors" => JsProof.Discovery.errors kind header body
   | "runtime" => if runtime header body then some kind else none
-  | "sloppy" => negative false (header ++ body)
-  | "strict" => negative true (header ++ body)
+  | "sloppy" => JsProof.Discovery.errors kind header body
+  | "strict" => JsProof.Discovery.errors kind header body
   | "letLoop" => if headerOK header && admitsAsyncLet body then some kind else none
-  | "positive" =>
-    if !headerOK header then none
-    else if positive body then some kind
-    else if classBindingsCandidate body then some "classBindings"
-    else if computedAbruptCandidate body then some "computedAbrupt"
-    else none
+  | "positive" => selectBase kind header body
   | "superItems" =>
     if !headerOK header then none
     else if superCall .items body then some kind
@@ -1356,22 +1177,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else none
   | "classStampLog" => if headerOK header && classStampCandidate true body then some kind else none
   | "classElements" => if headerOK header && classElementsCandidate body then some kind else none
-  | "classComputed" =>
-    if !headerOK header then none
-    else if generatorParamThrow body then some "generatorParamThrow"
-    else if classComputedCandidate body then some kind
-    else if argumentEscape body then some "argumentEscape"
-    else if objectDefaultsCandidate body then some "objectDefaults"
-    else if parameterScopeCandidate body then some "parameterScope"
-    else if classBindingsCandidate body then some "classBindings"
-    else if classForbiddenCandidate body then some "classForbidden"
-    else if functionForbiddenCandidate body then some "functionForbidden"
-    else if classPrivateEvalCandidate body then some "classPrivateEval"
-    else if computedDecimalCandidate body then some "computedDecimal"
-    else if computedAbruptCandidate body then some "computedAbrupt"
-    else if computedYieldCandidate body then some "computedYield"
-    else if defaultsCandidate body then some "defaults"
-    else none
+  | "classComputed" => selectBase kind header body
   | "promiseTry" =>
     if headerOK header && synchronousTry body then some kind else none
   | "proxyOrigin" =>
@@ -1409,7 +1215,7 @@ private def candidate (kind header body : String) (mode : String := "both") : Op
     else if computedAbruptCandidate body then some "computedAbrupt"
     else if computedYieldCandidate body then some "computedYield"
     else none
-  | "argumentCalls" => if headerOK header && argumentCalls body then some kind else none
+  | "argumentCalls" => selectBase kind header body
   | "directConstructors" => if headerOK header && direct body then some kind else none
   | "constructors" =>
     if !headerOK header then none
@@ -1758,31 +1564,6 @@ private def generatorControlCandidate (body : String) : Bool := Id.run do
   let .ok ts := GeneratorControl.lexAll body | return false
   let some p := GeneratorControl.parse ts | return false
   return p.check
-
-private def asyncMetaCandidate (policy : AsyncMeta.Policy) (body : String) : Bool :=
-  match AsyncMeta.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match AsyncMeta.parse ts with
-    | some p => AsyncMeta.check p policy
-    | none => false
-
-private def generatorMetaCandidate (helper : GeneratorMeta.Helpers) (body : String) : Bool :=
-  match GeneratorMeta.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match GeneratorMeta.parse ts with
-    | some p => p.check helper
-    | none => false
-
-private def generatorMeta (kind body : String) : Option String := do
-  let (helper, profile) ← match kind with
-    | "positive" => some (GeneratorMeta.Helpers.plain, "generatorMeta")
-    | "properties" => some (.property, "generatorMetaProperty")
-    | "constructors" => some (.ctor, "generatorMetaConstructor")
-    | _ => none
-  guard (generatorMetaCandidate helper body)
-  return profile
 
 private def errorFamilyCandidate (helper : ErrorFamily.Helpers) (body : String) : Bool :=
   match ErrorFamily.lexAll body with
@@ -2333,13 +2114,9 @@ private def chooseSymbol (kind header body : String) : Option String :=
         if foreignConstructCandidate 1 body then return "generatorConstructRealm"
         guard (foreignConstructCandidate 2 body)
         return "generatorConstructRealms"
-      if tag == "generatorSyncPromise" && asyncReentryCandidate body then return tag
       if tag == "generatorAsyncMeta" || tag == "generatorAsyncMetaProperty" || tag == "generatorSyncPromise" then
-        let helpers := tag == "generatorAsyncMetaProperty"
-        if asyncMetaCandidate ⟨helpers,false⟩ body then
-          return if helpers then "generatorAsyncMetaProperty" else "generatorAsyncMeta"
-        guard (asyncMetaCandidate ⟨helpers,true⟩ body)
-        return if helpers then "generatorAsyncMetaDynamicProperty" else "generatorAsyncMetaDynamic"
+        let profile ← selectAsyncMeta tag body
+        return profile
       let privateShared : Option String := do
         let .ok ts := ClassPrivateShared.lexAll body | none
         let p ← ClassPrivateShared.parse ts
@@ -3061,27 +2838,10 @@ private def chooseExisting (kind header body : String) : Option String :=
       return "wrapperConversion"
   else chooseSymbol kind header body
 
-private def repeatedLiteral (body : String) (p : BinaryScript.Program) : Bool := Id.run do
-  let [.declare x (some (.literal (.primitive (.text _)))),
-       .rejectIf (.binary (.equal true true) (.name y) (.literal (.primitive (.text _)))) _] := p
-    | return false
-  let _ :: a :: _ :: b :: _ :: _ := body.splitOn "'" | return false
-  return x == y && a == b && !a.isEmpty && (JsProof.bytes a).all BinaryScript.LongLiteral.plainByte
-
 private def chooseScripts (kind header body : String) : Option String := do
   let tag :: parts := kind.splitOn "/" | none
   if tag == "valueScripts" then
-    chooseExisting (String.intercalate "/" parts) header body <|> do
-      guard (headerOK header)
-      let .ok ts := BinaryScript.lexAll body | none
-      let p ← BinaryScript.parse false ts
-      guard (BinaryScript.check false p)
-      let q ← BinaryScript.parse true ts
-      guard (BinaryScript.check true q)
-      if body.utf8ByteSize > 5000 then
-        if repeatedLiteral body p then return "longLiteral"
-        return "operatorSequence"
-      return tag
+    chooseExisting (String.intercalate "/" parts) header body <|> selectBinary tag header body
   else if ["classFieldTrap", "classFieldTrapLog", "classFieldTrapStrict"].contains tag then
     primary tag header body <|> chooseExisting (String.intercalate "/" parts) header body
   else chooseExisting kind header body
