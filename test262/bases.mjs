@@ -362,6 +362,7 @@ const groups = {
   ReplayRegExpNames: ["RegExpIdentifierError", "RegExpNameAccess", "RegExpNameMatch"],
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpCalls: [
+    "RegExpSweep",
     "RegExpShadow",
     "RegExpArrow",
     "RegExpAlternative",

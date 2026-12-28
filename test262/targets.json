@@ -39555,5 +39555,9 @@
     "test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string-sub-minute-offset.js",
     "test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string-year-zero.js",
     "test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string.js"
+  ],
+  "regExpSweep": [
+    "test/built-ins/RegExp/S15.10.2.12_A3_T5.js",
+    "test/built-ins/RegExp/S15.10.2.12_A4_T5.js"
   ]
 }

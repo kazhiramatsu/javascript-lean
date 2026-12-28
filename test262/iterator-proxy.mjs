@@ -21,7 +21,7 @@ export function monitorProxy(ctx,path) {
   const {R,watch,promise,value} = inspectAsync(ctx,path);
   const replies = [], traces = [], objects = [];
   let reports = 0, log, checks = 0, resets = 0, ctor;
-  ctx.Proxy = new Proxy(ctx.Proxy,{construct(fn,args) {
+  ctx.Proxy = new Proxy(R.Proxy,{construct(fn,args) {
     const [object,traps] = args;
     const trace = traces.at(-1);
     assert.equal(Object.getPrototypeOf(object),null,path);
