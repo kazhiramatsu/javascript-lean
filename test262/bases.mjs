@@ -289,6 +289,9 @@ const groups = {
   ReplayLiteralCopy: [
     "LiteralCopyProperty", "LiteralCopy",
   ],
+  ReplayLiteralBigInt: [
+    "LiteralBigInt",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
