@@ -41140,5 +41140,18 @@
   ],
   "regExpLegacyBehind": [
     "test/annexB/built-ins/RegExp/named-groups/non-unicode-malformed-lookbehind.js"
+  ],
+  "arrayHook": [
+    "test/built-ins/Array/prototype/pop/set-length-array-is-frozen.js",
+    "test/built-ins/Array/prototype/pop/set-length-array-length-is-non-writable.js",
+    "test/built-ins/Array/prototype/push/set-length-array-is-frozen.js",
+    "test/built-ins/Array/prototype/push/set-length-array-length-is-non-writable.js",
+    "test/built-ins/Array/prototype/shift/set-length-array-is-frozen.js",
+    "test/built-ins/Array/prototype/shift/set-length-array-length-is-non-writable.js",
+    "test/built-ins/Array/prototype/unshift/set-length-array-is-frozen.js",
+    "test/built-ins/Array/prototype/unshift/set-length-array-length-is-non-writable.js"
+  ],
+  "regExpLegacyNames": [
+    "test/annexB/built-ins/RegExp/named-groups/non-unicode-malformed.js"
   ]
 }
