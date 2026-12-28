@@ -195,6 +195,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "BlockSwitchResult",
     "BlockKeys",
     "BlockRedeclare",
     "BlockMissing",
