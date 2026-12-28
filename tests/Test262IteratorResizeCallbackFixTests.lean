@@ -7,7 +7,7 @@ checks use kernel reduction on examples independent of the upstream suite.
 -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
-namespace JsProof.Test262.IteratorResizeCallback
+namespace JsProof.Test262.IteratorResizeCallback.Controls
 open Values Objects
 
 open GeneratorMeta (V Store key str flag num unpack repack guarded)
@@ -15,12 +15,7 @@ set_option Elab.async false
 set_option maxHeartbeats 4400000
 set_option exponentiation.threshold 4096
 
-#print axioms JsProof.Test262.IteratorResizeCallback.lexAll
-#print axioms JsProof.Test262.IteratorResizeCallback.parse
-#print axioms JsProof.Test262.IteratorResizeCallback.Program.both
 #print axioms JsProof.Test262.IteratorResizeCallback.typed_zero
-#print axioms JsProof.Test262.IteratorResizeCallback.check_iff
-#print axioms JsProof.Test262.IteratorResizeCallback.Staged.passBoth
 
 def repairedCallback (source : String) : Bool :=
   match lexAll source with
@@ -50,4 +45,13 @@ theorem wrongTrace : repairedCallback "let values;let rab;let resizeAfter;let re
 
 theorem seeded : repairedCallback "let values;let rab;let resizeAfter;let resizeTo;function ResizeMidIteration(acc,n){return CollectValuesAndResize(n,values,rab,resizeAfter,resizeTo);}\nfor(let ctor of ctors){values=[];rab=CreateRabForTest(ctor);const lengthTracking=new ctor(rab,0);resizeAfter=1;resizeTo=1*ctor.BYTES_PER_ELEMENT;Array.prototype.reduce.call(lengthTracking,ResizeMidIteration,'seed');assert.compareArray(values,[0]);}\n" = true :=
   by kernel_rfl
-end JsProof.Test262.IteratorResizeCallback
+end JsProof.Test262.IteratorResizeCallback.Controls
+
+#print axioms JsProof.Test262.IteratorResizeCallback.Controls.folded
+#print axioms JsProof.Test262.IteratorResizeCallback.Controls.mappedZeros
+#print axioms JsProof.Test262.IteratorResizeCallback.Controls.differentBinding
+#print axioms JsProof.Test262.IteratorResizeCallback.Controls.splitBars
+#print axioms JsProof.Test262.IteratorResizeCallback.Controls.wrongResult
+#print axioms JsProof.Test262.IteratorResizeCallback.Controls.wrongSource
+#print axioms JsProof.Test262.IteratorResizeCallback.Controls.wrongTrace
+#print axioms JsProof.Test262.IteratorResizeCallback.Controls.seeded
