@@ -26,6 +26,11 @@ theorem pass_both {raw header body : String} {ts p}
     (ok : check p = true) (strict : Bool) : Pass strict (script strict raw) :=
   ⟨ts,p,lexedWith lex bind comment tokens strict,parsed,check_iff.mp ok⟩
 
+theorem Pass.reading {strict src} (ok : Pass strict src) :
+    ∃ ts p, LexedWith lex strict src ts ∧ parse ts = some p ∧ StaticArrow.Reading strict p := by
+  obtain ⟨ts,p,lexed,parsed,result⟩ := ok
+  exact ⟨ts,p,lexed,parsed,StaticArrow.ObservedIn.reading result strict⟩
+
 theorem replay {strict src} (ok : Pass strict src) :
     ∃ ts p, LexedWith lex strict src ts ∧ parse ts = some p ∧ check p = true := by
   obtain ⟨ts,p,lexed,parsed,result⟩ := ok

@@ -160,6 +160,8 @@ import Test262SwitchScope
 import Test262SwitchScopeEval
 import Test262IfChoice
 import Test262IfChoiceEval
+import Test262RegExpCoercion
+import Test262LetLine
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -517,6 +519,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpCoercion.lexAll body then
+      if let some p := RegExpCoercion.parse ts then
+        if RegExpCoercion.check p then return "regExpCoercion"
     if let .ok ts := RegExpInvalid.lexAll body then
       if let some p := RegExpInvalid.parse ts then
         if RegExpInvalid.check p then return "regExpInvalid"
@@ -973,6 +978,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IfChoiceEval.lex body | none
     let p ← IfChoiceEval.parse ts
     guard (IfChoiceEval.check p)
+    return kind
+  | ["letLine"] => do
+    guard (headerOK header)
+    let .ok ts := LetLine.lex body | none
+    let p ← LetLine.parse ts
+    guard (LetLine.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

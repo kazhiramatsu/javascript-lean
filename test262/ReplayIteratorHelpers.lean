@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorArrayMeta
 import Test262IteratorBuffer
 import Test262IteratorActuals
 import Test262IteratorReentry
@@ -240,4 +241,16 @@ elab "iteratorBufferSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorBuffer.lexAll body | throwError "unsupported iteratorBuffer token"
   let some p := IteratorBuffer.parse ts | throwError "unsupported iteratorBuffer script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorArrayMetaSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorArrayMeta.lexAll body | throwError "unsupported iteratorArrayMeta token"
+  let some p := IteratorArrayMeta.parse ts | throwError "unsupported iteratorArrayMeta script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorArrayCtorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorArrayMeta.lexAll body | throwError "unsupported iteratorArrayCtor token"
+  let some p := IteratorArrayMeta.parse ts | throwError "unsupported iteratorArrayCtor script"
   return Lean.toExpr (ts,p)
