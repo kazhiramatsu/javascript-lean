@@ -2,6 +2,9 @@ import Test262KeyedExtras
 import Test262ClassNative
 import Test262ClassBound
 import Test262ClassRegExp
+import Test262WeakTarget
+import Test262WeakConstruct
+import Test262WeakFresh
 import Test262WeakLife
 import Test262KeyedShape
 import Test262KeyedAdder
@@ -214,6 +217,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ClassRegExp.lexAll body | none
     let p ← ClassRegExp.parse ts
     guard (if kind == "classRegExp" then p.both else p.helpers)
+    return kind
+  | ["weakTarget"] => do
+    guard (headerOK header)
+    let .ok ts := WeakTarget.lexAll body | none
+    let p ← WeakTarget.parse ts
+    guard p.both
+    return kind
+  | ["weakConstruct"] => do
+    guard (headerOK header)
+    let .ok ts := WeakConstruct.lexAll body | none
+    let p ← WeakConstruct.parse ts
+    guard p.both
+    return kind
+  | ["weakFresh"] => do
+    guard (headerOK header)
+    let .ok ts := WeakFresh.lexAll body | none
+    let p ← WeakFresh.parse ts
+    guard p.both
     return kind
   | ["weakLife"] => do
     guard (headerOK header)

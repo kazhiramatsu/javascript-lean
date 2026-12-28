@@ -35808,5 +35808,37 @@
     "test/built-ins/RegExp/prototype/Symbol.search/success-return-val.js",
     "test/built-ins/RegExp/prototype/Symbol.search/this-val-non-obj.js",
     "test/built-ins/RegExp/prototype/Symbol.search/y-fail-return.js"
+  ],
+  "weakTarget": [
+    "test/built-ins/FinalizationRegistry/newtarget-prototype-is-not-object.js",
+    "test/built-ins/FinalizationRegistry/prototype-from-newtarget-abrupt.js",
+    "test/built-ins/FinalizationRegistry/prototype-from-newtarget-custom.js",
+    "test/built-ins/WeakRef/newtarget-prototype-is-not-object.js",
+    "test/built-ins/WeakRef/prototype-from-newtarget-abrupt.js",
+    "test/built-ins/WeakRef/prototype-from-newtarget-custom.js"
+  ],
+  "weakConstruct": [
+    "test/built-ins/FinalizationRegistry/is-a-constructor.js",
+    "test/built-ins/FinalizationRegistry/prototype/unregister/not-a-constructor.js",
+    "test/built-ins/WeakRef/is-a-constructor.js"
+  ],
+  "weakFresh": [
+    "test/built-ins/FinalizationRegistry/returns-new-object-from-constructor.js",
+    "test/built-ins/FinalizationRegistry/unnaffected-by-poisoned-cleanupCallback.js",
+    "test/built-ins/WeakRef/returns-new-object-from-constructor-with-object-target.js"
+  ],
+  "regExpCustom": [
+    "test/built-ins/RegExp/prototype/Symbol.search/cstm-exec-return-index.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/cstm-exec-return-invalid.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/get-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/lastindex-no-restore.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/match-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-init-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-init-samevalue.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-init.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-restore-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-restore-samevalue.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/set-lastindex-restore.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/success-get-index-err.js"
   ]
 }
