@@ -30,6 +30,7 @@ import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
+import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
@@ -3232,6 +3233,9 @@ const modules = [
   "Test262TemporalDefaultPrefix", "Test262TemporalDefaultRead", "Test262TemporalDefaultObserve",
   "Test262TemporalDefaultCompute", "Test262TemporalDefaultSetup", "Test262TemporalDefaultDuration",
   "Test262TemporalDefaultPrepare", "Test262TemporalDefaultResult", "Test262TemporalDefault",
+  "Test262TemporalOverflowSyntax", "Test262TemporalOverflowRead", "Test262TemporalOverflowOptions",
+  "Test262TemporalOverflowItems", "Test262TemporalOverflowConversion", "Test262TemporalOverflowInvoke",
+  "Test262TemporalOverflowLoop", "Test262TemporalOverflowMethod", "Test262TemporalOverflow",
   "Test262AsyncLiteralSuperRead", "Test262AsyncLiteralSuperEnter", "Test262AsyncLiteralSuperJobs",
   "Test262AsyncLiteralSuper",
   "Test262TypedColumnConvert", "Test262TypedColumnWrites", "Test262TypedColumn",
@@ -3254,8 +3258,10 @@ const modules = [
   "Test262LiteralProtoField", "Test262LiteralProtoContrast", "Test262LiteralProtoRealm",
   "Test262LiteralProtoMethod", "Test262LiteralProtoRead", "Test262LiteralProtoRun",
   "Test262LiteralProto",
+  "Test262LiteralWithBody", "Test262LiteralWithEnvironment", "Test262LiteralWith",
 ];
 const checks = [
+  "Test262LiteralWithTests",
   "Test262LiteralProtoTests",
   "Test262DescriptorMirrorAudit", "Test262DescriptorMirrorOrdinary", "Test262DescriptorMirrorWrong",
   "Test262DescriptorMirrorBoundary",
@@ -3337,6 +3343,7 @@ const checks = [
   "Test262ForwardReceiverBoundary",
   "Test262TypedSpeciesInheritedTests",
   "Test262TypedSpeciesDefaultTests",
+  "Test262TemporalOverflowTests",
   "Test262TemporalDefaultTests", "Test262TemporalFieldOrderTests",
   "Test262TemporalIncrementTests", "Test262TemporalObservedTests",
   "Test262ComputedPowerTests",
@@ -5292,6 +5299,7 @@ const profiles = {
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
+  temporalOverflow: { phase: "positive", template: "TemporalOverflow" },
   temporalDefault: { phase: "positive", template: "TemporalDefault" },
   temporalDefaultHelper: { phase: "positive", template: "TemporalDefault", includes: ["temporalHelpers.js"] },
   temporalFieldOrder: { phase: "positive", template: "TemporalFieldOrder", includes: ["compareArray.js","temporalHelpers.js"] },
@@ -6051,6 +6059,7 @@ const profiles = {
   literalKeysSloppy: { phase: "positive", template: "LiteralKeysSloppy" },
   descriptorMirror: { phase: "positive", template: "DescriptorMirror" },
   literalProto: { phase: "positive", template: "LiteralProto" },
+  literalWithSloppy: { phase: "positive", template: "LiteralWithSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7674,6 +7683,7 @@ export function selectorFor(kind) {
   if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
+  if (kind === "temporalOverflow") return "test262/SuggestTemporalOverflow.lean";
   if (kind === "temporalDefault") return "test262/SuggestTemporalDefault.lean";
   if (kind === "temporalFieldOrder") return "test262/SuggestTemporalFieldOrder.lean";
   if (kind === "temporalObserved") return "test262/SuggestTemporalObserved.lean";
@@ -7759,6 +7769,7 @@ export function selectorFor(kind) {
   if (["literalSuper"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalKeys","literalKeysSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalProto"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalWithSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7942,6 +7953,11 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
+      continue;
+    }
+    if (overflowPath(row.path)) {
+      temporalMetadata(row,"temporalOverflow");
+      candidates.push(JSON.stringify([row.path,"temporalOverflow",...split(inventory.read(row))]));
       continue;
     }
     const defaults = defaultProfile(row.path);

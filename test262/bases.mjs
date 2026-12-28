@@ -158,6 +158,7 @@ const groups = {
   ReplayAsyncLiteralSuper: ["AsyncLiteralSuper"],
   ReplayAsyncPrivateCall: ["AsyncPrivateCall"],
   ReplayTemporalFieldOrder: ["TemporalFieldOrder"],
+  ReplayTemporalOverflow: ["TemporalOverflow"],
   ReplayTemporalDefault: ["TemporalDefault"],
   ReplayTemporalObserved: ["TemporalObserved"],
   ReplayTemporalIncrement: ["TemporalIncrement"],
@@ -278,6 +279,9 @@ const groups = {
   ],
   ReplayLiteralProto: [
     "LiteralProto",
+  ],
+  ReplayLiteralWith: [
+    "LiteralWithSloppy",
   ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",

@@ -43513,5 +43513,31 @@
     "test/language/expressions/object/11.1.5_4-5-1.js",
     "test/language/expressions/object/__proto__-permitted-dup.js",
     "test/language/expressions/object/__proto__-poisoned-object-prototype.js"
+  ],
+  "temporalOverflow": [
+    "test/built-ins/Temporal/PlainDate/from/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainDate/prototype/with/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainDateTime/from/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/with/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/with/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainTime/from/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainTime/prototype/with/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/overflow-invalid-string.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/with/overflow-invalid-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/overflow-invalid-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/overflow-invalid-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/overflow-invalid-string.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/with/overflow-invalid-string.js"
+  ],
+  "literalWithSloppy": [
+    "test/language/expressions/object/prop-def-id-eval-error-2.js",
+    "test/language/expressions/object/prop-def-id-eval-error.js"
   ]
 }

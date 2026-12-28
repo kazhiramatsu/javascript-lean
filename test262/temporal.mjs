@@ -14,6 +14,7 @@ import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
 import { observeNow, validateNow, observeZone, validateZone, validateRegion, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { observeSubclass } from "./temporal-subclass.mjs";
+import { observeOverflow, overflowPath } from "./temporal-overflow.mjs";
 import { observeDefaults, validateDefaults } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath, observeOptions } from "./temporal-observed.mjs";
 import { incrementPath, observeIncrement } from "./temporal-increment.mjs";
@@ -45,6 +46,7 @@ const profiles = {
   temporalInfinity: ["compareArray.js","temporalHelpers.js"],
   temporalTypes: [],
   temporalIncrement: [],
+  temporalOverflow: [],
   temporalDefault: [],
   temporalDefaultHelper: ["temporalHelpers.js"],
   temporalFieldOrder: ["compareArray.js","temporalHelpers.js"],
@@ -80,6 +82,10 @@ export function temporalMetadata(row,profile) {
   if (profile === "temporalClock") {
     assert.equal(path,"test/built-ins/Temporal/Now/instant/return-value-value.js",path);
     assert.deepEqual(row.features,["BigInt","Temporal"],path);
+  }
+  if (profile === "temporalOverflow") {
+    assert.ok(overflowPath(path),path);
+    assert.deepEqual(row.features,["Temporal"],path);
   }
   if (profile === "temporalDefault" || profile === "temporalDefaultHelper") validateDefaults(row,profile);
   if (profile === "temporalObserved" || profile === "temporalFieldOrder") {
@@ -271,6 +277,7 @@ if (process.argv[1] === entry) {
           observeClock(row,script,ctx,initialized(row));
         } else {
           script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalOverflow") observeOverflow(row,script,initialized(row));
           if (item.profile === "temporalDefault" || item.profile === "temporalDefaultHelper")
             observeDefaults(row,script,initialized(row));
           if (item.profile === "temporalObserved" || item.profile === "temporalFieldOrder")
