@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpNameEval
 import Test262RegExpLink
 import Test262RegExpCell
 import Test262RegExpCodePoint
@@ -198,3 +199,10 @@ elab "regExpLinkSnapshot%" filename:str : term => do
   let some ss := RegExpLink.parse ts | throwError "unsupported Resolved RegExp references script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpNameEvalSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpNameEval.lexAll body | throwError "unsupported token"
+  let some ss := RegExpNameEval.parse ts | throwError "unsupported Named evaluation failures script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpArrowScan.first a,RegExpArrowScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

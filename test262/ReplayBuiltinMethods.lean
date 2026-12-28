@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayNeedle
 import Test262ArrayHost
 import Test262ArrayEdge
 import Test262ArrayBrands
@@ -241,4 +242,10 @@ elab "arrayHostSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayHost.lexAll body | throwError "unsupported arrayHost token"
   let some p := ArrayHost.parse ts | throwError "unsupported arrayHost script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayNeedleSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayNeedle.lexAll body | throwError "unsupported arrayNeedle token"
+  let some p := ArrayNeedle.parse ts | throwError "unsupported arrayNeedle script"
   return Lean.toExpr (ts,p)
