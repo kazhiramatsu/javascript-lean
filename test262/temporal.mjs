@@ -14,6 +14,7 @@ import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
 import { observeNow, validateNow, observeZone, validateZone, validateRegion, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { observeSubclass } from "./temporal-subclass.mjs";
+import { incrementPath, observeIncrement } from "./temporal-increment.mjs";
 import { observeClock } from "./temporal-clock.mjs";
 import { scriptContext } from "./realm.mjs";
 
@@ -41,6 +42,7 @@ const profiles = {
   temporalEra: ["compareArray.js","temporalHelpers.js"],
   temporalInfinity: ["compareArray.js","temporalHelpers.js"],
   temporalTypes: [],
+  temporalIncrement: [],
   temporalOptions: [],
   temporalWall: [],
   temporalLimits: [],
@@ -72,6 +74,10 @@ export function temporalMetadata(row,profile) {
   if (profile === "temporalClock") {
     assert.equal(path,"test/built-ins/Temporal/Now/instant/return-value-value.js",path);
     assert.deepEqual(row.features,["BigInt","Temporal"],path);
+  }
+  if (profile === "temporalIncrement") {
+    assert.ok(incrementPath(row.path),path);
+    assert.deepEqual(row.features,["Temporal"],path);
   }
   if (profile === "temporalNow") validateNow(row);
   if (profile === "temporalZone") validateZone(row);
@@ -254,6 +260,7 @@ if (process.argv[1] === entry) {
           observeClock(row,script,ctx,initialized(row));
         } else {
           script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalIncrement") observeIncrement(row,script,initialized(row));
           if (item.profile === "temporalSubclass") observeSubclass(row,script,initialized(row));
           if (item.profile === "temporalOverride") observeOverride(row,script,ctx,initialized(row));
           if (item.profile === "temporalZoneWrong") observeZoneWrong(row,script,ctx,initialized(row));

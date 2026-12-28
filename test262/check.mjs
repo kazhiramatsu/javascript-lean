@@ -29,6 +29,7 @@ import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
+import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
 import { speciesMetadata, speciesProfile, typedSpeciesPlan } from "./typed-species.mjs";
@@ -3063,8 +3064,14 @@ const modules = [
   "Test262ComputedPowerSyntax", "Test262ComputedPowerStore", "Test262ComputedPowerAction",
   "Test262ComputedPowerLex", "Test262ComputedPowerDecl", "Test262ComputedPowerRead",
   "Test262ComputedPower",
+  "ObjectTemporalIncrement", "Test262TemporalIncrementExpr", "Test262TemporalIncrementRead",
+  "Test262TemporalIncrementCheck", "Test262TemporalIncrementData",
+  "Test262TemporalIncrementSource", "Test262TemporalIncrementSpread",
+  "Test262TemporalIncrementBag", "Test262TemporalIncrementRealm",
+  "Test262TemporalIncrementInvoke", "Test262TemporalIncrement",
 ];
 const checks = [
+  "Test262TemporalIncrementTests",
   "Test262ComputedPowerTests",
   "Test262BoundSurfaceAudit", "Test262BoundSurfaceOrdinary", "Test262BoundSurfaceWrong",
   "Test262BoundSurfaceBoundary",
@@ -5018,6 +5025,7 @@ const profiles = {
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
+  temporalIncrement: { phase: "positive", template: "TemporalIncrement" },
   temporalOptions: { phase: "positive", template: "TemporalOptions" },
   temporalTypes: { phase: "positive", template: "TemporalTypes" },
   temporalMonth: { phase: "positive", template: "TemporalMonth" },
@@ -7236,6 +7244,7 @@ export function selectorFor(kind) {
   if (["typedCallbackExtra","typedCallbackThisStrict","typedCallbackThisSloppy"].includes(kind)) return "test262/SuggestTyped.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
+  if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7411,6 +7420,11 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
+      continue;
+    }
+    if (incrementPath(row.path)) {
+      temporalMetadata(row,"temporalIncrement");
+      candidates.push(JSON.stringify([row.path,"temporalIncrement",...split(inventory.read(row))]));
       continue;
     }
     const species = speciesProfile(row.path);
