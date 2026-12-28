@@ -45,6 +45,7 @@ import Test262PromiseMethod
 import Test262AsyncForBinding
 import Test262AsyncBinding
 import Test262AsyncClose
+import Test262AsyncPrivateCall
 import Lean.Data.Json
 
 /- Fast candidate discovery only. The proof run separately rechecks every
@@ -309,6 +310,14 @@ private def asyncSpread (helper : Bool) (body : String) : Bool := Id.run do
   let some p := AsyncSpread.parse ts | return false
   return p.check helper
 
+private def asyncPrivateCallCandidate (body : String) : Bool :=
+  match AsyncPrivateCall.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncPrivateCall.parse ts with
+    | some p => AsyncPrivateCall.check p
+    | none => false
+
 private def chooseAsync (kind mode header body : String) : Option String := do
   guard (headerOK header)
   let helper := kind == "asyncBindingProperties"
@@ -327,6 +336,7 @@ private def chooseAsync (kind mode header body : String) : Option String := do
     if mode == "both" && asyncGeneratorQueue body then return "asyncGeneratorQueue"
     if mode == "both" && asyncReturned body then return "asyncReturned"
     if mode == "both" && asyncParams body then return "asyncParams"
+    if mode == "both" && asyncPrivateCallCandidate body then return "asyncPrivateCall"
     if mode == "both" && asyncClassBare body then return "asyncClassBare"
     if mode == "both" && argumentCalls body then return "asyncArgumentCalls"
     if mode == "both" && asyncReject body then return "asyncReject"
