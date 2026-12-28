@@ -79,7 +79,7 @@ import { argumentScript, argumentScripts, validateArgument, absentRequest, asser
   dormant, validateDormant, observeDormant, validateNamespace, compareModules, dependenciesFor, graphSources, linkDiagnostics,
   observeOptions, observeActive, observeReuse, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
 import { compareIntrinsicNames, compareRealmNames, detachHost, factoryHost, foreignArrayHost, localArrayHost, scriptContext } from "./realm.mjs";
-import { fromAsyncProfile, fromAsyncMetadata } from "./iterator-from-async.mjs";
+import { fromAsyncKind, fromAsyncProfile, fromAsyncMetadata } from "./iterator-from-async.mjs";
 import { asyncAndCompare, compareAndSequence, observeAsync } from "./jobs.mjs";
 import { compareProxies } from "../tests/proxy-controls.mjs";
 import { compareObjects } from "../tests/compare-objects.mjs";
@@ -2331,8 +2331,12 @@ const modules = [
   "Test262AnnexConflictPolicy", "Test262AnnexConflictScope", "Test262AnnexConflictExecution",
   "Test262AnnexConflictObservation", "Test262AnnexConflictArgument", "Test262AnnexConflictRead",
   "Test262AnnexConflict",
+  "Test262AnnexBindingSetup", "Test262AnnexBindingPublication", "Test262AnnexBindingReadback",
+  "Test262AnnexBindingCases", "Test262AnnexBindingBodyRead", "Test262AnnexBindingRead",
+  "Test262AnnexBinding",
 ];
 const checks = [
+  "Test262AnnexBindingTests",
   "Test262AnnexConflictTests",
   "Test262AsyncIteratorConstructTests",
   "Test262RegExpNameMatchAudit", "Test262RegExpNameMatchBoundary", "Test262RegExpNameMatchBad",
@@ -4347,6 +4351,7 @@ const profiles = {
   asyncIteratorConstruct: { phase: "positive", template: "AsyncIteratorConstruct", includes: ["asyncHelpers.js"] },
   asyncIteratorConstructValues: { phase: "positive", template: "AsyncIteratorConstructValues", includes: ["compareArray.js","asyncHelpers.js"] },
   annexConflict: { phase: "positive", template: "AnnexConflict" },
+  annexBinding: { phase: "positive", template: "AnnexBinding" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -5583,9 +5588,12 @@ const generalSelector = "test262/Suggest.lean";
 const builtinSelector = "test262/SuggestBuiltins.lean";
 
 export function selectorFor(kind) {
+  if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
+  if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
+  if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
-       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorLocate","asyncIteratorCopy","asyncIteratorConstruct","asyncIteratorConstructValues","asyncIteratorMap","asyncIteratorMapCounter","asyncIteratorMapValues","asyncIteratorThenable","asyncIteratorThenableValues","asyncIteratorFinally","asyncIteratorWait","asyncIteratorClose","asyncIteratorReject","asyncIteratorCopyValues","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
+       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorLocate","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
        "keyedValidNaN","keyedCombineArray","keyedEachStrict","keyedEachSloppy"].includes(kind) ||
       /^(?:keyedBrand|stringExotic|(?:methodTraits\/)?stringGuard)\//.test(kind)) return builtinSelector;
   if (forOfProfile(kind) && !kind.startsWith("forOf")) return "test262/SuggestControl.lean";
@@ -5767,7 +5775,12 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
       continue;
     }
-    if (/^test\/built-ins\/RegExp\/(?:S15\.10\.[1-7][._]|15\.10\.|call_with_|duplicate-|from-regexp-like-|dotall\/|unicode_(?:restricted_|character_class_|full_case_|identity_)|valid-flags-|early-err-modifiers-|syntax-err-arithmetic-modifiers-|regexp-modifiers\/(?:syntax\/valid\/)?|match-indices\/|named-groups\/(?:string-replace-|duplicate-names-|functional-replace-|groups-object-|(?:non-unicode|unicode)-property-name)|Symbol\.species\/|prototype\/(?:source\/|S?15\.10\.|no-regexp-))[^/]+\.js$/.test(row.path) &&
+    if (/^test\/built-ins\/RegExp\/named-groups\/(?:non-unicode|unicode)-property-names(?:-valid|-invalid)?\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && !row.includes.length && !row.features.includes("cross-realm")) {
+      candidates.push(JSON.stringify([row.path,"regExpPropertyName",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/RegExp\/(?:S15\.10\.[1-7][._]|15\.10\.|call_with_|duplicate-|from-regexp-like-|dotall\/|unicode_(?:restricted_|character_class_|full_case_|identity_)|valid-flags-|early-err-modifiers-|syntax-err-arithmetic-modifiers-|regexp-modifiers\/(?:syntax\/valid\/)?|match-indices\/|named-groups\/(?:string-replace-|duplicate-names-|functional-replace-|groups-object-)|Symbol\.species\/|prototype\/(?:source\/|S?15\.10\.|no-regexp-))[^/]+\.js$/.test(row.path) &&
         row.phase === "positive" && !row.flags.length && !row.includes.length && !row.features.includes("cross-realm")) {
       candidates.push(JSON.stringify([row.path,"regExpCursor",...split(inventory.read(row))]));
       continue;

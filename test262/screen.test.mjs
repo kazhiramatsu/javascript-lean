@@ -87,7 +87,7 @@ test("the output has one known decision per input and cannot carry proof receipt
 
 test("closed routes go to exactly one dedicated selector", () => {
   const seen = new Set();
-  for (const name of ["Direct","Control","RegExp"]) {
+  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames"]) {
     const file = "test262/Suggest"+name+".lean";
     const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
     const tags = [...text.matchAll(/\| \["(\w+)"\](?= \|| => do$)/gm)].map(m => m[1]);
@@ -100,7 +100,7 @@ test("closed routes go to exactly one dedicated selector", () => {
     }
   }
   assert.ok(seen.size >= 130);
-  for (const kind of ["__proto__","constructor","../file","temporalUnknown","forOfUnknown"])
+  for (const kind of ["__proto__","constructor","../file","temporalUnknown","forOfUnknown","annexUnknown","asyncIteratorUnknown"])
     assert.equal(selectorFor(kind),"test262/Suggest.lean");
 });
 
