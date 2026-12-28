@@ -1,4 +1,4 @@
-import Test262ResourcePromise
+import Test262ResourceRealm
 import ObjectResourceSuspend
 
 /-! A restricted promise job machine for resource disposal. Jobs
@@ -18,6 +18,9 @@ inductive Task where
   | zero (result : Nat)
   | push (result : Nat) (label : Text)
   | collect (result index : Nat)
+  | forward (target unused : Nat)
+  | adopt (source target : Nat)
+  | checkType (constructor result : Nat)
   | observe
   deriving Repr, DecidableEq, Lean.ToExpr
 
@@ -66,6 +69,17 @@ def thenDo (s : State) (id : Nat) (task : Nat → Task) : Option (Nat × State) 
   return (result,← subscribe t id (task result))
 
 def dispatch (s : State) (r : Async.Outcome) : Task → Option State
+  | .forward target unused => do
+    -- Either resolving function returns undefined to its own .then.
+    settle (← settle s target r) unused
+  | .adopt source target => do
+    guard (r = ResourcePromise.success)
+    let (unused,t) := promise s
+    subscribe t source (.forward target unused)
+  | .checkType ctor result => do
+    let .rejected (.object e) := r | none
+    guard (ResourceStack.load .async s.world e "constructor" = some (.object ctor))
+    settle s result
   | .observe => do
     guard s.finished.isNone
     return {s with finished := some r}

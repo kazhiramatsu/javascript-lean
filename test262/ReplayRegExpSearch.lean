@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpCompileProperties
 import Test262RegExpCompileCoercion
 import Test262RegExpCompileGuard
 import Test262RegExpCompileAlias
@@ -251,5 +252,12 @@ elab "regExpCompileCoercionSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpCompileCoercion.lexAll body | throwError "unsupported token"
   let some ss := RegExpCompileCoercion.parse ts | throwError "unsupported Annex B RegExp.prototype.compile coercion script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCompilePropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCompileProperties.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCompileProperties.parse ts | throwError "unsupported Annex B RegExp.prototype.compile property access script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

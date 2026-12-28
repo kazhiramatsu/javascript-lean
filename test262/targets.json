@@ -40983,5 +40983,16 @@
     "test/built-ins/Array/prototype/indexOf/coerced-searchelement-fromindex-shrink.js",
     "test/built-ins/Array/prototype/lastIndexOf/coerced-position-grow.js",
     "test/built-ins/Array/prototype/lastIndexOf/coerced-position-shrink.js"
+  ],
+  "resourceReject": [
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/this-does-not-have-internal-asyncdisposablestate-rejects.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/this-not-object-rejects.js"
+  ],
+  "iteratorFloat": [
+    "test/built-ins/Array/prototype/includes/resizable-buffer-special-float-values.js",
+    "test/built-ins/Array/prototype/indexOf/resizable-buffer-special-float-values.js"
+  ],
+  "regExpCompileProperties": [
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-props.js"
   ]
 }

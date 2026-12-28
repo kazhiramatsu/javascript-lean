@@ -918,6 +918,9 @@ def classesAndIterators:
   and .profiles.blockRedeclare.files >= 6 and .profiles.blockRedeclare.variants == 2 * .profiles.blockRedeclare.files
   and .profiles.regExpCompileCoercion.files >= 2 and .profiles.regExpCompileCoercion.variants == 2 * .profiles.regExpCompileCoercion.files
   and .profiles.iteratorSearch.files >= 5 and .profiles.iteratorSearch.variants == 2 * .profiles.iteratorSearch.files
+  and .profiles.resourceReject.files >= 2 and .profiles.resourceReject.variants == 2 * .profiles.resourceReject.files
+  and .profiles.iteratorFloat.files >= 2 and .profiles.iteratorFloat.variants == 2 * .profiles.iteratorFloat.files
+  and .profiles.regExpCompileProperties.files >= 1 and .profiles.regExpCompileProperties.variants == 2 * .profiles.regExpCompileProperties.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1264,7 +1267,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9365 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9385 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

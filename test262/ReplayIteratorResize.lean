@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorFloat
 import Test262IteratorSearch
 import Test262IteratorRegrowStage
 import Test262IteratorResize
@@ -333,3 +334,9 @@ elab "iteratorSearchSnapshot%" filename:str : term => do
     tail := mkApp3 (mkConst ``List.cons [.zero]) ty loop tail
   return mkApp5 (mkConst ``IteratorSearch.Staged.Certificate.mk)
     (toExpr source) root tail (← prove items tail) all
+
+elab "iteratorFloatSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorFloat.lexAll body | throwError "unsupported iteratorFloat token"
+  let some p := IteratorFloat.parse ts | throwError "unsupported iteratorFloat script"
+  return Lean.toExpr (ts,p)

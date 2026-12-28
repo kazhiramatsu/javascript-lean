@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ResourceReject
 import Test262ResourceTurn
 import Test262ArrayIncludes
 import Test262ResourceInspect
@@ -324,4 +325,10 @@ elab "resourceTurnSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ResourceTurn.lexAll body | throwError "unsupported resourceTurn token"
   let some p := ResourceTurn.parse ts | throwError "unsupported resourceTurn program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceRejectSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceReject.lexAll body | throwError "unsupported resourceReject token"
+  let some p := ResourceReject.parse ts | throwError "unsupported resourceReject program"
   return Lean.toExpr (ts,p)

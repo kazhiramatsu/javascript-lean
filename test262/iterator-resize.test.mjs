@@ -7,6 +7,8 @@ import { verifyResizeHelpers } from "./for-of-resize.mjs";
 const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
 const root = "test/built-ins/Array/prototype/";
 const scripts = [
+  ["includes/resizable-buffer-special-float-values.js","afeae949d1a8b5fa8a7e4478fb7681d77e5d4909fa743ea38bac6e9e06154f71","iteratorFloat"],
+  ["indexOf/resizable-buffer-special-float-values.js","e837258e42dc8eeb07b71ca567dcbf368123523833e2727acc1dc1fc706f69df","iteratorFloat"],
   ["includes/coerced-searchelement-fromindex-resize.js","e34d8d3aa89a3472516f482f78c9ea4ad58938f89ed4acc3d047435e71eaab2f","iteratorSearch"],
   ["indexOf/coerced-searchelement-fromindex-grow.js","5e7140523ddaf88db160df2ac183e5ea7e32ae35d9c20f44ea4817b99c0e4e45","iteratorSearch"],
   ["indexOf/coerced-searchelement-fromindex-shrink.js","58ead5a6fe099e88235a99e8ea37b5b0b5d0afdcbd5d3e3a0be21ee9a733ad9b","iteratorSearch"],
@@ -27,7 +29,7 @@ const scripts = [
 test("the resize observers are bound to distinct scripts and both modes", () => {
   for (const [file,sha256,profile] of scripts) {
     const path = root + file;
-    const required = (["iteratorStable","iteratorLocate","iteratorSearch"].includes(profile)) ? includes.slice(1) : includes;
+    const required = ["iteratorStable","iteratorLocate","iteratorSearch","iteratorFloat"].includes(profile) ? includes.slice(1) : includes;
     const row = {path,sha256,phase:"positive",type:null,flags:[],modes:["sloppy","strict"],
       includes:required,harness:["assert.js","sta.js",...required]};
     assert.equal(resizeProfile(path),profile);
@@ -70,5 +72,17 @@ test("four-element searches keep the original limit while reading the resized vi
     assert.equal(searchWindow("indexOf",grown,one,-4),0);
     assert.equal(searchWindow("indexOf",[],zero,0),-1);
     assert.equal(searchWindow("includes",[],undefined,0),true);
+  }
+});
+
+test("a stored NaN differs from a write past the end of a float view", () => {
+  for (const C of [Float32Array,Float64Array,globalThis.Float16Array].filter(Boolean)) {
+    const data = new C(new ArrayBuffer(2*C.BYTES_PER_ELEMENT,{maxByteLength:4*C.BYTES_PER_ELEMENT}));
+    data[2] = NaN;
+    assert.equal(Array.prototype.includes.call(data,NaN),false);
+    data[1] = NaN;
+    assert.equal(Array.prototype.includes.call(data,NaN),true);
+    assert.equal(Array.prototype.indexOf.call(data,NaN),-1);
+    assert.equal(Array.prototype.lastIndexOf.call(data,NaN),-1);
   }
 });
