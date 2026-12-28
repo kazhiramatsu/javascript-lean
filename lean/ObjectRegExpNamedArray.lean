@@ -106,4 +106,3 @@ theorem built_iff {h : Heap S} (small : ns.length < Arrays.maxLength) :
       rw [second]
 
 end JsProof.Objects.RegExpNames
-

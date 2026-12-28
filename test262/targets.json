@@ -37901,6 +37901,8 @@
     "test/language/statements/function/static-init-await-binding-valid.js",
     "test/language/statements/let/static-init-await-binding-valid.js",
     "test/language/statements/try/static-init-await-binding-valid.js",
+    "test/language/statements/variable/dstr/ary-ptrn-elem-id-static-init-await-valid.js",
+    "test/language/statements/variable/dstr/obj-ptrn-elem-id-static-init-await-valid.js",
     "test/language/statements/variable/static-init-await-binding-valid.js"
   ],
   "staticArrowUsing": [
@@ -38803,7 +38805,6 @@
     "test/built-ins/RegExp/named-groups/string-replace-undefined.js"
   ],
   "withTyped": [
-    "test/language/statements/with/set-mutable-binding-binding-deleted-with-typed-array-in-proto-chain-strict-mode.js",
     "test/language/statements/with/set-mutable-binding-binding-deleted-with-typed-array-in-proto-chain.js"
   ],
   "regExpAlternative": [

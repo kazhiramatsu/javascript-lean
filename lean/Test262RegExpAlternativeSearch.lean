@@ -63,4 +63,3 @@ theorem searched (ok : search x s h = some (.normal (some value),t)) :
   next => cases hit
 
 end JsProof.Test262.RegExpAlternative
-

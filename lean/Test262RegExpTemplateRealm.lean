@@ -78,4 +78,3 @@ def protocol (x : Frame) : Strings.Protocol.Ops State :=
   {StringFlags.ops x.scope with strings.conversion.call := dispatch x}
 
 end JsProof.Test262.RegExpTemplate
-

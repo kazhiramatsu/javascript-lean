@@ -90,4 +90,3 @@ theorem stepped (ok : step a h = some t) : Step a h t := by
   next => cases last
 
 end JsProof.Test262.RegExpAlternative
-

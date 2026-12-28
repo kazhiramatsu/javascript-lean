@@ -61,4 +61,3 @@ theorem created (ok : create direct s f h = some (x,t)) :
   next => cases ok
 
 end JsProof.Test262.RegExpTemplate
-

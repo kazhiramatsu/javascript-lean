@@ -22,7 +22,7 @@ import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, concatStepMessage, validateConcatStep } from "./iterator-concat.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
-import { compareBinding } from "./binding-resolution.mjs";
+import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } from "./binding-resolution.mjs";
 import { compareFolding } from "./fold-versions.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
@@ -5050,6 +5050,8 @@ export function disagreements(inventory, cases, manifest) {
       iteratorConcatSteps: ["positive", null, "Test262Error"],
       dateMutation: ["positive", null, "Test262Error"],
       iteratorResume: ["positive", null, "Test262Error"],
+      withCapture: ["positive", null, "Test262Error"],
+      withTyped: ["positive", null, "Test262Error"],
       deleteReference: ["positive", null, "Test262Error"],
       assignmentEnv: ["positive", null, "Test262Error"],
       compoundEnv: ["positive", null, "Test262Error"],
@@ -5088,6 +5090,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "iteratorResume") {
       assert.equal(message,reentryMessage);
       assert.deepEqual(files,reentryPaths);
+    } else if (profile === "withCapture" || profile === "withTyped") {
+      assert.equal(message,profile === "withCapture" ? bindingMessage : typedMessage);
+      assert.deepEqual(files,[profile === "withCapture" ? bindingPath : typedPath]);
     } else if (profile === "deleteReference") {
       assert.equal(message,deleteMessage);
       assert.deepEqual(files,[uninitializedDelete]);
@@ -5133,6 +5138,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (profile === "iteratorResume") return observeReentry(row,source,harness);
+  if (profile === "withCapture" || profile === "withTyped") return observeBinding(row,source,harness);
   if (profile === "deleteReference") return observeDeleteDifference(row,source,() => realm(row,harness));
   if (evalProfile(profile)) return observeEvalDifference({ row, source, profile }, harness);
   if (profile === "proxyWith" || profile === "proxyWithLog") {
@@ -5344,7 +5350,6 @@ export function engineReview(work, names) {
   }
   let controls;
   review("Controls", () => {
-    compareBinding(work.inventory);
     const { assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
     const proxyChecks = compareProxies();
     const moduleChecks = compareModules(work.inventory.harness);
@@ -5561,6 +5566,7 @@ export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
+    if (row.path === bindingPath || row.path === typedPath) continue;
     if (row.path === concatStepPath || row.path === uninitializedDelete || reentryPaths.includes(row.path) || datePaths.includes(row.path) || isPropertyScript(row.path)) continue;
     const trap = row.phase === "positive" && row.path.startsWith("test/language/statements/class/elements/") &&
         row.features.includes("class-fields-public") && !row.features.includes("cross-realm") &&

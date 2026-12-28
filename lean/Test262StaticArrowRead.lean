@@ -25,6 +25,10 @@ def declaration (ts : Tokens) : Option (Binding × Tokens) := do
     pure (.lexicalLet,t)
   else if let some t := take [.word "try",.lc,.rc,.word "catch",.lp,.word "await",.rp,.lc,.rc] ts then
     pure (.catchParameter,t)
+  else if let some t := take [.word "var",.lb,.word "await",.rb,.eq,.lb,.rb,.semi] ts then
+    pure (.varArray,t)
+  else if let some t := take [.word "var",.lc,.word "await",.rc,.eq,.lc,.rc,.semi] ts then
+    pure (.varObject,t)
   else if let some t := start "using" ts then
     pure (.usingName,← take [.word "await",.eq,.word "null",.semi] t)
   else pure (.varName,← take [.word "var",.word "await",.semi] ts)
