@@ -90,17 +90,4 @@ theorem Failed.noCall (bad : Failed ops h j budget error t) (on : enabled h i = 
       some (failure error,t) :=
   (aborted_iff on).mpr (.inl bad)
 
-theorem Failed.excludes (bad : Failed ops h i budget error t) (other : Nat) :
-    ¬ Collected ops h i other xs s := by
-  rintro ⟨n,u,read,room,seen⟩
-  have eq := collected_iff.mpr (show Collected ops h i (max budget other) xs s from
-    ⟨n,u,read,Nat.le_trans room (Nat.le_max_right _ _),seen⟩)
-  have more : Failed ops h i (max budget other) error t := by
-    rcases bad with bad | bad | ⟨a,r,ok,m,vs,w,range,free,rest,hit⟩
-    · exact .inl bad
-    · exact .inr (.inl bad)
-    exact .inr (.inr ⟨a,r,ok,m,vs,w,range,Nat.lt_of_lt_of_le free (Nat.le_max_left _ _),rest,hit⟩)
-  rw [failed_iff.mpr more] at eq
-  cases error <;> cases eq
-
 end JsProof.Objects.FunctionDispatch.Effects

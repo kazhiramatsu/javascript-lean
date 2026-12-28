@@ -4,6 +4,20 @@ import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
+  ["test/built-ins/Function/length/S15.3.5.1_A1_T1.js",["dynamicLength","173facc6342c10c557a7d7afccc31281bb9af84276796e044f1c9d1488ce864e"]],
+  ["test/built-ins/Function/length/S15.3.5.1_A1_T2.js",["dynamicLength","a1756700c2764e44dbdcccb2011702fec5b41300a83fa31ced2ad98e6035263f"]],
+  ["test/built-ins/Function/length/S15.3.5.1_A1_T3.js",["dynamicLength","1b0211595c7d5031fbcb51f1bfeb3270238e4664b18c36df8852fbf945ea9e17"]],
+  ["test/built-ins/Function/length/S15.3.5.1_A2_T1.js",["dynamicLength","7de2a7ff0ad908afbddd61189670f3c1510e35d59c3c935ee285928711c00a69"]],
+  ["test/built-ins/Function/length/S15.3.5.1_A2_T2.js",["dynamicLength","ef5cab0258b5221e7d55bf98c0e9557fb4ea0c2ba4fb9588a1e2fc2eadf30d76"]],
+  ["test/built-ins/Function/length/S15.3.5.1_A2_T3.js",["dynamicLength","b4a61450c0491859af88f6c81b3c87ccf25b3fa5f805d0bbab73f38dbedf1e2b"]],
+  ["test/built-ins/Function/length/S15.3.5.1_A4_T1.js",["dynamicLength","6604f534be4e75677e19abc7d18163b1d18389df100008e2d6645270a45d0d2d"]],
+  ["test/built-ins/Function/length/S15.3.5.1_A4_T2.js",["dynamicLength","fd54df2e454877a6824aec0b5df01dc7343621ff3c7c5fdebececdabc941b220"]],
+  ["test/built-ins/Function/length/S15.3.5.1_A4_T3.js",["dynamicLength","171be55eb6d47767bb9cca4912936cd691372c4e529bd7a815024124ccc120e0"]],
+  ["test/built-ins/Function/length/S15.3.5.1_A3_T1.js",["dynamicLengthHelper","14c9da769e0ddbee03492878997c4789d9c734f890a36d62b1d00b4893a11a0c"]],
+  ["test/built-ins/Function/length/S15.3.5.1_A3_T2.js",["dynamicLengthHelper","6660cd775b6137849666a78e76aabbc863716eaef29f044e13e4ecaddee15e8e"]],
+  ["test/built-ins/Function/length/S15.3.5.1_A3_T3.js",["dynamicLengthHelper","1a7ebb1bc801f002cb80a2147edd251184ace70d65dc7dd1400ac3db03750afe"]],
+  ["test/built-ins/Function/prototype/S15.3.5.2_A1_T1.js",["dynamicLengthHelper","839078feb52b108b88db26b9665389bcd3a5ce16d1c839d6cb98c67ba05bda53"]],
+  ["test/built-ins/Function/prototype/S15.3.5.2_A1_T2.js",["dynamicLengthHelper","c58d9f9577d2c7ffb0e80dd10819098b45a511b7641e2559364f2b1bf0d03b19"]],
   ["test/built-ins/Function/S15.3.2.1_A1_T1.js",["dynamicFunction","3f785032fa741e02ceea3d3dedeed25b718592807ae12967c432ca3d0c74d161"]],
   ["test/built-ins/Function/S15.3.2.1_A1_T10.js",["dynamicFunction","070c4b4a8d716be6c4876b00bb061a84b92dabfbc6ce7e6cd487d488a686231a"]],
   ["test/built-ins/Function/S15.3.2.1_A1_T11.js",["dynamicFunction","9ec34a42e5b28fec0b7c0914f6d066687503a6f3c54ac901c29468ac5f3ad6ee"]],

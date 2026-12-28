@@ -206,6 +206,12 @@
       "proved": 39133,
       "provedVariants": 75402,
       "digest": "25599a1785f8541b4f11e8a690e37bb4b9e9c2c2fca2ee2b79cb346a71e3fbd7"
+    },
+    {
+      "label": "39815 including typed callback proofs",
+      "proved": 39815,
+      "provedVariants": 76748,
+      "digest": "da29df038b1e40ef67c1360e220f6d3b2c592289cbc592d643c8c95e280e90da"
     }
   ]
 }

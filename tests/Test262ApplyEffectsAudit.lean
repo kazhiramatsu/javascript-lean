@@ -13,6 +13,10 @@ import Test262ApplyEffects
 #print axioms JsProof.Objects.FunctionDispatch.Effects.dense_agrees
 #print axioms JsProof.Objects.FunctionDispatch.Effects.converted
 #print axioms JsProof.Objects.FunctionDispatch.Effects.ordinary_get
+#print axioms JsProof.Objects.FunctionDispatch.Effects.PrefixReads.short
+#print axioms JsProof.Objects.FunctionDispatch.Effects.stop_budget
+#print axioms JsProof.Objects.FunctionDispatch.Effects.same_stop
+#print axioms JsProof.Objects.FunctionDispatch.Effects.stop_before_call
 #print axioms JsProof.Objects.FunctionDispatch.Effects.unique
 #print axioms JsProof.Objects.FunctionDispatch.Effects.exact_budget
 #print axioms JsProof.Objects.FunctionDispatch.Effects.cannot_skip

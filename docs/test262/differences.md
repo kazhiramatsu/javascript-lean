@@ -434,6 +434,15 @@ The [ES2025 declaration checks](https://tc39.es/ecma262/2025/multipage/global-ob
 | [`indirect/non-definable-function-with-function.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/non-definable-function-with-function.js) | sloppy, strict | No new binding | Own property `shouldNotBeDefined1` |
 | [`indirect/non-definable-function-with-variable.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/non-definable-function-with-variable.js) | sloppy, strict | No new binding | Own property `shouldNotBeDefined1` |
 
+## Strict tail calls in tagged templates
+
+The [Lean derivation](../../lean/Test262TemplateTail.lean) checks the original strict Script and the pinned helper. The recursive tagged call transfers control in tail position. The local variable captured by the enclosing function is updated at zero. On Node.js 25.2.1 the stack limit is reached before completion with the helper's 100,000 steps.
+
+| Upstream source | Mode | Expected and proved | Node.js observation |
+| --- | --- | --- | --- |
+| [`tco-call.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/tagged-template/tco-call.js) | strict | `true` | `RangeError` with message `Maximum call stack size exceeded` |
+| [`tco-member.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/tagged-template/tco-member.js) | strict | `true` | `RangeError` with message `Maximum call stack size exceeded` |
+
 ## Math.sumPrecise
 
 The [ES2026 method](https://tc39.es/ecma262/2026/multipage/numbers-and-dates.html#sec-math.sumprecise) is absent in Node.js 25.2.1. A second realm records the receiver and key passed to the helper.
