@@ -3101,8 +3101,17 @@ const modules = [
   "Test262FunctionGateRead", "Test262FunctionGate",
   "Test262ComputedOrderSyntax", "Test262ComputedOrderRead", "Test262ComputedOrderParse",
   "Test262ComputedOrderStore", "Test262ComputedOrderObserve", "Test262ComputedOrder",
+  "Test262TypedSpeciesIdentityMemory", "Test262TypedSpeciesIdentityWindow",
+  "Test262TypedSpeciesIdentityRead", "Test262TypedSpeciesIdentityStore",
+  "Test262TypedSpeciesIdentity",
+  "Test262ForwardFailureSyntax", "Test262ForwardFailureCause", "Test262ForwardFailureRun",
+  "Test262ForwardFailureLex", "Test262ForwardFailureTerms", "Test262ForwardFailureRead",
+  "Test262ForwardFailure",
 ];
 const checks = [
+  "Test262ForwardFailureAudit", "Test262ForwardFailureOrdinary", "Test262ForwardFailureRealm",
+  "Test262ForwardFailureBoundary",
+  "Test262TypedSpeciesIdentityTests",
   "Test262ComputedOrderTests",
   "Test262FunctionGateAudit", "Test262FunctionGateOrdinary", "Test262FunctionGateDynamic",
   "Test262FunctionGateBoundary",
@@ -5771,6 +5780,9 @@ const profiles = {
   functionGate: { phase: "positive", template: "FunctionGate" },
   functionGateDynamic: { phase: "positive", template: "FunctionGate" },
   computedOrder: { phase: "positive", template: "ComputedOrder", includes: ["compareArray.js"] },
+  typedSpeciesIdentity: { phase: "positive", template: "TypedSpeciesIdentity", includes: ["testTypedArray.js","compareArray.js"] },
+  forwardFailure: { phase: "positive", template: "ForwardFailure" },
+  forwardFailureRealm: { phase: "positive", template: "ForwardFailure", hosts: 1 },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6185,7 +6197,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6480,6 +6492,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         .replaceAll("EXPECT_POWER", profile === "stringExoticPower" ? "[(2,32)]" : "[]")
         .replaceAll("EXPECT_HELPER", String(profile === "stringExoticProperties"))
         .replaceAll("OBSERVED_MESSAGE", JSON.stringify(closedMessage))
+        .replaceAll("FORWARD_REMOTE", String(profile === "forwardFailureRealm"))
         .replaceAll("FORWARD_DYNAMIC", String(compileProfile(profile)))
         .replaceAll("SEAL_DYNAMIC", String(profile === "freshSealDynamic"))
         .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
@@ -7343,6 +7356,7 @@ export function selectorFor(kind) {
   if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
   if (kind === "forwardArguments") return "test262/SuggestForwardArguments.lean";
   if (kind === "functionGate") return "test262/SuggestFunctionGate.lean";
+  if (kind === "forwardFailure") return "test262/SuggestForwardFailure.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7352,6 +7366,7 @@ export function selectorFor(kind) {
   if (["typedSpeciesDefault","typedSpeciesInherited"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedSpeciesResize"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedSpeciesCount"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedSpeciesIdentity"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7528,6 +7543,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Function\/prototype\/(?:apply\/(?:S15\.3\.4\.3_A[18]_T|argarray-not-object\.js$)|call\/S15\.3\.4\.4_(?:A[17]_T|A1[345]\.)|bind\/(?:15\.3\.4\.5-2-|S15\.3\.4\.5_A1[345]\.))/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"functionGate",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:Function\/prototype\/(?:apply\/(?:argarray-not-object-realm|this-not-callable(?:-realm)?)|(?:bind|call)\/S15\.3\.4\.[45]_A16)|Reflect\/apply\/target-is-not-callable-throws)\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"forwardFailure",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
