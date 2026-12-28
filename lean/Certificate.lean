@@ -60,7 +60,7 @@ private theorem unique_binding {file src spec : String} {p q : Program}
   cases Except.ok.inj (contracts.symm.trans contracts')
   exact Except.ok.inj (linked.symm.trans linked')
 
-private theorem inventory_iff {p fs : Program} {ts : List Ticket} (h : Inventory p fs ts) :
+theorem inventory_iff {p fs : Program} {ts : List Ticket} (h : Inventory p fs ts) :
     (∀ f ∈ fs, Valid p f) ↔ allProved ts = true := by
   induction h with
   | nil => exact ⟨fun _ => rfl, fun _ _ mem => by cases mem⟩

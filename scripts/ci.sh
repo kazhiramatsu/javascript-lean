@@ -39,6 +39,10 @@ for (const [name, expected] of [
   await import("./examples/esm/" + name);
   strictEqual(seen, expected);
 }
+const { guarded } = await import("./examples/esm/contracts/entry.mjs");
+const { unguarded } = await import("./examples/esm/contracts/unsafe.mjs");
+for (const x of [0n, 1n, -5n, 10n ** 100n]) strictEqual(guarded(x), x === 0n ? 0n : 42n / x);
+throws(unguarded, RangeError);
 JS
 graph_root=$(mktemp -d)
 trap 'rm -rf "$graph_root"' EXIT

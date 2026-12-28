@@ -3,6 +3,7 @@ mod descent;
 mod diff;
 mod inputs;
 mod lean;
+mod linked;
 mod modules;
 mod profile;
 mod report;
@@ -34,6 +35,10 @@ js-proof descent verify MODULE --spec CONTRACT.json [--bundle DIR]
 js-proof descent replay DIR [--source MODULE --spec CONTRACT.json]
 js-proof descent suite --manifest examples/descent-cases.json [--json]
 js-proof descent bench MODULE --spec CONTRACT.json [--iterations 20]
+js-proof linked verify ENTRY CONTRACT [MODULE CONTRACT ...] [--bundle DIR] [--budget STEPS]
+js-proof linked replay DIR [--source ENTRY CONTRACT [MODULE CONTRACT ...]]
+The linked profile checks exported entry calls at their declared arities and kinds.
+Direct third-party calls into dependencies are outside this guarantee.
 js-proof modules verify ENTRY [DEPENDENCY ...] [--bundle DIR]
 js-proof modules replay DIR [--source ENTRY [DEPENDENCY ...]]
 The modules profile checks a closed synchronous graph with Test262 assertions.
@@ -185,11 +190,14 @@ fn dispatch(profile: Profile, command: &str, mut args: Vec<String>) -> Result<Re
 fn main() -> ExitCode {
     let mut args = env::args().skip(1);
     let first = args.next().unwrap_or_default();
-    if first == "modules" {
+    if matches!(first.as_str(), "modules" | "linked") {
         let cmd = args.next().unwrap_or_default();
         if matches!(cmd.as_str(), "help" | "--help" | "-h") {
             println!("{HELP}");
             return ExitCode::SUCCESS;
+        }
+        if first == "linked" {
+            return print_report(linked::PROFILE, linked::dispatch(&cmd, args.collect()));
         }
         return print_report(modules::PROFILE, modules::dispatch(&cmd, args.collect()));
     }
