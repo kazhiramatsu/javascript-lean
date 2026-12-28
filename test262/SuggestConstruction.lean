@@ -17,6 +17,7 @@ import Test262TypedSetDetach
 import Test262TypedSetEffects
 import Test262TypedSetLate
 import Test262TypedSetPayload
+import Test262TypedSetTables
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -192,6 +193,14 @@ private def typedSetPayloadCandidate (body : String) : Bool :=
     | some p => TypedSetPayload.verify p
     | none => false
 
+private def typedSetTablesCandidate (body : String) : Bool :=
+  match TypedSetTables.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetTables.parse ts with
+    | some p => TypedSetTables.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -277,6 +286,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSetPayload"] => do
     guard (headerOK header)
     guard (typedSetPayloadCandidate body)
+    return kind
+  | ["typedSetTables"] => do
+    guard (headerOK header)
+    guard (typedSetTablesCandidate body)
     return kind
   | _ => none
 

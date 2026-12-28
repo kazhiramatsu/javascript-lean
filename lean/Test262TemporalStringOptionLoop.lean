@@ -21,7 +21,7 @@ open TemporalTypes (Global TypeErrorInfo)
 open TemporalOptions (Clean)
 open Rounding (Mode)
 
-variable {p : Program} {a b out : Point} {arg : Option Point} {m : Mode} {u : Text}
+variable {p : Program} {a b : Point} {out : Output} {arg : Option Point} {m : Mode} {u : Text}
   {S : Type} {r : Realm} {e : TypeErrorInfo} {i j : ObjectId} {w t v z : World S}
   {strict : Bool} {s : Sample}
 
@@ -57,10 +57,10 @@ theorem errors : negatives.map (fun s => exception (fault s)) =
     [.range,.range,.range,.type,.range,.range,.range] := rfl
 
 structure Returns (strict : Bool) (r : Realm) (p : Program) (a : Point) (arg : Option Point)
-    (i : ObjectId) (args : List V) (m : Mode) (u : Text) (out : Point) (w t : World S) : Prop where
-  body : ∃ z j, Entry strict r p a arg i args .observer w z ∧
+    (i : ObjectId) (args : List V) (m : Mode) (u : Text) (out : Output) (w t : World S) : Prop where
+  body : ∃ z x, Entry strict r p a arg i args .observer w z ∧
     CoerceOption.Accepted p.plan p.bag p.reply ∧
-    Created r z out j t ∧ t.internal j = some out.payload ∧
+    Emitted r z out x t ∧
     Computes p m u a arg out
   events : Sample.observer.trace.map (diagnostic p.bag.field) = expected p.bag.field
 
@@ -69,7 +69,7 @@ theorem returns (strict : Bool) (g : Global r e p.site w) (clean : Clean r w)
     ∃ t, Returns strict r p a arg i args m u out w t ∧ w.extendsHeap t := by
   obtain ⟨z,call,wz⟩ := enter strict g clean ctx .observer
   have converted := CoerceOption.accepted h.order
-  obtain ⟨j,t,made,result,zt⟩ := TemporalRound.create r z h.evaluation.valid
-  exact ⟨t,⟨⟨z,j,call,converted,made,result.slot,h.evaluation⟩,rfl⟩,World.append wz zt⟩
+  obtain ⟨x,t,made,zt⟩ := emit r z h.evaluation.valid
+  exact ⟨t,⟨⟨z,x,call,converted,made,h.evaluation⟩,rfl⟩,World.append wz zt⟩
 
 end JsProof.Test262.TemporalStringOption

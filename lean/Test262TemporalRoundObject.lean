@@ -33,6 +33,9 @@ def convert (x : Input) : Option Point :=
   | .zonedDateTime,[.big n,.text z] => do
     let s ← fixed z
     return ⟨.zonedUTC n,s⟩
+  | .zonedDateTime,[.big n,.text z,.text cal] => do
+    guard (z = ascii "UTC" ∧ cal = ascii "iso8601")
+    return ⟨.zonedUTC n,0⟩
   | .zonedDateTime,_ => none
   | _,_ => x.evaluate.map (fun p => ⟨p,0⟩)
 

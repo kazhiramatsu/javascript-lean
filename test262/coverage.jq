@@ -1167,7 +1167,7 @@ def classesAndIterators:
   and .profiles.callMemberSloppy.files >= 1 and .profiles.callMemberSloppy.variants == .profiles.callMemberSloppy.files
   and .profiles.descriptorHidden.files >= 12 and .profiles.descriptorHidden.variants == 2 * .profiles.descriptorHidden.files
   and .profiles.callInvalid.files >= 22 and .profiles.callInvalid.variants == 2 * .profiles.callInvalid.files
-  and .profiles.temporalStringOption.files >= 44 and .profiles.temporalStringOption.variants == 2 * .profiles.temporalStringOption.files
+  and .profiles.temporalStringOption.files >= 65 and .profiles.temporalStringOption.variants == 2 * .profiles.temporalStringOption.files
   and .profiles.typedSetGate.files >= 22 and .profiles.typedSetGate.variants == 2 * .profiles.typedSetGate.files
   and .profiles.newCapture.files >= 4 and .profiles.newCapture.variants == 2 * .profiles.newCapture.files
   and .profiles.newCaptureRealm.files >= 1 and .profiles.newCaptureRealm.variants == 2 * .profiles.newCaptureRealm.files
@@ -1187,6 +1187,9 @@ def classesAndIterators:
   and .profiles.evalInheritedStrict.files >= 1 and .profiles.evalInheritedStrict.variants == .profiles.evalInheritedStrict.files
   and .profiles.entrySequence.files >= 1 and .profiles.entrySequence.variants == 2 * .profiles.entrySequence.files
   and .profiles.entrySequenceCompare.files >= 1 and .profiles.entrySequenceCompare.variants == 2 * .profiles.entrySequenceCompare.files
+  and .profiles.evalForeignSloppy.files >= 1 and .profiles.evalForeignSloppy.variants == .profiles.evalForeignSloppy.files
+  and .profiles.typedSetTables.files >= 12 and .profiles.typedSetTables.variants == 2 * .profiles.typedSetTables.files
+  and .profiles.callCapture.files >= 4 and .profiles.callCapture.variants == 2 * .profiles.callCapture.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -24,7 +24,7 @@ open TemporalOptions.Read (target binding)
 namespace Read
 
 def field (x : Text) : Option Field :=
-  ([.smallestUnit,.roundingMode,.largestUnit] : List Field).find? (fun k => ascii k.name == x)
+  ([.smallestUnit,.roundingMode,.largestUnit,.calendarName,.offset,.timeZoneName,.unit] : List Field).find? (fun k => ascii k.name == x)
 
 def bag (k : Field) (ts : Tokens) : Option (CoerceOption.Bag × Tokens) := do
   let t ← take [.lc] ts
@@ -42,7 +42,17 @@ def answer (a : Option Fixture) (first : Bool) (op : TemporalInvalid.Op) (ts : T
     let t ← take [.word "TemporalHelpers",.dot,.word "assertDuration",.lp,.word "result"] t
     let (xs,t) ← TemporalText.Read.many 10 t
     return (.pair b.input first (decide (op = .since)) xs,t)
+  if op = .stringify ∨ op = .total then
+    let t ← take [.word "assert",.dot,.word "sameValue",.lp,.word "result",.comma] t
+    if op = .stringify then
+      let (s,t) ← string t
+      return (.display s,t)
+    let (.integer z,t) ← TemporalText.Read.expected t | none
+    return (.total z,t)
   guard (op = .round)
+  if let some t := take [.word "TemporalHelpers",.dot,.word "assertDuration",.lp,.word "result"] t then
+    let (xs,t) ← TemporalText.Read.many 10 t
+    return (.period xs,t)
   if let some t := take [.word "assert",.dot,.word "sameValue",.lp,.word "result",.dot,
       .word "epochNanoseconds",.comma] t then
     let (.big n,t) ← TemporalConstruct.literal t | none

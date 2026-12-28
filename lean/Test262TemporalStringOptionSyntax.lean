@@ -21,6 +21,9 @@ open Values (Number Text)
 
 inductive Test where
   | round (view : TemporalRound.View) (expected : TemporalRound.Expect)
+  | display (expected : Text)
+  | period (expected : List Literal)
+  | total (expected : Int)
   | pair (second : Input) (first since : Bool) (expected : List Literal)
   deriving Repr, Lean.ToExpr
 
@@ -32,17 +35,22 @@ structure Program where
   deriving Repr, Lean.ToExpr
 
 def Test.op : Test → TemporalInvalid.Op
-  | .round _ _ => .round
+  | .round .. | .period .. => .round
+  | .display .. => .stringify
+  | .total .. => .total
   | .pair _ _ since _ => if since then .since else .until
 
 def Program.site (p : Program) : Site := ⟨p.input.family,p.test.op⟩
 
 def Test.kind : Test → Options.Kind
-  | .round .. => .round
+  | .round .. | .period .. => .round
+  | .display .. => .display
+  | .total .. => .total
   | .pair .. => .difference
 
 def Test.defaultMode : Test → Rounding.Mode
-  | .round .. => .halfExpand
+  | .round .. | .period .. => .halfExpand
+  | .display .. | .total .. => .trunc
   | .pair .. => .trunc
 
 def plan (k : Options.Kind) (f : Family) (field : Field) : Plan :=
@@ -57,12 +65,15 @@ def Program.spelling (p : Program) :=
 
 def Program.unitValue (p : Program) :=
   let field := if p.bag.field = .largestUnit then Field.largestUnit else Field.smallestUnit
-  p.bag.lookup p.reply field
+  match p.test with
+  | .display .. => some ((p.bag.lookup p.reply .smallestUnit).getD (ascii "auto"))
+  | .total .. => p.bag.lookup p.reply .unit
+  | _ => p.bag.lookup p.reply field
 
 theorem member (p : Program) : p.site.op.proto = true := by
   change p.test.op.proto = true
   cases p.test with
-  | round => rfl
+  | round | display | period | total => rfl
   | pair _ _ since _ => cases since <;> rfl
 
 end JsProof.Test262.TemporalStringOption
