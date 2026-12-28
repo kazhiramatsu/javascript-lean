@@ -32,6 +32,7 @@ import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
 import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
@@ -3145,8 +3146,11 @@ const modules = [
   "Test262DynamicLengthLaws", "Test262DynamicLengthRun", "Test262DynamicLengthLex",
   "Test262DynamicLengthTerms", "Test262DynamicLengthProbe", "Test262DynamicLengthRead",
   "Test262DynamicLength",
+  "Test262TypedViewLengthRead", "Test262TypedViewLengthGet", "Test262TypedViewLengthRun",
+  "Test262TypedViewLength",
 ];
 const checks = [
+  "Test262TypedViewLengthTests",
   "Test262DynamicLengthAudit", "Test262DynamicLengthOrdinary", "Test262DynamicLengthWrong",
   "Test262DynamicLengthProperties", "Test262DynamicLengthBoundary",
   "Test262TypedRABAttemptTests",
@@ -5857,6 +5861,7 @@ const profiles = {
   typedAttempt: { phase: "positive", template: "TypedRABAttempt", includes: ["testTypedArray.js","compareArray.js"] },
   dynamicLength: { phase: "positive", template: "DynamicLength" },
   dynamicLengthHelper: { phase: "positive", template: "DynamicLengthHelper", includes: ["propertyHelper.js"] },
+  typedViewLength: { phase: "positive", template: "TypedViewLength", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6093,6 +6098,7 @@ export function route(row, profile) {
   if (flowProfile(profile)) return flowMetadata(row,profile);
   if (resourceLoopFor(row.path) || ["asyncForOfUsingDraft","moduleAsyncForOfUsingDraft"].includes(profile))
     return forOfUsingDraftMetadata(row,profile);
+  if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
   if (profile === "iteratorAttempt" || profile === "typedAttempt") return attemptMetadata(row,profile);
   if (resizeObserver(profile)) return resizeMetadata(row,profile);
   if (forOfProfile(profile)) return forOfMetadata(row,profile);
@@ -6734,8 +6740,8 @@ export function observe({ row, source, profile }, harness) {
   const visits = profile === "typedArrayIndexRealm" ? foreignArrayHost
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const control = flowProfile(profile) ? flowPlan(row,source,profile) : null;
-  const attempts = profile === "iteratorAttempt" || profile === "typedAttempt"
-    ? attemptPlan(row,source,harness,profile) : null;
+  const attempts = profile === "typedViewLength" ? viewLengthPlan(row,source,harness)
+    : profile === "iteratorAttempt" || profile === "typedAttempt" ? attemptPlan(row,source,harness,profile) : null;
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
@@ -7469,6 +7475,7 @@ export function selectorFor(kind) {
   if (["typedSpeciesDestination"].includes(kind)) return "test262/SuggestSpecies.lean";
   if (["typedRABCallback"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABIterator","typedAttempt"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8429,6 +8436,10 @@ export function suggestionInputs(inventory) {
       const kind = !row.flags.length ? "iteratorCopy" :
         row.flags[0] === "noStrict" ? "iteratorMapSloppy" : "iteratorMapStrict";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (viewLengthProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,"typedViewLength",...split(inventory.read(row))]));
       continue;
     }
     if (typedAttemptMethod(row.path)) {

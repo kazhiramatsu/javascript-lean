@@ -42750,5 +42750,19 @@
     "test/built-ins/Function/length/S15.3.5.1_A3_T3.js",
     "test/built-ins/Function/prototype/S15.3.5.2_A1_T1.js",
     "test/built-ins/Function/prototype/S15.3.5.2_A1_T2.js"
+  ],
+  "typedViewLength": [
+    "test/built-ins/TypedArray/prototype/byteLength/BigInt/resizable-array-buffer-auto.js",
+    "test/built-ins/TypedArray/prototype/byteLength/BigInt/resizable-array-buffer-fixed.js",
+    "test/built-ins/TypedArray/prototype/byteLength/resizable-array-buffer-auto.js",
+    "test/built-ins/TypedArray/prototype/byteLength/resizable-array-buffer-fixed.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/BigInt/resizable-array-buffer-auto.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/BigInt/resizable-array-buffer-fixed.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/resizable-array-buffer-auto.js",
+    "test/built-ins/TypedArray/prototype/byteOffset/resizable-array-buffer-fixed.js",
+    "test/built-ins/TypedArray/prototype/length/BigInt/resizable-array-buffer-auto.js",
+    "test/built-ins/TypedArray/prototype/length/BigInt/resizable-array-buffer-fixed.js",
+    "test/built-ins/TypedArray/prototype/length/resizable-array-buffer-auto.js",
+    "test/built-ins/TypedArray/prototype/length/resizable-array-buffer-fixed.js"
   ]
 }
