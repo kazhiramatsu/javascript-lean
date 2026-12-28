@@ -223,7 +223,10 @@ export function monitorThenable(ctx,path) {
     const result = value(request,state);
     assert.equal(value(body,spec.generator ? "rejected" : "fulfilled"),undefined,path);
     assert.equal(next,spec.generator ? 1 : spec.cursor ? rejected ? 1 : 2 : 0,path);
-    assert.equal(returns,spec.generator ? 1 : 0,path);
+    // A separate observation of the pinned host. The Test262 assertion
+    // only counts executions of finally. Node calls return once more on
+    // the completed generator, with no second execution of its cleanup.
+    assert.equal(returns,spec.generator ? 2 : 0,path);
     assert.equal(callbacks,spec.map ? 1 : 0,path);
     assert.equal(assimilations,spec.then === "scalar" ? 0 : 1,path);
     assert.deepEqual(checks,spec.then === "resolve" ? [0] :
@@ -237,7 +240,7 @@ export function monitorThenable(ctx,path) {
     if (spec.generator) {
       assert.equal(result,undefined,path);
       assert.equal(checked,undefined,path);
-      assert.deepEqual(events,["then","close","done"],path);
+      assert.deepEqual(events,["then","close","close","done"],path);
     } else if (rejected) {
       assert.equal(fallback,request,path);
       assert.equal(value(checked,"fulfilled"),undefined,path);
