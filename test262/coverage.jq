@@ -1169,6 +1169,8 @@ def classesAndIterators:
   and .profiles.newCapture.files >= 4 and .profiles.newCapture.variants == 2 * .profiles.newCapture.files
   and .profiles.newCaptureRealm.files >= 1 and .profiles.newCaptureRealm.variants == 2 * .profiles.newCaptureRealm.files
   and .profiles.entryFailure.files >= 9 and .profiles.entryFailure.variants == 2 * .profiles.entryFailure.files
+  and .profiles.callActual.files >= 4 and .profiles.callActual.variants == 2 * .profiles.callActual.files
+  and .profiles.typedSetDetach.files >= 8 and .profiles.typedSetDetach.variants == 2 * .profiles.typedSetDetach.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

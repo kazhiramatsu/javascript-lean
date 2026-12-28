@@ -302,6 +302,9 @@ const groups = {
   ReplayNewCapture: [
     "NewCapture", "NewCaptureRealm",
   ],
+  ReplayCallActual: [
+    "CallActual",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -980,6 +983,7 @@ const groups = {
   ReplayTypedStaticCustom: ["TypedStaticCustom"],
   ReplayTypedStaticAbrupt: ["TypedStaticAbrupt"],
   ReplayTypedSetGate: ["TypedSetGate"],
+  ReplayTypedSetDetach: ["TypedSetDetach"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],

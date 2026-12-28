@@ -13,6 +13,7 @@ import Test262TypedStaticMap
 import Test262TypedStaticCustom
 import Test262TypedStaticAbrupt
 import Test262TypedSetGate
+import Test262TypedSetDetach
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -156,6 +157,14 @@ private def typedSetGateCandidate (body : String) : Bool :=
     | some p => TypedSetGate.verify p
     | none => false
 
+private def typedSetDetachCandidate (body : String) : Bool :=
+  match TypedSetDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetDetach.parse ts with
+    | some p => TypedSetDetach.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -225,6 +234,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSetGate"] => do
     guard (headerOK header)
     guard (typedSetGateCandidate body)
+    return kind
+  | ["typedSetDetach"] => do
+    guard (headerOK header)
+    guard (typedSetDetachCandidate body)
     return kind
   | _ => none
 
