@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncIteratorNames
 import Test262AsyncIteratorObserve
 import Test262AsyncIteratorConstruct
 import Test262AsyncIteratorMap
@@ -97,4 +98,10 @@ elab "asyncIteratorObserveSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncIteratorObserve.lexAll body | throwError "unsupported asyncIteratorObserve token"
   let some p := AsyncIteratorObserve.parse ts | throwError "unsupported asyncIteratorObserve script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncIteratorNamesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncIteratorNames.lexAll body | throwError "unsupported asyncIteratorNames token"
+  let some p := AsyncIteratorNames.parse ts | throwError "unsupported asyncIteratorNames script"
   return Lean.toExpr (ts,p)

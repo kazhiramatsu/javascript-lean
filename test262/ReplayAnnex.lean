@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AnnexProperty
 import Test262AnnexOverwrite
 import Test262AnnexClosure
 import Test262AnnexBinding
@@ -62,4 +63,10 @@ elab "annexOverwrite%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AnnexOverwrite.lex body | throwError "unsupported Annex B global overwrite token"
   let some p := AnnexOverwrite.parse ts | throwError "invalid Annex B global overwrite test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "annexProperty%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexProperty.lex body | throwError "unsupported Annex B global property token"
+  let some p := AnnexProperty.parse ts | throwError "invalid Annex B global property test syntax"
   return Lean.toExpr (ts,p)

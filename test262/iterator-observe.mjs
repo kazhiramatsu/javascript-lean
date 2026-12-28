@@ -39,14 +39,20 @@ function operations(kind) {
 // Capture the arrays as they reach the two original harness calls instead.
 export function monitorObserve(ctx,path) {
   const [,kind] = lookup(path);
-  const {R,watch,promise,value} = inspectAsync(ctx,path);
   const expected = [kind === "indexed" || kind === "promise" ? [2,1] : [0,2,4,6],operations(kind)];
+  return inspectComparisons(ctx,path,expected,args => {
+    assert.equal(args.length,1,path);
+  });
+}
+
+export function inspectComparisons(ctx,path,expected,inspect) {
+  const {R,watch,promise,value} = inspectAsync(ctx,path);
   const actual = [];
   let reply, reports = 0;
   watch(R.Array,"fromAsync",(fn,self,args) => {
     assert.equal(self,R.Array,path);
-    assert.equal(args.length,1,path);
     assert.equal(reply,undefined,path);
+    inspect(args);
     reply = promise(Reflect.apply(fn,self,args));
     return reply;
   });
