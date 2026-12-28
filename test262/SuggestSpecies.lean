@@ -4,6 +4,7 @@ import Test262TypedSpeciesInherited
 import Test262TypedSpeciesResize
 import Test262TypedSpeciesCount
 import Test262TypedSpeciesIdentity
+import Test262TypedSpeciesDestination
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -59,6 +60,14 @@ private def typedSpeciesIdentityCandidate (body : String) : Bool :=
     | some p => TypedSpeciesIdentity.verify p
     | none => false
 
+private def typedSpeciesDestinationCandidate (body : String) : Bool :=
+  match TypedSpeciesDestination.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSpeciesDestination.parse ts with
+    | some p => TypedSpeciesDestination.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedSpeciesGate"] => do
@@ -84,6 +93,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSpeciesIdentity"] => do
     guard (headerOK header)
     guard (typedSpeciesIdentityCandidate body)
+    return kind
+  | ["typedSpeciesDestination"] => do
+    guard (headerOK header)
+    guard (typedSpeciesDestinationCandidate body)
     return kind
   | _ => none
 
