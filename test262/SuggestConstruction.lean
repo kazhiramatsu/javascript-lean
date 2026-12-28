@@ -9,6 +9,7 @@ import Test262TypedSearchDetach
 import Test262TypedSearchNaN
 import Test262TypedStaticGate
 import Test262TypedStaticValues
+import Test262TypedStaticMap
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -104,6 +105,30 @@ private def typedStaticValuesCandidate (body : String) : Bool :=
     | some p => TypedStaticValues.verify p
     | none => false
 
+private def typedStaticMapCandidate (body : String) : Bool :=
+  match TypedStaticMap.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticMap.parse ts with
+    | some p => TypedStaticMap.verify p
+    | none => false
+
+private def typedStaticMapSloppyCandidate (body : String) : Bool :=
+  match TypedStaticMap.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticMap.parse ts with
+    | some p => TypedStaticMap.verifyMode false p
+    | none => false
+
+private def typedStaticMapStrictCandidate (body : String) : Bool :=
+  match TypedStaticMap.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticMap.parse ts with
+    | some p => TypedStaticMap.verifyMode true p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -149,6 +174,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedStaticValues"] => do
     guard (headerOK header)
     guard (typedStaticValuesCandidate body)
+    return kind
+  | ["typedStaticMap"] => do
+    guard (headerOK header)
+    guard (typedStaticMapCandidate body)
+    return kind
+  | ["typedStaticMapSloppy"] => do
+    guard (headerOK header)
+    guard (typedStaticMapSloppyCandidate body)
+    return kind
+  | ["typedStaticMapStrict"] => do
+    guard (headerOK header)
+    guard (typedStaticMapStrictCandidate body)
     return kind
   | _ => none
 

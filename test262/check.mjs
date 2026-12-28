@@ -3265,8 +3265,11 @@ const modules = [
   "Test262LiteralParamsTransfer", "Test262LiteralParams",
   "Test262DescriptorReceiverWorld", "Test262DescriptorReceiverScope",
   "Test262DescriptorReceiverGuard", "Test262DescriptorReceiverRead", "Test262DescriptorReceiver", "Test262SelectDescriptor",
+  "Test262TypedStaticMapSyntax", "Test262TypedStaticMapMachine", "Test262TypedStaticMapResult",
+  "Test262TypedStaticMap",
 ];
 const checks = [
+  "Test262TypedStaticMapTests",
   "Test262DescriptorReceiverAudit", "Test262DescriptorReceiverOrdinary",
   "Test262DescriptorReceiverHelper", "Test262DescriptorReceiverWrong",
   "Test262DescriptorReceiverBoundary",
@@ -6075,6 +6078,9 @@ const profiles = {
   literalParamsSloppy: { phase: "positive", template: "LiteralParamsSloppy" },
   descriptorReceiver: { phase: "positive", template: "DescriptorReceiver" },
   descriptorReceiverHelper: { phase: "positive", template: "DescriptorReceiver", includes: ["propertyHelper.js"] },
+  typedStaticMap: { phase: "positive", template: "TypedStaticMap", includes: ["testTypedArray.js"] },
+  typedStaticMapSloppy: { phase: "positive", template: "TypedStaticMapSloppy", includes: ["testTypedArray.js"] },
+  typedStaticMapStrict: { phase: "positive", template: "TypedStaticMapStrict", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6175,6 +6181,10 @@ function validateIntl(row,profile) {
     "Intl.Locale","Intl.Locale-info","Intl.Segmenter","Intl.NumberFormat-v3","Intl.DateTimeFormat-formatRange",
     "Intl.DisplayNames","Intl-enumeration","Symbol.toStringTag"].includes(f)),row.path);
 }
+
+const typedStaticProfiles = new Set([
+  "typedStaticGate", "typedStaticValues", "typedStaticMap", "typedStaticMapStrict", "typedStaticMapSloppy",
+]);
 
 export function route(row, profile) {
   assert.ok(row, "target missing from the pinned inventory");
@@ -6315,7 +6325,7 @@ export function route(row, profile) {
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
-  if (profile === "typedStaticValues" || profile === "typedStaticGate") return typedStaticMetadata(row,profile);
+  if (typedStaticProfiles.has(profile)) return typedStaticMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
   if (profile === "iteratorAttempt" || profile === "typedAttempt") return attemptMetadata(row,profile);
@@ -6972,7 +6982,7 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = profile === "typedStaticValues" || profile === "typedStaticGate" ? typedStaticPlan(row,source,harness,profile)
+  const typed = typedStaticProfiles.has(profile) ? typedStaticPlan(row,source,harness,profile)
     : profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach"
     ? typedSearchPlan(row,source,harness,profile)
     : profile === "typedCtorIndex" ? typedCtorIndexPlan(row,source,harness,profile)
@@ -7742,6 +7752,7 @@ export function selectorFor(kind) {
   if (["typedSearchNaN"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedStaticGate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedStaticValues"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedStaticMap","typedStaticMapSloppy","typedStaticMapStrict"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
