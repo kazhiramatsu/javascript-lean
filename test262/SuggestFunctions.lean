@@ -1,6 +1,7 @@
 import Test262FunctionAccess
 import Test262FunctionNew
 import Test262FunctionReturn
+import Test262FunctionAlias
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -67,6 +68,23 @@ private def ordinaryReturnCandidate (body : String) : Bool :=
     | some p => FunctionReturn.check p
     | none => false
 
+private def ordinaryAliasSloppyCandidate (body : String) : Bool :=
+  match FunctionAlias.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match FunctionAlias.read .sloppy ts with
+    | some p => FunctionAlias.check p
+    | none => false
+
+
+private def ordinaryAliasCandidate (body : String) : Bool :=
+  match FunctionAlias.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match FunctionAlias.read .both ts with
+    | some p => FunctionAlias.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["functionAccess"] => do
@@ -96,6 +114,14 @@ private def choose (kind header body : String) : Option String :=
   | ["ordinaryReturnSloppy"] => do
     guard (headerOK header)
     guard (ordinaryReturnSloppyCandidate body)
+    return kind
+  | ["ordinaryAlias"] => do
+    guard (headerOK header)
+    guard (ordinaryAliasCandidate body)
+    return kind
+  | ["ordinaryAliasSloppy"] => do
+    guard (headerOK header)
+    guard (ordinaryAliasSloppyCandidate body)
     return kind
   | _ => none
 
