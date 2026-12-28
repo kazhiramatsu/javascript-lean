@@ -59,6 +59,9 @@ function plan(path) {
   const [,kind,method,group,stem] = m;
   const inside = kind === "TypedArrayConstructors", big = !!group;
   if (!inside && big) return;
+  const short = stem === "custom-ctor-returns-smaller-instance-throws";
+  if (inside && (short || stem === "custom-ctor-returns-other-instance"))
+    return {path,method,big,stem,short,profile:"typedStaticCustom"};
   const valueInfo = inside && (mapPlan(path,method,big,stem) || valuesPlan(path,method,big,stem));
   if (valueInfo) return valueInfo;
   const from = method === "from";
@@ -80,7 +83,8 @@ export function typedStaticMetadata(row,profile) {
   const {big,stem,mapper} = info;
   const features = [...(big ? ["BigInt"] : []),...(info.values ? ["Array.prototype.values"] : []),
     ...(mapper || info.symbol ? ["Symbol"] : []),
-    ...(mapper || stem.startsWith("iter-") ? ["Symbol.iterator"] : []),"TypedArray"];
+    ...(mapper || stem.startsWith("iter-") ||
+      (profile === "typedStaticCustom" && info.method === "from") ? ["Symbol.iterator"] : []),"TypedArray"];
   const [flags,modes] = info.mode === "Strict" ? [["onlyStrict"],["strict"]] :
     info.mode === "Sloppy" ? [["noStrict"],["sloppy"]] : [[],["sloppy","strict"]];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
@@ -424,12 +428,164 @@ function observeValues(ctx,info) {
   };
 }
 
+// Preserve both the returned destination and its contents across repeated
+// calls. The observed constructor result is the actual selected view.
+function customCall(ctx,info,state,fn,self,args) {
+  const {path,method,big,short} = info;
+  const from = method === "from", i = state.calls++;
+  const capacity = short ? 1 : from && i < 2 ? 2 : 3;
+  const like = from && (i & 1) === 1;
+  const sourceLength = !from && !short && !i ? 3 : 2;
+  const convert = x => big ? BigInt(x) : x;
+  const xs = like ? big && !short ? [0n,0n] : [undefined,undefined] :
+    [1,2,3].slice(0,sourceLength).map(convert);
+  const actual = args.slice();
+  assert.equal(fn.name,method,path);
+  assert.equal(typeof self,"function",path);
+  if (!i) state.original = self;
+  assert.equal(self,state.original,path);
+  state.log = [];
+  if (from) {
+    assert.equal(args.length,1,path);
+    const src = args[0];
+    assert.equal(Array.isArray(src),!like,path);
+    assert.equal(src.length,2,path);
+    for (let k=0; k<2; ++k) {
+      const d = Object.getOwnPropertyDescriptor(src,String(k));
+      assert.equal(!!d,xs[k] !== undefined,path);
+      assert.equal(d?.value,xs[k],path);
+    }
+    actual[0] = watched(state,src,"source");
+  } else assert.deepEqual(Array.from(args),xs,path);
+
+  let invoked = 0;
+  const selected = new Proxy(self,{
+    construct(original,values,newTarget) {
+      assert.equal(invoked++,0,path);
+      assert.equal(newTarget,selected,path);
+      assert.deepEqual(Array.from(values),[sourceLength],path);
+      state.log.push("construct");
+      state.constructing = true;
+      const x = Reflect.construct(original,values,original);
+      state.constructing = false;
+      assert.equal(x,state.view,path);
+      assert.equal(x.length,capacity,path);
+      assert.equal(state.allocations,short ? i+1 : from && i >= 2 ? 2 : 1,path);
+      assert.deepEqual(Array.from(x),state.expected,path);
+      return x;
+    }
+  });
+  let result, thrown;
+  try {
+    result = Reflect.apply(fn,selected,actual);
+  } catch (error) {
+    thrown = error;
+  }
+  assert.equal(invoked,1,path);
+  const order = sequence(from,{xs,like});
+  if (short) order.length = order.indexOf("construct")+1;
+  assert.deepEqual(state.log,order,path);
+  if (short) {
+    assert.equal(thrown?.constructor,ctx.TypeError,path);
+    assert.equal(state.constructing,false,path);
+    assert.deepEqual(Array.from(state.view),state.expected,path);
+    throw thrown;
+  }
+  assert.equal(thrown,undefined,path);
+  assert.equal(result,state.view,path);
+  const floating = state.C.name.startsWith("Float");
+  xs.forEach((x,k) => state.expected[k] = x === undefined ? floating ? NaN : 0 : x);
+  assert.deepEqual(Array.from(result),state.expected,path);
+  return result;
+}
+
+function customInputs(info,state,factory) {
+  const {path,method,short,big} = info;
+  const zero = big ? 0n : 0;
+  const fake = new Proxy(state.C,{
+    construct(C,args,newTarget) {
+      assert.equal(state.constructing,short,path);
+      assert.equal(newTarget,fake,path);
+      assert.equal(args.length,1,path);
+      assert.ok(state.request,path);
+      assert.equal(args[0],state.request.input,path);
+      const result = Reflect.construct(C,args,C);
+      assert.equal(result.length,state.request.length,path);
+      assert.equal(Object.getPrototypeOf(result),C.prototype,path);
+      if (state.view) {
+        assert.notEqual(state.view,result,path);
+        assert.notEqual(state.view.buffer,result.buffer,path);
+      }
+      state.expected = Array(result.length).fill(zero);
+      assert.deepEqual(Array.from(result),state.expected,path);
+      state.view = result;
+      state.allocations++;
+      state.request = undefined;
+      return result;
+    }
+  });
+  const make = new Proxy(factory,{
+    apply(fn,self,args) {
+      assert.equal(state.constructing,short,path);
+      assert.equal(state.request,undefined,path);
+      const length = short ? 1 : method === "from" && !state.allocations ? 2 : 3;
+      assert.deepEqual(Array.from(args),[length],path);
+      const input = Reflect.apply(fn,self,args);
+      state.request = {input,length};
+      return input;
+    }
+  });
+  return [fake,make];
+}
+
+function observeCustom(ctx,info) {
+  const {path,method,big,short} = info;
+  const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
+  const roster = factoryRoster(ctx,big,false,!short);
+  let current, visits = 0, calls = 0;
+  ctx.TypedArray[method] = new Proxy(ctx.TypedArray[method],{
+    apply(fn,self,args) { return customCall(ctx,info,current,fn,self,args); }
+  });
+  ctx[helper] = new Proxy(ctx[helper],{
+    apply(fn,self,args) {
+      assert.equal(calls++,0,path);
+      assert.equal(args.length,short ? 1 : 4,path);
+      if (!short) {
+        assert.equal(args[1],null,path);
+        assert.equal(args[2],null,path);
+        assert.deepEqual(Array.from(args[3]),["immutable"],path);
+      }
+      const callback = new Proxy(args[0],{
+        apply(call,receiver,pair) {
+          const row = roster[visits++];
+          assert.equal(pair.length,2,path);
+          assert.equal(pair[0],row.ctor,path);
+          assert.equal(pair[1].name,row.name,path);
+          current = {C:row.ctor,allocations:0,constructing:false,calls:0,path};
+          const result = Reflect.apply(call,receiver,customInputs(info,current,pair[1]));
+          assert.equal(current.calls,(short ? 1 : 2)*(method === "from" ? 2 : 1),path);
+          assert.equal(current.allocations,method === "from" ? 2 : 1,path);
+          assert.equal(current.request,undefined,path);
+          current = undefined;
+          return result;
+        }
+      });
+      return Reflect.apply(fn,self,[callback,...args.slice(1)]);
+    }
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.deepEqual([calls,visits],[1,roster.length],path);
+  };
+}
+
 export function typedStaticPlan(row,source,harness,profile) {
   typedStaticMetadata(row,profile);
   const {path} = row;
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
+  if (profile === "typedStaticCustom") return ctx => observeCustom(ctx,info);
   if (profile === "typedStaticValues" || info.mode !== undefined) return ctx => observeValues(ctx,info);
   const {inside,big,mapper,method} = info;
   return ctx => {

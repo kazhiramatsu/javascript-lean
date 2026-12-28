@@ -3272,8 +3272,11 @@ const modules = [
   "Test262PrototypeObservationRun", "Test262PrototypeObservationRead", "Test262PrototypeObservation", "Test262SelectDescriptor",
   "Test262LiteralCopyOrder", "Test262LiteralCopyProxy", "Test262LiteralCopyProbe",
   "Test262LiteralCopyRun", "Test262LiteralCopyReader", "Test262LiteralCopy",
+  "Test262TypedStaticStore", "Test262TypedStaticStoreBytes", "Test262TypedStaticCustomSyntax",
+  "Test262TypedStaticCustomCall", "Test262TypedStaticCustomReuse", "Test262TypedStaticCustom",
 ];
 const checks = [
+  "Test262TypedStaticCustomTests",
   "Test262LiteralCopyTests",
   "Test262PrototypeObservationAudit", "Test262PrototypeObservationOrdinary",
   "Test262PrototypeObservationHelper", "Test262PrototypeObservationWrong",
@@ -6094,6 +6097,7 @@ const profiles = {
   prototypeObservationHelper: { phase: "positive", template: "PrototypeObservation", includes: ["propertyHelper.js"] },
   literalCopyProperty: { phase: "positive", template: "LiteralCopyProperty", includes: ["compareArray.js","propertyHelper.js"] },
   literalCopy: { phase: "positive", template: "LiteralCopy", includes: ["compareArray.js"] },
+  typedStaticCustom: { phase: "positive", template: "TypedStaticCustom", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6196,6 +6200,7 @@ function validateIntl(row,profile) {
 }
 
 const typedStaticProfiles = new Set([
+  "typedStaticCustom",
   "typedStaticGate", "typedStaticValues", "typedStaticMap", "typedStaticMapStrict", "typedStaticMapSloppy",
 ]);
 
@@ -7766,6 +7771,7 @@ export function selectorFor(kind) {
   if (["typedStaticGate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedStaticValues"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedStaticMap","typedStaticMapSloppy","typedStaticMapStrict"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedStaticCustom"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
