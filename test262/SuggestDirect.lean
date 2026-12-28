@@ -144,6 +144,7 @@ import Test262TryErrors
 import Test262RegExpLiteral
 import Test262TryCompletion
 import Test262RegExpContext
+import Test262TrySwitch
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -879,6 +880,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TryCompletion.lex body | none
     let p ← TryCompletion.parse ts
     guard (TryCompletion.check p)
+    return kind
+  | ["trySwitch"] => do
+    guard (headerOK header)
+    let .ok ts := TrySwitch.lex body | none
+    let p ← TrySwitch.parse ts
+    guard (TrySwitch.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
