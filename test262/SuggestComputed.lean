@@ -6,6 +6,7 @@ import Test262ComputedReserved
 import Test262ComputedAccess
 import Test262ComputedHome
 import Test262ComputedCoerce
+import Test262ComputedNumeric
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -77,6 +78,14 @@ private def computedCoerceCandidate (body : String) : Bool :=
     | some p => ComputedCoerce.check p
     | none => false
 
+private def computedNumericCandidate (body : String) : Bool :=
+  match ComputedNumeric.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ComputedNumeric.parse ts with
+    | some p => ComputedNumeric.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["computedAsync"] => do
@@ -110,6 +119,10 @@ private def choose (kind header body : String) : Option String :=
   | ["computedCoerce"] => do
     guard (headerOK header)
     guard (computedCoerceCandidate body)
+    return kind
+  | ["computedNumeric"] => do
+    guard (headerOK header)
+    guard (computedNumericCandidate body)
     return kind
   | _ => none
 
