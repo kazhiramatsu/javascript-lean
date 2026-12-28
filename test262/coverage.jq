@@ -685,6 +685,8 @@ def classesAndIterators:
   and .profiles.iteratorFindSloppy.files >= 4 and .profiles.iteratorFindSloppy.variants == .profiles.iteratorFindSloppy.files
   and .profiles.iteratorBoolean.files >= 9 and .profiles.iteratorBoolean.variants == 2 * .profiles.iteratorBoolean.files
   and .profiles.iteratorBooleanArray.files >= 6 and .profiles.iteratorBooleanArray.variants == 2 * .profiles.iteratorBooleanArray.files
+  and .profiles.iteratorMembers.files >= 1 and .profiles.iteratorMembers.variants == 2 * .profiles.iteratorMembers.files
+  and .profiles.iteratorMembersProperties.files >= 13 and .profiles.iteratorMembersProperties.variants == 2 * .profiles.iteratorMembersProperties.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
