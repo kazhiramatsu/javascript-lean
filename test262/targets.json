@@ -39531,5 +39531,29 @@
   ],
   "asyncIteratorProxy": [
     "test/built-ins/Array/fromAsync/this-constructor-operations.js"
+  ],
+  "temporalZone": [
+    "test/built-ins/Temporal/Now/plainDateISO/timezone-string-datetime.js",
+    "test/built-ins/Temporal/Now/plainDateISO/timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Now/plainDateISO/timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/Now/plainDateISO/timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Now/plainDateISO/timezone-string.js",
+    "test/built-ins/Temporal/Now/plainDateTimeISO/timezone-string-datetime.js",
+    "test/built-ins/Temporal/Now/plainDateTimeISO/timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Now/plainDateTimeISO/timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/Now/plainDateTimeISO/timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Now/plainDateTimeISO/timezone-string.js",
+    "test/built-ins/Temporal/Now/plainTimeISO/timezone-string-datetime.js",
+    "test/built-ins/Temporal/Now/plainTimeISO/timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Now/plainTimeISO/timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/Now/plainTimeISO/timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Now/plainTimeISO/timezone-string.js",
+    "test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-case-insensitive.js",
+    "test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string-datetime.js",
+    "test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string-leap-second.js",
+    "test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string-multiple-offsets.js",
+    "test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string-sub-minute-offset.js",
+    "test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string-year-zero.js",
+    "test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-string.js"
   ]
 }

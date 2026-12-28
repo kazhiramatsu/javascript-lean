@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalZone
 import Test262TemporalNow
 
 set_option Elab.async false
@@ -12,4 +13,10 @@ elab "temporalNowSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalNow.lexAll body | throwError "unsupported temporalNow token"
   let some p := TemporalNow.parse ts | throwError "unsupported temporalNow program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalZoneSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalZone.lexAll body | throwError "unsupported temporalZone token"
+  let some p := TemporalZone.parse ts | throwError "unsupported temporalZone program"
   return Lean.toExpr (ts,p)

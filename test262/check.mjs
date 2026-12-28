@@ -2389,8 +2389,12 @@ const modules = [
   "Test262AsyncIteratorProxyTarget", "Test262AsyncIteratorProxyTraps",
   "Test262AsyncIteratorProxyLoop", "Test262AsyncIteratorProxyJobs", "Test262AsyncIteratorProxyReset",
   "Test262AsyncIteratorProxy",
+  "ObjectTemporalZoneParse", "ObjectTemporalZoneClock", "Test262TemporalZoneSyntax",
+  "Test262TemporalZoneRealm", "Test262TemporalZoneCall", "Test262TemporalZoneEffect",
+  "Test262TemporalZone",
 ];
 const checks = [
+  "Test262TemporalZoneTests",
   "Test262AsyncIteratorProxyTests",
   "Test262FunctionAccessTests",
   "Test262RegExpShieldAudit", "Test262RegExpShieldPlain", "Test262RegExpShieldCallback",
@@ -4449,6 +4453,7 @@ const profiles = {
   functionAccessStrict: { phase: "positive", template: "FunctionAccessStrict" },
   functionAccessSloppy: { phase: "positive", template: "FunctionAccessSloppy" },
   asyncIteratorProxy: { phase: "positive", template: "AsyncIteratorProxy", includes: ["compareArray.js","asyncHelpers.js"] },
+  temporalZone: { phase: "positive", template: "TemporalZone" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6299,6 +6304,13 @@ export function suggestionInputs(inventory) {
         /\/(?:PlainDate|PlainYearMonth|PlainDateTime|ZonedDateTime|PlainTime|Instant)\/prototype\/(?:since|until)\/roundingmode-(?:ceil|floor|expand|trunc|halfCeil|halfFloor|halfExpand|halfTrunc|halfEven)\.js$/.test(row.path) && !row.flags.length && row.includes.join(",") === "temporalHelpers.js") {
       route(row,"temporalDelta");
       candidates.push(JSON.stringify([row.path,"temporalDelta",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Temporal/Now/") && row.phase === "positive" &&
+        !row.flags.length && !row.includes.length &&
+        /\/timezone-(?:case-insensitive|string(?:-datetime|-leap-second|-multiple-offsets|-sub-minute-offset|-year-zero)?)\.js$/.test(row.path)) {
+      route(row,"temporalZone");
+      candidates.push(JSON.stringify([row.path,"temporalZone",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Temporal/Now/") && row.phase === "positive" &&
