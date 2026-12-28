@@ -4,6 +4,7 @@ import { observer as optionalLoop } from "./optional-loop.mjs";
 import { forInScope, forInScopeEval } from "./for-in-scope.mjs";
 import { forInHead, forInHeadSloppy } from "./for-in-head.mjs";
 import { classicForDeep, classicForDeepSloppy } from "./classic-for-deep.mjs";
+import { classicForEmpty, classicForEval, permitsEval as permitsClassicForEval } from "./classic-for-empty.mjs";
 import { observer as forInOrder } from "./for-in-order.mjs";
 import { observer as forInReturn } from "./for-in-return.mjs";
 import { observer as forInGuard } from "./for-in-guard.mjs";
@@ -12,6 +13,7 @@ import { observer as forInAccumulate } from "./for-in-accumulate.mjs";
 import { observer as classicFor } from "./classic-for.mjs";
 import { observer as classicForLabel } from "./classic-for-label.mjs";
 import { observer as classicForTrap } from "./classic-for-trap.mjs";
+import { observer as classicForUpdate } from "./classic-for-update.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -28,7 +30,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -64,7 +66,8 @@ export function forOfPlan(row,source,profile,harness) {
   // Pinned scripts use direct eval. A separate pinned helper creates
   // the TypedArray subclass constructors with Function. Authenticate its
   // entire ordered harness before creating a realm that permits strings.
-  observe.strings = (profile === "forInEval" && permitsForInEval(row)) ||
+  observe.strings = (profile === "classicForEval" && permitsClassicForEval(row)) ||
+    (profile === "forInEval" && permitsForInEval(row)) ||
     (profile === "forOfScopeEval" &&
     row.path === "test/language/statements/for-of/scope-head-var-none.js") ||
     (profile === "forInScopeEval" && row.path === "test/language/statements/for-in/scope-head-var-none.js") ||

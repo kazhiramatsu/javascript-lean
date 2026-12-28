@@ -36205,5 +36205,54 @@
   "regExpInvocation": [
     "test/built-ins/RegExp/prototype/Symbol.match/exec-invocation.js",
     "test/built-ins/RegExp/prototype/Symbol.replace/exec-invocation.js"
+  ],
+  "classicForUpdate": [
+    "test/language/statements/for/S12.6.3_A13.js",
+    "test/language/statements/for/S12.6.3_A14.js",
+    "test/language/statements/for/S12.6.3_A15.js",
+    "test/language/statements/for/head-init-async-of.js",
+    "test/language/statements/for/head-var-bound-names-in-stmt.js"
+  ],
+  "regExpGlobal": [
+    "test/built-ins/RegExp/prototype/Symbol.match/coerce-global.js"
+  ],
+  "classicForEmpty": [
+    "test/language/statements/for/head-init-expr-check-empty-inc-empty-syntax.js",
+    "test/language/statements/for/head-init-var-check-empty-inc-empty-syntax.js"
+  ],
+  "classicForEval": [
+    "test/language/statements/for/head-init-expr-check-empty-inc-empty-completion.js",
+    "test/language/statements/for/head-init-var-check-empty-inc-empty-completion.js"
+  ],
+  "iteratorResume": [
+    "test/built-ins/Iterator/prototype/drop/suspended-start-iterator-close-calls-next.js",
+    "test/built-ins/Iterator/prototype/drop/suspended-start-iterator-close-calls-return.js",
+    "test/built-ins/Iterator/prototype/drop/suspended-yield-iterator-close-calls-next.js",
+    "test/built-ins/Iterator/prototype/drop/suspended-yield-iterator-close-calls-return.js",
+    "test/built-ins/Iterator/prototype/drop/throws-typeerror-when-generator-is-running.js",
+    "test/built-ins/Iterator/prototype/filter/suspended-start-iterator-close-calls-next.js",
+    "test/built-ins/Iterator/prototype/filter/suspended-start-iterator-close-calls-return.js",
+    "test/built-ins/Iterator/prototype/filter/suspended-yield-iterator-close-calls-next.js",
+    "test/built-ins/Iterator/prototype/filter/suspended-yield-iterator-close-calls-return.js",
+    "test/built-ins/Iterator/prototype/filter/throws-typeerror-when-generator-is-running.js",
+    "test/built-ins/Iterator/prototype/flatMap/return-method-can-be-absent-for-inner.js",
+    "test/built-ins/Iterator/prototype/flatMap/return-method-can-be-absent-for-underlying.js",
+    "test/built-ins/Iterator/prototype/flatMap/suspended-start-iterator-close-calls-next.js",
+    "test/built-ins/Iterator/prototype/flatMap/suspended-start-iterator-close-calls-return.js",
+    "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-next-from-inner.js",
+    "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-next.js",
+    "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-return-from-inner.js",
+    "test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-return.js",
+    "test/built-ins/Iterator/prototype/flatMap/throws-typeerror-when-generator-is-running.js",
+    "test/built-ins/Iterator/prototype/map/suspended-start-iterator-close-calls-next.js",
+    "test/built-ins/Iterator/prototype/map/suspended-start-iterator-close-calls-return.js",
+    "test/built-ins/Iterator/prototype/map/suspended-yield-iterator-close-calls-next.js",
+    "test/built-ins/Iterator/prototype/map/suspended-yield-iterator-close-calls-return.js",
+    "test/built-ins/Iterator/prototype/map/throws-typeerror-when-generator-is-running.js",
+    "test/built-ins/Iterator/prototype/take/suspended-start-iterator-close-calls-next.js",
+    "test/built-ins/Iterator/prototype/take/suspended-start-iterator-close-calls-return.js",
+    "test/built-ins/Iterator/prototype/take/suspended-yield-iterator-close-calls-next.js",
+    "test/built-ins/Iterator/prototype/take/suspended-yield-iterator-close-calls-return.js",
+    "test/built-ins/Iterator/prototype/take/throws-typeerror-when-generator-is-running.js"
   ]
 }

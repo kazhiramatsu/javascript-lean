@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262ClassicForEmpty
+import Test262ClassicForUpdate
 import Test262ClassicForDeep
 import Test262ClassicForTrap
 import Test262ClassicForLabel
@@ -107,4 +109,22 @@ elab "classicForDeepSloppy%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassicForLabel.lex body | throwError "unsupported iteration token"
   let some p := ClassicForDeep.read .sloppy ts | throwError "invalid iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForUpdate%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForUpdate.lex body | throwError "unsupported arithmetic loop token"
+  let some p := ClassicForUpdate.parse ts | throwError "invalid arithmetic loop test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForEmpty%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForEmpty.lex body | throwError "unsupported counter token"
+  let some p := ClassicForEmpty.read .direct ts | throwError "invalid counter or nested Script"
+  return Lean.toExpr (ts,p)
+
+elab "classicForEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForEmpty.lex body | throwError "unsupported counter token"
+  let some p := ClassicForEmpty.read .nested ts | throwError "invalid counter or nested Script"
   return Lean.toExpr (ts,p)

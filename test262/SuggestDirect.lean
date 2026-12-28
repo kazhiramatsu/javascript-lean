@@ -79,6 +79,9 @@ import Test262RegExpAttributes
 import Test262ClassicForDeep
 import Test262RegExpZero
 import Test262RegExpInvocation
+import Test262ClassicForUpdate
+import Test262RegExpGlobal
+import Test262ClassicForEmpty
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -331,6 +334,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpInvocation.lexAll body then
       if let some p := RegExpInvocation.parse ts then
         if RegExpInvocation.check p then return "regExpInvocation"
+    if let .ok ts := RegExpGlobal.lexAll body then
+      if let some p := RegExpGlobal.parse ts then
+        if RegExpGlobal.check p then return "regExpGlobal"
     let .ok ts := RegExpMatches.lexAll body | none
     let p ← RegExpMatches.parse ts
     guard (RegExpMatches.check p)
@@ -443,6 +449,18 @@ private def choose (kind header body : String) : Option String :=
     let p ← ClassicForDeep.read .sloppy ts
     guard (ClassicForDeep.check p)
     return kind
+  | ["classicForEmpty"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForEmpty.lex body | none
+    let p ← ClassicForEmpty.read .direct ts
+    guard (ClassicForEmpty.check p)
+    return kind
+  | ["classicForEval"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForEmpty.lex body | none
+    let p ← ClassicForEmpty.read .nested ts
+    guard (ClassicForEmpty.check p)
+    return kind
   | ["forInOrder"] => do
     guard (headerOK header)
     let .ok ts := AsyncFromSync.lexAll body | none
@@ -490,6 +508,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ClassicForLabel.lex body | none
     let p ← ClassicForTrap.parse ts
     guard (ClassicForTrap.check p)
+    return kind
+  | ["classicForUpdate"] => do
+    guard (headerOK header)
+    let .ok ts := ClassicForUpdate.lex body | none
+    let p ← ClassicForUpdate.parse ts
+    guard (ClassicForUpdate.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

@@ -140,6 +140,12 @@
       "proved": 34131,
       "provedVariants": 66129,
       "digest": "0e93b1cbaeaa3b63e04655c60c36aa10ae3803852905dd80c17962de60d93077"
+    },
+    {
+      "label": "Temporal argument order and RegExp captures",
+      "proved": 34308,
+      "provedVariants": 66477,
+      "digest": "7ac7863a38c6aa9440669cdc477b0103592e57053b22d77ac3bfae2e653a83b5"
     }
   ]
 }
