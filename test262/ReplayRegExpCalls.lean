@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpSubstitution
 import Test262RegExpFlagError
 import Test262RegExpGlobal
 import Test262RegExpInvocation
@@ -244,5 +245,12 @@ elab "regExpFlagErrorSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpFlagError.lexAll body | throwError "unsupported token"
   let some ss := RegExpFlagError.parse ts | throwError "unsupported RegExp flag conversion errors script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpSubstitutionSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpSubstitution.lexAll body | throwError "unsupported token"
+  let some ss := RegExpSubstitution.parse ts | throwError "unsupported RegExp substitutions script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

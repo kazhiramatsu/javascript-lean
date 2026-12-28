@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassicForCellsEval
 import Test262ClassicForCells
 import Test262ClassicForInEval
 import Test262ClassicForEmpty
@@ -141,4 +142,10 @@ elab "classicForCells%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassicForCells.lex body | throwError "unsupported captured loop binding token"
   let some p := ClassicForCells.parse ts | throwError "invalid captured loop binding test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForCellsEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForCellsEval.lex body | throwError "unsupported loop eval closure token"
+  let some p := ClassicForCellsEval.parse ts | throwError "invalid loop eval closure test syntax"
   return Lean.toExpr (ts,p)

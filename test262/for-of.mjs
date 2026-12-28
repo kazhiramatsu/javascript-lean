@@ -16,6 +16,7 @@ import { observer as classicForTrap } from "./classic-for-trap.mjs";
 import { observer as classicForUpdate } from "./classic-for-update.mjs";
 import { observer as classicForInEval, permitsEval as permitsClassicForInEval } from "./classic-for-in-eval.mjs";
 import { observer as classicForCells } from "./classic-for-cells.mjs";
+import { observer as classicForCellsEval, permitsEval as permitsClassicForCellsEval } from "./classic-for-cells-eval.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -32,7 +33,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -52,7 +53,7 @@ export function forOfMetadata(row,profile) {
   const spec = observers[profile].get(path);
   assert.equal(row.sha256,spec.sha256,path);
   if (profile === "forOfUsingDraft") forOfUsingDraftMetadata(row,profile);
-  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","forInScopeEval"].includes(profile);
+  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","classicForDeepSloppy","classicForCellsEval","forInScopeEval"].includes(profile);
   const includes = profile === "forOfResize" ? ["compareArray.js","resizableArrayBufferUtils.js"] :
     profile === "forInOrder" ? ["compareArray.js"] : [];
   assert.deepEqual([row.phase,row.type,row.flags,row.includes,row.modes,row.harness],
@@ -68,7 +69,8 @@ export function forOfPlan(row,source,profile,harness) {
   // Pinned scripts use direct eval. A separate pinned helper creates
   // the TypedArray subclass constructors with Function. Authenticate its
   // entire ordered harness before creating a realm that permits strings.
-  observe.strings = (profile === "classicForInEval" && permitsClassicForInEval(row)) ||
+  observe.strings = (profile === "classicForCellsEval" && permitsClassicForCellsEval(row)) ||
+    (profile === "classicForInEval" && permitsClassicForInEval(row)) ||
     (profile === "classicForEval" && permitsClassicForEval(row)) ||
     (profile === "forInEval" && permitsForInEval(row)) ||
     (profile === "forOfScopeEval" &&
