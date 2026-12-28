@@ -439,6 +439,8 @@ export function differences(summary, rows) {
           : r.path.endsWith("/argument-effect-order.js") ? "At 2^53 the engine gets next after valueOf, the draft stops first"
           : "At 2^53 the engine returns a helper, the draft throws RangeError")
         : r.reason === "Enumeration order" ? "TypedArray indices visited as 012, another permitted order 021 fails the assertion"
+        : r.path === "test/built-ins/Temporal/Now/instant/return-value-value.js"
+          ? "Clock enclosure checked per sample. Rewinding or rounding before 1970 can invalidate it"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

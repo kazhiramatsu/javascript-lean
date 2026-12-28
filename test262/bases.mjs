@@ -5,7 +5,7 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
-  ReplayBuiltinMethods: ["ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
+  ReplayBuiltinMethods: ["ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
     "DateOrder", "DateOrderArray",
@@ -122,7 +122,7 @@ const groups = {
     "KeyedEachStrict",
     "KeyedBrand",
   ],
-  ReplayTemporalNow: ["TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
+  ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayTemporal: [
     "TemporalDelta",

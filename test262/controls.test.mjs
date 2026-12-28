@@ -145,6 +145,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       ...row, path: f.path, sha256: f.sha256, includes: ["nativeFunctionMatcher.js"],
       harness: [...row.harness, "nativeFunctionMatcher.js"],
     }];
+    if (f.profile === "temporalClock") return [f.path, {
+      ...row, path:f.path, sha256:f.sha256, features:["BigInt","Temporal"],
+    }];
     if (f.profile === "asyncDynamicClock") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["async"], features:["dynamic-import"],
       harness:[...row.harness,"doneprintHandle.js"],
@@ -188,10 +191,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 108, variants: 209 });
+  assert.deepEqual(summary.findings, { files: 109, variants: 211 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 12);
-  assert.equal(summary.pending["Host assumption"], 1);
+  assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Edition difference"], 42);
   assert.equal(summary.pending["Unhandled rejection"], 50);
@@ -230,6 +233,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     changed.set(rendering.path, { ...files.get(rendering.path), ...patch });
     assert.throws(() => coverage({ ...corpus, files: changed }, [], [], [], reports));
   }
+  assert.match(notes, /Clock enclosure checked per sample/);
   assert.match(notes, /Successful with bounded monotone readings that advance beyond 100 ms/);
   assert.equal(notes.match(/Symbol\.(?:match|replace|search|split)/g).length,23);
   assert.equal(notes.match(/TypeError after detachment/g).length, 2);

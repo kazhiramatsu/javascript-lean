@@ -39680,5 +39680,12 @@
   "ordinaryAliasSloppy": [
     "test/language/statements/function/S13.2.1_A6_T1.js",
     "test/language/statements/function/S13.2.1_A6_T2.js"
+  ],
+  "arraySize": [
+    "test/built-ins/Array/length/define-own-prop-length-error.js",
+    "test/built-ins/Array/length/define-own-prop-length-no-value-order.js"
+  ],
+  "arraySizeRealm": [
+    "test/built-ins/Array/length/define-own-prop-length-overflow-realm.js"
   ]
 }

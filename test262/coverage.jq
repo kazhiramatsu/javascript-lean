@@ -803,6 +803,8 @@ def classesAndIterators:
   and .profiles.regExpSpace.files >= 2 and .profiles.regExpSpace.variants == 2 * .profiles.regExpSpace.files
   and .profiles.ordinaryAlias.files >= 15 and .profiles.ordinaryAlias.variants == 2 * .profiles.ordinaryAlias.files
   and .profiles.ordinaryAliasSloppy.files >= 2 and .profiles.ordinaryAliasSloppy.variants == .profiles.ordinaryAliasSloppy.files
+  and .profiles.arraySize.files >= 2 and .profiles.arraySize.variants == 2 * .profiles.arraySize.files
+  and .profiles.arraySizeRealm.files >= 1 and .profiles.arraySizeRealm.variants == 2 * .profiles.arraySizeRealm.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1093,7 +1095,8 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Enumeration order"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
-  and .summary.pending["Host assumption"] == 1
+  and .summary.pending["Host assumption"] == 2
+  and ([.diagnostics.proofs[] | select(.profile == "temporalClock")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncDynamicClock")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftEffects")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftGetter")] | length) == 2
