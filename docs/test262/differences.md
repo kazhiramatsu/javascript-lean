@@ -192,6 +192,17 @@ A declaration in direct eval conflicts with the implicit arguments binding. The 
 | [`meth-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/meth-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js) | SyntaxError during initialization | The harness reports a missing SyntaxError |
 | [`meth-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/meth-no-pre-existing-arguments-bindings-are-present-declare-arguments.js) | SyntaxError during initialization | The harness reports a missing SyntaxError |
 
+## Date setters during argument conversion
+
+The year setter saves the time before calling `valueOf`. The callback writes NaN or 36 hours after the epoch to the same receiver through `setTime`. Both runtimes use the replacement when constructing the final date. Times are UTC.
+
+| Upstream source | Modes | Expected and proved | Node.js 25.2.1 | Node.js 26.15.1 |
+| --- | --- | --- | --- | --- |
+| [`setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-01 00:00:00.000 | 0001-01-01 00:00:00.000 |
+| [`setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-02 12:00:00.000 | 0001-01-02 12:00:00.000 |
+| [`setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-01 00:00:00.000 | 0001-01-01 00:00:00.000 |
+| [`setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-02 12:00:00.000 | 0001-01-02 12:00:00.000 |
+
 ## Iterator reentry during close
 
 The first `next()` yields a value. The outer `return()` then closes the underlying or inner iterator. Its close callback calls the same helper while it is still executing. The harness reports `Expected a TypeError to be thrown but no exception was thrown at all`.

@@ -169,7 +169,10 @@ async function screen(input, path, jobs) {
       const { capabilities } = await import("./capabilities.mjs");
       const { reentryCapabilities } = await import("./iterator-reentry.mjs");
       const report = capabilities();
-      report.reentry = await reentryCapabilities(inventory());
+      const { dateCapabilities } = await import("./date-reentry.mjs");
+      const inv = inventory();
+      report.reentry = await reentryCapabilities(inv);
+      report.dateSetters = dateCapabilities(inv);
       console.log(JSON.stringify(report));
       writeFileSync(path, JSON.stringify(report, null, 2) + "\n");
       return;

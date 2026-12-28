@@ -26,15 +26,20 @@ open Objects.Temporal.Options (Measure Kind Field Step Lookup)
 structure Args where
   unit : Text
   mode : Text
+  largest : Option Text
   deriving Repr, Lean.ToExpr
 
 def Args.lookup (a : Args) : Lookup
   | .roundingMode => some a.mode
   | .smallestUnit => some a.unit
+  | .largestUnit => a.largest
   | _ => none
 
 def Args.bag (a : Args) (r : Realm) : Object :=
   let o : Object := {prototype := some r.objectProto}
+  let o := match a.largest with
+    | some x => o.put (fieldKey .largestUnit) (TemporalOptions.data x)
+    | none => o
   (o.put (fieldKey .smallestUnit) (TemporalOptions.data a.unit)).put
     (fieldKey .roundingMode) (TemporalOptions.data a.mode)
 
@@ -46,7 +51,20 @@ theorem Args.own (a : Args) (r : Realm) (k : Field) :
   by_cases eq : k = .smallestUnit
   · subst k; rw [Object.own_put]; rfl
   rw [Object.own_put_other _ (TemporalOptions.separate eq)]
-  cases k <;> first | rfl | contradiction
+  cases has : a.largest with
+  | none =>
+    cases k <;> first | rfl | contradiction | exact congrArg (Option.map TemporalOptions.data) has.symm
+  | some value =>
+    by_cases z : k = .largestUnit
+    · subst k
+      rw [Object.own_put]
+      exact congrArg (Option.map TemporalOptions.data) has.symm
+    rw [Object.own_put_other _ (TemporalOptions.separate z)]
+    cases k <;> first | rfl | contradiction
+
+theorem Args.parent (a : Args) (r : Realm) : (a.bag r).prototype = some r.objectProto := by
+  unfold bag
+  cases a.largest <;> rfl
 
 theorem Args.visible (a : Args) (clean : Clean r w) (node : w.heap.node j = some (a.bag r))
     (k : Field) : Visible w j a.lookup k := by
@@ -59,7 +77,7 @@ theorem Args.visible (a : Args) (clean : Clean r w) (node : w.heap.node j = some
   | none =>
     rw [e] at own
     obtain ⟨o,proto,root,clear⟩ := clean
-    exact ⟨_,Search.parent node own rfl (Search.missing proto (clear k) root),Objects.Read.absent⟩
+    exact ⟨_,Search.parent node own (a.parent r) (Search.missing proto (clear k) root),Objects.Read.absent⟩
 
 def Args.accepts (a : Args) (kind : Options.Kind) (family : Family) : Bool :=
   match Options.readOrder kind family with

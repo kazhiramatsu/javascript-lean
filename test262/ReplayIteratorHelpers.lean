@@ -1,4 +1,11 @@
 import ReplayBasis
+import Test262IteratorCounter
+import Test262IteratorNested
+import Test262IteratorInner
+import Test262IteratorBox
+import Test262IteratorObserver
+import Test262IteratorFrom
+import Test262IteratorProps
 import Test262IteratorShape
 import Test262IteratorAccess
 import Test262IteratorArguments
@@ -73,4 +80,76 @@ elab "iteratorShapeSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorShape.lexAll body | throwError "unsupported iteratorShape token"
   let some p := IteratorShape.parse ts | throwError "unsupported iteratorShape script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorPropsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorProps.lexAll body | throwError "unsupported iteratorProps token"
+  let some p := IteratorProps.parse ts | throwError "unsupported iteratorProps script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorMetadataSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorProps.lexAll body | throwError "unsupported iteratorMetadata token"
+  let some p := IteratorProps.parse ts | throwError "unsupported iteratorMetadata script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorDisposeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorProps.lexAll body | throwError "unsupported iteratorDispose token"
+  let some p := IteratorProps.parse ts | throwError "unsupported iteratorDispose script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorDisposeMetadataSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorProps.lexAll body | throwError "unsupported iteratorDisposeMetadata token"
+  let some p := IteratorProps.parse ts | throwError "unsupported iteratorDisposeMetadata script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorFromSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorFrom.lexAll body | throwError "unsupported iteratorFrom token"
+  let some p := IteratorFrom.parse ts | throwError "unsupported iteratorFrom script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorFromArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorFrom.lexAll body | throwError "unsupported iteratorFromArray token"
+  let some p := IteratorFrom.parse ts | throwError "unsupported iteratorFromArray script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorObserverSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorObserver.lexAll body | throwError "unsupported iteratorObserver token"
+  let some p := IteratorObserver.parse ts | throwError "unsupported iteratorObserver script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorBoxSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorBox.lexAll body | throwError "unsupported iteratorBox token"
+  let some p := IteratorBox.parse ts | throwError "unsupported iteratorBox script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorInnerSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorInner.lexAll body | throwError "unsupported iteratorInner token"
+  let some p := IteratorInner.parse ts | throwError "unsupported iteratorInner script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorNestedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorNested.lexAll body | throwError "unsupported iteratorNested token"
+  let some p := IteratorNested.parse ts | throwError "unsupported iteratorNested script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorCounterSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorCounter.lexAll body | throwError "unsupported iteratorCounter token"
+  let some p := IteratorCounter.parse ts | throwError "unsupported iteratorCounter script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorCounterArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorCounter.lexAll body | throwError "unsupported iteratorCounterArray token"
+  let some p := IteratorCounter.parse ts | throwError "unsupported iteratorCounterArray script"
   return Lean.toExpr (ts,p)
