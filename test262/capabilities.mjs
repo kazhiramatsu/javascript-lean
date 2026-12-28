@@ -116,10 +116,26 @@ const source = `
     .runInContext(context,{timeout:1000});
   const regExpPairs = new Script(${JSON.stringify("(" + regExpPairCapabilities.toString() + ")()")})
     .runInContext(context,{timeout:1000});
+  function argumentProbe(access) {
+    const ctx = createContext(constants.DONT_CONTEXTIFY);
+    const run = code => new Script(code).runInContext(ctx,{timeout:1000});
+    const local = run("Array.prototype.values");
+    run("var saved; function getArgs(x=saved=arguments){function arguments(){}} getArgs()");
+    const foreign = () => Object.getOwnPropertyDescriptor(ctx.saved,Symbol.iterator).value;
+    const own = () => run("Object.getOwnPropertyDescriptor(saved, Symbol.iterator).value");
+    const iterator = access === "host" ? foreign() : own();
+    return {
+      access, local: iterator === local, host: iterator === Array.prototype.values,
+      localFunction: Object.getPrototypeOf(iterator) === run("Function.prototype"),
+      inContext: run("saved[Symbol.iterator] === Array.prototype.values"),
+      stable: iterator === foreign() && iterator === own(),
+    };
+  }
+  const argumentIterators = ["script","host"].map(argumentProbe);
   const calendars = new Script('typeof Intl === "object" && typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("calendar") : null')
     .runInContext(context);
   console.log(JSON.stringify({
-    temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
   }));
