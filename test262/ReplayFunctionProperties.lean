@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262CallbackOrder
 import Test262CallParameter
 import Test262OrdinaryDynamic
 import Test262CallWith
@@ -181,4 +182,10 @@ elab "ordinaryParameterSloppy%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := CallParameter.lex body | throwError "unsupported CallParameter token"
   let some p := CallParameter.parse ts | throwError "invalid CallParameter test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ordinaryComparator%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CallbackOrder.lex body | throwError "unsupported CallbackOrder token"
+  let some p := CallbackOrder.parse ts | throwError "invalid CallbackOrder test syntax"
   return Lean.toExpr (ts,p)
