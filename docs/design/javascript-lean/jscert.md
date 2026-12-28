@@ -974,3 +974,13 @@ JSCert の [組み込みコンストラクターの証明](https://github.com/js
 ### 反復の途中でバッファの長さが変わるとき
 
 JSCert の [for 文の正しさ](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L3785) と [push の正しさ](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L4933) を参考に、コールバックに渡した状態と配列への追加を実行順に記録する。ES5 の規則からは、バッファの縮小で固定長ビューの先頭まで範囲外になることは導けない。[Lean の反復モデル](../../../lean/Test262IteratorResizeCallback.lean) はメソッド開始時に反復上限を固定し、各添字について現在のバッファからアクセス可否を計算する。たとえば縮小後の `findLastIndex` は欠けた添字を `undefined` として観察し、`reduceRight` は同じ添字を飛ばす。Node 側も元のソースを一度そのまま実行し、別の realm でサイズ変更前後のバイト数と実際のコールバック列を比較する。
+
+### 右辺の実行で削除された変数の書き込み先
+
+JSCert の [変数宣言の三段階の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L172-L189) は、識別子から得た参照を保管し、右辺の評価後に同じ参照で書き込む。[オブジェクト環境の更新](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L874-L884) はその環境のオブジェクトに値を渡す。
+
+現行の [変数宣言](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-variable-statement-runtime-semantics-evaluation) でもこの順序を使う。[Lean の証明](../../../lean/Test262WithCaptureMutation.lean) は `with` のオブジェクトから右辺がプロパティを削除しても、初期値によらず同じオブジェクトに `true` が再作成されることを示す。外側の変数は `undefined` を保つ。
+
+厳格なコールバックが捕捉した環境では、[SetMutableBinding](https://tc39.es/ecma262/2025/multipage/executable-code-and-execution-contexts.html#sec-object-environment-records-setmutablebinding-n-v-s) が書き込み時にプロパティの存在を再確認する。[整数添字の判定](../../../lean/Test262WithTypedIndex.lean) で `NaN` は無効なので、プロトタイプの Int32Array から同名のプロパティは継承されない。[実行結果](../../../lean/Test262WithTypedRun.lean) は厳格な関数で ReferenceError、非厳格な文で正常終了になり、どちらのバッファも元の全バイトを保持する。
+
+[GitHub Actions](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52250697479) の Node.js 25.2.1 と 26.15.1 では、前者の変数宣言で外側に `true` が入り、後者の厳格なコールバックで TypeError が発生した。[観測処理](../../../test262/binding-resolution.mjs) は原文と調査用の対照を別の realm で実行する。証明と実装観測の両方が一致した件数にはこの 2 件を含めない。

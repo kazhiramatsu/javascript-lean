@@ -21,6 +21,7 @@ const groups = {
   ReplayAsyncIterator: ["AsyncIteratorCopy", "AsyncIteratorCopyValues"],
   ReplayIteratorStream: ["IteratorStream", "IteratorStreamArray"],
   ReplayIteratorPlan: ["IteratorPlan"],
+  ReplayIteratorConcatSteps: ["IteratorConcatSteps"],
   ReplayIteratorHelpers: [
     "IteratorScope",
     "IteratorAsyncCtor",
@@ -48,7 +49,6 @@ const groups = {
     "IteratorActuals",
     "IteratorReentry",
     "IteratorIndexed",
-    "IteratorConcatSteps",
     "IteratorConcatMeta",
     "IteratorConcatShape",
     "IteratorConcatArray",
@@ -187,6 +187,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayTryLoop: ["TryLoop"],
+  ReplayTryFunction: ["TryFunction"],
   ReplayEnumeration: [
     "WithTyped",
     "WithStatement", "WithConstructorRejected", "WithConstructorStrict",
@@ -228,7 +229,6 @@ const groups = {
     "TryCatch",
     "TryScope", "TryScopeEval",
     "TryBindings",
-    "TryFunction",
     "TryForIn",
     "ThrowArray",
     "ThrowAlias",

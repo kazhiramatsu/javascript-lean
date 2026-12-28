@@ -5357,7 +5357,12 @@ export function engineReview(work, names) {
     console.error("Control comparisons", controls);
   });
   let matched = 0, disagreements = 0, findings = 0;
-  for (const [profile,cases] of groups) review(profile,() => {
+  // Keep ordered sets of Temporal Scripts in one native child, as in
+  // publication. A per-profile restart could hide a stale intrinsic.
+  const calendars = work.cases.filter(c => temporalProfile(c.profile) && (!selected || selected.has(c.profile)));
+  const requested = new Map([...groups].filter(([p]) => !temporalProfile(p)));
+  if (calendars.length) requested.set(calendars[0].profile,calendars);
+  for (const [profile,cases] of requested) review(profile,() => {
     const result = compareCases({ cases, inventory: work.inventory },true);
     assert.equal(result.observations,cases.reduce((n,c) => n + c.row.modes.length,0));
     matched += result.observations;

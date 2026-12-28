@@ -5,6 +5,7 @@ import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
 import { datePaths } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage } from "./iterator-reentry.mjs";
+import { bindingPath, typedPath } from "./binding-resolution.mjs";
 import { uninitializedDelete, deleteMessage } from "./delete-reference.mjs";
 import { coveredPath } from "./import-covered.mjs";
 import { unaryPath } from "./import-unary.mjs";
@@ -298,6 +299,21 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | ReferenceError | Test262Error |");
     }
   }
+  const deleted = normal.filter(r => r.path === bindingPath || r.path === typedPath);
+  if (deleted.length) {
+    lines.push("", "## A binding removed by its own initializer or right operand", "",
+      "The reference selects the object environment before the property disappears. " +
+      "The two pinned runtimes run the original source in a fresh realm. " +
+      "Separate controls check the target property, the global binding and the callback exception.", "",
+      "| Upstream source | Mode | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
+    for (const r of deleted) {
+      const result = r.path === bindingPath
+        ? "Object property is `true`, global is `undefined` | Property absent, global is `true`"
+        : "Strict callback throws ReferenceError | Strict callback throws TypeError";
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
+        ") | " + r.modes.join(", ") + " | " + result + " |");
+    }
+  }
   const environments = normal.filter(r => environmentChange(r.path));
   if (environments.length) {
     lines.push("", "## Assignment references across changes to scope", "",
@@ -352,7 +368,8 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+    if (r.path === bindingPath || r.path === typedPath ||
+        r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
