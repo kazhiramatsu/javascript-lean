@@ -15,6 +15,8 @@ const groups = {
     "DateBrand",
   ],
   ReplayIteratorHelpers: [
+    "IteratorConcatOpen",
+    "IteratorConcat",
     "IteratorLimitArray",
     "IteratorLimit",
     "IteratorCounterArray",

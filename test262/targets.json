@@ -37305,5 +37305,33 @@
     "test/language/statements/try/12.14-14.js",
     "test/language/statements/try/12.14-15.js",
     "test/language/statements/try/12.14-16.js"
+  ],
+  "iteratorConcat": [
+    "test/built-ins/Iterator/concat/fresh-iterator-result.js",
+    "test/built-ins/Iterator/concat/next-method-called-with-zero-arguments.js",
+    "test/built-ins/Iterator/concat/next-method-returns-non-object.js",
+    "test/built-ins/Iterator/concat/next-method-returns-throwing-done.js",
+    "test/built-ins/Iterator/concat/next-method-returns-throwing-value-done.js",
+    "test/built-ins/Iterator/concat/next-method-returns-throwing-value.js",
+    "test/built-ins/Iterator/concat/next-method-throws.js",
+    "test/built-ins/Iterator/concat/return-is-forwarded.js",
+    "test/built-ins/Iterator/concat/return-is-not-forwarded-after-exhaustion.js",
+    "test/built-ins/Iterator/concat/return-is-not-forwarded-before-initial-start.js",
+    "test/built-ins/Iterator/concat/return-method-called-with-zero-arguments.js",
+    "test/built-ins/Iterator/concat/return-method-not-callable.js",
+    "test/built-ins/Iterator/concat/return-method-returns-non-object.js",
+    "test/built-ins/Iterator/concat/return-method-throws.js",
+    "test/built-ins/Iterator/concat/return-result-is-fresh-iterator-result.js",
+    "test/built-ins/Iterator/concat/throws-typeerror-when-generator-is-running-next.js",
+    "test/built-ins/Iterator/concat/throws-typeerror-when-generator-is-running-return.js",
+    "test/built-ins/Iterator/concat/zero-arguments.js"
+  ],
+  "iteratorConcatOpen": [
+    "test/built-ins/Iterator/concat/arguments-checked-in-order.js",
+    "test/built-ins/Iterator/concat/get-iterator-method-throws.js",
+    "test/built-ins/Iterator/concat/iterable-primitive-wrapper-objects.js",
+    "test/built-ins/Iterator/concat/throws-typeerror-when-iterable-not-an-object.js",
+    "test/built-ins/Iterator/concat/throws-typeerror-when-iterator-method-not-callable.js",
+    "test/built-ins/Iterator/concat/throws-typeerror-when-iterator-not-an-object.js"
   ]
 }

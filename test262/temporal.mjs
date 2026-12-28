@@ -1,4 +1,4 @@
-// Registered Temporal and upsert programs use a second pinned runtime.
+// Registered Temporal, upsert and Iterator.concat programs use a second pinned runtime.
 // Keep their observations separate, with a fresh realm per Script.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
+import { concatMetadata, concatIntrinsics } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
 import { scriptContext } from "./realm.mjs";
 
@@ -75,6 +76,7 @@ export function checkCalendars(calendars) {
 
 function checked({ row, source, profile }, family) {
   if (family === "upsert") upsertMetadata(row,profile);
+  else if (family === "Iterator.concat") concatMetadata(row,profile);
   else temporalMetadata(row,profile);
   assert.equal(createHash("sha256").update(source).digest("hex"),row.sha256,row.path);
 }
@@ -82,6 +84,7 @@ function checked({ row, source, profile }, family) {
 // The child returns a receipt for every path, source digest and mode, in
 // order. A failed or missing execution cannot be offset by a duplicate.
 export const observeTemporal = (cases,harness) => observeNative("Temporal",cases,harness);
+export const observeConcat = (cases,harness) => observeNative("Iterator.concat",cases,harness);
 export const observeUpsert = (cases,harness) => observeNative("upsert",cases,harness);
 
 function observeNative(family,cases,harness) {
@@ -116,14 +119,14 @@ function observeNative(family,cases,harness) {
 if (process.argv[1] === entry) {
   assert.equal(process.version,temporalNode);
   const { family, cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
-  assert.ok(family === "Temporal" || family === "upsert");
+  assert.ok(family === "Temporal" || family === "upsert" || family === "Iterator.concat");
   if (cases.some(c => ["temporalCalendar","temporalRecord","temporalRecordHelper"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   const scripts = new Map(helpers.map(([name,source]) =>
     [name,new Script(source,{ filename:"harness/"+name })]));
   // First access must occur in the Script's own realm. A host read of
   // ctx.Temporal can initialize lazy intrinsics under the host context.
-  const init = new Script(family === "upsert" ? `(() => {
+  const init = new Script(family === "Iterator.concat" ? concatIntrinsics : family === "upsert" ? `(() => {
     const result = [];
     for (const ctor of [Map, WeakMap]) {
       result.push(ctor, ctor.prototype);
