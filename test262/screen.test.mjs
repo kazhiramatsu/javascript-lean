@@ -137,6 +137,21 @@ test("async helpers and Script modes select only their own driver", () => {
     assert.equal(selectorFor(tag),"test262/Suggest.lean",tag);
 });
 
+test("short drivers own only complete grammar and metadata chains", () => {
+  for (const tag of ["positive","argumentCalls","classComputed","valueScripts/positive",
+    "classComputed/generatorMeta/positive","generatorSyncPromise/classComputed/generatorMeta/positive"]) {
+    assert.equal(selectorFor(tag),"test262/SuggestValues.lean");
+    assert.equal(selectorFor(tag+"/other"),"test262/Suggest.lean");
+  }
+  for (const tag of ["sloppy","strict","rawErrors","moduleErrors"]) {
+    assert.equal(selectorFor(tag),"test262/SuggestErrors.lean");
+    assert.equal(selectorFor(tag+"/both"),"test262/Suggest.lean");
+  }
+  for (const tag of ["binary/positive","classComputed/descriptor/both","valueScripts/argumentCalls",
+    "generatorSyncPromise/classComputed/generatorMeta/properties","generatorSyncPromise/positive"])
+    assert.equal(selectorFor(tag),"test262/Suggest.lean");
+});
+
 test("mixed discovery preserves order and rejects cross-selector and duplicate input", () => {
   const input = ["temporalGetter","positive","forOfResize","binary/positive","iteratorBrand","jumpCatch","regExpCursor"]
     .map((kind,i) => JSON.stringify(["s"+i,kind,"",""]));
@@ -147,8 +162,8 @@ test("mixed discovery preserves order and rejects cross-selector and duplicate i
     return rows.reverse().filter(([id]) => id !== "s1").map(([id,k]) => JSON.stringify([k,id])).join("\n");
   });
   assert.deepEqual(calls,[["candidates-0","test262/SuggestDirect.lean",3],
-    ["candidates-3","test262/SuggestControl.lean",1],["candidates-4","test262/SuggestRegExp.lean",1],
-    ["candidates-5","test262/Suggest.lean",2]]);
+    ["candidates-3","test262/SuggestValues.lean",1],["candidates-4","test262/SuggestControl.lean",1],
+    ["candidates-5","test262/SuggestRegExp.lean",1],["candidates-6","test262/Suggest.lean",1]]);
   assert.deepEqual(hits.map(h => h[1]),["s0","s2","s3","s4","s5","s6"]);
   assert.throws(() => scanCandidates(input,() => '["positive","s1"]'));
   assert.throws(() => scanCandidates([...input,JSON.stringify(["s0","positive","",""])],() => ""));
@@ -164,11 +179,11 @@ test("only unresolved compound tags continue to the general selector", () => {
   const hits = scanCandidates(input,(name,args,lines) => {
     calls.push([name,args[1],lines]);
     return args[1] === builtin ? '["keyedBrand","t0"]\n["stringTrimBox","t5"]\n'
-      : '["positive","t4"]\n["primitiveProto","t3"]\n';
+      : args[1] === general ? '["primitiveProto","t3"]\n' : '["positive","t4"]\n';
   });
   const batch = ids => ids.map(i => input[i]+"\n").join("");
   assert.deepEqual(calls,[["candidates-0",builtin,batch([0,1,2,3,5])],
-    ["candidates-5",general,batch([4,2,3])]]);
+    ["candidates-5","test262/SuggestValues.lean",batch([4])],["candidates-6",general,batch([2,3])]]);
   assert.deepEqual(hits.map(h => h[1]),["t0","t3","t4","t5"]);
   assert.throws(() => scanCandidates(input,() => '["keyedBrand","t0"]'),/unexpected or repeated/);
   assert.equal(selectorFor("keyedBrandish/positive"),general);

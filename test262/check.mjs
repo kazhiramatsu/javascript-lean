@@ -3013,6 +3013,7 @@ const modules = [
   "Test262TemplateFrozenObserve", "Test262TemplateFrozenRead", "Test262TemplateFrozen",
   "Test262IteratorFillResizeRead", "Test262IteratorFillResizeStore",
   "Test262IteratorFillResizeBounds", "Test262IteratorFillResizeRun", "Test262IteratorFillResize",
+  "Test262SelectValues", "Test262SelectErrors",
 ];
 const checks = [
   "Test262IteratorFillResizeTests",
@@ -7074,7 +7075,18 @@ const asyncSelectors = new Set([
   "asyncPromiseOrderCompare", "asyncPromiseSequence", "asyncBindingCompare",
 ]);
 
+// Keep composite tags on the general route unless the short driver
+// implements the complete precedence chain, including metadata fallbacks.
+const valueSelectors = new Set([
+  "positive", "classComputed", "argumentCalls", "valueScripts/positive", "valueScripts/classComputed",
+  "positive/generatorMeta/positive", "classComputed/generatorMeta/positive",
+  "generatorSyncPromise/classComputed/generatorMeta/positive",
+]);
+const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
+
 export function selectorFor(kind) {
+  if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
+  if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
