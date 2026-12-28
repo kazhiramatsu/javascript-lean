@@ -24,9 +24,7 @@ namespace Read
 def assertionEnd (t : Tokens) : Option Tokens := do
   let t ← match take [.comma] t with
     | none => some t
-    | some u => do
-      let (_,rest) ← text u
-      return rest
+    | some u => (text u).map Prod.snd
   let t ← take [.rp] t
   if t.isEmpty then return []
   take [.semi] t

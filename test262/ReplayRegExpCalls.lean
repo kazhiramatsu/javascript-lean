@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpSpaceLoop
 import Test262RegExpSpace
 import Test262RegExpNest
 import Test262RegExpPunctuation
@@ -743,5 +744,12 @@ elab "regExpSpaceSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpSpace.lexAll body | throwError "unsupported token"
   let some ss := RegExpSpace.parse ts | throwError "unsupported UTF-16 whitespace replacement script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpSpaceLoopSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpSpaceLoop.lexAll body | throwError "unsupported token"
+  let some ss := RegExpSpaceLoop.parse ts | throwError "unsupported Checked whitespace replacement loop script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

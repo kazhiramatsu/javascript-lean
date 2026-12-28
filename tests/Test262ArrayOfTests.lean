@@ -112,4 +112,32 @@ theorem missing_helper : sample "var A=function(_length){Object.defineProperty(t
 theorem continued_return : sample "function T(){return\nnew Proxy({},{defineProperty:function(){throw new Test262Error('x');}});}assert.throws(Test262Error,function(){Array.of.call(T,null,4);});" false = false := by
   kernel_rfl
 #print axioms JsProof.Test262.ArrayOf.continued_return
+
+theorem proxy_message : sample "function T() {\nreturn new Proxy({}, {defineProperty: function() {throw new Test262Error();}});\n}\nassert.throws(Test262Error,function(){\nArray.of.call(T,'z');\n},'test \"q\"');" false = true := by
+  kernel_rfl
+#print axioms JsProof.Test262.ArrayOf.proxy_message
+
+theorem paired_messages : sample "function T1() {Object.preventExtensions(this);}\nassert.throws(TypeError, function(){Array.of.call(T1,'y');},'a');\nfunction T2(){Object.defineProperty(this, 0, {configurable:false,writable:true,enumerable:true});}\nassert.throws(TypeError,function(){Array.of.call(T2,'y');},'b')" false = true := by
+  kernel_rfl
+#print axioms JsProof.Test262.ArrayOf.paired_messages
+
+theorem messages_and_arguments : sample "var hits=0;var value;var _this_;function Pack(){Object.defineProperty(this,\"length\",{set:function(len){\nhits++;\nvalue=len;\n_this_=this;}});}\nvar result = Array.of.call(Pack, 'r','t','e','s');\nassert.sameValue(hits,1,'x');assert.sameValue(\nvalue,4,\n'y'\n);assert.sameValue(_this_,result,'z');" false = true := by
+  kernel_rfl
+#print axioms JsProof.Test262.ArrayOf.messages_and_arguments
+
+theorem unterminated_message : sample "function T(){throw new Test262Error('early');}assert.throws(Test262Error,function(){Array.of.call(T);},'bad'" false = false := by
+  kernel_rfl
+#print axioms JsProof.Test262.ArrayOf.unterminated_message
+
+theorem text_required : sample "function T(){throw new Test262Error('early');}assert.throws(Test262Error,function(){Array.of.call(T);},T());" false = false := by
+  kernel_rfl
+#print axioms JsProof.Test262.ArrayOf.text_required
+
+theorem constructor_message : sample "function T(){throw new Test262Error('stop');}assert.throws(Test262Error,function(){Array.of.call(T,4n);},'constructor fails');" false = true := by
+  kernel_rfl
+#print axioms JsProof.Test262.ArrayOf.constructor_message
+
+theorem setter_message : sample "function T(){Object.defineProperty(this,'length',{set:function(){throw new Test262Error('stop');}});}assert.throws(Test262Error,function(){Array.of.call(T);},'set after zero items');" false = true := by
+  kernel_rfl
+#print axioms JsProof.Test262.ArrayOf.setter_message
 end JsProof.Test262.ArrayOf
