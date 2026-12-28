@@ -3121,8 +3121,15 @@ const modules = [
   "Test262TypedRABCallbackObserve", "Test262TypedRABCallback",
   "Test262ComputedHomeSyntax", "Test262ComputedHomeStore", "Test262ComputedHomeSuper",
   "Test262ComputedHomeCall", "Test262ComputedHome",
+  "Test262TypedRABIteratorRead", "Test262TypedRABIteratorStart", "Test262TypedRABIterator",
+  "ObjectHasInstanceWalk", "Test262FunctionInstanceRealm", "Test262FunctionInstanceFrame",
+  "Test262FunctionInstanceRun", "Test262FunctionInstanceTerms", "Test262FunctionInstanceRead",
+  "Test262FunctionInstance",
 ];
 const checks = [
+  "Test262FunctionInstanceAudit", "Test262FunctionInstanceOrdinary", "Test262FunctionInstanceWrong",
+  "Test262FunctionInstanceBoundary",
+  "Test262TypedRABIteratorTests",
   "Test262ComputedHomeTests",
   "Test262TypedRABCallbackTests",
   "Test262ComputedAccessTests",
@@ -5811,6 +5818,8 @@ const profiles = {
   computedAccess: { phase: "positive", template: "ComputedAccess" },
   typedRABCallback: { phase: "positive", template: "TypedRABCallback", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   computedHome: { phase: "positive", template: "ComputedHome" },
+  typedRABIterator: { phase: "positive", template: "TypedRABIterator", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  functionInstance: { phase: "positive", template: "FunctionInstance" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6231,7 +6240,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6688,10 +6697,12 @@ export function observe({ row, source, profile }, harness) {
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const control = flowProfile(profile) ? flowPlan(row,source,profile) : null;
   const attempts = profile === "iteratorAttempt" ? attemptPlan(row,source,harness) : null;
+  // The pinned resize helper creates three subclasses via new Function.
+  // Verify its digest before enabling strings in either observation realm.
+  const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const typed = callbackKind(profile)
     ? typedCallbackPlan(row,source,harness,profile)
-    : profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile)
-    : profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null;
+    : rab ?? (profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null);
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
   const compileConstructor = constructorScript(row,profile,source);
@@ -6717,7 +6728,7 @@ export function observe({ row, source, profile }, harness) {
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
     const execution = control ?? draft ?? declarations ?? (lookahead ? { strings:false } : null);
-    const ctx = scriptContext((resize || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
+    const ctx = scriptContext((resize || rab || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
       : loop ? { codeGeneration: { strings: loop.strings, wasm: false } }
       : execution ? { codeGeneration: { strings: execution.strings, wasm: false } }
       : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
@@ -6799,7 +6810,7 @@ export function observe({ row, source, profile }, harness) {
         detachedCall?.(script,realm(row,harness));
         attempts?.(()=>realm(row,harness),script,result);
         if (typed) {
-          const traced = scriptContext({codeGeneration:{strings:false,wasm:false}});
+          const traced = scriptContext({codeGeneration:{strings:!!rab,wasm:false}});
           const checkTrace = detaches(profile) ? detachHost(traced) : undefined;
           const finish = typed(realm(row,harness,traced));
           const completion = script.runInContext(traced,{timeout:1000});
@@ -7393,6 +7404,7 @@ export function selectorFor(kind) {
   if (kind === "functionGate") return "test262/SuggestFunctionGate.lean";
   if (kind === "functionThisStrict") return "test262/SuggestFunctionThis.lean";
   if (kind === "forwardFailure") return "test262/SuggestForwardFailure.lean";
+  if (kind === "functionInstance") return "test262/SuggestFunctionInstance.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7405,6 +7417,7 @@ export function selectorFor(kind) {
   if (["typedSpeciesIdentity"].includes(kind)) return "test262/SuggestSpecies.lean";
   if (["typedSpeciesDestination"].includes(kind)) return "test262/SuggestSpecies.lean";
   if (["typedRABCallback"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedRABIterator"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7589,6 +7602,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/(?:Function\/prototype\/(?:apply\/(?:argarray-not-object-realm|this-not-callable(?:-realm)?)|(?:bind|call)\/S15\.3\.4\.[45]_A16)|Reflect\/apply\/target-is-not-callable-throws)\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"forwardFailure",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/Symbol\.hasInstance\/(?:value-|this-val-)/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"functionInstance",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
