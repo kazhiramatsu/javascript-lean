@@ -43843,5 +43843,25 @@
     "test/built-ins/TypedArray/prototype/set/typedarray-arg-return-abrupt-from-tointeger-offset-symbol.js",
     "test/built-ins/TypedArray/prototype/set/typedarray-arg-return-abrupt-from-tointeger-offset.js",
     "test/built-ins/TypedArray/prototype/set/typedarray-arg-src-range-greather-than-target-throws-rangeerror.js"
+  ],
+  "newCapture": [
+    "test/language/expressions/new/ctorExpr-fn-ref-before-args-eval-fn-wrapup.js",
+    "test/language/expressions/new/ctorExpr-fn-ref-before-args-eval.js",
+    "test/language/expressions/new/ctorExpr-isCtor-after-args-eval-fn-wrapup.js",
+    "test/language/expressions/new/ctorExpr-isCtor-after-args-eval.js"
+  ],
+  "newCaptureRealm": [
+    "test/language/expressions/new/non-ctor-err-realm.js"
+  ],
+  "entryFailure": [
+    "test/built-ins/Object/fromEntries/iterator-closed-for-null-entry.js",
+    "test/built-ins/Object/fromEntries/iterator-closed-for-string-entry.js",
+    "test/built-ins/Object/fromEntries/iterator-closed-for-throwing-entry-key-accessor.js",
+    "test/built-ins/Object/fromEntries/iterator-closed-for-throwing-entry-key-tostring.js",
+    "test/built-ins/Object/fromEntries/iterator-closed-for-throwing-entry-value-accessor.js",
+    "test/built-ins/Object/fromEntries/iterator-not-closed-for-next-returning-non-object.js",
+    "test/built-ins/Object/fromEntries/iterator-not-closed-for-throwing-done-accessor.js",
+    "test/built-ins/Object/fromEntries/iterator-not-closed-for-throwing-next.js",
+    "test/built-ins/Object/fromEntries/iterator-not-closed-for-uncallable-next.js"
   ]
 }

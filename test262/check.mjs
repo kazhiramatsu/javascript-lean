@@ -3300,8 +3300,16 @@ const modules = [
   "ObjectTypedTransfer", "ObjectTypedTransferRun", "ObjectTypedTransferLaws",
   "ObjectTypedTransferOrder", "Test262TypedSetGateSyntax", "Test262TypedSetGateRealm",
   "Test262TypedSetGateGeometry", "Test262TypedSetGateResult", "Test262TypedSetGate",
+  "Test262NewCaptureRead", "Test262NewCaptureInvoke", "Test262NewCaptureRealm",
+  "Test262NewCaptureRun", "Test262NewCapture",
+  "ObjectFromEntriesWrite", "ObjectFromEntries", "ObjectFromEntriesLaws", "Test262EntryFailureTerms",
+  "Test262EntryFailureRealm", "Test262EntryFailureCall", "Test262EntryFailureRun",
+  "Test262EntryFailureSyntax", "Test262EntryFailureRead", "Test262EntryFailure",
 ];
 const checks = [
+  "Test262EntryFailureAudit", "Test262EntryFailureOrdinary", "Test262EntryFailureWrong",
+  "Test262EntryFailureBoundary",
+  "Test262NewCaptureTests",
   "Test262TypedSetGateTests",
   "Test262CallInvalidTests",
   "Test262DescriptorHiddenAudit", "Test262DescriptorHiddenOrdinary", "Test262DescriptorHiddenWrong",
@@ -6147,6 +6155,9 @@ const profiles = {
   descriptorHidden: { phase: "positive", template: "DescriptorHidden" },
   callInvalid: { phase: "positive", template: "CallInvalid" },
   typedSetGate: { phase: "positive", template: "TypedSetGate", includes: ["testTypedArray.js"] },
+  newCapture: { phase: "positive", template: "NewCapture" },
+  newCaptureRealm: { phase: "positive", template: "NewCaptureRealm" },
+  entryFailure: { phase: "positive", template: "EntryFailure" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6591,7 +6602,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7791,6 +7802,7 @@ export function selectorFor(kind) {
   if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
+  if (["entries","entriesProperty","entriesCompare"].includes(kind)) return "test262/SuggestEntries.lean";
   if (kind === "temporalStringOption") return "test262/SuggestTemporalStringOption.lean";
   if (kind === "temporalOverflow") return "test262/SuggestTemporalOverflow.lean";
   if (kind === "temporalDefault") return "test262/SuggestTemporalDefault.lean";
@@ -7887,6 +7899,7 @@ export function selectorFor(kind) {
   if (["literalBigInt"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["callMember","callMemberSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["callInvalid"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["newCapture","newCaptureRealm"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8076,6 +8089,16 @@ export function suggestionInputs(inventory) {
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
       continue;
+    }
+    if (row.path.startsWith("test/built-ins/Object/fromEntries/") && row.phase === "positive" &&
+        !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      const tag = !row.includes.length ? "entries"
+        : row.includes.join(",") === "propertyHelper.js" ? "entriesProperty"
+        : row.includes.join(",") === "compareArray.js" ? "entriesCompare" : null;
+      if (tag && !/\/(?:name|length)\.js$/.test(row.path)) {
+        candidates.push(JSON.stringify([row.path,tag,...split(inventory.read(row))]));
+        continue;
+      }
     }
     if (stringOptionPath(row.path)) {
       temporalMetadata(row,"temporalStringOption");

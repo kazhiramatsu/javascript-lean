@@ -6,6 +6,9 @@ def summaryAndTools:
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
   and .summary.totals.proved >= 38508 and .summary.totals.provedVariants >= 74172
   and .summary.totals.proved == (.proofs | length)
+  and ([.proofs[] | select(.path | startswith("test/language/expressions/new/"))] as $constructs
+    | ($constructs | length) == 59 and ([$constructs[].path] | unique | length) == 59
+    and ([$constructs[].modes | length] | add) == 118)
   and ([.proofs[] | select(.path | startswith("test/language/expressions/object/"))] as $literals
     | ($literals | length) == 1186 and ([$literals[].path] | unique | length) == 1186
     and ([$literals[].modes | length] | add) == 2284)
@@ -1163,6 +1166,9 @@ def classesAndIterators:
   and .profiles.callInvalid.files >= 22 and .profiles.callInvalid.variants == 2 * .profiles.callInvalid.files
   and .profiles.temporalStringOption.files >= 32 and .profiles.temporalStringOption.variants == 2 * .profiles.temporalStringOption.files
   and .profiles.typedSetGate.files >= 22 and .profiles.typedSetGate.variants == 2 * .profiles.typedSetGate.files
+  and .profiles.newCapture.files >= 4 and .profiles.newCapture.variants == 2 * .profiles.newCapture.files
+  and .profiles.newCaptureRealm.files >= 1 and .profiles.newCaptureRealm.variants == 2 * .profiles.newCaptureRealm.files
+  and .profiles.entryFailure.files >= 9 and .profiles.entryFailure.variants == 2 * .profiles.entryFailure.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1536,7 +1542,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10507 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 10529 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
