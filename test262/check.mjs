@@ -3094,8 +3094,16 @@ const modules = [
   "Test262AccessorCapture",
   "Test262PrivateExponentRead", "Test262PrivateExponentState", "Test262PrivateExponentExecute",
   "Test262PrivateExponent",
+  "Test262TypedSpeciesCountImage", "Test262TypedSpeciesCountStore", "Test262TypedSpeciesCountRead",
+  "Test262TypedSpeciesCount",
+  "ObjectFunctionGate", "Test262FunctionGateRealm", "Test262FunctionGateFrame",
+  "Test262FunctionGateRun", "Test262FunctionGateTerms", "Test262FunctionGateCatch",
+  "Test262FunctionGateRead", "Test262FunctionGate",
 ];
 const checks = [
+  "Test262FunctionGateAudit", "Test262FunctionGateOrdinary", "Test262FunctionGateDynamic",
+  "Test262FunctionGateBoundary",
+  "Test262TypedSpeciesCountTests",
   "Test262PrivateExponentTests",
   "Test262AccessorCaptureTests",
   "Test262TypedSpeciesResizeTests",
@@ -5756,6 +5764,9 @@ const profiles = {
   forwardArguments: { phase: "positive", template: "ForwardArguments" },
   typedSpeciesResize: { phase: "positive", template: "TypedSpeciesResize", includes: ["testTypedArray.js"] },
   accessorCapture: { phase: "positive", template: "AccessorCapture" },
+  typedSpeciesCount: { phase: "positive", template: "TypedSpeciesCount", includes: ["testTypedArray.js"] },
+  functionGate: { phase: "positive", template: "FunctionGate" },
+  functionGateDynamic: { phase: "positive", template: "FunctionGate" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6170,7 +6181,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7327,6 +7338,7 @@ export function selectorFor(kind) {
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
   if (kind === "forwardArguments") return "test262/SuggestForwardArguments.lean";
+  if (kind === "functionGate") return "test262/SuggestFunctionGate.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7335,6 +7347,7 @@ export function selectorFor(kind) {
   if (["typedSpeciesGate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedSpeciesDefault","typedSpeciesInherited"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedSpeciesResize"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedSpeciesCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7505,6 +7518,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Function\/prototype\/(?:apply\/S15\.3\.4\.3_A7|call\/S15\.3\.4\.4_A6)_T/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"forwardArguments",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/(?:apply\/(?:S15\.3\.4\.3_A[18]_T|argarray-not-object\.js$)|call\/S15\.3\.4\.4_(?:A[17]_T|A1[345]\.)|bind\/(?:15\.3\.4\.5-2-|S15\.3\.4\.5_A1[345]\.))/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"functionGate",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&

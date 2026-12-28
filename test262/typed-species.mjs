@@ -21,6 +21,8 @@ export function speciesProfile(path) {
   if (method !== "subarray" && name === "species-custom-ctor-length-throws-resizable-arraybuffer")
     return "typedSpeciesResize";
   if (method === "subarray" && name === "species-custom-ctor-invocation") return "typedSpeciesRegionArgs";
+  if (method !== "subarray" && ["species-custom-ctor-invocation","species-custom-ctor-length"].includes(name))
+    return "typedSpeciesCount";
   if (name === "ctor-inherited") return "typedSpeciesInherited";
   if (["ctor","species","species-use-default-ctor"].includes(name)) return "typedSpeciesDefault";
   if (gate.has(name) && !(method === "subarray" && name === "species-custom-ctor-length-throws"))
@@ -390,6 +392,135 @@ function planDefault(ctx,{path,name,method,big}) {
   };
 }
 
+// Track the first argument, index and receiver for each callback
+// together with its return value. The helper is shared by custom
+// species profiles whose callback bodies ignore this.
+function callbackProbe(path,sample,input,args,events,answer) {
+  assert.equal(args.length,1,path);
+  let index = 0;
+  return [new Proxy(args[0],{
+    apply(fn,self,values) {
+      assert.equal(self,undefined,path);
+      assert.equal(values.length,3,path);
+      assert.equal(values[0],input[index],path);
+      assert.equal(values[1],index++,path);
+      assert.equal(values[2],sample,path);
+      events.push("callback");
+      const out = Reflect.apply(fn,self,values);
+      assert.equal(out,answer(values[0]),path);
+      return out;
+    },
+  })];
+}
+
+function installedCtor(ctx,path,self) {
+  const holder = Object.getOwnPropertyDescriptor(self,"constructor").value;
+  assert.equal(Object.getPrototypeOf(holder),ctx.Object.prototype,path);
+  const desc = Object.getOwnPropertyDescriptor(holder,ctx.Symbol.species);
+  assert.deepEqual([desc.writable,desc.enumerable,desc.configurable],[true,true,true],path);
+  assert.equal(Object.getPrototypeOf(desc.value),ctx.Function.prototype,path);
+  return [holder,desc.value];
+}
+
+function planCount(ctx,{path,big,method,name}) {
+  const convert = big ? BigInt : Number;
+  const capture = name === "species-custom-ctor-invocation";
+  const values = (capture ? (method === "slice" ? [40,41,42] : [40,42,42]) : [0,0]).map(convert);
+  const answer = x => capture ? x === convert(42) : method === "filter" ? true : convert(0);
+  const output = method === "map" ? values.map(x => convert(Number(answer(x)))) :
+    method === "filter" ? values.filter(answer) : values.slice(capture ? 1 : 0);
+  const sizes = capture ? [output.length] : [2,5];
+
+  function install(visit) {
+    ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
+      apply(fn,self,args) {
+        const g = visit();
+        assert.ok(g.waiting?.length,path);
+        const expected = g.waiting.shift();
+        assert.equal(args[0],expected,path);
+        assert.equal(args[1],expected,path);
+        return Reflect.apply(fn,self,args);
+      },
+    });
+    const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
+    proto[method] = new Proxy(proto[method],{
+      apply(fn,self,args) {
+        const g = visit();
+        assert.equal(g.waiting?.length ?? 0,0,path);
+        assert.ok(g.attempts < sizes.length,path);
+        const size = sizes[g.attempts];
+        if (!g.receiver) g.receiver = self;
+        assert.equal(self,g.receiver,path);
+        assert.equal(Object.getPrototypeOf(self),g.ctor.prototype,path);
+        assert.equal(!!self.buffer.resizable,g.resizable,path);
+        assert.deepEqual(Array.from(self),values,path);
+        const [holder,construct] = installedCtor(ctx,path,self);
+        if (g.attempts === 0) g.original = construct;
+        assert.equal(g.original,construct,path);
+        const events = [], wanted = [];
+        if (method === "slice") assert.deepEqual(Array.from(args),capture ? [1] : [],path);
+        else {
+          args = callbackProbe(path,self,values,args,events,answer);
+          for (const _ of values) wanted.push("callback");
+        }
+        if (method === "filter") wanted.push("construct");
+        else wanted.unshift("construct");
+        let allocated;
+        const wrapped = new Proxy(construct,{
+          construct(target,params,newTarget) {
+            assert.equal(newTarget,wrapped,path);
+            assert.equal(allocated,undefined,path);
+            assert.deepEqual(Array.from(params),[output.length],path);
+            events.push("construct");
+            allocated = Reflect.construct(target,params,target);
+            assert.notEqual(allocated,g.last,path);
+            assert.equal(Object.getPrototypeOf(allocated),g.ctor.prototype,path);
+            assert.notEqual(allocated.buffer,self.buffer,path);
+            assert.deepEqual(Array.from(allocated),Array(size).fill(convert(0)),path);
+            return allocated;
+          },
+          get(target,key,receiver) {
+            if (key !== ctx.Symbol.hasInstance) return Reflect.get(target,key,receiver);
+            const intrinsic = Reflect.get(target,key);
+            return candidate => {
+              assert.ok(capture && !g.instance && !g.waiting.length,path);
+              assert.notEqual(candidate,allocated,path);
+              assert.equal(Object.getPrototypeOf(candidate),target.prototype,path);
+              g.instance = Reflect.apply(intrinsic,target,[candidate]);
+              assert.equal(g.instance,true,path);
+              return g.instance;
+            };
+          },
+        });
+        holder[ctx.Symbol.species] = wrapped;
+        const result = Reflect.apply(fn,self,args);
+        if (!capture) holder[ctx.Symbol.species] = construct;
+        assert.equal(result,allocated,path);
+        assert.deepEqual(events,wanted,path);
+        assert.deepEqual(Array.from(self),values,path);
+        assert.deepEqual(Array.from(result),output.concat(Array(size-output.length).fill(convert(0))),path);
+        g.last = result;
+        g.attempts++;
+        g.waiting = capture ? [1,output.length] : [size];
+        return result;
+      },
+    });
+  }
+
+  return {
+    install,
+    input(value) {
+      if (capture) assert.deepEqual(Array.from(value),values,path);
+      else assert.equal(value,values.length,path);
+    },
+    finish(g) {
+      assert.equal(g.attempts,sizes.length,path);
+      assert.equal(g.waiting.length,0,path);
+      assert.equal(!!g.instance,capture,path);
+    },
+  };
+}
+
 // Direct construction with a separate tracking view. Observe the
 // buffer before and after its actual resize and the position of the
 // two ordinary constructor writes relative to that call.
@@ -587,6 +718,7 @@ function installPlan(row,source,harness,profile,extra) {
     const key = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
     const make = profile === "typedSpeciesGate" ? planGate :
       profile === "typedSpeciesRegionArgs" ? planRegion :
+      profile === "typedSpeciesCount" ? planCount :
       profile === "typedSpeciesResize" ? planResize : planDefault;
     const plan = make(ctx,{path,name,method,big,extra});
     let entries = 0, visits = 0, active;

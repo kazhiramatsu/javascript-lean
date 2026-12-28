@@ -42479,5 +42479,49 @@
   ],
   "accessorCapture": [
     "test/language/expressions/object/accessor-name-computed.js"
+  ],
+  "typedSpeciesCount": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/speciesctor-get-species-custom-ctor-invocation.js",
+    "test/built-ins/TypedArray/prototype/filter/BigInt/speciesctor-get-species-custom-ctor-length.js",
+    "test/built-ins/TypedArray/prototype/filter/speciesctor-get-species-custom-ctor-invocation.js",
+    "test/built-ins/TypedArray/prototype/filter/speciesctor-get-species-custom-ctor-length.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/speciesctor-get-species-custom-ctor-invocation.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/speciesctor-get-species-custom-ctor-length.js",
+    "test/built-ins/TypedArray/prototype/map/speciesctor-get-species-custom-ctor-invocation.js",
+    "test/built-ins/TypedArray/prototype/map/speciesctor-get-species-custom-ctor-length.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/speciesctor-get-species-custom-ctor-invocation.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/speciesctor-get-species-custom-ctor-length.js",
+    "test/built-ins/TypedArray/prototype/slice/speciesctor-get-species-custom-ctor-invocation.js",
+    "test/built-ins/TypedArray/prototype/slice/speciesctor-get-species-custom-ctor-length.js"
+  ],
+  "functionGate": [
+    "test/built-ins/Function/prototype/apply/S15.3.4.3_A1_T2.js",
+    "test/built-ins/Function/prototype/apply/S15.3.4.3_A8_T3.js",
+    "test/built-ins/Function/prototype/apply/argarray-not-object.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-1.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-10.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-11.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-12.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-13.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-14.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-15.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-2.js",
+    "test/built-ins/Function/prototype/bind/15.3.4.5-2-7.js",
+    "test/built-ins/Function/prototype/bind/S15.3.4.5_A13.js",
+    "test/built-ins/Function/prototype/bind/S15.3.4.5_A14.js",
+    "test/built-ins/Function/prototype/bind/S15.3.4.5_A15.js",
+    "test/built-ins/Function/prototype/call/S15.3.4.4_A13.js",
+    "test/built-ins/Function/prototype/call/S15.3.4.4_A14.js",
+    "test/built-ins/Function/prototype/call/S15.3.4.4_A15.js",
+    "test/built-ins/Function/prototype/call/S15.3.4.4_A1_T2.js",
+    "test/built-ins/Function/prototype/call/S15.3.4.4_A7_T3.js"
+  ],
+  "functionGateDynamic": [
+    "test/built-ins/Function/prototype/apply/S15.3.4.3_A1_T1.js",
+    "test/built-ins/Function/prototype/apply/S15.3.4.3_A8_T4.js",
+    "test/built-ins/Function/prototype/apply/S15.3.4.3_A8_T5.js",
+    "test/built-ins/Function/prototype/call/S15.3.4.4_A1_T1.js",
+    "test/built-ins/Function/prototype/call/S15.3.4.4_A7_T4.js",
+    "test/built-ins/Function/prototype/call/S15.3.4.4_A7_T5.js"
   ]
 }

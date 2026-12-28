@@ -139,6 +139,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       ...row, path:f.path, sha256:f.sha256, includes:["resizableArrayBufferUtils.js"],
       harness:[...row.harness,"resizableArrayBufferUtils.js"],
     }];
+    if (f.profile === "privateExponent") return [f.path, {
+      ...row, path:f.path, sha256:f.sha256, flags:["generated"], features:["exponentiation","class-fields-private"],
+    }];
     if (f.profile === "classPrivateClosedStrict") return [f.path, {
       ...row, path: f.path, sha256: f.sha256, flags: ["onlyStrict"], modes: ["strict"],
       features: ["class","class-fields-private","class-fields-public","nonextensible-applies-to-private"],
@@ -205,10 +208,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 130, variants: 253 });
+  assert.deepEqual(summary.findings, { files: 132, variants: 257 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
-  assert.equal(summary.pending["Implementation-defined approximation"], 1);
+  assert.equal(summary.pending["Implementation-defined approximation"], 3);
   assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Switch completion"], 2);
@@ -217,6 +220,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.equal(notes.match(/updated private cell both yield 1000/g).length, 2);
   assert.match(notes, /Five comparisons and \$DONE/);
   assert.match(notes,/At length one ES2025 gets and sets index 0/);
   assert.match(notes,/Equivalent RegExp source text can fail the fifth or sixth comparison/);
