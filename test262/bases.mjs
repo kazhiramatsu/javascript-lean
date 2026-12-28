@@ -894,6 +894,7 @@ const groups = {
   ReplayDynamicFunction: ["DynamicFunction"],
   ReplayDynamicLength: ["DynamicLength", "DynamicLengthHelper"],
   ReplayKeyIteration: ["KeyIteration"],
+  ReplayKeySequence: ["KeySequence"],
   ReplayFreshSeal: ["FreshSeal"],
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],

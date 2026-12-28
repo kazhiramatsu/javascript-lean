@@ -3161,8 +3161,13 @@ const modules = [
   "Test262TypedCtorRealm",
   "Test262RelationCodeSyntax", "Test262RelationCodeStrings", "Test262RelationCodeRead",
   "Test262RelationCodeCreate", "Test262RelationCodeActions", "Test262RelationCode",
+  "ObjectEnumerateMembership", "ObjectEnumerateMembershipShape", "Test262KeySequenceState",
+  "Test262KeySequenceStep", "Test262KeySequenceRun", "Test262KeySequenceSyntax",
+  "Test262KeySequenceLoop", "Test262KeySequenceRead", "Test262KeySequence",
 ];
 const checks = [
+  "Test262KeySequenceAudit", "Test262KeySequenceOrdinary", "Test262KeySequenceWrong",
+  "Test262KeySequenceBoundary",
   "Test262RelationCodeTests",
   "Test262TypedCtorProtoTests",
   "Test262KeyIterationAudit", "Test262KeyIterationOrdinary", "Test262KeyIterationWrong",
@@ -5886,6 +5891,7 @@ const profiles = {
   typedCtorProto: { phase: "positive", template: "TypedCtorProto", includes: ["testTypedArray.js"] },
   typedCtorRealm: { phase: "positive", hosts: 1, template: "TypedCtorRealm", includes: ["testTypedArray.js"] },
   relationCode: { phase: "positive", template: "RelationCode" },
+  keySequence: { phase: "positive", template: "KeySequence" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6309,7 +6315,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7713,7 +7719,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"dynamicLength",...split(inventory.read(row))]));
       continue;
     }
-    if (/^test\/built-ins\/Object\/(?:getOwnPropertyNames\/15\.2\.3\.4-4-|keys\/15\.2\.3\.14-)/.test(row.path) && row.phase === "positive" &&
+    if (/^test\/built-ins\/Object\/(?:getOwnPropertyNames|keys)\//.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"keyIteration",...split(inventory.read(row))]));
       continue;
