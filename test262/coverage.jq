@@ -774,6 +774,9 @@ def classesAndIterators:
   and .profiles.regExpNameReplace.files >= 1 and .profiles.regExpNameReplace.variants == 2 * .profiles.regExpNameReplace.files
   and .profiles.temporalNow.files >= 15 and .profiles.temporalNow.variants == 2 * .profiles.temporalNow.files
   and .profiles.asyncIteratorIsolation.files >= 2 and .profiles.asyncIteratorIsolation.variants == 2 * .profiles.asyncIteratorIsolation.files
+  and .profiles.annexResolution.files >= 4 and .profiles.annexResolution.variants == .profiles.annexResolution.files
+  and .profiles.annexRealm.files >= 1 and .profiles.annexRealm.variants == 2 * .profiles.annexRealm.files
+  and .profiles.asyncIteratorTwin.files >= 1 and .profiles.asyncIteratorTwin.variants == 2 * .profiles.asyncIteratorTwin.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

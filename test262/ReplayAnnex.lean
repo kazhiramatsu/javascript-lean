@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262AnnexRealm
+import Test262AnnexResolution
 import Test262AnnexProperty
 import Test262AnnexOverwrite
 import Test262AnnexClosure
@@ -69,4 +71,16 @@ elab "annexProperty%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AnnexProperty.lex body | throwError "unsupported Annex B global property token"
   let some p := AnnexProperty.parse ts | throwError "invalid Annex B global property test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "annexResolution%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexResolution.lex body | throwError "unsupported Annex B direct eval resolution token"
+  let some p := AnnexResolution.parse ts | throwError "invalid Annex B direct eval resolution test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "annexRealm%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexRealm.lex body | throwError "unsupported Annex B cross-Script binding token"
+  let some p := AnnexRealm.parse ts | throwError "invalid Annex B cross-Script binding test syntax"
   return Lean.toExpr (ts,p)

@@ -39471,5 +39471,17 @@
   "asyncIteratorIsolation": [
     "test/built-ins/Array/fromAsync/asyncitems-uses-intrinsic-iterator-symbols.js",
     "test/built-ins/Array/fromAsync/non-iterable-input-does-not-use-array-prototype.js"
+  ],
+  "annexResolution": [
+    "test/annexB/language/eval-code/direct/block-decl-nostrict.js",
+    "test/annexB/language/eval-code/direct/switch-case-decl-nostrict.js",
+    "test/annexB/language/eval-code/direct/switch-dflt-decl-nostrict.js",
+    "test/annexB/language/eval-code/direct/var-env-lower-lex-catch-non-strict.js"
+  ],
+  "annexRealm": [
+    "test/annexB/language/eval-code/direct/script-decl-lex-no-collision.js"
+  ],
+  "asyncIteratorTwin": [
+    "test/built-ins/Array/fromAsync/returns-promise.js"
   ]
 }

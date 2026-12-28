@@ -8,11 +8,13 @@ import { constructionProfile, constructionMetadata, monitorConstruction } from "
 import { observationProfile, observationMetadata, monitorObserve } from "./iterator-observe.mjs";
 import { namedProfile, namedMetadata, monitorNames } from "./iterator-names.mjs";
 import { isolationProfile, isolationMetadata, monitorIsolation } from "./iterator-isolation.mjs";
+import { twinProfile, twinMetadata, monitorTwin } from "./iterator-twin.mjs";
 import { mappingProfile, mappingMetadata, monitorMapping } from "./iterator-mapping.mjs";
 
 // The same dispatch applies at discovery, proof routing and both host runs.
 // Never let a known source fall through to an unrelated async Script rule.
 const groups = [
+  [["Twin"],twinProfile,twinMetadata,monitorTwin],
   [["Isolation"],isolationProfile,isolationMetadata,monitorIsolation],
   [["Names"],namedProfile,namedMetadata,monitorNames],
   [["Observe"],observationProfile,observationMetadata,monitorObserve],
