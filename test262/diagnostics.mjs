@@ -13,6 +13,7 @@ import { resizeOrderProfile, validateResizeOrder, observeResizeOrder } from "./f
 import { closedProfile, validateClosed, observeClosed } from "./private-closed.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
+import { observeTemporal, temporalMetadata } from "./temporal.mjs";
 import { observeActive, observeModules, observeImportScripts } from "./modules.mjs";
 import { importRefusal, validateActive } from "./dynamic-script.mjs";
 import { regExpPairEdition, validateRegExpPairEdition, observeRegExpPairEdition } from "./regexp-pair-edition.mjs";
@@ -34,6 +35,7 @@ export const diagnosticTemplates = Object.freeze({
   [closedProfile]: "ClassPrivateClosedStrict",
   [renderingProfile]: "AsyncRendering",
   [clockProfile]: "AsyncDynamicClock",
+  temporalClock: "TemporalClock",
   regExpPairEdition: "RegExpPairEdition",
   regExpPairEditionArray: "RegExpPairEdition",
   stringEdition: "StringEdition",
@@ -59,7 +61,7 @@ export function diagnosticReason(profile) {
   if (profile === resizeOrderProfile) return "Enumeration order";
   if (profile === closedProfile) return "Proposal difference";
   if (profile === renderingProfile) return "Implementation-defined rendering";
-  if (profile === clockProfile) return "Host assumption";
+  if (profile === clockProfile || profile === "temporalClock") return "Host assumption";
   return (importRefusal(profile) || profile.endsWith("Rejected")) ? "Unhandled rejection" : "Edition difference";
 }
 
@@ -75,6 +77,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === closedProfile) return validateClosed(row);
   if (profile === renderingProfile) return validateRendering(row,profile);
   if (profile === clockProfile) return validateClock(row);
+  if (profile === "temporalClock") return temporalMetadata(row,profile);
   if (importRefusal(profile)) return validateActive(row, profile);
   if (regExpPairEdition(profile)) return validateRegExpPairEdition(row,profile);
   if (stringEdition(profile)) return validateStringEdition(row,profile);
@@ -100,7 +103,7 @@ export function diagnosticCases(inventory) {
 
 const promiseOrEdition = c =>
   !iteratorEdition(c.profile) && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
-  c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
+  c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
   !regExpPairEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
@@ -113,6 +116,7 @@ export function observeDiagnosticSelection(all,harness) {
   assert.deepEqual(all.map(c => c.row.path), records.filter(r => profiles.has(r.profile)).map(r => r.path));
   const modules = all.filter(c => c.profile === "moduleOrderEdition");
   const extra = (modules.length ? observeModules(modules,harness) : 0)
+    + (observeTemporal(all.filter(c => c.profile === "temporalClock"),harness)?.observations ?? 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
     + observeIteratorEdition(all.filter(c => iteratorEdition(c.profile)),harness)

@@ -13,6 +13,7 @@ import { upsertMetadata } from "./upsert.mjs";
 import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
 import { observeNow, validateNow, observeZone, validateZone, validateRegion, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
+import { observeClock } from "./temporal-clock.mjs";
 import { scriptContext } from "./realm.mjs";
 
 const entry = fileURLToPath(import.meta.url);
@@ -24,6 +25,7 @@ const profiles = {
   temporalZoneWrong: [],
   temporalOverride: ["compareArray.js"],
   temporalRegion: [],
+  temporalClock: [],
   temporalDelta: ["temporalHelpers.js"],
   temporalRoundHelper: ["temporalHelpers.js"],
   temporalRound: [],
@@ -65,6 +67,10 @@ export function temporalMetadata(row,profile) {
     assert.ok(path.startsWith("test/intl402/Temporal/") && path.endsWith("/infinity-throws-rangeerror.js"),path);
     assert.deepEqual(row.features,["Temporal"],path);
   } else assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
+  if (profile === "temporalClock") {
+    assert.equal(path,"test/built-ins/Temporal/Now/instant/return-value-value.js",path);
+    assert.deepEqual(row.features,["BigInt","Temporal"],path);
+  }
   if (profile === "temporalNow") validateNow(row);
   if (profile === "temporalZone") validateZone(row);
   if (profile === "temporalZoneWrong") validateZoneWrong(row);
@@ -85,6 +91,7 @@ export function temporalMetadata(row,profile) {
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
+    (profile === "temporalClock" && feature === "BigInt") ||
     (["temporalTypes","temporalCalendar","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     ((profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (profile === "temporalBrand" && feature === "Symbol") ||
@@ -237,6 +244,8 @@ if (process.argv[1] === entry) {
           assert.throws(() => script.runInContext(ctx,{ timeout:1000 }), error =>
             Object.getPrototypeOf(error) === proto && error.message === concatStepMessage);
           assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
+        } else if (item.profile === "temporalClock") {
+          observeClock(row,script,ctx,initialized(row));
         } else {
           script.runInContext(ctx,{ timeout:1000 });
           if (item.profile === "temporalOverride") observeOverride(row,script,ctx,initialized(row));

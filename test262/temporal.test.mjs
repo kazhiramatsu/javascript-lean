@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { checkCalendars, checkRegions, observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
+import { clockVerdict } from "./temporal-clock.mjs";
 import { firstDay } from "./temporal-epoch.mjs";
 import { signatures, validateReceivers } from "./temporal-api.mjs";
 
@@ -293,4 +294,12 @@ test("zone observations read the returned slot after all calls",
   assert.deepEqual(observeTemporal([sample("america/los_angeles")],helpers),
     {node:temporalNode,files:1,observations:2});
   assert.throws(() => observeTemporal([sample("America/Vancouver")],helpers));
+});
+
+test("clock enclosure checks the first failure and rejects out-of-range samples", () => {
+  assert.equal(clockVerdict([0,1,1]),null);
+  assert.equal(clockVerdict([0,1,0]),"seconds <= nowAfter");
+  assert.equal(clockVerdict([-1,Number(-1n / 1000000n),-1]),"seconds <= nowAfter");
+  assert.equal(clockVerdict([1,0,-1]),"seconds >= nowBefore");
+  for (const invalid of [NaN,0.5,Infinity,-0,8640000000000001]) assert.throws(() => clockVerdict([0,invalid,1]));
 });

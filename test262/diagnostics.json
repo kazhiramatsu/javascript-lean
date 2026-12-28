@@ -390,6 +390,11 @@
     "sha256": "6a72aa469045685b7ebf49a27f1b260f7eaff95a6ab6a1b02799acdb7de4a2f1"
   },
   {
+    "path": "test/built-ins/Temporal/Now/instant/return-value-value.js",
+    "profile": "temporalClock",
+    "sha256": "6675e5fc82bd229817e657576a6530fa7a0ae968eb95461e7c17ce246874f711"
+  },
+  {
     "path": "test/language/expressions/dynamic-import/assignment-expression/unary-expr.js",
     "profile": "dynamicUnaryRejected",
     "sha256": "48c178f53f697d173631217a0fd5fe1c6cd67f1b52bb3a68d12b3466f22dc72c"

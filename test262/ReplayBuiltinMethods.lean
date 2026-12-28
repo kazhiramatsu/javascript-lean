@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArraySize
 import Test262ArrayLocked
 import Test262ArrayOf
 import Test262MethodBuiltin
@@ -50,4 +51,16 @@ elab "arrayLockedSloppySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayLocked.lexAll body | throwError "unsupported arrayLockedSloppy token"
   let some p := ArrayLocked.parse ts | throwError "unsupported arrayLockedSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySizeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySize.lexAll body | throwError "unsupported arraySize token"
+  let some p := ArraySize.parse ts | throwError "unsupported arraySize script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySizeRealmSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySize.lexAll body | throwError "unsupported arraySizeRealm token"
+  let some p := ArraySize.parse ts | throwError "unsupported arraySizeRealm script"
   return Lean.toExpr (ts,p)
