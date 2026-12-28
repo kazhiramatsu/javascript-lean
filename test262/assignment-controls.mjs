@@ -39,6 +39,7 @@ export function compareAssignments(harness) {
     }
   }
   for (const [file, total] of [
+    ["Test262BoundInvocationOrdinary",6], ["Test262BoundInvocationWrong",5],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
     ["Test262AssignArrayControls", 26],
     ["Test262ArrayControls", 32],

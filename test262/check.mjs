@@ -3048,8 +3048,14 @@ const modules = [
   "Test262TypedCallbackPredicateRead", "Test262TypedCallbackPredicate",
   "Test262LiteralSpaceRead", "Test262LiteralSpaceScan", "Test262LiteralSpaceCoverage",
   "Test262LiteralSpaceEval", "Test262LiteralSpaceProbe", "Test262LiteralSpace",
+  "ObjectBoundConstruct", "Test262BoundInvocationSyntax", "Test262BoundInvocationFrame",
+  "Test262BoundInvocationExpr", "Test262BoundInvocationBody", "Test262BoundInvocationSteps",
+  "Test262BoundInvocationRun", "Test262BoundInvocationTerms", "Test262BoundInvocationFunction",
+  "Test262BoundInvocationRead", "Test262BoundInvocation",
 ];
 const checks = [
+  "Test262BoundInvocationAudit", "Test262BoundInvocationOrdinary", "Test262BoundInvocationWrong",
+  "Test262BoundInvocationBoundary",
   "Test262LiteralSpaceTests",
   "Test262TypedCallbackPredicateTests",
   "Test262TypedPredicateDetachTests",
@@ -5672,6 +5678,7 @@ const profiles = {
   typedPredicateDetach: { phase: "positive", template: "TypedPredicateDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   typedCallbackPredicate: { phase: "positive", template: "TypedCallbackPredicate", includes: ["compareArray.js","testTypedArray.js"] },
   literalSpace: { phase: "positive", template: "LiteralSpace" },
+  boundInvocation: { phase: "positive", template: "BoundInvocation" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6079,7 +6086,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, [], row.path);
   }
   if (callbackKind(profile)) callbackMetadata(row,profile);
-  if (["freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7205,6 +7212,7 @@ export function selectorFor(kind) {
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackExtra","typedCallbackThisStrict","typedCallbackThisSloppy"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7364,6 +7372,11 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || tailPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5\.[12]-4-/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"boundInvocation",...split(inventory.read(row))]));
+      continue;
+    }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
