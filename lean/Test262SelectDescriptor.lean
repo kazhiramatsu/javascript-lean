@@ -20,8 +20,14 @@ set_option backward.match.sparseCases false
 namespace JsProof.Discovery
 open JsProof.Test262 JsProof.Values
 
+private def descriptorBag (body : String) : Option String := do
+  let .ok ts := DescriptorBag.lexAll body | none
+  let p ← DescriptorBag.parse ts
+  guard (DescriptorBag.check p)
+  return "descriptorBag"
+
 def descriptorTokens (wanted : Destructuring.Write.Modes) (helpers : Bool)
-    (ts : Lex.Tokens) : Option String := do
+    (body : String) (ts : Lex.Tokens) : Option String := do
   if let some p := DescriptorScripts.parse ts then
     if DescriptorScripts.check wanted helpers p then
       return if helpers then "descriptorProperties" else "descriptor"
@@ -37,7 +43,9 @@ def descriptorTokens (wanted : Destructuring.Write.Modes) (helpers : Bool)
       return if helpers then "descriptorFactoryHelper" else "descriptorFactory"
   if let some p := DescriptorReceiver.parse ts then
     if DescriptorReceiver.check .both helpers p then
-      return if helpers then "descriptorReceiverHelper" else "descriptorReceiver"
+      if helpers then return "descriptorReceiverHelper"
+      -- Overlap with an existing bag proof keeps the earlier grammar.
+      return (descriptorBag body).getD "descriptorReceiver"
   if let some p := PrototypeObservation.parse ts then
     if PrototypeObservation.check .both helpers p then
       return if helpers then "prototypeObservationHelper" else "prototypeObservation"
@@ -64,10 +72,7 @@ def descriptorExtras (helpers : Bool) (body : String) : Option String := do
   if let .ok ts := LengthOperand.lexAll body then
     if let some p := LengthOperand.parse ts then
       if LengthOperand.check p then return "lengthOperand"
-  let .ok ts := DescriptorBag.lexAll body | none
-  let p ← DescriptorBag.parse ts
-  guard (DescriptorBag.check p)
-  return "descriptorBag"
+  descriptorBag body
 
 private def descriptorMode (kind : String) : Option (Bool × Destructuring.Write.Modes) := do
   match kind.splitOn "/descriptor/" with
@@ -91,7 +96,7 @@ def descriptors (kind header body : String) : Option String := do
   guard (headerOK header)
   let (helpers,wanted) ← descriptorMode kind
   if let .ok ts := SearchScripts.lexAll body then
-    if let some profile := descriptorTokens wanted helpers ts then return profile
+    if let some profile := descriptorTokens wanted helpers body ts then return profile
   let .both := wanted | none
   descriptorExtras helpers body
 

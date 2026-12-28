@@ -1279,7 +1279,7 @@ private def descriptorCandidate (mode : String) (helpers : Bool) (header body : 
   if let some p := EvalErrors.parseProgram ts then
     if !helpers && EvalErrors.check wanted helpers p then
       return "evalErrors"
-  descriptorTokens wanted helpers ts
+  descriptorTokens wanted helpers body ts
 
 private def typedConcrete (kind body : String) : Option String := do
   let (helper,profile) ← match kind with
