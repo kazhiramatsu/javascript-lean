@@ -219,6 +219,73 @@ fn untrusted_proposals_and_transcripts() -> Result<()> {
     Ok(())
 }
 
+fn check_map_bindings(build: &Build, graph: &[File]) -> Result<()> {
+    let change = |body: &str| {
+        let mut g = graph.to_vec();
+        g[0].1 = g[0].1.replace("return xs.map(guarded);", body);
+        assert_ne!(g[0].1, graph[0].1);
+        g
+    };
+    let copied = change("const first = guarded; const f = first; return xs.map(f);");
+    let cert = propose(build, copied.clone(), 128)?;
+    let report = verified(build, &cert, Mode::Verify(None))?;
+    assert_eq!(report.code, 0);
+    let mapping = &report.json["mapping"];
+    assert_eq!(mapping["callback"], "f");
+    assert_eq!(mapping["importBinding"], "guarded");
+    assert_eq!(mapping["aliases"][1]["init"], "first");
+    let mut forged: Mapping = serde_json::from_value(mapping.clone())?;
+    assert!(forged.references(&copied[0].1, 0));
+    forged.aliases[0].value_offset += 1;
+    assert!(!forged.references(&copied[0].1, 0));
+
+    for body in [
+        "const q = later; const later = guarded; return xs.map(q);",
+        "const f = f; return xs.map(f);",
+        "const f = guarded; const f = guarded; return xs.map(f);",
+        "const xs = guarded; return xs.map(guarded);",
+        "const guarded = guarded; return xs.map(guarded);",
+        "const q = xs; return xs.map(q);",
+        "let f = guarded; return xs.map(f);",
+        "const f = guarded; f = xs; return xs.map(f);",
+    ] {
+        assert!(propose(build, change(body), 128).is_err(), "{body}");
+    }
+    let mut recursive = graph.to_vec();
+    recursive[1].1 = format!(
+        "import {{ quotients }} from './batch.mjs';\n{}",
+        recursive[1].1
+    );
+    assert_eq!(
+        propose(build, recursive, 128).unwrap_err().code,
+        "map-reimport"
+    );
+    let mut wrong_mode = graph.to_vec();
+    wrong_mode[0].2 = wrong_mode[0].2.replace("strict-module", "script");
+    assert!(propose(build, wrong_mode, 128).is_err());
+
+    let mut flags = graph[..2].to_vec();
+    let mut spec: Value = serde_json::from_str(&flags[0].2)?;
+    spec["args"]["xs"] = json!("boolean[]");
+    spec["post"]["map"] = json!("$element");
+    flags[0].2 = spec.to_string();
+    flags[1].1 = "export function guarded(flag) { return flag; }".into();
+    flags[1].2 = json!({
+        "schema":"js-lean.contract/1", "module":"entry.mjs", "mode":"strict-module",
+        "functions":[{"name":"guarded","args":{"flag":"boolean"},
+                      "pre":true,"post":{"return":"$flag"}}]
+    })
+    .to_string();
+    let cert = propose(build, flags, 128)?;
+    let report = verified(build, &cert, Mode::Verify(None))?;
+    assert_eq!(report.code, 0);
+    assert_eq!(
+        report.json["declarations"][0]["domain"],
+        json!(["boolean[]"])
+    );
+    Ok(())
+}
+
 // One shared model build, separate search and proof directories for each case.
 #[test]
 fn guarded_and_unguarded_external_call() -> Result<()> {
@@ -305,6 +372,7 @@ fn guarded_and_unguarded_external_call() -> Result<()> {
     // A mapped entry represents every dense primitive array, including [].
     let mut graph = from_examples("batch")?;
     graph.insert(1, from_examples("entry")?.remove(0));
+    check_map_bindings(&build, &graph)?;
     let array = propose(&build, graph.clone(), 128)?;
     let mapped = temp.path().join("mapped");
     let safe = verified(&build, &array, Mode::Verify(Some(&mapped)))?;

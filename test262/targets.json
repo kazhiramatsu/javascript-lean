@@ -38058,5 +38058,27 @@
     "test/built-ins/RegExp/S15.10.2.11_A1_T7.js",
     "test/built-ins/RegExp/S15.10.2.11_A1_T8.js",
     "test/built-ins/RegExp/S15.10.2.11_A1_T9.js"
+  ],
+  "jumpSum": [
+    "test/language/statements/break/12.8-1.js",
+    "test/language/statements/continue/12.7-1.js"
+  ],
+  "jumpEval": [
+    "test/language/statements/break/S12.8_A7.js",
+    "test/language/statements/continue/S12.7_A7.js"
+  ],
+  "iteratorCopy": [
+    "test/built-ins/Array/from/get-iter-method-err.js",
+    "test/built-ins/Array/from/items-is-null-throws.js",
+    "test/built-ins/Array/from/iter-adv-err.js",
+    "test/built-ins/Array/from/iter-cstm-ctor-err.js",
+    "test/built-ins/Array/from/iter-get-iter-err.js",
+    "test/built-ins/Array/from/iter-get-iter-val-err.js",
+    "test/built-ins/Array/from/iter-map-fn-err.js",
+    "test/built-ins/Array/from/iter-set-elem-prop-err.js",
+    "test/built-ins/Array/from/iter-set-length-err.js",
+    "test/built-ins/Array/from/mapfn-is-not-callable-typeerror.js",
+    "test/built-ins/Array/from/mapfn-is-symbol-throws.js",
+    "test/built-ins/Array/from/source-object-length-set-elem-prop-err.js"
   ]
 }

@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262JumpEval
+import Test262JumpSum
 import Test262JumpLine
 import Test262JumpCatch
 import Test262LabelBreak
@@ -422,4 +424,16 @@ elab "jumpLine%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := JumpLine.lex body | throwError "unsupported line-sensitive transfer token"
   let some p := JumpLine.parse ts | throwError "invalid line-sensitive transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpSum%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpSum.lex body | throwError "unsupported sum before transfer token"
+  let some p := JumpSum.parse ts | throwError "invalid sum before transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpEval.lex body | throwError "unsupported invalid eval jump token"
+  let some p := JumpEval.parse ts | throwError "invalid invalid eval jump test syntax"
   return Lean.toExpr (ts,p)
