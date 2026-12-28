@@ -20,9 +20,9 @@ import { environmentFiles, environmentProfile, environmentChange, validateEnviro
 import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./key-conversion.mjs";
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
-import { concatProfile, concatPath, concatMetadata } from "./iterator-concat.mjs";
+import { concatProfile, concatPath, concatMetadata, concatStepPath, concatStepMessage, validateConcatStep } from "./iterator-concat.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
-import { observeTemporal, observeUpsert, observeConcat, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
 import { usingLookaheadFor, usingLookaheadDraftPlan, usingLookaheadDraftMetadata,
@@ -4548,6 +4548,7 @@ export function disagreements(inventory, cases, manifest) {
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
+      iteratorConcatSteps: ["positive", null, "Test262Error"],
       dateMutation: ["positive", null, "Test262Error"],
       iteratorResume: ["positive", null, "Test262Error"],
       deleteReference: ["positive", null, "Test262Error"],
@@ -4579,6 +4580,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
+    } else if (profile === "iteratorConcatSteps") {
+      assert.equal(message,concatStepMessage);
+      assert.deepEqual(files,[concatStepPath]);
     } else if (profile === "dateMutation") {
       assert.equal(message,undefined);
       assert.deepEqual(files,datePaths);
@@ -4616,6 +4620,7 @@ export function disagreements(inventory, cases, manifest) {
       const row = inventory.files.get(path);
       route(row, profile);
       if (profile === "iteratorResume") validateReentry(row);
+      if (profile === "iteratorConcatSteps") validateConcatStep(row,profile);
       if (profile === "dateMutation") validateDate(row);
       assert.equal(row.type, expected);
       return { row, profile, source: inventory.read(row) };
@@ -4626,6 +4631,7 @@ export function disagreements(inventory, cases, manifest) {
 export function observeDisagreement({ row, source, profile, dependencies }, harness) {
   route(row, profile);
   assert.ok(!noDiagnostic.includes(row.path), row.path);
+  if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (profile === "iteratorResume") return observeReentry(row,source,harness);
   if (profile === "deleteReference") return observeDeleteDifference(row,source,() => realm(row,harness));
@@ -5050,7 +5056,7 @@ export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
-    if (row.path === uninitializedDelete || reentryPaths.includes(row.path) || datePaths.includes(row.path) || isPropertyScript(row.path)) continue;
+    if (row.path === concatStepPath || row.path === uninitializedDelete || reentryPaths.includes(row.path) || datePaths.includes(row.path) || isPropertyScript(row.path)) continue;
     const trap = row.phase === "positive" && row.path.startsWith("test/language/statements/class/elements/") &&
         row.features.includes("class-fields-public") && !row.features.includes("cross-realm") &&
         [["",""],["","compareArray.js"],["onlyStrict",""]].some(([f,h]) =>

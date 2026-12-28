@@ -37523,8 +37523,7 @@
   ],
   "iteratorConcatSteps": [
     "test/built-ins/Iterator/concat/completed-after-abrupt-completion.js",
-    "test/built-ins/Iterator/concat/iterator-has-no-return.js",
-    "test/built-ins/Iterator/concat/underlying-iterator-not-closed-when-step-throws.js"
+    "test/built-ins/Iterator/concat/iterator-has-no-return.js"
   ],
   "regExpContext": [
     "test/built-ins/RegExp/S15.10.2.6_A2_T2.js",

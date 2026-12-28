@@ -56,7 +56,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 397 and .summary.divergences.variants == 586
+  and .summary.divergences.files == 398 and .summary.divergences.variants == 588
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -639,7 +639,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.tryErrors.files >= 2 and .profiles.tryErrors.variants == 2 * .profiles.tryErrors.files
   and .profiles.regExpLiteral.files >= 21 and .profiles.regExpLiteral.variants == 2 * .profiles.regExpLiteral.files
   and .profiles.tryCompletion.files >= 1 and .profiles.tryCompletion.variants == 2 * .profiles.tryCompletion.files
-  and .profiles.iteratorConcatSteps.files >= 3 and .profiles.iteratorConcatSteps.variants == 2 * .profiles.iteratorConcatSteps.files
+  and ([.differences.proofs[] | select(.profile == "iteratorConcatSteps")] | length) == 1
+  and .profiles.iteratorConcatSteps.files >= 2 and .profiles.iteratorConcatSteps.variants == 2 * .profiles.iteratorConcatSteps.files
   and .profiles.regExpContext.files >= 8 and .profiles.regExpContext.variants == 2 * .profiles.regExpContext.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
@@ -986,7 +987,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "iteratorResume" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))

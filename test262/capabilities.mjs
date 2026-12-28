@@ -1,5 +1,6 @@
 // Run a small set of fixed feature probes in disposable processes. These
 // describe the development environment only. They cannot produce a receipt.
+import { concatStepCapabilities } from "./iterator-concat.mjs";
 import { regExpPairCapabilities } from "./regexp-pair-edition.mjs";
 import { spawnSync } from "node:child_process";
 
@@ -27,28 +28,7 @@ const source = `
   const temporalIsolation = temporal && { hostFirst:fresh(true), scriptFirst:fresh(false) };
   const iterator = new Script(\`
     typeof Iterator !== "function" ? null : {
-      concatStep:typeof Iterator.concat !== "function" ? null :
-        ["next","done","value","primitive"].map(site => {
-          const sentinel = {};
-          function fail() { throw sentinel; }
-          const events = [];
-          const iter = Iterator.concat({
-            [Symbol.iterator]() {
-              return {
-                next() {
-                  if (site === "next") fail();
-                  if (site === "primitive") return null;
-                  return { get done() { return site === "done" ? fail() : false; }, get value() { fail(); } };
-                },
-                return() { events.push("return"); return {}; }
-              };
-            }
-          });
-          let outcome;
-          try { iter.next(); outcome = "normal"; }
-          catch (e) { outcome = e === sentinel ? "sentinel" : e.name; }
-          return { site, outcome, events, completed:iter.next().done };
-        }),
+      concatStep:(${concatStepCapabilities.toString()})(),
       arrayReentry:["keys","values","entries"].map(method => {
         const events = [];
         const target = {

@@ -514,6 +514,19 @@ The [diagnostic inventory](diagnostics.json) pins the digest of each source. The
 
 ## Engine disagreements
 
+### Abrupt steps in Iterator.concat
+
+[ECMA-262 §27.1.3.2.1](https://tc39.es/ecma262/2026/multipage/control-abstraction-objects.html#sec-iterator.concat)
+propagates an abrupt step before the generator yields. The explicit call to
+`IteratorClose` follows an abrupt completion of `Yield`. The [Lean model](../lean/ObjectIteratorConcatFailure.lean)
+proves propagation without calling the underlying `return` for four
+step failures. In both modes of the original Script, Node.js 26.15.1 reports
+one call at the first assertion. The [native runner](temporal.mjs) checks
+the source digest, exact local Test262Error, message and counter. It also
+checks four independent cases for a throwing `next`, a throwing `done`
+or `value` getter, and a primitive result. Only the original file appears
+in the disagreement count.
+
 ### Reentrant Date setters
 
 [setFullYear](https://tc39.es/ecma262/2025/multipage/numbers-and-dates.html#sec-date.prototype.setfullyear) and [setUTCFullYear](https://tc39.es/ecma262/2025/multipage/numbers-and-dates.html#sec-date.prototype.setutcfullyear) capture the receiver's time before converting the year to a number. In four scripts the conversion calls `setTime` on that same receiver. The outer call must retain 01:02:03.004 on January 1 in year 1.
