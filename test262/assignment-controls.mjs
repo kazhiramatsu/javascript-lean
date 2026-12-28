@@ -44,7 +44,7 @@ export function compareAssignments(harness) {
     ["Test262ForwardReceiverOrdinary",3], ["Test262ForwardReceiverDynamic",4],
     ["Test262ForwardReceiverSloppy",5], ["Test262ForwardReceiverDynamicSloppy",2],
     ["Test262ForwardArgumentsOrdinary",7], ["Test262ForwardArgumentsWrong",5],
-    ["Test262ApplyEffectsOrdinary",11], ["Test262ApplyEffectsRest",4],
+    ["Test262ApplyEffectsOrdinary",11], ["Test262ApplyEffectsRestControls",4],
     ["Test262FunctionGateOrdinary",10], ["Test262FunctionGateDynamic",4],
     ["Test262FunctionThisStrict",4], ["Test262FunctionThisForeign",6],
     ["Test262ForwardFailureOrdinary",3], ["Test262ForwardFailureRealm",5],
@@ -380,7 +380,7 @@ export function compareAssignments(harness) {
         : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"
         : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
-        : file === "Test262ApplyEffectsRest" ? "emptyFunction"
+        : file === "Test262ApplyEffectsRestControls" ? "emptyFunction"
         : file === "Test262FunctionGateDynamic" || file === "Test262FreshSealDynamic" || file.startsWith("Test262ForwardReceiverDynamic") ||
           file.startsWith("Test262ForwardArguments") ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
