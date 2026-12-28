@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpTextReplay
 import Test262RegExpTextMatch
 
 set_option Elab.async false
@@ -12,5 +13,7 @@ elab "regExpTextMatchSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpTextMatch.lexAll body | throwError "unsupported token"
   let some ss := RegExpTextMatch.parse ts | throwError "unsupported Unicode RegExp match script"
+  let some hints := RegExpBorrowedText.Replay.hints RegExpTextMatch.step ss |
+    throwError "unsupported borrowed RegExp transition"
   let (a,b) := ArrayScan.chunks body
-  return Lean.toExpr (a,b,RegExpTextScan.first a,RegExpTextScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+  return Lean.toExpr (a,b,RegExpTextScan.first a,RegExpTextScan.second a b,ts,ss,hints,a.utf8ByteSize,b.utf8ByteSize)

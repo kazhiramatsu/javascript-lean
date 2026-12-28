@@ -1,13 +1,15 @@
 namespace Case0
+open RegExpBorrowedText
 
 def header := include_str "Case0.header"
 def body := include_str "Case0.body"
 def raw := header ++ body
 def proposal : String × String × Option RegExpTextScan.Tokens × Option RegExpTextScan.Tokens ×
-    RegExpTextScan.Tokens × RegExpTextReplace.Program × Nat × Nat := regExpTextReplaceSnapshot% "Case0.body"
+    RegExpTextScan.Tokens × RegExpTextReplace.Program × List RegExpBorrowedText.Replay.Delta × Nat × Nat := regExpTextReplaceSnapshot% "Case0.body"
 def tokens := proposal.2.2.2.2.1
 def program := proposal.2.2.2.2.2.1
-def sizes := proposal.2.2.2.2.2.2
+def hints := proposal.2.2.2.2.2.2.1
+def sizes := proposal.2.2.2.2.2.2.2
 
 theorem bind : raw = header ++ body := rfl
 theorem comment : headerOK header = true := by kernel_rfl
@@ -25,7 +27,40 @@ theorem joined : RegExpTextScan.combine proposal.2.2.1 proposal.2.2.2.1 = .ok to
 theorem lex : RegExpTextScan.lexCut proposal.1 proposal.2.1 body = .ok tokens :=
   RegExpTextScan.lex_stages splitText left right joined
 theorem parse : RegExpTextReplace.parse tokens = some program := by kernel_rfl
-theorem evaluated : RegExpTextReplace.check program = true := by kernel_rfl
+theorem row0 : Replay.Link RegExpTextReplace.step program hints 0 := by
+  unfold Replay.Link
+  kernel_rfl
+
+theorem row1 : Replay.Link RegExpTextReplace.step program hints 1 := by
+  unfold Replay.Link
+  kernel_rfl
+
+theorem row2 : Replay.Link RegExpTextReplace.step program hints 2 := by
+  unfold Replay.Link
+  kernel_rfl
+
+theorem row3 : Replay.Link RegExpTextReplace.step program hints 3 := by
+  unfold Replay.Link
+  kernel_rfl
+
+theorem row4 : Replay.Link RegExpTextReplace.step program hints 4 := by
+  unfold Replay.Link
+  kernel_rfl
+
+theorem row5 : Replay.Link RegExpTextReplace.step program hints 5 := by
+  unfold Replay.Link
+  kernel_rfl
+
+theorem evaluated : RegExpTextReplace.check program = true := by
+  apply Replay.checked (ds := hints)
+  refine Replay.next row0 ?_
+  refine Replay.next row1 ?_
+  refine Replay.next row2 ?_
+  refine Replay.next row3 ?_
+  refine Replay.next row4 ?_
+  refine Replay.next row5 ?_
+  unfold Replay.Tail
+  kernel_rfl
 theorem proved : ∀ strict, RegExpTextReplace.Pass strict (script strict raw) :=
   fun strict => RegExpTextReplace.pass_cut (strict := strict) bind comment lex parse evaluated
 

@@ -41344,5 +41344,14 @@
   "arrayFlatProxy": [
     "test/built-ins/Array/prototype/flat/proxy-access-count.js",
     "test/built-ins/Array/prototype/flatMap/proxy-access-count.js"
+  ],
+  "chainMember": [
+    "test/language/expressions/optional-chaining/member-expression.js"
+  ],
+  "arrayFlatLike": [
+    "test/built-ins/Array/prototype/flatMap/array-like-objects-poisoned-length.js"
+  ],
+  "arrayFlatLikeCompare": [
+    "test/built-ins/Array/prototype/flatMap/array-like-objects.js"
   ]
 }
