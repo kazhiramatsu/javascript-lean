@@ -25,7 +25,7 @@ theorem edge_ls : checked r#"assert.throws(SyntaxError,function(){eval("/x\u2028
 
 theorem edge_ps : checked r#"assert.throws(SyntaxError,function(){eval("/x\\\u2029/");});"# = some true := by kernel_rfl
 
-theorem edge_comment : checked r#"assert.throws(SyntaxError,function(){eval("/x\\\n/g"); /* later 
+theorem edge_comment : checked r#"assert.throws(SyntaxError,function(){eval("/x\\\n/g"); /* later
  block */ });"# = some true := by kernel_rfl
 
 theorem edge_class : checked r#"assert.throws(SyntaxError,function(){eval("/[xy/\n]/");});"# = some true := by kernel_rfl
