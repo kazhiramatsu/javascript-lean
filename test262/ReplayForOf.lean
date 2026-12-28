@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ForInOrder
 import Test262OptionalLoop
 import Test262UsingOf
 import Test262AsyncOptionalAwait
@@ -148,4 +149,10 @@ elab "optionalLoop%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Optional.lex body | throwError "unsupported optional iteration token"
   let some p := OptionalLoop.parse ts | throwError "invalid optional iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forInOrder%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported property order token"
+  let some p := ForInOrder.parse ts | throwError "invalid property order test syntax"
   return Lean.toExpr (ts,p)

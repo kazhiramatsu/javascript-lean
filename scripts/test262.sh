@@ -36,7 +36,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 33910 and .summary.totals.provedVariants >= 65689
+  and .summary.totals.proved >= 34115 and .summary.totals.provedVariants >= 66097
   and .summary.totals.proved == (.proofs | length)
   and .temporal.node == "v26.15.1"
   and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/"))] | length)
@@ -481,6 +481,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.temporalOptions.files >= 75 and .profiles.temporalOptions.variants == 2 * .profiles.temporalOptions.files
   and .profiles.optionalLoop.files >= 5 and .profiles.optionalLoop.variants == 2 * .profiles.optionalLoop.files
   and .profiles.regExpMatchOrder.files >= 1 and .profiles.regExpMatchOrder.variants == 2 * .profiles.regExpMatchOrder.files
+  and .profiles.keyedRequest.files >= 33 and .profiles.keyedRequest.variants == 2 * .profiles.keyedRequest.files
+  and .profiles.keyedRequestStrict.files >= 2 and .profiles.keyedRequestStrict.variants == .profiles.keyedRequestStrict.files
+  and .profiles.forInOrder.files >= 5 and .profiles.forInOrder.variants == 2 * .profiles.forInOrder.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -47,6 +47,7 @@ import Test262UsingOf
 import Test262RegExpMatchSnapshot
 import Test262OptionalLoop
 import Test262RegExpMatchOrder
+import Test262ForInOrder
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -308,6 +309,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := Optional.lex body | none
     let p ← OptionalLoop.parse ts
     guard (OptionalLoop.check p)
+    return kind
+  | ["forInOrder"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← ForInOrder.parse ts
+    guard (ForInOrder.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

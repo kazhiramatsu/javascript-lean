@@ -15,8 +15,9 @@ import Test262KeyedEach
 import Test262KeyedIterator
 import Test262KeyedTable
 import Test262KeyedBrand
-import Test262KeyedValidSegments
+import Test262KeyedValidCompact
 import Test262KeyedInsert
+import Test262KeyedRequest
 import Lean.Data.Json
 
 /- These specialized grammars check the entire body. For compound
@@ -153,7 +154,10 @@ private def keyedValidCandidate (body : String) : Bool :=
     if blocks.isEmpty then return false
     let lines := first.splitOn "\n" ++ blocks.map (fun t => "{" ++ t)
     if body != KeyedValid.Segments.join lines then return false
-    let some items := lines.mapM KeyedValid.Segments.decode | return false
+    let some items := lines.mapM (fun text =>
+      match KeyedValid.Compact.hint text with
+      | some p => some p.item
+      | none => KeyedValid.Segments.decode text) | return false
     return KeyedValid.Segments.check [] false items
 
 private def keyedValidNaNCandidate (body : String) : Bool :=
@@ -182,8 +186,18 @@ private def choose (kind header body : String) : Option String :=
   | ["keyedValidNaN"] => do
     guard (headerOK header && keyedValidNaNCandidate body)
     return kind
+  | ["keyedRequestStrict"] => do
+    guard (headerOK header)
+    let .ok ts := KeyedRequest.lexAll body | none
+    let p ← KeyedRequest.parse ts
+    guard p.strictOnly
+    return kind
   | ["keyedInsert"] | ["keyedInsertProperties"] | ["keyedInsertConstructors"] => do
     guard (headerOK header)
+    if kind == "keyedInsert" then
+      if let .ok ts := KeyedRequest.lexAll body then
+        if let some p := KeyedRequest.parse ts then
+          if p.both then return "keyedRequest"
     let .ok ts := KeyedInsert.lexAll body | none
     let p ← KeyedInsert.parse ts
     guard (if kind == "keyedInsertProperties" then p.helpers
