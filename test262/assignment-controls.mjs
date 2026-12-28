@@ -488,6 +488,7 @@ export function compareAssignments(harness) {
     ["Test262ReflectDataOrdinary",9], ["Test262ReflectDataHelper",1], ["Test262ReflectDataWrong",7],
     ["Test262ReflectSetterOrdinary",3], ["Test262ReflectSetterWrong",5],
     ["Test262ReflectExtensibleOrdinary",5], ["Test262ReflectExtensibleWrong",4],
+    ["Test262ReflectConstructOrdinary",3], ["Test262ReflectConstructWrong",3],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],

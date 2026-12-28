@@ -43,6 +43,7 @@ import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } 
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
 import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
+import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
 import { typedStaticProfile, typedStaticMetadata, typedStaticPlan } from "./typed-static.mjs";
@@ -3420,8 +3421,19 @@ const modules = [
   "Test262ReferenceLineageClosed", "Test262ReferenceLineageRead", "Test262ReferenceLineage",
   "ObjectReflectPrevent", "Test262ReflectExtensibleRealm", "Test262ReflectExtensibleCall",
   "Test262ReflectExtensibleRun", "Test262ReflectExtensibleRead", "Test262ReflectExtensible",
+  "Test262ReferenceCounterUpdate", "Test262ReferenceCounterSetup", "Test262ReferenceCounterCall",
+  "Test262ReferenceCounterRun", "Test262ReferenceCounterRead", "Test262ReferenceCounter",
+  "ObjectTypedWindowPrepare", "ObjectTypedWindowBounds", "ObjectTypedWindowBytes",
+  "Test262TypedWindowRead", "Test262TypedWindowCast", "Test262TypedWindowShape",
+  "Test262TypedWindowMemory", "Test262TypedWindowInvoke", "Test262TypedWindow",
+  "ObjectReflectConstruct", "Test262ReflectConstructCall", "Test262ReflectConstructRun",
+  "Test262ReflectConstructRead", "Test262ReflectConstruct",
 ];
 const checks = [
+  "Test262ReflectConstructAudit", "Test262ReflectConstructOrdinary", "Test262ReflectConstructWrong",
+  "Test262ReflectConstructBoundary",
+  "Test262TypedWindowTests",
+  "Test262ReferenceCounterTests",
   "Test262ReflectExtensibleAudit", "Test262ReflectExtensibleOrdinary",
   "Test262ReflectExtensibleWrong", "Test262ReflectExtensibleBoundary",
   "Test262ReferenceLineageTests",
@@ -6390,6 +6402,9 @@ const profiles = {
   reflectSetter: { phase: "positive", template: "ReflectSetter" },
   referenceLineage: { phase: "positive", template: "ReferenceLineage" },
   reflectExtensible: { phase: "positive", template: "ReflectExtensible" },
+  referenceCounter: { phase: "positive", template: "ReferenceCounter" },
+  typedWindow: { phase: "positive", template: "TypedWindow", includes: ["testTypedArray.js","compareArray.js"] },
+  reflectConstruct: { phase: "positive", template: "ReflectConstruct" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6491,6 +6506,9 @@ function validateIntl(row,profile) {
     "Intl.DisplayNames","Intl-enumeration","Symbol.toStringTag"].includes(f)),row.path);
 }
 
+const typedWindowProfiles = new Set([
+  "typedWindow",
+]);
 const typedRangeProfiles = new Set([
   "typedRangeReturn",
   "typedRangeDetach",
@@ -6656,6 +6674,7 @@ export function route(row, profile) {
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
+  if (typedWindowProfiles.has(profile)) return typedWindowMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
   if (typedStaticProfiles.has(profile)) return typedStaticMetadata(row,profile);
@@ -6852,7 +6871,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7320,7 +7339,8 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
+  const typed = typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
+    : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
     : typedStaticProfiles.has(profile) ? typedStaticPlan(row,source,harness,profile)
     : profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach"
@@ -8132,6 +8152,7 @@ export function selectorFor(kind) {
   if (["typedRangeFill"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedRangeDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedRangeReturn"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedWindow"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8202,6 +8223,7 @@ export function selectorFor(kind) {
   if (["referenceVoid","referenceVoidSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceFields"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceLineage"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceCounter"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8426,7 +8448,7 @@ export function suggestionInputs(inventory) {
         continue;
       }
     }
-    if (/^test\/built-ins\/Reflect\/(?:deleteProperty|enumerate|get|getOwnPropertyDescriptor|has|isExtensible|preventExtensions|set)\//.test(row.path) &&
+    if (/^test\/built-ins\/Reflect\/(?:construct\/arguments-list-|(?:deleteProperty|enumerate|get|getOwnPropertyDescriptor|has|isExtensible|preventExtensions|set)\/)/.test(row.path) &&
         row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       const tag = !row.includes.length ? "reflectRead"
         : row.includes.join(",") === "propertyHelper.js" ? "reflectReadProperty"
@@ -9252,6 +9274,11 @@ export function suggestionInputs(inventory) {
     }
     if (typedCtorIndexProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
+      continue;
+    }
+    const windowProfile = typedWindowProfile(row.path);
+    if (windowProfile) {
+      candidates.push(JSON.stringify([row.path,windowProfile,...split(inventory.read(row))]));
       continue;
     }
     const rangeProfile = typedRangeProfile(row.path);
