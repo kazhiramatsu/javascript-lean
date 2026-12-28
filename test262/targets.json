@@ -36325,10 +36325,65 @@
     "test/built-ins/RegExp/prototype/Symbol.replace/subst-capture-idx-2.js",
     "test/built-ins/RegExp/prototype/Symbol.replace/subst-dollar.js",
     "test/built-ins/RegExp/prototype/Symbol.replace/subst-matched.js",
-    "test/built-ins/RegExp/prototype/Symbol.replace/this-val-non-obj.js"
+    "test/built-ins/RegExp/prototype/Symbol.replace/this-val-non-obj.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/y-fail-global-return.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/y-fail-return.js"
   ],
   "classicForCellsEval": [
     "test/language/statements/for/scope-body-var-none.js",
     "test/language/statements/for/scope-head-var-none.js"
+  ],
+  "temporalWrong": [
+    "test/built-ins/Temporal/PlainDate/compare/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/from/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toPlainDateTime/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/toZonedDateTime/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/from/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/withPlainTime/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/equals/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/compare/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/from/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/equals/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/argument-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/argument-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/argument-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/argument-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-wrong-type.js"
+  ],
+  "classicForCount": [
+    "test/language/statements/for/head-const-fresh-binding-per-iteration.js",
+    "test/language/statements/for/head-let-destructuring.js",
+    "test/language/statements/for/head-let-fresh-binding-per-iteration.js"
+  ],
+  "regExpGlobalPrint": [
+    "test/built-ins/RegExp/prototype/Symbol.replace/coerce-global.js"
+  ],
+  "regExpReplaceState": [
+    "test/built-ins/RegExp/prototype/Symbol.replace/exec-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/g-init-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/g-init-lastindex.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/get-exec-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/get-global-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/get-unicode-error.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/y-fail-lastindex-no-write.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/y-fail-lastindex.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/y-init-lastindex.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/y-set-lastindex.js"
   ]
 }

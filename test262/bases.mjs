@@ -55,6 +55,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalWrong",
     "TemporalNumeric",
     "TemporalCalendar",
     "TemporalInfinity",
@@ -115,6 +116,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "ClassicForCount",
     "ClassicForCellsEval",
     "ClassicForCells",
     "ClassicForInEval",
@@ -215,6 +217,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpReplaceState",
+    "RegExpGlobalPrint",
     "RegExpSubstitution",
     "RegExpFlagError",
     "RegExpGlobal",

@@ -12,6 +12,7 @@ import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsic
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { evalDifferences, evalMissingThrow } from "./eval-arguments.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
+import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, sourcePages } from "./publish.mjs";
@@ -1110,6 +1111,25 @@ test("separate parser discrepancies can neither earn coverage nor hide a change"
   assert.throws(() => disagreements(inventory, [], { ...manifest, node: "other" }));
   assert.throws(() => observeDisagreement({ ...file("import();", syntax), profile: "imports" }));
   assert.throws(() => observeDisagreement(file()));
+});
+
+test("only the registered RegExp program may store the realm-local print function", () => {
+  const c = file("Array.print=print;","features: [Symbol.replace]");
+  assert.throws(() => route(c.row,"regExpGlobalPrint"));
+  assert.throws(() => route({...c.row,path:arrayPrintPath},"regExpGlobalPrint"));
+  assert.throws(() => route({...c.row,path:arrayPrintPath},"regExpSubstitution"));
+  const one = scriptContext(), two = scriptContext();
+  const verify = arrayPrintHost(one), other = arrayPrintHost(two);
+  assert.notEqual(one.print,two.print);
+  assert.throws(verify);
+  new Script("Array.print=print;").runInContext(one);
+  verify();
+  assert.throws(other);
+  new Script("Array.print=print;print();").runInContext(two);
+  assert.throws(other,/unexpected print call/);
+  new Script("Array.print=function(){};").runInContext(one);
+  assert.throws(verify);
+  assert.ok(!("print" in scriptContext()));
 });
 
 test("an iterator exception on the wrong call cannot explain a closing failure", () => {
