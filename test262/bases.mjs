@@ -358,6 +358,9 @@ const groups = {
   ReplayAccessorBuiltin: [
     "AccessorBuiltin",
   ],
+  ReplayAccessorCatalogue: [
+    "AccessorCatalogue",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1085,6 +1088,7 @@ const groups = {
   ReplayObjectIdentity: ["ObjectIdentity"],
   ReplayDynamicFormals: ["DynamicFormals"],
   ReplayDescriptorSnapshot: ["DescriptorSnapshot"],
+  ReplayDescriptorCallbacks: ["DescriptorCallbacks"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

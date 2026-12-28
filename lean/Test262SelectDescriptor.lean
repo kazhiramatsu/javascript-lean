@@ -8,6 +8,7 @@ import Test262PrototypeChain
 import Test262DescriptorSnapshot
 import Test262DescriptorRecovery
 import Test262DescriptorHidden
+import Test262DescriptorCallbacks
 import Test262DescriptorLine
 import Test262ArrayShadow
 import Test262LengthOperand
@@ -63,6 +64,8 @@ def descriptorTokens (wanted : Destructuring.Write.Modes) (helpers : Bool)
     if DescriptorMirror.check .both false p then return "descriptorMirror"
   if let some p := DescriptorHidden.parse ts then
     if DescriptorHidden.check .both false p then return "descriptorHidden"
+  if let some p := DescriptorCallbacks.parse ts then
+    if DescriptorCallbacks.check .both false p then return "descriptorCallbacks"
   let p ← DescriptorLine.parse ts
   guard (DescriptorLine.check .both false p)
   return "descriptorLine"

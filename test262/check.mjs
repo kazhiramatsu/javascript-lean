@@ -3439,7 +3439,7 @@ const modules = [
   "Test262ReferenceAliasesRead", "Test262ReferenceAliases",
   "ObjectDynamicFormals", "Test262DynamicFormalsBody", "Test262DynamicFormalsRun",
   "Test262DynamicFormalsRead", "Test262DynamicFormals",
-  "Test262DescriptorSnapshotRules", "Test262DescriptorSnapshotRead", "Test262DescriptorSnapshot", "Test262SelectDescriptor",
+  "Test262DescriptorSnapshotRules", "Test262DescriptorSnapshotRead", "Test262DescriptorSnapshot",
   "ObjectTypedJoin", "Test262TypedJoinLoop", "Test262TypedJoinSeparator", "Test262TypedJoinRead",
   "Test262TypedJoin",
   "Test262AccessorBuiltinFormat", "Test262AccessorBuiltinRealm", "Test262AccessorBuiltinProbe",
@@ -3447,8 +3447,16 @@ const modules = [
   "Test262TypedWindowDiffRead", "Test262TypedWindowDiffString", "Test262TypedWindowDiff",
   "Test262TypedInternalRead", "Test262TypedInternalKeys", "Test262TypedInternal",
   "Test262TypedJoinDetachRead", "Test262TypedJoinDetachChange", "Test262TypedJoinDetach",
+  "Test262DescriptorCallbacksBody", "Test262DescriptorCallbacksInstall",
+  "Test262DescriptorCallbacksObserve", "Test262DescriptorCallbacksRun",
+  "Test262DescriptorCallbacksRead", "Test262DescriptorCallbacks", "Test262SelectDescriptor",
+  "Test262AccessorCatalogueRealm", "Test262AccessorCatalogueAccess", "Test262AccessorCatalogueProbe",
+  "Test262AccessorCatalogueRead", "Test262AccessorCataloguePartition", "Test262AccessorCatalogue",
 ];
 const checks = [
+  "Test262AccessorCatalogueTests",
+  "Test262DescriptorCallbacksAudit", "Test262DescriptorCallbacksOrdinary",
+  "Test262DescriptorCallbacksWrong", "Test262DescriptorCallbacksBoundary",
   "Test262TypedJoinDetachTests",
   "Test262TypedInternalTests",
   "Test262TypedWindowDiffTests",
@@ -6452,6 +6460,8 @@ const profiles = {
   typedWindowDiff: { phase: "positive", template: "TypedWindowDiff", includes: ["testTypedArray.js","compareArray.js"] },
   typedInternal: { phase: "positive", template: "TypedInternal", includes: ["testTypedArray.js"] },
   typedJoinDetach: { phase: "positive", template: "TypedJoinDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  descriptorCallbacks: { phase: "positive", template: "DescriptorCallbacks" },
+  accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6928,7 +6938,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -8295,6 +8305,7 @@ export function selectorFor(kind) {
   if (["referenceCounter"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceAliases"].includes(kind)) return "test262/SuggestCall.lean";
   if (["accessorBuiltin"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

@@ -18,6 +18,7 @@ import Test262ReferenceLineage
 import Test262ReferenceCounter
 import Test262ReferenceAliases
 import Test262AccessorBuiltin
+import Test262AccessorCatalogue
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -249,6 +250,14 @@ private def accessorBuiltinCandidate (body : String) : Bool :=
     | some p => AccessorBuiltin.check p
     | none => false
 
+private def accessorCatalogueCandidate (body : String) : Bool :=
+  match AccessorCatalogue.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AccessorCatalogue.parse ts with
+    | some p => AccessorCatalogue.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -362,6 +371,10 @@ private def choose (kind header body : String) : Option String :=
   | ["accessorBuiltin"] => do
     guard (headerOK header)
     guard (accessorBuiltinCandidate body)
+    return kind
+  | ["accessorCatalogue"] => do
+    guard (headerOK header)
+    guard (accessorCatalogueCandidate body)
     return kind
   | _ => none
 

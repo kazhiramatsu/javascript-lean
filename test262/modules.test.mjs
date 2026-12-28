@@ -56,6 +56,30 @@ test("a captured source-phase import preserves the original Script completion wi
   assert.throws(() => observeDormant([{...decl,source:"import.source('opened').catch(() => {}); void 0;"}],helpers));
 });
 
+test("the reserved name resolves to an empty Wasm Module Source in both Script modes", () => {
+  const harness = new Map(helpers);
+  harness.set("assert.js", "var assert={sameValue(a,b){if(a!==b)throw Error('different');}};");
+  const make = (body, name, sloppy) => {
+    const source = "/*---\nflags: [generated" + (sloppy ? ", noStrict" : "") +
+      "]\nfeatures: [source-phase-imports, source-phase-imports-module-source, dynamic-import]\n---*/\n" + body;
+    const profile = sloppy ? "dynamicSourceObjectSloppy" : "dynamicSourceObject";
+    const row = metadata(source, "test/language/expressions/dynamic-import/syntax/valid/" + name + ".js");
+    route(row, profile);
+    return { row, profile, source, dependencies: [] };
+  };
+  const expr = "import.source('<module source>')";
+  const plain = make(expr, "direct", false);
+  const scope = make("with (" + expr + ") {assert.sameValue(then,Promise.prototype.then);" +
+    "assert.sameValue(constructor,Promise);}", "nested-with-expression-test", true);
+  assert.equal(observeActive([plain,scope], harness), 3);
+  for (const source of ["void 0", "import('<module source>')", "import.source('other')", expr + ";" + expr]) {
+    assert.throws(() => observeActive([{ ...plain, source }], harness));
+  }
+  assert.throws(() => observeActive([{ ...plain, dependencies:[{specifier:"./unused.js",source:""}] }],harness));
+  assert.throws(() => route(scope.row, plain.profile));
+  assert.throws(() => route({ ...plain.row, features:["dynamic-import"] }, plain.profile));
+});
+
 test("active scripts isolate fulfilled imports, empty requests and nested refusals", () => {
   const harness = new Map(helpers);
   harness.set("assert.js", "var assert={sameValue(a,b){if(a!==b)throw Error('different');}};");
