@@ -6,7 +6,7 @@ Test262Error and fail the instanceof assertion. -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 18000
 namespace JsProof.Test262.ForwardFailure
-open BoundInvocation (Reader Input identifier)
+open BoundInvocation (Reader Input)
 open JsProof.Test262.Runtime (Tokens)
 open FunctionGate (method finalCall safeThrow)
 
@@ -22,7 +22,7 @@ def fallback : Input → Bool
   | .word "throw" :: .word "new" :: .word "Test262Error" :: .lp :: .str _ :: .plus ::
     .str _ :: .rp :: .semi :: .rc :: .word "catch" :: .lp :: .word e :: .rp :: .lc ::
     .word "assert" :: .lp :: .word x :: .word "instanceof" :: .word "TypeError" :: ts =>
-    identifier e && e == x && match finalCall ts with
+    BoundInvocation.identifier e && e == x && match finalCall ts with
       | some [.rc,.rc] => true
       | _ => false
   | _ => false
@@ -30,7 +30,7 @@ def fallback : Input → Bool
 def choose : Input → Option Program
   | .word "var" :: .word x :: .eq :: .lp :: .word pattern :: .rp :: .semi ::
     .word "if" :: .lp :: .word "typeof" :: .word y :: .same :: .str tag :: .rp :: .lc :: ts => do
-    guard (identifier x && x == y && tag == Assignments.ascii "function")
+    guard (BoundInvocation.identifier x && x == y && tag == Assignments.ascii "function")
     let src ← regexp pattern
     let ((yes,a),.rc :: .word "else" :: .lc :: .word "try" :: .lc :: more) ←
       namedRegex x ts | none
