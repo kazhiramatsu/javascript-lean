@@ -4,7 +4,7 @@ def summaryAndTools:
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 37380 and .summary.totals.provedVariants >= 72154
+  and .summary.totals.proved >= 38095 and .summary.totals.provedVariants >= 73395
   and .summary.totals.proved == (.proofs | length)
   and .iteratorConcat.node == "v26.15.1" and .iteratorConcat == .summary.iteratorConcat
   and .iteratorConcat.files == ([.proofs[] | select(.path | startswith("test/built-ins/Iterator/concat/"))] | length)
@@ -852,6 +852,11 @@ def classesAndIterators:
   and .profiles.intlBuiltin.files >= 4 and .profiles.intlBuiltin.variants == 2 * .profiles.intlBuiltin.files
   and .profiles.intlParent.files >= 4 and .profiles.intlParent.variants == 2 * .profiles.intlParent.files
   and .profiles.intlBuiltinHelper.files >= 21 and .profiles.intlBuiltinHelper.variants == 2 * .profiles.intlBuiltinHelper.files
+  and .profiles.evalStrictnessSloppy.files >= 3 and .profiles.evalStrictnessSloppy.variants == .profiles.evalStrictnessSloppy.files
+  and .profiles.evalStrictnessStrict.files >= 7 and .profiles.evalStrictnessStrict.variants == .profiles.evalStrictnessStrict.files
+  and .profiles.evalStrictness.files >= 4 and .profiles.evalStrictness.variants == 2 * .profiles.evalStrictness.files
+  and .profiles.arrayHolder.files >= 5 and .profiles.arrayHolder.variants == 2 * .profiles.arrayHolder.files
+  and .profiles.regExpQuote.files >= 4 and .profiles.regExpQuote.variants == 2 * .profiles.regExpQuote.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1198,7 +1203,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8955 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 8979 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

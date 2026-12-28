@@ -423,6 +423,26 @@ The model uses Unicode 17.0. The pinned engine uses Unicode 16.0. New scripts fa
 | [`XID_Continue.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/property-escapes/generated/XID_Continue.js) | sloppy, strict | Normal completion | Test262Error |
 | [`XID_Start.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/property-escapes/generated/XID_Start.js) | sloppy, strict | Normal completion | Test262Error |
 
+## Locale variants
+
+The [ECMA-402 accessor](https://tc39.es/ecma402/2026/#sec-Intl.Locale.prototype.variants) is missing in Node.js 25.2.1. Lean checks its descriptor and getter metadata in the specified realm. A separate trace confirms the missing lookup.
+
+| Upstream source | Modes | Expected and proved | Node.js observation |
+| --- | --- | --- | --- |
+| [`name.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/variants/name.js) | sloppy, strict | Normal completion | TypeError reading `get` of undefined |
+| [`prop-desc.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/variants/prop-desc.js) | sloppy, strict | Normal completion | TypeError reading `set` of undefined |
+
+## Case folding with Unicode sets
+
+Lean checks all assertions using simple case folding before set operations. Node.js 25.2.1 fails the first assertion in each of these Scripts.
+
+| Upstream source | Modes | Expected and proved | First Node.js assertion failure |
+| --- | --- | --- | --- |
+| [`character-class-complement-ignorecase.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/unicodeSets/character-class-complement-ignorecase.js) | sloppy, strict | Normal completion | U+017F LATIN SMALL LETTER LONG S folds to s Expected SameValue(«true», «false») to be true |
+| [`class-string-disjunction-ignorecase.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/unicodeSets/class-string-disjunction-ignorecase.js) | sloppy, strict | Normal completion | A folds to a Expected SameValue(«false», «true») to be true |
+| [`property-escape-complement-ignorecase.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/unicodeSets/property-escape-complement-ignorecase.js) | sloppy, strict | Normal completion | U+017F LATIN SMALL LETTER LONG S folds to s Expected SameValue(«true», «false») to be true |
+| [`property-escape-ignorecase-simple-case-folding.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/unicodeSets/property-escape-ignorecase-simple-case-folding.js) | sloppy, strict | Normal completion | U+017F LATIN SMALL LETTER LONG S folds to s Expected SameValue(«false», «true») to be true |
+
 ## Unicode versions
 
 Lean checks identifiers against Unicode 17.0. The pinned engine uses Unicode 16.0. Each source contains at least one new ID_Start or ID_Continue code point. Node.js rejects both Script modes before execution.
@@ -624,6 +644,7 @@ These proofs explain an observation outside the set of conformance claims. They 
 | [`String/prototype/split/cstm-split-on-boolean-primitive.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/cstm-split-on-boolean-primitive.js) | Edition difference | Test262Error from the Symbol.split getter (ES2025) |
 | [`String/prototype/split/cstm-split-on-number-primitive.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/cstm-split-on-number-primitive.js) | Edition difference | Test262Error from the Symbol.split getter (ES2025) |
 | [`String/prototype/split/cstm-split-on-string-primitive.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/String/prototype/split/cstm-split-on-string-primitive.js) | Edition difference | Test262Error from the Symbol.split getter (ES2025) |
+| [`Temporal/Now/instant/return-value-value.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/Now/instant/return-value-value.js) | Host assumption | Clock enclosure checked per sample. Rewinding or rounding before 1970 can invalidate it |
 | [`language/expressions/dynamic-import/assignment-expression/unary-expr.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/dynamic-import/assignment-expression/unary-expr.js) | Unhandled rejection | Eight unhandled import rejections from unary expressions |
 | [`language/expressions/dynamic-import/await-import-evaluation.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/dynamic-import/await-import-evaluation.js) | Host assumption | Successful with bounded monotone readings that advance beyond 100 ms |
 | [`language/expressions/dynamic-import/syntax/valid/nested-block-empty-str-is-valid-assign-expr.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/dynamic-import/syntax/valid/nested-block-empty-str-is-valid-assign-expr.js) | Unhandled rejection | One unhandled import rejection for an empty specifier |
