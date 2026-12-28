@@ -40556,9 +40556,6 @@
     "test/built-ins/JSON/rawJSON/length.js",
     "test/built-ins/JSON/rawJSON/name.js",
     "test/built-ins/JSON/rawJSON/prop-desc.js",
-    "test/built-ins/Math/sumPrecise/length.js",
-    "test/built-ins/Math/sumPrecise/name.js",
-    "test/built-ins/Math/sumPrecise/prop-desc.js",
     "test/built-ins/Uint8Array/fromBase64/descriptor.js",
     "test/built-ins/Uint8Array/fromBase64/length.js",
     "test/built-ins/Uint8Array/fromBase64/name.js",
@@ -40593,5 +40590,39 @@
     "test/language/literals/regexp/S7.8.5_A3.1_T6.js",
     "test/language/literals/regexp/S7.8.5_A4.1.js",
     "test/language/literals/regexp/S7.8.5_A4.2.js"
+  ],
+  "arrayBrands": [
+    "test/built-ins/Array/prototype/every/15.4.4.16-2-18.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-1-13.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-2-18.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-2-18.js"
+  ],
+  "evalPreflightSloppy": [
+    "test/language/eval-code/direct/non-definable-function-with-function.js",
+    "test/language/eval-code/direct/non-definable-function-with-variable.js",
+    "test/language/eval-code/direct/non-definable-global-function.js",
+    "test/language/eval-code/direct/non-definable-global-generator.js",
+    "test/language/eval-code/direct/non-definable-global-var.js",
+    "test/language/eval-code/direct/var-env-lower-lex-non-strict.js"
+  ],
+  "evalPreflightStrict": [
+    "test/language/eval-code/direct/var-env-gloabl-lex-strict-caller.js",
+    "test/language/eval-code/direct/var-env-lower-lex-strict-caller.js"
+  ],
+  "evalPreflight": [
+    "test/language/eval-code/direct/var-env-global-lex-strict-source.js",
+    "test/language/eval-code/direct/var-env-lower-lex-strict-source.js",
+    "test/language/eval-code/indirect/non-definable-function-with-function.js",
+    "test/language/eval-code/indirect/non-definable-function-with-variable.js",
+    "test/language/eval-code/indirect/non-definable-global-function.js",
+    "test/language/eval-code/indirect/non-definable-global-generator.js",
+    "test/language/eval-code/indirect/non-definable-global-var.js",
+    "test/language/eval-code/indirect/var-env-global-lex-non-strict.js",
+    "test/language/eval-code/indirect/var-env-global-lex-strict.js",
+    "test/language/eval-code/indirect/var-env-lower-lex-non-strict.js",
+    "test/language/eval-code/indirect/var-env-lower-lex-strict.js"
+  ],
+  "regExpLastIndex": [
+    "test/language/literals/regexp/lastIndex.js"
   ]
 }

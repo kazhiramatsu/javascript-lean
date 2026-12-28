@@ -3,6 +3,7 @@ import Test262EvalSyntax
 import Test262EvalStrictness
 import Test262EvalScopes
 import Test262EvalLexical
+import Test262EvalPreflight
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -84,6 +85,31 @@ private def evalLexicalCandidate (body : String) : Bool :=
     | some p => EvalLexical.check p
     | none => false
 
+private def evalPreflightSloppyCandidate (body : String) : Bool :=
+  match EvalPreflight.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalPreflight.read .sloppy ts with
+    | some p => EvalPreflight.check p
+    | none => false
+
+
+private def evalPreflightCandidate (body : String) : Bool :=
+  match EvalPreflight.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalPreflight.read .both ts with
+    | some p => EvalPreflight.check p
+    | none => false
+
+private def evalPreflightStrictCandidate (body : String) : Bool :=
+  match EvalPreflight.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalPreflight.read .strict ts with
+    | some p => EvalPreflight.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -121,6 +147,18 @@ private def choose (kind header body : String) : Option String :=
   | ["evalLexical"] => do
     guard (headerOK header)
     guard (evalLexicalCandidate body)
+    return kind
+  | ["evalPreflightSloppy"] => do
+    guard (headerOK header)
+    guard (evalPreflightSloppyCandidate body)
+    return kind
+  | ["evalPreflightStrict"] => do
+    guard (headerOK header)
+    guard (evalPreflightStrictCandidate body)
+    return kind
+  | ["evalPreflight"] => do
+    guard (headerOK header)
+    guard (evalPreflightCandidate body)
     return kind
   | _ => none
 
