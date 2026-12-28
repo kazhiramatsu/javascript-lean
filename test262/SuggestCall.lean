@@ -7,6 +7,7 @@ import Test262EvalArguments
 import Test262EvalInherited
 import Test262EvalForeign
 import Test262CallCapture
+import Test262CallBase
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -118,6 +119,14 @@ private def callCaptureCandidate (body : String) : Bool :=
     | some p => CallCapture.check p
     | none => false
 
+private def callBaseSloppyCandidate (body : String) : Bool :=
+  match CallBase.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallBase.parse ts with
+    | some p => CallBase.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -171,6 +180,10 @@ private def choose (kind header body : String) : Option String :=
   | ["callCapture"] => do
     guard (headerOK header)
     guard (callCaptureCandidate body)
+    return kind
+  | ["callBaseSloppy"] => do
+    guard (headerOK header)
+    guard (callBaseSloppyCandidate body)
     return kind
   | _ => none
 
