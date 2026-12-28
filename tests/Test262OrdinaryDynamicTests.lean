@@ -48,6 +48,14 @@ theorem script_value :
       GeneratorMeta.str "use strict" := rfl
 
 
+def directProbe (tail : String) :=
+  "eval('function __func\\u0041 ( __arg ) { return __arg; };');" ++
+  "if(typeof __funcA!=='function'){throw new Test262Error('not exported');}" ++ tail
+
+theorem full_probe : accepted .sloppy (directProbe "") = true := by kernel_rfl
+theorem full_probe_no_tail : accepted .sloppy (directProbe "true;") = false := by kernel_rfl
+theorem full_probe_no_strict : accepted .strict (directProbe "") = false := by kernel_rfl
+
 end JsProof.Test262.OrdinaryDynamic.Tests
 
 #print axioms JsProof.Test262.OrdinaryDynamic.Site
@@ -142,3 +150,10 @@ end JsProof.Test262.OrdinaryDynamic.Tests
 #print axioms JsProof.Test262.OrdinaryDynamic.Tests.trailing_payload
 #print axioms JsProof.Test262.OrdinaryDynamic.Tests.strict_hides
 #print axioms JsProof.Test262.OrdinaryDynamic.Tests.script_value
+
+#print axioms JsProof.Test262.OrdinaryDynamic.finished
+#print axioms JsProof.Test262.OrdinaryDynamic.finished_iff
+#print axioms JsProof.Test262.OrdinaryDynamic.Tests.directProbe
+#print axioms JsProof.Test262.OrdinaryDynamic.Tests.full_probe
+#print axioms JsProof.Test262.OrdinaryDynamic.Tests.full_probe_no_tail
+#print axioms JsProof.Test262.OrdinaryDynamic.Tests.full_probe_no_strict

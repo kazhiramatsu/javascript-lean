@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpPatternReplace
 import Test262RegExpOutput
 import Test262RegExpBehind
 import Test262RegExpWide
@@ -94,3 +95,10 @@ elab "regExpOutputSnapshot%" filename:str : term => do
   let some ss := RegExpOutput.parse ts | throwError "unsupported RegExp exec results script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpPatternReplaceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpPatternReplace.lexAll body | throwError "unsupported token"
+  let some ss := RegExpPatternReplace.parse ts | throwError "unsupported RegExp replacement patterns script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpDelimiterScan.first a,RegExpDelimiterScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
