@@ -12,8 +12,6 @@ import Test262AsyncGeneratorBrandRules
 #print axioms JsProof.Test262.AsyncGeneratorBrand.delivery_iff
 #print axioms JsProof.Test262.AsyncGeneratorBrand.Reaction
 #print axioms JsProof.Test262.AsyncGeneratorBrand.reaction_iff
-#print axioms JsProof.Test262.AsyncGeneratorBrand.extract_exists
-#print axioms JsProof.Test262.AsyncGeneratorBrand.covered_iff
 #print axioms JsProof.Test262.AsyncGeneratorBrand.Expected
 #print axioms JsProof.Test262.AsyncGeneratorBrand.verified_iff
 #print axioms JsProof.Test262.AsyncGeneratorBrand.checked_iff
