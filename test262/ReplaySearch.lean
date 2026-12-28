@@ -1,6 +1,6 @@
 import ReplayBasis
 import Test262ThrowType
-import Test262ArraySearch
+import Test262ArraySearchPower
 import Test262SearchEffects
 import Test262SearchTrace
 import Test262SortSplit
@@ -21,7 +21,7 @@ open JsProof.Test262 JsProof.Values
 
 elab "searchSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
-  let some trace := proposeSearch body SearchScripts.parse | throwError "unsupported array search"
+  let some trace := proposeSearch body SearchScripts.Power.parse | throwError "unsupported array search"
   return Lean.toExpr trace
 
 elab "searchEffectsSnapshot%" filename:str : term => do

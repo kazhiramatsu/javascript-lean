@@ -4,6 +4,7 @@ import Test262EvalStrictness
 import Test262EvalScopes
 import Test262EvalLexical
 import Test262EvalPreflight
+import Test262EvalGlobal
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -110,6 +111,40 @@ private def evalPreflightStrictCandidate (body : String) : Bool :=
     | some p => EvalPreflight.check p
     | none => false
 
+private def evalGlobalSloppyCandidate (body : String) : Bool :=
+  match EvalGlobal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalGlobal.read true .sloppy ts with
+    | some p => EvalGlobal.check p
+    | none => false
+
+
+private def evalGlobalCandidate (body : String) : Bool :=
+  match EvalGlobal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalGlobal.read true .both ts with
+    | some p => EvalGlobal.check p
+    | none => false
+
+private def evalGlobalMultiSloppyCandidate (body : String) : Bool :=
+  match EvalGlobal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalGlobal.read false .sloppy ts with
+    | some p => EvalGlobal.check p
+    | none => false
+
+
+private def evalGlobalMultiCandidate (body : String) : Bool :=
+  match EvalGlobal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalGlobal.read false .both ts with
+    | some p => EvalGlobal.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -159,6 +194,22 @@ private def choose (kind header body : String) : Option String :=
   | ["evalPreflight"] => do
     guard (headerOK header)
     guard (evalPreflightCandidate body)
+    return kind
+  | ["evalGlobalSloppy"] => do
+    guard (headerOK header)
+    guard (evalGlobalSloppyCandidate body)
+    return kind
+  | ["evalGlobal"] => do
+    guard (headerOK header)
+    guard (evalGlobalCandidate body)
+    return kind
+  | ["evalGlobalMultiSloppy"] => do
+    guard (headerOK header)
+    guard (evalGlobalMultiSloppyCandidate body)
+    return kind
+  | ["evalGlobalMulti"] => do
+    guard (headerOK header)
+    guard (evalGlobalMultiCandidate body)
     return kind
   | _ => none
 

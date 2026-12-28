@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayEdge
 import Test262ArrayBrands
 import Test262AtomicsMetadata
 import Test262EditionMetadata
@@ -221,4 +222,16 @@ elab "arrayBrandsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayBrands.lexAll body | throwError "unsupported arrayBrands token"
   let some p := ArrayBrands.parse ts | throwError "unsupported arrayBrands script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayEdgeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayEdge.lexAll body | throwError "unsupported arrayEdge token"
+  let some p := ArrayEdge.parse ts | throwError "unsupported arrayEdge script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayEdgeCompareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayEdge.lexAll body | throwError "unsupported arrayEdgeCompare token"
+  let some p := ArrayEdge.parse ts | throwError "unsupported arrayEdgeCompare script"
   return Lean.toExpr (ts,p)

@@ -1,8 +1,8 @@
 import Test262ArraySearchSyntax
 
 /-! Simple argument expressions, unmodified wrappers and integral keys.
-The two arithmetic forms use exact powers of two and results no larger
-than the largest safe integer. All other arithmetic is declined. -/
+Only the safe-integer subtraction is unconditional. Test262ArraySearchPower
+checks implementation-dependent powers separately before parsing. -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 9000
 
@@ -45,14 +45,6 @@ def scalar : Reader Scalar
     | "MAX_VALUE" => some (.constant .greatest,xs)
     | "MIN_VALUE" => some (.constant .least,xs)
     | _ => none
-  | .word "Math" :: .dot :: .word "pow" :: .lp :: .decimal 2 :: .comma ::
-      .decimal 32 :: .rp :: .sign true :: .decimal k :: xs => do
-    guard (k ≤ 2^32)
-    whole false (2^32-k) xs
-  | .decimal k :: .sign true :: .word "Math" :: .dot :: .word "pow" :: .lp ::
-      .decimal 2 :: .comma :: .decimal 32 :: .rp :: xs => do
-    guard (k < 2^32)
-    whole true (2^32-k) xs
   | xs => magnitude false xs
 
 private def accepts (ctor : String) : Scalar → Bool
