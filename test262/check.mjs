@@ -3135,7 +3135,7 @@ const modules = [
   "Test262ApplyEffectsRest", "Test262ApplyEffects",
 ];
 const checks = [
-  "Test262ApplyEffectsAudit", "Test262ApplyEffectsOrdinary", "Test262ApplyEffectsRest",
+  "Test262ApplyEffectsAudit", "Test262ApplyEffectsOrdinary", "Test262ApplyEffectsRestControls",
   "Test262ApplyEffectsBoundary",
   "Test262ComputedCoerceTests",
   "Test262FunctionInstanceAudit", "Test262FunctionInstanceOrdinary", "Test262FunctionInstanceWrong",
