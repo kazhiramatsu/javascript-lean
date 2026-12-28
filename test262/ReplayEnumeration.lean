@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262TryScope
+import Test262TryScopeEval
+import Test262TryBindings
 import Test262TryFunction
 import Test262TryForIn
 import Test262ThrowArray
@@ -246,4 +249,23 @@ elab "tryFunction%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryFunction.lex body | throwError "unsupported protected call token"
   let some p := TryFunction.parse ts | throwError "invalid protected call test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryBindings%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryBindings.lex body | throwError "unsupported catch and function bindings token"
+  let some p := TryBindings.parse ts | throwError "invalid catch and function bindings test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryScope%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryScope.lex body | throwError "unsupported catch environment token"
+  let some p := TryScope.parse ts | throwError "invalid catch environment test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "tryScopeEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryScopeEval.lex body | throwError "unsupported non-strict catch evaluation token"
+  let some p := TryScopeEval.parse ts | throwError "invalid non-strict catch evaluation test syntax"
   return Lean.toExpr (ts,p)

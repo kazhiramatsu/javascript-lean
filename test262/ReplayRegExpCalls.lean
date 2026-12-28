@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpUnicodeExec
+import Test262RegExpUnicodeMatch
 import Test262RegExpUnicodeSplit
 import Test262RegExpSplitForeign
 import Test262RegExpSplitClamp
@@ -390,3 +392,17 @@ elab "regExpUnicodeSplitSnapshot%" filename:str : term => do
   let some ss := RegExpUnicodeSplit.parse ts | throwError "unsupported Unicode RegExp split script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpUnicodeMatchSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpUnicodeMatch.lexAll body | throwError "unsupported token"
+  let some ss := RegExpUnicodeMatch.parse ts | throwError "unsupported Unicode RegExp methods script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpUnicodeExecSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpUnicodeExec.lexAll body | throwError "unsupported token"
+  let some ss := RegExpUnicodeExec.parse ts | throwError "unsupported Unicode RegExp exec script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

@@ -37220,5 +37220,39 @@
     "test/built-ins/Date/prototype/setUTCMonth/this-value-valid-date-month.js",
     "test/built-ins/Date/prototype/setUTCSeconds/this-value-valid-date-ms.js",
     "test/built-ins/Date/prototype/setUTCSeconds/this-value-valid-date-sec.js"
+  ],
+  "regExpUnicodeMatch": [
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-success-u-return-val-groups.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/u-advance-after-empty.js",
+    "test/built-ins/RegExp/prototype/Symbol.replace/u-advance-after-empty.js",
+    "test/built-ins/RegExp/prototype/Symbol.search/u-lastindex-advance.js"
+  ],
+  "regExpUnicodeExec": [
+    "test/built-ins/RegExp/prototype/exec/u-captured-value.js",
+    "test/built-ins/RegExp/prototype/exec/u-lastindex-adv.js",
+    "test/built-ins/RegExp/prototype/exec/u-lastindex-value.js"
+  ],
+  "iteratorLimit": [
+    "test/built-ins/Iterator/prototype/drop/limit-tonumber.js"
+  ],
+  "iteratorLimitArray": [
+    "test/built-ins/Iterator/prototype/drop/does-not-get-value-of-dropped-results.js",
+    "test/built-ins/Iterator/prototype/take/limit-tonumber.js"
+  ],
+  "tryBindings": [
+    "test/language/statements/try/12.14-10.js",
+    "test/language/statements/try/12.14-11.js",
+    "test/language/statements/try/12.14-12.js",
+    "test/language/statements/try/12.14-9.js"
+  ],
+  "tryScope": [
+    "test/language/statements/try/scope-catch-block-lex-close.js",
+    "test/language/statements/try/scope-catch-block-lex-open.js",
+    "test/language/statements/try/scope-catch-block-var-none.js",
+    "test/language/statements/try/scope-catch-param-lex-close.js",
+    "test/language/statements/try/scope-catch-param-lex-open.js"
+  ],
+  "tryScopeEval": [
+    "test/language/statements/try/scope-catch-param-var-none.js"
   ]
 }

@@ -126,6 +126,11 @@ import Test262TryFunction
 import Test262DateMutation
 import Test262RegExpUnicodeSplit
 import Test262DateSetter
+import Test262RegExpUnicodeMatch
+import Test262RegExpUnicodeExec
+import Test262TryBindings
+import Test262TryScope
+import Test262TryScopeEval
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -354,6 +359,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpQuery"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpUnicodeMatch.lexAll body then
+      if let some p := RegExpUnicodeMatch.parse ts then
+        if RegExpUnicodeMatch.check p then return "regExpUnicodeMatch"
     if let .ok ts := RegExpCustom.lexAll body then
       if let some p := RegExpCustom.parse ts then
         if RegExpCustom.check p then return "regExpCustom"
@@ -363,6 +371,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpMatches"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpUnicodeMatch.lexAll body then
+      if let some p := RegExpUnicodeMatch.parse ts then
+        if RegExpUnicodeMatch.check p then return "regExpUnicodeMatch"
     if let .ok ts := RegExpNamed.lexAll body then
       if let some p := RegExpNamed.parse ts then
         if RegExpNamed.check p then return "regExpNamed"
@@ -402,6 +413,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpInvocation"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpUnicodeMatch.lexAll body then
+      if let some p := RegExpUnicodeMatch.parse ts then
+        if RegExpUnicodeMatch.check p then return "regExpUnicodeMatch"
     if let .ok ts := RegExpFlagError.lexAll body then
       if let some p := RegExpFlagError.parse ts then
         if RegExpFlagError.check p then return "regExpFlagError"
@@ -468,6 +482,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpUnicodeExec.lexAll body then
+      if let some p := RegExpUnicodeExec.parse ts then
+        if RegExpUnicodeExec.check p then return "regExpUnicodeExec"
     if let .ok ts := RegExpCount.lexAll body then
       if let some p := RegExpCount.parse ts then
         if RegExpCount.check p then return "regExpCount"
@@ -759,6 +776,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalLex.lexAll body | none
     let p ← DateSetter.parse ts
     guard (DateSetter.check p)
+    return kind
+  | ["tryBindings"] => do
+    guard (headerOK header)
+    let .ok ts := TryBindings.lex body | none
+    let p ← TryBindings.parse ts
+    guard (TryBindings.check p)
+    return kind
+  | ["tryScope"] => do
+    guard (headerOK header)
+    let .ok ts := TryScope.lex body | none
+    let p ← TryScope.parse ts
+    guard (TryScope.check p)
+    return kind
+  | ["tryScopeEval"] => do
+    guard (headerOK header)
+    let .ok ts := TryScopeEval.lex body | none
+    let p ← TryScopeEval.parse ts
+    guard (TryScopeEval.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

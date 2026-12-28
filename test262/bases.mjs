@@ -13,6 +13,8 @@ const groups = {
     "DateBrand",
   ],
   ReplayIteratorHelpers: [
+    "IteratorLimitArray",
+    "IteratorLimit",
     "IteratorCounterArray",
     "IteratorCounter",
     "IteratorNested",
@@ -145,6 +147,8 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "TryScope", "TryScopeEval",
+    "TryBindings",
     "TryFunction",
     "TryForIn",
     "ThrowArray",
@@ -259,6 +263,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpUnicodeExec",
+    "RegExpUnicodeMatch",
     "RegExpUnicodeSplit",
     "RegExpSplitForeign",
     "RegExpSplitClamp",

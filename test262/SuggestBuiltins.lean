@@ -35,6 +35,7 @@ import Test262IteratorBox
 import Test262IteratorInner
 import Test262IteratorNested
 import Test262IteratorCounter
+import Test262IteratorLimit
 import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
@@ -253,6 +254,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["iteratorGuardArray"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorLimit.lexAll body then
+      if let some p := IteratorLimit.parse ts then
+        if p.helpers then return "iteratorLimitArray"
     if let .ok ts := IteratorCounter.lexAll body then
       if let some p := IteratorCounter.parse ts then
         if p.helpers then return "iteratorCounterArray"
@@ -290,6 +294,9 @@ private def choose (kind header body : String) : Option String :=
     none
   | ["iteratorPlan"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorLimit.lexAll body then
+      if let some p := IteratorLimit.parse ts then
+        if p.both then return "iteratorLimit"
     if let .ok ts := IteratorCounter.lexAll body then
       if let some p := IteratorCounter.parse ts then
         if p.both then return "iteratorCounter"

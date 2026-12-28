@@ -611,6 +611,13 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.iteratorCounterArray.files >= 1 and .profiles.iteratorCounterArray.variants == 2 * .profiles.iteratorCounterArray.files
   and .profiles.regExpUnicodeSplit.files >= 2 and .profiles.regExpUnicodeSplit.variants == 2 * .profiles.regExpUnicodeSplit.files
   and .profiles.dateSetter.files >= 33 and .profiles.dateSetter.variants == 2 * .profiles.dateSetter.files
+  and .profiles.regExpUnicodeMatch.files >= 4 and .profiles.regExpUnicodeMatch.variants == 2 * .profiles.regExpUnicodeMatch.files
+  and .profiles.regExpUnicodeExec.files >= 3 and .profiles.regExpUnicodeExec.variants == 2 * .profiles.regExpUnicodeExec.files
+  and .profiles.iteratorLimit.files >= 1 and .profiles.iteratorLimit.variants == 2 * .profiles.iteratorLimit.files
+  and .profiles.iteratorLimitArray.files >= 2 and .profiles.iteratorLimitArray.variants == 2 * .profiles.iteratorLimitArray.files
+  and .profiles.tryBindings.files >= 4 and .profiles.tryBindings.variants == 2 * .profiles.tryBindings.files
+  and .profiles.tryScope.files >= 5 and .profiles.tryScope.variants == 2 * .profiles.tryScope.files
+  and .profiles.tryScopeEval.files >= 1 and .profiles.tryScopeEval.variants == .profiles.tryScopeEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -943,7 +950,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 7195 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 7237 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
