@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { Script } from "node:vm";
 
 const root = "test/built-ins/Temporal/Now/";
+const intl = "test/intl402/Temporal/Now/";
 const kinds = {
   instant:"Instant", plainDateISO:"PlainDate", plainTimeISO:"PlainTime",
   plainDateTimeISO:"PlainDateTime", zonedDateTimeISO:"ZonedDateTime",
@@ -79,6 +80,16 @@ export function observeNow(row,script,original,ctx) {
 
 const formats = new Set(["string","string-datetime","string-year-zero","string-sub-minute-offset",
   "string-leap-second"]);
+export function validateRegion({path,features}) {
+  assert.ok(path.startsWith(intl),path);
+  const part = path.slice(intl.length);
+  assert.deepEqual(features,["Temporal"],path);
+  if (part === "plainDateTimeISO/timezone-string-datetime.js") return ["plainDateTimeISO","region-datetime"];
+  if (part === "zonedDateTimeISO/timezone-string-datetime.js") return ["zonedDateTimeISO","region-datetime"];
+  assert.equal(part,"zonedDateTimeISO/timezone-string.js",path);
+  return ["zonedDateTimeISO","region"];
+}
+
 export function validateZone({path,features}) {
   assert.ok(path.startsWith(root) && path.endsWith(".js"),path);
   const parts = path.slice(root.length,-3).split("/timezone-");
@@ -95,6 +106,9 @@ export function validateZone({path,features}) {
 function expectedZones(key,name) {
   const zoned = key === "zonedDateTimeISO";
   switch (name) {
+    case "region": return ["America/Los_Angeles"];
+    case "region-datetime": return zoned ? Array(3).fill("America/Vancouver")
+      : [...Array(21).fill(null), ...Array(14).fill(true)];
     case "case-insensitive": return ["UTC"];
     case "string-multiple-offsets": return ["+01:46"];
     case "string-sub-minute-offset": return Array(10).fill(null);
@@ -110,7 +124,7 @@ function expectedZones(key,name) {
 }
 
 export function observeZone(row,script,original,ctx) {
-  const {path} = row, [key,name] = validateZone(row);
+  const {path} = row, [key,name] = row.path.startsWith(intl) ? validateRegion(row) : validateZone(row);
   const T = read.runInContext(ctx,timeout), now = T.Now;
   assert.notEqual(read.runInContext(original,timeout).Now,now,path);
   const results = new Set(), ids = [], allocated = [];
@@ -140,6 +154,7 @@ export function observeZone(row,script,original,ctx) {
       results.add(value);
       assert.equal(Object.getPrototypeOf(value),T[kinds[key]].prototype,path);
       assert.deepEqual(Reflect.ownKeys(value),[],path);
+      if (name === "region" || name === "region-datetime") assert.equal(value.calendarId,"iso8601",path);
       ids.push(key === "zonedDateTimeISO" ? value.timeZoneId : true);
       allocated.push(value);
       return value;

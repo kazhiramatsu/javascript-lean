@@ -39640,5 +39640,24 @@
   ],
   "ordinaryReturnSloppy": [
     "test/language/statements/function/S13.2.2_A14.js"
+  ],
+  "temporalRegion": [
+    "test/intl402/Temporal/Now/plainDateTimeISO/timezone-string-datetime.js",
+    "test/intl402/Temporal/Now/zonedDateTimeISO/timezone-string-datetime.js",
+    "test/intl402/Temporal/Now/zonedDateTimeISO/timezone-string.js"
+  ],
+  "arrayLocked": [
+    "test/built-ins/Array/length/define-own-prop-index-non-extensible.js",
+    "test/built-ins/Array/length/set-index-non-extensible.js"
+  ],
+  "arrayLockedStrict": [
+    "test/built-ins/Array/length/set-index-non-extensible-strict.js"
+  ],
+  "arrayLockedSloppy": [
+    "test/built-ins/Array/length/set-index-non-extensible-non-strict.js"
+  ],
+  "regExpSpace": [
+    "test/built-ins/RegExp/character-class-escape-non-whitespace-u180e.js",
+    "test/built-ins/RegExp/u180e.js"
   ]
 }
