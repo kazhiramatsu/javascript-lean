@@ -876,6 +876,7 @@ const groups = {
   ReplayForwardReceiver: ["ForwardReceiver", "ForwardReceiverSloppy"],
   ReplayForwardArguments: ["ForwardArguments"],
   ReplayFunctionGate: ["FunctionGate"],
+  ReplayForwardFailure: ["ForwardFailure"],
   ReplayFreshSeal: ["FreshSeal"],
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],
@@ -887,6 +888,7 @@ const groups = {
   ReplayTypedSpeciesRegionArgs: ["TypedSpeciesRegionArgs"],
   ReplayTypedSpeciesResize: ["TypedSpeciesResize"],
   ReplayTypedSpeciesCount: ["TypedSpeciesCount"],
+  ReplayTypedSpeciesIdentity: ["TypedSpeciesIdentity"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [

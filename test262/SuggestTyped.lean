@@ -13,6 +13,7 @@ import Test262TypedSpeciesDefault
 import Test262TypedSpeciesInherited
 import Test262TypedSpeciesResize
 import Test262TypedSpeciesCount
+import Test262TypedSpeciesIdentity
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -148,6 +149,14 @@ private def typedSpeciesCountCandidate (body : String) : Bool :=
     | some p => TypedSpeciesCount.verify p
     | none => false
 
+private def typedSpeciesIdentityCandidate (body : String) : Bool :=
+  match TypedSpeciesIdentity.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSpeciesIdentity.parse ts with
+    | some p => TypedSpeciesIdentity.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCallback"] => do
@@ -213,6 +222,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSpeciesCount"] => do
     guard (headerOK header)
     guard (typedSpeciesCountCandidate body)
+    return kind
+  | ["typedSpeciesIdentity"] => do
+    guard (headerOK header)
+    guard (typedSpeciesIdentityCandidate body)
     return kind
   | _ => none
 
