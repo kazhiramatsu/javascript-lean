@@ -821,6 +821,7 @@ def classesAndIterators:
   and .profiles.arrayThisSloppy.files >= 15 and .profiles.arrayThisSloppy.variants == .profiles.arrayThisSloppy.files
   and .profiles.regExpLexicalMatch.files >= 1 and .profiles.regExpLexicalMatch.variants == 2 * .profiles.regExpLexicalMatch.files
   and .profiles.ordinaryCompute.files >= 12 and .profiles.ordinaryCompute.variants == 2 * .profiles.ordinaryCompute.files
+  and .profiles.intlProperty.files >= 150 and .profiles.intlProperty.variants == 2 * .profiles.intlProperty.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
