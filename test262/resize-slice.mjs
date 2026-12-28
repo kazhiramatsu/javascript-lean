@@ -14,7 +14,7 @@ const shrinkage = [
   { steps: [[4, 1, 3, [2,null]], [2, 1, 3, [2]]] },
 ];
 
-function checkArray(ctx,path,array,slots,big) {
+export function checkArray(ctx,path,array,slots,big) {
   assert.ok(Array.isArray(array),path);
   assert.equal(Object.getPrototypeOf(array),ctx.Array.prototype,path);
   assert.equal(array.length,slots.length,path);

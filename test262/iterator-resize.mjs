@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Script } from "node:vm";
 import { observeSlice } from "./resize-slice.mjs";
+import { observeSaved } from "./resize-saved.mjs";
 import { observeAt } from "./resize-at.mjs";
 import { observeFloats, observeSearch } from "./resize-search.mjs";
 import { observeStable } from "./resize-stable.mjs";
@@ -46,6 +47,7 @@ const callbacks = new Map([
 ]);
 
 const stable = new Map([
+  ["slice/resizable-buffer.js",{sha256:"9ffe7856d86850dbcdd7d43955cc16f868c0d0b63946f1ab11fb7a9013c34b18",profile:"iteratorSavedSlice"}],
   ["slice/coerced-start-end-grow.js",{sha256:"f3bd2154fe4107e12f3f548ef22ffe2dbbad10cfff82fe38a461c813d75fa60d",profile:"iteratorResizeSlice"}],
   ["slice/coerced-start-end-shrink.js",{sha256:"bdf91a1f0517fa8c92e6de49add9d23392181b188e8209752756b946708f85ac",profile:"iteratorResizeSlice"}],
   ["at/coerced-index-resize.js",{sha256:"80716d5a07ff0a427b647167fb427456b7f7287e6c4def8530eba9008b1d838e",profile:"iteratorAt"}],
@@ -78,7 +80,7 @@ const root = "test/built-ins/Array/prototype/";
 const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
 
 export function resizeObserver(profile) {
-  return ["iteratorResizeSlice","iteratorResize","iteratorRegrow","iteratorResizeCallback",
+  return ["iteratorSavedSlice","iteratorResizeSlice","iteratorResize","iteratorRegrow","iteratorResizeCallback",
           "iteratorStable","iteratorStableArray","iteratorLocate","iteratorSearch","iteratorFloat","iteratorAt"].includes(profile);
 }
 
@@ -109,6 +111,7 @@ export function resizePlan(row,source,profile,harness) {
   return ctx => {
     const roster = constructors(ctx,path);
     if (profile === "iteratorResizeSlice") return observeSlice(ctx,path,roster);
+    if (profile === "iteratorSavedSlice") return observeSaved(ctx,path,roster);
     if (profile === "iteratorAt") return observeAt(ctx,path,roster);
     if (profile === "iteratorFloat")
       return observeFloats(ctx,path,roster,Array.from(new Script("floatCtors").runInContext(ctx)));
