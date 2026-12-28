@@ -1014,6 +1014,7 @@ def classesAndIterators:
   and .profiles.arrayConcatClass.files >= 1 and .profiles.arrayConcatClass.variants == 2 * .profiles.arrayConcatClass.files
   and .profiles.regExpSubclassReplace.files >= 1 and .profiles.regExpSubclassReplace.variants == 2 * .profiles.regExpSubclassReplace.files
   and .profiles.arrayConcatAccess.files >= 1 and .profiles.arrayConcatAccess.variants == 2 * .profiles.arrayConcatAccess.files
+  and .profiles.regExpSubclassCallback.files >= 1 and .profiles.regExpSubclassCallback.variants == 2 * .profiles.regExpSubclassCallback.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1358,7 +1359,7 @@ def modesAndDiagnostics:
          else (.audit | keys | length) == 1 end)
     and (.audit | keys[0] | endswith(".diagnostic")))
   and (.summary.queue.native.files >= 111 and .summary.queue.native.variants >= 214)
-  and (.summary.queue.reactions.files >= 98 and .summary.queue.reactions.variants >= 188)
+  and (.summary.queue.reactions.files >= 103 and .summary.queue.reactions.variants >= 198)
   and (.summary.queue.diagnostics.files == 1 and .summary.queue.diagnostics.variants == 2)
   and ([.proofs[] | select(any(.audit | keys[]; endswith(".queue")))] as $queued
     | .summary.queue.native == {files: ($queued | length), variants: ([$queued[].modes | length] | add)})
@@ -1378,7 +1379,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9801 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9817 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

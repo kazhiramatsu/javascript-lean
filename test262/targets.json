@@ -41551,5 +41551,8 @@
   ],
   "arrayConcatAccess": [
     "test/built-ins/Array/prototype/concat/is-concat-spreadable-get-order.js"
+  ],
+  "regExpSubclassCallback": [
+    "test/built-ins/String/prototype/replaceAll/searchValue-replacer-RegExp-call-fn.js"
   ]
 }
