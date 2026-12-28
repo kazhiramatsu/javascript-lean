@@ -280,6 +280,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpContext",
     "RegExpLiteral",
     "RegExpPairEdition",
     "RegExpUnicodeFlag",

@@ -1,0 +1,7 @@
+{
+  "prefixes": [
+    "test/built-ins/RegExp/"
+  ],
+  "flags": [],
+  "includes": []
+}

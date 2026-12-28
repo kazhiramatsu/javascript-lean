@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpContext
 import Test262RegExpLiteral
 import Test262RegExpPairEdition
 import Test262RegExpUnicodeFlag
@@ -428,5 +429,12 @@ elab "regExpLiteralSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpLiteral.lexAll body | throwError "unsupported token"
   let some ss := RegExpLiteral.parse ts | throwError "unsupported RegExp matcher literal script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpContextSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpContext.lexAll body | throwError "unsupported token"
+  let some ss := RegExpContext.parse ts | throwError "unsupported RegExp contextual assertions script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
