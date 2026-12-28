@@ -20,7 +20,7 @@ const groups = {
   ReplayIteratorResize: ["IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
   ReplayAsyncIteratorThis: ["AsyncIteratorThis","AsyncIteratorThisSloppy","AsyncIteratorThisStrict"],
   ReplayAsyncIteratorObserve: ["AsyncIteratorObserve", "AsyncIteratorNames"],
-  ReplayAsyncIterator: ["AsyncIteratorTwin", "AsyncIteratorIsolation", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
+  ReplayAsyncIterator: ["AsyncIteratorProxy", "AsyncIteratorTwin", "AsyncIteratorIsolation", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
   ReplayIteratorStream: ["IteratorStream", "IteratorStreamArray"],
   ReplayIteratorPlan: ["IteratorPlan"],
   ReplayIteratorConcatSteps: ["IteratorConcatSteps"],
@@ -191,6 +191,9 @@ const groups = {
   ],
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
+  ReplayFunctions: [
+    "FunctionAccess", "FunctionAccessStrict", "FunctionAccessSloppy",
+  ],
   ReplayAnnex: [
     "AnnexRealm",
     "AnnexResolution",

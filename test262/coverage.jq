@@ -778,6 +778,10 @@ def classesAndIterators:
   and .profiles.annexRealm.files >= 1 and .profiles.annexRealm.variants == 2 * .profiles.annexRealm.files
   and .profiles.asyncIteratorTwin.files >= 1 and .profiles.asyncIteratorTwin.variants == 2 * .profiles.asyncIteratorTwin.files
   and .profiles.regExpShield.files >= 1 and .profiles.regExpShield.variants == 2 * .profiles.regExpShield.files
+  and .profiles.functionAccess.files >= 13 and .profiles.functionAccess.variants == 2 * .profiles.functionAccess.files
+  and .profiles.functionAccessStrict.files >= 9 and .profiles.functionAccessStrict.variants == .profiles.functionAccessStrict.files
+  and .profiles.functionAccessSloppy.files >= 14 and .profiles.functionAccessSloppy.variants == .profiles.functionAccessSloppy.files
+  and .profiles.asyncIteratorProxy.files >= 1 and .profiles.asyncIteratorProxy.variants == 2 * .profiles.asyncIteratorProxy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
