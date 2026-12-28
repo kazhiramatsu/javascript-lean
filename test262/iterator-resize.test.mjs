@@ -1,11 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resizeMetadata, resizePlan, resizeProfile } from "./iterator-resize.mjs";
+import { searchWindow } from "./resize-search.mjs";
 import { verifyResizeHelpers } from "./for-of-resize.mjs";
 
 const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
 const root = "test/built-ins/Array/prototype/";
 const scripts = [
+  ["includes/coerced-searchelement-fromindex-resize.js","e34d8d3aa89a3472516f482f78c9ea4ad58938f89ed4acc3d047435e71eaab2f","iteratorSearch"],
+  ["indexOf/coerced-searchelement-fromindex-grow.js","5e7140523ddaf88db160df2ac183e5ea7e32ae35d9c20f44ea4817b99c0e4e45","iteratorSearch"],
+  ["indexOf/coerced-searchelement-fromindex-shrink.js","58ead5a6fe099e88235a99e8ea37b5b0b5d0afdcbd5d3e3a0be21ee9a733ad9b","iteratorSearch"],
+  ["lastIndexOf/coerced-position-grow.js","61a1c980b541d6b7e8beb726782375106997bc688ece9191fd613011cc5298c9","iteratorSearch"],
+  ["lastIndexOf/coerced-position-shrink.js","60ca8758bc0fdaca91057adfe2ba6851d13f2f1ff84d929774ac5427a616d2b3","iteratorSearch"],
   ["lastIndexOf/resizable-buffer.js","09b749af1b71c21d79348aaa1ee74faf47bff807c66a125633f17add16f20501","iteratorLocate"],
   ["every/resizable-buffer.js","82c3edb5ea53af2d4c7e21e4e1548bb526d74c389ba7e6b9c64961babd1ef73b","iteratorStable"],
   ["reduceRight/resizable-buffer.js","5afc6c6b72012d297fd37a9e50c61821bf343d8eed27576d8df0b25c5e21fe19","iteratorStableArray"],
@@ -21,7 +27,7 @@ const scripts = [
 test("the resize observers are bound to distinct scripts and both modes", () => {
   for (const [file,sha256,profile] of scripts) {
     const path = root + file;
-    const required = (profile === "iteratorStable" || profile === "iteratorLocate") ? includes.slice(1) : includes;
+    const required = (["iteratorStable","iteratorLocate","iteratorSearch"].includes(profile)) ? includes.slice(1) : includes;
     const row = {path,sha256,phase:"positive",type:null,flags:[],modes:["sloppy","strict"],
       includes:required,harness:["assert.js","sta.js",...required]};
     assert.equal(resizeProfile(path),profile);
@@ -47,5 +53,22 @@ test("a similar basename or directory does not enable the resize harness", () =>
     assert.equal(resizeProfile(root+"../prototype/"+file),undefined);
     assert.equal(resizeProfile(root.replace("Array","Dummy")+file),undefined);
     assert.equal(resizeProfile(root+file+".js"),undefined);
+  }
+});
+
+test("four-element searches keep the original limit while reading the resized view", () => {
+  for (const [zero,one] of [[0,1],[0n,1n]]) {
+    const short = [zero,one], grown = [one,one,one,one,zero,zero];
+    assert.equal(searchWindow("includes",short,undefined,0),true);
+    assert.equal(searchWindow("indexOf",short,undefined,0),-1);
+    assert.equal(searchWindow("lastIndexOf",short,undefined,2),-1);
+    assert.equal(searchWindow("lastIndexOf",short,one,2),1);
+    assert.equal(searchWindow("includes",grown,zero,0),false);
+    assert.equal(searchWindow("indexOf",grown,zero,0),-1);
+    assert.equal(searchWindow("lastIndexOf",grown,zero,-1),-1);
+    assert.equal(searchWindow("lastIndexOf",grown,one,-4),0);
+    assert.equal(searchWindow("indexOf",grown,one,-4),0);
+    assert.equal(searchWindow("indexOf",[],zero,0),-1);
+    assert.equal(searchWindow("includes",[],undefined,0),true);
   }
 });

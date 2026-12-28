@@ -4,7 +4,7 @@ def summaryAndTools:
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 38095 and .summary.totals.provedVariants >= 73395
+  and .summary.totals.proved >= 38508 and .summary.totals.provedVariants >= 74172
   and .summary.totals.proved == (.proofs | length)
   and .iteratorConcat.node == "v26.15.1" and .iteratorConcat == .summary.iteratorConcat
   and .iteratorConcat.files == ([.proofs[] | select(.path | startswith("test/built-ins/Iterator/concat/"))] | length)
@@ -912,6 +912,12 @@ def classesAndIterators:
   and .profiles.arrayIncludesCompare.files >= 1 and .profiles.arrayIncludesCompare.variants == 2 * .profiles.arrayIncludesCompare.files
   and .profiles.blockLeave.files >= 14 and .profiles.blockLeave.variants == 2 * .profiles.blockLeave.files
   and .profiles.regExpCompileAlias.files >= 4 and .profiles.regExpCompileAlias.variants == 2 * .profiles.regExpCompileAlias.files
+  and .profiles.blockMissing.files >= 1 and .profiles.blockMissing.variants == 2 * .profiles.blockMissing.files
+  and .profiles.resourceTurn.files >= 7 and .profiles.resourceTurn.variants == 2 * .profiles.resourceTurn.files
+  and .profiles.regExpCompileGuard.files >= 3 and .profiles.regExpCompileGuard.variants == 2 * .profiles.regExpCompileGuard.files
+  and .profiles.blockRedeclare.files >= 8 and .profiles.blockRedeclare.variants == 2 * .profiles.blockRedeclare.files
+  and .profiles.regExpCompileCoercion.files >= 2 and .profiles.regExpCompileCoercion.variants == 2 * .profiles.regExpCompileCoercion.files
+  and .profiles.iteratorSearch.files >= 5 and .profiles.iteratorSearch.variants == 2 * .profiles.iteratorSearch.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1258,7 +1264,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9321 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9365 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

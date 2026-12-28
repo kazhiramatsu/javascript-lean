@@ -55,6 +55,7 @@ import Test262IteratorArrayMeta
 import Test262IteratorDetach
 import Test262IteratorResize
 import Test262IteratorRegrow
+import Test262IteratorSearch
 import Test262IteratorLocate
 import Test262IteratorStable
 import Test262IteratorAttempt
@@ -372,6 +373,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IteratorStable.lexAll body | none
     let p ← IteratorStable.parse ts
     guard (IteratorStable.verify false p)
+    return kind
+  | ["iteratorSearch"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorSearch.lexAll body | none
+    let xs ← IteratorSearch.parse ts
+    guard (IteratorSearch.verify xs)
     return kind
   | ["iteratorLocate"] => do
     guard (headerOK header)

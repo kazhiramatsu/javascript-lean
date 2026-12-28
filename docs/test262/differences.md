@@ -423,12 +423,34 @@ The model uses Unicode 17.0. The pinned engine uses Unicode 16.0. New scripts fa
 | [`XID_Continue.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/property-escapes/generated/XID_Continue.js) | sloppy, strict | Normal completion | Test262Error |
 | [`XID_Start.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/property-escapes/generated/XID_Start.js) | sloppy, strict | Normal completion | Test262Error |
 
-## Locale variants
+## Global declarations before eval failure
 
-The [ECMA-402 accessor](https://tc39.es/ecma402/2026/#sec-Intl.Locale.prototype.variants) is missing in Node.js 25.2.1. Lean checks its descriptor and getter metadata in the specified realm. A separate trace confirms the missing lookup.
+The [ES2025 declaration checks](https://tc39.es/ecma262/2025/multipage/global-object.html#sec-evaldeclarationinstantiation) reject the function named `NaN` before installing any new binding. In Node.js 25.2.1 the preceding declaration leaves a writable, enumerable and configurable own property. The primary observation uses the original Script and unmodified harness.
 
 | Upstream source | Modes | Expected and proved | Node.js observation |
 | --- | --- | --- | --- |
+| [`direct/non-definable-function-with-function.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/non-definable-function-with-function.js) | sloppy | No new binding | Own property `shouldNotBeDefined` |
+| [`direct/non-definable-function-with-variable.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/non-definable-function-with-variable.js) | sloppy | No new binding | Own property `shouldNotBeDefined` |
+| [`indirect/non-definable-function-with-function.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/non-definable-function-with-function.js) | sloppy, strict | No new binding | Own property `shouldNotBeDefined1` |
+| [`indirect/non-definable-function-with-variable.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/indirect/non-definable-function-with-variable.js) | sloppy, strict | No new binding | Own property `shouldNotBeDefined1` |
+
+## Math.sumPrecise
+
+The [ES2026 method](https://tc39.es/ecma262/2026/multipage/numbers-and-dates.html#sec-math.sumprecise) is absent in Node.js 25.2.1. A second realm records the receiver and key passed to the helper.
+
+| Upstream source | Modes | Expected and proved | Node.js observation |
+| --- | --- | --- | --- |
+| [`length.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/sumPrecise/length.js) | sloppy, strict | Normal completion | TypeError inspecting undefined |
+| [`name.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/sumPrecise/name.js) | sloppy, strict | Normal completion | TypeError inspecting undefined |
+| [`prop-desc.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Math/sumPrecise/prop-desc.js) | sloppy, strict | Normal completion | Test262Error checking the absent own property |
+
+## Locale variants
+
+The [ECMA-402 accessor](https://tc39.es/ecma402/2026/#sec-Intl.Locale.prototype.variants) is missing in Node.js 25.2.1. Lean checks its descriptor, getter metadata and receiver guard. A separate trace confirms the missing lookup. The branding test catches eight TypeErrors, each raised before the getter could run.
+
+| Upstream source | Modes | Expected and proved | Node.js observation |
+| --- | --- | --- | --- |
+| [`branding.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/variants/branding.js) | sloppy, strict | Eight rejected receivers | Eight failures reading `get` of undefined |
 | [`name.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/variants/name.js) | sloppy, strict | Normal completion | TypeError reading `get` of undefined |
 | [`prop-desc.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402/Locale/prototype/variants/prop-desc.js) | sloppy, strict | Normal completion | TypeError reading `set` of undefined |
 
@@ -675,3 +697,4 @@ These proofs explain an observation outside the set of conformance claims. They 
 | [`language/statements/class/elements/private-class-field-on-nonextensible-objects.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/elements/private-class-field-on-nonextensible-objects.js) | Proposal difference | Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent |
 | [`language/statements/class/subclass/private-class-field-on-nonextensible-return-override.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/class/subclass/private-class-field-on-nonextensible-return-override.js) | Proposal difference | Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent |
 | [`language/statements/for-in/resizable-buffer.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/for-in/resizable-buffer.js) | Enumeration order | TypedArray indices visited as 012, another permitted order 021 fails the assertion |
+| [`language/statements/function/S13.2.1_A5_T2.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/function/S13.2.1_A5_T2.js) | Implementation-defined approximation | Four Math.sin calls checked against the script's 1/65536 threshold in each mode |
