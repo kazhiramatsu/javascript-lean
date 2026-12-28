@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262JumpLine
 import Test262JumpCatch
 import Test262LabelBreak
 import Test262LabelAwait
@@ -415,4 +416,10 @@ elab "jumpCatch%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := JumpCatch.lex body | throwError "unsupported jump in catch token"
   let some p := JumpCatch.parse ts | throwError "invalid jump in catch test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpLine%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpLine.lex body | throwError "unsupported line-sensitive transfer token"
+  let some p := JumpLine.parse ts | throwError "invalid line-sensitive transfer test syntax"
   return Lean.toExpr (ts,p)

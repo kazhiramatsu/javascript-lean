@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpGuard
+import Test262RegExpModifierParts
 import Test262RegExpKind
 import Test262RegExpBuilt
 import Test262RegExpCoercion
@@ -510,3 +512,44 @@ elab "regExpKindSnapshot%" filename:str : term => do
   let some ss := RegExpKind.parse ts | throwError "unsupported RegExp instance capabilities and ordinary inheritance script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpModifierPartsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let mut chunks : Array String := #[]
+  let mut pending := ""
+  let mut first := true
+  for line in body.splitOn "\n" do
+    if pending.utf8ByteSize >= 540 && (pending.endsWith ";" || pending.endsWith ";\r") then
+      chunks := chunks.push pending
+      pending := ""
+    pending := pending ++ (if first then "" else "\n") ++ line
+    first := false
+  chunks := chunks.push pending
+  if chunks.size > 16 then throwError "too many modifier segments"
+  let mut offset := 0
+  let mut pieces : Array RegExpModifierParts.Slice := #[]
+  for i in [:16] do
+    let s := chunks[i]?.getD ""
+    let width := s.utf8ByteSize
+    let some ts := RegExpModifierParts.scanAt offset width s |
+      throwError "unsupported RegExp modifier token"
+    pieces := pieces.push ⟨s,offset,width,ts⟩
+    offset := offset + width
+  let some program := RegExpModifier.parse (RegExpModifierParts.tokens pieces.toList) |
+    throwError "unsupported RegExp modifier script"
+  if program.length > 8 then throwError "too many modifier cases"
+  let mut realm := RegExpModifier.initial
+  let mut deltas : Array RegExpModifierParts.Delta := #[]
+  for c in program do
+    let some next := RegExpModifier.execute realm [c] | throwError "failed RegExp modifier observation"
+    deltas := deltas.push ⟨next.heap.nodes.drop realm.heap.nodes.length,
+      next.scope.slots.take (next.scope.slots.length - realm.scope.slots.length)⟩
+    realm := next
+  return Lean.toExpr (pieces.toList,program,deltas.toList)
+
+elab "regExpGuardSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpGuard.lexAll body | throwError "unsupported token"
+  let some ss := RegExpGuard.parse ts | throwError "unsupported RegExp nullable match guards script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpGuardScan.first a,RegExpGuardScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

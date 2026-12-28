@@ -168,6 +168,9 @@ import Test262LabelAwait
 import Test262LabelYield
 import Test262LabelBreak
 import Test262JumpCatch
+import Test262RegExpModifierParts
+import Test262JumpLine
+import Test262RegExpGuard
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -525,6 +528,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpGuard.lexAll body then
+      if let some p := RegExpGuard.parse ts then
+        if RegExpGuard.check p then return "regExpGuard"
     if let .ok ts := RegExpKind.lexAll body then
       if let some p := RegExpKind.parse ts then
         if RegExpKind.check p then return "regExpKind"
@@ -587,7 +593,8 @@ private def choose (kind header body : String) : Option String :=
         if RegExpModeError.check p then return "regExpModeError"
     if let .ok ts := RegExpModifier.lexAll body then
       if let some p := RegExpModifier.parse ts then
-        if RegExpModifier.check p then return "regExpModifier"
+        if RegExpModifier.check p then
+          return if body.utf8ByteSize > 4096 then "regExpModifierParts" else "regExpModifier"
     none
   | ["regExpMatchIterator"] => do
     guard (headerOK header)
@@ -1020,6 +1027,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := JumpCatch.lex body | none
     let p ← JumpCatch.parse ts
     guard (JumpCatch.check p)
+    return kind
+  | ["jumpLine"] => do
+    guard (headerOK header)
+    let .ok ts := JumpLine.lex body | none
+    let p ← JumpLine.parse ts
+    guard (JumpLine.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

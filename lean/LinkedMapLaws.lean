@@ -98,7 +98,7 @@ theorem singleton (r : Resolved p m f) (ok : Correct p m f) (kind : x.kind = m.k
       rw [expectedValue]
       rfl
 
-private theorem unary {vs : Args} (typed : Typed m.point vs) :
+theorem unary {vs : Args} (typed : Typed m.point vs) :
     ∃ x, vs = [x] ∧ x.kind = m.kind := by
   change vs.map Value.kind = [m.kind] at typed
   cases vs with

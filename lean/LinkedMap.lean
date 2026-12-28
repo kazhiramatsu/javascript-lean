@@ -102,8 +102,12 @@ theorem prefixCall (r : Resolved p m f) (x : Value) :
   have self : (m.param == m.param) = true := decide_eq_true rfl
   rw [self]
 
+def singletonOutput : Completion → Output
+  | .ret y => .normal [y]
+  | .rangeError => .rangeError
+
 theorem single (r : Resolved p m f) (finished : Exec p (start m.point [x]) out tr) :
-    Walk p f [x] 0 [x] (match out with | .ret y => .normal [y] | .rangeError => .rangeError)
+    Walk p f [x] 0 [x] (singletonOutput out)
       [⟨0,x,tr⟩] := by
   have ran := prefix_exec (prefixCall r x) finished
   cases out with
