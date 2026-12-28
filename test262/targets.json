@@ -40598,8 +40598,6 @@
     "test/built-ins/Array/prototype/some/15.4.4.17-2-18.js"
   ],
   "evalPreflightSloppy": [
-    "test/language/eval-code/direct/non-definable-function-with-function.js",
-    "test/language/eval-code/direct/non-definable-function-with-variable.js",
     "test/language/eval-code/direct/non-definable-global-function.js",
     "test/language/eval-code/direct/non-definable-global-generator.js",
     "test/language/eval-code/direct/non-definable-global-var.js",
@@ -40612,8 +40610,6 @@
   "evalPreflight": [
     "test/language/eval-code/direct/var-env-global-lex-strict-source.js",
     "test/language/eval-code/direct/var-env-lower-lex-strict-source.js",
-    "test/language/eval-code/indirect/non-definable-function-with-function.js",
-    "test/language/eval-code/indirect/non-definable-function-with-variable.js",
     "test/language/eval-code/indirect/non-definable-global-function.js",
     "test/language/eval-code/indirect/non-definable-global-generator.js",
     "test/language/eval-code/indirect/non-definable-global-var.js",

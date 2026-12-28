@@ -88,6 +88,7 @@ import { linePlan } from "./regexp-line.mjs";
 import { quotationPlan, quotationProfile } from "./regexp-quote.mjs";
 import { detached } from "./regexp-detached.mjs";
 import { traceIntlBrand } from "./intl-brand.mjs";
+import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
 import { validateSum, sumPaths, sumPath, observeSum } from "./sum-precise.mjs";
 import { variantPaths, variantBrandPath, variantPath, validateVariant, observeVariant } from "./intl-variants.mjs";
 import { regExpSetFoldPath, regExpSetFoldPaths, validateRegExpSetFold,
@@ -5370,6 +5371,7 @@ function inputs(inventory, targets) {
       assert.ok(!changedProperty(path), "reserved UCD property change " + path);
       assert.ok(!environmentChange(path),"reserved captured-reference disagreement " + path);
       assert.ok(!keyProfile(path), "reserved computed-key disagreement " + path);
+      assert.ok(!publicationPath(path), "reserved eval publication disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
       assert.ok(!variantPath(path), "reserved Locale descriptor disagreement " + path);
       assert.ok(!regExpSetFoldPath(path), "reserved set folding disagreement " + path);
@@ -5736,6 +5738,8 @@ export function disagreements(inventory, cases, manifest) {
       resolution: ["resolution", "SyntaxError", "parse SyntaxError"],
       moduleLive: ["positive", null, "resolution SyntaxError"],
       moduleNamespace: ["positive", null, "Test262Error"],
+      evalPreflight: ["positive", null, "published binding"],
+      evalPreflightSloppy: ["positive", null, "published binding"],
       editionMetadata: ["positive", null, "missing method"],
       intlBrand: ["positive", null, "missing getter"],
       intlGetter: ["positive", null, "TypeError"],
@@ -5805,6 +5809,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "propertyEscapes") {
       assert.equal(message,undefined);
       assert.deepEqual(files,propertyFiles(observed));
+    } else if (publicationProfile(profile)) {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,publicationPaths(profile));
     } else if (profile === "editionMetadata") {
       assert.equal(message,undefined);
       assert.deepEqual(files,sumPaths);
@@ -5832,6 +5839,7 @@ export function disagreements(inventory, cases, manifest) {
       seen.add(path);
       const row = inventory.files.get(path);
       route(row, profile);
+      if (publicationProfile(profile)) validatePublication(row,profile);
       if (profile === "editionMetadata") validateSum(row);
       if (profile === "intlGetter" || profile === "intlBrand") validateVariant(row,profile);
       if (profile === "regExpSetFold") validateRegExpSetFold(row);
@@ -5849,6 +5857,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   assert.ok(!noDiagnostic.includes(row.path), row.path);
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
   if (profile === "dateMutation") return observeDate(row,source,harness);
+  if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
   if (profile === "editionMetadata") return observeSum(row,source,() => realm(row,harness));
   if (profile === "intlGetter" || profile === "intlBrand")
     return observeVariant(row,source,() => realm(row,harness),profile);
@@ -6294,7 +6303,7 @@ export function arrayInitializer(body) {
 export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
+    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     if (row.path === concatStepPath || row.path === uninitializedDelete || reentryPaths.includes(row.path) || datePaths.includes(row.path) || isPropertyScript(row.path)) continue;
     if (/^test\/language\/literals\/regexp\/(?:7\.8\.5-(?:1|2gs)|S7\.8\.5_A(?:[12]\.[35]_T[2456]|3\.1_T[1-6]|4\.[12]))\.js$/.test(row.path) && row.phase === "positive" &&
