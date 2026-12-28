@@ -7,6 +7,8 @@ import { verifyResizeHelpers } from "./for-of-resize.mjs";
 const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
 const root = "test/built-ins/Array/prototype/";
 const scripts = [
+  ["slice/coerced-start-end-grow.js","f3bd2154fe4107e12f3f548ef22ffe2dbbad10cfff82fe38a461c813d75fa60d","iteratorResizeSlice"],
+  ["slice/coerced-start-end-shrink.js","bdf91a1f0517fa8c92e6de49add9d23392181b188e8209752756b946708f85ac","iteratorResizeSlice"],
   ["at/coerced-index-resize.js","80716d5a07ff0a427b647167fb427456b7f7287e6c4def8530eba9008b1d838e","iteratorAt"],
   ["at/typed-array-resizable-buffer.js","dd5631552811c09019a873d0a0fd3a820f4e31b0d63a0ff681faa76d3fba224a","iteratorAt"],
   ["includes/resizable-buffer-special-float-values.js","afeae949d1a8b5fa8a7e4478fb7681d77e5d4909fa743ea38bac6e9e06154f71","iteratorFloat"],

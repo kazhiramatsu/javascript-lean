@@ -44,7 +44,7 @@ const groups = {
     "DateBrand",
   ],
   // Keep the large resizable buffer token streams independent of the helper imports.
-  ReplayIteratorResize: ["IteratorAt", "IteratorFloat", "IteratorSearch", "IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
+  ReplayIteratorResize: ["IteratorResizeSlice", "IteratorAt", "IteratorFloat", "IteratorSearch", "IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
   ReplayAsyncIteratorThis: ["AsyncIteratorThis","AsyncIteratorThisSloppy","AsyncIteratorThisStrict"],
   ReplayAsyncIteratorObserve: ["AsyncIteratorObserve", "AsyncIteratorNames"],
   ReplayAsyncIterator: ["AsyncIteratorProxy", "AsyncIteratorTwin", "AsyncIteratorIsolation", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
@@ -225,6 +225,7 @@ const groups = {
   ReplayTemplateSteps: ["TemplateSteps"],
   ReplayTemplateCache: ["TemplateCache", "TemplateCacheCompile"],
   ReplayTemplateCacheLoop: ["TemplateCacheLoop", "TemplateCacheEval"],
+  ReplayTemplateCacheRealm: ["TemplateCacheRealm"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",

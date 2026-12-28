@@ -41581,5 +41581,12 @@
   ],
   "templateCacheEval": [
     "test/language/expressions/tagged-template/cache-eval-inner-function.js"
+  ],
+  "templateCacheRealm": [
+    "test/language/expressions/tagged-template/cache-realm.js"
+  ],
+  "iteratorResizeSlice": [
+    "test/built-ins/Array/prototype/slice/coerced-start-end-grow.js",
+    "test/built-ins/Array/prototype/slice/coerced-start-end-shrink.js"
   ]
 }
