@@ -1035,6 +1035,8 @@ def classesAndIterators:
   and .profiles.iteratorFillResize.files >= 1 and .profiles.iteratorFillResize.variants == 2 * .profiles.iteratorFillResize.files
   and .profiles.descriptorView.files >= 106 and .profiles.descriptorView.variants == 2 * .profiles.descriptorView.files
   and .profiles.descriptorViewHelper.files >= 4 and .profiles.descriptorViewHelper.variants == 2 * .profiles.descriptorViewHelper.files
+  and .profiles.typedCallback.files >= 112 and .profiles.typedCallback.variants == 2 * .profiles.typedCallback.files
+  and .profiles.typedCallbackGate.files >= 22 and .profiles.typedCallbackGate.variants == 2 * .profiles.typedCallbackGate.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -1,0 +1,46 @@
+import Test262TypedCallback
+import Test262TypedCallbackGate
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def typedCallbackCandidate (body : String) : Bool :=
+  match TypedCallback.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCallback.parse ts with
+    | some p => TypedCallback.verify p
+    | none => false
+
+private def typedCallbackGateCandidate (body : String) : Bool :=
+  match TypedCallbackGate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCallbackGate.parse ts with
+    | some p => TypedCallbackGate.verify p
+    | none => false
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["typedCallback"] => do
+    guard (headerOK header)
+    guard (typedCallbackCandidate body)
+    return kind
+  | ["typedCallbackGate"] => do
+    guard (headerOK header)
+    guard (typedCallbackGateCandidate body)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

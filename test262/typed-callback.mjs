@@ -1,0 +1,152 @@
+import assert from "node:assert/strict";
+import { sha256 } from "./inventory.mjs";
+
+const helpers = new Map([
+  ["assert.js","206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48"],
+  ["sta.js","1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
+  ["testTypedArray.js","5123918585ff2c0865126a811d92952fcf75c352fb9f94de2d16477f95c2b0d0"],
+]);
+const prefix = /^test\/built-ins\/TypedArray\/prototype\/(every|filter|find(?:Last)?(?:Index)?|forEach|map|reduce(?:Right)?|some)\/(BigInt\/)?([^/]+)\.js$/;
+const ordinary = /^(?:callbackfn-(?:arguments-(?:with(?:out)?-thisarg|(?:custom|default)-accumulator)|not-called-on-empty|return-does-not-change-instance|returns-abrupt|this)|predicate-not-called-on-empty-array|return-abrupt-from-predicate-call|empty-instance-(?:return-initialvalue|with-no-initialvalue-throws)|return-first-value-without-callbackfn)$/;
+
+export function callbackProfile(path) {
+  const name = prefix.exec(path)?.[3];
+  if (name === "callbackfn-not-callable-throws") return "typedCallbackGate";
+  if (name && ordinary.test(name)) return "typedCallback";
+}
+
+export function callbackMetadata(row,profile) {
+  const path = row.path;
+  assert.ok(profile && profile === callbackProfile(path),path);
+  const [,method,group] = prefix.exec(path);
+  const features = [...(group ? ["BigInt"] : []),
+    ...(profile === "typedCallbackGate" && ["every","filter","some","reduce","reduceRight"].includes(method) ? ["Symbol"] : []),
+    "TypedArray",...(method.startsWith("findLast") ? ["array-find-from-last"] : [])];
+  assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
+    ["positive",null,[],["sloppy","strict"],features,["testTypedArray.js"],[...helpers.keys()]],path);
+}
+
+// Check the exact realm capabilities covered by the Lean traversal. Earlier
+// scripts receive an ordinary uninstrumented run in a separate realm.
+export function factoryRoster(ctx,big) {
+  const proto = ctx.ArrayBuffer.prototype;
+  assert.ok(!proto.transferToImmutable,"unmodeled immutable TypedArray factory");
+  const names = ["makePassthrough","makeArray","makeArrayLike",
+    ...(ctx.Symbol.iterator ? ["makeIterable"] : []),"makeArrayBuffer",
+    ...(proto.resize ? ["makeResizableArrayBuffer","makeGrownArrayBuffer","makeShrunkArrayBuffer"] : [])];
+  const ctors = big ? ["BigInt64Array","BigUint64Array"] :
+    ["Float64Array","Float32Array",...(ctx.Float16Array ? ["Float16Array"] : []),
+     "Int32Array","Int16Array","Int8Array","Uint32Array","Uint16Array","Uint8Array","Uint8ClampedArray"];
+  assert.deepEqual(Array.from(ctx.typedArrayCtorArgFactories),names.map(name => ctx[name]));
+  assert.deepEqual(Array.from(big ? ctx.bigIntArrayConstructors : ctx.typedArrayConstructors),
+    ctors.map(name => ctx[name]));
+  return names.flatMap(name => ctors.map(ctor => ({ctor:ctx[ctor],name:"bound "+name})));
+}
+
+function traceMethod(ctx,method,path,gate,visit) {
+  const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
+  const length = Object.getOwnPropertyDescriptor(proto,"length").get;
+  proto[method] = new Proxy(proto[method],{
+    apply(fn,self,args) {
+      const group = visit();
+      assert.equal(Object.getPrototypeOf(self),group.ctor.prototype,path);
+      assert.equal(group.receiver ??= self,self,path);
+      assert.equal(group.allocations,1,path);
+      group.methods++;
+      if (gate) {
+        assert.notEqual(typeof args[0],"function",path);
+        try { Reflect.apply(fn,self,args); }
+        catch (error) {
+          assert.equal(Object.getPrototypeOf(error),ctx.TypeError.prototype,path);
+          group.rejections++;
+          throw error;
+        }
+        assert.fail(path);
+      }
+      const n = Reflect.apply(length,self,[]);
+      const values = Array.from(self);
+      const reduce = method.startsWith("reduce");
+      const reverse = method === "reduceRight" || method.startsWith("findLast");
+      const delta = reverse ? -1 : 1;
+      let i = reverse ? n-1 : 0;
+      let accumulator = args[1], done = false;
+      if (reduce && args.length < 2) {
+        accumulator = values[i];
+        i += delta;
+      }
+      const callback = new Proxy(args[0],{
+        apply(cb,receiver,params) {
+          assert.ok(!done && i >= 0 && i < n,path);
+          assert.equal(receiver,reduce ? undefined : args[1],path);
+          assert.equal(params.length,reduce ? 4 : 3,path);
+          if (reduce) assert.equal(params[0],accumulator,path);
+          assert.equal(params.at(-3),values[i],path);
+          assert.equal(params.at(-2),i,path);
+          assert.equal(params.at(-1),self,path);
+          const result = Reflect.apply(cb,receiver,params);
+          if (reduce) accumulator = result;
+          if (method === "every") done = !result;
+          if (method === "some" || method.startsWith("find")) done = !!result;
+          i += delta;
+          return result;
+        },
+      });
+      const result = Reflect.apply(fn,self,[callback,...args.slice(1)]);
+      assert.ok(done || i < 0 || i >= n,path);
+      if (reduce) assert.equal(result,accumulator,path);
+      assert.deepEqual(Array.from(self),values,path);
+      return result;
+    },
+  });
+}
+
+export function typedCallbackPlan(row,source,harness,profile) {
+  const {path} = row;
+  callbackMetadata(row,profile);
+  assert.equal(sha256(source),row.sha256,path);
+  for (const [name,hash] of helpers) assert.equal(sha256(harness.get(name)),hash,name);
+  const [,method,group] = prefix.exec(path);
+  const gate = profile === "typedCallbackGate";
+  return ctx => {
+    const roster = factoryRoster(ctx,!!group);
+    const key = group ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
+    let calls = 0, count = 0, active;
+    traceMethod(ctx,method,path,gate,() => active);
+    ctx[key] = new Proxy(ctx[key],{
+      apply(fn,receiver,args) {
+        assert.equal(args.length,1,path);
+        assert.equal(calls++,0,path);
+        const visit = new Proxy(args[0],{
+          apply(body,self,pair) {
+            assert.equal(pair.length,2,path);
+            const [ctor,bound] = pair;
+            const entry = roster[count++];
+            assert.equal(entry.ctor,ctor,path);
+            assert.equal(bound.name,entry.name,path);
+            active = {ctor,allocations:0,methods:0,rejections:0};
+            const factory = new Proxy(bound,{
+              apply(make,that,inputs) {
+                assert.equal(inputs.length,1,path);
+                active.allocations++;
+                return Reflect.apply(make,that,inputs);
+              },
+            });
+            const out = Reflect.apply(body,self,[ctor,factory]);
+            assert.equal(active.allocations,1,path);
+            assert.ok(active.methods > 0,path);
+            if (gate) assert.equal(active.rejections,active.methods,path);
+            active = undefined;
+            return out;
+          },
+        });
+        return Reflect.apply(fn,receiver,[visit]);
+      },
+    });
+    return result => {
+      assert.equal(result,undefined,path);
+      assert.equal(calls,1,path);
+      assert.equal(count,roster.length,path);
+      assert.equal(active,undefined,path);
+    };
+  };
+}

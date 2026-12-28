@@ -31,6 +31,7 @@ import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
+import { callbackMetadata, callbackProfile, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
@@ -3017,8 +3018,14 @@ const modules = [
   "ObjectDescriptorView", "ObjectDescriptorViewConvert", "Test262DescriptorViewRealm",
   "Test262DescriptorViewConstruction", "Test262DescriptorViewSyntax", "Test262DescriptorViewKeys",
   "Test262DescriptorViewRead", "Test262DescriptorView",
+  "ObjectTypedCallback", "Test262TypedCallbackSyntax", "Test262TypedCallbackMachine",
+  "Test262TypedCallbackImage", "Test262TypedCallbackTrace", "Test262TypedCallbackRead",
+  "Test262TypedCallback",
+  "Test262TypedCallbackGateRead", "Test262TypedCallbackGate",
 ];
 const checks = [
+  "Test262TypedCallbackGateTests",
+  "Test262TypedCallbackTests",
   "Test262DescriptorViewAudit", "Test262DescriptorViewOrdinary", "Test262DescriptorViewHelper",
   "Test262DescriptorViewWrong", "Test262DescriptorViewBoundary",
   "Test262IteratorFillResizeTests",
@@ -5604,6 +5611,8 @@ const profiles = {
   iteratorFillResize: { phase: "positive", template: "IteratorFillResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   descriptorView: { phase: "positive", template: "DescriptorView" },
   descriptorViewHelper: { phase: "positive", template: "DescriptorView", includes: ["propertyHelper.js"] },
+  typedCallback: { phase: "positive", template: "TypedCallback", includes: ["testTypedArray.js"] },
+  typedCallbackGate: { phase: "positive", template: "TypedCallbackGate", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6009,6 +6018,7 @@ export function route(row, profile) {
       profile === "typedArrayUpdateDetach" || profile === "typedArrayBigConversion") {
     assert.deepEqual(row.flags, [], row.path);
   }
+  if (profile === "typedCallback" || profile === "typedCallbackGate") callbackMetadata(row,profile);
   if (profile === "descriptorView" || profile === "descriptorViewHelper") {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
@@ -6431,6 +6441,8 @@ export function observe({ row, source, profile }, harness) {
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const control = flowProfile(profile) ? flowPlan(row,source,profile) : null;
   const attempts = profile === "iteratorAttempt" ? attemptPlan(row,source,harness) : null;
+  const typed = profile === "typedCallback" || profile === "typedCallbackGate"
+    ? typedCallbackPlan(row,source,harness,profile) : null;
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
   const statementEval = profile === "regExpStatementEval";
@@ -6534,6 +6546,13 @@ export function observe({ row, source, profile }, harness) {
         shield?.(result);
         detachedCall?.(script,realm(row,harness));
         attempts?.(()=>realm(row,harness),script,result);
+        if (typed) {
+          const traced = realm(row,harness,scriptContext({codeGeneration:{strings:false,wasm:false}}));
+          const finish = typed(traced);
+          const completion = script.runInContext(traced,{timeout:1000});
+          assert.equal(completion,result,filename);
+          finish(completion);
+        }
         if (resize) {
           const traced = realm(row,harness,scriptContext({ codeGeneration: { strings:true, wasm:false } }));
           const finish = resize(traced);
@@ -7098,6 +7117,7 @@ const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 export function selectorFor(kind) {
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
+  if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7249,6 +7269,11 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    const callback = callbackProfile(row.path);
+    if (callback && row.phase === "positive" && !row.flags.length && row.includes.join(",") === "testTypedArray.js") {
+      candidates.push(JSON.stringify([row.path,callback,...split(inventory.read(row))]));
+      continue;
+    }
     if (/^test\/built-ins\/String\/prototype\/replaceAll\/searchValue-replacer-RegExp-call-fn\.js$/.test(row.path) && row.phase === "positive" &&
         !row.flags.length && row.includes.join(",") === "compareArray.js") {
       candidates.push(JSON.stringify([row.path,"regExpSubclassCallback",...split(inventory.read(row))]));
