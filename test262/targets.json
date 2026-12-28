@@ -38571,5 +38571,23 @@
     "test/built-ins/RegExp/call_with_regexp_match_falsy.js",
     "test/built-ins/RegExp/call_with_regexp_not_same_constructor.js",
     "test/built-ins/RegExp/from-regexp-like-short-circuit.js"
+  ],
+  "iteratorAttempt": [
+    "test/built-ins/Array/prototype/every/callbackfn-resize-arraybuffer.js",
+    "test/built-ins/Array/prototype/filter/callbackfn-resize-arraybuffer.js",
+    "test/built-ins/Array/prototype/find/callbackfn-resize-arraybuffer.js",
+    "test/built-ins/Array/prototype/findIndex/callbackfn-resize-arraybuffer.js",
+    "test/built-ins/Array/prototype/findLast/callbackfn-resize-arraybuffer.js",
+    "test/built-ins/Array/prototype/findLastIndex/callbackfn-resize-arraybuffer.js",
+    "test/built-ins/Array/prototype/forEach/callbackfn-resize-arraybuffer.js",
+    "test/built-ins/Array/prototype/map/callbackfn-resize-arraybuffer.js",
+    "test/built-ins/Array/prototype/reduce/callbackfn-resize-arraybuffer.js",
+    "test/built-ins/Array/prototype/reduceRight/callbackfn-resize-arraybuffer.js",
+    "test/built-ins/Array/prototype/some/callbackfn-resize-arraybuffer.js"
+  ],
+  "regExpAccessor": [
+    "test/built-ins/RegExp/from-regexp-like-get-ctor-err.js",
+    "test/built-ins/RegExp/from-regexp-like-get-flags-err.js",
+    "test/built-ins/RegExp/from-regexp-like-get-source-err.js"
   ]
 }
