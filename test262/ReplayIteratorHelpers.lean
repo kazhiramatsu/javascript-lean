@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorObserver
 import Test262IteratorFrom
 import Test262IteratorProps
 import Test262IteratorShape
@@ -111,4 +112,10 @@ elab "iteratorFromArraySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorFrom.lexAll body | throwError "unsupported iteratorFromArray token"
   let some p := IteratorFrom.parse ts | throwError "unsupported iteratorFromArray script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorObserverSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorObserver.lexAll body | throwError "unsupported iteratorObserver token"
+  let some p := IteratorObserver.parse ts | throwError "unsupported iteratorObserver script"
   return Lean.toExpr (ts,p)
