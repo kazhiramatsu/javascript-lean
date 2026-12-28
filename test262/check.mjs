@@ -3052,8 +3052,10 @@ const modules = [
   "Test262BoundInvocationExpr", "Test262BoundInvocationBody", "Test262BoundInvocationSteps",
   "Test262BoundInvocationRun", "Test262BoundInvocationTerms", "Test262BoundInvocationFunction",
   "Test262BoundInvocationRead", "Test262BoundInvocation",
+  "Test262ComputedAsyncScan", "Test262ComputedAsyncKeys", "Test262ComputedAsync",
 ];
 const checks = [
+  "Test262ComputedAsyncTests",
   "Test262BoundInvocationAudit", "Test262BoundInvocationOrdinary", "Test262BoundInvocationWrong",
   "Test262BoundInvocationBoundary",
   "Test262LiteralSpaceTests",
@@ -5679,6 +5681,7 @@ const profiles = {
   typedCallbackPredicate: { phase: "positive", template: "TypedCallbackPredicate", includes: ["compareArray.js","testTypedArray.js"] },
   literalSpace: { phase: "positive", template: "LiteralSpace" },
   boundInvocation: { phase: "positive", template: "BoundInvocation" },
+  computedAsync: { phase: "positive", template: "ComputedAsync" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7249,6 +7252,7 @@ export function selectorFor(kind) {
   if (["statementPair"].includes(kind)) return "test262/SuggestEval.lean";
   if (["statementPairEval"].includes(kind)) return "test262/SuggestEval.lean";
   if (["literalSpace"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["computedAsync"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
