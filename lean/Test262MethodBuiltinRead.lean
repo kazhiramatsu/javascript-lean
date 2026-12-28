@@ -1,5 +1,6 @@
 import Test262TemporalBuiltin
 import Test262Methods
+import Test262MethodExtensions
 import ObjectGlobalBindingRules
 
 /-!
@@ -63,10 +64,7 @@ def Site.ownerPath (s : Site) : List String :=
 def Site.parts (s : Site) : List Runtime.Lexeme :=
   [.word s.owner,.dot] ++ (if s.proto then [.word "prototype",.dot] else []) ++ [.word s.name]
 
--- 2026 §§23.1.2.2, 25.5.1 and 25.5.3. They do not extend the 2025 table.
-def additional : Properties.Table :=
-  [⟨["Array"],"fromAsync","fromAsync",1⟩, ⟨["JSON"],"isRawJSON","isRawJSON",1⟩,
-   ⟨["JSON"],"rawJSON","rawJSON",1⟩]
+def additional := MethodExtensions.arrayJSON
 
 def Site.table (s : Site) : Properties.Table :=
   if s.modern then additional else Properties.standard s.owner

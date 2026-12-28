@@ -16,7 +16,9 @@ import { stringDiagnostic } from "./string-edition.mjs";
 import { changedProperty, propertyObservation } from "./property-proof.mjs";
 import { environmentChange } from "./assignment-env.mjs";
 import { keyProfile } from "./key-conversion.mjs";
-import { variantPath, variantField } from "./intl-variants.mjs";
+import { publicationPath, publishedKey } from "./eval-publication.mjs";
+import { sumPath, sumObservation } from "./sum-precise.mjs";
+import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
 import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
@@ -353,15 +355,44 @@ export function differences(summary, rows) {
         r.modes.join(", ") + " | Normal completion | " + propertyObservation(r.path) + " |");
     }
   }
+  const published = normal.filter(r => publicationPath(r.path));
+  if (published.length) {
+    lines.push("", "## Global declarations before eval failure", "",
+      "The [ES2025 declaration checks](https://tc39.es/ecma262/2025/multipage/global-object.html#sec-evaldeclarationinstantiation) " +
+      "reject the function named `NaN` before installing any new binding. In Node.js 25.2.1 " +
+      "the preceding declaration leaves a writable, enumerable and configurable own property. " +
+      "The primary observation uses the original Script and unmodified harness.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
+    for (const r of published) {
+      const name = r.path.split("/").slice(-2).join("/");
+      lines.push("| [`" + name + "`](" + link + r.path + ") | " + r.modes.join(", ") +
+        " | No new binding | Own property `" + publishedKey(r.path) + "` |");
+    }
+  }
+  const sum = normal.filter(r => sumPath(r.path));
+  if (sum.length) {
+    lines.push("", "## Math.sumPrecise", "",
+      "The [ES2026 method](https://tc39.es/ecma262/2026/multipage/numbers-and-dates.html#sec-math.sumprecise) " +
+      "is absent in Node.js 25.2.1. A second realm records the receiver and key passed to the helper.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
+    for (const r of sum) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | Normal completion | " + sumObservation(r.path) + " |");
+    }
+  }
   const variants = normal.filter(r => variantPath(r.path));
   if (variants.length) {
     lines.push("", "## Locale variants", "",
       "The [ECMA-402 accessor](https://tc39.es/ecma402/2026/#sec-Intl.Locale.prototype.variants) is missing in Node.js 25.2.1. " +
-      "Lean checks its descriptor and getter metadata in the specified realm. A separate trace confirms the missing lookup.", "",
+      "Lean checks its descriptor, getter metadata and receiver guard. A separate trace confirms the missing lookup. " +
+      "The branding test catches eight TypeErrors, each raised before the getter could run.", "",
       "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
     for (const r of variants) {
+      const comparison = r.path === variantBrandPath
+        ? "Eight rejected receivers | Eight failures reading `get` of undefined"
+        : "Normal completion | TypeError reading `" + variantField(r.path) + "` of undefined";
       lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
-        r.modes.join(", ") + " | Normal completion | TypeError reading `" + variantField(r.path) + "` of undefined |");
+        r.modes.join(", ") + " | " + comparison + " |");
     }
   }
   const folded = normal.filter(r => regExpSetFoldPath(r.path));
@@ -396,7 +427,7 @@ export function differences(summary, rows) {
     if (r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -444,7 +475,8 @@ export function differences(summary, rows) {
   }
   if (summary.findings?.files) {
     const findings = rows.filter(r => r.status === "pending" &&
-      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Proposal difference", "Implementation-defined rendering"].includes(r.reason));
+      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Proposal difference", "Implementation-defined rendering",
+        "Implementation-defined approximation"].includes(r.reason));
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
     lines.push("", "## Separate diagnostics", "",
@@ -457,6 +489,8 @@ export function differences(summary, rows) {
         : r.path.endsWith("-empty-str-is-valid-assign-expr.js") ? "One unhandled import rejection for an empty specifier"
         : r.path === coveredPath ? "Three unhandled import rejections after parenthesized new operands"
         : r.path === unaryPath ? "Eight unhandled import rejections from unary expressions"
+        : r.reason === "Implementation-defined approximation"
+          ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
         : r.path.includes("/Iterator/prototype/") ? (r.path.endsWith("/argument-validation-failure-closes-underlying.js")

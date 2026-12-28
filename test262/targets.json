@@ -40188,5 +40188,530 @@
   ],
   "regExpPatternReplace": [
     "test/built-ins/RegExp/S15.10.2.8_A3_T18.js"
+  ],
+  "arrayZero": [
+    "test/built-ins/Array/prototype/filter/15.4.4.20-6-1.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-8-13.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-6-1.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-10.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-11.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-12.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-6.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-7.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-8.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-9.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-7-c-iii-16.js"
+  ],
+  "regExpSequence": [
+    "test/built-ins/RegExp/S15.10.2.8_A3_T17.js"
+  ],
+  "ordinaryComparator": [
+    "test/language/statements/function/S13.2.1_A5_T1.js"
+  ],
+  "arraySparse": [
+    "test/built-ins/Array/prototype/every/15.4.4.16-7-c-ii-2.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-ii-1.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-7-c-ii-1.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-ii-1.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-c-ii-1.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-c-ii-2.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-1.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-2.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-7-c-ii-2.js"
+  ],
+  "intlBrand": [
+    "test/intl402/DurationFormat/prototype/format/branding.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/branding.js",
+    "test/intl402/ListFormat/prototype/format/branding.js",
+    "test/intl402/ListFormat/prototype/formatToParts/branding.js",
+    "test/intl402/ListFormat/prototype/resolvedOptions/branding.js",
+    "test/intl402/Locale/prototype/baseName/branding.js",
+    "test/intl402/Locale/prototype/calendar/branding.js",
+    "test/intl402/Locale/prototype/caseFirst/branding.js",
+    "test/intl402/Locale/prototype/collation/branding.js",
+    "test/intl402/Locale/prototype/firstDayOfWeek/branding.js",
+    "test/intl402/Locale/prototype/getCalendars/branding.js",
+    "test/intl402/Locale/prototype/getCollations/branding.js",
+    "test/intl402/Locale/prototype/getHourCycles/branding.js",
+    "test/intl402/Locale/prototype/getNumberingSystems/branding.js",
+    "test/intl402/Locale/prototype/getTextInfo/branding.js",
+    "test/intl402/Locale/prototype/getTimeZones/branding.js",
+    "test/intl402/Locale/prototype/getWeekInfo/branding.js",
+    "test/intl402/Locale/prototype/hourCycle/branding.js",
+    "test/intl402/Locale/prototype/language/branding.js",
+    "test/intl402/Locale/prototype/maximize/branding.js",
+    "test/intl402/Locale/prototype/minimize/branding.js",
+    "test/intl402/Locale/prototype/numberingSystem/branding.js",
+    "test/intl402/Locale/prototype/numeric/branding.js",
+    "test/intl402/Locale/prototype/region/branding.js",
+    "test/intl402/Locale/prototype/script/branding.js",
+    "test/intl402/Locale/prototype/toString/branding.js",
+    "test/intl402/RelativeTimeFormat/prototype/format/branding.js",
+    "test/intl402/RelativeTimeFormat/prototype/formatToParts/branding.js",
+    "test/intl402/RelativeTimeFormat/prototype/resolvedOptions/branding.js",
+    "test/intl402/Segmenter/prototype/resolvedOptions/branding.js",
+    "test/intl402/Segmenter/prototype/segment/branding.js"
+  ],
+  "ordinarySine": [
+    "test/language/statements/function/S13_A18.js"
+  ],
+  "arrayOrder": [
+    "test/built-ins/Array/prototype/every/15.4.4.16-7-c-ii-5.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-ii-5.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-7-c-ii-5.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-ii-5.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-c-ii-5.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-4.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-5.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-7-c-ii-5.js"
+  ],
+  "regExpPassage": [
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A3_T2.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A3_T3.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A3_T4.js"
+  ],
+  "arrayBarrierSloppy": [
+    "test/built-ins/Array/prototype/every/15.4.4.16-7-b-16.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-b-16.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-7-b-16.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-b-16.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-b-16.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-b-29.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-b-16.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-b-29.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-7-b-16.js"
+  ],
+  "evalResult": [
+    "test/language/eval-code/direct/cptn-nrml-empty-block.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-do-while.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-empty.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-for.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-if.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-switch.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-var.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-while.js",
+    "test/language/eval-code/direct/cptn-nrml-expr-obj.js",
+    "test/language/eval-code/direct/cptn-nrml-expr-prim.js",
+    "test/language/eval-code/direct/cptn-thrw-prim.js",
+    "test/language/eval-code/direct/non-string-object.js",
+    "test/language/eval-code/direct/non-string-primitive.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-block.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-do-while.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-empty.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-for.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-if.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-switch.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-var.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-while.js",
+    "test/language/eval-code/indirect/cptn-nrml-expr-obj.js",
+    "test/language/eval-code/indirect/cptn-nrml-expr-prim.js",
+    "test/language/eval-code/indirect/non-string-object.js",
+    "test/language/eval-code/indirect/non-string-primitive.js"
+  ],
+  "regExpDetached": [
+    "test/built-ins/RegExp/prototype/toString/called-as-function.js"
+  ],
+  "evalSyntax": [
+    "test/language/eval-code/direct/parse-failure-1.js",
+    "test/language/eval-code/direct/parse-failure-2.js",
+    "test/language/eval-code/direct/parse-failure-3.js",
+    "test/language/eval-code/direct/parse-failure-4.js",
+    "test/language/eval-code/direct/parse-failure-5.js",
+    "test/language/eval-code/direct/parse-failure-6.js",
+    "test/language/eval-code/indirect/parse-failure-1.js",
+    "test/language/eval-code/indirect/parse-failure-3.js",
+    "test/language/eval-code/indirect/parse-failure-4.js",
+    "test/language/eval-code/indirect/parse-failure-5.js",
+    "test/language/eval-code/indirect/parse-failure-6.js"
+  ],
+  "arrayDelete": [
+    "test/built-ins/Array/prototype/every/15.4.4.16-7-6.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-6.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-7-2.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-7-5.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-6.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-8-c-3.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-8-c-4.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-6.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-c-1.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-8-c-3.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-8-c-4.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-6.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-1.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-7-6.js"
+  ],
+  "intlBuiltin": [
+    "test/intl402/Collator/builtin.js",
+    "test/intl402/DateTimeFormat/builtin.js",
+    "test/intl402/NumberFormat/builtin.js",
+    "test/intl402/PluralRules/builtin.js"
+  ],
+  "intlParent": [
+    "test/intl402/Collator/prototype/builtin.js",
+    "test/intl402/DateTimeFormat/prototype/builtin.js",
+    "test/intl402/Intl/builtin.js",
+    "test/intl402/NumberFormat/prototype/builtin.js"
+  ],
+  "intlBuiltinHelper": [
+    "test/intl402/BigInt/prototype/toLocaleString/builtin.js",
+    "test/intl402/Collator/prototype/resolvedOptions/builtin.js",
+    "test/intl402/Collator/supportedLocalesOf/builtin.js",
+    "test/intl402/Date/prototype/toLocaleDateString/builtin.js",
+    "test/intl402/Date/prototype/toLocaleString/builtin.js",
+    "test/intl402/Date/prototype/toLocaleTimeString/builtin.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/builtin.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/builtin.js",
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/builtin.js",
+    "test/intl402/DateTimeFormat/supportedLocalesOf/builtin.js",
+    "test/intl402/DurationFormat/prototype/format/not-a-constructor.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/not-a-constructor.js",
+    "test/intl402/Intl/supportedValuesOf/builtin.js",
+    "test/intl402/Number/prototype/toLocaleString/builtin.js",
+    "test/intl402/NumberFormat/prototype/formatRange/builtin.js",
+    "test/intl402/NumberFormat/prototype/formatRangeToParts/builtin.js",
+    "test/intl402/NumberFormat/prototype/resolvedOptions/builtin.js",
+    "test/intl402/NumberFormat/supportedLocalesOf/builtin.js",
+    "test/intl402/PluralRules/prototype/resolvedOptions/builtins.js",
+    "test/intl402/PluralRules/supportedLocalesOf/supportedLocalesOf.js",
+    "test/intl402/String/prototype/localeCompare/builtin.js"
+  ],
+  "evalStrictnessSloppy": [
+    "test/language/eval-code/direct/block-decl-eval-source-is-strict-nostrict.js",
+    "test/language/eval-code/direct/switch-case-decl-eval-source-is-strict-nostrict.js",
+    "test/language/eval-code/direct/switch-dflt-decl-eval-source-is-strict-nostrict.js"
+  ],
+  "evalStrictnessStrict": [
+    "test/language/eval-code/direct/block-decl-eval-source-is-strict-onlystrict.js",
+    "test/language/eval-code/direct/block-decl-onlystrict.js",
+    "test/language/eval-code/direct/switch-case-decl-eval-source-is-strict-onlystrict.js",
+    "test/language/eval-code/direct/switch-case-decl-onlystrict.js",
+    "test/language/eval-code/direct/switch-dflt-decl-eval-source-is-strict-onlystrict.js",
+    "test/language/eval-code/direct/switch-dflt-decl-onlystrict.js",
+    "test/language/eval-code/indirect/always-non-strict.js"
+  ],
+  "evalStrictness": [
+    "test/language/eval-code/direct/strictness-override.js",
+    "test/language/eval-code/indirect/block-decl-strict.js",
+    "test/language/eval-code/indirect/switch-case-decl-strict.js",
+    "test/language/eval-code/indirect/switch-dflt-decl-strict.js"
+  ],
+  "arrayHolder": [
+    "test/built-ins/Array/prototype/every/15.4.4.16-7-7.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-7.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-7.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-7.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-7.js"
+  ],
+  "regExpQuote": [
+    "test/built-ins/RegExp/prototype/source/value-empty.js",
+    "test/built-ins/RegExp/prototype/source/value-line-terminator.js",
+    "test/built-ins/RegExp/prototype/source/value-slash.js",
+    "test/built-ins/RegExp/prototype/source/value.js"
+  ],
+  "arrayFormals": [
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-8-b-iii-1-29.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-c-i-29.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-8-b-iii-1-29.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-i-29.js"
+  ],
+  "regExpQuoteUnicode": [
+    "test/built-ins/RegExp/prototype/source/value-u.js"
+  ],
+  "evalScopes": [
+    "test/language/eval-code/direct/global-env-rec-catch.js",
+    "test/language/eval-code/direct/global-env-rec-eval.js",
+    "test/language/eval-code/direct/global-env-rec-fun.js",
+    "test/language/eval-code/direct/global-env-rec.js",
+    "test/language/eval-code/direct/lex-env-heritage.js",
+    "test/language/eval-code/direct/this-value-global.js",
+    "test/language/eval-code/indirect/global-env-rec-catch.js",
+    "test/language/eval-code/indirect/global-env-rec-eval.js",
+    "test/language/eval-code/indirect/global-env-rec-fun.js",
+    "test/language/eval-code/indirect/global-env-rec.js",
+    "test/language/eval-code/indirect/lex-env-heritage.js",
+    "test/language/eval-code/indirect/this-value-func.js",
+    "test/language/eval-code/indirect/this-value-global.js"
+  ],
+  "evalScopesSloppy": [
+    "test/language/eval-code/direct/global-env-rec-with.js",
+    "test/language/eval-code/direct/this-value-func-non-strict.js",
+    "test/language/eval-code/direct/this-value-func-strict-source.js",
+    "test/language/eval-code/indirect/global-env-rec-with.js"
+  ],
+  "evalScopesStrict": [
+    "test/language/eval-code/direct/this-value-func-strict-caller.js"
+  ],
+  "intlBound": [
+    "test/intl402/Collator/prototype/compare/builtin.js",
+    "test/intl402/Collator/prototype/compare/compare-function-builtin.js",
+    "test/intl402/DateTimeFormat/prototype/format/builtin.js",
+    "test/intl402/DateTimeFormat/prototype/format/format-function-builtin.js",
+    "test/intl402/NumberFormat/prototype/format/builtin.js",
+    "test/intl402/NumberFormat/prototype/format/format-function-builtin.js"
+  ],
+  "arrayCreated": [
+    "test/built-ins/Array/prototype/filter/15.4.4.20-10-2.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-1-2.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-1-3.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-1-4.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-1.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-17.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-iii-1.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-iii-3.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-iii-4.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-iii-5.js"
+  ],
+  "regExpFunction": [
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T9.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A1_T9.js"
+  ],
+  "evalLexical": [
+    "test/language/eval-code/direct/lex-env-distinct-cls.js",
+    "test/language/eval-code/direct/lex-env-distinct-const.js",
+    "test/language/eval-code/direct/lex-env-distinct-let.js",
+    "test/language/eval-code/direct/lex-env-no-init-cls.js",
+    "test/language/eval-code/direct/lex-env-no-init-const.js",
+    "test/language/eval-code/direct/lex-env-no-init-let.js",
+    "test/language/eval-code/indirect/lex-env-distinct-cls.js",
+    "test/language/eval-code/indirect/lex-env-distinct-const.js",
+    "test/language/eval-code/indirect/lex-env-distinct-let.js",
+    "test/language/eval-code/indirect/lex-env-no-init-cls.js",
+    "test/language/eval-code/indirect/lex-env-no-init-const.js",
+    "test/language/eval-code/indirect/lex-env-no-init-let.js"
+  ],
+  "resourceMetadata": [
+    "test/built-ins/AsyncDisposableStack/length.js",
+    "test/built-ins/AsyncDisposableStack/name.js",
+    "test/built-ins/AsyncDisposableStack/prop-desc.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/length.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/name.js",
+    "test/built-ins/AsyncDisposableStack/prototype/adopt/prop-desc.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/length.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/name.js",
+    "test/built-ins/AsyncDisposableStack/prototype/defer/prop-desc.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/length.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/name.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/prop-desc.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/length.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/name.js",
+    "test/built-ins/AsyncDisposableStack/prototype/move/prop-desc.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/length.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/name.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/prop-desc.js",
+    "test/built-ins/DisposableStack/length.js",
+    "test/built-ins/DisposableStack/name.js",
+    "test/built-ins/DisposableStack/prop-desc.js",
+    "test/built-ins/DisposableStack/prototype/adopt/length.js",
+    "test/built-ins/DisposableStack/prototype/adopt/name.js",
+    "test/built-ins/DisposableStack/prototype/adopt/prop-desc.js",
+    "test/built-ins/DisposableStack/prototype/defer/length.js",
+    "test/built-ins/DisposableStack/prototype/defer/name.js",
+    "test/built-ins/DisposableStack/prototype/defer/prop-desc.js",
+    "test/built-ins/DisposableStack/prototype/dispose/length.js",
+    "test/built-ins/DisposableStack/prototype/dispose/name.js",
+    "test/built-ins/DisposableStack/prototype/dispose/prop-desc.js",
+    "test/built-ins/DisposableStack/prototype/move/length.js",
+    "test/built-ins/DisposableStack/prototype/move/name.js",
+    "test/built-ins/DisposableStack/prototype/move/prop-desc.js",
+    "test/built-ins/DisposableStack/prototype/use/length.js",
+    "test/built-ins/DisposableStack/prototype/use/name.js",
+    "test/built-ins/DisposableStack/prototype/use/prop-desc.js",
+    "test/built-ins/SuppressedError/length.js",
+    "test/built-ins/SuppressedError/name.js",
+    "test/built-ins/SuppressedError/prop-desc.js"
+  ],
+  "regExpLine": [
+    "test/language/literals/regexp/7.8.5-1.js",
+    "test/language/literals/regexp/S7.8.5_A1.3_T2.js",
+    "test/language/literals/regexp/S7.8.5_A1.3_T4.js",
+    "test/language/literals/regexp/S7.8.5_A1.3_T5.js",
+    "test/language/literals/regexp/S7.8.5_A1.3_T6.js",
+    "test/language/literals/regexp/S7.8.5_A1.5_T2.js",
+    "test/language/literals/regexp/S7.8.5_A1.5_T4.js",
+    "test/language/literals/regexp/S7.8.5_A1.5_T5.js",
+    "test/language/literals/regexp/S7.8.5_A1.5_T6.js",
+    "test/language/literals/regexp/S7.8.5_A2.3_T2.js",
+    "test/language/literals/regexp/S7.8.5_A2.3_T4.js",
+    "test/language/literals/regexp/S7.8.5_A2.3_T5.js",
+    "test/language/literals/regexp/S7.8.5_A2.3_T6.js",
+    "test/language/literals/regexp/S7.8.5_A2.5_T2.js",
+    "test/language/literals/regexp/S7.8.5_A2.5_T4.js",
+    "test/language/literals/regexp/S7.8.5_A2.5_T5.js",
+    "test/language/literals/regexp/S7.8.5_A2.5_T6.js"
+  ],
+  "arrayLive": [
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-1-6.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-7-7.js",
+    "test/built-ins/Array/prototype/forEach/S15.4.4.18_A1.js",
+    "test/built-ins/Array/prototype/forEach/S15.4.4.18_A2.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-2-4.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-4-12.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-7-1.js"
+  ],
+  "editionMetadata": [
+    "test/built-ins/Error/isError/prop-desc.js",
+    "test/built-ins/JSON/isRawJSON/length.js",
+    "test/built-ins/JSON/isRawJSON/name.js",
+    "test/built-ins/JSON/isRawJSON/prop-desc.js",
+    "test/built-ins/JSON/rawJSON/length.js",
+    "test/built-ins/JSON/rawJSON/name.js",
+    "test/built-ins/JSON/rawJSON/prop-desc.js",
+    "test/built-ins/Uint8Array/fromBase64/descriptor.js",
+    "test/built-ins/Uint8Array/fromBase64/length.js",
+    "test/built-ins/Uint8Array/fromBase64/name.js",
+    "test/built-ins/Uint8Array/fromHex/descriptor.js",
+    "test/built-ins/Uint8Array/fromHex/length.js",
+    "test/built-ins/Uint8Array/fromHex/name.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/descriptor.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/length.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/name.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/descriptor.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/length.js",
+    "test/built-ins/Uint8Array/prototype/setFromHex/name.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/descriptor.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/length.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/name.js",
+    "test/built-ins/Uint8Array/prototype/toHex/descriptor.js",
+    "test/built-ins/Uint8Array/prototype/toHex/length.js",
+    "test/built-ins/Uint8Array/prototype/toHex/name.js"
+  ],
+  "atomicsMetadata": [
+    "test/built-ins/Atomics/pause/descriptor.js",
+    "test/built-ins/Atomics/pause/length.js",
+    "test/built-ins/Atomics/pause/name.js"
+  ],
+  "regExpBirth": [
+    "test/language/literals/regexp/7.8.5-2gs.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T1.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T2.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T3.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T4.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T5.js",
+    "test/language/literals/regexp/S7.8.5_A3.1_T6.js",
+    "test/language/literals/regexp/S7.8.5_A4.1.js",
+    "test/language/literals/regexp/S7.8.5_A4.2.js"
+  ],
+  "arrayBrands": [
+    "test/built-ins/Array/prototype/every/15.4.4.16-2-18.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-1-13.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-2-18.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-2-18.js"
+  ],
+  "evalPreflightSloppy": [
+    "test/language/eval-code/direct/non-definable-global-function.js",
+    "test/language/eval-code/direct/non-definable-global-generator.js",
+    "test/language/eval-code/direct/non-definable-global-var.js",
+    "test/language/eval-code/direct/var-env-lower-lex-non-strict.js"
+  ],
+  "evalPreflightStrict": [
+    "test/language/eval-code/direct/var-env-gloabl-lex-strict-caller.js",
+    "test/language/eval-code/direct/var-env-lower-lex-strict-caller.js"
+  ],
+  "evalPreflight": [
+    "test/language/eval-code/direct/var-env-global-lex-strict-source.js",
+    "test/language/eval-code/direct/var-env-lower-lex-strict-source.js",
+    "test/language/eval-code/indirect/non-definable-global-function.js",
+    "test/language/eval-code/indirect/non-definable-global-generator.js",
+    "test/language/eval-code/indirect/non-definable-global-var.js",
+    "test/language/eval-code/indirect/var-env-global-lex-non-strict.js",
+    "test/language/eval-code/indirect/var-env-global-lex-strict.js",
+    "test/language/eval-code/indirect/var-env-lower-lex-non-strict.js",
+    "test/language/eval-code/indirect/var-env-lower-lex-strict.js"
+  ],
+  "regExpLastIndex": [
+    "test/language/literals/regexp/lastIndex.js"
+  ],
+  "arrayEdge": [
+    "test/built-ins/Array/prototype/copyWithin/length-near-integer-limit.js",
+    "test/built-ins/Array/prototype/fill/length-near-integer-limit.js",
+    "test/built-ins/Array/prototype/push/length-near-integer-limit-set-failure.js"
+  ],
+  "arrayEdgeCompare": [
+    "test/built-ins/Array/prototype/reduceRight/length-near-integer-limit.js"
+  ],
+  "evalGlobalSloppy": [
+    "test/language/eval-code/direct/var-env-func-init-global-new.js",
+    "test/language/eval-code/direct/var-env-func-init-global-update-configurable.js",
+    "test/language/eval-code/direct/var-env-func-init-global-update-non-configurable.js",
+    "test/language/eval-code/direct/var-env-var-init-global-exstng.js",
+    "test/language/eval-code/direct/var-env-var-init-global-new.js"
+  ],
+  "evalGlobal": [
+    "test/language/eval-code/indirect/var-env-func-init-global-new.js",
+    "test/language/eval-code/indirect/var-env-func-init-global-update-configurable.js",
+    "test/language/eval-code/indirect/var-env-func-init-global-update-non-configurable.js",
+    "test/language/eval-code/indirect/var-env-var-init-global-exstng.js",
+    "test/language/eval-code/indirect/var-env-var-init-global-new.js"
+  ],
+  "evalGlobalMultiSloppy": [
+    "test/language/eval-code/direct/var-env-func-init-multi.js"
+  ],
+  "evalGlobalMulti": [
+    "test/language/eval-code/indirect/var-env-func-init-multi.js"
+  ],
+  "regExpFactory": [
+    "test/language/literals/regexp/inequality.js"
+  ],
+  "regExpCodePoint": [
+    "test/language/literals/regexp/u-case-mapping.js",
+    "test/language/literals/regexp/u-surrogate-pairs-atom-char-class.js",
+    "test/language/literals/regexp/u-surrogate-pairs-atom-dot.js",
+    "test/language/literals/regexp/u-surrogate-pairs-atom-escape-char-class.js",
+    "test/language/literals/regexp/u-surrogate-pairs.js",
+    "test/language/literals/regexp/u-unicode-esc.js"
+  ],
+  "evalCellsSloppy": [
+    "test/language/eval-code/direct/var-env-func-init-local-new-delete.js",
+    "test/language/eval-code/direct/var-env-func-init-local-new.js",
+    "test/language/eval-code/direct/var-env-func-init-local-update.js",
+    "test/language/eval-code/direct/var-env-var-init-local-exstng.js",
+    "test/language/eval-code/direct/var-env-var-init-local-new-delete.js",
+    "test/language/eval-code/direct/var-env-var-init-local-new.js"
+  ],
+  "regExpCell": [
+    "test/language/literals/regexp/u-astral-char-class-invert.js",
+    "test/language/literals/regexp/u-astral.js",
+    "test/language/literals/regexp/y-assertion-start.js"
+  ],
+  "arrayHost": [
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-1-11.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-1-12.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-1-14.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-1-15.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-1-9.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-2-19.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-11.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-12.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-14.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-15.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-5.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-9.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-2-17.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-2-19.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-b-i-27.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-b-i-3.js"
+  ],
+  "evalVisibilitySloppy": [
+    "test/language/eval-code/direct/var-env-func-non-strict.js",
+    "test/language/eval-code/direct/var-env-var-non-strict.js"
+  ],
+  "evalVisibilityStrict": [
+    "test/language/eval-code/direct/var-env-func-strict-caller-2.js",
+    "test/language/eval-code/direct/var-env-func-strict-caller.js",
+    "test/language/eval-code/direct/var-env-var-strict-caller-2.js",
+    "test/language/eval-code/direct/var-env-var-strict-caller-3.js",
+    "test/language/eval-code/direct/var-env-var-strict-caller.js"
+  ],
+  "evalVisibility": [
+    "test/language/eval-code/direct/var-env-func-strict-source.js",
+    "test/language/eval-code/direct/var-env-var-strict-source.js",
+    "test/language/eval-code/indirect/var-env-func-non-strict.js",
+    "test/language/eval-code/indirect/var-env-func-strict.js",
+    "test/language/eval-code/indirect/var-env-var-non-strict.js",
+    "test/language/eval-code/indirect/var-env-var-strict.js"
+  ],
+  "regExpLink": [
+    "test/language/literals/regexp/named-groups/forward-reference.js",
+    "test/language/literals/regexp/u-surrogate-pairs-atom-escape-decimal.js"
   ]
 }

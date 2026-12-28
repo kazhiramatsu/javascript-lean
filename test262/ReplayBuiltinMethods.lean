@@ -1,4 +1,19 @@
 import ReplayBasis
+import Test262ArrayHost
+import Test262ArrayEdge
+import Test262ArrayBrands
+import Test262AtomicsMetadata
+import Test262EditionMetadata
+import Test262ArrayLive
+import Test262ResourceMetadata
+import Test262ArrayCreated
+import Test262ArrayFormals
+import Test262ArrayHolder
+import Test262ArrayDelete
+import Test262ArrayBarrier
+import Test262ArrayOrder
+import Test262ArraySparse
+import Test262ArrayZero
 import Test262ArrayInherited
 import Test262ArrayEffects
 import Test262ArrayPrepare
@@ -130,4 +145,100 @@ elab "arrayInheritedSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayInherited.lexAll body | throwError "unsupported arrayInherited token"
   let some p := ArrayInherited.parse ts | throwError "unsupported arrayInherited script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayZeroSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayZero.lexAll body | throwError "unsupported arrayZero token"
+  let some p := ArrayZero.parse ts | throwError "unsupported arrayZero script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySparseSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySparse.lexAll body | throwError "unsupported arraySparse token"
+  let some p := ArraySparse.parse ts | throwError "unsupported arraySparse script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayOrder.lexAll body | throwError "unsupported arrayOrder token"
+  let some p := ArrayOrder.parse ts | throwError "unsupported arrayOrder script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayBarrierSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayBarrier.lexAll body | throwError "unsupported arrayBarrierSloppy token"
+  let some p := ArrayBarrier.parse ts | throwError "unsupported arrayBarrierSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayDeleteSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayDelete.lexAll body | throwError "unsupported arrayDelete token"
+  let some p := ArrayDelete.parse ts | throwError "unsupported arrayDelete script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayHolderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayHolder.lexAll body | throwError "unsupported arrayHolder token"
+  let some p := ArrayHolder.parse ts | throwError "unsupported arrayHolder script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayFormalsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayFormals.lexAll body | throwError "unsupported arrayFormals token"
+  let some p := ArrayFormals.parse ts | throwError "unsupported arrayFormals script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayCreatedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayCreated.lexAll body | throwError "unsupported arrayCreated token"
+  let some p := ArrayCreated.parse ts | throwError "unsupported arrayCreated script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceMetadataSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceMetadata.lexAll body | throwError "unsupported resourceMetadata token"
+  let some p := ResourceMetadata.parse ts | throwError "unsupported resourceMetadata program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayLiveSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayLive.lexAll body | throwError "unsupported arrayLive token"
+  let some p := ArrayLive.parse ts | throwError "unsupported arrayLive script"
+  return Lean.toExpr (ts,p)
+
+elab "editionMetadataSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EditionMetadata.lexAll body | throwError "unsupported editionMetadata token"
+  let some p := EditionMetadata.parse ts | throwError "unsupported editionMetadata program"
+  return Lean.toExpr (ts,p)
+
+elab "atomicsMetadataSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AtomicsMetadata.lexAll body | throwError "unsupported atomicsMetadata token"
+  let some p := AtomicsMetadata.parse ts | throwError "unsupported atomicsMetadata program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayBrandsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayBrands.lexAll body | throwError "unsupported arrayBrands token"
+  let some p := ArrayBrands.parse ts | throwError "unsupported arrayBrands script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayEdgeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayEdge.lexAll body | throwError "unsupported arrayEdge token"
+  let some p := ArrayEdge.parse ts | throwError "unsupported arrayEdge script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayEdgeCompareSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayEdge.lexAll body | throwError "unsupported arrayEdgeCompare token"
+  let some p := ArrayEdge.parse ts | throwError "unsupported arrayEdgeCompare script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayHostSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayHost.lexAll body | throwError "unsupported arrayHost token"
+  let some p := ArrayHost.parse ts | throwError "unsupported arrayHost script"
   return Lean.toExpr (ts,p)

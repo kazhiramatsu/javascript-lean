@@ -87,7 +87,7 @@ test("the output has one known decision per input and cannot carry proof receipt
 
 test("closed routes go to exactly one dedicated selector", () => {
   const seen = new Set();
-  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames","Functions","Intl","Methods"]) {
+  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames","Functions","Intl","Methods","Eval"]) {
     const file = "test262/Suggest"+name+".lean";
     const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
     const tags = [...text.matchAll(/\| \["(\w+)"\](?= \|| => do$)/gm)].map(m => m[1]);
@@ -153,10 +153,11 @@ test("a suggestion probe builds shared imports once and defers the general pass"
   const rows = ["temporalOptions","keyedBrand/positive"].map((kind,i) =>
     JSON.stringify(["s"+i,kind,"header","body"]));
   for (const handled of [true,false]) {
-    const calls = [], built = [];
+    const calls = [], built = [], events = [];
     const result = await selectWithImports(selectorPasses(rows),2,{
       driver:name => drivers.get(name), source:name => sources.get(name),
       compile:name => { built.push(name); },
+      progress(phase,stage,done) { events.push([stage.name,phase,done]); },
       lean(_,args) {
         calls.push(args[1]);
         if (args[1].endsWith("Direct.lean")) return '["temporalOptions","s0"]';
@@ -167,6 +168,8 @@ test("a suggestion probe builds shared imports once and defers the general pass"
     assert.deepEqual(built,["Root","Side","Direct","Builtin",...(handled ? [] : ["Fallback"])]);
     assert.deepEqual(result.stages.map(stage => stage.reused),handled ? [0,1] : [0,1,3]);
     assert.deepEqual(result.stages.map(stage => stage.name),calls);
+    assert.deepEqual(events,result.stages.flatMap(({name,compiled}) =>
+      [[name,"imports",0],[name,"select",compiled],[name,"complete",compiled]]));
     assert.deepEqual(result.hits,[["temporalOptions","s0"],[handled ? "keyedTable" : "positive","s1"]]);
   }
   let selected = false;

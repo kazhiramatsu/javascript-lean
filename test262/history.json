@@ -176,6 +176,12 @@
       "proved": 37380,
       "provedVariants": 72154,
       "digest": "a84ec20f96e2bc1b05ac1dd960f26a21dedd43590123c8318064559922e4384c"
+    },
+    {
+      "label": "Host clocks and prototype properties",
+      "proved": 38095,
+      "provedVariants": 73395,
+      "digest": "12e0f1aaea670b4c4e12e7c3946deaafc072fdc008071d370216cddd815a5c30"
     }
   ]
 }

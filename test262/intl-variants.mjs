@@ -1,5 +1,7 @@
 // ECMA-402 (2026) §15.3.23. The pinned runtime has no variants
-// descriptor. Refuse a pass if a subsequent engine implements the getter.
+// descriptor. Recheck both the uncaught failures and the passing test
+// that catches a TypeError before it reaches the getter.
+import { traceMissingGetter } from "./intl-brand.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Script } from "node:vm";
@@ -11,15 +13,20 @@ const rows = new Map([
 ]);
 
 export const variantPaths = Object.freeze([...rows.keys()]);
+export const variantBrandPath = root+"branding.js";
+rows.set(variantBrandPath,["3f347bb8f318041fff4d390ed4cf2e7b04e8cc68c346305bd8da0096984636c7","get"]);
 export const variantPath = path => rows.has(path);
 export const variantField = path => rows.get(path)?.[1];
 
-export function validateVariant(row) {
+export function validateVariant(row,profile = "intlGetter") {
+  const brand = row.path === variantBrandPath;
+  assert.equal(profile,brand ? "intlBrand" : "intlGetter",row.path);
+  const includes = brand ? [] : ["propertyHelper.js"];
   assert.ok(variantPath(row.path),row.path);
   assert.equal(row.sha256,rows.get(row.path)[0],row.path);
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
-    ["positive",null,["sloppy","strict"],[],["Intl.Locale"],["propertyHelper.js"],
-      ["assert.js","sta.js","propertyHelper.js"]],row.path);
+    ["positive",null,["sloppy","strict"],[],["Intl.Locale"],includes,
+      ["assert.js","sta.js",...includes]],row.path);
 }
 
 function query(ctx,source) {
@@ -33,8 +40,8 @@ export function variantFailure(ctx,run,field) {
   assert.throws(run,e => e?.constructor === type && e instanceof type && e.message === message);
 }
 
-export function observeVariant(row,source,fresh) {
-  validateVariant(row);
+export function observeVariant(row,source,fresh,profile) {
+  validateVariant(row,profile);
   assert.equal(createHash("sha256").update(source).digest("hex"),row.sha256,row.path);
   for (const mode of row.modes) {
     const text = (mode === "strict" ? '"use strict";\n' : "") + source;
@@ -42,7 +49,12 @@ export function observeVariant(row,source,fresh) {
     const ctx = fresh(), traced = fresh();
     assert.notEqual(ctx,traced,row.path);
     const field = variantField(row.path);
-    variantFailure(ctx,() => script.runInContext(ctx,{timeout:1000}),field);
+    const brand = row.path === variantBrandPath;
+    if (brand) {
+      const owner = query(ctx,"Intl.Locale.prototype");
+      assert.equal(Object.getOwnPropertyDescriptor(owner,"variants"),undefined,row.path);
+      script.runInContext(ctx,{timeout:1000});
+    } else variantFailure(ctx,() => script.runInContext(ctx,{timeout:1000}),field);
 
     // Observe the exact missing lookup separately, leaving the primary run untouched.
     const {obj,owner} = query(traced,"({obj:Object,owner:Intl.Locale.prototype})");
@@ -58,7 +70,8 @@ export function observeVariant(row,source,fresh) {
     });
     Object.defineProperty(obj,key,{...original,value});
     try {
-      variantFailure(traced,() => script.runInContext(traced,{timeout:1000}),field);
+      if (brand) traceMissingGetter(traced,script,row.path);
+      else variantFailure(traced,() => script.runInContext(traced,{timeout:1000}),field);
       assert.deepEqual(events,[[true,2,true,"variants",undefined]],row.path);
     } finally {
       Object.defineProperty(obj,key,original);

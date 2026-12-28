@@ -110,7 +110,7 @@ export function compareSuggestions(expected, hits) {
 // Keep the files produced by completed passes inside one private Lean
 // directory. A later pass can import them directly. A failed build exits
 // before resuming the selector, and no compiled file survives this probe.
-export async function selectWithImports(plan, jobs, { lean, compile, driver, source }) {
+export async function selectWithImports(plan, jobs, { lean, compile, driver, source, progress }) {
   const built = new Set(), stages = [];
   let pass = plan.next();
   while (!pass.done) {
@@ -118,10 +118,19 @@ export async function selectWithImports(plan, jobs, { lean, compile, driver, sou
     const graph = screenImports(driver(name),source);
     const missing = graph.filter(module => !built.has(module));
     const dependencies = imports(missing,source);
-    await schedule(missing,jobs,compile,{ dependencies });
+    const stage = { name, size, compiled:missing.length, reused:graph.length-missing.length };
+    progress?.("imports",stage,0);
+    let finished = 0;
+    await schedule(missing,jobs,async module => {
+      await compile(module);
+      if (++finished % 128 === 0 && finished < missing.length)
+        progress?.("imports",stage,finished);
+    },{ dependencies });
     for (const module of missing) built.add(module);
-    stages.push({ name, size, compiled:missing.length, reused:graph.length-missing.length });
+    stages.push(stage);
+    progress?.("select",stage,finished);
     pass = plan.next(lean);
+    progress?.("complete",stage,finished);
   }
   return { hits:pass.value, stages };
 }
@@ -135,13 +144,15 @@ async function probeSuggestions(profiles,jobs) {
   const result = await checkScheduled({ modules:[] }, jobs, ({ lean, child, dir }) =>
     selectWithImports(selectorPasses(candidates),jobs,{
       lean, driver:read, source:sourceFor,
+      progress(phase,{name,size,compiled,reused},done) {
+        console.error("Selector",name,phase,done+"/"+compiled,"modules,",reused,"reused,",size,"inputs");
+      },
       async compile(name) {
         const args = ["--root=lean","-o",join(dir,name+".olean"),"lean/"+name+".lean"];
         assert.equal(await child(name,args),"",name);
       },
     }));
   const { hits, stages } = result;
-  for (const stage of stages) console.error("Selector",stage);
   const selectors = stages.map(stage => stage.name);
   const program = selectors.map(read).join("\n");
   for (const [profile,path] of hits) route(rows.get(path),profile);

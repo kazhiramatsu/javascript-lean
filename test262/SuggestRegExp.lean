@@ -98,6 +98,19 @@ import Test262RegExpWide
 import Test262RegExpBehind
 import Test262RegExpOutput
 import Test262RegExpPatternReplace
+import Test262RegExpSequence
+import Test262RegExpPassage
+import Test262RegExpDetached
+import Test262RegExpQuote
+import Test262RegExpQuoteUnicode
+import Test262RegExpFunction
+import Test262RegExpLine
+import Test262RegExpBirth
+import Test262RegExpLastIndex
+import Test262RegExpFactory
+import Test262RegExpCodePoint
+import Test262RegExpCell
+import Test262RegExpLink
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -266,8 +279,50 @@ private def choose (kind header body : String) : Option String :=
     let p ← RegExpGroupView.parse ts
     guard (RegExpGroupView.check p)
     return kind
+  | ["regExpLastIndex"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpLastIndex.lexAll body | none
+    let p ← RegExpLastIndex.parse ts
+    guard (RegExpLastIndex.check p)
+    return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpLink.lexAll body then
+      if let some p := RegExpLink.parse ts then
+        if RegExpLink.check p then return "regExpLink"
+    if let .ok ts := RegExpCell.lexAll body then
+      if let some p := RegExpCell.parse ts then
+        if RegExpCell.check p then return "regExpCell"
+    if let .ok ts := RegExpCodePoint.lexAll body then
+      if let some p := RegExpCodePoint.parse ts then
+        if RegExpCodePoint.check p then return "regExpCodePoint"
+    if let .ok ts := RegExpFactory.lexAll body then
+      if let some p := RegExpFactory.parse ts then
+        if RegExpFactory.check p then return "regExpFactory"
+    if let .ok ts := RegExpBirth.lexAll body then
+      if let some p := RegExpBirth.parse ts then
+        if RegExpBirth.check p then return "regExpBirth"
+    if let .ok ts := RegExpLine.lexAll body then
+      if let some p := RegExpLine.parse ts then
+        if RegExpLine.check p then return "regExpLine"
+    if let .ok ts := RegExpFunction.lexAll body then
+      if let some p := RegExpFunction.parse body ts then
+        if RegExpFunction.check p then return "regExpFunction"
+    if let .ok ts := RegExpQuoteUnicode.lexAll body then
+      if let some p := RegExpQuoteUnicode.parse ts then
+        if RegExpQuoteUnicode.check p then return "regExpQuoteUnicode"
+    if let .ok ts := RegExpQuote.lexAll body then
+      if let some p := RegExpQuote.parse ts then
+        if RegExpQuote.check p then return "regExpQuote"
+    if let .ok ts := RegExpDetached.lexAll body then
+      if let some p := RegExpDetached.parse ts then
+        if RegExpDetached.check p then return "regExpDetached"
+    if let .ok ts := RegExpPassage.lexAll body then
+      if let some p := RegExpPassage.parse ts then
+        if RegExpPassage.check p then return "regExpPassage"
+    if let .ok ts := RegExpSequence.lexAll body then
+      if let some p := RegExpSequence.parse ts then
+        if RegExpSequence.check p then return "regExpSequence"
     if let .ok ts := RegExpPatternReplace.lexAll body then
       if let some p := RegExpPatternReplace.parse ts then
         if RegExpPatternReplace.check p then return "regExpPatternReplace"

@@ -726,6 +726,15 @@
       ]
     },
     {
+      "profile": "intlBrand",
+      "phase": "positive",
+      "expected": null,
+      "observed": "missing getter",
+      "files": [
+        "test/intl402/Locale/prototype/variants/branding.js"
+      ]
+    },
+    {
       "profile": "intlGetter",
       "phase": "positive",
       "expected": null,
@@ -733,6 +742,37 @@
       "files": [
         "test/intl402/Locale/prototype/variants/name.js",
         "test/intl402/Locale/prototype/variants/prop-desc.js"
+      ]
+    },
+    {
+      "profile": "editionMetadata",
+      "phase": "positive",
+      "expected": null,
+      "observed": "missing method",
+      "files": [
+        "test/built-ins/Math/sumPrecise/length.js",
+        "test/built-ins/Math/sumPrecise/name.js",
+        "test/built-ins/Math/sumPrecise/prop-desc.js"
+      ]
+    },
+    {
+      "profile": "evalPreflightSloppy",
+      "phase": "positive",
+      "expected": null,
+      "observed": "published binding",
+      "files": [
+        "test/language/eval-code/direct/non-definable-function-with-function.js",
+        "test/language/eval-code/direct/non-definable-function-with-variable.js"
+      ]
+    },
+    {
+      "profile": "evalPreflight",
+      "phase": "positive",
+      "expected": null,
+      "observed": "published binding",
+      "files": [
+        "test/language/eval-code/indirect/non-definable-function-with-function.js",
+        "test/language/eval-code/indirect/non-definable-function-with-variable.js"
       ]
     }
   ],

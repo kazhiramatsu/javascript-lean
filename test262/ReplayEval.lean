@@ -1,0 +1,143 @@
+import ReplayBasis
+import Test262EvalVisibility
+import Test262EvalCells
+import Test262EvalGlobal
+import Test262EvalPreflight
+import Test262EvalLexical
+import Test262EvalScopes
+import Test262EvalStrictness
+import Test262EvalSyntax
+import Test262EvalResult
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 32000
+set_option exponentiation.threshold 4096
+open JsProof.Test262 JsProof.Values
+
+elab "evalResult%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalResult.lex body | throwError "unsupported EvalResult token"
+  let some p := EvalResult.parse ts | throwError "invalid EvalResult test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalSyntax%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalSyntax.lex body | throwError "unsupported EvalSyntax token"
+  let some p := EvalSyntax.parse ts | throwError "invalid EvalSyntax test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalStrictnessSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalStrictness.lex body | throwError "unsupported eval strictness token"
+  let some p := EvalStrictness.read .sloppy ts | throwError "invalid eval strictness test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "evalStrictness%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalStrictness.lex body | throwError "unsupported eval strictness token"
+  let some p := EvalStrictness.read .both ts | throwError "invalid eval strictness test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalStrictnessStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalStrictness.lex body | throwError "unsupported eval strictness token"
+  let some p := EvalStrictness.read .strict ts | throwError "invalid eval strictness test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalScopesSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalScopes.lex body | throwError "unsupported eval environment token"
+  let some p := EvalScopes.read .sloppy ts | throwError "invalid eval environment test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "evalScopes%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalScopes.lex body | throwError "unsupported eval environment token"
+  let some p := EvalScopes.read .both ts | throwError "invalid eval environment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalScopesStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalScopes.lex body | throwError "unsupported eval environment token"
+  let some p := EvalScopes.read .strict ts | throwError "invalid eval environment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalLexical%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalLexical.lex body | throwError "unsupported EvalLexical token"
+  let some p := EvalLexical.parse ts | throwError "invalid EvalLexical test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalPreflightSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalPreflight.lex body | throwError "unsupported eval declaration preflight token"
+  let some p := EvalPreflight.read .sloppy ts | throwError "invalid eval declaration preflight test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "evalPreflight%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalPreflight.lex body | throwError "unsupported eval declaration preflight token"
+  let some p := EvalPreflight.read .both ts | throwError "invalid eval declaration preflight test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalPreflightStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalPreflight.lex body | throwError "unsupported eval declaration preflight token"
+  let some p := EvalPreflight.read .strict ts | throwError "invalid eval declaration preflight test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalGlobalSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalGlobal.lex body | throwError "unsupported global eval initialization token"
+  let some p := EvalGlobal.read true .sloppy ts | throwError "invalid global eval initialization test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "evalGlobal%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalGlobal.lex body | throwError "unsupported global eval initialization token"
+  let some p := EvalGlobal.read true .both ts | throwError "invalid global eval initialization test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalGlobalMultiSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalGlobal.lex body | throwError "unsupported global eval initialization token"
+  let some p := EvalGlobal.read false .sloppy ts | throwError "invalid global eval initialization test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "evalGlobalMulti%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalGlobal.lex body | throwError "unsupported global eval initialization token"
+  let some p := EvalGlobal.read false .both ts | throwError "invalid global eval initialization test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalCellsSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalCells.lex body | throwError "unsupported eval cell lifetime token"
+  let some p := EvalCells.parse ts | throwError "invalid eval cell lifetime test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalVisibilitySloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalVisibility.lex body | throwError "unsupported eval environment visibility token"
+  let some p := EvalVisibility.read .sloppy ts | throwError "invalid eval environment visibility test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "evalVisibility%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalVisibility.lex body | throwError "unsupported eval environment visibility token"
+  let some p := EvalVisibility.read .both ts | throwError "invalid eval environment visibility test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalVisibilityStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalVisibility.lex body | throwError "unsupported eval environment visibility token"
+  let some p := EvalVisibility.read .strict ts | throwError "invalid eval environment visibility test syntax"
+  return Lean.toExpr (ts,p)

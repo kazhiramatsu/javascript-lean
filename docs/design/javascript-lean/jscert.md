@@ -990,3 +990,11 @@ JSCert の [変数宣言の三段階の規則](https://github.com/jscert/jscert/
 JSCert の [try 文の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L685-L728) は、実行中の状態と保留中の完了値を分けて持つ。非同期イテレータを閉じる場合も、どの例外を外側へ渡すかを判定するまで元の完了値を保持する。[Array.fromAsync](https://tc39.es/ecma262/2026/multipage/indexed-collections.html#sec-array.fromasync) の変換関数が失敗すると、[AsyncIteratorClose](https://tc39.es/ecma262/2026/multipage/abstract-operations.html#sec-asynciteratorclose) は `return` を呼び、返された値を await する。その結果も拒否なら、呼び出し元に元の例外を伝える。
 
 [keeps_payload](../../../lean/Test262AsyncIteratorCloseReturn.lean) では任意の拒否理由について、結果の Promise と既存の全購読者に渡る値が同じであることを示す。[pending_all](../../../lean/Test262AsyncIteratorWaitSpin.lean) では、外部から解決されるまでの待ち時間を、他の仕事がないキューに対する任意の有限回の中断として表す。二重の拒否を試す [実装観測](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52252221768) は完了しなかった。時間制限に達した事実からプログラムの停止性は判断できない。
+
+### eval の宣言に失敗したときのグローバルオブジェクト
+
+JSRef は [関数を一件ずつ作って束縛を書き込み](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1176-L1210)、[関数宣言をすべて処理してから変数宣言に進む](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1305-L1319)。この順序では、二つ目の関数宣言で失敗したときに一つ目の関数が残り得る。先に書いた `var` が残る現象はこの順序だけでは説明できない。
+
+ES2025 の [EvalDeclarationInstantiation](https://tc39.es/ecma262/2025/multipage/global-object.html#sec-evaldeclarationinstantiation) は、関数と変数の宣言が可能かを先に検査する。標準のグローバルオブジェクトの [NaN](https://tc39.es/ecma262/2025/multipage/global-object.html#sec-value-properties-of-the-global-object-nan) は再定義不可、書き込み不可であり、同名の関数を作れない。[Lean の判定](../../../lean/Test262EvalPreflightGate.lean) はこの規則に従う。検査で失敗すると、先に書いた関数や変数もグローバルオブジェクトに追加されない。この結論は、一般の副作用を例外時に取り消せることを意味しない。
+
+[GitHub Actions の Node.js 25.2.1](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52294659456) では、直接 eval 2 件と間接 eval 2 件の計 6 実行で、先行する関数または値が `undefined` の変数が残った。[観測処理](../../../test262/eval-publication.mjs) は、原文の失敗を確認した後、別の realm で失敗した比較の引数とプロパティ記述子を照合する。後続の宣言が存在せず、NaN の値と属性が変わらないことも要求する。4 件は実装との一致件数から除外する。

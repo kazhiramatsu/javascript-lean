@@ -87,4 +87,18 @@ def getters : String → List String
   | "NumberFormat" => ["format"]
   | _ => []
 
+-- These entries require the original receiver before coercing arguments.
+def immediate : String → List String
+  | "Collator" => ["resolvedOptions","compare"]
+  | "DateTimeFormat" => ["formatRange","formatRangeToParts","formatToParts"]
+  | "DisplayNames" => ["resolvedOptions","of"]
+  | "DurationFormat" => ["resolvedOptions","format","formatToParts"]
+  | "ListFormat" => ["resolvedOptions","format","formatToParts"]
+  | "Locale" => ["baseName","calendar","caseFirst","collation","firstDayOfWeek","hourCycle","language","maximize","minimize","numberingSystem","numeric","region","script","toString","getCalendars","getCollations","getHourCycles","getNumberingSystems","getTimeZones","getTextInfo","getWeekInfo","variants"]
+  | "NumberFormat" => ["formatRange","formatRangeToParts","formatToParts"]
+  | "PluralRules" => ["resolvedOptions","select","selectRange"]
+  | "RelativeTimeFormat" => ["resolvedOptions","format","formatToParts"]
+  | "Segmenter" => ["resolvedOptions","segment"]
+  | _ => []
+
 end JsProof.Test262.IntlAPI

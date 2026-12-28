@@ -10,6 +10,8 @@ import { uninitializedDelete, validateDeleteDifference } from "./delete-referenc
 import { changedProperty, validateProperty } from "./property-proof.mjs";
 import { environmentChange, validateEnvironment } from "./assignment-env.mjs";
 import { keyProfile, validateKeyDifference } from "./key-conversion.mjs";
+import { publicationPath, publicationProfile, validatePublication } from "./eval-publication.mjs";
+import { sumPath, validateSum } from "./sum-precise.mjs";
 import { variantPath, validateVariant } from "./intl-variants.mjs";
 import { regExpSetFoldPath, validateRegExpSetFold } from "./regexp-set-fold.mjs";
 import { unicodeGap, validateUnicode } from "./identifiers.mjs";
@@ -151,8 +153,12 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     } else if (proof.profile === "propertyEscapes") {
       assert.ok(changedProperty(row.path),row.path);
       validateProperty(row);
-    } else if (proof.profile === "intlGetter") {
-      validateVariant(row);
+    } else if (publicationProfile(proof.profile)) {
+      validatePublication(row,proof.profile);
+    } else if (proof.profile === "editionMetadata") {
+      validateSum(row);
+    } else if (proof.profile === "intlGetter" || proof.profile === "intlBrand") {
+      validateVariant(row,proof.profile);
     } else if (proof.profile === "regExpSetFold") {
       validateRegExpSetFold(row);
     } else if (proof.profile === "unicodeDeclarations") {
@@ -173,7 +179,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   }
   for (const path of byPath.keys()) {
     assert.ok(path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
-    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
+    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);
   const totals = empty(), sections = {}, phases = {}, pending = {}, modes = {};
