@@ -9,7 +9,7 @@ const native = new Set([
   "asyncYieldTicks", "asyncSpread", "asyncSpreadCompare", "asyncYieldFlow", "asyncYieldFlowConstructor",
   "asyncYieldIdentifierSloppy",
 ]);
-const separateRules = new Set(["asyncGeneratorQueue", "asyncSpread", "asyncSpreadCompare", "asyncHead", "asyncNull"]);
+const separateRules = new Set(["asyncGeneratorBrand", "asyncGeneratorQueue", "asyncSpread", "asyncSpreadCompare", "asyncHead", "asyncNull"]);
 
 export function queueTheorems(profile, diagnostic) {
   if (profile === "asyncChainRejected") {

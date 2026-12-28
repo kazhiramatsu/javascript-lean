@@ -1000,6 +1000,7 @@ def classesAndIterators:
   and .profiles.arrowEnvironmentStrict.files >= 1 and .profiles.arrowEnvironmentStrict.variants == .profiles.arrowEnvironmentStrict.files
   and .profiles.arraySortInvalid.files >= 2 and .profiles.arraySortInvalid.variants == 2 * .profiles.arraySortInvalid.files
   and .profiles.regExpNumberSplit.files >= 2 and .profiles.regExpNumberSplit.variants == 2 * .profiles.regExpNumberSplit.files
+  and .profiles.arraySortHooks.files >= 1 and .profiles.arraySortHooks.variants == 2 * .profiles.arraySortHooks.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1286,7 +1287,8 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
   and .summary.pending["Proposal difference"] == 2
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
-  and .summary.pending["Implementation-defined rendering"] == 12
+  and .summary.pending["Implementation-defined rendering"] == 13
+  and ([.diagnostics.proofs[] | select(.profile == "arrowTemplate")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Switch completion"] == 2
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
@@ -1341,7 +1343,7 @@ def modesAndDiagnostics:
          else (.audit | keys | length) == 1 end)
     and (.audit | keys[0] | endswith(".diagnostic")))
   and (.summary.queue.native.files >= 111 and .summary.queue.native.variants >= 214)
-  and (.summary.queue.reactions.files >= 55 and .summary.queue.reactions.variants >= 110)
+  and (.summary.queue.reactions.files >= 61 and .summary.queue.reactions.variants >= 122)
   and (.summary.queue.diagnostics.files == 1 and .summary.queue.diagnostics.variants == 2)
   and ([.proofs[] | select(any(.audit | keys[]; endswith(".queue")))] as $queued
     | .summary.queue.native == {files: ($queued | length), variants: ([$queued[].modes | length] | add)})
