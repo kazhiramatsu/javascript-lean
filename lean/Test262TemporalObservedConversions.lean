@@ -1,4 +1,5 @@
 import Test262TemporalObservedTrap
+import ObjectTemporalObservedCause
 import ObjectExoticPrimitive
 
 /-!
@@ -54,7 +55,7 @@ theorem no_symbol (b : Bag) (s : State) (sym : SymbolId) :
 def complete (s : State) (k : Field) (v : Entry) : State :=
   ⟨s.events ++ observe k v,k,v.value⟩
 
-theorem number_hint {n : Nat} (ok : item k (.natural n) = true) : preferred k = .number := by
+theorem number_hint {n : Nat} (ok : supported k (.natural n) = true) : preferred k = .number := by
   cases k <;> first | rfl | cases ok
 
 private theorem labels (log : List Event) (k : Field) (x : Hint) :
@@ -62,7 +63,7 @@ private theorem labels (log : List Event) (k : Field) (x : Hint) :
       ((log ++ [.read k]) ++ [.getter k x]) ++ [.invoke k x] := by
   simp [List.append_assoc]
 
-theorem converted (b : Bag) (s : State) (k : Field) (v : Entry) (ok : item k v = true) :
+theorem converted (b : Bag) (s : State) (k : Field) (v : Entry) (ok : supported k v = true) :
     Conversion.Exotic.Converts ops 0 (realm b (post s k v)) (some (hint (preferred k)))
       (result v.value) (.normal v.value,realm b (complete s k v)) := by
   apply Conversion.Exotic.run_iff.mp
@@ -77,7 +78,7 @@ theorem converted (b : Bag) (s : State) (k : Field) (v : Entry) (ok : item k v =
     rw [observe,labels,number_hint ok]
     rfl
 
-theorem critical_get (log : List Event) (hit : fetch k b = some v) (ok : item k v = true) :
+theorem critical_get (log : List Event) (hit : fetch k b = some v) (ok : supported k v = true) :
     critical b log k = some (v.value,log ++ observe k v) := by
   dsimp only [critical]
   rw [proxy_get (initial log) hit]

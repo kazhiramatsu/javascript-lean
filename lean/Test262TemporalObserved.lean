@@ -1,7 +1,7 @@
 import Test262TemporalObservedSetup
 
 /-!
-The late RangeError belongs to the original realm. The proxy records
+The first RangeError belongs to the original realm. The proxy records
 every option Get and every conversion before it is raised. Check the
 exception constructor and compare against the array read from source.
 A concrete realm witnesses the hypotheses of the universal theorem.
@@ -42,8 +42,8 @@ structure Call (strict : Bool) (r : Realm) (p : Program) (w v t : World S)
   enter : TemporalInvalid.Enters p.site w x (arguments p y i)
   convert : Copy r p w y v
   available : Handles p v a d i
-  before : ∃ q log reason, Late p.kind p.site.family p.bag q log reason ∧
-    unfoldReads p.bag q.reads [] = some (results p.bag q.reads,log) ∧
+  before : ∃ q log reason, Rejection p.kind p.site.family p.bag q log reason ∧
+    unfoldReads p.bag (log.filterMap access) [] = some (results p.bag (log.filterMap access),log) ∧
     agrees (log.map Event.label) p.expected = true
   caught : TemporalInvalid.Caught r v t
   retained : Handles p t a d i
@@ -67,13 +67,13 @@ theorem verified (ok : check p = true) (strict : Bool) : Verified strict p := by
   have wv := World.append wz zv
   have current := live.preserved wz
   have visible := handles.later (World.append uz zv)
-  obtain ⟨q,events,err,late,exactLog⟩ := h.matchLog
+  obtain ⟨q,events,err,rejected,exactLog⟩ := h.matchLog
   obtain ⟨t,trap,vt⟩ := TemporalInvalid.caught (live.preserved wv)
   have member := ready.receiver.method current h.member
   have enter := TemporalInvalid.enters (s := p.site) ready.receiver (arguments p y i)
   exact ⟨t,a,d,i,x,y,u,z,v,installed,made,ready,
     ⟨current,current.resolved strict,member,enter,conversion,visible,
-      ⟨q,events,err,late,projected late.gets [],agrees_iff.mpr exactLog⟩,
+      ⟨q,events,err,rejected,projection rejected [],agrees_iff.mpr exactLog⟩,
       trap,visible.later vt⟩,World.append wv vt⟩
 
 theorem nonempty (h : Verified strict p) :

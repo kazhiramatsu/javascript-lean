@@ -34,10 +34,37 @@ theorem projected (proof : Reads b keys events) (log : List Event) :
   induction proof generalizing log with
   | done => simp [results,unfoldReads]
   | @next key v ks rest found ok _ ih =>
-    rw [unfoldReads,critical_get log found ok]
+    rw [unfoldReads,critical_get log found (supported_good ok)]
     dsimp only [Bind.bind,Option.bind]
     rw [ih]
     simp [results,found]
+
+private theorem appended (key : Field) (v : Entry) (rest : List Event) :
+    (observe key v ++ rest).filterMap access = key :: rest.filterMap access := by
+  cases v <;> rfl
+
+theorem early_projection {key : Field} (proof : Early b keys events key) (log : List Event) :
+    unfoldReads b (events.filterMap access) log =
+      some (results b (events.filterMap access),log ++ events) := by
+  induction proof generalizing log with
+  | @stop k v tail found bad =>
+    have order : (observe k v).filterMap access = [k] := by cases v <;> rfl
+    rw [order,unfoldReads,critical_get log found (supported_bad bad)]
+    simp [unfoldReads,results,found]
+  | next found good _ ih =>
+    rw [appended,unfoldReads,critical_get log found (supported_good good)]
+    dsimp only [Bind.bind,Option.bind]
+    rw [ih]
+    simp [results,found]
+
+theorem projection {reason : Cause} (proof : Rejection k f b q events reason) (log : List Event) :
+    unfoldReads b (events.filterMap access) log =
+      some (results b (events.filterMap access),log ++ events) := by
+  cases proof with
+  | option _ bad => exact early_projection bad log
+  | combination late =>
+    rw [late.gets.order]
+    exact projected late.gets log
 
 theorem actual_before (late : Late k f b q events err) {xs t}
     (recorded : unfoldReads b q.reads [] = some (xs,t)) :

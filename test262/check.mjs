@@ -3170,15 +3170,22 @@ const modules = [
   "Test262RelationMethodDispatch", "Test262RelationMethodInstall", "Test262RelationMethodActions",
   "Test262RelationMethod",
   "ObjectTemporalObservedPlan", "ObjectTemporalObservedValidation", "ObjectTemporalObservedReads",
-  "ObjectTemporalObservedFailure", "Test262TemporalObservedTrap", "Test262TemporalObservedConversions",
+  "ObjectTemporalObservedFailure", "ObjectTemporalObservedEarly", "ObjectTemporalObservedCause",
+  "Test262TemporalObservedTrap", "Test262TemporalObservedConversions",
   "Test262TemporalObservedLog", "Test262TemporalObservedRead", "Test262TemporalObservedCheck",
   "Test262TemporalObservedSetup", "Test262TemporalObserved",
   "ObjectTypedExtensibility", "ObjectTypedEntry", "Test262TypedCtorNewSyntax",
   "Test262TypedCtorNewRead", "Test262TypedCtorNewProjection", "Test262TypedCtorNewData",
   "Test262TypedCtorNewPrepare", "Test262TypedCtorNewObserve", "Test262TypedCtorNewCall",
   "Test262TypedCtorNew",
+  "Test262DecimalOptions", "Test262KeyOperandLex", "ObjectStringHintKey", "Test262KeyOperandWorld",
+  "Test262KeyOperandSetup", "Test262KeyOperandAccess", "Test262KeyOperandObserve",
+  "Test262KeyOperandRun", "Test262KeyOperandSyntax", "Test262KeyOperandStatements",
+  "Test262KeyOperandRead", "Test262KeyOperand",
 ];
 const checks = [
+  "Test262KeyOperandAudit", "Test262KeyOperandOrdinary", "Test262KeyOperandWrong",
+  "Test262KeyOperandBoundary",
   "Test262TypedCtorNewTests",
   "Test262RelationMethodTests",
   "Test262KeySequenceAudit", "Test262KeySequenceOrdinary", "Test262KeySequenceWrong",
@@ -5910,6 +5917,7 @@ const profiles = {
   keySequence: { phase: "positive", template: "KeySequence" },
   relationMethod: { phase: "positive", template: "RelationMethod" },
   typedCtorNew: { phase: "positive", template: "TypedCtorNew", includes: ["testTypedArray.js"] },
+  keyOperand: { phase: "positive", template: "KeyOperand" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6334,7 +6342,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7519,6 +7527,7 @@ export function selectorFor(kind) {
   if (kind === "dynamicFunction") return "test262/SuggestDynamicFunction.lean";
   if (kind === "dynamicLength") return "test262/SuggestDynamicLength.lean";
   if (kind === "keyIteration") return "test262/SuggestKeyIteration.lean";
+  if (kind === "keyOperand") return "test262/SuggestKeyOperand.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7745,6 +7754,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Object\/(?:getOwnPropertyNames|keys)\//.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"keyIteration",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Object\/(?:getOwnPropertyDescriptor\/15\.2\.3\.3|defineProperty\/15\.2\.3\.6)-2-/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"keyOperand",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&

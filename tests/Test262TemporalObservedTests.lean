@@ -24,7 +24,49 @@ theorem duplicate : inspect r#"const expected=["get options.roundingIncrement","
 
 theorem wrong_receiver : inspect r#"const expected=["get options.roundingIncrement","get options.roundingIncrement.valueOf","call options.roundingIncrement.valueOf","get options.roundingMode","get options.roundingMode.toString","call options.roundingMode.toString","get options.smallestUnit","get options.smallestUnit.toString","call options.smallestUnit.toString"]; const actual=[]; const options=TemporalHelpers.propertyBagObserver(actual,{roundingMode:"floor",smallestUnit:"minutes",roundingIncrement:7},"options"); const instance=new Temporal.PlainTime(6); assert.throws(RangeError,function(){other.round(options);},"minute divisor"); assert.compareArray(actual,expected,"events");"# = none := by kernel_rfl
 
+open Objects.Temporal.Observed
+open Objects.Temporal.Options (ascii)
+
+private def zoned (zone unit : String) (rounding := "trunc") : Bag :=
+  [(.timeZoneName,.text (ascii zone)),(.smallestUnit,.text (ascii unit)),
+   (.calendarName,.text (ascii "auto")),(.fractionalSecondDigits,.text (ascii "auto")),
+   (.offset,.text (ascii "never")),(.roundingMode,.text (ascii rounding))]
+
+private def finding (b : Bag) :=
+  (diagnose .display .zonedDateTime b).map fun (_,events,cause) => (events.filterMap access,cause)
+
+private def order : List Objects.Temporal.Options.Field :=
+  [.calendarName,.fractionalSecondDigits,.offset,.roundingMode,.smallestUnit,.timeZoneName]
+
+theorem both_invalid : finding (zoned "always" "month") =
+    some (order,.option .timeZoneName) := by kernel_rfl
+
+theorem unit_only : finding (zoned "auto" "month") =
+    some (order,.combination (.unit .smallestUnit)) := by kernel_rfl
+
+theorem name_only : finding (zoned "always" "second") =
+    some (order,.option .timeZoneName) := by kernel_rfl
+
+theorem neither : finding (zoned "auto" "second") = none := by kernel_rfl
+
+theorem interrupted : finding (zoned "always" "month" "invalid") =
+    some ([.calendarName,.fractionalSecondDigits,.offset,.roundingMode],.option .roundingMode) := by kernel_rfl
+
 end JsProof.Test262.TemporalObserved.Control
+
+#print axioms JsProof.Objects.Temporal.Observed.early_iff
+#print axioms JsProof.Objects.Temporal.Observed.Early.incomplete
+#print axioms JsProof.Objects.Temporal.Observed.Early.stops
+#print axioms JsProof.Objects.Temporal.Observed.no_early
+#print axioms JsProof.Objects.Temporal.Observed.diagnose_iff
+#print axioms JsProof.Objects.Temporal.Observed.Rejection.unique
+#print axioms JsProof.Test262.TemporalObserved.early_projection
+#print axioms JsProof.Test262.TemporalObserved.projection
+#print axioms JsProof.Test262.TemporalObserved.Control.both_invalid
+#print axioms JsProof.Test262.TemporalObserved.Control.unit_only
+#print axioms JsProof.Test262.TemporalObserved.Control.name_only
+#print axioms JsProof.Test262.TemporalObserved.Control.neither
+#print axioms JsProof.Test262.TemporalObserved.Control.interrupted
 
 #print axioms JsProof.Objects.Temporal.Observed.scheduled
 #print axioms JsProof.Objects.Temporal.Observed.increment
