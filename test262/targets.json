@@ -43194,5 +43194,58 @@
     "test/built-ins/Object/defineProperty/15.2.3.6-4-20.js",
     "test/built-ins/Object/defineProperty/15.2.3.6-4-21.js",
     "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-3.js"
+  ],
+  "descriptorFactory": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-196.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-197.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-198.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-199.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-200.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-202.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-234.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-235.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-237.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-211.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-212.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-213.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-214.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-216.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-240.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-241.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-242.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-243.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-244.js"
+  ],
+  "descriptorFactoryHelper": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-3-246.js"
+  ],
+  "literalMethod": [
+    "test/language/expressions/object/ident-name-prop-name-literal-await-static-init.js",
+    "test/language/expressions/object/identifier-shorthand-static-init-await-valid.js",
+    "test/language/expressions/object/method-definition/generator-params.js",
+    "test/language/expressions/object/method-definition/name-invoke-ctor.js",
+    "test/language/expressions/object/method-definition/name-params.js",
+    "test/language/expressions/object/method-definition/object-method-returns-promise.js",
+    "test/language/expressions/object/method-definition/static-init-await-binding-accessor.js",
+    "test/language/expressions/object/method-definition/static-init-await-binding-generator.js",
+    "test/language/expressions/object/method-definition/static-init-await-binding-normal.js",
+    "test/language/expressions/object/method-definition/static-init-await-reference-accessor.js",
+    "test/language/expressions/object/method-definition/static-init-await-reference-generator.js",
+    "test/language/expressions/object/method-definition/static-init-await-reference-normal.js",
+    "test/language/expressions/object/properties-names-eval-arguments.js",
+    "test/language/expressions/object/property-name-yield.js"
+  ],
+  "literalMethodSloppy": [
+    "test/language/expressions/object/identifier-shorthand-await-strict-mode.js",
+    "test/language/expressions/object/let-non-strict-access.js",
+    "test/language/expressions/object/let-non-strict-syntax.js",
+    "test/language/expressions/object/method-definition/generator-invoke-fn-no-strict.js",
+    "test/language/expressions/object/method-definition/generator-invoke-fn-strict.js",
+    "test/language/expressions/object/method-definition/name-invoke-fn-no-strict.js",
+    "test/language/expressions/object/method-definition/name-invoke-fn-strict.js",
+    "test/language/expressions/object/method-definition/name-param-id-yield.js",
+    "test/language/expressions/object/method-definition/name-param-init-yield.js",
+    "test/language/expressions/object/yield-non-strict-access.js",
+    "test/language/expressions/object/yield-non-strict-syntax.js"
   ]
 }

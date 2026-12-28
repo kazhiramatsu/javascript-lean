@@ -265,6 +265,9 @@ const groups = {
   ReplayRelationRhs: [
     "RelationRhs",
   ],
+  ReplayLiteralMethod: [
+    "LiteralMethod", "LiteralMethodSloppy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -934,6 +937,7 @@ const groups = {
   ReplayTypedCtorIndex: ["TypedCtorIndex"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
+  ReplayDescriptorFactory: ["DescriptorFactory"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

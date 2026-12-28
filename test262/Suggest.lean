@@ -1,5 +1,6 @@
 import Test262DescriptorView
 import Test262DescriptorFlow
+import Test262DescriptorFactory
 import Test262DescriptorLine
 import Test262ArrayShadow
 import Test262LengthOperand
@@ -1300,6 +1301,9 @@ private def descriptorCandidate (mode : String) (helpers : Bool) (header body : 
   if let some p := DescriptorFlow.parse ts then
     if DescriptorFlow.check .both helpers p then
       return if helpers then "descriptorFlowHelper" else "descriptorFlow"
+  if let some p := DescriptorFactory.parse ts then
+    if DescriptorFactory.check .both helpers p then
+      return if helpers then "descriptorFactoryHelper" else "descriptorFactory"
   guard (!helpers)
   let p ← DescriptorLine.parse ts
   guard (DescriptorLine.check .both false p)
