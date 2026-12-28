@@ -43657,5 +43657,15 @@
     "test/language/expressions/object/dstr/object-rest-proxy-ownkeys-returned-keys-order.js",
     "test/language/expressions/object/object-spread-proxy-no-excluded-keys.js",
     "test/language/expressions/object/object-spread-proxy-ownkeys-returned-keys-order.js"
+  ],
+  "typedStaticCustom": [
+    "test/built-ins/TypedArrayConstructors/from/BigInt/custom-ctor-returns-other-instance.js",
+    "test/built-ins/TypedArrayConstructors/from/BigInt/custom-ctor-returns-smaller-instance-throws.js",
+    "test/built-ins/TypedArrayConstructors/from/custom-ctor-returns-other-instance.js",
+    "test/built-ins/TypedArrayConstructors/from/custom-ctor-returns-smaller-instance-throws.js",
+    "test/built-ins/TypedArrayConstructors/of/BigInt/custom-ctor-returns-other-instance.js",
+    "test/built-ins/TypedArrayConstructors/of/BigInt/custom-ctor-returns-smaller-instance-throws.js",
+    "test/built-ins/TypedArrayConstructors/of/custom-ctor-returns-other-instance.js",
+    "test/built-ins/TypedArrayConstructors/of/custom-ctor-returns-smaller-instance-throws.js"
   ]
 }

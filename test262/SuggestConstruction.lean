@@ -10,6 +10,7 @@ import Test262TypedSearchNaN
 import Test262TypedStaticGate
 import Test262TypedStaticValues
 import Test262TypedStaticMap
+import Test262TypedStaticCustom
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -129,6 +130,14 @@ private def typedStaticMapStrictCandidate (body : String) : Bool :=
     | some p => TypedStaticMap.verifyMode true p
     | none => false
 
+private def typedStaticCustomCandidate (body : String) : Bool :=
+  match TypedStaticCustom.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticCustom.parse ts with
+    | some p => TypedStaticCustom.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -186,6 +195,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedStaticMapStrict"] => do
     guard (headerOK header)
     guard (typedStaticMapStrictCandidate body)
+    return kind
+  | ["typedStaticCustom"] => do
+    guard (headerOK header)
+    guard (typedStaticCustomCandidate body)
     return kind
   | _ => none
 
