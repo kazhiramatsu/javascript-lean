@@ -1,3 +1,4 @@
+import Test262Reflexivity
 import Test262TemporalNow
 
 set_option maxHeartbeats 3600000
@@ -13,30 +14,30 @@ def accepts (s : String) : Bool :=
 
 theorem fresh : accepts
     "const sample = Temporal.Now.plainTimeISO(); assert(sample instanceof Temporal.PlainTime);" =
-    true := by decide
+    true := by kernel_rfl
 
 theorem wrong : accepts
     "const sample = Temporal.Now.plainTimeISO(); assert(sample instanceof Temporal.PlainDate);" =
-    false := by decide
+    false := by kernel_rfl
 
 theorem absent : accepts
     "const sample = Temporal.Now.instant(); assert.sameValue(sample.calendarId, 'iso8601');" =
-    false := by decide
+    false := by kernel_rfl
 
 theorem alias : accepts
     "const sample = Temporal.Now.instant(); assert(t instanceof Temporal.Instant);" =
-    false := by decide
+    false := by kernel_rfl
 
 theorem badTag : accepts
-    "assert.sameValue(String(Temporal.Now), '[object Object]');" = false := by decide
+    "assert.sameValue(String(Temporal.Now), '[object Object]');" = false := by kernel_rfl
 
 theorem undeclared : accepts
     "const sample = Temporal.Now.zonedDateTimeISO(); assert.sameValue(sample.timeZoneId, systemTimeZone);" =
-    false := by decide
+    false := by kernel_rfl
 
 theorem shifted : accepts
     "const sample = Temporal.Now.plainDateISO('Etc/GMT+7'); assert(sample instanceof Temporal.PlainDate);" =
-    false := by decide
+    false := by kernel_rfl
 
 theorem epochExists (k : Objects.Temporal.Now.Kind) : Nonempty (Sample k) := by
   cases k <;> first | exact ⟨epoch⟩ | exact ⟨epoch.toReading⟩

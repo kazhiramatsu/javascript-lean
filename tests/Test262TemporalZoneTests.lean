@@ -1,3 +1,4 @@
+import Test262Reflexivity
 import Test262TemporalZone
 
 set_option backward.match.sparseCases false
@@ -10,23 +11,23 @@ open GeneratorMeta (ascii)
 def zone (s : String) := Objects.Temporal.ZoneString.parse (ascii s)
 
 theorem marked : zone "2000-02-29T03:00:00+01:00[-02:12]" =
-    some (.valid (some (-132))) := by decide
-theorem zulu : zone "2001-03-04T1730Z" = some (.valid none) := by decide
-theorem mixed : zone "uTC" = some (.valid none) := by decide
-theorem negative : zone "-000000-01-02T11:00Z" = some (.invalid .minusZero) := by decide
-theorem missing : zone "2000-02-29T12:34" = some (.invalid .missing) := by decide
-theorem leap : zone "2000-12-31T23:59:60Z[UTC]" = some (.valid none) := by decide
-theorem badLeap : zone "2000-12-31T23:59Z[+01:02:60]" = some (.invalid .subminute) := by decide
+    some (.valid (some (-132))) := by kernel_rfl
+theorem zulu : zone "2001-03-04T1730Z" = some (.valid none) := by kernel_rfl
+theorem mixed : zone "uTC" = some (.valid none) := by kernel_rfl
+theorem negative : zone "-000000-01-02T11:00Z" = some (.invalid .minusZero) := by kernel_rfl
+theorem missing : zone "2000-02-29T12:34" = some (.invalid .missing) := by kernel_rfl
+theorem leap : zone "2000-12-31T23:59:60Z[UTC]" = some (.valid none) := by kernel_rfl
+theorem badLeap : zone "2000-12-31T23:59Z[+01:02:60]" = some (.invalid .subminute) := by kernel_rfl
 theorem fractional : zone "2000-12-31T23:59+01:02:00.000000000" =
-    some (.invalid .subminute) := by decide
+    some (.invalid .subminute) := by kernel_rfl
 theorem secondsAndName : zone "2000-12-31T23:59+01:02:03[UTC]" =
-    some (.valid none) := by decide
-theorem noGuess : zone "Europe/Paris" = none := by decide
-theorem noThrow : test .plainTime .raises (ascii "Europe/Paris") = false := by decide
+    some (.valid none) := by kernel_rfl
+theorem noGuess : zone "Europe/Paris" = none := by kernel_rfl
+theorem noThrow : test .plainTime .raises (ascii "Europe/Paris") = false := by kernel_rfl
 theorem noMatch : test .zonedDateTime (.observed "sample" .current)
-    (ascii "-0130") = false := by decide
+    (ascii "-0130") = false := by kernel_rfl
 theorem different : test .zonedDateTime (.observed "sample" (.literal (ascii "UTC")))
-    (ascii "+00:00") = false := by decide
+    (ascii "+00:00") = false := by kernel_rfl
 
 end JsProof.Test262.TemporalZone.Controls
 
