@@ -5,7 +5,7 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
-  ReplayBuiltinMethods: ["ArrayInherited", "ArrayEffects", "ArrayPrepare", "ArrayThis", "ArrayThisSloppy", "ArraySequence", "ArraySequenceConstructor", "ArrayPrimitive", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
+  ReplayBuiltinMethods: ["ArrayHost", "ArrayEdge", "ArrayEdgeCompare", "ArrayBrands", "AtomicsMetadata", "EditionMetadata", "ArrayLive", "ResourceMetadata", "ArrayCreated", "ArrayFormals", "ArrayHolder", "ArrayDelete", "ArrayBarrierSloppy", "ArrayOrder", "ArraySparse", "ArrayZero", "ArrayInherited", "ArrayEffects", "ArrayPrepare", "ArrayThis", "ArrayThisSloppy", "ArraySequence", "ArraySequenceConstructor", "ArrayPrimitive", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper", "MethodBuiltin", "MethodBuiltin26"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
     "DateOrder", "DateOrderArray",
@@ -123,7 +123,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporalSubclass: ["TemporalSubclass"],
-  ReplayIntl: ["IntlGetter", "IntlSurface", "IntlProperty"],
+  ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayTemporal: [
@@ -194,7 +194,21 @@ const groups = {
   ],
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
+  ReplayEval: [
+    "EvalVisibilitySloppy", "EvalVisibilityStrict", "EvalVisibility",
+    "EvalCellsSloppy",
+    "EvalGlobalSloppy", "EvalGlobal", "EvalGlobalMultiSloppy", "EvalGlobalMulti",
+    "EvalPreflightSloppy", "EvalPreflightStrict", "EvalPreflight",
+    "EvalLexical",
+    "EvalScopes", "EvalScopesSloppy", "EvalScopesStrict",
+    "EvalStrictnessSloppy", "EvalStrictnessStrict", "EvalStrictness",
+    "EvalSyntax",
+    "EvalResult",
+  ],
   ReplayFunctionProperties: [
+    "SineAccuracyDiagnostic",
+    "OrdinarySine",
+    "OrdinaryComparator",
     "OrdinaryParameterSloppy",
     "OrdinaryDynamicStrict", "OrdinaryDynamicSloppy", "OrdinaryDynamic",
     "OrdinaryWithSloppy",
@@ -373,7 +387,20 @@ const groups = {
   ReplayRegExpModifier: ["RegExpModifier"],
   ReplayRegExpNames: ["RegExpIdentifierError", "RegExpNameAccess", "RegExpNameMatch"],
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
+  ReplayRegExpPassage: ["RegExpPassage"],
   ReplayRegExpSearch: [
+    "RegExpLink",
+    "RegExpCell",
+    "RegExpCodePoint",
+    "RegExpFactory",
+    "RegExpLastIndex",
+    "RegExpBirth",
+    "RegExpLine",
+    "RegExpFunction",
+    "RegExpQuoteUnicode",
+    "RegExpQuote",
+    "RegExpDetached",
+    "RegExpSequence",
     "RegExpPatternReplace",
     "RegExpOutput",
     "RegExpBehind",

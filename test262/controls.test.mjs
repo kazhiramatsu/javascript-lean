@@ -191,9 +191,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 109, variants: 211 });
+  assert.deepEqual(summary.findings, { files: 110, variants: 213 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 12);
+  assert.equal(summary.pending["Implementation-defined approximation"], 1);
   assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Edition difference"], 42);
@@ -201,6 +202,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.match(notes, /Four Math\.sin calls/);
   assert.match(notes, /TypedArray indices visited as 012/);
   assert.equal(notes.match(/Whole surrogate pair as match 0/g).length, 4);
   assert.equal(notes.match(/At 2\^53 the engine/g).length, 6);

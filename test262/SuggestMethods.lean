@@ -9,6 +9,21 @@ import Test262ArrayThis
 import Test262ArrayPrepare
 import Test262ArrayEffects
 import Test262ArrayInherited
+import Test262ArrayZero
+import Test262ArraySparse
+import Test262ArrayOrder
+import Test262ArrayBarrier
+import Test262ArrayDelete
+import Test262ArrayHolder
+import Test262ArrayFormals
+import Test262ArrayCreated
+import Test262ResourceMetadata
+import Test262ArrayLive
+import Test262EditionMetadata
+import Test262AtomicsMetadata
+import Test262ArrayBrands
+import Test262ArrayEdge
+import Test262ArrayHost
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -80,6 +95,96 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayInherited.lexAll body | none
     let p ← ArrayInherited.parse ts
     guard (ArrayInherited.verify false p)
+    return kind
+  | ["arrayZero"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayZero.lexAll body | none
+    let p ← ArrayZero.parse ts
+    guard (ArrayZero.verify false p)
+    return kind
+  | ["arraySparse"] => do
+    guard (headerOK header)
+    let .ok ts := ArraySparse.lexAll body | none
+    let p ← ArraySparse.parse ts
+    guard (ArraySparse.verify false p)
+    return kind
+  | ["arrayOrder"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayOrder.lexAll body | none
+    let p ← ArrayOrder.parse ts
+    guard (ArrayOrder.verify false p)
+    return kind
+  | ["arrayBarrierSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayBarrier.lexAll body | none
+    let p ← ArrayBarrier.parse ts
+    guard (ArrayBarrier.verify (some false) p)
+    return kind
+  | ["arrayDelete"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayDelete.lexAll body | none
+    let p ← ArrayDelete.parse ts
+    guard (ArrayDelete.verify false p)
+    return kind
+  | ["arrayHolder"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayHolder.lexAll body | none
+    let p ← ArrayHolder.parse ts
+    guard (ArrayHolder.verify false p)
+    return kind
+  | ["arrayFormals"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFormals.lexAll body | none
+    let p ← ArrayFormals.parse ts
+    guard (ArrayFormals.verify false p)
+    return kind
+  | ["arrayCreated"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayCreated.lexAll body | none
+    let p ← ArrayCreated.parse ts
+    guard (ArrayCreated.verify false p)
+    return kind
+  | ["resourceMetadata"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceMetadata.lexAll body | none
+    let p ← ResourceMetadata.parse ts
+    guard (ResourceMetadata.check p)
+    return kind
+  | ["arrayLive"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayLive.lexAll body | none
+    let p ← ArrayLive.parse ts
+    guard (ArrayLive.verify false p)
+    return kind
+  | ["editionMetadata"] => do
+    guard (headerOK header)
+    let .ok ts := EditionMetadata.lexAll body | none
+    let p ← EditionMetadata.parse ts
+    guard (EditionMetadata.check p)
+    return kind
+  | ["atomicsMetadata"] => do
+    guard (headerOK header)
+    let .ok ts := AtomicsMetadata.lexAll body | none
+    let p ← AtomicsMetadata.parse ts
+    guard (AtomicsMetadata.check p)
+    return kind
+  | ["arrayBrands"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayBrands.lexAll body | none
+    let p ← ArrayBrands.parse ts
+    guard (ArrayBrands.verify false p)
+    return kind
+  | ["arrayEdge"] | ["arrayEdgeCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayEdge.lexAll body | none
+    let p ← ArrayEdge.parse ts
+    guard (ArrayEdge.verify (kind == "arrayEdgeCompare") p)
+    return kind
+  | ["arrayHost"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayHost.lexAll body | none
+    let p ← ArrayHost.parse ts
+    guard (ArrayHost.verify false p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

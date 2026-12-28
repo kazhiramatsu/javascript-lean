@@ -1,0 +1,275 @@
+import Test262EvalResult
+import Test262EvalSyntax
+import Test262EvalStrictness
+import Test262EvalScopes
+import Test262EvalLexical
+import Test262EvalPreflight
+import Test262EvalGlobal
+import Test262EvalCells
+import Test262EvalVisibility
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def evalResultCandidate (body : String) : Bool :=
+  match EvalResult.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalResult.parse ts with
+    | some p => EvalResult.both p
+    | none => false
+
+private def evalSyntaxCandidate (body : String) : Bool :=
+  match EvalSyntax.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalSyntax.parse ts with
+    | some p => EvalSyntax.check p
+    | none => false
+
+private def evalStrictnessSloppyCandidate (body : String) : Bool :=
+  match EvalStrictness.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalStrictness.read .sloppy ts with
+    | some p => EvalStrictness.check p
+    | none => false
+
+
+private def evalStrictnessCandidate (body : String) : Bool :=
+  match EvalStrictness.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalStrictness.read .both ts with
+    | some p => EvalStrictness.check p
+    | none => false
+
+private def evalStrictnessStrictCandidate (body : String) : Bool :=
+  match EvalStrictness.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalStrictness.read .strict ts with
+    | some p => EvalStrictness.check p
+    | none => false
+
+private def evalScopesSloppyCandidate (body : String) : Bool :=
+  match EvalScopes.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalScopes.read .sloppy ts with
+    | some p => EvalScopes.check p
+    | none => false
+
+
+private def evalScopesCandidate (body : String) : Bool :=
+  match EvalScopes.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalScopes.read .both ts with
+    | some p => EvalScopes.check p
+    | none => false
+
+private def evalScopesStrictCandidate (body : String) : Bool :=
+  match EvalScopes.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalScopes.read .strict ts with
+    | some p => EvalScopes.check p
+    | none => false
+
+private def evalLexicalCandidate (body : String) : Bool :=
+  match EvalLexical.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalLexical.parse ts with
+    | some p => EvalLexical.check p
+    | none => false
+
+private def evalPreflightSloppyCandidate (body : String) : Bool :=
+  match EvalPreflight.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalPreflight.read .sloppy ts with
+    | some p => EvalPreflight.check p
+    | none => false
+
+
+private def evalPreflightCandidate (body : String) : Bool :=
+  match EvalPreflight.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalPreflight.read .both ts with
+    | some p => EvalPreflight.check p
+    | none => false
+
+private def evalPreflightStrictCandidate (body : String) : Bool :=
+  match EvalPreflight.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalPreflight.read .strict ts with
+    | some p => EvalPreflight.check p
+    | none => false
+
+private def evalGlobalSloppyCandidate (body : String) : Bool :=
+  match EvalGlobal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalGlobal.read true .sloppy ts with
+    | some p => EvalGlobal.check p
+    | none => false
+
+
+private def evalGlobalCandidate (body : String) : Bool :=
+  match EvalGlobal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalGlobal.read true .both ts with
+    | some p => EvalGlobal.check p
+    | none => false
+
+private def evalGlobalMultiSloppyCandidate (body : String) : Bool :=
+  match EvalGlobal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalGlobal.read false .sloppy ts with
+    | some p => EvalGlobal.check p
+    | none => false
+
+
+private def evalGlobalMultiCandidate (body : String) : Bool :=
+  match EvalGlobal.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalGlobal.read false .both ts with
+    | some p => EvalGlobal.check p
+    | none => false
+
+private def evalCellsSloppyCandidate (body : String) : Bool :=
+  match EvalCells.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalCells.parse ts with
+    | some p => EvalCells.check p
+    | none => false
+
+private def evalVisibilitySloppyCandidate (body : String) : Bool :=
+  match EvalVisibility.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalVisibility.read .sloppy ts with
+    | some p => EvalVisibility.check p
+    | none => false
+
+
+private def evalVisibilityCandidate (body : String) : Bool :=
+  match EvalVisibility.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalVisibility.read .both ts with
+    | some p => EvalVisibility.check p
+    | none => false
+
+private def evalVisibilityStrictCandidate (body : String) : Bool :=
+  match EvalVisibility.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalVisibility.read .strict ts with
+    | some p => EvalVisibility.check p
+    | none => false
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["evalResult"] => do
+    guard (headerOK header)
+    guard (evalResultCandidate body)
+    return kind
+  | ["evalSyntax"] => do
+    guard (headerOK header)
+    guard (evalSyntaxCandidate body)
+    return kind
+  | ["evalStrictnessSloppy"] => do
+    guard (headerOK header)
+    guard (evalStrictnessSloppyCandidate body)
+    return kind
+  | ["evalStrictnessStrict"] => do
+    guard (headerOK header)
+    guard (evalStrictnessStrictCandidate body)
+    return kind
+  | ["evalStrictness"] => do
+    guard (headerOK header)
+    guard (evalStrictnessCandidate body)
+    return kind
+  | ["evalScopes"] => do
+    guard (headerOK header)
+    guard (evalScopesCandidate body)
+    return kind
+  | ["evalScopesSloppy"] => do
+    guard (headerOK header)
+    guard (evalScopesSloppyCandidate body)
+    return kind
+  | ["evalScopesStrict"] => do
+    guard (headerOK header)
+    guard (evalScopesStrictCandidate body)
+    return kind
+  | ["evalLexical"] => do
+    guard (headerOK header)
+    guard (evalLexicalCandidate body)
+    return kind
+  | ["evalPreflightSloppy"] => do
+    guard (headerOK header)
+    guard (evalPreflightSloppyCandidate body)
+    return kind
+  | ["evalPreflightStrict"] => do
+    guard (headerOK header)
+    guard (evalPreflightStrictCandidate body)
+    return kind
+  | ["evalPreflight"] => do
+    guard (headerOK header)
+    guard (evalPreflightCandidate body)
+    return kind
+  | ["evalGlobalSloppy"] => do
+    guard (headerOK header)
+    guard (evalGlobalSloppyCandidate body)
+    return kind
+  | ["evalGlobal"] => do
+    guard (headerOK header)
+    guard (evalGlobalCandidate body)
+    return kind
+  | ["evalGlobalMultiSloppy"] => do
+    guard (headerOK header)
+    guard (evalGlobalMultiSloppyCandidate body)
+    return kind
+  | ["evalGlobalMulti"] => do
+    guard (headerOK header)
+    guard (evalGlobalMultiCandidate body)
+    return kind
+  | ["evalCellsSloppy"] => do
+    guard (headerOK header)
+    guard (evalCellsSloppyCandidate body)
+    return kind
+  | ["evalVisibilitySloppy"] => do
+    guard (headerOK header)
+    guard (evalVisibilitySloppyCandidate body)
+    return kind
+  | ["evalVisibilityStrict"] => do
+    guard (headerOK header)
+    guard (evalVisibilityStrictCandidate body)
+    return kind
+  | ["evalVisibility"] => do
+    guard (headerOK header)
+    guard (evalVisibilityCandidate body)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

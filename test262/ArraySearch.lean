@@ -19,10 +19,14 @@ theorem scan : Assignments.lexAll proposal.masked.1 = .ok proposal.plain :=
 theorem restored : Lex.restore proposal.masked.2 proposal.plain = .ok proposal.tokens := by kernel_rfl
 theorem lex : SearchScripts.lexAll body = .ok proposal.tokens :=
   SearchScripts.lex_stages mask scan restored
-theorem parse : SearchScripts.parse proposal.tokens = some proposal.statements := by kernel_rfl
+theorem original : (SearchScripts.Power.transformed proposal.tokens).flatMap
+    SearchScripts.Power.Piece.input = proposal.tokens.map Lex.Token.kind := by kernel_rfl
+theorem requests : SearchScripts.Power.calls (SearchScripts.Power.transformed proposal.tokens) =
+    EXPECT_SEARCH_POWERS := by kernel_rfl
+theorem parse : SearchScripts.Power.parse proposal.tokens = some proposal.statements := by kernel_rfl
 theorem evaluated : SearchScripts.check proposal.statements = true := by kernel_rfl
-theorem proved : ∀ strict, SearchScripts.Pass strict (script strict raw) :=
-  SearchScripts.pass bind comment lex parse (by intro e; cases e) evaluated
+theorem proved : ∀ strict, SearchScripts.Power.Pass EXPECT_SEARCH_POWERS strict (script strict raw) :=
+  SearchScripts.Power.pass bind comment lex original requests parse (by intro e; cases e) evaluated
 
 end Case0
 #print axioms Case0.proved

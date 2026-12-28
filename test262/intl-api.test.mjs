@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { signatures, generate } from "./intl-api.mjs";
+import { signatures, generate, slotChecks } from "./intl-api.mjs";
 import { route } from "./check.mjs";
 
 const heading = (section, text) => '<h1><span class="secnum">'+section+'</span> '+text+'</h1>';
@@ -46,11 +46,22 @@ test("the committed Intl catalogue has distinct namespace, method and getter ent
       register(JSON.parse(path),key);
     }
   }
-  for (const [,family,list] of lean.split("def getters")[1].matchAll(/\| "(\w+)" => (\[.+\])/g)) {
+  for (const [,family,list] of lean.split("def getters")[1].split("def immediate")[0].matchAll(/\| "(\w+)" => (\[.+\])/g)) {
     assert.ok(keys.has("Intl."+family));
     for (const key of JSON.parse(list)) register(["Intl",family,"prototype"],key);
   }
   assert.equal(keys.size,71);
+});
+
+test("an internal slot must be checked on the original receiver before any user effects", () => {
+  const start = heading("15.3.8","get Intl.Locale.prototype.language");
+  const first = "Let loc be the this value.Perform ?&nbsp;RequireInternalSlot(loc, [[InitializedLocale]]).";
+  const html = start+"<emu-alg>"+first+"Return loc.</emu-alg></emu-clause>";
+  const sig = {methods:[],getters:[["Locale","language"]]};
+  assert.deepEqual(slotChecks(html,sig),{immediate:[["Locale","language"]],unwrap:[]});
+  for (const changed of [html+html,"",html.replace("Perform","Read x.name.Perform"),
+    html.replace("Slot(loc","Slot(x"),html.replace("InitializedLocale","InitializedListFormat")])
+    assert.throws(() => slotChecks(changed,sig));
 });
 
 test("Intl property checks require a fresh Script with the property helper", () => {

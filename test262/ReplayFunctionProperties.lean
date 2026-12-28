@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262SineAccuracy
+import Test262SineClosure
+import Test262CallbackOrder
 import Test262CallParameter
 import Test262OrdinaryDynamic
 import Test262CallWith
@@ -182,3 +185,21 @@ elab "ordinaryParameterSloppy%" filename:str : term => do
   let .ok ts := CallParameter.lex body | throwError "unsupported CallParameter token"
   let some p := CallParameter.parse ts | throwError "invalid CallParameter test syntax"
   return Lean.toExpr (ts,p)
+
+elab "ordinaryComparator%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CallbackOrder.lex body | throwError "unsupported CallbackOrder token"
+  let some p := CallbackOrder.parse ts | throwError "invalid CallbackOrder test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ordinarySine%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SineClosure.lex body | throwError "unsupported SineClosure token"
+  let some p := SineClosure.parse ts | throwError "invalid SineClosure test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "sineAccuracy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SineAccuracy.lex body | throwError "unsupported threshold token"
+  unless SineAccuracy.matchesScript ts do throwError "invalid derivative threshold syntax"
+  return Lean.toExpr ts

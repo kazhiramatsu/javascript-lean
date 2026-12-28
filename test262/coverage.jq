@@ -4,7 +4,7 @@ def summaryAndTools:
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 37380 and .summary.totals.provedVariants >= 72154
+  and .summary.totals.proved >= 38095 and .summary.totals.provedVariants >= 73395
   and .summary.totals.proved == (.proofs | length)
   and .iteratorConcat.node == "v26.15.1" and .iteratorConcat == .summary.iteratorConcat
   and .iteratorConcat.files == ([.proofs[] | select(.path | startswith("test/built-ins/Iterator/concat/"))] | length)
@@ -24,7 +24,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 406 and .summary.divergences.variants == 602
+  and .summary.divergences.files == 414 and .summary.divergences.variants == 616
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -836,6 +836,62 @@ def classesAndIterators:
   and .profiles.regExpOutput.files >= 2 and .profiles.regExpOutput.variants == 2 * .profiles.regExpOutput.files
   and .profiles.ordinaryParameterSloppy.files >= 12 and .profiles.ordinaryParameterSloppy.variants == .profiles.ordinaryParameterSloppy.files
   and .profiles.regExpPatternReplace.files >= 1 and .profiles.regExpPatternReplace.variants == 2 * .profiles.regExpPatternReplace.files
+  and .profiles.arrayZero.files >= 11 and .profiles.arrayZero.variants == 2 * .profiles.arrayZero.files
+  and .profiles.regExpSequence.files >= 1 and .profiles.regExpSequence.variants == 2 * .profiles.regExpSequence.files
+  and .profiles.ordinaryComparator.files >= 1 and .profiles.ordinaryComparator.variants == 2 * .profiles.ordinaryComparator.files
+  and .profiles.arraySparse.files >= 9 and .profiles.arraySparse.variants == 2 * .profiles.arraySparse.files
+  and .profiles.intlBrand.files >= 31 and .profiles.intlBrand.variants == 2 * .profiles.intlBrand.files
+  and .profiles.ordinarySine.files >= 1 and .profiles.ordinarySine.variants == 2 * .profiles.ordinarySine.files
+  and .profiles.arrayOrder.files >= 8 and .profiles.arrayOrder.variants == 2 * .profiles.arrayOrder.files
+  and .profiles.regExpPassage.files >= 3 and .profiles.regExpPassage.variants == 2 * .profiles.regExpPassage.files
+  and .profiles.arrayBarrierSloppy.files >= 9 and .profiles.arrayBarrierSloppy.variants == .profiles.arrayBarrierSloppy.files
+  and .profiles.evalResult.files >= 25 and .profiles.evalResult.variants == 2 * .profiles.evalResult.files
+  and .profiles.regExpDetached.files >= 1 and .profiles.regExpDetached.variants == 2 * .profiles.regExpDetached.files
+  and .profiles.evalSyntax.files >= 11 and .profiles.evalSyntax.variants == 2 * .profiles.evalSyntax.files
+  and .profiles.arrayDelete.files >= 14 and .profiles.arrayDelete.variants == 2 * .profiles.arrayDelete.files
+  and .profiles.intlBuiltin.files >= 4 and .profiles.intlBuiltin.variants == 2 * .profiles.intlBuiltin.files
+  and .profiles.intlParent.files >= 4 and .profiles.intlParent.variants == 2 * .profiles.intlParent.files
+  and .profiles.intlBuiltinHelper.files >= 21 and .profiles.intlBuiltinHelper.variants == 2 * .profiles.intlBuiltinHelper.files
+  and .profiles.evalStrictnessSloppy.files >= 3 and .profiles.evalStrictnessSloppy.variants == .profiles.evalStrictnessSloppy.files
+  and .profiles.evalStrictnessStrict.files >= 7 and .profiles.evalStrictnessStrict.variants == .profiles.evalStrictnessStrict.files
+  and .profiles.evalStrictness.files >= 4 and .profiles.evalStrictness.variants == 2 * .profiles.evalStrictness.files
+  and .profiles.arrayHolder.files >= 5 and .profiles.arrayHolder.variants == 2 * .profiles.arrayHolder.files
+  and .profiles.regExpQuote.files >= 4 and .profiles.regExpQuote.variants == 2 * .profiles.regExpQuote.files
+  and .profiles.arrayFormals.files >= 4 and .profiles.arrayFormals.variants == 2 * .profiles.arrayFormals.files
+  and .profiles.regExpQuoteUnicode.files >= 1 and .profiles.regExpQuoteUnicode.variants == 2 * .profiles.regExpQuoteUnicode.files
+  and .profiles.evalScopes.files >= 13 and .profiles.evalScopes.variants == 2 * .profiles.evalScopes.files
+  and .profiles.evalScopesSloppy.files >= 4 and .profiles.evalScopesSloppy.variants == .profiles.evalScopesSloppy.files
+  and .profiles.evalScopesStrict.files >= 1 and .profiles.evalScopesStrict.variants == .profiles.evalScopesStrict.files
+  and .profiles.intlBound.files >= 6 and .profiles.intlBound.variants == 2 * .profiles.intlBound.files
+  and .profiles.arrayCreated.files >= 10 and .profiles.arrayCreated.variants == 2 * .profiles.arrayCreated.files
+  and .profiles.regExpFunction.files >= 2 and .profiles.regExpFunction.variants == 2 * .profiles.regExpFunction.files
+  and .profiles.evalLexical.files >= 12 and .profiles.evalLexical.variants == 2 * .profiles.evalLexical.files
+  and .profiles.resourceMetadata.files >= 39 and .profiles.resourceMetadata.variants == 2 * .profiles.resourceMetadata.files
+  and .profiles.regExpLine.files >= 17 and .profiles.regExpLine.variants == 2 * .profiles.regExpLine.files
+  and .profiles.arrayLive.files >= 7 and .profiles.arrayLive.variants == 2 * .profiles.arrayLive.files
+  and .profiles.editionMetadata.files >= 25 and .profiles.editionMetadata.variants == 2 * .profiles.editionMetadata.files
+  and .profiles.atomicsMetadata.files >= 3 and .profiles.atomicsMetadata.variants == 2 * .profiles.atomicsMetadata.files
+  and .profiles.regExpBirth.files >= 9 and .profiles.regExpBirth.variants == 2 * .profiles.regExpBirth.files
+  and .profiles.arrayBrands.files >= 4 and .profiles.arrayBrands.variants == 2 * .profiles.arrayBrands.files
+  and .profiles.evalPreflightSloppy.files >= 4 and .profiles.evalPreflightSloppy.variants == .profiles.evalPreflightSloppy.files
+  and .profiles.evalPreflightStrict.files >= 2 and .profiles.evalPreflightStrict.variants == .profiles.evalPreflightStrict.files
+  and .profiles.evalPreflight.files >= 9 and .profiles.evalPreflight.variants == 2 * .profiles.evalPreflight.files
+  and .profiles.regExpLastIndex.files >= 1 and .profiles.regExpLastIndex.variants == 2 * .profiles.regExpLastIndex.files
+  and .profiles.arrayEdge.files >= 3 and .profiles.arrayEdge.variants == 2 * .profiles.arrayEdge.files
+  and .profiles.arrayEdgeCompare.files >= 1 and .profiles.arrayEdgeCompare.variants == 2 * .profiles.arrayEdgeCompare.files
+  and .profiles.evalGlobalSloppy.files >= 5 and .profiles.evalGlobalSloppy.variants == .profiles.evalGlobalSloppy.files
+  and .profiles.evalGlobal.files >= 5 and .profiles.evalGlobal.variants == 2 * .profiles.evalGlobal.files
+  and .profiles.evalGlobalMultiSloppy.files >= 1 and .profiles.evalGlobalMultiSloppy.variants == .profiles.evalGlobalMultiSloppy.files
+  and .profiles.evalGlobalMulti.files >= 1 and .profiles.evalGlobalMulti.variants == 2 * .profiles.evalGlobalMulti.files
+  and .profiles.regExpFactory.files >= 1 and .profiles.regExpFactory.variants == 2 * .profiles.regExpFactory.files
+  and .profiles.regExpCodePoint.files >= 1 and .profiles.regExpCodePoint.variants == 2 * .profiles.regExpCodePoint.files
+  and .profiles.evalCellsSloppy.files >= 6 and .profiles.evalCellsSloppy.variants == .profiles.evalCellsSloppy.files
+  and .profiles.regExpCell.files >= 1 and .profiles.regExpCell.variants == 2 * .profiles.regExpCell.files
+  and .profiles.arrayHost.files >= 16 and .profiles.arrayHost.variants == 2 * .profiles.arrayHost.files
+  and .profiles.evalVisibilitySloppy.files >= 2 and .profiles.evalVisibilitySloppy.variants == .profiles.evalVisibilitySloppy.files
+  and .profiles.evalVisibilityStrict.files >= 5 and .profiles.evalVisibilityStrict.variants == .profiles.evalVisibilityStrict.files
+  and .profiles.evalVisibility.files >= 6 and .profiles.evalVisibility.variants == 2 * .profiles.evalVisibility.files
+  and .profiles.regExpLink.files >= 1 and .profiles.regExpLink.variants == 2 * .profiles.regExpLink.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1126,6 +1182,8 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Enumeration order"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
+  and .summary.pending["Implementation-defined approximation"] == 1
+  and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
   and .summary.pending["Host assumption"] == 2
   and ([.diagnostics.proofs[] | select(.profile == "temporalClock")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncDynamicClock")] | length) == 1
@@ -1180,7 +1238,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8887 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9215 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -1188,18 +1246,22 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
   and ([.differences.proofs[] | select(.profile == "updateAccess")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "propertyEscapes")] | length) == 79
+  and ([.differences.proofs[] | select(.profile == "evalPreflight")] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "evalPreflightSloppy")] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "editionMetadata")] | length) == 3
+  and ([.differences.proofs[] | select(.profile == "intlBrand")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "intlGetter")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "regExpSetFold")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "unicodeDeclarations")] | length) == 8
   and ([.differences.proofs[] | select(.profile == "classElements")] | length) == 20
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
-    (if (.profile == "intlGetter" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
+    (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
-     elif (.profile == "withCapture" or .profile == "withTyped" or .profile == "assignmentEnv" or .profile == "compoundEnv" or .profile == "updateEnv"
+     elif (.profile == "evalPreflightSloppy" or .profile == "withCapture" or .profile == "withTyped" or .profile == "assignmentEnv" or .profile == "compoundEnv" or .profile == "updateEnv"
            or .profile == "asyncEvalParams" or .profile == "generatorEvalParams" or .profile == "syncEvalParams") then
        .modes == ["sloppy"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
