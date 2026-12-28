@@ -25,6 +25,9 @@ def call (b : Binding) : Reader Text
   | .word name :: .dot :: .word fn :: .lp :: .text s :: .rp :: tail => do
     guard (name = b.name ∧ !bare b.subject ∧ RegExpCursor.method fn = some b.method)
     return (s,tail)
+  | .word name :: .lb :: .text prop :: .rb :: .lp :: .text s :: .rp :: tail => do
+    guard (name = b.name ∧ !bare b.subject ∧ b.method.target.1 = .string prop)
+    return (s,tail)
   | _ => none
 
 def attempt (b : Binding) : Reader Text

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ForInAccumulate
 import Test262ForInEval
 import Test262ForInGuard
 import Test262ForInReturn
@@ -202,4 +203,10 @@ elab "forInEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ForInEval.lex body | throwError "unsupported nested enumeration token"
   let some p := ForInEval.parse ts | throwError "invalid nested enumeration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forInAccumulate%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForInAccumulate.lex body | throwError "unsupported string accumulation token"
+  let some p := ForInAccumulate.parse ts | throwError "invalid string accumulation test syntax"
   return Lean.toExpr (ts,p)

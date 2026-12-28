@@ -1,3 +1,4 @@
+import Test262TemporalInfinity
 import Test262TemporalTypes
 import Test262TemporalOptions
 import Test262TemporalWall
@@ -61,6 +62,10 @@ import Test262ForInGuard
 import Test262RegExpCollect
 import Test262RegExpOffset
 import Test262ForInEval
+import Test262RegExpArrayTail
+import Test262RegExpThrow
+import Test262ForInAccumulate
+import Test262RegExpQuery
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -287,6 +292,12 @@ private def choose (kind header body : String) : Option String :=
     let program ← ProtocolConstructor.parse ts
     guard (ProtocolConstructor.check program)
     return kind
+  | ["regExpQuery"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpQuery.lexAll body | none
+    let p ← RegExpQuery.parse ts
+    guard (RegExpQuery.check p)
+    return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
     if let .ok ts := RegExpCount.lexAll body then
@@ -307,6 +318,12 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpOffset.lexAll body then
       if let some p := RegExpOffset.parse ts then
         if RegExpOffset.check p then return "regExpOffset"
+    if let .ok ts := RegExpArrayTail.lexAll body then
+      if let some p := RegExpArrayTail.parse ts then
+        if RegExpArrayTail.check p then return "regExpArrayTail"
+    if let .ok ts := RegExpThrow.lexAll body then
+      if let some p := RegExpThrow.parse ts then
+        if RegExpThrow.check p then return "regExpThrow"
     let .ok ts := RegExpCursor.lexAll body | none
     let p ← RegExpCursor.parse ts
     guard (RegExpCursor.check p)
@@ -394,6 +411,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ForInEval.lex body | none
     let p ← ForInEval.parse ts
     guard (ForInEval.check p)
+    return kind
+  | ["forInAccumulate"] => do
+    guard (headerOK header)
+    let .ok ts := ForInAccumulate.lex body | none
+    let p ← ForInAccumulate.parse ts
+    guard (ForInAccumulate.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
@@ -529,6 +552,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalTypes.lexAll body | none
     let p ← TemporalTypes.parse ts
     guard (TemporalTypes.check p)
+    return kind
+  | ["temporalInfinity"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalInfinity.lexAll body | none
+    let p ← TemporalInfinity.parse ts
+    guard (TemporalInfinity.check p)
     return kind
   | _ => none
 
