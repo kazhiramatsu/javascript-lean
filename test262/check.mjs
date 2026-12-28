@@ -822,6 +822,7 @@ const modules = [
   "Test262AsyncSpreadMachine", "Test262AsyncSpreadFacts", "Test262AsyncSpreadContract",
   "Test262AsyncSpreadRead", "Test262AsyncSpreadParse", "Test262AsyncSpreadBoundary",
   "Test262AsyncSpread",
+  "Test262AsyncSpreadResumeRules", "Test262AsyncSpreadReactionRules", "Test262AsyncSpreadRules",
   "Test262StringInteger", "Test262BigIntConversionCast", "Test262BigIntScan",
   "Test262BigIntConversionState", "Test262BigIntConversionLoop", "Test262BigIntConversionRun",
   "Test262BigIntConversionArgument", "Test262BigIntConversionRead", "Test262BigIntConversionParse",
@@ -4157,7 +4158,7 @@ const checks = [
   "ObjectArrayRangeAudit", "Test262ArrayFuelAudit", "Test262RangeAudit", "Test262RangeControls",
   "Test262RangeCopyControls", "Test262RangeBoundary", "Test262RangeAdmission",
   "Test262ClassStampTests",
-  "Test262AsyncEdgeCompleteTests", "Test262PromiseSpecTests", "Test262ReactionRuleTests",
+  "Test262AsyncEdgeCompleteTests", "Test262PromiseSpecTests", "Test262ReactionRuleTests", "Test262AsyncSpreadRulesTests",
   "Test262AsyncEdgeTests",
   "Test262DefaultsTests",
 
