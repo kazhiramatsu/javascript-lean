@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorResizeEditStage
 import Test262IteratorSavedSliceStage
 import Test262IteratorResizeSlice
 import Test262IteratorAt
@@ -459,3 +460,54 @@ elab "iteratorSavedSliceSnapshot%" filename:str : term => do
     tail := mkApp3 (mkConst ``List.cons [.zero]) actionTy a tail
   let ran := mkApp3 (mkConst ``Staged.checked) program init complete
   return mkApp5 (mkConst ``Staged.Certificate.mk) (toExpr source) root program parse ran
+
+open Lean Meta IteratorResizeEdit IteratorResizeEdit.Staged IteratorReplayFragments in
+elab "iteratorResizeEditSnapshot%" filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let mut pending : List String := []
+  let mut parts : Array (String × Piece) := #[]
+  for line in source.splitOn "\n" do
+    pending := line :: pending
+    let edge := line.trimAsciiEnd
+    unless edge.endsWith ";" || edge.endsWith "}" do continue
+    let raw := String.intercalate "\n" pending.reverse
+    let some item := IteratorResizeEdit.readPiece raw | continue
+    if let .close := item then continue
+    parts := parts.push (raw,item)
+    pending := []
+  let last := String.intercalate "\n" pending.reverse
+  let some .close := IteratorResizeEdit.readPiece last |
+    throwError "incomplete iteratorResizeEdit command after {parts.size} slices"
+  parts := parts.push (last,.close)
+  let some p := grouped (parts.toList.map Prod.snd) | throwError "unsupported iteratorResizeEdit layout"
+  let ty := mkConst ``Piece
+  let reader := mkConst ``IteratorResizeEdit.readPiece
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let program := toExpr p
+  let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``IteratorResizeEdit.Script) program
+  let parse ← prove (mkApp (mkConst ``IteratorResizeEdit.grouped) items) target
+  let init ← prove (mkApp (mkConst ``Script.ready) program) (toExpr true)
+  let ctx := toExpr p.context
+  let mut ok := mkApp2 (mkConst ``Staged.checked) program init
+  for big in [false,true] do
+    let mode := toExpr big
+    let mut packet := IteratorResizeEdit.begin p.context
+    let mut steps : Array (Expr × Expr × Expr × Expr) := #[]
+    for action in p.commands do
+      let token := toExpr action
+      let state := toExpr packet
+      let some next := IteratorResizeEdit.step p.context big packet action |
+        throwError "unsupported iteratorResizeEdit step {steps.size} (big={big})"
+      let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``Packet) (toExpr next)
+      let good ← prove (mkApp4 (mkConst ``IteratorResizeEdit.step) ctx mode state token) target
+      steps := steps.push (state,toExpr next,token,good)
+      packet := next
+    let mut complete := mkApp3 (mkConst ``Staged.stop) ctx mode (toExpr packet)
+    let mut tail := toExpr ([] : List IteratorResizeEdit.Command)
+    for (a,b,item,good) in steps.reverse do
+      complete := mkAppN (mkConst ``Staged.more) #[ctx,mode,a,b,item,tail,good,complete]
+      tail := mkApp3 (mkConst ``List.cons [.zero]) (mkConst ``IteratorResizeEdit.Command) item tail
+    ok := mkApp ok complete
+  return mkApp5 (mkConst ``Staged.Certificate.mk) (toExpr source) root program parse ok
