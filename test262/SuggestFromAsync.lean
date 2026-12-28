@@ -6,6 +6,7 @@ import Test262AsyncIteratorThenable
 import Test262AsyncIteratorMap
 import Test262AsyncIteratorConstruct
 import Test262AsyncIteratorThis
+import Test262AsyncIteratorObserve
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -104,6 +105,12 @@ private def choose (kind header body : String) : Option String :=
   | ["asyncIteratorThisStrict"] => do
     guard (headerOK header)
     guard (AsyncIteratorThis.candidate true body)
+    return kind
+  | ["asyncIteratorObserve"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorObserve.lexAll body | none
+    let some p := AsyncIteratorObserve.parse ts | none
+    guard p.both
     return kind
   | _ => none
 

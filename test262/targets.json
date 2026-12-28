@@ -39359,5 +39359,36 @@
   "asyncIteratorThisStrict": [
     "test/built-ins/Array/fromAsync/thisarg-omitted-strict.js",
     "test/built-ins/Array/fromAsync/thisarg-primitive-strict.js"
+  ],
+  "regExpTrack": [
+    "test/built-ins/RegExp/named-groups/duplicate-names-test.js"
+  ],
+  "annexOverwrite": [
+    "test/annexB/language/eval-code/direct/global-block-decl-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/direct/global-if-decl-else-decl-a-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/direct/global-if-decl-else-decl-b-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/direct/global-if-decl-else-stmt-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/direct/global-if-decl-no-else-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/direct/global-if-stmt-else-decl-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/direct/global-switch-case-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/direct/global-switch-dflt-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/indirect/global-block-decl-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/indirect/global-if-decl-else-decl-a-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/indirect/global-if-decl-else-decl-b-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/indirect/global-if-decl-else-stmt-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/indirect/global-if-decl-no-else-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/indirect/global-if-stmt-else-decl-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/indirect/global-switch-case-eval-global-existing-global-update.js",
+    "test/annexB/language/eval-code/indirect/global-switch-dflt-eval-global-existing-global-update.js"
+  ],
+  "asyncIteratorObserve": [
+    "test/built-ins/Array/fromAsync/asyncitems-arraylike-promise.js",
+    "test/built-ins/Array/fromAsync/asyncitems-asynciterator-exists.js",
+    "test/built-ins/Array/fromAsync/asyncitems-asynciterator-null.js",
+    "test/built-ins/Array/fromAsync/asyncitems-asynciterator-sync.js",
+    "test/built-ins/Array/fromAsync/asyncitems-iterator-exists.js",
+    "test/built-ins/Array/fromAsync/asyncitems-iterator-null.js",
+    "test/built-ins/Array/fromAsync/asyncitems-iterator-promise.js",
+    "test/built-ins/Array/fromAsync/asyncitems-operations.js"
   ]
 }

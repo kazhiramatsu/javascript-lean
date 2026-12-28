@@ -5,11 +5,13 @@ import { rejectProfile, rejectMetadata, monitorReject } from "./iterator-reject.
 import { thenableProfile, thenableMetadata, monitorThenable } from "./iterator-thenable.mjs";
 import { receiverProfile, receiverMetadata, monitorReceiver } from "./iterator-receiver.mjs";
 import { constructionProfile, constructionMetadata, monitorConstruction } from "./iterator-construction.mjs";
+import { observationProfile, observationMetadata, monitorObserve } from "./iterator-observe.mjs";
 import { mappingProfile, mappingMetadata, monitorMapping } from "./iterator-mapping.mjs";
 
 // The same dispatch applies at discovery, proof routing and both host runs.
 // Never let a known source fall through to an unrelated async Script rule.
 const groups = [
+  [["Observe"],observationProfile,observationMetadata,monitorObserve],
   [["This","ThisSloppy","ThisStrict"],receiverProfile,receiverMetadata,monitorReceiver],
   [["Construct","ConstructValues"],constructionProfile,constructionMetadata,monitorConstruction],
   [["Copy","CopyValues"],copyProfile,copyMetadata,monitorCopy],
