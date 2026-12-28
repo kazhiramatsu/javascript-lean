@@ -40027,5 +40027,41 @@
     "test/built-ins/Array/prototype/reduce/15.4.4.21-4-2.js",
     "test/built-ins/Array/prototype/reduceRight/15.4.4.22-4-2.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-4-2.js"
+  ],
+  "regExpWide": [
+    "test/built-ins/RegExp/quantifier-integer-limit.js"
+  ],
+  "intlSurface": [
+    "test/intl402/Collator/prototype/constructor/prop-desc.js",
+    "test/intl402/Collator/prototype/prop-desc.js",
+    "test/intl402/Collator/prototype/toStringTag/toStringTag.js",
+    "test/intl402/DateTimeFormat/prototype/constructor/prop-desc.js",
+    "test/intl402/DateTimeFormat/prototype/prop-desc.js",
+    "test/intl402/DateTimeFormat/prototype/toStringTag/toStringTag.js",
+    "test/intl402/DisplayNames/prototype/Symbol.toStringTag.js",
+    "test/intl402/DisplayNames/prototype/prop-desc.js",
+    "test/intl402/DurationFormat/prototype/constructor/prop-desc.js",
+    "test/intl402/DurationFormat/prototype/toStringTag/toStringTag.js",
+    "test/intl402/Intl/toStringTag/toStringTag.js",
+    "test/intl402/ListFormat/constructor/prop-desc.js",
+    "test/intl402/ListFormat/prototype/constructor/prop-desc.js",
+    "test/intl402/ListFormat/prototype/prop-desc.js",
+    "test/intl402/ListFormat/prototype/toStringTag/toStringTag.js",
+    "test/intl402/Locale/prototype/constructor/prop-desc.js",
+    "test/intl402/Locale/prototype/prop-desc.js",
+    "test/intl402/Locale/prototype/toStringTag/toStringTag.js",
+    "test/intl402/NumberFormat/prototype/constructor/prop-desc.js",
+    "test/intl402/NumberFormat/prototype/prop-desc.js",
+    "test/intl402/PluralRules/prototype/constructor/prop-desc.js",
+    "test/intl402/PluralRules/prototype/toStringTag/toStringTag.js",
+    "test/intl402/RelativeTimeFormat/constructor/prop-desc.js",
+    "test/intl402/RelativeTimeFormat/prototype/constructor/prop-desc.js",
+    "test/intl402/RelativeTimeFormat/prototype/prop-desc.js",
+    "test/intl402/RelativeTimeFormat/prototype/toStringTag/toStringTag.js",
+    "test/intl402/Segmenter/constructor/prop-desc.js",
+    "test/intl402/Segmenter/prototype/Symbol.toStringTag.js",
+    "test/intl402/Segmenter/prototype/constructor/prop-desc.js",
+    "test/intl402/Segmenter/prototype/prop-desc.js",
+    "test/intl402/Segmenter/prototype/toStringTag/toStringTag.js"
   ]
 }

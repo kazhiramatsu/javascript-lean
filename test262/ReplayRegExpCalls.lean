@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpWide
 import Test262RegExpLexicalMatch
 import Test262RegExpSetAlias
 import Test262RegExpSetFold
@@ -777,3 +778,10 @@ elab "regExpLexicalMatchSnapshot%" filename:str : term => do
   let some ss := RegExpLexicalMatch.parse ts | throwError "unsupported Lexical matches and nullable repetitions script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpWideSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpWide.lexAll body | throwError "unsupported token"
+  let some ss := RegExpWide.parse ts | throwError "unsupported Quantifier bounds and string operands script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
