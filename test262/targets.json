@@ -43932,5 +43932,14 @@
   ],
   "entryArrayCompare": [
     "test/built-ins/Object/fromEntries/key-order.js"
+  ],
+  "evalArguments": [
+    "test/language/expressions/call/eval-err-args.js",
+    "test/language/expressions/call/eval-first-arg.js",
+    "test/language/expressions/call/eval-no-args.js",
+    "test/language/expressions/call/eval-spread-empty-leading.js",
+    "test/language/expressions/call/eval-spread-empty-trailing.js",
+    "test/language/expressions/call/eval-spread-empty.js",
+    "test/language/expressions/call/eval-spread.js"
   ]
 }

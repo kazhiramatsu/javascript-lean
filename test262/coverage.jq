@@ -1178,6 +1178,7 @@ def classesAndIterators:
   and .profiles.entryArray.files >= 9 and .profiles.entryArray.variants == 2 * .profiles.entryArray.files
   and .profiles.entryArrayHelper.files >= 1 and .profiles.entryArrayHelper.variants == 2 * .profiles.entryArrayHelper.files
   and .profiles.entryArrayCompare.files >= 1 and .profiles.entryArrayCompare.variants == 2 * .profiles.entryArrayCompare.files
+  and .profiles.evalArguments.files >= 7 and .profiles.evalArguments.variants == 2 * .profiles.evalArguments.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
