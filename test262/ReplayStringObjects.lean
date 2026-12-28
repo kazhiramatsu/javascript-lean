@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpBorrow
 import Test262RegExpCompare
 import Test262RegExpArray
 import Test262RegExpCount
@@ -324,5 +325,12 @@ elab "regExpCompareSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpCompare.lexAll body | throwError "unsupported token"
   let some ss := RegExpCompare.parse ts | throwError "unsupported RegExp test versus later exec script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpBorrowSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpBorrow.lexAll body | throwError "unsupported token"
+  let some ss := RegExpBorrow.parse ts | throwError "unsupported RegExp methods on non-RegExp receivers script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassBound
 import Test262ClassNative
 import Test262FunctionOrigin
 import Test262ProtoRealm
@@ -109,4 +110,10 @@ elab "classNativeTypedSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassNative.lexAll body | throwError "unsupported classNativeTyped token"
   let some p := ClassNative.parse ts | throwError "unsupported classNativeTyped script"
+  return Lean.toExpr (ts,p)
+
+elab "classBoundSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassBound.lexAll body | throwError "unsupported classBound token"
+  let some p := ClassBound.parse ts | throwError "unsupported classBound script"
   return Lean.toExpr (ts,p)

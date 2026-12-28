@@ -502,6 +502,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.classNative.files >= 4 and .profiles.classNative.variants == 2 * .profiles.classNative.files
   and .profiles.classNativeTyped.files >= 2 and .profiles.classNativeTyped.variants == 2 * .profiles.classNativeTyped.files
   and .profiles.forInReturn.files >= 4 and .profiles.forInReturn.variants == 2 * .profiles.forInReturn.files
+  and .profiles.regExpBorrow.files >= 20 and .profiles.regExpBorrow.variants == 2 * .profiles.regExpBorrow.files
+  and .profiles.classBound.files >= 1 and .profiles.classBound.variants == 2 * .profiles.classBound.files
+  and .profiles.forInGuard.files >= 4 and .profiles.forInGuard.variants == 2 * .profiles.forInGuard.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -829,7 +832,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6323 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6347 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
