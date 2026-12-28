@@ -199,9 +199,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 121, variants: 235 });
+  assert.deepEqual(summary.findings, { files: 122, variants: 237 });
   assert.equal(summary.pending["Proposal difference"], 2);
-  assert.equal(summary.pending["Implementation-defined rendering"], 19);
+  assert.equal(summary.pending["Implementation-defined rendering"], 20);
   assert.equal(summary.pending["Implementation-defined approximation"], 1);
   assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
@@ -224,6 +224,14 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       changed.set(item.path,{...base,...patch});
       assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
     }
+  }
+  const display = reports.find(f => f.profile === "templateDisplay");
+  const displayRow = files.get(display.path);
+  assert.throws(() => route(displayRow,"templateSteps"),/diagnostic cannot receive coverage/);
+  for (const patch of [{flags:["async"]},{modes:["sloppy"]},{features:["Proxy"]},{includes:["compareArray.js"]},{harness:[]},{sha256:""}]) {
+    const changed = new Map(files);
+    changed.set(display.path,{...displayRow,...patch});
+    assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
   }
   const arrow = reports.find(f => f.profile === "arrowTemplate");
   const original = files.get(arrow.path);

@@ -17,6 +17,7 @@ const groups = {
   ReplayArrayFlatLike: ["ArrayFlatLike", "ArrayFlatLikeCompare"],
   ReplayArrayFlatTyped: ["ArrayFlatTyped"],
   ReplayRegExpStatementRendering: ["RegExpStatementRendering"],
+  ReplayTemplateDisplay: ["TemplateDisplay"],
   ReplayArrowTemplate: ["ArrowTemplate"],
   ReplayArraySortShort: ["ArraySortShort"],
   ReplayArrayAlphabet: ["ArrayAlphabet"],
@@ -27,6 +28,7 @@ const groups = {
   ReplayArrayConcatProxy: ["ArrayConcatProxy"],
   ReplayArrayConcatCreate: ["ArrayConcatCreate", "ArrayConcatCreateProperty"],
   ReplayArrayConcatClass: ["ArrayConcatClass"],
+  ReplayArrayConcatAccess: ["ArrayConcatAccess"],
   ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [

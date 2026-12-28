@@ -21,7 +21,11 @@ theorem queue : ∀ strict, PromiseSpec.Source AsyncYieldFlow.lexAll AsyncYieldF
   obtain ⟨ts,p,tokens,read,_,pass⟩ := proved strict
   exact ⟨ts,p,tokens,read,pass⟩
 
+theorem reactions : ∀ strict, AsyncYieldFlow.Interpreted true strict (script strict raw) :=
+  fun strict => AsyncYieldFlow.interpreted_iff.mpr (proved strict)
+
 end Case0
 #print axioms Case0.proved
 #print axioms Case0.queue
+#print axioms Case0.reactions
 #eval echo Case0.raw
