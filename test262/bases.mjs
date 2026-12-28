@@ -299,6 +299,9 @@ const groups = {
   ReplayCallInvalid: [
     "CallInvalid",
   ],
+  ReplayNewCapture: [
+    "NewCapture", "NewCaptureRealm",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -988,6 +991,7 @@ const groups = {
   ReplayPrototypeChain: ["PrototypeChain"],
   ReplayDescriptorRecovery: ["DescriptorRecovery"],
   ReplayDescriptorHidden: ["DescriptorHidden"],
+  ReplayEntryFailure: ["EntryFailure"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
