@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpPunctuation
 import Test262RegExpSweep
 import Test262RegExpShadow
 import Test262RegExpArrow
@@ -719,5 +720,12 @@ elab "regExpSweepSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpSweep.lexAll body | throwError "unsupported token"
   let some ss := RegExpSweep.parse ts | throwError "unsupported RegExp character class iteration script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpPunctuationSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpPunctuation.lexAll body | throwError "unsupported token"
+  let some ss := RegExpPunctuation.parse ts | throwError "unsupported Constructed identity escapes script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

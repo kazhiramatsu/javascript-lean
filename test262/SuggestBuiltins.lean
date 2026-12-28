@@ -1,3 +1,4 @@
+import Test262MethodBuiltin
 import Test262KeyedExtras
 import Test262ClassNative
 import Test262ClassBound
@@ -438,6 +439,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IteratorMembers.lexAll body | none
     let p ← IteratorMembers.parse ts
     guard (if kind == "iteratorMembers" then p.both else p.helpers)
+    return kind
+  | ["methodBuiltin"] | ["methodBuiltin26"] => do
+    guard (headerOK header)
+    let .ok ts := MethodBuiltin.lexAll body | none
+    let p ← MethodBuiltin.parse ts
+    guard (MethodBuiltin.verify (kind == "methodBuiltin26") p)
     return kind
   | ["iteratorAsyncMeta"] | ["iteratorAsyncCtor"] => do
     guard (headerOK header)
