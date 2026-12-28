@@ -38741,7 +38741,6 @@
     "test/built-ins/RegExp/match-indices/no-indices-array.js"
   ],
   "withCapture": [
-    "test/language/statements/variable/binding-resolution.js",
     "test/language/statements/with/12.10-0-1.js",
     "test/language/statements/with/12.10-0-10.js",
     "test/language/statements/with/12.10-0-11.js",

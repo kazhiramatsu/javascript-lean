@@ -22,6 +22,7 @@ import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, concatStepMessage, validateConcatStep } from "./iterator-concat.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
+import { compareBinding } from "./binding-resolution.mjs";
 import { compareFolding } from "./fold-versions.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
@@ -5311,6 +5312,7 @@ export function engineReview(work, names) {
   }
   let controls;
   review("Controls", () => {
+    compareBinding(work.inventory);
     const { assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
     const proxyChecks = compareProxies();
     const moduleChecks = compareModules(work.inventory.harness);

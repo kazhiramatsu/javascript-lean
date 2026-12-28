@@ -18,6 +18,7 @@ const groups = {
   ],
   // Keep the large resizable buffer token streams independent of the helper imports.
   ReplayIteratorResize: ["IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
+  ReplayIteratorStream: ["IteratorStream", "IteratorStreamArray"],
   ReplayIteratorHelpers: [
     "IteratorScope",
     "IteratorAsyncCtor",
@@ -70,8 +71,6 @@ const groups = {
     "IteratorAccessArray",
     "IteratorAccess",
     "IteratorArguments",
-    "IteratorStreamArray",
-    "IteratorStream",
     "IteratorTrace",
     "IteratorResume",
     "IteratorDraftLimit",
@@ -339,6 +338,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpEscape: ["RegExpEscape", "RegExpEscapeParts"],
+  ReplayRegExpModifier: ["RegExpModifier"],
   ReplayRegExpCalls: [
     "RegExpIndexView",
     "RegExpOverride",
@@ -366,7 +366,6 @@ const groups = {
     "RegExpSource",
     "RegExpCopy",
     "RegExpModeError",
-    "RegExpModifier",
     "RegExpInvalid",
     "RegExpContext",
     "RegExpLiteral",

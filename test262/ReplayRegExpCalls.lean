@@ -25,7 +25,6 @@ import Test262RegExpIdentity
 import Test262RegExpSource
 import Test262RegExpCopy
 import Test262RegExpModeError
-import Test262RegExpModifier
 import Test262RegExpInvalid
 import Test262RegExpContext
 import Test262RegExpLiteral
@@ -473,13 +472,6 @@ elab "regExpInvalidSnapshot%" filename:str : term => do
   let some ss := RegExpInvalid.parse ts | throwError "unsupported RegExp initialization failures script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
-
-elab "regExpModifierSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := RegExpModifier.lexAll body | throwError "unsupported token"
-  let some ss := RegExpModifier.parse ts | throwError "unsupported RegExp modifier script"
-  let (a,b) := ArrayScan.chunks body
-  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
 
 elab "regExpModeErrorSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
