@@ -4,6 +4,12 @@ import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
+  ["test/built-ins/Function/prototype/apply/S15.3.4.3_A1_T1.js",["functionGateDynamic","4ab4a3aed7d78970648ee19bfa3422424204c53f615da8cf0edd2c04d8127b61"]],
+  ["test/built-ins/Function/prototype/apply/S15.3.4.3_A8_T4.js",["functionGateDynamic","9912dae15825f62b48faeb9f5848142226c46337af7554210fb70ebcdf67aee8"]],
+  ["test/built-ins/Function/prototype/apply/S15.3.4.3_A8_T5.js",["functionGateDynamic","74f9f4abe9156584f7e7dd3fed8017b95d384d0d021ee6610a2a117f8156b4b7"]],
+  ["test/built-ins/Function/prototype/call/S15.3.4.4_A1_T1.js",["functionGateDynamic","4196d1c4de8ddd4673aefd1cdbb5ade6920f034ec96e491ba873c3a3deec7c81"]],
+  ["test/built-ins/Function/prototype/call/S15.3.4.4_A7_T4.js",["functionGateDynamic","de7d1e744da94020dfb105b91c3b60d927fba66666422b600ecd764c1f7b4545"]],
+  ["test/built-ins/Function/prototype/call/S15.3.4.4_A7_T5.js",["functionGateDynamic","d460d2cc47e11217b1c3f08823309f2a10026240eec608d9e6c2f5b2b7f26e4b"]],
   ["test/built-ins/Function/prototype/apply/S15.3.4.3_A7_T1.js",["forwardArguments","549b8bf6dea414bad2307134461d42734ef16647a8c9ebecf40c77ef53fc9ec8"]],
   ["test/built-ins/Function/prototype/apply/S15.3.4.3_A7_T10.js",["forwardArguments","388c4ec179176b25da8420191c26a05984c21b33e820781c5f61a045874400c7"]],
   ["test/built-ins/Function/prototype/apply/S15.3.4.3_A7_T2.js",["forwardArguments","5d914d18c37bde60b2aaa234a2262d7c49d681f359c6fb3cba4a5c720ff9ab37"]],
