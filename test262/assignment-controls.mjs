@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
 import { observeRegExpStatement, observeStatementEval } from "./regexp-statement.mjs";
+import { comparePrimitiveSet } from "./typed-set-controls.mjs";
 import { closeControl, compareEntryClose } from "./entry-close-controls.mjs";
 import { arrayPrintHost } from "./array-print.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
@@ -476,6 +477,13 @@ export function compareAssignments(harness) {
     ["Test262EntryFailureOrdinary",10], ["Test262EntryFailureWrong",3],
     ["Test262EntryArrayOrdinary",8], ["Test262EntryArrayHelper",1], ["Test262EntryArrayWrong",6],
     ["Test262EntrySequenceOrdinary",3], ["Test262EntrySequenceWrong",1],
+    ["Test262PrototypeChangeOrdinary",9], ["Test262PrototypeChangeWrong",4],
+    ["Test262PrototypeChangeLegacy",6], ["Test262PrototypeChangeLegacyWrong",2],
+    ["Test262PrototypeBoundaryOrdinary",2], ["Test262PrototypeBoundaryWrong",3],
+    ["Test262PrototypeBoundaryLegacy",4], ["Test262PrototypeBoundaryLegacyWrong",2],
+    ["Test262PrototypeAttributesHelper",4], ["Test262PrototypeAttributesWrong",4],
+    ["Test262BoundNewTargetOrdinary",4], ["Test262BoundNewTargetWrong",4],
+    ["Test262BoundMetadataOrdinary",9], ["Test262BoundMetadataHelper",3], ["Test262BoundMetadataWrong",8],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],
@@ -572,6 +580,7 @@ export function compareAssignments(harness) {
   return { assignmentChecks: count, flagOrderChecks: compareFlagOrder(harness, getterOrder),
     indexedGroupChecks: compareIndexedGroups(harness,indexedGroups),
     entryCloseChecks: compareEntryClose(harness,entryClose),
+    primitiveSetChecks: comparePrimitiveSet(harness),
     dateClockChecks: compareDateClock(harness,dateClock) };
 }
 
