@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
+import { observeResize } from "./iterator-resize.mjs";
 import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
 
 // Install in a fresh second realm after the unmodified test has succeeded.
@@ -10,6 +11,7 @@ const callbacks = new Set(["every","filter","find","findIndex","findLast","findL
 
 export function rabProfile(path) {
   const method = pattern.exec(path)?.[1];
+  if (["keys","values","entries"].includes(method)) return "typedRABIterator";
   if (callbacks.has(method)) return "typedRABCallback";
 }
 
@@ -30,6 +32,7 @@ export function typedRABPlan(row,source,harness,profile) {
   const [,method,direction] = pattern.exec(path);
   return ctx => {
     const roster = constructors(ctx,path);
+    if (profile === "typedRABIterator") return observeIterator(ctx,path,roster,method);
     return observeDirect(ctx,path,roster,method,direction === "grow");
   };
 }
@@ -224,5 +227,76 @@ function observeDirect(ctx,path,roster,method,grow) {
     complete();
     assert.equal(created,steps.length * roster.length,path);
     assert.equal(logs.size,created,path);
+  };
+}
+
+// The iterator state and the origin of a thrown TypeError share the
+// existing next monitor. Additionally require the direct typed method
+// on the expected view and exactly one resize from inside the helper.
+function observeIterator(ctx,path,roster,method) {
+  const finish = observeResize(ctx,path,roster,method);
+  const typed = Object.getPrototypeOf(ctx.Int8Array.prototype);
+  let created = 0, state;
+  ctx.CreateRabForTest = new Proxy(ctx.CreateRabForTest,{
+    apply(fn,self,args) {
+      assert.ok(!state || state.done,path);
+      const section = Math.floor(created / roster.length);
+      const C = roster[created++ % roster.length];
+      assert.ok(section < 4,path);
+      assert.equal(args.length,1,path);
+      assert.equal(args[0],C,path);
+      const buffer = Reflect.apply(fn,self,args);
+      assert.ok(buffer.resizable,path);
+      assert.deepEqual(Array.from(new C(buffer),Number),[0,2,4,6],path);
+      state = {C,buffer,offset:2*(section%2),changes:0};
+      return buffer;
+    },
+  });
+  typed[method] = new Proxy(typed[method],{
+    apply(fn,self,args) {
+      assert.ok(state && !state.iterator,path);
+      const {C,buffer,offset} = state;
+      assert.equal(Object.getPrototypeOf(self),C.prototype,path);
+      assert.equal(self.buffer,buffer,path);
+      assert.equal(self.byteOffset,offset*C.BYTES_PER_ELEMENT,path);
+      assert.equal(self.length,4-offset,path);
+      assert.equal(args.length,0,path);
+      state.iterator = Reflect.apply(fn,self,args);
+      return state.iterator;
+    },
+  });
+  const proto = ctx.ArrayBuffer.prototype;
+  proto.resize = new Proxy(proto.resize,{
+    apply(fn,self,args) {
+      assert.ok(state && state.active,path);
+      assert.equal(state.changes++,0,path);
+      assert.equal(self,state.buffer,path);
+      assert.deepEqual([...args],[state.to],path);
+      const ret = Reflect.apply(fn,self,args);
+      assert.equal(self.byteLength,state.to,path);
+      return ret;
+    },
+  });
+  ctx.TestIterationAndResize = new Proxy(ctx.TestIterationAndResize,{
+    apply(fn,self,args) {
+      assert.ok(state && !state.active && !state.done && state.iterator,path);
+      assert.equal(args[0],state.iterator,path);
+      assert.equal(args[2],state.buffer,path);
+      state.to = args[4];
+      state.active = true;
+      try {
+        return Reflect.apply(fn,self,args);
+      } finally {
+        state.active = false;
+        assert.equal(state.changes,1,path);
+        state.done = true;
+      }
+    },
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.equal(created,4*roster.length,path);
+    assert.ok(state.done,path);
+    finish();
   };
 }

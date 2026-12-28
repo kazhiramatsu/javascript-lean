@@ -1083,6 +1083,8 @@ def classesAndIterators:
   and .profiles.computedAccess.files >= 8 and .profiles.computedAccess.variants == 2 * .profiles.computedAccess.files
   and .profiles.typedRABCallback.files >= 22 and .profiles.typedRABCallback.variants == 2 * .profiles.typedRABCallback.files
   and .profiles.computedHome.files >= 3 and .profiles.computedHome.variants == 2 * .profiles.computedHome.files
+  and .profiles.typedRABIterator.files >= 6 and .profiles.typedRABIterator.variants == 2 * .profiles.typedRABIterator.files
+  and .profiles.functionInstance.files >= 8 and .profiles.functionInstance.variants == 2 * .profiles.functionInstance.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1456,7 +1458,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10048 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 10074 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

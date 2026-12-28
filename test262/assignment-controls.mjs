@@ -47,6 +47,7 @@ export function compareAssignments(harness) {
     ["Test262FunctionGateOrdinary",10], ["Test262FunctionGateDynamic",4],
     ["Test262FunctionThisStrict",4], ["Test262FunctionThisForeign",6],
     ["Test262ForwardFailureOrdinary",3], ["Test262ForwardFailureRealm",5],
+    ["Test262FunctionInstanceOrdinary",7], ["Test262FunctionInstanceWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
     ["Test262AssignArrayControls", 26],
     ["Test262ArrayControls", 32],

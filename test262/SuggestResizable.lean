@@ -1,4 +1,5 @@
 import Test262TypedRABCallback
+import Test262TypedRABIterator
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -14,11 +15,23 @@ private def typedRABCallbackCandidate (body : String) : Bool :=
     | some p => TypedRABCallback.verify p
     | none => false
 
+private def typedRABIteratorCandidate (body : String) : Bool :=
+  match TypedRABIterator.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABIterator.parse ts with
+    | some p => TypedRABIterator.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedRABCallback"] => do
     guard (headerOK header)
     guard (typedRABCallbackCandidate body)
+    return kind
+  | ["typedRABIterator"] => do
+    guard (headerOK header)
+    guard (typedRABIteratorCandidate body)
     return kind
   | _ => none
 

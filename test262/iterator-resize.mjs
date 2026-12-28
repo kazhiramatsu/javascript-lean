@@ -134,8 +134,7 @@ export function resizePlan(row,source,profile,harness) {
 // The uninstrumented run always executes first. In a fresh second realm,
 // observe the specific iterator inside TestIterationAndResize. A TypeError
 // from reading expected.length when expected is null cannot satisfy this check.
-function observeResize(ctx,path,roster) {
-  const kind = path.slice(root.length).split("/")[0];
+export function observeResize(ctx,path,roster,kind = path.slice(root.length).split("/")[0]) {
   const grow = path.includes("-grow-");
   const iteratorProto = new Script("Object.getPrototypeOf([][Symbol.iterator]())").runInContext(ctx);
   const fresh = new Set();
