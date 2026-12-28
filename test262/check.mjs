@@ -3283,11 +3283,18 @@ const modules = [
   "Test262TypedStaticAbruptResult", "Test262TypedStaticAbrupt",
   "Test262DescriptorRecoveryStop", "Test262DescriptorRecoveryResume",
   "Test262DescriptorRecoveryScope", "Test262DescriptorRecoveryRun",
-  "Test262DescriptorRecoverySyntax", "Test262DescriptorRecoveryRead", "Test262DescriptorRecovery", "Test262SelectDescriptor",
+  "Test262DescriptorRecoverySyntax", "Test262DescriptorRecoveryRead", "Test262DescriptorRecovery",
   "ObjectCallSequence", "Test262CallMemberSyntax", "Test262CallMemberRead", "Test262CallMemberRealm",
   "Test262CallMemberOrder", "Test262CallMemberRun", "Test262CallMember",
+  "Test262DescriptorHiddenLoop", "Test262DescriptorHiddenScope", "Test262DescriptorHiddenRun",
+  "Test262DescriptorHiddenRead", "Test262DescriptorHidden", "Test262SelectDescriptor",
+  "ObjectCallConstruct", "Test262CallInvalidRead", "Test262CallInvalidDispatch",
+  "Test262CallInvalidCatch", "Test262CallInvalid",
 ];
 const checks = [
+  "Test262CallInvalidTests",
+  "Test262DescriptorHiddenAudit", "Test262DescriptorHiddenOrdinary", "Test262DescriptorHiddenWrong",
+  "Test262DescriptorHiddenBoundary",
   "Test262CallMemberTests",
   "Test262DescriptorRecoveryAudit", "Test262DescriptorRecoveryHelper",
   "Test262DescriptorRecoveryWrong", "Test262DescriptorRecoveryBoundary",
@@ -6124,6 +6131,8 @@ const profiles = {
   descriptorRecoveryHelper: { phase: "positive", template: "DescriptorRecovery", includes: ["propertyHelper.js"] },
   callMember: { phase: "positive", template: "CallMember" },
   callMemberSloppy: { phase: "positive", template: "CallMemberSloppy" },
+  descriptorHidden: { phase: "positive", template: "DescriptorHidden" },
+  callInvalid: { phase: "positive", template: "CallInvalid" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6564,7 +6573,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7854,6 +7863,7 @@ export function selectorFor(kind) {
   if (["literalCopyProperty","literalCopy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalBigInt"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["callMember","callMemberSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["callInvalid"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
