@@ -40307,5 +40307,21 @@
     "test/language/eval-code/indirect/cptn-nrml-expr-prim.js",
     "test/language/eval-code/indirect/non-string-object.js",
     "test/language/eval-code/indirect/non-string-primitive.js"
+  ],
+  "regExpDetached": [
+    "test/built-ins/RegExp/prototype/toString/called-as-function.js"
+  ],
+  "evalSyntax": [
+    "test/language/eval-code/direct/parse-failure-1.js",
+    "test/language/eval-code/direct/parse-failure-2.js",
+    "test/language/eval-code/direct/parse-failure-3.js",
+    "test/language/eval-code/direct/parse-failure-4.js",
+    "test/language/eval-code/direct/parse-failure-5.js",
+    "test/language/eval-code/direct/parse-failure-6.js",
+    "test/language/eval-code/indirect/parse-failure-1.js",
+    "test/language/eval-code/indirect/parse-failure-3.js",
+    "test/language/eval-code/indirect/parse-failure-4.js",
+    "test/language/eval-code/indirect/parse-failure-5.js",
+    "test/language/eval-code/indirect/parse-failure-6.js"
   ]
 }
