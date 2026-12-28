@@ -21,6 +21,7 @@ import { observer as classicForCount } from "./classic-for-count.mjs";
 import { observer as classicForContinue } from "./classic-for-continue.mjs";
 import { observer as classicForLet } from "./classic-for-let.mjs";
 import { observer as whileGuard } from "./while-guard.mjs";
+import { observer as whileAbrupt } from "./while-abrupt.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -37,7 +38,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {

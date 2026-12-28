@@ -1,0 +1,21 @@
+# regExpNamed · 1–15 of 15
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/RegExp/prototype/Symbol.match/builtin-failure-g-set-lastindex-err.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-g-set-lastindex-err.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/builtin-failure-g-set-lastindex.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-g-set-lastindex.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/builtin-failure-return-val.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-return-val.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/builtin-failure-y-set-lastindex-err.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-y-set-lastindex-err.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/builtin-failure-y-set-lastindex.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-y-set-lastindex.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/builtin-success-y-set-lastindex-err.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/builtin-success-y-set-lastindex-err.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/builtin-success-y-set-lastindex.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/builtin-success-y-set-lastindex.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/exec-err.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/exec-err.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/g-get-result-err.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/g-get-result-err.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/g-init-lastindex-err.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/g-init-lastindex-err.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/g-init-lastindex.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/g-init-lastindex.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/this-val-non-regexp.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/this-val-non-regexp.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/y-fail-lastindex-no-write.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/y-fail-lastindex-no-write.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/y-fail-lastindex.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/y-fail-lastindex.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/RegExp/prototype/Symbol.match/y-set-lastindex.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/RegExp/prototype/Symbol.match/y-set-lastindex.js) | Normal completion | sloppy, strict |

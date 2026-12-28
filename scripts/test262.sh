@@ -36,7 +36,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 34308 and .summary.totals.provedVariants >= 66477
+  and .summary.totals.proved >= 34746 and .summary.totals.provedVariants >= 67351
   and .summary.totals.proved == (.proofs | length)
   and .upsert.node == "v26.15.1" and .upsert == .summary.upsert
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
@@ -564,6 +564,12 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.temporalRecordHelper.files >= 48 and .profiles.temporalRecordHelper.variants == 2 * .profiles.temporalRecordHelper.files
   and .profiles.regExpCallback.files >= 4 and .profiles.regExpCallback.variants == 2 * .profiles.regExpCallback.files
   and .profiles.whileGuard.files >= 10 and .profiles.whileGuard.variants == 2 * .profiles.whileGuard.files
+  and .profiles.regExpArguments.files >= 2 and .profiles.regExpArguments.variants == 2 * .profiles.regExpArguments.files
+  and .profiles.whileAbrupt.files >= 6 and .profiles.whileAbrupt.variants == 2 * .profiles.whileAbrupt.files
+  and .profiles.regExpThisStrict.files >= 1 and .profiles.regExpThisStrict.variants == .profiles.regExpThisStrict.files
+  and .profiles.regExpThisSloppy.files >= 1 and .profiles.regExpThisSloppy.variants == .profiles.regExpThisSloppy.files
+  and .profiles.iteratorAccess.files >= 19 and .profiles.iteratorAccess.variants == 2 * .profiles.iteratorAccess.files
+  and .profiles.iteratorAccessArray.files >= 3 and .profiles.iteratorAccessArray.variants == 2 * .profiles.iteratorAccessArray.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -896,7 +902,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6877 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6907 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

@@ -146,6 +146,12 @@
       "proved": 34308,
       "provedVariants": 66477,
       "digest": "7ac7863a38c6aa9440669cdc477b0103592e57053b22d77ac3bfae2e653a83b5"
+    },
+    {
+      "label": "Iterator helpers and calendar identifiers",
+      "proved": 34746,
+      "provedVariants": 67351,
+      "digest": "62550b5250754d1f263aafd6894f846d820f0e302b5ae67e63036dafc31634b8"
     }
   ]
 }

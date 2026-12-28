@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorAccess
 import Test262IteratorArguments
 import Test262IteratorStream
 import Test262IteratorTrace
@@ -53,4 +54,16 @@ elab "iteratorArgumentsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorArguments.lexAll body | throwError "unsupported iteratorArguments token"
   let some p := IteratorArguments.parse ts | throwError "unsupported iteratorArguments script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorAccessSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorAccess.lexAll body | throwError "unsupported iteratorAccess token"
+  let some p := IteratorAccess.parse ts | throwError "unsupported iteratorAccess script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorAccessArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorAccess.lexAll body | throwError "unsupported iteratorAccessArray token"
+  let some p := IteratorAccess.parse ts | throwError "unsupported iteratorAccessArray script"
   return Lean.toExpr (ts,p)

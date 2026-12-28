@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpThis
+import Test262RegExpArguments
 import Test262RegExpCallback
 import Test262RegExpSeries
 import Test262RegExpResult
@@ -292,5 +294,19 @@ elab "regExpCallbackSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpCallback.lexAll body | throwError "unsupported token"
   let some ss := RegExpCallback.parse ts | throwError "unsupported RegExp replacement callback script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpArgumentsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpArguments.lexAll body | throwError "unsupported token"
+  let some ss := RegExpArguments.parse ts | throwError "unsupported RegExp callback arguments script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpThisSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpThis.lexAll body | throwError "unsupported token"
+  let some ss := RegExpThis.parse ts | throwError "unsupported RegExp callback this script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

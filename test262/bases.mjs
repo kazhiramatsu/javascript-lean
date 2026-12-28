@@ -7,6 +7,8 @@ import { join } from "node:path";
 const groups = {
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayIteratorHelpers: [
+    "IteratorAccessArray",
+    "IteratorAccess",
     "IteratorArguments",
     "IteratorStreamArray",
     "IteratorStream",
@@ -121,6 +123,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "WhileAbrupt",
     "WhileGuard",
     "ClassicForLet",
     "ClassicForContinue",
@@ -225,6 +228,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpThisSloppy", "RegExpThisStrict",
+    "RegExpArguments",
     "RegExpCallback",
     "RegExpSeries",
     "RegExpResult",

@@ -98,6 +98,9 @@ import Test262ClassicForLet
 import Test262RegExpSeries
 import Test262RegExpCallback
 import Test262WhileGuard
+import Test262RegExpArguments
+import Test262WhileAbrupt
+import Test262RegExpThis
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -360,6 +363,18 @@ private def choose (kind header body : String) : Option String :=
     let p ← RegExpMatches.parse ts
     guard (RegExpMatches.check p)
     return kind
+  | ["regExpThisStrict"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpThis.lexAll body | none
+    let p ← RegExpThis.parse ts
+    guard (RegExpThis.check true p)
+    return kind
+  | ["regExpThisSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpThis.lexAll body | none
+    let p ← RegExpThis.parse ts
+    guard (RegExpThis.check false p)
+    return kind
   | ["regExpInvocation"] => do
     guard (headerOK header)
     if let .ok ts := RegExpFlagError.lexAll body then
@@ -383,6 +398,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpCallback.lexAll body then
       if let some p := RegExpCallback.parse ts then
         if RegExpCallback.check p then return "regExpCallback"
+    if let .ok ts := RegExpArguments.lexAll body then
+      if let some p := RegExpArguments.parse ts then
+        if RegExpArguments.check p then return "regExpArguments"
     let .ok ts := RegExpInvocation.lexAll body | none
     let p ← RegExpInvocation.parse ts
     guard (RegExpInvocation.check p)
@@ -596,6 +614,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := WhileGuard.lex body | none
     let p ← WhileGuard.parse ts
     guard (WhileGuard.check p)
+    return kind
+  | ["whileAbrupt"] => do
+    guard (headerOK header)
+    let .ok ts := WhileAbrupt.lex body | none
+    let p ← WhileAbrupt.parse ts
+    guard (WhileAbrupt.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

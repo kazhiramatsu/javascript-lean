@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262WhileAbrupt
 import Test262WhileGuard
 import Test262ClassicForLet
 import Test262ClassicForContinue
@@ -176,4 +177,10 @@ elab "whileGuard%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := WhileGuard.lex body | throwError "unsupported while guard token"
   let some p := WhileGuard.parse ts | throwError "invalid while guard test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "whileAbrupt%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WhileAbrupt.lex body | throwError "unsupported while abrupt token"
+  let some p := WhileAbrupt.parse ts | throwError "invalid while abrupt test syntax"
   return Lean.toExpr (ts,p)
