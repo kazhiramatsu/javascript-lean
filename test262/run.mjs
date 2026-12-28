@@ -51,7 +51,7 @@ if (discover) {
     });
     const parts = collect ? receive(resolve(item), count) : [await prove(work, 0, draw)];
     if (last) draw({ ...last, stage: "Comparing with Node.js", ms: Math.round(performance.now() - start) });
-    const result = verify(work, parts);
+    const result = await verify(work, parts);
     const metrics = coverage(corpus, result.proofs, result.differences.proofs, result.kernelOnly.proofs,
       result.diagnostics.proofs);
     const summary = metrics.summary;
