@@ -283,6 +283,7 @@ export function compareAssignments(harness) {
     ["Test262RegExpNumberSplitDirect", 4], ["Test262RegExpNumberSplitLimit", 3], ["Test262RegExpNumberSplitWrong", 4],
     ["Test262RegExpSeparatorObjectReturn", 3], ["Test262RegExpSeparatorObjectThrow", 2], ["Test262RegExpSeparatorObjectWrong", 4],
     ["Test262RegExpSubclassReplaceGroups", 3], ["Test262RegExpSubclassReplaceMode", 3], ["Test262RegExpSubclassReplaceWrong", 3],
+    ["Test262RegExpSubclassCallbackLog", 3], ["Test262RegExpSubclassCallbackWrong", 5],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -342,7 +343,7 @@ export function compareAssignments(harness) {
       }
       const compare = (file === "Test262DateOrderTests" || file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262RegExpTextCollect") ||
-        file.startsWith("Test262RegExpTextSeparator") ||
+        file.startsWith("Test262RegExpTextSeparator") || file.startsWith("Test262RegExpSubclassCallback") ||
         file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
