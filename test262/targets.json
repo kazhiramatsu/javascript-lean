@@ -41412,5 +41412,15 @@
     "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.2_T3.js",
     "test/built-ins/Array/prototype/sort/S15.4.4.11_A3_T1.js",
     "test/built-ins/Array/prototype/sort/S15.4.4.11_A3_T2.js"
+  ],
+  "arrowCapture": [
+    "test/language/expressions/arrow-function/cannot-override-this-with-thisArg.js",
+    "test/language/expressions/arrow-function/lexical-arguments.js",
+    "test/language/expressions/arrow-function/lexical-new.target-closure-returned.js",
+    "test/language/expressions/arrow-function/lexical-new.target.js",
+    "test/language/expressions/arrow-function/lexical-this.js"
+  ],
+  "arrowCaptureSloppy": [
+    "test/language/expressions/arrow-function/lexical-bindings-overriden-by-formal-parameters-non-strict.js"
   ]
 }

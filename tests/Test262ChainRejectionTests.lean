@@ -83,3 +83,17 @@ end JsProof.Test262.ChainRejection.Tests
 #print axioms JsProof.Test262.ChainRejection.Tests.successful
 #print axioms JsProof.Test262.ChainRejection.Tests.tail
 #print axioms JsProof.Test262.ChainRejection.Tests.outside
+#print axioms JsProof.Test262.ChainRejection.Effects
+#print axioms JsProof.Test262.ChainRejection.Begin
+#print axioms JsProof.Test262.ChainRejection.begin_iff
+#print axioms JsProof.Test262.ChainRejection.Continue
+#print axioms JsProof.Test262.ChainRejection.continue_iff
+#print axioms JsProof.Test262.ChainRejection.Resume
+#print axioms JsProof.Test262.ChainRejection.compare
+#print axioms JsProof.Test262.ChainRejection.reject
+#print axioms JsProof.Test262.ChainRejection.resume_iff
+#print axioms JsProof.Test262.ChainRejection.Specification
+#print axioms JsProof.Test262.ChainRejection.implements
+#print axioms JsProof.Test262.ChainRejection.Witness
+#print axioms JsProof.Test262.ChainRejection.interpret
+#print axioms JsProof.Test262.ChainRejection.Witness.excludes_conformance

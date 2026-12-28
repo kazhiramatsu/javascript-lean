@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrowCapture
 import Test262ArrowShape
 import Test262ArrowBindings
 import Test262ChainMember
@@ -314,4 +315,17 @@ elab "arrowShape%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrowShape.lex body | throwError "unsupported ArrowShape token"
   let some p := ArrowShape.parse ts | throwError "invalid ArrowShape test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowCaptureSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowCapture.lex body | throwError "unsupported ArrowCapture Script token"
+  let some p := ArrowCapture.read .sloppy ts | throwError "invalid ArrowCapture Script test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "arrowCapture%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowCapture.lex body | throwError "unsupported ArrowCapture Script token"
+  let some p := ArrowCapture.read .both ts | throwError "invalid ArrowCapture Script test syntax"
   return Lean.toExpr (ts,p)
