@@ -220,6 +220,11 @@ async function screen(input, path, jobs) {
       const inv = inventory();
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
+      const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
+      report.templateTail = [...inv.files.values()].filter(row => tailPath(row.path)).map(row => ({
+        path:row.path, outcome:classifyTemplateTail({row,source:inv.read(row),profile:templateTailProfile},inv.harness),
+      }));
+      assert.equal(report.templateTail.length,2);
       console.log(JSON.stringify(report));
       writeFileSync(path, JSON.stringify(report, null, 2) + "\n");
       return;
