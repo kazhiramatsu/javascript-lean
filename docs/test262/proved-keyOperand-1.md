@@ -1,0 +1,30 @@
+# keyOperand · 1–24 of 24
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-14.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-14.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-15.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-15.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-16.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-16.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-28.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-28.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-29.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-29.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-30.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-30.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-31.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-31.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-37.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-37.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-43.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-43.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-44.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-44.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-45.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-45.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-46.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-46.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-47.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-47.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-2-48.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-2-48.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-16.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-16.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-17.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-17.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-18.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-18.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-30.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-30.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-42.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-42.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-43.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-43.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-44.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-44.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-45.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-45.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-46.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-46.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-47.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-47.js) | Normal completion | sloppy, strict |

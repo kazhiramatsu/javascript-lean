@@ -45,6 +45,8 @@ import Test262PromiseMethod
 import Test262AsyncForBinding
 import Test262AsyncBinding
 import Test262AsyncClose
+import Test262AsyncRelationBrand
+import Test262AsyncLiteralSuper
 import Test262AsyncPrivateCall
 import Lean.Data.Json
 
@@ -318,6 +320,22 @@ private def asyncPrivateCallCandidate (body : String) : Bool :=
     | some p => AsyncPrivateCall.check p
     | none => false
 
+private def asyncRelationBrandCandidate (body : String) : Bool :=
+  match AsyncRelationBrand.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncRelationBrand.parse ts with
+    | some p => AsyncRelationBrand.check p
+    | none => false
+
+private def asyncLiteralSuperCandidate (body : String) : Bool :=
+  match AsyncLiteralSuper.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AsyncLiteralSuper.parse ts with
+    | some p => AsyncLiteralSuper.check p
+    | none => false
+
 private def chooseAsync (kind mode header body : String) : Option String := do
   guard (headerOK header)
   let helper := kind == "asyncBindingProperties"
@@ -336,6 +354,8 @@ private def chooseAsync (kind mode header body : String) : Option String := do
     if mode == "both" && asyncGeneratorQueue body then return "asyncGeneratorQueue"
     if mode == "both" && asyncReturned body then return "asyncReturned"
     if mode == "both" && asyncParams body then return "asyncParams"
+    if mode == "both" && asyncRelationBrandCandidate body then return "asyncRelationBrand"
+    if mode == "both" && asyncLiteralSuperCandidate body then return "asyncLiteralSuper"
     if mode == "both" && asyncPrivateCallCandidate body then return "asyncPrivateCall"
     if mode == "both" && asyncClassBare body then return "asyncClassBare"
     if mode == "both" && argumentCalls body then return "asyncArgumentCalls"

@@ -11,6 +11,7 @@ import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { evalDifferences, evalMissingThrow } from "./eval-arguments.mjs";
+import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { regionPaths, regionProfile, validateRegionArgs } from "./species-region.mjs";
 import { tailPaths, templateTailProfile, validateTemplateTail, stageTailHelper } from "./template-tail.mjs";
 import { datePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
@@ -1301,6 +1302,31 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.deepEqual(summary.divergences,{files:2,variants:4});
   assert.equal(summary.totals.proved,0);
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
+});
+
+test("a direct eval scope mismatch requires the exact spread argument and both modes", () => {
+  const profile = "evalSpread";
+  const spread = {...row,path:evalSpreadPath,phase:"positive",type:null,flags:[],features:["Symbol.iterator"],
+    modes:["sloppy","strict"],includes:[],harness:["assert.js","sta.js"],
+    sha256:"00323d72969c804b8093dbe36a8772af23c57d881ca9621f639edf15849af028"};
+  const files = new Map([[spread.path,spread]]);
+  const inventory = {...corpus,files,read:()=>""};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",files:[spread.path]};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const [item] = disagreements(inventory,[],manifest);
+  assert.equal(item.row,spread);
+  for (const change of [{flags:["onlyStrict"]},{modes:["strict"]},{features:[]},{harness:[]},
+    {path:"test/language/expressions/call/eval-spread-empty.js"},{sha256:"0".repeat(64)}])
+    assert.throws(()=>validateEvalSpread({...spread,...change},profile));
+  assert.throws(()=>route(spread,"evalArguments"));
+  assert.throws(()=>disagreements(inventory,[item],manifest));
+  assert.throws(()=>observeDisagreement(item,new Map()));
+  const receipt = {...proof,path:spread.path,sha256:spread.sha256,modes:spread.modes,profile};
+  assert.throws(()=>coverage(inventory,[receipt]),/unexpected credit/);
+  const {summary,rows} = coverage(inventory,[],[receipt]);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved,0);
+  assert.match(differences(summary,rows),/Direct eval with a final spread/);
 });
 
 test("a stack limit is distinct from a proven strict tail call", () => {

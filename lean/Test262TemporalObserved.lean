@@ -41,15 +41,15 @@ structure Call (strict : Bool) (r : Realm) (p : Program) (w v t : World S)
   primary : TemporalInvalid.MemberLookup r p.site w x
   enter : TemporalInvalid.Enters p.site w x (arguments p y i)
   convert : Copy r p w y v
-  available : Handles p v a d i
+  available : Handles p.bag p.labels v a d i
   before : ∃ q log reason, Rejection p.kind p.site.family p.bag q log reason ∧
     unfoldReads p.bag (log.filterMap access) [] = some (results p.bag (log.filterMap access),log) ∧
     agrees (log.map Event.label) p.expected = true
   caught : TemporalInvalid.Caught r v t
-  retained : Handles p t a d i
+  retained : Handles p.bag p.labels t a d i
 
 def Executed (strict : Bool) (r : Realm) (p : Program) (w t : World S) : Prop :=
-  ∃ a d i x y u z v, Installed r p w a d i u ∧
+  ∃ a d i x y u z v, Installed r p.bag p.labels w a d i u ∧
     Made r p u x y z ∧ Operands r p z x y ∧ Call strict r p z v t a d i x y ∧ w.extendsHeap t
 
 def Verified (strict : Bool) (p : Program) :=
@@ -60,7 +60,7 @@ theorem verified (ok : check p = true) (strict : Bool) : Verified strict p := by
   have h := checked ok
   refine ⟨h,?_⟩
   intro S r w live
-  obtain ⟨a,d,i,u,installed,handles,wu⟩ := install r w h
+  obtain ⟨a,d,i,u,installed,handles,wu⟩ := install r w p.bag h.size
   obtain ⟨x,y,z,made,ready,uz⟩ := make r u h
   obtain ⟨v,conversion,zv⟩ := copy ready
   have wz := World.append wu uz

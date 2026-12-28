@@ -6,6 +6,10 @@ import { expectData } from "./annex-eval-common.mjs";
 import { pinned, select } from "./function-checked.mjs";
 
 const cases = new Map([
+  ["test/language/expressions/object/scope-gen-meth-param-rest-elem-var-close.js",{"sha256":"93c17d46faa00ecaf6f04811129913f993209e7e4ae220207ac187d109d115a0","kind":"body","profile":"literalParamsSloppy","dynamic":true,"shape":"method","generator":true}],
+  ["test/language/expressions/object/scope-gen-meth-param-rest-elem-var-open.js",{"sha256":"6f10540a3a75a316729fe65e2f396f032d96aacbe71a8841a161b27b229908f0","kind":"early","profile":"literalParamsSloppy","dynamic":true,"shape":"method","generator":true}],
+  ["test/language/expressions/object/scope-meth-param-rest-elem-var-close.js",{"sha256":"0c1c9f35c1996f58af69f8e4ea587c210f7df6686dd4a12acb0cadd28488f167","kind":"body","profile":"literalParamsSloppy","dynamic":true,"shape":"method","generator":false}],
+  ["test/language/expressions/object/scope-meth-param-rest-elem-var-open.js",{"sha256":"0fc352e5f3674c6e8add9928590777f3b62a4ea2e2270a254a73d6dad64e5e87","kind":"early","profile":"literalParamsSloppy","dynamic":true,"shape":"method","generator":false}],
   ["test/language/expressions/arrow-function/scope-param-rest-elem-var-close.js",{"sha256":"8694d7578a9aede24be68d7cc0422055e1b2e99515e80eab421b000a1592aee6","kind":"body","profile":"ordinaryParameterSloppy","dynamic":true,"shape":"arrow","generator":false}],
   ["test/language/expressions/arrow-function/scope-param-rest-elem-var-open.js",{"sha256":"059aa15baa59952c681ab376c4520bafb48521ef4dbfa86796786d0fbed2510d","kind":"early","profile":"ordinaryParameterSloppy","dynamic":true,"shape":"arrow","generator":false}],
   ["test/language/expressions/function/param-dflt-yield-non-strict.js",{"sha256":"063c4e94eb1070cb87151f26b1117ede5cfee919463060768725292c96252942","kind":"yield","profile":"ordinaryParameterSloppy","shape":"expression","generator":false}],
@@ -21,7 +25,10 @@ const cases = new Map([
 ]);
 
 
-const profiles = new Map([["ordinaryParameterSloppy",{flags:["noStrict"],modes:["sloppy"]}]]);
+const profiles = new Map([
+  ["ordinaryParameterSloppy",{flags:["noStrict"],modes:["sloppy"]}],
+  ["literalParamsSloppy",{flags:["noStrict"],modes:["sloppy"]}],
+]);
 const {permitsEval,verifyEval,requireSource,trace} = pinned(cases,profiles);
 export {permitsEval,verifyEval};
 
@@ -92,6 +99,7 @@ function monitor(ctx,row,mode,spec,source) {
       const a = fn(k === "body" ? "probeParam" : "probe1",true);
       const b = fn(k === "body" ? "probeBody" : "probe2",true);
       assert.notEqual(a,b,path);
+      if (spec.shape === "method") missing("m");
       if (spec.shape === "declaration") {
         fn(spec.generator ? "g" : "f",!spec.generator);
         missing(spec.generator ? "f" : "g");
@@ -106,3 +114,4 @@ function monitor(ctx,row,mode,spec,source) {
   };
 }
 export const ordinaryParameterSloppy = makeObserver(select(cases,"ordinaryParameterSloppy"),monitor);
+export const literalParamsSloppy = makeObserver(select(cases,"literalParamsSloppy"),monitor);
