@@ -57,10 +57,24 @@ const slots = new Set([
   "typedarray-arg-target-byteoffset-internal"
 ]);
 
+const bigValues = new Set([
+  "boolean-tobigint",
+  "null-tobigint",
+  "number-tobigint",
+  "string-nan-tobigint",
+  "string-tobigint",
+  "symbol-tobigint",
+  "undefined-tobigint"
+]);
+
 function plan(path) {
   const match = root.exec(path);
   if (!match) return;
   const [,group,name] = match, big = !!group;
+  if ((big && (name === "src-typedarray-big" || name === "src-typedarray-not-big-throws"))
+      || (!big && name === "src-typedarray-big-throws")) return {path,name,big,profile:"typedSetContent"};
+  if (big && bigValues.has(name)) return {path,name,big,profile:"typedSetBigInt"};
+  if (big && (name === "bigint-tobigint64" || name === "bigint-tobiguint64")) return {path,name,big,profile:"typedSetWidth"};
   if (name === "array-arg-primitive-toobject") return {path,name,big,profile:"typedSetPrimitive"};
   if (slots.has(name)) return {path,name,big,profile:"typedSetSlots"};
   if (tables.has(name)) return {path,name,big,profile:"typedSetTables",
@@ -81,10 +95,10 @@ export function typedSetMetadata(row,profile) {
   assert.ok(info,path);
   assert.equal(profile,info.profile,path);
   const {name,big} = info;
-  const features = [...(big ? ["BigInt"] : []),...(info.shared ? ["SharedArrayBuffer"] : []),
+  const features = [...(big || profile === "typedSetContent" ? ["BigInt"] : []),...(info.shared ? ["SharedArrayBuffer"] : []),
     ...(name.endsWith("-symbol") ? ["Symbol"] : []),"TypedArray"];
-  if (profile === "typedSetPrimitive") features.push("Symbol");
-  const includes = profile === "typedSetPayload" ? ["nans.js","compareArray.js","testTypedArray.js"] : ["testTypedArray.js"];
+  if (profile === "typedSetPrimitive" || name === "symbol-tobigint") features.push("Symbol");
+  const includes = profile === "typedSetWidth" ? [] : profile === "typedSetPayload" ? ["nans.js","compareArray.js","testTypedArray.js"] : ["testTypedArray.js"];
   if (profile === "typedSetDetach" || profile === "typedSetLate") includes.push("detachArrayBuffer.js");
   if (profile === "typedSetEffects" || profile === "typedSetTables" || profile === "typedSetPrimitive") includes.push("compareArray.js");
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
@@ -902,12 +916,294 @@ const primitive = {
   }
 };
 
+function observeWidth(ctx,info) {
+  const {path,name} = info;
+  const signed = name === "bigint-tobigint64";
+  const C = signed ? ctx.BigInt64Array : ctx.BigUint64Array;
+  const proto = Object.getPrototypeOf(C.prototype);
+  const mod = 2n**64n, high = mod/2n;
+  const inputs = [mod+2n,high+2n,2n,0n,-2n,-high-2n,-mod-2n];
+  const result = inputs.map(x => {
+    const u = ((x%mod)+mod)%mod;
+    return signed && u >= high ? u-mod : u;
+  });
+  let sets=0,tests=0,receiver;
+  proto.set = new Proxy(proto.set,{
+    apply(fn,self,args) {
+      assert.equal(sets++,0,path);
+      assert.equal(tests,0,path);
+      assert.equal(Object.getPrototypeOf(self),C.prototype,path);
+      assert.equal(self,ctx.typedArray,path);
+      assert.equal(args.length,1,path);
+      assert.equal(args[0],ctx.vals,path);
+      assert.ok(Array.isArray(args[0]),path);
+      assert.deepEqual(Array.from(args[0]),inputs,path);
+      assert.deepEqual(Array.from(self),Array(inputs.length).fill(0n),path);
+      const out = Reflect.apply(fn,self,args);
+      assert.equal(out,undefined,path);
+      assert.deepEqual(Array.from(self),result,path);
+      receiver=self;
+      return out;
+    }
+  });
+  ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
+    apply(fn,self,args) {
+      assert.equal(sets,1,path);
+      assert.equal(args[0],result[tests],path);
+      assert.equal(args[1],result[tests++],path);
+      return Reflect.apply(fn,self,args);
+    }
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.equal(receiver,ctx.typedArray,path);
+    assert.deepEqual([sets,tests],[1,inputs.length],path);
+  };
+}
+
+const bigConversion = {
+  inputs(s) {
+    const {name} = s.info;
+    const type = v => ({items:[v],error:"TypeError"});
+    const invalid = v => ({items:[v],error:"SyntaxError"});
+    const values = (items,result) => ({items,result});
+    switch (name) {
+      case "boolean-tobigint": s.rounds=[values([false,true],[0n,1n])]; break;
+      case "string-tobigint": s.rounds=[values(["","1"],[0n,1n]),
+        ...["1n","Infinity","1.1","1e7"].map(invalid)]; break;
+      case "string-nan-tobigint": s.rounds=[invalid("definately not a number")]; break;
+      case "number-tobigint":
+        s.rounds=[type(1),{power:true,error:"TypeError"},...[0,-0,Infinity,-Infinity,NaN].map(type)];
+        break;
+      case "null-tobigint": s.rounds=[type(null)]; break;
+      case "symbol-tobigint": s.rounds=[{symbol:true,error:"TypeError"}]; break;
+      case "undefined-tobigint": s.rounds=[type(undefined)]; break;
+      default: assert.fail(s.path);
+    }
+    s.count=s.rounds[0].result?.length??1;
+    s.expected=Array(s.count).fill(0n);
+    s.checks=0;
+    return [s.count];
+  },
+  install(ctx,current) {
+    ctx.Math.pow = new Proxy(ctx.Math.pow,{
+      apply(fn,self,args) {
+        const s=current();
+        assert.ok(s.rounds[s.index].power,s.path);
+        assert.deepEqual(Array.from(args),[2,63],s.path);
+        assert.equal(s.power,undefined,s.path);
+        s.power=Reflect.apply(fn,self,args);
+        assert.equal(typeof s.power,"number",s.path);
+        return s.power;
+      }
+    });
+    ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
+      apply(fn,self,args) {
+        const s=current(), {path} = s;
+        const wanted=s.rounds[0].result;
+        assert.equal(s.index,1,path);
+        assert.ok(wanted && s.checks < wanted.length,path);
+        assert.equal(args[0],wanted[s.checks],path);
+        assert.equal(args[1],wanted[s.checks++],path);
+        return Reflect.apply(fn,self,args);
+      }
+    });
+    ctx.assert.throws = new Proxy(ctx.assert.throws,{
+      apply(fn,self,args) {
+        const s=current(), {path} = s;
+        const row=s.rounds[s.index];
+        assert.equal(args[0],ctx[row.error],path);
+        assert.equal(s.checks,s.rounds[0].result?.length??0,path);
+        s.wait=row.error;
+        s.caught=false;
+        const out=Reflect.apply(fn,self,args);
+        assert.equal(s.caught,true,path);
+        s.wait=undefined;
+        return out;
+      }
+    });
+  },
+  set(ctx,s,fn,self,args) {
+    const {path,index} = s;
+    const step=s.rounds[index];
+    assert.equal(self,s.views[0].view,path);
+    assert.deepEqual(Array.from(self),s.expected,path);
+    assert.equal(s.wait,step.error,path);
+    assert.equal(args.length,1,path);
+    const source=args[0];
+    assert.ok(Array.isArray(source),path);
+    if (step.power) {
+      assert.equal(typeof s.power,"number",path);
+      assert.deepEqual(Array.from(source),[s.power],path);
+    } else if (step.symbol) {
+      assert.equal(typeof ctx.s,"symbol",path);
+      assert.equal(Symbol.keyFor(ctx.s),undefined,path);
+      assert.deepEqual(Array.from(source),[ctx.s],path);
+    } else assert.deepEqual(Array.from(source),step.items,path);
+    let result;
+    s.index++;
+    try {
+      result=Reflect.apply(fn,self,args);
+    } catch (error) {
+      assert.ok(step.error,path);
+      assert.equal(Object.getPrototypeOf(error),ctx[step.error].prototype,path);
+      assert.deepEqual(Array.from(self),s.expected,path);
+      s.caught=true;
+      throw error;
+    }
+    assert.ok(step.result,path);
+    assert.equal(result,undefined,path);
+    assert.deepEqual(Array.from(self),step.result,path);
+    s.expected=step.result;
+    return result;
+  },
+  finished(s) {
+    assert.equal(s.wait,undefined,s.path);
+    assert.equal(s.index,s.rounds.length,s.path);
+    assert.equal(s.checks,s.rounds[0].result?.length??0,s.path);
+  }
+};
+
+function observeContent(ctx,info) {
+  const {path,name} = info;
+  const success=name==="src-typedarray-big";
+  const via=name==="src-typedarray-not-big-throws";
+  const input=success?42n:via?1:1n;
+  const outerKey=success?"srcTypedArray":via?"littleTypedArray":"bigTypedArray";
+  const innerKey=success?"targetTypedArray":via?"bigTypedArray":"littleTypedArray";
+  const helper=big=>big?"testWithBigIntTypedArrayConstructors":"testWithTypedArrayConstructors";
+  const first=helper(!via), second=helper(info.big);
+  const sources=factoryRoster(ctx,!via,false,true);
+  const targets=factoryRoster(ctx,info.big,false,!via);
+  if (!via && ctx.makeImmutableArrayBuffer) {
+    // The inner source text uses new TA(1), ignoring makeCtorArg entirely.
+    const kinds=[...new Set(targets.map(x=>x.ctor))];
+    for (const ctor of kinds) targets.push({ctor,name:"bound makeImmutableArrayBuffer"});
+  }
+  if (via) assert.ok(!ctx.ArrayBuffer.prototype.transferToImmutable,path);
+  let outer,inner,helpers=0,visited=0,total=0;
+  const seen=new Set();
+  function direct(s,pair) {
+    const wrapped=new Proxy(pair[0],{
+      construct(C,args,self) {
+        assert.equal(self,wrapped,path);
+        assert.deepEqual(Array.from(args),[1],path);
+        const view=Reflect.construct(C,args,C);
+        s.views.push({view});
+        return view;
+      }
+    });
+    return [wrapped,new Proxy(pair[1],{apply(){assert.fail(path);}})];
+  }
+  function unchanged() {
+    const source=outer.views[0].view;
+    assert.equal(source,ctx[outerKey],path);
+    assert.deepEqual(Array.from(source),[input],path);
+    assert.deepEqual(Array.from(new Uint8Array(source.buffer)),outer.bytes,path);
+  }
+  ctx.TypedArray.prototype.set=new Proxy(ctx.TypedArray.prototype.set,{
+    apply(fn,self,args) {
+      assert.equal(inner.calls++,0,path);
+      assert.equal(args.length,1,path);
+      assert.equal(args[0],outer.views[0].view,path);
+      assert.equal(self,inner.views[0].view,path);
+      assert.equal(self,ctx[innerKey],path);
+      assert.equal(Object.getPrototypeOf(self),inner.C.prototype,path);
+      assert.notEqual(args[0].buffer,self.buffer,path);
+      assert.ok(!seen.has(self),path);
+      seen.add(self);
+      const blank=[info.big?0n:0];
+      assert.deepEqual(Array.from(self),blank,path);
+      unchanged();
+      let result;
+      try {
+        result=Reflect.apply(fn,self,args);
+      } catch (e) {
+        assert.ok(!success,path);
+        assert.equal(Object.getPrototypeOf(e),ctx.TypeError.prototype,path);
+        assert.deepEqual(Array.from(self),blank,path);
+        unchanged();
+        inner.failed=true;
+        throw e;
+      }
+      assert.ok(success,path);
+      assert.equal(result,undefined,path);
+      assert.deepEqual(Array.from(self),[input],path);
+      unchanged();
+      return result;
+    }
+  });
+  for (const key of new Set([first,second])) ctx[key]=new Proxy(ctx[key],{
+    apply(fn,self,args) {
+      const nested=!!outer;
+      assert.equal(key,nested?second:first,path);
+      if (nested) {
+        assert.equal(outer.helpers++,0,path);
+        assert.equal(args.length,1,path);
+        const v=outer.views[0].view;
+        outer.bytes=Array.from(new Uint8Array(v.buffer));
+        unchanged();
+      } else {
+        assert.equal(helpers++,0,path);
+        assert.equal(args.length,4,path);
+        assert.equal(args[1],null,path);
+        assert.equal(args[2],null,path);
+        assert.deepEqual(Array.from(args[3]),["immutable"],path);
+      }
+      let cursor=0;
+      const roster=nested?targets:sources;
+      const callback=new Proxy(args[0],{
+        apply(body,receiver,pair) {
+          const row=roster[cursor++];
+          assert.equal(pair.length,2,path);
+          assert.equal(pair[0],row.ctor,path);
+          assert.equal(pair[1].name,row.name,path);
+          const s={path,info:{big:nested?info.big:!via},C:row.ctor,views:[],calls:0,helpers:0};
+          if (nested) inner=s;
+          else outer=s;
+          const actual=nested&&!via?direct(s,pair):markedInputs(s,pair[1],nested?[1]:[[input]]);
+          const result=Reflect.apply(body,receiver,actual);
+          assert.equal(s.views.length,1,path);
+          assert.equal(s.request,undefined,path);
+          unchanged();
+          if (nested) {
+            assert.equal(inner.calls,1,path);
+            assert.equal(!!inner.failed,!success,path);
+            inner=undefined;
+            total++;
+          } else {
+            assert.equal(outer.helpers,1,path);
+            outer=undefined;
+            visited++;
+          }
+          return result;
+        }
+      });
+      const result=Reflect.apply(fn,self,[callback,...args.slice(1)]);
+      assert.equal(cursor,roster.length,path);
+      return result;
+    }
+  });
+  return completion=>{
+    assert.equal(completion,undefined,path);
+    assert.equal(outer,undefined,path);
+    assert.equal(inner,undefined,path);
+    assert.deepEqual([helpers,visited,total],[1,sources.length,sources.length*targets.length],path);
+  };
+}
+
 export function typedSetPlan(row,source,harness,profile) {
   typedSetMetadata(row,profile);
   const {path} = row;
   assert.equal(sha256(source),row.sha256,path);
-  for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
+  for (const [name,digest] of helpers) {
+    if (profile === "typedSetWidth" && name === "testTypedArray.js") continue;
+    assert.equal(sha256(harness.get(name)),digest,name);
+  }
   const info = plan(path);
+  if (profile === "typedSetContent") return ctx => observeContent(ctx,info);
+  if (profile === "typedSetWidth") return ctx => observeWidth(ctx,info);
+  if (profile === "typedSetBigInt") return ctx => visitMutable(ctx,info,bigConversion);
   if (profile === "typedSetPrimitive") {
     assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
     return ctx => visitMutable(ctx,info,primitive);

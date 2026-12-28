@@ -23,7 +23,7 @@ def summaryAndTools:
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
   and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/"))] | length)
-  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalRegion.files + .profiles.temporalSubclass.files + .profiles.temporalOverride.files + .profiles.temporalZoneWrong.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalIncrement.files + .profiles.temporalObserved.files + .profiles.temporalFieldOrder.files + .profiles.temporalDefault.files + .profiles.temporalDefaultHelper.files + .profiles.temporalStringOption.files + .profiles.temporalOverflow.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
+  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalRegion.files + .profiles.temporalSubclass.files + .profiles.temporalOverride.files + .profiles.temporalZoneWrong.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalIncrement.files + .profiles.temporalObserved.files + .profiles.temporalFieldOrder.files + .profiles.temporalDefault.files + .profiles.temporalDefaultHelper.files + .profiles.temporalStringOption.files + .profiles.temporalFactoryOption.files + .profiles.temporalOverflow.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -1167,6 +1167,7 @@ def classesAndIterators:
   and .profiles.callMemberSloppy.files >= 1 and .profiles.callMemberSloppy.variants == .profiles.callMemberSloppy.files
   and .profiles.descriptorHidden.files >= 12 and .profiles.descriptorHidden.variants == 2 * .profiles.descriptorHidden.files
   and .profiles.callInvalid.files >= 22 and .profiles.callInvalid.variants == 2 * .profiles.callInvalid.files
+  and .profiles.temporalFactoryOption.files >= 8 and .profiles.temporalFactoryOption.variants == 2 * .profiles.temporalFactoryOption.files
   and .profiles.temporalStringOption.files >= 82 and .profiles.temporalStringOption.variants == 2 * .profiles.temporalStringOption.files
   and .profiles.typedSetGate.files >= 22 and .profiles.typedSetGate.variants == 2 * .profiles.typedSetGate.files
   and .profiles.newCapture.files >= 4 and .profiles.newCapture.variants == 2 * .profiles.newCapture.files
@@ -1199,6 +1200,11 @@ def classesAndIterators:
   and .profiles.prototypeAttributes.files >= 3 and .profiles.prototypeAttributes.variants == 2 * .profiles.prototypeAttributes.files
   and .profiles.typedSetPrimitive.files >= 2 and .profiles.typedSetPrimitive.variants == 2 * .profiles.typedSetPrimitive.files
   and .profiles.boundNewTarget.files >= 4 and .profiles.boundNewTarget.variants == 2 * .profiles.boundNewTarget.files
+  and .profiles.typedSetBigInt.files >= 7 and .profiles.typedSetBigInt.variants == 2 * .profiles.typedSetBigInt.files
+  and .profiles.typedSetWidth.files >= 2 and .profiles.typedSetWidth.variants == 2 * .profiles.typedSetWidth.files
+  and .profiles.referencePrimitiveRealm.files >= 2 and .profiles.referencePrimitiveRealm.variants == 2 * .profiles.referencePrimitiveRealm.files
+  and .profiles.referencePrimitive.files >= 2 and .profiles.referencePrimitive.variants == 2 * .profiles.referencePrimitive.files
+  and .profiles.typedSetContent.files >= 3 and .profiles.typedSetContent.variants == 2 * .profiles.typedSetContent.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

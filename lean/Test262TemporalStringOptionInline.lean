@@ -53,8 +53,8 @@ def errors (head : Prefix) : List Sample → Tokens → Option Tokens
     let (_,t) ← string (← take [.comma] t)
     errors head ss (← take [.rp,.semi] t)
 
-def walk (head : Prefix) (ts : Tokens) : Option (Text × Expected) := do
-  let t ← errors head negatives ts
+def walk (head : Prefix) (ts : Tokens) (samples := negatives) : Option (Text × Expected) := do
+  let t ← errors head samples ts
   let t ← take [.word "const",.word "expected",.eq,.lb,
     .str (ascii "get overflow.toString"),.comma,.str (ascii "call overflow.toString"),
     .comma,.rb,.semi,.word "const",.word "actual",.eq,.lb,.rb,.semi,
