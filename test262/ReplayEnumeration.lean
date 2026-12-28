@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262TryReceiver
+import Test262ThrowCall
 import Test262TryCatch
 import Test262TryScope
 import Test262TryScopeEval
@@ -275,4 +277,16 @@ elab "tryCatch%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryCatch.lex body | throwError "unsupported variable and lexical catches token"
   let some p := TryCatch.parse ts | throwError "invalid variable and lexical catches test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "throwCall%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ThrowCall.lex body | throwError "unsupported call as throw operand token"
+  let some p := ThrowCall.parse ts | throwError "invalid call as throw operand test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryReceiver%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryReceiver.lex body | throwError "unsupported catch identifier receiver token"
+  let some p := TryReceiver.parse ts | throwError "invalid catch identifier receiver test syntax"
   return Lean.toExpr (ts,p)

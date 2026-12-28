@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262DateFailure
 import Test262DateClip
 import Test262DateSetter
 import Test262DateMutation
@@ -40,4 +41,10 @@ elab "dateClipSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := DateWhole.lexAll body | throwError "unsupported dateClip token"
   let some p := DateClip.parse ts | throwError "unsupported dateClip program"
+  return Lean.toExpr (ts,p)
+
+elab "dateFailureSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalLex.lexAll body | throwError "unsupported dateFailure token"
+  let some p := DateFailure.parse ts | throwError "unsupported dateFailure program"
   return Lean.toExpr (ts,p)

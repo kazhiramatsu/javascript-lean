@@ -37277,5 +37277,33 @@
   "regExpUnicodeFlag": [
     "test/built-ins/RegExp/prototype/Symbol.match/builtin-infer-unicode.js",
     "test/built-ins/RegExp/prototype/Symbol.replace/coerce-unicode.js"
+  ],
+  "throwCall": [
+    "test/language/statements/throw/S12.13_A3_T6.js"
+  ],
+  "dateFailure": [
+    "test/built-ins/Date/prototype/setDate/arg-to-number-err.js",
+    "test/built-ins/Date/prototype/setFullYear/arg-date-to-number-err.js",
+    "test/built-ins/Date/prototype/setFullYear/arg-month-to-number-err.js",
+    "test/built-ins/Date/prototype/setFullYear/arg-year-to-number-err.js",
+    "test/built-ins/Date/prototype/setHours/arg-hour-to-number-err.js",
+    "test/built-ins/Date/prototype/setHours/arg-min-to-number-err.js",
+    "test/built-ins/Date/prototype/setHours/arg-ms-to-number-err.js",
+    "test/built-ins/Date/prototype/setHours/arg-sec-to-number-err.js",
+    "test/built-ins/Date/prototype/setMilliseconds/arg-to-number-err.js",
+    "test/built-ins/Date/prototype/setMinutes/arg-min-to-number-err.js",
+    "test/built-ins/Date/prototype/setMinutes/arg-ms-to-number-err.js",
+    "test/built-ins/Date/prototype/setMinutes/arg-sec-to-number-err.js",
+    "test/built-ins/Date/prototype/setMonth/arg-date-to-number-err.js",
+    "test/built-ins/Date/prototype/setMonth/arg-month-to-number-err.js",
+    "test/built-ins/Date/prototype/setSeconds/arg-ms-to-number-err.js",
+    "test/built-ins/Date/prototype/setSeconds/arg-sec-to-number-err.js",
+    "test/built-ins/Date/prototype/setTime/arg-to-number-err.js"
+  ],
+  "tryReceiver": [
+    "test/language/statements/try/12.14-13.js",
+    "test/language/statements/try/12.14-14.js",
+    "test/language/statements/try/12.14-15.js",
+    "test/language/statements/try/12.14-16.js"
   ]
 }
