@@ -12,7 +12,7 @@ const plans = new Map([
   ["this-constructor-with-bad-length-setter.js",{sha256:"d90d752dce53967eab09730cd6316aca609b510c21f35252d5faad2cf944dfc6",
     kind:"setter",calls:2,same:0,compare:0}],
   ["this-constructor-with-readonly-elements.js",{sha256:"eaad92fe343411e4cf6af5e8fd52575bfaf11d96d1ab960e67b307185098f619",
-    kind:"overwrite",calls:1,same:5,compare:0}],
+    kind:"overwrite",calls:2,same:10,compare:0}],
   ["this-constructor-with-readonly-length.js",{sha256:"b4c8abd86aedb2f99a779d4cb30182bc5654cc1708e4824058b2ff5ca5a1ac0c",
     kind:"length",calls:2,same:0,compare:0}],
   ["this-constructor-with-unsettable-element.js",{sha256:"dcd00619a44be6fccbaab70d19be90dcbad462ba0310865a1161fba515a58a66",
