@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorCounter
 import Test262IteratorNested
 import Test262IteratorInner
 import Test262IteratorBox
@@ -139,4 +140,16 @@ elab "iteratorNestedSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorNested.lexAll body | throwError "unsupported iteratorNested token"
   let some p := IteratorNested.parse ts | throwError "unsupported iteratorNested script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorCounterSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorCounter.lexAll body | throwError "unsupported iteratorCounter token"
+  let some p := IteratorCounter.parse ts | throwError "unsupported iteratorCounter script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorCounterArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorCounter.lexAll body | throwError "unsupported iteratorCounterArray token"
+  let some p := IteratorCounter.parse ts | throwError "unsupported iteratorCounterArray script"
   return Lean.toExpr (ts,p)

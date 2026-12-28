@@ -124,6 +124,8 @@ import Test262TryForIn
 import Test262RegExpSplitForeign
 import Test262TryFunction
 import Test262DateMutation
+import Test262RegExpUnicodeSplit
+import Test262DateSetter
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -457,6 +459,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpSplitClamp.lexAll body then
       if let some p := RegExpSplitClamp.parse ts then
         if RegExpSplitClamp.check p then return "regExpSplitClamp"
+    if let .ok ts := RegExpUnicodeSplit.lexAll body then
+      if let some p := RegExpUnicodeSplit.parse ts then
+        if RegExpUnicodeSplit.check p then return "regExpUnicodeSplit"
     let .ok ts := RegExpParts.lexAll body | none
     let p ← RegExpParts.parse ts
     guard (RegExpParts.check p)
@@ -748,6 +753,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalLex.lexAll body | none
     let p ← DateMutation.parse ts
     guard (DateMutation.check p)
+    return kind
+  | ["dateSetter"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← DateSetter.parse ts
+    guard (DateSetter.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
