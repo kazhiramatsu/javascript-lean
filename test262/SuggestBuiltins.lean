@@ -1,3 +1,4 @@
+import Test262AsyncIteratorCopy
 import Test262KeyedExtras
 import Test262ClassNative
 import Test262ClassBound
@@ -372,6 +373,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IteratorStable.lexAll body | none
     let p ← IteratorStable.parse ts
     guard (IteratorStable.verify false p)
+    return kind
+  | ["asyncIteratorCopy"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorCopy.lexAll body | none
+    let p ← AsyncIteratorCopy.parse ts
+    guard (AsyncIteratorCopy.verify false p)
+    return kind
+  | ["asyncIteratorCopyValues"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorCopy.lexAll body | none
+    let p ← AsyncIteratorCopy.parse ts
+    guard (AsyncIteratorCopy.verify true p)
     return kind
   | ["iteratorLocate"] => do
     guard (headerOK header)

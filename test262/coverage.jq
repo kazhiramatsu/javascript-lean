@@ -722,9 +722,17 @@ def classesAndIterators:
   and .profiles.withEval.files >= 12 and .profiles.withEval.variants == .profiles.withEval.files
   and .profiles.temporalMonth.files >= 44 and .profiles.temporalMonth.variants == 2 * .profiles.temporalMonth.files
   and .profiles.iteratorLocate.files >= 4 and .profiles.iteratorLocate.variants == 2 * .profiles.iteratorLocate.files
-  and .profiles.withCapture.files >= 15 and .profiles.withCapture.variants == .profiles.withCapture.files
+  and .profiles.withCapture.files >= 14 and .profiles.withCapture.variants == .profiles.withCapture.files
   and .profiles.withCaptureEval.files >= 1 and .profiles.withCaptureEval.variants == .profiles.withCaptureEval.files
   and .profiles.regExpIndexView.files >= 4 and .profiles.regExpIndexView.variants == 2 * .profiles.regExpIndexView.files
+  and .profiles.asyncIteratorCopy.files >= 14 and .profiles.asyncIteratorCopy.variants == 2 * .profiles.asyncIteratorCopy.files
+  and .profiles.asyncIteratorCopyValues.files >= 4 and .profiles.asyncIteratorCopyValues.variants == 2 * .profiles.asyncIteratorCopyValues.files
+  and .profiles.withStatement.files >= 3 and .profiles.withStatement.variants == .profiles.withStatement.files
+  and .profiles.withConstructorRejected.files >= 2 and .profiles.withConstructorRejected.variants == .profiles.withConstructorRejected.files
+  and .profiles.withConstructorStrict.files >= 1 and .profiles.withConstructorStrict.variants == .profiles.withConstructorStrict.files
+  and .profiles.regExpTemplate.files >= 7 and .profiles.regExpTemplate.variants == 2 * .profiles.regExpTemplate.files
+  and .profiles.withTyped.files >= 2 and .profiles.withTyped.variants == .profiles.withTyped.files
+  and .profiles.regExpAlternative.files >= 3 and .profiles.regExpAlternative.variants == 2 * .profiles.regExpAlternative.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1068,7 +1076,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8267 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 8327 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
