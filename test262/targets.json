@@ -37558,5 +37558,28 @@
     "test/built-ins/ArrayIteratorPrototype/next/iteration-mutable.js",
     "test/built-ins/ArrayIteratorPrototype/next/iteration.js",
     "test/built-ins/ArrayIteratorPrototype/next/non-own-slots.js"
+  ],
+  "dateOrder": [
+    "test/built-ins/Date/prototype/setDate/arg-coercion-order.js",
+    "test/built-ins/Date/prototype/setMilliseconds/arg-coercion-order.js",
+    "test/built-ins/Date/prototype/setUTCDate/arg-coercion-order.js",
+    "test/built-ins/Date/prototype/setUTCMilliseconds/arg-coercion-order.js"
+  ],
+  "dateOrderArray": [
+    "test/built-ins/Date/prototype/setHours/arg-coercion-order.js",
+    "test/built-ins/Date/prototype/setMinutes/arg-coercion-order.js",
+    "test/built-ins/Date/prototype/setMonth/arg-coercion-order.js",
+    "test/built-ins/Date/prototype/setSeconds/arg-coercion-order.js",
+    "test/built-ins/Date/prototype/setUTCHours/arg-coercion-order.js",
+    "test/built-ins/Date/prototype/setUTCMinutes/arg-coercion-order.js",
+    "test/built-ins/Date/prototype/setUTCMonth/arg-coercion-order.js",
+    "test/built-ins/Date/prototype/setUTCSeconds/arg-coercion-order.js"
+  ],
+  "switchMatch": [
+    "test/language/statements/switch/S12.11_A1_T1.js",
+    "test/language/statements/switch/S12.11_A1_T2.js",
+    "test/language/statements/switch/S12.11_A1_T3.js",
+    "test/language/statements/switch/S12.11_A1_T4.js",
+    "test/language/statements/switch/S12.11_A4_T1.js"
   ]
 }

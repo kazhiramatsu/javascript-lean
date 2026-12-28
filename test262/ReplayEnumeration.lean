@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262SwitchMatch
 import Test262TrySwitch
 import Test262TryCompletion
 import Test262TryErrors
@@ -324,4 +325,10 @@ elab "trySwitch%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TrySwitch.lex body | throwError "unsupported try switch token"
   let some p := TrySwitch.parse ts | throwError "invalid try switch test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "switchMatch%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := SwitchMatch.lex body | throwError "unsupported switch selector token"
+  let some p := SwitchMatch.parse ts | throwError "invalid switch selector test syntax"
   return Lean.toExpr (ts,p)
