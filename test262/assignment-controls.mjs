@@ -300,6 +300,14 @@ export function compareAssignments(harness) {
   ]) {
     const arrays = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
     const arrayCases = [...arrays.matchAll(/theorem (\w+) : (?:checked|probe) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
+    if (/^Test262RegExpSubclassCallback(?:Log|Wrong)$/.test(file)) {
+      // The callback receiver differs between modes. Check both kernel reductions.
+      const phased = /^theorem (\w+) : checked r#"((?:(?!"#)[\s\S])*)"# = some (true|false) :=\n  phased _ _ \1Input(?: \(by kernel_rfl\)){4}$/gm;
+      const parts = [...arrays.matchAll(phased)];
+      assert.equal(parts.length,total,file);
+      assert.equal(new Set(parts.map(m => m[1])).size,total,file);
+      arrayCases.push(...parts);
+    }
     // The large matchAll examples split the kernel proof at heap boundaries.
     // Bind each named source to the same checked verdict as the direct controls.
     if (file.startsWith("Test262RegExpTextCollect")) {
