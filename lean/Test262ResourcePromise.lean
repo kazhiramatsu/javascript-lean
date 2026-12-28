@@ -12,6 +12,8 @@ open Objects
 structure Data where
   jobs : Async.State Nat := {}
   functions : List ObjectId := []
+  -- A fresh function returned by a disposal getter captures that getter’s environment.
+  origin : ObjectId → Option ObjectId := fun _ => none
   promise : ObjectId → Option Nat := fun _ => none
 
 abbrev World := Resources.State Data

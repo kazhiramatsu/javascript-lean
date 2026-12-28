@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpCompileSplit
 import Test262RegExpCompileFlags
 import Test262RegExpCompileProperties
 import Test262RegExpCompileCoercion
@@ -269,3 +270,10 @@ elab "regExpCompileFlagsSnapshot%" filename:str : term => do
   let some ss := RegExpCompileFlags.parse ts | throwError "unsupported RegExp compile flag order script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCompileSplitSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCompileSplit.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCompileSplit.parse ts | throwError "unsupported RegExp compile during symbolic split script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
