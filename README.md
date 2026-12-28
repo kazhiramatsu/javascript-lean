@@ -23,6 +23,8 @@ The long-term goal is to prove the expected outcome of every [TC39 Test262](http
 
 [Coverage by expected outcome](docs/test262/coverage.md#expected-outcomes) · [Breakdown and proved sources](docs/test262/coverage.md) · [Run the harness and explore all files](test262/README.md) · [Machine-readable counts](docs/test262/summary.json)
 
+[Promise queue proofs](test262/README.md#promise-queue-semantics) check the executable driver against separate reaction rules. The [coverage report](docs/test262/coverage.md#promise-queue-semantics) distinguishes sources with a queue proof from those with independently specified callback behavior.
+
 During a [local replay](test262/README.md), open `artifacts/test262/replay.svg` to track checked batches. A successful run replaces that view with throughput, median and P95 batch times, and a breakdown of the most expensive profiles. The CI artifact includes the same performance graph.
 
 [Coverage by area and milestone](docs/benchmarks/areas.md) tracks 24 areas, with counts for each milestone and the remaining files in each area. [CI performance by commit](docs/benchmarks/README.md) compares throughput, worker counts, batch times and peak memory across measured runs.

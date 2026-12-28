@@ -12,6 +12,18 @@
 
 macOS と GNU time のある Linux では、各 Lean コマンドの最大常駐メモリをバイト単位、ユーザー・システム CPU 時間をミリ秒単位で `usage.commands` に保存する。グラフには全コマンドの最大 RSS、証明バッチだけの最大 RSS と 95 パーセンタイル、証明バッチの合計 CPU 時間を表示する。最大 RSS は個々のプロセスについての値で、ワーカーを同時実行したときの総メモリ量は別に測定する。計測器がない環境では時間のグラフのみを表示する。
 
+## 参照実行器の保証範囲
+
+[Promise の集計](../../test262/coverage.md#promise-queue-semantics) は、検証済みの原文ごとに、本体と同じケース番号を持つ追加定理の証拠を数える。[一般定理](../../../lean/Test262PromiseSpecTheorems.lean) の個数を達成率には換算しない。
+
+| 指標 | 証明対象 | 集計上の扱い |
+| --- | --- | --- |
+| `queue.native` | 原文と抽象的なキューの導出。コールバックは実装で指定 | 通過したファイルと必須モードの内数 |
+| `queue.reactions` | 独立したコールバック規則との対応も示した導出 | `queue.native` の内数 |
+| `queue.diagnostics` | 規則に基づく導出で未処理の拒否が残る診断 | 保留の内数 |
+
+分散実行では[各ワーカーの証拠](../../../test262/parts.mjs)と[収集時の集計](../../../test262/queue-proofs.mjs)で定理名、順序、許可する公理を確認する。GitHub Actions が [最低件数と再集計の一致](../../../test262/coverage.jq) を検査する。同じプログラムを複数の観点から検証しても、Test262 全体の通過数は増えない。
+
 ## 2026-12-27 のローカル検査
 
 M1 の必須集合は [pure-bigint-v1.1](../../../examples/cases.json) の 1 モジュール、3 宣言。`guarded.mjs:quotient@0`、`guarded.mjs:guarded@44`、`guarded.mjs:eager@103` を登録した。別のモジュールを使う診断・差分検査はこの分母に足さない。
