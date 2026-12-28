@@ -41390,5 +41390,17 @@
   "arrayFlatTyped": [
     "test/built-ins/Array/prototype/flatMap/array-like-objects-nested.js",
     "test/built-ins/Array/prototype/flatMap/array-like-objects-typedarrays.js"
+  ],
+  "arrowShape": [
+    "test/language/expressions/arrow-function/ArrowFunction_restricted-properties.js",
+    "test/language/expressions/arrow-function/arrow/concisebody-lookahead-assignmentexpression-1.js",
+    "test/language/expressions/arrow-function/arrow/concisebody-lookahead-assignmentexpression-2.js",
+    "test/language/expressions/arrow-function/extensibility.js",
+    "test/language/expressions/arrow-function/prototype-rules.js",
+    "test/language/expressions/arrow-function/throw-new.js"
+  ],
+  "regExpInvalidControl": [
+    "test/annexB/built-ins/RegExp/RegExp-control-escape-russian-letter.js",
+    "test/annexB/built-ins/RegExp/RegExp-invalid-control-escape-character-class.js"
   ]
 }
