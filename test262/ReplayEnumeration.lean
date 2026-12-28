@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TryInteger
 import Test262SwitchMatch
 import Test262TrySwitch
 import Test262TryCompletion
@@ -331,4 +332,10 @@ elab "switchMatch%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := SwitchMatch.lex body | throwError "unsupported switch selector token"
   let some p := SwitchMatch.parse ts | throwError "invalid switch selector test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryInteger%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryInteger.lex body | throwError "unsupported numeric constructor token"
+  let some p := TryInteger.parse ts | throwError "invalid numeric constructor test syntax"
   return Lean.toExpr (ts,p)

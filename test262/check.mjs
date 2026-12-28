@@ -2041,8 +2041,11 @@ const modules = [
   "ObjectRegExpClassRange", "ObjectRegExpQuantifierError", "ObjectRegExpViolation",
   "ObjectRegExpRejected", "Test262RegExpInvalidRealm", "Test262RegExpInvalidRun",
   "Test262RegExpInvalidRead", "Test262RegExpInvalid",
+  "Test262TryIntegerFloor", "Test262TryIntegerEffect", "Test262TryIntegerLookup",
+  "Test262TryIntegerRun", "Test262TryIntegerRead", "Test262TryInteger",
 ];
 const checks = [
+  "Test262TryIntegerTests",
   "Test262RegExpInvalidAudit", "Test262RegExpInvalidRanges", "Test262RegExpInvalidQuantifiers",
   "Test262RegExpInvalidBad", "Test262RegExpInvalidBoundary",
   "Test262IteratorReentryTests",
@@ -3779,6 +3782,7 @@ const profiles = {
   switchMatch: { phase: "positive", template: "SwitchMatch" },
   iteratorReentry: { phase: "positive", template: "IteratorReentry" },
   regExpInvalid: { phase: "positive", template: "RegExpInvalid" },
+  tryInteger: { phase: "positive", template: "TryInteger" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },

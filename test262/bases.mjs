@@ -160,6 +160,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "TryInteger",
     "SwitchMatch",
     "TrySwitch",
     "TryCompletion",
