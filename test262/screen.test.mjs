@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { scanCandidates, selectorFor } from "./check.mjs";
+import { scanCandidates, selectorFor, selectorPasses } from "./check.mjs";
 import { readFileSync } from "node:fs";
 import { memoryLimit } from "../tests/lean.mjs";
-import { selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
+import { selectWithImports, selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
 
 test("only the stand-alone selector can use the larger memory allowance", () => {
   assert.equal(memoryLimit(["--run","test262/Suggest.lean"]),"-M4096");
@@ -136,4 +136,37 @@ test("only unresolved compound tags continue to the general selector", () => {
   assert.equal(selectorFor("keyedBrand/positive"),builtin);
   assert.equal(selectorFor("methodTraits/stringGuard/positive"),builtin);
   assert.equal(memoryLimit(["--run",builtin]),"-M1300");
+});
+
+test("a suggestion probe builds shared imports once and defers the general pass", async () => {
+  const sources = new Map([["Root","import Std"],["Side","import Root"],
+    ["Direct","import Side"],["Builtin","import Root"],["Fallback","import Side\nimport Builtin"]]);
+  const drivers = new Map([["test262/SuggestDirect.lean","import Direct"],
+    ["test262/SuggestBuiltins.lean","import Builtin"],["test262/Suggest.lean","import Fallback"]]);
+  const rows = ["temporalOptions","keyedBrand/positive"].map((kind,i) =>
+    JSON.stringify(["s"+i,kind,"header","body"]));
+  for (const handled of [true,false]) {
+    const calls = [], built = [];
+    const result = await selectWithImports(selectorPasses(rows),2,{
+      driver:name => drivers.get(name), source:name => sources.get(name),
+      compile:name => { built.push(name); },
+      lean(_,args) {
+        calls.push(args[1]);
+        if (args[1].endsWith("Direct.lean")) return '["temporalOptions","s0"]';
+        if (args[1].endsWith("Builtins.lean")) return handled ? '["keyedTable","s1"]' : "";
+        return '["positive","s1"]';
+      },
+    });
+    assert.deepEqual(built,["Root","Side","Direct","Builtin",...(handled ? [] : ["Fallback"])]);
+    assert.deepEqual(result.stages.map(stage => stage.reused),handled ? [0,1] : [0,1,3]);
+    assert.deepEqual(result.stages.map(stage => stage.name),calls);
+    assert.deepEqual(result.hits,[["temporalOptions","s0"],[handled ? "keyedTable" : "positive","s1"]]);
+  }
+  let selected = false;
+  await assert.rejects(selectWithImports(selectorPasses(rows),2,{
+    driver:name => drivers.get(name), source:name => sources.get(name),
+    compile:name => { if (name === "Side") throw Error("build stopped"); },
+    lean() { selected = true; return ""; },
+  }),/build stopped/);
+  assert.equal(selected,false);
 });

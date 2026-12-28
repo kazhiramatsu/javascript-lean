@@ -1,6 +1,7 @@
 import Test262KeyedExtras
 import Test262ClassNative
 import Test262ClassBound
+import Test262ClassRegExp
 import Test262KeyedShape
 import Test262KeyedAdder
 import Test262KeyedConstructor
@@ -206,6 +207,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ClassBound.lexAll body | none
     let p ← ClassBound.parse ts
     guard p.both
+    return kind
+  | ["classRegExp"] | ["classRegExpProperties"] => do
+    guard (headerOK header)
+    let .ok ts := ClassRegExp.lexAll body | none
+    let p ← ClassRegExp.parse ts
+    guard (if kind == "classRegExp" then p.both else p.helpers)
     return kind
   | ["keyedRequestStrict"] => do
     guard (headerOK header)
