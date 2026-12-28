@@ -974,6 +974,11 @@ def classesAndIterators:
   and .profiles.arrayFlatSpeciesCompare.files >= 3 and .profiles.arrayFlatSpeciesCompare.variants == 2 * .profiles.arrayFlatSpeciesCompare.files
   and .profiles.arrayFlatSpeciesProperties.files >= 1 and .profiles.arrayFlatSpeciesProperties.variants == 2 * .profiles.arrayFlatSpeciesProperties.files
   and .profiles.chainCall.files >= 1 and .profiles.chainCall.variants == 2 * .profiles.chainCall.files
+  and .profiles.suppression.files >= 11 and .profiles.suppression.variants == 2 * .profiles.suppression.files
+  and .profiles.suppressionProperties.files >= 6 and .profiles.suppressionProperties.variants == 2 * .profiles.suppressionProperties.files
+  and .profiles.suppressionConstructor.files >= 1 and .profiles.suppressionConstructor.variants == 2 * .profiles.suppressionConstructor.files
+  and .profiles.suppressionRealmCase.files >= 1 and .profiles.suppressionRealmCase.variants == 2 * .profiles.suppressionRealmCase.files
+  and .profiles.arrayFlatProxy.files >= 2 and .profiles.arrayFlatProxy.variants == 2 * .profiles.arrayFlatProxy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
