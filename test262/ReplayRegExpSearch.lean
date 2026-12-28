@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpLegacyReuse
 import Test262RegExpLegacyArray
 import Test262RegExpLegacyParts
 import Test262RegExpLegacyMatch
@@ -330,5 +331,12 @@ elab "regExpLegacyArraySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpLegacyArray.lexAll body | throwError "unsupported token"
   let some ss := RegExpLegacyArray.parse ts | throwError "unsupported Annex B regexp capture arrays script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpLegacyReuseSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpLegacyReuse.lexAll body | throwError "unsupported token"
+  let some ss := RegExpLegacyReuse.parse ts | throwError "unsupported repeated legacy regexp tests script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

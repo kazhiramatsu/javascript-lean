@@ -41117,5 +41117,8 @@
   ],
   "regExpLegacyArray": [
     "test/annexB/built-ins/RegExp/RegExp-decimal-escape-class-range.js"
+  ],
+  "regExpLegacyReuse": [
+    "test/annexB/built-ins/RegExp/RegExp-invalid-control-escape-character-class-range.js"
   ]
 }
