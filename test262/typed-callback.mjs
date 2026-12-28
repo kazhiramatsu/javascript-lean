@@ -11,6 +11,8 @@ const ordinary = /^(?:callbackfn-(?:arguments-(?:with(?:out)?-thisarg|(?:custom|
 
 export function callbackProfile(path) {
   const [,method,,name] = prefix.exec(path) ?? [];
+  if (!method?.startsWith("find") && (name === "values-are-not-cached" ||
+      /^callbackfn-set-value-during-(?:interaction|iteration)$/.test(name))) return "typedCallbackChange";
   if (name === "arraylength-internal" && ["forEach","map"].includes(method)) return "typedCallbackCount";
   if (["get-length-uses-internal-arraylength","get-length-ignores-length-prop","arraylength-internal"].includes(name))
     return "typedCallbackLength";
@@ -34,6 +36,7 @@ export function callbackMetadata(row,profile) {
     profile === "typedCallbackGate" && ["every","filter","some","reduce","reduceRight"].includes(method);
   const features = [...(group ? ["BigInt"] : []),
     ...(symbol ? ["Symbol"] : []),
+    ...(profile === "typedCallbackChange" && path.includes("/callbackfn-set-") ? ["Reflect.set"] : []),
     "TypedArray",...(method.startsWith("findLast") ? ["array-find-from-last"] : [])];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,flags,modes,features,["testTypedArray.js"],[...helpers.keys()]],path);
@@ -41,9 +44,9 @@ export function callbackMetadata(row,profile) {
 
 // Check the exact realm capabilities covered by the Lean traversal. Earlier
 // scripts receive an ordinary uninstrumented run in a separate realm.
-export function factoryRoster(ctx,big,onlyPassthrough = false) {
+export function factoryRoster(ctx,big,onlyPassthrough = false,excludeImmutable = false) {
   const proto = ctx.ArrayBuffer.prototype;
-  assert.ok(onlyPassthrough || !proto.transferToImmutable,"unmodeled immutable TypedArray factory");
+  assert.ok(onlyPassthrough || excludeImmutable || !proto.transferToImmutable,"unmodeled immutable TypedArray factory");
   const names = ["makePassthrough","makeArray","makeArrayLike",
     ...(ctx.Symbol.iterator ? ["makeIterable"] : []),"makeArrayBuffer",
     ...(proto.resize ? ["makeResizableArrayBuffer","makeGrownArrayBuffer","makeShrunkArrayBuffer"] : [])];
@@ -53,13 +56,56 @@ export function factoryRoster(ctx,big,onlyPassthrough = false) {
   if (onlyPassthrough) {
     assert.equal(Array.from(ctx.typedArrayCtorArgFactories).filter(f => f === ctx.makePassthrough).length,1);
     names.length = 1;
-  } else assert.deepEqual(Array.from(ctx.typedArrayCtorArgFactories),names.map(name => ctx[name]));
+  } else {
+    const roster = names.map(name => ctx[name]);
+    if (excludeImmutable && ctx.makeImmutableArrayBuffer) roster.push(ctx.makeImmutableArrayBuffer);
+    assert.deepEqual(Array.from(ctx.typedArrayCtorArgFactories),roster);
+  }
   assert.deepEqual(Array.from(big ? ctx.bigIntArrayConstructors : ctx.typedArrayConstructors),
     ctors.map(name => ctx[name]));
   return names.flatMap(name => ctors.map(ctor => ({ctor:ctx[ctor],name:"bound "+name})));
 }
 
-function traceMethod(ctx,method,path,gate,visit) {
+// The reference vector is independent of subsequent engine reads. Check every
+// mutation before the method advances, including the second write to index 0
+// (or 2 for reduceRight), and the distinct map/filter destination.
+function writes(method,path,self,before,reverse) {
+  const rewriteCurrent = !path.endsWith("/values-are-not-rewriteCurrent.js");
+  const convert = path.includes("/BigInt/") ? BigInt : Number;
+  const expected = [42,43,44].map(convert);
+  if (reverse && !rewriteCurrent) expected.reverse();
+  assert.deepEqual(before,expected,path);
+  let visits = 0;
+  return {
+    read(i) {
+      assert.equal(self[i],expected[i],path);
+      return expected[i];
+    },
+    step(i) {
+      const first = reverse ? 2 : 0;
+      if (rewriteCurrent) {
+        if (visits) expected[first] = convert(7);
+        expected[i] = convert(visits);
+      } else if (visits < 2) {
+        expected[i + (reverse ? -1 : 1)] = convert(42);
+      }
+      visits++;
+      assert.deepEqual(Array.from(self),expected,path);
+    },
+    finish(out) {
+      assert.equal(visits,3,path);
+      assert.deepEqual(Array.from(self),expected,path);
+      if (method === "map" || method === "filter") {
+        assert.notEqual(out,self,path);
+        assert.notEqual(out.buffer,self.buffer,path);
+        assert.equal(Object.getPrototypeOf(out),Object.getPrototypeOf(self),path);
+        assert.deepEqual(Array.from(out),method === "map" ? [0,0,0].map(convert) : [],path);
+      }
+    },
+  };
+}
+
+function traceMethod(ctx,method,path,gate,visit,profile) {
   const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
   const length = Object.getOwnPropertyDescriptor(proto,"length").get;
   proto[method] = new Proxy(proto[method],{
@@ -87,6 +133,7 @@ function traceMethod(ctx,method,path,gate,visit) {
       const values = Array.from(self);
       const reduce = method.startsWith("reduce");
       const reverse = method === "reduceRight" || method.startsWith("findLast");
+      const change = profile === "typedCallbackChange" ? writes(method,path,self,values,reverse) : null;
       const delta = reverse ? -1 : 1;
       let i = reverse ? n-1 : 0;
       let accumulator = args[1], done = false;
@@ -100,10 +147,11 @@ function traceMethod(ctx,method,path,gate,visit) {
           assert.equal(receiver,reduce ? undefined : args[1],path);
           assert.equal(params.length,reduce ? 4 : 3,path);
           if (reduce) assert.equal(params[0],accumulator,path);
-          assert.equal(params.at(-3),values[i],path);
+          assert.equal(params.at(-3),change ? change.read(i) : values[i],path);
           assert.equal(params.at(-2),i,path);
           assert.equal(params.at(-1),self,path);
           const result = Reflect.apply(cb,receiver,params);
+          change?.step(i);
           if (reduce) accumulator = result;
           if (method === "every") done = !result;
           if (method === "some" || method.startsWith("find")) done = !!result;
@@ -114,7 +162,8 @@ function traceMethod(ctx,method,path,gate,visit) {
       const result = Reflect.apply(fn,self,[callback,...args.slice(1)]);
       assert.ok(done || i < 0 || i >= n,path);
       if (reduce) assert.equal(result,accumulator,path);
-      assert.deepEqual(Array.from(self),values,path);
+      if (change) change.finish(result);
+      else assert.deepEqual(Array.from(self),values,path);
       return result;
     },
   });
@@ -128,18 +177,24 @@ export function typedCallbackPlan(row,source,harness,profile) {
   const [,method,group] = prefix.exec(path);
   const gate = profile === "typedCallbackGate";
   const onlyPassthrough = profile === "typedCallbackLength";
+  const excludeImmutable = profile === "typedCallbackChange";
   const allocations = profile === "typedCallbackCount" ? 2 : 1;
   return ctx => {
-    const roster = factoryRoster(ctx,!!group,onlyPassthrough);
+    const roster = factoryRoster(ctx,!!group,onlyPassthrough,excludeImmutable);
     const key = group ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
     let calls = 0, count = 0, active;
-    traceMethod(ctx,method,path,gate,() => active);
+    traceMethod(ctx,method,path,gate,() => active,profile);
     ctx[key] = new Proxy(ctx[key],{
       apply(fn,receiver,args) {
-        assert.equal(args.length,onlyPassthrough ? 3 : 1,path);
+        assert.equal(args.length,onlyPassthrough ? 3 : excludeImmutable ? 4 : 1,path);
         if (onlyPassthrough) {
           assert.equal(args[1],null,path);
           assert.deepEqual(Array.from(args[2]),["passthrough"],path);
+        }
+        if (excludeImmutable) {
+          assert.equal(args[1],null,path);
+          assert.equal(args[2],null,path);
+          assert.deepEqual(Array.from(args[3]),["immutable"],path);
         }
         assert.equal(calls++,0,path);
         const visit = new Proxy(args[0],{
