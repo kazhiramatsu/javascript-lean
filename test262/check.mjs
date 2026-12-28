@@ -3319,8 +3319,12 @@ const modules = [
   "Test262EntryArrayData", "Test262EntryArrayBuild", "Test262EntryArrayNext", "Test262EntryArrayKey",
   "Test262EntryArrayObserve", "Test262EntryArrayRun", "Test262EntryArraySyntax",
   "Test262EntryArrayRead", "Test262EntryArray",
+  "Test262EvalArgumentsSpread", "Test262EvalArgumentsEnter", "Test262EvalArgumentsRead",
+  "Test262EvalArgumentsFrame", "Test262EvalArgumentsEffects", "Test262EvalArgumentsObserve",
+  "Test262EvalArgumentsChecks", "Test262EvalArguments",
 ];
 const checks = [
+  "Test262EvalArgumentsTests",
   "Test262EntryArrayCompare",
   "Test262EntryArrayAudit", "Test262EntryArrayOrdinary", "Test262EntryArrayHelper",
   "Test262EntryArrayWrong", "Test262EntryArrayBoundary",
@@ -6189,6 +6193,7 @@ const profiles = {
   entryArray: { phase: "positive", template: "EntryArray" },
   entryArrayHelper: { phase: "positive", template: "EntryArray", includes: ["propertyHelper.js"] },
   entryArrayCompare: { phase: "positive", template: "EntryArrayCompare", includes: ["compareArray.js"] },
+  evalArguments: { phase: "positive", template: "EvalArguments" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7939,6 +7944,7 @@ export function selectorFor(kind) {
   if (["newCapture","newCaptureRealm"].includes(kind)) return "test262/SuggestCall.lean";
   if (["callActual"].includes(kind)) return "test262/SuggestCall.lean";
   if (["callOrderSloppy","callOrder"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["evalArguments"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

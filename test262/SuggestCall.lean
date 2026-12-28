@@ -3,6 +3,7 @@ import Test262CallInvalid
 import Test262NewCapture
 import Test262CallActual
 import Test262CallOrder
+import Test262EvalArguments
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -74,6 +75,14 @@ private def callOrderSloppyCandidate (body : String) : Bool :=
     | some p => CallOrder.succeeds false p
     | none => false
 
+private def evalArgumentsCandidate (body : String) : Bool :=
+  match EvalArguments.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalArguments.parse ts with
+    | some p => EvalArguments.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -107,6 +116,10 @@ private def choose (kind header body : String) : Option String :=
   | ["callOrder"] => do
     guard (headerOK header)
     guard (callOrderCandidate body)
+    return kind
+  | ["evalArguments"] => do
+    guard (headerOK header)
+    guard (evalArgumentsCandidate body)
     return kind
   | _ => none
 

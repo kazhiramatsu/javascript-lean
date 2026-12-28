@@ -308,6 +308,9 @@ const groups = {
   ReplayCallOrder: [
     "CallOrderSloppy", "CallOrder",
   ],
+  ReplayEvalArguments: [
+    "EvalArguments",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
