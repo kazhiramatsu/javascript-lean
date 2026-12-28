@@ -348,6 +348,7 @@ export function compareAssignments(harness) {
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
         : /^Test262RegExpLastIndex(?:Data|Wrong)$/.test(file) ? "properties"
         : /^Test262RegExpCompileTraits(?:Entry|Wrong)$/.test(file) ? "properties"
+        : /^Test262RegExpNumberSplit(?:Limit|Wrong)$/.test(file) && source.includes("eval(") ? "eval"
         : /^Test262RegExpNameEval(?:Throws|Wrong)$/.test(file) ? "eval"
         : /^Test262RegExpLine(?:Edge|Caught|Wrong)$/.test(file) ? "eval"
         : /^Test262RegExpQuote(?:Construct|Literal|Wrong|Unicode(?:Units|Rebind|Wrong))$/.test(file) ? "eval"
