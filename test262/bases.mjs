@@ -250,6 +250,9 @@ const groups = {
   ReplayRelationOrder: [
     "RelationOrder", "RelationOrderSloppy",
   ],
+  ReplayRelationCode: [
+    "RelationCode",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
