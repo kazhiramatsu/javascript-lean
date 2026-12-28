@@ -235,6 +235,7 @@ const groups = {
   ReplayStatementPair: ["StatementPair"],
   ReplayStatementPairEval: ["StatementPairEval"],
   ReplayLiteralSpace: ["LiteralSpace"],
+  ReplayComputedAsync: ["ComputedAsync"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",

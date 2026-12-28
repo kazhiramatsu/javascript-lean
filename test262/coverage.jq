@@ -1054,6 +1054,7 @@ def classesAndIterators:
   and .profiles.typedCallbackPredicate.files >= 8 and .profiles.typedCallbackPredicate.variants == 2 * .profiles.typedCallbackPredicate.files
   and .profiles.literalSpace.files >= 25 and .profiles.literalSpace.variants == 2 * .profiles.literalSpace.files
   and .profiles.boundInvocation.files >= 29 and .profiles.boundInvocation.variants == 2 * .profiles.boundInvocation.files
+  and .profiles.computedAsync.files >= 9 and .profiles.computedAsync.variants == 2 * .profiles.computedAsync.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
