@@ -18,6 +18,26 @@ function foldedSets() {
       /^[\q{sk}--\q{ſK}]$/iv.test("sk"), /^[\q{SK}&&\q{ſK}]$/iv.test("sk"),
       /^[\q{sk}--\q{ſK}]$/v.test("sk"),
     ],
+    controls: {
+      ascii_omission: /\P{ASCII}/iv.test("K"),
+      ascii_upper: /[\p{gc=Lu}&&a]/iv.test("A"),
+      ascii_extra: /[^\p{ASCII}]/vi.test("AÉ"),
+      ascii_folded: /[\p{ASCII}&&\q{K}]/iv.test("K"),
+      ascii_distinct: /\p{ASCII}/v.test("ſ"),
+      ascii_subtract: /[\p{Any}--\p{ASCII}]/iv.test("é"),
+      quoted_equal: /^[\q{SK}--\q{ſK}]$/vi.test("ſk"),
+      quoted_different: /^[\q{sk}--\q{ſK}]$/v.test("sk"),
+      quoted_union: /[\q{SS}\q{éK}]/iv.test("?ÉK"),
+      quoted_upper: /[\p{gc=Lu}&&\q{é}]/iv.test("é"),
+      quoted_intersection: /^[\q{SK}&&\q{ſK}]$/iv.test("sK"),
+      quoted_suffix: /^[\q{abc}]$/vi.test("abc!"),
+      bad_early: /\P{ASCII}/iv.test("ſ"),
+      bad_invert: /[^\q{K}]/iv.test("k"),
+      bad_ungrouped: /^[\q{sk}]$/iv.test("Xsk"),
+      bad_inner: /[\q{SS}&&\q{ſA}]/iv.test("ſA"),
+      bad_missing_i: /[\p{gc=Lu}&&k]/v.test("k"),
+      bad_missing_v: /[\p{Any}--\q{K}]/v.test("k"),
+    },
   };
 }
 
