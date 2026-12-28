@@ -134,6 +134,9 @@ import Test262TryScopeEval
 import Test262DateClip
 import Test262TryCatch
 import Test262RegExpUnicodeFlag
+import Test262ThrowCall
+import Test262DateFailure
+import Test262TryReceiver
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -815,6 +818,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TryCatch.lex body | none
     let p ← TryCatch.parse ts
     guard (TryCatch.check p)
+    return kind
+  | ["throwCall"] => do
+    guard (headerOK header)
+    let .ok ts := ThrowCall.lex body | none
+    let p ← ThrowCall.parse ts
+    guard (ThrowCall.check p)
+    return kind
+  | ["dateFailure"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← DateFailure.parse ts
+    guard (DateFailure.check p)
+    return kind
+  | ["tryReceiver"] => do
+    guard (headerOK header)
+    let .ok ts := TryReceiver.lex body | none
+    let p ← TryReceiver.parse ts
+    guard (TryReceiver.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

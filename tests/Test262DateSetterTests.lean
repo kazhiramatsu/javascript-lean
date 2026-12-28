@@ -27,6 +27,10 @@ theorem alteredReturn : checked r#"var date=new Date(2023,1);var result;result=d
 
 theorem explicitReset : checked r#"var date=new Date(2023,1);var result;result=date.setTime(-1);assert.sameValue(result,-1);assert.sameValue(date.getTime(),-1);date=new Date(NaN);result=date.setMonth(3);assert.sameValue(result,NaN);assert.sameValue(date.getTime(),NaN);"# = some true := by kernel_rfl
 
+theorem extraArguments : checked r#"var date=new Date(0);var result;result=date.setUTCSeconds(2,3,4,5);assert.sameValue(result,2003);assert.sameValue(date.getTime(),2003);"# = some true := by kernel_rfl
+
+theorem fourthIgnored : checked r#"var date=new Date(0);var result;result=date.setUTCSeconds(2,3,4,5);assert.sameValue(result,2005);assert.sameValue(date.getTime(),2005);"# = some false := by kernel_rfl
+
 theorem unbound : checked r#"var date=new Date(2023,1);result=date.setTime(-1);assert.sameValue(result,-1);assert.sameValue(date.getTime(),-1);"# = none := by kernel_rfl
 
 theorem differentTarget : checked r#"var date=new Date(2023,1);var result;result=x.setTime(-1);assert.sameValue(result,-1);assert.sameValue(date.getTime(),-1);"# = none := by kernel_rfl
@@ -36,6 +40,9 @@ theorem methodMissing : checked r#"var date=new Date(2023,1);var result;result=d
 end JsProof.Test262.DateSetter.Controls
 
 #print axioms JsProof.Test262.DateSetter.pass
+#print axioms JsProof.Test262.DateSetter.Controls.extraArguments
+#print axioms JsProof.Test262.DateSetter.Controls.fourthIgnored
+#print axioms JsProof.Test262.DateSetter.allArguments
 #print axioms JsProof.Test262.DateSetter.verified
 #print axioms JsProof.Test262.DateSetter.realized
 #print axioms JsProof.Test262.DateSetter.action

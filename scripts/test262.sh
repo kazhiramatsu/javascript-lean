@@ -621,6 +621,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.dateClip.files >= 8 and .profiles.dateClip.variants == 2 * .profiles.dateClip.files
   and .profiles.tryCatch.files >= 7 and .profiles.tryCatch.variants == 2 * .profiles.tryCatch.files
   and .profiles.regExpUnicodeFlag.files >= 2 and .profiles.regExpUnicodeFlag.variants == 2 * .profiles.regExpUnicodeFlag.files
+  and .profiles.throwCall.files >= 1 and .profiles.throwCall.variants == 2 * .profiles.throwCall.files
+  and .profiles.dateFailure.files >= 17 and .profiles.dateFailure.variants == 2 * .profiles.dateFailure.files
+  and .profiles.tryReceiver.files >= 4 and .profiles.tryReceiver.variants == .profiles.tryReceiver.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -953,7 +956,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 7269 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 7285 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
