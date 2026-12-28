@@ -206,6 +206,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "ArrowShape",
     "ArrowBindings", "ArrowBindingsSloppy",
     "ChainMember",
     "ChainCall",
@@ -423,6 +424,7 @@ const groups = {
   ReplayRegExpTextMatch: ["RegExpTextMatch"],
   ReplayRegExpTextReplace: ["RegExpTextReplace"],
   ReplayRegExpTextCollect: ["RegExpTextCollect"],
+  ReplayRegExpInvalidControl: ["RegExpInvalidControl"],
   ReplayRegExpSearch: [
     "RegExpStatementEval",
     "RegExpStatement",

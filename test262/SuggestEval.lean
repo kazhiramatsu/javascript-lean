@@ -27,6 +27,7 @@ import Test262ChainAwait
 import Test262ChainCall
 import Test262ChainMember
 import Test262ArrowBindings
+import Test262ArrowShape
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -378,6 +379,14 @@ private def arrowBindingsCandidate (body : String) : Bool :=
     | some p => ArrowBindings.check p
     | none => false
 
+private def arrowShapeCandidate (body : String) : Bool :=
+  match ArrowShape.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowShape.parse ts with
+    | some p => ArrowShape.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -547,6 +556,10 @@ private def choose (kind header body : String) : Option String :=
   | ["arrowBindingsSloppy"] => do
     guard (headerOK header)
     guard (arrowBindingsSloppyCandidate body)
+    return kind
+  | ["arrowShape"] => do
+    guard (headerOK header)
+    guard (arrowShapeCandidate body)
     return kind
   | _ => none
 
