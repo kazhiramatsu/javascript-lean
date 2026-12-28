@@ -66,6 +66,7 @@ import Test262LexicalUpdate
 import Test262LexicalShadow
 import Test262LexicalCapture
 import Test262BlockAbrupt
+import Test262ReturnFlow
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -503,6 +504,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := BlockAbrupt.lex body | none
     let p ← BlockAbrupt.parse ts
     guard (BlockAbrupt.check p)
+    return kind
+  | ["returnFlow"] => do
+    guard (headerOK header)
+    let .ok ts := ReturnFlow.lex body | none
+    let p ← ReturnFlow.parse ts
+    guard (ReturnFlow.check p)
     return kind
   | ["jumpEval"] => do
     guard (headerOK header)

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ReturnFlow
 import Test262BlockAbrupt
 import Test262LexicalCapture
 import Test262LexicalShadow
@@ -506,4 +507,10 @@ elab "blockAbrupt%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := BlockAbrupt.lex body | throwError "unsupported abrupt block token"
   let some p := BlockAbrupt.parse ts | throwError "invalid abrupt block test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "returnFlow%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ReturnFlow.lex body | throwError "unsupported function return token"
+  let some p := ReturnFlow.parse ts | throwError "invalid function return test syntax"
   return Lean.toExpr (ts,p)

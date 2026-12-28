@@ -701,6 +701,8 @@ def classesAndIterators:
   and .profiles.iteratorResizeCallback.files >= 22 and .profiles.iteratorResizeCallback.variants == 2 * .profiles.iteratorResizeCallback.files
   and .profiles.blockAbrupt.files >= 2 and .profiles.blockAbrupt.variants == 2 * .profiles.blockAbrupt.files
   and .profiles.regExpColumns.files >= 3 and .profiles.regExpColumns.variants == 2 * .profiles.regExpColumns.files
+  and .profiles.returnFlow.files >= 4 and .profiles.returnFlow.variants == 2 * .profiles.returnFlow.files
+  and .profiles.regExpRelation.files >= 4 and .profiles.regExpRelation.variants == 2 * .profiles.regExpRelation.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1044,7 +1046,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8081 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 8111 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
