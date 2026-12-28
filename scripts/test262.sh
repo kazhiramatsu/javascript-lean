@@ -522,6 +522,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.regExpCustom.files >= 12 and .profiles.regExpCustom.variants == 2 * .profiles.regExpCustom.files
   and .profiles.classicFor.files >= 21 and .profiles.classicFor.variants == 2 * .profiles.classicFor.files
   and .profiles.temporalCalendar.files >= 88 and .profiles.temporalCalendar.variants == 2 * .profiles.temporalCalendar.files
+  and .profiles.regExpMatches.files >= 6 and .profiles.regExpMatches.variants == 2 * .profiles.regExpMatches.files
+  and .profiles.regExpNamed.files >= 15 and .profiles.regExpNamed.variants == 2 * .profiles.regExpNamed.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -804,6 +806,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
   and .summary.pending["Implementation-defined rendering"] == 12
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
+  and .summary.pending["Enumeration order"] == 1
+  and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
   and .summary.pending["Host assumption"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncDynamicClock")] | length) == 1
   and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 50
@@ -849,7 +853,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6509 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6561 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

@@ -35,6 +35,9 @@ test("only known template names select a proof prelude", () => {
   assert.notEqual(basisFor("FieldProperties"), basisFor("ClassRegExp"));
   assert.notEqual(basisFor("FieldProperties"), basisFor("Heritage"));
   assert.notEqual(basisFor("Heritage"), basisFor("ClassNative"));
+  assert.notEqual(basisFor("StringCreation"), basisFor("RegExpMatches"));
+  assert.notEqual(basisFor("ForInResize"), basisFor("ForOfAbrupt"));
+  assert.notEqual(basisFor("KeyedTable"), basisFor("WeakLife"));
   assert.notEqual(basisFor("StringObserver"), basisFor("BigIntWidth"));
 });
 

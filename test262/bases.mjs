@@ -6,11 +6,13 @@ import { join } from "node:path";
 // name or source text from the corpus is used to construct an import.
 const groups = {
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
-  ReplayCollections: [
+  ReplayWeak: [
     "WeakFresh",
     "WeakConstruct",
     "WeakTarget",
     "WeakLife",
+  ],
+  ReplayCollections: [
     "KeyedExtrasDynamic",
     "KeyedExtrasArray",
     "KeyedExtras",
@@ -101,7 +103,8 @@ const groups = {
     "AsyncDynamicArgument",
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
-  ReplayForOf: [
+  ReplayEnumeration: [
+    "ForInResize",
     "ClassicFor",
     "ForInAccumulate",
     "ForInEval",
@@ -110,6 +113,8 @@ const groups = {
     "ForInHead", "ForInHeadSloppy",
     "ForInScope", "ForInScopeEval",
     "ForInOrder",
+  ],
+  ReplayForOf: [
     "OptionalLoop",
     "UsingLookaheadDraft",
     "AsyncOptionalAwait",
@@ -190,7 +195,9 @@ const groups = {
     "StringEdition",
     "StringReplace",
   ],
-  ReplayStringObjects: [
+  ReplayRegExpCalls: [
+    "RegExpNamed",
+    "RegExpMatches",
     "RegExpCustom",
     "RegExpQuery",
     "RegExpThrow",
@@ -213,6 +220,8 @@ const groups = {
     "RegExpExecError",
     "RegExpWordFallback",
     "RegExpWordIterator",
+  ],
+  ReplayStringObjects: [
     "ArrayIteratorProperty",
     "ArrayIteratorTag",
     "IteratorLineage",

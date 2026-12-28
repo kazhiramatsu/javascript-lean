@@ -355,7 +355,7 @@ export function differences(summary, rows) {
   }
   if (summary.findings?.files) {
     const findings = rows.filter(r => r.status === "pending" &&
-      ["Edition difference", "Unhandled rejection", "Host assumption", "Proposal difference", "Implementation-defined rendering"].includes(r.reason));
+      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Proposal difference", "Implementation-defined rendering"].includes(r.reason));
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
     lines.push("", "## Separate diagnostics", "",
@@ -370,6 +370,7 @@ export function differences(summary, rows) {
         : r.path === unaryPath ? "Eight unhandled import rejections from unary expressions"
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
+        : r.reason === "Enumeration order" ? "TypedArray indices visited as 012, another permitted order 021 fails the assertion"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

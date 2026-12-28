@@ -35953,5 +35953,30 @@
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-calendar-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-propertybag-calendar-year-zero.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/argument-string-calendar-invalid-iso-string.js"
+  ],
+  "regExpMatches": [
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-y-return-val.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/coerce-arg-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/coerce-arg.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-zero-matches.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/this-val-non-obj.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/y-fail-return.js"
+  ],
+  "regExpNamed": [
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-g-set-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-g-set-lastindex.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-return-val.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-y-set-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-failure-y-set-lastindex.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-success-y-set-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/builtin-success-y-set-lastindex.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/exec-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-get-result-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-init-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-init-lastindex.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/this-val-non-regexp.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/y-fail-lastindex-no-write.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/y-fail-lastindex.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/y-set-lastindex.js"
   ]
 }

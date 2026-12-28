@@ -483,5 +483,10 @@
     "path": "test/language/statements/class/subclass/private-class-field-on-nonextensible-return-override.js",
     "profile": "classPrivateClosedStrict",
     "sha256": "d4b35df3aefd6ac46617714d48ec063b0002676783f8a697a8f202c785676b84"
+  },
+  {
+    "path": "test/language/statements/for-in/resizable-buffer.js",
+    "profile": "forInResize",
+    "sha256": "f3cb58eba8a5ccbc6036d95359d317cace7986f72e7ced811d5068e2596bb810"
   }
 ]

@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { promiseHooks } from "node:v8";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
+import { resizeOrderProfile, validateResizeOrder, observeResizeOrder } from "./for-in-resize.mjs";
 import { closedProfile, validateClosed, observeClosed } from "./private-closed.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
@@ -24,6 +25,7 @@ const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 export const diagnosticTemplates = Object.freeze({
+  [resizeOrderProfile]: "ForInResize",
   [closedProfile]: "ClassPrivateClosedStrict",
   [renderingProfile]: "AsyncRendering",
   [clockProfile]: "AsyncDynamicClock",
@@ -47,6 +49,7 @@ export const diagnosticTemplates = Object.freeze({
 
 export function diagnosticReason(profile) {
   assert.ok(Object.hasOwn(diagnosticTemplates, profile));
+  if (profile === resizeOrderProfile) return "Enumeration order";
   if (profile === closedProfile) return "Proposal difference";
   if (profile === renderingProfile) return "Implementation-defined rendering";
   if (profile === clockProfile) return "Host assumption";
@@ -60,6 +63,7 @@ export function validateDiagnostic(row, profile) {
   assert.ok(item && Object.hasOwn(diagnosticTemplates, profile), row.path);
   assert.equal(item.profile, profile, row.path);
   assert.equal(row.sha256, item.sha256, row.path);
+  if (profile === resizeOrderProfile) return validateResizeOrder(row,profile);
   if (profile === closedProfile) return validateClosed(row);
   if (profile === renderingProfile) return validateRendering(row,profile);
   if (profile === clockProfile) return validateClock(row);
@@ -86,7 +90,7 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
-  c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
+  c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
   c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
@@ -101,6 +105,7 @@ export function observeDiagnosticSelection(all,harness) {
   const extra = (modules.length ? observeModules(modules,harness) : 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
+    + observeResizeOrder(all.filter(c => c.profile === resizeOrderProfile),harness)
     + observeClosed(all.filter(c => c.profile === closedProfile),harness)
     + observeRendering(all.filter(c => c.profile === renderingProfile),harness)
     + observeStringEdition(all.filter(c => stringEdition(c.profile)),harness);
