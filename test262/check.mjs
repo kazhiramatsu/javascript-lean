@@ -3161,7 +3161,6 @@ const modules = [
   "Test262TypedCtorRealm",
 ];
 const checks = [
-  "",
   "Test262TypedCtorProtoTests",
   "Test262KeyIterationAudit", "Test262KeyIterationOrdinary", "Test262KeyIterationWrong",
   "Test262KeyIterationBoundary",

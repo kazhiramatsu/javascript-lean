@@ -29,6 +29,7 @@ set_option exponentiation.threshold 4096
 #print axioms JsProof.Test262.TypedCtorProto.Target.selected
 #print axioms JsProof.Test262.TypedCtorProto.failure
 #print axioms JsProof.Test262.TypedCtorProto.source_ready
+#print axioms JsProof.Test262.TypedCtorProto.fixed_backing
 #print axioms JsProof.Test262.TypedCtorProto.Input.prepared
 #print axioms JsProof.Test262.TypedCtorProto.readBack
 #print axioms JsProof.Test262.TypedCtorProto.fresh_copy
@@ -104,4 +105,16 @@ theorem iterand : sample false "function newTarget(){} newTarget.prototype=null;
 
 theorem trailing : sample false "function newTarget(){} var proto={};newTarget.prototype=proto;testWithTypedArrayConstructors(function(TA){var ta=Reflect.construct(TA,[1],newTarget);assert.sameValue(ta.constructor,Object,'ctor');assert.sameValue(Object.getPrototypeOf(ta),proto,'prototype');},null,['passthrough']);x;" = false := by kernel_rfl
 #print axioms JsProof.Test262.TypedCtorProto.trailing
+
+theorem sameGeometry : sample false "var buffer=new SharedArrayBuffer(16);function newTarget(){} var proto={};newTarget.prototype=proto;testWithBigIntTypedArrayConstructors(function(TA){var ta=Reflect.construct(TA,[buffer],newTarget);assert.sameValue(ta.constructor,Object,'ctor');assert.sameValue(Object.getPrototypeOf(ta),proto,'prototype');},null,['passthrough']);" = true := by kernel_rfl
+#print axioms JsProof.Test262.TypedCtorProto.sameGeometry
+
+theorem otherFixed : sample true "var other=$262.createRealm().global;var C=new other.Function();C.prototype=null;testWithBigIntTypedArrayConstructors(function(TA){var ta=Reflect.construct(TA,[new SharedArrayBuffer(16)],C);assert.sameValue(Object.getPrototypeOf(ta),other[TA.name].prototype,'prototype');},null,['passthrough']);" = true := by kernel_rfl
+#print axioms JsProof.Test262.TypedCtorProto.otherFixed
+
+theorem misaligned : sample false "var buffer=new SharedArrayBuffer(3);function newTarget(){} newTarget.prototype=null;testWithTypedArrayConstructors(function(TA){var ta=Reflect.construct(TA,[buffer],newTarget);assert.sameValue(ta.constructor,TA,'ctor');assert.sameValue(Object.getPrototypeOf(ta),TA.prototype,'prototype');},null,['passthrough']);" = false := by kernel_rfl
+#print axioms JsProof.Test262.TypedCtorProto.misaligned
+
+theorem foreignInvalid : sample true "var other=$262.createRealm().global;var C=new other.Function();C.prototype=null;testWithBigIntTypedArrayConstructors(function(TA){var ta=Reflect.construct(TA,[new SharedArrayBuffer(9)],C);assert.sameValue(Object.getPrototypeOf(ta),other[TA.name].prototype,'prototype');},null,['passthrough']);" = false := by kernel_rfl
+#print axioms JsProof.Test262.TypedCtorProto.foreignInvalid
 end JsProof.Test262.TypedCtorProto

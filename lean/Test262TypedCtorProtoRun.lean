@@ -35,14 +35,14 @@ def source (e : Element) (n : Nat) :=
 def Input.arg (e : Element) : Input → Argument
   | .absent => .absent
   | .count n => .count n
-  | .buffer n => .buffer bufferId n
+  | .buffer _ n => .buffer bufferId n
   | .emptyObject => .arrayLike 0
   | .emptyList => .iterable 0
   | .concrete src n => .copy (source src n)
   | .same => .copy (source e 0)
 
 def Input.small : Input → Bool
-  | .count n | .buffer n | .concrete _ n => decide (n ≤ 64)
+  | .count n | .buffer _ n | .concrete _ n => decide (n ≤ 64)
   | _ => true
 
 def EmptyRecord : World := ⟨[proto none objectCtor,{prototype := some 0}],()⟩
@@ -58,10 +58,21 @@ def NewSource (e : Element) (n : Nat) :=
 theorem source_ready (e : Element) (n : Nat) : NewSource e n :=
   ⟨array_valid _ _ _,Geometry.live _ _ _⟩
 
+-- The two constructors have distinct brands and share the fixed
+-- byte length. There are no other agents, grow, resize or detach calls.
+def Input.shared : Input → Bool
+  | .buffer shared _ => shared
+  | _ => false
+
+theorem fixed_backing (e : Element) (n : Nat) :
+    (Input.buffer true n).shared = true ∧ (Input.buffer false n).shared = false ∧
+    (Input.buffer true n).arg e = (Input.buffer false n).arg e :=
+  ⟨rfl,rfl,rfl⟩
+
 def Input.Prepared (e : Element) (x : Input) : Prop :=
   x.small = true ∧ (x.arg e).Prepared ∧
   match x with
-  | .buffer n => DataViews.toIndex (Number.ofNat n) = .ok n
+  | .buffer _ n => DataViews.toIndex (Number.ofNat n) = .ok n
   | .concrete src n => DataViews.toIndex (Number.ofNat n) = .ok n ∧ NewSource src n
   | .same => NewSource e 0
   | .emptyObject =>
