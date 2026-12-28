@@ -28,6 +28,19 @@ const valuesCases = {
   of: ["new-instance","argument-is-symbol-throws"]
 };
 
+function mapPlan(path,method,big,stem) {
+  if (method !== "from") return;
+  let mode = "";
+  switch (stem) {
+    case "mapfn-this-without-thisarg-non-strict": mode = "Sloppy"; break;
+    case "mapfn-this-without-thisarg-strict": mode = "Strict"; break;
+    case "mapfn-arguments":
+    case "mapfn-this-with-thisarg": break;
+    default: return;
+  }
+  return {path,method,big,stem,mode,profile:"typedStaticMap"+mode};
+}
+
 function valuesPlan(path,method,big,stem) {
   const split = !big && ["nan-conversion","new-instance-from-zero",
     "new-instance-from-ordinary-object","new-instance-from-sparse-array"].includes(stem);
@@ -46,7 +59,7 @@ function plan(path) {
   const [,kind,method,group,stem] = m;
   const inside = kind === "TypedArrayConstructors", big = !!group;
   if (!inside && big) return;
-  const valueInfo = inside && valuesPlan(path,method,big,stem);
+  const valueInfo = inside && (mapPlan(path,method,big,stem) || valuesPlan(path,method,big,stem));
   if (valueInfo) return valueInfo;
   const from = method === "from";
   if ((!from || !fromCases.has(stem)) && (!inside || !bothCases.has(stem))) return;
@@ -68,8 +81,10 @@ export function typedStaticMetadata(row,profile) {
   const features = [...(big ? ["BigInt"] : []),...(info.values ? ["Array.prototype.values"] : []),
     ...(mapper || info.symbol ? ["Symbol"] : []),
     ...(mapper || stem.startsWith("iter-") ? ["Symbol.iterator"] : []),"TypedArray"];
+  const [flags,modes] = info.mode === "Strict" ? [["onlyStrict"],["strict"]] :
+    info.mode === "Sloppy" ? [["noStrict"],["sloppy"]] : [[],["sloppy","strict"]];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
-    ["positive",null,[],["sloppy","strict"],features,["testTypedArray.js"],[...helpers.keys()]],path);
+    ["positive",null,flags,modes,features,["testTypedArray.js"],[...helpers.keys()]],path);
 }
 
 function capture(state,fn) {
@@ -182,6 +197,12 @@ function observeCall(ctx,info,caller,fn,self,args) {
 
 function lifecycle(info,ctx) {
   const {stem,big} = info;
+  if (info.mode !== undefined) {
+    const explicit = stem === "mapfn-this-with-thisarg", pair = stem === "mapfn-arguments";
+    const identity = big && info.mode === "Sloppy";
+    return {map:true,explicit,pair,xs:identity ? [42n,43n] : pair ? [42,43,44] : [42,43],
+      answer:x => identity ? x : big ? 0n : undefined};
+  }
   const to = x => big ? BigInt(x) : x;
   switch (stem) {
     case "new-instance-empty": return {xs:[]};
@@ -226,6 +247,46 @@ function sequence(from,p) {
   return events;
 }
 
+// The mapper Proxy receives the raw this argument. Look inside the sole
+// push in the original mapper to observe its effective this after binding.
+function mappedValue(ctx,info,p,state,i,fn,self,args) {
+  const {path,mode} = info;
+  let count = 0;
+  const proto = ctx.Array.prototype;
+  const native = proto.push;
+  proto.push = new Proxy(native,{
+    apply(push,results,items) {
+      assert.equal(count++,0,path);
+      assert.ok(Array.isArray(results),path);
+      if (i === 0) state.results = results;
+      assert.equal(results,state.results,path);
+      assert.equal(results.length,i,path);
+      assert.equal(items.length,1,path);
+      if (p.pair) {
+        const record = items[0];
+        assert.deepEqual(Reflect.ownKeys(record),["kValue","k","argsLength"],path);
+        assert.deepEqual([record.kValue,record.k,record.argsLength],[args[0],args[1],2],path);
+      } else {
+        if (mode === "Sloppy") assert.equal(ctx.global,ctx.globalThis,path);
+        const expected = p.explicit ? ctx.thisArg : mode === "Sloppy" ? ctx.global : undefined;
+        assert.equal(items[0],expected,path);
+      }
+      const out = Reflect.apply(push,results,items);
+      assert.equal(out,i+1,path);
+      assert.equal(results[i],items[0],path);
+      return out;
+    }
+  });
+  try {
+    const answer = Reflect.apply(fn,self,args);
+    assert.equal(count,1,path);
+    assert.equal(answer,p.answer(args[0]),path);
+    return answer;
+  } finally {
+    proto.push = native;
+  }
+}
+
 function valuesCall(ctx,info,C,fn,self,args) {
   const {path,method,custom,big,stem} = info;
   const from = method === "from";
@@ -238,7 +299,11 @@ function valuesCall(ctx,info,C,fn,self,args) {
   const actual = args.slice();
   let mapped = 0, created;
   if (from) {
-    assert.equal(args.length,p.map ? 2 : 1,path);
+    assert.equal(args.length,p.explicit ? 3 : p.map ? 2 : 1,path);
+    if (p.explicit) {
+      assert.ok(ctx.thisArg && typeof ctx.thisArg === "object",path);
+      assert.equal(args[2],ctx.thisArg,path);
+    }
     const src = args[0];
     assert.equal(Array.isArray(src),!p.like,path);
     assert.equal(src.length,size,path);
@@ -254,10 +319,11 @@ function valuesCall(ctx,info,C,fn,self,args) {
     actual[0] = watched(state,src,"source");
     if (p.map) actual[1] = new Proxy(args[1],{
       apply(mapper,receiver,xs) {
-        assert.equal(receiver,undefined,path);
+        assert.equal(receiver,p.explicit ? ctx.thisArg : undefined,path);
         assert.deepEqual(Array.from(xs),[p.xs[mapped],mapped],path);
         state.log.push("mapper");
         mapped++;
+        if (p.answer) return mappedValue(ctx,info,p,state,mapped-1,mapper,receiver,xs);
         const out = capture(state,() => Reflect.apply(mapper,receiver,xs));
         assert.equal(out,xs[0]*(big ? 2n : 2),path);
         return out;
@@ -296,7 +362,8 @@ function valuesCall(ctx,info,C,fn,self,args) {
   assert.equal(result,created,path);
   const floating = C.name.startsWith("Float");
   const column = p.xs.map(x => {
-    if (p.map) return x * (big ? 2n : 2);
+    if (p.answer) x = p.answer(x);
+    else if (p.map) return x * (big ? 2n : 2);
     if (x === undefined || Number.isNaN(x)) return floating ? NaN : 0;
     if ((!floating && x === 0) || x === null) return 0;
     return x;
@@ -363,7 +430,7 @@ export function typedStaticPlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
-  if (profile === "typedStaticValues") return ctx => observeValues(ctx,info);
+  if (profile === "typedStaticValues" || info.mode !== undefined) return ctx => observeValues(ctx,info);
   const {inside,big,mapper,method} = info;
   return ctx => {
     const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";

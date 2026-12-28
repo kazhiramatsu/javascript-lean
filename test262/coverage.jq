@@ -1141,6 +1141,9 @@ def classesAndIterators:
   and .profiles.literalParamsSloppy.files >= 4 and .profiles.literalParamsSloppy.variants == .profiles.literalParamsSloppy.files
   and .profiles.descriptorReceiver.files >= 26 and .profiles.descriptorReceiver.variants == 2 * .profiles.descriptorReceiver.files
   and .profiles.descriptorReceiverHelper.files >= 2 and .profiles.descriptorReceiverHelper.variants == 2 * .profiles.descriptorReceiverHelper.files
+  and .profiles.typedStaticMap.files >= 4 and .profiles.typedStaticMap.variants == 2 * .profiles.typedStaticMap.files
+  and .profiles.typedStaticMapSloppy.files >= 2 and .profiles.typedStaticMapSloppy.variants == .profiles.typedStaticMapSloppy.files
+  and .profiles.typedStaticMapStrict.files >= 2 and .profiles.typedStaticMapStrict.variants == .profiles.typedStaticMapStrict.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

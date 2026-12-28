@@ -43609,5 +43609,19 @@
   "descriptorReceiverHelper": [
     "test/built-ins/Object/defineProperties/15.2.3.7-5-b-151.js",
     "test/built-ins/Object/defineProperties/15.2.3.7-5-b-163.js"
+  ],
+  "typedStaticMap": [
+    "test/built-ins/TypedArrayConstructors/from/BigInt/mapfn-arguments.js",
+    "test/built-ins/TypedArrayConstructors/from/BigInt/mapfn-this-with-thisarg.js",
+    "test/built-ins/TypedArrayConstructors/from/mapfn-arguments.js",
+    "test/built-ins/TypedArrayConstructors/from/mapfn-this-with-thisarg.js"
+  ],
+  "typedStaticMapSloppy": [
+    "test/built-ins/TypedArrayConstructors/from/BigInt/mapfn-this-without-thisarg-non-strict.js",
+    "test/built-ins/TypedArrayConstructors/from/mapfn-this-without-thisarg-non-strict.js"
+  ],
+  "typedStaticMapStrict": [
+    "test/built-ins/TypedArrayConstructors/from/BigInt/mapfn-this-without-thisarg-strict.js",
+    "test/built-ins/TypedArrayConstructors/from/mapfn-this-without-thisarg-strict.js"
   ]
 }
