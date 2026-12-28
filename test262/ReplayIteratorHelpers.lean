@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262IteratorConcatOpen
+import Test262IteratorConcat
 import Test262IteratorLimit
 import Test262IteratorCounter
 import Test262IteratorNested
@@ -165,4 +167,16 @@ elab "iteratorLimitArraySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorLimit.lexAll body | throwError "unsupported iteratorLimitArray token"
   let some p := IteratorLimit.parse ts | throwError "unsupported iteratorLimitArray script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcat.lexAll body | throwError "unsupported iteratorConcat token"
+  let some p := IteratorConcat.parse ts | throwError "unsupported iteratorConcat script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatOpenSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcatOpen.lexAll body | throwError "unsupported iteratorConcatOpen token"
+  let some p := IteratorConcatOpen.parse ts | throwError "unsupported iteratorConcatOpen script"
   return Lean.toExpr (ts,p)

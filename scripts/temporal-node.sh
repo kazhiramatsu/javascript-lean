@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A separate executable for the Temporal and upsert profiles. Never change PATH.
+# A separate executable for the Temporal, upsert and Iterator.concat profiles. Never change PATH.
 set -euo pipefail
 archive=node-v26.15.1-linux-x64.tar.xz
 dir=$(mktemp -d "${RUNNER_TEMP:?}/temporal.XXXXXXXX")

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { concatProfile, concatPath, concatMetadata } from "./iterator-concat.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
@@ -59,6 +60,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!byPath.has(proof.path), "duplicate proof " + proof.path);
     const row = inventory.files.get(proof.path);
     assert.ok(row, "foreign proof " + proof.path);
+    if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
     if (upsertProfile(proof.profile) || upsertPath(row.path)) upsertMetadata(row,proof.profile);
     if (temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/")) temporalMetadata(row,proof.profile);
     assert.equal(row.sha256, proof.sha256, row.path);
@@ -163,6 +165,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   // A synchronous Script can examine an async function's source or properties.
   // Count the requested executions independently of the proof profile's name.
   const asyncVariants = { scripts: 0, modules: 0 };
+  const iteratorConcat = { node:temporalNode, files:0, observations:0 };
   const upsert = { node:temporalNode, files:0, observations:0 };
   const temporal = { node:temporalNode, files:0, observations:0 };
   for (const row of inventory.files.values()) {
@@ -170,6 +173,10 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     const status = proof ? "proved" : "pending";
     const reason = proof?.profile ?? deferred.get(row.path) ?? (missing.has(row.path) ? "No engine result"
       : divergent.has(row.path) ? "Engine disagreement" : queue(row));
+    if (proof && concatProfile(proof.profile)) {
+      iteratorConcat.files++;
+      iteratorConcat.observations += row.modes.length;
+    }
     if (proof && upsertProfile(proof.profile)) {
       upsert.files++;
       upsert.observations += row.modes.length;
@@ -200,7 +207,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const digest = sha256(JSON.stringify(proofs.map(({ path, sha256, profile, modes, dependencies }) =>
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
-    helpers: inventory.helpers, totals, sections, phases, modes, asyncVariants, temporal, upsert, pending, divergences, unobserved, findings, kernel };
+    helpers: inventory.helpers, totals, sections, phases, modes, asyncVariants, temporal, upsert, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }
 

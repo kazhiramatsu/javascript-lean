@@ -38,6 +38,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
   and .summary.totals.proved >= 35217 and .summary.totals.provedVariants >= 68284
   and .summary.totals.proved == (.proofs | length)
+  and .iteratorConcat.node == "v26.15.1" and .iteratorConcat == .summary.iteratorConcat
+  and .iteratorConcat.files == ([.proofs[] | select(.path | startswith("test/built-ins/Iterator/concat/"))] | length)
+  and .iteratorConcat.observations == 2 * .iteratorConcat.files
   and .upsert.node == "v26.15.1" and .upsert == .summary.upsert
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
@@ -624,6 +627,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.throwCall.files >= 1 and .profiles.throwCall.variants == 2 * .profiles.throwCall.files
   and .profiles.dateFailure.files >= 17 and .profiles.dateFailure.variants == 2 * .profiles.dateFailure.files
   and .profiles.tryReceiver.files >= 4 and .profiles.tryReceiver.variants == .profiles.tryReceiver.files
+  and .profiles.iteratorConcat.files >= 18 and .profiles.iteratorConcat.variants == 2 * .profiles.iteratorConcat.files
+  and .profiles.iteratorConcatOpen.files >= 6 and .profiles.iteratorConcatOpen.variants == 2 * .profiles.iteratorConcatOpen.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
