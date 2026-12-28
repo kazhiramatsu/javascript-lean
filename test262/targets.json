@@ -38871,5 +38871,37 @@
     "test/annexB/language/statements/try/catch-redeclared-for-var.js",
     "test/annexB/language/statements/try/catch-redeclared-var-statement-captured.js",
     "test/annexB/language/statements/try/catch-redeclared-var-statement.js"
+  ],
+  "asyncIteratorThenable": [
+    "test/built-ins/Array/fromAsync/non-iterable-input-with-thenable-async-mapped-callback-err.js",
+    "test/built-ins/Array/fromAsync/non-iterable-input-with-thenable-element-rejects.js",
+    "test/built-ins/Array/fromAsync/non-iterable-input-with-thenable-sync-mapped-callback-err.js",
+    "test/built-ins/Array/fromAsync/non-iterable-sync-mapped-callback-err.js",
+    "test/built-ins/Array/fromAsync/non-iterable-with-thenable-async-mapped-awaits-once.js",
+    "test/built-ins/Array/fromAsync/non-iterable-with-thenable-awaits-once.js",
+    "test/built-ins/Array/fromAsync/non-iterable-with-thenable-sync-mapped-awaits-once.js",
+    "test/built-ins/Array/fromAsync/non-iterable-with-thenable-then-method-err.js",
+    "test/built-ins/Array/fromAsync/sync-iterable-with-rejecting-thenable-rejects.js",
+    "test/built-ins/Array/fromAsync/sync-iterable-with-thenable-async-mapped-awaits-once.js",
+    "test/built-ins/Array/fromAsync/sync-iterable-with-thenable-awaits-once.js",
+    "test/built-ins/Array/fromAsync/sync-iterable-with-thenable-sync-mapped-awaits-once.js",
+    "test/built-ins/Array/fromAsync/sync-iterable-with-thenable-then-method-err.js"
+  ],
+  "asyncIteratorThenableValues": [
+    "test/built-ins/Array/fromAsync/non-iterable-with-non-promise-thenable.js",
+    "test/built-ins/Array/fromAsync/sync-iterable-input-with-non-promise-thenable.js"
+  ],
+  "asyncIteratorFinally": [
+    "test/built-ins/Array/fromAsync/sync-iterable-with-rejecting-thenable-closes.js"
+  ],
+  "regExpIdentifierError": [
+    "test/built-ins/RegExp/named-groups/non-unicode-property-names-invalid.js",
+    "test/built-ins/RegExp/named-groups/unicode-property-names-invalid.js"
+  ],
+  "annexForIn": [
+    "test/annexB/language/statements/for-in/nonstrict-initializer.js"
+  ],
+  "annexLabel": [
+    "test/annexB/language/statements/labeled/function-declaration.js"
   ]
 }

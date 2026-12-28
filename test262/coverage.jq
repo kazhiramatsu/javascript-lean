@@ -745,6 +745,12 @@ def classesAndIterators:
   and .profiles.expressionEval.files >= 2 and .profiles.expressionEval.variants == 2 * .profiles.expressionEval.files
   and .profiles.regExpShadow.files >= 3 and .profiles.regExpShadow.variants == 2 * .profiles.regExpShadow.files
   and .profiles.annexCatch.files >= 5 and .profiles.annexCatch.variants == 2 * .profiles.annexCatch.files
+  and .profiles.asyncIteratorThenable.files >= 13 and .profiles.asyncIteratorThenable.variants == 2 * .profiles.asyncIteratorThenable.files
+  and .profiles.asyncIteratorThenableValues.files >= 2 and .profiles.asyncIteratorThenableValues.variants == 2 * .profiles.asyncIteratorThenableValues.files
+  and .profiles.asyncIteratorFinally.files >= 1 and .profiles.asyncIteratorFinally.variants == 2 * .profiles.asyncIteratorFinally.files
+  and .profiles.regExpIdentifierError.files >= 2 and .profiles.regExpIdentifierError.variants == 2 * .profiles.regExpIdentifierError.files
+  and .profiles.annexForIn.files >= 1 and .profiles.annexForIn.variants == .profiles.annexForIn.files
+  and .profiles.annexLabel.files >= 1 and .profiles.annexLabel.variants == .profiles.annexLabel.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1088,7 +1094,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8371 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 8403 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
