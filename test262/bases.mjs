@@ -7,10 +7,12 @@ import { join } from "node:path";
 const groups = {
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
+    "DateMutation",
     "DateGetter",
     "DateBrand",
   ],
   ReplayIteratorHelpers: [
+    "IteratorNested",
     "IteratorInner",
     "IteratorBox",
     "IteratorObserver",

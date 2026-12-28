@@ -123,6 +123,7 @@ import Test262RegExpSplitClamp
 import Test262TryForIn
 import Test262RegExpSplitForeign
 import Test262TryFunction
+import Test262DateMutation
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -741,6 +742,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TryFunction.lex body | none
     let p ← TryFunction.parse ts
     guard (TryFunction.check p)
+    return kind
+  | ["dateMutation"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← DateMutation.parse ts
+    guard (DateMutation.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

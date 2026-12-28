@@ -78,7 +78,9 @@ def setup : Reader NumberTest := fun t => do
     .rb,.eq,.word "function",.word "*",.lp,.rp,.lc,.word "let",.word "i",.eq,.decimal 0,.semi,
     .word "let",.word "target",.eq,.word "this"] t
   let t ← take [.decimal 0,.semi,.word "while",.lp,.word "i",.word "<",.word "target",.rp,
-    .lc,.word "yield",.word "i",.semi,.word "++",.word "i",.semi,.rc,.rc,.semi] (← shift t)
+    .lc,.word "yield"] (← shift t)
+  let ⟨_,_,false⟩::_ := t | none
+  let t ← take [.word "i",.semi,.word "++",.word "i",.semi,.rc,.rc,.semi] t
   let (n,t) ← number (← collect t)
   let (xs,t) ← expected (← take [.rp] t)
   return (⟨n,xs⟩,t)

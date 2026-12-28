@@ -74,4 +74,7 @@ theorem splitOperator : accepted "function* g(){yield true;}Number.prototype[Sym
 
 theorem wrongRange : accepted "function* g(){yield true;}Number.prototype[Symbol.iterator]=function*(){let i=0;let target=this>>>0;while(i<target){yield i;++i;}};assert.compareArray(Array.from(1.6),[0]);assert.throws(TypeError,function(){for(let unused of g().flatMap(v=>0));});let iter=g().flatMap(v=>new Number(2));assert.compareArray(Array.from(iter),[0,1,2]);" = false :=
   by kernel_rfl
+
+theorem splitYield : accepted "function* g(){yield true;}Number.prototype[Symbol.iterator]=function*(){let i=0;let target=this>>>0;while(i<target){yield /*\n*/ i;++i;}};assert.compareArray(Array.from(1.6),[0]);assert.throws(TypeError,function(){for(let unused of g().flatMap(v=>0));});let iter=g().flatMap(v=>new Number(2));assert.compareArray(Array.from(iter),[0,1]);" = false :=
+  by kernel_rfl
 end JsProof.Test262.IteratorBox
