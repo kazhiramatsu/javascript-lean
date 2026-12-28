@@ -42121,5 +42121,29 @@
     "test/built-ins/TypedArray/prototype/some/BigInt/values-are-not-cached.js",
     "test/built-ins/TypedArray/prototype/some/callbackfn-set-value-during-interaction.js",
     "test/built-ins/TypedArray/prototype/some/values-are-not-cached.js"
+  ],
+  "typedCallbackDetach": [
+    "test/built-ins/TypedArray/prototype/every/BigInt/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/every/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/forEach/BigInt/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/forEach/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/map/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/reduce/BigInt/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/reduce/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/BigInt/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/some/BigInt/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/some/callbackfn-detachbuffer.js"
+  ],
+  "typedPredicateDetach": [
+    "test/built-ins/TypedArray/prototype/find/BigInt/predicate-may-detach-buffer.js",
+    "test/built-ins/TypedArray/prototype/find/predicate-may-detach-buffer.js",
+    "test/built-ins/TypedArray/prototype/findIndex/BigInt/predicate-may-detach-buffer.js",
+    "test/built-ins/TypedArray/prototype/findIndex/predicate-may-detach-buffer.js",
+    "test/built-ins/TypedArray/prototype/findLast/BigInt/predicate-may-detach-buffer.js",
+    "test/built-ins/TypedArray/prototype/findLast/predicate-may-detach-buffer.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/BigInt/predicate-may-detach-buffer.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/predicate-may-detach-buffer.js"
   ]
 }

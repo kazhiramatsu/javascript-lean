@@ -6,11 +6,18 @@ const helpers = new Map([
   ["sta.js","1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
   ["testTypedArray.js","5123918585ff2c0865126a811d92952fcf75c352fb9f94de2d16477f95c2b0d0"],
 ]);
+const detachDigest = "d487a9c3c7d51b7e9d66c5fce89929ab3d09a6341d21a833e38f9caba6bf2e0e";
+export const detaches = profile => profile === "typedCallbackDetach" || profile === "typedPredicateDetach";
+export const callbackKind = profile => profile.startsWith("typedCallback") || profile === "typedPredicateDetach";
+
 const prefix = /^test\/built-ins\/TypedArray\/prototype\/(every|filter|find(?:Last)?(?:Index)?|forEach|map|reduce(?:Right)?|some)\/(BigInt\/)?([^/]+)\.js$/;
 const ordinary = /^(?:callbackfn-(?:arguments-(?:with(?:out)?-thisarg|(?:custom|default)-accumulator)|not-called-on-empty|return-does-not-change-instance|returns-abrupt|this)|predicate-not-called-on-empty-array|return-abrupt-from-predicate-call|empty-instance-(?:return-initialvalue|with-no-initialvalue-throws)|return-first-value-without-callbackfn)$/;
 
 export function callbackProfile(path) {
   const [,method,,name] = prefix.exec(path) ?? [];
+  if (name === "callbackfn-detachbuffer" && !["filter","find","findIndex","findLast","findLastIndex"].includes(method))
+    return "typedCallbackDetach";
+  if (name === "predicate-may-detach-buffer" && method.startsWith("find")) return "typedPredicateDetach";
   if (!method?.startsWith("find") && (name === "values-are-not-cached" ||
       /^callbackfn-set-value-during-(?:interaction|iteration)$/.test(name))) return "typedCallbackChange";
   if (name === "arraylength-internal" && ["forEach","map"].includes(method)) return "typedCallbackCount";
@@ -38,8 +45,10 @@ export function callbackMetadata(row,profile) {
     ...(symbol ? ["Symbol"] : []),
     ...(profile === "typedCallbackChange" && path.includes("/callbackfn-set-") ? ["Reflect.set"] : []),
     "TypedArray",...(method.startsWith("findLast") ? ["array-find-from-last"] : [])];
+  const includes = profile === "typedPredicateDetach" ? ["testTypedArray.js","detachArrayBuffer.js"]
+    : profile === "typedCallbackDetach" ? ["detachArrayBuffer.js","testTypedArray.js"] : ["testTypedArray.js"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
-    ["positive",null,flags,modes,features,["testTypedArray.js"],[...helpers.keys()]],path);
+    ["positive",null,flags,modes,features,includes,["assert.js","sta.js",...includes]],path);
 }
 
 // Check the exact realm capabilities covered by the Lean traversal. Earlier
@@ -70,7 +79,7 @@ export function factoryRoster(ctx,big,onlyPassthrough = false,excludeImmutable =
 // mutation before the method advances, including the second write to index 0
 // (or 2 for reduceRight), and the distinct map/filter destination.
 function writes(method,path,self,before,reverse) {
-  const rewriteCurrent = !path.endsWith("/values-are-not-rewriteCurrent.js");
+  const rewriteCurrent = path.includes("/callbackfn-set-");
   const convert = path.includes("/BigInt/") ? BigInt : Number;
   const expected = [42,43,44].map(convert);
   if (reverse && !rewriteCurrent) expected.reverse();
@@ -105,6 +114,37 @@ function writes(method,path,self,before,reverse) {
   };
 }
 
+// Detach on the first callback. A suspended iteration retains its original
+// bound. Integer-indexed reads on the now detached view yield undefined.
+function detachment(method,path,self,before) {
+  const convert = path.includes("/BigInt/") ? BigInt : Number;
+  const buffer = self.buffer;
+  assert.deepEqual(before,[convert(0),convert(0)],path);
+  assert.equal(buffer.detached,false,path);
+  let visits = 0;
+  return {
+    read(i) {
+      const expected = visits === 0 ? convert(0) : undefined;
+      assert.equal(self[i],expected,path);
+      return expected;
+    },
+    step() {
+      assert.equal(buffer.detached,true,path);
+      assert.equal(self.length,0,path);
+      visits++;
+    },
+    finish(out) {
+      assert.equal(visits,2,path);
+      if (method === "map") {
+        assert.notEqual(out.buffer,buffer,path);
+        assert.deepEqual(Array.from(out),[convert(1),convert(1)],path);
+      }
+      if (method === "findIndex" || method === "findLastIndex") assert.equal(out,-1,path);
+      if (method === "find" || method === "findLast") assert.equal(out,undefined,path);
+    },
+  };
+}
+
 function traceMethod(ctx,method,path,gate,visit,profile) {
   const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
   const length = Object.getOwnPropertyDescriptor(proto,"length").get;
@@ -133,7 +173,8 @@ function traceMethod(ctx,method,path,gate,visit,profile) {
       const values = Array.from(self);
       const reduce = method.startsWith("reduce");
       const reverse = method === "reduceRight" || method.startsWith("findLast");
-      const change = profile === "typedCallbackChange" ? writes(method,path,self,values,reverse) : null;
+      const change = profile === "typedCallbackChange" ? writes(method,path,self,values,reverse)
+        : detaches(profile) ? detachment(method,path,self,values) : null;
       const delta = reverse ? -1 : 1;
       let i = reverse ? n-1 : 0;
       let accumulator = args[1], done = false;
@@ -177,7 +218,8 @@ export function typedCallbackPlan(row,source,harness,profile) {
   const [,method,group] = prefix.exec(path);
   const gate = profile === "typedCallbackGate";
   const onlyPassthrough = profile === "typedCallbackLength";
-  const excludeImmutable = profile === "typedCallbackChange";
+  const excludeImmutable = profile === "typedCallbackChange" || detaches(profile);
+  if (detaches(profile)) assert.equal(sha256(harness.get("detachArrayBuffer.js")),detachDigest,path);
   const allocations = profile === "typedCallbackCount" ? 2 : 1;
   return ctx => {
     const roster = factoryRoster(ctx,!!group,onlyPassthrough,excludeImmutable);
@@ -230,6 +272,7 @@ export function typedCallbackPlan(row,source,harness,profile) {
       assert.equal(calls,1,path);
       assert.equal(count,roster.length,path);
       assert.equal(active,undefined,path);
+      if (detaches(profile)) return roster.length;
     };
   };
 }
