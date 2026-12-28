@@ -36134,5 +36134,20 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/since/argument-number.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/argument-number.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/withPlainTime/argument-number.js"
+  ],
+  "classicForDeep": [
+    "test/language/statements/for/S12.6.3_A10.1_T2.js",
+    "test/language/statements/for/S12.6.3_A10_T2.js"
+  ],
+  "classicForDeepSloppy": [
+    "test/language/statements/for/S12.6.3_A10.1_T1.js",
+    "test/language/statements/for/S12.6.3_A10_T1.js"
+  ],
+  "regExpZero": [
+    "test/built-ins/RegExp/prototype/Symbol.match/g-coerce-result-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-match-empty-coerce-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-match-empty-set-lastindex-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-match-no-coerce-lastindex.js",
+    "test/built-ins/RegExp/prototype/Symbol.match/g-match-no-set-lastindex.js"
   ]
 }

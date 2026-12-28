@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassicForDeep
 import Test262ClassicForTrap
 import Test262ClassicForLabel
 import Test262ForInResize
@@ -94,4 +95,16 @@ elab "classicForTrap%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassicForLabel.lex body | throwError "unsupported abrupt classic loop token"
   let some p := ClassicForTrap.parse ts | throwError "invalid abrupt classic loop test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForDeep%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForLabel.lex body | throwError "unsupported iteration token"
+  let some p := ClassicForDeep.read .both ts | throwError "invalid iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForDeepSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForLabel.lex body | throwError "unsupported iteration token"
+  let some p := ClassicForDeep.read .sloppy ts | throwError "invalid iteration test syntax"
   return Lean.toExpr (ts,p)

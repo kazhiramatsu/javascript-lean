@@ -44,12 +44,19 @@ def fields (v : String) (utc : Bool) (ts : Tokens) : Option (Option Fields × To
   let (bag,t) ← properties v utc [] 10 t
   return (some bag,t)
 
+/-- Reduce text comparisons over the same character lists as the
+    scanner. No String slice operation is needed in the kernel. -/
+def simpleTail : List Char → List Char → Bool
+  | [],rest => !rest.contains '$'
+  | _::_,[] => false
+  | p::ps,c::cs => p == c && simpleTail ps cs
+
 def description (pairs : Bool) (ts : Tokens) : Option Tokens := do
   if let some (_,t) := string ts then return t
   guard pairs
   let (msg,t) ← word ts
   let intro := TemporalInfinity.mark "${description}"
-  guard (msg.startsWith intro && !(msg.drop intro.length).contains '$')
+  guard (simpleTail (bytes intro) (bytes msg))
   return t
 
 def test (b : Option Fixture) (pairs : Bool) (ts : Tokens) :
