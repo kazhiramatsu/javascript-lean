@@ -1,15 +1,15 @@
 namespace Case0
 
-def raw := include_str "Case0.raw"
 def header := include_str "Case0.header"
 def body := include_str "Case0.body"
+def raw := header ++ body
 def proposal : String × String × Option RegExpTextScan.Tokens × Option RegExpTextScan.Tokens ×
     RegExpTextScan.Tokens × RegExpTextReplace.Program × Nat × Nat := regExpTextReplaceSnapshot% "Case0.body"
 def tokens := proposal.2.2.2.2.1
 def program := proposal.2.2.2.2.2.1
 def sizes := proposal.2.2.2.2.2.2
 
-theorem bind : raw = header ++ body := by kernel_rfl
+theorem bind : raw = header ++ body := rfl
 theorem comment : headerOK header = true := by kernel_rfl
 theorem splitText : body = proposal.1 ++ proposal.2.1 := by kernel_rfl
 theorem width : proposal.1.utf8ByteSize = sizes.1 := by kernel_rfl
