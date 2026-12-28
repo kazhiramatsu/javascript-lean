@@ -19,7 +19,7 @@ abbrev Context := List (String × Role)
 
 def role : Option Term → Role
   | some .literal => .sink
-  | some (.instance _) => .carrier
+  | some (.instance _) | some (.field .literal _ (.name "#this")) => .carrier
   | some (.scalar _) => .scalar
   | some (.closure _) => .handler
   | _ => .localValue

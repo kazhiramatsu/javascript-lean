@@ -17,6 +17,9 @@ def many (ctx : Context) : Term → Bool
 
 def allowed (ctx : Context) : Statement → Bool
   | .declare _ (some .literal) => true
+  -- A stored { configurable: this } (or another Boolean field) has
+  -- the same restricted use as the inline form. Keep its object identity.
+  | .declare _ (some (.field .literal k (.name "#this"))) => truthField k
   | .declare _ (some (.instance allocator)) => projectedName allocator
   | .declare _ (some (.closure b)) => body ctx b
   | .declare _ (some v) | .check v => pureValue ctx v

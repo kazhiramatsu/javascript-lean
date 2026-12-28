@@ -22,6 +22,9 @@ theorem function_write : checked .both false r#"var box={}; var mark=0; Function
 theorem array_walk : checked .both false r#"var box={}; var seen=false; Array.prototype.enumerable=true; var attrs=[3,4]; Object.defineProperty(box,'prop',attrs); for(var name in box){if(name==='prop'){seen=true;}} assert(seen);"# = some true := by kernel_rfl
 theorem truth_field : checked .both false r#"var box={}; Object.defineProperty(box,'prop',{configurable:this}); delete box.prop; assert.sameValue(box.hasOwnProperty('prop'),false);"# = some true := by kernel_rfl
 
+theorem stored_truth : checked .both false r#"var box={}; var d={configurable:this}; Object.defineProperty(box,'note',d); delete box.note; assert(!box.hasOwnProperty('note'));"# = some true := by kernel_rfl
+
+#print axioms JsProof.Test262.DescriptorReceiver.Ordinary.stored_truth
 #print axioms JsProof.Test262.DescriptorReceiver.Ordinary.dormant
 #print axioms JsProof.Test262.DescriptorReceiver.Ordinary.array_slot
 #print axioms JsProof.Test262.DescriptorReceiver.Ordinary.global_read
