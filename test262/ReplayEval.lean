@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262BlockBindings
 import Test262EvalOtherRealm
 import Test262EvalMeta
 import Test262EvalVisibility
@@ -154,4 +155,10 @@ elab "evalOtherRealm%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := EvalOtherRealm.lex body | throwError "unsupported EvalOtherRealm token"
   let some p := EvalOtherRealm.parse ts | throwError "invalid EvalOtherRealm test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockBindings%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockBindings.lex body | throwError "unsupported BlockBindings token"
+  let some p := BlockBindings.parse ts | throwError "invalid BlockBindings test syntax"
   return Lean.toExpr (ts,p)

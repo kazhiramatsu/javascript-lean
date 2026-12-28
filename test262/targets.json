@@ -40874,5 +40874,33 @@
     "test/built-ins/DisposableStack/prototype/dispose/not-a-constructor.js",
     "test/built-ins/DisposableStack/prototype/move/not-a-constructor.js",
     "test/built-ins/DisposableStack/prototype/use/not-a-constructor.js"
+  ],
+  "blockBindings": [
+    "test/language/block-scope/return-from/block-const.js",
+    "test/language/block-scope/return-from/block-let.js",
+    "test/language/block-scope/shadowing/catch-parameter-shadowing-catch-parameter.js",
+    "test/language/block-scope/shadowing/catch-parameter-shadowing-function-parameter-name.js",
+    "test/language/block-scope/shadowing/catch-parameter-shadowing-let-declaration.js",
+    "test/language/block-scope/shadowing/catch-parameter-shadowing-var-variable.js",
+    "test/language/block-scope/shadowing/const-declaration-shadowing-catch-parameter.js",
+    "test/language/block-scope/shadowing/const-declarations-shadowing-parameter-name-let-const-and-var-variables.js",
+    "test/language/block-scope/shadowing/dynamic-lookup-from-closure.js",
+    "test/language/block-scope/shadowing/dynamic-lookup-in-and-through-block-contexts.js",
+    "test/language/block-scope/shadowing/hoisting-var-declarations-out-of-blocks.js",
+    "test/language/block-scope/shadowing/let-declaration-shadowing-catch-parameter.js",
+    "test/language/block-scope/shadowing/let-declarations-shadowing-parameter-name-let-const-and-var.js",
+    "test/language/block-scope/shadowing/lookup-from-closure.js",
+    "test/language/block-scope/shadowing/lookup-in-and-through-block-contexts.js",
+    "test/language/block-scope/shadowing/parameter-name-shadowing-catch-parameter.js",
+    "test/language/block-scope/shadowing/parameter-name-shadowing-parameter-name-let-const-and-var.js"
+  ],
+  "regExpRecompile": [
+    "test/annexB/built-ins/RegExp/prototype/compile/flags-string-invalid.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/flags-to-string.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-immutable-lastindex.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-string-invalid-u.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-string-invalid.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-string-u.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-string.js"
   ]
 }
