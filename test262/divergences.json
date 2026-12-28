@@ -724,6 +724,16 @@
         "test/built-ins/RegExp/unicodeSets/property-escape-complement-ignorecase.js",
         "test/built-ins/RegExp/unicodeSets/property-escape-ignorecase-simple-case-folding.js"
       ]
+    },
+    {
+      "profile": "intlGetter",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "files": [
+        "test/intl402/Locale/prototype/variants/name.js",
+        "test/intl402/Locale/prototype/variants/prop-desc.js"
+      ]
     }
   ],
   "noDiagnostic": [

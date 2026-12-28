@@ -40148,8 +40148,6 @@
     "test/intl402/Locale/prototype/region/prop-desc.js",
     "test/intl402/Locale/prototype/script/name.js",
     "test/intl402/Locale/prototype/script/prop-desc.js",
-    "test/intl402/Locale/prototype/variants/name.js",
-    "test/intl402/Locale/prototype/variants/prop-desc.js",
     "test/intl402/NumberFormat/prototype/format/length.js",
     "test/intl402/NumberFormat/prototype/format/name.js",
     "test/intl402/NumberFormat/prototype/format/prop-desc.js"
@@ -40187,5 +40185,8 @@
     "test/language/statements/function/scope-param-rest-elem-var-open.js",
     "test/language/statements/generators/scope-param-rest-elem-var-close.js",
     "test/language/statements/generators/scope-param-rest-elem-var-open.js"
+  ],
+  "regExpPatternReplace": [
+    "test/built-ins/RegExp/S15.10.2.8_A3_T18.js"
   ]
 }

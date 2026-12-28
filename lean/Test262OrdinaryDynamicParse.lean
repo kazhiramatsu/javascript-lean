@@ -95,11 +95,26 @@ def unicode (aliasing : Bool) : Reader Literal := fun ts => do
 
 end Read
 
+/-- A standalone direct eval can be a prefix of a longer Script with
+a typeof probe. Only choose an alternative after it consumes the Script. -/
+def finished : Option (Literal × Tokens) → Option (Literal × Tokens)
+  | some (lit,[]) => some (lit,[])
+  | _ => none
+
+theorem finished_iff {r l} : finished r = some (l,[]) ↔ r = some (l,[]) := by
+  cases r with
+  | none => rfl
+  | some pair =>
+    obtain ⟨p,tail⟩ := pair
+    cases tail with
+    | nil => rfl
+    | cons => constructor <;> intro bad <;> cases bad
+
 def grammar (ts : Tokens) :=
-  Read.constructor .topCall ts <|> Read.constructor .topDeclaration ts <|>
-  Read.constructor .strictEval ts <|> Read.constructor .caught ts <|>
-  Read.constructor .caughtEval ts <|> Read.badName ts <|>
-  Read.unicode false ts <|> Read.unicode true ts
+  finished (Read.constructor .topCall ts) <|> finished (Read.constructor .topDeclaration ts) <|>
+  finished (Read.constructor .strictEval ts) <|> finished (Read.constructor .caught ts) <|>
+  finished (Read.constructor .caughtEval ts) <|> finished (Read.badName ts) <|>
+  finished (Read.unicode false ts) <|> finished (Read.unicode true ts)
 
 def read (m : Mode) (ts : Tokens) : Option Program := do
   let (l,[]) ← grammar ts | none
