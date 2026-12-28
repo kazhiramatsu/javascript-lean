@@ -14,6 +14,13 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, AsyncGeneratorBrand.Pass strict (script strict raw) :=
   AsyncGeneratorBrand.pass bind comment lex parse evaluated
 
+theorem queue : ∀ strict, PromiseSpec.Source AsyncGeneratorBrand.lexAll AsyncGeneratorBrand.parse
+    AsyncGeneratorBrand.Program.driver strict (script strict raw) := by
+  intro strict
+  apply PromiseSpec.source_iff.mpr
+  exact proved strict
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.queue
 #eval echo Case0.raw

@@ -53,6 +53,17 @@ import Test262ResourceSymbols
 import Test262ResourceSymbolsRealm
 import Test262ResourceSymbolsProperties
 import Test262ArrayCut
+import Test262ArrayFlat
+import Test262ArrayFlatSpecies
+import Test262Suppression
+import Test262SuppressionProperties
+import Test262SuppressionConstructor
+import Test262SuppressionRealmCase
+import Test262ArrayFlatProxy
+import Test262ArrayFlatLike
+import Test262ArrayFlatTyped
+import Test262ArrayAlphabet
+import Test262ArrayRatings
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -388,6 +399,94 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayCut.lexAll body | none
     let p ← ArrayCut.parse ts
     guard (ArrayCut.verify p)
+    return kind
+  | ["arrayFlat"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlat.lexAll body | none
+    let p ← ArrayFlat.parse ts
+    guard (ArrayFlat.verify .bare p)
+    return kind
+  | ["arrayFlatCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlat.lexAll body | none
+    let p ← ArrayFlat.parse ts
+    guard (ArrayFlat.verify .compare p)
+    return kind
+  | ["arrayFlatStrict"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlat.lexAll body | none
+    let p ← ArrayFlat.parse ts
+    guard (ArrayFlat.verify .strict p)
+    return kind
+  | ["arrayFlatSpecies"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlatSpecies.lexAll body | none
+    let p ← ArrayFlatSpecies.parse ts
+    guard (ArrayFlatSpecies.verify .bare p)
+    return kind
+  | ["arrayFlatSpeciesCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlatSpecies.lexAll body | none
+    let p ← ArrayFlatSpecies.parse ts
+    guard (ArrayFlatSpecies.verify .compare p)
+    return kind
+  | ["arrayFlatSpeciesProperties"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlatSpecies.lexAll body | none
+    let p ← ArrayFlatSpecies.parse ts
+    guard (ArrayFlatSpecies.verify .properties p)
+    return kind
+  | ["suppression"] => do
+    guard (headerOK header)
+    let .ok ts := Suppression.lexAll body | none
+    let p ← Suppression.parse ts
+    guard (Suppression.check p)
+    return kind
+  | ["suppressionProperties"] => do
+    guard (headerOK header)
+    let .ok ts := SuppressionProperties.lexAll body | none
+    let p ← SuppressionProperties.parse ts
+    guard (SuppressionProperties.check p)
+    return kind
+  | ["suppressionConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := SuppressionConstructor.lexAll body | none
+    let p ← SuppressionConstructor.parse ts
+    guard (SuppressionConstructor.check p)
+    return kind
+  | ["suppressionRealmCase"] => do
+    guard (headerOK header)
+    let .ok ts := SuppressionRealmCase.lexAll body | none
+    let p ← SuppressionRealmCase.parse ts
+    guard (SuppressionRealmCase.check p)
+    return kind
+  | ["arrayFlatProxy"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlatProxy.lexAll body | none
+    let p ← ArrayFlatProxy.parse ts
+    guard (ArrayFlatProxy.verify p)
+    return kind
+  | ["arrayFlatLike"] | ["arrayFlatLikeCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlatLike.lexAll body | none
+    let p ← ArrayFlatLike.parse ts
+    guard (ArrayFlatLike.verify (kind == "arrayFlatLikeCompare") p)
+    return kind
+  | ["arrayFlatTyped"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlatTyped.lexAll body | none
+    let p ← ArrayFlatTyped.parse ts
+    guard (ArrayFlatTyped.verify p)
+    return kind
+  | ["arrayAlphabet"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayAlphabet.lexAll body | none
+    let p ← ArrayAlphabet.parse ts
+    guard (ArrayAlphabet.verify p)
+    return kind
+  | ["arrayRatings"] => do
+    guard (headerOK header)
+    guard (ArrayRatings.candidate body)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

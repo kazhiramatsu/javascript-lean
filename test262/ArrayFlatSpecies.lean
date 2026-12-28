@@ -1,0 +1,19 @@
+namespace Case0
+
+def header := include_str "Case0.header"
+def body := include_str "Case0.body"
+def raw := header ++ body
+def proposal : ArrayFlatSpecies.Tokens × ArrayFlatSpecies.Program :=
+  arrayFlatSpeciesSnapshot% "Case0.body"
+
+theorem bind : raw = header ++ body := rfl
+theorem comment : headerOK header = true := by kernel_rfl
+theorem lex : ArrayFlatSpecies.lexAll body = .ok proposal.1 := by kernel_rfl
+theorem parse : ArrayFlatSpecies.parse proposal.1 = some proposal.2 := by kernel_rfl
+theorem evaluated : ArrayFlatSpecies.verify .bare proposal.2 = true := by kernel_rfl
+theorem proved : ∀ strict, ArrayFlatSpecies.Pass .bare strict (script strict raw) :=
+  ArrayFlatSpecies.passBoth bind comment lex parse evaluated
+
+end Case0
+#print axioms Case0.proved
+#eval echo Case0.raw

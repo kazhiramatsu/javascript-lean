@@ -272,6 +272,13 @@ export function compareAssignments(harness) {
     ["Test262RegExpGridRow", 5], ["Test262RegExpGridWrong", 4],
     ["Test262RegExpStatementBlock", 4], ["Test262RegExpStatementDecl", 4],
     ["Test262RegExpStatementEvalInner", 6],
+    ["Test262RegExpTextSearchText", 3], ["Test262RegExpTextSearchWrong", 3],
+    ["Test262RegExpTextMatchText", 3], ["Test262RegExpTextMatchWrong", 3],
+    ["Test262RegExpTextReplaceText", 4], ["Test262RegExpTextReplaceWrong", 4],
+    ["Test262RegExpTextCollectArray", 3], ["Test262RegExpTextCollectWrong", 6], ["Test262RegExpTextCollectZero", 3],
+    ["Test262RegExpInvalidControlPlain", 4], ["Test262RegExpInvalidControlClass", 4], ["Test262RegExpInvalidControlWrong", 4],
+    ["Test262RegExpNewMatcherShadow", 4], ["Test262RegExpNewMatcherErase", 2], ["Test262RegExpNewMatcherWrong", 3],
+    ["Test262RegExpTextSeparatorEdge", 4], ["Test262RegExpTextSeparatorMode", 4], ["Test262RegExpTextSeparatorEsc", 4], ["Test262RegExpTextSeparatorWrong", 4],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -288,6 +295,15 @@ export function compareAssignments(harness) {
   ]) {
     const arrays = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
     const arrayCases = [...arrays.matchAll(/theorem (\w+) : (?:checked|probe) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
+    // The large matchAll examples split the kernel proof at heap boundaries.
+    // Bind each named source to the same checked verdict as the direct controls.
+    if (file.startsWith("Test262RegExpTextCollect")) {
+      const staged = /^private def source_(\w+) := r#"((?:(?!"#)[\s\S])*)"#\nprivate def proposal_\1 : Snapshot := \w+% source_\1\ntheorem \1 : checked source_\1 = some (true|false) := by\n  apply via proposal_\1$/gm;
+      const parts = [...arrays.matchAll(staged)];
+      assert.equal(parts.length, total, file);
+      assert.equal(new Set(parts.map(m => m[1])).size, total, file);
+      arrayCases.push(...parts);
+    }
     if (file === "Test262StringReplacerBoxed" || file === "Test262StringReplacerShared") {
       const fmt = [...arrays.matchAll(/theorem (\w+) : diagnostic r#"((?:(?!"#)[\s\S])*)"# = some \(\(JsProof\.bytes "([a-z]+)"\)\.map Char\.toNat,(\d+),(\d+)\) := by kernel_rfl/g)];
       assert.equal(fmt.length,1,file);
@@ -321,7 +337,9 @@ export function compareAssignments(harness) {
         continue;
       }
       const compare = (file === "Test262DateOrderTests" || file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
-        file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262StringNullSplit")) &&
+        file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262RegExpTextCollect") ||
+        file.startsWith("Test262RegExpTextSeparator") ||
+        file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
         file.startsWith("Test262ProtocolProperty") || file.startsWith("Test262IteratorProperty") ||

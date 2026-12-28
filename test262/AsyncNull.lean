@@ -13,6 +13,17 @@ theorem evaluated : proposal.2.check = true := by kernel_rfl
 theorem proved : ∀ strict, AsyncNull.Pass strict (script strict raw) :=
   AsyncNull.pass bind comment lex parse evaluated
 
+theorem queue : ∀ strict, PromiseSpec.Source AsyncNull.lexAll AsyncNull.parse
+    AsyncNull.Program.driver strict (script strict raw) := by
+  intro strict
+  apply PromiseSpec.source_iff.mpr
+  exact proved strict
+
+theorem reactions : ∀ strict, AsyncNull.Interpreted strict (script strict raw) :=
+  fun strict => AsyncNull.interpreted_iff.mpr (proved strict)
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.queue
+#print axioms Case0.reactions
 #eval echo Case0.raw

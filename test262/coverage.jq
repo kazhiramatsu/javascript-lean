@@ -962,6 +962,42 @@ def classesAndIterators:
   and .profiles.chainReceiver.files >= 2 and .profiles.chainReceiver.variants == 2 * .profiles.chainReceiver.files
   and .profiles.chainOperand.files >= 2 and .profiles.chainOperand.variants == 2 * .profiles.chainOperand.files
   and .profiles.chainEval.files >= 1 and .profiles.chainEval.variants == 2 * .profiles.chainEval.files
+  and .profiles.regExpTextSearch.files >= 2 and .profiles.regExpTextSearch.variants == 2 * .profiles.regExpTextSearch.files
+  and .profiles.regExpTextMatch.files >= 1 and .profiles.regExpTextMatch.variants == 2 * .profiles.regExpTextMatch.files
+  and .profiles.arrayFlat.files >= 5 and .profiles.arrayFlat.variants == 2 * .profiles.arrayFlat.files
+  and .profiles.arrayFlatCompare.files >= 9 and .profiles.arrayFlatCompare.variants == 2 * .profiles.arrayFlatCompare.files
+  and .profiles.arrayFlatStrict.files >= 1 and .profiles.arrayFlatStrict.variants == .profiles.arrayFlatStrict.files
+  and .profiles.asyncChainAwait.files >= 3 and .profiles.asyncChainAwait.variants == 2 * .profiles.asyncChainAwait.files
+  and .profiles.asyncChainReturn.files >= 1 and .profiles.asyncChainReturn.variants == 2 * .profiles.asyncChainReturn.files
+  and .profiles.regExpTextReplace.files >= 1 and .profiles.regExpTextReplace.variants == 2 * .profiles.regExpTextReplace.files
+  and .profiles.arrayFlatSpecies.files >= 1 and .profiles.arrayFlatSpecies.variants == 2 * .profiles.arrayFlatSpecies.files
+  and .profiles.arrayFlatSpeciesCompare.files >= 3 and .profiles.arrayFlatSpeciesCompare.variants == 2 * .profiles.arrayFlatSpeciesCompare.files
+  and .profiles.arrayFlatSpeciesProperties.files >= 1 and .profiles.arrayFlatSpeciesProperties.variants == 2 * .profiles.arrayFlatSpeciesProperties.files
+  and .profiles.chainCall.files >= 1 and .profiles.chainCall.variants == 2 * .profiles.chainCall.files
+  and .profiles.suppression.files >= 11 and .profiles.suppression.variants == 2 * .profiles.suppression.files
+  and .profiles.suppressionProperties.files >= 6 and .profiles.suppressionProperties.variants == 2 * .profiles.suppressionProperties.files
+  and .profiles.suppressionConstructor.files >= 1 and .profiles.suppressionConstructor.variants == 2 * .profiles.suppressionConstructor.files
+  and .profiles.suppressionRealmCase.files >= 1 and .profiles.suppressionRealmCase.variants == 2 * .profiles.suppressionRealmCase.files
+  and .profiles.arrayFlatProxy.files >= 2 and .profiles.arrayFlatProxy.variants == 2 * .profiles.arrayFlatProxy.files
+  and .profiles.chainMember.files >= 1 and .profiles.chainMember.variants == 2 * .profiles.chainMember.files
+  and .profiles.arrayFlatLike.files >= 1 and .profiles.arrayFlatLike.variants == 2 * .profiles.arrayFlatLike.files
+  and .profiles.arrayFlatLikeCompare.files >= 1 and .profiles.arrayFlatLikeCompare.variants == 2 * .profiles.arrayFlatLikeCompare.files
+  and .profiles.regExpTextCollect.files >= 1 and .profiles.regExpTextCollect.variants == 2 * .profiles.regExpTextCollect.files
+  and .profiles.arrowBindings.files >= 20 and .profiles.arrowBindings.variants == 2 * .profiles.arrowBindings.files
+  and .profiles.arrowBindingsSloppy.files >= 6 and .profiles.arrowBindingsSloppy.variants == .profiles.arrowBindingsSloppy.files
+  and .profiles.arrayFlatTyped.files >= 2 and .profiles.arrayFlatTyped.variants == 2 * .profiles.arrayFlatTyped.files
+  and .profiles.arrowShape.files >= 6 and .profiles.arrowShape.variants == 2 * .profiles.arrowShape.files
+  and .profiles.regExpInvalidControl.files >= 2 and .profiles.regExpInvalidControl.variants == 2 * .profiles.regExpInvalidControl.files
+  and .profiles.arrayAlphabet.files >= 8 and .profiles.arrayAlphabet.variants == 2 * .profiles.arrayAlphabet.files
+  and .profiles.arrowCapture.files >= 5 and .profiles.arrowCapture.variants == 2 * .profiles.arrowCapture.files
+  and .profiles.arrowCaptureSloppy.files >= 1 and .profiles.arrowCaptureSloppy.variants == .profiles.arrowCaptureSloppy.files
+  and .profiles.regExpNewMatcher.files >= 2 and .profiles.regExpNewMatcher.variants == 2 * .profiles.regExpNewMatcher.files
+  and .profiles.arrowSuper.files >= 4 and .profiles.arrowSuper.variants == 2 * .profiles.arrowSuper.files
+  and .profiles.arrayRatings.files >= 4 and .profiles.arrayRatings.variants == 2 * .profiles.arrayRatings.files
+  and .profiles.regExpTextSeparator.files >= 1 and .profiles.regExpTextSeparator.variants == 2 * .profiles.regExpTextSeparator.files
+  and .profiles.arrowEnvironmentSloppy.files >= 6 and .profiles.arrowEnvironmentSloppy.variants == .profiles.arrowEnvironmentSloppy.files
+  and .profiles.arrowEnvironment.files >= 1 and .profiles.arrowEnvironment.variants == 2 * .profiles.arrowEnvironment.files
+  and .profiles.arrowEnvironmentStrict.files >= 1 and .profiles.arrowEnvironmentStrict.variants == .profiles.arrowEnvironmentStrict.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1264,7 +1300,9 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftLimit")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEdition")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEditionArray")] | length) == 2
-  and .summary.pending["Edition difference"] == 42 and .summary.pending["Unhandled rejection"] == 50
+  and .summary.pending["Edition difference"] == 43 and .summary.pending["Unhandled rejection"] == 51
+  and ([.diagnostics.proofs[] | select(.profile == "asyncChainRejected")] | length) == 1
+  and ([.diagnostics.proofs[] | select(.profile == "arraySortShort")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicCoveredRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1
@@ -1296,7 +1334,18 @@ def modesAndDiagnostics:
         and .dependencies[0].specifier == "./empty_FIXTURE.js" and (.dependencies[0].sha256 | test("^[a-f0-9]{64}$"))
        else (.path | endswith("-empty-str-is-valid-assign-expr.js")) and .dependencies == [] end)
      else .modes == ["sloppy","strict"] and .dependencies == null end)
-    and (.audit | keys | length) == 1 and (.audit | keys[0] | endswith(".diagnostic")))
+    and (if .profile == "asyncChainRejected" then
+           (.audit | keys | length) == 2 and (.audit | keys[1] | endswith(".reactions"))
+         else (.audit | keys | length) == 1 end)
+    and (.audit | keys[0] | endswith(".diagnostic")))
+  and (.summary.queue.native.files >= 111 and .summary.queue.native.variants >= 214)
+  and (.summary.queue.reactions.files >= 38 and .summary.queue.reactions.variants >= 76)
+  and (.summary.queue.diagnostics.files == 1 and .summary.queue.diagnostics.variants == 2)
+  and ([.proofs[] | select(any(.audit | keys[]; endswith(".queue")))] as $queued
+    | .summary.queue.native == {files: ($queued | length), variants: ([$queued[].modes | length] | add)})
+  and ([.proofs[] | select(any(.audit | keys[]; endswith(".reactions")))] as $reacted
+    | all($reacted[]; any(.audit | keys[]; endswith(".queue")))
+    and .summary.queue.reactions == {files: ($reacted | length), variants: ([$reacted[].modes | length] | add)})
   and .timing.median <= .timing.p95 and .timing.p95 <= .timing.longest
   and .timing.throughput > 0
   and (if .usage then
@@ -1310,7 +1359,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9589 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9727 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

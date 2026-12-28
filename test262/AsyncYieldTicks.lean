@@ -14,6 +14,13 @@ theorem evaluated : AsyncYieldTicks.check proposal.2 = true := by kernel_rfl
 theorem proved : ∀ strict, AsyncYieldTicks.Pass strict (script strict raw) :=
   AsyncYieldTicks.pass bind comment lex parse evaluated
 
+theorem queue : ∀ strict, PromiseSpec.Source AsyncYieldTicks.lexAll AsyncYieldTicks.parse
+    AsyncYieldTicks.driver strict (script strict raw) := by
+  intro strict
+  apply PromiseSpec.source_iff.mpr
+  exact proved strict
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.queue
 #eval echo Case0.raw
