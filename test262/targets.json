@@ -43955,5 +43955,6 @@
   ],
   "entrySequenceCompare": [
     "test/built-ins/Object/fromEntries/evaluation-order.js"
-  ]
+  ],
+  "evalSpread": []
 }
