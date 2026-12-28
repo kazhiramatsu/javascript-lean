@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayBarrier
 import Test262ArrayOrder
 import Test262ArraySparse
 import Test262ArrayZero
@@ -151,4 +152,10 @@ elab "arrayOrderSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayOrder.lexAll body | throwError "unsupported arrayOrder token"
   let some p := ArrayOrder.parse ts | throwError "unsupported arrayOrder script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayBarrierSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayBarrier.lexAll body | throwError "unsupported arrayBarrierSloppy token"
+  let some p := ArrayBarrier.parse ts | throwError "unsupported arrayBarrierSloppy script"
   return Lean.toExpr (ts,p)

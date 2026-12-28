@@ -844,6 +844,7 @@ def classesAndIterators:
   and .profiles.ordinarySine.files >= 1 and .profiles.ordinarySine.variants == 2 * .profiles.ordinarySine.files
   and .profiles.arrayOrder.files >= 8 and .profiles.arrayOrder.variants == 2 * .profiles.arrayOrder.files
   and .profiles.regExpPassage.files >= 3 and .profiles.regExpPassage.variants == 2 * .profiles.regExpPassage.files
+  and .profiles.arrayBarrierSloppy.files >= 9 and .profiles.arrayBarrierSloppy.variants == .profiles.arrayBarrierSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

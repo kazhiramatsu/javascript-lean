@@ -2550,8 +2550,12 @@ const modules = [
   "Test262RegExpPassageExec", "Test262RegExpPassageBindings", "Test262RegExpPassageSetup",
   "Test262RegExpPassageLoop", "Test262RegExpPassageStrings", "Test262RegExpPassageRun",
   "Test262RegExpPassageRead", "Test262RegExpPassage",
+  "ObjectArrayBlockedLength", "Test262ArrayBarrierSyntax", "Test262ArrayBarrierRead",
+  "Test262ArrayBarrierSetup", "Test262ArrayBarrierGet", "Test262ArrayBarrierCall",
+  "Test262ArrayBarrierObserved", "Test262ArrayBarrier",
 ];
 const checks = [
+  "Test262ArrayBarrierTests",
   "Test262RegExpPassageAudit", "Test262RegExpPassageCounts", "Test262RegExpPassagePieces",
   "Test262RegExpPassageBoundary",
   "Test262SineAccuracyTests",
@@ -4740,6 +4744,7 @@ const profiles = {
   ordinarySine: { phase: "positive", template: "OrdinarySine" },
   arrayOrder: { phase: "positive", template: "ArrayOrder" },
   regExpPassage: { phase: "positive", template: "RegExpPassage" },
+  arrayBarrierSloppy: { phase: "positive", template: "ArrayBarrierSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -4936,7 +4941,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["arrayThisSloppy", "arrayLockedSloppy", "iteratorFindSloppy", "iteratorMapSloppy", "iteratorActuals", "compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "superErrorsSloppy", "assignmentSilent"].includes(profile)) {
+  if (["arrayBarrierSloppy", "arrayThisSloppy", "arrayLockedSloppy", "iteratorFindSloppy", "iteratorMapSloppy", "iteratorActuals", "compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "superErrorsSloppy", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -6024,7 +6029,7 @@ export function selectorFor(kind) {
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
   if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
   if (["intlProperty","intlSurface","intlGetter","intlBrand"].includes(kind)) return "test262/SuggestIntl.lean";
-  if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","methodBuiltin","methodBuiltin26"].includes(kind)) return "test262/SuggestMethods.lean";
+  if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","methodBuiltin","methodBuiltin26"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
        "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorLocate","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
@@ -6403,6 +6408,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Array\/prototype\/(?:(?:every\/15\.4\.4\.16-7|filter\/15\.4\.4\.20-9|forEach\/15\.4\.4\.18-7|map\/15\.4\.4\.19-8|reduce\/15\.4\.4\.21-9|some\/15\.4\.4\.17-7)-c-ii-5|reduceRight\/15\.4\.4\.22-9-c-ii-[45])\.js$/.test(row.path) &&
         row.phase === "positive" && !row.flags.length && !row.includes.length) {
       candidates.push(JSON.stringify([row.path,"arrayOrder",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Array\/prototype\/(?:(?:every\/15\.4\.4\.16-7|filter\/15\.4\.4\.20-9|forEach\/15\.4\.4\.18-7|map\/15\.4\.4\.19-8|some\/15\.4\.4\.17-7)-b-16|reduce(?:Right)?\/15\.4\.4\.2[12]-9-b-(?:16|29))\.js$/.test(row.path) &&
+        row.phase === "positive" && row.flags.join(",") === "noStrict" && !row.includes.length) {
+      candidates.push(JSON.stringify([row.path,"arrayBarrierSloppy",...split(inventory.read(row))]));
       continue;
     }
     const method = methodEdition(row.path);
