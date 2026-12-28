@@ -28,7 +28,7 @@ inductive Target where
   deriving DecidableEq, Repr, Lean.ToExpr
 
 inductive Input where
-  | absent | count (n : Nat) | buffer (bytes : Nat) | emptyObject | emptyList
+  | absent | count (n : Nat) | buffer (shared : Bool) (bytes : Nat) | emptyObject | emptyList
   | concrete (src : Element) (n : Nat) | same
   deriving Repr, Lean.ToExpr
 
@@ -68,8 +68,10 @@ def small : Reader Nat := fun t => do
   return (n,rest)
 
 def backing : Reader Input := fun t => do
-  let (n,t) ← small (← take [.word "new",.word "ArrayBuffer",.lp] t)
-  return (.buffer n,← take [.rp] t)
+  let (ctor,t) ← word (← take [.word "new"] t)
+  guard (ctor = "ArrayBuffer" ∨ ctor = "SharedArrayBuffer")
+  let (n,t) ← small (← take [.lp] t)
+  return (.buffer (ctor == "SharedArrayBuffer") n,← take [.rp] t)
 
 def accessor : Parts := binding "newTarget" ++ simple ++
   [.rc,.dot,.word "bind",.lp,.word "null",.rp,.semi,

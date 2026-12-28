@@ -53,6 +53,7 @@ end JsProof.Test262
 
 #print axioms JsProof.Test262.script
 #print axioms JsProof.Test262.headerOK
+#print axioms JsProof.Test262.headerOK_eq
 #print axioms JsProof.Test262.lexed
 #print axioms JsProof.Test262.Harness.strict
 #print axioms JsProof.Test262.Harness.same

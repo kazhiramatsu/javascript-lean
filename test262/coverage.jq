@@ -1097,8 +1097,8 @@ def classesAndIterators:
   and .profiles.relationOrder.files >= 30 and .profiles.relationOrder.variants == 2 * .profiles.relationOrder.files
   and .profiles.relationOrderSloppy.files >= 2 and .profiles.relationOrderSloppy.variants == .profiles.relationOrderSloppy.files
   and .profiles.keyIteration.files >= 29 and .profiles.keyIteration.variants == 2 * .profiles.keyIteration.files
-  and .profiles.typedCtorProto.files >= 28 and .profiles.typedCtorProto.variants == 2 * .profiles.typedCtorProto.files
-  and .profiles.typedCtorRealm.files >= 10 and .profiles.typedCtorRealm.variants == 2 * .profiles.typedCtorRealm.files
+  and .profiles.typedCtorProto.files >= 34 and .profiles.typedCtorProto.variants == 2 * .profiles.typedCtorProto.files
+  and .profiles.typedCtorRealm.files >= 12 and .profiles.typedCtorRealm.variants == 2 * .profiles.typedCtorRealm.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

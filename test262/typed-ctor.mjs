@@ -15,7 +15,9 @@ const local = "use-default-proto-if-custom-proto-is-not-object";
 const foreign = "proto-from-ctor-realm";
 
 export function typedCtorProfile(path) {
-  const [,big,input,kind] = paths.exec(path) ?? [];
+  const [,big,input,label] = paths.exec(path) ?? [];
+  if (!label || (label.endsWith("-sab") && input !== "buffer-arg")) return;
+  const kind = label.replace(/-sab$/,"");
   if (kind === foreign) return "typedCtorRealm";
   if (kind === fail) return "typedCtorProto";
   if ((kind === plain || kind === local) && !(big && input === "typedarray-arg")) return "typedCtorProto";
@@ -25,9 +27,12 @@ export function typedCtorMetadata(row,profile) {
   const path = row.path;
   assert.ok(profile,path);
   assert.equal(typedCtorProfile(path),profile,path);
-  const [,big,,kind] = paths.exec(path);
+  const [,big,,label] = paths.exec(path);
+  const kind = label.replace(/-sab$/,"");
+  const shared = label.endsWith("-sab") ? ["SharedArrayBuffer"] : [];
   const features = [...(big ? ["BigInt"] : []),...(kind === foreign ? ["cross-realm"] : []),
-    ...(kind !== local ? ["Reflect"] : []),"TypedArray"];
+    ...(kind === fail ? [] : shared),...(kind !== local ? ["Reflect"] : []),
+    ...(kind === fail ? shared : []),"TypedArray"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,["testTypedArray.js"],[...helpers.keys()]],path);
 }
@@ -47,7 +52,10 @@ function inputLength(ctx,path,input,kind,list,C,big) {
   }
   if (input === "buffer-arg") {
     if (kind !== foreign) assert.equal(value,ctx.buffer,path);
-    assert.equal(Object.getPrototypeOf(value),ctx.ArrayBuffer.prototype,path);
+    const shared = path.endsWith("-sab.js");
+    const B = shared ? ctx.SharedArrayBuffer : ctx.ArrayBuffer;
+    assert.equal(Object.getPrototypeOf(value),B.prototype,path);
+    assert.equal(value[shared ? "growable" : "resizable"],false,path);
     assert.equal(value.byteLength,8,path);
     return 8/C.BYTES_PER_ELEMENT;
   }
@@ -165,7 +173,8 @@ export function typedCtorPlan(row,source,harness,profile) {
   const path = row.path;
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
-  const [,group,input,kind] = paths.exec(path);
+  const [,group,input,label] = paths.exec(path);
+  const kind = label.replace(/-sab$/,"");
   const big = !!group;
   return ctx => {
     if (kind === foreign) assert.equal(typeof ctx.$262?.createRealm,"function",path);
