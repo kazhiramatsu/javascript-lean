@@ -1220,6 +1220,11 @@ def classesAndIterators:
   and .profiles.referenceVoid.files >= 8 and .profiles.referenceVoid.variants == 2 * .profiles.referenceVoid.files
   and .profiles.referenceVoidSloppy.files >= 1 and .profiles.referenceVoidSloppy.variants == .profiles.referenceVoidSloppy.files
   and .profiles.typedRangeDetach.files >= 6 and .profiles.typedRangeDetach.variants == 2 * .profiles.typedRangeDetach.files
+  and .profiles.reflectData.files >= 18 and .profiles.reflectData.variants == 2 * .profiles.reflectData.files
+  and .profiles.reflectDataCompare.files >= 3 and .profiles.reflectDataCompare.variants == 2 * .profiles.reflectDataCompare.files
+  and .profiles.reflectDataHelper.files >= 1 and .profiles.reflectDataHelper.variants == 2 * .profiles.reflectDataHelper.files
+  and .profiles.referenceFields.files >= 8 and .profiles.referenceFields.variants == 2 * .profiles.referenceFields.files
+  and .profiles.typedRangeReturn.files >= 10 and .profiles.typedRangeReturn.variants == 2 * .profiles.typedRangeReturn.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1593,7 +1598,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10731 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 10765 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
