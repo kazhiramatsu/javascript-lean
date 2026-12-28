@@ -16,6 +16,12 @@ elab "asyncBindingSnapshot%" filename:str : term => do
   let some p := AsyncBinding.parse ts | throwError "unsupported async script"
   return Lean.toExpr (ts, p)
 
+elab "asyncBindingSharedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncBinding.lexAll body | throwError "unsupported async token"
+  let some p := AsyncBinding.parse ts | throwError "unsupported async script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts, p))
+
 elab "asyncForBindingSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncForBinding.lexAll body | throwError "unsupported async token"
