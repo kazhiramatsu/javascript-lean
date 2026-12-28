@@ -292,6 +292,9 @@ const groups = {
   ReplayLiteralBigInt: [
     "LiteralBigInt",
   ],
+  ReplayCallMember: [
+    "CallMember", "CallMemberSloppy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -978,6 +981,7 @@ const groups = {
   ReplayDescriptorReceiver: ["DescriptorReceiver"],
   ReplayPrototypeObservation: ["PrototypeObservation"],
   ReplayPrototypeChain: ["PrototypeChain"],
+  ReplayDescriptorRecovery: ["DescriptorRecovery"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

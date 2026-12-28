@@ -3278,11 +3278,19 @@ const modules = [
   "Test262LiteralBigIntCall", "Test262LiteralBigIntRun", "Test262LiteralBigInt",
   "Test262PrototypeChainState", "Test262PrototypeChainLoop", "Test262PrototypeChainScope",
   "Test262PrototypeChainGuard", "Test262PrototypeChainRun", "Test262PrototypeChainRead",
-  "Test262PrototypeChain", "Test262SelectDescriptor",
+  "Test262PrototypeChain",
   "Test262TypedPrimitive", "Test262TypedStaticAbruptSyntax", "Test262TypedStaticAbruptMachine",
   "Test262TypedStaticAbruptResult", "Test262TypedStaticAbrupt",
+  "Test262DescriptorRecoveryStop", "Test262DescriptorRecoveryResume",
+  "Test262DescriptorRecoveryScope", "Test262DescriptorRecoveryRun",
+  "Test262DescriptorRecoverySyntax", "Test262DescriptorRecoveryRead", "Test262DescriptorRecovery", "Test262SelectDescriptor",
+  "ObjectCallSequence", "Test262CallMemberSyntax", "Test262CallMemberRead", "Test262CallMemberRealm",
+  "Test262CallMemberOrder", "Test262CallMemberRun", "Test262CallMember",
 ];
 const checks = [
+  "Test262CallMemberTests",
+  "Test262DescriptorRecoveryAudit", "Test262DescriptorRecoveryHelper",
+  "Test262DescriptorRecoveryWrong", "Test262DescriptorRecoveryBoundary",
   "Test262TypedStaticAbruptTests",
   "Test262PrototypeChainAudit", "Test262PrototypeChainOrdinary", "Test262PrototypeChainHelper",
   "Test262PrototypeChainWrong", "Test262PrototypeChainBoundary",
@@ -6113,6 +6121,9 @@ const profiles = {
   prototypeChain: { phase: "positive", template: "PrototypeChain" },
   prototypeChainHelper: { phase: "positive", template: "PrototypeChain", includes: ["propertyHelper.js"] },
   typedStaticAbrupt: { phase: "positive", template: "TypedStaticAbrupt", includes: ["testTypedArray.js"] },
+  descriptorRecoveryHelper: { phase: "positive", template: "DescriptorRecovery", includes: ["propertyHelper.js"] },
+  callMember: { phase: "positive", template: "CallMember" },
+  callMemberSloppy: { phase: "positive", template: "CallMemberSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6553,7 +6564,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7842,6 +7853,7 @@ export function selectorFor(kind) {
   if (["literalParamsSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalCopyProperty","literalCopy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalBigInt"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["callMember","callMemberSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
