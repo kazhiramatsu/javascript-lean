@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalNow
 import Test262TemporalYear
 import Test262TemporalMonth
 
@@ -19,4 +20,10 @@ elab "temporalMonthSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalMonth.lexAll body | throwError "unsupported temporalMonth token"
   let some p := TemporalMonth.parse ts | throwError "unsupported temporalMonth program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalNowSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalNow.lexAll body | throwError "unsupported temporalNow token"
+  let some p := TemporalNow.parse ts | throwError "unsupported temporalNow program"
   return Lean.toExpr (ts,p)

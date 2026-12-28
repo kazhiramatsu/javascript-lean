@@ -247,3 +247,26 @@ test("check the message conversion even when the first two arguments agree",
   assert.throws(() => observeTemporal([monthCase("'other'")],helpers));
   assert.throws(() => observeTemporal([monthCase("String(date) + '!'")],helpers));
 });
+
+function nowCase(source) {
+  const row = { ...yearCase().row,path:"test/built-ins/Temporal/Now/instant/return-value-distinct.js",
+    features:["Temporal"],sha256:createHash("sha256").update(source).digest("hex") };
+  return {row,source,profile:"temporalNow"};
+}
+
+test("clock comparisons and other helpers cannot enter the fresh-object profile", () => {
+  const {row} = nowCase("");
+  temporalMetadata(row,"temporalNow");
+  for (const other of [{features:["BigInt","Temporal"]},{includes:["temporalHelpers.js"]},
+      {path:row.path.replace("-distinct","-value")},{path:row.path.replace("instant/","plainTimeISO/")}])
+    assert.throws(() => temporalMetadata({...row,...other},"temporalNow"));
+});
+
+test("Temporal.Now checks call count and argument presence in a separate realm",
+    {skip:!process.env.TEST262_TEMPORAL_NODE}, () => {
+  const helpers = new Map([["sta.js",""],["assert.js",""]]);
+  const call = "Temporal.Now.instant();";
+  assert.deepEqual(observeTemporal([nowCase(call+call)],helpers),{node:temporalNode,files:1,observations:2});
+  assert.throws(() => observeTemporal([nowCase(call)],helpers));
+  assert.throws(() => observeTemporal([nowCase(call+"Temporal.Now.instant(undefined);")],helpers));
+});

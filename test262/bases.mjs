@@ -19,7 +19,7 @@ const groups = {
   // Keep the large resizable buffer token streams independent of the helper imports.
   ReplayIteratorResize: ["IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
   ReplayAsyncIteratorThis: ["AsyncIteratorThis","AsyncIteratorThisSloppy","AsyncIteratorThisStrict"],
-  ReplayAsyncIterator: ["AsyncIteratorNames", "AsyncIteratorObserve", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
+  ReplayAsyncIterator: ["AsyncIteratorIsolation", "AsyncIteratorNames", "AsyncIteratorObserve", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
   ReplayIteratorStream: ["IteratorStream", "IteratorStreamArray"],
   ReplayIteratorPlan: ["IteratorPlan"],
   ReplayIteratorConcatSteps: ["IteratorConcatSteps"],
@@ -120,7 +120,7 @@ const groups = {
     "KeyedEachStrict",
     "KeyedBrand",
   ],
-  ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
+  ReplayTemporalYear: ["TemporalNow", "TemporalYear","TemporalMonth"],
   ReplayTemporal: [
     "TemporalDelta",
     "TemporalRoundHelper",
@@ -354,6 +354,7 @@ const groups = {
   ReplayRegExpModifier: ["RegExpModifier"],
   ReplayRegExpNames: ["RegExpIdentifierError", "RegExpNameAccess", "RegExpNameMatch"],
   ReplayRegExpCalls: [
+    "RegExpNameReplace",
     "RegExpGroupView",
     "RegExpTrack",
     "RegExpShadow",

@@ -11,6 +11,7 @@ import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, va
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
 import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
+import { observeNow, validateNow } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { scriptContext } from "./realm.mjs";
 
@@ -18,6 +19,7 @@ const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
   temporalGetter: [],
+  temporalNow: [],
   temporalDelta: ["temporalHelpers.js"],
   temporalRoundHelper: ["temporalHelpers.js"],
   temporalRound: [],
@@ -57,6 +59,7 @@ export function temporalMetadata(row,profile) {
     assert.ok(path.startsWith("test/intl402/Temporal/") && path.endsWith("/infinity-throws-rangeerror.js"),path);
     assert.deepEqual(row.features,["Temporal"],path);
   } else assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
+  if (profile === "temporalNow") validateNow(row);
   const helpers = profiles[profile];
   if (["temporalRecord","temporalRecordHelper","temporalDelta","temporalRound","temporalRoundHelper"].includes(profile)) assert.deepEqual(row.features,["Temporal"],path);
   if (profile === "temporalCalendar") {
@@ -125,7 +128,7 @@ function observeNative(family,cases,harness) {
   const input = JSON.stringify({ family, cases, helpers: [...helpers] });
   const output = execFileSync(executable, ["--unhandled-rejections=strict",entry], {
     input,encoding:"utf8",timeout:90000,maxBuffer:8*1024*1024,
-    env:{ ...process.env, NODE_OPTIONS:"", NODE_PATH:"" },
+    env:{ ...process.env, NODE_OPTIONS:"", NODE_PATH:"", TZ:"UTC" },
     stdio:["pipe","pipe","inherit"],
   });
   const { node, runs } = JSON.parse(output);
@@ -207,6 +210,7 @@ if (process.argv[1] === entry) {
           assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
         } else {
           script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalNow") observeNow(row,script,ctx,initialized(row));
           if (item.profile === "temporalMonth") observeMonths(row,source,script,ctx,initialized(row));
           if (item.profile === "temporalYear") observeYears(row,source,script,ctx,initialized(row));
         }
