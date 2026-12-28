@@ -12,6 +12,7 @@ open Values (Text Datum)
 inductive Origin where
   | literal
   | alias (name : String)
+  | implicitGlobal (name : String)
   | compiled
   deriving Repr, Lean.ToExpr
 
@@ -87,7 +88,7 @@ def Program.dynamic (p : Program) : Bool :=
   (match p.invoke.context with | .eval => true | _ => false)
 
 def names (p : Program) : List String :=
-  let target := match p.invoke.target.origin with | .alias x => [x] | _ => []
+  let target := match p.invoke.target.origin with | .alias x | .implicitGlobal x => [x] | _ => []
   let subject := match p.subject with | some (x,_) => [x] | _ => []
   let context := match p.invoke.context with
     | .iife x => [x]

@@ -27,6 +27,19 @@ theorem excluded_hidden_eval : admitted r#"eval("(function(){this.steps=9}).appl
 theorem excluded_inner_break : admitted r#"var amount = 8; var after = new Function("this.used=true; return\nthis;").apply(amount); assert.sameValue(typeof amount.used,"undefined"); assert(after.used);"# = false := by kernel_rfl
 theorem excluded_unrelated_tail : admitted r#"var amount = 8; var after = new Function("this.used=true; return this;").apply(amount); assert.sameValue(typeof amount.used,"undefined"); assert(after.used); missed();"# = false := by kernel_rfl
 
+theorem excluded_missing_receiver : admitted r#"publish = function(){this.ready=true; return this;}; copy = publish.apply(held); assert.sameValue(typeof held, "undefined"); assert(copy.ready); "# = false := by kernel_rfl
+theorem excluded_implicit_collision : admitted r#"publish = function(){this.ready=true; return this;}; publish = publish.apply(held); assert.sameValue(typeof held, "undefined"); assert(publish.ready); var held;"# = false := by kernel_rfl
+
+private def bothModes (s : String) : Option Bool := do
+  let .ok ts := ForwardReceiver.lexAll s | none
+  let c ← ForwardReceiver.parse ts
+  return ForwardReceiver.check false true c
+
+theorem restricted_to_sloppy : bothModes r#"publish = function(){this.ready=true; return this;}; copy = publish.apply(held); assert.sameValue(typeof held, "undefined"); assert(copy.ready); var held;"# = some false := by kernel_rfl
+
+#print axioms JsProof.Test262.ForwardReceiver.Boundary.excluded_missing_receiver
+#print axioms JsProof.Test262.ForwardReceiver.Boundary.excluded_implicit_collision
+#print axioms JsProof.Test262.ForwardReceiver.Boundary.restricted_to_sloppy
 #print axioms JsProof.Test262.ForwardReceiver.Boundary.excluded_reserved
 #print axioms JsProof.Test262.ForwardReceiver.Boundary.excluded_line_return
 #print axioms JsProof.Test262.ForwardReceiver.Boundary.excluded_hidden_call

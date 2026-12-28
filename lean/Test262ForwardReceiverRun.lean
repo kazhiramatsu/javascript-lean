@@ -84,20 +84,76 @@ theorem inspect_iff {h t : Store} {qs : List Observation} :
           exact Assign.bind_some_iff.mpr ⟨_,step,DescriptorScripts.guard_then.mpr ⟨ok,rfl⟩⟩
         exact Assign.bind_some_iff.mpr ⟨_,one,ih.mpr rest⟩
 
-def finish (p : Program) (h : Store) (v : V) : Store :=
-  match p.invoke.result with
-  | some x => bindName h x v
-  | none => h
+-- PutValue on a fresh unresolvable reference in a Script. Strict
+-- mode would throw ReferenceError. Only successful Scripts qualify.
+-- The later lookup must read the stored value from the same global.
+def globalWrite (strict : Bool) (h : Store) (x : String) (v : V) : Option Store := do
+  guard (!strict)
+  let key := Objects.Key.string (Assignments.ascii x)
+  let (.normal true,s) ← Objects.set BoundInvocation.deny h global key v (.object global)
+    h.nodes.length | none
+  let (.normal y,t) ← Objects.get BoundInvocation.deny s global key (.object global)
+    s.nodes.length | none
+  guard (Test262.Properties.same y v)
+  return t
+
+theorem recorded {strict h x v t} (ok : globalWrite strict h x v = some t) :
+    strict = false ∧ ∃ s, Objects.Set BoundInvocation.deny h global (.string (Assignments.ascii x))
+        v (.object global) h.nodes.length (.normal true,s) ∧
+      Objects.Get BoundInvocation.deny s global (.string (Assignments.ascii x))
+        (.object global) s.nodes.length (.normal v,t) := by
+  obtain ⟨sloppy,tail⟩ := DescriptorScripts.guard_then.mp ok
+  rw [Bool.not_eq_true'] at sloppy
+  obtain ⟨⟨r,s⟩,first,rest⟩ := Assign.bind_some_iff.mp tail
+  cases r with
+  | normal success =>
+    cases success with
+    | false => cases rest
+    | true =>
+      obtain ⟨⟨out,_⟩,second,done⟩ := Assign.bind_some_iff.mp rest
+      cases out with
+      | normal y =>
+        obtain ⟨same,eq⟩ := DescriptorScripts.guard_then.mp done
+        cases eq
+        cases (Test262.Properties.same_iff _ _).mp same
+        exact ⟨sloppy,s,Objects.set_iff.mpr first,Objects.get_iff.mpr second⟩
+      | _ => cases done
+  | _ => cases rest
+
+def prepare (strict : Bool) (p : Program) : Option Store := do
+  let h ← setup p
+  match p.invoke.target.origin with
+  | .implicitGlobal x => globalWrite strict h x (.object callee)
+  | _ => return h
+
+def finish (strict : Bool) (p : Program) (h : Store) (v : V) : Option Store :=
+  match p.invoke.target.origin,p.invoke.result with
+  | .implicitGlobal _,some x => do
+    let t ← globalWrite strict h x v
+    -- Record the verified binding projection for subsequent reads.
+    return bindName t x v
+  | .implicitGlobal _,none => none
+  | _,some x => some (bindName h x v)
+  | _,none => some h
+
+theorem implicit_sloppy {p : Program} {x : String} {strict h}
+    (source : p.invoke.target.origin = .implicitGlobal x)
+    (ok : prepare strict p = some h) : strict = false := by
+  obtain ⟨s,_,step⟩ := Assign.bind_some_iff.mp ok
+  rw [source] at step
+  exact (recorded step).1
 
 def run (strict : Bool) (p : Program) : Option Store := do
-  let h ← setup p
+  let h ← prepare strict p
   let x ← argument h p.invoke.arg
   let (.normal v,t) ← dispatch strict p.invoke.target h x p.invoke.method | none
-  inspectAll (finish p t v) p.checks
+  let s ← finish strict p t v
+  inspectAll s p.checks
 
 def Ran (strict : Bool) (p : Program) (u : Store) : Prop :=
-  ∃ h x v t, setup p = some h ∧ argument h p.invoke.arg = some x ∧
-    Returned strict p.invoke.target h x v t ∧ Observed (finish p t v) p.checks u
+  ∃ h x v t s, prepare strict p = some h ∧ argument h p.invoke.arg = some x ∧
+    Returned strict p.invoke.target h x v t ∧ finish strict p t v = some s ∧
+    Observed s p.checks u
 
 theorem run_iff {strict : Bool} {p : Program} {u : Store} :
     run strict p = some u ↔ Ran strict p u := by
@@ -107,11 +163,14 @@ theorem run_iff {strict : Bool} {p : Program} {u : Store} :
     obtain ⟨x,val,step⟩ := Assign.bind_some_iff.mp more
     obtain ⟨⟨r,t⟩,hit,last⟩ := Assign.bind_some_iff.mp step
     cases r with
-    | normal => exact ⟨h,x,_,t,beginning,val,dispatch_iff.mp hit,inspect_iff.mp last⟩
+    | normal =>
+      obtain ⟨s,assigned,checked⟩ := Assign.bind_some_iff.mp last
+      exact ⟨h,x,_,t,s,beginning,val,dispatch_iff.mp hit,assigned,inspect_iff.mp checked⟩
     | _ => cases last
-  · rintro ⟨h,x,v,t,start,val,hit,done⟩
+  · rintro ⟨h,x,v,t,s,start,val,hit,assigned,done⟩
     exact Assign.bind_some_iff.mpr ⟨_,start,Assign.bind_some_iff.mpr ⟨_,val,
-      Assign.bind_some_iff.mpr ⟨_,dispatch_iff.mpr hit,inspect_iff.mpr done⟩⟩⟩
+      Assign.bind_some_iff.mpr ⟨_,dispatch_iff.mpr hit,
+        Assign.bind_some_iff.mpr ⟨_,assigned,inspect_iff.mpr done⟩⟩⟩⟩
 
 def check (dynamic both : Bool) (p : Program) : Bool :=
   (p.dynamic == dynamic) && !(p.checks.isEmpty) &&

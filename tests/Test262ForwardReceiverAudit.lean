@@ -19,6 +19,8 @@ namespace JsProof.Test262.ForwardReceiver
 #print axioms JsProof.Test262.ForwardReceiver.strict_nonobject
 #print axioms JsProof.Test262.ForwardReceiver.receiver_preserved
 #print axioms JsProof.Test262.ForwardReceiver.inspect_iff
+#print axioms JsProof.Test262.ForwardReceiver.recorded
+#print axioms JsProof.Test262.ForwardReceiver.implicit_sloppy
 #print axioms JsProof.Test262.ForwardReceiver.run_iff
 #print axioms JsProof.Test262.ForwardReceiver.justified
 #print axioms JsProof.Test262.ForwardReceiver.restored

@@ -18,6 +18,9 @@ theorem hoisted : checked r#"var fn = function(){this.paint = true; return this;
 theorem detached_string : checked r#"var t = "blue"; var result = (function(){ this.done = true; return this; }).call(t); assert.sameValue(typeof t.done, "undefined"); assert(result.done);"# = some true := by kernel_rfl
 theorem wrong_global : checked r#"(function Window(){(function(){this.stroke = 5;}).apply(undefined);})(); assert.sameValue(this.stroke, 6);"# = some false := by kernel_rfl
 
+theorem implicit_ok : checked r#"publish = function(){this.ready=true; return this;}; copy = publish.apply(held); assert.sameValue(typeof held, "undefined"); assert(copy.ready); var held;"# = some true := by kernel_rfl
+
+#print axioms JsProof.Test262.ForwardReceiver.Sloppy.implicit_ok
 #print axioms JsProof.Test262.ForwardReceiver.Sloppy.ctor_inner
 #print axioms JsProof.Test262.ForwardReceiver.Sloppy.hoisted
 #print axioms JsProof.Test262.ForwardReceiver.Sloppy.detached_string
