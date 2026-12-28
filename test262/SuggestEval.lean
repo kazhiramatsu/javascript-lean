@@ -31,6 +31,7 @@ import Test262ArrowShape
 import Test262ArrowCapture
 import Test262ArrowSuper
 import Test262ArrowEnvironment
+import Test262TemplateValues
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -439,6 +440,14 @@ private def arrowEnvironmentCandidate (body : String) : Bool :=
     | some p => ArrowEnvironment.check p
     | none => false
 
+private def templateValuesCandidate (body : String) : Bool :=
+  match TemplateValues.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateValues.parse ts with
+    | some p => TemplateValues.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -636,6 +645,10 @@ private def choose (kind header body : String) : Option String :=
   | ["arrowEnvironmentStrict"] => do
     guard (headerOK header)
     guard (arrowEnvironmentStrictCandidate body)
+    return kind
+  | ["templateValues"] => do
+    guard (headerOK header)
+    guard (templateValuesCandidate body)
     return kind
   | _ => none
 

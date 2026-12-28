@@ -41469,5 +41469,35 @@
   ],
   "regExpSeparatorObject": [
     "test/built-ins/String/prototype/split/transferred-to-number-separator-override-tostring-returns-regexp.js"
+  ],
+  "templateValues": [
+    "test/language/expressions/tagged-template/invalid-escape-sequences.js",
+    "test/language/expressions/template-literal/mongolian-vowel-separator-eval.js",
+    "test/language/expressions/template-literal/mongolian-vowel-separator.js",
+    "test/language/expressions/template-literal/no-sub.js",
+    "test/language/expressions/template-literal/tv-character-escape-sequence.js",
+    "test/language/expressions/template-literal/tv-hex-escape-sequence.js",
+    "test/language/expressions/template-literal/tv-line-continuation.js",
+    "test/language/expressions/template-literal/tv-line-terminator-sequence.js",
+    "test/language/expressions/template-literal/tv-no-substitution.js",
+    "test/language/expressions/template-literal/tv-null-character-escape-sequence.js",
+    "test/language/expressions/template-literal/tv-template-character.js",
+    "test/language/expressions/template-literal/tv-template-characters.js",
+    "test/language/expressions/template-literal/tv-template-head.js",
+    "test/language/expressions/template-literal/tv-template-middle.js",
+    "test/language/expressions/template-literal/tv-template-tail.js",
+    "test/language/expressions/template-literal/tv-utf16-escape-sequence.js",
+    "test/language/expressions/template-literal/tv-zwnbsp.js"
+  ],
+  "arrayConcatItems": [
+    "test/built-ins/Array/prototype/concat/Array.prototype.concat_sloppy-arguments-throws.js"
+  ],
+  "arrayConcatItemsCompare": [
+    "test/built-ins/Array/prototype/concat/Array.prototype.concat_holey-sloppy-arguments.js",
+    "test/built-ins/Array/prototype/concat/Array.prototype.concat_sloppy-arguments.js",
+    "test/built-ins/Array/prototype/concat/Array.prototype.concat_strict-arguments.js"
+  ],
+  "arrayConcatItemsSloppy": [
+    "test/built-ins/Array/prototype/concat/Array.prototype.concat_sloppy-arguments-with-dupes.js"
   ]
 }

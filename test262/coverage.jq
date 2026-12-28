@@ -1002,6 +1002,10 @@ def classesAndIterators:
   and .profiles.regExpNumberSplit.files >= 2 and .profiles.regExpNumberSplit.variants == 2 * .profiles.regExpNumberSplit.files
   and .profiles.arraySortHooks.files >= 1 and .profiles.arraySortHooks.variants == 2 * .profiles.arraySortHooks.files
   and .profiles.regExpSeparatorObject.files >= 1 and .profiles.regExpSeparatorObject.variants == 2 * .profiles.regExpSeparatorObject.files
+  and .profiles.templateValues.files >= 17 and .profiles.templateValues.variants == 2 * .profiles.templateValues.files
+  and .profiles.arrayConcatItems.files >= 1 and .profiles.arrayConcatItems.variants == 2 * .profiles.arrayConcatItems.files
+  and .profiles.arrayConcatItemsCompare.files >= 3 and .profiles.arrayConcatItemsCompare.variants == 2 * .profiles.arrayConcatItemsCompare.files
+  and .profiles.arrayConcatItemsSloppy.files >= 1 and .profiles.arrayConcatItemsSloppy.variants == .profiles.arrayConcatItemsSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
