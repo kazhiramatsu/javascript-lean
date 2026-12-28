@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="848" height="588" viewBox="0 0 848 588" role="img" aria-labelledby="title desc">
 <title id="title">Test262 CI performance</title>
-<desc id="desc">e1f130d checked 58732 modes with 16 workers and up to 4 Lean processes per worker at 40.64 modes per second. 1d643c8 checked 59512 modes with 16 workers and up to 4 Lean processes per worker at 38.35 modes per second. 1068c67 checked 60811 modes with 16 workers and up to 4 Lean processes per worker at 39.81 modes per second. 3d9a7d4 checked 62775 modes with 16 workers and up to 4 Lean processes per worker at 40.77 modes per second. b325094 checked 64126 modes with 16 workers and up to 4 Lean processes per worker at 38.11 modes per second. 0a04f8c checked 65056 modes with 16 workers and up to 4 Lean processes per worker at 41.40 modes per second. 5da0ed3 checked 65689 modes with 16 workers and up to 4 Lean processes per worker at 39.50 modes per second. ac825ea checked 66129 modes with 16 workers and up to 4 Lean processes per worker at 39.93 modes per second. 9b79fd7 checked 66477 modes with 16 workers and up to 4 Lean processes per worker at 39.58 modes per second. 7feeabd checked 67351 modes with 16 workers and up to 4 Lean processes per worker at 38.33 modes per second. 76f5635 checked 68284 modes with 16 workers and up to 4 Lean processes per worker at 36.62 modes per second. 59efd73 checked 69078 modes with 16 workers and up to 4 Lean processes per worker at 38.67 modes per second.</desc>
+<desc id="desc">1d643c8 checked 59512 modes with 16 workers and up to 4 Lean processes per worker at 38.35 modes per second. 1068c67 checked 60811 modes with 16 workers and up to 4 Lean processes per worker at 39.81 modes per second. 3d9a7d4 checked 62775 modes with 16 workers and up to 4 Lean processes per worker at 40.77 modes per second. b325094 checked 64126 modes with 16 workers and up to 4 Lean processes per worker at 38.11 modes per second. 0a04f8c checked 65056 modes with 16 workers and up to 4 Lean processes per worker at 41.40 modes per second. 5da0ed3 checked 65689 modes with 16 workers and up to 4 Lean processes per worker at 39.50 modes per second. ac825ea checked 66129 modes with 16 workers and up to 4 Lean processes per worker at 39.93 modes per second. 9b79fd7 checked 66477 modes with 16 workers and up to 4 Lean processes per worker at 39.58 modes per second. 7feeabd checked 67351 modes with 16 workers and up to 4 Lean processes per worker at 38.33 modes per second. 76f5635 checked 68284 modes with 16 workers and up to 4 Lean processes per worker at 36.62 modes per second. 59efd73 checked 69078 modes with 16 workers and up to 4 Lean processes per worker at 38.67 modes per second. 99100fe checked 69945 modes with 16 workers and up to 4 Lean processes per worker at 36.15 modes per second.</desc>
 <style>
     svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
     @media(prefers-color-scheme: dark) {
@@ -26,114 +26,114 @@
 <text x="637" y="78" class="label" text-anchor="end">Modes / s</text>
 <text x="723" y="78" class="label" text-anchor="end">Time</text>
 <text x="820" y="78" class="label" text-anchor="end">RSS MiB</text>
-<text x="26" y="112" class="" text-anchor="start">e1f130d</text>
-<text x="165" y="112" class="" text-anchor="end">30,380</text>
-<text x="244" y="112" class="" text-anchor="end">58,732</text>
+<text x="26" y="112" class="" text-anchor="start">1d643c8</text>
+<text x="165" y="112" class="" text-anchor="end">30,770</text>
+<text x="244" y="112" class="" text-anchor="end">59,512</text>
 <text x="364" y="112" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="101" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="101" width="173.73" height="11" rx="3" class="blue"/>
-<text x="637" y="112" class="blue" text-anchor="end">40.64</text>
-<text x="723" y="112" class="" text-anchor="end">24:05</text>
-<text x="820" y="112" class="" text-anchor="end">1,218</text>
-<text x="26" y="148" class="" text-anchor="start">1d643c8</text>
-<text x="165" y="148" class="" text-anchor="end">30,770</text>
-<text x="244" y="148" class="" text-anchor="end">59,512</text>
+<rect x="383" y="101" width="163.95" height="11" rx="3" class="blue"/>
+<text x="637" y="112" class="blue" text-anchor="end">38.35</text>
+<text x="723" y="112" class="" text-anchor="end">25:52</text>
+<text x="820" y="112" class="" text-anchor="end">1,217</text>
+<text x="26" y="148" class="" text-anchor="start">1068c67</text>
+<text x="165" y="148" class="" text-anchor="end">31,460</text>
+<text x="244" y="148" class="" text-anchor="end">60,811</text>
 <text x="364" y="148" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="137" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="137" width="163.95" height="11" rx="3" class="blue"/>
-<text x="637" y="148" class="blue" text-anchor="end">38.35</text>
-<text x="723" y="148" class="" text-anchor="end">25:52</text>
-<text x="820" y="148" class="" text-anchor="end">1,217</text>
-<text x="26" y="184" class="" text-anchor="start">1068c67</text>
-<text x="165" y="184" class="" text-anchor="end">31,460</text>
-<text x="244" y="184" class="" text-anchor="end">60,811</text>
+<rect x="383" y="137" width="170.21" height="11" rx="3" class="blue"/>
+<text x="637" y="148" class="blue" text-anchor="end">39.81</text>
+<text x="723" y="148" class="" text-anchor="end">25:28</text>
+<text x="820" y="148" class="" text-anchor="end">1,233</text>
+<text x="26" y="184" class="" text-anchor="start">3d9a7d4</text>
+<text x="165" y="184" class="" text-anchor="end">32,444</text>
+<text x="244" y="184" class="" text-anchor="end">62,775</text>
 <text x="364" y="184" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="173" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="173" width="170.21" height="11" rx="3" class="blue"/>
-<text x="637" y="184" class="blue" text-anchor="end">39.81</text>
-<text x="723" y="184" class="" text-anchor="end">25:28</text>
-<text x="820" y="184" class="" text-anchor="end">1,233</text>
-<text x="26" y="220" class="" text-anchor="start">3d9a7d4</text>
-<text x="165" y="220" class="" text-anchor="end">32,444</text>
-<text x="244" y="220" class="" text-anchor="end">62,775</text>
+<rect x="383" y="173" width="174.30" height="11" rx="3" class="blue"/>
+<text x="637" y="184" class="blue" text-anchor="end">40.77</text>
+<text x="723" y="184" class="" text-anchor="end">25:40</text>
+<text x="820" y="184" class="" text-anchor="end">1,253</text>
+<text x="26" y="220" class="" text-anchor="start">b325094</text>
+<text x="165" y="220" class="" text-anchor="end">33,122</text>
+<text x="244" y="220" class="" text-anchor="end">64,126</text>
 <text x="364" y="220" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="209" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="209" width="174.30" height="11" rx="3" class="blue"/>
-<text x="637" y="220" class="blue" text-anchor="end">40.77</text>
-<text x="723" y="220" class="" text-anchor="end">25:40</text>
-<text x="820" y="220" class="" text-anchor="end">1,253</text>
-<text x="26" y="256" class="" text-anchor="start">b325094</text>
-<text x="165" y="256" class="" text-anchor="end">33,122</text>
-<text x="244" y="256" class="" text-anchor="end">64,126</text>
+<rect x="383" y="209" width="162.94" height="11" rx="3" class="blue"/>
+<text x="637" y="220" class="blue" text-anchor="end">38.11</text>
+<text x="723" y="220" class="" text-anchor="end">28:03</text>
+<text x="820" y="220" class="" text-anchor="end">1,251</text>
+<text x="26" y="256" class="" text-anchor="start">0a04f8c</text>
+<text x="165" y="256" class="" text-anchor="end">33,592</text>
+<text x="244" y="256" class="" text-anchor="end">65,056</text>
 <text x="364" y="256" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="245" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="245" width="162.94" height="11" rx="3" class="blue"/>
-<text x="637" y="256" class="blue" text-anchor="end">38.11</text>
-<text x="723" y="256" class="" text-anchor="end">28:03</text>
-<text x="820" y="256" class="" text-anchor="end">1,251</text>
-<text x="26" y="292" class="" text-anchor="start">0a04f8c</text>
-<text x="165" y="292" class="" text-anchor="end">33,592</text>
-<text x="244" y="292" class="" text-anchor="end">65,056</text>
+<rect x="383" y="245" width="177.00" height="11" rx="3" class="blue"/>
+<text x="637" y="256" class="blue" text-anchor="end">41.40</text>
+<text x="723" y="256" class="" text-anchor="end">26:11</text>
+<text x="820" y="256" class="" text-anchor="end">1,257</text>
+<text x="26" y="292" class="" text-anchor="start">5da0ed3</text>
+<text x="165" y="292" class="" text-anchor="end">33,910</text>
+<text x="244" y="292" class="" text-anchor="end">65,689</text>
 <text x="364" y="292" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="281" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="281" width="177.00" height="11" rx="3" class="blue"/>
-<text x="637" y="292" class="blue" text-anchor="end">41.40</text>
-<text x="723" y="292" class="" text-anchor="end">26:11</text>
-<text x="820" y="292" class="" text-anchor="end">1,257</text>
-<text x="26" y="328" class="" text-anchor="start">5da0ed3</text>
-<text x="165" y="328" class="" text-anchor="end">33,910</text>
-<text x="244" y="328" class="" text-anchor="end">65,689</text>
+<rect x="383" y="281" width="168.89" height="11" rx="3" class="blue"/>
+<text x="637" y="292" class="blue" text-anchor="end">39.50</text>
+<text x="723" y="292" class="" text-anchor="end">27:43</text>
+<text x="820" y="292" class="" text-anchor="end">1,256</text>
+<text x="26" y="328" class="" text-anchor="start">ac825ea</text>
+<text x="165" y="328" class="" text-anchor="end">34,131</text>
+<text x="244" y="328" class="" text-anchor="end">66,129</text>
 <text x="364" y="328" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="317" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="317" width="168.89" height="11" rx="3" class="blue"/>
-<text x="637" y="328" class="blue" text-anchor="end">39.50</text>
-<text x="723" y="328" class="" text-anchor="end">27:43</text>
-<text x="820" y="328" class="" text-anchor="end">1,256</text>
-<text x="26" y="364" class="" text-anchor="start">ac825ea</text>
-<text x="165" y="364" class="" text-anchor="end">34,131</text>
-<text x="244" y="364" class="" text-anchor="end">66,129</text>
+<rect x="383" y="317" width="170.71" height="11" rx="3" class="blue"/>
+<text x="637" y="328" class="blue" text-anchor="end">39.93</text>
+<text x="723" y="328" class="" text-anchor="end">27:36</text>
+<text x="820" y="328" class="" text-anchor="end">1,250</text>
+<text x="26" y="364" class="" text-anchor="start">9b79fd7</text>
+<text x="165" y="364" class="" text-anchor="end">34,308</text>
+<text x="244" y="364" class="" text-anchor="end">66,477</text>
 <text x="364" y="364" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="353" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="353" width="170.71" height="11" rx="3" class="blue"/>
-<text x="637" y="364" class="blue" text-anchor="end">39.93</text>
-<text x="723" y="364" class="" text-anchor="end">27:36</text>
-<text x="820" y="364" class="" text-anchor="end">1,250</text>
-<text x="26" y="400" class="" text-anchor="start">9b79fd7</text>
-<text x="165" y="400" class="" text-anchor="end">34,308</text>
-<text x="244" y="400" class="" text-anchor="end">66,477</text>
+<rect x="383" y="353" width="169.22" height="11" rx="3" class="blue"/>
+<text x="637" y="364" class="blue" text-anchor="end">39.58</text>
+<text x="723" y="364" class="" text-anchor="end">28:00</text>
+<text x="820" y="364" class="" text-anchor="end">1,279</text>
+<text x="26" y="400" class="" text-anchor="start">7feeabd</text>
+<text x="165" y="400" class="" text-anchor="end">34,746</text>
+<text x="244" y="400" class="" text-anchor="end">67,351</text>
 <text x="364" y="400" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="389" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="389" width="169.22" height="11" rx="3" class="blue"/>
-<text x="637" y="400" class="blue" text-anchor="end">39.58</text>
-<text x="723" y="400" class="" text-anchor="end">28:00</text>
-<text x="820" y="400" class="" text-anchor="end">1,279</text>
-<text x="26" y="436" class="" text-anchor="start">7feeabd</text>
-<text x="165" y="436" class="" text-anchor="end">34,746</text>
-<text x="244" y="436" class="" text-anchor="end">67,351</text>
+<rect x="383" y="389" width="163.89" height="11" rx="3" class="blue"/>
+<text x="637" y="400" class="blue" text-anchor="end">38.33</text>
+<text x="723" y="400" class="" text-anchor="end">29:17</text>
+<text x="820" y="400" class="" text-anchor="end">1,281</text>
+<text x="26" y="436" class="" text-anchor="start">76f5635</text>
+<text x="165" y="436" class="" text-anchor="end">35,217</text>
+<text x="244" y="436" class="" text-anchor="end">68,284</text>
 <text x="364" y="436" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="425" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="425" width="163.89" height="11" rx="3" class="blue"/>
-<text x="637" y="436" class="blue" text-anchor="end">38.33</text>
-<text x="723" y="436" class="" text-anchor="end">29:17</text>
-<text x="820" y="436" class="" text-anchor="end">1,281</text>
-<text x="26" y="472" class="" text-anchor="start">76f5635</text>
-<text x="165" y="472" class="" text-anchor="end">35,217</text>
-<text x="244" y="472" class="" text-anchor="end">68,284</text>
+<rect x="383" y="425" width="156.57" height="11" rx="3" class="blue"/>
+<text x="637" y="436" class="blue" text-anchor="end">36.62</text>
+<text x="723" y="436" class="" text-anchor="end">31:05</text>
+<text x="820" y="436" class="" text-anchor="end">1,279</text>
+<text x="26" y="472" class="" text-anchor="start">59efd73</text>
+<text x="165" y="472" class="" text-anchor="end">35,614</text>
+<text x="244" y="472" class="" text-anchor="end">69,078</text>
 <text x="364" y="472" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="461" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="461" width="156.57" height="11" rx="3" class="blue"/>
-<text x="637" y="472" class="blue" text-anchor="end">36.62</text>
-<text x="723" y="472" class="" text-anchor="end">31:05</text>
+<rect x="383" y="461" width="165.32" height="11" rx="3" class="blue"/>
+<text x="637" y="472" class="blue" text-anchor="end">38.67</text>
+<text x="723" y="472" class="" text-anchor="end">29:46</text>
 <text x="820" y="472" class="" text-anchor="end">1,279</text>
-<text x="26" y="508" class="" text-anchor="start">59efd73</text>
-<text x="165" y="508" class="" text-anchor="end">35,614</text>
-<text x="244" y="508" class="" text-anchor="end">69,078</text>
+<text x="26" y="508" class="" text-anchor="start">99100fe</text>
+<text x="165" y="508" class="" text-anchor="end">36,055</text>
+<text x="244" y="508" class="" text-anchor="end">69,945</text>
 <text x="364" y="508" class="" text-anchor="end">16 × 4</text>
 <rect x="383" y="497" width="177" height="11" rx="3" class="track"/>
-<rect x="383" y="497" width="165.32" height="11" rx="3" class="green"/>
-<text x="637" y="508" class="green" text-anchor="end">38.67</text>
-<text x="723" y="508" class="" text-anchor="end">29:46</text>
-<text x="820" y="508" class="" text-anchor="end">1,279</text>
+<rect x="383" y="497" width="154.56" height="11" rx="3" class="green"/>
+<text x="637" y="508" class="green" text-anchor="end">36.15</text>
+<text x="723" y="508" class="" text-anchor="end">32:15</text>
+<text x="820" y="508" class="" text-anchor="end">1,300</text>
 <path d="M26 535 H820" class="grid"/>
 <text x="26" y="564" class="label" text-anchor="start">One run per commit. Time is minutes and seconds. A dash means peak RSS was not recorded.</text>
 </svg>

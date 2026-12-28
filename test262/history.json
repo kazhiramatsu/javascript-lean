@@ -170,6 +170,12 @@
       "proved": 36055,
       "provedVariants": 69945,
       "digest": "ea984a7f37ba1aee41ab3260b5c803c3441e230f2f9d091329dab759d38eb4b3"
+    },
+    {
+      "label": "Linked calls and ISO dates",
+      "proved": 37380,
+      "provedVariants": 72154,
+      "digest": "a84ec20f96e2bc1b05ac1dd960f26a21dedd43590123c8318064559922e4384c"
     }
   ]
 }
