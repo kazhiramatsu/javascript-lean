@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IntlBrand
 import Test262IntlGetter
 import Test262IntlSurface
 import Test262IntlProperty
@@ -26,4 +27,10 @@ elab "intlGetterSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IntlGetter.lexAll body | throwError "unsupported intlGetter token"
   let some p := IntlGetter.parse ts | throwError "unsupported intlGetter program"
+  return Lean.toExpr (ts,p)
+
+elab "intlBrandSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntlBrand.lexAll body | throwError "unsupported intlBrand token"
+  let some p := IntlBrand.parse ts | throwError "unsupported intlBrand program"
   return Lean.toExpr (ts,p)

@@ -11,6 +11,7 @@ import Test262ArrayEffects
 import Test262ArrayInherited
 import Test262ArrayZero
 import Test262ArraySparse
+import Test262ArrayOrder
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -94,6 +95,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArraySparse.lexAll body | none
     let p ← ArraySparse.parse ts
     guard (ArraySparse.verify false p)
+    return kind
+  | ["arrayOrder"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayOrder.lexAll body | none
+    let p ← ArrayOrder.parse ts
+    guard (ArrayOrder.verify false p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

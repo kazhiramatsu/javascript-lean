@@ -151,8 +151,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     } else if (proof.profile === "propertyEscapes") {
       assert.ok(changedProperty(row.path),row.path);
       validateProperty(row);
-    } else if (proof.profile === "intlGetter") {
-      validateVariant(row);
+    } else if (proof.profile === "intlGetter" || proof.profile === "intlBrand") {
+      validateVariant(row,proof.profile);
     } else if (proof.profile === "regExpSetFold") {
       validateRegExpSetFold(row);
     } else if (proof.profile === "unicodeDeclarations") {

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayOrder
 import Test262ArraySparse
 import Test262ArrayZero
 import Test262ArrayInherited
@@ -144,4 +145,10 @@ elab "arraySparseSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArraySparse.lexAll body | throwError "unsupported arraySparse token"
   let some p := ArraySparse.parse ts | throwError "unsupported arraySparse script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayOrder.lexAll body | throwError "unsupported arrayOrder token"
+  let some p := ArrayOrder.parse ts | throwError "unsupported arrayOrder script"
   return Lean.toExpr (ts,p)

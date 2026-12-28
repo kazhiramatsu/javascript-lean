@@ -726,6 +726,15 @@
       ]
     },
     {
+      "profile": "intlBrand",
+      "phase": "positive",
+      "expected": null,
+      "observed": "missing getter",
+      "files": [
+        "test/intl402/Locale/prototype/variants/branding.js"
+      ]
+    },
+    {
       "profile": "intlGetter",
       "phase": "positive",
       "expected": null,
