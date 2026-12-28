@@ -3,6 +3,7 @@ import Test262TypedCtorRealm
 import Test262TypedCtorNew
 import Test262TypedCtorBuffer
 import Test262TypedCtorDetach
+import Test262TypedCtorIndex
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -50,6 +51,14 @@ private def typedCtorDetachCandidate (body : String) : Bool :=
     | some p => TypedCtorDetach.verify p
     | none => false
 
+private def typedCtorIndexCandidate (body : String) : Bool :=
+  match TypedCtorIndex.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorIndex.parse ts with
+    | some p => TypedCtorIndex.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -71,6 +80,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedCtorDetach"] => do
     guard (headerOK header)
     guard (typedCtorDetachCandidate body)
+    return kind
+  | ["typedCtorIndex"] => do
+    guard (headerOK header)
+    guard (typedCtorIndexCandidate body)
     return kind
   | _ => none
 
