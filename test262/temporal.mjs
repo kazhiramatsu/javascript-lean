@@ -11,7 +11,7 @@ import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, va
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
 import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
-import { observeNow, validateNow } from "./temporal-now.mjs";
+import { observeNow, validateNow, observeZone, validateZone } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { scriptContext } from "./realm.mjs";
 
@@ -20,6 +20,7 @@ export const temporalNode = "v26.15.1";
 const profiles = {
   temporalGetter: [],
   temporalNow: [],
+  temporalZone: [],
   temporalDelta: ["temporalHelpers.js"],
   temporalRoundHelper: ["temporalHelpers.js"],
   temporalRound: [],
@@ -60,6 +61,7 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,["Temporal"],path);
   } else assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
   if (profile === "temporalNow") validateNow(row);
+  if (profile === "temporalZone") validateZone(row);
   const helpers = profiles[profile];
   if (["temporalRecord","temporalRecordHelper","temporalDelta","temporalRound","temporalRoundHelper"].includes(profile)) assert.deepEqual(row.features,["Temporal"],path);
   if (profile === "temporalCalendar") {
@@ -210,6 +212,7 @@ if (process.argv[1] === entry) {
           assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
         } else {
           script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalZone") observeZone(row,script,ctx,initialized(row));
           if (item.profile === "temporalNow") observeNow(row,script,ctx,initialized(row));
           if (item.profile === "temporalMonth") observeMonths(row,source,script,ctx,initialized(row));
           if (item.profile === "temporalYear") observeYears(row,source,script,ctx,initialized(row));
