@@ -26,6 +26,7 @@ import Test262TypedSetContent
 import Test262TypedRange
 import Test262TypedRangeGate
 import Test262TypedRangeFill
+import Test262TypedRangeDetach
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -273,6 +274,14 @@ private def typedRangeFillCandidate (body : String) : Bool :=
     | some p => TypedRangeFill.verify p
     | none => false
 
+private def typedRangeDetachCandidate (body : String) : Bool :=
+  match TypedRangeDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRangeDetach.parse ts with
+    | some p => TypedRangeDetach.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -394,6 +403,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRangeFill"] => do
     guard (headerOK header)
     guard (typedRangeFillCandidate body)
+    return kind
+  | ["typedRangeDetach"] => do
+    guard (headerOK header)
+    guard (typedRangeDetachCandidate body)
     return kind
   | _ => none
 
