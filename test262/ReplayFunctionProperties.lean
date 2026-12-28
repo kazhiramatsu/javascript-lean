@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262CallWith
 import Test262FunctionCompute
 import Test262CallArguments
 import Test262FunctionAliasChunk
@@ -147,4 +148,10 @@ elab "ordinaryCompute%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := FunctionCompute.lex body | throwError "unsupported FunctionCompute token"
   let some p := FunctionCompute.parse ts | throwError "invalid FunctionCompute test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ordinaryWithSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CallWith.lex body | throwError "unsupported CallWith token"
+  let some p := CallWith.parse ts | throwError "invalid CallWith test syntax"
   return Lean.toExpr (ts,p)

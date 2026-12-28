@@ -40063,5 +40063,19 @@
     "test/intl402/Segmenter/prototype/constructor/prop-desc.js",
     "test/intl402/Segmenter/prototype/prop-desc.js",
     "test/intl402/Segmenter/prototype/toStringTag/toStringTag.js"
+  ],
+  "ordinaryWithSloppy": [
+    "test/language/statements/function/S13.2.2_A17_T2.js",
+    "test/language/statements/function/S13.2.2_A17_T3.js",
+    "test/language/statements/function/S13.2.2_A18_T1.js",
+    "test/language/statements/function/S13.2.2_A18_T2.js",
+    "test/language/statements/function/S13.2.2_A19_T1.js",
+    "test/language/statements/function/S13.2.2_A19_T2.js",
+    "test/language/statements/function/S13.2.2_A19_T3.js",
+    "test/language/statements/function/S13.2.2_A19_T4.js",
+    "test/language/statements/function/S13.2.2_A19_T5.js",
+    "test/language/statements/function/S13.2.2_A19_T6.js",
+    "test/language/statements/function/S13.2.2_A19_T7.js",
+    "test/language/statements/function/S13.2.2_A19_T8.js"
   ]
 }

@@ -2491,8 +2491,13 @@ const modules = [
   "Test262RegExpWideRealm", "Test262RegExpWidePlus", "Test262RegExpWideNew", "Test262RegExpWideRun",
   "Test262RegExpWideRead", "Test262RegExpWide",
   "Test262IntlSurfaceData", "Test262IntlSurface",
+  "Test262CallWithEffects", "Test262CallWithCapture", "Test262CallWithRebind",
+  "Test262CallWithFunctionKey", "Test262CallWithCallee", "Test262CallWithReturn",
+  "Test262CallWithRun", "Test262CallWithTransfer", "Test262CallWithRead", "Test262CallWithParse",
+  "Test262CallWith",
 ];
 const checks = [
+  "Test262CallWithTests",
   "Test262IntlSurfaceTests",
   "Test262RegExpWideAudit", "Test262RegExpWideLimit", "Test262RegExpWideSpan",
   "Test262RegExpWideWrong", "Test262RegExpWideBoundary",
@@ -4638,6 +4643,7 @@ const profiles = {
   arrayPrepare: { phase: "positive", template: "ArrayPrepare" },
   regExpWide: { phase: "positive", template: "RegExpWide" },
   intlSurface: { phase: "positive", template: "IntlSurface", includes: ["propertyHelper.js"] },
+  ordinaryWithSloppy: { phase: "positive", template: "OrdinaryWithSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
