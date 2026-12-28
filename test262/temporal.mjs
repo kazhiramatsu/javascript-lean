@@ -10,6 +10,7 @@ import { Script } from "node:vm";
 import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, validateConcatStep,
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
+import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { scriptContext } from "./realm.mjs";
 
@@ -25,6 +26,7 @@ const profiles = {
   temporalWrong: [],
   temporalNumeric: [],
   temporalCalendar: [],
+  temporalMonth: [],
   temporalYear: [],
   temporalEra: ["compareArray.js","temporalHelpers.js"],
   temporalInfinity: ["compareArray.js","temporalHelpers.js"],
@@ -48,8 +50,8 @@ export const temporalProfile = profile => Object.hasOwn(profiles,profile);
 export function temporalMetadata(row,profile) {
   const { path } = row;
   assert.ok(temporalProfile(profile),path);
-  if (profile === "temporalYear") {
-    assert.ok(isCalendarLoop(path),path);
+  if (profile === "temporalYear" || profile === "temporalMonth") {
+    assert.ok(profile === "temporalYear" ? isCalendarLoop(path) : isMonthLoop(path),path);
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
   } else if (profile === "temporalEra") {
     assert.ok(path.startsWith("test/intl402/Temporal/") && path.endsWith("/infinity-throws-rangeerror.js"),path);
@@ -69,7 +71,7 @@ export function temporalMetadata(row,profile) {
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (["temporalTypes","temporalCalendar","temporalWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
-    (profile === "temporalYear" && feature === "Intl.Era-monthcode") ||
+    ((profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
@@ -199,6 +201,7 @@ if (process.argv[1] === entry) {
           assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
         } else {
           script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalMonth") observeMonths(row,source,script,ctx,scripts);
           if (item.profile === "temporalYear") observeYears(row,source,script,ctx,scripts);
         }
       } catch (error) {

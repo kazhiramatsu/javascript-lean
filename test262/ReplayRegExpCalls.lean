@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262RegExpOverride
+import Test262RegExpFlagRows
 import Test262RegExpProperties
 import Test262RegExpHierarchy
 import Test262RegExpAccessor
@@ -665,3 +667,17 @@ elab "regExpPropertiesSnapshot%" filename:str : term => do
   let some ss := RegExpProperties.parse ts | throwError "unsupported RegExp constructor own properties script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpGuardScan.first a,RegExpGuardScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpFlagRowsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpFlagRows.lexAll body | throwError "unsupported token"
+  let some ss := RegExpFlagRows.parse ts | throwError "unsupported RegExp empty initialization flags script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpOverrideSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpOverride.lexAll body | throwError "unsupported token"
+  let some ss := RegExpOverride.parse ts | throwError "unsupported RegExp explicit override syntax errors script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

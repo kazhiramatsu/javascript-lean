@@ -5,6 +5,7 @@ import Test262TemporalWrong
 import Test262TemporalNumeric
 import Test262TemporalCalendar
 import Test262TemporalYear
+import Test262TemporalMonth
 import Test262TemporalEra
 import Test262TemporalTypes
 import Test262TemporalOptions
@@ -467,6 +468,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalEra.lexAll body | none
     let p ← TemporalEra.parse ts
     guard (TemporalEra.check p)
+    return kind
+  | ["temporalMonth"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalMonth.lexAll body | none
+    let p ← TemporalMonth.parse ts
+    guard (TemporalMonth.check p)
     return kind
   | ["temporalYear"] => do
     guard (headerOK header)

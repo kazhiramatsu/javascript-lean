@@ -119,7 +119,7 @@ const groups = {
     "KeyedEachStrict",
     "KeyedBrand",
   ],
-  ReplayTemporalYear: ["TemporalYear"],
+  ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayTemporal: [
     "TemporalDelta",
     "TemporalRoundHelper",
@@ -187,6 +187,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "WithEval",
     "VariableGlobal", "VariableGlobalSloppy",
     "VariableHoist", "VariableHoistEval",
     "LexicalDynamic", "LexicalDynamicStrict", "LexicalDirectSloppy", "LexicalNamesSloppy",
@@ -338,6 +339,8 @@ const groups = {
   ],
   ReplayRegExpEscape: ["RegExpEscape", "RegExpEscapeParts"],
   ReplayRegExpCalls: [
+    "RegExpOverride",
+    "RegExpFlagRows",
     "RegExpProperties",
     "RegExpHierarchy",
     "RegExpAccessor",
