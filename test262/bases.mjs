@@ -7,6 +7,7 @@ import { join } from "node:path";
 const groups = {
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayCollections: [
+    "WeakLife",
     "KeyedExtrasDynamic",
     "KeyedExtrasArray",
     "KeyedExtras",
@@ -39,6 +40,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalInfinity",
     "TemporalTypes",
     "TemporalOptions",
     "TemporalWall",
@@ -96,6 +98,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ForInAccumulate",
     "ForInEval",
     "ForInGuard",
     "ForInReturn",
@@ -183,6 +186,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpQuery",
     "RegExpThrow",
     "RegExpArrayTail",
     "RegExpOffset",

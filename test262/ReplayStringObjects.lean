@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpQuery
 import Test262RegExpThrow
 import Test262RegExpArrayTail
 import Test262RegExpOffset
@@ -364,5 +365,12 @@ elab "regExpThrowSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpThrow.lexAll body | throwError "unsupported token"
   let some ss := RegExpThrow.parse ts | throwError "unsupported RegExp conversion throw script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpQuerySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpQuery.lexAll body | throwError "unsupported token"
+  let some ss := RegExpQuery.parse ts | throwError "unsupported RegExp search script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262WeakLife
 import Test262KeyedExtras
 import Test262KeyedRequest
 import Test262KeyedInsert
@@ -200,4 +201,10 @@ elab "keyedExtrasDynamicSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := KeyedExtras.lexAll body | throwError "unsupported keyedExtrasDynamic token"
   let some p := KeyedExtras.parse ts | throwError "unsupported keyedExtrasDynamic script"
+  return Lean.toExpr (ts,p)
+
+elab "weakLifeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WeakLife.lexAll body | throwError "unsupported weakLife token"
+  let some p := WeakLife.parse ts | throwError "unsupported weakLife script"
   return Lean.toExpr (ts,p)

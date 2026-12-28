@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TemporalInfinity
 import Test262TemporalTypes
 import Test262TemporalOptions
 import Test262TemporalWall
@@ -108,4 +109,10 @@ elab "temporalTypesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalTypes.lexAll body | throwError "unsupported temporalTypes token"
   let some p := TemporalTypes.parse ts | throwError "unsupported temporalTypes program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalInfinitySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalInfinity.lexAll body | throwError "unsupported temporalInfinity token"
+  let some p := TemporalInfinity.parse ts | throwError "unsupported temporalInfinity program"
   return Lean.toExpr (ts,p)
