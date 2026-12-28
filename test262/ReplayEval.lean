@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262EvalLexical
 import Test262EvalScopes
 import Test262EvalStrictness
 import Test262EvalSyntax
@@ -59,4 +60,10 @@ elab "evalScopesStrict%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := EvalScopes.lex body | throwError "unsupported eval environment token"
   let some p := EvalScopes.read .strict ts | throwError "invalid eval environment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalLexical%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalLexical.lex body | throwError "unsupported EvalLexical token"
+  let some p := EvalLexical.parse ts | throwError "invalid EvalLexical test syntax"
   return Lean.toExpr (ts,p)
