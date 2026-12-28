@@ -46,7 +46,7 @@ const groups = {
     "DateBrand",
   ],
   // Keep the large resizable buffer token streams independent of the helper imports.
-  ReplayIteratorResize: ["IteratorResizeEdit", "IteratorSavedSlice", "IteratorResizeSlice", "IteratorAt", "IteratorFloat", "IteratorSearch", "IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
+  ReplayIteratorResize: ["IteratorFillResize", "IteratorResizeEdit", "IteratorSavedSlice", "IteratorResizeSlice", "IteratorAt", "IteratorFloat", "IteratorSearch", "IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
   ReplayAsyncIteratorThis: ["AsyncIteratorThis","AsyncIteratorThisSloppy","AsyncIteratorThisStrict"],
   ReplayAsyncIteratorObserve: ["AsyncIteratorObserve", "AsyncIteratorNames"],
   ReplayAsyncIterator: ["AsyncIteratorProxy", "AsyncIteratorTwin", "AsyncIteratorIsolation", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
@@ -230,6 +230,7 @@ const groups = {
   ReplayTemplateCacheRealm: ["TemplateCacheRealm"],
   ReplayTemplateTags: ["TemplateTags", "TemplateTagsSloppy", "TemplateTagsStrict"],
   ReplayTemplateFlow: ["TemplateFlow"],
+  ReplayTemplateFrozen: ["TemplateFrozenSloppy", "TemplateFrozenStrict", "TemplateFrozen"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",

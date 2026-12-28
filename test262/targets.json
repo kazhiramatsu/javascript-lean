@@ -41612,5 +41612,17 @@
     "test/built-ins/Array/prototype/copyWithin/resizable-buffer.js",
     "test/built-ins/Array/prototype/fill/resizable-buffer.js",
     "test/built-ins/Array/prototype/reverse/resizable-buffer.js"
+  ],
+  "templateFrozenSloppy": [
+    "test/language/expressions/tagged-template/template-object-frozen-non-strict.js"
+  ],
+  "templateFrozenStrict": [
+    "test/language/expressions/tagged-template/template-object-frozen-strict.js"
+  ],
+  "templateFrozen": [
+    "test/language/expressions/tagged-template/template-object.js"
+  ],
+  "iteratorFillResize": [
+    "test/built-ins/Array/prototype/fill/typed-array-resize.js"
   ]
 }
