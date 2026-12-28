@@ -40280,5 +40280,32 @@
     "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-b-16.js",
     "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-b-29.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-7-b-16.js"
+  ],
+  "evalResult": [
+    "test/language/eval-code/direct/cptn-nrml-empty-block.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-do-while.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-empty.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-for.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-if.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-switch.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-var.js",
+    "test/language/eval-code/direct/cptn-nrml-empty-while.js",
+    "test/language/eval-code/direct/cptn-nrml-expr-obj.js",
+    "test/language/eval-code/direct/cptn-nrml-expr-prim.js",
+    "test/language/eval-code/direct/cptn-thrw-prim.js",
+    "test/language/eval-code/direct/non-string-object.js",
+    "test/language/eval-code/direct/non-string-primitive.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-block.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-do-while.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-empty.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-for.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-if.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-switch.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-var.js",
+    "test/language/eval-code/indirect/cptn-nrml-empty-while.js",
+    "test/language/eval-code/indirect/cptn-nrml-expr-obj.js",
+    "test/language/eval-code/indirect/cptn-nrml-expr-prim.js",
+    "test/language/eval-code/indirect/non-string-object.js",
+    "test/language/eval-code/indirect/non-string-primitive.js"
   ]
 }
