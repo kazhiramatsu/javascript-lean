@@ -58,9 +58,20 @@ theorem valid {s : Site} {r : Row} (ok : r.ok s = true) : Valid s r := by
     rw [e] at observed
     exact ⟨v,converted e,of_decide_eq_true observed⟩
 
+theorem all_valid {s : Site} {rs : List Row} (ok : rs.all (Row.ok s) = true) :
+    ∀ r, r ∈ rs → Valid s r := by
+  induction rs with
+  | nil => intro _ h; cases h
+  | cons a rs ih =>
+    rw [List.all_cons,Bool.and_eq_true] at ok
+    intro r h
+    cases h with
+    | head => exact valid ok.1
+    | tail _ m => exact ih ok.2 _ m
+
 theorem checked {p : Program} (ok : check p = true) : Checked p := by
-  simp only [check,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] at ok
-  exact ⟨TemporalGetter.member ok.1.1,ok.1.2,fun x m => valid (ok.2 x m)⟩
+  simp only [check,Bool.and_eq_true,decide_eq_true_eq] at ok
+  exact ⟨TemporalGetter.member ok.1.1,ok.1.2,all_valid ok.2⟩
 
 theorem type_name (x : Scalar) (calls : IntrinsicType.Callability) :
     IntrinsicType.typeOf calls x.value = str x.typeName := by cases x <;> rfl
