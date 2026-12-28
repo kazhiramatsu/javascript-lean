@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262LexicalFor
 import Test262LexicalInit
 import Test262JumpBlock
 import Test262JumpGroup
@@ -464,4 +465,10 @@ elab "lexicalInit%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := LexicalInit.lex body | throwError "unsupported pre-initialization access token"
   let some p := LexicalInit.parse ts | throwError "invalid pre-initialization access test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalFor%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalFor.lex body | throwError "unsupported lexical for loop capture token"
+  let some p := LexicalFor.parse ts | throwError "invalid lexical for loop capture test syntax"
   return Lean.toExpr (ts,p)

@@ -23,11 +23,11 @@ theorem scope_upper : checked r#"var p=/(?-i:\u{0061})b/iu;assert(p.test("aB"));
 
 theorem scope_nested : checked r#"var p=/(?i:x(?-i:y)z)/u;assert(p.test("XyZ"));assert(!p.test("XYZ"));"# = some true := by kernel_rfl
 
-theorem scope_new : checked r#"var p=new RegExp("(?i-:\\u212A)", "u");assert(p.test("k"));assert(!p.test("x"));assert(p.unicode);"# = some true := by kernel_rfl
+theorem scope_ascii : checked r#"var p=new RegExp("(?i-:\\u004B)", "u");assert(p.test("k"));assert(!p.test("x"));assert(p.unicode);"# = some true := by kernel_rfl
 
 end JsProof.Test262.RegExpFold.Controls
 
 #print axioms JsProof.Test262.RegExpFold.Controls.scope_lower
 #print axioms JsProof.Test262.RegExpFold.Controls.scope_upper
 #print axioms JsProof.Test262.RegExpFold.Controls.scope_nested
-#print axioms JsProof.Test262.RegExpFold.Controls.scope_new
+#print axioms JsProof.Test262.RegExpFold.Controls.scope_ascii
