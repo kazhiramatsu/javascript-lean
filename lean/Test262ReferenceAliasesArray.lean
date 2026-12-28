@@ -52,13 +52,23 @@ def descriptorLength (o : Object) : Option (Nat × Bool) :=
 
 theorem descriptor_length (o : Object) : descriptorLength o = Objects.Arrays.lengthOf o := by
   unfold descriptorLength Objects.Arrays.lengthOf
-  split
-  · rename_i same
-    rw [same,exact_length]
-  · rename_i excluded
-    split
-    · exact False.elim (excluded _ _ (by assumption))
-    · rfl
+  cases o.own lengthKey with
+  | none => rfl
+  | some d =>
+    cases d with
+    | accessor => rfl
+    | data v w e c =>
+      cases v with
+      | object | symbol => rfl
+      | primitive p =>
+        cases p with
+        | number x =>
+          cases e <;> cases c
+          · exact congrArg (Option.map fun n => (n,w)) (exact_length x)
+          · rfl
+          · rfl
+          · rfl
+        | _ => rfl
 
 def convert (h : World) : V → Option (Outcome State Objects.ArraySearch.Offset)
   | .primitive (.number x) => do pure (.normal (.natural (← exactLength x)),h)

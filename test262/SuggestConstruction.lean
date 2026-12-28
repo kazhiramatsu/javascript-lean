@@ -31,6 +31,7 @@ import Test262TypedRangeReturn
 import Test262TypedWindow
 import Test262TypedWindowGate
 import Test262TypedWindowSizes
+import Test262TypedJoin
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -318,6 +319,14 @@ private def typedWindowSizesCandidate (body : String) : Bool :=
     | some p => TypedWindowSizes.verify p
     | none => false
 
+private def typedJoinCandidate (body : String) : Bool :=
+  match TypedJoin.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedJoin.parse ts with
+    | some p => TypedJoin.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -459,6 +468,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedWindowSizes"] => do
     guard (headerOK header)
     guard (typedWindowSizesCandidate body)
+    return kind
+  | ["typedJoin"] => do
+    guard (headerOK header)
+    guard (typedJoinCandidate body)
     return kind
   | _ => none
 

@@ -44586,5 +44586,51 @@
     "test/language/expressions/dynamic-import/catch/top-level-import-catch-import-source-source-text-module.js",
     "test/language/expressions/dynamic-import/catch/top-level-import-catch-import-source-specifier-tostring-abrupt-rejects.js",
     "test/language/expressions/dynamic-import/catch/top-level-import-catch-import-source-specifier-tostring.js"
+  ],
+  "dynamicFormals": [
+    "test/built-ins/Function/15.3.2.1-10-6gs.js",
+    "test/built-ins/Function/15.3.2.1-11-1-s.js",
+    "test/built-ins/Function/15.3.2.1-11-1.js",
+    "test/built-ins/Function/15.3.2.1-11-2-s.js",
+    "test/built-ins/Function/15.3.2.1-11-3-s.js",
+    "test/built-ins/Function/15.3.2.1-11-3.js",
+    "test/built-ins/Function/15.3.2.1-11-4-s.js",
+    "test/built-ins/Function/15.3.2.1-11-5-s.js",
+    "test/built-ins/Function/15.3.2.1-11-5.js",
+    "test/built-ins/Function/15.3.2.1-11-6-s.js",
+    "test/built-ins/Function/15.3.2.1-11-7-s.js",
+    "test/built-ins/Function/15.3.2.1-11-8-s.js",
+    "test/built-ins/Function/15.3.2.1-11-9-s.js",
+    "test/built-ins/Function/StrictFunction_reservedwords_with.js"
+  ],
+  "descriptorSnapshotHelper": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-204.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-89.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-167.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-240.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-538-1.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-538-2.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-538-5.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-538-6.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-538.js"
+  ],
+  "typedJoin": [
+    "test/built-ins/TypedArray/prototype/join/BigInt/custom-separator-result-from-tostring-on-each-simple-value.js",
+    "test/built-ins/TypedArray/prototype/join/BigInt/empty-instance-empty-string.js",
+    "test/built-ins/TypedArray/prototype/join/BigInt/result-from-tostring-on-each-simple-value.js",
+    "test/built-ins/TypedArray/prototype/join/BigInt/return-abrupt-from-separator-symbol.js",
+    "test/built-ins/TypedArray/prototype/join/BigInt/return-abrupt-from-separator.js",
+    "test/built-ins/TypedArray/prototype/join/custom-separator-result-from-tostring-on-each-simple-value.js",
+    "test/built-ins/TypedArray/prototype/join/empty-instance-empty-string.js",
+    "test/built-ins/TypedArray/prototype/join/result-from-tostring-on-each-simple-value.js",
+    "test/built-ins/TypedArray/prototype/join/return-abrupt-from-separator-symbol.js",
+    "test/built-ins/TypedArray/prototype/join/return-abrupt-from-separator.js"
+  ],
+  "accessorBuiltin": [
+    "test/language/expressions/property-accessors/S11.2.1_A3_T1.js",
+    "test/language/expressions/property-accessors/S11.2.1_A3_T2.js",
+    "test/language/expressions/property-accessors/S11.2.1_A3_T3.js",
+    "test/language/expressions/property-accessors/S11.2.1_A3_T4.js",
+    "test/language/expressions/property-accessors/S11.2.1_A3_T5.js"
   ]
 }

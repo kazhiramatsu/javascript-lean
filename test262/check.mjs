@@ -43,6 +43,7 @@ import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } 
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
 import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
+import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join.mjs";
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3319,7 +3320,7 @@ const modules = [
   "ObjectCallSequence", "Test262CallMemberSyntax", "Test262CallMemberRead", "Test262CallMemberRealm",
   "Test262CallMemberOrder", "Test262CallMemberRun", "Test262CallMember",
   "Test262DescriptorHiddenLoop", "Test262DescriptorHiddenScope", "Test262DescriptorHiddenRun",
-  "Test262DescriptorHiddenRead", "Test262DescriptorHidden", "Test262SelectDescriptor",
+  "Test262DescriptorHiddenRead", "Test262DescriptorHidden",
   "ObjectCallConstruct", "Test262CallInvalidRead", "Test262CallInvalidDispatch",
   "Test262CallInvalidCatch", "Test262CallInvalid",
   "ObjectTypedTransfer", "ObjectTypedTransferRun", "ObjectTypedTransferLaws",
@@ -3435,8 +3436,21 @@ const modules = [
   "Test262TypedWindowSizesRead", "Test262TypedWindowSizesProperties", "Test262TypedWindowSizes",
   "Test262ReferenceAliasesArray", "Test262ReferenceAliasesEffects", "Test262ReferenceAliasesString",
   "Test262ReferenceAliasesRead", "Test262ReferenceAliases",
+  "ObjectDynamicFormals", "Test262DynamicFormalsBody", "Test262DynamicFormalsRun",
+  "Test262DynamicFormalsRead", "Test262DynamicFormals",
+  "Test262DescriptorSnapshotRules", "Test262DescriptorSnapshotRead", "Test262DescriptorSnapshot", "Test262SelectDescriptor",
+  "ObjectTypedJoin", "Test262TypedJoinLoop", "Test262TypedJoinSeparator", "Test262TypedJoinRead",
+  "Test262TypedJoin",
+  "Test262AccessorBuiltinFormat", "Test262AccessorBuiltinRealm", "Test262AccessorBuiltinProbe",
+  "Test262AccessorBuiltinCatch", "Test262AccessorBuiltinRead", "Test262AccessorBuiltin",
 ];
 const checks = [
+  "Test262AccessorBuiltinTests",
+  "Test262TypedJoinTests",
+  "Test262DescriptorSnapshotAudit", "Test262DescriptorSnapshotHelper",
+  "Test262DescriptorSnapshotWrong", "Test262DescriptorSnapshotBoundary",
+  "Test262DynamicFormalsAudit", "Test262DynamicFormalsOrdinary", "Test262DynamicFormalsWrong",
+  "Test262DynamicFormalsBoundary",
   "Test262ReferenceAliasesTests",
   "Test262TypedWindowSizesTests",
   "Test262ObjectIdentityAudit", "Test262ObjectIdentityOrdinary", "Test262ObjectIdentityWrong",
@@ -6421,6 +6435,10 @@ const profiles = {
   objectIdentity: { phase: "positive", template: "ObjectIdentity" },
   typedWindowSizes: { phase: "positive", template: "TypedWindowSizes", includes: ["testTypedArray.js"] },
   referenceAliases: { phase: "positive", template: "ReferenceAliases" },
+  dynamicFormals: { phase: "positive", template: "DynamicFormals" },
+  descriptorSnapshotHelper: { phase: "positive", template: "DescriptorSnapshot", includes: ["propertyHelper.js"] },
+  typedJoin: { phase: "positive", template: "TypedJoin", includes: ["testTypedArray.js"] },
+  accessorBuiltin: { phase: "positive", template: "AccessorBuiltin" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6523,6 +6541,9 @@ function validateIntl(row,profile) {
     "Intl.DisplayNames","Intl-enumeration","Symbol.toStringTag"].includes(f)),row.path);
 }
 
+const typedJoinProfiles = new Set([
+  "typedJoin",
+]);
 const typedWindowProfiles = new Set([
   "typedWindowSizes",
   "typedWindowGate",
@@ -6693,6 +6714,7 @@ export function route(row, profile) {
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
+  if (typedJoinProfiles.has(profile)) return typedJoinMetadata(row,profile);
   if (typedWindowProfiles.has(profile)) return typedWindowMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -6891,7 +6913,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6900,6 +6922,10 @@ export function route(row, profile) {
       row.path);
   }
   if (profile === "withScope" || profile === "withScopeTail") assert.deepEqual(row.flags, ["noStrict"], row.path);
+  if (profile === "dynamicFormals") {
+    assert.ok(["","noStrict","onlyStrict"].includes(row.flags.join(",")), row.path);
+    assert.deepEqual(row.modes, row.flags.length ? [row.flags[0] === "noStrict" ? "sloppy" : "strict"] : ["sloppy","strict"], row.path);
+  }
   if (profile === "promiseBirth") assert.ok(row.flags.every(x => ["onlyStrict", "noStrict"].includes(x)), row.path);
   if (["symbolWriteStrict", "symbolWriteSloppy", "symbolAutoBoxStrict", "symbolAutoBoxSloppy"].includes(profile)) {
     const strict = profile.endsWith("Strict");
@@ -7359,7 +7385,8 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
+  const typed = typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
+    : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
     : typedStaticProfiles.has(profile) ? typedStaticPlan(row,source,harness,profile)
@@ -8130,6 +8157,7 @@ export function selectorFor(kind) {
   if (kind === "functionThisStrict") return "test262/SuggestFunctionThis.lean";
   if (kind === "forwardFailure") return "test262/SuggestForwardFailure.lean";
   if (kind === "functionInstance") return "test262/SuggestFunctionInstance.lean";
+  if (kind === "dynamicFormals") return "test262/SuggestDynamicFormals.lean";
   if (kind === "dynamicFunction") return "test262/SuggestDynamicFunction.lean";
   if (kind === "dynamicLength") return "test262/SuggestDynamicLength.lean";
   if (kind === "keyIteration") return "test262/SuggestKeyIteration.lean";
@@ -8175,6 +8203,7 @@ export function selectorFor(kind) {
   if (["typedWindow"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowGate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowSizes"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedJoin"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8247,6 +8276,7 @@ export function selectorFor(kind) {
   if (["referenceLineage"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceCounter"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceAliases"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["accessorBuiltin"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8421,6 +8451,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Function\/prototype\/Symbol\.hasInstance\/(?:value-|this-val-)/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"functionInstance",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/(?:15\.3\.2\.1-(?:10-6gs|11-\d+(?:-s)?)|StrictFunction_reservedwords_with)\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.includes.length && ["","noStrict","onlyStrict"].includes(row.flags.join(","))) {
+      candidates.push(JSON.stringify([row.path,"dynamicFormals",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/S15\.3\.2\.1_A[123]_T\d+\.js$/.test(row.path) && row.phase === "positive" &&
@@ -9301,6 +9336,11 @@ export function suggestionInputs(inventory) {
     }
     if (typedCtorIndexProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
+      continue;
+    }
+    const joinProfile = typedJoinProfile(row.path);
+    if (joinProfile) {
+      candidates.push(JSON.stringify([row.path,joinProfile,...split(inventory.read(row))]));
       continue;
     }
     const windowProfile = typedWindowProfile(row.path);
