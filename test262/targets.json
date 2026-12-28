@@ -36929,5 +36929,58 @@
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingmode-halfFloor.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingmode-halfTrunc.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingmode-trunc.js"
+  ],
+  "regExpSplitSpecies": [
+    "test/built-ins/RegExp/prototype/Symbol.split/species-ctor-ctor-non-obj.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/species-ctor-ctor-undef.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/species-ctor-err.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/species-ctor-species-non-ctor.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/species-ctor-species-undef.js"
+  ],
+  "tryLoop": [
+    "test/language/statements/try/S12.14_A1.js",
+    "test/language/statements/try/S12.14_A10_T1.js",
+    "test/language/statements/try/S12.14_A10_T2.js",
+    "test/language/statements/try/S12.14_A10_T3.js",
+    "test/language/statements/try/S12.14_A10_T4.js",
+    "test/language/statements/try/S12.14_A10_T5.js",
+    "test/language/statements/try/S12.14_A11_T1.js",
+    "test/language/statements/try/S12.14_A11_T2.js",
+    "test/language/statements/try/S12.14_A11_T3.js",
+    "test/language/statements/try/S12.14_A11_T4.js",
+    "test/language/statements/try/S12.14_A2.js",
+    "test/language/statements/try/S12.14_A3.js",
+    "test/language/statements/try/S12.14_A6.js",
+    "test/language/statements/try/S12.14_A7_T1.js",
+    "test/language/statements/try/S12.14_A7_T2.js",
+    "test/language/statements/try/S12.14_A7_T3.js",
+    "test/language/statements/try/S12.14_A8.js",
+    "test/language/statements/try/S12.14_A9_T1.js",
+    "test/language/statements/try/S12.14_A9_T2.js",
+    "test/language/statements/try/S12.14_A9_T3.js",
+    "test/language/statements/try/S12.14_A9_T4.js",
+    "test/language/statements/try/S12.14_A9_T5.js",
+    "test/language/statements/try/optional-catch-binding-finally.js",
+    "test/language/statements/try/optional-catch-binding.js"
+  ],
+  "regExpSplitCapture": [
+    "test/built-ins/RegExp/prototype/Symbol.split/coerce-flags.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/species-ctor-y.js",
+    "test/built-ins/RegExp/prototype/Symbol.split/species-ctor.js"
+  ],
+  "iteratorFrom": [
+    "test/built-ins/Iterator/from/callable.js",
+    "test/built-ins/Iterator/from/get-next-method-only-once.js",
+    "test/built-ins/Iterator/from/get-next-method-throws.js",
+    "test/built-ins/Iterator/from/primitives.js",
+    "test/built-ins/Iterator/from/result-proto.js",
+    "test/built-ins/Iterator/from/return-method-returns-iterator-result.js",
+    "test/built-ins/Iterator/from/wrap-methods-do-not-pass-arguments.js"
+  ],
+  "iteratorFromArray": [
+    "test/built-ins/Iterator/from/iterable-to-iterator-fallback.js",
+    "test/built-ins/Iterator/from/supports-iterable.js",
+    "test/built-ins/Iterator/from/supports-iterator.js",
+    "test/built-ins/Iterator/from/wrap-next-returns-underlying-result.js"
   ]
 }

@@ -29,6 +29,7 @@ import Test262IteratorArguments
 import Test262IteratorAccess
 import Test262IteratorShape
 import Test262IteratorProps
+import Test262IteratorFrom
 import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
@@ -247,6 +248,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["iteratorGuardArray"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorFrom.lexAll body then
+      if let some p := IteratorFrom.parse ts then
+        if p.helpers then return "iteratorFromArray"
     if let .ok ts := IteratorAccess.lexAll body then
       if let some p := IteratorAccess.parse ts then
         if p.helpers then return "iteratorAccessArray"
@@ -266,6 +270,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["iteratorPlan"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorFrom.lexAll body then
+      if let some p := IteratorFrom.parse ts then
+        if p.both then return "iteratorFrom"
     if let .ok ts := IteratorProps.lexAll body then
       if let some p := IteratorProps.parse ts then
         if p.disposal then return "iteratorDispose"
