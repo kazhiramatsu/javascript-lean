@@ -2888,8 +2888,12 @@ const modules = [
   "ObjectRegExpContextEntry", "Test262RegExpTextSeparatorSite", "Test262RegExpTextSeparatorOps",
   "Test262RegExpTextSeparatorCall", "Test262WorldReplay", "Test262RegExpTextSeparatorRun",
   "Test262RegExpTextSeparatorRead", "Test262RegExpTextSeparatorParts", "Test262RegExpTextSeparator",
+  "Test262ArrowEnvironmentState", "Test262ArrowEnvironmentEval", "Test262ArrowEnvironmentPut",
+  "Test262ArrowEnvironmentCall", "Test262ArrowEnvironmentFactory", "Test262ArrowEnvironmentScript",
+  "Test262ArrowEnvironmentRun", "Test262ArrowEnvironmentRead", "Test262ArrowEnvironment",
 ];
 const checks = [
+  "Test262ArrowEnvironmentTests",
   "Test262RegExpTextSeparatorAudit", "Test262RegExpTextSeparatorEdge",
   "Test262RegExpTextSeparatorMode", "Test262RegExpTextSeparatorEsc",
   "Test262RegExpTextSeparatorWrong", "Test262RegExpTextSeparatorBoundary",
@@ -5390,6 +5394,9 @@ const profiles = {
   arrowSuper: { phase: "positive", template: "ArrowSuper" },
   arrayRatings: { phase: "positive", template: "ArrayRatings" },
   regExpTextSeparator: { phase: "positive", template: "RegExpTextSeparator", includes: ["compareArray.js"] },
+  arrowEnvironmentSloppy: { phase: "positive", template: "ArrowEnvironmentSloppy" },
+  arrowEnvironment: { phase: "positive", template: "ArrowEnvironment" },
+  arrowEnvironmentStrict: { phase: "positive", template: "ArrowEnvironmentStrict" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6878,6 +6885,7 @@ export function selectorFor(kind) {
   if (["arrowShape"].includes(kind)) return "test262/SuggestEval.lean";
   if (["arrowCapture","arrowCaptureSloppy"].includes(kind)) return "test262/SuggestEval.lean";
   if (["arrowSuper"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["arrowEnvironmentSloppy","arrowEnvironment","arrowEnvironmentStrict"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

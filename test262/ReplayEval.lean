@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrowEnvironment
 import Test262ArrowSuper
 import Test262PromiseSpecSource
 import Test262ArrowCapture
@@ -336,4 +337,22 @@ elab "arrowSuper%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrowSuper.lex body | throwError "unsupported ArrowSuper token"
   let some p := ArrowSuper.parse ts | throwError "invalid ArrowSuper test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowEnvironmentStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowEnvironment.lex body | throwError "unsupported ArrowEnvironment Script token"
+  let some p := ArrowEnvironment.read .strict ts | throwError "invalid ArrowEnvironment Script test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowEnvironmentSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowEnvironment.lex body | throwError "unsupported ArrowEnvironment Script token"
+  let some p := ArrowEnvironment.read .sloppy ts | throwError "invalid ArrowEnvironment Script test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowEnvironment%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowEnvironment.lex body | throwError "unsupported ArrowEnvironment Script token"
+  let some p := ArrowEnvironment.read .both ts | throwError "invalid ArrowEnvironment Script test syntax"
   return Lean.toExpr (ts,p)

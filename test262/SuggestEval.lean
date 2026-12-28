@@ -30,6 +30,7 @@ import Test262ArrowBindings
 import Test262ArrowShape
 import Test262ArrowCapture
 import Test262ArrowSuper
+import Test262ArrowEnvironment
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -414,6 +415,30 @@ private def arrowSuperCandidate (body : String) : Bool :=
     | some p => ArrowSuper.check p
     | none => false
 
+private def arrowEnvironmentStrictCandidate (body : String) : Bool :=
+  match ArrowEnvironment.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowEnvironment.read .strict ts with
+    | some p => ArrowEnvironment.check p
+    | none => false
+
+private def arrowEnvironmentSloppyCandidate (body : String) : Bool :=
+  match ArrowEnvironment.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowEnvironment.read .sloppy ts with
+    | some p => ArrowEnvironment.check p
+    | none => false
+
+private def arrowEnvironmentCandidate (body : String) : Bool :=
+  match ArrowEnvironment.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowEnvironment.read .both ts with
+    | some p => ArrowEnvironment.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -599,6 +624,18 @@ private def choose (kind header body : String) : Option String :=
   | ["arrowSuper"] => do
     guard (headerOK header)
     guard (arrowSuperCandidate body)
+    return kind
+  | ["arrowEnvironmentSloppy"] => do
+    guard (headerOK header)
+    guard (arrowEnvironmentSloppyCandidate body)
+    return kind
+  | ["arrowEnvironment"] => do
+    guard (headerOK header)
+    guard (arrowEnvironmentCandidate body)
+    return kind
+  | ["arrowEnvironmentStrict"] => do
+    guard (headerOK header)
+    guard (arrowEnvironmentStrictCandidate body)
     return kind
   | _ => none
 

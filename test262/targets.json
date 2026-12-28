@@ -41441,5 +41441,19 @@
   ],
   "regExpTextSeparator": [
     "test/built-ins/String/prototype/split/separator-regexp.js"
+  ],
+  "arrowEnvironmentSloppy": [
+    "test/language/expressions/arrow-function/arrow/binding-tests-1.js",
+    "test/language/expressions/arrow-function/arrow/binding-tests-2.js",
+    "test/language/expressions/arrow-function/arrow/binding-tests-3.js",
+    "test/language/expressions/arrow-function/arrow/capturing-closure-variables-2.js",
+    "test/language/expressions/arrow-function/non-strict.js",
+    "test/language/expressions/arrow-function/param-dflt-yield-id-non-strict.js"
+  ],
+  "arrowEnvironment": [
+    "test/language/expressions/arrow-function/arrow/capturing-closure-variables-1.js"
+  ],
+  "arrowEnvironmentStrict": [
+    "test/language/expressions/arrow-function/strict.js"
   ]
 }
