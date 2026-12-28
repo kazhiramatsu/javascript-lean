@@ -3036,8 +3036,16 @@ const modules = [
   "ObjectTypedCallbackCount", "Test262TypedCallbackLengthDescriptor",
   "Test262TypedCallbackLengthRead", "Test262TypedCallbackLength",
   "Test262TypedCallbackCountRead", "Test262TypedCallbackCountZero", "Test262TypedCallbackCount",
+  "Test262StatementPairEvalRead", "Test262StatementPairEvalEngine", "Test262StatementPairEvalRealm",
+  "Test262StatementPairEvalProbe", "Test262StatementPairEvalVisibility",
+  "Test262StatementPairEvalRun", "Test262StatementPairEval",
+  "ObjectFreshSeal", "ObjectFreshSealIndexed", "ObjectFreshSealForward", "Test262FreshSealInit",
+  "Test262FreshSealAllocation", "Test262FreshSealRead", "Test262FreshSeal",
 ];
 const checks = [
+  "Test262FreshSealAudit", "Test262FreshSealBoundary", "Test262FreshSealOrdinary",
+  "Test262FreshSealDynamic",
+  "Test262StatementPairEvalTests",
   "Test262TypedCallbackCountTests",
   "Test262TypedCallbackLengthTests",
   "Test262StatementPairTests",
@@ -5644,6 +5652,9 @@ const profiles = {
   statementPair: { phase: "positive", template: "StatementPair" },
   typedCallbackLength: { phase: "positive", template: "TypedCallbackLength", includes: ["testTypedArray.js"] },
   typedCallbackCount: { phase: "positive", template: "TypedCallbackCount", includes: ["testTypedArray.js"] },
+  statementPairEval: { phase: "positive", template: "StatementPairEval" },
+  freshSeal: { phase: "positive", template: "FreshSeal" },
+  freshSealDynamic: { phase: "positive", template: "FreshSeal" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6051,7 +6062,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, [], row.path);
   }
   if (profile.startsWith("typedCallback")) callbackMetadata(row,profile);
-  if (["descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6345,6 +6356,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         .replaceAll("EXPECT_POWER", profile === "stringExoticPower" ? "[(2,32)]" : "[]")
         .replaceAll("EXPECT_HELPER", String(profile === "stringExoticProperties"))
         .replaceAll("OBSERVED_MESSAGE", JSON.stringify(closedMessage))
+        .replaceAll("SEAL_DYNAMIC", String(profile === "freshSealDynamic"))
         .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
         .replaceAll("REQUIRED", patternModes(row))
@@ -6478,6 +6490,20 @@ export function observe({ row, source, profile }, harness) {
     ? typedCallbackPlan(row,source,harness,profile) : null;
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
+  const compileSeal = profile === "freshSealDynamic";
+  if (compileSeal) {
+    route(row,profile);
+    // Only the six fixed constructors require VM string compilation.
+    const allowed = {
+      "test/built-ins/Object/seal/seal-arrowfunction.js": "4dd7bb817c696b6d66d9e2d6dcebcb978867ccc0fddbf48c0b628563d95d041b",
+      "test/built-ins/Object/seal/seal-asyncarrowfunction.js": "48f7230da8535634b556e62f6572c8815ece7fd64451f9de3385ddd4c776f7d6",
+      "test/built-ins/Object/seal/seal-asyncfunction.js": "a95f0c51d33b4e89ca6e7e7b3defa42ecbee2804ca547707230935a36782351d",
+      "test/built-ins/Object/seal/seal-asyncgeneratorfunction.js": "1cc1943dbab77f7620b62253343b46d26f7464094d200b6cb9a1abcca791a9c2",
+      "test/built-ins/Object/seal/seal-function.js": "ed3208f9066908c64f2966f3da996965499e4915c4d21790555c596de67933b1",
+      "test/built-ins/Object/seal/seal-generatorfunction.js": "90a89f92c865fb8b50ce1d8ca7b81806324ca7302d02452ed07b346dea577cec"
+    };
+    assert.equal(sha256(source),allowed[row.path],row.path);
+  }
   const statementEval = profile === "regExpStatementEval";
   if (statementEval) {
     statementMetadata(row,profile);
@@ -6499,7 +6525,7 @@ export function observe({ row, source, profile }, harness) {
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
     const execution = control ?? draft ?? declarations ?? (lookahead ? { strings:false } : null);
-    const ctx = scriptContext((resize || regExpEval || statementEval) ? { codeGeneration: { strings:true, wasm:false } }
+    const ctx = scriptContext((resize || regExpEval || statementEval || compileSeal) ? { codeGeneration: { strings:true, wasm:false } }
       : loop ? { codeGeneration: { strings: loop.strings, wasm: false } }
       : execution ? { codeGeneration: { strings: execution.strings, wasm: false } }
       : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
@@ -7159,6 +7185,7 @@ export function selectorFor(kind) {
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackExtra","typedCallbackThisStrict","typedCallbackThisSloppy"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
@@ -7189,6 +7216,7 @@ export function selectorFor(kind) {
   if (["templateFlow"].includes(kind)) return "test262/SuggestEval.lean";
   if (["templateFrozenSloppy","templateFrozenStrict","templateFrozen"].includes(kind)) return "test262/SuggestEval.lean";
   if (["statementPair"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["statementPairEval"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7312,6 +7340,11 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || tailPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
+      continue;
+    }
     const callback = callbackProfile(row.path);
     if (callback && row.phase === "positive" && row.includes.join(",") === "testTypedArray.js") {
       callbackMetadata(row,callback);
