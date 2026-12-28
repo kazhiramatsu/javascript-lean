@@ -11,13 +11,17 @@ const helpers = new Map([
   ["testTypedArray.js","5123918585ff2c0865126a811d92952fcf75c352fb9f94de2d16477f95c2b0d0"],
 ]);
 const prefix = /^test\/built-ins\/TypedArray\/prototype\/(map|filter|slice|subarray)\/(BigInt\/)?speciesctor-get-([\w-]+)\.js$/;
+const destination = /^test\/built-ins\/TypedArray\/prototype\/(map|filter|slice)\/(BigInt\/)?speciesctor-(destination-resizable)\.js$/;
+const parts = path => prefix.exec(path) ?? destination.exec(path);
+const resizeProfile = profile => profile === "typedSpeciesResize" || profile === "typedSpeciesDestination";
 const gate = new Set([
   "ctor-abrupt","ctor-returns-throws","species-abrupt","species-returns-throws",
   "species-custom-ctor-throws","species-custom-ctor-length-throws",
 ]);
 
 export function speciesProfile(path) {
-  const [,method,,name] = prefix.exec(path) ?? [];
+  const [,method,,name] = parts(path) ?? [];
+  if (destination.test(path)) return "typedSpeciesDestination";
   if (method !== "subarray" && name === "species-custom-ctor-length-throws-resizable-arraybuffer")
     return "typedSpeciesResize";
   if (method === "subarray" && name === "species-custom-ctor-invocation") return "typedSpeciesRegionArgs";
@@ -34,11 +38,11 @@ export function speciesProfile(path) {
 export function speciesMetadata(row,profile) {
   const {path} = row;
   assert.ok(profile && profile === speciesProfile(path),path);
-  const [,,group,name] = prefix.exec(path);
-  const symbols = name.startsWith("species") ? ["Symbol.species"] :
+  const [,,group,name] = parts(path);
+  const symbols = name.startsWith("species") || profile === "typedSpeciesDestination" ? ["Symbol.species"] :
     name === "ctor-returns-throws" ? ["Symbol"] : [];
   const features = [...(group ? ["BigInt"] : []),...symbols,"TypedArray"];
-  if (profile === "typedSpeciesResize") features.push("resizable-arraybuffer");
+  if (resizeProfile(profile)) features.push("resizable-arraybuffer");
   const includes = profile === "typedSpeciesRegionArgs" ?
     ["compareArray.js","testTypedArray.js"] : profile === "typedSpeciesIdentity" ?
       ["testTypedArray.js","compareArray.js"] : ["testTypedArray.js"];
@@ -49,11 +53,13 @@ export function speciesMetadata(row,profile) {
 function planGate(ctx,{path,name,method,big}) {
   const convert = big ? BigInt : Number;
   const constructorKey = name.startsWith("ctor-");
-  const values = (constructorKey ? [40,41,42,43] : [0,0]).map(convert);
+  const dual = name === "destination-resizable";
+  const initial = (constructorKey ? [40,41,42,43] : [0,0]).map(convert);
+  const source = ctor => dual ? Array(8 / ctor.BYTES_PER_ELEMENT).fill(convert(0)) : initial;
   const wantsCallback = method === "filter" || method === "map";
   const getter = name.endsWith("-abrupt");
-  const custom = name.startsWith("species-custom-");
-  const resized = name === "species-custom-ctor-length-throws-resizable-arraybuffer";
+  const custom = dual || name.startsWith("species-custom-");
+  const resized = dual || name === "species-custom-ctor-length-throws-resizable-arraybuffer";
   const short = resized || name === "species-custom-ctor-length-throws";
   const invalid = name.endsWith("-returns-throws");
   const errorClass = getter ? ctx.Test262Error : ctx.TypeError;
@@ -80,6 +86,7 @@ function planGate(ctx,{path,name,method,big}) {
   // Only the custom constructor's data descriptor changes temporarily.
   function watchConstruction(holder,descriptor,self,invocation) {
     const ctor = descriptor.value;
+    const values = source(invocation.ctor);
     assert.equal(typeof ctor,"function",path);
     if (!short && wantsCallback) assert.equal(ctor,ctx.Array,path);
     else assert.equal(Object.getPrototypeOf(ctor),ctx.Function.prototype,path);
@@ -166,7 +173,7 @@ function planGate(ctx,{path,name,method,big}) {
         assert.equal(out,undefined,path);
         assert.ok(now.error,path);
         const expected = ["method"];
-        if (method === "filter") for (const _ of values) expected.push("callback");
+        if (method === "filter") for (const _ of source(g.ctor)) expected.push("callback");
         if (getter) expected.push("getter");
         if (custom) expected.push("construct","return");
         expected.push("throw");
@@ -189,6 +196,7 @@ function planGate(ctx,{path,name,method,big}) {
     proto[method] = new Proxy(proto[method],{
       apply(fn,self,args) {
         const g = visit(), now = g.current;
+        const values = source(g.ctor);
         assert.ok(now && !now.events.length,path);
         now.events.push("method");
         if (g.receiver === undefined) g.receiver = self;
@@ -206,7 +214,7 @@ function planGate(ctx,{path,name,method,big}) {
           assert.deepEqual([descriptor.writable,descriptor.enumerable,descriptor.configurable],[true,true,true],path);
           if (invalid) inspectInvalid(descriptor.value,g.attempts);
         }
-        if (resized && method === "filter") assert.equal(descriptor.value,g.beforeResize,path);
+        if (resized && !dual && method === "filter") assert.equal(descriptor.value,g.beforeResize,path);
         const restore = custom ? watchConstruction(holder,descriptor,self,now) : undefined;
         if (wantsCallback) {
           assert.equal(args.length,1,path);
@@ -243,6 +251,7 @@ function planGate(ctx,{path,name,method,big}) {
   return {
     install,
     input(value) {
+      const values = initial;
       if (constructorKey) {
         assert.ok(Array.isArray(value),path);
         assert.deepEqual(Array.from(value),values,path);
@@ -640,6 +649,7 @@ function planCount(ctx,{path,big,method,name}) {
 // two ordinary constructor writes relative to that call.
 function planResize(ctx,options) {
   const {path,method} = options;
+  const dual = options.name === "destination-resizable";
   const gate = planGate(ctx,options);
   return {
     install(visit) {
@@ -652,7 +662,7 @@ function planResize(ctx,options) {
           assert.equal(buffer,g.tracking.buffer,path);
           assert.deepEqual(Array.from(args),[0],path);
           const holder = Object.getOwnPropertyDescriptor(g.receiver,"constructor");
-          if (method === "filter") {
+          if (!dual && method === "filter") {
             g.beforeResize = Object.getOwnPropertyDescriptor(holder.value,ctx.Symbol.species).value;
             assert.equal(typeof g.beforeResize,"function",path);
           } else assert.equal(holder,undefined,path);
@@ -662,7 +672,7 @@ function planResize(ctx,options) {
           assert.equal(buffer.maxByteLength,20,path);
           assert.equal(g.tracking.length,0,path);
           assert.equal(g.tracking.buffer,buffer,path);
-          assert.equal(g.receiver.length,2,path);
+          assert.equal(g.receiver.length,dual ? 8 / g.ctor.BYTES_PER_ELEMENT : 2,path);
           g.shrunk = true;
           return result;
         },
@@ -675,7 +685,17 @@ function planResize(ctx,options) {
           assert.equal(args.length,1,path);
           const out = Reflect.construct(ctor,args,ctor);
           if (!g.receiver) {
-            assert.equal(args[0],2,path);
+            if (dual) {
+              const buffer = args[0];
+              assert.equal(Object.getPrototypeOf(buffer),ctx.ArrayBuffer.prototype,path);
+              assert.equal(buffer.byteLength,8,path);
+              assert.equal(buffer.maxByteLength,100,path);
+              assert.equal(buffer.resizable,true,path);
+              assert.equal(out.buffer,buffer,path);
+              assert.equal(out.byteOffset,0,path);
+              assert.equal(out.length,8 / ctor.BYTES_PER_ELEMENT,path);
+              g.resizable = true;
+            } else assert.equal(args[0],2,path);
             g.receiver = out;
           } else {
             assert.ok(!g.tracking,path);
@@ -824,17 +844,17 @@ function installPlan(row,source,harness,profile,extra) {
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   if (row.includes.includes("compareArray.js"))
     assert.equal(sha256(harness.get("compareArray.js")),"3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d",path);
-  const [,method,group,name] = prefix.exec(path);
+  const [,method,group,name] = parts(path);
   const big = !!group;
   return ctx => {
-    const direct = profile === "typedSpeciesInherited" || profile === "typedSpeciesResize";
+    const direct = profile === "typedSpeciesInherited" || resizeProfile(profile);
     const roster = factoryRoster(ctx,big,direct);
     const key = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
     const make = profile === "typedSpeciesGate" ? planGate :
       profile === "typedSpeciesRegionArgs" ? planRegion :
       profile === "typedSpeciesIdentity" ? planIdentity :
       profile === "typedSpeciesCount" ? planCount :
-      profile === "typedSpeciesResize" ? planResize : planDefault;
+      resizeProfile(profile) ? planResize : planDefault;
     const plan = make(ctx,{path,name,method,big,extra});
     let entries = 0, visits = 0, active;
     plan.install(() => active);
@@ -864,7 +884,7 @@ function installPlan(row,source,harness,profile,extra) {
               },
             });
             const result = Reflect.apply(body,self,[plan.prepare ? plan.prepare(active) : ctor,factory]);
-            assert.equal(active.allocations,profile === "typedSpeciesResize" ? 0 : 1,path);
+            assert.equal(active.allocations,resizeProfile(profile) ? 0 : 1,path);
             plan.finish(active);
             active = undefined;
             return result;

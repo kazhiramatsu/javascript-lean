@@ -45,6 +45,7 @@ export function compareAssignments(harness) {
     ["Test262ForwardReceiverSloppy",5], ["Test262ForwardReceiverDynamicSloppy",2],
     ["Test262ForwardArgumentsOrdinary",7], ["Test262ForwardArgumentsWrong",5],
     ["Test262FunctionGateOrdinary",10], ["Test262FunctionGateDynamic",4],
+    ["Test262FunctionThisStrict",4], ["Test262FunctionThisForeign",6],
     ["Test262ForwardFailureOrdinary",3], ["Test262ForwardFailureRealm",5],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
     ["Test262AssignArrayControls", 26],
@@ -387,8 +388,8 @@ export function compareAssignments(harness) {
         : file === "Test262RegExpStatementEvalInner" ? "statementEval"
         : file.startsWith("Test262RegExpStatement") ? "statement"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
-        : (file === "Test262ForwardFailureRealm" || file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
-      const mode = file.startsWith("Test262StringWith") ||
+        : (file === "Test262FunctionThisForeign" || file === "Test262ForwardFailureRealm" || file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
+      const mode = file === "Test262FunctionThisStrict" ? "strict" : file.startsWith("Test262StringWith") ||
         (file.startsWith("Test262ForwardReceiver") && file.endsWith("Sloppy")) ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);
     }

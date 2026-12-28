@@ -3109,8 +3109,15 @@ const modules = [
   "Test262ForwardFailure",
   "Test262ComputedReservedSyntax", "Test262ComputedReservedParse", "Test262ComputedReservedDefine",
   "Test262ComputedReservedRun", "Test262ComputedReserved",
+  "Test262TypedSpeciesDestinationRead", "Test262TypedSpeciesDestinationViews",
+  "Test262TypedSpeciesDestination",
+  "ObjectHasInstance", "Test262FunctionThisRealm", "Test262FunctionThisFrames",
+  "Test262FunctionThisRun", "Test262FunctionThisRead", "Test262FunctionThis",
 ];
 const checks = [
+  "Test262FunctionThisStrict", "Test262FunctionThisForeign", "Test262FunctionThisBoundary",
+  "Test262FunctionThisAudit",
+  "Test262TypedSpeciesDestinationTests",
   "Test262ComputedReservedTests",
   "Test262ForwardFailureAudit", "Test262ForwardFailureOrdinary", "Test262ForwardFailureRealm",
   "Test262ForwardFailureBoundary",
@@ -5787,6 +5794,9 @@ const profiles = {
   forwardFailure: { phase: "positive", template: "ForwardFailure" },
   forwardFailureRealm: { phase: "positive", template: "ForwardFailure", hosts: 1 },
   computedReserved: { phase: "positive", template: "ComputedReserved" },
+  typedSpeciesDestination: { phase: "positive", template: "TypedSpeciesDestination", includes: ["testTypedArray.js"] },
+  functionThisStrict: { phase: "positive", template: "FunctionThisStrict" },
+  functionThisRealm: { phase: "positive", template: "FunctionThisRealm", hosts: 1 },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6196,6 +6206,11 @@ export function route(row, profile) {
   }
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
   if (callbackKind(profile)) callbackMetadata(row,profile);
+  if (profile === "functionThisStrict" || profile === "functionThisRealm") {
+    const local = profile === "functionThisStrict";
+    assert.deepEqual(row.flags,local ? ["onlyStrict"] : [],row.path);
+    assert.deepEqual(row.modes,local ? ["strict"] : ["sloppy","strict"],row.path);
+  }
   if (profile.startsWith("forwardReceiver")) {
     const sloppy = profile.endsWith("Sloppy");
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
@@ -7360,6 +7375,7 @@ export function selectorFor(kind) {
   if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
   if (kind === "forwardArguments") return "test262/SuggestForwardArguments.lean";
   if (kind === "functionGate") return "test262/SuggestFunctionGate.lean";
+  if (kind === "functionThisStrict") return "test262/SuggestFunctionThis.lean";
   if (kind === "forwardFailure") return "test262/SuggestForwardFailure.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7371,6 +7387,7 @@ export function selectorFor(kind) {
   if (["typedSpeciesResize"].includes(kind)) return "test262/SuggestSpecies.lean";
   if (["typedSpeciesCount"].includes(kind)) return "test262/SuggestSpecies.lean";
   if (["typedSpeciesIdentity"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedSpeciesDestination"].includes(kind)) return "test262/SuggestSpecies.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7569,6 +7586,11 @@ export function suggestionInputs(inventory) {
         row.phase === "positive" && !row.includes.length && ["","noStrict"].includes(row.flags.join(","))) {
       const kind = row.flags.length ? "forwardReceiverSloppy" : "forwardReceiver";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/(?:call-bind-this-realm-(?:undef|value)|prototype\/(?:apply|call)\/15\.3\.4\.[34]-[123]-s)\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.includes.length && ["onlyStrict",""].includes(row.flags.join(","))) {
+      candidates.push(JSON.stringify([row.path,"functionThisStrict",...split(inventory.read(row))]));
       continue;
     }
     const species = speciesProfile(row.path);

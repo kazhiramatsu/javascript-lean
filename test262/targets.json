@@ -42587,5 +42587,25 @@
     "test/language/computed-property-names/class/static/method-prototype.js",
     "test/language/computed-property-names/class/static/setter-constructor.js",
     "test/language/computed-property-names/class/static/setter-prototype.js"
+  ],
+  "typedSpeciesDestination": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/speciesctor-destination-resizable.js",
+    "test/built-ins/TypedArray/prototype/filter/speciesctor-destination-resizable.js",
+    "test/built-ins/TypedArray/prototype/map/BigInt/speciesctor-destination-resizable.js",
+    "test/built-ins/TypedArray/prototype/map/speciesctor-destination-resizable.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/speciesctor-destination-resizable.js",
+    "test/built-ins/TypedArray/prototype/slice/speciesctor-destination-resizable.js"
+  ],
+  "functionThisStrict": [
+    "test/built-ins/Function/prototype/apply/15.3.4.3-1-s.js",
+    "test/built-ins/Function/prototype/apply/15.3.4.3-2-s.js",
+    "test/built-ins/Function/prototype/apply/15.3.4.3-3-s.js",
+    "test/built-ins/Function/prototype/call/15.3.4.4-1-s.js",
+    "test/built-ins/Function/prototype/call/15.3.4.4-2-s.js",
+    "test/built-ins/Function/prototype/call/15.3.4.4-3-s.js"
+  ],
+  "functionThisRealm": [
+    "test/built-ins/Function/call-bind-this-realm-undef.js",
+    "test/built-ins/Function/call-bind-this-realm-value.js"
   ]
 }
