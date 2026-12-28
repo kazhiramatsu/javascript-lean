@@ -49,6 +49,8 @@ import Test262OptionalLoop
 import Test262RegExpMatchOrder
 import Test262ForInOrder
 import Test262RegExpCursor
+import Test262RegExpCount
+import Test262ForInScope
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -277,6 +279,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpCount.lexAll body then
+      if let some p := RegExpCount.parse ts then
+        if RegExpCount.check p then return "regExpCount"
     let .ok ts := RegExpCursor.lexAll body | none
     let p ← RegExpCursor.parse ts
     guard (RegExpCursor.check p)
@@ -316,6 +321,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := Optional.lex body | none
     let p ← OptionalLoop.parse ts
     guard (OptionalLoop.check p)
+    return kind
+  | ["forInScope"] => do
+    guard (headerOK header)
+    let .ok ts := ForInScope.lex body | none
+    let p ← ForInScope.read .both ts
+    guard (ForInScope.check p)
+    return kind
+  | ["forInScopeEval"] => do
+    guard (headerOK header)
+    let .ok ts := ForInScope.lex body | none
+    let p ← ForInScope.read .eval ts
+    guard (ForInScope.check p)
     return kind
   | ["forInOrder"] => do
     guard (headerOK header)
