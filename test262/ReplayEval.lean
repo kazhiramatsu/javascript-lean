@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262ChainOperand
+import Test262ChainReceiver
 import Test262ChainKey
 import Test262ChainFlow
 import Test262BranchSyntax
@@ -238,4 +240,16 @@ elab "chainKey%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ChainKey.lex body | throwError "unsupported ChainKey token"
   let some p := ChainKey.parse ts | throwError "invalid ChainKey test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "chainReceiver%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainReceiver.lex body | throwError "unsupported ChainReceiver token"
+  let some p := ChainReceiver.parse ts | throwError "invalid ChainReceiver test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "chainOperand%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainOperand.lex body | throwError "unsupported ChainOperand token"
+  let some p := ChainOperand.parse ts | throwError "invalid ChainOperand test syntax"
   return Lean.toExpr (ts,p)
