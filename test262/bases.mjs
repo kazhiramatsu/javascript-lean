@@ -195,6 +195,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "BlockBindings",
     "EvalOtherRealm",
     "EvalMeta",
     "EvalVisibilitySloppy", "EvalVisibilityStrict", "EvalVisibility",
@@ -391,6 +392,7 @@ const groups = {
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpPassage: ["RegExpPassage"],
   ReplayRegExpSearch: [
+    "RegExpRecompile",
     "RegExpCompileTraits",
     "RegExpText",
     "RegExpNameEval",
