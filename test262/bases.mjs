@@ -18,7 +18,7 @@ const groups = {
   ],
   // Keep the large resizable buffer token streams independent of the helper imports.
   ReplayIteratorResize: ["IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
-  ReplayAsyncIterator: ["AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
+  ReplayAsyncIterator: ["AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
   ReplayIteratorStream: ["IteratorStream", "IteratorStreamArray"],
   ReplayIteratorPlan: ["IteratorPlan"],
   ReplayIteratorConcatSteps: ["IteratorConcatSteps"],
@@ -188,7 +188,8 @@ const groups = {
   ],
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
-  ReplayAnnex: ["AnnexEval", "AnnexLabel", "AnnexForIn", "AnnexCatch"],
+  ReplayAnnex: [
+    "AnnexConflict","AnnexEval", "AnnexLabel", "AnnexForIn", "AnnexCatch"],
   ReplayEnumeration: [
     "ExpressionEval",
     "StatementTrail", "StatementTrailSloppy",
@@ -347,6 +348,7 @@ const groups = {
   ReplayRegExpEscape: ["RegExpEscape", "RegExpEscapeParts"],
   ReplayRegExpModifier: ["RegExpModifier"],
   ReplayRegExpCalls: [
+    "RegExpNameMatch",
     "RegExpNameAccess",
     "RegExpIdentifierError",
     "RegExpShadow",

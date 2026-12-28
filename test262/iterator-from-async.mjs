@@ -3,11 +3,13 @@ import { fromAsyncRoot } from "./iterator-async-metadata.mjs";
 import { copyProfile, copyMetadata, monitorCopy } from "./iterator-copy.mjs";
 import { rejectProfile, rejectMetadata, monitorReject } from "./iterator-reject.mjs";
 import { thenableProfile, thenableMetadata, monitorThenable } from "./iterator-thenable.mjs";
+import { constructionProfile, constructionMetadata, monitorConstruction } from "./iterator-construction.mjs";
 import { mappingProfile, mappingMetadata, monitorMapping } from "./iterator-mapping.mjs";
 
 // The same dispatch applies at discovery, proof routing and both host runs.
 // Never let a known source fall through to an unrelated async Script rule.
 const groups = [
+  [["Construct","ConstructValues"],constructionProfile,constructionMetadata,monitorConstruction],
   [["Copy","CopyValues"],copyProfile,copyMetadata,monitorCopy],
   [["Reject","Close","Wait"],rejectProfile,rejectMetadata,monitorReject],
   [["Thenable","ThenableValues","Finally"],thenableProfile,thenableMetadata,monitorThenable],

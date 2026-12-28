@@ -81,6 +81,7 @@ import Test262AnnexCatch
 import Test262AnnexForIn
 import Test262AnnexLabel
 import Test262AnnexEval
+import Test262AnnexConflict
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -662,6 +663,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AnnexEval.lex body | none
     let p ← AnnexEval.parse ts
     guard (AnnexEval.check p)
+    return kind
+  | ["annexConflict"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexConflict.lex body | none
+    let p ← AnnexConflict.parse ts
+    guard (AnnexConflict.check p)
     return kind
   | ["jumpEval"] => do
     guard (headerOK header)

@@ -756,6 +756,10 @@ def classesAndIterators:
   and .profiles.asyncIteratorMapCounter.files >= 2 and .profiles.asyncIteratorMapCounter.variants == 2 * .profiles.asyncIteratorMapCounter.files
   and .profiles.asyncIteratorMapValues.files >= 2 and .profiles.asyncIteratorMapValues.variants == 2 * .profiles.asyncIteratorMapValues.files
   and .profiles.annexEval.files >= 168 and .profiles.annexEval.variants == .profiles.annexEval.files
+  and .profiles.regExpNameMatch.files >= 2 and .profiles.regExpNameMatch.variants == 2 * .profiles.regExpNameMatch.files
+  and .profiles.asyncIteratorConstruct.files >= 7 and .profiles.asyncIteratorConstruct.variants == 2 * .profiles.asyncIteratorConstruct.files
+  and .profiles.asyncIteratorConstructValues.files >= 2 and .profiles.asyncIteratorConstructValues.variants == 2 * .profiles.asyncIteratorConstructValues.files
+  and .profiles.annexConflict.files >= 144 and .profiles.annexConflict.variants == .profiles.annexConflict.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1099,7 +1103,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8439 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 8469 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
