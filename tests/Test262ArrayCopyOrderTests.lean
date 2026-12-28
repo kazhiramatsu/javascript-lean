@@ -88,8 +88,4 @@ theorem raises : sample "var arrayLike={get 0(){throw new Test262Error();},1:19,
 theorem split : sample "var order=[];var arrayLike={get 0(){order.push(5);return \"x\"},length:1,};var result=Array.prototype.toSpliced.call(arrayLike,0,0);assert.compareArray(result,[\"x\"]);assert.compareArray(order,[5]);order=[];var arr=[0];Object.defineProperty(arr,0,{get:function(){order.push(8);return\n6}});result=Array.prototype.toSpliced.call(arr,0,0);assert.compareArray(result,[6]);assert.compareArray(order,[8]);" = false := by kernel_rfl
 #print axioms JsProof.Test262.ArrayCopyOrder.split
 
-#print axioms JsProof.Objects.ArrayRange.Copying.transfers
-#print axioms JsProof.Objects.ArrayRange.Copying.descending
-#print axioms JsProof.Objects.ArrayRange.Copying.cut
-#print axioms JsProof.Objects.ArrayRange.Copying.substitute
 end JsProof.Test262.ArrayCopyOrder
