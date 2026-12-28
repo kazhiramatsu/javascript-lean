@@ -1006,8 +1006,9 @@ const modules = [
   "ObjectInvoke", "Test262ObjectLocaleSyntax", "Test262ObjectLocaleRead", "Test262ObjectLocaleRealm",
   "Test262ObjectLocaleRun", "Test262ObjectLocaleEffects", "Test262ObjectLocaleCommands",
   "Test262ObjectLocale", "Test262ObjectLocaleReceivers",
-  "Test262DynamicImport", "Test262DynamicImportRead", "Test262DynamicDormantRead",
-  "Test262DynamicDormantMachine", "Test262DynamicDormantProof", "Test262DynamicDormant",
+  "Test262DynamicImport", "Test262DynamicImportRead", "Test262DynamicDormantRequest",
+  "Test262DynamicDormantRead",
+  "Test262DynamicDormantMachine", "Test262DynamicDormantProof", "Test262DynamicDormant", "Test262DynamicPhased",
   "ObjectCompound", "ObjectCompoundOrder", "ObjectCompoundBinary", "Test262NumberExponent",
   "Test262CompoundNumbers",
   "Test262CompoundArithmetic", "Test262CompoundLex", "Test262CompoundSyntax", "Test262CompoundRead",
@@ -3413,8 +3414,19 @@ const modules = [
   "Test262ReferenceFieldsEffects", "Test262ReferenceFieldsRead", "Test262ReferenceFields",
   "Test262TypedRangeReturnRead", "Test262TypedRangeReturnCoerce", "Test262TypedRangeReturnFinish",
   "Test262TypedRangeReturnShadow", "Test262TypedRangeReturn",
+  "Test262ReflectSetterSyntax", "Test262ReflectSetterCall", "Test262ReflectSetterRun",
+  "Test262ReflectSetterTerms", "Test262ReflectSetterRead", "Test262ReflectSetter",
+  "Test262ReferenceLineageRealm", "Test262ReferenceLineageChain", "Test262ReferenceLineageKinds",
+  "Test262ReferenceLineageClosed", "Test262ReferenceLineageRead", "Test262ReferenceLineage",
+  "ObjectReflectPrevent", "Test262ReflectExtensibleRealm", "Test262ReflectExtensibleCall",
+  "Test262ReflectExtensibleRun", "Test262ReflectExtensibleRead", "Test262ReflectExtensible",
 ];
 const checks = [
+  "Test262ReflectExtensibleAudit", "Test262ReflectExtensibleOrdinary",
+  "Test262ReflectExtensibleWrong", "Test262ReflectExtensibleBoundary",
+  "Test262ReferenceLineageTests",
+  "Test262ReflectSetterAudit", "Test262ReflectSetterOrdinary", "Test262ReflectSetterWrong",
+  "Test262ReflectSetterBoundary",
   "Test262TypedRangeReturnTests",
   "Test262ReferenceFieldsTests",
   "Test262ReflectDataAudit", "Test262ReflectDataOrdinary", "Test262ReflectDataHelper",
@@ -4596,7 +4608,7 @@ const checks = [
   "Test262StringPositionAudit", "Test262StringPositionBoundary", "Test262StringPositionDirect",
   "Test262StringPositionErrors",
   "Test262CompoundTests",
-  "Test262DynamicDormantTests",
+  "Test262DynamicDormantTests", "Test262DynamicPhasedTests",
   "Test262ObjectLocaleTests",
   "Test262AsyncGeneratorBrandTests",
   "Test262StringMethodRealmAudit", "Test262StringMethodRealmBorrow",
@@ -5286,6 +5298,8 @@ const profiles = {
   objectLocale: { phase: "positive", template: "ObjectLocale" },
   objectLocaleHelper: { phase: "positive", template: "ObjectLocale", includes: ["propertyHelper.js"] },
   objectLocaleStrict: { phase: "positive", template: "ObjectLocaleStrict" },
+  dynamicSourceDormant: { phase: "positive", template: "DynamicSource" },
+  dynamicSourceClosure: { phase: "positive", template: "DynamicSource" },
   dynamicDormant: { phase: "positive", template: "DynamicDormant" },
   dynamicClosure: { phase: "positive", template: "DynamicDormant" },
   compound: { phase: "positive", template: "Compound" },
@@ -6373,6 +6387,9 @@ const profiles = {
   reflectDataHelper: { phase: "positive", template: "ReflectData", includes: ["propertyHelper.js"] },
   referenceFields: { phase: "positive", template: "ReferenceFields" },
   typedRangeReturn: { phase: "positive", template: "TypedRangeReturn", includes: ["testTypedArray.js"] },
+  reflectSetter: { phase: "positive", template: "ReflectSetter" },
+  referenceLineage: { phase: "positive", template: "ReferenceLineage" },
+  reflectExtensible: { phase: "positive", template: "ReflectExtensible" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6835,7 +6852,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7137,7 +7154,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         .replaceAll("FORWARD_DYNAMIC", String(compileProfile(profile)))
         .replaceAll("SEAL_DYNAMIC", String(profile === "freshSealDynamic"))
         .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
-        .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
+        .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure" || profile === "dynamicSourceClosure"))
         .replaceAll("REQUIRED", patternModes(row))
         .replaceAll("VIEW_HELPER", profile === "dataViewHelpersDetach" ? ".detach"
           : profile === "dataViewHelpersProperty" ? ".property" : ".isConstructor")
@@ -8053,6 +8070,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare"].includes(kind)) return "test262/SuggestReflectData.lean";
+  if (kind === "dynamicSourceDormant") return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
@@ -8183,6 +8201,7 @@ export function selectorFor(kind) {
   if (["referenceUpdate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceVoid","referenceVoidSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceFields"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["referenceLineage"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8407,7 +8426,7 @@ export function suggestionInputs(inventory) {
         continue;
       }
     }
-    if (/^test\/built-ins\/Reflect\/(?:deleteProperty|get|getOwnPropertyDescriptor|has|isExtensible|preventExtensions|set)\//.test(row.path) &&
+    if (/^test\/built-ins\/Reflect\/(?:deleteProperty|enumerate|get|getOwnPropertyDescriptor|has|isExtensible|preventExtensions|set)\//.test(row.path) &&
         row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       const tag = !row.includes.length ? "reflectRead"
         : row.includes.join(",") === "propertyHelper.js" ? "reflectReadProperty"
@@ -9670,6 +9689,13 @@ export function suggestionInputs(inventory) {
         !Object.hasOwn(graphInputs, row.path) && row.features.includes("import-attributes")) {
       const profile = row.flags.length ? "asyncDynamicOptionFault" : "dynamicOptionAbrupt";
       candidates.push(JSON.stringify([row.path, profile, "", inventory.read(row)]));
+      continue;
+    }
+    if (row.phase === "positive" && !row.includes.length && row.flags.join(",") === "generated" &&
+        row.path.startsWith("test/language/expressions/dynamic-import/syntax/valid/") &&
+        row.features.includes("source-phase-imports") && !Object.hasOwn(graphInputs, row.path)) {
+      validateDormant(row,"dynamicSourceDormant");
+      candidates.push(JSON.stringify([row.path,"dynamicSourceDormant","",inventory.read(row)]));
       continue;
     }
     if (throwTypeDiagnostics.has(row.path)) {

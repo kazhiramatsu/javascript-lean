@@ -1225,6 +1225,9 @@ def classesAndIterators:
   and .profiles.reflectDataHelper.files >= 1 and .profiles.reflectDataHelper.variants == 2 * .profiles.reflectDataHelper.files
   and .profiles.referenceFields.files >= 8 and .profiles.referenceFields.variants == 2 * .profiles.referenceFields.files
   and .profiles.typedRangeReturn.files >= 10 and .profiles.typedRangeReturn.variants == 2 * .profiles.typedRangeReturn.files
+  and .profiles.reflectSetter.files >= 3 and .profiles.reflectSetter.variants == 2 * .profiles.reflectSetter.files
+  and .profiles.referenceLineage.files >= 5 and .profiles.referenceLineage.variants == 2 * .profiles.referenceLineage.files
+  and .profiles.reflectExtensible.files >= 3 and .profiles.reflectExtensible.variants == 2 * .profiles.reflectExtensible.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1437,6 +1440,8 @@ def arraysAndModules:
   and .optionObservations == (.profiles.dynamicOptionAbrupt.variants + .profiles.dynamicOptionOrder.variants + .profiles.dynamicArgumentAbrupt.variants)
   and .profiles.asyncDynamicOptionFault.files >= 8 and .profiles.asyncDynamicOptionFault.variants == 2 * .profiles.asyncDynamicOptionFault.files
   and .profiles.dynamicDormant.files >= 40 and .profiles.dynamicDormant.variants == 2 * .profiles.dynamicDormant.files
+  and .profiles.dynamicSourceDormant.files >= 16 and .profiles.dynamicSourceDormant.variants == 2 * .profiles.dynamicSourceDormant.files
+  and .profiles.dynamicSourceClosure.files >= 4 and .profiles.dynamicSourceClosure.variants == 2 * .profiles.dynamicSourceClosure.files
   and .profiles.dynamicClosure.files >= 10 and .profiles.dynamicClosure.variants == 2 * .profiles.dynamicClosure.files
   and .profiles.dynamicLeaf.files >= 27 and .profiles.dynamicLeaf.variants == 2 * .profiles.dynamicLeaf.files
   and .profiles.dynamicLeafSloppy.files >= 6 and .profiles.dynamicLeafSloppy.variants == .profiles.dynamicLeafSloppy.files
@@ -1459,7 +1464,7 @@ def arraysAndModules:
   and .profiles.asyncDynamicReuse.files == 2 and .profiles.asyncDynamicReuse.variants == 4
   and .profiles.dynamicInvoke.files == 2 and .profiles.dynamicInvoke.variants == 4
   and .activeObservations == (.profiles.dynamicLeaf.variants + .profiles.dynamicLeafSloppy.variants + .profiles.dynamicInvoke.variants + .profiles.dynamicFresh.variants + .profiles.dynamicIntrinsic.variants)
-  and .dormantObservations == (.profiles.dynamicDormant.variants + .profiles.dynamicClosure.variants + .profiles.dynamicYieldStar.variants)
+  and .dormantObservations == (.profiles.dynamicDormant.variants + .profiles.dynamicClosure.variants + .profiles.dynamicSourceDormant.variants + .profiles.dynamicSourceClosure.variants + .profiles.dynamicYieldStar.variants)
   and .profiles.moduleAsyncOrder.files >= 1 and .profiles.moduleAsyncOrder.variants == .profiles.moduleAsyncOrder.files
   and .profiles.moduleAsyncKeys.files >= 9 and .profiles.moduleAsyncKeys.variants == .profiles.moduleAsyncKeys.files
   and .profiles.moduleAsyncJSON.files >= 1 and .profiles.moduleAsyncJSON.variants == .profiles.moduleAsyncJSON.files
@@ -1598,7 +1603,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10765 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 10799 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

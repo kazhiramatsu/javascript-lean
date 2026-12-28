@@ -1,4 +1,4 @@
-import Test262DynamicImportRead
+import Test262DynamicDormantRequest
 
 /-!
 The importer occurs only in uncalled function bodies. Function declarations, arrow initializers and bare async arrow expressions have distinct outer effects. A following call, a broken return or an illegal arrow cannot supply this evidence.
@@ -10,7 +10,7 @@ set_option exponentiation.threshold 4096
 
 namespace JsProof.Test262.DynamicDormant
 open DynamicSyntax (Tokens)
-open DynamicSyntax.Read (request onLine arrow prelude semi endFile)
+open DynamicSyntax.Read (onLine arrow prelude semi endFile)
 open ModuleAsync.Read (take)
 
 inductive Form where
@@ -24,58 +24,73 @@ inductive Form where
 structure Program where
   duplicate : Bool
   form : Form
-  body : DynamicSyntax.Expr
+  body : Request
   deriving Repr
 
-abbrev TailReader := Tokens → Option (Form × DynamicSyntax.Expr × Tokens)
+abbrev TailReader := Tokens → Option (Form × Request × Tokens)
 
-def block (form : Form) (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do
-  let (expr,t) ← request ts
+def block (phase : Phase) (form : Form) (ts : Tokens) : Option (Form × Request × Tokens) := do
+  let (expr,t) ← request phase ts
   return (form,expr,← take [.rc] (semi t))
 
-def localArrow (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do
+def localArrow (phase : Phase) (ts : Tokens) : Option (Form × Request × Tokens) := do
   let t ← arrow (← take [.word "f",.eq,.lp,.rp] ts)
-  if let ⟨.lc,_⟩ :: t := t then block .arrowBlock t
-  else return (.arrowExpr,← request t)
+  if let ⟨.lc,_⟩ :: t := t then block phase .arrowBlock t
+  else return (.arrowExpr,← request phase t)
 
-def asyncArrow (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do
+def asyncArrow (phase : Phase) (ts : Tokens) : Option (Form × Request × Tokens) := do
   let t ← arrow (← take [.lp,.rp] (← onLine (← take [.word "async"] ts)))
   let (form,expr,t) ←
-    if let ⟨.lc,_⟩ :: t := t then block .asyncArrowBlock (← take [.word "await"] t)
+    if let ⟨.lc,_⟩ :: t := t then block phase .asyncArrowBlock (← take [.word "await"] t)
     else do
       -- Keep the closing parenthesis common to both arrow forms.
-      let (expr,rest) ← request (← take [.word "await"] t)
+      let (expr,rest) ← request phase (← take [.word "await"] t)
       pure (.asyncArrowExpr,expr,rest)
   return (form,expr,← take [.rp] t)
 
-def ordinary (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do
+def ordinary (phase : Phase) (ts : Tokens) : Option (Form × Request × Tokens) := do
   let t ← take [.word "fn",.lp,.rp,.lc] ts
   if let ⟨.word "return",_⟩ :: t := t then
-    block .functionReturn (← onLine t)
-  else block .functionBody t
+    block phase .functionReturn (← onLine t)
+  else block phase .functionBody t
 
-def asynchronous (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do
+def asynchronous (phase : Phase) (ts : Tokens) : Option (Form × Request × Tokens) := do
   let t ← take [.word "function"] (← onLine ts)
   if let ⟨.star,_⟩ :: t := t then
-    return ← block .generatorAwait (← take [.word "f",.lp,.rp,.lc,.word "await"] t)
+    return ← block phase .generatorAwait (← take [.word "f",.lp,.rp,.lc,.word "await"] t)
   let t ← take [.word "f",.lp,.rp,.lc] t
   match t with
-  | ⟨.word "return",_⟩ :: t => block .asyncReturn (← take [.word "await"] (← onLine t))
-  | ⟨.word "await",_⟩ :: t => block .asyncAwait t
-  | t => block .asyncBody t
+  | ⟨.word "return",_⟩ :: t => block phase .asyncReturn (← take [.word "await"] (← onLine t))
+  | ⟨.word "await",_⟩ :: t => block phase .asyncAwait t
+  | t => block phase .asyncBody t
 
-def closure : TailReader
-  | ⟨.word "let",_⟩ :: t => localArrow t
-  | ⟨.lp,_⟩ :: t => asyncArrow t
-  | ⟨.word "function",_⟩ :: t => ordinary t
-  | ⟨.word "async",_⟩ :: t => asynchronous t
+def closure (phase : Phase) : TailReader
+  | ⟨.word "let",_⟩ :: t => localArrow phase t
+  | ⟨.lp,_⟩ :: t => asyncArrow phase t
+  | ⟨.word "function",_⟩ :: t => ordinary phase t
+  | ⟨.word "async",_⟩ :: t => asynchronous phase t
   | _ => none
 
-def parse (ts : Tokens) : Option Program := do
+def parseWith (phase : Phase) (ts : Tokens) : Option Program := do
   let (duplicate,t) := prelude ts
-  let (form,body,t) ← closure t
-  guard (endFile t)
+  let (form,body,t) ← closure phase t
+  guard (endFile t && decide (body.phase = phase))
   return ⟨duplicate,form,body⟩
+
+theorem exact_phase {phase ts p}
+    (ok : parseWith phase ts = some p) : p.body.phase = phase := by
+  unfold parseWith at ok
+  obtain ⟨⟨_,body,t⟩,_,rest⟩ := Objects.Assign.bind_some_iff.mp ok
+  cases guardOk : endFile t && decide (body.phase = phase) with
+  | false =>
+    simp only [guardOk,guard,Bool.false_eq_true,ite_false] at rest
+    cases rest
+  | true =>
+    simp only [guardOk,guard,ite_true] at rest
+    cases rest
+    exact of_decide_eq_true (Bool.and_eq_true_iff.mp guardOk).2
+
+abbrev parse := parseWith .evaluation
 
 def decode (strict : Bool) (source : String) : Option Program := do
   parse (← DynamicSyntax.tokens strict source)

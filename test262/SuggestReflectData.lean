@@ -1,3 +1,5 @@
+import Test262ReflectExtensible
+import Test262ReflectSetter
 import Test262ReflectData
 import Lean.Data.Json
 
@@ -9,7 +11,14 @@ open JsProof.Test262
 
 private def select (kind header body : String) : Option String := do
   guard (headerOK header)
+  if kind == "reflectRead" then
+    if let .ok tokens := ReflectSetter.lexAll body then
+      if let some p := ReflectSetter.parse tokens then
+        if ReflectSetter.check .both false p then return "reflectSetter"
   let .ok ts := SearchScripts.lexAll body | none
+  if kind == "reflectRead" then
+    if let some p := ReflectExtensible.parse ts then
+      if ReflectExtensible.check .both false p then return "reflectExtensible"
   if let some p := ReflectData.parse ts then
     match kind with
     | "reflectRead" => if ReflectData.check .both false p then return "reflectData"

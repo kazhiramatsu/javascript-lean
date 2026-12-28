@@ -231,6 +231,7 @@ const groups = {
     "AsyncDynamicArgument",
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
+  ReplayDynamicSource: ["DynamicSource"],
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayTemplateValues: ["TemplateValues"],
@@ -343,6 +344,9 @@ const groups = {
   ],
   ReplayReferenceFields: [
     "ReferenceFields",
+  ],
+  ReplayReferenceLineage: [
+    "ReferenceLineage",
   ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
@@ -1058,6 +1062,8 @@ const groups = {
   ReplayBoundMetadata: ["BoundMetadata"],
   ReplayReflectAbrupt: ["ReflectAbrupt"],
   ReplayReflectData: ["ReflectData","ReflectDataCompare"],
+  ReplayReflectSetter: ["ReflectSetter"],
+  ReplayReflectExtensible: ["ReflectExtensible"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
