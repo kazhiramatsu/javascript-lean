@@ -19,7 +19,8 @@ const groups = {
   // Keep the large resizable buffer token streams independent of the helper imports.
   ReplayIteratorResize: ["IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
   ReplayAsyncIteratorThis: ["AsyncIteratorThis","AsyncIteratorThisSloppy","AsyncIteratorThisStrict"],
-  ReplayAsyncIterator: ["AsyncIteratorTwin", "AsyncIteratorIsolation", "AsyncIteratorNames", "AsyncIteratorObserve", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
+  ReplayAsyncIteratorObserve: ["AsyncIteratorObserve", "AsyncIteratorNames"],
+  ReplayAsyncIterator: ["AsyncIteratorTwin", "AsyncIteratorIsolation", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
   ReplayIteratorStream: ["IteratorStream", "IteratorStreamArray"],
   ReplayIteratorPlan: ["IteratorPlan"],
   ReplayIteratorConcatSteps: ["IteratorConcatSteps"],
@@ -120,7 +121,8 @@ const groups = {
     "KeyedEachStrict",
     "KeyedBrand",
   ],
-  ReplayTemporalYear: ["TemporalNow", "TemporalYear","TemporalMonth"],
+  ReplayTemporalNow: ["TemporalNow"],
+  ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayTemporal: [
     "TemporalDelta",
     "TemporalRoundHelper",
@@ -355,10 +357,8 @@ const groups = {
   ReplayRegExpEscape: ["RegExpEscape", "RegExpEscapeParts"],
   ReplayRegExpModifier: ["RegExpModifier"],
   ReplayRegExpNames: ["RegExpIdentifierError", "RegExpNameAccess", "RegExpNameMatch"],
+  ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpCalls: [
-    "RegExpNameReplace",
-    "RegExpGroupView",
-    "RegExpTrack",
     "RegExpShadow",
     "RegExpArrow",
     "RegExpAlternative",

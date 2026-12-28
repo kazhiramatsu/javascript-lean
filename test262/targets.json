@@ -39483,5 +39483,8 @@
   ],
   "asyncIteratorTwin": [
     "test/built-ins/Array/fromAsync/returns-promise.js"
+  ],
+  "regExpShield": [
+    "test/built-ins/RegExp/prototype/Symbol.replace/poisoned-stdlib.js"
   ]
 }

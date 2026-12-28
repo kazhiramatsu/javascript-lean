@@ -225,6 +225,7 @@ export function compareAssignments(harness) {
     ["Test262RegExpTrackChoice", 4], ["Test262RegExpTrackRepeat", 4], ["Test262RegExpTrackLexical", 3], ["Test262RegExpTrackBad", 4],
     ["Test262RegExpGroupViewText", 4], ["Test262RegExpGroupViewIndex", 4], ["Test262RegExpGroupViewLoop", 3], ["Test262RegExpGroupViewBad", 4],
     ["Test262RegExpNameReplaceNamed", 5], ["Test262RegExpNameReplaceMulti", 4], ["Test262RegExpNameReplaceLabel", 3], ["Test262RegExpNameReplaceBad", 4],
+    ["Test262RegExpShieldPlain", 3], ["Test262RegExpShieldCallback", 3], ["Test262RegExpShieldBad", 3],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
