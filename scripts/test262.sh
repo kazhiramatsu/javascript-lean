@@ -479,6 +479,11 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.usingLookaheadDraft.files >= 6 and .profiles.usingLookaheadDraft.variants == 2 * .profiles.usingLookaheadDraft.files
   and .profiles.regExpMatchSnapshot.files >= 2 and .profiles.regExpMatchSnapshot.variants == 2 * .profiles.regExpMatchSnapshot.files
   and .profiles.temporalOptions.files >= 75 and .profiles.temporalOptions.variants == 2 * .profiles.temporalOptions.files
+  and .profiles.optionalLoop.files >= 5 and .profiles.optionalLoop.variants == 2 * .profiles.optionalLoop.files
+  and .profiles.regExpMatchOrder.files >= 1 and .profiles.regExpMatchOrder.variants == 2 * .profiles.regExpMatchOrder.files
+  and .profiles.keyedRequest.files >= 33 and .profiles.keyedRequest.variants == 2 * .profiles.keyedRequest.files
+  and .profiles.keyedRequestStrict.files >= 2 and .profiles.keyedRequestStrict.variants == .profiles.keyedRequestStrict.files
+  and .profiles.forInOrder.files >= 5 and .profiles.forInOrder.variants == 2 * .profiles.forInOrder.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -806,7 +811,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6225 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6237 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

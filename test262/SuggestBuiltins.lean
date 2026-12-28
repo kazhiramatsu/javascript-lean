@@ -17,6 +17,7 @@ import Test262KeyedTable
 import Test262KeyedBrand
 import Test262KeyedValidSegments
 import Test262KeyedInsert
+import Test262KeyedRequest
 import Lean.Data.Json
 
 /- These specialized grammars check the entire body. For compound
@@ -182,8 +183,18 @@ private def choose (kind header body : String) : Option String :=
   | ["keyedValidNaN"] => do
     guard (headerOK header && keyedValidNaNCandidate body)
     return kind
+  | ["keyedRequestStrict"] => do
+    guard (headerOK header)
+    let .ok ts := KeyedRequest.lexAll body | none
+    let p ← KeyedRequest.parse ts
+    guard p.strictOnly
+    return kind
   | ["keyedInsert"] | ["keyedInsertProperties"] | ["keyedInsertConstructors"] => do
     guard (headerOK header)
+    if kind == "keyedInsert" then
+      if let .ok ts := KeyedRequest.lexAll body then
+        if let some p := KeyedRequest.parse ts then
+          if p.both then return "keyedRequest"
     let .ok ts := KeyedInsert.lexAll body | none
     let p ← KeyedInsert.parse ts
     guard (if kind == "keyedInsertProperties" then p.helpers

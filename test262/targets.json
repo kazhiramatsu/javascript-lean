@@ -35426,5 +35426,61 @@
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/largestunit-invalid-string.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingmode-invalid-string.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/smallestunit-invalid-string.js"
+  ],
+  "optionalLoop": [
+    "test/language/expressions/optional-chaining/iteration-statement-do.js",
+    "test/language/expressions/optional-chaining/iteration-statement-for-in.js",
+    "test/language/expressions/optional-chaining/iteration-statement-for-of-type-error.js",
+    "test/language/expressions/optional-chaining/iteration-statement-for.js",
+    "test/language/expressions/optional-chaining/iteration-statement-while.js"
+  ],
+  "regExpMatchOrder": [
+    "test/built-ins/RegExp/prototype/Symbol.matchAll/isregexp-called-once.js"
+  ],
+  "keyedRequest": [
+    "test/built-ins/Map/prototype/getOrInsert/append-new-values-normalizes-zero-key.js",
+    "test/built-ins/Map/prototype/getOrInsert/append-value-if-key-is-not-present-different-key-types.js",
+    "test/built-ins/Map/prototype/getOrInsert/returns-value-if-key-is-not-present-different-key-types.js",
+    "test/built-ins/Map/prototype/getOrInsert/returns-value-if-key-is-present-different-key-types.js",
+    "test/built-ins/Map/prototype/getOrInsert/returns-value-normalized-zero-key.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/append-new-values-normalizes-zero-key.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/append-value-if-key-is-not-present-different-key-types.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/callbackfn-throws.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/check-state-after-callback-fn-throws.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/does-not-evaluate-callbackfn-if-key-present.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/not-a-function-callbackfn-throws.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/overwrites-mutation-from-callbackfn.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/returns-value-if-key-is-not-present-different-key-types.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/returns-value-if-key-is-present-different-key-types.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/returns-value-normalized-zero-key.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/adds-object-element.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/adds-symbol-element.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/returns-value-if-key-is-not-present-object-key.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/returns-value-if-key-is-not-present-symbol-key.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/returns-value-if-key-is-present-object-key.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/returns-value-if-key-is-present-symbol-key.js",
+    "test/built-ins/WeakMap/prototype/getOrInsert/throw-if-key-cannot-be-held-weakly.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/adds-object-element.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/adds-symbol-element.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/callbackfn-throws.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/check-state-after-callback-fn-throws.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/does-not-evaluate-callbackfn-if-key-present.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/not-a-function-callbackfn-throws.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/overwrites-mutation-from-callbackfn.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/returns-value-if-key-is-not-present-object-key.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/returns-value-if-key-is-not-present-symbol-key.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/returns-value-if-key-is-present-object-key.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/returns-value-if-key-is-present-symbol-key.js"
+  ],
+  "keyedRequestStrict": [
+    "test/built-ins/Map/prototype/getOrInsertComputed/check-callback-fn-args.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/check-callback-fn-args.js"
+  ],
+  "forInOrder": [
+    "test/language/statements/for-in/order-after-define-property.js",
+    "test/language/statements/for-in/order-enumerable-shadowed.js",
+    "test/language/statements/for-in/order-property-added.js",
+    "test/language/statements/for-in/order-property-on-prototype.js",
+    "test/language/statements/for-in/order-simple-object.js"
   ]
 }

@@ -128,6 +128,12 @@
       "proved": 33592,
       "provedVariants": 65056,
       "digest": "95b2d527f0cddbee6183561a996ab0d93da1c43d75b06c2cd0548cf3e775a667"
+    },
+    {
+      "label": "ISO strings and asynchronous iteration",
+      "proved": 33910,
+      "provedVariants": 65689,
+      "digest": "e33df092fb22caba6b912688ca311715cb0e54fa2a4f811429e2069c268b0362"
     }
   ]
 }
