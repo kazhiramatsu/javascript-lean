@@ -9,6 +9,7 @@ import { observer as forInGuard } from "./for-in-guard.mjs";
 import { observer as forInEval, permitsEval as permitsForInEval } from "./for-in-eval.mjs";
 import { observer as forInAccumulate } from "./for-in-accumulate.mjs";
 import { observer as classicFor } from "./classic-for.mjs";
+import { observer as classicForLabel } from "./classic-for-label.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -25,7 +26,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -57,7 +58,7 @@ export function forOfMetadata(row,profile) {
 export function forOfPlan(row,source,profile,harness) {
   const spec = forOfMetadata(row,profile);
   assert.equal(createHash("sha256").update(source).digest("hex"),spec.sha256,row.path);
-  const observe = (ctx,mode) => observers[profile].monitor(ctx,row,mode,spec);
+  const observe = (ctx,mode) => observers[profile].monitor(ctx,row,mode,spec,source);
   // Pinned scripts use direct eval. A separate pinned helper creates
   // the TypedArray subclass constructors with Function. Authenticate its
   // entire ordered harness before creating a realm that permits strings.

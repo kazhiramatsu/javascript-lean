@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassicForLabel
 import Test262ForInResize
 import Test262ClassicFor
 import Test262ForInAccumulate
@@ -80,4 +81,10 @@ elab "forInResize%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported diagnostic fixed view token"
   let some p := ForInResize.parse ts | throwError "invalid diagnostic fixed view test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForLabel%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForLabel.lex body | throwError "unsupported nested labelled loop token"
+  let some p := ClassicForLabel.parse ts | throwError "invalid nested labelled loop test syntax"
   return Lean.toExpr (ts,p)

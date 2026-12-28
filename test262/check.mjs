@@ -1762,8 +1762,12 @@ const modules = [
   "ObjectRegExpMatchAppend", "ObjectRegExpMatchCollect", "ObjectPostTestBounded",
   "ObjectRegExpMatchLoop", "ObjectRegExpMatches", "Test262RegExpMatchesRead", "Test262RegExpMatches",
   "Test262RegExpNamedOps", "Test262RegExpNamedRead", "Test262RegExpNamed",
+  "Test262ClassicForLabelCount", "Test262ClassicForLabelExact", "Test262ClassicForLabelTarget",
+  "Test262ClassicForLabelNested", "Test262ClassicForLabelLocal", "Test262ClassicForLabelProgram",
+  "Test262ClassicForLabelRead", "Test262ClassicForLabel",
 ];
 const checks = [
+  "Test262ClassicForLabelTests",
   "Test262RegExpNamedAudit", "Test262RegExpNamedCursor", "Test262RegExpNamedExec",
   "Test262RegExpNamedBad", "Test262RegExpNamedBoundary",
   "Test262RegExpMatchesAudit", "Test262RegExpMatchesDirect", "Test262RegExpMatchesBad",
@@ -3248,6 +3252,7 @@ const profiles = {
   classicFor: { phase: "positive", template: "ClassicFor" },
   regExpMatches: { phase: "positive", template: "RegExpMatches" },
   regExpNamed: { phase: "positive", template: "RegExpNamed" },
+  classicForLabel: { phase: "positive", template: "ClassicForLabel" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },

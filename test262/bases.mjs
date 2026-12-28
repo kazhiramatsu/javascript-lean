@@ -104,6 +104,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "ClassicForLabel",
     "ForInResize",
     "ClassicFor",
     "ForInAccumulate",

@@ -524,6 +524,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.temporalCalendar.files >= 88 and .profiles.temporalCalendar.variants == 2 * .profiles.temporalCalendar.files
   and .profiles.regExpMatches.files >= 6 and .profiles.regExpMatches.variants == 2 * .profiles.regExpMatches.files
   and .profiles.regExpNamed.files >= 15 and .profiles.regExpNamed.variants == 2 * .profiles.regExpNamed.files
+  and .profiles.classicForLabel.files >= 8 and .profiles.classicForLabel.variants == 2 * .profiles.classicForLabel.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
