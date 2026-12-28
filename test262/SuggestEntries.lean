@@ -1,4 +1,5 @@
 import Test262EntryArray
+import Test262EntrySequence
 import Test262EntryFailure
 import Lean.Data.Json
 
@@ -20,6 +21,9 @@ private def select (kind header body : String) : Option String := do
     | "entriesProperty" => if EntryArray.check .both true p then return "entryArrayHelper"
     | "entriesCompare" => if EntryArray.checkWith .both .compare p then return "entryArrayCompare"
     | _ => pure ()
+  if let some p := EntrySequence.parse ts then
+    if kind = "entries" && EntrySequence.check .both false p then return "entrySequence"
+    if kind = "entriesCompare" && EntrySequence.check .both true p then return "entrySequenceCompare"
   none
 
 def main : IO Unit := do

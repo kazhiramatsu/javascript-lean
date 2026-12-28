@@ -11,7 +11,6 @@ const cases = new Map([
   ["test/language/expressions/call/eval-spread-empty-leading.js",{"sha256":"cf5223e3010a7abea82fe7f0b24c8b2746fce1bcabdd27b1777382fd5afd8b38","profile":"evalArguments","kind":"leading","probes":3,"dynamic":true}],
   ["test/language/expressions/call/eval-spread-empty-trailing.js",{"sha256":"2b450001e579ddec3ce1a038c0616895b08946a48a515bde58ac1e4208ebc4d0","profile":"evalArguments","kind":"trailing","probes":3,"dynamic":true}],
   ["test/language/expressions/call/eval-spread-empty.js",{"sha256":"9579caf22073a998b319be2aca4398330e6b13cfd807f89318f84c06905a9294","profile":"evalArguments","kind":"exhausted","probes":2,"dynamic":true}],
-  ["test/language/expressions/call/eval-spread.js",{"sha256":"00323d72969c804b8093dbe36a8772af23c57d881ca9621f639edf15849af028","profile":"evalArguments","kind":"spread","probes":3,"dynamic":true}],
 ]);
 
 const profiles = new Map([["evalArguments",{flags:[],modes:["sloppy","strict"]}]]);

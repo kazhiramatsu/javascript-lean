@@ -6,6 +6,7 @@ import { interleavedMetadata } from "./interleaved.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Script } from "node:vm";
+import { evalSpreadPath, validateEvalSpread, observeEvalSpread } from "./call-eval-spread.mjs";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { arrayPrintHost, arrayPrintPath, printMetadata } from "./array-print.mjs";
 import { concatLimit, modes, noDiagnostic, rejectedClosePath, pin, sha256 } from "./inventory.mjs";
@@ -3322,8 +3323,21 @@ const modules = [
   "Test262EvalArgumentsSpread", "Test262EvalArgumentsEnter", "Test262EvalArgumentsRead",
   "Test262EvalArgumentsFrame", "Test262EvalArgumentsEffects", "Test262EvalArgumentsObserve",
   "Test262EvalArgumentsChecks", "Test262EvalArguments",
+  "ObjectTypedTransferBytes", "ObjectTypedTransferClone", "ObjectTypedTransferCall",
+  "Test262TypedSetCopyWorld", "Test262TypedSetCopyRaw", "Test262TypedSetCopyPayload",
+  "Test262TypedSetPayload",
+  "Test262EvalInheritedStrict", "Test262EvalInheritedExecute", "Test262EvalInheritedRead",
+  "Test262EvalInherited",
+  "Test262EntrySequenceCode", "Test262EntrySequenceRealm", "Test262EntrySequenceStep",
+  "Test262EntrySequenceCall", "Test262EntrySequenceRun", "Test262EntrySequenceHooks",
+  "Test262EntrySequenceLoop", "Test262EntrySequenceRead", "Test262EntrySequence",
 ];
 const checks = [
+  "Test262EntrySequenceCompare",
+  "Test262EntrySequenceAudit", "Test262EntrySequenceOrdinary", "Test262EntrySequenceWrong",
+  "Test262EntrySequenceBoundary",
+  "Test262EvalInheritedTests",
+  "Test262TypedSetPayloadTests",
   "Test262EvalArgumentsTests",
   "Test262EntryArrayCompare",
   "Test262EntryArrayAudit", "Test262EntryArrayOrdinary", "Test262EntryArrayHelper",
@@ -6193,7 +6207,13 @@ const profiles = {
   entryArray: { phase: "positive", template: "EntryArray" },
   entryArrayHelper: { phase: "positive", template: "EntryArray", includes: ["propertyHelper.js"] },
   entryArrayCompare: { phase: "positive", template: "EntryArrayCompare", includes: ["compareArray.js"] },
+  evalSpread: { phase: "positive", template: "EvalArguments" },
   evalArguments: { phase: "positive", template: "EvalArguments" },
+  typedSetPayload: { phase: "positive", template: "TypedSetPayload", includes: ["nans.js","compareArray.js","testTypedArray.js"] },
+  evalInheritedSloppy: { phase: "positive", template: "EvalInheritedSloppy" },
+  evalInheritedStrict: { phase: "positive", template: "EvalInheritedStrict" },
+  entrySequence: { phase: "positive", template: "EntrySequence" },
+  entrySequenceCompare: { phase: "positive", template: "EntrySequenceCompare", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6296,6 +6316,7 @@ function validateIntl(row,profile) {
 }
 
 const typedSetProfiles = new Set([
+  "typedSetPayload",
   "typedSetEffects", "typedSetLate",
   "typedSetDetach",
   "typedSetGate",
@@ -6321,6 +6342,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.features,["explicit-resource-management"],row.path);
   }
+  if (profile === "evalSpread" || row.path === evalSpreadPath) return validateEvalSpread(row,profile);
   if (profile === regionProfile || regionPath(row.path)) validateRegionArgs(row,profile);
   if (profile === templateTailProfile || tailPath(row.path)) validateTemplateTail(row,profile);
   if (profile === "editionMetadata") {
@@ -6640,7 +6662,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6836,6 +6858,7 @@ function inputs(inventory, targets) {
       assert.ok(!environmentChange(path),"reserved captured-reference disagreement " + path);
       assert.ok(!keyProfile(path), "reserved computed-key disagreement " + path);
       assert.ok(!publicationPath(path), "reserved eval publication disagreement " + path);
+      assert.notEqual(path,evalSpreadPath,"reserved spread eval disagreement " + path);
       assert.ok(!regionPath(path), "reserved subarray constructor disagreement " + path);
       assert.ok(!tailPath(path), "reserved strict tail call disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
@@ -7303,6 +7326,7 @@ export function disagreements(inventory, cases, manifest) {
       moduleNamespace: ["positive", null, "Test262Error"],
       evalPreflight: ["positive", null, "published binding"],
       evalPreflightSloppy: ["positive", null, "published binding"],
+      evalSpread: ["positive", null, "Test262Error"],
       [regionProfile]: ["positive", null, "Test262Error"],
       [templateTailProfile]: ["positive", null, "stack-limit"],
       editionMetadata: ["positive", null, "missing method"],
@@ -7377,6 +7401,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (publicationProfile(profile)) {
       assert.equal(message,undefined);
       assert.deepEqual(files,publicationPaths(profile));
+    } else if (profile === "evalSpread") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,[evalSpreadPath]);
     } else if (profile === regionProfile) {
       assert.equal(message,undefined);
       assert.deepEqual(files,regionPaths);
@@ -7429,6 +7456,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
+  if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
   if (profile === regionProfile) return observeRegionDifference({row,source,profile},harness);
   if (profile === templateTailProfile) return observeTailDifference({row,source,profile},harness);
   if (profile === "editionMetadata") return observeSum(row,source,() => realm(row,harness));
@@ -7886,6 +7914,7 @@ export function selectorFor(kind) {
   if (["typedSetGate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSetEffects","typedSetLate"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetPayload"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7945,6 +7974,7 @@ export function selectorFor(kind) {
   if (["callActual"].includes(kind)) return "test262/SuggestCall.lean";
   if (["callOrderSloppy","callOrder"].includes(kind)) return "test262/SuggestCall.lean";
   if (["evalArguments"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["evalInheritedSloppy","evalInheritedStrict"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8072,7 +8102,7 @@ function resourceStackCase(path) {
 export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
+    if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5\.[12]-4-/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {

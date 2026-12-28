@@ -759,6 +759,10 @@ In a [standalone control](iterator-thenable.test.mjs), Node.js 25.2.1 and 26.15.
 
 ## Engine disagreements
 
+### Direct eval and a final spread
+
+[Argument list evaluation](../lean/Test262EvalArgumentsSpread.lean) consumes the iterable, including the terminal step. Only the first string reaches direct eval. With a spread in the final argument position [the V8 code in Node 25.2.1](https://github.com/nodejs/node/blob/v25.2.1/deps/v8/src/interpreter/bytecode-generator.cc#L6356-L6395) passes the unexpanded value to the eval resolver. [The observer](call-eval-spread.mjs) checks both the unchanged local and the modified global binding, the terminal counter, and the exact failing assertion. The original Script remains outside the positive total in both modes.
+
 ### Object.fromEntries and iterator closing
 
 [AddEntriesFromIterable](https://tc39.es/ecma262/2025/multipage/keyed-collections.html#sec-add-entries-from-iterable) propagates a failure in IteratorStepValue directly. A failure after an item was obtained, including an abrupt property read or key conversion, closes the iterator. The [Lean rules](../lean/ObjectFromEntriesLaws.lean) and the [Script proof](../lean/Test262EntryFailure.lean) record this boundary even if both paths throw the same exception.

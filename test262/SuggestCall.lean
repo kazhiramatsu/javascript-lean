@@ -4,6 +4,7 @@ import Test262NewCapture
 import Test262CallActual
 import Test262CallOrder
 import Test262EvalArguments
+import Test262EvalInherited
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -83,6 +84,22 @@ private def evalArgumentsCandidate (body : String) : Bool :=
     | some p => EvalArguments.check p
     | none => false
 
+private def evalInheritedStrictCandidate (body : String) : Bool :=
+  match EvalInherited.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalInherited.parse ts with
+    | some p => EvalInherited.succeeds true p
+    | none => false
+
+private def evalInheritedSloppyCandidate (body : String) : Bool :=
+  match EvalInherited.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalInherited.parse ts with
+    | some p => EvalInherited.succeeds false p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -120,6 +137,14 @@ private def choose (kind header body : String) : Option String :=
   | ["evalArguments"] => do
     guard (headerOK header)
     guard (evalArgumentsCandidate body)
+    return kind
+  | ["evalInheritedSloppy"] => do
+    guard (headerOK header)
+    guard (evalInheritedSloppyCandidate body)
+    return kind
+  | ["evalInheritedStrict"] => do
+    guard (headerOK header)
+    guard (evalInheritedStrictCandidate body)
     return kind
   | _ => none
 
