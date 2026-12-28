@@ -18,8 +18,11 @@ def diagnostic (ts : Tokens) : Option Tokens :=
   (do
     let (_,t) ← localId ts
     let (name,t) ← word (← take [.dot] t)
-    guard (name = "hole" ∨ name = "notexist")
-    pure t) <|>
+    if name = "hasOwnProperty" then
+      take [.lp,.str (units "phylum"),.rp] t
+    else
+      guard (name = "hole" ∨ name = "notexist")
+      pure t) <|>
   (do let (_,t) ← relation ts; pure t)
 
 def failure (ts : Tokens) : Option Tokens := do

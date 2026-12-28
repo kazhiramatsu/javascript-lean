@@ -33,6 +33,7 @@ import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
+import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
 import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
 import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
@@ -3151,8 +3152,19 @@ const modules = [
   "Test262RelationOrderRules", "Test262RelationOrderSyntax", "Test262RelationOrderRealm",
   "Test262RelationOrderTerms", "Test262RelationOrderEval", "Test262RelationOrderActions",
   "Test262RelationOrderRead", "Test262RelationOrderParse", "Test262RelationOrder",
+  "Test262KeyIterationWorld", "Test262KeyIterationBuild", "Test262KeyIterationUpdate",
+  "Test262KeyIterationExtract", "Test262KeyIterationObserve", "Test262KeyIterationRun",
+  "Test262KeyIterationSeed", "Test262KeyIterationFields", "Test262KeyIterationTerms",
+  "Test262KeyIterationLoop", "Test262KeyIterationRead", "Test262KeyIteration",
+  "ObjectTypedConstruction", "Test262TypedCtorProtoRead", "Test262TypedCtorProtoRealm",
+  "Test262TypedCtorProtoRun", "Test262TypedCtorProto",
+  "Test262TypedCtorRealm",
 ];
 const checks = [
+  "",
+  "Test262TypedCtorProtoTests",
+  "Test262KeyIterationAudit", "Test262KeyIterationOrdinary", "Test262KeyIterationWrong",
+  "Test262KeyIterationBoundary",
   "Test262RelationOrderTests",
   "Test262TypedViewLengthTests",
   "Test262DynamicLengthAudit", "Test262DynamicLengthOrdinary", "Test262DynamicLengthWrong",
@@ -5868,6 +5880,9 @@ const profiles = {
   typedViewLength: { phase: "positive", template: "TypedViewLength", includes: ["testTypedArray.js"] },
   relationOrder: { phase: "positive", template: "RelationOrder" },
   relationOrderSloppy: { phase: "positive", template: "RelationOrderSloppy" },
+  keyIteration: { phase: "positive", template: "KeyIteration" },
+  typedCtorProto: { phase: "positive", template: "TypedCtorProto", includes: ["testTypedArray.js"] },
+  typedCtorRealm: { phase: "positive", hosts: 1, template: "TypedCtorRealm", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6104,6 +6119,7 @@ export function route(row, profile) {
   if (flowProfile(profile)) return flowMetadata(row,profile);
   if (resourceLoopFor(row.path) || ["asyncForOfUsingDraft","moduleAsyncForOfUsingDraft"].includes(profile))
     return forOfUsingDraftMetadata(row,profile);
+  if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
   if (profile === "iteratorAttempt" || profile === "typedAttempt") return attemptMetadata(row,profile);
   if (resizeObserver(profile)) return resizeMetadata(row,profile);
@@ -6290,7 +6306,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6751,7 +6767,9 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = callbackKind(profile)
+  const typed = profile === "typedCtorProto" || profile === "typedCtorRealm"
+    ? typedCtorPlan(row,source,harness,profile)
+    : callbackKind(profile)
     ? typedCallbackPlan(row,source,harness,profile)
     : rab ?? (profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null);
   const resize = resizeObserver(profile)
@@ -6872,11 +6890,13 @@ export function observe({ row, source, profile }, harness) {
         if (typed) {
           const traced = scriptContext({codeGeneration:{strings:!!rab,wasm:false}});
           const checkTrace = detaches(profile) ? detachHost(traced) : undefined;
+          const checkForeign = profile === "typedCtorRealm" ? factoryHost(traced,1) : null;
           const finish = typed(realm(row,harness,traced));
           const completion = script.runInContext(traced,{timeout:1000});
           assert.equal(completion,result,filename);
           detachCount = finish(completion);
           checkTrace?.(detachCount);
+          checkForeign?.();
         }
         if (resize) {
           const traced = realm(row,harness,scriptContext({ codeGeneration: { strings:true, wasm:false } }));
@@ -7468,6 +7488,7 @@ export function selectorFor(kind) {
   if (kind === "functionInstance") return "test262/SuggestFunctionInstance.lean";
   if (kind === "dynamicFunction") return "test262/SuggestDynamicFunction.lean";
   if (kind === "dynamicLength") return "test262/SuggestDynamicLength.lean";
+  if (kind === "keyIteration") return "test262/SuggestKeyIteration.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7482,6 +7503,7 @@ export function selectorFor(kind) {
   if (["typedRABCallback"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABIterator","typedAttempt"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7685,6 +7707,11 @@ export function suggestionInputs(inventory) {
         (!row.includes.length || row.includes.join(",") === "propertyHelper.js") &&
         !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"dynamicLength",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Object\/(?:getOwnPropertyNames\/15\.2\.3\.4-4-|keys\/15\.2\.3\.14-)/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"keyIteration",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
@@ -8443,6 +8470,10 @@ export function suggestionInputs(inventory) {
       const kind = !row.flags.length ? "iteratorCopy" :
         row.flags[0] === "noStrict" ? "iteratorMapSloppy" : "iteratorMapStrict";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedCtorProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedCtorProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
     if (viewLengthProfile(row.path)) {
