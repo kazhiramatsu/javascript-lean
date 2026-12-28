@@ -30,7 +30,7 @@ import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
-import { observedPath } from "./temporal-observed.mjs";
+import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
@@ -3195,8 +3195,19 @@ const modules = [
   "Test262TypedCtorBufferRead", "Test262TypedCtorBufferConversion", "Test262TypedCtorBufferObserve",
   "Test262TypedCtorBufferRun", "Test262TypedCtorBuffer",
   "Test262TypedCtorDetach",
+  "ObjectTemporalFieldOrderMonth", "ObjectTemporalFieldOrderSettings",
+  "Test262TemporalFieldOrderAccess", "Test262TemporalFieldOrderRead", "Test262TemporalFieldOrderFailure",
+  "Test262TemporalFieldOrderCheck", "Test262TemporalFieldOrderSetup", "Test262TemporalFieldOrder",
+  "Test262AsyncRelationBrandRead", "Test262AsyncRelationBrandCall", "Test262AsyncRelationBrandQueue",
+  "Test262AsyncRelationBrandJobs", "Test262AsyncRelationBrandDrain", "Test262AsyncRelationBrand",
+  "Test262LengthOperandCalls", "Test262LengthOperandTwice", "Test262LengthOperandBuild",
+  "Test262LengthOperandCollect", "Test262LengthOperandRun", "Test262LengthOperandLex",
+  "Test262LengthOperandSyntax", "Test262LengthOperandRead", "Test262LengthOperand",
 ];
 const checks = [
+  "Test262LengthOperandAudit", "Test262LengthOperandOrdinary", "Test262LengthOperandWrong",
+  "Test262LengthOperandBoundary",
+  "Test262AsyncRelationBrandTests",
 
   "Test262TypedCtorBufferTests",
   "Test262ArrayShadowAudit", "Test262ArrayShadowOrdinary", "Test262ArrayShadowWrong",
@@ -3254,6 +3265,7 @@ const checks = [
   "Test262ForwardReceiverBoundary",
   "Test262TypedSpeciesInheritedTests",
   "Test262TypedSpeciesDefaultTests",
+  "Test262TemporalFieldOrderTests",
   "Test262TemporalIncrementTests", "Test262TemporalObservedTests",
   "Test262ComputedPowerTests",
   "Test262BoundSurfaceAudit", "Test262BoundSurfaceOrdinary", "Test262BoundSurfaceWrong",
@@ -5208,6 +5220,7 @@ const profiles = {
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
+  temporalFieldOrder: { phase: "positive", template: "TemporalFieldOrder", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalObserved: { phase: "positive", template: "TemporalObserved", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalIncrement: { phase: "positive", template: "TemporalIncrement" },
   temporalOptions: { phase: "positive", template: "TemporalOptions" },
@@ -5943,6 +5956,8 @@ const profiles = {
   arrayShadow: { phase: "positive", template: "ArrayShadow" },
   typedCtorBuffer: { phase: "positive", template: "TypedCtorBuffer", includes: ["testTypedArray.js"] },
   typedCtorDetach: { phase: "positive", template: "TypedCtorDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  asyncRelationBrand: { phase: "positive", template: "AsyncRelationBrand" },
+  lengthOperand: { phase: "positive", template: "LengthOperand" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6218,6 +6233,7 @@ export function route(row, profile) {
   if (profile === "generatorParamThrow" || profile === "generatorPatternThrow" || profile === "argumentCalls") {
     assert.deepEqual(row.flags, ["generated"], row.path);
   }
+  if (profile === "asyncRelationBrand") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncReturned" || profile === "asyncYieldStar" || profile === "asyncSpread" || profile === "asyncSpreadCompare" ||
       profile === "asyncDelegate" || profile === "asyncReject" || profile === "asyncParams" ||
       profile === "asyncElements" || profile === "asyncClassAll" ||
@@ -6368,7 +6384,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6511,7 +6527,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -7545,6 +7561,7 @@ export function selectorFor(kind) {
   if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
+  if (kind === "temporalFieldOrder") return "test262/SuggestTemporalFieldOrder.lean";
   if (kind === "temporalObserved") return "test262/SuggestTemporalObserved.lean";
   if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
   if (kind === "forwardArguments") return "test262/SuggestForwardArguments.lean";
@@ -7802,6 +7819,11 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
+      continue;
+    }
+    if (fieldOrderPath(row.path)) {
+      temporalMetadata(row,"temporalFieldOrder");
+      candidates.push(JSON.stringify([row.path,"temporalFieldOrder",...split(inventory.read(row))]));
       continue;
     }
     if (observedPath(row.path)) {
