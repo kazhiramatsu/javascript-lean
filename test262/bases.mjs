@@ -123,7 +123,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporalSubclass: ["TemporalSubclass"],
-  ReplayIntl: ["IntlProperty"],
+  ReplayIntl: ["IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayTemporal: [
@@ -371,6 +371,7 @@ const groups = {
   ReplayRegExpNames: ["RegExpIdentifierError", "RegExpNameAccess", "RegExpNameMatch"],
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpCalls: [
+    "RegExpWide",
     "RegExpLexicalMatch",
     "RegExpSetAlias",
     "RegExpSetFold",

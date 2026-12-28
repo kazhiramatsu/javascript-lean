@@ -1,7 +1,6 @@
 import Test262TemporalAPI
 import Test262IntrinsicVerifyRead
-import Test262PropertyResults
-import Test262ConstantProbe
+import Test262DataProbe
 
 /-!
 The namespace and Now are ordinary objects. A prototype's constructor
@@ -85,7 +84,7 @@ def Site.original (s : Site) (identity : ObjectId) : V :=
 def Site.descriptor (s : Site) (id : ObjectId) : Descriptor :=
   .data (s.original id) s.writable false s.configurable
 
-def trial := str "unlikelyValue"
+def trial := DataProbe.trial
 
 theorem different (s : Site) (id : ObjectId) : s.original id ≠ trial := by
   cases s with
@@ -108,18 +107,9 @@ theorem executes {S : Type} (s : Site) (call : Calls S) {h : Heap S} {i id : Obj
     {o : Object} (node : h.node i = some o) (own : o.own s.attr = some (s.descriptor id)) :
     ∃ t, OutcomeAt s call h i id t ∧ After s h i t ∧
       ∀ u, OutcomeAt s call h i id u → u = t := by
-  unfold OutcomeAt After
-  rw [Site.descriptor] at own
-  cases attr : s.configurable with
-  | false =>
-    have locked : s.writable = false := by cases s <;> first | rfl | cases attr
-    rw [attr,locked] at own
-    exact ⟨h,⟨Constants.frozen_probe call node own (different _ _),rfl⟩,rfl,
-      fun _ ok => ok.2⟩
-  | true =>
-    rw [attr] at own
-    obtain ⟨t,run⟩ := Properties.probed call node own (different _ _)
-    exact ⟨t,run,run.absent,fun _ ok => Properties.Probed.deterministic ok run⟩
+  refine DataProbe.executes ⟨s.attr,s.original id,s.writable,s.configurable⟩ call
+    node own ?_ (different s id)
+  cases s <;> intro attr <;> first | rfl | cases attr
 
 structure Program where
   site : Site

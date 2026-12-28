@@ -63,6 +63,7 @@ import Test262TemporalOverride
 import Test262TemporalRegion
 import Test262TemporalSubclass
 import Test262IntlProperty
+import Test262IntlSurface
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -295,8 +296,17 @@ private def choose (kind header body : String) : Option String :=
     let p ← TemporalSubclass.parse ts
     guard (TemporalSubclass.check p)
     return kind
+  | ["intlSurface"] => do
+    guard (headerOK header)
+    let .ok ts := IntlSurface.lexAll body | none
+    let p ← IntlSurface.parse ts
+    guard (IntlSurface.check p)
+    return kind
   | ["intlProperty"] => do
     guard (headerOK header)
+    if let .ok ts := IntlSurface.lexAll body then
+      if let some p := IntlSurface.parse ts then
+        if IntlSurface.check p then return "intlSurface"
     let .ok ts := IntlProperty.lexAll body | none
     let p ← IntlProperty.parse ts
     guard (IntlProperty.check p)
