@@ -1211,6 +1211,8 @@ def classesAndIterators:
   and .profiles.boundMetadataHelper.files >= 4 and .profiles.boundMetadataHelper.variants == 2 * .profiles.boundMetadataHelper.files
   and .profiles.referenceDelete.files >= 1 and .profiles.referenceDelete.variants == 2 * .profiles.referenceDelete.files
   and .profiles.referenceDeleteSloppy.files >= 3 and .profiles.referenceDeleteSloppy.variants == .profiles.referenceDeleteSloppy.files
+  and .profiles.typedRange.files >= 28 and .profiles.typedRange.variants == 2 * .profiles.typedRange.files
+  and .profiles.typedRangeGate.files >= 24 and .profiles.typedRangeGate.variants == 2 * .profiles.typedRangeGate.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

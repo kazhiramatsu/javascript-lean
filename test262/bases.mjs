@@ -1022,6 +1022,8 @@ const groups = {
   ReplayTypedSetBigInt: ["TypedSetBigInt"],
   ReplayTypedSetWidth: ["TypedSetWidth"],
   ReplayTypedSetContent: ["TypedSetContent"],
+  ReplayTypedRange: ["TypedRange"],
+  ReplayTypedRangeGate: ["TypedRangeGate"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
