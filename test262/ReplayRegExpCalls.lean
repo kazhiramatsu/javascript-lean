@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpGroupView
 import Test262RegExpTrack
 import Test262RegExpShadow
 import Test262RegExpArrow
@@ -719,5 +720,12 @@ elab "regExpTrackSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpTrack.lexAll body | throwError "unsupported token"
   let some ss := RegExpTrack.parse ts | throwError "unsupported RegExp tracked capture script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpNameScan.first a,RegExpNameScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpGroupViewSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpGroupView.lexAll body | throwError "unsupported token"
+  let some ss := RegExpGroupView.parse ts | throwError "unsupported RegExp group keys and spans script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpNameScan.first a,RegExpNameScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
