@@ -41,6 +41,7 @@ import Test262TemplateTags
 import Test262TemplateFlow
 import Test262TemplateFrozen
 import Test262StatementPair
+import Test262StatementPairEval
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -583,6 +584,14 @@ private def statementPairCandidate (body : String) : Bool :=
     | some p => StatementPair.check p
     | none => false
 
+private def statementPairEvalCandidate (body : String) : Bool :=
+  match StatementPairEval.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match StatementPairEval.parse ts with
+    | some p => StatementPairEval.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -844,6 +853,10 @@ private def choose (kind header body : String) : Option String :=
   | ["statementPair"] => do
     guard (headerOK header)
     guard (statementPairCandidate body)
+    return kind
+  | ["statementPairEval"] => do
+    guard (headerOK header)
+    guard (statementPairEvalCandidate body)
     return kind
   | _ => none
 
