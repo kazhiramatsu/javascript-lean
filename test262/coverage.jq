@@ -24,7 +24,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 416 and .summary.divergences.variants == 618
+  and .summary.divergences.files == 418 and .summary.divergences.variants == 622
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1446,6 +1446,9 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "propertyEscapes")] | length) == 79
   and ([.differences.proofs[] | select(.profile == "evalPreflight")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "evalPreflightSloppy")] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "typedSpeciesRegionArgs")] as $region
+    | ($region | length) == 2 and all($region[]; .modes == ["sloppy","strict"] and (.audit | keys | length) == 1
+        and (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))))
   and ([.differences.proofs[] | select(.profile == "templateTailStrict")] as $tail
     | ($tail | length) == 2 and all($tail[]; .modes == ["strict"] and (.audit | keys | length) == 1
         and (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))))

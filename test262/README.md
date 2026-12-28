@@ -703,6 +703,10 @@ In a [standalone control](iterator-thenable.test.mjs), Node.js 25.2.1 and 26.15.
 
 ## Engine disagreements
 
+### TypedArray subarray and argument count
+
+The [subarray proof](../lean/Test262TypedSpeciesRegionArgs.lean) covers custom species constructors for Number and BigInt views. The [specified argument list](https://tc39.es/ecma262/2025/multipage/indexed-collections.html#sec-%typedarray%.prototype.subarray) contains the buffer and offset when the end is omitted on a length-tracking view. The fixed-length view also passes the remaining length. A constructor that reads its arguments can distinguish omission from a third argument set to `undefined`. The observer checks the unmodified failure on Node.js 25.2.1 and independently traces the first differing call and comparison in a fresh realm. Both files stay in the disagreement report, outside the coverage total.
+
 ### Strict tagged template tail calls
 
 The two strict tagged calls use the pinned `tcoHelper.js` limit of 100,000. The [Lean derivation](../lean/Test262TemplateTail.lean) binds the helper and the full Script, including the direct and member-call forms. The [engine check](template-tail.mjs) distinguishes normal completion from the pinned runtime's RangeError at the stack limit. Both cases stay outside the matching coverage total.

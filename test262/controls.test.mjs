@@ -11,6 +11,7 @@ import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { evalDifferences, evalMissingThrow } from "./eval-arguments.mjs";
+import { regionPaths, regionProfile, validateRegionArgs } from "./species-region.mjs";
 import { tailPaths, templateTailProfile, validateTemplateTail, stageTailHelper } from "./template-tail.mjs";
 import { datePaths, validateDate, checkDateTrace } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from "./iterator-reentry.mjs";
@@ -1267,6 +1268,35 @@ test("a Date disagreement requires the receiver, nested call and complete post-s
     const events = raw.events.with(index,raw.events[index].with(slot,bad));
     assert.throws(() => checkDateTrace(path,{...raw,events}));
   }
+});
+
+test("a subarray species can distinguish an absent argument from undefined", () => {
+  const profile = regionProfile;
+  const hashes = ["444688e8dbe61c98260e1b33c4d2aa252f5ac0394fa02ed16a5cb41247c60c5b",
+    "8c6e8c658584a6b3db6b288d2c51c494043bd2dd2b638f22e2a23ffb0cdb78ac"];
+  const includes = ["compareArray.js","testTypedArray.js"];
+  const files = new Map(regionPaths.map((path,i) => [path,{...row,path,sha256:hashes[i],
+    flags:[],modes:["sloppy","strict"],includes,features:[...(i ? [] : ["BigInt"]),"Symbol.species","TypedArray"],
+    harness:["assert.js","sta.js",...includes]}]));
+  const inventory = {...corpus,files,read:() => ""};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",files:regionPaths};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const records = disagreements(inventory,[],manifest);
+  assert.equal(records.length,2);
+  const [first] = records;
+  for (const change of [{flags:["onlyStrict"]},{modes:["sloppy"]},{features:[]},{harness:[]},
+    {includes:includes.toReversed()},{sha256:hashes[1]}])
+    assert.throws(() => validateRegionArgs({...first.row,...change},profile));
+  for (const change of [{message:"other"},{observed:"TypeError"},{files:regionPaths.slice(0,1)}])
+    assert.throws(() => disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(() => disagreements(inventory,[first],manifest));
+  assert.throws(() => observeDisagreement(first,new Map()),/subarray/);
+  const proofs = records.map(({row}) => ({...proof,path:row.path,profile,sha256:row.sha256,modes:row.modes}));
+  assert.throws(() => coverage(inventory,proofs),/unexpected credit/);
+  const {summary,rows} = coverage(inventory,[],proofs);
+  assert.deepEqual(summary.divergences,{files:2,variants:4});
+  assert.equal(summary.totals.proved,0);
+  assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
 });
 
 test("a stack limit is distinct from a proven strict tail call", () => {

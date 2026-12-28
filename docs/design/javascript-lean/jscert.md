@@ -1018,3 +1018,13 @@ JSRef の ES5 には非同期ジェネレーターがない。ここでは実行
 [終了後の機械](../../../lean/Test262AsyncGeneratorDrainModel.lean)では、先頭の `return` を残して引数の解決に進む。取得中に `next()` が再入しても後続要求は先を越せない。取得が例外になった場合は先頭を拒否して直ちに後続を処理する。[有限列の対応定理](../../../lean/Test262AsyncGeneratorDrainTrace.lean)は、初期状態からの処理済み要求と未処理要求を順に連結すると入力の番号列が復元できることを示す。
 
 要求の確定順とコールバックを観測する順序には違いがある。再入中の `next()` に先に購読を登録すると、外側の `return()` が先に拒否されても、[後から登録した拒否ハンドラー](../../../lean/Test262AsyncGeneratorDrainObservers.lean)が呼ばれるのは内側の反応より後になる。この接続では新しく相異なる Promise と、thenable にならないイテレーター結果を仮定する。任意の引数の解決が終了するかは扱わない。
+
+## 取得と書き込みを分ける
+
+JSCert の `JsInterpreter.v` は束縛関数の通常呼び出しで束縛済みの this と引数を取り出し、構築では引数を連結して元の関数の構築に進む。現行の [BoundFunction の構築規則](../../../lean/ObjectBoundConstruct.lean) には newTarget の置換も必要になる。[原文からの検証](../../../lean/Test262BoundInvocation.lean) では、束縛時の引数を先に並べ、明示的にオブジェクトを返す場合と受け取った this を返す場合を区別する。
+
+`Object.seal` では ES5 の `run_object_seal` がプロパティを処理した後で拡張を禁止する。現行の [SetIntegrityLevel](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-setintegritylevel) は拡張を禁止した後でキーを取得する。[転送する Proxy の場合](../../../lean/ObjectFreshSealForward.lean) は変更後のヒープを次の検索に渡す。ここで扱うのは空のハンドラーを使う場合に限る。
+
+[TypedArray のコールバック](../../../lean/Test262TypedCallbackChange.lean) では反復開始時に得た範囲と各回に取得する値が別々に必要になる。後続のセルを書き換えると次の読み取りはその値を返す。既に取得した値は同じセルへの書き込みの影響を受けない。[バッファを切り離す場合](../../../lean/Test262TypedCallbackDetach.lean) も同じ反復範囲を使い、後続の整数添字の読み取りが undefined になる。
+
+[Temporal の増分](../../../lean/ObjectTemporalIncrement.lean) では有限な Number を二進の単位で表し、ゼロ方向へ切り捨てた後で上下限を調べる。ES5 の一般の整数化と異なり NaN はここで RangeError になる。[オプションを展開する場合](../../../lean/Test262TemporalIncrementSpread.lean) には列挙、記述子取得、値取得、データプロパティの作成を通じて PlainDate の同一性を保つ。初期化で別の例外が発生した場合や、後続のフィールドで初めて失敗する場合は、この証明の条件を満たさない。

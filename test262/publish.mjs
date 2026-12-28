@@ -17,6 +17,7 @@ import { changedProperty, propertyObservation } from "./property-proof.mjs";
 import { environmentChange } from "./assignment-env.mjs";
 import { keyProfile } from "./key-conversion.mjs";
 import { publicationPath, publishedKey } from "./eval-publication.mjs";
+import { regionPath } from "./species-region.mjs";
 import { tailPath } from "./template-tail.mjs";
 import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
@@ -383,6 +384,20 @@ export function differences(summary, rows) {
         " | No new binding | Own property `" + publishedKey(r.path) + "` |");
     }
   }
+  const regions = normal.filter(r => regionPath(r.path));
+  if (regions.length) {
+    lines.push("", "## TypedArray subarray constructor arguments", "",
+      "For an omitted end and a length-tracking view, " +
+      "[ECMA-262](https://tc39.es/ecma262/2025/multipage/indexed-collections.html#sec-%typedarray%.prototype.subarray) " +
+      "passes two arguments to the species constructor. The [Lean derivation](../../lean/Test262TypedSpeciesRegionArgs.lean) " +
+      "also checks the fixed-length case. Node.js 25.2.1 supplies an extra undefined for the length-tracking case. " +
+      "A custom constructor can observe the difference through its arguments object.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
+    for (const r of regions) {
+      lines.push("| [`" + r.path.split("/subarray/").at(-1) + "`](" + link + r.path +
+        ") | sloppy and strict | `[buffer, offset]` | `[buffer, offset, undefined]` |");
+    }
+  }
   const tails = normal.filter(r => tailPath(r.path));
   if (tails.length) {
     lines.push("", "## Strict tail calls in tagged templates", "",
@@ -454,7 +469,7 @@ export function differences(summary, rows) {
     if (r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || tailPath(r.path) || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);

@@ -18,6 +18,7 @@ const gate = new Set([
 
 export function speciesProfile(path) {
   const [,method,,name] = prefix.exec(path) ?? [];
+  if (method === "subarray" && name === "species-custom-ctor-invocation") return "typedSpeciesRegionArgs";
   if (name === "ctor-inherited") return "typedSpeciesInherited";
   if (["ctor","species","species-use-default-ctor"].includes(name)) return "typedSpeciesDefault";
   if (gate.has(name) && !(method === "subarray" && name === "species-custom-ctor-length-throws"))
@@ -31,7 +32,8 @@ export function speciesMetadata(row,profile) {
   const symbols = name.startsWith("species") ? ["Symbol.species"] :
     name === "ctor-returns-throws" ? ["Symbol"] : [];
   const features = [...(group ? ["BigInt"] : []),...symbols,"TypedArray"];
-  const includes = ["testTypedArray.js"];
+  const includes = profile === "typedSpeciesRegionArgs" ?
+    ["compareArray.js","testTypedArray.js"] : ["testTypedArray.js"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],path);
 }
@@ -381,18 +383,137 @@ function planDefault(ctx,{path,name,method,big}) {
   };
 }
 
+// subarray(1) with an omitted end. The second run records the real
+// argument list before the closure forwards its three formal parameters.
+// Passing extra=true is an explicit diagnostic for a third undefined.
+function planRegion(ctx,{path,big,extra}) {
+  const values = [40,41,42].map(big ? BigInt : Number);
+  const message = "Constructor called with arguments";
+  function install(visit) {
+    const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
+    proto.subarray = new Proxy(proto.subarray,{
+      apply(fn,self,args) {
+        const g = visit();
+        assert.equal(g.attempts++,0,path);
+        assert.deepEqual(Array.from(args),[1],path);
+        assert.equal(Object.getPrototypeOf(self),g.ctor.prototype,path);
+        assert.deepEqual(Array.from(self),values,path);
+        const buffer = self.buffer;
+        assert.equal(buffer.resizable,g.resizable,path);
+        const width = g.ctor.BYTES_PER_ELEMENT;
+        assert.equal(self.byteOffset,0,path);
+        assert.equal(buffer.byteLength,3*width,path);
+        g.expected = g.resizable ? [buffer,width] : [buffer,width,2];
+        g.mismatch = extra && g.resizable;
+        g.actual = g.mismatch ? [...g.expected,undefined] : g.expected;
+        g.events = [];
+        const holder = Object.getOwnPropertyDescriptor(self,"constructor").value;
+        const key = ctx.Symbol.species;
+        const original = Object.getOwnPropertyDescriptor(holder,key).value;
+        const wrapped = new Proxy(original,{
+          construct(target,params,newTarget) {
+            assert.equal(newTarget,wrapped,path);
+            assert.equal(g.events.length,0,path);
+            assert.equal(params[0],buffer,path);
+            assert.deepEqual(Array.from(params),g.actual,path);
+            g.events.push("construct");
+            const out = Reflect.construct(target,params,target);
+            assert.notEqual(out,self,path);
+            assert.equal(Object.getPrototypeOf(out),g.ctor.prototype,path);
+            assert.equal(out.buffer,buffer,path);
+            assert.equal(out.byteOffset,width,path);
+            assert.deepEqual(Array.from(out),values.slice(1),path);
+            g.out = out;
+            return out;
+          },
+          get(target,symbol,receiver) {
+            if (symbol !== ctx.Symbol.hasInstance) return Reflect.get(target,symbol,receiver);
+            const intrinsic = Reflect.get(target,symbol);
+            return candidate => {
+              assert.deepEqual(g.events,["construct","compare"],path);
+              assert.notEqual(candidate,g.out,path);
+              assert.equal(Object.getPrototypeOf(candidate),target.prototype,path);
+              const passed = Reflect.apply(intrinsic,target,[candidate]);
+              assert.equal(passed,true,path);
+              g.events.push("instanceof");
+              return passed;
+            };
+          },
+        });
+        holder[key] = wrapped;
+        const out = Reflect.apply(fn,self,args);
+        assert.deepEqual(g.events,["construct"],path);
+        assert.equal(out,g.out,path);
+        assert.deepEqual(Array.from(self),values,path);
+        return out;
+      },
+    });
+    ctx.assert.compareArray = new Proxy(ctx.assert.compareArray,{
+      apply(fn,self,args) {
+        const g = visit();
+        assert.deepEqual(g.events,["construct"],path);
+        assert.equal(args.length,3,path);
+        const [actual,expected,description] = args;
+        assert.equal(description,message,path);
+        assert.equal(Object.prototype.toString.call(actual),"[object Arguments]",path);
+        assert.equal(Object.getOwnPropertyDescriptor(actual,"length").value,g.actual.length,path);
+        assert.equal(actual[0],g.expected[0],path);
+        assert.equal(expected[0],g.expected[0],path);
+        assert.deepEqual(Array.from(actual),g.actual,path);
+        assert.deepEqual(Array.from(expected),g.expected,path);
+        g.events.push("compare");
+        if (!g.mismatch) return Reflect.apply(fn,self,args);
+        try { Reflect.apply(fn,self,args); }
+        catch (e) {
+          assert.equal(Object.getPrototypeOf(e),ctx.Test262Error.prototype,path);
+          const width = g.ctor.BYTES_PER_ELEMENT;
+          const body = "[[object ArrayBuffer], " + width;
+          g.reason = "Actual " + body + ", undefined] and expected " + body +
+            "] should have the same contents. " + message;
+          assert.equal(e.message,g.reason,path);
+          g.failure = e;
+          throw e;
+        }
+        assert.fail(path);
+      },
+    });
+  }
+  return {
+    install,
+    input(value) { assert.deepEqual(Array.from(value),values,path); },
+    finish(g) {
+      assert.equal(g.attempts,1,path);
+      assert.deepEqual(g.events,["construct","compare","instanceof"],path);
+    },
+  };
+}
+
 export function typedSpeciesPlan(row,source,harness,profile) {
+  return installPlan(row,source,harness,profile,false);
+}
+
+export function typedSpeciesRegionPlan(row,source,harness,profile,extra = false) {
+  assert.equal(profile,"typedSpeciesRegionArgs",row.path);
+  assert.equal(typeof extra,"boolean",row.path);
+  return installPlan(row,source,harness,profile,extra);
+}
+
+function installPlan(row,source,harness,profile,extra) {
   speciesMetadata(row,profile);
   const {path} = row;
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
+  if (profile === "typedSpeciesRegionArgs")
+    assert.equal(sha256(harness.get("compareArray.js")),"3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d",path);
   const [,method,group,name] = prefix.exec(path);
   const big = !!group;
   return ctx => {
     const direct = profile === "typedSpeciesInherited";
     const roster = factoryRoster(ctx,big,direct);
     const key = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
-    const plan = (profile === "typedSpeciesGate" ? planGate : planDefault)(ctx,{path,name,method,big});
+    const make = profile === "typedSpeciesGate" ? planGate :
+      profile === "typedSpeciesRegionArgs" ? planRegion : planDefault;
+    const plan = make(ctx,{path,name,method,big,extra});
     let entries = 0, visits = 0, active;
     plan.install(() => active);
     ctx[key] = new Proxy(ctx[key],{
@@ -431,8 +552,20 @@ export function typedSpeciesPlan(row,source,harness,profile) {
       },
     });
     return completion => {
-      assert.equal(completion,undefined,path);
       assert.equal(entries,1,path);
+      if (extra) {
+        const stop = roster.findIndex(e => e.name === "bound makeResizableArrayBuffer");
+        assert.ok(stop >= 0 && active && active.failure,path);
+        assert.equal(visits,stop + 1,path);
+        assert.equal(active.allocations,1,path);
+        assert.equal(active.attempts,1,path);
+        assert.deepEqual(active.events,["construct","compare"],path);
+        assert.equal(completion,active.failure,path);
+        assert.equal(completion.message,active.reason + " (Testing with " + active.ctor.name +
+          " and makeResizableArrayBuffer.)",path);
+        return;
+      }
+      assert.equal(completion,undefined,path);
       assert.equal(visits,roster.length,path);
       assert.equal(active,undefined,path);
     };
