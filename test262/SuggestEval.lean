@@ -6,6 +6,7 @@ import Test262EvalLexical
 import Test262EvalPreflight
 import Test262EvalGlobal
 import Test262EvalCells
+import Test262EvalVisibility
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -154,6 +155,31 @@ private def evalCellsSloppyCandidate (body : String) : Bool :=
     | some p => EvalCells.check p
     | none => false
 
+private def evalVisibilitySloppyCandidate (body : String) : Bool :=
+  match EvalVisibility.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalVisibility.read .sloppy ts with
+    | some p => EvalVisibility.check p
+    | none => false
+
+
+private def evalVisibilityCandidate (body : String) : Bool :=
+  match EvalVisibility.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalVisibility.read .both ts with
+    | some p => EvalVisibility.check p
+    | none => false
+
+private def evalVisibilityStrictCandidate (body : String) : Bool :=
+  match EvalVisibility.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalVisibility.read .strict ts with
+    | some p => EvalVisibility.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -223,6 +249,18 @@ private def choose (kind header body : String) : Option String :=
   | ["evalCellsSloppy"] => do
     guard (headerOK header)
     guard (evalCellsSloppyCandidate body)
+    return kind
+  | ["evalVisibilitySloppy"] => do
+    guard (headerOK header)
+    guard (evalVisibilitySloppyCandidate body)
+    return kind
+  | ["evalVisibilityStrict"] => do
+    guard (headerOK header)
+    guard (evalVisibilityStrictCandidate body)
+    return kind
+  | ["evalVisibility"] => do
+    guard (headerOK header)
+    guard (evalVisibilityCandidate body)
     return kind
   | _ => none
 

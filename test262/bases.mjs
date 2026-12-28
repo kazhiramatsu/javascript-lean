@@ -195,6 +195,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "EvalVisibilitySloppy", "EvalVisibilityStrict", "EvalVisibility",
     "EvalCellsSloppy",
     "EvalGlobalSloppy", "EvalGlobal", "EvalGlobalMultiSloppy", "EvalGlobalMulti",
     "EvalPreflightSloppy", "EvalPreflightStrict", "EvalPreflight",
@@ -388,6 +389,7 @@ const groups = {
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpPassage: ["RegExpPassage"],
   ReplayRegExpSearch: [
+    "RegExpLink",
     "RegExpCell",
     "RegExpCodePoint",
     "RegExpFactory",
