@@ -6,6 +6,9 @@ def summaryAndTools:
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
   and .summary.totals.proved >= 38508 and .summary.totals.provedVariants >= 74172
   and .summary.totals.proved == (.proofs | length)
+  and ([.proofs[] | select(.path | startswith("test/language/expressions/object/"))] as $literals
+    | ($literals | length) == 1186 and ([$literals[].path] | unique | length) == 1186
+    and ([$literals[].modes | length] | add) == 2284)
   and .iteratorConcat.node == "v26.15.1" and .iteratorConcat == .summary.iteratorConcat
   and .iteratorConcat.files == ([.proofs[] | select(.path | startswith("test/built-ins/Iterator/concat/"))] | length)
   and .iteratorConcat.observations == 2 * .iteratorConcat.files
@@ -1150,6 +1153,8 @@ def classesAndIterators:
   and .profiles.literalCopy.files >= 4 and .profiles.literalCopy.variants == 2 * .profiles.literalCopy.files
   and .profiles.typedStaticCustom.files >= 8 and .profiles.typedStaticCustom.variants == 2 * .profiles.typedStaticCustom.files
   and .profiles.literalBigInt.files >= 1 and .profiles.literalBigInt.variants == 2 * .profiles.literalBigInt.files
+  and .profiles.prototypeChain.files >= 8 and .profiles.prototypeChain.variants == 2 * .profiles.prototypeChain.files
+  and .profiles.prototypeChainHelper.files >= 2 and .profiles.prototypeChainHelper.variants == 2 * .profiles.prototypeChainHelper.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1523,7 +1528,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10457 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 10473 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

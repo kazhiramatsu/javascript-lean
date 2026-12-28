@@ -3269,15 +3269,20 @@ const modules = [
   "Test262TypedStaticMap",
   "Test262PrototypeObservationWorld", "Test262PrototypeObservationBound",
   "Test262PrototypeObservationScope", "Test262PrototypeObservationGuard",
-  "Test262PrototypeObservationRun", "Test262PrototypeObservationRead", "Test262PrototypeObservation", "Test262SelectDescriptor",
+  "Test262PrototypeObservationRun", "Test262PrototypeObservationRead", "Test262PrototypeObservation",
   "Test262LiteralCopyOrder", "Test262LiteralCopyProxy", "Test262LiteralCopyProbe",
   "Test262LiteralCopyRun", "Test262LiteralCopyReader", "Test262LiteralCopy",
   "Test262TypedStaticStore", "Test262TypedStaticStoreBytes", "Test262TypedStaticCustomSyntax",
   "Test262TypedStaticCustomCall", "Test262TypedStaticCustomReuse", "Test262TypedStaticCustom",
   "Test262LiteralBigIntNames", "Test262LiteralBigIntRead", "Test262LiteralBigIntHeap",
   "Test262LiteralBigIntCall", "Test262LiteralBigIntRun", "Test262LiteralBigInt",
+  "Test262PrototypeChainState", "Test262PrototypeChainLoop", "Test262PrototypeChainScope",
+  "Test262PrototypeChainGuard", "Test262PrototypeChainRun", "Test262PrototypeChainRead",
+  "Test262PrototypeChain", "Test262SelectDescriptor",
 ];
 const checks = [
+  "Test262PrototypeChainAudit", "Test262PrototypeChainOrdinary", "Test262PrototypeChainHelper",
+  "Test262PrototypeChainWrong", "Test262PrototypeChainBoundary",
   "Test262LiteralBigIntTests",
   "Test262TypedStaticCustomTests",
   "Test262LiteralCopyTests",
@@ -6102,6 +6107,8 @@ const profiles = {
   literalCopy: { phase: "positive", template: "LiteralCopy", includes: ["compareArray.js"] },
   typedStaticCustom: { phase: "positive", template: "TypedStaticCustom", includes: ["testTypedArray.js"] },
   literalBigInt: { phase: "positive", template: "LiteralBigInt" },
+  prototypeChain: { phase: "positive", template: "PrototypeChain" },
+  prototypeChainHelper: { phase: "positive", template: "PrototypeChain", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6541,7 +6548,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
