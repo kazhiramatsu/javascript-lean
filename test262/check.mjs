@@ -2566,8 +2566,12 @@ const modules = [
   "ObjectArrayVisitDelete", "ObjectArrayHoles", "Test262ArrayDeleteSyntax", "Test262ArrayDeleteRead",
   "Test262ArrayDeleteSpecial", "Test262ArrayDeleteSetup", "Test262ArrayDeleteRealm",
   "Test262ArrayDeleteCall", "Test262ArrayDeleteResult", "Test262ArrayDelete",
+  "Test262IntlBuiltinData", "Test262IntlBuiltinRun", "Test262IntlBuiltin",
+  "Test262IntlParent",
 ];
 const checks = [
+  "Test262IntlParentTests",
+  "Test262IntlBuiltinTests",
   "Test262ArrayDeleteTests",
   "Test262EvalSyntaxTests",
   "Test262RegExpDetachedAudit", "Test262RegExpDetachedBare", "Test262RegExpDetachedVia",
@@ -4767,6 +4771,9 @@ const profiles = {
   regExpDetached: { phase: "positive", template: "RegExpDetached" },
   evalSyntax: { phase: "positive", template: "EvalSyntax" },
   arrayDelete: { phase: "positive", template: "ArrayDelete" },
+  intlBuiltinHelper: { phase: "positive", template: "IntlBuiltinHelper", includes: ["isConstructor.js"] },
+  intlBuiltin: { phase: "positive", template: "IntlBuiltin" },
+  intlParent: { phase: "positive", template: "IntlParent" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -4854,10 +4861,16 @@ function methodEdition(path) {
     return ["methodBuiltin26","Array.fromAsync"];
 }
 
-function validateIntl(row) {
-  assert.match(row.path,/^test\/intl402\/(?:Intl|Collator|DateTimeFormat|DisplayNames|DurationFormat|ListFormat|Locale|NumberFormat|PluralRules|RelativeTimeFormat|Segmenter)\//);
+const intlProfiles = new Set(["intlProperty","intlSurface","intlGetter","intlBrand","intlBuiltin","intlBuiltinHelper","intlParent"]);
+
+function validateIntl(row,profile) {
+  const helper = profile === "intlBuiltinHelper";
+  if (helper) {
+    assert.ok(row.features.includes("Reflect.construct"),row.path);
+    assert.match(row.path,/^test\/intl402\/(?:BigInt|Date|Number|String|Intl|Collator|DateTimeFormat|DurationFormat|NumberFormat|PluralRules)\//);
+  } else assert.match(row.path,/^test\/intl402\/(?:Intl|Collator|DateTimeFormat|DisplayNames|DurationFormat|ListFormat|Locale|NumberFormat|PluralRules|RelativeTimeFormat|Segmenter)\//);
   assert.deepEqual(row.flags,[],row.path);
-  assert.ok(row.features.every(f => ["Intl.DurationFormat","Intl.ListFormat","Intl.RelativeTimeFormat",
+  assert.ok(row.features.every(f => (helper && ["Reflect.construct","BigInt"].includes(f)) || ["Intl.DurationFormat","Intl.ListFormat","Intl.RelativeTimeFormat",
     "Intl.Locale","Intl.Locale-info","Intl.Segmenter","Intl.NumberFormat-v3","Intl.DateTimeFormat-formatRange",
     "Intl.DisplayNames","Intl-enumeration","Symbol.toStringTag"].includes(f)),row.path);
 }
@@ -4871,7 +4884,7 @@ export function route(row, profile) {
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
-  if (["intlProperty","intlSurface","intlGetter","intlBrand"].includes(profile)) validateIntl(row);
+  if (intlProfiles.has(profile)) validateIntl(row,profile);
   const method = methodEdition(row.path);
   if (method || profile === "methodBuiltin" || profile === "methodBuiltin26") {
     assert.equal(profile,method?.[0],row.path);
@@ -6053,7 +6066,7 @@ export function selectorFor(kind) {
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
   if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
-  if (["intlProperty","intlSurface","intlGetter","intlBrand"].includes(kind)) return "test262/SuggestIntl.lean";
+  if (intlProfiles.has(kind)) return "test262/SuggestIntl.lean";
   if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","methodBuiltin","methodBuiltin26"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
@@ -6651,6 +6664,13 @@ export function suggestionInputs(inventory) {
         !row.flags.length && (!row.includes.length || row.includes.join(",") === "temporalHelpers.js")) {
       const kind = row.includes.length ? "temporalOffsetHelper" : "temporalOffset";
       route(row,kind);
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/intl402/") && row.phase === "positive" && !row.flags.length &&
+        (row.includes.join(",") === "isConstructor.js" ||
+          (!row.includes.length && row.path.endsWith("/builtin.js")))) {
+      const kind = row.includes.length ? "intlBuiltinHelper" : "intlBuiltin";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
       continue;
     }

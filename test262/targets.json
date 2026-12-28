@@ -40339,5 +40339,40 @@
     "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-6.js",
     "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-1.js",
     "test/built-ins/Array/prototype/some/15.4.4.17-7-6.js"
+  ],
+  "intlBuiltin": [
+    "test/intl402/Collator/builtin.js",
+    "test/intl402/DateTimeFormat/builtin.js",
+    "test/intl402/NumberFormat/builtin.js",
+    "test/intl402/PluralRules/builtin.js"
+  ],
+  "intlParent": [
+    "test/intl402/Collator/prototype/builtin.js",
+    "test/intl402/DateTimeFormat/prototype/builtin.js",
+    "test/intl402/Intl/builtin.js",
+    "test/intl402/NumberFormat/prototype/builtin.js"
+  ],
+  "intlBuiltinHelper": [
+    "test/intl402/BigInt/prototype/toLocaleString/builtin.js",
+    "test/intl402/Collator/prototype/resolvedOptions/builtin.js",
+    "test/intl402/Collator/supportedLocalesOf/builtin.js",
+    "test/intl402/Date/prototype/toLocaleDateString/builtin.js",
+    "test/intl402/Date/prototype/toLocaleString/builtin.js",
+    "test/intl402/Date/prototype/toLocaleTimeString/builtin.js",
+    "test/intl402/DateTimeFormat/prototype/formatRange/builtin.js",
+    "test/intl402/DateTimeFormat/prototype/formatRangeToParts/builtin.js",
+    "test/intl402/DateTimeFormat/prototype/resolvedOptions/builtin.js",
+    "test/intl402/DateTimeFormat/supportedLocalesOf/builtin.js",
+    "test/intl402/DurationFormat/prototype/format/not-a-constructor.js",
+    "test/intl402/DurationFormat/prototype/formatToParts/not-a-constructor.js",
+    "test/intl402/Intl/supportedValuesOf/builtin.js",
+    "test/intl402/Number/prototype/toLocaleString/builtin.js",
+    "test/intl402/NumberFormat/prototype/formatRange/builtin.js",
+    "test/intl402/NumberFormat/prototype/formatRangeToParts/builtin.js",
+    "test/intl402/NumberFormat/prototype/resolvedOptions/builtin.js",
+    "test/intl402/NumberFormat/supportedLocalesOf/builtin.js",
+    "test/intl402/PluralRules/prototype/resolvedOptions/builtins.js",
+    "test/intl402/PluralRules/supportedLocalesOf/supportedLocalesOf.js",
+    "test/intl402/String/prototype/localeCompare/builtin.js"
   ]
 }
