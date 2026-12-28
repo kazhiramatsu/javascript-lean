@@ -7,7 +7,7 @@ pair must refer to the assigned result binding. -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 18000
 namespace JsProof.Test262.FunctionThis
-open BoundInvocation (Input Reader identifier distinct scalar safeReturn)
+open BoundInvocation (Input Reader distinct scalar safeReturn)
 open ForwardFailure (Home)
 open JsProof.Test262.Runtime (Tokens)
 
@@ -55,7 +55,7 @@ def declared : Input → Option Program
   | .word "function" :: .word f :: .lp :: .rp :: .lc :: .word "return" :: .lp ::
     .word "this" :: .word "instanceof" :: .word k :: .rp :: .semi :: .rc ::
     .word "assert" :: .dot :: .word "sameValue" :: .lp :: ts => do
-    guard (identifier f)
+    guard (BoundInvocation.identifier f)
     let (invoke,.comma :: .word expected :: more) ← callSite f ts | none
     let [] ← FunctionGate.finalCall more | none
     return .localFunction ⟨invoke,.member ⟨.here,← family k⟩ (← truth expected)⟩
