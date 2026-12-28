@@ -8,7 +8,7 @@ import Test262AsyncActivation
 import Test262AsyncEvalDefault
 import Test262AsyncYieldMethod
 import Test262AsyncYieldTicksRules
-import Test262AsyncYieldIdentifier
+import Test262AsyncYieldIdentifierRules
 import Test262AsyncYieldFlow
 import Test262AsyncWithMask
 import Test262AsyncNamedScope

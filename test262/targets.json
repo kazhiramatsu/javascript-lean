@@ -41538,5 +41538,15 @@
   "arrayConcatCreateProperty": [
     "test/built-ins/Array/prototype/concat/15.4.4.4-5-b-iii-3-b-1.js",
     "test/built-ins/Array/prototype/concat/15.4.4.4-5-c-i-1.js"
+  ],
+  "templateSteps": [
+    "test/language/expressions/template-literal/division-after-no-substitution-template.js",
+    "test/language/expressions/template-literal/evaluation-order.js"
+  ],
+  "arrayConcatClass": [
+    "test/built-ins/Array/prototype/concat/Array.prototype.concat_non-array.js"
+  ],
+  "regExpSubclassReplace": [
+    "test/built-ins/String/prototype/replaceAll/searchValue-replacer-RegExp-call.js"
   ]
 }
