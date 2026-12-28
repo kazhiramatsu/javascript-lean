@@ -46,3 +46,10 @@ theorem no_assertion (bad : Parsed beginScope [saved]) : False := by
   cases mismatch
 
 end JsProof.Test262.RegExpEscapeParts.Samples
+
+#print axioms JsProof.Test262.RegExpEscapeParts.Samples.exact_prefix
+#print axioms JsProof.Test262.RegExpEscapeParts.Samples.exact_reference
+#print axioms JsProof.Test262.RegExpEscapeParts.Samples.whole_input
+#print axioms JsProof.Test262.RegExpEscapeParts.Samples.missing_semicolon
+#print axioms JsProof.Test262.RegExpEscapeParts.Samples.lost_declaration
+#print axioms JsProof.Test262.RegExpEscapeParts.Samples.no_assertion
