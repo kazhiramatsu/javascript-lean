@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpArrow
 import Test262RegExpAlternative
 import Test262RegExpTemplate
 import Test262RegExpIndexView
@@ -697,3 +698,10 @@ elab "regExpAlternativeSnapshot%" filename:str : term => do
   let some ss := RegExpAlternative.parse ts | throwError "unsupported RegExp grouped literal search and substitution script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpArrowSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpArrow.lexAll body | throwError "unsupported token"
+  let some ss := RegExpArrow.parse ts | throwError "unsupported RegExp named arrow substitutions script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpArrowScan.first a,RegExpArrowScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

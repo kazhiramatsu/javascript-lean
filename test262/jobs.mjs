@@ -23,6 +23,7 @@ import { namedScopeProfile, namedScopeMetadata, monitorNamedScope } from "./name
 import { constructMetadata, monitorConstruct } from "./async-construct.mjs";
 import { reentryMetadata, monitorReentry } from "./reentry.mjs";
 import { fromHelpersMetadata, monitorFromHelpers } from "./from-helpers.mjs";
+import { rejectMetadata, monitorReject } from "./iterator-reject.mjs";
 import { copyMetadata, monitorCopy } from "./iterator-copy.mjs";
 import { fromSyncMetadata, monitorFromSync } from "./from-sync.mjs";
 import { forbiddenMetadata, monitorForbidden } from "./async-forbidden.mjs";
@@ -45,6 +46,8 @@ export function observeAsync(cases, harness) {
   let expected = 0;
   const required = new Set(helpers);
   const tests = cases.map(({ row, source, profile }) => {
+    const reject = profile === "asyncIteratorReject" || profile === "asyncIteratorClose";
+    if (reject) rejectMetadata(row,profile,source);
     const copy = profile === "asyncIteratorCopy" || profile === "asyncIteratorCopyValues";
     if (copy) copyMetadata(row,profile,source);
     const tryArgs = profile === "asyncPromiseTryArgs";
@@ -90,7 +93,7 @@ export function observeAsync(cases, harness) {
     const forbidden = profile === "asyncForbidden";
     if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
-    return { path: row.path, modes: row.modes, extras: row.includes, source, copy, named, mask,
+    return { path: row.path, modes: row.modes, extras: row.includes, source, copy, reject, named, mask,
       activation: activationProfile(profile) ? activationMetadata(row,profile) : null,
       defaults: evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null,
       yieldMethod: profile === "asyncYieldMethod" ? yieldMethodMetadata(row) : null,
@@ -180,7 +183,7 @@ export function completionMonitor(ctx, label, expectedFailure = false, expectedC
   };
 }
 
-async function drain(test, mode, init, traceCopy = false) {
+async function drain(test, mode, init, traceIterator = false) {
   // Keep the two reserved Script globals in sync with Realm.scriptNames.
   // Only the private closure can report a successful call.
   const unexpected = () => { throw new Error("unexpected host call in " + test.path); };
@@ -198,7 +201,7 @@ async function drain(test, mode, init, traceCopy = false) {
   if (test.directEval) assert.equal("arguments" in ctx, false, test.path);
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
   const label = test.path + " (" + mode + ")";
-  const check = test.copy ? completionMonitor(ctx,label,false,undefined,false,true)
+  const check = test.copy || test.reject ? completionMonitor(ctx,label,false,undefined,false,true)
     : test.named ? completionMonitor(ctx,label,false,test.named.checks,true,true)
     : test.activation ? completionMonitor(ctx,label,false,test.activation.checks,true,true)
     : test.defaults ? completionMonitor(ctx,label,false,test.defaults.checks,true,true)
@@ -226,10 +229,11 @@ async function drain(test, mode, init, traceCopy = false) {
   const verifyFromHelpers = test.fromHelpers ? monitorFromHelpers(ctx,test.path) : null;
   const verifyFromSync = test.fromSync ? monitorFromSync(ctx,test.path,true) : null;
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
-  const verifyCopy = traceCopy ? monitorCopy(ctx,test.path) : null;
+  const verifyIterator = !traceIterator ? null : test.copy ? monitorCopy(ctx,test.path)
+    : monitorReject(ctx,test.path);
   const result = body.runInContext(ctx, { timeout: 1000 });
   await check();
-  verifyCopy?.(result);
+  verifyIterator?.(result);
   verifyActivation?.(result);
   verifyDefault?.(result);
   verifyMethod?.(result);
@@ -257,7 +261,7 @@ if (process.argv[1] === entry) {
   for (const test of tests) for (const mode of test.modes) {
     const init = [...base, ...test.extras.map(name => compiled.get(name))];
     await drain(test, mode, init);
-    if (test.copy) await drain(test, mode, init, true);
+    if (test.copy || test.reject) await drain(test, mode, init, true);
     count++;
   }
   console.log(count);
