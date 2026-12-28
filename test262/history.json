@@ -158,6 +158,12 @@
       "proved": 35217,
       "provedVariants": 68284,
       "digest": "cadf70effdc7ae06928c52b2f2b8a0eec8b918101464b5db25ebe199cdd9b39a"
+    },
+    {
+      "label": "Date arguments and rounded differences",
+      "proved": 35614,
+      "provedVariants": 69078,
+      "digest": "113795d76143f8c341f1b9b90e02bce3ac9f0032757d17f63684e2e92b04a75c"
     }
   ]
 }

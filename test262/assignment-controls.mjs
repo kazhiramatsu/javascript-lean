@@ -183,6 +183,7 @@ export function compareAssignments(harness) {
     ["Test262DateValueTests", 8],
     ["Test262RegExpLiteralDirect", 5], ["Test262RegExpLiteralArray", 4], ["Test262RegExpLiteralBad", 5],
     ["Test262RegExpContextAnchors", 6], ["Test262RegExpContextReferences", 6], ["Test262RegExpContextFlags", 6], ["Test262RegExpContextBad", 5],
+    ["Test262DateOrderTests", 7],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -227,7 +228,7 @@ export function compareAssignments(harness) {
         getterOrder.push({ id, source, valid });
         continue;
       }
-      const compare = (file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
+      const compare = (file === "Test262DateOrderTests" || file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||

@@ -145,6 +145,8 @@ import Test262RegExpLiteral
 import Test262TryCompletion
 import Test262RegExpContext
 import Test262TrySwitch
+import Test262DateOrder
+import Test262SwitchMatch
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -886,6 +888,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TrySwitch.lex body | none
     let p ← TrySwitch.parse ts
     guard (TrySwitch.check p)
+    return kind
+  | ["dateOrder"] | ["dateOrderArray"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLex.lexAll body | none
+    let p ← DateOrder.parse ts
+    guard (p.goal.array == (kind == "dateOrderArray") && DateOrder.check p)
+    return kind
+  | ["switchMatch"] => do
+    guard (headerOK header)
+    let .ok ts := SwitchMatch.lex body | none
+    let p ← SwitchMatch.parse ts
+    guard (SwitchMatch.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)

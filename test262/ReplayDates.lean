@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262DateOrder
 import Test262DateValue
 import Test262DateFailure
 import Test262DateClip
@@ -54,4 +55,10 @@ elab "dateValueSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalLex.lexAll body | throwError "unsupported dateValue token"
   let some p := DateValue.parse ts | throwError "unsupported dateValue program"
+  return Lean.toExpr (ts,p)
+
+elab "dateOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalLex.lexAll body | throwError "unsupported dateOrder token"
+  let some p := DateOrder.parse ts | throwError "unsupported dateOrder program"
   return Lean.toExpr (ts,p)
