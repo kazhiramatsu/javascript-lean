@@ -179,6 +179,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       features: ["top-level-await", "promise-with-resolvers"], includes: ["compareArray.js"],
       harness: [...row.harness,"doneprintHandle.js","compareArray.js"],
     }];
+    if (f.profile === "asyncChainRejected") return [f.path, {
+      ...row, path: f.path, sha256: f.sha256, flags: ["async"], features: ["optional-chaining"],
+      includes: ["asyncHelpers.js"], harness: [...row.harness,"doneprintHandle.js","asyncHelpers.js"],
+    }];
     const includes = f.profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
     const asyncTest = f.profile === "promiseTailAsyncRejected";
     const flags = asyncTest ? ["async"] : [];
@@ -186,23 +190,42 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     return [f.path, { ...row, path: f.path, sha256: f.sha256, flags, includes, harness: [...row.harness, ...extra] }];
   }));
   const inventory = { ...corpus, files };
-  const reports = findings.map(f => ({ ...f, modes: files.get(f.path).modes }));
+  const reports = findings.map((f,i) => ({ ...f, modes: files.get(f.path).modes,
+    ...(f.profile === "asyncChainRejected" ? {audit:{["Case"+i+".diagnostic"]:[],["Case"+i+".reactions"]:[]}} : {}) }));
   const { summary, rows } = coverage(inventory, [], [], [], reports);
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 112, variants: 217 });
+  assert.deepEqual(summary.findings, { files: 114, variants: 221 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 12);
   assert.equal(summary.pending["Implementation-defined approximation"], 1);
   assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Switch completion"], 2);
-  assert.equal(summary.pending["Edition difference"], 42);
-  assert.equal(summary.pending["Unhandled rejection"], 50);
+  assert.equal(summary.pending["Edition difference"], 43);
+  assert.equal(summary.pending["Unhandled rejection"], 51);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.match(notes, /Five comparisons and \$DONE/);
+  assert.match(notes,/At length one ES2025 gets and sets index 0/);
+  const short = reports.find(f => f.profile === "arraySortShort");
+  const sample = files.get(short.path);
+  assert.throws(() => route(sample,"arrayAlphabet"),/diagnostic cannot receive coverage/);
+  for (const patch of [{flags:["async"]},{modes:["strict"]},{features:["Proxy"]},{includes:["compareArray.js"]},{harness:[]},{sha256:""}]) {
+    const changed = new Map(files);
+    changed.set(short.path,{...sample,...patch});
+    assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
+  }
+  const orphan = reports.find(f => f.profile === "asyncChainRejected");
+  const chain = files.get(orphan.path);
+  assert.throws(() => route(chain,"asyncChainAwait"), /diagnostic cannot receive coverage/);
+  for (const patch of [{flags:[]},{modes:["strict"]},{features:[]},{includes:[]},{harness:row.harness},{sha256:""}]) {
+    const changed = new Map(files);
+    changed.set(orphan.path,{...chain,...patch});
+    assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
+  }
   assert.match(notes, /Four Math\.sin calls/);
   assert.equal(notes.match(/Sloppy completion equals the published function/g).length,2);
   assert.match(notes, /TypedArray indices visited as 012/);
@@ -1089,6 +1112,22 @@ test("normal completion of a known runtime disagreement also has a checked effec
   assert.equal(result.summary.totals.proved, 0);
   assert.equal(result.summary.divergences.variants, 1);
   assert.equal(result.rows[0].status, "pending");
+});
+
+test("queue and callback evidence belongs to the same source as the primary verdict", () => {
+  const c = {...file(),profile:"asyncHead"};
+  const names = ["Case13.proved","Case13.queue","Case13.reactions"];
+  const echo = "source " + JSON.stringify(source);
+  const lines = keys => [...keys.map(n => "'" + n + "' depends on axioms: [propext]"),echo];
+  const ok = receipts([c],[names],lines(names));
+  assert.deepEqual(Object.keys(ok[0].audit),names);
+  for (const forged of [names.slice(0,1),names.slice(0,2),[...names].reverse(),
+    [names[0],"Case14.queue",names[2]], [names[0],names[2],names[2]]]) {
+    assert.throws(() => receipts([c],[forged],lines(forged)));
+  }
+  const bad = lines(names);
+  bad[2] = bad[2].replace("propext","sorryAx");
+  assert.throws(() => receipts([c],[names],bad));
 });
 
 test("only exact Lean responses and source echoes pass the gate", () => {

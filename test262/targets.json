@@ -41260,5 +41260,200 @@
   ],
   "chainEval": [
     "test/language/expressions/optional-chaining/eval-optional-call.js"
+  ],
+  "regExpTextSearch": [
+    "test/built-ins/String/prototype/search/regexp-prototype-search-v-flag.js",
+    "test/built-ins/String/prototype/search/regexp-prototype-search-v-u-flag.js"
+  ],
+  "regExpTextMatch": [
+    "test/built-ins/String/prototype/match/regexp-prototype-match-v-u-flag.js"
+  ],
+  "arrayFlat": [
+    "test/built-ins/Array/prototype/flat/null-undefined-input-throws.js",
+    "test/built-ins/Array/prototype/flat/symbol-object-create-null-depth-throws.js",
+    "test/built-ins/Array/prototype/flatMap/mapperfunction-throws.js",
+    "test/built-ins/Array/prototype/flatMap/non-callable-argument-throws.js",
+    "test/built-ins/Array/prototype/flatMap/this-value-null-undefined-throws.js"
+  ],
+  "arrayFlatCompare": [
+    "test/built-ins/Array/prototype/flat/array-like-objects.js",
+    "test/built-ins/Array/prototype/flat/bound-function-call.js",
+    "test/built-ins/Array/prototype/flat/empty-array-elements.js",
+    "test/built-ins/Array/prototype/flat/empty-object-elements.js",
+    "test/built-ins/Array/prototype/flat/non-numeric-depth-should-not-throw.js",
+    "test/built-ins/Array/prototype/flat/null-undefined-elements.js",
+    "test/built-ins/Array/prototype/flat/positive-infinity.js",
+    "test/built-ins/Array/prototype/flatMap/bound-function-argument.js",
+    "test/built-ins/Array/prototype/flatMap/depth-always-one.js"
+  ],
+  "arrayFlatStrict": [
+    "test/built-ins/Array/prototype/flatMap/thisArg-argument.js"
+  ],
+  "asyncChainAwait": [
+    "test/language/expressions/optional-chaining/member-expression-async-literal.js",
+    "test/language/expressions/optional-chaining/optional-chain-async-optional-chain-square-brackets.js",
+    "test/language/expressions/optional-chaining/optional-chain-async-square-brackets.js"
+  ],
+  "asyncChainReturn": [
+    "test/language/expressions/optional-chaining/member-expression-async-this.js"
+  ],
+  "regExpTextReplace": [
+    "test/built-ins/String/prototype/replace/regexp-prototype-replace-v-u-flag.js"
+  ],
+  "arrayFlatSpecies": [
+    "test/built-ins/Array/prototype/flatMap/this-value-ctor-object-species-custom-ctor-poisoned-throws.js"
+  ],
+  "arrayFlatSpeciesCompare": [
+    "test/built-ins/Array/prototype/flatMap/this-value-ctor-non-object.js",
+    "test/built-ins/Array/prototype/flatMap/this-value-ctor-object-species-bad-throws.js",
+    "test/built-ins/Array/prototype/flatMap/this-value-ctor-object-species.js"
+  ],
+  "arrayFlatSpeciesProperties": [
+    "test/built-ins/Array/prototype/flatMap/this-value-ctor-object-species-custom-ctor.js"
+  ],
+  "chainCall": [
+    "test/language/expressions/optional-chaining/call-expression.js"
+  ],
+  "suppression": [
+    "test/built-ins/SuppressedError/message-tostring-abrupt-symbol.js",
+    "test/built-ins/SuppressedError/message-tostring-abrupt.js",
+    "test/built-ins/SuppressedError/message-undefined-no-prop.js",
+    "test/built-ins/SuppressedError/newtarget-is-undefined.js",
+    "test/built-ins/SuppressedError/newtarget-proto-custom.js",
+    "test/built-ins/SuppressedError/newtarget-proto-fallback.js",
+    "test/built-ins/SuppressedError/newtarget-proto.js",
+    "test/built-ins/SuppressedError/order-of-args-evaluation.js",
+    "test/built-ins/SuppressedError/proto.js",
+    "test/built-ins/SuppressedError/prototype/errors-absent-on-prototype.js",
+    "test/built-ins/SuppressedError/prototype/proto.js"
+  ],
+  "suppressionProperties": [
+    "test/built-ins/SuppressedError/message-method-prop-cast.js",
+    "test/built-ins/SuppressedError/message-method-prop.js",
+    "test/built-ins/SuppressedError/prototype/constructor.js",
+    "test/built-ins/SuppressedError/prototype/message.js",
+    "test/built-ins/SuppressedError/prototype/name.js",
+    "test/built-ins/SuppressedError/prototype/prop-desc.js"
+  ],
+  "suppressionConstructor": [
+    "test/built-ins/SuppressedError/is-a-constructor.js"
+  ],
+  "suppressionRealmCase": [
+    "test/built-ins/SuppressedError/proto-from-ctor-realm.js"
+  ],
+  "arrayFlatProxy": [
+    "test/built-ins/Array/prototype/flat/proxy-access-count.js",
+    "test/built-ins/Array/prototype/flatMap/proxy-access-count.js"
+  ],
+  "chainMember": [
+    "test/language/expressions/optional-chaining/member-expression.js"
+  ],
+  "arrayFlatLike": [
+    "test/built-ins/Array/prototype/flatMap/array-like-objects-poisoned-length.js"
+  ],
+  "arrayFlatLikeCompare": [
+    "test/built-ins/Array/prototype/flatMap/array-like-objects.js"
+  ],
+  "regExpTextCollect": [
+    "test/built-ins/String/prototype/matchAll/regexp-prototype-matchAll-v-u-flag.js"
+  ],
+  "arrowBindings": [
+    "test/language/expressions/arrow-function/empty-function-body-returns-undefined.js",
+    "test/language/expressions/arrow-function/expression-body-implicit-return.js",
+    "test/language/expressions/arrow-function/low-precedence-expression-body-no-parens.js",
+    "test/language/expressions/arrow-function/object-literal-return-requires-body-parens.js",
+    "test/language/expressions/arrow-function/statement-body-requires-braces-must-return-explicitly-missing.js",
+    "test/language/expressions/arrow-function/statement-body-requires-braces-must-return-explicitly.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-concisebody-assignmentexpression.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-lineterminator-concisebody-assignmentexpression.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-lineterminator-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-concisebody-assignmentexpression.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-includes-rest-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-initialize-1.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-initialize-2.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-lineterminator-concisebody-assignmentexpression.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-lineterminator-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-rest-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-rest-lineterminator-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/variations.js"
+  ],
+  "arrowBindingsSloppy": [
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-arguments.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-eval.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-yield.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-formalparameters-arguments.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-formalparameters-eval.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-formalparameters-yield.js"
+  ],
+  "arrayFlatTyped": [
+    "test/built-ins/Array/prototype/flatMap/array-like-objects-nested.js",
+    "test/built-ins/Array/prototype/flatMap/array-like-objects-typedarrays.js"
+  ],
+  "arrowShape": [
+    "test/language/expressions/arrow-function/ArrowFunction_restricted-properties.js",
+    "test/language/expressions/arrow-function/arrow/concisebody-lookahead-assignmentexpression-1.js",
+    "test/language/expressions/arrow-function/arrow/concisebody-lookahead-assignmentexpression-2.js",
+    "test/language/expressions/arrow-function/extensibility.js",
+    "test/language/expressions/arrow-function/prototype-rules.js",
+    "test/language/expressions/arrow-function/throw-new.js"
+  ],
+  "regExpInvalidControl": [
+    "test/annexB/built-ins/RegExp/RegExp-control-escape-russian-letter.js",
+    "test/annexB/built-ins/RegExp/RegExp-invalid-control-escape-character-class.js"
+  ],
+  "arrayAlphabet": [
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.1_T1.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.1_T2.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.1_T3.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.2_T1.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.2_T2.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A2.2_T3.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A3_T1.js",
+    "test/built-ins/Array/prototype/sort/S15.4.4.11_A3_T2.js"
+  ],
+  "arrowCapture": [
+    "test/language/expressions/arrow-function/cannot-override-this-with-thisArg.js",
+    "test/language/expressions/arrow-function/lexical-arguments.js",
+    "test/language/expressions/arrow-function/lexical-new.target-closure-returned.js",
+    "test/language/expressions/arrow-function/lexical-new.target.js",
+    "test/language/expressions/arrow-function/lexical-this.js"
+  ],
+  "arrowCaptureSloppy": [
+    "test/language/expressions/arrow-function/lexical-bindings-overriden-by-formal-parameters-non-strict.js"
+  ],
+  "regExpNewMatcher": [
+    "test/built-ins/String/prototype/matchAll/regexp-matchAll-is-undefined-or-null.js",
+    "test/built-ins/String/prototype/matchAll/regexp-prototype-has-no-matchAll.js"
+  ],
+  "arrowSuper": [
+    "test/language/expressions/arrow-function/lexical-super-call-from-within-constructor.js",
+    "test/language/expressions/arrow-function/lexical-super-property-from-within-constructor.js",
+    "test/language/expressions/arrow-function/lexical-super-property.js",
+    "test/language/expressions/arrow-function/lexical-supercall-from-immediately-invoked-arrow.js"
+  ],
+  "arrayRatings": [
+    "test/built-ins/Array/prototype/sort/stability-11-elements.js",
+    "test/built-ins/Array/prototype/sort/stability-2048-elements.js",
+    "test/built-ins/Array/prototype/sort/stability-5-elements.js",
+    "test/built-ins/Array/prototype/sort/stability-513-elements.js"
+  ],
+  "regExpTextSeparator": [
+    "test/built-ins/String/prototype/split/separator-regexp.js"
+  ],
+  "arrowEnvironmentSloppy": [
+    "test/language/expressions/arrow-function/arrow/binding-tests-1.js",
+    "test/language/expressions/arrow-function/arrow/binding-tests-2.js",
+    "test/language/expressions/arrow-function/arrow/binding-tests-3.js",
+    "test/language/expressions/arrow-function/arrow/capturing-closure-variables-2.js",
+    "test/language/expressions/arrow-function/non-strict.js",
+    "test/language/expressions/arrow-function/param-dflt-yield-id-non-strict.js"
+  ],
+  "arrowEnvironment": [
+    "test/language/expressions/arrow-function/arrow/capturing-closure-variables-1.js"
+  ],
+  "arrowEnvironmentStrict": [
+    "test/language/expressions/arrow-function/strict.js"
   ]
 }

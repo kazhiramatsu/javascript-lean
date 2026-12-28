@@ -188,6 +188,12 @@
       "proved": 38508,
       "provedVariants": 74172,
       "digest": "b3f2c80016fa58f26178389ab8d4b623e4d5f2a206add740b97284fb5fdb734a"
+    },
+    {
+      "label": "38915 including resource disposal and eval",
+      "proved": 38915,
+      "provedVariants": 74984,
+      "digest": "abf4e95575ca046eac832425c275db5708f549620d1e2b51248f02b0b383fdb2"
     }
   ]
 }

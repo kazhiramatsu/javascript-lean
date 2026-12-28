@@ -1,4 +1,14 @@
 import ReplayBasis
+import Test262ArrowEnvironment
+import Test262ArrowSuper
+import Test262PromiseSpecSource
+import Test262ArrowCapture
+import Test262ArrowShape
+import Test262ArrowBindings
+import Test262ChainMember
+import Test262ChainCall
+import Test262ChainAwait
+import Test262ChainRejection
 import Test262ChainEval
 import Test262ChainOperand
 import Test262ChainReceiver
@@ -259,4 +269,90 @@ elab "chainEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ChainEval.lex body | throwError "unsupported ChainEval token"
   let some p := ChainEval.parse ts | throwError "invalid ChainEval test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "asyncChainRejected%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainRejection.lex body | throwError "unsupported async diagnostic token"
+  let some p := ChainRejection.parse ts | throwError "invalid async diagnostic syntax"
+  return Lean.toExpr (ts,p)
+
+elab "asyncChainAwait%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainAwait.lex body | throwError "unsupported ChainAwait token"
+  let some p := ChainAwait.parse true ts | throwError "invalid ChainAwait test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "asyncChainReturn%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainAwait.lex body | throwError "unsupported ChainAwait token"
+  let some p := ChainAwait.parse false ts | throwError "invalid ChainAwait test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "chainCall%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainCall.lex body | throwError "unsupported ChainCall token"
+  let some p := ChainCall.parse ts | throwError "invalid ChainCall test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "chainMember%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainMember.lex body | throwError "unsupported ChainMember token"
+  let some p := ChainMember.parse ts | throwError "invalid ChainMember test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowBindingsSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowBindings.lex body | throwError "unsupported ArrowBindings Script token"
+  let some p := ArrowBindings.read .sloppy ts | throwError "invalid ArrowBindings Script test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "arrowBindings%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowBindings.lex body | throwError "unsupported ArrowBindings Script token"
+  let some p := ArrowBindings.read .both ts | throwError "invalid ArrowBindings Script test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowShape%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowShape.lex body | throwError "unsupported ArrowShape token"
+  let some p := ArrowShape.parse ts | throwError "invalid ArrowShape test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowCaptureSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowCapture.lex body | throwError "unsupported ArrowCapture Script token"
+  let some p := ArrowCapture.read .sloppy ts | throwError "invalid ArrowCapture Script test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "arrowCapture%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowCapture.lex body | throwError "unsupported ArrowCapture Script token"
+  let some p := ArrowCapture.read .both ts | throwError "invalid ArrowCapture Script test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowSuper%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowSuper.lex body | throwError "unsupported ArrowSuper token"
+  let some p := ArrowSuper.parse ts | throwError "invalid ArrowSuper test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowEnvironmentStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowEnvironment.lex body | throwError "unsupported ArrowEnvironment Script token"
+  let some p := ArrowEnvironment.read .strict ts | throwError "invalid ArrowEnvironment Script test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowEnvironmentSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowEnvironment.lex body | throwError "unsupported ArrowEnvironment Script token"
+  let some p := ArrowEnvironment.read .sloppy ts | throwError "invalid ArrowEnvironment Script test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowEnvironment%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowEnvironment.lex body | throwError "unsupported ArrowEnvironment Script token"
+  let some p := ArrowEnvironment.read .both ts | throwError "invalid ArrowEnvironment Script test syntax"
   return Lean.toExpr (ts,p)

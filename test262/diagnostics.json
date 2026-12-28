@@ -558,5 +558,15 @@
     "path": "test/language/block-scope/syntax/function-declarations/in-statement-position-default-statement-list.js",
     "profile": "blockSwitchResult",
     "sha256": "eb2eb379a08dda274c344910a5cda5e76a9026c7869f527d4cef49568ecf5069"
+  },
+  {
+    "path": "test/language/expressions/optional-chaining/member-expression-async-identifier.js",
+    "profile": "asyncChainRejected",
+    "sha256": "60f84949b600df47ce93e90a1ae38ddeb9e1680127fdc1e95b9277aad5fc38f0"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/sort/precise-length-1-no-access.js",
+    "profile": "arraySortShort",
+    "sha256": "1e54296df42c6f81ad1aeabcba68438404605f1c0ada4a0f799f16953f6d84a4"
   }
 ]

@@ -130,6 +130,13 @@ import Test262RegExpLegacyNames
 import Test262RegExpGrid
 import Test262RegExpStatement
 import Test262RegExpStatementEval
+import Test262RegExpTextSearch
+import Test262RegExpTextMatch
+import Test262RegExpTextReplace
+import Test262RegExpTextCollect
+import Test262RegExpInvalidControl
+import Test262RegExpNewMatcher
+import Test262RegExpTextSeparator
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -306,6 +313,48 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := RegExpLastIndex.lexAll body | none
     let p ← RegExpLastIndex.parse ts
     guard (RegExpLastIndex.check p)
+    return kind
+  | ["regExpTextSearch"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpTextSearch.lexAll body | none
+    let p ← RegExpTextSearch.parse ts
+    guard (RegExpTextSearch.check p)
+    return kind
+  | ["regExpTextMatch"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpTextMatch.lexAll body | none
+    let p ← RegExpTextMatch.parse ts
+    guard (RegExpTextMatch.check p)
+    return kind
+  | ["regExpTextReplace"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpTextReplace.lexAll body | none
+    let p ← RegExpTextReplace.parse ts
+    guard (RegExpTextReplace.check p)
+    return kind
+  | ["regExpTextCollect"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpTextCollect.lexAll body | none
+    let p ← RegExpTextCollect.parse ts
+    guard (RegExpTextCollect.check p)
+    return kind
+  | ["regExpInvalidControl"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpInvalidControl.lexAll body | none
+    let p ← RegExpInvalidControl.parse ts
+    guard (RegExpInvalidControl.check p)
+    return kind
+  | ["regExpNewMatcher"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpNewMatcher.lexAll body | none
+    let p ← RegExpNewMatcher.parse ts
+    guard (RegExpNewMatcher.check p)
+    return kind
+  | ["regExpTextSeparator"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpTextSeparator.lexAll body | none
+    let p ← RegExpTextSeparator.parse ts
+    guard (RegExpTextSeparator.check p)
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)

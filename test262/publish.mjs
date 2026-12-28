@@ -106,6 +106,18 @@ export function markdown(summary, series, pages) {
       " mode variants) including those with a missing or differing engine result. " +
       "The table and milestone history count only files with a matching result in every required mode.", "",
     ...table("Outcome", Object.fromEntries(Object.entries(outcomes).map(([phase, name]) => [name, phases[phase]]))), "",
+    ...(summary.queue?.native.files ? [
+      "## Promise queue semantics", "",
+      "These files carry a [separate source theorem](../../lean/Test262PromiseSpecSource.lean) for reaction delivery. " +
+      "They already appear in the conformance totals. The second row is a subset of the first.", "",
+      "| Proof obligation | Files | Mode variants |", "| --- | ---: | ---: |",
+      ...[["Native queue and rejection tracking",summary.queue.native],
+        ["Also checked against separate callback rules",summary.queue.reactions]]
+        .map(([label,n]) => "| " + label + " | " + format(n.files) + " | " + format(n.variants) + " |"),
+      "", "Separate [diagnostics](differences.md#separate-diagnostics) with verified callback rules and a residual rejection remain pending (" +
+        format(summary.queue.diagnostics.files) + " " + (summary.queue.diagnostics.files === 1 ? "file" : "files") +
+        "). [Scope of the reference interpreter](../../test262/README.md#promise-queue-semantics).", "",
+    ] : []),
     "## Required modes", "",
     "| Mode | Proved | Remaining | Required |", "| --- | ---: | ---: | ---: |",
     ...Object.entries(modes).map(([key, m]) =>
@@ -497,6 +509,8 @@ export function differences(summary, rows) {
           ? "At 2^53 the engine reaches the throwing next getter, the draft closes first"
           : r.path.endsWith("/argument-effect-order.js") ? "At 2^53 the engine gets next after valueOf, the draft stops first"
           : "At 2^53 the engine returns a helper, the draft throws RangeError")
+        : r.path.endsWith("/sort/precise-length-1-no-access.js")
+          ? "At length one ES2025 gets and sets index 0. Node and the draft return after reading length"
         : r.reason === "Switch completion" ? "Sloppy completion equals the published function. Strict completion is undefined."
         : r.reason === "Enumeration order" ? "TypedArray indices visited as 012, another permitted order 021 fails the assertion"
         : r.path === "test/built-ins/Temporal/Now/instant/return-value-value.js"
@@ -504,6 +518,8 @@ export function differences(summary, rows) {
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
+        : r.path.endsWith("/optional-chaining/member-expression-async-identifier.js")
+          ? "Five comparisons and $DONE() succeed. Reading ?.y before await leaves a rejected promise unhandled"
         : r.reason === "Unhandled rejection" ? "One unhandled rejection remains"
         : r.path.endsWith("/rejection-order.js") ? "Parent before leaf in the Module goal (ES2025)"
         : r.path.endsWith("/detached-buffer.js") ? "TypeError after detachment, buffer identity preserved"

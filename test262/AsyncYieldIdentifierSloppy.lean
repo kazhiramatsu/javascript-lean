@@ -14,6 +14,13 @@ theorem evaluated : AsyncYieldIdentifier.check true proposal.2 = true := by kern
 theorem proved : AsyncYieldIdentifier.Pass true (script false raw) :=
   AsyncYieldIdentifier.pass bind comment lex parse evaluated
 
+theorem queue : PromiseSpec.Source AsyncYieldIdentifier.lexAll AsyncYieldIdentifier.parse
+    AsyncYieldIdentifier.driver false (script false raw) := by
+  apply PromiseSpec.source_iff.mpr
+  obtain ⟨ts,p,tokens,read,_,pass⟩ := proved
+  exact ⟨ts,p,tokens,read,pass⟩
+
 end Case0
 #print axioms Case0.proved
+#print axioms Case0.queue
 #eval echo Case0.raw

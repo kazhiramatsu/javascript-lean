@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { auditShare } from "./audits.mjs";
 import test from "node:test";
+import { queueCoverage } from "./queue-proofs.mjs";
 import { numberShare } from "./number-strings.mjs";
 import { assignment, collect, isolateBatches, plan, theoremNames, validate } from "./parts.mjs";
 
@@ -38,7 +39,7 @@ function fixture(workers, kernelOnly = [], diagnostics = []) {
     const batches = assignment(work,worker).map(({ offset, cases, lane }) => {
       const proofs = cases.map(({row,profile},i) => {
         const { path, sha256, modes } = row;
-        const audit = Object.fromEntries(theoremNames(row,offset+i,lane).map(name => [name,[]]));
+        const audit = Object.fromEntries(theoremNames(row,offset+i,lane,profile).map(name => [name,[]]));
         return { path, sha256, profile, modes, audit };
       });
       timingsMs["batch-" + offset] = 7;
@@ -295,4 +296,22 @@ test("worker samples map to timed processes and agree on the platform", () => {
     change(input[0]);
     assert.throws(() => collect(work, env, input), String(change));
   }
+});
+
+test("promise evidence stays separate from conformance and rejects stale worker proofs", () => {
+  const row = sample(1,"positive","asyncHead").row;
+  const evidence = (i,profile,lane) => ({profile,...row,
+    audit:Object.fromEntries(theoremNames(row,i,lane,profile).map(k => [k,[]]))});
+  const head = evidence(4,"asyncHead","review");
+  const linked = evidence(5,"asyncChainAwait","review");
+  const rejected = evidence(6,"asyncChainRejected","diagnostics");
+  assert.deepEqual(queueCoverage([head,linked],[rejected]),{
+    native:{files:2,variants:4},reactions:{files:1,variants:2},diagnostics:{files:1,variants:2},
+  });
+  assert.throws(() => queueCoverage([rejected],[]));
+  assert.throws(() => queueCoverage([],[head]));
+  assert.throws(() => queueCoverage([{...head,audit:linked.audit}],[]));
+  assert.throws(() => queueCoverage([head],[{...rejected,audit:{"Case6.diagnostic":[]}}]));
+  assert.throws(() => queueCoverage([{...head,audit:{...head.audit,"Case4.queue":["Classical.choice"]}}],[]));
+  assert.throws(() => theoremNames({...row,phase:"parse"},0,"review","asyncHead"));
 });

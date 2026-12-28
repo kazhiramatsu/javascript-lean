@@ -23,6 +23,14 @@ import Test262ChainKey
 import Test262ChainReceiver
 import Test262ChainOperand
 import Test262ChainEval
+import Test262ChainAwait
+import Test262ChainCall
+import Test262ChainMember
+import Test262ArrowBindings
+import Test262ArrowShape
+import Test262ArrowCapture
+import Test262ArrowSuper
+import Test262ArrowEnvironment
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -325,6 +333,112 @@ private def chainEvalCandidate (body : String) : Bool :=
     | some p => ChainEval.check p
     | none => false
 
+private def asyncChainAwaitCandidate (body : String) : Bool :=
+  match ChainAwait.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainAwait.parse true ts with
+    | some p => ChainAwait.check p
+    | none => false
+
+private def asyncChainReturnCandidate (body : String) : Bool :=
+  match ChainAwait.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainAwait.parse false ts with
+    | some p => ChainAwait.check p
+    | none => false
+
+private def chainCallCandidate (body : String) : Bool :=
+  match ChainCall.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainCall.parse ts with
+    | some p => ChainCall.check p
+    | none => false
+
+private def chainMemberCandidate (body : String) : Bool :=
+  match ChainMember.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainMember.parse ts with
+    | some p => ChainMember.check p
+    | none => false
+
+private def arrowBindingsSloppyCandidate (body : String) : Bool :=
+  match ArrowBindings.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowBindings.read .sloppy ts with
+    | some p => ArrowBindings.check p
+    | none => false
+
+
+private def arrowBindingsCandidate (body : String) : Bool :=
+  match ArrowBindings.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowBindings.read .both ts with
+    | some p => ArrowBindings.check p
+    | none => false
+
+private def arrowShapeCandidate (body : String) : Bool :=
+  match ArrowShape.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowShape.parse ts with
+    | some p => ArrowShape.check p
+    | none => false
+
+private def arrowCaptureSloppyCandidate (body : String) : Bool :=
+  match ArrowCapture.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowCapture.read .sloppy ts with
+    | some p => ArrowCapture.check p
+    | none => false
+
+
+private def arrowCaptureCandidate (body : String) : Bool :=
+  match ArrowCapture.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowCapture.read .both ts with
+    | some p => ArrowCapture.check p
+    | none => false
+
+private def arrowSuperCandidate (body : String) : Bool :=
+  match ArrowSuper.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowSuper.parse ts with
+    | some p => ArrowSuper.check p
+    | none => false
+
+private def arrowEnvironmentStrictCandidate (body : String) : Bool :=
+  match ArrowEnvironment.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowEnvironment.read .strict ts with
+    | some p => ArrowEnvironment.check p
+    | none => false
+
+private def arrowEnvironmentSloppyCandidate (body : String) : Bool :=
+  match ArrowEnvironment.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowEnvironment.read .sloppy ts with
+    | some p => ArrowEnvironment.check p
+    | none => false
+
+private def arrowEnvironmentCandidate (body : String) : Bool :=
+  match ArrowEnvironment.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ArrowEnvironment.read .both ts with
+    | some p => ArrowEnvironment.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -470,6 +584,58 @@ private def choose (kind header body : String) : Option String :=
   | ["chainEval"] => do
     guard (headerOK header)
     guard (chainEvalCandidate body)
+    return kind
+  | ["asyncChainAwait"] => do
+    guard (headerOK header)
+    guard (asyncChainAwaitCandidate body)
+    return kind
+  | ["asyncChainReturn"] => do
+    guard (headerOK header)
+    guard (asyncChainReturnCandidate body)
+    return kind
+  | ["chainCall"] => do
+    guard (headerOK header)
+    guard (chainCallCandidate body)
+    return kind
+  | ["chainMember"] => do
+    guard (headerOK header)
+    guard (chainMemberCandidate body)
+    return kind
+  | ["arrowBindings"] => do
+    guard (headerOK header)
+    guard (arrowBindingsCandidate body)
+    return kind
+  | ["arrowBindingsSloppy"] => do
+    guard (headerOK header)
+    guard (arrowBindingsSloppyCandidate body)
+    return kind
+  | ["arrowShape"] => do
+    guard (headerOK header)
+    guard (arrowShapeCandidate body)
+    return kind
+  | ["arrowCapture"] => do
+    guard (headerOK header)
+    guard (arrowCaptureCandidate body)
+    return kind
+  | ["arrowCaptureSloppy"] => do
+    guard (headerOK header)
+    guard (arrowCaptureSloppyCandidate body)
+    return kind
+  | ["arrowSuper"] => do
+    guard (headerOK header)
+    guard (arrowSuperCandidate body)
+    return kind
+  | ["arrowEnvironmentSloppy"] => do
+    guard (headerOK header)
+    guard (arrowEnvironmentSloppyCandidate body)
+    return kind
+  | ["arrowEnvironment"] => do
+    guard (headerOK header)
+    guard (arrowEnvironmentCandidate body)
+    return kind
+  | ["arrowEnvironmentStrict"] => do
+    guard (headerOK header)
+    guard (arrowEnvironmentStrictCandidate body)
     return kind
   | _ => none
 
