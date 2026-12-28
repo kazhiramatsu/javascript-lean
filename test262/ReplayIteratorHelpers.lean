@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorGuard
 import Test262IteratorPlan
 
 set_option Elab.async false
@@ -12,4 +13,10 @@ elab "iteratorPlanSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorPlan.lexAll body | throwError "unsupported iteratorPlan token"
   let some p := IteratorPlan.parse ts | throwError "unsupported iteratorPlan script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorGuardSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorGuard.lexAll body | throwError "unsupported iteratorGuard token"
+  let some p := IteratorGuard.parse ts | throwError "unsupported iteratorGuard script"
   return Lean.toExpr (ts,p)
