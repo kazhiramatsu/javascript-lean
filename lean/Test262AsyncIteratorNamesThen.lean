@@ -1,4 +1,9 @@
 import Test262AsyncIteratorNamesRead
+import Test262AsyncIteratorLog
+import Test262NumberText
+import Test262Reflexivity
+import ObjectProxyDispatch
+import ObjectIteratorAppend
 
 /-!
 A method and a fresh target, handler and proxy are allocated for
@@ -21,24 +26,32 @@ open IteratorCells.Id (root source iterProto arrayProto stringProto arrayIter st
 open IteratorCells (plain)
 open AsyncIteratorCopy (Item Cell Entries request asyncKey)
 open AsyncIteratorObserve (checkArray ArrayContents confirmed orFail fieldLabel logId freshLog)
-open AsyncIteratorMap (scalar multiply)
 open AsyncIteratorReject.Assertion (allocate waitOn attach unit)
 open Assignments (ascii)
 
 def trap := IteratorCells.Id.throwFn
 def thenKey := key "then"
 
+-- The parser admits at most nine entries. Prove the compact spelling
+-- directly for every supported index, independent of TypedArray code.
 def title (index : Nat) : Option Text := do
-  let digits ← IteratorLocate.render (ArrayFrom.index index)
-  return ascii "thenable_" ++ digits
+  guard (decide (index < 9))
+  return ascii "thenable_" ++ NumberText.digits index
+
+set_option maxHeartbeats 1200000 in
+theorem index_digits :
+    IteratorCells.everyIndex (fun k => decide (NumberText.render (.ofNat k) =
+        some (NumberText.digits k))) 9 = true := by kernel_rfl
 
 theorem rendered {k s} (ok : title k = some s) :
     s = ascii "thenable_" ++ NumberText.spelling (.ofNat k) ∧
       NumericText.toNumber (NumberText.spelling (.ofNat k)) =
         some (NumberText.canonical (.ofNat k)) := by
-  obtain ⟨digits,got,ok⟩ := unpack ok
+  obtain ⟨_,bound,ok⟩ := unpack ok
   cases ok
-  obtain ⟨spelled,parsed⟩ := IteratorLocate.fromNumber got
+  have render := of_decide_eq_true
+    (IteratorCells.everyIndex_ok index_digits k (of_decide_eq_true (guarded bound)))
+  obtain ⟨spelled,parsed⟩ := NumberText.render_iff.mp render
   rw [spelled]
   exact ⟨rfl,parsed⟩
 
