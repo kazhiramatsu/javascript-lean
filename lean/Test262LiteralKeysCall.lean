@@ -50,12 +50,16 @@ theorem converted {h f c s ret} (ok : retrieve f h.extra.methods = some c)
     ∃ t, effect h f receiver [] = some (text ret,t) ∧ t.extra.shared = text s ∧
       t.extra.trace = h.extra.trace ++
         [.call f receiver [],.converted receiver h.extra.shared (text s)] := by
-  rw [effect,ok]
-  simp only [Option.bind_eq_bind,Option.bind_some,body]
-  refine ⟨_,rfl,rfl,?_⟩
-  change (h.extra.trace ++ _) ++ _ = _
-  rw [List.append_assoc]
-  rfl
+  cases c with
+  | mk home kind strict arity action =>
+    change action = _ at body
+    cases body
+    let u := log h (.call f receiver [])
+    let t := log (assign u (text s)) (.converted receiver h.extra.shared (text s))
+    refine ⟨t,repack ok rfl,rfl,?_⟩
+    change (h.extra.trace ++ _) ++ _ = _
+    rw [List.append_assoc]
+    rfl
 
 def invalid (h : Store) : Objects.Outcome State V :=
   (.normal .undef,{h with extra := {h.extra with valid := false}})
