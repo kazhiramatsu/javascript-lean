@@ -1877,8 +1877,17 @@ const modules = [
   "Test262IteratorShape",
   "Test262RegExpHintHook", "Test262RegExpHintInit", "Test262RegExpHintRun", "Test262RegExpHintRead",
   "Test262RegExpHint",
+  "Test262WhileEvalHalf", "Test262WhileEvalPlan", "Test262WhileEvalMachine", "Test262WhileEvalCount",
+  "Test262WhileEvalSimple", "Test262WhileEvalLex", "Test262WhileEvalRead", "Test262WhileEval",
+  "ObjectTemporalRound", "ObjectTemporalRoundInterval", "ObjectTemporalRoundLaws",
+  "ObjectTemporalRoundWall", "ObjectTemporalRoundApply", "Test262TemporalRoundOptions",
+  "Test262TemporalRoundObject", "Test262TemporalRoundRow", "Test262TemporalRoundTable",
+  "Test262TemporalRoundBindings", "Test262TemporalRoundInvoke", "Test262TemporalRoundProgram",
+  "Test262TemporalRoundLex", "Test262TemporalRoundParse", "Test262TemporalRound",
 ];
 const checks = [
+  "Test262TemporalRoundTests",
+  "Test262WhileEvalTests",
   "Test262RegExpHintAudit", "Test262RegExpHintHint", "Test262RegExpHintBad",
   "Test262RegExpHintBoundary",
   "Test262IteratorShapeTests",
@@ -3298,6 +3307,8 @@ const profiles = {
   temporalWrong: { phase: "positive", template: "TemporalWrong" },
   temporalRecord: { phase: "positive", template: "TemporalRecord" },
   temporalRecordHelper: { phase: "positive", template: "TemporalRecordHelper", includes: ["temporalHelpers.js"] },
+  temporalRound: { phase: "positive", template: "TemporalRound" },
+  temporalRoundHelper: { phase: "positive", template: "TemporalRoundHelper", includes: ["temporalHelpers.js"] },
   temporalGetter: { phase: "positive", template: "TemporalGetter" },
   temporalProperty: { phase: "positive", template: "TemporalProperty", includes: ["propertyHelper.js"] },
   temporalConstructor: { phase: "positive", template: "TemporalConstructor", includes: ["isConstructor.js"] },
@@ -3469,6 +3480,7 @@ const profiles = {
   whileLabel: { phase: "positive", template: "WhileLabel" },
   iteratorShape: { phase: "positive", template: "IteratorShape" },
   regExpHint: { phase: "positive", template: "RegExpHint" },
+  whileEval: { phase: "positive", template: "WhileEval" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -5058,6 +5070,14 @@ export function suggestionInputs(inventory) {
         /\/argument-propertybag-calendar-(?:case-insensitive|leap-second|iso-string|string)\.js$/.test(row.path) && !row.flags.length &&
         (!row.includes.length || row.includes.join(",") === "temporalHelpers.js")) {
       const kind = row.includes.length ? "temporalRecordHelper" : "temporalRecord";
+      route(row,kind);
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Temporal/") && row.phase === "positive" &&
+        /\/(?:PlainDateTime|ZonedDateTime|PlainTime|Instant)\/prototype\/round\/roundingmode-(?:ceil|floor|expand|trunc|halfCeil|halfFloor|halfExpand|halfTrunc|halfEven)\.js$/.test(row.path) && !row.flags.length &&
+        (!row.includes.length || row.includes.join(",") === "temporalHelpers.js")) {
+      const kind = row.includes.length ? "temporalRoundHelper" : "temporalRound";
       route(row,kind);
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
       continue;

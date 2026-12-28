@@ -1,3 +1,4 @@
+import Test262TemporalRound
 import Test262TemporalRecord
 import Test262TemporalWrong
 import Test262TemporalNumeric
@@ -104,6 +105,7 @@ import Test262RegExpThis
 import Test262RegExpGroups
 import Test262WhileLabel
 import Test262RegExpHint
+import Test262WhileEval
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -636,6 +638,12 @@ private def choose (kind header body : String) : Option String :=
     let p ← WhileLabel.parse ts
     guard (WhileLabel.check p)
     return kind
+  | ["whileEval"] => do
+    guard (headerOK header)
+    let .ok ts := WhileEval.lex body | none
+    let p ← WhileEval.parse ts
+    guard (WhileEval.check p)
+    return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
     let .ok ts := Optional.lex body | none
@@ -806,6 +814,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalRecord.lexAll body | none
     let p ← TemporalRecord.parse ts
     guard (TemporalRecord.check true p)
+    return kind
+  | ["temporalRound"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRound.lexAll body | none
+    let p ← TemporalRound.parse ts
+    guard (TemporalRound.check false p)
+    return kind
+  | ["temporalRoundHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalRound.lexAll body | none
+    let p ← TemporalRound.parse ts
+    guard (TemporalRound.check true p)
     return kind
   | _ => none
 
