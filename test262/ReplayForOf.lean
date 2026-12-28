@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ForInGuard
 import Test262ForInReturn
 import Test262ForInHead
 import Test262ForInScope
@@ -188,4 +189,10 @@ elab "forInReturn%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported return in enumeration token"
   let some p := ForInReturn.parse ts | throwError "invalid return in enumeration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forInGuard%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ForInGuard.lex body | throwError "unsupported guarded enumeration token"
+  let some p := ForInGuard.parse ts | throwError "invalid guarded enumeration test syntax"
   return Lean.toExpr (ts,p)

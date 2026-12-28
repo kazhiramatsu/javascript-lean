@@ -35661,5 +35661,36 @@
     "test/language/statements/for-in/return-from-finally.js",
     "test/language/statements/for-in/return-from-try.js",
     "test/language/statements/for-in/return.js"
+  ],
+  "regExpBorrow": [
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T1.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T10.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T2.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T3.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T4.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T5.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T6.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T7.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T8.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A2_T9.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T1.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T10.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T2.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T3.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T4.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T5.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T6.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T7.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T8.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A2_T9.js"
+  ],
+  "classBound": [
+    "test/language/statements/class/subclass/binding.js"
+  ],
+  "forInGuard": [
+    "test/language/statements/for-in/12.6.4-1.js",
+    "test/language/statements/for-in/S12.6.4_A1.js",
+    "test/language/statements/for-in/S12.6.4_A14_T2.js",
+    "test/language/statements/for-in/S12.6.4_A2.js"
   ]
 }

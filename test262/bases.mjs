@@ -96,6 +96,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ForInGuard",
     "ForInReturn",
     "ForInHead", "ForInHeadSloppy",
     "ForInScope", "ForInScopeEval",
@@ -181,6 +182,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpBorrow",
     "RegExpCompare",
     "RegExpArray",
     "RegExpCount",
@@ -410,6 +412,7 @@ const groups = {
     "Binding", "LoopExit", "Write", "Yield",
   ],
   ReplayClass: [
+    "ClassBound",
     "ClassNativeTyped",
     "ClassNative",
     "FunctionOrigin",

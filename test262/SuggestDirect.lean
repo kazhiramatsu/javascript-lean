@@ -56,6 +56,8 @@ import Test262RegExpArray
 import Test262RegExpCompare
 import Test262ForInHead
 import Test262ForInReturn
+import Test262RegExpBorrow
+import Test262ForInGuard
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -293,6 +295,9 @@ private def choose (kind header body : String) : Option String :=
     if let .ok ts := RegExpCompare.lexAll body then
       if let some p := RegExpCompare.parse ts then
         if RegExpCompare.check p then return "regExpCompare"
+    if let .ok ts := RegExpBorrow.lexAll body then
+      if let some p := RegExpBorrow.parse ts then
+        if RegExpBorrow.check p then return "regExpBorrow"
     let .ok ts := RegExpCursor.lexAll body | none
     let p ← RegExpCursor.parse ts
     guard (RegExpCursor.check p)
@@ -368,6 +373,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AsyncFromSync.lexAll body | none
     let p ← ForInReturn.parse ts
     guard (ForInReturn.check p)
+    return kind
+  | ["forInGuard"] => do
+    guard (headerOK header)
+    let .ok ts := ForInGuard.lex body | none
+    let p ← ForInGuard.parse ts
+    guard (ForInGuard.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
