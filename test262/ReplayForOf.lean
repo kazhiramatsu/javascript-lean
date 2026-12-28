@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262ForInReturn
+import Test262ForInHead
 import Test262ForInScope
 import Test262ForInOrder
 import Test262OptionalLoop
@@ -168,4 +170,22 @@ elab "forInScopeEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ForInScope.lex body | throwError "unsupported scope token"
   let some p := ForInScope.read .eval ts | throwError "invalid lexical iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forInHead%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported iteration token"
+  let some p := ForInHead.read .both ts | throwError "invalid iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forInHeadSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported iteration token"
+  let some p := ForInHead.read .sloppy ts | throwError "invalid iteration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "forInReturn%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported return in enumeration token"
+  let some p := ForInReturn.parse ts | throwError "invalid return in enumeration test syntax"
   return Lean.toExpr (ts,p)

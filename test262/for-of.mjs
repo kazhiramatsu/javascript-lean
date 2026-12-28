@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { observer as optionalLoop } from "./optional-loop.mjs";
 import { forInScope, forInScopeEval } from "./for-in-scope.mjs";
+import { forInHead, forInHeadSloppy } from "./for-in-head.mjs";
 import { observer as forInOrder } from "./for-in-order.mjs";
+import { observer as forInReturn } from "./for-in-return.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -19,7 +21,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -39,7 +41,7 @@ export function forOfMetadata(row,profile) {
   const spec = observers[profile].get(path);
   assert.equal(row.sha256,spec.sha256,path);
   if (profile === "forOfUsingDraft") forOfUsingDraftMetadata(row,profile);
-  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInScopeEval"].includes(profile);
+  const sloppy = ["forOfArguments","forOfScopeSloppy","forOfScopeEval","forInHeadSloppy","forInScopeEval"].includes(profile);
   const includes = profile === "forOfResize" ? ["compareArray.js","resizableArrayBufferUtils.js"] :
     profile === "forInOrder" ? ["compareArray.js"] : [];
   assert.deepEqual([row.phase,row.type,row.flags,row.includes,row.modes,row.harness],

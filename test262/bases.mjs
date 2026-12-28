@@ -39,6 +39,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalTypes",
     "TemporalOptions",
     "TemporalWall",
     "TemporalLimits",
@@ -95,6 +96,8 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ForInReturn",
+    "ForInHead", "ForInHeadSloppy",
     "ForInScope", "ForInScopeEval",
     "ForInOrder",
     "OptionalLoop",
@@ -178,6 +181,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpCompare",
+    "RegExpArray",
     "RegExpCount",
     "RegExpCursor",
     "RegExpMatchOrder",
@@ -405,6 +410,8 @@ const groups = {
     "Binding", "LoopExit", "Write", "Yield",
   ],
   ReplayClass: [
+    "ClassNativeTyped",
+    "ClassNative",
     "FunctionOrigin",
     "ProtoRealm",
     "ClassEval", "ClassFactory", "ClassFactoryRealm", "ClassFresh", "ClassPrivateEval",
