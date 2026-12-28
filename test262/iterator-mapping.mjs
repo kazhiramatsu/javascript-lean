@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { types } from "node:util";
-import { Script } from "node:vm";
+import { inspectAsync } from "./iterator-inspection.mjs";
 import { fromAsyncRoot as root, pinnedAsync } from "./iterator-async-metadata.mjs";
 
 const plans = new Map([
@@ -44,37 +43,16 @@ export function mappingMetadata(row,profile,source) {
   pinnedAsync(row,source,spec.sha256,includes);
 }
 
-const timeout = {timeout:1000};
-const realm = new Script(`({
-  Array, Object, promise:Promise.prototype,
-  observe(p,notify) { Promise.prototype.then.call(p,
-    x => notify("fulfilled",x),e => notify("rejected",e)) }
-})`);
-const checkpoint = new Script("void 0");
-
 // Record a second execution in a fresh realm. Keep the supplied generators,
 // callbacks, step results and promises. No reads past the captured length.
 export function monitorMapping(ctx,path) {
   const spec = lookup(path);
   assert.ok(spec,path);
-  const R = realm.runInContext(ctx,timeout);
+  const {R,promise,watch,value:fulfilled} = inspectAsync(ctx,path);
   const product = spec.shape === "product", identity = spec.shape === "identity";
   const length = product ? 4 : identity ? 1 : 3;
   const observed = [], mapped = [], read = [], calls = [], awaited = [], order = [];
   let request, input, output, cursor, expected, comparisons = 0;
-  const watch = (o,k,apply) => { o[k] = new Proxy(o[k],{apply}); };
-  function promise(p) {
-    assert.ok(types.isPromise(p) && Object.getPrototypeOf(p) === R.promise,path);
-    return p;
-  }
-  function fulfilled(p) {
-    const replies = [];
-    R.observe(promise(p),(state,value) => replies.push({state,value}));
-    checkpoint.runInContext(ctx,timeout);
-    assert.equal(replies.length,1,path);
-    assert.equal(replies[0].state,"fulfilled",path);
-    return replies[0].value;
-  }
   function installIterator() {
     const key = spec.route === "sync" ? Symbol.iterator : Symbol.asyncIterator;
     watch(input,key,(method,self,args) => {

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { fromAsyncRoot as root, pinnedAsync } from "./iterator-async-metadata.mjs";
-import { types } from "node:util";
-import { Script } from "node:vm";
+import { inspectAsync } from "./iterator-inspection.mjs";
 
 const plans = new Map([
   ["non-iterable-input-with-thenable-async-mapped-callback-err.js",{sha256:"3a01500e2104594dd78882eb1c930000dc36f4333cc705a3d71be952280828b0",
@@ -53,29 +52,16 @@ export function thenableMetadata(row,profile,source) {
   pinnedAsync(row,source,spec.sha256,includes);
 }
 
-const timeout = {timeout:1000};
-const realm = new Script(`({
-  Array, Object, Test262Error, promise:Promise.prototype,
-  observe(p,notify) { Promise.prototype.then.call(p,
-    x => notify("fulfilled",x),e => notify("rejected",e)) }
-})`);
-const checkpoint = new Script("void 0");
-
 // The instrumented replay does not construct a replacement iterator,
 // thenable or promise. It records calls through the supplied methods.
 export function monitorThenable(ctx,path) {
   const spec = lookup(path);
   assert.ok(spec,path);
-  const R = realm.runInContext(ctx,timeout);
+  const {R,promise,watch,value} = inspectAsync(ctx,path);
   const rejected = !spec.count && !spec.values;
   const checks = [], events = [], done = [];
   let request, input, body, checked, fallback, scalar, mapped, thrown, output;
   let assimilations = 0, next = 0, returns = 0, callbacks = 0, comparisons = 0;
-  const promise = p => {
-    assert.ok(types.isPromise(p) && Object.getPrototypeOf(p) === R.promise,path);
-    return p;
-  };
-  const watch = (o,key,apply) => { o[key] = new Proxy(o[key],{apply}); };
   function instrument(element) {
     if (spec.then === "scalar") {
       assert.equal(element,0,path);
@@ -200,14 +186,6 @@ export function monitorThenable(ctx,path) {
     events.push("done");
     return Reflect.apply(fn,self,args);
   });
-  function value(p,expected) {
-    const rows = [];
-    R.observe(promise(p),(state,v) => rows.push({state,v}));
-    checkpoint.runInContext(ctx,timeout);
-    assert.equal(rows.length,1,path);
-    assert.equal(rows[0].state,expected,path);
-    return rows[0].v;
-  }
   return completion => {
     assert.equal(completion,undefined,path);
     assert.deepEqual(done,spec.generator ? [[undefined]] : [[]],path);
