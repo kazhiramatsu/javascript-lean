@@ -525,6 +525,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.regExpMatches.files >= 6 and .profiles.regExpMatches.variants == 2 * .profiles.regExpMatches.files
   and .profiles.regExpNamed.files >= 15 and .profiles.regExpNamed.variants == 2 * .profiles.regExpNamed.files
   and .profiles.classicForLabel.files >= 8 and .profiles.classicForLabel.variants == 2 * .profiles.classicForLabel.files
+  and .profiles.regExpItems.files >= 7 and .profiles.regExpItems.variants == 2 * .profiles.regExpItems.files
+  and .profiles.iteratorPlan.files >= 88 and .profiles.iteratorPlan.variants == 2 * .profiles.iteratorPlan.files
+  and .profiles.classicForTrap.files >= 6 and .profiles.classicForTrap.variants == 2 * .profiles.classicForTrap.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -854,7 +857,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6561 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6585 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassicForTrap
 import Test262ClassicForLabel
 import Test262ForInResize
 import Test262ClassicFor
@@ -87,4 +88,10 @@ elab "classicForLabel%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassicForLabel.lex body | throwError "unsupported nested labelled loop token"
   let some p := ClassicForLabel.parse ts | throwError "invalid nested labelled loop test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForTrap%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForLabel.lex body | throwError "unsupported abrupt classic loop token"
+  let some p := ClassicForTrap.parse ts | throwError "invalid abrupt classic loop test syntax"
   return Lean.toExpr (ts,p)

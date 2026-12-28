@@ -21,6 +21,7 @@ import Test262StringTrimBox
 import Test262KeyedRecord
 import Test262KeyedEach
 import Test262KeyedIterator
+import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
 import Test262KeyedValidCompact
@@ -234,6 +235,12 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     let .ok ts := WeakFresh.lexAll body | none
     let p ← WeakFresh.parse ts
+    guard p.both
+    return kind
+  | ["iteratorPlan"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorPlan.lexAll body | none
+    let p ← IteratorPlan.parse ts
     guard p.both
     return kind
   | ["weakLife"] => do

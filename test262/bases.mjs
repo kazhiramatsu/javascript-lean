@@ -6,6 +6,9 @@ import { join } from "node:path";
 // name or source text from the corpus is used to construct an import.
 const groups = {
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
+  ReplayIteratorHelpers: [
+    "IteratorPlan",
+  ],
   ReplayWeak: [
     "WeakFresh",
     "WeakConstruct",
@@ -104,6 +107,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "ClassicForTrap",
     "ClassicForLabel",
     "ForInResize",
     "ClassicFor",
@@ -197,6 +201,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpItems",
     "RegExpNamed",
     "RegExpMatches",
     "RegExpCustom",

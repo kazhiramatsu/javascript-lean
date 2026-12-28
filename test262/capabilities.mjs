@@ -26,6 +26,19 @@ const source = `
   const temporalIsolation = temporal && { hostFirst:fresh(true), scriptFirst:fresh(false) };
   const iterator = new Script(\`
     typeof Iterator !== "function" ? null : {
+      limits:["drop","take"].flatMap(method => [Number.MAX_SAFE_INTEGER,2**53,Infinity].map(limit => {
+        const events = [];
+        const receiver = {
+          get next() { events.push("get next"); return () => { events.push("next"); return { done:true }; }; },
+          return() { events.push("return"); return { done:true }; }
+        };
+        let outcome;
+        try {
+          Iterator.prototype[method].call(receiver, { valueOf() { events.push("valueOf"); return limit; } });
+          outcome = "normal";
+        } catch (error) { outcome = error.name; }
+        return { method, limit:String(limit), outcome, events };
+      })),
       constructor:Object.getOwnPropertyNames(Iterator).filter(k => typeof Object.getOwnPropertyDescriptor(Iterator,k).value === "function"),
       methods:Object.getOwnPropertyNames(Iterator.prototype).filter(k =>
         typeof Object.getOwnPropertyDescriptor(Iterator.prototype,k).value === "function")
