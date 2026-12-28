@@ -41600,6 +41600,7 @@
   "templateTagsSloppy": [
     "test/language/expressions/tagged-template/call-expression-context-no-strict.js"
   ],
+  "templateTailStrict": [],
   "templateTagsStrict": [
     "test/language/expressions/tagged-template/call-expression-context-strict.js"
   ],
