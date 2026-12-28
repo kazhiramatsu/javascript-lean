@@ -2681,8 +2681,12 @@ const modules = [
   "Test262RegExpRecompileProbe", "Test262RegExpRecompileInvoke", "Test262RegExpRecompileWrite",
   "Test262RegExpRecompileRun", "Test262RegExpRecompileTerms", "Test262RegExpRecompileRead",
   "Test262RegExpRecompile",
+  "Test262ResourceInspectRead", "Test262ResourceInspectModel", "Test262ResourceInspect",
+  "ObjectRegExpRenderingChoice",
 ];
 const checks = [
+  "Test262RegExpRenderingChoice",
+  "Test262ResourceInspectTests",
   "Test262RegExpRecompileAudit", "Test262RegExpRecompileKeep", "Test262RegExpRecompileCommit",
   "Test262RegExpRecompileWrong", "Test262RegExpRecompileBoundary",
   "Test262BlockBindingsTests",
@@ -5000,6 +5004,7 @@ const profiles = {
   resourceIsConstructor: { phase: "positive", template: "ResourceIsConstructor", includes: ["isConstructor.js"] },
   blockBindings: { phase: "positive", template: "BlockBindings" },
   regExpRecompile: { phase: "positive", template: "RegExpRecompile" },
+  resourceInspect: { phase: "positive", template: "ResourceInspect", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -5151,6 +5156,12 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.features,row.path.endsWith("/is-a-constructor.js")
       ? ["explicit-resource-management","Reflect.construct"] : ["Reflect.construct","explicit-resource-management","arrow-function"],row.path);
+  }
+  if (profile === "resourceInspect") {
+    assert.ok(/^test\/built-ins\/(?:Async)?DisposableStack\/prototype\/(?:Symbol\.(?:dispose|asyncDispose|toStringTag)|constructor|prop-desc|disposed\/(?:getter|length|name))\.js$/.test(row.path),row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    assert.deepEqual(row.features,row.path.endsWith("/Symbol.toStringTag.js")
+      ? ["explicit-resource-management","Symbol","Symbol.toStringTag"] : ["explicit-resource-management"],row.path);
   }
   const method = methodEdition(row.path);
   if (method || profile === "methodBuiltin" || profile === "methodBuiltin26") {
@@ -6354,7 +6365,7 @@ export function selectorFor(kind) {
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
   if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
   if (intlProfiles.has(kind)) return "test262/SuggestIntl.lean";
-  if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","methodBuiltin","methodBuiltin26"].includes(kind)) return "test262/SuggestMethods.lean";
+  if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","methodBuiltin","methodBuiltin26"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
        "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorLocate","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
@@ -6870,6 +6881,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/(?:Async)?DisposableStack\/(?:is-a-constructor|prototype\/(?:adopt|defer|dispose(?:Async)?|move|use)\/not-a-constructor)\.js$/.test(row.path) && row.phase === "positive" &&
         !row.flags.length && row.includes.join(",") === "isConstructor.js") {
       candidates.push(JSON.stringify([row.path,"resourceIsConstructor",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:Async)?DisposableStack\/prototype\/(?:Symbol\.(?:dispose|asyncDispose|toStringTag)|constructor|prop-desc|disposed\/(?:getter|length|name))\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.flags.length && row.includes.join(",") === "propertyHelper.js") {
+      candidates.push(JSON.stringify([row.path,"resourceInspect",...split(inventory.read(row))]));
       continue;
     }
     const method = methodEdition(row.path);

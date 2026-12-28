@@ -907,6 +907,7 @@ def classesAndIterators:
   and .profiles.resourceIsConstructor.files >= 12 and .profiles.resourceIsConstructor.variants == 2 * .profiles.resourceIsConstructor.files
   and .profiles.blockBindings.files >= 17 and .profiles.blockBindings.variants == 2 * .profiles.blockBindings.files
   and .profiles.regExpRecompile.files >= 7 and .profiles.regExpRecompile.variants == 2 * .profiles.regExpRecompile.files
+  and .profiles.resourceInspect.files >= 14 and .profiles.resourceInspect.variants == 2 * .profiles.resourceInspect.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

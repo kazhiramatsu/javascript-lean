@@ -40902,5 +40902,21 @@
     "test/annexB/built-ins/RegExp/prototype/compile/pattern-string-invalid.js",
     "test/annexB/built-ins/RegExp/prototype/compile/pattern-string-u.js",
     "test/annexB/built-ins/RegExp/prototype/compile/pattern-string.js"
+  ],
+  "resourceInspect": [
+    "test/built-ins/AsyncDisposableStack/prototype/Symbol.asyncDispose.js",
+    "test/built-ins/AsyncDisposableStack/prototype/Symbol.toStringTag.js",
+    "test/built-ins/AsyncDisposableStack/prototype/constructor.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/getter.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/length.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposed/name.js",
+    "test/built-ins/AsyncDisposableStack/prototype/prop-desc.js",
+    "test/built-ins/DisposableStack/prototype/Symbol.dispose.js",
+    "test/built-ins/DisposableStack/prototype/Symbol.toStringTag.js",
+    "test/built-ins/DisposableStack/prototype/constructor.js",
+    "test/built-ins/DisposableStack/prototype/disposed/getter.js",
+    "test/built-ins/DisposableStack/prototype/disposed/length.js",
+    "test/built-ins/DisposableStack/prototype/disposed/name.js",
+    "test/built-ins/DisposableStack/prototype/prop-desc.js"
   ]
 }
