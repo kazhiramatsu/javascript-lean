@@ -25,6 +25,7 @@ import Test262ChainOperand
 import Test262ChainEval
 import Test262ChainAwait
 import Test262ChainCall
+import Test262ChainMember
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -351,6 +352,14 @@ private def chainCallCandidate (body : String) : Bool :=
     | some p => ChainCall.check p
     | none => false
 
+private def chainMemberCandidate (body : String) : Bool :=
+  match ChainMember.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainMember.parse ts with
+    | some p => ChainMember.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -508,6 +517,10 @@ private def choose (kind header body : String) : Option String :=
   | ["chainCall"] => do
     guard (headerOK header)
     guard (chainCallCandidate body)
+    return kind
+  | ["chainMember"] => do
+    guard (headerOK header)
+    guard (chainMemberCandidate body)
     return kind
   | _ => none
 

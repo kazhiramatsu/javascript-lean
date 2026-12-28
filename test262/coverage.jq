@@ -979,6 +979,9 @@ def classesAndIterators:
   and .profiles.suppressionConstructor.files >= 1 and .profiles.suppressionConstructor.variants == 2 * .profiles.suppressionConstructor.files
   and .profiles.suppressionRealmCase.files >= 1 and .profiles.suppressionRealmCase.variants == 2 * .profiles.suppressionRealmCase.files
   and .profiles.arrayFlatProxy.files >= 2 and .profiles.arrayFlatProxy.variants == 2 * .profiles.arrayFlatProxy.files
+  and .profiles.chainMember.files >= 1 and .profiles.chainMember.variants == 2 * .profiles.chainMember.files
+  and .profiles.arrayFlatLike.files >= 1 and .profiles.arrayFlatLike.variants == 2 * .profiles.arrayFlatLike.files
+  and .profiles.arrayFlatLikeCompare.files >= 1 and .profiles.arrayFlatLikeCompare.variants == 2 * .profiles.arrayFlatLikeCompare.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -60,6 +60,7 @@ import Test262SuppressionProperties
 import Test262SuppressionConstructor
 import Test262SuppressionRealmCase
 import Test262ArrayFlatProxy
+import Test262ArrayFlatLike
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -461,6 +462,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayFlatProxy.lexAll body | none
     let p ← ArrayFlatProxy.parse ts
     guard (ArrayFlatProxy.verify p)
+    return kind
+  | ["arrayFlatLike"] | ["arrayFlatLikeCompare"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayFlatLike.lexAll body | none
+    let p ← ArrayFlatLike.parse ts
+    guard (ArrayFlatLike.verify (kind == "arrayFlatLikeCompare") p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

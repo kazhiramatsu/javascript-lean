@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ChainMember
 import Test262ChainCall
 import Test262ChainAwait
 import Test262ChainEval
@@ -279,4 +280,10 @@ elab "chainCall%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ChainCall.lex body | throwError "unsupported ChainCall token"
   let some p := ChainCall.parse ts | throwError "invalid ChainCall test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "chainMember%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainMember.lex body | throwError "unsupported ChainMember token"
+  let some p := ChainMember.parse ts | throwError "invalid ChainMember test syntax"
   return Lean.toExpr (ts,p)
