@@ -85,6 +85,7 @@ end JsProof.Test262.TemporalAccessor.Control
 #print axioms JsProof.Test262.TemporalAccessor.converted
 #print axioms JsProof.Test262.TemporalAccessor.Converted.spec
 #print axioms JsProof.Test262.TemporalAccessor.valid
+#print axioms JsProof.Test262.TemporalAccessor.all_valid
 #print axioms JsProof.Test262.TemporalAccessor.checked
 #print axioms JsProof.Test262.TemporalAccessor.type_name
 #print axioms JsProof.Test262.TemporalAccessor.Live.later
