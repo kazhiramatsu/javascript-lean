@@ -41607,5 +41607,10 @@
     "test/language/expressions/tagged-template/chained-application.js",
     "test/language/expressions/tagged-template/constructor-invocation.js",
     "test/language/expressions/tagged-template/template-object-template-map.js"
+  ],
+  "iteratorResizeEdit": [
+    "test/built-ins/Array/prototype/copyWithin/resizable-buffer.js",
+    "test/built-ins/Array/prototype/fill/resizable-buffer.js",
+    "test/built-ins/Array/prototype/reverse/resizable-buffer.js"
   ]
 }

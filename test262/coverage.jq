@@ -1028,6 +1028,7 @@ def classesAndIterators:
   and .profiles.templateTagsSloppy.files >= 1 and .profiles.templateTagsSloppy.variants == .profiles.templateTagsSloppy.files
   and .profiles.templateTagsStrict.files >= 1 and .profiles.templateTagsStrict.variants == .profiles.templateTagsStrict.files
   and .profiles.templateFlow.files >= 3 and .profiles.templateFlow.variants == 2 * .profiles.templateFlow.files
+  and .profiles.iteratorResizeEdit.files >= 3 and .profiles.iteratorResizeEdit.variants == 2 * .profiles.iteratorResizeEdit.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
