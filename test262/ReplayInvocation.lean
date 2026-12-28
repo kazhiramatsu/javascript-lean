@@ -6,7 +6,7 @@ import Test262CompletionsFlatRead
 import Test262AsyncGenEnter
 import Test262AsyncActivation
 import Test262AsyncEvalDefault
-import Test262AsyncYieldMethod
+import Test262AsyncYieldMethodRules
 import Test262AsyncYieldTicksRules
 import Test262AsyncYieldIdentifierRules
 import Test262AsyncYieldFlowRules
