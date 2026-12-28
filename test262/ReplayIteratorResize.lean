@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedRABAttemptStage
 import Test262IteratorFillResize
 import Test262IteratorResizeEditStage
 import Test262IteratorSavedSliceStage
@@ -541,3 +542,48 @@ elab "iteratorFillResizeSnapshot%" filename:str : term => do
   let tested ← prove (mkApp (mkConst ``IteratorFillResize.verify) loops) (toExpr true)
   return mkApp5 (mkConst ``IteratorFillResize.Staged.Certificate.mk)
     (toExpr source) root loops (← prove items pieces) tested
+
+open Lean Meta TypedRABAttempt TypedRABAttempt.Staged IteratorReplayFragments in
+elab "typedRABAttemptSnapshot%" filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let mut layout : Option Layout := none
+  let mut pending : List String := []
+  let mut parts : Array (String × Item) := #[]
+  for line in source.splitOn "\n" do
+    pending := line :: pending
+    unless line.trimAsciiEnd.endsWith ";" do continue
+    let text := String.intercalate "\n" pending.reverse
+    let item ← match layout with
+      | none => do
+        let .ok ts := TypedRABAttempt.lexAll text | pure none
+        let some (s,[]) := TypedRABAttempt.Read.setup ts | pure none
+        pure (some (Item.setup s))
+      | some l => pure (Staged.read l text)
+    let some found := item | continue
+    match found with
+    | .endCall => continue
+    | .setup s => layout := some s.layout
+    | _ => pure ()
+    parts := parts.push (text,found)
+    pending := []
+  let some l := layout | throwError "unsupported typedRABAttempt setup"
+  let last := String.intercalate "\n" pending.reverse
+  let some .endCall := Staged.read l last | throwError "incomplete callback after {parts.size} slices"
+  parts := parts.push (last,Item.endCall)
+  let some p := assemble (parts.toList.map Prod.snd) | throwError "unsupported callback pair"
+  let binding := toExpr l
+  let ty := mkConst ``Item
+  let reader := mkApp (mkConst ``Staged.read) binding
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let program := toExpr p
+  let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``Program) program
+  let parse ← prove (mkApp (mkConst ``assemble) items) target
+  let ready ← prove (mkApp (mkConst ``Program.ready) program) (toExpr true)
+  let mut ran := mkApp2 (mkConst ``TypedRABAttempt.combined) program ready
+  for a in [false,true] do
+    for b in [false,true] do
+      let valid := mkApp3 (mkConst ``Program.exact) program (toExpr a) (toExpr b)
+      ran := mkApp ran (← prove valid (toExpr true))
+  return mkApp6 (mkConst ``Staged.Certificate.mk) (toExpr source) binding root program parse ran

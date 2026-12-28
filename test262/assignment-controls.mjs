@@ -41,6 +41,19 @@ export function compareAssignments(harness) {
   for (const [file, total] of [
     ["Test262BoundInvocationOrdinary",6], ["Test262BoundInvocationWrong",5],
     ["Test262BoundSurfaceOrdinary",7], ["Test262BoundSurfaceWrong",5],
+    ["Test262ForwardReceiverOrdinary",3], ["Test262ForwardReceiverDynamic",4],
+    ["Test262ForwardReceiverSloppy",5], ["Test262ForwardReceiverDynamicSloppy",2],
+    ["Test262ForwardArgumentsOrdinary",7], ["Test262ForwardArgumentsWrong",5],
+    ["Test262ApplyEffectsOrdinary",11], ["Test262ApplyEffectsRestControls",4],
+    ["Test262FunctionGateOrdinary",10], ["Test262FunctionGateDynamic",4],
+    ["Test262FunctionThisStrict",4], ["Test262FunctionThisForeign",6],
+    ["Test262ForwardFailureOrdinary",3], ["Test262ForwardFailureRealm",5],
+    ["Test262FunctionInstanceOrdinary",7], ["Test262FunctionInstanceWrong",6],
+    ["Test262DynamicFunctionOrdinary",12], ["Test262DynamicFunctionWrong",7],
+    ["Test262DynamicLengthOrdinary",5], ["Test262DynamicLengthWrong",4], ["Test262DynamicLengthProperties",4],
+    ["Test262KeyIterationOrdinary",9], ["Test262KeyIterationWrong",6],
+    ["Test262KeySequenceOrdinary",7], ["Test262KeySequenceWrong",5],
+    ["Test262KeyOperandOrdinary",9], ["Test262KeyOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
     ["Test262AssignArrayControls", 26],
     ["Test262ArrayControls", 32],
@@ -359,7 +372,8 @@ export function compareAssignments(harness) {
         file.startsWith("Test262RegExpTextSeparator") || file.startsWith("Test262RegExpSubclassCallback") ||
         file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
-      const helpers = file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
+      const helpers = file === "Test262DynamicLengthProperties" ? "evalProperties"
+        : file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
         file.startsWith("Test262ProtocolProperty") || file.startsWith("Test262IteratorProperty") ||
         file.startsWith("Test262ArrayIteratorProperty") ? "properties"
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
@@ -372,7 +386,10 @@ export function compareAssignments(harness) {
         : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"
         : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
-        : file === "Test262FreshSealDynamic" ? "eval"
+        : file === "Test262ApplyEffectsRestControls" ? "emptyFunction"
+        : file === "Test262FunctionGateDynamic" || file === "Test262FreshSealDynamic" || file.startsWith("Test262ForwardReceiverDynamic") ||
+          file.startsWith("Test262ForwardArguments") ||
+          file.startsWith("Test262DynamicFunction") || file.startsWith("Test262DynamicLength") ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
@@ -381,8 +398,9 @@ export function compareAssignments(harness) {
         : file === "Test262RegExpStatementEvalInner" ? "statementEval"
         : file.startsWith("Test262RegExpStatement") ? "statement"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
-        : (file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
-      const mode = file.startsWith("Test262StringWith") ? "sloppy" : "both";
+        : (file === "Test262FunctionThisForeign" || file === "Test262ForwardFailureRealm" || file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
+      const mode = file === "Test262FunctionThisStrict" ? "strict" : file.startsWith("Test262StringWith") ||
+        (file.startsWith("Test262ForwardReceiver") && file.endsWith("Sloppy")) ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);
     }
   }
@@ -464,7 +482,9 @@ export function compareAssignments(harness) {
     for (const strict of mode === "both" ? [false, true] : [mode === "strict"]) {
       const reports = [], prints = [];
       const asyncCall = compare === "notify";
-      const codeGeneration = { strings: compare === "eval" || compare === "statementEval", wasm: false };
+      const codeGeneration = {
+        strings: ["eval","evalProperties","statementEval","emptyFunction"].includes(compare), wasm: false,
+      };
       const ctx = asyncCall ? createContext({
         print: value => prints.push(value),
         record: result => reports.push(result),
@@ -473,9 +493,9 @@ export function compareAssignments(harness) {
       const checkRealms = compare === "realm" ? factoryHost(ctx, 1) : undefined;
       const helpers = ["assert.js", "sta.js"];
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
-      if (compare === "true") helpers.push("compareArray.js");
+      if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
-      if (compare === "properties") helpers.push("propertyHelper.js");
+      if (compare === "properties" || compare === "evalProperties") helpers.push("propertyHelper.js");
       if (compare === "constructor") helpers.push("isConstructor.js");
       for (const name of helpers) {
         new Script(harness.get(name), { filename: name }).runInContext(ctx, { timeout: 1000 });

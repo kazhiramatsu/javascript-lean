@@ -8,7 +8,6 @@ import Test262TypedCallbackChange
 import Test262TypedCallbackDetach
 import Test262TypedPredicateDetach
 import Test262TypedCallbackPredicate
-import Test262TypedSpeciesGate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -104,14 +103,6 @@ private def typedCallbackPredicateCandidate (body : String) : Bool :=
     | some p => TypedCallbackPredicate.verify p
     | none => false
 
-private def typedSpeciesGateCandidate (body : String) : Bool :=
-  match TypedSpeciesGate.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match TypedSpeciesGate.parse ts with
-    | some p => TypedSpeciesGate.verify p
-    | none => false
-
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCallback"] => do
@@ -157,10 +148,6 @@ private def choose (kind header body : String) : Option String :=
   | ["typedCallbackPredicate"] => do
     guard (headerOK header)
     guard (typedCallbackPredicateCandidate body)
-    return kind
-  | ["typedSpeciesGate"] => do
-    guard (headerOK header)
-    guard (typedSpeciesGateCandidate body)
     return kind
   | _ => none
 

@@ -1028,3 +1028,19 @@ JSCert の `JsInterpreter.v` は束縛関数の通常呼び出しで束縛済み
 [TypedArray のコールバック](../../../lean/Test262TypedCallbackChange.lean) では反復開始時に得た範囲と各回に取得する値が別々に必要になる。後続のセルを書き換えると次の読み取りはその値を返す。既に取得した値は同じセルへの書き込みの影響を受けない。[バッファを切り離す場合](../../../lean/Test262TypedCallbackDetach.lean) も同じ反復範囲を使い、後続の整数添字の読み取りが undefined になる。
 
 [Temporal の増分](../../../lean/ObjectTemporalIncrement.lean) では有限な Number を二進の単位で表し、ゼロ方向へ切り捨てた後で上下限を調べる。ES5 の一般の整数化と異なり NaN はここで RangeError になる。[オプションを展開する場合](../../../lean/Test262TemporalIncrementSpread.lean) には列挙、記述子取得、値取得、データプロパティの作成を通じて PlainDate の同一性を保つ。初期化で別の例外が発生した場合や、後続のフィールドで初めて失敗する場合は、この証明の条件を満たさない。
+
+### apply の引数を集める途中で起きる変更
+
+JSCert の [規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L3957-L3993) と JSRef の [呼び出し](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2879-L2898) は、対象を呼べることを確認してから引数リストを読む。[添字を読む再帰](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2531-L2539) は、直前の取得で得た状態を次の取得に渡す。現在の [CreateListFromArrayLike](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-createlistfromarraylike) では長さの変換に ToLength を使う。元の ES5 の実装は ToUint32 を使っている。
+
+たとえば、長さ 3 の入力で添字 0 の getter が印を書き換え、継承した添字 1 の getter がその印を読んで添字 2 を書き換えたとする。最後の引数は更新後の値になる。添字 1 が例外を投げる場合は、最初の書き込みと例外発生までの効果が残り、添字 2 と呼び出し先には到達しない。
+
+Lean の [正常な読み取り](../../../lean/ObjectArgumentReads.lean) と [途中の例外](../../../lean/ObjectArgumentStop.lean) は、引数の値、何番目まで読んだか、各時点のヒープを関係付ける。最初の長さの読み取りと数値変換も失敗する可能性があるので、[三つの失敗点](../../../lean/ObjectArgumentList.lean) を別々に扱う。十分な予算で一度完了すれば、[予算を増やしても結果は変わらない](../../../lean/ObjectArgumentLaws.lean)。固定のデータプロパティからなる引数リストでは [dense_agrees](../../../lean/ObjectArgumentOrdinary.lean) によって以前の読み取り処理と同じ結果が得られる。
+
+[Function.prototype.apply](https://tc39.es/ecma262/2025/multipage/fundamental-objects.html#sec-function.prototype.apply) は引数リストが null または undefined のときに空のリストで呼び出す。[Reflect.apply](https://tc39.es/ecma262/2025/multipage/reflection.html#sec-reflect.apply) はここで TypeError を返す。[共通の呼び出し規則](../../../lean/ObjectApplyArguments.lean) は入力がオブジェクトのときに成立する。[原文に対する証明](../../../lean/Test262ApplyEffects.lean) は対象とする getter や関数本体を明示し、[観測](../../../test262/apply-effects.mjs) では元のテストが成功した後、別の Realm で読み取りと呼び出しを記録する。
+
+## オプションの読み取り順と変換
+
+JSRef は [プロパティ取得](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L164-L218) と [プリミティブへの変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L292) の間で状態を引き継ぐ。この順序を [Proxy の get トラップ](../../../lean/Test262TemporalObservedTrap.lean) と [ラッパーの変換](../../../lean/Test262TemporalObservedConversions.lean) に適用した。ES5 以降に追加された Symbol.toPrimitive の確認を先に行い、通常の変換に進んだ場合は、呼び出し時の receiver と引数も調べる。
+
+[GetDifferenceSettings](https://tc39.es/proposal-temporal/#sec-temporal-getdifferencesettings) は入力を一つずつ取得して変換したあと、許される単位や大小関係を確認する。[実行定理](../../../lean/Test262TemporalObserved.lean) では、入力から得た期待値と、例外に至るまでの実際の読み取りの記録を最後に比較する。各変換内でしか使われない一時オブジェクトには局所的な識別子を与える。[独立した観測](../../../test262/temporal-observed.mjs) では各ラッパーが新しく、例外が投げられた時点ですべての操作が記録されていることも確認する。
