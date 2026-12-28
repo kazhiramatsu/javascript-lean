@@ -54,6 +54,7 @@ import { observer as jumpLine } from "./jump-line.mjs";
 import { observer as jumpSum } from "./jump-sum.mjs";
 import { observer as jumpEval, permitsEval as permitsJumpEval } from "./jump-eval.mjs";
 import { observer as jumpLet } from "./jump-let.mjs";
+import { observer as jumpGroup } from "./jump-group.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -70,7 +71,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { jumpGroup, jumpLet, jumpEval, jumpSum, jumpLine, jumpCatch, labelBreak, labelAwait, labelYield, letLine, ifChoice, ifChoiceEval, switchScope, switchScopeEval, staticArrow, staticArrowUsing, tryInteger, switchMatch, trySwitch, tryCompletion, tryErrors, tryWith, tryDelete, tryReceiver, throwCall, tryCatch, tryScope, tryScopeEval, tryBindings, tryFunction, tryForIn, throwArray, throwAlias, tryFinally, tryLoop, throwValue, whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {

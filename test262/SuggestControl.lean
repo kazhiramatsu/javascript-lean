@@ -57,6 +57,7 @@ import Test262JumpLine
 import Test262JumpSum
 import Test262JumpEval
 import Test262JumpLet
+import Test262JumpGroup
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -440,6 +441,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := JumpLet.lex body | none
     let p ← JumpLet.parse ts
     guard (JumpLet.check p)
+    return kind
+  | ["jumpGroup"] => do
+    guard (headerOK header)
+    let .ok ts := JumpGroup.lex body | none
+    let p ← JumpGroup.parse ts
+    guard (JumpGroup.check p)
     return kind
   | ["jumpEval"] => do
     guard (headerOK header)

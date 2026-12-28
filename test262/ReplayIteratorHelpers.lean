@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorCells
 import Test262IteratorBuild
 import Test262IteratorMap
 import Test262IteratorCopy
@@ -299,4 +300,16 @@ elab "iteratorBuildPropertiesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorBuild.lexAll body | throwError "unsupported iteratorBuildProperties token"
   let some p := IteratorBuild.parse ts | throwError "unsupported iteratorBuildProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorCellsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorCells.lexAll body | throwError "unsupported iteratorCells token"
+  let some p := IteratorCells.parse ts | throwError "unsupported iteratorCells script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorCellsArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorCells.lexAll body | throwError "unsupported iteratorCellsArray token"
+  let some p := IteratorCells.parse ts | throwError "unsupported iteratorCellsArray script"
   return Lean.toExpr (ts,p)
