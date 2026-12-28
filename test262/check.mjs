@@ -259,7 +259,11 @@ const modules = [
   "Test262DefaultsSyntax", "Test262DefaultsRead", "Test262DefaultsParse",
   "Test262DefaultsEnvironment", "Test262DefaultsBind", "Test262DefaultsBody", "Test262DefaultsCall",
   "Test262Defaults",
-  "Test262AsyncLet", "Test262AsyncEdgeQueue", "Test262AsyncEdgeValue", "Test262AsyncHeadRead",
+  "Test262AsyncLet", "Test262AsyncEdgeQueue",
+  "Test262PromiseSpec", "Test262PromiseSpecInvariant", "Test262PromiseRepresentation",
+  "Test262PromiseSpecCommand", "Test262PromiseSpecQueue", "Test262PromiseSpecTheorems",
+  "Test262PromiseSpecTracker",
+  "Test262AsyncEdgeValue", "Test262AsyncHeadRead",
   "Test262AsyncHeadMachine", "Test262AsyncHeadTrace", "Test262AsyncHead", "Test262AsyncNullRead",
   "Test262AsyncNullAccess", "Test262AsyncNullReport", "Test262AsyncNullMachine", "Test262AsyncNull",
   "Test262AsyncEdgeComplete", "Test262AsyncNullComplete", "Test262AsyncHeadStorage",
@@ -2815,7 +2819,7 @@ const modules = [
   "Test262ChainAwaitPause", "Test262ChainAwaitHeap", "Test262ChainAwaitExpression",
   "Test262ChainAwaitJobs", "Test262ChainAwaitHistory", "Test262ChainAwaitRead", "Test262ChainAwait",
   "Test262ChainRejectionHeap", "Test262ChainRejectionJobs", "Test262ChainRejectionHistory",
-  "Test262ChainRejectionRead", "Test262ChainRejection",
+  "Test262ChainRejectionRead", "Test262ChainRejectionSteps", "Test262ChainRejectionClient", "Test262ChainRejection",
   "Test262RegExpTextArrow", "Test262RegExpTextReplaceCall", "Test262RegExpTextReplaceRun",
   "Test262RegExpTextReplaceRead", "Test262RegExpTextReplace",
   "ObjectArrayFlatCreation", "Test262ArrayFlatSpeciesSyntax", "Test262ArrayFlatSpeciesRead",
@@ -2861,8 +2865,12 @@ const modules = [
   "ObjectArraySortText", "Test262ArrayAlphabetSyntax", "Test262ArrayAlphabetRead",
   "Test262ArrayAlphabetConvert", "Test262ArrayAlphabetCompare", "Test262ArrayAlphabetRealm",
   "Test262ArrayAlphabetExecute", "Test262ArrayAlphabetObserve", "Test262ArrayAlphabet",
+  "Test262ArrowCaptureScope", "Test262ArrowCaptureArguments", "Test262ArrowCaptureConstruct",
+  "Test262ArrowCaptureDispatch", "Test262ArrowCaptureTarget", "Test262ArrowCaptureEach",
+  "Test262ArrowCaptureRun", "Test262ArrowCaptureRead", "Test262ArrowCapture",
 ];
 const checks = [
+  "Test262ArrowCaptureTests",
   "Test262ArrayAlphabetTests",
   "Test262RegExpInvalidControlAudit", "Test262RegExpInvalidControlPlain",
   "Test262RegExpInvalidControlClass", "Test262RegExpInvalidControlWrong",
@@ -4125,7 +4133,7 @@ const checks = [
   "ObjectArrayRangeAudit", "Test262ArrayFuelAudit", "Test262RangeAudit", "Test262RangeControls",
   "Test262RangeCopyControls", "Test262RangeBoundary", "Test262RangeAdmission",
   "Test262ClassStampTests",
-  "Test262AsyncEdgeCompleteTests",
+  "Test262AsyncEdgeCompleteTests", "Test262PromiseSpecTests",
   "Test262AsyncEdgeTests",
   "Test262DefaultsTests",
 
@@ -5349,6 +5357,8 @@ const profiles = {
   arrowShape: { phase: "positive", template: "ArrowShape" },
   regExpInvalidControl: { phase: "positive", template: "RegExpInvalidControl" },
   arrayAlphabet: { phase: "positive", template: "ArrayAlphabet" },
+  arrowCapture: { phase: "positive", template: "ArrowCapture" },
+  arrowCaptureSloppy: { phase: "positive", template: "ArrowCaptureSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6828,6 +6838,7 @@ export function selectorFor(kind) {
   if (["chainMember"].includes(kind)) return "test262/SuggestEval.lean";
   if (["arrowBindings","arrowBindingsSloppy"].includes(kind)) return "test262/SuggestEval.lean";
   if (["arrowShape"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["arrowCapture","arrowCaptureSloppy"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

@@ -207,6 +207,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "ArrowCapture", "ArrowCaptureSloppy",
     "ArrowShape",
     "ArrowBindings", "ArrowBindingsSloppy",
     "ChainMember",
