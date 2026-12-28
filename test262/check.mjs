@@ -3057,8 +3057,17 @@ const modules = [
   "ObjectTypedSpecies", "Test262TypedSpeciesRealm", "Test262TypedSpeciesEdit",
   "Test262TypedSpeciesStart", "Test262TypedSpeciesReject", "Test262TypedSpeciesRead",
   "Test262TypedSpecies", "Test262TypedSpeciesGateRead", "Test262TypedSpeciesGate",
+  "ObjectBoundProperties", "ObjectBoundRestriction", "Test262BoundSurfaceSyntax",
+  "Test262BoundSurfaceHeap", "Test262BoundSurfaceAction", "Test262BoundSurfaceRun",
+  "Test262BoundSurfaceTerm", "Test262BoundSurfaceRead", "Test262BoundSurface",
+  "Test262ComputedPowerSyntax", "Test262ComputedPowerStore", "Test262ComputedPowerAction",
+  "Test262ComputedPowerLex", "Test262ComputedPowerDecl", "Test262ComputedPowerRead",
+  "Test262ComputedPower",
 ];
 const checks = [
+  "Test262ComputedPowerTests",
+  "Test262BoundSurfaceAudit", "Test262BoundSurfaceOrdinary", "Test262BoundSurfaceWrong",
+  "Test262BoundSurfaceBoundary",
   "Test262TypedSpeciesGateTests",
   "Test262ComputedAsyncTests",
   "Test262BoundInvocationAudit", "Test262BoundInvocationOrdinary", "Test262BoundInvocationWrong",
@@ -5688,6 +5697,8 @@ const profiles = {
   boundInvocation: { phase: "positive", template: "BoundInvocation" },
   computedAsync: { phase: "positive", template: "ComputedAsync" },
   typedSpeciesGate: { phase: "positive", template: "TypedSpeciesGate", includes: ["testTypedArray.js"] },
+  boundSurface: { phase: "positive", template: "BoundSurface" },
+  computedPower: { phase: "positive", template: "ComputedPower" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6096,7 +6107,7 @@ export function route(row, profile) {
   }
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
   if (callbackKind(profile)) callbackMetadata(row,profile);
-  if (["boundInvocation","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7224,6 +7235,7 @@ export function selectorFor(kind) {
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackExtra","typedCallbackThisStrict","typedCallbackThisSloppy"].includes(kind)) return "test262/SuggestTyped.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
+  if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7262,6 +7274,7 @@ export function selectorFor(kind) {
   if (["statementPairEval"].includes(kind)) return "test262/SuggestEval.lean";
   if (["literalSpace"].includes(kind)) return "test262/SuggestEval.lean";
   if (["computedAsync"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["computedPower"].includes(kind)) return "test262/SuggestEval.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7388,6 +7401,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5\.[12]-4-/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"boundInvocation",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/bind\/(?:15\.3\.4\.5-(?:6|8|9|10|11|16|20|21)-|BoundFunction_restricted-properties\.js$)/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"boundSurface",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&

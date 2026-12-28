@@ -35,14 +35,16 @@ open SpeciesConstructor (ctorKey Selected)
 def returned (h : Memory) (kind : Product) : Outcome State V :=
   (.normal (.object resultId),{h with extra:={h.extra with made:=kind}})
 
-def construct (id : Nat) (args : Arguments) (h : Memory) : Option (Outcome State V) := do
+def constructValues (id : Nat) (args : List V) (h : Memory) : Option (Outcome State V) := do
   if id = 6 then
-    let o ← Arrays.construct none args.values
+    let o ← Arrays.construct none args
     return returned (h.setNode resultId o) .ordinary
   if id = 7 then return returned (h.setNode resultId {}) .ordinary
   if id = 8 then return returned h .empty
   if id = customId then return returned h .resized
   none
+
+def construct (id : Nat) (args : Arguments) (h : Memory) := constructValues id args.values h
 
 def slots (k : Element) (h : Memory) (id : Nat) : Option TypedArrays.View :=
   if id = resultId then
@@ -54,6 +56,29 @@ def slots (k : Element) (h : Memory) (id : Nat) : Option TypedArrays.View :=
 
 def ops (k : Element) : TypedArrays.Species.Ops State :=
   ⟨selection,construct,slots k,fun _ _ => .live 0⟩
+
+/-- A host can expose a different argument list to a custom species.
+Keep the exact observed values separate from the specification's request. -/
+def withArguments (k : Element) (req : Arguments) (ctor : Nat) (actual : List V) (h : Memory) :=
+  Objects.Outcome.after (constructValues ctor actual h)
+    (fun value t => some (TypedArrays.Species.finish (ops k) k req value t,t))
+
+/-- Constructor 7 has no parameters and an empty body. Its ordinary
+result lacks typed-array slots regardless of any extra argument. This
+does not apply to a constructor that reads arguments or returns a view. -/
+theorem empty_ignores (k : Element) (req : Arguments) (actual : List V) (h : Memory) :
+    withArguments k req 7 actual h =
+      TypedArrays.Species.create (ops k) k req 7 h ∧
+    withArguments k req 7 actual h =
+      some (.typeError,(returned (h.setNode resultId {}) .ordinary).2) :=
+  ⟨rfl,rfl⟩
+
+theorem auto_subarray (k : Element) (buffer offset : Nat) (h : Memory) :
+    let req := Arguments.region buffer offset none
+    req.values.length = 2 ∧ (req.values ++ [Objects.Value.undef]).length = 3 ∧
+    withArguments k req 7 (req.values ++ [Objects.Value.undef]) h =
+      TypedArrays.Species.create (ops k) k req 7 h :=
+  ⟨rfl,rfl,(empty_ignores k _ _ h).1⟩
 
 def insufficient (args : Arguments) (h : Memory) : Bool :=
   match h.extra.made with

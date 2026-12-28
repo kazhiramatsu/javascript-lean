@@ -44,6 +44,7 @@ import Test262StatementPair
 import Test262StatementPairEval
 import Test262LiteralSpace
 import Test262ComputedAsync
+import Test262ComputedPower
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -610,6 +611,14 @@ private def computedAsyncCandidate (body : String) : Bool :=
     | some p => ComputedAsync.check p
     | none => false
 
+private def computedPowerCandidate (body : String) : Bool :=
+  match ComputedPower.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ComputedPower.parse ts with
+    | some p => ComputedPower.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -883,6 +892,10 @@ private def choose (kind header body : String) : Option String :=
   | ["computedAsync"] => do
     guard (headerOK header)
     guard (computedAsyncCandidate body)
+    return kind
+  | ["computedPower"] => do
+    guard (headerOK header)
+    guard (computedPowerCandidate body)
     return kind
   | _ => none
 
