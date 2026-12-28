@@ -179,6 +179,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       features: ["top-level-await", "promise-with-resolvers"], includes: ["compareArray.js"],
       harness: [...row.harness,"doneprintHandle.js","compareArray.js"],
     }];
+    if (f.profile === "asyncChainRejected") return [f.path, {
+      ...row, path: f.path, sha256: f.sha256, flags: ["async"], features: ["optional-chaining"],
+      includes: ["asyncHelpers.js"], harness: [...row.harness,"doneprintHandle.js","asyncHelpers.js"],
+    }];
     const includes = f.profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
     const asyncTest = f.profile === "promiseTailAsyncRejected";
     const flags = asyncTest ? ["async"] : [];
@@ -191,7 +195,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 112, variants: 217 });
+  assert.deepEqual(summary.findings, { files: 113, variants: 219 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 12);
   assert.equal(summary.pending["Implementation-defined approximation"], 1);
@@ -199,10 +203,19 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Switch completion"], 2);
   assert.equal(summary.pending["Edition difference"], 42);
-  assert.equal(summary.pending["Unhandled rejection"], 50);
+  assert.equal(summary.pending["Unhandled rejection"], 51);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
+  assert.match(notes, /Five comparisons and \$DONE/);
+  const orphan = reports.find(f => f.profile === "asyncChainRejected");
+  const chain = files.get(orphan.path);
+  assert.throws(() => route(chain,"asyncChainAwait"), /diagnostic cannot receive coverage/);
+  for (const patch of [{flags:[]},{modes:["strict"]},{features:[]},{includes:[]},{harness:row.harness},{sha256:""}]) {
+    const changed = new Map(files);
+    changed.set(orphan.path,{...chain,...patch});
+    assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
+  }
   assert.match(notes, /Four Math\.sin calls/);
   assert.equal(notes.match(/Sloppy completion equals the published function/g).length,2);
   assert.match(notes, /TypedArray indices visited as 012/);

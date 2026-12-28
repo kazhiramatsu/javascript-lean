@@ -292,6 +292,15 @@ export function compareAssignments(harness) {
   ]) {
     const arrays = readFileSync(new URL("../tests/" + file + ".lean", import.meta.url), "utf8");
     const arrayCases = [...arrays.matchAll(/theorem (\w+) : (?:checked|probe) r#"((?:(?!"#)[\s\S])*)"# = some (true|false) := by kernel_rfl/g)];
+    // The large matchAll examples split the kernel proof at heap boundaries.
+    // Bind each named source to the same checked verdict as the direct controls.
+    if (file.startsWith("Test262RegExpTextCollect")) {
+      const staged = /^private def source_(\w+) := r#"((?:(?!"#)[\s\S])*)"#\nprivate def proposal_\1 : Snapshot := \w+% source_\1\ntheorem \1 : checked source_\1 = some (true|false) := by\n  apply via proposal_\1$/gm;
+      const parts = [...arrays.matchAll(staged)];
+      assert.equal(parts.length, total, file);
+      assert.equal(new Set(parts.map(m => m[1])).size, total, file);
+      arrayCases.push(...parts);
+    }
     if (file === "Test262StringReplacerBoxed" || file === "Test262StringReplacerShared") {
       const fmt = [...arrays.matchAll(/theorem (\w+) : diagnostic r#"((?:(?!"#)[\s\S])*)"# = some \(\(JsProof\.bytes "([a-z]+)"\)\.map Char\.toNat,(\d+),(\d+)\) := by kernel_rfl/g)];
       assert.equal(fmt.length,1,file);
@@ -325,7 +334,8 @@ export function compareAssignments(harness) {
         continue;
       }
       const compare = (file === "Test262DateOrderTests" || file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
-        file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262StringNullSplit")) &&
+        file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262RegExpTextCollect") ||
+        file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
         file.startsWith("Test262ProtocolProperty") || file.startsWith("Test262IteratorProperty") ||

@@ -15,6 +15,7 @@ const groups = {
   ReplayArrayFlatProxy: ["ArrayFlatProxy"],
   ReplayArrayFlat: ["ArrayFlat", "ArrayFlatCompare", "ArrayFlatStrict"],
   ReplayArrayFlatLike: ["ArrayFlatLike", "ArrayFlatLikeCompare"],
+  ReplayArrayFlatTyped: ["ArrayFlatTyped"],
   ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
@@ -205,9 +206,10 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "ArrowBindings", "ArrowBindingsSloppy",
     "ChainMember",
     "ChainCall",
-    "AsyncChainAwait", "AsyncChainReturn",
+    "AsyncChainAwait", "AsyncChainReturn", "AsyncChainRejected",
     "ChainEval",
     "ChainOperand",
     "ChainReceiver",

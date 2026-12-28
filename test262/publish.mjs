@@ -504,6 +504,8 @@ export function differences(summary, rows) {
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
+        : r.path.endsWith("/optional-chaining/member-expression-async-identifier.js")
+          ? "Five comparisons and $DONE() succeed. Reading ?.y before await leaves a rejected promise unhandled"
         : r.reason === "Unhandled rejection" ? "One unhandled rejection remains"
         : r.path.endsWith("/rejection-order.js") ? "Parent before leaf in the Module goal (ES2025)"
         : r.path.endsWith("/detached-buffer.js") ? "TypeError after detachment, buffer identity preserved"
