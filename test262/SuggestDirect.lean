@@ -1,3 +1,4 @@
+import Test262TemporalCalendar
 import Test262TemporalInfinity
 import Test262TemporalTypes
 import Test262TemporalOptions
@@ -67,6 +68,7 @@ import Test262RegExpThrow
 import Test262ForInAccumulate
 import Test262RegExpQuery
 import Test262RegExpCustom
+import Test262ClassicFor
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -422,6 +424,12 @@ private def choose (kind header body : String) : Option String :=
     let p ← ForInAccumulate.parse ts
     guard (ForInAccumulate.check p)
     return kind
+  | ["classicFor"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← ClassicFor.parse ts
+    guard (ClassicFor.check p)
+    return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
     let .ok ts := Optional.lex body | none
@@ -562,6 +570,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalInfinity.lexAll body | none
     let p ← TemporalInfinity.parse ts
     guard (TemporalInfinity.check p)
+    return kind
+  | ["temporalCalendar"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalCalendar.lexAll body | none
+    let p ← TemporalCalendar.parse ts
+    guard (TemporalCalendar.check p)
     return kind
   | _ => none
 

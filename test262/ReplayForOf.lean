@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ClassicFor
 import Test262ForInAccumulate
 import Test262ForInEval
 import Test262ForInGuard
@@ -209,4 +210,10 @@ elab "forInAccumulate%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ForInAccumulate.lex body | throwError "unsupported string accumulation token"
   let some p := ForInAccumulate.parse ts | throwError "invalid string accumulation test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicFor%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported classic loop token"
+  let some p := ClassicFor.parse ts | throwError "invalid classic loop test syntax"
   return Lean.toExpr (ts,p)

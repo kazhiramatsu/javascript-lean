@@ -1750,8 +1750,17 @@ const modules = [
   "Test262RegExpClosureDispatch", "Test262RegExpClosureStep", "Test262RegExpClosureRows",
   "Test262RegExpClosureTerms", "Test262RegExpClosureSyntax", "Test262RegExpClosureRead",
   "Test262RegExpCustomRun", "Test262RegExpCustom",
+  "Test262ClassicForMachine", "Test262ClassicForRules", "Test262ClassicForCost",
+  "Test262ClassicForProgress", "Test262ClassicForInput", "Test262ClassicForBranch",
+  "Test262ClassicForCheck", "Test262ClassicFor",
+  "ObjectTemporalCalendarId", "Test262TemporalCalendarValue", "Test262TemporalCalendarEvaluate",
+  "Test262TemporalCalendarRows", "Test262TemporalCalendarProgram", "Test262TemporalCalendarArgument",
+  "Test262TemporalCalendarCall", "Test262TemporalCalendarLoop", "Test262TemporalCalendarRun",
+  "Test262TemporalCalendarRead", "Test262TemporalCalendarParse", "Test262TemporalCalendar",
 ];
 const checks = [
+  "Test262TemporalCalendarTests",
+  "Test262ClassicForTests",
   "Test262RegExpCustomAudit", "Test262RegExpCustomCustom", "Test262RegExpCustomSigned",
   "Test262RegExpCustomAccess", "Test262RegExpCustomCounts", "Test262RegExpCustomBad",
   "Test262RegExpCustomBoundary",
@@ -3101,6 +3110,7 @@ const profiles = {
   temporalOptions: { phase: "positive", template: "TemporalOptions" },
   temporalTypes: { phase: "positive", template: "TemporalTypes" },
   temporalInfinity: { phase: "positive", template: "TemporalInfinity", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalCalendar: { phase: "positive", template: "TemporalCalendar" },
   temporalGetter: { phase: "positive", template: "TemporalGetter" },
   temporalProperty: { phase: "positive", template: "TemporalProperty", includes: ["propertyHelper.js"] },
   temporalConstructor: { phase: "positive", template: "TemporalConstructor", includes: ["isConstructor.js"] },
@@ -3225,6 +3235,7 @@ const profiles = {
   weakConstruct: { phase: "positive", template: "WeakConstruct", includes: ["isConstructor.js"] },
   weakFresh: { phase: "positive", template: "WeakFresh" },
   regExpCustom: { phase: "positive", template: "RegExpCustom" },
+  classicFor: { phase: "positive", template: "ClassicFor" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -4742,6 +4753,13 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/infinity-throws-rangeerror.js") &&
         row.phase === "positive" && !row.flags.length && row.includes.join(",") === "compareArray.js,temporalHelpers.js") {
       candidates.push(JSON.stringify([row.path,"temporalInfinity",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Temporal/") &&
+        /\/(?:argument-propertybag-calendar-(?:invalid-iso-string|wrong-type|year-zero)|argument-string-calendar-invalid-iso-string)\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && !row.includes.length) {
+      route(row,"temporalCalendar");
+      candidates.push(JSON.stringify([row.path,"temporalCalendar",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/prop-desc.js") &&
