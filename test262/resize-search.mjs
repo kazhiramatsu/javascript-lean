@@ -96,3 +96,42 @@ export function observeSearch(ctx,path,roster) {
     assert.equal(active,undefined,path);
   };
 }
+
+// Verify helper identity, successful stores and visible contents. In
+// indexOf the last two assignments use indices 4 and 5 of a length-4
+// view. They cannot contribute a stored NaN to the search.
+export function observeFloats(ctx,path,roster,floats) {
+  const method = path.split("/").at(-2), includes = method === "includes";
+  const names = ["Float32Array","Float64Array","MyFloat32Array"];
+  if (roster.some(C => C.name === "Float16Array")) names.push("Float16Array");
+  assert.deepEqual(floats,names.map(name => roster.find(C => C.name === name)),path);
+  const expected = includes ? [-Infinity,Infinity,NaN,0] : [-Infinity,-Infinity,Infinity,Infinity];
+  const methods = ctx.Array.prototype, seen = new Set();
+  let calls = 0, view;
+  methods[method] = new Proxy(methods[method],{
+    apply(fn,self,args) {
+      if (!ArrayBuffer.isView(self)) return Reflect.apply(fn,self,args);
+      const C = floats[Math.floor(calls/3)], i = calls++ % 3;
+      assert.ok(C && self.constructor === C,path);
+      assert.equal(self.byteOffset,0,path);
+      assert.equal(self.buffer.byteLength,4*C.BYTES_PER_ELEMENT,path);
+      assert.equal(self.buffer.maxByteLength,8*C.BYTES_PER_ELEMENT,path);
+      if (!i) {
+        assert.ok(!seen.has(self.buffer),path);
+        seen.add(self.buffer);
+        view = self;
+      }
+      assert.equal(view,self,path);
+      assert.deepEqual(Array.from(self),expected,path);
+      assert.equal(args.length,1,path);
+      assert.equal(args[0],[-Infinity,Infinity,NaN][i],path);
+      const value = Reflect.apply(fn,self,args);
+      assert.equal(value,includes ? true : [0,2,-1][i],path);
+      return value;
+    }
+  });
+  return () => {
+    assert.equal(calls,3*floats.length,path);
+    assert.equal(seen.size,floats.length,path);
+  };
+}

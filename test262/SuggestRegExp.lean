@@ -118,6 +118,7 @@ import Test262RegExpRecompile
 import Test262RegExpCompileAlias
 import Test262RegExpCompileGuard
 import Test262RegExpCompileCoercion
+import Test262RegExpCompileProperties
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -297,6 +298,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpCompileProperties.lexAll body then
+      if let some p := RegExpCompileProperties.parse ts then
+        if RegExpCompileProperties.check p then return "regExpCompileProperties"
     if let .ok ts := RegExpCompileCoercion.lexAll body then
       if let some p := RegExpCompileCoercion.parse ts then
         if RegExpCompileCoercion.check p then return "regExpCompileCoercion"
