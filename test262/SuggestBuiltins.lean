@@ -1,3 +1,4 @@
+import Test262KeyedExtras
 import Test262KeyedShape
 import Test262KeyedAdder
 import Test262KeyedConstructor
@@ -15,7 +16,7 @@ import Test262KeyedEach
 import Test262KeyedIterator
 import Test262KeyedTable
 import Test262KeyedBrand
-import Test262KeyedValidSegments
+import Test262KeyedValidCompact
 import Test262KeyedInsert
 import Test262KeyedRequest
 import Lean.Data.Json
@@ -154,7 +155,10 @@ private def keyedValidCandidate (body : String) : Bool :=
     if blocks.isEmpty then return false
     let lines := first.splitOn "\n" ++ blocks.map (fun t => "{" ++ t)
     if body != KeyedValid.Segments.join lines then return false
-    let some items := lines.mapM KeyedValid.Segments.decode | return false
+    let some items := lines.mapM (fun text =>
+      match KeyedValid.Compact.hint text with
+      | some p => some p.item
+      | none => KeyedValid.Segments.decode text) | return false
     return KeyedValid.Segments.check [] false items
 
 private def keyedValidNaNCandidate (body : String) : Bool :=
@@ -183,6 +187,12 @@ private def choose (kind header body : String) : Option String :=
   | ["keyedValidNaN"] => do
     guard (headerOK header && keyedValidNaNCandidate body)
     return kind
+  | ["keyedExtrasArray"] => do
+    guard (headerOK header)
+    let .ok ts := KeyedExtras.lexAll body | none
+    let p ← KeyedExtras.parse ts
+    guard p.helpers
+    return kind
   | ["keyedRequestStrict"] => do
     guard (headerOK header)
     let .ok ts := KeyedRequest.lexAll body | none
@@ -192,6 +202,10 @@ private def choose (kind header body : String) : Option String :=
   | ["keyedInsert"] | ["keyedInsertProperties"] | ["keyedInsertConstructors"] => do
     guard (headerOK header)
     if kind == "keyedInsert" then
+      if let .ok ts := KeyedExtras.lexAll body then
+        if let some p := KeyedExtras.parse ts then
+          if p.both then return "keyedExtras"
+          if p.dynamic then return "keyedExtrasDynamic"
       if let .ok ts := KeyedRequest.lexAll body then
         if let some p := KeyedRequest.parse ts then
           if p.both then return "keyedRequest"

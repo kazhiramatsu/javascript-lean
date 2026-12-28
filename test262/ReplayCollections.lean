@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262KeyedExtras
 import Test262KeyedRequest
 import Test262KeyedInsert
 import Test262KeyedGroup
@@ -181,4 +182,22 @@ elab "keyedRequestStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := KeyedRequest.lexAll body | throwError "unsupported keyedRequestStrict token"
   let some p := KeyedRequest.parse ts | throwError "unsupported keyedRequestStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedExtrasSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedExtras.lexAll body | throwError "unsupported keyedExtras token"
+  let some p := KeyedExtras.parse ts | throwError "unsupported keyedExtras script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedExtrasArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedExtras.lexAll body | throwError "unsupported keyedExtrasArray token"
+  let some p := KeyedExtras.parse ts | throwError "unsupported keyedExtrasArray script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedExtrasDynamicSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedExtras.lexAll body | throwError "unsupported keyedExtrasDynamic token"
+  let some p := KeyedExtras.parse ts | throwError "unsupported keyedExtrasDynamic script"
   return Lean.toExpr (ts,p)

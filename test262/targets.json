@@ -35481,5 +35481,29 @@
     "test/language/statements/for-in/order-property-added.js",
     "test/language/statements/for-in/order-property-on-prototype.js",
     "test/language/statements/for-in/order-simple-object.js"
+  ],
+  "regExpCursor": [
+    "test/built-ins/RegExp/prototype/exec/y-fail-lastindex-no-write.js",
+    "test/built-ins/RegExp/prototype/exec/y-fail-lastindex.js",
+    "test/built-ins/RegExp/prototype/exec/y-fail-return.js",
+    "test/built-ins/RegExp/prototype/exec/y-init-lastindex.js",
+    "test/built-ins/RegExp/prototype/exec/y-set-lastindex.js",
+    "test/built-ins/RegExp/prototype/test/y-fail-lastindex-no-write.js",
+    "test/built-ins/RegExp/prototype/test/y-fail-lastindex.js",
+    "test/built-ins/RegExp/prototype/test/y-fail-return.js",
+    "test/built-ins/RegExp/prototype/test/y-init-lastindex.js",
+    "test/built-ins/RegExp/prototype/test/y-set-lastindex.js"
+  ],
+  "keyedExtras": [
+    "test/built-ins/Map/prototype/getOrInsert/append-new-values.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/append-new-values.js",
+    "test/built-ins/Map/prototype/getOrInsertComputed/canonical-key-passed-to-callback.js"
+  ],
+  "keyedExtrasArray": [
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/throw-if-key-cannot-be-held-weakly.js"
+  ],
+  "keyedExtrasDynamic": [
+    "test/built-ins/Map/prototype/getOrInsertComputed/different-types-function-callbackfn-does-not-throw.js",
+    "test/built-ins/WeakMap/prototype/getOrInsertComputed/adds-value-different-callbackfn.js"
   ]
 }

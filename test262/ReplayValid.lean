@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262KeyedValidSegments
+import Test262KeyedValidCompact
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -16,6 +16,15 @@ elab "keyedValidSnapshot%" filename:str : term => do
   let mut pieces := []
   let mut lineIndex : Nat := 0
   for text in lines do
+    if let some p := KeyedValid.Compact.hint text then
+      let patternTerm := toExpr p
+      let safe := mkApp (mkConst ``KeyedValid.Compact.Pattern.safe) patternTerm
+      let target := mkConst ``Bool.true
+      let checked ← mkAuxLemma [] (← mkEq safe target) (← mkEqRefl target)
+      pieces := mkApp2 (mkConst ``KeyedValid.Compact.formatted)
+        patternTerm (mkConst checked) :: pieces
+      lineIndex := lineIndex + 1
+      continue
     let some token := KeyedValid.Segments.decode text |
       throwError "unsupported keyedValid slice {lineIndex}"
     let literal := toExpr text
@@ -24,10 +33,10 @@ elab "keyedValidSnapshot%" filename:str : term => do
     let lhs := mkApp (mkConst ``KeyedValid.Segments.decode) literal
     let goal ← mkEq lhs target
     let checked ← mkAuxLemma [] goal (← mkEqRefl target)
-    pieces := mkApp3 (mkConst ``KeyedValid.Segments.Certified.mk)
+    pieces := mkApp3 (mkConst ``KeyedValid.Compact.literal)
       literal item (mkConst checked) :: pieces
     lineIndex := lineIndex + 1
-  mkListLit (mkConst ``KeyedValid.Segments.Certified) pieces.reverse
+  mkListLit (mkConst ``KeyedValid.Compact.Piece) pieces.reverse
 
 elab "keyedValidNaNSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString

@@ -184,7 +184,7 @@ The [alternative contract](examples/stride.bad.descent.json) agrees at the first
 
 ## Reproduce the checks
 
-The seed and differential tests use Node.js 25.2.1. The [Test262 harness](test262/README.md#reproduce-the-graph) also uses Node.js 26.15.1 for its Temporal profiles. The full CI script also uses Bash, `jq`, rustfmt, and Clippy.
+The seed and differential tests use Node.js 25.2.1. The [Test262 harness](test262/README.md#reproduce-the-graph) also uses Node.js 26.15.1 for Temporal and the Map and WeakMap insertion methods. The full CI script also uses Bash, `jq`, rustfmt, and Clippy.
 
 ```sh
 # M0 checks a handwritten AST and reports its results separately.
