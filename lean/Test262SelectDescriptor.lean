@@ -2,6 +2,7 @@ import Test262DescriptorView
 import Test262DescriptorFlow
 import Test262DescriptorFactory
 import Test262DescriptorMirror
+import Test262DescriptorReceiver
 import Test262DescriptorLine
 import Test262ArrayShadow
 import Test262LengthOperand
@@ -30,6 +31,9 @@ def descriptorTokens (wanted : Destructuring.Write.Modes) (helpers : Bool)
   if let some p := DescriptorFactory.parse ts then
     if DescriptorFactory.check .both helpers p then
       return if helpers then "descriptorFactoryHelper" else "descriptorFactory"
+  if let some p := DescriptorReceiver.parse ts then
+    if DescriptorReceiver.check .both helpers p then
+      return if helpers then "descriptorReceiverHelper" else "descriptorReceiver"
   guard (!helpers)
   if let some p := DescriptorMirror.parse ts then
     if DescriptorMirror.check .both false p then return "descriptorMirror"
@@ -63,7 +67,8 @@ private def descriptorMode (kind : String) : Option (Bool × Destructuring.Write
       | _ => none
     return (base == "properties",wanted)
   | [other] =>
-    guard (["intrinsicOwn","intrinsicIntegrity","ownCheck"].contains other)
+    guard (["intrinsicOwn","intrinsicIntegrity","ownCheck","objectLineage",
+      "intrinsicType/intrinsicOwn","intrinsicType/objectLineage","keyOperand","freshSeal"].contains other)
     return (false,.both)
   | _ => none
 
