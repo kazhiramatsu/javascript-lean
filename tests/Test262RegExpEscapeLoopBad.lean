@@ -25,7 +25,9 @@ theorem bad_lone : checked r#"const x="😀";x.split("").forEach(c => {assert.sa
 
 theorem bad_marker : checked r#"const x="!";for(const c of x){const want=`\\u${c.codePointAt(0).toString(16)}`;assert.sameValue(RegExp.escape(c),want,`case ${c}`);}"# = some false := by kernel_rfl
 
-theorem bad_unescaped : checked r#"const x="&Q";for(const c of x){const want=`\\x${c.codePointAt(0).toString(16)}`;assert.sameValue(RegExp.escape(c),want,`case ${c}`);}"# = some false := by kernel_rfl
+theorem bad_unescaped : checked r#"const x="&_";for(const c of x){const want=`\\x${c.codePointAt(0).toString(16)}`;assert.sameValue(RegExp.escape(c),want,`case ${c}`);}"# = some false := by kernel_rfl
+
+theorem bad_question : checked r#"const x="!?-";for(const c of x){const want=`\\x${c.codePointAt(0).toString(16)}`;assert.sameValue(RegExp.escape(c),want,`case ${c}`);}"# = some false := by kernel_rfl
 
 theorem bad_space : checked r#"const mark='\u2003'; assert.sameValue(RegExp.escape(mark),'\\x20',`unit \\u2003`);"# = some false := by kernel_rfl
 
@@ -36,4 +38,5 @@ end JsProof.Test262.RegExpEscapeLoop.Controls
 #print axioms JsProof.Test262.RegExpEscapeLoop.Controls.bad_lone
 #print axioms JsProof.Test262.RegExpEscapeLoop.Controls.bad_marker
 #print axioms JsProof.Test262.RegExpEscapeLoop.Controls.bad_unescaped
+#print axioms JsProof.Test262.RegExpEscapeLoop.Controls.bad_question
 #print axioms JsProof.Test262.RegExpEscapeLoop.Controls.bad_space

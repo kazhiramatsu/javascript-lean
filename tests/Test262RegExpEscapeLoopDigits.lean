@@ -19,7 +19,9 @@ private def checked (source : String) : Option Bool :=
 
 theorem hex_space : checked r#"const mark='\u2003'; assert.sameValue(RegExp.escape(mark),'\\u2003',`unit \\u2003`);"# = some true := by kernel_rfl
 
-theorem hex_digit : checked r#"const x="!?-";for(const c of x){const want=`\\x${c.codePointAt(0).toString(16)}`;assert.sameValue(RegExp.escape(c),want,`case ${c}`);}"# = some true := by kernel_rfl
+theorem hex_digit : checked r#"const x="!@-";for(const c of x){const want=`\\x${c.codePointAt(0).toString(16)}`;assert.sameValue(RegExp.escape(c),want,`case ${c}`);}"# = some true := by kernel_rfl
+
+theorem hex_initial : checked r#"const x="&Q";for(const c of x){const want=`\\x${c.codePointAt(0).toString(16)}`;assert.sameValue(RegExp.escape(c),want,`case ${c}`);}"# = some true := by kernel_rfl
 
 theorem hex_high : checked r#"const x=" ";for(const c of x){const want=`\\x${c.codePointAt(0).toString(16)}`;assert.sameValue(RegExp.escape(c),want,`case ${c}`);}"# = some true := by kernel_rfl
 
@@ -30,5 +32,6 @@ end JsProof.Test262.RegExpEscapeLoop.Controls
 
 #print axioms JsProof.Test262.RegExpEscapeLoop.Controls.hex_space
 #print axioms JsProof.Test262.RegExpEscapeLoop.Controls.hex_digit
+#print axioms JsProof.Test262.RegExpEscapeLoop.Controls.hex_initial
 #print axioms JsProof.Test262.RegExpEscapeLoop.Controls.hex_high
 #print axioms JsProof.Test262.RegExpEscapeLoop.Controls.hex_combine
