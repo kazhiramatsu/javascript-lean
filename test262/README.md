@@ -532,6 +532,12 @@ The [diagnostic inventory](diagnostics.json) pins the digest of each source. The
 - [Independent Promise reactions](../lean/Test262PromiseTail.lean) may report success from the second handler while the first has already rejected a different child. The diagnostic observes the actual parent and both children with V8 promise hooks, verifies that the first child is unhandled, and checks the callback counters and `$DONE`. A separate cleanup trace follows species construction and the final result of `finally`. Only the cleanup case without residual rejection contributes to matched coverage.
 - [Unhandled rejections](../lean/Test262PromiseStaticPost.lean) can remain after a successful synchronous assertion. For the affected empty `Promise.any` and `Promise.reject` scripts, the comparison waits for the host event, requires exactly one unhandled promise, checks its identity and rejection reason, and rejects a late handler.
 
+### Synchronous inputs to Array.fromAsync
+
+The [2026 algorithm](https://tc39.es/ecma262/2026/multipage/indexed-collections.html#sec-array.fromasync) requests an iterator result before awaiting it. The [first request](../lean/Test262AsyncIteratorCopyJobs.lean) stores a value and a completion flag in the pending job. Changing the first element after the call cannot change that value. Edits to later elements can affect later requests. If the first request already found an empty array, a subsequent append cannot restart iteration.
+
+The [Script proof](../lean/Test262AsyncIteratorCopy.lean) checks both modes, the order of the two helpers, the final own properties, promise settlement, a single successful report and an empty queue. The [observer](iterator-copy.mjs) repeats the Script in a fresh realm to inspect requests and returned array identity. The unwrapped run and the inspected run together count as one observation per required mode.
+
 ## Engine disagreements
 
 ### Unicode case folding inside a modifier group
@@ -627,6 +633,14 @@ Seven non-strict Scripts fail on Node.js 25.2.1. The [observer](proxy-with.mjs) 
 Six [non-strict assignments](assignment-env.mjs) change scope during evaluation of the right operand. [The standard rule](../lean/Test262AssignmentEnv.lean) writes through the environment selected by the original reference. A [counterfactual execution](../lean/Test262AssignmentEnvCounter.lean) repeats name resolution immediately before writing. It reaches the same intermediate state after the right operand, then produces a different final heap and the first assertion failure observed in the pinned engine. This comparison does not establish how the engine implements references.
 
 The same issue arises when a getter deletes its own property during a [compound assignment](../lean/Test262CompoundEnvCounter.lean) or an [update expression](../lean/Test262UpdateEnvRedirect.lean). The [shared proof](../lean/Test262EnvRedirect.lean) keeps the original owner, computation and state up to the write fixed. It compares writes to distinct owners and checks the first failed guard. When the outer object is visible to the host, the observer also checks the resulting value there.
+
+### Resolving a binding before a property is deleted
+
+In a non-strict `with` block, [variable initialization](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-variable-statement-runtime-semantics-evaluation) obtains the reference before evaluating the initializer. In [the Lean model](../lean/Test262WithCaptureMutation.lean), deleting the property on the right recreates it with the value `true` on assignment. The outer variable retains `undefined`. The pinned Node.js versions leave the property absent and set the outer variable to `true`.
+
+A strict callback can capture the same environment. When the deleted name is `NaN` and the prototype is an Int32Array, [SetMutableBinding](https://tc39.es/ecma262/2025/multipage/executable-code-and-execution-contexts.html#sec-object-environment-records-setmutablebinding-n-v-s) must throw ReferenceError. The [proof](../lean/Test262WithTypedRun.lean) preserves all bytes of the buffer. Both runtimes throw TypeError. The direct, non-strict assignment is checked separately.
+
+The [two-runtime replay](binding-resolution.mjs) runs each unchanged source before inspecting the affected descriptors or wrapping the strict callback in a second realm. Both differences stay pending. [Actions recorded both outcomes](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52250697479).
 
 ### Deleting a computed super property
 

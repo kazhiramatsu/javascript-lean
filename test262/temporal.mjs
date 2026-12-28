@@ -179,19 +179,25 @@ if (process.argv[1] === entry) {
     checkConcatStepCases(JSON.parse(JSON.stringify(sample)));
   }
   const seen = new WeakSet();
+  // Both the original and the trace must initialize lazy constructors
+  // inside their own realm, before the host can touch ctx.Temporal.
+  function initialized(row,strings = false) {
+    const ctx = scriptContext({ codeGeneration:{ strings, wasm:false } });
+    for (const intrinsic of init.runInContext(ctx,{ timeout:1000 })) {
+      assert.ok(!seen.has(intrinsic),"reused "+family+" intrinsic in "+row.path);
+      seen.add(intrinsic);
+    }
+    for (const name of row.harness) scripts.get(name).runInContext(ctx,{ timeout:1000 });
+    return ctx;
+  }
   const runs = [];
   for (const item of cases) {
     checked(item,family);
     const { row,source } = item;
     for (const mode of row.modes) {
       const strings = family === "upsert" && item.profile === "keyedExtrasDynamic";
-      const ctx = scriptContext({ codeGeneration:{ strings, wasm:false } });
       try {
-        for (const intrinsic of init.runInContext(ctx,{ timeout:1000 })) {
-          assert.ok(!seen.has(intrinsic),"reused "+family+" intrinsic");
-          seen.add(intrinsic);
-        }
-        for (const name of row.harness) scripts.get(name).runInContext(ctx,{ timeout:1000 });
+        const ctx = initialized(row,strings);
         const text = (mode === "strict" ? '"use strict";\n' : "") + source;
         const script = new Script(text,{ filename:row.path });
         if (concatStep) {
@@ -201,8 +207,8 @@ if (process.argv[1] === entry) {
           assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
         } else {
           script.runInContext(ctx,{ timeout:1000 });
-          if (item.profile === "temporalMonth") observeMonths(row,source,script,ctx,scripts);
-          if (item.profile === "temporalYear") observeYears(row,source,script,ctx,scripts);
+          if (item.profile === "temporalMonth") observeMonths(row,source,script,ctx,initialized(row));
+          if (item.profile === "temporalYear") observeYears(row,source,script,ctx,initialized(row));
         }
       } catch (error) {
         console.error(family+" Script failed",row.path,mode,error?.message);

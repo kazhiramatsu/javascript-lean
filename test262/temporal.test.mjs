@@ -240,6 +240,10 @@ test("check the message conversion even when the first two arguments agree",
     if (!Object.is(a,b)) throw new Error("wrong month width");
   }};`]]);
   assert.deepEqual(observeTemporal([monthCase()],helpers),{node:temporalNode,files:1,observations:2});
+  // The annual trace stringifies dates inside from. If the next trace
+  // reuses that constructor it sees a spurious print before its first call.
+  for (const cases of [[yearCase(),monthCase()],[monthCase(),yearCase()]])
+    assert.deepEqual(observeTemporal(cases,helpers),{node:temporalNode,files:2,observations:4});
   assert.throws(() => observeTemporal([monthCase("'other'")],helpers));
   assert.throws(() => observeTemporal([monthCase("String(date) + '!'")],helpers));
 });

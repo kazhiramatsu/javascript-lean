@@ -1,7 +1,6 @@
 import { firstDay } from "./temporal-epoch.mjs";
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
-import { scriptContext } from "./realm.mjs";
 
 const pathPattern = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/daysInMonth\/basic-(buddhist|coptic|ethioaa|ethiopic|gregory|indian|islamic-civil|islamic-tbla|japanese|persian|roc)\.js$/;
 export const isMonthLoop = path => pathPattern.test(path);
@@ -61,7 +60,7 @@ function inspect(glob,calendar,limit,path) {
   }
 }
 
-export function observeMonths(row,source,script,original,helpers) {
+export function observeMonths(row,source,script,original,ctx) {
   const path = row.path;
   const [,kind,calendar] = path.match(pathPattern);
   const head = source.match(/\bfor\s*\(\s*var\s+month\s*=\s*1\s*;\s*month\s*<\s*(\d+|daysInMonth\.length)\s*;\s*month\+\+\s*\)/);
@@ -72,8 +71,6 @@ export function observeMonths(row,source,script,original,helpers) {
   // The unmodified Script has already completed. In a second realm
   // record receiver identity and assertion order without recomputing
   // either the getter or the template literal.
-  const ctx = scriptContext({codeGeneration:{strings:false,wasm:false}});
-  for (const name of row.harness) helpers.get(name).runInContext(ctx,{timeout:1000});
   const events = watch.runInContext(ctx,{timeout:1000})(ctx.Temporal[kind]);
   script.runInContext(ctx,{timeout:1000});
   const result = globals.runInContext(ctx,{timeout:1000});

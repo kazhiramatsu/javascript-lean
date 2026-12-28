@@ -15,7 +15,6 @@ import Test262IteratorBuffer
 import Test262IteratorActuals
 import Test262IteratorReentry
 import Test262IteratorIndexed
-import Test262IteratorConcatSteps
 import Test262IteratorConcatMeta
 import Test262IteratorConcatArrays
 import Test262IteratorConcatOpen
@@ -202,12 +201,6 @@ elab "iteratorConcatMetaSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorConcatMeta.lexAll body | throwError "unsupported iteratorConcatMeta token"
   let some p := IteratorConcatMeta.parse ts | throwError "unsupported iteratorConcatMeta script"
-  return Lean.toExpr (ts,p)
-
-elab "iteratorConcatStepsSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := IteratorConcatSteps.lexAll body | throwError "unsupported iteratorConcatSteps token"
-  let some p := IteratorConcatSteps.parse ts | throwError "unsupported iteratorConcatSteps script"
   return Lean.toExpr (ts,p)
 
 elab "iteratorIndexedSnapshot%" filename:str : term => do

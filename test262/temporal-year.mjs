@@ -1,7 +1,6 @@
 import { firstDay } from "./temporal-epoch.mjs";
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
-import { scriptContext } from "./realm.mjs";
 
 const pathPattern = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/(daysInYear|monthsInYear|inLeapYear)\/basic-(buddhist|coptic|ethioaa|ethiopic|gregory|indian|islamic-civil|islamic-tbla|japanese|persian|roc)\.js$/;
 export const isCalendarLoop = path => pathPattern.test(path);
@@ -24,7 +23,7 @@ const trace = new Script(`(C => {
 
 // The uninstrumented run is mandatory. A second realm witnesses the
 // iteration count, exclusive upper bound and original assertion arguments.
-export function observeYears(row, source, script, original, helpers) {
+export function observeYears(row, source, script, original, ctx) {
   const path = row.path;
   const [, kind, property, calendar] = path.match(pathPattern);
   const loop = source.match(/\bfor\s*\(\s*var\s+year\s*=\s*(\d+)\s*;\s*year\s*<\s*(\d+)\s*;\s*year\+\+\s*\)/);
@@ -34,8 +33,6 @@ export function observeYears(row, source, script, original, helpers) {
   assert.ok(source.includes("Temporal." + kind + ".from(") && source.includes("date." + property + ","), path);
   assert.equal(new Script("calendar").runInContext(original, { timeout:1000 }), calendar, path);
   assert.equal(new Script("year").runInContext(original, { timeout:1000 }), stop, path);
-  const ctx = scriptContext({ codeGeneration:{ strings:false, wasm:false } });
-  for (const name of row.harness) helpers.get(name).runInContext(ctx, { timeout:1000 });
   const {values,dates} = trace.runInContext(ctx, { timeout:1000 })(ctx.Temporal[kind]);
   script.runInContext(ctx, { timeout:1000 });
   assert.equal(values.length, stop - first, path);
