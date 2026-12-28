@@ -855,7 +855,11 @@ const groups = {
   ],
   ReplayTypedCallback: ["TypedCallback"],
   ReplayTypedCallbackGate: ["TypedCallbackGate"],
+  ReplayTypedCallbackExtra: ["TypedCallbackExtra"],
+  ReplayTypedCallbackThisStrict: ["TypedCallbackThisStrict"],
+  ReplayTypedCallbackThisSloppy: ["TypedCallbackThisSloppy"],
   ReplayDescriptorView: ["DescriptorView"],
+  ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
   ],

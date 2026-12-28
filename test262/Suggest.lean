@@ -1,4 +1,5 @@
 import Test262DescriptorView
+import Test262DescriptorFlow
 import Test262SelectValues
 import Test262SelectErrors
 import Test262Methods
@@ -1283,9 +1284,12 @@ private def descriptorCandidate (mode : String) (helpers : Bool) (header body : 
     if DescriptorScripts.check wanted helpers p then
       return if helpers then "descriptorProperties" else "descriptor"
   guard (mode == "both")
-  let p ← DescriptorView.parse ts
-  guard (DescriptorView.check .both helpers p)
-  return if helpers then "descriptorViewHelper" else "descriptorView"
+  if let some p := DescriptorView.parse ts then
+    if DescriptorView.check .both helpers p then
+      return if helpers then "descriptorViewHelper" else "descriptorView"
+  let p ← DescriptorFlow.parse ts
+  guard (DescriptorFlow.check .both helpers p)
+  return if helpers then "descriptorFlowHelper" else "descriptorFlow"
 
 private def typedConcrete (kind body : String) : Option String := do
   let (helper,profile) ← match kind with
