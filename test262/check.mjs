@@ -84,6 +84,8 @@ import { fromAsyncKind, fromAsyncProfile, fromAsyncMetadata } from "./iterator-f
 import { asyncAndCompare, compareAndSequence, observeAsync } from "./jobs.mjs";
 import { compareProxies } from "../tests/proxy-controls.mjs";
 import { compareObjects } from "../tests/compare-objects.mjs";
+import { regExpSetFoldPath, regExpSetFoldPaths, validateRegExpSetFold,
+  observeRegExpSetFold } from "./regexp-set-fold.mjs";
 import { axiomList, check, checkScheduled } from "../tests/lean.mjs";
 import { slots } from "../tests/lean-schedule.mjs";
 
@@ -2466,8 +2468,13 @@ const modules = [
   "Test262TemporalSubclassSetup", "Test262TemporalSubclassLookup", "Test262TemporalSubclassCreate",
   "Test262TemporalSubclassInvoke", "Test262TemporalSubclassRuns", "Test262TemporalSubclassRead",
   "Test262TemporalSubclass",
+  "Test262CallArgumentsCell", "Test262CallArgumentsDetach", "Test262CallArgumentsLoop",
+  "Test262CallArgumentsBinding", "Test262CallArgumentsNames", "Test262CallArgumentsExecute",
+  "Test262CallArgumentsRun", "Test262CallArgumentsDelete", "Test262CallArgumentsScope",
+  "Test262CallArgumentsParse", "Test262CallArguments",
 ];
 const checks = [
+  "Test262CallArgumentsTests",
   "Test262TemporalSubclassTests",
   "Test262ArraySequenceTests",
   "Test262RegExpSetAliasAudit", "Test262RegExpSetAliasCode", "Test262RegExpSetAliasSlash",
@@ -4591,6 +4598,8 @@ const profiles = {
   arraySequence: { phase: "positive", template: "ArraySequence" },
   arraySequenceConstructor: { phase: "positive", template: "ArraySequenceConstructor", includes: ["isConstructor.js"] },
   temporalSubclass: { phase: "positive", template: "TemporalSubclass", includes: ["temporalHelpers.js"] },
+  ordinaryArgumentsSloppy: { phase: "positive", template: "OrdinaryArgumentsSloppy" },
+  ordinaryArguments: { phase: "positive", template: "OrdinaryArguments" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -5057,6 +5066,7 @@ function inputs(inventory, targets) {
       assert.ok(!changedProperty(path), "reserved UCD property change " + path);
       assert.ok(!environmentChange(path),"reserved captured-reference disagreement " + path);
       assert.ok(!keyProfile(path), "reserved computed-key disagreement " + path);
+      assert.ok(!regExpSetFoldPath(path), "reserved set folding disagreement " + path);
       assert.ok(!unicodeGap.includes(path), "reserved Unicode disagreement " + path);
       assert.ok(!visited.has(path), "duplicate target " + path);
       visited.add(path);
@@ -5413,6 +5423,7 @@ export function disagreements(inventory, cases, manifest) {
       resolution: ["resolution", "SyntaxError", "parse SyntaxError"],
       moduleLive: ["positive", null, "resolution SyntaxError"],
       moduleNamespace: ["positive", null, "Test262Error"],
+      regExpSetFold: ["positive", null, "Test262Error"],
       arrayConcat: ["positive", null, "Test262Error"],
       proxyWith: ["positive", null, "Test262Error"],
       proxyWithLog: ["positive", null, "Test262Error"],
@@ -5478,6 +5489,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "propertyEscapes") {
       assert.equal(message,undefined);
       assert.deepEqual(files,propertyFiles(observed));
+    } else if (profile === "regExpSetFold") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,regExpSetFoldPaths);
     } else if (profile === "unicodeDeclarations") {
       assert.equal(message, unicodeError);
       assert.deepEqual(files, unicodeGap);
@@ -5496,6 +5510,7 @@ export function disagreements(inventory, cases, manifest) {
       seen.add(path);
       const row = inventory.files.get(path);
       route(row, profile);
+      if (profile === "regExpSetFold") validateRegExpSetFold(row);
       if (profile === "iteratorResume") validateReentry(row);
       if (profile === "iteratorConcatSteps") validateConcatStep(row,profile);
       if (profile === "dateMutation") validateDate(row);
@@ -5510,6 +5525,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   assert.ok(!noDiagnostic.includes(row.path), row.path);
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
   if (profile === "dateMutation") return observeDate(row,source,harness);
+  if (profile === "regExpSetFold") return observeRegExpSetFold(row,source,() => realm(row,harness));
   if (profile === "iteratorResume") return observeReentry(row,source,harness);
   if (profile === "withCapture" || profile === "withTyped") return observeBinding(row,source,harness);
   if (profile === "deleteReference") return observeDeleteDifference(row,source,() => realm(row,harness));
@@ -5948,7 +5964,7 @@ export function arrayInitializer(body) {
 export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
+    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     if (row.path === concatStepPath || row.path === uninitializedDelete || reentryPaths.includes(row.path) || datePaths.includes(row.path) || isPropertyScript(row.path)) continue;
     const trap = row.phase === "positive" && row.path.startsWith("test/language/statements/class/elements/") &&

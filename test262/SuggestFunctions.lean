@@ -3,6 +3,7 @@ import Test262FunctionNew
 import Test262FunctionReturn
 import Test262FunctionAlias
 import Test262FunctionResolution
+import Test262CallArguments
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -103,6 +104,23 @@ private def ordinaryResolutionCandidate (body : String) : Bool :=
     | some p => FunctionResolution.check p
     | none => false
 
+private def ordinaryArgumentsSloppyCandidate (body : String) : Bool :=
+  match CallArguments.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallArguments.read .sloppy ts with
+    | some p => CallArguments.check p
+    | none => false
+
+
+private def ordinaryArgumentsCandidate (body : String) : Bool :=
+  match CallArguments.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallArguments.read .both ts with
+    | some p => CallArguments.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["functionAccess"] => do
@@ -148,6 +166,14 @@ private def choose (kind header body : String) : Option String :=
   | ["ordinaryResolutionSloppy"] => do
     guard (headerOK header)
     guard (ordinaryResolutionSloppyCandidate body)
+    return kind
+  | ["ordinaryArgumentsSloppy"] => do
+    guard (headerOK header)
+    guard (ordinaryArgumentsSloppyCandidate body)
+    return kind
+  | ["ordinaryArguments"] => do
+    guard (headerOK header)
+    guard (ordinaryArgumentsCandidate body)
     return kind
   | _ => none
 

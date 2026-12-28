@@ -4,6 +4,8 @@ import { createContext, Script } from "node:vm";
 import { arrayPrintHost } from "./array-print.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
 
+import { regExpSetFoldControls, observeRegExpSetFoldControl } from "./regexp-set-fold.mjs";
+
 // The controls are the very same strings that Lean checks. Count the
 // observations separately so that they cannot contribute to coverage.
 export function compareAssignments(harness) {
@@ -256,6 +258,10 @@ export function compareAssignments(harness) {
       cases.push([null,id,"format",source,{reason,poisoned:+poisoned,called:+called}]);
       assert.equal(arrayCases.length + 1,total,file);
     } else assert.equal(arrayCases.length, total, file);
+    if (file.startsWith("Test262RegExpSetFold")) {
+      cases.push(...regExpSetFoldControls(file,arrayCases));
+      continue;
+    }
     for (const [, id, source, valid] of arrayCases) {
       // These calls have no assert.throws wrapper. A null constructor
       // and a non-constructible species fail inside SpeciesConstructor.
@@ -419,7 +425,8 @@ export function compareAssignments(harness) {
           assert.equal(ctx.count,valid.called,id);
           assert.equal(Object.hasOwn(ctx,"uses") ? ctx.uses : 0,valid.poisoned,id);
           assert.equal(ctx.result,undefined,id);
-        } else if (valid === "true") assert.doesNotThrow(run, id);
+        } else if (compare === "setFold") observeRegExpSetFoldControl(id,source,valid,ctx,run);
+        else if (valid === "true") assert.doesNotThrow(run, id);
         else {
           const constructor = valid === "reference" ? "ReferenceError" :
             valid === "typeError" ? "TypeError" : "Test262Error";

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262CallArguments
 import Test262FunctionAliasChunk
 import Test262FunctionResolution
 import Test262FunctionAlias
@@ -126,4 +127,17 @@ elab "ordinaryResolution%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := FunctionResolution.lex body | throwError "unsupported FunctionResolution Script token"
   let some p := FunctionResolution.read .both ts | throwError "invalid FunctionResolution Script test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ordinaryArgumentsSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CallArguments.lex body | throwError "unsupported CallArguments Script token"
+  let some p := CallArguments.read .sloppy ts | throwError "invalid CallArguments Script test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "ordinaryArguments%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CallArguments.lex body | throwError "unsupported CallArguments Script token"
+  let some p := CallArguments.read .both ts | throwError "invalid CallArguments Script test syntax"
   return Lean.toExpr (ts,p)
