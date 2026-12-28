@@ -41093,5 +41093,26 @@
     "test/annexB/language/literals/regexp/identity-escape.js",
     "test/annexB/language/literals/regexp/non-empty-class-ranges-no-dash.js",
     "test/annexB/language/literals/regexp/non-empty-class-ranges.js"
+  ],
+  "branchSyntaxEval": [
+    "test/language/expressions/conditional/S11.12_A1.js"
+  ],
+  "branchSyntax": [
+    "test/language/expressions/conditional/in-branch-1.js"
+  ],
+  "regExpLegacyParts": [
+    "test/annexB/language/literals/regexp/class-escape.js",
+    "test/annexB/language/literals/regexp/legacy-octal-escape.js",
+    "test/annexB/language/literals/regexp/quantifiable-assertion-followed-by.js",
+    "test/annexB/language/literals/regexp/quantifiable-assertion-not-followed-by.js"
+  ],
+  "arrayCopyOrder": [
+    "test/built-ins/Array/prototype/toReversed/get-descending-order.js",
+    "test/built-ins/Array/prototype/toReversed/length-increased-while-iterating.js",
+    "test/built-ins/Array/prototype/toSpliced/discarded-element-not-read.js",
+    "test/built-ins/Array/prototype/toSpliced/elements-read-in-order.js",
+    "test/built-ins/Array/prototype/toSpliced/length-increased-while-iterating.js",
+    "test/built-ins/Array/prototype/toSpliced/mutate-while-iterating.js",
+    "test/built-ins/Array/prototype/with/length-increased-while-iterating.js"
   ]
 }

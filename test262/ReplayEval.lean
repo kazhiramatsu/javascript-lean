@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262BranchSyntax
+import Test262BranchSyntaxEval
 import Test262BranchValue
 import Test262ValueChoice
 import Test262BlockSwitchResult
@@ -210,4 +212,16 @@ elab "branchValue%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := BranchValue.lex body | throwError "unsupported BranchValue token"
   let some p := BranchValue.parse ts | throwError "invalid BranchValue test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "branchSyntax%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BranchSyntax.lex body | throwError "unsupported BranchSyntax token"
+  let some p := BranchSyntax.parse ts | throwError "invalid BranchSyntax test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "branchSyntaxEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BranchSyntaxEval.lex body | throwError "unsupported BranchSyntaxEval token"
+  let some p := BranchSyntaxEval.parse ts | throwError "invalid BranchSyntaxEval test syntax"
   return Lean.toExpr (ts,p)

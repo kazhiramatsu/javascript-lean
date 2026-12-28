@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayCopyOrder
 import Test262ArrayCopy
 import Test262ResourceTargetRealmCase
 import Test262ResourceNewTarget
@@ -365,4 +366,10 @@ elab "arrayCopyCompareSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayCopy.lexAll body | throwError "unsupported arrayCopyCompare token"
   let some p := ArrayCopy.parse ts | throwError "unsupported arrayCopyCompare script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayCopyOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayCopyOrder.lexAll body | throwError "unsupported arrayCopyOrder token"
+  let some p := ArrayCopyOrder.parse ts | throwError "unsupported arrayCopyOrder script"
   return Lean.toExpr (ts,p)
