@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262EvalVisibility
 import Test262EvalCells
 import Test262EvalGlobal
 import Test262EvalPreflight
@@ -120,4 +121,23 @@ elab "evalCellsSloppy%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := EvalCells.lex body | throwError "unsupported eval cell lifetime token"
   let some p := EvalCells.parse ts | throwError "invalid eval cell lifetime test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalVisibilitySloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalVisibility.lex body | throwError "unsupported eval environment visibility token"
+  let some p := EvalVisibility.read .sloppy ts | throwError "invalid eval environment visibility test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "evalVisibility%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalVisibility.lex body | throwError "unsupported eval environment visibility token"
+  let some p := EvalVisibility.read .both ts | throwError "invalid eval environment visibility test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalVisibilityStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalVisibility.lex body | throwError "unsupported eval environment visibility token"
+  let some p := EvalVisibility.read .strict ts | throwError "invalid eval environment visibility test syntax"
   return Lean.toExpr (ts,p)

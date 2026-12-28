@@ -40690,5 +40690,28 @@
     "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-2-19.js",
     "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-b-i-27.js",
     "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-b-i-3.js"
+  ],
+  "evalVisibilitySloppy": [
+    "test/language/eval-code/direct/var-env-func-non-strict.js",
+    "test/language/eval-code/direct/var-env-var-non-strict.js"
+  ],
+  "evalVisibilityStrict": [
+    "test/language/eval-code/direct/var-env-func-strict-caller-2.js",
+    "test/language/eval-code/direct/var-env-func-strict-caller.js",
+    "test/language/eval-code/direct/var-env-var-strict-caller-2.js",
+    "test/language/eval-code/direct/var-env-var-strict-caller-3.js",
+    "test/language/eval-code/direct/var-env-var-strict-caller.js"
+  ],
+  "evalVisibility": [
+    "test/language/eval-code/direct/var-env-func-strict-source.js",
+    "test/language/eval-code/direct/var-env-var-strict-source.js",
+    "test/language/eval-code/indirect/var-env-func-non-strict.js",
+    "test/language/eval-code/indirect/var-env-func-strict.js",
+    "test/language/eval-code/indirect/var-env-var-non-strict.js",
+    "test/language/eval-code/indirect/var-env-var-strict.js"
+  ],
+  "regExpLink": [
+    "test/language/literals/regexp/named-groups/forward-reference.js",
+    "test/language/literals/regexp/u-surrogate-pairs-atom-escape-decimal.js"
   ]
 }
