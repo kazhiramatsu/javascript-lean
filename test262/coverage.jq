@@ -983,6 +983,9 @@ def classesAndIterators:
   and .profiles.arrayFlatLike.files >= 1 and .profiles.arrayFlatLike.variants == 2 * .profiles.arrayFlatLike.files
   and .profiles.arrayFlatLikeCompare.files >= 1 and .profiles.arrayFlatLikeCompare.variants == 2 * .profiles.arrayFlatLikeCompare.files
   and .profiles.regExpTextCollect.files >= 1 and .profiles.regExpTextCollect.variants == 2 * .profiles.regExpTextCollect.files
+  and .profiles.arrowBindings.files >= 20 and .profiles.arrowBindings.variants == 2 * .profiles.arrowBindings.files
+  and .profiles.arrowBindingsSloppy.files >= 6 and .profiles.arrowBindingsSloppy.variants == .profiles.arrowBindingsSloppy.files
+  and .profiles.arrayFlatTyped.files >= 2 and .profiles.arrayFlatTyped.variants == 2 * .profiles.arrayFlatTyped.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1285,7 +1288,8 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftLimit")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEdition")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEditionArray")] | length) == 2
-  and .summary.pending["Edition difference"] == 42 and .summary.pending["Unhandled rejection"] == 50
+  and .summary.pending["Edition difference"] == 42 and .summary.pending["Unhandled rejection"] == 51
+  and ([.diagnostics.proofs[] | select(.profile == "asyncChainRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicCoveredRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1

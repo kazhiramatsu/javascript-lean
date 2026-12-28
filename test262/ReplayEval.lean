@@ -1,7 +1,9 @@
 import ReplayBasis
+import Test262ArrowBindings
 import Test262ChainMember
 import Test262ChainCall
 import Test262ChainAwait
+import Test262ChainRejection
 import Test262ChainEval
 import Test262ChainOperand
 import Test262ChainReceiver
@@ -264,6 +266,12 @@ elab "chainEval%" filename:str : term => do
   let some p := ChainEval.parse ts | throwError "invalid ChainEval test syntax"
   return Lean.toExpr (ts,p)
 
+elab "asyncChainRejected%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainRejection.lex body | throwError "unsupported async diagnostic token"
+  let some p := ChainRejection.parse ts | throwError "invalid async diagnostic syntax"
+  return Lean.toExpr (ts,p)
+
 elab "asyncChainAwait%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ChainAwait.lex body | throwError "unsupported ChainAwait token"
@@ -286,4 +294,17 @@ elab "chainMember%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ChainMember.lex body | throwError "unsupported ChainMember token"
   let some p := ChainMember.parse ts | throwError "invalid ChainMember test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "arrowBindingsSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowBindings.lex body | throwError "unsupported ArrowBindings Script token"
+  let some p := ArrowBindings.read .sloppy ts | throwError "invalid ArrowBindings Script test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "arrowBindings%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrowBindings.lex body | throwError "unsupported ArrowBindings Script token"
+  let some p := ArrowBindings.read .both ts | throwError "invalid ArrowBindings Script test syntax"
   return Lean.toExpr (ts,p)

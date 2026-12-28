@@ -54,6 +54,7 @@ export const diagnosticTemplates = Object.freeze({
   promiseTryEdition: "PromiseTryEdition",
   promiseStaticRejected: "PromiseStaticRejected",
   activationRejected: "ActivationFault",
+  asyncChainRejected: "AsyncChainRejected",
   promiseFlowRejected: "PromiseFlowRejected",
   promiseIdentityRejected: "PromiseIdentityRejected",
   promiseTailRejected: "PromiseTailRejected",
@@ -90,12 +91,14 @@ export function validateDiagnostic(row, profile) {
   if (regExpPairEdition(profile)) return validateRegExpPairEdition(row,profile);
   if (stringEdition(profile)) return validateStringEdition(row,profile);
   if (profile === "moduleOrderEdition") return validateOrder(row);
-  const includes = profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
-  const asyncTest = profile === "promiseTailAsyncRejected";
+  const chain = profile === "asyncChainRejected";
+  if (chain) assert.deepEqual(row.features,["optional-chaining"],row.path);
+  const includes = chain ? ["asyncHelpers.js"] : profile === "dataViewDetachEdition" ? ["detachArrayBuffer.js"] : [];
+  const asyncTest = chain || profile === "promiseTailAsyncRejected";
   const flags = asyncTest ? ["async"] : [];
   assert.deepEqual([row.phase, row.type, row.includes, row.flags, row.modes],
     ["positive", null, includes, flags, ["sloppy", "strict"]], row.path);
-  const extra = asyncTest ? ["doneprintHandle.js"] : includes;
+  const extra = asyncTest ? ["doneprintHandle.js",...includes] : includes;
   assert.deepEqual(row.harness, ["assert.js", "sta.js", ...extra], row.path);
 }
 
@@ -144,7 +147,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeStringEdition(all.filter(c => stringEdition(c.profile)),harness);
   const cases = all.filter(promiseOrEdition);
   if (!cases.length) return extra;
-  const input = JSON.stringify({ cases, helpers: ["assert.js", "sta.js", "detachArrayBuffer.js", "doneprintHandle.js"].map(k => [k, harness.get(k)]) });
+  const input = JSON.stringify({ cases, helpers: ["assert.js", "sta.js", "detachArrayBuffer.js", "doneprintHandle.js", "asyncHelpers.js"].map(k => [k, harness.get(k)]) });
   const out = execFileSync(process.execPath, ["--unhandled-rejections=throw", entry], {
     input, encoding: "utf8", timeout: 30000, env: { ...process.env, NODE_OPTIONS: "" },
   });
@@ -159,6 +162,7 @@ async function compare({ cases, helpers }) {
     ["sta.js", "1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
     ["detachArrayBuffer.js", "d487a9c3c7d51b7e9d66c5fce89929ab3d09a6341d21a833e38f9caba6bf2e0e"],
     ["doneprintHandle.js", "01282de15feb05d865dfc2cdfc68f59d8e760eb7d81a14ade3bc08cbc8520add"],
+    ["asyncHelpers.js", "9132aa08e6814bc5b2a573b0ea49f1e20621be1c3ed95e447a2a2407c983ddd5"],
   ]);
   const profiles = new Set(cases.map(c => c.profile));
   assert.deepEqual(cases.map(c => c.row.path),
@@ -208,13 +212,37 @@ async function compare({ cases, helpers }) {
         const stop = promiseHooks.createHook({ init(p, parent) { made.push([p, parent]); } });
         try { run(script, path); } finally { stop(); }
         await completed();
+      } else if (profile === "asyncChainRejected") {
+        const completed = completionMonitor(context,path,false,5,false,true,0);
+        // Observe native allocation without reading then or adding a rejection
+        // handler. The first new promise after the write to y is the receiver
+        // of ?.y. Await can only start after this property read.
+        const proto = run("Promise.prototype");
+        assert.equal(Object.hasOwn(proto,"y"),false,path);
+        const stop = promiseHooks.createHook({
+          init(p, parent) {
+            if (Object.getPrototypeOf(p) === proto && Object.hasOwn(proto,"y")) made.push([p,parent]);
+          },
+        });
+        try { run(script,path); } finally { stop(); }
+        await completed();
+        assert.equal(proto.x,42,path);
+        assert.equal(proto.y,43,path);
       } else if (profile === "activationRejected") {
         runActivationFault(context,run,script,path);
       } else {
         run(script, path);
       }
       await setImmediate();
-      if (profile === "activationRejected") {
+      if (profile === "asyncChainRejected") {
+        assert.equal(events.length,1,path);
+        const [{reason,promise}] = events.splice(0);
+        assert.equal(reason,undefined,path);
+        assert.equal(made[0]?.[0],promise,path);
+        assert.equal(made.some(([,parent]) => parent === promise),false,path);
+        assert.notEqual(run("c.e"),promise,path);
+        assert.equal(events.length,0,path);
+      } else if (profile === "activationRejected") {
         checkActivationFault(events,run,path);
       } else if (profile === "promiseFlowRejected") {
         assert.equal(events.length, 1, path);

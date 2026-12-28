@@ -41356,5 +41356,39 @@
   ],
   "regExpTextCollect": [
     "test/built-ins/String/prototype/matchAll/regexp-prototype-matchAll-v-u-flag.js"
+  ],
+  "arrowBindings": [
+    "test/language/expressions/arrow-function/empty-function-body-returns-undefined.js",
+    "test/language/expressions/arrow-function/expression-body-implicit-return.js",
+    "test/language/expressions/arrow-function/low-precedence-expression-body-no-parens.js",
+    "test/language/expressions/arrow-function/object-literal-return-requires-body-parens.js",
+    "test/language/expressions/arrow-function/statement-body-requires-braces-must-return-explicitly-missing.js",
+    "test/language/expressions/arrow-function/statement-body-requires-braces-must-return-explicitly.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-concisebody-assignmentexpression.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-lineterminator-concisebody-assignmentexpression.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-lineterminator-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-concisebody-assignmentexpression.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-includes-rest-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-initialize-1.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-initialize-2.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-lineterminator-concisebody-assignmentexpression.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-lineterminator-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-rest-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-rest-lineterminator-concisebody-functionbody.js",
+    "test/language/expressions/arrow-function/syntax/variations.js"
+  ],
+  "arrowBindingsSloppy": [
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-arguments.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-eval.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-bindingidentifier-yield.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-formalparameters-arguments.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-formalparameters-eval.js",
+    "test/language/expressions/arrow-function/syntax/arrowparameters-cover-formalparameters-yield.js"
+  ],
+  "arrayFlatTyped": [
+    "test/built-ins/Array/prototype/flatMap/array-like-objects-nested.js",
+    "test/built-ins/Array/prototype/flatMap/array-like-objects-typedarrays.js"
   ]
 }

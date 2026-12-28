@@ -77,7 +77,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
       // heaps. Run 52311853643 reached the 1300 MiB ceiling with both.
       // Resource callbacks likewise retain queue and closure snapshots.
       const limit = profile === "withScopeTail" || profile === "iteratorStreamArray" ||
-        profile === "arrayPrimitive" || profile.startsWith("resourceEffect")
+        profile === "arrayPrimitive" || profile === "arrayFlatTyped" || profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
       let end = i + 1;
       if (!solo(rows[i])) {
