@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262BranchValue
 import Test262ValueChoice
 import Test262BlockSwitchResult
 import Test262BlockKeys
@@ -203,4 +204,10 @@ elab "valueChoice%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ValueChoice.lex body | throwError "unsupported ValueChoice token"
   let some p := ValueChoice.parse ts | throwError "invalid ValueChoice test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "branchValue%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BranchValue.lex body | throwError "unsupported BranchValue token"
+  let some p := BranchValue.parse ts | throwError "invalid BranchValue test syntax"
   return Lean.toExpr (ts,p)
