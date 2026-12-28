@@ -1,0 +1,96 @@
+import Test262TemporalYear
+import Test262Reflexivity
+
+set_option backward.match.sparseCases false
+set_option maxRecDepth 25000
+set_option maxHeartbeats 4500000
+namespace JsProof.Test262.TemporalYear.Controls
+open Objects.Temporal Objects.Temporal.CalendarYear
+
+def checked (source : String) :=
+  match lexAll source with
+  | .ok ts => (parse ts).any check
+  | .error _ => false
+
+def prefixText := "const calendar='roc';const options={overflow:'reject'};const leapYears="
+def finishText := r#"for(var year=85;year<96;year++){
+  const date=Temporal.PlainDateTime.from({year,month:1,calendar,day:1,hour:12,minute:34});
+  assert.sameValue(date.daysInYear,leapYears.includes(year)?366:365);}"#
+
+theorem leap2000 : checked (prefixText ++ "[85,89,93,]\n" ++ finishText) = true := by kernel_rfl
+theorem omitted : checked (prefixText ++ "[85,93];" ++ finishText) = false := by kernel_rfl
+theorem extras : checked (prefixText ++ "[85,89,92,93];" ++ finishText) = false := by kernel_rfl
+theorem hole : checked (prefixText ++ "[85,,89,93];" ++ finishText) = false := by kernel_rfl
+theorem asi : checked (prefixText ++ "[85,89,93] " ++ finishText) = false := by kernel_rfl
+theorem trailing :
+    checked (prefixText ++ "[85,89,93];" ++ finishText ++ "year++;") = false := by kernel_rfl
+
+def clockText (inc zone : String) :=
+  "const calendar='coptic';const options={overflow:'reject'};" ++
+  "for(var year=1701;year<1712;year" ++ inc ++ "){const date=Temporal.ZonedDateTime.from(" ++
+  "{year,month:1,calendar,day:1,hour:12,minute:34,timeZone:'" ++ zone ++ "'});" ++
+  "assert.sameValue(date.monthsInYear,13);}"
+
+theorem coptic : checked (clockText "++" "UTC") = true := by kernel_rfl
+theorem zone : checked (clockText "++" "Etc/GMT+1") = false := by kernel_rfl
+theorem postfixLineBreak : checked (clockText "/*\n*/++" "UTC") = false := by kernel_rfl
+theorem century : check ⟨.gregory,2099,2102,.yearMonth,.leap,.includes []⟩ = true := by kernel_rfl
+theorem wrong : check ⟨.gregory,2099,2102,.yearMonth,.leap,.includes [2100]⟩ = false := by kernel_rfl
+theorem order : check ⟨.japanese,1999,2006,.date,.leap,.includes [2004,2000,2000]⟩ = true := by kernel_rfl
+theorem limit : check ⟨.persian,1501,1503,.date,.months,.literal 12⟩ = false := by kernel_rfl
+theorem vacuous : check ⟨.buddhist,2500,2500,.date,.months,.literal 12⟩ = false := by kernel_rfl
+theorem type : check ⟨.gregory,2000,2001,.date,.leap,.literal 1⟩ = false := by kernel_rfl
+theorem saka : Calendar.indian.epoch 1942 = (Date.mk 2020 3 21).epochDays := by kernel_rfl
+theorem farvardin : Calendar.persian.epoch 1399 = (Date.mk 2020 3 20).epochDays := by kernel_rfl
+theorem muharram : Calendar.civil.epoch 1445 = (Date.mk 2023 7 19).epochDays := by kernel_rfl
+theorem tabular : Calendar.tbla.epoch 1445 + 1 = Calendar.civil.epoch 1445 := by kernel_rfl
+
+end JsProof.Test262.TemporalYear.Controls
+
+#print axioms JsProof.Test262.TemporalYear.pass
+#print axioms JsProof.Test262.TemporalYear.verified
+#print axioms JsProof.Test262.TemporalYear.realized
+#print axioms JsProof.Test262.TemporalYear.construct
+#print axioms JsProof.Test262.TemporalYear.read_result
+#print axioms JsProof.Test262.TemporalYear.ordered
+#print axioms JsProof.Test262.TemporalYear.all_years
+#print axioms JsProof.Test262.TemporalYear.closed
+#print axioms JsProof.Test262.TemporalYear.includes
+#print axioms JsProof.Test262.TemporalYear.evaluate
+#print axioms JsProof.Test262.TemporalYear.constants
+#print axioms JsProof.Test262.TemporalYear.Example.live
+#print axioms JsProof.Objects.ArraySearch.Dense.includes
+#print axioms JsProof.Objects.CountedLoop.counted
+#print axioms JsProof.Objects.CountedLoop.checks_iff
+#print axioms JsProof.Objects.CountedLoop.exact_increment
+#print axioms JsProof.Objects.Temporal.CalendarYear.total
+#print axioms JsProof.Objects.Temporal.CalendarYear.count
+#print axioms JsProof.Objects.Temporal.CalendarYear.gregorian
+#print axioms JsProof.Objects.Temporal.CalendarYear.persian
+#print axioms JsProof.Objects.Temporal.CalendarYear.span
+#print axioms JsProof.Objects.Temporal.CalendarYear.next
+#print axioms JsProof.Objects.Temporal.CalendarYear.distance
+#print axioms JsProof.Objects.Temporal.CalendarYear.unique
+#print axioms JsProof.Objects.Temporal.CalendarYear.getter
+#print axioms JsProof.Objects.Temporal.CalendarYear.local_day
+#print axioms JsProof.Objects.Temporal.CalendarYear.starts
+#print axioms JsProof.Objects.Temporal.CalendarYear.residues
+#print axioms JsProof.Test262.TemporalYear.Controls.leap2000
+#print axioms JsProof.Test262.TemporalYear.Controls.omitted
+#print axioms JsProof.Test262.TemporalYear.Controls.extras
+#print axioms JsProof.Test262.TemporalYear.Controls.hole
+#print axioms JsProof.Test262.TemporalYear.Controls.asi
+#print axioms JsProof.Test262.TemporalYear.Controls.trailing
+#print axioms JsProof.Test262.TemporalYear.Controls.coptic
+#print axioms JsProof.Test262.TemporalYear.Controls.zone
+#print axioms JsProof.Test262.TemporalYear.Controls.postfixLineBreak
+#print axioms JsProof.Test262.TemporalYear.Controls.century
+#print axioms JsProof.Test262.TemporalYear.Controls.wrong
+#print axioms JsProof.Test262.TemporalYear.Controls.order
+#print axioms JsProof.Test262.TemporalYear.Controls.limit
+#print axioms JsProof.Test262.TemporalYear.Controls.vacuous
+#print axioms JsProof.Test262.TemporalYear.Controls.type
+#print axioms JsProof.Test262.TemporalYear.Controls.saka
+#print axioms JsProof.Test262.TemporalYear.Controls.farvardin
+#print axioms JsProof.Test262.TemporalYear.Controls.muharram
+#print axioms JsProof.Test262.TemporalYear.Controls.tabular

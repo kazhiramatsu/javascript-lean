@@ -50,6 +50,23 @@ import Test262KeyedBrand
 import Test262KeyedValidCompact
 import Test262KeyedInsert
 import Test262KeyedRequest
+import Test262IteratorBuffer
+import Test262IteratorArrayMeta
+import Test262IteratorDetach
+import Test262IteratorResize
+import Test262IteratorRegrow
+import Test262IteratorAttempt
+import Test262IteratorResizeCallback
+import Test262IteratorCopy
+import Test262IteratorMap
+import Test262IteratorBuild
+import Test262IteratorCells
+import Test262IteratorMutate
+import Test262IteratorFind
+import Test262IteratorBoolean
+import Test262IteratorMembers
+import Test262IteratorAsyncMeta
+import Test262IteratorScope
 import Lean.Data.Json
 
 /- These specialized grammars check the entire body. For compound
@@ -312,11 +329,116 @@ private def choose (kind header body : String) : Option String :=
     let p ← IteratorActuals.parse ts
     guard (p.check false)
     return kind
+  | ["iteratorArrayMeta"] | ["iteratorArrayCtor"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorArrayMeta.lexAll body | none
+    let p ← IteratorArrayMeta.parse ts
+    guard (if kind == "iteratorArrayMeta" then p.helpers else p.both)
+    return kind
+  | ["iteratorDetach"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorDetach.lexAll body | none
+    let p ← IteratorDetach.parse ts
+    guard p.both
+    return kind
+  | ["iteratorResize"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorResize.lexAll body | none
+    let p ← IteratorResize.parse ts
+    guard p.both
+    return kind
+  | ["iteratorResizeCallback"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorResizeCallback.lexAll body | none
+    let p ← IteratorResizeCallback.parse ts
+    guard p.both
+    return kind
+  | ["iteratorAttempt"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorAttempt.lexAll body | none
+    let p ← IteratorAttempt.parse ts
+    guard p.both
+    return kind
+  | ["iteratorRegrow"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorRegrow.lexAll body | none
+    let p ← IteratorRegrow.parse ts
+    guard p.both
+    return kind
+  | ["iteratorCopy"] => do
+    guard (headerOK header)
+    if let .ok ts := IteratorCopy.lexAll body then
+      if let some p := IteratorCopy.parse ts then
+        if p.both then return kind
+    if let .ok ts := IteratorMap.lexAll body then
+      if let some p := IteratorMap.parse ts then
+        if p.both then return "iteratorMap"
+    if let .ok ts := IteratorBuild.lexAll body then
+      if let some p := IteratorBuild.parse ts then
+        if p.both then return "iteratorBuild"
+    if let .ok ts := IteratorCells.lexAll body then
+      if let some p := IteratorCells.parse ts then
+        if p.both then return "iteratorCells"
+    let .ok ts := IteratorMutate.lexAll body | none
+    let p ← IteratorMutate.parse ts
+    guard p.both
+    return "iteratorMutate"
+  | ["iteratorMapStrict"] | ["iteratorMapSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorMap.lexAll body | none
+    let p ← IteratorMap.parse ts
+    guard (p.check (kind == "iteratorMapStrict"))
+    return kind
+  | ["iteratorBuildProperties"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorBuild.lexAll body | none
+    let p ← IteratorBuild.parse ts
+    guard p.helpers
+    return kind
+  | ["iteratorCellsArray"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorCells.lexAll body | none
+    let p ← IteratorCells.parse ts
+    guard p.helpers
+    return kind
+  | ["iteratorFind"] | ["iteratorFindStrict"] | ["iteratorFindSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorFind.lexAll body | none
+    let p ← IteratorFind.parse ts
+    guard (if kind == "iteratorFind" then p.both else p.check (kind == "iteratorFindStrict"))
+    return kind
+  | ["iteratorBoolean"] | ["iteratorBooleanArray"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorBoolean.lexAll body | none
+    let p ← IteratorBoolean.parse ts
+    guard (if kind == "iteratorBoolean" then p.both else p.helpers)
+    return kind
+  | ["iteratorMembers"] | ["iteratorMembersProperties"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorMembers.lexAll body | none
+    let p ← IteratorMembers.parse ts
+    guard (if kind == "iteratorMembers" then p.both else p.helpers)
+    return kind
+  | ["iteratorAsyncMeta"] | ["iteratorAsyncCtor"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorAsyncMeta.lexAll body | none
+    let p ← IteratorAsyncMeta.parse ts
+    guard (if kind == "iteratorAsyncCtor" then p.both else p.helpers)
+    return kind
+  | ["iteratorScope"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorScope.lexAll body | none
+    let p ← IteratorScope.parse ts
+    guard p.both
+    return kind
   | ["iteratorIndexed"] => do
     guard (headerOK header)
     if let .ok ts := IteratorReentry.lexAll body then
       if let some p := IteratorReentry.parse ts then
         if p.both then return "iteratorReentry"
+    if let .ok ts := IteratorBuffer.lexAll body then
+      if let some p := IteratorBuffer.parse ts then
+        if p.both then return "iteratorBuffer"
     let .ok ts := IteratorIndexed.lexAll body | none
     let p ← IteratorIndexed.parse ts
     guard p.both
