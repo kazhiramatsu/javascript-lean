@@ -1369,6 +1369,10 @@ def modesAndDiagnostics:
     and (.audit | keys[0] | endswith(".diagnostic")))
   and (.summary.queue.native.files >= 111 and .summary.queue.native.variants >= 214)
   and .summary.queue.reactions == .summary.queue.native
+  and (.summary.queue.returnProtocol.files >= 3 and .summary.queue.returnProtocol.variants >= 6)
+  and ([.proofs[] | select(any(.audit | keys[]; endswith(".returnProtocol")))] as $returns
+    | all($returns[]; .profile == "asyncGeneratorGetter")
+    and .summary.queue.returnProtocol == {files: ($returns | length), variants: ([$returns[].modes | length] | add)})
   and (.summary.queue.diagnostics.files == 1 and .summary.queue.diagnostics.variants == 2)
   and ([.proofs[] | select(any(.audit | keys[]; endswith(".queue")))] as $queued
     | .summary.queue.native == {files: ($queued | length), variants: ([$queued[].modes | length] | add)})
