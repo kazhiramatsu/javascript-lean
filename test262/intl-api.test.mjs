@@ -55,8 +55,9 @@ test("the committed Intl catalogue has distinct namespace, method and getter ent
 
 test("Intl property checks require a fresh Script with the property helper", () => {
   const row = { path:"test/intl402/Locale/prototype/toStringTag/example.js", phase:"positive",
+    harness:["assert.js","sta.js","propertyHelper.js"],modes:["sloppy","strict"],type:null,
     features:["Intl.Locale","Symbol.toStringTag"],includes:["propertyHelper.js"],flags:[] };
   route(row,"intlSurface");
-  for (const edit of [{phase:"runtime"},{includes:[]},{flags:["module"]},{features:["Temporal"]},
+  for (const edit of [{phase:"runtime"},{includes:[]},{harness:[]},{modes:["sloppy"]},{flags:["module"]},{features:["Temporal"]},
     {path:"test/intl402/Other/one.js"}]) assert.throws(() => route({...row,...edit},"intlSurface"));
 });

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayEffects
 import Test262ArrayPrepare
 import Test262ArrayThis
 import Test262ArraySequence
@@ -116,4 +117,10 @@ elab "arrayPrepareSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayPrepare.lexAll body | throwError "unsupported arrayPrepare token"
   let some p := ArrayPrepare.parse ts | throwError "unsupported arrayPrepare script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayEffectsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayEffects.lexAll body | throwError "unsupported arrayEffects token"
+  let some p := ArrayEffects.parse ts | throwError "unsupported arrayEffects script"
   return Lean.toExpr (ts,p)
