@@ -3076,8 +3076,15 @@ const modules = [
   "ObjectFunctionDispatch", "Test262ForwardReceiverSyntax", "Test262ForwardReceiverScope",
   "Test262ForwardReceiverRun", "Test262ForwardReceiverTerms", "Test262ForwardReceiverCall",
   "Test262ForwardReceiverRead", "Test262ForwardReceiver",
+  "Test262AsyncPrivateCallLex", "Test262AsyncPrivateCallField", "Test262AsyncPrivateCallRead",
+  "Test262AsyncPrivateCallStore", "Test262AsyncPrivateCallCall", "Test262AsyncPrivateCallIssue",
+  "Test262AsyncPrivateCallJobs", "Test262AsyncPrivateCallOrder", "Test262AsyncPrivateCallResult",
+  "Test262AsyncPrivateCall",
+  "ObjectCallableKeys", "ObjectCallableKeysHeap", "Test262CallableKeys",
 ];
 const checks = [
+  "Test262CallableKeysTests",
+  "Test262AsyncPrivateCallTests",
   "Test262ForwardReceiverAudit", "Test262ForwardReceiverOrdinary", "Test262ForwardReceiverDynamic",
   "Test262ForwardReceiverSloppy", "Test262ForwardReceiverDynamicSloppy",
   "Test262ForwardReceiverBoundary",
@@ -5725,6 +5732,7 @@ const profiles = {
   forwardReceiverDynamic: { phase: "positive", template: "ForwardReceiver" },
   forwardReceiverSloppy: { phase: "positive", template: "ForwardReceiverSloppy" },
   forwardReceiverDynamicSloppy: { phase: "positive", template: "ForwardReceiverSloppy" },
+  asyncPrivateCall: { phase: "positive", template: "AsyncPrivateCall" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -5998,7 +6006,7 @@ export function route(row, profile) {
   if (profile === "asyncReturned" || profile === "asyncYieldStar" || profile === "asyncSpread" || profile === "asyncSpreadCompare" ||
       profile === "asyncDelegate" || profile === "asyncReject" || profile === "asyncParams" ||
       profile === "asyncElements" || profile === "asyncClassAll" ||
-      profile === "asyncClassBare" || profile === "asyncArgumentCalls") {
+      profile === "asyncPrivateCall" || profile === "asyncClassBare" || profile === "asyncArgumentCalls") {
     assert.deepEqual(row.flags, ["generated", "async"], row.path);
   }
   if (["arraySpeciesRealm", "arraySpecies", "arraySpeciesProperty", "arraySpeciesEdit",

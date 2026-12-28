@@ -1065,6 +1065,7 @@ def classesAndIterators:
   and .profiles.forwardReceiverDynamic.files >= 22 and .profiles.forwardReceiverDynamic.variants == 2 * .profiles.forwardReceiverDynamic.files
   and .profiles.forwardReceiverSloppy.files >= 8 and .profiles.forwardReceiverSloppy.variants == .profiles.forwardReceiverSloppy.files
   and .profiles.forwardReceiverDynamicSloppy.files >= 2 and .profiles.forwardReceiverDynamicSloppy.variants == .profiles.forwardReceiverDynamicSloppy.files
+  and .profiles.asyncPrivateCall.files >= 8 and .profiles.asyncPrivateCall.variants == 2 * .profiles.asyncPrivateCall.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

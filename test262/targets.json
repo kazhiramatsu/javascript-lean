@@ -42435,5 +42435,15 @@
   "forwardReceiverDynamicSloppy": [
     "test/built-ins/Function/prototype/apply/S15.3.4.3_A3_T10.js",
     "test/built-ins/Function/prototype/call/S15.3.4.4_A3_T10.js"
+  ],
+  "asyncPrivateCall": [
+    "test/language/expressions/class/elements/private-field-as-async-arrow-function.js",
+    "test/language/expressions/class/elements/private-field-as-async-function.js",
+    "test/language/expressions/class/elements/private-methods/prod-private-async-generator.js",
+    "test/language/expressions/class/elements/private-methods/prod-private-async-method.js",
+    "test/language/statements/class/elements/private-field-as-async-arrow-function.js",
+    "test/language/statements/class/elements/private-field-as-async-function.js",
+    "test/language/statements/class/elements/private-methods/prod-private-async-generator.js",
+    "test/language/statements/class/elements/private-methods/prod-private-async-method.js"
   ]
 }
