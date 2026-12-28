@@ -41466,5 +41466,8 @@
   ],
   "arraySortHooks": [
     "test/built-ins/Array/prototype/sort/precise-prototype-accessors.js"
+  ],
+  "regExpSeparatorObject": [
+    "test/built-ins/String/prototype/split/transferred-to-number-separator-override-tostring-returns-regexp.js"
   ]
 }

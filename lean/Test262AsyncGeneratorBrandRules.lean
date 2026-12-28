@@ -11,36 +11,6 @@ set_option maxRecDepth 16000
 namespace JsProof.Test262.AsyncGeneratorBrand
 open Async (Outcome unitResult)
 
-theorem extract_exists {x : Site} {xs : List Site} (mem : x ∈ xs) :
-    ∃ ys, extract x xs = some ys := by
-  induction xs with
-  | nil => cases mem
-  | cons y ys ih =>
-    rw [extract]
-    by_cases eq : x = y
-    · rw [ite_eq_left eq]
-      exact ⟨_,rfl⟩
-    · rw [ite_eq_right eq]
-      cases mem with
-      | head => exact False.elim (eq rfl)
-      | tail _ h =>
-        obtain ⟨_,found⟩ := ih h
-        rw [found]
-        exact ⟨_,rfl⟩
-
-theorem covered_iff {seen sites} : covered seen sites = true ↔ List.Perm seen sites := by
-  refine ⟨covered_order,?_⟩
-  intro h
-  induction seen generalizing sites with
-  | nil =>
-    cases sites with
-    | nil => rfl
-    | cons => cases h.length_eq
-  | cons x xs ih =>
-    obtain ⟨ys,found⟩ := extract_exists (h.mem_iff.mp (List.Mem.head _))
-    rw [covered,found]
-    exact ih (h.trans (extracted found).symm).cons_inv
-
 def Expected (n : Nat) : Job → Prop
   | (.inspect i ctor,r) => r = .rejected (.object i) ∧ (ctor = .type ∨ ctor = .error)
   | (.collect _,r) | (.done,r) => r = .fulfilled Async.undef
@@ -75,7 +45,7 @@ theorem implements (p : Program) : PromiseSpec.Implements p.driver (rules p) := 
   · intro s
     change p.accept s = true ↔ _
     rw [Program.accept,Bool.and_eq_true,Bool.and_eq_true,decide_eq_true_iff,
-      checked_iff,covered_iff,and_assoc]
+      checked_iff,PromiseSites.covered_iff,and_assoc]
     rfl
 
 def Interpreted (strict : Bool) (source : String) :=

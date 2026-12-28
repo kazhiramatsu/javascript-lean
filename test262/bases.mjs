@@ -437,6 +437,7 @@ const groups = {
   ReplayRegExpNewMatcher: ["RegExpNewMatcher"],
   ReplayRegExpTextSeparator: ["RegExpTextSeparator"],
   ReplayRegExpNumberSplit: ["RegExpNumberSplit"],
+  ReplayRegExpSeparatorObject: ["RegExpSeparatorObject"],
   ReplayRegExpSearch: [
     "RegExpStatementEval",
     "RegExpStatement",
