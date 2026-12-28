@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262FunctionResolution
 import Test262FunctionAlias
 import Test262FunctionReturn
 import Test262FunctionNew
@@ -67,4 +68,17 @@ elab "ordinaryAlias%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := FunctionAlias.lex body | throwError "unsupported FunctionAlias Script token"
   let some p := FunctionAlias.read .both ts | throwError "invalid FunctionAlias Script test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ordinaryResolutionSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := FunctionResolution.lex body | throwError "unsupported FunctionResolution Script token"
+  let some p := FunctionResolution.read .sloppy ts | throwError "invalid FunctionResolution Script test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "ordinaryResolution%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := FunctionResolution.lex body | throwError "unsupported FunctionResolution Script token"
+  let some p := FunctionResolution.read .both ts | throwError "invalid FunctionResolution Script test syntax"
   return Lean.toExpr (ts,p)

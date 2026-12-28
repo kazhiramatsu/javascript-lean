@@ -19,7 +19,7 @@ theorem readsAreVisible (p : Program) :
     (callEffect p).extra ≠ [] ∧ (readEffect p).extra ≠ [] := by
   obtain ⟨_,_,readBack,called,_⟩ := throughProperty p
   rw [readBack,called]
-  exact ⟨by intro h; cases h,by intro h; cases h⟩
+  constructor <;> intro h <;> cases h
 
 end JsProof.Test262.TemporalOverride.Controls
 
