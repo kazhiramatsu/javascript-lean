@@ -1144,7 +1144,7 @@ def classesAndIterators:
   and .profiles.typedStaticMap.files >= 4 and .profiles.typedStaticMap.variants == 2 * .profiles.typedStaticMap.files
   and .profiles.typedStaticMapSloppy.files >= 2 and .profiles.typedStaticMapSloppy.variants == .profiles.typedStaticMapSloppy.files
   and .profiles.typedStaticMapStrict.files >= 2 and .profiles.typedStaticMapStrict.variants == .profiles.typedStaticMapStrict.files
-  and .profiles.prototypeObservation.files >= 14 and .profiles.prototypeObservation.variants == 2 * .profiles.prototypeObservation.files
+  and .profiles.prototypeObservation.files >= 16 and .profiles.prototypeObservation.variants == 2 * .profiles.prototypeObservation.files
   and .profiles.prototypeObservationHelper.files >= 4 and .profiles.prototypeObservationHelper.variants == 2 * .profiles.prototypeObservationHelper.files
   and .profiles.literalCopyProperty.files >= 2 and .profiles.literalCopyProperty.variants == 2 * .profiles.literalCopyProperty.files
   and .profiles.literalCopy.files >= 4 and .profiles.literalCopy.variants == 2 * .profiles.literalCopy.files
@@ -1521,7 +1521,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10455 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 10457 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

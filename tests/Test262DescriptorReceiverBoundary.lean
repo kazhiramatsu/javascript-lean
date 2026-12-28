@@ -24,6 +24,9 @@ theorem excluded_return_line : admitted r#"var box={}; var f=function(a,b){retur
  a+b;}; Object.defineProperty(box,'prop',f); assert(true);"# = false := by kernel_rfl
 theorem excluded_prototype_escape : admitted r#"var box={}; Object.prototype.value=1; Object.defineProperty(box,'prop',this); assert.sameValue(box.prop,1);"# = false := by kernel_rfl
 
+theorem excluded_global_value : admitted r#"var box={}; var d={value:this}; Object.defineProperty(box,'note',d); assert(true);"# = false := by kernel_rfl
+
+#print axioms JsProof.Test262.DescriptorReceiver.Boundary.excluded_global_value
 #print axioms JsProof.Test262.DescriptorReceiver.Boundary.excluded_invocation
 #print axioms JsProof.Test262.DescriptorReceiver.Boundary.excluded_array_index
 #print axioms JsProof.Test262.DescriptorReceiver.Boundary.excluded_metadata
