@@ -1,4 +1,10 @@
 import ReplayBasis
+import Test262RegExpCursor
+import Test262RegExpMatchOrder
+import Test262RegExpMatchSnapshot
+import Test262RegExpMatchIterator
+import Test262RegExpMatchPoison
+import Test262RegExpMatchError
 import Test262RegExpMatchReject
 import Test262RegExpExecArguments
 import Test262RegExpExecReuse
@@ -254,3 +260,45 @@ elab "regExpMatchRejectSnapshot%" filename:str : term => do
   let some ss := RegExpMatchReject.parse ts | throwError "unsupported RegExp matchAll early rejection script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpWordScan.first a,RegExpWordScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpMatchErrorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpMatchError.lexAll body | throwError "unsupported token"
+  let some ss := RegExpMatchError.parse ts | throwError "unsupported RegExp matchAll abrupt completion script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpMatchScan.first a,RegExpMatchScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpMatchPoisonSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpMatchPoison.lexAll body | throwError "unsupported token"
+  let some ss := RegExpMatchPoison.parse ts | throwError "unsupported RegExp matchAll unobserved flag script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpMatchScan.first a,RegExpMatchScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpMatchIteratorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpMatchIterator.lexAll body | throwError "unsupported token"
+  let some ss := RegExpMatchIterator.parse ts | throwError "unsupported RegExp dynamic matchAll iteration script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpMatchScan.first a,RegExpMatchScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpMatchSnapshotSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpMatchSnapshot.lexAll body | throwError "unsupported token"
+  let some ss := RegExpMatchSnapshot.parse ts | throwError "unsupported RegExp matcher snapshots script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpMatchScan.first a,RegExpMatchScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpMatchOrderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpMatchOrder.lexAll body | throwError "unsupported token"
+  let some ss := RegExpMatchOrder.parse ts | throwError "unsupported RegExp getter and conversion effects script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,PrefixCountScan.first a,PrefixCountScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCursorSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCursor.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCursor.parse ts | throwError "unsupported RegExp cursor and matching script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

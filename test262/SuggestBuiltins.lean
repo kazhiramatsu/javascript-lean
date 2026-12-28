@@ -1,0 +1,286 @@
+import Test262KeyedExtras
+import Test262KeyedShape
+import Test262KeyedAdder
+import Test262KeyedConstructor
+import Test262StringIterationError
+import Test262KeyedEffects
+import Test262StringIteration
+import Test262KeyedLike
+import Test262StringTrimCallable
+import Test262KeyedCombine
+import Test262StringTrimTypes
+import Test262StringTrimJoin
+import Test262StringTrimBox
+import Test262KeyedRecord
+import Test262KeyedEach
+import Test262KeyedIterator
+import Test262KeyedTable
+import Test262KeyedBrand
+import Test262KeyedValidCompact
+import Test262KeyedInsert
+import Test262KeyedRequest
+import Lean.Data.Json
+
+/- These specialized grammars check the entire body. For compound
+routes the runner forwards an unrecognized source to the general
+selector with its original tags and bytes. -/
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def keyedIteratorCandidate (body : String) : Bool :=
+  match KeyedIterator.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedIterator.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedEachCandidate (body : String) : Bool :=
+  match KeyedEach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedEach.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedRecordCandidate (body : String) : Bool :=
+  match KeyedRecord.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedRecord.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedCombineCandidate (body : String) : Bool :=
+  match KeyedCombine.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedCombine.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedCombineArrayCandidate (body : String) : Bool :=
+  match KeyedCombine.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedCombine.parse ts with
+    | some p => p.helpers
+    | none => false
+
+private def keyedLikeCandidate (body : String) : Bool :=
+  match KeyedLike.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedLike.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedLikeArrayCandidate (body : String) : Bool :=
+  match KeyedLike.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedLike.parse ts with
+    | some p => p.helpers
+    | none => false
+
+private def keyedEffectsCandidate (body : String) : Bool :=
+  match KeyedEffects.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedEffects.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedEffectsArrayCandidate (body : String) : Bool :=
+  match KeyedEffects.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedEffects.parse ts with
+    | some p => p.helpers
+    | none => false
+
+private def keyedConstructorCandidate (body : String) : Bool :=
+  match KeyedConstructor.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedConstructor.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedAdderCandidate (body : String) : Bool :=
+  match KeyedAdder.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedAdder.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedAdderArrayCandidate (body : String) : Bool :=
+  match KeyedAdder.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedAdder.parse ts with
+    | some p => p.helpers
+    | none => false
+
+private def keyedShapeCandidate (body : String) : Bool :=
+  match KeyedShape.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedShape.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedShapePropertiesCandidate (body : String) : Bool :=
+  match KeyedShape.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedShape.parse ts with
+    | some p => p.helpers
+    | none => false
+
+private def keyedShapeConstructorsCandidate (body : String) : Bool :=
+  match KeyedShape.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedShape.parse ts with
+    | some p => p.constructors
+    | none => false
+
+private def keyedValidCandidate (body : String) : Bool :=
+  Id.run do
+    let first :: blocks := body.splitOn "\n{" | return false
+    if blocks.isEmpty then return false
+    let lines := first.splitOn "\n" ++ blocks.map (fun t => "{" ++ t)
+    if body != KeyedValid.Segments.join lines then return false
+    let some items := lines.mapM (fun text =>
+      match KeyedValid.Compact.hint text with
+      | some p => some p.item
+      | none => KeyedValid.Segments.decode text) | return false
+    return KeyedValid.Segments.check [] false items
+
+private def keyedValidNaNCandidate (body : String) : Bool :=
+  match KeyedValid.lexAll body with
+  | .ok ts => KeyedValid.NanInputs.accept ts
+  | .error _ => false
+
+private def keyedTableCandidate (body : String) : Bool :=
+  match KeyedTable.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedTable.parse ts with
+    | some p => p.both
+    | none => false
+
+private def keyedBrandCandidate (body : String) : Bool :=
+  match KeyedBrand.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match KeyedBrand.parse ts with
+    | some p => p.both
+    | none => false
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["keyedValidNaN"] => do
+    guard (headerOK header && keyedValidNaNCandidate body)
+    return kind
+  | ["keyedExtrasArray"] => do
+    guard (headerOK header)
+    let .ok ts := KeyedExtras.lexAll body | none
+    let p ← KeyedExtras.parse ts
+    guard p.helpers
+    return kind
+  | ["keyedRequestStrict"] => do
+    guard (headerOK header)
+    let .ok ts := KeyedRequest.lexAll body | none
+    let p ← KeyedRequest.parse ts
+    guard p.strictOnly
+    return kind
+  | ["keyedInsert"] | ["keyedInsertProperties"] | ["keyedInsertConstructors"] => do
+    guard (headerOK header)
+    if kind == "keyedInsert" then
+      if let .ok ts := KeyedExtras.lexAll body then
+        if let some p := KeyedExtras.parse ts then
+          if p.both then return "keyedExtras"
+          if p.dynamic then return "keyedExtrasDynamic"
+      if let .ok ts := KeyedRequest.lexAll body then
+        if let some p := KeyedRequest.parse ts then
+          if p.both then return "keyedRequest"
+    let .ok ts := KeyedInsert.lexAll body | none
+    let p ← KeyedInsert.parse ts
+    guard (if kind == "keyedInsertProperties" then p.helpers
+      else if kind == "keyedInsertConstructors" then p.constructors else p.both)
+    return kind
+  | ["keyedShapeProperties"] => do
+    guard (headerOK header && keyedShapePropertiesCandidate body)
+    return kind
+  | ["keyedShapeConstructors"] => do
+    guard (headerOK header && keyedShapeConstructorsCandidate body)
+    return kind
+  | ["keyedAdderArray"] => do
+    guard (headerOK header && keyedAdderArrayCandidate body)
+    return kind
+  | ["keyedCombineArray"] => do
+    guard (headerOK header)
+    if keyedLikeArrayCandidate body then return "keyedLikeArray"
+    if keyedEffectsArrayCandidate body then return "keyedEffectsArray"
+    guard (keyedCombineArrayCandidate body)
+    return kind
+  | ["keyedEachSloppy"] | ["keyedEachStrict"] => do
+    guard (headerOK header)
+    let .ok ts := KeyedEach.lexAll body | none
+    let p ← KeyedEach.parse ts
+    guard (if kind == "keyedEachStrict" then p.strictOnly else p.sloppy)
+    return kind
+  | "keyedBrand" :: _ :: _ => do
+    guard (headerOK header)
+    if keyedIteratorCandidate body then return "keyedIterator"
+    if keyedEachCandidate body then return "keyedEach"
+    if keyedRecordCandidate body then return "keyedRecord"
+    if keyedCombineCandidate body then return "keyedCombine"
+    if keyedLikeCandidate body then return "keyedLike"
+    if keyedEffectsCandidate body then return "keyedEffects"
+    if keyedConstructorCandidate body then return "keyedConstructor"
+    -- Ordinary constructor scripts also satisfy the broader instrumented
+    -- adder grammar. Prefer their existing table proof when both apply.
+    if keyedTableCandidate body then return "keyedTable"
+    if keyedAdderCandidate body then return "keyedAdder"
+    if keyedShapeCandidate body then return "keyedShape"
+    if keyedValidCandidate body then return "keyedValid"
+    guard (keyedBrandCandidate body)
+    return "keyedBrand"
+  | "stringGuard" :: _ :: _ | "stringExotic" :: _ :: _ | "methodTraits" :: "stringGuard" :: _ :: _ => do
+    guard (headerOK header)
+    if let .ok ts := StringTrimBox.lexAll body then
+      if let some p := StringTrimBox.parse ts then
+        if StringTrimBox.check p then return "stringTrimBox"
+    if let .ok ts := StringTrimJoin.lexAll body then
+      if let some p := StringTrimJoin.parse ts then
+        if StringTrimJoin.check p then return "stringTrimJoin"
+    if let .ok ts := StringTrimTypes.lexAll body then
+      if let some p := StringTrimTypes.parse ts then
+        if StringTrimTypes.check p then return "stringTrimTypes"
+    if let .ok ts := StringTrimCallable.lexAll body then
+      if let some p := StringTrimCallable.parse ts then
+        if StringTrimCallable.check p then return "stringTrimCallable"
+    if let .ok ts := StringIteration.lexAll body then
+      if let some p := StringIteration.parse ts then
+        if StringIteration.check p then return "stringIteration"
+    if let .ok ts := StringIterationError.lexAll body then
+      if let some p := StringIterationError.parse ts then
+        if StringIterationError.check p then return "stringIterationError"
+    none
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

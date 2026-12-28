@@ -18,31 +18,44 @@ def Example.row (e : Example) : TemporalInvalid.Row :=
 
 variable {S : Type} {r : Realm} {w t : World S} {p : Program} {i : ObjectId}
 
-structure Stored (r : Realm) (w : World S) (p : Program) (i : ObjectId) : Prop where
-  checked : TemporalInvalid.prepared p.action.site p.binding = true
-  ready : TemporalInvalid.Shared r w p.action.site p.binding i
-  value : ∀ b, p.binding = some b → w.internal i = b.input.evaluate
+structure Bound (r : Realm) (w : World S) (site : Site) (binding : Option Fixture) (i : ObjectId) : Prop where
+  checked : TemporalInvalid.prepared site binding = true
+  ready : TemporalInvalid.Shared r w site binding i
+  value : ∀ b, binding = some b → w.internal i = b.input.evaluate
 
-theorem Stored.preserved (s : Stored r w p i) (later : w.extendsHeap t) : Stored r t p i := by
+variable {site : Site} {binding : Option Fixture}
+
+theorem Bound.preserved (s : Bound r w site binding i) (later : w.extendsHeap t) : Bound r t site binding i := by
   refine ⟨s.checked,s.ready.preserved later,?_⟩
-  intro b binding
+  intro b eq
   obtain ⟨v,hit,_,_,node⟩ := s.ready (by
     have ok := s.checked
-    rw [binding] at ok ⊢
+    rw [eq] at ok ⊢
     exact ok)
-  exact (later.2 _ _ node).2.trans (s.value b binding)
+  exact (later.2 _ _ node).2.trans (s.value b eq)
 
-theorem stored (r : Realm) (w : World S)
-    (ok : TemporalInvalid.prepared p.action.site p.binding = true) :
-    ∃ i t, TemporalInvalid.Setup r w p.binding i t ∧ Stored r t p i ∧ w.extendsHeap t := by
+theorem bound (r : Realm) (w : World S)
+    (ok : TemporalInvalid.prepared site binding = true) :
+    ∃ i t, TemporalInvalid.Setup r w binding i t ∧ Bound r t site binding i ∧ w.extendsHeap t := by
   obtain ⟨i,t,built,shared,pres⟩ := TemporalInvalid.setup r w ok
   refine ⟨i,t,built,⟨ok,shared,?_⟩,pres⟩
-  intro b binding
-  rw [binding] at built
+  intro b eq
+  rw [eq] at built
   cases built with
   | bind made =>
     obtain ⟨v,hit,_,_,good⟩ := made
     exact good.2.2.2.1.trans hit.symm
+
+abbrev Stored (r : Realm) (w : World S) (p : Program) (i : ObjectId) : Prop :=
+  Bound r w p.action.site p.binding i
+
+theorem Stored.preserved (s : Stored r w p i) (later : w.extendsHeap t) : Stored r t p i :=
+  Bound.preserved s later
+
+theorem stored (r : Realm) (w : World S)
+    (ok : TemporalInvalid.prepared p.action.site p.binding = true) :
+    ∃ i t, TemporalInvalid.Setup r w p.binding i t ∧ Stored r t p i ∧ w.extendsHeap t :=
+  bound _ _ ok
 
 inductive Initialize (r : Realm) (w : World S) (p : Program) :
     ObjectId → ObjectId → World S → Prop where

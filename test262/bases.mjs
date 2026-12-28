@@ -5,7 +5,16 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
+  ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayCollections: [
+    "KeyedExtrasDynamic",
+    "KeyedExtrasArray",
+    "KeyedExtras",
+    "KeyedRequestStrict",
+    "KeyedRequest",
+    "KeyedInsertConstructors",
+    "KeyedInsertProperties",
+    "KeyedInsert",
     "KeyedGroupStrict",
     "KeyedGroupArray",
     "KeyedGroup",
@@ -30,6 +39,9 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalOptions",
+    "TemporalWall",
+    "TemporalLimits",
     "TemporalOffsetHelper",
     "TemporalOffset",
     "TemporalTextHelper",
@@ -83,6 +95,10 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ForInOrder",
+    "OptionalLoop",
+    "UsingLookaheadDraft",
+    "AsyncOptionalAwait",
     "AsyncInterleaved",
     "ForOfUsingDraft", "AsyncForOfUsingDraft", "ModuleAsyncForOfUsingDraft",
     "ForOfResize",
@@ -161,6 +177,12 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpCursor",
+    "RegExpMatchOrder",
+    "RegExpMatchSnapshot",
+    "RegExpMatchIterator",
+    "RegExpMatchPoison",
+    "RegExpMatchError",
     "RegExpMatchReject",
     "RegExpExecArguments",
     "RegExpExecReuse",

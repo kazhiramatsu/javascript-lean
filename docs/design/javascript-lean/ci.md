@@ -78,9 +78,11 @@ GitHub で公開候補を検査するときは、一つの監査や原文バッ�
 
 [30,770 件](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52164975345)と[31,460 件](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52170500390)の実測値から [配置の重み](../../../test262/builds.mjs)を更新した。後者では全 16 台がコンパイルする 222 モジュールについて各モジュールの CPU 時間の中央値を求め、基準に対する各ワーカーの所要時間の比の中央値で補正した。各バッチの固定費を 2 モジュール分とすると、`binding` は 1 件あたり 2.82 と 2.81、`stringCase` は 38.97 と 37.59、`unicodeSets` はどちらも 0.18 モジュール相当だった。各台の速度差が大きく、1 回の経過時間から配置の効果を断定できない。実行中の計測値や成否は割り当てに使わない。
 
-### Temporal の実行環境
+### Temporal とコレクションの挿入メソッドの実行環境
 
-既存の観測環境を維持し、Temporal の原文だけ [Node.js 26.15.1](https://nodejs.org/en/blog/release/v26.15.1) を別プロセスで使う。[実行ファイル](../../../scripts/temporal-node.sh)の配布物を SHA-256 で確認し、PATH には加えない。対象は登録したプロファイル、パス、フラグ、ヘルパーが一致する Script に限定する。子プロセスから同じ順序で返るパス・原文ハッシュ・モードの列と、版・ファイル数・観測数を集計時に照合する。
+既存の観測環境を維持し、Temporal と Map・WeakMap の挿入メソッドの原文に [Node.js 26.15.1](https://nodejs.org/en/blog/release/v26.15.1) を別プロセスで使う。[実行ファイル](../../../scripts/temporal-node.sh)の配布物を SHA-256 で確認し、PATH には加えない。対象は登録したプロファイル、パス、フラグ、ヘルパーが一致する Script に限定する。子プロセスから同じ順序で返るパス・原文ハッシュ・モードの列と、版・ファイル数・観測数を集計時に照合する。
+
+[挿入メソッド](../../../test262/upsert.mjs)は、例外の発生を期待する原文でも先に `getOrInsert` と `getOrInsertComputed` の存在を確認する。メソッドが存在しないことで発生した TypeError を誤って数えるのを防ぐ。文字列から関数を生成できるのは、空の `new Function()` を含む原本2件でパスと SHA-256 が一致したときだけである。Temporal と別に実行数を突き合わせる。
 
 [GitHub 上の最小例](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52173597275)では、ホストから `ctx.Temporal` を先に読むと異なる二つのコンテキストで組み込みオブジェクトの同一性が重なった。各コンテキスト内の Script で最初に参照したときは分離できた。このため [観測用コード](../../../test262/temporal.mjs)はコンテキスト内から初期化し、名前空間・各コンストラクター・プロトタイプの同一性を調べ、既に使われたオブジェクトがあれば失敗とする。
 
