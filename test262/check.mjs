@@ -39,6 +39,7 @@ import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } 
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
 import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
+import { typedStaticProfile, typedStaticMetadata, typedStaticPlan } from "./typed-static.mjs";
 import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
 import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
 import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
@@ -3239,8 +3240,17 @@ const modules = [
   "Test262DescriptorBagChild", "Test262DescriptorBagCollect", "Test262DescriptorBagRun",
   "Test262DescriptorBagSeed", "Test262DescriptorBagTerms", "Test262DescriptorBagRead",
   "Test262DescriptorBag", "Test262SelectDescriptor",
+  "ObjectTypedStatic", "ObjectTypedStaticRun", "ObjectTypedStaticLaws",
+  "Test262TypedStaticGateSyntax", "Test262TypedStaticGateRead", "Test262TypedStaticGateRealm",
+  "Test262TypedStaticGate",
+  "Test262LiteralKeysSyntax", "Test262LiteralKeysCall", "Test262LiteralKeysProperty",
+  "Test262LiteralKeysScan", "Test262LiteralKeysGenerator", "Test262LiteralKeysObserve",
+  "Test262LiteralKeysOrder", "Test262LiteralKeysYieldRead", "Test262LiteralKeysRead",
+  "Test262LiteralKeys",
 ];
 const checks = [
+  "Test262LiteralKeysTests",
+  "Test262TypedStaticGateTests",
   "Test262DescriptorBagAudit", "Test262DescriptorBagOrdinary", "Test262DescriptorBagWrong",
   "Test262DescriptorBagBoundary",
   "Test262TypedSearchNaNTests",
@@ -6026,6 +6036,9 @@ const profiles = {
   asyncLiteralSuper: { phase: "positive", template: "AsyncLiteralSuper" },
   typedSearchNaN: { phase: "positive", template: "TypedSearchNaN", includes: ["testTypedArray.js"] },
   descriptorBag: { phase: "positive", template: "DescriptorBag" },
+  typedStaticGate: { phase: "positive", template: "TypedStaticGate", includes: ["testTypedArray.js"] },
+  literalKeys: { phase: "positive", template: "LiteralKeys" },
+  literalKeysSloppy: { phase: "positive", template: "LiteralKeysSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6266,6 +6279,7 @@ export function route(row, profile) {
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
+  if (profile === "typedStaticGate") return typedStaticMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
   if (profile === "iteratorAttempt" || profile === "typedAttempt") return attemptMetadata(row,profile);
@@ -6922,7 +6936,8 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach"
+  const typed = profile === "typedStaticGate" ? typedStaticPlan(row,source,harness,profile)
+    : profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach"
     ? typedSearchPlan(row,source,harness,profile)
     : profile === "typedCtorIndex" ? typedCtorIndexPlan(row,source,harness,profile)
     : profile === "typedCtorBuffer" || profile === "typedCtorDetach"
@@ -7682,6 +7697,7 @@ export function selectorFor(kind) {
   if (["typedCtorIndex"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSearch","typedSearchDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSearchNaN"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedStaticGate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7729,6 +7745,7 @@ export function selectorFor(kind) {
   if (["relationRhs"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["literalMethod","literalMethodSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalSuper"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalKeys","literalKeysSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7801,7 +7818,8 @@ export function* selectorPasses(candidates) {
       offset += end - start;
       start = end;
     }
-    for (const item of group) if (item.fallback && !hits[item.index]) general.push(item);
+    if (name !== generalSelector)
+      for (const item of group) if (item.fallback && !hits[item.index]) general.push(item);
   }
   return hits.filter(Boolean);
 }
@@ -8698,6 +8716,10 @@ export function suggestionInputs(inventory) {
     }
     if (typedCtorIndexProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedStaticProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,"typedStaticGate",...split(inventory.read(row))]));
       continue;
     }
     if (typedCtorProfile(row.path)) {

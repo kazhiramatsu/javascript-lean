@@ -7,6 +7,7 @@ import Test262TypedCtorIndex
 import Test262TypedSearch
 import Test262TypedSearchDetach
 import Test262TypedSearchNaN
+import Test262TypedStaticGate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -86,6 +87,14 @@ private def typedSearchNaNCandidate (body : String) : Bool :=
     | some p => TypedSearchNaN.verify p
     | none => false
 
+private def typedStaticGateCandidate (body : String) : Bool :=
+  match TypedStaticGate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticGate.parse ts with
+    | some p => TypedStaticGate.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -123,6 +132,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSearchNaN"] => do
     guard (headerOK header)
     guard (typedSearchNaNCandidate body)
+    return kind
+  | ["typedStaticGate"] => do
+    guard (headerOK header)
+    guard (typedStaticGateCandidate body)
     return kind
   | _ => none
 
