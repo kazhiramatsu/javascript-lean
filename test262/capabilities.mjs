@@ -26,6 +26,29 @@ const source = `
   const temporalIsolation = temporal && { hostFirst:fresh(true), scriptFirst:fresh(false) };
   const iterator = new Script(\`
     typeof Iterator !== "function" ? null : {
+      dispose:(() => {
+        const key = Symbol.dispose;
+        if (typeof key !== "symbol") return { symbol:false, callable:false };
+        const descriptor = Object.getOwnPropertyDescriptor(Iterator.prototype,key);
+        const value = descriptor?.value;
+        if (typeof value !== "function") return { symbol:true, callable:false };
+        const calls = [];
+        const receiver = {
+          get return() {
+            calls.push("get");
+            return function (...args) {
+              calls.push({ receiver:this === receiver, count:args.length });
+              return 42;
+            };
+          }
+        };
+        let outcome;
+        try { outcome = typeof value.call(receiver); }
+        catch (error) { outcome = error.name; }
+        const { writable, enumerable, configurable } = descriptor;
+        return { symbol:true, callable:true, name:value.name, length:value.length, writable,
+          enumerable, configurable, calls, outcome };
+      })(),
       limits:["drop","take"].flatMap(method => [Number.MAX_SAFE_INTEGER,2**53,Infinity].map(limit => {
         const events = [];
         const receiver = {
@@ -44,10 +67,32 @@ const source = `
         typeof Object.getOwnPropertyDescriptor(Iterator.prototype,k).value === "function")
     }
   \`).runInContext(context);
+  const substitutions = new Script(\`
+    (() => {
+      function run(groups) {
+        const reads = [];
+        const rx = /u/;
+        rx.exec = () => ({index:0,0:"x",length:1,groups});
+        const replace = s => rx[Symbol.replace]("xy",s);
+        const direct = [groups.length,groups[2]];
+        const paired = replace("$<length>$<2>");
+        const numeric = replace("$<2>");
+        const result = new Proxy(Object(groups),{
+          get(target,p,receiver) {
+            reads.push(p);
+            return Reflect.get(target,p,receiver);
+          }
+        });
+        rx.exec = () => ({index:0,0:"x",length:1,groups:result});
+        return {direct,paired,numeric,throughProxy:replace("$<length>$<2>"),reads};
+      }
+      return {primitive:run("xyz"),boxed:run(Object("xyz")),ordinary:run({length:3,2:"z"})};
+    })()
+  \`).runInContext(context,{timeout:1000});
   const calendars = new Script('typeof Intl === "object" && typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("calendar") : null')
     .runInContext(context);
   console.log(JSON.stringify({
-    temporalIsolation, iterator, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    temporalIsolation, iterator, substitutions, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
   }));

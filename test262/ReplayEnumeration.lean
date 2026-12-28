@@ -1,4 +1,15 @@
 import ReplayBasis
+import Test262WhileEval
+import Test262WhileLabel
+import Test262WhileAbrupt
+import Test262WhileGuard
+import Test262ClassicForLet
+import Test262ClassicForContinue
+import Test262ClassicForCount
+import Test262ClassicForCellsEval
+import Test262ClassicForCells
+import Test262ClassicForInEval
+import Test262ClassicForEmpty
 import Test262ClassicForUpdate
 import Test262ClassicForDeep
 import Test262ClassicForTrap
@@ -114,4 +125,76 @@ elab "classicForUpdate%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassicForUpdate.lex body | throwError "unsupported arithmetic loop token"
   let some p := ClassicForUpdate.parse ts | throwError "invalid arithmetic loop test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForEmpty%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForEmpty.lex body | throwError "unsupported counter token"
+  let some p := ClassicForEmpty.read .direct ts | throwError "invalid counter or nested Script"
+  return Lean.toExpr (ts,p)
+
+elab "classicForEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForEmpty.lex body | throwError "unsupported counter token"
+  let some p := ClassicForEmpty.read .nested ts | throwError "invalid counter or nested Script"
+  return Lean.toExpr (ts,p)
+
+elab "classicForInEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForInEval.lex body | throwError "unsupported nested membership token"
+  let some p := ClassicForInEval.parse ts | throwError "invalid nested membership test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForCells%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForCells.lex body | throwError "unsupported captured loop binding token"
+  let some p := ClassicForCells.parse ts | throwError "invalid captured loop binding test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForCellsEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForCellsEval.lex body | throwError "unsupported loop eval closure token"
+  let some p := ClassicForCellsEval.parse ts | throwError "invalid loop eval closure test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForCount%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForCount.lex body | throwError "unsupported lexical count token"
+  let some p := ClassicForCount.parse ts | throwError "invalid lexical count test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForContinue%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForContinue.lex body | throwError "unsupported continue sequence token"
+  let some p := ClassicForContinue.parse ts | throwError "invalid continue sequence test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForLet%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForLet.lex body | throwError "unsupported bare let expression token"
+  let some p := ClassicForLet.parse ts | throwError "invalid bare let expression test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "whileGuard%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WhileGuard.lex body | throwError "unsupported while guard token"
+  let some p := WhileGuard.parse ts | throwError "invalid while guard test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "whileAbrupt%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WhileAbrupt.lex body | throwError "unsupported while abrupt token"
+  let some p := WhileAbrupt.parse ts | throwError "invalid while abrupt test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "whileLabel%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WhileLabel.lex body | throwError "unsupported while label token"
+  let some p := WhileLabel.parse ts | throwError "invalid while label test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "whileEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := WhileEval.lex body | throwError "unsupported while eval token"
+  let some p := WhileEval.parse ts | throwError "invalid while eval test syntax"
   return Lean.toExpr (ts,p)

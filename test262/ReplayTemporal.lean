@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262TemporalRound
+import Test262TemporalRecord
+import Test262TemporalWrong
 import Test262TemporalNumeric
 import Test262TemporalCalendar
 import Test262TemporalInfinity
@@ -129,4 +132,34 @@ elab "temporalNumericSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalNumeric.lexAll body | throwError "unsupported temporalNumeric token"
   let some p := TemporalNumeric.parse ts | throwError "unsupported temporalNumeric program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalWrongSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalWrong.lexAll body | throwError "unsupported temporalWrong token"
+  let some p := TemporalWrong.parse ts | throwError "unsupported temporalWrong program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalRecordSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalRecord.lexAll body | throwError "unsupported temporalRecord token"
+  let some p := TemporalRecord.parse ts | throwError "unsupported temporalRecord program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalRecordHelperSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalRecord.lexAll body | throwError "unsupported temporalRecordHelper token"
+  let some p := TemporalRecord.parse ts | throwError "unsupported temporalRecordHelper program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalRoundSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalRound.lexAll body | throwError "unsupported temporalRound token"
+  let some p := TemporalRound.parse ts | throwError "unsupported temporalRound program"
+  return Lean.toExpr (ts,p)
+
+elab "temporalRoundHelperSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalRound.lexAll body | throwError "unsupported temporalRoundHelper token"
+  let some p := TemporalRound.parse ts | throwError "unsupported temporalRoundHelper program"
   return Lean.toExpr (ts,p)

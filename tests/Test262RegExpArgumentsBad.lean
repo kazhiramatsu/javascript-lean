@@ -1,0 +1,36 @@
+import Test262RegExpArguments
+import Test262Reflexivity
+
+/-! Independent programs including deliberately wrong postconditions.
+The paired Node runner reads these same sources and expected verdicts. -/
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 24000
+set_option exponentiation.threshold 4096
+
+namespace JsProof.Test262.RegExpArguments.Controls
+
+private def checked (source : String) : Option Bool :=
+  match lexAll source with
+  | .ok ts => match parse ts with
+    | some ss => some (check ss)
+    | none => none
+  | .error _ => none
+
+theorem bad_named : checked r#"var observed;var transform=function(){observed=arguments;};/m(.)(q)?(.)/[Symbol.replace]('pmxy',transform);assert.notSameValue(observed,undefined);assert.sameValue(observed.length,6);assert.sameValue(observed[0],'mxy');assert.sameValue(observed[1],'x');assert.sameValue(observed[2],'');assert.sameValue(observed[3],'y');assert.sameValue(observed[4],1);assert.sameValue(observed[5],'pmxy');"# = some false := by kernel_rfl
+
+theorem bad_index : checked r#"var observed;var transform=function(){observed=arguments;};/(x)/g[Symbol.replace]('xxy',transform);assert.notSameValue(observed,undefined);assert.sameValue(observed.length,4);assert.sameValue(observed[0],'x');assert.sameValue(observed[1],'x');assert.sameValue(observed[2],0);assert.sameValue(observed[3],'xxy');"# = some false := by kernel_rfl
+
+theorem bad_empty : checked r#"var observed;var transform=function(){observed=arguments;};var rx=/x/;rx.exec=function(){return [];};rx[Symbol.replace]('pmxy',transform);assert.notSameValue(observed,undefined);assert.sameValue(observed.length,3);assert.sameValue(observed[0],undefined);assert.sameValue(observed[1],0);assert.sameValue(observed[2],'pmxy');"# = some false := by kernel_rfl
+
+theorem bad_length : checked r#"var observed;var transform=function(){observed=arguments;};/m(.)(q)?(.)/[Symbol.replace]('pmxy',transform);assert.notSameValue(observed,undefined);assert.sameValue(observed.length,5);assert.sameValue(observed[0],'mxy');assert.sameValue(observed[1],'x');assert.sameValue(observed[2],undefined);assert.sameValue(observed[3],'y');assert.sameValue(observed[4],1);assert.sameValue(observed[5],'pmxy');"# = some false := by kernel_rfl
+
+theorem bad_missing : checked r#"var observed;var transform=function(){observed=arguments;};/t/[Symbol.replace]('pay',transform);assert.notSameValue(observed,undefined);assert.sameValue(observed.length,0);"# = some false := by kernel_rfl
+
+end JsProof.Test262.RegExpArguments.Controls
+
+#print axioms JsProof.Test262.RegExpArguments.Controls.bad_named
+#print axioms JsProof.Test262.RegExpArguments.Controls.bad_index
+#print axioms JsProof.Test262.RegExpArguments.Controls.bad_empty
+#print axioms JsProof.Test262.RegExpArguments.Controls.bad_length
+#print axioms JsProof.Test262.RegExpArguments.Controls.bad_missing

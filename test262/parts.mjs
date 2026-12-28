@@ -67,7 +67,10 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
       const profile = rows[i].profile;
       // Object environments keep both the scope chain and the
       // mutable heap alive at each statement during reduction.
-      const limit = profile === "withScopeTail" ? 1 : profile === "withScope" ? 4 : 8;
+      // Array.from can repeatedly materialize a chain of generators in
+      // one script. Release the reduction cache before the next script.
+      const limit = profile === "withScopeTail" || profile === "iteratorStreamArray"
+        ? 1 : profile === "withScope" ? 4 : 8;
       let end = i + 1;
       if (!solo(rows[i])) {
         while (end < rows.length && rows[end].profile === profile && end - i < limit && !solo(rows[end])) end++;

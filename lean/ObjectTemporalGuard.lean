@@ -56,8 +56,18 @@ theorem short_calendar {g s rest} (hit : shortTail g s = some (91::rest))
   rw [badSuffix,short,hit]
   exact named
 
+/-- An annotation never supplies the required date or time. This
+    condition depends only on the first input code unit. -/
+def noBody : Text → Bool
+  | [] | 91::_ => true
+  | _ => false
+
+theorem empty_fields (g : Goal) : fields g [] = none := by
+  cases g <;> rfl
+
 def inspectFor (g : Goal) (s : Text) : Except Fault State :=
-  if !g.allowsZ && zulu s then .error .utcDesignator
+  if noBody s then .error .missingBody
+  else if !g.allowsZ && zulu s then .error .utcDesignator
   else if badSuffix g s then .error .dateSuffix
   else inspect s
 
@@ -67,18 +77,18 @@ def rejects (g : Goal) (s : Text) : Bool :=
   | .error _ => true
 
 def Permitted (g : Goal) (s : Text) (ns : List Note) (t : State) : Prop :=
-  (g.allowsZ = true ∨ zulu s = false) ∧ badSuffix g s = false ∧ Possible s ns t
+  noBody s = false ∧ (g.allowsZ = true ∨ zulu s = false) ∧ badSuffix g s = false ∧ Possible s ns t
 
 theorem permitted {g s ns t} (h : Permitted g s ns t) : inspectFor g s = .ok t := by
-  obtain ⟨allowed,suffix,parsed⟩ := h
-  rw [inspectFor,suffix,possible parsed]
+  obtain ⟨body,allowed,suffix,parsed⟩ := h
+  rw [inspectFor,body,suffix,possible parsed]
   rcases allowed with ok|ok
   · rw [ok]; rfl
   · simp only [ok,Bool.and_false,Bool.false_eq_true,ite_false]
 
 def Blocked (g : Goal) (s : Text) : Prop :=
   ∃ e, inspectFor g s = .error e ∧ (∀ ns t, ¬ Permitted g s ns t) ∧
-    (Refused s ∨ (g.allowsZ = false ∧ zulu s = true) ∨ badSuffix g s = true)
+    (noBody s = true ∨ Refused s ∨ (g.allowsZ = false ∧ zulu s = true) ∨ badSuffix g s = true)
 
 theorem blocked {g s} (ok : rejects g s = true) : Blocked g s := by
   rw [rejects] at ok
@@ -91,9 +101,17 @@ theorem blocked {g s} (ok : rejects g s = true) : Blocked g s := by
       cases hit
     · unfold inspectFor at hit
       split at hit
-      · next h => exact .inr (.inl (by simpa only [Bool.and_eq_true,Bool.not_eq_true'] using h))
-      · split at hit
-        · next bad => exact .inr (.inr bad)
-        · exact .inl (refused ((rejected_iff _).mpr ⟨e,hit⟩))
+      · next h => exact .inl h
+      · refine .inr ?_
+        split at hit
+        · next h => exact .inr (.inl (by simpa only [Bool.and_eq_true,Bool.not_eq_true'] using h))
+        · split at hit
+          · next bad => exact .inr (.inr bad)
+          · exact .inl (refused ((rejected_iff _).mpr ⟨e,hit⟩))
+
+theorem no_body_blocked {s : Text} (h : noBody s = true) (g : Goal) : Blocked g s := by
+  apply blocked
+  rw [rejects,inspectFor,h]
+  rfl
 
 end JsProof.Objects.Temporal.ISO

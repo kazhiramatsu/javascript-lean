@@ -192,6 +192,25 @@ A declaration in direct eval conflicts with the implicit arguments binding. The 
 | [`meth-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/meth-no-pre-existing-arguments-bindings-are-present-declare-arguments-and-assign.js) | SyntaxError during initialization | The harness reports a missing SyntaxError |
 | [`meth-no-pre-existing-arguments-bindings-are-present-declare-arguments.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/eval-code/direct/meth-no-pre-existing-arguments-bindings-are-present-declare-arguments.js) | SyntaxError during initialization | The harness reports a missing SyntaxError |
 
+## Iterator reentry during close
+
+The first `next()` yields a value. The outer `return()` then closes the underlying or inner iterator. Its close callback calls the same helper while it is still executing. The harness reports `Expected a TypeError to be thrown but no exception was thrown at all`.
+
+| Upstream source | Modes | Expected and proved | Node.js 25.2.1 | Node.js 26.15.1 |
+| --- | --- | --- | --- | --- |
+| [`drop/suspended-yield-iterator-close-calls-next.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/drop/suspended-yield-iterator-close-calls-next.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+| [`drop/suspended-yield-iterator-close-calls-return.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/drop/suspended-yield-iterator-close-calls-return.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+| [`filter/suspended-yield-iterator-close-calls-next.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/filter/suspended-yield-iterator-close-calls-next.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+| [`filter/suspended-yield-iterator-close-calls-return.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/filter/suspended-yield-iterator-close-calls-return.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+| [`flatMap/suspended-yield-iterator-close-calls-next-from-inner.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-next-from-inner.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+| [`flatMap/suspended-yield-iterator-close-calls-next.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-next.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+| [`flatMap/suspended-yield-iterator-close-calls-return-from-inner.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-return-from-inner.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+| [`flatMap/suspended-yield-iterator-close-calls-return.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/flatMap/suspended-yield-iterator-close-calls-return.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+| [`map/suspended-yield-iterator-close-calls-next.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/map/suspended-yield-iterator-close-calls-next.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+| [`map/suspended-yield-iterator-close-calls-return.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/map/suspended-yield-iterator-close-calls-return.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+| [`take/suspended-yield-iterator-close-calls-next.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/take/suspended-yield-iterator-close-calls-next.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+| [`take/suspended-yield-iterator-close-calls-return.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Iterator/prototype/take/suspended-yield-iterator-close-calls-return.js) | sloppy, strict | TypeError | Normal completion | TypeError |
+
 ## Computed super properties before initialization
 
 GetThisBinding throws before the computed key can call the base constructor. Both Script modes on the pinned engine instead reach the constructor's Test262Error. The harness reports `Expected a ReferenceError but got a Test262Error`.

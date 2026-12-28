@@ -36,14 +36,14 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 34308 and .summary.totals.provedVariants >= 66477
+  and .summary.totals.proved >= 34746 and .summary.totals.provedVariants >= 67351
   and .summary.totals.proved == (.proofs | length)
   and .upsert.node == "v26.15.1" and .upsert == .summary.upsert
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
   and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/"))] | length)
-  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalSurface.files)
+  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalSurface.files)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -53,7 +53,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 381 and .summary.divergences.variants == 554
+  and .summary.divergences.files == 393 and .summary.divergences.variants == 578
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -537,6 +537,46 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.iteratorGuardArray.files >= 8 and .profiles.iteratorGuardArray.variants == 2 * .profiles.iteratorGuardArray.files
   and .profiles.regExpInvocation.files >= 2 and .profiles.regExpInvocation.variants == 2 * .profiles.regExpInvocation.files
   and .profiles.classicForUpdate.files >= 5 and .profiles.classicForUpdate.variants == 2 * .profiles.classicForUpdate.files
+  and .profiles.regExpGlobal.files >= 1 and .profiles.regExpGlobal.variants == 2 * .profiles.regExpGlobal.files
+  and .profiles.classicForEmpty.files >= 2 and .profiles.classicForEmpty.variants == 2 * .profiles.classicForEmpty.files
+  and .profiles.classicForEval.files >= 2 and .profiles.classicForEval.variants == 2 * .profiles.classicForEval.files
+  and ([.differences.proofs[] | select(.profile == "iteratorResume")] | length) == 12
+  and .iteratorReentry == {"node":"v26.15.1","files":12,"observations":24}
+  and .profiles.iteratorResume.files >= 17 and .profiles.iteratorResume.variants == 2 * .profiles.iteratorResume.files
+  and .profiles.regExpFlagError.files >= 4 and .profiles.regExpFlagError.variants == 2 * .profiles.regExpFlagError.files
+  and .profiles.classicForInEval.files >= 1 and .profiles.classicForInEval.variants == 2 * .profiles.classicForInEval.files
+  and .profiles.classicForCells.files >= 4 and .profiles.classicForCells.variants == 2 * .profiles.classicForCells.files
+  and .profiles.iteratorTrace.files >= 51 and .profiles.iteratorTrace.variants == 2 * .profiles.iteratorTrace.files
+  and .profiles.regExpSubstitution.files >= 16 and .profiles.regExpSubstitution.variants == 2 * .profiles.regExpSubstitution.files
+  and .profiles.classicForCellsEval.files >= 2 and .profiles.classicForCellsEval.variants == .profiles.classicForCellsEval.files
+  and .profiles.temporalWrong.files >= 31 and .profiles.temporalWrong.variants == 2 * .profiles.temporalWrong.files
+  and .profiles.classicForCount.files >= 3 and .profiles.classicForCount.variants == 2 * .profiles.classicForCount.files
+  and .profiles.regExpGlobalPrint.files >= 1 and .profiles.regExpGlobalPrint.variants == 2 * .profiles.regExpGlobalPrint.files
+  and .profiles.regExpReplaceState.files >= 10 and .profiles.regExpReplaceState.variants == 2 * .profiles.regExpReplaceState.files
+  and .profiles.regExpResult.files >= 17 and .profiles.regExpResult.variants == 2 * .profiles.regExpResult.files
+  and .profiles.classicForContinue.files >= 2 and .profiles.classicForContinue.variants == 2 * .profiles.classicForContinue.files
+  and .profiles.iteratorStream.files >= 65 and .profiles.iteratorStream.variants == 2 * .profiles.iteratorStream.files
+  and .profiles.iteratorStreamArray.files >= 4 and .profiles.iteratorStreamArray.variants == 2 * .profiles.iteratorStreamArray.files
+  and .profiles.classicForLet.files >= 5 and .profiles.classicForLet.variants == .profiles.classicForLet.files
+  and .profiles.regExpSeries.files >= 4 and .profiles.regExpSeries.variants == 2 * .profiles.regExpSeries.files
+  and .profiles.iteratorArguments.files >= 10 and .profiles.iteratorArguments.variants == 2 * .profiles.iteratorArguments.files
+  and .profiles.temporalRecord.files >= 40 and .profiles.temporalRecord.variants == 2 * .profiles.temporalRecord.files
+  and .profiles.temporalRecordHelper.files >= 48 and .profiles.temporalRecordHelper.variants == 2 * .profiles.temporalRecordHelper.files
+  and .profiles.regExpCallback.files >= 4 and .profiles.regExpCallback.variants == 2 * .profiles.regExpCallback.files
+  and .profiles.whileGuard.files >= 10 and .profiles.whileGuard.variants == 2 * .profiles.whileGuard.files
+  and .profiles.regExpArguments.files >= 2 and .profiles.regExpArguments.variants == 2 * .profiles.regExpArguments.files
+  and .profiles.whileAbrupt.files >= 6 and .profiles.whileAbrupt.variants == 2 * .profiles.whileAbrupt.files
+  and .profiles.regExpThisStrict.files >= 1 and .profiles.regExpThisStrict.variants == .profiles.regExpThisStrict.files
+  and .profiles.regExpThisSloppy.files >= 1 and .profiles.regExpThisSloppy.variants == .profiles.regExpThisSloppy.files
+  and .profiles.iteratorAccess.files >= 19 and .profiles.iteratorAccess.variants == 2 * .profiles.iteratorAccess.files
+  and .profiles.iteratorAccessArray.files >= 3 and .profiles.iteratorAccessArray.variants == 2 * .profiles.iteratorAccessArray.files
+  and .profiles.regExpGroups.files >= 1 and .profiles.regExpGroups.variants == 2 * .profiles.regExpGroups.files
+  and .profiles.whileLabel.files >= 8 and .profiles.whileLabel.variants == 2 * .profiles.whileLabel.files
+  and .profiles.iteratorShape.files >= 31 and .profiles.iteratorShape.variants == 2 * .profiles.iteratorShape.files
+  and .profiles.regExpHint.files >= 1 and .profiles.regExpHint.variants == 2 * .profiles.regExpHint.files
+  and .profiles.whileEval.files >= 8 and .profiles.whileEval.variants == 2 * .profiles.whileEval.files
+  and .profiles.temporalRound.files >= 18 and .profiles.temporalRound.variants == 2 * .profiles.temporalRound.files
+  and .profiles.temporalRoundHelper.files >= 18 and .profiles.temporalRoundHelper.variants == 2 * .profiles.temporalRoundHelper.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -869,7 +909,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6657 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6945 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
@@ -880,7 +920,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "iteratorResume" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
