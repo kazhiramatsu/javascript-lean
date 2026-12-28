@@ -42,6 +42,12 @@ theorem noSuffix : test (lhs ++ "1;") = false := by kernel_rfl
 theorem noIndirect : test "var x=Function;var y=new x;if(!(y instanceof Function)){throw new Test262Error('indirect');}" = false := by kernel_rfl
 theorem noRestricted : test "var x=function(){throw\n'a';};if(x instanceof Function){throw new Test262Error('newline');}" = false := by kernel_rfl
 
+theorem ownMessage :
+    test "var x={};if(x.hasOwnProperty('phylum')){throw new Test262Error('owned '+(x.hasOwnProperty('phylum')));}" = true := by kernel_rfl
+
+theorem rejectExtraArgument :
+    test "var x={};if(x.hasOwnProperty('phylum')){throw new Test262Error('owned '+(x.hasOwnProperty('phylum',1)));}" = false := by kernel_rfl
+
 end JsProof.Test262.RelationOrder.Tests
 
 #print axioms JsProof.Test262.RelationOrder.V
@@ -209,3 +215,6 @@ end JsProof.Test262.RelationOrder.Tests
 #print axioms JsProof.Test262.RelationOrder.Tests.noSuffix
 #print axioms JsProof.Test262.RelationOrder.Tests.noIndirect
 #print axioms JsProof.Test262.RelationOrder.Tests.noRestricted
+
+#print axioms JsProof.Test262.RelationOrder.Tests.ownMessage
+#print axioms JsProof.Test262.RelationOrder.Tests.rejectExtraArgument

@@ -890,6 +890,7 @@ const groups = {
   ReplayFunctionInstance: ["FunctionInstance"],
   ReplayDynamicFunction: ["DynamicFunction"],
   ReplayDynamicLength: ["DynamicLength", "DynamicLengthHelper"],
+  ReplayKeyIteration: ["KeyIteration"],
   ReplayFreshSeal: ["FreshSeal"],
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],
@@ -906,6 +907,8 @@ const groups = {
   ReplayTypedRABCallback: ["TypedRABCallback"],
   ReplayTypedRABIterator: ["TypedRABIterator"],
   ReplayTypedViewLength: ["TypedViewLength"],
+  ReplayTypedCtorProto: ["TypedCtorProto"],
+  ReplayTypedCtorRealm: ["TypedCtorRealm"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
