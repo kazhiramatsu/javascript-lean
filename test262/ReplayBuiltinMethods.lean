@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayCut
 import Test262ResourceSymbolsProperties
 import Test262ResourceSymbolsRealm
 import Test262ResourceSymbols
@@ -455,4 +456,10 @@ elab "resourceSymbolsPropertiesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ResourceSymbolsProperties.lexAll body | throwError "unsupported resourceSymbolsProperties token"
   let some p := ResourceSymbolsProperties.parse ts | throwError "unsupported resourceSymbolsProperties program"
+  return Lean.toExpr (ts,p)
+
+elab "arrayCutSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayCut.lexAll body | throwError "unsupported arrayCut token"
+  let some p := ArrayCut.parse ts | throwError "unsupported arrayCut script"
   return Lean.toExpr (ts,p)
