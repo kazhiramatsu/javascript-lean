@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { concatProfile, concatPath, concatMetadata } from "./iterator-concat.mjs";
+import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
@@ -128,6 +128,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       assert.equal(row.path, concatLimit);
       assert.deepEqual([row.phase, row.type, row.includes, row.modes],
         ["positive", null, [], ["sloppy", "strict"]]);
+    } else if (proof.profile === "iteratorConcatSteps") {
+      validateConcatStep(row,proof.profile);
     } else if (proof.profile === "dateMutation") {
       validateDate(row);
     } else if (proof.profile === "iteratorResume") {
@@ -158,7 +160,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
-    assert.ok(!reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
+    assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);
   const totals = empty(), sections = {}, phases = {}, pending = {}, modes = {};
