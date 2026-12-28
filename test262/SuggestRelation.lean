@@ -1,6 +1,7 @@
 import Test262RelationOrder
 import Test262RelationCode
 import Test262RelationMethod
+import Test262RelationBrand
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -40,6 +41,22 @@ private def relationMethodCandidate (body : String) : Bool :=
     | some p => RelationMethod.check p
     | none => false
 
+private def relationBrandCandidate (body : String) : Bool :=
+  match RelationBrand.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match RelationBrand.parse ts with
+    | some p => RelationBrand.check p
+    | none => false
+
+private def relationBrandSloppyCandidate (body : String) : Bool :=
+  match RelationBrand.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match RelationBrand.parseSloppy ts with
+    | some p => RelationBrand.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["relationOrder"] => do
@@ -57,6 +74,14 @@ private def choose (kind header body : String) : Option String :=
   | ["relationMethod"] => do
     guard (headerOK header)
     guard (relationMethodCandidate body)
+    return kind
+  | ["relationBrand"] => do
+    guard (headerOK header)
+    guard (relationBrandCandidate body)
+    return kind
+  | ["relationBrandSloppy"] => do
+    guard (headerOK header)
+    guard (relationBrandSloppyCandidate body)
     return kind
   | _ => none
 

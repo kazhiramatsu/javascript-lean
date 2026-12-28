@@ -257,6 +257,9 @@ const groups = {
   ReplayRelationMethod: [
     "RelationMethod",
   ],
+  ReplayRelationBrand: [
+    "RelationBrand", "RelationBrandSloppy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",

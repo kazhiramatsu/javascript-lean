@@ -43009,5 +43009,19 @@
     "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-45.js",
     "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-46.js",
     "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-2-47.js"
+  ],
+  "relationBrand": [
+    "test/language/expressions/in/private-field-presence-accessor-shadowed.js",
+    "test/language/expressions/in/private-field-presence-accessor.js",
+    "test/language/expressions/in/private-field-presence-field-shadowed.js",
+    "test/language/expressions/in/private-field-presence-field.js",
+    "test/language/expressions/in/private-field-presence-method-shadowed.js",
+    "test/language/expressions/in/private-field-presence-method.js",
+    "test/language/expressions/in/private-field-rhs-await-absent.js",
+    "test/language/expressions/in/private-field-rhs-yield-present.js",
+    "test/language/expressions/in/rhs-yield-present.js"
+  ],
+  "relationBrandSloppy": [
+    "test/language/expressions/in/rhs-yield-absent-non-strict.js"
   ]
 }
