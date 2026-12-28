@@ -9,6 +9,7 @@ Choose the command that matches your module. Each profile checks every declarati
 | Command | Supported code | Example |
 | --- | --- | --- |
 | `js-proof verify` | BigInt arithmetic, booleans, local constants and acyclic calls | [Division by zero](examples/guarded.mjs) |
+| `js-proof linked verify` | BigInt and Boolean contracts across named imports | [A guarded import](examples/esm/contracts/entry.mjs) |
 | `js-proof values verify` | Unary expressions over Numbers, UTF-16 strings, BigInts, booleans, `null` and `undefined` | [Nullish defaults and signed zero](examples/values.mjs) |
 | `js-proof descent verify` | A recursive BigInt sum over an arithmetic progression | [Stride of three](examples/stride.mjs) |
 
@@ -63,15 +64,44 @@ The **suite passes** because it expects two proofs and a counterexample. The **f
 
 ## Choose the module goal
 
-All three contract profiles accept `.mjs` and `.js`. The contract must name the file exactly and specify `"mode": "strict-module"`. Lean checks both fields. The report records the module name and mode. The verifier does not execute the source or infer how an application loads it.
+All contract profiles accept `.mjs` and `.js`. The contract must name the file exactly and specify `"mode": "strict-module"`. Lean checks both fields. The report records the module name and mode. The verifier does not execute the source or infer how an application loads it.
 
 ```sh
 ./js-proof verify examples/esm/choice.js --spec examples/esm/choice.spec.json
 ```
 
-The [example](examples/esm/choice.js) selects one of two BigInts. Its [contract](examples/esm/choice.spec.json) covers every Boolean selector and both BigInt arguments. Its [package metadata](examples/esm/package.json) also selects ES modules for [Node.js](https://nodejs.org/download/release/v25.2.1/docs/api/packages.html#determining-module-system). In a browser, [a module script](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) uses `<script type="module">`. Check that the host uses the same goal as the proof. These contract profiles cover a single module and exclude imports, CommonJS and classic scripts.
+The [example](examples/esm/choice.js) selects one of two BigInts. Its [contract](examples/esm/choice.spec.json) covers every Boolean selector and both BigInt arguments. Its [package metadata](examples/esm/package.json) also selects ES modules for [Node.js](https://nodejs.org/download/release/v25.2.1/docs/api/packages.html#determining-module-system). In a browser, [a module script](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) uses `<script type="module">`. Check that the host uses the same goal as the proof. Use `linked verify` for named imports between modules. The other contract profiles cover one module. All exclude CommonJS and classic scripts.
 
-The [Test262 runner](test262/README.md) selects the [Module goal](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-parsemodule) from [the test's module flag](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/INTERPRETING.md#L323). Its pinned module tests use the `.js` suffix. The [module models](test262/README.md#module-graphs) cover selected linking and evaluation outcomes, [live imports and synchronous cycles](lean/Test262LiveRun.lean), local module bindings, top-level `this`, [`import.meta`](lean/Test262ModuleMetaPass.lean) and [top-level `await`](lean/Test262TlaPass.lean). These models check conformance tests. The three contract profiles above remain limited to their own source fragments.
+The [Test262 runner](test262/README.md) selects the [Module goal](https://tc39.es/ecma262/2025/multipage/ecmascript-language-scripts-and-modules.html#sec-parsemodule) from [the test's module flag](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/INTERPRETING.md#L323). Its pinned module tests use the `.js` suffix. The [module models](test262/README.md#module-graphs) cover selected linking and evaluation outcomes, [live imports and synchronous cycles](lean/Test262LiveRun.lean), local module bindings, top-level `this`, [`import.meta`](lean/Test262ModuleMetaPass.lean) and [top-level `await`](lean/Test262TlaPass.lean). These models check conformance tests. Each contract profile has its own source grammar.
+
+## Check contracts across imports
+
+`linked verify` proves each function's contract across a closed set of strict ES modules. Pass the entry module and its contract first, then one source and contract pair per dependency. All files must be in one directory.
+
+```sh
+work=$(mktemp -d)
+dir=examples/esm/contracts
+./js-proof linked verify "$dir/entry.mjs" "$dir/entry.spec.json" \
+  "$dir/math.mjs" "$dir/math.spec.json" --bundle "$work/proof"
+./js-proof linked replay "$work/proof" --source "$dir/entry.mjs" "$dir/entry.spec.json" \
+  "$dir/math.mjs" "$dir/math.spec.json"
+```
+
+The [entry](examples/esm/contracts/entry.mjs) imports [`quotient`](examples/esm/contracts/math.mjs) as `divide`. Its [contract](examples/esm/contracts/entry.spec.json) accepts every BigInt. The [dependency's contract](examples/esm/contracts/math.spec.json) excludes zero. In `x && divide(x)`, JavaScript skips the call when `x` is zero. Lean proves the result and the precondition of every call that actually occurs, for every BigInt.
+
+```sh
+# Exit 1 with a checked precondition violation
+./js-proof linked verify "$dir/unsafe.mjs" "$dir/unsafe.spec.json" \
+  "$dir/math.mjs" "$dir/math.spec.json"
+```
+
+The [second entry](examples/esm/contracts/unsafe.mjs) calls `quotient(0n)`. The [specified exception](examples/esm/contracts/unsafe.spec.json) is correct. The call still breaks the dependency's contract. The report identifies the function where execution started, its arguments, the violated target and the actual arguments at that call. A trace can pass through intermediate functions. `violationFromEntry` tells you whether the trace started at a public entry point.
+
+**Scope.** The [entry theorem](lean/LinkedLaws.lean) assumes callers supply the declared arity and primitive argument kinds. Every entry export must have `"pre": true`. Private helpers and dependency exports may require stronger conditions. Lean checks every declaration, even one never called from the entry. An unrelated consumer that imports a dependency directly must establish its own obligations. A library can also keep a restricted function private and export a checked wrapper.
+
+The [reader](lean/LinkedSource.lean) accepts leading named imports such as `import { quotient as divide } from "./math.mjs";` and the M1 function fragment below. The [linker](lean/LinkedGraph.lean) resolves direct calls from source. Unknown or private imports, missing or unrelated files, recursive calls, passing a function as a value and callbacks such as `xs.map(quotient)` leave the claim unproved (exit 2). See [caller obligations](docs/design/javascript-lean/callers.md).
+
+The bundle contains only `linked.json`. Replay reconstructs the proof from the snapshot. With `--source`, replay also compares the module names, order, sources and contracts byte for byte. A successful proof exits 0. A checked violation or a refuted postcondition exits 1. Unsupported code, invalid evidence and exhausted budgets exit 2.
 
 ## Verify a synchronous module graph
 

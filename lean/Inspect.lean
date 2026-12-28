@@ -7,7 +7,7 @@ open Lean (Json toJson)
 
 namespace Search
 
-private def constants : Formula → List Int
+def constants : Formula → List Int
   | .lit (.big i) => [i]
   | .ne a b | .truncDiv a b => constants a ++ constants b
   | .ite p a b => constants p ++ constants a ++ constants b
@@ -17,7 +17,7 @@ private def values (extra : List Int) : Kind → List Value
   | .bigint => (([0, 1, -1, 2, -2, 3, -3] ++ extra).eraseDups.take 16).map Value.big
   | .boolean => [.boolean false, .boolean true]
 
-private def inputs (extra : List Int) : List Kind → List Args
+def inputs (extra : List Int) : List Kind → List Args
   | [] => [[]]
   | k :: ks =>
     let rest := inputs extra ks
@@ -37,7 +37,7 @@ private def cost (bounds : List (String × Nat)) (limit : Nat) : Nat → Expr �
     1 + (args.map fun a => 1 + cost bounds limit n a).sum + (bounds.lookup name).getD limit
 
 -- Propagate bounds along the DAG without expanding repeated callees.
-private def stepBounds (p : Program) (limit : Nat) : List (String × Nat) := Id.run do
+def stepBounds (p : Program) (limit : Nat) : List (String × Nat) := Id.run do
   let mut bounds := []
   for _ in [:p.length] do
     let next := p.map fun f => (f.name, min limit (cost bounds limit 256 f.body))

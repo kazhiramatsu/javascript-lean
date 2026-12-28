@@ -175,9 +175,12 @@ private def declarations : Nat → Tokens → Result (List Decl)
     if rest.any (·.name == f.name) then reject "duplicate-declaration" f.name f.offset
     return f :: rest
 
-def parseAll (source : String) : Result (List Decl) := do
-  let ts ← lex source.utf8ByteSize 0 false [] (bytes source)
+/-- Preserve byte offsets when the linked reader consumes an import prefix. -/
+def parseAt (offset : Nat) (input : List Char) : Result (List Decl) := do
+  let ts ← lex input.length offset false [] input
   if ts.isEmpty then reject "empty-module" "expected at least one declaration"
   declarations (4 * ts.length + 8) ts
+
+def parseAll (source : String) : Result (List Decl) := parseAt 0 (bytes source)
 
 end JsProof.Source

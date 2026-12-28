@@ -101,7 +101,7 @@ impl References {
 }
 
 pub(crate) fn valid_module(name: &str) -> bool {
-    // All three Lean contract readers require the exact file name and
+    // The Lean contract readers require the exact file name and
     // mode "strict-module". The host's JS loader is not consulted.
     let Some(stem) = name
         .strip_suffix(".mjs")
