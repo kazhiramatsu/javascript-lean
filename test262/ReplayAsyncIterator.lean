@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262AsyncIteratorWait
 import Test262AsyncIteratorClose
 import Test262AsyncIteratorReject
 import Test262AsyncIteratorCopy
@@ -32,4 +33,10 @@ elab "asyncIteratorCloseSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncIteratorClose.lexAll body | throwError "unsupported asyncIteratorClose token"
   let some p := AsyncIteratorClose.parse ts | throwError "unsupported asyncIteratorClose script"
+  return Lean.toExpr (ts,p)
+
+elab "asyncIteratorWaitSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncIteratorWait.lexAll body | throwError "unsupported asyncIteratorWait token"
+  let some p := AsyncIteratorWait.parse ts | throwError "unsupported asyncIteratorWait script"
   return Lean.toExpr (ts,p)

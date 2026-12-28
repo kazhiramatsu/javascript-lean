@@ -38853,5 +38853,12 @@
     "test/built-ins/Array/fromAsync/sync-iterable-with-thenable-sync-mapped-callback-err.js",
     "test/built-ins/Array/fromAsync/this-constructor-with-unsettable-element-closes-async-iterator.js",
     "test/built-ins/Array/fromAsync/this-constructor-with-unsettable-element-closes-sync-iterator.js"
+  ],
+  "asyncIteratorWait": [
+    "test/built-ins/Array/fromAsync/mapfn-throws-close-async-iterator-awaited.js"
+  ],
+  "expressionEval": [
+    "test/language/statements/expression/S12.4_A2_T1.js",
+    "test/language/statements/expression/S12.4_A2_T2.js"
   ]
 }
