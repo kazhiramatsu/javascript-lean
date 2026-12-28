@@ -31,7 +31,7 @@ import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
-import { callbackMetadata, callbackProfile, typedCallbackPlan } from "./typed-callback.mjs";
+import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
@@ -3043,8 +3043,12 @@ const modules = [
   "Test262FreshSealAllocation", "Test262FreshSealRead", "Test262FreshSeal",
   "Test262TypedCallbackChangeTape", "Test262TypedCallbackChangeMutable",
   "Test262TypedCallbackChangeProof", "Test262TypedCallbackChangeRead", "Test262TypedCallbackChange",
+  "Test262TypedCallbackDetachRead", "Test262TypedCallbackDetach",
+  "Test262TypedPredicateDetach",
 ];
 const checks = [
+  "Test262TypedPredicateDetachTests",
+  "Test262TypedCallbackDetachTests",
   "Test262TypedCallbackChangeTests",
   "Test262FreshSealAudit", "Test262FreshSealBoundary", "Test262FreshSealOrdinary",
   "Test262FreshSealDynamic",
@@ -5659,6 +5663,8 @@ const profiles = {
   freshSeal: { phase: "positive", template: "FreshSeal" },
   freshSealDynamic: { phase: "positive", template: "FreshSeal" },
   typedCallbackChange: { phase: "positive", template: "TypedCallbackChange", includes: ["testTypedArray.js"] },
+  typedCallbackDetach: { phase: "positive", template: "TypedCallbackDetach", includes: ["detachArrayBuffer.js","testTypedArray.js"] },
+  typedPredicateDetach: { phase: "positive", template: "TypedPredicateDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6065,7 +6071,7 @@ export function route(row, profile) {
       profile === "typedArrayUpdateDetach" || profile === "typedArrayBigConversion") {
     assert.deepEqual(row.flags, [], row.path);
   }
-  if (profile.startsWith("typedCallback")) callbackMetadata(row,profile);
+  if (callbackKind(profile)) callbackMetadata(row,profile);
   if (["freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
@@ -6482,7 +6488,7 @@ export function observe({ row, source, profile }, harness) {
     route(row, profile);
     requireCallerFeature();
   }
-  const needsDetach = profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
+  const needsDetach = detaches(profile) || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
     profile === "typedArrayDeleteDetach" || profile === "iteratorDetach";
@@ -6490,7 +6496,7 @@ export function observe({ row, source, profile }, harness) {
     : profile === "typedArrayUpdateDetach" ? localArrayHost : undefined;
   const control = flowProfile(profile) ? flowPlan(row,source,profile) : null;
   const attempts = profile === "iteratorAttempt" ? attemptPlan(row,source,harness) : null;
-  const typed = profile.startsWith("typedCallback")
+  const typed = callbackKind(profile)
     ? typedCallbackPlan(row,source,harness,profile) : null;
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
@@ -6538,6 +6544,7 @@ export function observe({ row, source, profile }, harness) {
       : sourceText ? { codeGeneration: { strings: profile === "asyncSourceDynamic", wasm: false } } : undefined);
     const checkPrint = profile === "regExpGlobalPrint" ? arrayPrintHost(ctx) : undefined;
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
+    let detachCount;
     const arrays = visits?.(ctx);
     realm(row, harness, ctx);
     arrays?.observe();
@@ -6610,11 +6617,13 @@ export function observe({ row, source, profile }, harness) {
         detachedCall?.(script,realm(row,harness));
         attempts?.(()=>realm(row,harness),script,result);
         if (typed) {
-          const traced = realm(row,harness,scriptContext({codeGeneration:{strings:false,wasm:false}}));
-          const finish = typed(traced);
+          const traced = scriptContext({codeGeneration:{strings:false,wasm:false}});
+          const checkTrace = detaches(profile) ? detachHost(traced) : undefined;
+          const finish = typed(realm(row,harness,traced));
           const completion = script.runInContext(traced,{timeout:1000});
           assert.equal(completion,result,filename);
-          finish(completion);
+          detachCount = finish(completion);
+          checkTrace?.(detachCount);
         }
         if (resize) {
           const traced = realm(row,harness,scriptContext({ codeGeneration: { strings:true, wasm:false } }));
@@ -6642,7 +6651,7 @@ export function observe({ row, source, profile }, harness) {
         inspect?.(result);
         checkRealms?.();
         checkPrint?.();
-        checkDetach?.();
+        checkDetach?.(detachCount);
         arrays?.check();
       }
     }
@@ -7192,6 +7201,7 @@ export function selectorFor(kind) {
   if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedCallbackDetach","typedPredicateDetach"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7351,7 +7361,7 @@ export function suggestionInputs(inventory) {
       continue;
     }
     const callback = callbackProfile(row.path);
-    if (callback && row.phase === "positive" && row.includes.join(",") === "testTypedArray.js") {
+    if (callback && row.phase === "positive" && row.includes.includes("testTypedArray.js")) {
       callbackMetadata(row,callback);
       candidates.push(JSON.stringify([row.path,callback,...split(inventory.read(row))]));
       continue;

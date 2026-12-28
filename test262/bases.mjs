@@ -865,6 +865,8 @@ const groups = {
   ReplayTypedCallbackCount: ["TypedCallbackCount"],
   ReplayFreshSeal: ["FreshSeal"],
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
+  ReplayTypedCallbackDetach: ["TypedCallbackDetach"],
+  ReplayTypedPredicateDetach: ["TypedPredicateDetach"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [

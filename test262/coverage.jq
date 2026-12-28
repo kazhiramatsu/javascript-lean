@@ -1049,6 +1049,8 @@ def classesAndIterators:
   and .profiles.freshSeal.files >= 30 and .profiles.freshSeal.variants == 2 * .profiles.freshSeal.files
   and .profiles.freshSealDynamic.files >= 6 and .profiles.freshSealDynamic.variants == 2 * .profiles.freshSealDynamic.files
   and .profiles.typedCallbackChange.files >= 28 and .profiles.typedCallbackChange.variants == 2 * .profiles.typedCallbackChange.files
+  and .profiles.typedCallbackDetach.files >= 12 and .profiles.typedCallbackDetach.variants == 2 * .profiles.typedCallbackDetach.files
+  and .profiles.typedPredicateDetach.files >= 8 and .profiles.typedPredicateDetach.variants == 2 * .profiles.typedPredicateDetach.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
