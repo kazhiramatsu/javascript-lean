@@ -36,6 +36,7 @@ import Test262TemplateExpressions
 import Test262TemplateSteps
 import Test262TemplateCache
 import Test262TemplateCacheLoop
+import Test262TemplateCacheRealm
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -502,6 +503,14 @@ private def templateCacheEvalCandidate (body : String) : Bool :=
     | some p => TemplateCacheLoop.check p
     | none => false
 
+private def templateCacheRealmCandidate (body : String) : Bool :=
+  match TemplateCacheRealm.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateCacheRealm.parse ts with
+    | some p => TemplateCacheRealm.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -727,6 +736,10 @@ private def choose (kind header body : String) : Option String :=
   | ["templateCacheEval"] => do
     guard (headerOK header)
     guard (templateCacheEvalCandidate body)
+    return kind
+  | ["templateCacheRealm"] => do
+    guard (headerOK header)
+    guard (templateCacheRealmCandidate body)
     return kind
   | _ => none
 
