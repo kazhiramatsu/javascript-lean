@@ -272,6 +272,7 @@ export function compareAssignments(harness) {
     ["Test262RegExpGridRow", 5], ["Test262RegExpGridWrong", 4],
     ["Test262RegExpStatementBlock", 4], ["Test262RegExpStatementDecl", 4],
     ["Test262RegExpStatementEvalInner", 6],
+    ["Test262RegExpStatementRenderingInner", 4], ["Test262RegExpStatementRenderingWrong", 4],
     ["Test262RegExpTextSearchText", 3], ["Test262RegExpTextSearchWrong", 3],
     ["Test262RegExpTextMatchText", 3], ["Test262RegExpTextMatchWrong", 3],
     ["Test262RegExpTextReplaceText", 4], ["Test262RegExpTextReplaceWrong", 4],
@@ -359,6 +360,7 @@ export function compareAssignments(harness) {
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
+        : file.startsWith("Test262RegExpStatementRendering") ? "eval"
         : file === "Test262RegExpStatementEvalInner" ? "statementEval"
         : file.startsWith("Test262RegExpStatement") ? "statement"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"

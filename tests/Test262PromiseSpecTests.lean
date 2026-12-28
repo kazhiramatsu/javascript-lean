@@ -96,6 +96,7 @@ end JsProof.Test262.PromiseSpec.Tests
 #print axioms JsProof.Test262.PromiseSpec.Evaluate.complete
 #print axioms JsProof.Test262.PromiseSpec.result_iff
 #print axioms JsProof.Test262.PromiseSpec.check_iff
+#print axioms JsProof.Test262.PromiseSpec.Conforms.execution
 #print axioms JsProof.Test262.PromiseSpec.passes_iff
 #print axioms JsProof.Test262.PromiseSpec.deterministic
 #print axioms JsProof.Test262.PromiseSpec.Source
