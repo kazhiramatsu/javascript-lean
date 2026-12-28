@@ -49,6 +49,9 @@ import Test262ResourceEffectMove
 import Test262ResourceEffectMoveAsync
 import Test262ResourceEffectOrder
 import Test262ArrayRangeAbrupt
+import Test262ResourceSymbols
+import Test262ResourceSymbolsRealm
+import Test262ResourceSymbolsProperties
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -360,6 +363,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayRangeAbrupt.lexAll body | none
     let p ← ArrayRangeAbrupt.parse ts
     guard (ArrayRangeAbrupt.verify p)
+    return kind
+  | ["resourceSymbols"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceSymbols.lexAll body | none
+    let p ← ResourceSymbols.parse ts
+    guard (ResourceSymbols.check p)
+    return kind
+  | ["resourceSymbolsRealm"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceSymbolsRealm.lexAll body | none
+    let p ← ResourceSymbolsRealm.parse ts
+    guard (ResourceSymbolsRealm.check p)
+    return kind
+  | ["resourceSymbolsProperties"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceSymbolsProperties.lexAll body | none
+    let p ← ResourceSymbolsProperties.parse ts
+    guard (ResourceSymbolsProperties.check p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

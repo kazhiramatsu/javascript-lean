@@ -1,4 +1,7 @@
 import ReplayBasis
+import Test262ResourceSymbolsProperties
+import Test262ResourceSymbolsRealm
+import Test262ResourceSymbols
 import Test262ArrayRangeAbrupt
 import Test262ResourceEffectOrder
 import Test262ResourceEffectMoveAsync
@@ -434,4 +437,22 @@ elab "arrayRangeAbruptSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayRangeAbrupt.lexAll body | throwError "unsupported arrayRangeAbrupt token"
   let some p := ArrayRangeAbrupt.parse ts | throwError "unsupported arrayRangeAbrupt script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceSymbolsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceSymbols.lexAll body | throwError "unsupported resourceSymbols token"
+  let some p := ResourceSymbols.parse ts | throwError "unsupported resourceSymbols program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceSymbolsRealmSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceSymbolsRealm.lexAll body | throwError "unsupported resourceSymbolsRealm token"
+  let some p := ResourceSymbolsRealm.parse ts | throwError "unsupported resourceSymbolsRealm program"
+  return Lean.toExpr (ts,p)
+
+elab "resourceSymbolsPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceSymbolsProperties.lexAll body | throwError "unsupported resourceSymbolsProperties token"
+  let some p := ResourceSymbolsProperties.parse ts | throwError "unsupported resourceSymbolsProperties program"
   return Lean.toExpr (ts,p)

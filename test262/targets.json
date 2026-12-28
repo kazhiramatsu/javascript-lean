@@ -41212,5 +41212,22 @@
     "test/built-ins/Array/prototype/fill/return-abrupt-from-setting-property-value.js",
     "test/built-ins/Array/prototype/reverse/array-has-one-entry.js",
     "test/built-ins/Array/prototype/unshift/read-only-property.js"
+  ],
+  "resourceSymbols": [
+    "test/built-ins/Symbol/asyncDispose/no-key.js",
+    "test/built-ins/Symbol/dispose/no-key.js"
+  ],
+  "resourceSymbolsRealm": [
+    "test/built-ins/Symbol/asyncDispose/cross-realm.js",
+    "test/built-ins/Symbol/dispose/cross-realm.js",
+    "test/staging/explicit-resource-management/Symbol/dispose/cross-realm.js"
+  ],
+  "resourceSymbolsProperties": [
+    "test/built-ins/Symbol/asyncDispose/prop-desc.js",
+    "test/built-ins/Symbol/dispose/prop-desc.js",
+    "test/staging/explicit-resource-management/Symbol/dispose/prop-desc.js"
+  ],
+  "regExpGrid": [
+    "test/annexB/built-ins/RegExp/buffer-boundaries/not-supported-outside-unicode-modes.js"
   ]
 }
