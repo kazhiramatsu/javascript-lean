@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
 import { arrayPrintHost } from "./array-print.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
-
 import { regExpSetFoldControls, observeRegExpSetFoldControl } from "./regexp-set-fold.mjs";
 
 // The controls are the very same strings that Lean checks. Count the

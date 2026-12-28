@@ -2,9 +2,8 @@
 // describe the development environment only. They cannot produce a receipt.
 import { concatStepCapabilities } from "./iterator-concat.mjs";
 import { regExpPairCapabilities } from "./regexp-pair-edition.mjs";
-import { spawnSync } from "node:child_process";
-
 import { regExpSetFoldCapabilities as foldedSets } from "./regexp-set-fold.mjs";
+import { spawnSync } from "node:child_process";
 
 const source = `
   const { Script, SourceTextModule, constants, createContext } = require("node:vm");
