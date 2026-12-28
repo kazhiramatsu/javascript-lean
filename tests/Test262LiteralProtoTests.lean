@@ -39,7 +39,7 @@ theorem no_inherited_call : test ("Object.defineProperty(Object.prototype,'__pro
     "assert(!object.hasOwnProperty('__proto__'));assert.sameValue(Object.getPrototypeOf(object),proto);") =
     true := by kernel_rfl
 theorem no_scalar_write :
-    field initial objectProto false proto (GeneratorMeta.num 99) = some initial := by kernel_rfl
+    field initial GeneratorMeta.objectProto false proto (GeneratorMeta.num 99) = some initial := by kernel_rfl
 
 
 end JsProof.Test262.LiteralProto.Tests
