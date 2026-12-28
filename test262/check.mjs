@@ -29,6 +29,7 @@ import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
+import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
@@ -3069,8 +3070,19 @@ const modules = [
   "Test262TemporalIncrementSource", "Test262TemporalIncrementSpread",
   "Test262TemporalIncrementBag", "Test262TemporalIncrementRealm",
   "Test262TemporalIncrementInvoke", "Test262TemporalIncrement",
+  "Test262TypedSpeciesDefaultCreate", "Test262TypedSpeciesDefaultTransfer",
+  "Test262TypedSpeciesDefaultRun", "Test262TypedSpeciesDefaultRead", "Test262TypedSpeciesDefault",
+  "Test262TypedSpeciesInherited",
+  "ObjectFunctionDispatch", "Test262ForwardReceiverSyntax", "Test262ForwardReceiverScope",
+  "Test262ForwardReceiverRun", "Test262ForwardReceiverTerms", "Test262ForwardReceiverCall",
+  "Test262ForwardReceiverRead", "Test262ForwardReceiver",
 ];
 const checks = [
+  "Test262ForwardReceiverAudit", "Test262ForwardReceiverOrdinary", "Test262ForwardReceiverDynamic",
+  "Test262ForwardReceiverSloppy", "Test262ForwardReceiverDynamicSloppy",
+  "Test262ForwardReceiverBoundary",
+  "Test262TypedSpeciesInheritedTests",
+  "Test262TypedSpeciesDefaultTests",
   "Test262TemporalIncrementTests",
   "Test262ComputedPowerTests",
   "Test262BoundSurfaceAudit", "Test262BoundSurfaceOrdinary", "Test262BoundSurfaceWrong",
@@ -5707,6 +5719,12 @@ const profiles = {
   typedSpeciesGate: { phase: "positive", template: "TypedSpeciesGate", includes: ["testTypedArray.js"] },
   boundSurface: { phase: "positive", template: "BoundSurface" },
   computedPower: { phase: "positive", template: "ComputedPower" },
+  typedSpeciesDefault: { phase: "positive", template: "TypedSpeciesDefault", includes: ["testTypedArray.js"] },
+  typedSpeciesInherited: { phase: "positive", template: "TypedSpeciesInherited", includes: ["testTypedArray.js"] },
+  forwardReceiver: { phase: "positive", template: "ForwardReceiver" },
+  forwardReceiverDynamic: { phase: "positive", template: "ForwardReceiver" },
+  forwardReceiverSloppy: { phase: "positive", template: "ForwardReceiverSloppy" },
+  forwardReceiverDynamicSloppy: { phase: "positive", template: "ForwardReceiverSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6115,6 +6133,11 @@ export function route(row, profile) {
   }
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
   if (callbackKind(profile)) callbackMetadata(row,profile);
+  if (profile.startsWith("forwardReceiver")) {
+    const sloppy = profile.endsWith("Sloppy");
+    assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
+    assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
+  }
   if (["boundInvocation","boundSurface","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
@@ -6409,6 +6432,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         .replaceAll("EXPECT_POWER", profile === "stringExoticPower" ? "[(2,32)]" : "[]")
         .replaceAll("EXPECT_HELPER", String(profile === "stringExoticProperties"))
         .replaceAll("OBSERVED_MESSAGE", JSON.stringify(closedMessage))
+        .replaceAll("FORWARD_DYNAMIC", String(compileProfile(profile)))
         .replaceAll("SEAL_DYNAMIC", String(profile === "freshSealDynamic"))
         .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
         .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure"))
@@ -6544,20 +6568,8 @@ export function observe({ row, source, profile }, harness) {
     : profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null;
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
-  const compileSeal = profile === "freshSealDynamic";
-  if (compileSeal) {
-    route(row,profile);
-    // Only the six fixed constructors require VM string compilation.
-    const allowed = {
-      "test/built-ins/Object/seal/seal-arrowfunction.js": "4dd7bb817c696b6d66d9e2d6dcebcb978867ccc0fddbf48c0b628563d95d041b",
-      "test/built-ins/Object/seal/seal-asyncarrowfunction.js": "48f7230da8535634b556e62f6572c8815ece7fd64451f9de3385ddd4c776f7d6",
-      "test/built-ins/Object/seal/seal-asyncfunction.js": "a95f0c51d33b4e89ca6e7e7b3defa42ecbee2804ca547707230935a36782351d",
-      "test/built-ins/Object/seal/seal-asyncgeneratorfunction.js": "1cc1943dbab77f7620b62253343b46d26f7464094d200b6cb9a1abcca791a9c2",
-      "test/built-ins/Object/seal/seal-function.js": "ed3208f9066908c64f2966f3da996965499e4915c4d21790555c596de67933b1",
-      "test/built-ins/Object/seal/seal-generatorfunction.js": "90a89f92c865fb8b50ce1d8ca7b81806324ca7302d02452ed07b346dea577cec"
-    };
-    assert.equal(sha256(source),allowed[row.path],row.path);
-  }
+  const compileConstructor = constructorScript(row,profile,source);
+  if (compileConstructor) route(row,profile);
   const statementEval = profile === "regExpStatementEval";
   if (statementEval) {
     statementMetadata(row,profile);
@@ -6579,7 +6591,7 @@ export function observe({ row, source, profile }, harness) {
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
     const execution = control ?? draft ?? declarations ?? (lookahead ? { strings:false } : null);
-    const ctx = scriptContext((resize || regExpEval || statementEval || compileSeal) ? { codeGeneration: { strings:true, wasm:false } }
+    const ctx = scriptContext((resize || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
       : loop ? { codeGeneration: { strings: loop.strings, wasm: false } }
       : execution ? { codeGeneration: { strings: execution.strings, wasm: false } }
       : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
@@ -7242,6 +7254,7 @@ export function selectorFor(kind) {
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackExtra","typedCallbackThisStrict","typedCallbackThisSloppy"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
@@ -7251,6 +7264,7 @@ export function selectorFor(kind) {
   if (["typedCallbackDetach","typedPredicateDetach"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackPredicate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedSpeciesGate"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedSpeciesDefault","typedSpeciesInherited"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7425,6 +7439,12 @@ export function suggestionInputs(inventory) {
     if (incrementPath(row.path)) {
       temporalMetadata(row,"temporalIncrement");
       candidates.push(JSON.stringify([row.path,"temporalIncrement",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Function\/prototype\/(?:apply\/S15\.3\.4\.3|call\/S15\.3\.4\.4)_A[35]_T/.test(row.path) &&
+        row.phase === "positive" && !row.includes.length && ["","noStrict"].includes(row.flags.join(","))) {
+      const kind = row.flags.length ? "forwardReceiverSloppy" : "forwardReceiver";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
       continue;
     }
     const species = speciesProfile(row.path);

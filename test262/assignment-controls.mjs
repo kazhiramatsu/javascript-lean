@@ -41,6 +41,8 @@ export function compareAssignments(harness) {
   for (const [file, total] of [
     ["Test262BoundInvocationOrdinary",6], ["Test262BoundInvocationWrong",5],
     ["Test262BoundSurfaceOrdinary",7], ["Test262BoundSurfaceWrong",5],
+    ["Test262ForwardReceiverOrdinary",3], ["Test262ForwardReceiverDynamic",4],
+    ["Test262ForwardReceiverSloppy",4], ["Test262ForwardReceiverDynamicSloppy",2],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
     ["Test262AssignArrayControls", 26],
     ["Test262ArrayControls", 32],
@@ -372,7 +374,7 @@ export function compareAssignments(harness) {
         : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"
         : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
-        : file === "Test262FreshSealDynamic" ? "eval"
+        : file === "Test262FreshSealDynamic" || file.startsWith("Test262ForwardReceiverDynamic") ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
@@ -382,7 +384,8 @@ export function compareAssignments(harness) {
         : file.startsWith("Test262RegExpStatement") ? "statement"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
         : (file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
-      const mode = file.startsWith("Test262StringWith") ? "sloppy" : "both";
+      const mode = file.startsWith("Test262StringWith") ||
+        (file.startsWith("Test262ForwardReceiver") && file.endsWith("Sloppy")) ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);
     }
   }
