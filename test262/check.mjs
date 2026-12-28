@@ -2482,8 +2482,10 @@ const modules = [
   "Test262FunctionComputeClosure", "Test262FunctionComputeOperands",
   "Test262FunctionComputeParameters", "Test262FunctionComputeRun", "Test262FunctionComputeRead",
   "Test262FunctionComputeParse", "Test262FunctionCompute",
+  "Test262IntlAPI", "Test262IntlProperty",
 ];
 const checks = [
+  "Test262IntlPropertyTests",
   "Test262FunctionComputeTests",
   "Test262RegExpLexicalMatchAudit", "Test262RegExpLexicalMatchEmpty",
   "Test262RegExpLexicalMatchReuse", "Test262RegExpLexicalMatchWrong",
@@ -4620,6 +4622,7 @@ const profiles = {
   arrayThisSloppy: { phase: "positive", template: "ArrayThisSloppy" },
   regExpLexicalMatch: { phase: "positive", template: "RegExpLexicalMatch" },
   ordinaryCompute: { phase: "positive", template: "OrdinaryCompute" },
+  intlProperty: { phase: "positive", template: "IntlProperty", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -4707,6 +4710,14 @@ function methodEdition(path) {
     return ["methodBuiltin26","Array.fromAsync"];
 }
 
+function validateIntl(row) {
+  assert.match(row.path,/^test\/intl402\/(?:Intl|Collator|DateTimeFormat|DisplayNames|DurationFormat|ListFormat|Locale|NumberFormat|PluralRules|RelativeTimeFormat|Segmenter)\//);
+  assert.deepEqual(row.flags,[],row.path);
+  assert.ok(row.features.every(f => ["Intl.DurationFormat","Intl.ListFormat","Intl.RelativeTimeFormat",
+    "Intl.Locale","Intl.Locale-info","Intl.Segmenter","Intl.NumberFormat-v3","Intl.DateTimeFormat-formatRange",
+    "Intl.DisplayNames","Intl-enumeration"].includes(f)),row.path);
+}
+
 export function route(row, profile) {
   assert.ok(row, "target missing from the pinned inventory");
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
@@ -4716,6 +4727,7 @@ export function route(row, profile) {
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
+  if (profile === "intlProperty") validateIntl(row);
   const method = methodEdition(row.path);
   if (method || profile === "methodBuiltin" || profile === "methodBuiltin26") {
     assert.equal(profile,method?.[0],row.path);
@@ -6441,6 +6453,11 @@ export function suggestionInputs(inventory) {
       const kind = row.includes.length ? "temporalOffsetHelper" : "temporalOffset";
       route(row,kind);
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/intl402\/(?:Intl|Collator|DateTimeFormat|DisplayNames|DurationFormat|ListFormat|Locale|NumberFormat|PluralRules|RelativeTimeFormat|Segmenter)\//.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && row.includes.join(",") === "propertyHelper.js") {
+      candidates.push(JSON.stringify([row.path,"intlProperty",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Temporal/") && row.phase === "positive" &&

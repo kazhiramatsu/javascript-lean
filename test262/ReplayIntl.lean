@@ -1,0 +1,15 @@
+import ReplayBasis
+import Test262IntlProperty
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 32000
+set_option exponentiation.threshold 4096
+open JsProof.Test262 JsProof.Values
+
+elab "intlPropertySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IntlProperty.lexAll body | throwError "unsupported intlProperty token"
+  let some p := IntlProperty.parse ts | throwError "unsupported intlProperty program"
+  return Lean.toExpr (ts,p)
