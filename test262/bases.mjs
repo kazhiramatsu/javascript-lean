@@ -871,6 +871,7 @@ const groups = {
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],
   ReplayTypedPredicateDetach: ["TypedPredicateDetach"],
   ReplayTypedCallbackPredicate: ["TypedCallbackPredicate"],
+  ReplayTypedSpeciesGate: ["TypedSpeciesGate"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [

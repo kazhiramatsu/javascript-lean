@@ -31,6 +31,7 @@ import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
+import { speciesMetadata, speciesProfile, typedSpeciesPlan } from "./typed-species.mjs";
 import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
@@ -3053,8 +3054,12 @@ const modules = [
   "Test262BoundInvocationRun", "Test262BoundInvocationTerms", "Test262BoundInvocationFunction",
   "Test262BoundInvocationRead", "Test262BoundInvocation",
   "Test262ComputedAsyncScan", "Test262ComputedAsyncKeys", "Test262ComputedAsync",
+  "ObjectTypedSpecies", "Test262TypedSpeciesRealm", "Test262TypedSpeciesEdit",
+  "Test262TypedSpeciesStart", "Test262TypedSpeciesReject", "Test262TypedSpeciesRead",
+  "Test262TypedSpecies", "Test262TypedSpeciesGateRead", "Test262TypedSpeciesGate",
 ];
 const checks = [
+  "Test262TypedSpeciesGateTests",
   "Test262ComputedAsyncTests",
   "Test262BoundInvocationAudit", "Test262BoundInvocationOrdinary", "Test262BoundInvocationWrong",
   "Test262BoundInvocationBoundary",
@@ -5682,6 +5687,7 @@ const profiles = {
   literalSpace: { phase: "positive", template: "LiteralSpace" },
   boundInvocation: { phase: "positive", template: "BoundInvocation" },
   computedAsync: { phase: "positive", template: "ComputedAsync" },
+  typedSpeciesGate: { phase: "positive", template: "TypedSpeciesGate", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6088,6 +6094,7 @@ export function route(row, profile) {
       profile === "typedArrayUpdateDetach" || profile === "typedArrayBigConversion") {
     assert.deepEqual(row.flags, [], row.path);
   }
+  if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
   if (callbackKind(profile)) callbackMetadata(row,profile);
   if (["boundInvocation","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
@@ -6514,7 +6521,8 @@ export function observe({ row, source, profile }, harness) {
   const control = flowProfile(profile) ? flowPlan(row,source,profile) : null;
   const attempts = profile === "iteratorAttempt" ? attemptPlan(row,source,harness) : null;
   const typed = callbackKind(profile)
-    ? typedCallbackPlan(row,source,harness,profile) : null;
+    ? typedCallbackPlan(row,source,harness,profile)
+    : profile.startsWith("typedSpecies") ? typedSpeciesPlan(row,source,harness,profile) : null;
   const resize = resizeObserver(profile)
     ? resizePlan(row,source,profile,harness) : null;
   const compileSeal = profile === "freshSealDynamic";
@@ -7221,6 +7229,7 @@ export function selectorFor(kind) {
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackDetach","typedPredicateDetach"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackPredicate"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedSpeciesGate"].includes(kind)) return "test262/SuggestTyped.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7384,6 +7393,12 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
+      continue;
+    }
+    const species = speciesProfile(row.path);
+    if (species && row.phase === "positive" && row.includes.includes("testTypedArray.js")) {
+      speciesMetadata(row,species);
+      candidates.push(JSON.stringify([row.path,species,...split(inventory.read(row))]));
       continue;
     }
     const callback = callbackProfile(row.path);
