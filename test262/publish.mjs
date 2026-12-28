@@ -506,6 +506,8 @@ export function differences(summary, rows) {
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
         : r.path.endsWith("/arrow-function/dflt-params-template-literal-division.js")
           ? "Four arithmetic checks pass. Equivalent RegExp source text can fail the fifth or sixth comparison"
+        : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")
+          ? "Direct eval returns a RegExp. Equivalent source spelling changes the final toString comparison"
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
         : r.path.includes("/Iterator/prototype/") ? (r.path.endsWith("/argument-validation-failure-closes-underlying.js")
           ? "At 2^53 the engine reaches the throwing next getter, the draft closes first"

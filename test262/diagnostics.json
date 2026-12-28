@@ -573,5 +573,35 @@
     "path": "test/language/expressions/arrow-function/dflt-params-template-literal-division.js",
     "profile": "arrowTemplate",
     "sha256": "4dff929a650c416d1601bb011c932dd2bac74391f856118a80ef076aea4b0e2f"
+  },
+  {
+    "path": "test/language/statementList/eval-block-regexp-literal-flags.js",
+    "profile": "regExpStatementRendering",
+    "sha256": "7ac7d3fe28a043de1197dd558dd0151471fe0ccd622d62e8b583499ef6880b57"
+  },
+  {
+    "path": "test/language/statementList/eval-block-regexp-literal.js",
+    "profile": "regExpStatementRendering",
+    "sha256": "aded25ecd4f0a2e82e8d5ff852d90e9a7320be83fa875b99adc89b8e306d1183"
+  },
+  {
+    "path": "test/language/statementList/eval-class-regexp-literal-flags.js",
+    "profile": "regExpStatementRendering",
+    "sha256": "41d7f524f22669576f7fe0e64d8b6c9693ebcb1b119c95adc9e8762a89dc10b5"
+  },
+  {
+    "path": "test/language/statementList/eval-class-regexp-literal.js",
+    "profile": "regExpStatementRendering",
+    "sha256": "d9ace48a17999979a783e4ee1584f7db536c49016576b5df319f753afec71830"
+  },
+  {
+    "path": "test/language/statementList/eval-fn-regexp-literal-flags.js",
+    "profile": "regExpStatementRendering",
+    "sha256": "7c8a3228ca7be15592b397da95bd377fb81d49eaeabf4ef0c88f981cd11a7b4d"
+  },
+  {
+    "path": "test/language/statementList/eval-fn-regexp-literal.js",
+    "profile": "regExpStatementRendering",
+    "sha256": "77a3d4296ae15d99f1a779e623e504fbb181dde57e37a4587e97eb4e5035fb91"
   }
 ]

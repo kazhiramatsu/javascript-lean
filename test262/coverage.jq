@@ -1288,7 +1288,8 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
   and .summary.pending["Proposal difference"] == 2
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
-  and .summary.pending["Implementation-defined rendering"] == 13
+  and .summary.pending["Implementation-defined rendering"] == 19
+  and ([.diagnostics.proofs[] | select(.profile == "regExpStatementRendering")] | length) == 6
   and ([.diagnostics.proofs[] | select(.profile == "arrowTemplate")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Switch completion"] == 2
@@ -1344,7 +1345,7 @@ def modesAndDiagnostics:
          else (.audit | keys | length) == 1 end)
     and (.audit | keys[0] | endswith(".diagnostic")))
   and (.summary.queue.native.files >= 111 and .summary.queue.native.variants >= 214)
-  and (.summary.queue.reactions.files >= 61 and .summary.queue.reactions.variants >= 122)
+  and (.summary.queue.reactions.files >= 65 and .summary.queue.reactions.variants >= 130)
   and (.summary.queue.diagnostics.files == 1 and .summary.queue.diagnostics.variants == 2)
   and ([.proofs[] | select(any(.audit | keys[]; endswith(".queue")))] as $queued
     | .summary.queue.native == {files: ($queued | length), variants: ([$queued[].modes | length] | add)})
@@ -1364,7 +1365,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9767 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9783 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
