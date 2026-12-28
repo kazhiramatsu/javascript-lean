@@ -37525,5 +37525,15 @@
     "test/built-ins/Iterator/concat/completed-after-abrupt-completion.js",
     "test/built-ins/Iterator/concat/iterator-has-no-return.js",
     "test/built-ins/Iterator/concat/underlying-iterator-not-closed-when-step-throws.js"
+  ],
+  "regExpContext": [
+    "test/built-ins/RegExp/S15.10.2.6_A2_T2.js",
+    "test/built-ins/RegExp/S15.10.2.6_A2_T4.js",
+    "test/built-ins/RegExp/S15.10.2.6_A2_T5.js",
+    "test/built-ins/RegExp/S15.10.2.6_A4_T7.js",
+    "test/built-ins/RegExp/S15.10.2.8_A2_T1.js",
+    "test/built-ins/RegExp/S15.10.2.8_A3_T10.js",
+    "test/built-ins/RegExp/S15.10.2.9_A1_T2.js",
+    "test/built-ins/RegExp/S15.10.2.9_A1_T5.js"
   ]
 }
