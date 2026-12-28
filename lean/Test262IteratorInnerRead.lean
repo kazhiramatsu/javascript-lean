@@ -92,8 +92,9 @@ def member : Reader KeyName := fun t => do
 
 def depth (t : Tokens) : Option Program := do
   let (members,t) ← list member (← take [.word "let",.word "arr",.eq] t)
-  let t ← start (← take [.semi,.word "function",.word "*",.word "g",.lp,.rp,.lc,
-    .word "yield",.word "arr",.semi,.rc,.word "let"] t)
+  let t ← take [.semi,.word "function",.word "*",.word "g",.lp,.rp,.lc,.word "yield"] t
+  let ⟨_,_,false⟩::_ := t | none
+  let t ← start (← take [.word "arr",.semi,.rc,.word "let"] t)
   let t ← collect (← take [.word "v",.arrow,.word "v",.rp,.semi] t)
   let [] ← close (← take [.word "iter",.rp,.comma,.word "arr"] t) | none
   return .identity members

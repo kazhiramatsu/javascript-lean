@@ -74,4 +74,7 @@ theorem incompleteMember : accepted "let arr=[{next,];function* g(){yield arr;}l
 
 theorem symbolLevel : accepted "let arr=[{[Symbol.iterator]:function(){throw new Test262Error();},},];function* g(){yield arr;}let iter=g().flatMap(v=>v);assert.compareArray(Array.from(iter),arr);" = true :=
   by kernel_rfl
+
+theorem splitYield : accepted "let arr=[{next:function(){throw new Test262Error();},},];function* g(){yield\r\narr;}let iter=g().flatMap(v=>v);assert.compareArray(Array.from(iter),arr);" = false :=
+  by kernel_rfl
 end JsProof.Test262.IteratorInner

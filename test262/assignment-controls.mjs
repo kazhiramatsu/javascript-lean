@@ -172,6 +172,7 @@ export function compareAssignments(harness) {
     ["Test262DateGetterTests", 10],
     ["Test262RegExpSplitClampEnd", 5], ["Test262RegExpSplitClampBad", 3],
     ["Test262RegExpSplitForeignValid", 5], ["Test262RegExpSplitForeignBad", 3],
+    ["Test262DateMutationTests", 6],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
