@@ -40440,5 +40440,25 @@
   ],
   "evalScopesStrict": [
     "test/language/eval-code/direct/this-value-func-strict-caller.js"
+  ],
+  "intlBound": [
+    "test/intl402/Collator/prototype/compare/builtin.js",
+    "test/intl402/Collator/prototype/compare/compare-function-builtin.js",
+    "test/intl402/DateTimeFormat/prototype/format/builtin.js",
+    "test/intl402/DateTimeFormat/prototype/format/format-function-builtin.js",
+    "test/intl402/NumberFormat/prototype/format/builtin.js",
+    "test/intl402/NumberFormat/prototype/format/format-function-builtin.js"
+  ],
+  "arrayCreated": [
+    "test/built-ins/Array/prototype/filter/15.4.4.20-10-2.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-1-2.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-1-3.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-1-4.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-1.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-iii-17.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-iii-1.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-iii-3.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-iii-4.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-iii-5.js"
   ]
 }

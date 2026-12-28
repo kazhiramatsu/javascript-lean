@@ -4,6 +4,7 @@ import Test262IntlGetter
 import Test262IntlBrand
 import Test262IntlBuiltin
 import Test262IntlParent
+import Test262IntlBound
 import Lean.Data.Json
 
 /- Select only the closed Intl profiles here. The proof worker
@@ -39,6 +40,9 @@ private def choose (kind header body : String) : Option String :=
     if kind == "intlBuiltin" then
       if let some p := IntlParent.parse ts then
         if IntlParent.check p then return "intlParent"
+    else
+      if let some p := IntlBound.parse ts then
+        if IntlBound.check p then return "intlBound"
     let p ← IntlBuiltin.parse ts
     guard (IntlBuiltin.check (kind == "intlBuiltinHelper") p)
     return kind
@@ -47,6 +51,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IntlParent.lexAll body | none
     let p ← IntlParent.parse ts
     guard (IntlParent.check p)
+    return kind
+  | ["intlBound"] => do
+    guard (headerOK header)
+    let .ok ts := IntlBound.lexAll body | none
+    let p ← IntlBound.parse ts
+    guard (IntlBound.check p)
     return kind
   | ["intlProperty"] => do
     guard (headerOK header)

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayCreated
 import Test262ArrayFormals
 import Test262ArrayHolder
 import Test262ArrayDelete
@@ -179,4 +180,10 @@ elab "arrayFormalsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayFormals.lexAll body | throwError "unsupported arrayFormals token"
   let some p := ArrayFormals.parse ts | throwError "unsupported arrayFormals script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayCreatedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayCreated.lexAll body | throwError "unsupported arrayCreated token"
+  let some p := ArrayCreated.parse ts | throwError "unsupported arrayCreated script"
   return Lean.toExpr (ts,p)

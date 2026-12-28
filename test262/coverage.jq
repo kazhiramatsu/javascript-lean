@@ -862,6 +862,8 @@ def classesAndIterators:
   and .profiles.evalScopes.files >= 13 and .profiles.evalScopes.variants == 2 * .profiles.evalScopes.files
   and .profiles.evalScopesSloppy.files >= 4 and .profiles.evalScopesSloppy.variants == .profiles.evalScopesSloppy.files
   and .profiles.evalScopesStrict.files >= 1 and .profiles.evalScopesStrict.variants == .profiles.evalScopesStrict.files
+  and .profiles.intlBound.files >= 6 and .profiles.intlBound.variants == 2 * .profiles.intlBound.files
+  and .profiles.arrayCreated.files >= 10 and .profiles.arrayCreated.variants == 2 * .profiles.arrayCreated.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
