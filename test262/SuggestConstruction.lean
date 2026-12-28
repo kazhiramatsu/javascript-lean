@@ -25,6 +25,7 @@ import Test262TypedSetWidth
 import Test262TypedSetContent
 import Test262TypedRange
 import Test262TypedRangeGate
+import Test262TypedRangeFill
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -264,6 +265,14 @@ private def typedRangeGateCandidate (body : String) : Bool :=
     | some p => TypedRangeGate.verify p
     | none => false
 
+private def typedRangeFillCandidate (body : String) : Bool :=
+  match TypedRangeFill.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRangeFill.parse ts with
+    | some p => TypedRangeFill.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -381,6 +390,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRangeGate"] => do
     guard (headerOK header)
     guard (typedRangeGateCandidate body)
+    return kind
+  | ["typedRangeFill"] => do
+    guard (headerOK header)
+    guard (typedRangeFillCandidate body)
     return kind
   | _ => none
 

@@ -11,6 +11,7 @@ import Test262CallBase
 import Test262ReferencePrimitive
 import Test262ReferenceMissing
 import Test262ReferenceDelete
+import Test262ReferenceUpdate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -178,6 +179,14 @@ private def referenceDeleteSloppyCandidate (body : String) : Bool :=
     | some p => ReferenceDelete.single p
     | none => false
 
+private def referenceUpdateCandidate (body : String) : Bool :=
+  match ReferenceUpdate.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ReferenceUpdate.parse ts with
+    | some p => ReferenceUpdate.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -259,6 +268,10 @@ private def choose (kind header body : String) : Option String :=
   | ["referenceDeleteSloppy"] => do
     guard (headerOK header)
     guard (referenceDeleteSloppyCandidate body)
+    return kind
+  | ["referenceUpdate"] => do
+    guard (headerOK header)
+    guard (referenceUpdateCandidate body)
     return kind
   | _ => none
 
