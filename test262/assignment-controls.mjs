@@ -44,6 +44,7 @@ export function compareAssignments(harness) {
     ["Test262ForwardReceiverOrdinary",3], ["Test262ForwardReceiverDynamic",4],
     ["Test262ForwardReceiverSloppy",5], ["Test262ForwardReceiverDynamicSloppy",2],
     ["Test262ForwardArgumentsOrdinary",7], ["Test262ForwardArgumentsWrong",5],
+    ["Test262ApplyEffectsOrdinary",11], ["Test262ApplyEffectsRest",4],
     ["Test262FunctionGateOrdinary",10], ["Test262FunctionGateDynamic",4],
     ["Test262FunctionThisStrict",4], ["Test262FunctionThisForeign",6],
     ["Test262ForwardFailureOrdinary",3], ["Test262ForwardFailureRealm",5],
@@ -379,6 +380,7 @@ export function compareAssignments(harness) {
         : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"
         : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
+        : file === "Test262ApplyEffectsRest" ? "emptyFunction"
         : file === "Test262FunctionGateDynamic" || file === "Test262FreshSealDynamic" || file.startsWith("Test262ForwardReceiverDynamic") ||
           file.startsWith("Test262ForwardArguments") ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
@@ -473,7 +475,7 @@ export function compareAssignments(harness) {
     for (const strict of mode === "both" ? [false, true] : [mode === "strict"]) {
       const reports = [], prints = [];
       const asyncCall = compare === "notify";
-      const codeGeneration = { strings: compare === "eval" || compare === "statementEval", wasm: false };
+      const codeGeneration = { strings: compare === "eval" || compare === "statementEval" || compare === "emptyFunction", wasm: false };
       const ctx = asyncCall ? createContext({
         print: value => prints.push(value),
         record: result => reports.push(result),
@@ -482,7 +484,7 @@ export function compareAssignments(harness) {
       const checkRealms = compare === "realm" ? factoryHost(ctx, 1) : undefined;
       const helpers = ["assert.js", "sta.js"];
       if (compare === "async" || asyncCall) helpers.push("doneprintHandle.js");
-      if (compare === "true") helpers.push("compareArray.js");
+      if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
       if (compare === "properties") helpers.push("propertyHelper.js");
       if (compare === "constructor") helpers.push("isConstructor.js");

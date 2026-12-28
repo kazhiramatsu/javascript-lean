@@ -879,6 +879,7 @@ const groups = {
   ReplayBoundSurface: ["BoundSurface"],
   ReplayForwardReceiver: ["ForwardReceiver", "ForwardReceiverSloppy"],
   ReplayForwardArguments: ["ForwardArguments"],
+  ReplayApplyEffects: ["ApplyEffects"],
   ReplayFunctionGate: ["FunctionGate"],
   ReplayFunctionThis: ["FunctionThisStrict","FunctionThisRealm"],
   ReplayForwardFailure: ["ForwardFailure"],
