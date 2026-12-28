@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262BlockKeys
 import Test262BlockRedeclare
 import Test262BlockMissing
 import Test262BlockLeave
@@ -182,4 +183,10 @@ elab "blockRedeclare%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := BlockRedeclare.lex body | throwError "unsupported BlockRedeclare token"
   let some p := BlockRedeclare.parse ts | throwError "invalid BlockRedeclare test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockKeys%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockKeys.lex body | throwError "unsupported BlockKeys token"
+  let some p := BlockKeys.parse ts | throwError "invalid BlockKeys test syntax"
   return Lean.toExpr (ts,p)
