@@ -63,6 +63,8 @@ import Test262LexicalInit
 import Test262LexicalFor
 import Test262LexicalSwitch
 import Test262LexicalUpdate
+import Test262LexicalShadow
+import Test262LexicalCapture
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -482,6 +484,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := LexicalUpdate.lex body | none
     let p ← LexicalUpdate.parse ts
     guard (LexicalUpdate.check p)
+    return kind
+  | ["lexicalShadow"] => do
+    guard (headerOK header)
+    let .ok ts := LexicalShadow.lex body | none
+    let p ← LexicalShadow.parse ts
+    guard (LexicalShadow.check p)
+    return kind
+  | ["lexicalCapture"] => do
+    guard (headerOK header)
+    let .ok ts := LexicalCapture.lex body | none
+    let p ← LexicalCapture.parse ts
+    guard (LexicalCapture.check p)
     return kind
   | ["jumpEval"] => do
     guard (headerOK header)

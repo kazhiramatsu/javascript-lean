@@ -68,6 +68,7 @@ import Test262RegExpUnicodeLoop
 import Test262RegExpFold
 import Test262RegExpDelimiter
 import Test262RegExpPoint
+import Test262RegExpDot
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -211,18 +212,24 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpEscape"] => do
     guard (headerOK header)
+    -- The loop grammar also accepts straight-line inputs. Prefer the
+    -- smaller grammar, including its partitioned replay for long inputs.
+    if let .ok ts := RegExpEscape.lexAll body then
+      if let some p := RegExpEscape.parse ts then
+        if RegExpEscape.check p then
+          return if body.utf8ByteSize > 4096 then "regExpEscapeParts" else kind
     if let .ok ts := RegExpEscapeLoop.lexAll body then
       if let some p := RegExpEscapeLoop.parse ts then
         if RegExpEscapeLoop.check p then return "regExpEscapeLoop"
     if let .ok ts := RegExpEscapeType.lexAll body then
       if let some p := RegExpEscapeType.parse ts then
         if RegExpEscapeType.check p then return "regExpEscapeType"
-    let .ok ts := RegExpEscape.lexAll body | none
-    let p ← RegExpEscape.parse ts
-    guard (RegExpEscape.check p)
-    return if body.utf8ByteSize > 4096 then "regExpEscapeParts" else kind
+    none
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpDot.lexAll body then
+      if let some p := RegExpDot.parse ts then
+        if RegExpDot.check p then return "regExpDot"
     if let .ok ts := RegExpPoint.lexAll body then
       if let some p := RegExpPoint.parse ts then
         if RegExpPoint.check p then return "regExpPoint"

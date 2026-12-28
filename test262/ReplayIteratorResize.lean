@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262IteratorRegrow
+import Test262IteratorRegrowStage
 import Test262IteratorResize
 
 set_option Elab.async false
@@ -15,8 +15,97 @@ elab "iteratorResizeSnapshot%" filename:str : term => do
   let some p := IteratorResize.parse ts | throwError "unsupported iteratorResize script"
   return Lean.toExpr (ts,p)
 
+namespace IteratorReplayFragments
+open Lean Meta JsProof.Test262.IteratorFragments
+
+def prove (lhs rhs : Expr) : MetaM Expr := do
+  let ty ← mkEq lhs rhs
+  let name ← mkAuxLemma [] ty (← mkEqRefl rhs)
+  return mkConst name
+
+def tree {α : Type} [ToExpr α] (body : String) (ty read : Expr)
+    (parts : Array (String × α)) : MetaM Expr := do
+  let mut level : Array (String × Expr) := #[]
+  for (text,x) in parts do
+    let literal := toExpr text
+    let item := toExpr x
+    let target := mkApp2 (mkConst ``Option.some [.zero]) ty item
+    let checked ← prove (mkApp read literal) target
+    let initial := level.isEmpty
+    let raw := IteratorFragments.start initial text
+    let edge ← prove (mkApp2 (mkConst ``IteratorFragments.start) (toExpr initial) literal) (toExpr raw)
+    let leaf := mkAppN (mkConst ``IteratorFragments.single)
+      #[ty,read,toExpr initial,toExpr raw,literal,item,checked,edge]
+    level := level.push (raw,leaf)
+  for _ in [:level.size] do
+    if level.size ≤ 1 then break
+    let mut next : Array (String × Expr) := #[]
+    for i in [:level.size:2] do
+      let (a,left) := level[i]!
+      if i+1 < level.size then
+        let (b,right) := level[i+1]!
+        let s := a ++ b
+        let edge ← prove (mkApp2 (mkConst ``IteratorFragments.concat) (toExpr a) (toExpr b)) (toExpr s)
+        let branch := mkAppN (mkConst ``IteratorFragments.pair)
+          #[ty,read,toExpr (i == 0),toExpr a,toExpr b,toExpr s,left,right,edge]
+        next := next.push (s,branch)
+      else
+        next := next.push (a,left)
+    level := next
+  let some (s,root) := level[0]? | throwError "empty fragment list"
+  unless s == body do throwError "fragment source boundary"
+  return root
+
+end IteratorReplayFragments
+
+open Lean Meta IteratorRegrow IteratorRegrow.Staged IteratorReplayFragments in
 elab "iteratorRegrowSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
-  let .ok ts := IteratorRegrow.lexAll body | throwError "unsupported iteratorRegrow token"
-  let some p := IteratorRegrow.parse ts | throwError "unsupported iteratorRegrow script"
-  return Lean.toExpr (ts,p)
+  let mut k : IteratorRegrow.Kind := .key
+  let mut parts : Array (String × Item) := #[]
+  let mut pending : List String := []
+  for line in body.splitOn "\n" do
+    pending := line :: pending
+    unless line.trimAsciiEnd.endsWith ";" || line.trimAsciiEnd.endsWith "}" do continue
+    let text := String.intercalate "\n" pending.reverse
+    let some item := Staged.read k text | continue
+    match item with
+    | .finish => continue
+    | .forward => k := .entry
+    | .consumeValues => k := .value
+    | _ => pure ()
+    parts := parts.push (text,item)
+    pending := []
+  let last := String.intercalate "\n" pending.reverse
+  let some .finish := Staged.read k last | throwError "incomplete iteratorRegrow loop"
+  parts := parts.push (last,Item.finish)
+  let some p := assemble k (parts.toList.map Prod.snd) | throwError "unsupported iteratorRegrow script"
+  let kind := toExpr k
+  let ty := mkConst ``Item
+  let reader := mkApp (mkConst ``Staged.read) kind
+  let root ← tree body ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr body) root
+  let program := toExpr p
+  let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``Program) program
+  let checked ← prove (mkApp2 (mkConst ``assemble) kind items) target
+  let snapshot := mkApp5 (mkConst ``Snapshot.mk) (toExpr body) kind root program checked
+  let enabled ← prove (mkApp (mkConst ``Program.enabled) program) (toExpr true)
+  let mut state := mkApp (mkConst ``IteratorResize.written) (toExpr p.initial)
+  let mut steps : Array (Expr × Expr × Expr × Expr) := #[]
+  for cmd in p.commands do
+    let next := match cmd with
+      | .fill n => mkApp (mkConst ``IteratorResize.written) (toExpr n)
+      | .resize n => mkApp2 (mkConst ``IteratorResize.Buffer.after) state (toExpr n)
+      | _ => state
+    let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``IteratorResize.Buffer) next
+    let hit ← prove (mkApp3 (mkConst ``IteratorRegrow.step) program state (toExpr cmd)) target
+    steps := steps.push (state,next,toExpr cmd,hit)
+    state := next
+  let mut complete := mkApp2 (mkConst ``Staged.stop) program state
+  let mut tail := toExpr ([] : List IteratorRegrow.Command)
+  for (s,t,c,eq) in steps.reverse do
+    complete := mkApp7 (mkConst ``Staged.more) program s t c tail eq complete
+    tail := mkApp3 (mkConst ``List.cons [.zero]) (mkConst ``IteratorRegrow.Command) c tail
+  let ran := mkApp3 (mkConst ``Staged.evaluated) program enabled complete
+  return mkApp3 (mkConst ``Certificate.mk) (toExpr body) snapshot ran

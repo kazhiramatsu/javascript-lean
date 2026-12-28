@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262LexicalCapture
+import Test262LexicalShadow
 import Test262LexicalUpdate
 import Test262LexicalSwitch
 import Test262LexicalFor
@@ -485,4 +487,16 @@ elab "lexicalUpdate%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := LexicalUpdate.lex body | throwError "unsupported const loop assignment token"
   let some p := LexicalUpdate.parse ts | throwError "invalid const loop assignment test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalShadow%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalShadow.lex body | throwError "unsupported nested lexical bindings token"
+  let some p := LexicalShadow.parse ts | throwError "invalid nested lexical bindings test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalCapture%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := LexicalCapture.lex body | throwError "unsupported lexical closure token"
+  let some p := LexicalCapture.parse ts | throwError "invalid lexical closure test syntax"
   return Lean.toExpr (ts,p)
