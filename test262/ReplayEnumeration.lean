@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262ClassicForLet
+import Test262ClassicForContinue
 import Test262ClassicForCount
 import Test262ClassicForCellsEval
 import Test262ClassicForCells
@@ -155,4 +157,16 @@ elab "classicForCount%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ClassicForCount.lex body | throwError "unsupported lexical count token"
   let some p := ClassicForCount.parse ts | throwError "invalid lexical count test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForContinue%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForContinue.lex body | throwError "unsupported continue sequence token"
+  let some p := ClassicForContinue.parse ts | throwError "invalid continue sequence test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "classicForLet%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ClassicForLet.lex body | throwError "unsupported bare let expression token"
+  let some p := ClassicForLet.parse ts | throwError "invalid bare let expression test syntax"
   return Lean.toExpr (ts,p)

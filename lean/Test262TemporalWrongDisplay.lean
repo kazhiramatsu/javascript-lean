@@ -50,22 +50,30 @@ def display (fn : ObjectId) (call : Calls S) : Conversion.Operations S where
       return observed.map (Tagging.render (Tagging.builtin false {}))
     else none
 
-theorem literalPrint (h : Printable w r fn) (node : w.heap.node i = some (optionObject r x))
+theorem plainPrint {o : Object} (h : Printable w r fn) (node : w.heap.node i = some o)
+    (parent : o.prototype = some r.objectProto) (symbol : o.own (.symbol 1) = none)
+    (name : o.own toStringKey = none) (tagKey : o.own Tagging.tagKey = none)
     (call : Calls S) :
     Conversion.Exotic.FromObject (display fn call) 1 w.heap i (some .string)
       (.normal (GeneratorMeta.str "[object Object]"),w.heap) := by
-  obtain ⟨o,base,last,method,_,noTag,noExotic⟩ := h
+  obtain ⟨baseObj,base,last,method,_,noTag,noExotic⟩ := h
   have miss : (display fn call).get w.heap i (.symbol 1) = some (.normal .undef,w.heap) :=
-    get_iff.mp ⟨_,.parent node rfl rfl (.missing base noExotic last),.absent⟩
+    get_iff.mp ⟨_,.parent node symbol parent (.missing base noExotic last),.absent⟩
   have get : (display fn call).get w.heap i toStringKey = some (.normal (.object fn),w.heap) :=
-    get_iff.mp ⟨_,.parent node rfl rfl (.own base method),.data⟩
+    get_iff.mp ⟨_,.parent node name parent (.own base method),.data⟩
   have tag : Objects.get call w.heap i Tagging.tagKey (.object i) 2 = some (.normal .undef,w.heap) :=
-    get_iff.mp ⟨_,.parent node rfl rfl (.missing base noTag last),.absent⟩
+    get_iff.mp ⟨_,.parent node tagKey parent (.missing base noTag last),.absent⟩
   have called : (display fn call).call w.heap (.object fn) (.object i) [] =
       some (.normal (GeneratorMeta.str "[object Object]"),w.heap) := by
     dsimp only [display]
     rw [ite_eq_left ⟨rfl,rfl⟩,tag]
     rfl
   exact .fallback miss rfl (.immediate (.called get (by exact decide_eq_true rfl) called))
+
+theorem literalPrint (h : Printable w r fn) (node : w.heap.node i = some (optionObject r x))
+    (call : Calls S) :
+    Conversion.Exotic.FromObject (display fn call) 1 w.heap i (some .string)
+      (.normal (GeneratorMeta.str "[object Object]"),w.heap) :=
+  plainPrint h node rfl rfl rfl rfl call
 
 end JsProof.Test262.TemporalWrong
