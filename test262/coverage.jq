@@ -1239,6 +1239,9 @@ def classesAndIterators:
   and .profiles.descriptorSnapshotHelper.files >= 9 and .profiles.descriptorSnapshotHelper.variants == 2 * .profiles.descriptorSnapshotHelper.files
   and .profiles.typedJoin.files >= 10 and .profiles.typedJoin.variants == 2 * .profiles.typedJoin.files
   and .profiles.accessorBuiltin.files >= 5 and .profiles.accessorBuiltin.variants == 2 * .profiles.accessorBuiltin.files
+  and .profiles.typedWindowDiff.files >= 4 and .profiles.typedWindowDiff.variants == 2 * .profiles.typedWindowDiff.files
+  and .profiles.typedInternal.files >= 4 and .profiles.typedInternal.variants == 2 * .profiles.typedInternal.files
+  and .profiles.typedJoinDetach.files >= 2 and .profiles.typedJoinDetach.variants == 2 * .profiles.typedJoinDetach.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1432,6 +1435,7 @@ def arraysAndModules:
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicMeta" or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
+        or .profile == "dynamicSourceObject" or .profile == "dynamicSourceObjectSloppy"
         or .profile == "dynamicInvoke" or .profile == "dynamicOptionOrder" or .profile == "dynamicLeaf" or .profile == "dynamicLeafSloppy"
         or .profile == "asyncDynamicOptionLoad" or .profile == "asyncDynamicOptionLoadSloppy"
         or .profile == "asyncDynamicArgument" or .profile == "asyncDynamicArgumentSloppy"
@@ -1454,6 +1458,8 @@ def arraysAndModules:
   and .profiles.dynamicSourceDormant.files >= 16 and .profiles.dynamicSourceDormant.variants == 2 * .profiles.dynamicSourceDormant.files
   and .profiles.dynamicSourceClosure.files >= 4 and .profiles.dynamicSourceClosure.variants == 2 * .profiles.dynamicSourceClosure.files
   and .profiles.dynamicClosure.files >= 10 and .profiles.dynamicClosure.variants == 2 * .profiles.dynamicClosure.files
+  and .profiles.dynamicSourceObject.files >= 18 and .profiles.dynamicSourceObject.variants == 2 * .profiles.dynamicSourceObject.files
+  and .profiles.dynamicSourceObjectSloppy.files >= 4 and .profiles.dynamicSourceObjectSloppy.variants == .profiles.dynamicSourceObjectSloppy.files
   and .profiles.dynamicLeaf.files >= 27 and .profiles.dynamicLeaf.variants == 2 * .profiles.dynamicLeaf.files
   and .profiles.dynamicLeafSloppy.files >= 6 and .profiles.dynamicLeafSloppy.variants == .profiles.dynamicLeafSloppy.files
   and .profiles.asyncDynamicForAwait.files == 1 and .profiles.asyncDynamicForAwait.variants == 2
@@ -1474,7 +1480,8 @@ def arraysAndModules:
   and .profiles.moduleAsyncReuse.files == 1 and .profiles.moduleAsyncReuse.variants == 1
   and .profiles.asyncDynamicReuse.files == 2 and .profiles.asyncDynamicReuse.variants == 4
   and .profiles.dynamicInvoke.files == 2 and .profiles.dynamicInvoke.variants == 4
-  and .activeObservations == (.profiles.dynamicLeaf.variants + .profiles.dynamicLeafSloppy.variants + .profiles.dynamicInvoke.variants + .profiles.dynamicFresh.variants + .profiles.dynamicIntrinsic.variants)
+  and .activeObservations == (.profiles.dynamicSourceObject.variants + .profiles.dynamicSourceObjectSloppy.variants
+    + .profiles.dynamicLeaf.variants + .profiles.dynamicLeafSloppy.variants + .profiles.dynamicInvoke.variants + .profiles.dynamicFresh.variants + .profiles.dynamicIntrinsic.variants)
   and .dormantObservations == (.profiles.dynamicDormant.variants + .profiles.dynamicClosure.variants + .profiles.dynamicSourceDormant.variants + .profiles.dynamicSourceClosure.variants + .profiles.dynamicYieldStar.variants)
   and .profiles.moduleAsyncOrder.files >= 1 and .profiles.moduleAsyncOrder.variants == .profiles.moduleAsyncOrder.files
   and .profiles.moduleAsyncKeys.files >= 9 and .profiles.moduleAsyncKeys.variants == .profiles.moduleAsyncKeys.files

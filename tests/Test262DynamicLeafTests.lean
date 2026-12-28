@@ -94,6 +94,7 @@ end JsProof.Test262.DynamicLeaf.Tests
 #print axioms JsProof.Test262.DynamicActive.submit
 #print axioms JsProof.Test262.DynamicActive.dispatched
 #print axioms JsProof.Test262.DynamicActive.issue
+#print axioms JsProof.Test262.DynamicActive.ordinary
 #print axioms JsProof.Test262.DynamicActive.schedule
 #print axioms JsProof.Test262.DynamicActive.scheduled
 #print axioms JsProof.Test262.DynamicActive.names

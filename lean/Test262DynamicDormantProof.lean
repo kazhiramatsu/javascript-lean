@@ -19,7 +19,7 @@ theorem instantiated {σ} (strict duplicate : Bool) (host : Host σ) (x : σ) (o
   cases duplicate <;> rfl
 
 theorem direct {σ} (strict duplicate : Bool) (host : Host σ) (x : σ)
-    (expr : DynamicSyntax.Expr) :
+    (expr : Request) :
     execute host (initial strict) x (prelude strict duplicate ++ [.evaluate expr]) =
       (host expr x >>= fun pair =>
         some ({environment strict duplicate with

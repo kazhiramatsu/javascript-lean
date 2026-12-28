@@ -13,39 +13,41 @@ open DynamicSyntax (Tokens Reader)
 open DynamicSyntax.Read (request semi endFile prelude)
 open ModuleAsync.Read (take)
 
-abbrev Statement := Tokens → Option (Form × DynamicSyntax.Expr × Tokens)
+abbrev Statement (α : Type) := Tokens → Option (Form × α × Tokens)
+
+variable {α : Type}
 
 def boolean : Reader Bool
   | ⟨.word "true",_⟩ :: t => some (true,t)
   | ⟨.word "false",_⟩ :: t => some (false,t)
   | _ => none
 
-def expression (f : Form) (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do
-  return (f,← request ts)
+def expression (read : Reader α) (f : Form) (ts : Tokens) : Option (Form × α × Tokens) := do
+  return (f,← read ts)
 
-def braces (f : Form) (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do
-  let (body,t) ← request (← take [.lc] ts)
+def braces (read : Reader α) (f : Form) (ts : Tokens) : Option (Form × α × Tokens) := do
+  let (body,t) ← read (← take [.lc] ts)
   return (f,body,← take [.rc] (semi t))
 
-def branch (test positive : Bool) : Statement
-  | ts@(⟨.lc,_⟩ :: _) => braces (.branch test positive true) ts
-  | ts => expression (.branch test positive false) ts
+def branch (read : Reader α) (test positive : Bool) : Statement α
+  | ts@(⟨.lc,_⟩ :: _) => braces read (.branch test positive true) ts
+  | ts => expression read (.branch test positive false) ts
 
-def condition (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do
+def condition (read : Reader α) (ts : Tokens) : Option (Form × α × Tokens) := do
   let (test,t) ← boolean (← take [.lp] ts)
   let t ← take [.rp] t
-  if let some more := take [.lc,.rc,.word "else"] t then branch test false more
-  else branch test true t
+  if let some more := take [.lc,.rc,.word "else"] t then branch read test false more
+  else branch read test true t
 
-def counted (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do
+def counted (read : Reader α) (ts : Tokens) : Option (Form × α × Tokens) := do
   let ⟨.number start,_⟩ :: t ← take [.word "x",.eq] ts | none
   let ⟨.increment,false⟩ :: t ← take [.semi,.word "while",.lp,.bang,.word "x",.rp,
     .lc,.word "x"] t | none
-  let (expr,t) ← request (← take [.semi] t)
+  let (expr,t) ← read (← take [.semi] t)
   return (.count start,expr,← take [.rc] (semi t))
 
-def iteration (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do
-  let (_,expr,t) ← braces .immediate ts
+def iteration (read : Reader α) (ts : Tokens) : Option (Form × α × Tokens) := do
+  let (_,expr,t) ← braces read .immediate ts
   let (test,t) ← boolean (← take [.word "while",.lp] t)
   return (.repeatOnce test,expr,← take [.rp,.semi] t)
 
@@ -55,26 +57,26 @@ def comparison (name : String) (ts : Tokens) : Option (Target × Tokens) := do
     return (.thenMethod,← take [.rp,.semi] more)
   return (.promise,← take [.rp,.semi] t)
 
-def withScope (ts : Tokens) : Option (Form × DynamicSyntax.Expr × Tokens) := do
+def withScope (read : Reader α) (ts : Tokens) : Option (Form × α × Tokens) := do
   let t ← take [.lp] ts
-  if let some more := take [.lc,.rc,.rp] t then return ← braces .withPlain more
-  let (expr,t) ← request t
+  if let some more := take [.lc,.rc,.rp] t then return ← braces read .withPlain more
+  let (expr,t) ← read t
   let (method,t) ← comparison "then" (← take [.rp,.lc] t)
   let (ctor,t) ← comparison "constructor" t
   return (.withRequest method ctor,expr,← take [.rc] t)
 
-def statement : Statement
-  | ts@(⟨.lc,_⟩ :: _) => braces (.block false) ts
-  | ⟨.word "label",_⟩ :: ⟨.colon,_⟩ :: t => braces (.block true) t
-  | ⟨.word "do",_⟩ :: t => iteration t
-  | ⟨.word "if",_⟩ :: t => condition t
-  | ⟨.word "let",_⟩ :: t => counted t
-  | ⟨.word "with",_⟩ :: t => withScope t
-  | t => expression .immediate t
+def statement (read : Reader α) : Statement α
+  | ts@(⟨.lc,_⟩ :: _) => braces read (.block false) ts
+  | ⟨.word "label",_⟩ :: ⟨.colon,_⟩ :: t => braces read (.block true) t
+  | ⟨.word "do",_⟩ :: t => iteration read t
+  | ⟨.word "if",_⟩ :: t => condition read t
+  | ⟨.word "let",_⟩ :: t => counted read t
+  | ⟨.word "with",_⟩ :: t => withScope read t
+  | t => expression read .immediate t
 
 def parse (ts : Tokens) : Option Program := do
   let (duplicate,t) := prelude ts
-  let (form,expr,t) ← statement t
+  let (form,expr,t) ← statement request t
   guard (endFile t)
   return ⟨duplicate,form,expr⟩
 

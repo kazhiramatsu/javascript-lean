@@ -872,6 +872,8 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-source-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-empty-str-is-valid-assign-expr.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-attributes-trailing-comma-first.js": [
     "./empty_FIXTURE.js"
@@ -879,6 +881,8 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-source-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-block-labeled-nested-imports.js": [
     "./empty_FIXTURE.js"
   ],
@@ -898,6 +902,8 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-source-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-do-while-nested-imports.js": [
     "./empty_FIXTURE.js"
   ],
@@ -911,6 +917,8 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-import-source-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-else-braceless-nested-imports.js": [
     "./empty_FIXTURE.js"
   ],
@@ -924,6 +932,8 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-source-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-else-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-else-nested-imports.js": [
     "./empty_FIXTURE.js"
   ],
@@ -937,6 +947,8 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-import-source-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-if-braceless-nested-imports.js": [
     "./empty_FIXTURE.js"
   ],
@@ -950,6 +962,8 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-source-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-if-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-if-nested-imports.js": [
     "./empty_FIXTURE.js"
   ],
@@ -963,6 +977,8 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-while-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-while-import-source-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-while-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-while-nested-imports.js": [
     "./empty_FIXTURE.js"
   ],
@@ -977,6 +993,8 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-source-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-with-expression-nested-imports.js": [
     "./empty_FIXTURE.js"
   ],
@@ -989,6 +1007,8 @@
   "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-source-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/nested-with-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/nested-with-nested-imports.js": [
     "./empty_FIXTURE.js"
   ],
@@ -1003,6 +1023,8 @@
   "test/language/expressions/dynamic-import/syntax/valid/top-level-import-attributes-trailing-comma-second.js": [
     "./empty_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/syntax/valid/top-level-import-source-empty-str-is-valid-assign-expr.js": [],
+  "test/language/expressions/dynamic-import/syntax/valid/top-level-import-source-script-code-valid.js": [],
   "test/language/expressions/dynamic-import/syntax/valid/top-level-nested-imports.js": [
     "./empty_FIXTURE.js"
   ],
