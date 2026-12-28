@@ -43,12 +43,15 @@ Each row records one successful GitHub Actions replay. The chart shows up to twe
 | [99100fe](https://github.com/kazhiramatsu/javascript-lean/commit/99100fe61763f28518f6ec10d7dbec696ef71ce0) | [52240333686](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52240333686/attempts/1) | 36,055 | 69,945 | 16 | 4 | 32:15 | 36.15 | 128.86 s | 5,874 | 7.04 s | 19.93 s | 1,300 MiB |
 | [29a5f34](https://github.com/kazhiramatsu/javascript-lean/commit/29a5f3414c3a578589780b4995af583abe03b9ac) | [52267644330](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52267644330/attempts/1) | 37,380 | 72,154 | 16 | 4 | 33:09 | 36.28 | 91.24 s | 6,134 | 6.83 s | 19.29 s | 1,282 MiB |
 | [b8d28d5](https://github.com/kazhiramatsu/javascript-lean/commit/b8d28d58190318dcc1ff19fd6c345ac9cf2557e8) | [52288707439](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52288707439/attempts/1) | 38,095 | 73,395 | 16 | 4 | 33:01 | 37.05 | 120.10 s | 6,272 | 7.15 s | 19.22 s | 1,282 MiB |
+| [f308e79](https://github.com/kazhiramatsu/javascript-lean/commit/f308e799f26f95c0ed2b24f088326b126f0c0650) | [52303011941](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52303011941/attempts/1) | 38,508 | 74,172 | 16 | 4 | 38:46 | 31.89 | 151.41 s | 6,363 | 6.66 s | 19.19 s | 1,281 MiB |
 
 ## Reading the measurements
 
 - Files and modes count only proofs with matching engine results. Modes/s divides those modes by processing time.
 - Workers run on separate machines. Jobs per worker is the maximum number of concurrent Lean processes on one machine. Each process runs with `-j1`. Earlier reports used one process per worker.
 - For a single serial process, time covers the entire harness. Distributed runs add controller time to the longest worker time. This excludes CI queues, artifact transfers and tool installation.
+- Worker variation compares the largest and smallest readings within a run. Elapsed time excludes the controller. Shared CPU sums user and system time for the same set of Lean modules built on every worker. The chart omits runs without this reference.
+- The adjusted ratio uses each worker’s elapsed time divided by its own shared CPU time before comparing the largest and smallest values. It estimates how much variation remains after accounting for runner speed. Module mix, parallelism and contention can still affect it. The two extremes can come from different workers in each column.
 - Engine time covers the controller’s engine checks. Batch quantiles use the nearest rank over all measured Lean replay batches, including held files. Batch sizes and proof obligations vary.
 - Peak RSS is the largest resident set of one measured process. A dash denotes an unavailable sample. Peak RSS does not measure the combined memory of overlapping jobs.
 - The samples retain the report hash, coverage digest, upstream revision and tool versions. They are historical measurements. Coverage is recomputed independently on every run.
