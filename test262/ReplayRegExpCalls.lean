@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpProperties
 import Test262RegExpHierarchy
 import Test262RegExpAccessor
 import Test262RegExpRelation
@@ -657,3 +658,10 @@ elab "regExpHierarchySnapshot%" filename:str : term => do
   let some ss := RegExpHierarchy.parse ts | throwError "unsupported RegExp receiver inheritance script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpProperties.lexAll body | throwError "unsupported token"
+  let some ss := RegExpProperties.parse ts | throwError "unsupported RegExp constructor own properties script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpGuardScan.first a,RegExpGuardScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

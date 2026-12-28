@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Script } from "node:vm";
+import { observeStable } from "./resize-stable.mjs";
 import { observeCallbacks } from "./resize-callback.mjs";
 import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
 
@@ -41,11 +42,31 @@ const callbacks = new Map([
   ["some/resizable-buffer-shrink-mid-iteration.js","30a5ae5c7cedd95f44dcaaeeb6debd3e4099b726d469c3f1ccd31d20c650e98a"],
 ]);
 
+const stable = new Map([
+  ["every/resizable-buffer.js",{sha256:"82c3edb5ea53af2d4c7e21e4e1548bb526d74c389ba7e6b9c64961babd1ef73b",profile:"iteratorStable"}],
+  ["find/resizable-buffer.js",{sha256:"cd9535c5771262151c3c555427272d3d6a4a24a8ee318d94455caff7ee54710c",profile:"iteratorStable"}],
+  ["findIndex/resizable-buffer.js",{sha256:"8a1fd3caa4aca1c9a0cfd825cc3675f5d677a443660568314963be0cf182ef3c",profile:"iteratorStable"}],
+  ["findLast/resizable-buffer.js",{sha256:"fd78620a520574bcaa015bcf82b8b59b6da5022df5fd7ce4fd48e2659c6411eb",profile:"iteratorStable"}],
+  ["findLastIndex/resizable-buffer.js",{sha256:"294606b537e04d31a00968e9ebc01fc2e83e2a5893e4e11371db5db2b6fb1d3a",profile:"iteratorStable"}],
+  ["some/resizable-buffer.js",{sha256:"7be0221baef9d0451dc3cedd8713b639e2cf1e64fbf7248f0eb1615cdc01dd94",profile:"iteratorStable"}],
+  ["filter/resizable-buffer.js",{sha256:"f83c4b38b9f95d5de1a3bc18d1a676bc90d4e41570e90e4c2c76d2f2b4465bff",profile:"iteratorStableArray"}],
+  ["forEach/resizable-buffer.js",{sha256:"89ab409e26aa75f40774434207c6b05288fca752842af2eced2f2ea063c95c5e",profile:"iteratorStableArray"}],
+  ["map/resizable-buffer.js",{sha256:"62b3f0d455b505d7fa2904a9a5a7c4363cfe6bb90ed3237935bf4fa47f50f436",profile:"iteratorStableArray"}],
+  ["reduce/resizable-buffer.js",{sha256:"ef32077b6eb82f97dceef0ab67d74c2c274c8463216ea7ab807f644130c6fe36",profile:"iteratorStableArray"}],
+  ["reduceRight/resizable-buffer.js",{sha256:"5afc6c6b72012d297fd37a9e50c61821bf343d8eed27576d8df0b25c5e21fe19",profile:"iteratorStableArray"}],
+]);
+
 const root = "test/built-ins/Array/prototype/";
 const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
 
+export function resizeObserver(profile) {
+  return ["iteratorResize","iteratorRegrow","iteratorResizeCallback",
+          "iteratorStable","iteratorStableArray"].includes(profile);
+}
+
 export function resizeProfile(path) {
   const key = path.slice(root.length);
+  if (path.startsWith(root) && stable.has(key)) return stable.get(key).profile;
   if (path.startsWith(root) && callbacks.has(key)) return "iteratorResizeCallback";
   if (path.startsWith(root) && files.has(key))
     return key.endsWith("/resizable-buffer.js") ? "iteratorRegrow" : "iteratorResize";
@@ -55,18 +76,21 @@ export function resizeMetadata(row,profile) {
   const {path} = row;
   assert.ok(profile && profile === resizeProfile(path),path);
   const manifest = profile === "iteratorResizeCallback" ? callbacks : files;
-  assert.equal(manifest.get(path.slice(root.length)),row.sha256,path);
+  const key = path.slice(root.length);
+  assert.equal(stable.get(key)?.sha256 ?? manifest.get(key),row.sha256,path);
+  const required = profile === "iteratorStable" ? includes.slice(1) : includes;
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.includes,row.harness],
-    ["positive",null,["sloppy","strict"],[],includes,["assert.js","sta.js",...includes]],path);
+    ["positive",null,["sloppy","strict"],[],required,["assert.js","sta.js",...required]],path);
 }
 
 export function resizePlan(row,source,profile,harness) {
   const {path} = row;
   resizeMetadata(row,profile);
   assert.equal(createHash("sha256").update(source).digest("hex"),row.sha256,path);
-  verifyResizeHelpers(row,harness);
+  verifyResizeHelpers(row,harness,profile !== "iteratorStable");
   return ctx => {
     const roster = constructors(ctx,path);
+    if (stable.has(path.slice(root.length))) return observeStable(ctx,path,roster);
     if (profile === "iteratorResizeCallback") return observeCallbacks(ctx,path,roster);
     if (profile === "iteratorRegrow") return observeRegrow(ctx,path,roster);
     return observeResize(ctx,path,roster);

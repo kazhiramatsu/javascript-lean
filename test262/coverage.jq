@@ -624,7 +624,7 @@ def classesAndIterators:
   and .profiles.dateOrderArray.files >= 8 and .profiles.dateOrderArray.variants == 2 * .profiles.dateOrderArray.files
   and .profiles.switchMatch.files >= 5 and .profiles.switchMatch.variants == 2 * .profiles.switchMatch.files
   and .profiles.iteratorReentry.files >= 1 and .profiles.iteratorReentry.variants == 2 * .profiles.iteratorReentry.files
-  and .profiles.regExpInvalid.files >= 64 and .profiles.regExpInvalid.variants == 2 * .profiles.regExpInvalid.files
+  and .profiles.regExpInvalid.files >= 65 and .profiles.regExpInvalid.variants == 2 * .profiles.regExpInvalid.files
   and .profiles.tryInteger.files >= 1 and .profiles.tryInteger.variants == 2 * .profiles.tryInteger.files
   and .profiles.iteratorActuals.files >= 8 and .profiles.iteratorActuals.variants == .profiles.iteratorActuals.files
   and .profiles.regExpModifier.files >= 52 and .profiles.regExpModifier.variants == 2 * .profiles.regExpModifier.files
@@ -712,6 +712,11 @@ def classesAndIterators:
   and .profiles.regExpHierarchy.files >= 8 and .profiles.regExpHierarchy.variants == 2 * .profiles.regExpHierarchy.files
   and .profiles.variableHoist.files >= 5 and .profiles.variableHoist.variants == 2 * .profiles.variableHoist.files
   and .profiles.variableHoistEval.files >= 1 and .profiles.variableHoistEval.variants == .profiles.variableHoistEval.files
+  and .profiles.regExpProperties.files >= 3 and .profiles.regExpProperties.variants == 2 * .profiles.regExpProperties.files
+  and .profiles.variableGlobal.files >= 3 and .profiles.variableGlobal.variants == 2 * .profiles.variableGlobal.files
+  and .profiles.variableGlobalSloppy.files >= 1 and .profiles.variableGlobalSloppy.variants == .profiles.variableGlobalSloppy.files
+  and .profiles.iteratorStable.files >= 6 and .profiles.iteratorStable.variants == 2 * .profiles.iteratorStable.files
+  and .profiles.iteratorStableArray.files >= 5 and .profiles.iteratorStableArray.variants == 2 * .profiles.iteratorStableArray.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1055,7 +1060,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8169 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 8195 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

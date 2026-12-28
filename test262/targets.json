@@ -37722,7 +37722,8 @@
     "test/built-ins/RegExp/S15.10.2.15_A1_T9.js",
     "test/built-ins/RegExp/S15.10.4.1_A5_T4.js",
     "test/built-ins/RegExp/S15.10.4.1_A9_T1.js",
-    "test/built-ins/RegExp/S15.10.4.1_A9_T2.js"
+    "test/built-ins/RegExp/S15.10.4.1_A9_T2.js",
+    "test/built-ins/RegExp/S15.10.4.1_A9_T3.js"
   ],
   "tryInteger": [
     "test/language/statements/try/S12.14_A17.js"
@@ -38630,5 +38631,33 @@
   ],
   "variableHoistEval": [
     "test/language/statements/variable/S12.2_A5.js"
+  ],
+  "regExpProperties": [
+    "test/built-ins/RegExp/Symbol.species/return-value.js",
+    "test/built-ins/RegExp/prototype/S15.10.5.1_A1.js",
+    "test/built-ins/RegExp/prototype/S15.10.5.1_A2.js"
+  ],
+  "variableGlobal": [
+    "test/language/statements/variable/S12.2_A11.js",
+    "test/language/statements/variable/S12.2_A4.js",
+    "test/language/statements/variable/S12.2_A9.js"
+  ],
+  "variableGlobalSloppy": [
+    "test/language/statements/variable/S12.2_A2.js"
+  ],
+  "iteratorStable": [
+    "test/built-ins/Array/prototype/every/resizable-buffer.js",
+    "test/built-ins/Array/prototype/find/resizable-buffer.js",
+    "test/built-ins/Array/prototype/findIndex/resizable-buffer.js",
+    "test/built-ins/Array/prototype/findLast/resizable-buffer.js",
+    "test/built-ins/Array/prototype/findLastIndex/resizable-buffer.js",
+    "test/built-ins/Array/prototype/some/resizable-buffer.js"
+  ],
+  "iteratorStableArray": [
+    "test/built-ins/Array/prototype/filter/resizable-buffer.js",
+    "test/built-ins/Array/prototype/forEach/resizable-buffer.js",
+    "test/built-ins/Array/prototype/map/resizable-buffer.js",
+    "test/built-ins/Array/prototype/reduce/resizable-buffer.js",
+    "test/built-ins/Array/prototype/reduceRight/resizable-buffer.js"
   ]
 }
