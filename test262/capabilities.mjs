@@ -132,10 +132,20 @@ const source = `
     };
   }
   const argumentIterators = ["script","host"].map(argumentProbe);
+  const localeProperties = new Script(\`
+    ["caseFirst","numeric","variants","firstDayOfWeek"].map(name => {
+      const d = Object.getOwnPropertyDescriptor(Intl.Locale.prototype,name);
+      if (!d) return {name,present:false};
+      let brandError = false;
+      try { Reflect.apply(d.get,{},[]); } catch (e) { brandError = e instanceof TypeError; }
+      return {name,present:true,get:d.get.name,arity:d.get.length,set:d.set !== undefined,
+        enumerable:d.enumerable, configurable:d.configurable, brandError};
+    })
+  \`).runInContext(context);
   const calendars = new Script('typeof Intl === "object" && typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("calendar") : null')
     .runInContext(context);
   console.log(JSON.stringify({
-    temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    temporalIsolation, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
   }));

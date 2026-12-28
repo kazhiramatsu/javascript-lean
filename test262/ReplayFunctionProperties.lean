@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262CallParameter
 import Test262OrdinaryDynamic
 import Test262CallWith
 import Test262FunctionCompute
@@ -174,4 +175,10 @@ elab "ordinaryDynamicStrict%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := OrdinaryDynamic.lex body | throwError "unsupported dynamic function token"
   let some p := OrdinaryDynamic.read .strict ts | throwError "invalid dynamic function test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ordinaryParameterSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := CallParameter.lex body | throwError "unsupported CallParameter token"
+  let some p := CallParameter.parse ts | throwError "invalid CallParameter test syntax"
   return Lean.toExpr (ts,p)

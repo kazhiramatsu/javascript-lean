@@ -13,6 +13,19 @@ namespace JsProof.Test262.DataProbe
 open Objects
 open GeneratorMeta (V str)
 
+theorem registered {x : String} (ms : Properties.Table)
+    (ok : ms.any (fun m => decide (m.key = x)) = true) :
+    ∃ c, c ∈ ms ∧ c.key = x := by
+  revert ok
+  induction ms with
+  | nil => intro h; cases h
+  | cons m ms ih =>
+    rw [List.any_cons,Bool.or_eq_true,decide_eq_true_eq]
+    rintro (hit | tail)
+    · exact ⟨m,.head _,hit⟩
+    · obtain ⟨c,mem,key⟩ := ih tail
+      exact ⟨c,.tail _ mem,key⟩
+
 structure Slot where
   key : Key
   initial : V

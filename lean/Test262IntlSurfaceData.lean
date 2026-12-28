@@ -20,8 +20,8 @@ def family (x : String) :=
   IntlAPI.constructors.any (fun m => decide (m.key = x))
 
 theorem registered {x} (ok : family x = true) :
-    ∃ c, c ∈ IntlAPI.constructors ∧ c.key = x := by
-  simpa only [family,List.any_eq_true,decide_eq_true_eq] using ok
+    ∃ c, c ∈ IntlAPI.constructors ∧ c.key = x :=
+  DataProbe.registered IntlAPI.constructors ok
 
 inductive Site where
   | member (ctor : String)

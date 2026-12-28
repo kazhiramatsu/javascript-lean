@@ -66,6 +66,7 @@ end JsProof.Test262.IntlSurface.Controls
 #print axioms JsProof.Test262.IntlSurface.lexAll
 #print axioms JsProof.Test262.IntlSurface.parse
 #print axioms JsProof.Test262.IntlSurface.pass
+#print axioms JsProof.Test262.DataProbe.registered
 #print axioms JsProof.Test262.DataProbe.executes
 #print axioms JsProof.Test262.IntlSurface.Controls.backLink
 #print axioms JsProof.Test262.IntlSurface.Controls.withoutValue
