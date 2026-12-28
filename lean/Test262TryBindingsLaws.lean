@@ -54,7 +54,7 @@ theorem inner_wins (p : Program) (x : Datum) (set : p.inner = some x) :
     change (setup p).slot .parameter "x" = _
     unfold setup
     rw [set]
-    exact ParameterScope.Store.put_here .. 
+    exact ParameterScope.Store.put_here ..
 
 theorem parameter_wins (p : Program) (x : Datum)
     (noInner : p.inner = none) (set : p.parameter = some x) :
