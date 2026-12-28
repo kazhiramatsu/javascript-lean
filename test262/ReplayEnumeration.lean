@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ThrowArray
 import Test262ThrowAlias
 import Test262TryFinally
 import Test262TryLoop
@@ -225,4 +226,10 @@ elab "throwAlias%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ThrowAlias.lex body | throwError "unsupported caught object token"
   let some p := ThrowAlias.parse ts | throwError "invalid caught object test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "throwArray%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ThrowArray.lex body | throwError "unsupported caught arrays token"
+  let some p := ThrowArray.parse ts | throwError "invalid caught arrays test syntax"
   return Lean.toExpr (ts,p)
