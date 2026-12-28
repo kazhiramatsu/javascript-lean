@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
 
-const pathShape = /^test\/built-ins\/Temporal\/(Duration|Instant|PlainDate|PlainTime|PlainDateTime|PlainMonthDay|PlainYearMonth|ZonedDateTime)\/prototype\/(round|since|until|toString|total)\/(roundingmode|smallestunit|largestunit|unit|calendarname|offset|timezonename)-wrong-type\.js$/;
+const pathShape = /^test\/built-ins\/Temporal\/(Duration|Instant|PlainDate|PlainTime|PlainDateTime|PlainMonthDay|PlainYearMonth|ZonedDateTime)\/prototype\/(round|since|until|toString|total|add|subtract|with|toZonedDateTime)\/(roundingmode|smallestunit|largestunit|unit|calendarname|offset|timezonename|overflow|disambiguation)-wrong-type\.js$/;
 const initial = new Script("({Temporal, Object, RangeError, TypeError})");
 const timeout = { timeout:1000 };
 
@@ -15,12 +15,20 @@ export function stringOptionPath(path) {
 
 const fields = {
   roundingmode:"roundingMode",smallestunit:"smallestUnit",largestunit:"largestUnit",
-  unit:"unit",calendarname:"calendarName",offset:"offset",timezonename:"timeZoneName",
+  disambiguation:"disambiguation",overflow:"overflow",unit:"unit",calendarname:"calendarName",offset:"offset",timezonename:"timeZoneName",
 };
 
 function optionOrder(type,op) {
   const plainCalendar = ["PlainDate","PlainYearMonth","PlainMonthDay"].includes(type);
   const tail = ["roundingMode","smallestUnit"];
+  if (op === "toZonedDateTime") return type === "PlainDateTime" ? ["disambiguation"] : [];
+  if (op === "with") {
+    if (type === "ZonedDateTime") return ["disambiguation","offset","overflow"];
+    return ["Instant","Duration"].includes(type) ? [] : ["overflow"];
+  }
+  if (op === "add" || op === "subtract") {
+    return ["PlainDate","PlainYearMonth","PlainDateTime","ZonedDateTime"].includes(type) ? ["overflow"] : [];
+  }
   if (op === "total") return type === "Duration" ? ["relativeTo","unit"] : [];
   if (op === "round") {
     if (plainCalendar) return [];
@@ -36,6 +44,16 @@ function optionOrder(type,op) {
     "fractionalSecondDigits", ...(zoned ? ["offset"] : []), ...tail,
     ...(zoned ? ["timeZoneName"] : type === "Instant" ? ["timeZone"] : []),
   ];
+}
+
+function recordKeys(type) {
+  const time = ["hour","microsecond","millisecond","minute","nanosecond","second"];
+  const date = ["month","monthCode","year"];
+  const keys = type === "PlainTime" ? time
+    : type === "PlainYearMonth" ? date
+    : ["PlainDate","PlainMonthDay"].includes(type) ? ["day",...date]
+    : [...time,...date,"day",...(type === "ZonedDateTime" ? ["offset"] : [])].sort();
+  return ["calendar","timeZone",...keys];
 }
 
 function traceConversion(input,log,path) {
@@ -63,28 +81,34 @@ export function observeStringOption(row,script,ctx) {
   const [,type,op,option] = pathShape.exec(path);
   const field = fields[option];
   const {Temporal:T,Object:Obj,RangeError:Range,TypeError:Type} = initial.runInContext(ctx,timeout);
-  const proto = T[type].prototype, pair = op === "since" || op === "until";
+  const proto = T[type].prototype;
+  const difference = op === "since" || op === "until";
+  const pair = difference || op === "add" || op === "subtract";
+  const update = op === "with", zone = op === "toZonedDateTime";
+  const records = new Set();
+  const before = update ? recordKeys(type).map(k => "field " + k) : [];
   const keys = optionOrder(type,op);
   assert.ok(keys.includes(field),path);
   const samples = [null,true,false,Symbol(),2,2n,{},{}];
   const bags = new Set(), errors = new Set();
-  let receiver, other, index = 0;
+  let receiver, other, first, index = 0;
   proto[op] = new Proxy(proto[op],{
     apply(native,self,args) {
       const n = index++;
       assert.ok(n < samples.length,path);
-      assert.equal(args.length,pair ? 2 : 1,path);
+      assert.equal(args.length,pair || update || zone ? 2 : 1,path);
       if (!n) {
         receiver = self;
         assert.equal(Object.getPrototypeOf(self),proto,path);
         if (pair) {
           other = args[0];
           assert.notEqual(self,other,path);
-          assert.equal(Object.getPrototypeOf(other),proto,path);
+          assert.equal(Object.getPrototypeOf(other),difference ? proto : T.Duration.prototype,path);
         }
       }
       assert.equal(self,receiver,path);
       if (pair) assert.equal(args[0],other,path);
+      if (zone) assert.equal(args[0],"UTC",path);
       const bag = args.at(-1);
       assert.equal(Object.getPrototypeOf(bag),Obj.prototype,path);
       assert.ok(!bags.has(bag),path);
@@ -98,6 +122,25 @@ export function observeStringOption(row,script,ctx) {
         assert.deepEqual(Reflect.ownKeys(value),n === 6 ? [] : ["valueOf","toString"],path);
       }
       const log = [];
+      if (update) {
+        const record = args[0];
+        assert.equal(Object.getPrototypeOf(record),Obj.prototype,path);
+        assert.ok(!records.has(record),path);
+        records.add(record);
+        const keys = Reflect.ownKeys(record);
+        assert.equal(keys.length,1,path);
+        const [name] = keys;
+        const descriptor = Object.getOwnPropertyDescriptor(record,name);
+        assert.ok(Number.isSafeInteger(descriptor.value),path);
+        if (!n) first = [name,descriptor.value];
+        assert.deepEqual([name,descriptor.value],first,path);
+        args[0] = new Proxy(record,{
+          get(target,key,recv) {
+            log.push("field " + key);
+            return Reflect.get(target,key,recv);
+          },
+        });
+      }
       args[args.length-1] = new Proxy(bag,{
         get(target,key,recv) {
           log.push(key);
@@ -105,7 +148,7 @@ export function observeStringOption(row,script,ctx) {
           return key === field && n >= 6 ? traceConversion(v,log,path) : v;
         },
       });
-      const expected = keys.slice(0,keys.indexOf(field)+1);
+      const expected = before.concat(keys.slice(0,keys.indexOf(field)+1));
       if (n >= 6) expected.push(Symbol.toPrimitive,"get toString","call toString");
       if (n === 6) expected.push(Symbol.toStringTag);
       if (n === 7) {
@@ -117,7 +160,8 @@ export function observeStringOption(row,script,ctx) {
         else {
           assert.notEqual(result,receiver,path);
           assert.notEqual(result,other,path);
-          assert.equal(Object.getPrototypeOf(result),pair ? T.Duration.prototype : proto,path);
+          const expectedProto = difference ? T.Duration.prototype : zone ? T.ZonedDateTime.prototype : proto;
+          assert.equal(Object.getPrototypeOf(result),expectedProto,path);
         }
         return result;
       }

@@ -118,6 +118,81 @@ private def balanced (n : String) :=
 theorem full_minutes : balanced "123" = some true := by kernel_rfl
 theorem just_minutes : balanced "3" = some false := by kernel_rfl
 
+private def changed (value amount op expected : String) (reply := "constrain") :=
+  run ("const date=new Temporal." ++ value ++ ";const duration=new Temporal.Duration(" ++ amount ++ ");" ++
+    call "overflow" reply ("date." ++ op ++ "(duration,{overflow})") (expected ++ ",descr)"))
+
+theorem leap_then_one :
+    changed "PlainDate(2000,1,31)" "0,1,0,1" "add" "TemporalHelpers.assertPlainDate(result,2000,3,'M03',1"
+      = some true := by kernel_rfl
+theorem leap_then_wrong :
+    changed "PlainDate(2000,1,31)" "0,1,0,1" "add" "TemporalHelpers.assertPlainDate(result,2000,3,'M03',2"
+      = some false := by kernel_rfl
+theorem backwards :
+    changed "PlainDateTime(1999,3,31,2)" "0,1,0,1,3" "subtract"
+      "TemporalHelpers.assertPlainDateTime(result,1999,2,'M02',26,23,0,0,0,0,0"
+      = some true := by kernel_rfl
+theorem week_and_day :
+    changed "ZonedDateTime(0n,'UTC')" "0,0,1,1" "subtract"
+      "assert.sameValue(result.epochNanoseconds,-691200000000000n" = some true := by kernel_rfl
+theorem day_truncated :
+    changed "PlainDate(2024,1,3)" "0,0,0,0,-47" "add"
+      "TemporalHelpers.assertPlainDate(result,2024,1,'M01',2" = some true := by kernel_rfl
+theorem rejected_month :
+    changed "PlainDate(2023,1,31)" "0,1" "add"
+      "TemporalHelpers.assertPlainDate(result,2023,2,'M02',28" "reject" = some false := by kernel_rfl
+theorem year_month_only :
+    changed "PlainYearMonth(1999,12)" "0,2" "add"
+      "TemporalHelpers.assertPlainYearMonth(result,2000,2,'M02'" = some true := by kernel_rfl
+theorem year_month_days :
+    changed "PlainYearMonth(1999,12)" "0,2,0,1" "add"
+      "TemporalHelpers.assertPlainYearMonth(result,2000,2,'M02'" = some false := by kernel_rfl
+
+private def fail (arg : String) (error := "RangeError") :=
+  "assert.throws(" ++ error ++ ",()=>yearmonth.add(duration,{overflow:" ++ arg ++ "}),'-');"
+
+private def inlineCase (mode := "TypeError") (label := "call") (method := "add") :=
+  run ("const yearmonth=new Temporal.PlainYearMonth(1990,4);const duration=new Temporal.Duration(0,1);" ++
+    fail "null" ++ fail "true" ++ fail "false" ++ fail "Symbol()" mode ++
+    fail "2" ++ fail "2n" ++ fail "{}" ++
+    "const expected=['get overflow.toString','" ++ label ++ " overflow.toString',];" ++
+    "const actual=[];const observer=TemporalHelpers.toPrimitiveObserver(actual,'constrain','overflow');" ++
+    "const result=yearmonth." ++ method ++ "(duration,{overflow:observer});" ++
+    "TemporalHelpers.assertPlainYearMonth(result,1990,5,'M05','object with toString');" ++
+    "assert.compareArray(actual,expected,'order of operations');")
+
+theorem explicit_calls : inlineCase "TypeError" = some true := by kernel_rfl
+theorem explicit_fault : inlineCase "RangeError" = none := by kernel_rfl
+theorem explicit_order : inlineCase "TypeError" "get" = none := by kernel_rfl
+theorem explicit_direction : inlineCase "TypeError" "call" "subtract" = none := by kernel_rfl
+
+private def fieldCase (date key value helper : String) :=
+  run ("const date=new Temporal." ++ date ++ ";" ++
+    call "overflow" "constrain" ("date.with({" ++ key ++ ":" ++ value ++ "},{overflow})")
+      ("TemporalHelpers." ++ helper ++ ",descr)"))
+
+theorem reapply_constrain :
+    fieldCase "PlainDate(1900,1,31)" "month" "2" "assertPlainDate(result,1900,2,'M02',28"
+      = some true := by kernel_rfl
+theorem partial_invalid :
+    fieldCase "PlainDate(1900,1,31)" "month" "0" "assertPlainDate(result,1900,1,'M01',31"
+      = some false := by kernel_rfl
+theorem preserve_hour :
+    fieldCase "PlainTime(12)" "minute" "67" "assertPlainTime(result,12,59,0,0,0,0"
+      = some true := by kernel_rfl
+theorem patch_utc :
+    run ("const datetime=new Temporal.ZonedDateTime(0n,'UTC');" ++
+      call "offset" "prefer" "datetime.with({hour:1},{offset})"
+        "assert.sameValue(result.epochNanoseconds,3600000000000n,descr)") = some true := by kernel_rfl
+theorem interpret_zone :
+    run ("const datetime=new Temporal.PlainDateTime(1970,1,1);" ++
+      call "disambiguation" "compatible" "datetime.toZonedDateTime('UTC',{disambiguation})"
+        "assert.sameValue(result.epochNanoseconds,0n,descr)") = some true := by kernel_rfl
+theorem reject_zone :
+    run ("const datetime=new Temporal.PlainDateTime(1970,1,1);" ++
+      call "disambiguation" "compatible" "datetime.toZonedDateTime('Europe/Paris',{disambiguation})"
+        "assert.sameValue(result.epochNanoseconds,0n,descr)") = none := by kernel_rfl
+
 end JsProof.Test262.TemporalStringOption.Control
 
 #print axioms JsProof.Objects.Temporal.CoerceOption.no_hook
@@ -178,6 +253,25 @@ end JsProof.Test262.TemporalStringOption.Control
 #print axioms JsProof.Test262.TemporalStringOption.payload
 #print axioms JsProof.Test262.TemporalStringOption.periodResult
 #print axioms JsProof.Test262.TemporalStringOption.totalResult
+#print axioms JsProof.Objects.Temporal.Add.record
+#print axioms JsProof.Objects.Temporal.Add.Record.month
+#print axioms JsProof.Objects.Temporal.Add.Record.clamp
+#print axioms JsProof.Objects.Temporal.Add.Record.rest
+#print axioms JsProof.Objects.Temporal.Add.inverse
+#print axioms JsProof.Objects.Temporal.Add.computed
+#print axioms JsProof.Objects.Temporal.Add.Added.valid
+#print axioms JsProof.Objects.Temporal.Add.Added.family
+#print axioms JsProof.Objects.Temporal.Add.Added.zoned
+#print axioms JsProof.Test262.TemporalStringOption.observed
+#print axioms JsProof.Test262.TemporalStringOption.added
+#print axioms JsProof.Test262.TemporalStringOption.Addition.argument
+#print axioms JsProof.Test262.TemporalStringOption.Addition.valid
+#print axioms JsProof.Test262.TemporalStringOption.changed
+#print axioms JsProof.Test262.TemporalStringOption.Changed.valid
+#print axioms JsProof.Test262.TemporalStringOption.Changed.admits
+#print axioms JsProof.Test262.TemporalStringOption.Computes.admits
+#print axioms JsProof.Test262.TemporalStringOption.Clear.preserved
+#print axioms JsProof.Test262.TemporalStringOption.provide
 #print axioms JsProof.Test262.TemporalStringOption.Control.tie
 #print axioms JsProof.Test262.TemporalStringOption.Control.before_epoch
 #print axioms JsProof.Test262.TemporalStringOption.Control.wrong_rounding
@@ -215,3 +309,21 @@ end JsProof.Test262.TemporalStringOption.Control
 #print axioms JsProof.Test262.TemporalStringOption.Control.relative_missing
 #print axioms JsProof.Test262.TemporalStringOption.Control.full_minutes
 #print axioms JsProof.Test262.TemporalStringOption.Control.just_minutes
+#print axioms JsProof.Test262.TemporalStringOption.Control.leap_then_one
+#print axioms JsProof.Test262.TemporalStringOption.Control.leap_then_wrong
+#print axioms JsProof.Test262.TemporalStringOption.Control.backwards
+#print axioms JsProof.Test262.TemporalStringOption.Control.week_and_day
+#print axioms JsProof.Test262.TemporalStringOption.Control.day_truncated
+#print axioms JsProof.Test262.TemporalStringOption.Control.rejected_month
+#print axioms JsProof.Test262.TemporalStringOption.Control.year_month_only
+#print axioms JsProof.Test262.TemporalStringOption.Control.year_month_days
+#print axioms JsProof.Test262.TemporalStringOption.Control.explicit_calls
+#print axioms JsProof.Test262.TemporalStringOption.Control.explicit_fault
+#print axioms JsProof.Test262.TemporalStringOption.Control.explicit_order
+#print axioms JsProof.Test262.TemporalStringOption.Control.explicit_direction
+#print axioms JsProof.Test262.TemporalStringOption.Control.reapply_constrain
+#print axioms JsProof.Test262.TemporalStringOption.Control.partial_invalid
+#print axioms JsProof.Test262.TemporalStringOption.Control.preserve_hour
+#print axioms JsProof.Test262.TemporalStringOption.Control.patch_utc
+#print axioms JsProof.Test262.TemporalStringOption.Control.interpret_zone
+#print axioms JsProof.Test262.TemporalStringOption.Control.reject_zone

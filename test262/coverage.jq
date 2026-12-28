@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 419 and .summary.divergences.variants == 624
+  and .summary.divergences.files == 425 and .summary.divergences.variants == 630
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1167,7 +1167,7 @@ def classesAndIterators:
   and .profiles.callMemberSloppy.files >= 1 and .profiles.callMemberSloppy.variants == .profiles.callMemberSloppy.files
   and .profiles.descriptorHidden.files >= 12 and .profiles.descriptorHidden.variants == 2 * .profiles.descriptorHidden.files
   and .profiles.callInvalid.files >= 22 and .profiles.callInvalid.variants == 2 * .profiles.callInvalid.files
-  and .profiles.temporalStringOption.files >= 65 and .profiles.temporalStringOption.variants == 2 * .profiles.temporalStringOption.files
+  and .profiles.temporalStringOption.files >= 82 and .profiles.temporalStringOption.variants == 2 * .profiles.temporalStringOption.files
   and .profiles.typedSetGate.files >= 22 and .profiles.typedSetGate.variants == 2 * .profiles.typedSetGate.files
   and .profiles.newCapture.files >= 4 and .profiles.newCapture.variants == 2 * .profiles.newCapture.files
   and .profiles.newCaptureRealm.files >= 1 and .profiles.newCaptureRealm.variants == 2 * .profiles.newCaptureRealm.files
@@ -1193,6 +1193,10 @@ def classesAndIterators:
   and .profiles.prototypeChange.files >= 16 and .profiles.prototypeChange.variants == 2 * .profiles.prototypeChange.files
   and .profiles.prototypeAccessor.files >= 9 and .profiles.prototypeAccessor.variants == 2 * .profiles.prototypeAccessor.files
   and .profiles.callBaseSloppy.files >= 1 and .profiles.callBaseSloppy.variants == .profiles.callBaseSloppy.files
+  and .profiles.typedSetSlots.files >= 10 and .profiles.typedSetSlots.variants == 2 * .profiles.typedSetSlots.files
+  and .profiles.prototypeBoundary.files >= 2 and .profiles.prototypeBoundary.variants == 2 * .profiles.prototypeBoundary.files
+  and .profiles.prototypeBoundaryLegacy.files >= 3 and .profiles.prototypeBoundaryLegacy.variants == 2 * .profiles.prototypeBoundaryLegacy.files
+  and .profiles.prototypeAttributes.files >= 3 and .profiles.prototypeAttributes.variants == 2 * .profiles.prototypeAttributes.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1566,7 +1570,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10601 and .entryCloseChecks == 12 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 10637 and .entryCloseChecks == 12 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -1582,6 +1586,8 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "typedSpeciesRegionArgs")] as $region
     | ($region | length) == 2 and all($region[]; .modes == ["sloppy","strict"] and (.audit | keys | length) == 1
         and (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))))
+  and ([.differences.proofs[] | select(.profile == "callTailStrict")] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "callTailSloppy")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "templateTailStrict")] as $tail
     | ($tail | length) == 2 and all($tail[]; .modes == ["strict"] and (.audit | keys | length) == 1
         and (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))))
@@ -1598,7 +1604,10 @@ def comparisonsAndAudits:
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
-     elif (.profile == "evalPreflightSloppy" or .profile == "withCapture" or .profile == "withTyped" or .profile == "assignmentEnv" or .profile == "compoundEnv" or .profile == "updateEnv"
+     elif .profile == "callTailStrict" then
+       .modes == ["strict"] and (.audit | length) == 1 and
+         (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
+     elif (.profile == "callTailSloppy" or .profile == "evalPreflightSloppy" or .profile == "withCapture" or .profile == "withTyped" or .profile == "assignmentEnv" or .profile == "compoundEnv" or .profile == "updateEnv"
            or .profile == "asyncEvalParams" or .profile == "generatorEvalParams" or .profile == "syncEvalParams") then
        .modes == ["sloppy"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
