@@ -1740,8 +1740,24 @@ const modules = [
   "ObjectRegExpCursorWrite", "ObjectRegExpQuery", "Test262RegExpProtocolRealm",
   "Test262RegExpProtocolCheck", "Test262RegExpProtocolRows", "Test262RegExpProtocolTerms",
   "Test262RegExpProtocolRead", "Test262RegExpQueryRun", "Test262RegExpQuery",
+  "Test262WeakTargetRead", "Test262WeakTargetSetup", "Test262WeakTargetArguments",
+  "Test262WeakTargetGetter", "Test262WeakTargetConstruct", "Test262WeakTargetObserve",
+  "Test262WeakTarget",
+  "Test262WeakConstructRead", "Test262WeakConstructRun", "Test262WeakConstruct",
+  "Test262WeakFreshScan", "Test262WeakFreshRead", "Test262WeakFreshLoop", "Test262WeakFreshVacancy",
+  "Test262WeakFresh",
+  "Test262RegExpClosureValue", "Test262RegExpClosureBody", "Test262RegExpClosureObject",
+  "Test262RegExpClosureDispatch", "Test262RegExpClosureStep", "Test262RegExpClosureRows",
+  "Test262RegExpClosureTerms", "Test262RegExpClosureSyntax", "Test262RegExpClosureRead",
+  "Test262RegExpCustomRun", "Test262RegExpCustom",
 ];
 const checks = [
+  "Test262RegExpCustomAudit", "Test262RegExpCustomCustom", "Test262RegExpCustomSigned",
+  "Test262RegExpCustomAccess", "Test262RegExpCustomCounts", "Test262RegExpCustomBad",
+  "Test262RegExpCustomBoundary",
+  "Test262WeakFreshTests",
+  "Test262WeakConstructTests",
+  "Test262WeakTargetTests",
   "Test262RegExpQueryAudit", "Test262RegExpQueryLiteral", "Test262RegExpQueryErrors",
   "Test262RegExpQueryBad", "Test262RegExpQueryBoundary",
   "Test262ForInAccumulateTests",
@@ -3205,6 +3221,10 @@ const profiles = {
   weakLife: { phase: "positive", template: "WeakLife" },
   forInAccumulate: { phase: "positive", template: "ForInAccumulate" },
   regExpQuery: { phase: "positive", template: "RegExpQuery" },
+  weakTarget: { phase: "positive", template: "WeakTarget" },
+  weakConstruct: { phase: "positive", template: "WeakConstruct", includes: ["isConstructor.js"] },
+  weakFresh: { phase: "positive", template: "WeakFresh" },
+  regExpCustom: { phase: "positive", template: "RegExpCustom" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -3380,7 +3400,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, ["onlyStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
-  if (["objectLocale", "objectLocaleHelper", "keyedIterator", "keyedEach", "keyedRecord", "keyedCombine", "keyedCombineArray", "keyedLike", "keyedLikeArray", "keyedEffects", "keyedEffectsArray", "keyedConstructor", "keyedAdder", "keyedAdderArray", "keyedShape", "keyedShapeProperties", "keyedShapeConstructors", "keyedGroup", "keyedGroupArray", "keyedValid", "keyedValidNaN", "keyedInsert", "keyedInsertProperties", "keyedInsertConstructors", "keyedRequest", "keyedExtras", "keyedExtrasArray", "keyedExtrasDynamic", "keyedTable", "keyedBrand", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCreation", "stringMutation", "stringSurface", "stringSurfaceHelper", "stringIntrinsic", "stringGate", "stringHint", "stringOverride", "stringCustom", "stringGlobal", "stringEvalVar", "stringTrimBox", "stringTrimJoin", "stringTrimTypes", "stringTrimCallable", "protocolProperty", "protocolConstructor", "stringIteration", "stringIterationError", "iteratorBrand", "iteratorProperty", "iteratorLineage", "arrayIteratorTag", "arrayIteratorProperty", "regExpWordIterator", "regExpWordFallback", "regExpExecError", "regExpExecReuse", "regExpExecArguments", "regExpMatchReject", "regExpMatchError", "regExpMatchPoison", "regExpMatchIterator", "regExpMatchSnapshot", "regExpMatchOrder", "regExpCursor", "regExpCount", "regExpArray", "regExpCompare", "regExpBorrow", "regExpCollect", "regExpOffset", "regExpArrayTail", "regExpThrow", "regExpQuery", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classNative", "classNativeTyped", "classBound", "classRegExp", "classRegExpProperties", "weakLife", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
+  if (["objectLocale", "objectLocaleHelper", "keyedIterator", "keyedEach", "keyedRecord", "keyedCombine", "keyedCombineArray", "keyedLike", "keyedLikeArray", "keyedEffects", "keyedEffectsArray", "keyedConstructor", "keyedAdder", "keyedAdderArray", "keyedShape", "keyedShapeProperties", "keyedShapeConstructors", "keyedGroup", "keyedGroupArray", "keyedValid", "keyedValidNaN", "keyedInsert", "keyedInsertProperties", "keyedInsertConstructors", "keyedRequest", "keyedExtras", "keyedExtrasArray", "keyedExtrasDynamic", "keyedTable", "keyedBrand", "boxedMethod", "objectTag", "stringMethod", "stringMethodRealm", "compound", "update", "updateAccess", "updateCoerce", "assignmentProperty", "assignmentOrder", "assignmentClose", "assignmentPattern", "deleteReference", "deleteOrdinary", "deleteArgs", "deleteScript", "deleteFinal", "superUnbound", "superMethod", "superErrors", "superCalls", "superCallsRealm", "superKey", "superPoison", "classStatic", "classStaticOrder", "classExtends", "classShape", "classPrivateOrder", "classPrivateBase", "stringCaseFallback", "stringCaseProjection", "stringAbrupt", "stringConcat", "stringConcatEffect", "stringIndexLoop", "stringCharLoop", "stringBorrowed", "stringOwnMethod", "stringFactory", "stringEvalCall", "stringPrimitiveCall", "stringAnnexSubstr", "stringAnnexProperties", "stringAnnexConstructor", "stringSubstrReference", "stringRoundMV", "stringVisit", "stringPrimitiveGuard", "stringCreation", "stringMutation", "stringSurface", "stringSurfaceHelper", "stringIntrinsic", "stringGate", "stringHint", "stringOverride", "stringCustom", "stringGlobal", "stringEvalVar", "stringTrimBox", "stringTrimJoin", "stringTrimTypes", "stringTrimCallable", "protocolProperty", "protocolConstructor", "stringIteration", "stringIterationError", "iteratorBrand", "iteratorProperty", "iteratorLineage", "arrayIteratorTag", "arrayIteratorProperty", "regExpWordIterator", "regExpWordFallback", "regExpExecError", "regExpExecReuse", "regExpExecArguments", "regExpMatchReject", "regExpMatchError", "regExpMatchPoison", "regExpMatchIterator", "regExpMatchSnapshot", "regExpMatchOrder", "regExpCursor", "regExpCount", "regExpArray", "regExpCompare", "regExpBorrow", "regExpCollect", "regExpOffset", "regExpArrayTail", "regExpThrow", "regExpQuery", "regExpCustom", "stringCaseEval", "stringCaseChecks", "stringCaseLegacy", "stringCase", "stringNormalize", "classNative", "classNativeTyped", "classBound", "classRegExp", "classRegExpProperties", "weakTarget", "weakConstruct", "weakFresh", "weakLife", "classOverride", "stringEntrance", "stringNullSplit", "stringNullReplace", "stringNullMatch", "stringCallable", "stringCast", "stringCallback", "stringCallbackLog", "classSuper", "classDefault", "stringMatchIterator", "stringReplacer", "regexpFlagRealm", "regexpFlags", "regexpFlagProperty", "regexpFlagWrite", "regexpFlagDescriptor", "regexpFlagAccess", "stringPoison", "stringSplitOrder", "stringSplitProbe", "stringFlags", "stringMatcher", "stringNonCallable", "stringMatchCreation", "stringHook", "assignmentDescriptor", "stringGuard", "stringSplit", "stringReplace", "stringBuild", "stringObserver", "stringForm", "stringGetter", "stringExpression", "compoundAccess", "compoundName", "compoundMissing", "methodTraits", "methodReadonly", "stringPosition", "stringSearch", "stringRegExp", "stringCalls", "symbolConversion", "symbolInstance", "legacyAccessors", "legacyAccessorsHelper", "wrapperConversion", "objectCreate", "objectCreateTail", "objectCreateHelper", "symbolDescriptor", "symbolMethod", "symbolRealm", "symbolRegistryRealm", "symbolRegistry", "bigIntMethodRealm", "bigIntMethod", "primitiveNew", "primitiveConstructor", "objectLineage",
       "stringExotic", "stringExoticProperties", "stringExoticPower", "primitiveProto", "primitiveDescriptor", "objectBox", "radixPoison", "radixAlphabet", "numberFormat", "numberRadix", "operatorTables", "valueScripts", "binary", "binaryEffects", "longLiteral", "operatorSequence", "operatorGroups"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.equal(row.features.includes("cross-realm"), profile.endsWith("Realm"), row.path);
@@ -4368,7 +4388,7 @@ const builtinSelector = "test262/SuggestBuiltins.lean";
 export function selectorFor(kind) {
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
-       "classNative","classNativeTyped","weakLife","classRegExp","classRegExpProperties","classBound",
+       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","classRegExp","classRegExpProperties","classBound",
        "keyedValidNaN","keyedCombineArray","keyedEachStrict","keyedEachSloppy"].includes(kind) ||
       /^(?:keyedBrand|stringExotic|(?:methodTraits\/)?stringGuard)\//.test(kind)) return builtinSelector;
   return temporalProfile(kind) || forOfProfile(kind) ||
@@ -4564,6 +4584,26 @@ export function suggestionInputs(inventory) {
         row.phase === "positive" && !row.flags.length && !row.features.includes("cross-realm") &&
         (!row.includes.length || row.includes.join(",") === "propertyHelper.js")) {
       candidates.push(JSON.stringify([row.path,row.includes.length ? "classRegExpProperties" : "classRegExp",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:WeakRef|FinalizationRegistry)\//.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && !row.includes.length &&
+        /\/(?:returns-new-object-from-constructor(?:-with-object-target)?|unnaffected-by-poisoned-cleanupCallback)\.js$/.test(row.path) &&
+        !row.features.includes("cross-realm")) {
+      candidates.push(JSON.stringify([row.path,"weakFresh",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:WeakRef|FinalizationRegistry)\//.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && row.includes.join(",") === "isConstructor.js" &&
+        !row.features.includes("cross-realm")) {
+      candidates.push(JSON.stringify([row.path,"weakConstruct",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:WeakRef|FinalizationRegistry)\//.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && !row.includes.length &&
+        /\/(?:newtarget-prototype-is-not-object|prototype-from-newtarget-(?:abrupt|custom))\.js$/.test(row.path) &&
+        !row.features.includes("cross-realm")) {
+      candidates.push(JSON.stringify([row.path,"weakTarget",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/(?:WeakRef|FinalizationRegistry)\//.test(row.path) &&

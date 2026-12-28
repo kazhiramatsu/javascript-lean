@@ -7,6 +7,9 @@ import { join } from "node:path";
 const groups = {
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayCollections: [
+    "WeakFresh",
+    "WeakConstruct",
+    "WeakTarget",
     "WeakLife",
     "KeyedExtrasDynamic",
     "KeyedExtrasArray",
@@ -186,6 +189,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpCustom",
     "RegExpQuery",
     "RegExpThrow",
     "RegExpArrayTail",

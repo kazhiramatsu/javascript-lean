@@ -516,6 +516,10 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.temporalInfinity.files >= 31 and .profiles.temporalInfinity.variants == 2 * .profiles.temporalInfinity.files
   and .profiles.forInAccumulate.files >= 6 and .profiles.forInAccumulate.variants == 2 * .profiles.forInAccumulate.files
   and .profiles.regExpQuery.files >= 6 and .profiles.regExpQuery.variants == 2 * .profiles.regExpQuery.files
+  and .profiles.weakTarget.files >= 6 and .profiles.weakTarget.variants == 2 * .profiles.weakTarget.files
+  and .profiles.weakConstruct.files >= 3 and .profiles.weakConstruct.variants == 2 * .profiles.weakConstruct.files
+  and .profiles.weakFresh.files >= 3 and .profiles.weakFresh.variants == 2 * .profiles.weakFresh.files
+  and .profiles.regExpCustom.files >= 12 and .profiles.regExpCustom.variants == 2 * .profiles.regExpCustom.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -843,7 +847,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6467 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6509 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

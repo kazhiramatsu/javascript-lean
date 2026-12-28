@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpCustom
 import Test262RegExpQuery
 import Test262RegExpThrow
 import Test262RegExpArrayTail
@@ -372,5 +373,12 @@ elab "regExpQuerySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpQuery.lexAll body | throwError "unsupported token"
   let some ss := RegExpQuery.parse ts | throwError "unsupported RegExp search script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCustomSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCustom.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCustom.parse ts | throwError "unsupported RegExp closures and search script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

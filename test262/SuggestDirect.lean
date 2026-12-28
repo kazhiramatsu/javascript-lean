@@ -66,6 +66,7 @@ import Test262RegExpArrayTail
 import Test262RegExpThrow
 import Test262ForInAccumulate
 import Test262RegExpQuery
+import Test262RegExpCustom
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -294,6 +295,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["regExpQuery"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpCustom.lexAll body then
+      if let some p := RegExpCustom.parse ts then
+        if RegExpCustom.check p then return "regExpCustom"
     let .ok ts := RegExpQuery.lexAll body | none
     let p ← RegExpQuery.parse ts
     guard (RegExpQuery.check p)
