@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpNest
 import Test262RegExpPunctuation
 import Test262RegExpSweep
 import Test262RegExpShadow
@@ -727,5 +728,12 @@ elab "regExpPunctuationSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpPunctuation.lexAll body | throwError "unsupported token"
   let some ss := RegExpPunctuation.parse ts | throwError "unsupported Constructed identity escapes script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpNestSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpNest.lexAll body | throwError "unsupported token"
+  let some ss := RegExpNest.parse ts | throwError "unsupported Dynamically nested RegExp groups script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
