@@ -41288,5 +41288,16 @@
   ],
   "arrayFlatStrict": [
     "test/built-ins/Array/prototype/flatMap/thisArg-argument.js"
+  ],
+  "asyncChainAwait": [
+    "test/language/expressions/optional-chaining/member-expression-async-literal.js",
+    "test/language/expressions/optional-chaining/optional-chain-async-optional-chain-square-brackets.js",
+    "test/language/expressions/optional-chaining/optional-chain-async-square-brackets.js"
+  ],
+  "asyncChainReturn": [
+    "test/language/expressions/optional-chaining/member-expression-async-this.js"
+  ],
+  "regExpTextReplace": [
+    "test/built-ins/String/prototype/replace/regexp-prototype-replace-v-u-flag.js"
   ]
 }

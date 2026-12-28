@@ -23,6 +23,7 @@ import Test262ChainKey
 import Test262ChainReceiver
 import Test262ChainOperand
 import Test262ChainEval
+import Test262ChainAwait
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -325,6 +326,22 @@ private def chainEvalCandidate (body : String) : Bool :=
     | some p => ChainEval.check p
     | none => false
 
+private def asyncChainAwaitCandidate (body : String) : Bool :=
+  match ChainAwait.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainAwait.parse true ts with
+    | some p => ChainAwait.check p
+    | none => false
+
+private def asyncChainReturnCandidate (body : String) : Bool :=
+  match ChainAwait.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainAwait.parse false ts with
+    | some p => ChainAwait.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -470,6 +487,14 @@ private def choose (kind header body : String) : Option String :=
   | ["chainEval"] => do
     guard (headerOK header)
     guard (chainEvalCandidate body)
+    return kind
+  | ["asyncChainAwait"] => do
+    guard (headerOK header)
+    guard (asyncChainAwaitCandidate body)
+    return kind
+  | ["asyncChainReturn"] => do
+    guard (headerOK header)
+    guard (asyncChainReturnCandidate body)
     return kind
   | _ => none
 
