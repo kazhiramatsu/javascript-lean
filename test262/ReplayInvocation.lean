@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262PromiseSpecSource
 import Test262UsingDraft
 import Test262CompletionFlow
 import Test262CompletionsFlatRead

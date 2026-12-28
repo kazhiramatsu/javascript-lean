@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { queueCoverage } from "./queue-proofs.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs";
@@ -228,6 +229,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   const digest = sha256(JSON.stringify(proofs.map(({ path, sha256, profile, modes, dependencies }) =>
     [path, sha256, profile, modes, ...(dependencies ?? [])]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)));
   const summary = { revision: pin.revision, digest, fixtures: inventory.fixtures,
+    queue: queueCoverage(proofs,diagnostics),
     helpers: inventory.helpers, totals, sections, phases, modes, asyncVariants, temporal, upsert, iteratorConcat, pending, divergences, unobserved, findings, kernel };
   return { summary, rows };
 }

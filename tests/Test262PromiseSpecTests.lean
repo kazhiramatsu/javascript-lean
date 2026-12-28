@@ -1,4 +1,4 @@
-import Test262PromiseSpecTheorems
+import Test262PromiseSpecSource
 import Test262PromiseSpecTracker
 import Test262Reflexivity
 
@@ -98,6 +98,9 @@ end JsProof.Test262.PromiseSpec.Tests
 #print axioms JsProof.Test262.PromiseSpec.check_iff
 #print axioms JsProof.Test262.PromiseSpec.passes_iff
 #print axioms JsProof.Test262.PromiseSpec.deterministic
+#print axioms JsProof.Test262.PromiseSpec.Source
+#print axioms JsProof.Test262.PromiseSpec.source_iff
+#print axioms JsProof.Test262.PromiseSpec.Source.delivered
 #print axioms JsProof.Test262.PromiseSpec.Delete
 #print axioms JsProof.Test262.PromiseSpec.Delete.contents
 #print axioms JsProof.Test262.PromiseSpec.reordering

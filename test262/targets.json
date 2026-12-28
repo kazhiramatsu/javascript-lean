@@ -41422,5 +41422,21 @@
   ],
   "arrowCaptureSloppy": [
     "test/language/expressions/arrow-function/lexical-bindings-overriden-by-formal-parameters-non-strict.js"
+  ],
+  "regExpNewMatcher": [
+    "test/built-ins/String/prototype/matchAll/regexp-matchAll-is-undefined-or-null.js",
+    "test/built-ins/String/prototype/matchAll/regexp-prototype-has-no-matchAll.js"
+  ],
+  "arrowSuper": [
+    "test/language/expressions/arrow-function/lexical-super-call-from-within-constructor.js",
+    "test/language/expressions/arrow-function/lexical-super-property-from-within-constructor.js",
+    "test/language/expressions/arrow-function/lexical-super-property.js",
+    "test/language/expressions/arrow-function/lexical-supercall-from-immediately-invoked-arrow.js"
+  ],
+  "arrayRatings": [
+    "test/built-ins/Array/prototype/sort/stability-11-elements.js",
+    "test/built-ins/Array/prototype/sort/stability-2048-elements.js",
+    "test/built-ins/Array/prototype/sort/stability-5-elements.js",
+    "test/built-ins/Array/prototype/sort/stability-513-elements.js"
   ]
 }
