@@ -40188,5 +40188,35 @@
   ],
   "regExpPatternReplace": [
     "test/built-ins/RegExp/S15.10.2.8_A3_T18.js"
+  ],
+  "arrayZero": [
+    "test/built-ins/Array/prototype/filter/15.4.4.20-6-1.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-8-13.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-6-1.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-10.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-11.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-12.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-6.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-7.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-8.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-9-9.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-7-c-iii-16.js"
+  ],
+  "regExpSequence": [
+    "test/built-ins/RegExp/S15.10.2.8_A3_T17.js"
+  ],
+  "ordinaryComparator": [
+    "test/language/statements/function/S13.2.1_A5_T1.js"
+  ],
+  "arraySparse": [
+    "test/built-ins/Array/prototype/every/15.4.4.16-7-c-ii-2.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-c-ii-1.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-7-c-ii-1.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-c-ii-1.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-c-ii-1.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-c-ii-2.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-1.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-2.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-7-c-ii-2.js"
   ]
 }

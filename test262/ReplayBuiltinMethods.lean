@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262ArraySparse
+import Test262ArrayZero
 import Test262ArrayInherited
 import Test262ArrayEffects
 import Test262ArrayPrepare
@@ -130,4 +132,16 @@ elab "arrayInheritedSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayInherited.lexAll body | throwError "unsupported arrayInherited token"
   let some p := ArrayInherited.parse ts | throwError "unsupported arrayInherited script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayZeroSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayZero.lexAll body | throwError "unsupported arrayZero token"
+  let some p := ArrayZero.parse ts | throwError "unsupported arrayZero script"
+  return Lean.toExpr (ts,p)
+
+elab "arraySparseSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArraySparse.lexAll body | throwError "unsupported arraySparse token"
+  let some p := ArraySparse.parse ts | throwError "unsupported arraySparse script"
   return Lean.toExpr (ts,p)
