@@ -129,6 +129,11 @@ export function compareAssignments(harness) {
     ["Test262RegExpExecReuseReuse", 3], ["Test262RegExpExecReuseBad", 3],
     ["Test262RegExpExecArgumentsCalls", 3], ["Test262RegExpExecArgumentsBad", 3],
     ["Test262RegExpMatchRejectReject", 3], ["Test262RegExpMatchRejectBad", 2],
+    ["Test262RegExpMatchErrorLookup", 4], ["Test262RegExpMatchErrorConvert", 5], ["Test262RegExpMatchErrorBad", 2],
+    ["Test262RegExpMatchPoisonSilent", 3], ["Test262RegExpMatchPoisonBad", 2],
+    ["Test262RegExpMatchIteratorChoose", 6], ["Test262RegExpMatchIteratorBad", 3],
+    ["Test262RegExpMatchSnapshotCache", 2], ["Test262RegExpMatchSnapshotSpecies", 2], ["Test262RegExpMatchSnapshotBad", 5],
+    ["Test262RegExpMatchOrderEffects", 2], ["Test262RegExpMatchOrderBad", 4],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -168,7 +173,8 @@ export function compareAssignments(harness) {
         : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
-        : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord")) ? "iterator"
+        : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
+           file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
         : file.startsWith("Test262RegexpFlagRealm") ? "realm" : String(compare);
       const mode = file.startsWith("Test262StringWith") ? "sloppy" : "both";
       cases.push([null, id, helpers, source, valid, mode]);

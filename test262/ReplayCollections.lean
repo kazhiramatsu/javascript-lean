@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262KeyedRequest
+import Test262KeyedInsert
 import Test262KeyedGroup
 import Test262KeyedShape
 import Test262KeyedAdder
@@ -149,4 +151,34 @@ elab "keyedGroupStrictSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := KeyedGroup.lexAll body | throwError "unsupported keyedGroupStrict token"
   let some p := KeyedGroup.parse ts | throwError "unsupported keyedGroupStrict script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedInsertSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedInsert.lexAll body | throwError "unsupported keyedInsert token"
+  let some p := KeyedInsert.parse ts | throwError "unsupported keyedInsert script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedInsertPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedInsert.lexAll body | throwError "unsupported keyedInsertProperties token"
+  let some p := KeyedInsert.parse ts | throwError "unsupported keyedInsertProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedInsertConstructorsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedInsert.lexAll body | throwError "unsupported keyedInsertConstructors token"
+  let some p := KeyedInsert.parse ts | throwError "unsupported keyedInsertConstructors script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedRequestSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedRequest.lexAll body | throwError "unsupported keyedRequest token"
+  let some p := KeyedRequest.parse ts | throwError "unsupported keyedRequest script"
+  return Lean.toExpr (ts,p)
+
+elab "keyedRequestStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := KeyedRequest.lexAll body | throwError "unsupported keyedRequestStrict token"
+  let some p := KeyedRequest.parse ts | throwError "unsupported keyedRequestStrict script"
   return Lean.toExpr (ts,p)

@@ -3,6 +3,8 @@ import test from "node:test";
 import { metadata } from "./inventory.mjs";
 import { observe, route } from "./check.mjs";
 import { observeAsync } from "./jobs.mjs";
+import { createContext, Script } from "node:vm";
+import { monitorOptionalAwait } from "./optional-await.mjs";
 
 const harness = new Map([
   ["asyncHelpers.js", "function asyncTest(f) { f().then(() => $DONE(), $DONE); }"],
@@ -18,6 +20,25 @@ function script(source, flags = "async", includes = "") {
   const text = "/*---\nflags: [" + flags + "]\nincludes: [" + includes + "]\n---*/\n" + source;
   return { source: text, row: metadata(text, "test/language/async.js") };
 }
+
+test("optional iteration compares the two cross-realm arguments individually", () => {
+  const path = "test/language/expressions/optional-chaining/iteration-statement-for-await-of.js";
+  function read(args) {
+    const ctx = createContext({}, {codeGeneration:{strings:false,wasm:false}});
+    new Script(`
+      const obj = {iterable:{[Symbol.asyncIterator]() {}}};
+      var assert = {sameValue() {}};
+      function asyncTest() {}
+      function $DONE() {}
+      function checkAssertions() {}
+    `).runInContext(ctx);
+    const verify = monitorOptionalAwait(ctx,path);
+    const result = new Script("asyncTest(checkAssertions); assert.sameValue("+args+"); $DONE()").runInContext(ctx);
+    verify(result);
+  }
+  read("3,3");
+  for (const altered of ["3,2","2,3","3","3,3,3"]) assert.throws(() => read(altered));
+});
 
 test("Promise.try argument checks require asyncHelpers then compareArray in each mode", () => {
   const profile = "asyncPromiseTryArgs";

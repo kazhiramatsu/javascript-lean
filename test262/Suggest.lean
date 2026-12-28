@@ -51,36 +51,19 @@ import Test262AssignProxy
 import Test262AssignArray
 import Test262Async
 import Test262AsyncGen
-import Test262KeyedShape
-import Test262KeyedAdder
-import Test262KeyedConstructor
-import Test262StringIterationError
-import Test262KeyedEffects
-import Test262StringIteration
-import Test262KeyedLike
-import Test262StringTrimCallable
-import Test262KeyedCombine
-import Test262StringTrimTypes
-import Test262StringTrimJoin
-import Test262StringTrimBox
-import Test262KeyedRecord
 import Test262StringEvalVar
 import Test262StringGlobal
 import Test262StringWith
-import Test262KeyedEach
 import Test262StringCustom
 import Test262StringOverride
 import Test262StringHint
 import Test262StringIntrinsic
 import Test262StringGate
-import Test262KeyedIterator
-import Test262KeyedTable
 import Test262StringSurfaceHelper
 import Test262StringSurface
 import Test262StringMutation
 import Test262UsingDraft
 import Test262StringCreation
-import Test262KeyedBrand
 import Test262CompletionFlow
 import Test262NumberFormat
 import Test262StringPrimitiveGuard
@@ -727,142 +710,6 @@ def numberFormatCandidate (body : String) : Bool :=
 
 private def flowCandidate (sloppy : Bool) (body : String) : Bool :=
   completionCandidate (Completions.Flow.driver sloppy) sloppy body
-
-private def keyedIteratorCandidate (body : String) : Bool :=
-  match KeyedIterator.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedIterator.parse ts with
-    | some p => p.both
-    | none => false
-
-private def keyedEachCandidate (body : String) : Bool :=
-  match KeyedEach.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedEach.parse ts with
-    | some p => p.both
-    | none => false
-
-private def keyedRecordCandidate (body : String) : Bool :=
-  match KeyedRecord.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedRecord.parse ts with
-    | some p => p.both
-    | none => false
-
-private def keyedCombineCandidate (body : String) : Bool :=
-  match KeyedCombine.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedCombine.parse ts with
-    | some p => p.both
-    | none => false
-
-private def keyedCombineArrayCandidate (body : String) : Bool :=
-  match KeyedCombine.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedCombine.parse ts with
-    | some p => p.helpers
-    | none => false
-
-private def keyedLikeCandidate (body : String) : Bool :=
-  match KeyedLike.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedLike.parse ts with
-    | some p => p.both
-    | none => false
-
-private def keyedLikeArrayCandidate (body : String) : Bool :=
-  match KeyedLike.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedLike.parse ts with
-    | some p => p.helpers
-    | none => false
-
-private def keyedEffectsCandidate (body : String) : Bool :=
-  match KeyedEffects.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedEffects.parse ts with
-    | some p => p.both
-    | none => false
-
-private def keyedEffectsArrayCandidate (body : String) : Bool :=
-  match KeyedEffects.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedEffects.parse ts with
-    | some p => p.helpers
-    | none => false
-
-private def keyedConstructorCandidate (body : String) : Bool :=
-  match KeyedConstructor.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedConstructor.parse ts with
-    | some p => p.both
-    | none => false
-
-private def keyedAdderCandidate (body : String) : Bool :=
-  match KeyedAdder.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedAdder.parse ts with
-    | some p => p.both
-    | none => false
-
-private def keyedAdderArrayCandidate (body : String) : Bool :=
-  match KeyedAdder.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedAdder.parse ts with
-    | some p => p.helpers
-    | none => false
-
-private def keyedShapeCandidate (body : String) : Bool :=
-  match KeyedShape.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedShape.parse ts with
-    | some p => p.both
-    | none => false
-
-private def keyedShapePropertiesCandidate (body : String) : Bool :=
-  match KeyedShape.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedShape.parse ts with
-    | some p => p.helpers
-    | none => false
-
-private def keyedShapeConstructorsCandidate (body : String) : Bool :=
-  match KeyedShape.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedShape.parse ts with
-    | some p => p.constructors
-    | none => false
-
-private def keyedTableCandidate (body : String) : Bool :=
-  match KeyedTable.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedTable.parse ts with
-    | some p => p.both
-    | none => false
-
-private def keyedBrandCandidate (body : String) : Bool :=
-  match KeyedBrand.lexAll body with
-  | .error _ => false
-  | .ok ts =>
-    match KeyedBrand.parse ts with
-    | some p => p.both
-    | none => false
 
 private def asyncFromSyncCandidate (asyncFlag : Bool) (body : String) : Bool :=
   match AsyncFromSync.lexAll body with
@@ -2460,27 +2307,6 @@ private def primary (kind header body : String) : Option String :=
     let p ← StringIntrinsic.parse ts
     guard (StringIntrinsic.check p)
     return kind
-  | ["keyedShapeProperties"] => do
-    guard (headerOK header && keyedShapePropertiesCandidate body)
-    return kind
-  | ["keyedShapeConstructors"] => do
-    guard (headerOK header && keyedShapeConstructorsCandidate body)
-    return kind
-  | ["keyedAdderArray"] => do
-    guard (headerOK header && keyedAdderArrayCandidate body)
-    return kind
-  | ["keyedCombineArray"] => do
-    guard (headerOK header)
-    if keyedLikeArrayCandidate body then return "keyedLikeArray"
-    if keyedEffectsArrayCandidate body then return "keyedEffectsArray"
-    guard (keyedCombineArrayCandidate body)
-    return kind
-  | ["keyedEachSloppy"] | ["keyedEachStrict"] => do
-    guard (headerOK header)
-    let .ok ts := KeyedEach.lexAll body | none
-    let p ← KeyedEach.parse ts
-    guard (if kind == "keyedEachStrict" then p.strictOnly else p.sloppy)
-    return kind
   | ["stringWith"] => do
     guard (headerOK header)
     let .ok ts := StringWith.lexAll body | none
@@ -2811,19 +2637,6 @@ private def chooseSymbol (kind header body : String) : Option String :=
         return tag
       if tag == "objectLocale" || tag == "objectLocaleHelper" then
         guard (objectLocaleCandidate (tag == "objectLocaleHelper") body)
-        return tag
-      if tag == "keyedBrand" then
-        if keyedIteratorCandidate body then return "keyedIterator"
-        if keyedEachCandidate body then return "keyedEach"
-        if keyedRecordCandidate body then return "keyedRecord"
-        if keyedCombineCandidate body then return "keyedCombine"
-        if keyedLikeCandidate body then return "keyedLike"
-        if keyedEffectsCandidate body then return "keyedEffects"
-        if keyedConstructorCandidate body then return "keyedConstructor"
-        if keyedAdderCandidate body then return "keyedAdder"
-        if keyedShapeCandidate body then return "keyedShape"
-        if keyedTableCandidate body then return "keyedTable"
-        guard (keyedBrandCandidate body)
         return tag
       if tag == "boxedMethod" then
         let .ok ts := BoxedMethod.lexAll body | none
@@ -3449,36 +3262,6 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEvalVar.parse ts
           guard (StringEvalVar.check p)
           return "stringEvalVar"
-        let candidateTrimBox : Option String := do
-          let .ok ts := StringTrimBox.lexAll body | none
-          let p ← StringTrimBox.parse ts
-          guard (StringTrimBox.check p)
-          return "stringTrimBox"
-        let candidateTrimJoin : Option String := do
-          let .ok ts := StringTrimJoin.lexAll body | none
-          let p ← StringTrimJoin.parse ts
-          guard (StringTrimJoin.check p)
-          return "stringTrimJoin"
-        let candidateTrimTypes : Option String := do
-          let .ok ts := StringTrimTypes.lexAll body | none
-          let p ← StringTrimTypes.parse ts
-          guard (StringTrimTypes.check p)
-          return "stringTrimTypes"
-        let candidateTrimCallable : Option String := do
-          let .ok ts := StringTrimCallable.lexAll body | none
-          let p ← StringTrimCallable.parse ts
-          guard (StringTrimCallable.check p)
-          return "stringTrimCallable"
-        let candidateIteration : Option String := do
-          let .ok ts := StringIteration.lexAll body | none
-          let p ← StringIteration.parse ts
-          guard (StringIteration.check p)
-          return "stringIteration"
-        let candidateIterationError : Option String := do
-          let .ok ts := StringIterationError.lexAll body | none
-          let p ← StringIterationError.parse ts
-          guard (StringIterationError.check p)
-          return "stringIterationError"
         let innerCase : Option String := do
           let .ok ts := StringCaseEval.lexAll body | none
           let p ← StringCaseEval.parse ts
@@ -3494,7 +3277,7 @@ private def chooseSymbol (kind header body : String) : Option String :=
           let p ← StringEntrance.parse ts
           guard (StringEntrance.check p)
           return "stringEntrance"
-        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> mutateString <|> surfaceString <|> gateString <|> candidateHint <|> candidateOverride <|> candidateCustom <|> candidateGlobal <|> candidateEvalVar <|> candidateTrimBox <|> candidateTrimJoin <|> candidateTrimTypes <|> candidateTrimCallable <|> candidateIteration <|> candidateIterationError <|> innerCase <|> normalForm <|> do
+        return ← receiver <|> hook <|> flags <|> matcher <|> invalid <|> created <|> noHook <|> entrance <|> casing <|> borrowedCase <|> inspectCase <|> fallbackCase <|> projectCase <|> abortedCall <|> concatCall <|> concatForward <|> indexLoop <|> unitLoopChar <|> loanLiteral <|> ownForward <|> factoryString <|> evalArgs <|> primitiveCalls <|> annexSubstr <|> substrReference <|> roundMV <|> visitValue <|> primitiveGuard <|> createString <|> mutateString <|> surfaceString <|> gateString <|> candidateHint <|> candidateOverride <|> candidateCustom <|> candidateGlobal <|> candidateEvalVar <|> innerCase <|> normalForm <|> do
           let .ok ts := StringPoison.lexAll body | none
           let p ← StringPoison.parse ts
           guard (StringPoison.check p)
@@ -3722,24 +3505,6 @@ private def choose (kind header body : String) : Option String := do
       if let .ok ts := StringEvalVar.lexAll body then
         if let some p := StringEvalVar.parse ts then
           if StringEvalVar.check p then return "stringEvalVar"
-      if let .ok ts := StringTrimBox.lexAll body then
-        if let some p := StringTrimBox.parse ts then
-          if StringTrimBox.check p then return "stringTrimBox"
-      if let .ok ts := StringTrimJoin.lexAll body then
-        if let some p := StringTrimJoin.parse ts then
-          if StringTrimJoin.check p then return "stringTrimJoin"
-      if let .ok ts := StringTrimTypes.lexAll body then
-        if let some p := StringTrimTypes.parse ts then
-          if StringTrimTypes.check p then return "stringTrimTypes"
-      if let .ok ts := StringTrimCallable.lexAll body then
-        if let some p := StringTrimCallable.parse ts then
-          if StringTrimCallable.check p then return "stringTrimCallable"
-      if let .ok ts := StringIteration.lexAll body then
-        if let some p := StringIteration.parse ts then
-          if StringIteration.check p then return "stringIteration"
-      if let .ok ts := StringIterationError.lexAll body then
-        if let some p := StringIterationError.parse ts then
-          if StringIterationError.check p then return "stringIterationError"
       if let .ok ts := StringGate.lexAll body then
         if let some p := StringGate.parse ts then
           if StringGate.check p then return "stringGate"

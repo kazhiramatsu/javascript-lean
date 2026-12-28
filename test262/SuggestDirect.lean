@@ -1,3 +1,6 @@
+import Test262TemporalOptions
+import Test262TemporalWall
+import Test262TemporalLimits
 import Test262TemporalOffset
 import Test262ForOfResize
 import Test262RegExpWordFallback
@@ -36,6 +39,15 @@ import Test262RegExpExecArguments
 import Test262RegExpMatchReject
 import Test262KeyedGroup
 import Test262AsyncInterleaved
+import Test262RegExpMatchError
+import Test262RegExpMatchPoison
+import Test262AsyncOptionalAwait
+import Test262RegExpMatchIterator
+import Test262UsingOf
+import Test262RegExpMatchSnapshot
+import Test262OptionalLoop
+import Test262RegExpMatchOrder
+import Test262ForInOrder
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -262,11 +274,53 @@ private def choose (kind header body : String) : Option String :=
     let program ← ProtocolConstructor.parse ts
     guard (ProtocolConstructor.check program)
     return kind
+  | ["regExpMatchIterator"] => do
+    guard (headerOK header)
+    if let .ok ts := RegExpMatchSnapshot.lexAll body then
+      if let some p := RegExpMatchSnapshot.parse ts then
+        if RegExpMatchSnapshot.check p then return "regExpMatchSnapshot"
+    let .ok ts := RegExpMatchIterator.lexAll body | none
+    let p ← RegExpMatchIterator.parse ts
+    guard (RegExpMatchIterator.check p)
+    return kind
   | ["regExpMatchReject"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpMatchError.lexAll body then
+      if let some p := RegExpMatchError.parse ts then
+        if RegExpMatchError.check p then return "regExpMatchError"
+    if let .ok ts := RegExpMatchPoison.lexAll body then
+      if let some p := RegExpMatchPoison.parse ts then
+        if RegExpMatchPoison.check p then return "regExpMatchPoison"
+    if let .ok ts := RegExpMatchOrder.lexAll body then
+      if let some p := RegExpMatchOrder.parse ts then
+        if RegExpMatchOrder.check p then return "regExpMatchOrder"
     let .ok ts := RegExpMatchReject.lexAll body | none
     let p ← RegExpMatchReject.parse ts
     guard (RegExpMatchReject.check p)
+    return kind
+  | ["usingLookaheadDraft"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← UsingOf.parse ts
+    guard (UsingOf.bothModes p)
+    return kind
+  | ["optionalLoop"] => do
+    guard (headerOK header)
+    let .ok ts := Optional.lex body | none
+    let p ← OptionalLoop.parse ts
+    guard (OptionalLoop.check p)
+    return kind
+  | ["forInOrder"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncFromSync.lexAll body | none
+    let p ← ForInOrder.parse ts
+    guard (ForInOrder.check p)
+    return kind
+  | ["asyncOptionalAwait"] => do
+    guard (headerOK header)
+    let .ok ts := Optional.lex body | none
+    let p ← OptionalAwait.parse ts
+    guard (OptionalAwait.check p)
     return kind
   | ["asyncInterleaved"] => do
     guard (headerOK header)
@@ -372,6 +426,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalOffset.lexAll body | none
     let p ← TemporalOffset.parse ts
     guard (TemporalOffset.check true p)
+    return kind
+  | ["temporalLimits"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalLimits.lexAll body | none
+    let p ← TemporalLimits.parse ts
+    guard (TemporalLimits.check p)
+    return kind
+  | ["temporalWall"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalWall.lexAll body | none
+    let p ← TemporalWall.parse ts
+    guard (TemporalWall.check p)
+    return kind
+  | ["temporalOptions"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalOptions.lexAll body | none
+    let p ← TemporalOptions.parse ts
+    guard (TemporalOptions.check p)
     return kind
   | _ => none
 

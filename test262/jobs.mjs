@@ -3,6 +3,7 @@
 // Script realm. Host timers and other sources of asynchronous work are
 // outside this profile.
 import assert from "node:assert/strict";
+import { optionalAwaitMetadata, monitorOptionalAwait } from "./optional-await.mjs";
 import { interleavedMetadata, monitorInterleaved } from "./interleaved.mjs";
 import { forOfUsingDraftMetadata, monitorForOfUsing } from "./for-of-using-draft.mjs";
 import { execFileSync } from "node:child_process";
@@ -73,6 +74,8 @@ export function observeAsync(cases, harness) {
     if (construct) constructMetadata(row,profile);
     const reentry = profile === "asyncGeneratorReentry";
     if (reentry) reentryMetadata(row,true);
+    const optionalAwait = profile === "asyncOptionalAwait";
+    if (optionalAwait) optionalAwaitMetadata(row,source);
     const interleaved = profile === "asyncInterleaved";
     if (interleaved) interleavedMetadata(row,source);
     const resourceLoop = profile === "asyncForOfUsingDraft";
@@ -89,7 +92,7 @@ export function observeAsync(cases, harness) {
       defaults: evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null,
       yieldMethod: profile === "asyncYieldMethod" ? yieldMethodMetadata(row) : null,
       yieldIdentifier, yieldFlow, yieldTicks: profile === "asyncYieldTicks",
-      directEval, construct, forbidden, fromSync, fromHelpers, resourceLoop, interleaved, reentry };
+      directEval, construct, forbidden, fromSync, fromHelpers, resourceLoop, interleaved, optionalAwait, reentry };
   });
   // Let late unhandled rejections fail this child before reading the
   // count. No process-wide exception handler is added to the driver.
@@ -213,6 +216,7 @@ async function drain(test, mode, init) {
   const body = new Script(text, { filename: test.path });
   const verifyConstruct = test.construct ? monitorConstruct(ctx,test.path,"asyncGeneratorConstruct") : null;
   const verifyReentry = test.reentry ? monitorReentry(ctx,test.path,true) : null;
+  const verifyOptionalAwait = test.optionalAwait ? monitorOptionalAwait(ctx,test.path) : null;
   const verifyInterleaved = test.interleaved ? monitorInterleaved(ctx,test.path) : null;
   const verifyResourceLoop = test.resourceLoop ? monitorForOfUsing(ctx,test.path) : null;
   const verifyFromHelpers = test.fromHelpers ? monitorFromHelpers(ctx,test.path) : null;
@@ -232,6 +236,7 @@ async function drain(test, mode, init) {
   verifyReentry?.(result);
   verifyResourceLoop?.(result);
   verifyInterleaved?.(result);
+  verifyOptionalAwait?.(result);
   verifyFromHelpers?.(result);
   verifyFromSync?.(result);
   if (verifyForbidden) verifyForbidden(result);
