@@ -1,0 +1,30 @@
+import Test262AsyncYieldTicksRules
+
+#print axioms JsProof.Test262.AsyncYieldTicks.Lookup
+#print axioms JsProof.Test262.AsyncYieldTicks.read_iff
+#print axioms JsProof.Test262.AsyncYieldTicks.Prepare
+#print axioms JsProof.Test262.AsyncYieldTicks.prepare_iff
+#print axioms JsProof.Test262.AsyncYieldTicks.Suspend
+#print axioms JsProof.Test262.AsyncYieldTicks.suspend_iff
+#print axioms JsProof.Test262.AsyncYieldTicks.ReadResult
+#print axioms JsProof.Test262.AsyncYieldTicks.firstValue_iff
+#print axioms JsProof.Test262.AsyncYieldTicks.Initial
+#print axioms JsProof.Test262.AsyncYieldTicks.initial_iff
+#print axioms JsProof.Test262.AsyncYieldTicks.nextData
+#print axioms JsProof.Test262.AsyncYieldTicks.Supply
+#print axioms JsProof.Test262.AsyncYieldTicks.supply_iff
+#print axioms JsProof.Test262.AsyncYieldTicks.Returning
+#print axioms JsProof.Test262.AsyncYieldTicks.returning_iff
+#print axioms JsProof.Test262.AsyncYieldTicks.Resume
+#print axioms JsProof.Test262.AsyncYieldTicks.resume_iff
+#print axioms JsProof.Test262.AsyncYieldTicks.ticket
+#print axioms JsProof.Test262.AsyncYieldTicks.Dispatch
+#print axioms JsProof.Test262.AsyncYieldTicks.emitted
+#print axioms JsProof.Test262.AsyncYieldTicks.dispatch_iff
+#print axioms JsProof.Test262.AsyncYieldTicks.Reaction
+#print axioms JsProof.Test262.AsyncYieldTicks.reaction_iff
+#print axioms JsProof.Test262.AsyncYieldTicks.rules
+#print axioms JsProof.Test262.AsyncYieldTicks.no_pending
+#print axioms JsProof.Test262.AsyncYieldTicks.implements
+#print axioms JsProof.Test262.AsyncYieldTicks.Interpreted
+#print axioms JsProof.Test262.AsyncYieldTicks.interpreted_iff

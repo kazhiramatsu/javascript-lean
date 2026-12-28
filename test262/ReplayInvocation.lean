@@ -7,7 +7,7 @@ import Test262AsyncGenEnter
 import Test262AsyncActivation
 import Test262AsyncEvalDefault
 import Test262AsyncYieldMethod
-import Test262AsyncYieldTicks
+import Test262AsyncYieldTicksRules
 import Test262AsyncYieldIdentifier
 import Test262AsyncYieldFlow
 import Test262AsyncWithMask

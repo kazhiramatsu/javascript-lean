@@ -25,6 +25,7 @@ const groups = {
   ReplayArraySortHooks: ["ArraySortHooks"],
   ReplayArrayConcatItems: ["ArrayConcatItems", "ArrayConcatItemsCompare", "ArrayConcatItemsSloppy"],
   ReplayArrayConcatProxy: ["ArrayConcatProxy"],
+  ReplayArrayConcatCreate: ["ArrayConcatCreate", "ArrayConcatCreateProperty"],
   ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
