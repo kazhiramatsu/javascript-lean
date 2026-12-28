@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayHook
 import Test262ArrayBorrow
 import Test262ArrayCopyOrder
 import Test262ArrayCopy
@@ -385,4 +386,10 @@ elab "arrayBorrowCompareSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayBorrow.lexAll body | throwError "unsupported arrayBorrowCompare token"
   let some p := ArrayBorrow.parse ts | throwError "unsupported arrayBorrowCompare script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayHookSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayHook.lexAll body | throwError "unsupported arrayHook token"
+  let some p := ArrayHook.parse ts | throwError "unsupported arrayHook script"
   return Lean.toExpr (ts,p)
