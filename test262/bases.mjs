@@ -193,6 +193,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayFunctionProperties: [
+    "OrdinaryAlias", "OrdinaryAliasSloppy",
     "OrdinaryReturn", "OrdinaryReturnSloppy",
     "OrdinaryNew", "OrdinaryNewProperty",
     "FunctionAccess", "FunctionAccessStrict", "FunctionAccessSloppy",

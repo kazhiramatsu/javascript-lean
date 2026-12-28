@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262FunctionAlias
 import Test262FunctionReturn
 import Test262FunctionNew
 import Test262FunctionAccess
@@ -53,4 +54,17 @@ elab "ordinaryReturn%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := FunctionReturn.lex body | throwError "unsupported ordinary function result token"
   let some p := FunctionReturn.read .both ts | throwError "invalid ordinary function result test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "ordinaryAliasSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := FunctionAlias.lex body | throwError "unsupported FunctionAlias Script token"
+  let some p := FunctionAlias.read .sloppy ts | throwError "invalid FunctionAlias Script test syntax"
+  return Lean.toExpr (ts,p)
+
+
+elab "ordinaryAlias%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := FunctionAlias.lex body | throwError "unsupported FunctionAlias Script token"
+  let some p := FunctionAlias.read .both ts | throwError "invalid FunctionAlias Script test syntax"
   return Lean.toExpr (ts,p)

@@ -801,6 +801,8 @@ def classesAndIterators:
   and .profiles.arrayLockedStrict.files >= 1 and .profiles.arrayLockedStrict.variants == .profiles.arrayLockedStrict.files
   and .profiles.arrayLockedSloppy.files >= 1 and .profiles.arrayLockedSloppy.variants == .profiles.arrayLockedSloppy.files
   and .profiles.regExpSpace.files >= 2 and .profiles.regExpSpace.variants == 2 * .profiles.regExpSpace.files
+  and .profiles.ordinaryAlias.files >= 15 and .profiles.ordinaryAlias.variants == 2 * .profiles.ordinaryAlias.files
+  and .profiles.ordinaryAliasSloppy.files >= 2 and .profiles.ordinaryAliasSloppy.variants == .profiles.ordinaryAliasSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

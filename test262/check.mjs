@@ -2428,8 +2428,12 @@ const modules = [
   "Test262ArrayLockedVisits", "Test262ArrayLocked",
   "ObjectRegExpSpace", "Test262RegExpSpaceRealm", "Test262RegExpSpaceCall", "Test262RegExpSpaceRun",
   "Test262RegExpSpaceRead", "Test262RegExpSpace",
+  "Test262FunctionAliasNest", "Test262FunctionAliasObject", "Test262FunctionAliasCopy",
+  "Test262FunctionAliasSlot", "Test262FunctionAliasRun", "Test262FunctionAliasLex",
+  "Test262FunctionAliasParams", "Test262FunctionAliasParse", "Test262FunctionAlias",
 ];
 const checks = [
+  "Test262FunctionAliasTests",
   "Test262RegExpSpaceAudit", "Test262RegExpSpaceUnit", "Test262RegExpSpaceLiteral",
   "Test262RegExpSpaceWrong", "Test262RegExpSpaceBoundary",
   "Test262ArrayLockedTests",
@@ -4524,6 +4528,8 @@ const profiles = {
   arrayLockedStrict: { phase: "positive", template: "ArrayLockedStrict" },
   arrayLockedSloppy: { phase: "positive", template: "ArrayLockedSloppy" },
   regExpSpace: { phase: "positive", template: "RegExpSpace" },
+  ordinaryAlias: { phase: "positive", template: "OrdinaryAlias" },
+  ordinaryAliasSloppy: { phase: "positive", template: "OrdinaryAliasSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
