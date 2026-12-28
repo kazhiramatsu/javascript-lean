@@ -34,6 +34,7 @@ import Test262ResourceConstruct
 import Test262ResourceIsConstructor
 import Test262ResourceInspect
 import Test262ArrayIncludes
+import Test262ResourceTurn
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -255,6 +256,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayIncludes.lexAll body | none
     let p ← ArrayIncludes.parse ts
     guard (ArrayIncludes.verify (kind == "arrayIncludesCompare") p)
+    return kind
+  | ["resourceTurn"] => do
+    guard (headerOK header)
+    let .ok ts := ResourceTurn.lexAll body | none
+    let p ← ResourceTurn.parse ts
+    guard (ResourceTurn.check p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

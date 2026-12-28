@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262BlockRedeclare
+import Test262BlockMissing
 import Test262BlockLeave
 import Test262BlockBindings
 import Test262EvalOtherRealm
@@ -168,4 +170,16 @@ elab "blockLeave%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := BlockLeave.lex body | throwError "unsupported BlockLeave token"
   let some p := BlockLeave.parse ts | throwError "invalid BlockLeave test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockMissing%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockMissing.lex body | throwError "unsupported BlockMissing token"
+  let some p := BlockMissing.parse ts | throwError "invalid BlockMissing test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "blockRedeclare%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := BlockRedeclare.lex body | throwError "unsupported BlockRedeclare token"
+  let some p := BlockRedeclare.parse ts | throwError "invalid BlockRedeclare test syntax"
   return Lean.toExpr (ts,p)

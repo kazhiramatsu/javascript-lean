@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorSearch
 import Test262IteratorRegrowStage
 import Test262IteratorResize
 import Test262IteratorResizeCallbackStage
@@ -302,3 +303,33 @@ elab "iteratorLocateSnapshot%" filename:str : term => do
     tail := mkApp3 (mkConst ``List.cons [.zero]) actionTy a tail
   let ran := mkApp3 (mkConst ``Staged.checked) program init complete
   return mkApp5 (mkConst ``Staged.Certificate.mk) (toExpr source) root program parse ran
+
+open Lean Meta IteratorReplayFragments in
+elab "iteratorSearchSnapshot%" filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let mut parts : Array (String × IteratorSearch.Case) := #[]
+  let mut pending : List String := []
+  for line in source.splitOn "\n" do
+    if line.trimAsciiStart.startsWith "for" && !pending.isEmpty then
+      let text := String.intercalate "\n" pending.reverse
+      if let some c := IteratorSearch.read text then
+        parts := parts.push (text,c)
+        pending := []
+    pending := line :: pending
+  let text := String.intercalate "\n" pending.reverse
+  let some c := IteratorSearch.read text | throwError "unsupported iteratorSearch loop {parts.size}"
+  parts := parts.push (text,c)
+  let ty := mkConst ``IteratorSearch.Case
+  let reader := mkConst ``IteratorSearch.read
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let mut tail := toExpr ([] : List IteratorSearch.Case)
+  let mut all := mkConst ``IteratorSearch.Staged.empty
+  for (_,x) in parts.reverse do
+    let loop := toExpr x
+    let ok ← prove (mkApp (mkConst ``IteratorSearch.Case.check) loop) (toExpr true)
+    all := mkApp4 (mkConst ``IteratorSearch.Staged.cons) loop tail ok all
+    tail := mkApp3 (mkConst ``List.cons [.zero]) ty loop tail
+  return mkApp5 (mkConst ``IteratorSearch.Staged.Certificate.mk)
+    (toExpr source) root tail (← prove items tail) all

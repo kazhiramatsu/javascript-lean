@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ResourceTurn
 import Test262ArrayIncludes
 import Test262ResourceInspect
 import Test262ResourceIsConstructor
@@ -317,4 +318,10 @@ elab "arrayIncludesCompareSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayIncludes.lexAll body | throwError "unsupported arrayIncludesCompare token"
   let some p := ArrayIncludes.parse ts | throwError "unsupported arrayIncludesCompare script"
+  return Lean.toExpr (ts,p)
+
+elab "resourceTurnSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ResourceTurn.lexAll body | throwError "unsupported resourceTurn token"
+  let some p := ResourceTurn.parse ts | throwError "unsupported resourceTurn program"
   return Lean.toExpr (ts,p)

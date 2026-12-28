@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+
+// Search the original four-element window against the current view. Get
+// sees undefined outside the view, whereas HasProperty fails there.
+export function searchWindow(method,view,needle,from) {
+  const back = method === "lastIndexOf", includes = method === "includes";
+  const k = from ?? (back ? 3 : 0);
+  const at = k < 0 ? 4 + k : k;
+  for (let i = back ? Math.min(at,3) : Math.max(at,0); i >= 0 && i < 4; i += back ? -1 : 1) {
+    if (!includes && i >= view.length) continue;
+    if (view[i] === needle) return includes ? true : i;
+  }
+  return includes ? false : -1;
+}
+
+// In the second realm, observe the call to valueOf and its nested resize
+// exactly once. The first realm executes the original script unchanged.
+export function observeSearch(ctx,path,roster) {
+  const method = path.split("/").at(-2);
+  const shrink = [[0,2,0],[0,2,0],[2,2,0]], grow = [[6,6,0],[6,6,-4]];
+  if (method === "lastIndexOf") {
+    for (const step of shrink) step[2] = 2;
+    grow[0][2] = -1;
+  }
+  const steps = method === "includes" ? [...shrink,...grow] : path.endsWith("-grow.js") ? grow : shrink;
+  const seen = new Set(), methods = ctx.Array.prototype, buffers = ctx.ArrayBuffer.prototype;
+  let calls = 0, active, first;
+  buffers.resize = new Proxy(buffers.resize,{
+    apply(fn,self,args) {
+      assert.ok(active?.inside && !active.changed,path);
+      assert.equal(self,first.buffer,path);
+      assert.deepEqual(args,[active.size * first.BYTES_PER_ELEMENT],path);
+      active.changed = true;
+      return Reflect.apply(fn,self,args);
+    }
+  });
+  methods[method] = new Proxy(methods[method],{
+    apply(fn,self,args) {
+      if (!ArrayBuffer.isView(self)) return Reflect.apply(fn,self,args);
+      const index = Math.floor(calls / 2);
+      const C = roster[index % roster.length];
+      const step = steps[Math.floor(index / roster.length)];
+      assert.ok(step && !active,path);
+      const [length,size,offset] = step;
+      assert.equal(self.constructor,C,path);
+      assert.equal(self.length,4,path);
+      assert.equal(self.byteOffset,0,path);
+      const buffer = self.buffer, width = C.BYTES_PER_ELEMENT;
+      assert.equal(buffer.byteLength,4*width,path);
+      assert.equal(buffer.maxByteLength,8*width,path);
+      const before = Array.from(self);
+      if (++calls % 2 === 1) {
+        assert.ok(!seen.has(buffer),path);
+        seen.add(buffer);
+        first = self;
+        assert.equal(args.length,offset === -4 ? 2 : 1,path);
+        if (args.length === 2) assert.equal(args[1],-4,path);
+        const result = Reflect.apply(fn,self,args);
+        assert.equal(result,searchWindow(method,before,...args),path);
+        assert.deepEqual(Array.from(self),before,path);
+        return result;
+      }
+      assert.equal(self,first,path);
+      assert.equal(args.length,2,path);
+      const coercion = args[1];
+      active = { size, called:false, inside:false, changed:false };
+      coercion.valueOf = new Proxy(coercion.valueOf,{
+        apply(fn,receiver,params) {
+          assert.equal(receiver,coercion,path);
+          assert.equal(params.length,0,path);
+          assert.ok(!active.called,path);
+          active.called = active.inside = true;
+          const k = Reflect.apply(fn,receiver,params);
+          active.inside = false;
+          assert.ok(active.changed,path);
+          assert.equal(k,offset,path);
+          return k;
+        }
+      });
+      const result = Reflect.apply(fn,self,args);
+      assert.ok(active.called && active.changed,path);
+      active = undefined;
+      assert.equal(buffer.byteLength,size*width,path);
+      assert.equal(self.length,length,path);
+      const zero = typeof before[0] === "bigint" ? 0n : 0;
+      const words = before.concat([zero,zero]).slice(0,size);
+      assert.deepEqual(Array.from(new C(buffer)),words,path);
+      assert.equal(result,searchWindow(method,words.slice(0,length),args[0],offset),path);
+      return result;
+    }
+  });
+  return () => {
+    assert.equal(calls,2*roster.length*steps.length,path);
+    assert.equal(seen.size,roster.length*steps.length,path);
+    assert.equal(active,undefined,path);
+  };
+}

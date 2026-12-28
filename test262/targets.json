@@ -40947,5 +40947,43 @@
     "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-distinct.js",
     "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-same.js",
     "test/annexB/built-ins/RegExp/prototype/compile/pattern-undefined.js"
+  ],
+  "blockMissing": [
+    "test/language/block-scope/leave/outermost-binding-updated-in-catch-block-nested-block-let-declaration-unseen-outside-of-block.js"
+  ],
+  "resourceTurn": [
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/does-not-reject-if-already-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/explicit-await-for-null.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/explicit-await-for-undefined.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/explicit-await-skipped-when-empty.js",
+    "test/built-ins/AsyncDisposableStack/prototype/disposeAsync/sets-state-to-disposed.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/allows-null-value.js",
+    "test/built-ins/AsyncDisposableStack/prototype/use/allows-undefined-value.js"
+  ],
+  "regExpCompileGuard": [
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-regexp-flags-defined.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/this-not-object.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/this-obj-not-regexp.js"
+  ],
+  "blockRedeclare": [
+    "test/language/block-scope/syntax/function-declarations/in-statement-position-case-expression-statement-list.js",
+    "test/language/block-scope/syntax/function-declarations/in-statement-position-default-statement-list.js",
+    "test/language/block-scope/syntax/redeclaration-global/allowed-to-declare-function-with-function-declaration.js",
+    "test/language/block-scope/syntax/redeclaration-global/allowed-to-redeclare-function-declaration-with-var.js",
+    "test/language/block-scope/syntax/redeclaration-global/allowed-to-redeclare-var-with-function-declaration.js",
+    "test/language/block-scope/syntax/redeclaration/fn-scope-var-name-redeclaration-attempt-with-var.js",
+    "test/language/block-scope/syntax/redeclaration/inner-block-var-name-redeclaration-attempt-with-var.js",
+    "test/language/block-scope/syntax/redeclaration/var-name-redeclaration-attempt-with-var.js"
+  ],
+  "regExpCompileCoercion": [
+    "test/annexB/built-ins/RegExp/prototype/compile/flags-to-string-err.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/pattern-to-string-err.js"
+  ],
+  "iteratorSearch": [
+    "test/built-ins/Array/prototype/includes/coerced-searchelement-fromindex-resize.js",
+    "test/built-ins/Array/prototype/indexOf/coerced-searchelement-fromindex-grow.js",
+    "test/built-ins/Array/prototype/indexOf/coerced-searchelement-fromindex-shrink.js",
+    "test/built-ins/Array/prototype/lastIndexOf/coerced-position-grow.js",
+    "test/built-ins/Array/prototype/lastIndexOf/coerced-position-shrink.js"
   ]
 }
