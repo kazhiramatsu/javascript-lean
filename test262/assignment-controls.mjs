@@ -10,7 +10,7 @@ export function compareAssignments(harness) {
   const text = readFileSync(new URL("../tests/Test262AssignControls.lean", import.meta.url), "utf8");
   const cases = [...text.matchAll(/theorem (\w+) : checked (true|false) r#"((?:(?!"#)[\s\S])*)"# = (true|false) := by kernel_rfl/g)];
   assert.equal(cases.length, 20);
-  const getterOrder = [], indexedGroups = [];
+  const getterOrder = [], indexedGroups = [], dateClock = [];
   const substr = readFileSync(new URL("../tests/Test262StringSubstrReferenceValue.lean",import.meta.url),"utf8");
   const staged = [...substr.matchAll(/namespace (value_\w+)\s*def header[^\n]*\ndef body := r#"((?:(?!"#)[\s\S])*)"#/g)];
   assert.equal(staged.length,2,"substr reference controls");
@@ -206,6 +206,11 @@ export function compareAssignments(harness) {
         cases.push([null, id, "false", source, "typeError"]);
         continue;
       }
+      if (file === "Test262DateMutationTests" &&
+          ["preservesClock","overwritesDate","nestedInvalid"].includes(id)) {
+        dateClock.push({id,source,valid});
+        continue;
+      }
       if (file === "Test262RegExpResultName" && (id === "name_box" || id === "name_box_skipped")) {
         indexedGroups.push({id,source,valid});
         continue;
@@ -370,7 +375,40 @@ export function compareAssignments(harness) {
     }
   }
   return { assignmentChecks: count, flagOrderChecks: compareFlagOrder(harness, getterOrder),
-    indexedGroupChecks: compareIndexedGroups(harness,indexedGroups) };
+    indexedGroupChecks: compareIndexedGroups(harness,indexedGroups),
+    dateClockChecks: compareDateClock(harness,dateClock) };
+}
+
+// Separate the two incompatible clock readings. Check the same authored
+// inputs as Lean and require precisely the older engine's disagreement.
+export function compareDateClock(harness,cases) {
+  assert.deepEqual(cases.map(({id,valid}) => [id,valid]),[
+    ["preservesClock","true"],["overwritesDate","false"],["nestedInvalid","true"],
+  ]);
+  const [first,second,last] = cases.map(x => x.source);
+  assert.equal(second,first.replace("getUTCHours(),4","getUTCHours(),0")
+    .replace("getUTCMilliseconds(),1","getUTCMilliseconds(),0"));
+  assert.equal(last,first.replace("setTime(24*60*60*1000)","setTime(NaN)"));
+  let checked = 0;
+  for (const {id,source,valid} of cases) for (const strict of [false,true]) {
+    const ctx = scriptContext({codeGeneration:{strings:false,wasm:false}});
+    for (const name of ["assert.js","sta.js"]) {
+      new Script(harness.get(name),{filename:name}).runInContext(ctx,{timeout:1000});
+    }
+    const script = new Script((strict ? '"use strict";\n' : "") + source,{filename:id});
+    const run = () => script.runInContext(ctx,{timeout:1000});
+    const failed = ctx.Test262Error;
+    if (valid === "true") {
+      assert.throws(run,e => e?.constructor === failed && e instanceof failed &&
+        e.message === "Expected SameValue(«0», «4») to be true",id);
+    } else assert.doesNotThrow(run,id);
+    const state = new Script("[valueOfCalled,result === dt.getTime(),dt.getUTCFullYear()," +
+      "dt.getUTCHours(),dt.getUTCMinutes(),dt.getUTCSeconds(),dt.getUTCMilliseconds()]")
+      .runInContext(ctx,{timeout:1000});
+    assert.deepEqual(Array.from(state),[1,true,9,0,0,0,0],id);
+    checked++;
+  }
+  return checked;
 }
 
 // These two authored controls pin opposite traces. ES2025 reads
