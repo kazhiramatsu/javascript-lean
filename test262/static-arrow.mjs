@@ -22,12 +22,14 @@ function property(object,key,value,writable,configurable,path) {
   assert.equal(d.configurable,configurable,path);
 }
 
-function observe(ctx,row) {
+function observe(ctx,row,mode) {
   const { path } = row;
   assert.equal(Object.hasOwn(ctx,"C"),false,path);
   assert.equal(Object.hasOwn(ctx,"await"),false,path);
   return result => {
-    assert.equal(result,undefined,path);
+    // A class declaration has an empty completion. The preceding strict
+    // directive contributes the last nonempty value of the statement list.
+    assert.equal(result,mode === "strict" ? "use strict" : undefined,path);
     assert.equal(Object.hasOwn(ctx,"C"),false,path);
     assert.equal(Object.hasOwn(ctx,"await"),false,path);
     // Read the lexical binding with a fixed host Script. String
