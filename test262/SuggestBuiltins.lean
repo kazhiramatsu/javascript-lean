@@ -79,6 +79,7 @@ import Test262ArraySequence
 import Test262ArrayThis
 import Test262ArrayPrepare
 import Test262ArrayEffects
+import Test262ArrayInherited
 import Lean.Data.Json
 
 /- These specialized grammars check the entire body. For compound
@@ -503,6 +504,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayEffects.lexAll body | none
     let p ← ArrayEffects.parse ts
     guard (ArrayEffects.verify false p)
+    return kind
+  | ["arrayInherited"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayInherited.lexAll body | none
+    let p ← ArrayInherited.parse ts
+    guard (ArrayInherited.verify false p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)
