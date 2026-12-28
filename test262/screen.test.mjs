@@ -3,7 +3,21 @@ import assert from "node:assert/strict";
 import { scanCandidates, selectorFor, selectorPasses } from "./check.mjs";
 import { readFileSync } from "node:fs";
 import { memoryLimit } from "../tests/lean.mjs";
-import { selectWithImports, selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
+import { selectorCosts, selectWithImports, selection, compareSuggestions, probeNames, screenName, screenRows, screenImports, screenBuilds, screenOutput } from "./screen.mjs";
+
+test("selector estimates count each source once and share imports across drivers", () => {
+  const drivers = { one:"import Test262One\n", two:"import Test262Two\n" };
+  const source = name => name === "Test262Both" ? "" : "import Test262Both\n";
+  const candidates = ["a","b/f","a"].map((tag,i) => JSON.stringify(["s"+i,tag,"","木"]));
+  const cost = input => selectorCosts(input,tag => tag === "a" ? "one" : "two",name => drivers[name],source);
+  const bytes = i => Buffer.byteLength(candidates[i])+1;
+  assert.deepEqual(cost(candidates),{inputs:3,modules:3,drivers:[
+    {name:"one",inputs:2,bytes:bytes(0)+bytes(2),modules:2,kinds:{a:2}},
+    {name:"two",inputs:1,bytes:bytes(1),modules:2,kinds:{"b/f":1}},
+  ]});
+  assert.throws(() => cost(candidates.concat(candidates)));
+  assert.deepEqual(cost([]),{inputs:0,modules:0,drivers:[]});
+});
 
 test("only the stand-alone selector can use the larger memory allowance", () => {
   assert.equal(memoryLimit(["--run","test262/Suggest.lean"]),"-M4096");
@@ -87,7 +101,7 @@ test("the output has one known decision per input and cannot carry proof receipt
 
 test("closed routes go to exactly one dedicated selector", () => {
   const seen = new Set();
-  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames","Functions","Intl","Methods","Eval","Async"]) {
+  for (const name of ["Direct","Control","RegExp","FromAsync","Annex","RegExpNames","Functions","Intl","Methods","Eval","Async","Typed"]) {
     const file = "test262/Suggest"+name+".lean";
     const text = readFileSync(new URL("../"+file,import.meta.url),"utf8");
     const tags = [...text.matchAll(/\| \["(\w+)"\](?= \|| => do$)/gm)].map(m => m[1]);
@@ -123,6 +137,21 @@ test("async helpers and Script modes select only their own driver", () => {
     assert.equal(selectorFor(tag),"test262/Suggest.lean",tag);
 });
 
+test("short drivers own only complete grammar and metadata chains", () => {
+  for (const tag of ["positive","argumentCalls","classComputed","valueScripts/positive",
+    "classComputed/generatorMeta/positive","generatorSyncPromise/classComputed/generatorMeta/positive"]) {
+    assert.equal(selectorFor(tag),"test262/SuggestValues.lean");
+    assert.equal(selectorFor(tag+"/other"),"test262/Suggest.lean");
+  }
+  for (const tag of ["sloppy","strict","rawErrors","moduleErrors"]) {
+    assert.equal(selectorFor(tag),"test262/SuggestErrors.lean");
+    assert.equal(selectorFor(tag+"/both"),"test262/Suggest.lean");
+  }
+  for (const tag of ["binary/positive","classComputed/descriptor/both","valueScripts/argumentCalls",
+    "generatorSyncPromise/classComputed/generatorMeta/properties","generatorSyncPromise/positive"])
+    assert.equal(selectorFor(tag),"test262/Suggest.lean");
+});
+
 test("mixed discovery preserves order and rejects cross-selector and duplicate input", () => {
   const input = ["temporalGetter","positive","forOfResize","binary/positive","iteratorBrand","jumpCatch","regExpCursor"]
     .map((kind,i) => JSON.stringify(["s"+i,kind,"",""]));
@@ -133,8 +162,8 @@ test("mixed discovery preserves order and rejects cross-selector and duplicate i
     return rows.reverse().filter(([id]) => id !== "s1").map(([id,k]) => JSON.stringify([k,id])).join("\n");
   });
   assert.deepEqual(calls,[["candidates-0","test262/SuggestDirect.lean",3],
-    ["candidates-3","test262/SuggestControl.lean",1],["candidates-4","test262/SuggestRegExp.lean",1],
-    ["candidates-5","test262/Suggest.lean",2]]);
+    ["candidates-3","test262/SuggestValues.lean",1],["candidates-4","test262/SuggestControl.lean",1],
+    ["candidates-5","test262/SuggestRegExp.lean",1],["candidates-6","test262/Suggest.lean",1]]);
   assert.deepEqual(hits.map(h => h[1]),["s0","s2","s3","s4","s5","s6"]);
   assert.throws(() => scanCandidates(input,() => '["positive","s1"]'));
   assert.throws(() => scanCandidates([...input,JSON.stringify(["s0","positive","",""])],() => ""));
@@ -150,11 +179,11 @@ test("only unresolved compound tags continue to the general selector", () => {
   const hits = scanCandidates(input,(name,args,lines) => {
     calls.push([name,args[1],lines]);
     return args[1] === builtin ? '["keyedBrand","t0"]\n["stringTrimBox","t5"]\n'
-      : '["positive","t4"]\n["primitiveProto","t3"]\n';
+      : args[1] === general ? '["primitiveProto","t3"]\n' : '["positive","t4"]\n';
   });
   const batch = ids => ids.map(i => input[i]+"\n").join("");
   assert.deepEqual(calls,[["candidates-0",builtin,batch([0,1,2,3,5])],
-    ["candidates-5",general,batch([4,2,3])]]);
+    ["candidates-5","test262/SuggestValues.lean",batch([4])],["candidates-6",general,batch([2,3])]]);
   assert.deepEqual(hits.map(h => h[1]),["t0","t3","t4","t5"]);
   assert.throws(() => scanCandidates(input,() => '["keyedBrand","t0"]'),/unexpected or repeated/);
   assert.equal(selectorFor("keyedBrandish/positive"),general);

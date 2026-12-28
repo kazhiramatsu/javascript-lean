@@ -39,6 +39,9 @@ export function compareAssignments(harness) {
     }
   }
   for (const [file, total] of [
+    ["Test262BoundInvocationOrdinary",6], ["Test262BoundInvocationWrong",5],
+    ["Test262BoundSurfaceOrdinary",7], ["Test262BoundSurfaceWrong",5],
+    ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
     ["Test262AssignArrayControls", 26],
     ["Test262ArrayControls", 32],
     ["Test262SortControls", 44], ["Test262SortAccessorControls", 38],
@@ -369,6 +372,7 @@ export function compareAssignments(harness) {
         : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"
         : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
+        : file === "Test262FreshSealDynamic" ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
@@ -437,6 +441,8 @@ export function compareAssignments(harness) {
     ["Test262UnmappedControls",24], ["Test262LogicalControls",18],
     ["Test262ArgumentsControls3",22], ["Test262ArgumentsControls4",22],
     ["Test262ArgumentsControls1",22], ["Test262ArgumentsControls2",22],
+    ["Test262DescriptorViewOrdinary",5], ["Test262DescriptorViewHelper",1], ["Test262DescriptorViewWrong",3],
+    ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],
     ["Test262DescriptorControls6",22], ["Test262DescriptorControls7",22],

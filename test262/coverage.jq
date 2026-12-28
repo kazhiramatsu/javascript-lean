@@ -14,7 +14,7 @@ def summaryAndTools:
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
   and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/"))] | length)
-  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalRegion.files + .profiles.temporalSubclass.files + .profiles.temporalOverride.files + .profiles.temporalZoneWrong.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
+  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalRegion.files + .profiles.temporalSubclass.files + .profiles.temporalOverride.files + .profiles.temporalZoneWrong.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalIncrement.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -24,7 +24,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 414 and .summary.divergences.variants == 616
+  and .summary.divergences.files == 416 and .summary.divergences.variants == 618
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1029,6 +1029,36 @@ def classesAndIterators:
   and .profiles.templateTagsStrict.files >= 1 and .profiles.templateTagsStrict.variants == .profiles.templateTagsStrict.files
   and .profiles.templateFlow.files >= 3 and .profiles.templateFlow.variants == 2 * .profiles.templateFlow.files
   and .profiles.iteratorResizeEdit.files >= 3 and .profiles.iteratorResizeEdit.variants == 2 * .profiles.iteratorResizeEdit.files
+  and .profiles.templateFrozenSloppy.files >= 1 and .profiles.templateFrozenSloppy.variants == .profiles.templateFrozenSloppy.files
+  and .profiles.templateFrozenStrict.files >= 1 and .profiles.templateFrozenStrict.variants == .profiles.templateFrozenStrict.files
+  and .profiles.templateFrozen.files >= 1 and .profiles.templateFrozen.variants == 2 * .profiles.templateFrozen.files
+  and .profiles.iteratorFillResize.files >= 1 and .profiles.iteratorFillResize.variants == 2 * .profiles.iteratorFillResize.files
+  and .profiles.descriptorView.files >= 106 and .profiles.descriptorView.variants == 2 * .profiles.descriptorView.files
+  and .profiles.descriptorViewHelper.files >= 4 and .profiles.descriptorViewHelper.variants == 2 * .profiles.descriptorViewHelper.files
+  and .profiles.typedCallback.files >= 112 and .profiles.typedCallback.variants == 2 * .profiles.typedCallback.files
+  and .profiles.typedCallbackGate.files >= 22 and .profiles.typedCallbackGate.variants == 2 * .profiles.typedCallbackGate.files
+  and .profiles.typedCallbackExtra.files >= 22 and .profiles.typedCallbackExtra.variants == 2 * .profiles.typedCallbackExtra.files
+  and .profiles.typedCallbackThisStrict.files >= 8 and .profiles.typedCallbackThisStrict.variants == .profiles.typedCallbackThisStrict.files
+  and .profiles.typedCallbackThisSloppy.files >= 8 and .profiles.typedCallbackThisSloppy.variants == .profiles.typedCallbackThisSloppy.files
+  and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
+  and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
+  and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
+  and .profiles.typedCallbackLength.files >= 18 and .profiles.typedCallbackLength.variants == 2 * .profiles.typedCallbackLength.files
+  and .profiles.typedCallbackCount.files >= 4 and .profiles.typedCallbackCount.variants == 2 * .profiles.typedCallbackCount.files
+  and .profiles.statementPairEval.files >= 32 and .profiles.statementPairEval.variants == 2 * .profiles.statementPairEval.files
+  and .profiles.freshSeal.files >= 30 and .profiles.freshSeal.variants == 2 * .profiles.freshSeal.files
+  and .profiles.freshSealDynamic.files >= 6 and .profiles.freshSealDynamic.variants == 2 * .profiles.freshSealDynamic.files
+  and .profiles.typedCallbackChange.files >= 28 and .profiles.typedCallbackChange.variants == 2 * .profiles.typedCallbackChange.files
+  and .profiles.typedCallbackDetach.files >= 12 and .profiles.typedCallbackDetach.variants == 2 * .profiles.typedCallbackDetach.files
+  and .profiles.typedPredicateDetach.files >= 8 and .profiles.typedPredicateDetach.variants == 2 * .profiles.typedPredicateDetach.files
+  and .profiles.typedCallbackPredicate.files >= 8 and .profiles.typedCallbackPredicate.variants == 2 * .profiles.typedCallbackPredicate.files
+  and .profiles.literalSpace.files >= 25 and .profiles.literalSpace.variants == 2 * .profiles.literalSpace.files
+  and .profiles.boundInvocation.files >= 29 and .profiles.boundInvocation.variants == 2 * .profiles.boundInvocation.files
+  and .profiles.computedAsync.files >= 9 and .profiles.computedAsync.variants == 2 * .profiles.computedAsync.files
+  and .profiles.typedSpeciesGate.files >= 46 and .profiles.typedSpeciesGate.variants == 2 * .profiles.typedSpeciesGate.files
+  and .profiles.boundSurface.files >= 25 and .profiles.boundSurface.variants == 2 * .profiles.boundSurface.files
+  and .profiles.computedPower.files >= 18 and .profiles.computedPower.variants == 2 * .profiles.computedPower.files
+  and .profiles.temporalIncrement.files >= 34 and .profiles.temporalIncrement.variants == 2 * .profiles.temporalIncrement.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1399,7 +1429,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9849 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9943 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -1409,6 +1439,9 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "propertyEscapes")] | length) == 79
   and ([.differences.proofs[] | select(.profile == "evalPreflight")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "evalPreflightSloppy")] | length) == 2
+  and ([.differences.proofs[] | select(.profile == "templateTailStrict")] as $tail
+    | ($tail | length) == 2 and all($tail[]; .modes == ["strict"] and (.audit | keys | length) == 1
+        and (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))))
   and ([.differences.proofs[] | select(.profile == "editionMetadata")] | length) == 3
   and ([.differences.proofs[] | select(.profile == "intlBrand")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "intlGetter")] | length) == 2

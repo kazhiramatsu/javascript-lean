@@ -135,6 +135,31 @@ export async function selectWithImports(plan, jobs, { lean, compile, driver, sou
   return { hits:pass.value, stages };
 }
 
+// Count routing and import costs before a cold selector build. The first
+// interpreter can decline a compound tag, so these counts exclude retries.
+export function selectorCosts(candidates, route, driver, source) {
+  const seen = new Set(), groups = new Map();
+  for (const line of candidates) {
+    const [path, kind] = JSON.parse(line);
+    assert.ok(typeof kind === "string" && typeof path === "string" && !seen.has(path),path);
+    seen.add(path);
+    const name = route(kind);
+    if (!groups.has(name)) groups.set(name,{ name, inputs:0, bytes:0, kinds:new Map() });
+    const group = groups.get(name);
+    group.inputs++;
+    group.bytes += Buffer.byteLength(line)+1;
+    group.kinds.set(kind,(group.kinds.get(kind) ?? 0)+1);
+  }
+  const unique = new Set();
+  const drivers = Array.from(groups.values(),({name,inputs,bytes,kinds}) => {
+    const imports = screenImports(driver(name),source);
+    for (const item of imports) unique.add(item);
+    return { name, inputs, bytes, modules:imports.length,
+      kinds:Object.fromEntries([...kinds].sort((a,b) => b[1]-a[1])) };
+  });
+  return { inputs:seen.size, modules:unique.size, drivers };
+}
+
 async function probeSuggestions(profiles,jobs) {
   const { selectorPasses, suggestionInputs, route } = await import("./check.mjs");
   const corpus = inventory();
@@ -170,6 +195,17 @@ function sourceFor(name) {
 async function screen(input, path, jobs) {
   if (input.startsWith("probe/")) {
     const names = probeNames(input);
+    if (names[0] === "Plan") {
+      const { selectorFor, suggestionInputs } = await import("./check.mjs");
+      const corpus = inventory();
+      const files = names.length === 1 ? corpus.files : selection(corpus.files,json("targets"),names.slice(1)).rows;
+      const candidates = suggestionInputs({ ...corpus, files });
+      const result = selectorCosts(candidates,selectorFor,read,sourceFor);
+      const plan = { schema:"js-lean.plan/1", revision:pin.revision, sources:files.size, ...result };
+      console.log("First-pass selector costs",JSON.stringify(plan.drivers.map(({kinds,...cost}) => cost)));
+      writeFileSync(path,JSON.stringify(plan,null,2)+"\n");
+      return;
+    }
     if (names[0] === "Suggest") {
       const report = await probeSuggestions(names.slice(1),jobs);
       writeFileSync(path,JSON.stringify(report,null,2)+"\n");
@@ -184,6 +220,11 @@ async function screen(input, path, jobs) {
       const inv = inventory();
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
+      const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
+      report.templateTail = [...inv.files.values()].filter(row => tailPath(row.path)).map(row => ({
+        path:row.path, outcome:classifyTemplateTail({row,source:inv.read(row),profile:templateTailProfile},inv.harness),
+      }));
+      assert.equal(report.templateTail.length,2);
       console.log(JSON.stringify(report));
       writeFileSync(path, JSON.stringify(report, null, 2) + "\n");
       return;

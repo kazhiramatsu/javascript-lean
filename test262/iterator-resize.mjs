@@ -4,6 +4,7 @@ import { Script } from "node:vm";
 import { observeSlice } from "./resize-slice.mjs";
 import { observeSaved } from "./resize-saved.mjs";
 import { observeEdit } from "./resize-edit.mjs";
+import { observeFill } from "./resize-fill.mjs";
 import { observeAt } from "./resize-at.mjs";
 import { observeFloats, observeSearch } from "./resize-search.mjs";
 import { observeStable } from "./resize-stable.mjs";
@@ -48,6 +49,7 @@ const callbacks = new Map([
 ]);
 
 const stable = new Map([
+  ["fill/typed-array-resize.js",{sha256:"f0a4bf72f25ba121d96993706af252b08172440c1e23085e6a7603651390b277",profile:"iteratorFillResize"}],
   ["copyWithin/resizable-buffer.js",{sha256:"05173b60c29d5b1b202bb5f0731df2cd38ce39f01a53f5be14008b7e6e969a93",profile:"iteratorResizeEdit"}],
   ["fill/resizable-buffer.js",{sha256:"5e45faa6b8dafe0a7fcea367e83cc56fe590a3cefa593851ef0736c8fe6b8228",profile:"iteratorResizeEdit"}],
   ["reverse/resizable-buffer.js",{sha256:"4f262b37d6477f62423f3d2a434ab4d0368046c44351ef424ca120d62d9dd732",profile:"iteratorResizeEdit"}],
@@ -84,7 +86,7 @@ const root = "test/built-ins/Array/prototype/";
 const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
 
 export function resizeObserver(profile) {
-  return ["iteratorResizeEdit","iteratorSavedSlice","iteratorResizeSlice","iteratorResize","iteratorRegrow","iteratorResizeCallback",
+  return ["iteratorFillResize","iteratorResizeEdit","iteratorSavedSlice","iteratorResizeSlice","iteratorResize","iteratorRegrow","iteratorResizeCallback",
           "iteratorStable","iteratorStableArray","iteratorLocate","iteratorSearch","iteratorFloat","iteratorAt"].includes(profile);
 }
 
@@ -117,6 +119,7 @@ export function resizePlan(row,source,profile,harness) {
     if (profile === "iteratorResizeSlice") return observeSlice(ctx,path,roster);
     if (profile === "iteratorSavedSlice") return observeSaved(ctx,path,roster);
     if (profile === "iteratorResizeEdit") return observeEdit(ctx,path,roster);
+    if (profile === "iteratorFillResize") return observeFill(ctx,path,roster);
     if (profile === "iteratorAt") return observeAt(ctx,path,roster);
     if (profile === "iteratorFloat")
       return observeFloats(ctx,path,roster,Array.from(new Script("floatCtors").runInContext(ctx)));

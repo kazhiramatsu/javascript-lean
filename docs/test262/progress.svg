@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="848" height="572" viewBox="0 0 848 572" role="img" aria-labelledby="title desc">
 <title id="title">Test262 proof coverage</title>
-<desc id="desc">Lean proofs cover 39133 of 54112 files and 75402 of 103972 required variants. The line shows completed file counts by milestone. Section bars share a count scale.</desc>
+<desc id="desc">Lean proofs cover 39815 of 54112 files and 76748 of 103972 required variants. The line shows completed file counts by milestone. Section bars share a count scale.</desc>
 <style>
     svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
     @media(prefers-color-scheme: dark) {
@@ -19,67 +19,67 @@
 <text x="30" y="32" class="heading" text-anchor="start">Test262 proof coverage</text>
 <text x="816" y="32" class="label" text-anchor="end">tc39/test262  ·  3bdf15a6e2</text>
 <text x="30" y="69" class="label" text-anchor="start">Files proved in every required mode</text>
-<text x="30" y="104" class="number" text-anchor="start">39,133 / 54,112</text>
-<text x="400" y="103" class="green" text-anchor="end">72.3185%</text>
+<text x="30" y="104" class="number" text-anchor="start">39,815 / 54,112</text>
+<text x="400" y="103" class="green" text-anchor="end">73.5789%</text>
 <text x="446" y="69" class="label" text-anchor="start">Mode variants proved</text>
-<text x="446" y="104" class="number" text-anchor="start">75,402 / 103,972</text>
-<text x="816" y="103" class="blue" text-anchor="end">72.5214%</text>
+<text x="446" y="104" class="number" text-anchor="start">76,748 / 103,972</text>
+<text x="816" y="103" class="blue" text-anchor="end">73.8160%</text>
 <path class="grid" d="M30 126 H816"/>
 <text x="30" y="156" class="heading" text-anchor="start">Files proved by milestone</text>
-<text x="816" y="156" class="label" text-anchor="end">Latest  ·  39133 including generator return proofs</text>
+<text x="816" y="156" class="label" text-anchor="end">Latest  ·  39815 including typed callback proofs</text>
 <text x="64" y="281" class="label" text-anchor="end">0</text>
 <path class="grid" d="M78 276 H816"/>
 <text x="64" y="238" class="label" text-anchor="end">20,000</text>
 <path class="grid" d="M78 233 H816"/>
 <text x="64" y="195" class="label" text-anchor="end">40,000</text>
 <path class="grid" d="M78 190 H816"/>
-<polyline fill="none" stroke="var(--green)" stroke-width="3" points="80,203 145,202 209,201 274,200 338,199 403,198 467,196 532,194 596,193 661,192 725,192 790,192"/>
-<circle class="green" cx="80" cy="203" r="4"><title>Native Map insertion and regular expressions · 34131</title></circle>
-<text x="80" y="301" class="label" text-anchor="middle">#22</text>
-<circle class="green" cx="145" cy="202" r="4"><title>Temporal argument order and RegExp captures · 34308</title></circle>
-<text x="145" y="301" class="label" text-anchor="middle">#23</text>
-<circle class="green" cx="209" cy="201" r="4"><title>Iterator helpers and calendar identifiers · 34746</title></circle>
-<text x="209" y="301" class="label" text-anchor="middle">#24</text>
-<circle class="green" cx="274" cy="200" r="4"><title>Iterator reentry and calendar fields · 35217</title></circle>
-<text x="274" y="301" class="label" text-anchor="middle">#25</text>
-<circle class="green" cx="338" cy="199" r="4"><title>Date arguments and rounded differences · 35614</title></circle>
-<text x="338" y="301" class="label" text-anchor="middle">#26</text>
-<circle class="green" cx="403" cy="198" r="4"><title>Date effects and RegExp context · 36055</title></circle>
-<text x="403" y="301" class="label" text-anchor="middle">#27</text>
-<circle class="green" cx="467" cy="196" r="4"><title>Linked calls and ISO dates · 37380</title></circle>
-<text x="467" y="301" class="label" text-anchor="middle">#28</text>
-<circle class="green" cx="532" cy="194" r="4"><title>Host clocks and prototype properties · 38095</title></circle>
-<text x="532" y="301" class="label" text-anchor="middle">#29</text>
-<circle class="green" cx="596" cy="193" r="4"><title>eval RegExp and array effects 38508 · 38508</title></circle>
-<text x="596" y="301" class="label" text-anchor="middle">#30</text>
-<circle class="green" cx="661" cy="192" r="4"><title>38915 including resource disposal and eval · 38915</title></circle>
-<text x="661" y="301" class="label" text-anchor="middle">#31</text>
-<circle class="green" cx="725" cy="192" r="4"><title>39038 including Promise queue proofs · 39038</title></circle>
-<text x="725" y="301" class="label" text-anchor="middle">#32</text>
-<circle class="green" cx="790" cy="192" r="4"><title>39133 including generator return proofs · 39133</title></circle>
-<text x="790" y="301" class="label" text-anchor="middle">#33</text>
-<text x="790" y="181" class="green" text-anchor="middle">39,133</text>
+<polyline fill="none" stroke="var(--green)" stroke-width="3" points="80,202 145,201 209,200 274,199 338,198 403,196 467,194 532,193 596,192 661,192 725,192 790,190"/>
+<circle class="green" cx="80" cy="202" r="4"><title>Temporal argument order and RegExp captures · 34308</title></circle>
+<text x="80" y="301" class="label" text-anchor="middle">#23</text>
+<circle class="green" cx="145" cy="201" r="4"><title>Iterator helpers and calendar identifiers · 34746</title></circle>
+<text x="145" y="301" class="label" text-anchor="middle">#24</text>
+<circle class="green" cx="209" cy="200" r="4"><title>Iterator reentry and calendar fields · 35217</title></circle>
+<text x="209" y="301" class="label" text-anchor="middle">#25</text>
+<circle class="green" cx="274" cy="199" r="4"><title>Date arguments and rounded differences · 35614</title></circle>
+<text x="274" y="301" class="label" text-anchor="middle">#26</text>
+<circle class="green" cx="338" cy="198" r="4"><title>Date effects and RegExp context · 36055</title></circle>
+<text x="338" y="301" class="label" text-anchor="middle">#27</text>
+<circle class="green" cx="403" cy="196" r="4"><title>Linked calls and ISO dates · 37380</title></circle>
+<text x="403" y="301" class="label" text-anchor="middle">#28</text>
+<circle class="green" cx="467" cy="194" r="4"><title>Host clocks and prototype properties · 38095</title></circle>
+<text x="467" y="301" class="label" text-anchor="middle">#29</text>
+<circle class="green" cx="532" cy="193" r="4"><title>eval RegExp and array effects 38508 · 38508</title></circle>
+<text x="532" y="301" class="label" text-anchor="middle">#30</text>
+<circle class="green" cx="596" cy="192" r="4"><title>38915 including resource disposal and eval · 38915</title></circle>
+<text x="596" y="301" class="label" text-anchor="middle">#31</text>
+<circle class="green" cx="661" cy="192" r="4"><title>39038 including Promise queue proofs · 39038</title></circle>
+<text x="661" y="301" class="label" text-anchor="middle">#32</text>
+<circle class="green" cx="725" cy="192" r="4"><title>39133 including generator return proofs · 39133</title></circle>
+<text x="725" y="301" class="label" text-anchor="middle">#33</text>
+<circle class="green" cx="790" cy="190" r="4"><title>39815 including typed callback proofs · 39815</title></circle>
+<text x="790" y="301" class="label" text-anchor="middle">#34</text>
+<text x="790" y="179" class="green" text-anchor="middle">39,815</text>
 <text x="30" y="341" class="label" text-anchor="start">Section</text>
-<text x="154" y="341" class="label" text-anchor="start">Proved files (0–21,967)</text>
+<text x="154" y="341" class="label" text-anchor="start">Proved files (0–22,086)</text>
 <text x="436" y="341" class="label" text-anchor="end">Proved</text>
 <text x="562" y="341" class="label" text-anchor="end">Remaining</text>
 <text x="682" y="341" class="label" text-anchor="end">Total</text>
 <text x="816" y="341" class="label" text-anchor="end">Coverage</text>
 <path class="grid" d="M30 352 H816"/>
 <text x="30" y="377" class="" text-anchor="start">built-ins</text>
-<rect class="green" x="154" y="366" width="143.79" height="11"/>
-<text x="436" y="377" class="green" text-anchor="end">16,115</text>
-<text x="562" y="377" class="" text-anchor="end">7,893</text>
+<rect class="green" x="154" y="366" width="148.01" height="11"/>
+<text x="436" y="377" class="green" text-anchor="end">16,678</text>
+<text x="562" y="377" class="" text-anchor="end">7,330</text>
 <text x="682" y="377" class="" text-anchor="end">24,008</text>
-<text x="816" y="377" class="" text-anchor="end">67.1235%</text>
+<text x="816" y="377" class="" text-anchor="end">69.4685%</text>
 <text x="30" y="411" class="" text-anchor="start">language</text>
 <rect class="green" x="154" y="400" width="196.00" height="11"/>
-<text x="436" y="411" class="green" text-anchor="end">21,967</text>
-<text x="562" y="411" class="" text-anchor="end">2,021</text>
+<text x="436" y="411" class="green" text-anchor="end">22,086</text>
+<text x="562" y="411" class="" text-anchor="end">1,902</text>
 <text x="682" y="411" class="" text-anchor="end">23,988</text>
-<text x="816" y="411" class="" text-anchor="end">91.5750%</text>
+<text x="816" y="411" class="" text-anchor="end">92.0710%</text>
 <text x="30" y="445" class="" text-anchor="start">intl402</text>
-<rect class="green" x="154" y="434" width="4.34" height="11"/>
+<rect class="green" x="154" y="434" width="4.31" height="11"/>
 <text x="436" y="445" class="green" text-anchor="end">486</text>
 <text x="562" y="445" class="" text-anchor="end">2,950</text>
 <text x="682" y="445" class="" text-anchor="end">3,436</text>
@@ -91,7 +91,7 @@
 <text x="682" y="479" class="" text-anchor="end">1,487</text>
 <text x="816" y="479" class="" text-anchor="end">1.6140%</text>
 <text x="30" y="513" class="" text-anchor="start">annexB</text>
-<rect class="green" x="154" y="502" width="4.74" height="11"/>
+<rect class="green" x="154" y="502" width="4.71" height="11"/>
 <text x="436" y="513" class="green" text-anchor="end">531</text>
 <text x="562" y="513" class="" text-anchor="end">543</text>
 <text x="682" y="513" class="" text-anchor="end">1,074</text>
