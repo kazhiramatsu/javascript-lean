@@ -558,6 +558,8 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.iteratorStream.files >= 65 and .profiles.iteratorStream.variants == 2 * .profiles.iteratorStream.files
   and .profiles.iteratorStreamArray.files >= 4 and .profiles.iteratorStreamArray.variants == 2 * .profiles.iteratorStreamArray.files
   and .profiles.classicForLet.files >= 5 and .profiles.classicForLet.variants == .profiles.classicForLet.files
+  and .profiles.regExpSeries.files >= 4 and .profiles.regExpSeries.variants == 2 * .profiles.regExpSeries.files
+  and .profiles.iteratorArguments.files >= 10 and .profiles.iteratorArguments.variants == 2 * .profiles.iteratorArguments.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -890,7 +892,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6829 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6851 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
