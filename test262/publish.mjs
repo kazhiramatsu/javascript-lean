@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
+import { datePaths } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage } from "./iterator-reentry.mjs";
 import { uninitializedDelete, deleteMessage } from "./delete-reference.mjs";
 import { coveredPath } from "./import-covered.mjs";
@@ -241,6 +242,20 @@ export function differences(summary, rows) {
         ") | SyntaxError during initialization | " + result + " |");
     }
   }
+  const dateSetters = normal.filter(r => datePaths.includes(r.path));
+  if (dateSetters.length) {
+    lines.push("", "## Date setters during argument conversion", "",
+      "The year setter saves the time before calling `valueOf`. The callback writes " +
+      "NaN or 36 hours after the epoch to the same receiver through `setTime`. " +
+      "Both runtimes use the replacement when constructing the final date. Times are UTC.", "",
+      "| Upstream source | Modes | Expected and proved | Node.js 25.2.1 | Node.js 26.15.1 |",
+      "| --- | --- | --- | --- | --- |");
+    for (const r of dateSetters) {
+      const result = r.path.endsWith("-invalid.js") ? "0001-01-01 00:00:00.000" : "0001-01-02 12:00:00.000";
+      lines.push("| [`" + r.path.split("/").slice(-2).join("/") + "`](" + link + r.path +
+        ") | " + r.modes.join(", ") + " | 0001-01-01 01:02:03.004 | " + result + " | " + result + " |");
+    }
+  }
   const reentry = normal.filter(r => reentryPaths.includes(r.path));
   if (reentry.length) {
     lines.push("", "## Iterator reentry during close", "",
@@ -320,7 +335,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === uninitializedDelete || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+    if (r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;

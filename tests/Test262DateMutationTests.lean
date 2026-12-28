@@ -13,7 +13,7 @@ private def checked (body : String) : Option Bool := do
 
 theorem preservesClock : checked r#"var dt=new Date(0);dt.setUTCHours(4,3,2,1);var valueOfCalled=0;var value={valueOf(){valueOfCalled++;dt.setTime(24*60*60*1000);return 9;}};var result=dt.setUTCFullYear(value);assert.sameValue(valueOfCalled,1);assert.notSameValue(result,NaN);assert.sameValue(result,dt.getTime());assert.sameValue(dt.getUTCFullYear(),9);assert.sameValue(dt.getUTCHours(),4);assert.sameValue(dt.getUTCMilliseconds(),1);"# = some true := by kernel_rfl
 
-theorem overwritesDate : checked r#"var dt=new Date(0);dt.setUTCHours(4,3,2,1);var valueOfCalled=0;var value={valueOf(){valueOfCalled++;dt.setTime(24*60*60*1000);return 9;}};var result=dt.setUTCFullYear(value);assert.sameValue(valueOfCalled,1);assert.notSameValue(result,NaN);assert.sameValue(result,dt.getTime());assert.sameValue(dt.getUTCFullYear(),9);assert.sameValue(dt.getUTCHours(),0);assert.sameValue(dt.getUTCMilliseconds(),1);"# = some false := by kernel_rfl
+theorem overwritesDate : checked r#"var dt=new Date(0);dt.setUTCHours(4,3,2,1);var valueOfCalled=0;var value={valueOf(){valueOfCalled++;dt.setTime(24*60*60*1000);return 9;}};var result=dt.setUTCFullYear(value);assert.sameValue(valueOfCalled,1);assert.notSameValue(result,NaN);assert.sameValue(result,dt.getTime());assert.sameValue(dt.getUTCFullYear(),9);assert.sameValue(dt.getUTCHours(),0);assert.sameValue(dt.getUTCMilliseconds(),0);"# = some false := by kernel_rfl
 
 theorem readsBefore : checked r#"var dt=new Date(NaN);var valueOfCalled=0;var value={valueOf(){valueOfCalled++;dt.setTime(-750);return 13;}};var result=dt.setUTCSeconds(value);assert.sameValue(valueOfCalled,1);assert.sameValue(result,NaN);assert.sameValue(dt.getTime(),-750);"# = some true := by kernel_rfl
 
@@ -23,7 +23,7 @@ theorem calledOnce : checked r#"var dt=new Date(0);dt.setUTCHours(4,3,2,1);var v
 
 theorem nestedInvalid : checked r#"var dt=new Date(0);dt.setUTCHours(4,3,2,1);var valueOfCalled=0;var value={valueOf(){valueOfCalled++;dt.setTime(NaN);return 9;}};var result=dt.setUTCFullYear(value);assert.sameValue(valueOfCalled,1);assert.notSameValue(result,NaN);assert.sameValue(result,dt.getTime());assert.sameValue(dt.getUTCFullYear(),9);assert.sameValue(dt.getUTCHours(),4);assert.sameValue(dt.getUTCMilliseconds(),1);"# = some true := by kernel_rfl
 
-theorem postfix : checked r#"var dt=new Date(0);dt.setUTCHours(4,3,2,1);var valueOfCalled=0;var value={valueOf(){valueOfCalled/*
+theorem postfixBreak : checked r#"var dt=new Date(0);dt.setUTCHours(4,3,2,1);var valueOfCalled=0;var value={valueOf(){valueOfCalled/*
 */++;dt.setTime(24*60*60*1000);return 9;}};var result=dt.setUTCFullYear(value);assert.sameValue(valueOfCalled,1);assert.notSameValue(result,NaN);assert.sameValue(result,dt.getTime());assert.sameValue(dt.getUTCFullYear(),9);assert.sameValue(dt.getUTCHours(),4);assert.sameValue(dt.getUTCMilliseconds(),1);"# = none := by kernel_rfl
 
 theorem returnLine : checked r#"var dt=new Date(0);dt.setUTCHours(4,3,2,1);var valueOfCalled=0;var value={valueOf(){valueOfCalled++;dt.setTime(24*60*60*1000);return
@@ -52,7 +52,7 @@ end JsProof.Test262.DateMutation.Controls
 #print axioms JsProof.Test262.DateMutation.Controls.invalidStillMutates
 #print axioms JsProof.Test262.DateMutation.Controls.calledOnce
 #print axioms JsProof.Test262.DateMutation.Controls.nestedInvalid
-#print axioms JsProof.Test262.DateMutation.Controls.postfix
+#print axioms JsProof.Test262.DateMutation.Controls.postfixBreak
 #print axioms JsProof.Test262.DateMutation.Controls.returnLine
 #print axioms JsProof.Test262.DateMutation.Controls.wrongTarget
 #print axioms JsProof.Test262.DateMutation.Controls.emptyBody

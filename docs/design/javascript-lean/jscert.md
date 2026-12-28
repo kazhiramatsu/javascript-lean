@@ -942,3 +942,9 @@ JSCert の [throw、catch、finally の規則](https://github.com/jscert/jscert/
 JSCert の [初期化](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInit.v#L489-L500) は `Date.prototype` の登録を保留している。[Number の valueOf](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2788-L2803) ではレシーバの検査と内部値の取得が分かれている。これを参考に、[Date の入口](../../../lean/ObjectDate.lean)ではスロットの有無を `Option Epoch` で表した。`none` ならその後の処理が何であっても引数の変換前に TypeError になる。`some .invalid` は NaN を持つ Date なので、その後の手順は各メソッドが決める。
 
 [日付の分解](../../../lean/ObjectDateCalendar.lean)は UTC でのミリ秒を Temporal のナノ秒に変換し、暦の妥当性と逆変換を検査する。月番号は Date が 0 起点、Temporal が 1 起点である。[現在時刻の観測](../../../lean/Test262DateGetter.lean)は各読み取りに有効な任意の値を許す。ローカル時刻の演算について、いまの検証条件は UTC に固定したホストである。
+
+### 引数の変換中に同じ日付が書き換わる場合
+
+JSCert の [object_default_value](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L284) はメソッドを呼んだ後の状態を次の処理に渡す。Date ではこれに加えて、呼び出す前に読み取った時刻をローカル変数に保存する必要がある。[setFullYear](https://tc39.es/ecma262/2025/multipage/numbers-and-dates.html#sec-date.prototype.setfullyear) と [setUTCFullYear](https://tc39.es/ecma262/2025/multipage/numbers-and-dates.html#sec-date.prototype.setutcfullyear) の双方で、年の引数を数値に変換する前に時刻を取得する。
+
+[Lean の更新規則](../../../lean/ObjectDateUpdate.lean) は、保存した時刻から計算した値を、変換の副作用を反映済みのヒープへ書き込む。外側が書き込まずに終了する分岐では、内側の変更が残る。[同一レシーバへの再入](../../../lean/Test262DateMutation.lean) と [複数の更新の合成](../../../lean/Test262DateSetter.lean) を分けて証明した。[実測](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52217998806)では、Node.js 25.2.1 と 26.15.1 が年の変換中に変更された時刻を採用する例が4件あり、[個別の観測](../../../test262/date-reentry.mjs)で両方のバージョンを追跡する。

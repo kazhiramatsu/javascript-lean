@@ -7,11 +7,14 @@ import { join } from "node:path";
 const groups = {
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
+    "DateSetter",
     "DateMutation",
     "DateGetter",
     "DateBrand",
   ],
   ReplayIteratorHelpers: [
+    "IteratorCounterArray",
+    "IteratorCounter",
     "IteratorNested",
     "IteratorInner",
     "IteratorBox",
@@ -256,6 +259,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpUnicodeSplit",
     "RegExpSplitForeign",
     "RegExpSplitClamp",
     "RegExpSplitDynamic",
