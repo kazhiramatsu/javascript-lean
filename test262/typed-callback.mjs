@@ -15,6 +15,7 @@ const ordinary = /^(?:callbackfn-(?:arguments-(?:with(?:out)?-thisarg|(?:custom|
 
 export function callbackProfile(path) {
   const [,method,,name] = prefix.exec(path) ?? [];
+  if (name === "predicate-call-changes-value" && method.startsWith("find")) return "typedCallbackPredicate";
   if (name === "callbackfn-detachbuffer" && !["filter","find","findIndex","findLast","findLastIndex"].includes(method))
     return "typedCallbackDetach";
   if (name === "predicate-may-detach-buffer" && method.startsWith("find")) return "typedPredicateDetach";
@@ -45,7 +46,8 @@ export function callbackMetadata(row,profile) {
     ...(symbol ? ["Symbol"] : []),
     ...(profile === "typedCallbackChange" && path.includes("/callbackfn-set-") ? ["Reflect.set"] : []),
     "TypedArray",...(method.startsWith("findLast") ? ["array-find-from-last"] : [])];
-  const includes = profile === "typedPredicateDetach" ? ["testTypedArray.js","detachArrayBuffer.js"]
+  const includes = profile === "typedCallbackPredicate" ? ["compareArray.js","testTypedArray.js"]
+    : profile === "typedPredicateDetach" ? ["testTypedArray.js","detachArrayBuffer.js"]
     : profile === "typedCallbackDetach" ? ["detachArrayBuffer.js","testTypedArray.js"] : ["testTypedArray.js"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,flags,modes,features,includes,["assert.js","sta.js",...includes]],path);
@@ -145,6 +147,35 @@ function detachment(method,path,self,before) {
   };
 }
 
+// The final non-index find changes the visited cell to 7 and returns true.
+// The result must retain the value captured before that write.
+function predicateChanges(method,path,self,before,pass,reverse) {
+  const convert = path.includes("/BigInt/") ? BigInt : Number;
+  const index = method.endsWith("Index");
+  const first = reverse ? 2 : 0, last = 2 - first;
+  const expected = (pass === 0 ? [0,0,0] : [1,2,3]).map(convert);
+  assert.deepEqual(before,expected,path);
+  let visits = 0;
+  return {
+    read(i) {
+      assert.equal(self[i],expected[i],path);
+      return expected[i];
+    },
+    step(i) {
+      if (pass === 0) expected[i] = convert(i + 1);
+      if ((pass === 1 || pass === 2) && visits === 0) expected[last] = convert(7);
+      if ((pass === 3 && visits > 0) || pass === 4) expected[first] = convert(7);
+      visits++;
+      assert.deepEqual(Array.from(self),expected,path);
+    },
+    finish(out) {
+      assert.equal(visits,pass === 4 ? 1 : 3,path);
+      assert.equal(out,pass === 1 ? (index ? last : convert(7))
+        : pass === 4 ? before[first] : index ? -1 : undefined,path);
+    },
+  };
+}
+
 function traceMethod(ctx,method,path,gate,visit,profile) {
   const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
   const length = Object.getOwnPropertyDescriptor(proto,"length").get;
@@ -152,7 +183,13 @@ function traceMethod(ctx,method,path,gate,visit,profile) {
     apply(fn,self,args) {
       const group = visit();
       assert.equal(Object.getPrototypeOf(self),group.ctor.prototype,path);
-      assert.equal(group.allocations,group.receivers.length + (group.receiver === undefined ? 1 : 0),path);
+      if (profile === "typedCallbackPredicate") {
+        // Four or five fresh receivers. Only the first uses makeCtorArg.
+        assert.equal(group.allocations,1,path);
+        group.receiver = undefined;
+      } else {
+        assert.equal(group.allocations,group.receivers.length + (group.receiver === undefined ? 1 : 0),path);
+      }
       if (group.receiver === undefined) {
         assert.ok(!group.receivers.includes(self),path);
         group.receiver = self;
@@ -174,6 +211,7 @@ function traceMethod(ctx,method,path,gate,visit,profile) {
       const reduce = method.startsWith("reduce");
       const reverse = method === "reduceRight" || method.startsWith("findLast");
       const change = profile === "typedCallbackChange" ? writes(method,path,self,values,reverse)
+        : profile === "typedCallbackPredicate" ? predicateChanges(method,path,self,values,group.methods-1,reverse)
         : detaches(profile) ? detachment(method,path,self,values) : null;
       const delta = reverse ? -1 : 1;
       let i = reverse ? n-1 : 0;
@@ -218,7 +256,10 @@ export function typedCallbackPlan(row,source,harness,profile) {
   const [,method,group] = prefix.exec(path);
   const gate = profile === "typedCallbackGate";
   const onlyPassthrough = profile === "typedCallbackLength";
-  const excludeImmutable = profile === "typedCallbackChange" || detaches(profile);
+  const predicate = profile === "typedCallbackPredicate";
+  const excludeImmutable = predicate || profile === "typedCallbackChange" || detaches(profile);
+  if (predicate) assert.equal(sha256(harness.get("compareArray.js")),
+    "3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d",path);
   if (detaches(profile)) assert.equal(sha256(harness.get("detachArrayBuffer.js")),detachDigest,path);
   const allocations = profile === "typedCallbackCount" ? 2 : 1;
   return ctx => {
@@ -257,7 +298,7 @@ export function typedCallbackPlan(row,source,harness,profile) {
             });
             const out = Reflect.apply(body,self,[ctor,factory]);
             assert.equal(active.allocations,allocations,path);
-            assert.equal(active.receivers.length,allocations,path);
+            assert.equal(active.receivers.length,predicate ? (method.endsWith("Index") ? 4 : 5) : allocations,path);
             assert.ok(active.methods > 0,path);
             if (gate) assert.equal(active.rejections,active.methods,path);
             active = undefined;

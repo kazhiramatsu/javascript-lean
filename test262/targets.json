@@ -42145,5 +42145,42 @@
     "test/built-ins/TypedArray/prototype/findLast/predicate-may-detach-buffer.js",
     "test/built-ins/TypedArray/prototype/findLastIndex/BigInt/predicate-may-detach-buffer.js",
     "test/built-ins/TypedArray/prototype/findLastIndex/predicate-may-detach-buffer.js"
+  ],
+  "typedCallbackPredicate": [
+    "test/built-ins/TypedArray/prototype/find/BigInt/predicate-call-changes-value.js",
+    "test/built-ins/TypedArray/prototype/find/predicate-call-changes-value.js",
+    "test/built-ins/TypedArray/prototype/findIndex/BigInt/predicate-call-changes-value.js",
+    "test/built-ins/TypedArray/prototype/findIndex/predicate-call-changes-value.js",
+    "test/built-ins/TypedArray/prototype/findLast/BigInt/predicate-call-changes-value.js",
+    "test/built-ins/TypedArray/prototype/findLast/predicate-call-changes-value.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/BigInt/predicate-call-changes-value.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/predicate-call-changes-value.js"
+  ],
+  "literalSpace": [
+    "test/language/white-space/after-regular-expression-literal-carriage-return.js",
+    "test/language/white-space/after-regular-expression-literal-em-quad.js",
+    "test/language/white-space/after-regular-expression-literal-em-space.js",
+    "test/language/white-space/after-regular-expression-literal-en-quad.js",
+    "test/language/white-space/after-regular-expression-literal-en-space.js",
+    "test/language/white-space/after-regular-expression-literal-figure-space.js",
+    "test/language/white-space/after-regular-expression-literal-form-feed.js",
+    "test/language/white-space/after-regular-expression-literal-four-per-em-space.js",
+    "test/language/white-space/after-regular-expression-literal-hair-space.js",
+    "test/language/white-space/after-regular-expression-literal-ideographic-space.js",
+    "test/language/white-space/after-regular-expression-literal-line-feed.js",
+    "test/language/white-space/after-regular-expression-literal-line-separator.js",
+    "test/language/white-space/after-regular-expression-literal-medium-mathematical-space.js",
+    "test/language/white-space/after-regular-expression-literal-nbsp.js",
+    "test/language/white-space/after-regular-expression-literal-nnbsp.js",
+    "test/language/white-space/after-regular-expression-literal-ogham-space.js",
+    "test/language/white-space/after-regular-expression-literal-paragraph-separator.js",
+    "test/language/white-space/after-regular-expression-literal-punctuation-space.js",
+    "test/language/white-space/after-regular-expression-literal-six-per-em-space.js",
+    "test/language/white-space/after-regular-expression-literal-space.js",
+    "test/language/white-space/after-regular-expression-literal-tab.js",
+    "test/language/white-space/after-regular-expression-literal-thin-space.js",
+    "test/language/white-space/after-regular-expression-literal-three-per-em-space.js",
+    "test/language/white-space/after-regular-expression-literal-vertical-tab.js",
+    "test/language/white-space/after-regular-expression-literal-zwnbsp.js"
   ]
 }
