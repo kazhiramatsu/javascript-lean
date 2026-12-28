@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262IteratorConcatMeta
+import Test262IteratorConcatArrays
 import Test262IteratorConcatOpen
 import Test262IteratorConcat
 import Test262IteratorLimit
@@ -179,4 +181,28 @@ elab "iteratorConcatOpenSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorConcatOpen.lexAll body | throwError "unsupported iteratorConcatOpen token"
   let some p := IteratorConcatOpen.parse ts | throwError "unsupported iteratorConcatOpen script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatSequenceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcatArrays.lexAll body | throwError "unsupported iteratorConcatSequence token"
+  let some p := IteratorConcatArrays.parse ts | throwError "unsupported iteratorConcatSequence script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatArraySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcatArrays.lexAll body | throwError "unsupported iteratorConcatArray token"
+  let some p := IteratorConcatArrays.parse ts | throwError "unsupported iteratorConcatArray script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatShapeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcatMeta.lexAll body | throwError "unsupported iteratorConcatShape token"
+  let some p := IteratorConcatMeta.parse ts | throwError "unsupported iteratorConcatShape script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorConcatMetaSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorConcatMeta.lexAll body | throwError "unsupported iteratorConcatMeta token"
+  let some p := IteratorConcatMeta.parse ts | throwError "unsupported iteratorConcatMeta script"
   return Lean.toExpr (ts,p)

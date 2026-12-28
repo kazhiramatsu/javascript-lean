@@ -38,6 +38,8 @@ import Test262IteratorCounter
 import Test262IteratorLimit
 import Test262IteratorConcat
 import Test262IteratorConcatOpen
+import Test262IteratorConcatArrays
+import Test262IteratorConcatMeta
 import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
@@ -256,6 +258,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["iteratorGuardArray"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorConcatArrays.lexAll body then
+      if let some p := IteratorConcatArrays.parse ts then
+        if p.helpers then return "iteratorConcatArray"
     if let .ok ts := IteratorLimit.lexAll body then
       if let some p := IteratorLimit.parse ts then
         if p.helpers then return "iteratorLimitArray"
@@ -283,6 +288,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["iteratorMetadata"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorConcatMeta.lexAll body then
+      if let some p := IteratorConcatMeta.parse ts then
+        if p.helpers then return "iteratorConcatMeta"
     let .ok ts := IteratorProps.lexAll body | none
     let p ← IteratorProps.parse ts
     if p.disposalHelpers then return "iteratorDisposeMetadata"
@@ -296,6 +304,12 @@ private def choose (kind header body : String) : Option String :=
     none
   | ["iteratorPlan"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorConcatMeta.lexAll body then
+      if let some p := IteratorConcatMeta.parse ts then
+        if p.both then return "iteratorConcatShape"
+    if let .ok ts := IteratorConcatArrays.lexAll body then
+      if let some p := IteratorConcatArrays.parse ts then
+        if p.both then return "iteratorConcatSequence"
     if let .ok ts := IteratorConcatOpen.lexAll body then
       if let some p := IteratorConcatOpen.parse ts then
         if p.both then return "iteratorConcatOpen"

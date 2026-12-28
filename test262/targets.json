@@ -37358,5 +37358,26 @@
   ],
   "tryWith": [
     "test/language/statements/try/S12.14_A14.js"
+  ],
+  "iteratorConcatSequence": [
+    "test/built-ins/Iterator/concat/get-value-after-done.js",
+    "test/built-ins/Iterator/concat/many-arguments.js",
+    "test/built-ins/Iterator/concat/single-argument.js"
+  ],
+  "iteratorConcatArray": [
+    "test/built-ins/Iterator/concat/get-iterator-method-only-once.js",
+    "test/built-ins/Iterator/concat/inner-iterator-created-in-order.js"
+  ],
+  "iteratorConcatShape": [
+    "test/built-ins/Iterator/concat/is-function.js",
+    "test/built-ins/Iterator/concat/non-constructible.js",
+    "test/built-ins/Iterator/concat/proto.js",
+    "test/built-ins/Iterator/concat/result-is-iterator-helper.js",
+    "test/built-ins/Iterator/concat/result-is-iterator.js"
+  ],
+  "iteratorConcatMeta": [
+    "test/built-ins/Iterator/concat/length.js",
+    "test/built-ins/Iterator/concat/name.js",
+    "test/built-ins/Iterator/concat/prop-desc.js"
   ]
 }

@@ -4,6 +4,10 @@ import assert from "node:assert/strict";
 
 const profiles = {
   iteratorConcat: [],
+  iteratorConcatShape: [],
+  iteratorConcatMeta: ["propertyHelper.js"],
+  iteratorConcatSequence: [],
+  iteratorConcatArray: ["compareArray.js"],
   iteratorConcatOpen: [],
 };
 
