@@ -153,7 +153,8 @@ function predicateChanges(method,path,self,before,pass,reverse) {
   const convert = path.includes("/BigInt/") ? BigInt : Number;
   const index = method.endsWith("Index");
   const first = reverse ? 2 : 0, last = 2 - first;
-  const expected = (pass === 0 ? [0,0,0] : [1,2,3]).map(convert);
+  const source = (index ? [10,20,30] : [1,2,3]).map(convert);
+  const expected = pass === 0 ? [0,0,0].map(convert) : source.slice();
   assert.deepEqual(before,expected,path);
   let visits = 0;
   return {
@@ -162,7 +163,7 @@ function predicateChanges(method,path,self,before,pass,reverse) {
       return expected[i];
     },
     step(i) {
-      if (pass === 0) expected[i] = convert(i + 1);
+      if (pass === 0) expected[i] = source[i];
       if ((pass === 1 || pass === 2) && visits === 0) expected[last] = convert(7);
       if ((pass === 3 && visits > 0) || pass === 4) expected[first] = convert(7);
       visits++;
