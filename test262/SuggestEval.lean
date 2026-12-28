@@ -7,6 +7,22 @@ import Test262EvalPreflight
 import Test262EvalGlobal
 import Test262EvalCells
 import Test262EvalVisibility
+import Test262EvalMeta
+import Test262EvalOtherRealm
+import Test262BlockBindings
+import Test262BlockLeave
+import Test262BlockMissing
+import Test262BlockRedeclare
+import Test262BlockKeys
+import Test262ValueChoice
+import Test262BranchValue
+import Test262BranchSyntax
+import Test262BranchSyntaxEval
+import Test262ChainFlow
+import Test262ChainKey
+import Test262ChainReceiver
+import Test262ChainOperand
+import Test262ChainEval
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -180,6 +196,135 @@ private def evalVisibilityStrictCandidate (body : String) : Bool :=
     | some p => EvalVisibility.check p
     | none => false
 
+private def evalMetaCandidate (body : String) : Bool :=
+  match EvalMeta.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalMeta.parse ts with
+    | some p => EvalMeta.check p
+    | none => false
+
+private def evalOtherRealmCandidate (body : String) : Bool :=
+  match EvalOtherRealm.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalOtherRealm.parse ts with
+    | some p => EvalOtherRealm.check p
+    | none => false
+
+private def blockBindingsCandidate (body : String) : Bool :=
+  match BlockBindings.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BlockBindings.parse ts with
+    | some p => BlockBindings.check p
+    | none => false
+
+private def blockLeaveCandidate (body : String) : Bool :=
+  match BlockLeave.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BlockLeave.parse ts with
+    | some p => BlockLeave.check p
+    | none => false
+
+private def blockMissingCandidate (body : String) : Bool :=
+  match BlockMissing.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BlockMissing.parse ts with
+    | some p => BlockMissing.check p
+    | none => false
+
+private def blockRedeclareCandidate (body : String) : Bool :=
+  match BlockRedeclare.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BlockRedeclare.parse ts with
+    | some (.branch _) => false
+    | some p => BlockRedeclare.check p
+    | none => false
+
+private def blockKeysCandidate (body : String) : Bool :=
+  match BlockKeys.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BlockKeys.parse ts with
+    | some p => BlockKeys.check p
+    | none => false
+
+private def valueChoiceCandidate (body : String) : Bool :=
+  match ValueChoice.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ValueChoice.parse ts with
+    | some p => ValueChoice.check p
+    | none => false
+
+private def branchValueCandidate (body : String) : Bool :=
+  match BranchValue.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BranchValue.parse ts with
+    | some p => BranchValue.check p
+    | none => false
+
+private def branchSyntaxCandidate (body : String) : Bool :=
+  match BranchSyntax.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BranchSyntax.parse ts with
+    | some p => BranchSyntax.check p
+    | none => false
+
+private def branchSyntaxEvalCandidate (body : String) : Bool :=
+  match BranchSyntaxEval.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BranchSyntaxEval.parse ts with
+    | some p => BranchSyntaxEval.check p
+    | none => false
+
+private def chainFlowCandidate (body : String) : Bool :=
+  match ChainFlow.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainFlow.parse ts with
+    | some p => ChainFlow.check p
+    | none => false
+
+private def chainKeyCandidate (body : String) : Bool :=
+  match ChainKey.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainKey.parse ts with
+    | some p => ChainKey.check p
+    | none => false
+
+private def chainReceiverCandidate (body : String) : Bool :=
+  match ChainReceiver.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainReceiver.parse ts with
+    | some p => ChainReceiver.check p
+    | none => false
+
+private def chainOperandCandidate (body : String) : Bool :=
+  match ChainOperand.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainOperand.parse ts with
+    | some p => ChainOperand.check p
+    | none => false
+
+private def chainEvalCandidate (body : String) : Bool :=
+  match ChainEval.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ChainEval.parse ts with
+    | some p => ChainEval.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -261,6 +406,70 @@ private def choose (kind header body : String) : Option String :=
   | ["evalVisibility"] => do
     guard (headerOK header)
     guard (evalVisibilityCandidate body)
+    return kind
+  | ["evalMeta"] => do
+    guard (headerOK header)
+    guard (evalMetaCandidate body)
+    return kind
+  | ["evalOtherRealm"] => do
+    guard (headerOK header)
+    guard (evalOtherRealmCandidate body)
+    return kind
+  | ["blockBindings"] => do
+    guard (headerOK header)
+    guard (blockBindingsCandidate body)
+    return kind
+  | ["blockLeave"] => do
+    guard (headerOK header)
+    guard (blockLeaveCandidate body)
+    return kind
+  | ["blockMissing"] => do
+    guard (headerOK header)
+    guard (blockMissingCandidate body)
+    return kind
+  | ["blockRedeclare"] => do
+    guard (headerOK header)
+    guard (blockRedeclareCandidate body)
+    return kind
+  | ["blockKeys"] => do
+    guard (headerOK header)
+    guard (blockKeysCandidate body)
+    return kind
+  | ["valueChoice"] => do
+    guard (headerOK header)
+    guard (valueChoiceCandidate body)
+    return kind
+  | ["branchValue"] => do
+    guard (headerOK header)
+    guard (branchValueCandidate body)
+    return kind
+  | ["branchSyntaxEval"] => do
+    guard (headerOK header)
+    guard (branchSyntaxEvalCandidate body)
+    return kind
+  | ["branchSyntax"] => do
+    guard (headerOK header)
+    guard (branchSyntaxCandidate body)
+    return kind
+  | ["chainFlow"] => do
+    guard (headerOK header)
+    guard (chainFlowCandidate body)
+    return kind
+  | ["chainKey"] => do
+    guard (headerOK header)
+    guard (chainKeyCandidate body)
+    return kind
+  | ["chainReceiver"] => do
+    guard (headerOK header)
+    guard (chainReceiverCandidate body)
+    return kind
+  | ["chainOperand"] => do
+    guard (headerOK header)
+    guard (chainOperandCandidate body)
+    return kind
+  | ["chainEval"] => do
+    guard (headerOK header)
+    guard (chainEvalCandidate body)
     return kind
   | _ => none
 

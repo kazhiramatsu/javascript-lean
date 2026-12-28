@@ -73,7 +73,11 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
       // mutable heap alive at each statement during reduction.
       // Array.from can repeatedly materialize a chain of generators in
       // one script. Release the reduction cache before the next script.
-      const limit = profile === "withScopeTail" || profile === "iteratorStreamArray"
+      // The two primitive-key Scripts keep independent conversion
+      // heaps. Run 52311853643 reached the 1300 MiB ceiling with both.
+      // Resource callbacks likewise retain queue and closure snapshots.
+      const limit = profile === "withScopeTail" || profile === "iteratorStreamArray" ||
+        profile === "arrayPrimitive" || profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
       let end = i + 1;
       if (!solo(rows[i])) {

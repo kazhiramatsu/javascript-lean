@@ -11,6 +11,9 @@ namespace JsProof.Test262.ResourcePromise
 open Objects
 structure Data where
   jobs : Async.State Nat := {}
+  functions : List ObjectId := []
+  -- A fresh function returned by a disposal getter captures that getter’s environment.
+  origin : ObjectId → Option ObjectId := fun _ => none
   promise : ObjectId → Option Nat := fun _ => none
 
 abbrev World := Resources.State Data
@@ -18,7 +21,9 @@ abbrev World := Resources.State Data
 def fresh (proto : ObjectId) (h : World) : ObjectId × World :=
   let (i,t) := h.allocate {prototype := some proto}
   let d := h.extra.store
-  let u : Data := ⟨d.jobs.alloc,fun j => if j = i then some d.jobs.fresh else d.promise j⟩
+  let u : Data := {d with
+    jobs := d.jobs.alloc
+    promise := fun j => if j = i then some d.jobs.fresh else d.promise j}
   (i,{t with extra := {t.extra with store := u}})
 
 def save (h : World) (s : Async.State Nat) : World :=

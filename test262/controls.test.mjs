@@ -191,18 +191,20 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 110, variants: 213 });
+  assert.deepEqual(summary.findings, { files: 112, variants: 217 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 12);
   assert.equal(summary.pending["Implementation-defined approximation"], 1);
   assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
+  assert.equal(summary.pending["Switch completion"], 2);
   assert.equal(summary.pending["Edition difference"], 42);
   assert.equal(summary.pending["Unhandled rejection"], 50);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
   assert.match(notes, /Four Math\.sin calls/);
+  assert.equal(notes.match(/Sloppy completion equals the published function/g).length,2);
   assert.match(notes, /TypedArray indices visited as 012/);
   assert.equal(notes.match(/Whole surrogate pair as match 0/g).length, 4);
   assert.equal(notes.match(/At 2\^53 the engine/g).length, 6);
@@ -211,6 +213,16 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     const changed = new Map(files);
     changed.set(effect.path, { ...files.get(effect.path), ...patch });
     assert.throws(() => coverage({ ...corpus, files:changed }, [], [], [], reports));
+  }
+  for (const item of reports.filter(f => f.profile === "blockSwitchResult")) {
+    const base = files.get(item.path);
+    assert.throws(() => route(base,"blockRedeclare"),/diagnostic cannot receive coverage/);
+    for (const patch of [{flags:["onlyStrict"]},{modes:["sloppy"]},{sha256:""},{features:["class"]},
+      {includes:["compareArray.js"]},{harness:[]},{phase:"parse"}]) {
+      const changed = new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
+    }
   }
   const resize = reports.find(f => f.profile === "forInResize");
   for (const patch of [{ includes:[] },{ flags:["noStrict"] },{ harness:row.harness },{ sha256:"" }]) {
@@ -704,10 +716,11 @@ test("free names must exclude globals, inherited methods, helper bindings and ca
     ["compareArray.js", "var another;"], ["propertyHelper.js", "var fromPropertyHelper;"],
     ["promiseHelper.js", "function checkSequence() {}"], ["asyncHelpers.js", "function asyncTest() {}"],
     ["doneprintHandle.js", "Object.defineProperty(this,'foo',{value:1})"],
+    ["deepEqual.js", "var deepHelper;"],
   ]);
   const names = realmInventory(harness);
   for (const key of ["constructor", "toString", "assert", "print", "another", "report",
-    "foo", "Object", "Array", "Symbol", "asyncTest", "Error", "UserError", "TypeError", "checkSequence", "fromPropertyHelper", "undefined", "__proto__"]) assert.ok(names.includes(key), key);
+    "foo", "Object", "Array", "Symbol", "asyncTest", "Error", "UserError", "TypeError", "checkSequence", "fromPropertyHelper", "deepHelper", "undefined", "__proto__"]) assert.ok(names.includes(key), key);
   assert.equal(compareRealmNames(harness, names.toReversed()), names.length);
   assert.throws(() => compareRealmNames(harness, names.slice(1)));
   assert.throws(() => compareRealmNames(harness, [...names, "newGlobal"]));

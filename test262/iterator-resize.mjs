@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Script } from "node:vm";
+import { observeAt } from "./resize-at.mjs";
+import { observeFloats, observeSearch } from "./resize-search.mjs";
 import { observeStable } from "./resize-stable.mjs";
 import { observeCallbacks } from "./resize-callback.mjs";
 import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
@@ -43,6 +45,15 @@ const callbacks = new Map([
 ]);
 
 const stable = new Map([
+  ["at/coerced-index-resize.js",{sha256:"80716d5a07ff0a427b647167fb427456b7f7287e6c4def8530eba9008b1d838e",profile:"iteratorAt"}],
+  ["at/typed-array-resizable-buffer.js",{sha256:"dd5631552811c09019a873d0a0fd3a820f4e31b0d63a0ff681faa76d3fba224a",profile:"iteratorAt"}],
+  ["includes/resizable-buffer-special-float-values.js",{sha256:"afeae949d1a8b5fa8a7e4478fb7681d77e5d4909fa743ea38bac6e9e06154f71",profile:"iteratorFloat"}],
+  ["indexOf/resizable-buffer-special-float-values.js",{sha256:"e837258e42dc8eeb07b71ca567dcbf368123523833e2727acc1dc1fc706f69df",profile:"iteratorFloat"}],
+  ["includes/coerced-searchelement-fromindex-resize.js",{sha256:"e34d8d3aa89a3472516f482f78c9ea4ad58938f89ed4acc3d047435e71eaab2f",profile:"iteratorSearch"}],
+  ["indexOf/coerced-searchelement-fromindex-grow.js",{sha256:"5e7140523ddaf88db160df2ac183e5ea7e32ae35d9c20f44ea4817b99c0e4e45",profile:"iteratorSearch"}],
+  ["indexOf/coerced-searchelement-fromindex-shrink.js",{sha256:"58ead5a6fe099e88235a99e8ea37b5b0b5d0afdcbd5d3e3a0be21ee9a733ad9b",profile:"iteratorSearch"}],
+  ["lastIndexOf/coerced-position-grow.js",{sha256:"61a1c980b541d6b7e8beb726782375106997bc688ece9191fd613011cc5298c9",profile:"iteratorSearch"}],
+  ["lastIndexOf/coerced-position-shrink.js",{sha256:"60ca8758bc0fdaca91057adfe2ba6851d13f2f1ff84d929774ac5427a616d2b3",profile:"iteratorSearch"}],
   ["includes/resizable-buffer.js",{sha256:"da489221fcfe59cc967d7567da8614c57a3aa3c84d39e79a53b3e6e6001e797e",profile:"iteratorLocate"}],
   ["indexOf/resizable-buffer.js",{sha256:"240d1db5bb2486a702e778007d75c17e956835abd78c31e0db6b4be5567477b5",profile:"iteratorLocate"}],
   ["join/resizable-buffer.js",{sha256:"bab34d3cb1980d9b962e1d696cc656ab00d4dcc9d6377692b8cb5858da5ae571",profile:"iteratorLocate"}],
@@ -65,7 +76,7 @@ const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
 
 export function resizeObserver(profile) {
   return ["iteratorResize","iteratorRegrow","iteratorResizeCallback",
-          "iteratorStable","iteratorStableArray","iteratorLocate"].includes(profile);
+          "iteratorStable","iteratorStableArray","iteratorLocate","iteratorSearch","iteratorFloat","iteratorAt"].includes(profile);
 }
 
 export function resizeProfile(path) {
@@ -82,7 +93,7 @@ export function resizeMetadata(row,profile) {
   const manifest = profile === "iteratorResizeCallback" ? callbacks : files;
   const key = path.slice(root.length);
   assert.equal(stable.get(key)?.sha256 ?? manifest.get(key),row.sha256,path);
-  const required = (profile === "iteratorStable" || profile === "iteratorLocate") ? includes.slice(1) : includes;
+  const required = ["iteratorStable","iteratorLocate","iteratorSearch","iteratorFloat","iteratorAt"].includes(profile) ? includes.slice(1) : includes;
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.includes,row.harness],
     ["positive",null,["sloppy","strict"],[],required,["assert.js","sta.js",...required]],path);
 }
@@ -91,9 +102,13 @@ export function resizePlan(row,source,profile,harness) {
   const {path} = row;
   resizeMetadata(row,profile);
   assert.equal(createHash("sha256").update(source).digest("hex"),row.sha256,path);
-  verifyResizeHelpers(row,harness,profile !== "iteratorStable" && profile !== "iteratorLocate");
+  verifyResizeHelpers(row,harness,!["iteratorStable","iteratorLocate","iteratorSearch","iteratorFloat","iteratorAt"].includes(profile));
   return ctx => {
     const roster = constructors(ctx,path);
+    if (profile === "iteratorAt") return observeAt(ctx,path,roster);
+    if (profile === "iteratorFloat")
+      return observeFloats(ctx,path,roster,Array.from(new Script("floatCtors").runInContext(ctx)));
+    if (profile === "iteratorSearch") return observeSearch(ctx,path,roster);
     if (stable.has(path.slice(root.length))) return observeStable(ctx,path,roster);
     if (profile === "iteratorResizeCallback") return observeCallbacks(ctx,path,roster);
     if (profile === "iteratorRegrow") return observeRegrow(ctx,path,roster);

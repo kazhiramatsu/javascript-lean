@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
+import { observeRegExpStatement, observeStatementEval } from "./regexp-statement.mjs";
 import { arrayPrintHost } from "./array-print.mjs";
 import { factoryHost, scriptContext } from "./realm.mjs";
 import { regExpSetFoldControls, observeRegExpSetFoldControl } from "./regexp-set-fold.mjs";
@@ -252,6 +253,25 @@ export function compareAssignments(harness) {
     ["Test262RegExpCodePointUnit", 8], ["Test262RegExpCodePointWrong", 6],
     ["Test262RegExpCellFlow", 6], ["Test262RegExpCellWrong", 6],
     ["Test262RegExpLinkLinked", 7], ["Test262RegExpLinkWrong", 5],
+    ["Test262RegExpNameEvalThrows", 5], ["Test262RegExpNameEvalWrong", 4],
+    ["Test262RegExpTextPath", 6], ["Test262RegExpTextWrong", 5],
+    ["Test262RegExpCompileTraitsEntry", 3], ["Test262RegExpCompileTraitsWrong", 3],
+    ["Test262RegExpRecompileKeep", 4], ["Test262RegExpRecompileCommit", 5], ["Test262RegExpRecompileWrong", 6],
+    ["Test262RegExpCompileAliasShare", 6], ["Test262RegExpCompileAliasWrong", 6],
+    ["Test262RegExpCompileGuardBrand", 5], ["Test262RegExpCompileGuardGuard", 3], ["Test262RegExpCompileGuardWrong", 4],
+    ["Test262RegExpCompileCoercionHook", 6], ["Test262RegExpCompileCoercionWrong", 4],
+    ["Test262RegExpCompilePropertiesProbe", 6], ["Test262RegExpCompilePropertiesWrong", 4],
+    ["Test262RegExpCompileFlagsDirect", 5], ["Test262RegExpCompileFlagsWrong", 4],
+    ["Test262RegExpCompileSplitGetter", 3], ["Test262RegExpCompileSplitLimit", 4], ["Test262RegExpCompileSplitWrong", 4],
+    ["Test262RegExpLegacyMatchEscape", 6], ["Test262RegExpLegacyMatchRange", 5], ["Test262RegExpLegacyMatchWrong", 5],
+    ["Test262RegExpLegacyPartsBlock", 3], ["Test262RegExpLegacyPartsWrong", 3],
+    ["Test262RegExpLegacyArrayEntry", 5], ["Test262RegExpLegacyArrayWrong", 3],
+    ["Test262RegExpLegacyReuseLive", 5], ["Test262RegExpLegacyReuseWrong", 3],
+    ["Test262RegExpLegacyBehindPast", 5], ["Test262RegExpLegacyBehindWrong", 4],
+    ["Test262RegExpLegacyNamesNames", 4], ["Test262RegExpLegacyNamesOctal", 3], ["Test262RegExpLegacyNamesWrong", 5],
+    ["Test262RegExpGridRow", 5], ["Test262RegExpGridWrong", 4],
+    ["Test262RegExpStatementBlock", 4], ["Test262RegExpStatementDecl", 4],
+    ["Test262RegExpStatementEvalInner", 6],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -308,6 +328,8 @@ export function compareAssignments(harness) {
         file.startsWith("Test262ArrayIteratorProperty") ? "properties"
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
         : /^Test262RegExpLastIndex(?:Data|Wrong)$/.test(file) ? "properties"
+        : /^Test262RegExpCompileTraits(?:Entry|Wrong)$/.test(file) ? "properties"
+        : /^Test262RegExpNameEval(?:Throws|Wrong)$/.test(file) ? "eval"
         : /^Test262RegExpLine(?:Edge|Caught|Wrong)$/.test(file) ? "eval"
         : /^Test262RegExpQuote(?:Construct|Literal|Wrong|Unicode(?:Units|Rebind|Wrong))$/.test(file) ? "eval"
         : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"
@@ -316,6 +338,8 @@ export function compareAssignments(harness) {
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
         : (file.startsWith("Test262StringMatchIterator") || file.startsWith("Test262RegExpWord") ||
            file.startsWith("Test262RegExpMatchIterator") || file.startsWith("Test262RegExpMatchSnapshot")) ? "iterator"
+        : file === "Test262RegExpStatementEvalInner" ? "statementEval"
+        : file.startsWith("Test262RegExpStatement") ? "statement"
         : ["Test262RegExpGlobalPrintSupply","Test262RegExpGlobalPrintBad"].includes(file) ? "storePrint"
         : (file.startsWith("Test262RegexpFlagRealm") || file.startsWith("Test262RegExpSplitForeign")) ? "realm" : String(compare);
       const mode = file.startsWith("Test262StringWith") ? "sloppy" : "both";
@@ -398,7 +422,7 @@ export function compareAssignments(harness) {
     for (const strict of mode === "both" ? [false, true] : [mode === "strict"]) {
       const reports = [], prints = [];
       const asyncCall = compare === "notify";
-      const codeGeneration = { strings: compare === "eval", wasm: false };
+      const codeGeneration = { strings: compare === "eval" || compare === "statementEval", wasm: false };
       const ctx = asyncCall ? createContext({
         print: value => prints.push(value),
         record: result => reports.push(result),
@@ -446,6 +470,8 @@ export function compareAssignments(harness) {
           assert.equal(Object.hasOwn(ctx,"uses") ? ctx.uses : 0,valid.poisoned,id);
           assert.equal(ctx.result,undefined,id);
         } else if (compare === "setFold") observeRegExpSetFoldControl(id,source,valid,ctx,run);
+        else if (compare === "statementEval" && valid === "true") observeStatementEval(ctx,source,run(),id,strict);
+        else if (compare === "statement" && valid === "true") observeRegExpStatement(ctx,source,run(),id);
         else if (valid === "true") assert.doesNotThrow(run, id);
         else {
           const constructor = valid === "reference" ? "ReferenceError" :
