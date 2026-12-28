@@ -38118,5 +38118,33 @@
   "regExpEscapeParts": [
     "test/built-ins/RegExp/escape/escaped-surrogates.js",
     "test/built-ins/RegExp/escape/initial-char-escape.js"
+  ],
+  "iteratorMap": [
+    "test/built-ins/Array/from/calling-from-valid-2.js",
+    "test/built-ins/Array/from/iter-map-fn-args.js",
+    "test/built-ins/Array/from/iter-map-fn-return.js",
+    "test/built-ins/Array/from/iter-map-fn-this-arg.js",
+    "test/built-ins/Array/from/iter-set-elem-prop.js",
+    "test/built-ins/Array/from/iter-set-length.js"
+  ],
+  "iteratorMapSloppy": [
+    "test/built-ins/Array/from/calling-from-valid-1-noStrict.js",
+    "test/built-ins/Array/from/iter-map-fn-this-non-strict.js"
+  ],
+  "iteratorMapStrict": [
+    "test/built-ins/Array/from/calling-from-valid-1-onlyStrict.js",
+    "test/built-ins/Array/from/iter-map-fn-this-strict.js"
+  ],
+  "regExpEscapeType": [
+    "test/built-ins/RegExp/escape/non-string-inputs.js"
+  ],
+  "jumpLet": [
+    "test/language/statements/continue/labeled-continue.js",
+    "test/language/statements/continue/nested-let-bound-for-loops-inner-continue.js",
+    "test/language/statements/continue/nested-let-bound-for-loops-labeled-continue.js",
+    "test/language/statements/continue/nested-let-bound-for-loops-outer-continue.js",
+    "test/language/statements/continue/no-label-continue.js",
+    "test/language/statements/continue/shadowing-loop-variable-in-same-scope-as-continue.js",
+    "test/language/statements/continue/simple-and-labeled.js"
   ]
 }

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262JumpLet
 import Test262JumpEval
 import Test262JumpSum
 import Test262JumpLine
@@ -436,4 +437,10 @@ elab "jumpEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := JumpEval.lex body | throwError "unsupported invalid eval jump token"
   let some p := JumpEval.parse ts | throwError "invalid invalid eval jump test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "jumpLet%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := JumpLet.lex body | throwError "unsupported lexical continue token"
+  let some p := JumpLet.parse ts | throwError "invalid lexical continue test syntax"
   return Lean.toExpr (ts,p)

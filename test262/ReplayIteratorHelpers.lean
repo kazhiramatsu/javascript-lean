@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorMap
 import Test262IteratorCopy
 import Test262IteratorRegrow
 import Test262IteratorResize
@@ -281,4 +282,22 @@ elab "iteratorCopySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorCopy.lexAll body | throwError "unsupported iteratorCopy token"
   let some p := IteratorCopy.parse ts | throwError "unsupported iteratorCopy script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorMapSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorMap.lexAll body | throwError "unsupported iteratorMap token"
+  let some p := IteratorMap.parse ts | throwError "unsupported iteratorMap script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorMapSloppySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorMap.lexAll body | throwError "unsupported iteratorMapSloppy token"
+  let some p := IteratorMap.parse ts | throwError "unsupported iteratorMapSloppy script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorMapStrictSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorMap.lexAll body | throwError "unsupported iteratorMapStrict token"
+  let some p := IteratorMap.parse ts | throwError "unsupported iteratorMapStrict script"
   return Lean.toExpr (ts,p)

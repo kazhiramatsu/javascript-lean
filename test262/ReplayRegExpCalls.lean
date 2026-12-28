@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpEscapeType
 import Test262RegExpEscapeParts
 import Test262RegExpEscape
 import Test262RegExpGuard
@@ -591,3 +592,10 @@ elab "regExpEscapePartsSnapshot%" filename:str : term => do
     env := next
     offset := offset + width
   return Lean.toExpr pieces.toList
+
+elab "regExpEscapeTypeSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpEscapeType.lexAll body | throwError "unsupported token"
+  let some ss := RegExpEscapeType.parse ts | throwError "unsupported RegExp.escape type rejection script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpUnicodeScan.first a,RegExpUnicodeScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
