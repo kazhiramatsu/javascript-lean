@@ -107,6 +107,13 @@ function invoke(ctx,info,sizeOf,state,fn,self,args) {
     assert.equal(args.length,[1,0,2][state.calls],path);
     if (state.calls === 0) assert.equal(args[0],0,path);
     if (state.calls === 2) assert.equal(args[0],info.big ? 0n : 0,path);
+  } else if (method === "includes" && info.nan) {
+    // The first two probes search for undefined via omission and via
+    // an explicit argument. The float-only pass searches for NaN.
+    const first = state.round === 0;
+    assert.equal(args.length,first && state.calls === 0 ? 0 : 1,path);
+    if (first && state.calls < 2) assert.equal(args[0],undefined,path);
+    if (!first) assert.ok(Number.isNaN(args[0]),path);
   } else assert.equal(args.length === 0,name === "no-arg",path);
   assert.ok(args.length <= 2,path);
   if (object && !detach) assert.equal(offset,name === "tointeger-fromindex" ? ctx.obj : ctx.fromIndex,path);
@@ -205,7 +212,7 @@ export function typedSearchPlan(row,source,harness,profile) {
             assert.equal(pair.length,2,path);
             assert.equal(C,item.ctor,path);
             assert.equal(make.name,item.name,path);
-            const state = current = {ctor:C,calls:0};
+            const state = current = {ctor:C,calls:0,round:index};
             let factories = 0, created = 0, input;
             const factory = new Proxy(make,{
               apply(original,self,xs) {
