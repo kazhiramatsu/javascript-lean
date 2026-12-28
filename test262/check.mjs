@@ -3274,8 +3274,11 @@ const modules = [
   "Test262LiteralCopyRun", "Test262LiteralCopyReader", "Test262LiteralCopy",
   "Test262TypedStaticStore", "Test262TypedStaticStoreBytes", "Test262TypedStaticCustomSyntax",
   "Test262TypedStaticCustomCall", "Test262TypedStaticCustomReuse", "Test262TypedStaticCustom",
+  "Test262LiteralBigIntNames", "Test262LiteralBigIntRead", "Test262LiteralBigIntHeap",
+  "Test262LiteralBigIntCall", "Test262LiteralBigIntRun", "Test262LiteralBigInt",
 ];
 const checks = [
+  "Test262LiteralBigIntTests",
   "Test262TypedStaticCustomTests",
   "Test262LiteralCopyTests",
   "Test262PrototypeObservationAudit", "Test262PrototypeObservationOrdinary",
@@ -6098,6 +6101,7 @@ const profiles = {
   literalCopyProperty: { phase: "positive", template: "LiteralCopyProperty", includes: ["compareArray.js","propertyHelper.js"] },
   literalCopy: { phase: "positive", template: "LiteralCopy", includes: ["compareArray.js"] },
   typedStaticCustom: { phase: "positive", template: "TypedStaticCustom", includes: ["testTypedArray.js"] },
+  literalBigInt: { phase: "positive", template: "LiteralBigInt" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7824,6 +7828,7 @@ export function selectorFor(kind) {
   if (["literalWithSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalParamsSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (["literalCopyProperty","literalCopy"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalBigInt"].includes(kind)) return "test262/SuggestLiteral.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

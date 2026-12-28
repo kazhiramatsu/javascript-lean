@@ -5,6 +5,7 @@ import Test262LiteralProto
 import Test262LiteralWith
 import Test262LiteralParams
 import Test262LiteralCopy
+import Test262LiteralBigInt
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -92,6 +93,14 @@ private def literalCopyPropertyCandidate (body : String) : Bool :=
     | some p => LiteralCopy.check true p
     | none => false
 
+private def literalBigIntCandidate (body : String) : Bool :=
+  match LiteralBigInt.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match LiteralBigInt.parse ts with
+    | some p => LiteralBigInt.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["literalMethod"] => do
@@ -133,6 +142,10 @@ private def choose (kind header body : String) : Option String :=
   | ["literalCopy"] => do
     guard (headerOK header)
     guard (literalCopyCandidate body)
+    return kind
+  | ["literalBigInt"] => do
+    guard (headerOK header)
+    guard (literalBigIntCandidate body)
     return kind
   | _ => none
 

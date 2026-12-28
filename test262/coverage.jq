@@ -1149,6 +1149,7 @@ def classesAndIterators:
   and .profiles.literalCopyProperty.files >= 2 and .profiles.literalCopyProperty.variants == 2 * .profiles.literalCopyProperty.files
   and .profiles.literalCopy.files >= 4 and .profiles.literalCopy.variants == 2 * .profiles.literalCopy.files
   and .profiles.typedStaticCustom.files >= 8 and .profiles.typedStaticCustom.variants == 2 * .profiles.typedStaticCustom.files
+  and .profiles.literalBigInt.files >= 1 and .profiles.literalBigInt.variants == 2 * .profiles.literalBigInt.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -43667,5 +43667,8 @@
     "test/built-ins/TypedArrayConstructors/of/BigInt/custom-ctor-returns-smaller-instance-throws.js",
     "test/built-ins/TypedArrayConstructors/of/custom-ctor-returns-other-instance.js",
     "test/built-ins/TypedArrayConstructors/of/custom-ctor-returns-smaller-instance-throws.js"
+  ],
+  "literalBigInt": [
+    "test/language/expressions/object/literal-property-name-bigint.js"
   ]
 }
