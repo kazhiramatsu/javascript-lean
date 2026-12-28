@@ -546,6 +546,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.regExpFlagError.files >= 4 and .profiles.regExpFlagError.variants == 2 * .profiles.regExpFlagError.files
   and .profiles.classicForInEval.files >= 1 and .profiles.classicForInEval.variants == 2 * .profiles.classicForInEval.files
   and .profiles.classicForCells.files >= 4 and .profiles.classicForCells.variants == 2 * .profiles.classicForCells.files
+  and .profiles.iteratorTrace.files >= 51 and .profiles.iteratorTrace.variants == 2 * .profiles.iteratorTrace.files
+  and .profiles.regExpSubstitution.files >= 14 and .profiles.regExpSubstitution.variants == 2 * .profiles.regExpSubstitution.files
+  and .profiles.classicForCellsEval.files >= 2 and .profiles.classicForCellsEval.variants == .profiles.classicForCellsEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -878,7 +881,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6693 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6733 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

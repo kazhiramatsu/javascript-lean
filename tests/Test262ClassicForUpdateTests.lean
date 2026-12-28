@@ -43,7 +43,7 @@ theorem arrow : accepted (asyncExample " ") = true := by kernel_rfl
 
 theorem arrowBreak : accepted (asyncExample "\n") = false := by kernel_rfl
 
-theorem postfix : accepted ("for(var i=0;i<1;i\n++){}" ++ guardCode "i" "1") =
+theorem postfixLineBreak : accepted ("for(var i=0;i<1;i\n++){}" ++ guardCode "i" "1") =
     false := by kernel_rfl
 
 theorem suffix : accepted (sample "4" ++ "j++;") = false := by kernel_rfl
@@ -151,7 +151,7 @@ end JsProof.Test262.ClassicForUpdate.Tests
 #print axioms JsProof.Test262.ClassicForUpdate.Tests.overflow
 #print axioms JsProof.Test262.ClassicForUpdate.Tests.arrow
 #print axioms JsProof.Test262.ClassicForUpdate.Tests.arrowBreak
-#print axioms JsProof.Test262.ClassicForUpdate.Tests.postfix
+#print axioms JsProof.Test262.ClassicForUpdate.Tests.postfixLineBreak
 #print axioms JsProof.Test262.ClassicForUpdate.Tests.suffix
 #print axioms JsProof.Test262.ClassicForUpdate.Tests.repeated
 #print axioms JsProof.Test262.ClassicForUpdate.Tests.wrongFinalValue
