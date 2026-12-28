@@ -41313,5 +41313,36 @@
   ],
   "chainCall": [
     "test/language/expressions/optional-chaining/call-expression.js"
+  ],
+  "suppression": [
+    "test/built-ins/SuppressedError/message-tostring-abrupt-symbol.js",
+    "test/built-ins/SuppressedError/message-tostring-abrupt.js",
+    "test/built-ins/SuppressedError/message-undefined-no-prop.js",
+    "test/built-ins/SuppressedError/newtarget-is-undefined.js",
+    "test/built-ins/SuppressedError/newtarget-proto-custom.js",
+    "test/built-ins/SuppressedError/newtarget-proto-fallback.js",
+    "test/built-ins/SuppressedError/newtarget-proto.js",
+    "test/built-ins/SuppressedError/order-of-args-evaluation.js",
+    "test/built-ins/SuppressedError/proto.js",
+    "test/built-ins/SuppressedError/prototype/errors-absent-on-prototype.js",
+    "test/built-ins/SuppressedError/prototype/proto.js"
+  ],
+  "suppressionProperties": [
+    "test/built-ins/SuppressedError/message-method-prop-cast.js",
+    "test/built-ins/SuppressedError/message-method-prop.js",
+    "test/built-ins/SuppressedError/prototype/constructor.js",
+    "test/built-ins/SuppressedError/prototype/message.js",
+    "test/built-ins/SuppressedError/prototype/name.js",
+    "test/built-ins/SuppressedError/prototype/prop-desc.js"
+  ],
+  "suppressionConstructor": [
+    "test/built-ins/SuppressedError/is-a-constructor.js"
+  ],
+  "suppressionRealmCase": [
+    "test/built-ins/SuppressedError/proto-from-ctor-realm.js"
+  ],
+  "arrayFlatProxy": [
+    "test/built-ins/Array/prototype/flat/proxy-access-count.js",
+    "test/built-ins/Array/prototype/flatMap/proxy-access-count.js"
   ]
 }

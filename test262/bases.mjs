@@ -5,12 +5,12 @@ import { join } from "node:path";
 // The mapping contains only checked-in template names. No path, module
 // name or source text from the corpus is used to construct an import.
 const groups = {
-  ReplayBuiltinMethods: ["AtomicsMetadata", "EditionMetadata", "MethodBuiltin", "MethodBuiltin26"],
+  ReplayBuiltinMethods: ["SuppressionRealmCase", "SuppressionConstructor", "SuppressionProperties", "Suppression", "AtomicsMetadata", "EditionMetadata", "MethodBuiltin", "MethodBuiltin26"],
   ReplayResources: ["ResourceSymbolsProperties", "ResourceSymbolsRealm", "ResourceSymbols", "ResourceEffectOrder", "ResourceEffectMoveAsync", "ResourceEffectMove", "ResourceEffectAsync", "ResourceEffect", "ResourceTargetRealmCase", "ResourceNewTarget", "ResourceReject", "ResourceTurn", "ResourceInspect", "ResourceIsConstructor", "ResourceConstruct", "ResourceBrand", "ResourceStack", "ResourceMetadata"],
   ReplayArrayCoercion: ["ArrayPrimitive"],
   ReplayArrayLength: ["ArrayLive", "ArrayCreated", "ArrayFormals", "ArrayHolder", "ArrayDelete", "ArrayBarrierSloppy", "ArrayOrder", "ArraySparse", "ArrayZero", "ArrayInherited", "ArrayEffects", "ArrayPrepare", "ArrayThis", "ArrayThisSloppy", "ArraySequence", "ArraySequenceConstructor", "ArraySizeOrder", "ArraySizeOrderHints", "ArraySize", "ArraySizeRealm", "ArrayLocked", "ArrayLockedStrict", "ArrayLockedSloppy", "ArrayOf", "ArrayOfHelper"],
   ReplayArrayIndices: ["ArrayAt", "ArrayIncludes", "ArrayIncludesCompare", "ArrayHas", "ArrayProbesSloppy", "ArrayOffset", "ArrayNeedle", "ArrayHost", "ArrayEdge", "ArrayEdgeCompare", "ArrayBrands"],
-  ReplayArrayChanges: ["ArrayFlatSpecies", "ArrayFlatSpeciesCompare", "ArrayFlatSpeciesProperties", "ArrayFlat", "ArrayFlatCompare", "ArrayFlatStrict", "ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
+  ReplayArrayChanges: ["ArrayFlatProxy", "ArrayFlatSpecies", "ArrayFlatSpeciesCompare", "ArrayFlatSpeciesProperties", "ArrayFlat", "ArrayFlatCompare", "ArrayFlatStrict", "ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [
     "DateOrder", "DateOrderArray",

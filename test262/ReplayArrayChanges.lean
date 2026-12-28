@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayFlatProxy
 import Test262ArrayFlatSpecies
 import Test262ArrayFlat
 import Test262ArrayCut
@@ -97,4 +98,10 @@ elab "arrayFlatSpeciesPropertiesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayFlatSpecies.lexAll body | throwError "unsupported arrayFlatSpeciesProperties token"
   let some p := ArrayFlatSpecies.parse ts | throwError "unsupported arrayFlatSpeciesProperties script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayFlatProxySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayFlatProxy.lexAll body | throwError "unsupported arrayFlatProxy token"
+  let some p := ArrayFlatProxy.parse ts | throwError "unsupported arrayFlatProxy script"
   return Lean.toExpr (ts,p)
