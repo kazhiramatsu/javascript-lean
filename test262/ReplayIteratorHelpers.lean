@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorMembers
 import Test262IteratorBoolean
 import Test262IteratorFind
 import Test262IteratorMutate
@@ -351,4 +352,16 @@ elab "iteratorBooleanArraySnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorBoolean.lexAll body | throwError "unsupported iteratorBooleanArray token"
   let some p := IteratorBoolean.parse ts | throwError "unsupported iteratorBooleanArray script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorMembersSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorMembers.lexAll body | throwError "unsupported iteratorMembers token"
+  let some p := IteratorMembers.parse ts | throwError "unsupported iteratorMembers script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorMembersPropertiesSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorMembers.lexAll body | throwError "unsupported iteratorMembersProperties token"
+  let some p := IteratorMembers.parse ts | throwError "unsupported iteratorMembersProperties script"
   return Lean.toExpr (ts,p)

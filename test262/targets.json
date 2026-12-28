@@ -38448,5 +38448,23 @@
     "test/built-ins/Array/prototype/map/call-with-boolean.js",
     "test/built-ins/Array/prototype/slice/call-with-boolean.js",
     "test/built-ins/Array/prototype/splice/call-with-boolean.js"
+  ],
+  "iteratorMembers": [
+    "test/built-ins/Array/Symbol.species/return-value.js"
+  ],
+  "iteratorMembersProperties": [
+    "test/built-ins/Array/Symbol.species/length.js",
+    "test/built-ins/Array/Symbol.species/symbol-species-name.js",
+    "test/built-ins/Array/Symbol.species/symbol-species.js",
+    "test/built-ins/Array/prototype/Symbol.unscopables/prop-desc.js",
+    "test/built-ins/Array/prototype/findLast/length.js",
+    "test/built-ins/Array/prototype/findLast/name.js",
+    "test/built-ins/Array/prototype/findLastIndex/length.js",
+    "test/built-ins/Array/prototype/findLastIndex/name.js",
+    "test/built-ins/Array/prototype/flat/length.js",
+    "test/built-ins/Array/prototype/flat/name.js",
+    "test/built-ins/Array/prototype/flatMap/length.js",
+    "test/built-ins/Array/prototype/flatMap/name.js",
+    "test/built-ins/Array/prototype/length.js"
   ]
 }
