@@ -40667,5 +40667,28 @@
     "test/language/eval-code/direct/var-env-var-init-local-exstng.js",
     "test/language/eval-code/direct/var-env-var-init-local-new-delete.js",
     "test/language/eval-code/direct/var-env-var-init-local-new.js"
+  ],
+  "regExpCell": [
+    "test/language/literals/regexp/u-astral-char-class-invert.js",
+    "test/language/literals/regexp/u-astral.js",
+    "test/language/literals/regexp/y-assertion-start.js"
+  ],
+  "arrayHost": [
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-1-11.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-1-12.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-1-14.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-1-15.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-1-9.js",
+    "test/built-ins/Array/prototype/indexOf/15.4.4.14-2-19.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-11.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-12.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-14.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-15.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-5.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-1-9.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-2-17.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-2-19.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-b-i-27.js",
+    "test/built-ins/Array/prototype/lastIndexOf/15.4.4.15-8-b-i-3.js"
   ]
 }

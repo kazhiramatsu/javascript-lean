@@ -28,6 +28,7 @@ inductive Entry where
   | defer (fn : ObjectId)
   | adopt (fn : ObjectId) (value : Value)
   | use (fn receiver : ObjectId)
+  | wrapped (fn receiver : ObjectId) -- sync disposer adapted for an async stack
   | awaitOnly
   deriving Repr, DecidableEq, Lean.ToExpr
 
@@ -38,6 +39,7 @@ inductive Phase where
 
 structure Slots (S : Type) where
   store : S
+  errorData : ObjectId → Bool := fun _ => false
   stacks : ObjectId → Option (Kind × Phase) := fun _ => none
 
 abbrev State (S : Type) := Heap (Slots S)

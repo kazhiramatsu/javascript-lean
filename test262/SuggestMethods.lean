@@ -23,6 +23,7 @@ import Test262EditionMetadata
 import Test262AtomicsMetadata
 import Test262ArrayBrands
 import Test262ArrayEdge
+import Test262ArrayHost
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -178,6 +179,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayEdge.lexAll body | none
     let p ← ArrayEdge.parse ts
     guard (ArrayEdge.verify (kind == "arrayEdgeCompare") p)
+    return kind
+  | ["arrayHost"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayHost.lexAll body | none
+    let p ← ArrayHost.parse ts
+    guard (ArrayHost.verify false p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)
