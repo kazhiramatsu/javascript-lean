@@ -1,4 +1,6 @@
 import ReplayBasis
+import Test262StatementTrail
+import Test262VariableFrame
 import Test262WithTyped
 import Test262WithStrict
 import Test262WithCapture
@@ -597,4 +599,22 @@ elab "withTyped%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := WithTyped.lex body | throwError "unsupported with environment transfer token"
   let some p := WithTyped.parse ts | throwError "invalid with environment transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "variableFrame%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := VariableFrame.lex body | throwError "unsupported var declaration order token"
+  let some p := VariableFrame.parse ts | throwError "invalid var declaration order test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "statementTrail%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StatementTrail.lex body | throwError "unsupported statement completion token"
+  let some p := StatementTrail.read .both ts | throwError "invalid statement completion test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "statementTrailSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StatementTrail.lex body | throwError "unsupported statement completion token"
+  let some p := StatementTrail.read .sloppy ts | throwError "invalid statement completion test syntax"
   return Lean.toExpr (ts,p)

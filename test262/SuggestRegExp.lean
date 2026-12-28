@@ -80,6 +80,7 @@ import Test262RegExpOverride
 import Test262RegExpIndexView
 import Test262RegExpTemplate
 import Test262RegExpAlternative
+import Test262RegExpArrow
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -238,6 +239,9 @@ private def choose (kind header body : String) : Option String :=
     none
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpArrow.lexAll body then
+      if let some p := RegExpArrow.parse ts then
+        if RegExpArrow.check p then return "regExpArrow"
     if let .ok ts := RegExpAlternative.lexAll body then
       if let some p := RegExpAlternative.parse ts then
         if RegExpAlternative.check p then return "regExpAlternative"
