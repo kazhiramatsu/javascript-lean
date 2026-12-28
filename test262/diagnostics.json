@@ -648,5 +648,15 @@
     "path": "test/language/literals/regexp/mongolian-vowel-separator.js",
     "profile": "regExpLiteralRendering",
     "sha256": "609f92de6627ab9b791c1f8dfc8bad547df3dd35df65729e478bfd287c1692bd"
+  },
+  {
+    "path": "test/language/expressions/compound-assignment/left-hand-side-private-reference-accessor-property-exp.js",
+    "profile": "privateExponent",
+    "sha256": "d95ef7fe489b34a2db95f4ba2f9f7a4ac76fd947788f4143ca77ba3d0d3131f4"
+  },
+  {
+    "path": "test/language/expressions/compound-assignment/left-hand-side-private-reference-data-property-exp.js",
+    "profile": "privateExponent",
+    "sha256": "2858206f3a686dde14d056a41eb8d4b9319c3eb7fb370682b41438409fdc6550"
   }
 ]

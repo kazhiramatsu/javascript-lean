@@ -14,6 +14,7 @@ import { regExpLiteralRenderingProfile, validateRegExpLiteralRendering, observeR
 import { arrowTemplateProfile, validateArrowTemplate, observeArrowTemplate } from "./arrow-template.mjs";
 import { sortShortProfile, validateSortShort, observeSortShort } from "./array-sort-short.mjs";
 import { observeSwitch, validateSwitch } from "./block-switch-result.mjs";
+import { privateExponentProfile, validatePrivateExponent, observePrivateExponent } from "./private-exponent.mjs";
 import { diagnoseSine } from "./sine-accuracy.mjs";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
 import { iteratorEdition, observeIteratorEdition, validateIteratorEdition } from "./iterator-edition.mjs";
@@ -51,6 +52,7 @@ export const diagnosticTemplates = Object.freeze({
   [renderingProfile]: "AsyncRendering",
   [clockProfile]: "AsyncDynamicClock",
   temporalClock: "TemporalClock",
+  [privateExponentProfile]: "PrivateExponent",
   sineAccuracyDiagnostic: "SineAccuracyDiagnostic",
   regExpPairEdition: "RegExpPairEdition",
   regExpPairEditionArray: "RegExpPairEdition",
@@ -75,7 +77,7 @@ export const diagnosticTemplates = Object.freeze({
 
 export function diagnosticReason(profile) {
   assert.ok(Object.hasOwn(diagnosticTemplates, profile));
-  if (profile === "sineAccuracyDiagnostic") return "Implementation-defined approximation";
+  if (profile === privateExponentProfile || profile === "sineAccuracyDiagnostic") return "Implementation-defined approximation";
   if (profile === resizeOrderProfile) return "Enumeration order";
   if (profile === "blockSwitchResult") return "Switch completion";
   if (profile === closedProfile) return "Proposal difference";
@@ -94,6 +96,7 @@ export function validateDiagnostic(row, profile) {
   assert.ok(item && Object.hasOwn(diagnosticTemplates, profile), row.path);
   assert.equal(item.profile, profile, row.path);
   assert.equal(row.sha256, item.sha256, row.path);
+  if (profile === privateExponentProfile) return validatePrivateExponent(row,profile);
   if (profile === regExpStatementRenderingProfile) return validateRegExpStatementRendering(row,profile);
   if (profile === templateDisplayProfile) return validateTemplateDisplay(row,profile);
   if (profile === regExpReplacementRenderingProfile) return validateRegExpReplacementRendering(row,profile);
@@ -139,7 +142,7 @@ const promiseOrEdition = c =>
   c.profile !== regExpStatementRenderingProfile &&
   c.profile !== templateDisplayProfile && c.profile !== arrowTemplateProfile && c.profile !== sortShortProfile && c.profile !== "blockSwitchResult" &&
   !iteratorEdition(c.profile) && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
-  c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
+  c.profile !== privateExponentProfile && c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
   !regExpPairEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
@@ -159,6 +162,7 @@ export function observeDiagnosticSelection(all,harness) {
     console.error("Math.sin threshold observations",JSON.stringify(sine));
   }
   const extra = sine.length + (modules.length ? observeModules(modules,harness) : 0)
+    + observePrivateExponent(all.filter(c => c.profile === privateExponentProfile),harness)
     + (observeTemporal(all.filter(c => c.profile === "temporalClock"),harness)?.observations ?? 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
