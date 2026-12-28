@@ -12,7 +12,7 @@ namespace JsProof.Objects.Temporal.Options
 open Values (Text)
 
 inductive Kind where
-  | difference | round | total | display | addition | patch | interpret | factory
+  | difference | round | total | display
   deriving DecidableEq, Repr, Lean.ToExpr
 
 inductive Step where
@@ -31,15 +31,6 @@ def roundTime (g : Group) : List Step :=
   [.get .roundingIncrement, .get .roundingMode, .get .smallestUnit, .validate .smallestUnit g]
 
 def readOrder : Kind → Family → Option (List Step)
-  | .factory,.date | .factory,.dateTime | .factory,.time | .factory,.monthDay | .factory,.yearMonth =>
-    some [.get .overflow]
-  | .factory,.zonedDateTime => some [.get .disambiguation,.get .offset,.get .overflow]
-  | .addition,.date | .addition,.dateTime | .addition,.yearMonth | .addition,.zonedDateTime =>
-    some [.get .overflow]
-  | .patch,.date | .patch,.dateTime | .patch,.time | .patch,.monthDay | .patch,.yearMonth =>
-    some [.get .overflow]
-  | .patch,.zonedDateTime => some [.get .disambiguation,.get .offset,.get .overflow]
-  | .interpret,.dateTime => some [.get .disambiguation]
   | .difference,.date => some (diff .dates)
   | .difference,.yearMonth => some (diff .months)
   | .difference,.instant | .difference,.time => some (diff .times)

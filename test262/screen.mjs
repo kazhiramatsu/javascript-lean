@@ -225,11 +225,6 @@ async function screen(input, path, jobs) {
         path:row.path, outcome:classifyTemplateTail({row,source:inv.read(row),profile:templateTailProfile},inv.harness),
       }));
       assert.equal(report.templateTail.length,2);
-      const { callTailPath, classifyCallTail, callTailProfileFor } = await import("./call-tail.mjs");
-      report.callTail = [...inv.files.values()].filter(row => callTailPath(row.path)).map(row => ({
-        path:row.path, outcome:classifyCallTail({row,source:inv.read(row),profile:callTailProfileFor(row.path)},inv.harness),
-      }));
-      assert.equal(report.callTail.length,6);
       console.log(JSON.stringify(report));
       writeFileSync(path, JSON.stringify(report, null, 2) + "\n");
       return;

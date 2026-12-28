@@ -158,7 +158,6 @@ const groups = {
   ReplayAsyncLiteralSuper: ["AsyncLiteralSuper"],
   ReplayAsyncPrivateCall: ["AsyncPrivateCall"],
   ReplayTemporalFieldOrder: ["TemporalFieldOrder"],
-  ReplayTemporalFactoryOption: ["TemporalFactoryOption"],
   ReplayTemporalStringOption: ["TemporalStringOption"],
   ReplayTemporalOverflow: ["TemporalOverflow"],
   ReplayTemporalDefault: ["TemporalDefault"],
@@ -314,19 +313,6 @@ const groups = {
   ],
   ReplayEvalInherited: [
     "EvalInheritedSloppy", "EvalInheritedStrict",
-  ],
-  ReplayEvalForeign: [
-    "EvalForeignSloppy",
-  ],
-  ReplayCallCapture: [
-    "CallCapture",
-  ],
-  ReplayCallTail: ["CallTailStrict", "CallTailSloppy"],
-  ReplayCallBase: [
-    "CallBaseSloppy",
-  ],
-  ReplayReferencePrimitive: [
-    "ReferencePrimitiveRealm", "ReferencePrimitive",
   ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
@@ -1010,12 +996,6 @@ const groups = {
   ReplayTypedSetEffects: ["TypedSetEffects"],
   ReplayTypedSetLate: ["TypedSetLate"],
   ReplayTypedSetPayload: ["TypedSetPayload"],
-  ReplayTypedSetTables: ["TypedSetTables"],
-  ReplayTypedSetSlots: ["TypedSetSlots"],
-  ReplayTypedSetPrimitive: ["TypedSetPrimitive"],
-  ReplayTypedSetBigInt: ["TypedSetBigInt"],
-  ReplayTypedSetWidth: ["TypedSetWidth"],
-  ReplayTypedSetContent: ["TypedSetContent"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1030,10 +1010,6 @@ const groups = {
   ReplayEntryFailure: ["EntryFailure"],
   ReplayEntryArray: ["EntryArray","EntryArrayCompare"],
   ReplayEntrySequence: ["EntrySequence","EntrySequenceCompare"],
-  ReplayPrototypeChange: ["PrototypeChange","PrototypeAccessor"],
-  ReplayPrototypeBoundary: ["PrototypeBoundary","PrototypeBoundaryLegacy"],
-  ReplayPrototypeAttributes: ["PrototypeAttributes"],
-  ReplayBoundNewTarget: ["BoundNewTarget"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

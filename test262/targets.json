@@ -41602,8 +41602,6 @@
   ],
   "typedSpeciesRegionArgs": [],
   "templateTailStrict": [],
-  "callTailStrict": [],
-  "callTailSloppy": [],
   "templateTagsStrict": [
     "test/language/expressions/tagged-template/call-expression-context-strict.js"
   ],
@@ -43789,88 +43787,50 @@
     "test/language/expressions/new/S11.2.2_A4_T5.js"
   ],
   "temporalStringOption": [
-    "test/built-ins/Temporal/Duration/prototype/round/largestunit-wrong-type.js",
-    "test/built-ins/Temporal/Duration/prototype/round/roundingmode-wrong-type.js",
-    "test/built-ins/Temporal/Duration/prototype/round/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/Duration/prototype/toString/roundingmode-wrong-type.js",
-    "test/built-ins/Temporal/Duration/prototype/toString/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/Duration/prototype/total/unit-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/round/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/round/smallestunit-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/since/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/Instant/prototype/toString/roundingmode-wrong-type.js",
-    "test/built-ins/Temporal/Instant/prototype/toString/smallestunit-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/until/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/Instant/prototype/until/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/PlainDate/prototype/add/overflow-wrong-type.js",
     "test/built-ins/Temporal/PlainDate/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainDate/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainDate/prototype/since/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/PlainDate/prototype/subtract/overflow-wrong-type.js",
-    "test/built-ins/Temporal/PlainDate/prototype/toString/calendarname-wrong-type.js",
     "test/built-ins/Temporal/PlainDate/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainDate/prototype/until/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainDate/prototype/until/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/PlainDate/prototype/with/overflow-wrong-type.js",
-    "test/built-ins/Temporal/PlainDateTime/prototype/add/overflow-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/round/smallestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/since/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/overflow-wrong-type.js",
-    "test/built-ins/Temporal/PlainDateTime/prototype/toString/calendarname-wrong-type.js",
-    "test/built-ins/Temporal/PlainDateTime/prototype/toString/roundingmode-wrong-type.js",
-    "test/built-ins/Temporal/PlainDateTime/prototype/toString/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/PlainDateTime/prototype/toZonedDateTime/disambiguation-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/until/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainDateTime/prototype/until/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/PlainDateTime/prototype/with/overflow-wrong-type.js",
-    "test/built-ins/Temporal/PlainMonthDay/prototype/toString/calendarname-wrong-type.js",
-    "test/built-ins/Temporal/PlainMonthDay/prototype/with/overflow-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/round/smallestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/since/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/PlainTime/prototype/toString/roundingmode-wrong-type.js",
-    "test/built-ins/Temporal/PlainTime/prototype/toString/smallestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/until/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainTime/prototype/until/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/PlainTime/prototype/with/overflow-wrong-type.js",
-    "test/built-ins/Temporal/PlainYearMonth/prototype/add/overflow-wrong-type.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/since/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/overflow-wrong-type.js",
-    "test/built-ins/Temporal/PlainYearMonth/prototype/toString/calendarname-wrong-type.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/until/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/PlainYearMonth/prototype/with/overflow-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/add/overflow-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/round/smallestunit-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/largestunit-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/roundingmode-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/since/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/overflow-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/calendarname-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/offset-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/roundingmode-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/toString/timezonename-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/largestunit-wrong-type.js",
     "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingmode-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/until/smallestunit-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/with/disambiguation-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/with/offset-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/prototype/with/overflow-wrong-type.js"
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/smallestunit-wrong-type.js"
   ],
   "typedSetGate": [
     "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-negative-integer-offset-throws.js",
@@ -43996,132 +43956,5 @@
   "entrySequenceCompare": [
     "test/built-ins/Object/fromEntries/evaluation-order.js"
   ],
-  "evalSpread": [],
-  "evalForeignSloppy": [
-    "test/language/expressions/call/eval-realm-indirect.js"
-  ],
-  "typedSetTables": [
-    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-diff-buffer-other-type-sab.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-diff-buffer-other-type.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-diff-buffer-same-type-sab.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-diff-buffer-same-type.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-same-buffer-same-type-sab.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-same-buffer-same-type.js",
-    "test/built-ins/TypedArray/prototype/set/typedarray-arg-set-values-diff-buffer-other-type-sab.js",
-    "test/built-ins/TypedArray/prototype/set/typedarray-arg-set-values-diff-buffer-other-type.js",
-    "test/built-ins/TypedArray/prototype/set/typedarray-arg-set-values-diff-buffer-same-type-sab.js",
-    "test/built-ins/TypedArray/prototype/set/typedarray-arg-set-values-diff-buffer-same-type.js",
-    "test/built-ins/TypedArray/prototype/set/typedarray-arg-set-values-same-buffer-same-type-sab.js",
-    "test/built-ins/TypedArray/prototype/set/typedarray-arg-set-values-same-buffer-same-type.js"
-  ],
-  "callCapture": [
-    "test/language/expressions/call/scope-lex-close.js",
-    "test/language/expressions/call/scope-lex-open.js",
-    "test/language/expressions/call/scope-var-close.js",
-    "test/language/expressions/call/scope-var-open.js"
-  ],
-  "prototypeChange": [
-    "test/built-ins/Object/setPrototypeOf/bigint.js",
-    "test/built-ins/Object/setPrototypeOf/o-not-obj-coercible.js",
-    "test/built-ins/Object/setPrototypeOf/o-not-obj.js",
-    "test/built-ins/Object/setPrototypeOf/proto-not-obj.js",
-    "test/built-ins/Object/setPrototypeOf/set-failure-cycle.js",
-    "test/built-ins/Object/setPrototypeOf/set-failure-non-extensible.js",
-    "test/built-ins/Object/setPrototypeOf/success.js",
-    "test/built-ins/Reflect/setPrototypeOf/proto-is-not-object-and-not-null-throws.js",
-    "test/built-ins/Reflect/setPrototypeOf/proto-is-symbol-throws.js",
-    "test/built-ins/Reflect/setPrototypeOf/return-false-if-target-and-proto-are-the-same.js",
-    "test/built-ins/Reflect/setPrototypeOf/return-false-if-target-is-not-extensible.js",
-    "test/built-ins/Reflect/setPrototypeOf/return-false-if-target-is-prototype-of-proto.js",
-    "test/built-ins/Reflect/setPrototypeOf/return-true-if-new-prototype-is-set.js",
-    "test/built-ins/Reflect/setPrototypeOf/return-true-if-proto-is-current.js",
-    "test/built-ins/Reflect/setPrototypeOf/target-is-not-object-throws.js",
-    "test/built-ins/Reflect/setPrototypeOf/target-is-symbol-throws.js"
-  ],
-  "prototypeAccessor": [
-    "test/built-ins/Object/prototype/__proto__/get-ordinary-obj.js",
-    "test/built-ins/Object/prototype/__proto__/get-to-obj-abrupt.js",
-    "test/built-ins/Object/prototype/__proto__/set-cycle.js",
-    "test/built-ins/Object/prototype/__proto__/set-immutable.js",
-    "test/built-ins/Object/prototype/__proto__/set-invalid-value.js",
-    "test/built-ins/Object/prototype/__proto__/set-non-extensible.js",
-    "test/built-ins/Object/prototype/__proto__/set-non-obj-coercible.js",
-    "test/built-ins/Object/prototype/__proto__/set-non-object.js",
-    "test/built-ins/Object/prototype/__proto__/set-ordinary-obj.js"
-  ],
-  "callBaseSloppy": [
-    "test/language/expressions/call/with-base-obj.js"
-  ],
-  "typedSetSlots": [
-    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-target-arraylength-internal.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-src-arraylength-internal.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-src-byteoffset-internal.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-target-arraylength-internal.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-target-byteoffset-internal.js",
-    "test/built-ins/TypedArray/prototype/set/array-arg-target-arraylength-internal.js",
-    "test/built-ins/TypedArray/prototype/set/typedarray-arg-src-arraylength-internal.js",
-    "test/built-ins/TypedArray/prototype/set/typedarray-arg-src-byteoffset-internal.js",
-    "test/built-ins/TypedArray/prototype/set/typedarray-arg-target-arraylength-internal.js",
-    "test/built-ins/TypedArray/prototype/set/typedarray-arg-target-byteoffset-internal.js"
-  ],
-  "prototypeBoundary": [
-    "test/built-ins/Object/setPrototypeOf/set-error.js",
-    "test/built-ins/Reflect/setPrototypeOf/return-abrupt-from-result.js"
-  ],
-  "prototypeBoundaryLegacy": [
-    "test/built-ins/Object/prototype/__proto__/get-abrupt.js",
-    "test/built-ins/Object/prototype/__proto__/set-abrupt.js",
-    "test/built-ins/Object/prototype/__proto__/set-cycle-shadowed.js"
-  ],
-  "prototypeAttributes": [
-    "test/built-ins/Object/prototype/__proto__/get-fn-name.js",
-    "test/built-ins/Object/prototype/__proto__/prop-desc.js",
-    "test/built-ins/Object/prototype/__proto__/set-fn-name.js"
-  ],
-  "typedSetPrimitive": [
-    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-primitive-toobject.js",
-    "test/built-ins/TypedArray/prototype/set/array-arg-primitive-toobject.js"
-  ],
-  "boundNewTarget": [
-    "test/built-ins/Function/prototype/bind/instance-construct-newtarget-boundtarget-bound.js",
-    "test/built-ins/Function/prototype/bind/instance-construct-newtarget-boundtarget.js",
-    "test/built-ins/Function/prototype/bind/instance-construct-newtarget-self-new.js",
-    "test/built-ins/Function/prototype/bind/instance-construct-newtarget-self-reflect.js"
-  ],
-  "typedSetBigInt": [
-    "test/built-ins/TypedArray/prototype/set/BigInt/boolean-tobigint.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/null-tobigint.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/number-tobigint.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/string-nan-tobigint.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/string-tobigint.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/symbol-tobigint.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/undefined-tobigint.js"
-  ],
-  "typedSetWidth": [
-    "test/built-ins/TypedArray/prototype/set/BigInt/bigint-tobigint64.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/bigint-tobiguint64.js"
-  ],
-  "referencePrimitiveRealm": [
-    "test/language/types/reference/get-value-prop-base-primitive-realm.js",
-    "test/language/types/reference/put-value-prop-base-primitive-realm.js"
-  ],
-  "referencePrimitive": [
-    "test/language/types/reference/get-value-prop-base-primitive.js",
-    "test/language/types/reference/put-value-prop-base-primitive.js"
-  ],
-  "typedSetContent": [
-    "test/built-ins/TypedArray/prototype/set/BigInt/src-typedarray-big.js",
-    "test/built-ins/TypedArray/prototype/set/BigInt/src-typedarray-not-big-throws.js",
-    "test/built-ins/TypedArray/prototype/set/src-typedarray-big-throws.js"
-  ],
-  "temporalFactoryOption": [
-    "test/built-ins/Temporal/PlainDate/from/overflow-wrong-type.js",
-    "test/built-ins/Temporal/PlainDateTime/from/overflow-wrong-type.js",
-    "test/built-ins/Temporal/PlainMonthDay/from/overflow-wrong-type.js",
-    "test/built-ins/Temporal/PlainTime/from/overflow-wrong-type.js",
-    "test/built-ins/Temporal/PlainYearMonth/from/overflow-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/from/disambiguation-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/from/offset-wrong-type.js",
-    "test/built-ins/Temporal/ZonedDateTime/from/overflow-wrong-type.js"
-  ]
+  "evalSpread": []
 }

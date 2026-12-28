@@ -54,8 +54,7 @@ def convert (k : Part) : Option Atom → Option Stage
   | some .inf => if k = .minute then some .range else none
   | some (.text x) =>
     if (k = .timeZone ∧ x = ascii "UTC") ∨ (k = .monthCode ∧ code x = true) ∨
-      (k = .calendar ∧ x = ascii "gregory") ∨ (k = .era ∧ x = ascii "ad") ∨
-      (k = .offset ∧ x = ascii "+00:00")
+      (k = .calendar ∧ x = ascii "gregory") ∨ (k = .era ∧ x = ascii "ad")
     then some .proceed else none
 
 def scan (xs : Bag) : List Part → Option Stage
@@ -81,7 +80,6 @@ inductive Result (k : Part) : Option Atom → Stage → Prop where
   | negative {z} : (TemporalConstruct.Literal.integer z).Exact →
       (k = .day ∨ k = .month) → z ≤ 0 → Result k (some (.int z)) .range
   | infinity : k = .minute → Result k (some .inf) .range
-  | zero : k = .offset → Result k (some (.text (ascii "+00:00"))) .proceed
   | zone : k = .timeZone → Result k (some (.text (ascii "UTC"))) .proceed
   | gregory : k = .calendar → Result k (some (.text (ascii "gregory"))) .proceed
   | ad : k = .era → Result k (some (.text (ascii "ad"))) .proceed
@@ -102,12 +100,11 @@ theorem converted {k v stage} (ok : convert k v = some stage) : Result k v stage
       split at ok
       · next valid =>
         cases ok
-        rcases valid with ⟨name,rfl⟩|⟨name,b⟩|⟨name,rfl⟩|⟨name,rfl⟩|⟨name,rfl⟩
+        rcases valid with ⟨name,rfl⟩|⟨name,b⟩|⟨name,rfl⟩|⟨name,rfl⟩
         · exact .zone name
         · exact .month name b
         · exact .gregory name
         · exact .ad name
-        · exact .zero name
       · cases ok
     | int z =>
       rw [convert] at ok
