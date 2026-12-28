@@ -17,6 +17,7 @@ const groups = {
     "DateBrand",
   ],
   ReplayIteratorHelpers: [
+    "IteratorCopy",
     "IteratorRegrow",
     "IteratorResize",
     "IteratorDetach",
@@ -167,6 +168,8 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "JumpEval",
+    "JumpSum",
     "JumpLine",
     "JumpCatch",
     "LabelBreak",

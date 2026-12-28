@@ -5,11 +5,13 @@ import { observer, verifyResizeHarness } from "./for-of-resize.mjs";
 import { observer as tryCompletion, permitsEval as permitsTryCompletionEval } from "./try-completion.mjs";
 import { tryScope, tryScopeEval, permitsEval as permitsTryScopeEval } from "./try-scope.mjs";
 import { observer as evalObserver, permitsEval } from "./for-in-eval.mjs";
+import { observer as jumpEval, permitsEval as permitsJump } from "./jump-eval.mjs";
 import { switchScope, switchScopeEval, permitsEval as permitsSwitchEval } from "./switch-scope.mjs";
 import { evalObserver as ifChoiceEval, permitsEval as permitsIfEval } from "./if-choice.mjs";
 
-test("switch and if eval permissions require the exact script and modes", () => {
+test("switch, if and jump eval permissions require the exact script and modes", () => {
   for (const [observer,profile,permit,flags,modes] of [
+    [jumpEval,"jumpEval",permitsJump,[],["sloppy","strict"]],
     [switchScopeEval,"switchScopeEval",permitsSwitchEval,["noStrict"],["sloppy"]],
     [ifChoiceEval,"ifChoiceEval",permitsIfEval,[],["sloppy","strict"]]
   ]) {

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262IteratorCopy
 import Test262IteratorRegrow
 import Test262IteratorResize
 import Test262IteratorDetach
@@ -274,4 +275,10 @@ elab "iteratorRegrowSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := IteratorRegrow.lexAll body | throwError "unsupported iteratorRegrow token"
   let some p := IteratorRegrow.parse ts | throwError "unsupported iteratorRegrow script"
+  return Lean.toExpr (ts,p)
+
+elab "iteratorCopySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := IteratorCopy.lexAll body | throwError "unsupported iteratorCopy token"
+  let some p := IteratorCopy.parse ts | throwError "unsupported iteratorCopy script"
   return Lean.toExpr (ts,p)

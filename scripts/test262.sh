@@ -679,6 +679,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.regExpModifierParts.files >= 1 and .profiles.regExpModifierParts.variants == 2 * .profiles.regExpModifierParts.files
   and .profiles.jumpLine.files >= 2 and .profiles.jumpLine.variants == 2 * .profiles.jumpLine.files
   and .profiles.regExpGuard.files >= 14 and .profiles.regExpGuard.variants == 2 * .profiles.regExpGuard.files
+  and .profiles.jumpSum.files >= 2 and .profiles.jumpSum.variants == 2 * .profiles.jumpSum.files
+  and .profiles.jumpEval.files >= 2 and .profiles.jumpEval.variants == 2 * .profiles.jumpEval.files
+  and .profiles.iteratorCopy.files >= 12 and .profiles.iteratorCopy.variants == 2 * .profiles.iteratorCopy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
