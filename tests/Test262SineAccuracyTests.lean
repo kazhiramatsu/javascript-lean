@@ -18,12 +18,21 @@ theorem belowThreshold :
     diagnostic (testFunction (Number.fromMagnitude false 0x3e0a36e2eb1c432d)) =
       some (Number.fromMagnitude false 0x3ee0000000000000,false) := by kernel_rfl
 
-theorem rejectBoundaryChange :
-    (match lex ">= 1/65536.0" with
-     | .ok ts => (AsyncFromSync.take [greaterEqual,.number 1,SineClosure.divide,.tenths 65536 0] ts).isSome
-     | .error _ => false) = true := by kernel_rfl
+private def readsThreshold (text : String) : Bool :=
+  match lex text with
+  | .ok ts => match AsyncFromSync.take threshold ts with
+    | some [] => true
+    | _ => false
+  | .error _ => false
 
-theorem rejectMalformedFactory : SineClosure.Read.factory [.word "function"] = none := rfl
+theorem boundary : readsThreshold ">= 1/65536.0" = true := by kernel_rfl
+
+theorem rejectBoundaryChange :
+    [">= 1/65537.0","> 1/65536.0","> = 1/65536.0",">= 1/65536.0+1"].any readsThreshold =
+      false := by kernel_rfl
+
+theorem rejectMalformedFactory :
+    SineClosure.Read.factory [⟨.word "function",false⟩] = none := rfl
 
 theorem notAScript : matchesScript [] = false := rfl
 
@@ -72,6 +81,7 @@ end JsProof.Test262.SineAccuracy.Tests
 #print axioms JsProof.Test262.SineAccuracy.replay
 #print axioms JsProof.Test262.SineAccuracy.Tests.atThreshold
 #print axioms JsProof.Test262.SineAccuracy.Tests.belowThreshold
+#print axioms JsProof.Test262.SineAccuracy.Tests.boundary
 #print axioms JsProof.Test262.SineAccuracy.Tests.rejectBoundaryChange
 #print axioms JsProof.Test262.SineAccuracy.Tests.rejectMalformedFactory
 #print axioms JsProof.Test262.SineAccuracy.Tests.notAScript
