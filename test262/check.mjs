@@ -2382,8 +2382,17 @@ const modules = [
   "Test262RegExpShieldDescriptor", "Test262RegExpShieldLoop", "Test262RegExpShieldScope",
   "Test262RegExpShieldCall", "Test262RegExpShieldRun", "Test262RegExpShieldHeader",
   "Test262RegExpShieldRead", "Test262RegExpShield",
+  "Test262FunctionAccessHeap", "Test262FunctionAccessLookup", "Test262FunctionAccessSteps",
+  "Test262FunctionAccessLaws", "Test262FunctionAccessSyntax", "Test262FunctionAccessForms",
+  "Test262FunctionAccessRead", "Test262FunctionAccess",
+  "Test262AsyncIteratorProxyFormat", "Test262AsyncIteratorProxyRead",
+  "Test262AsyncIteratorProxyTarget", "Test262AsyncIteratorProxyTraps",
+  "Test262AsyncIteratorProxyLoop", "Test262AsyncIteratorProxyJobs", "Test262AsyncIteratorProxyReset",
+  "Test262AsyncIteratorProxy",
 ];
 const checks = [
+  "Test262AsyncIteratorProxyTests",
+  "Test262FunctionAccessTests",
   "Test262RegExpShieldAudit", "Test262RegExpShieldPlain", "Test262RegExpShieldCallback",
   "Test262RegExpShieldBad", "Test262RegExpShieldBoundary",
   "Test262AsyncIteratorTwinTests",
@@ -4436,6 +4445,10 @@ const profiles = {
   annexRealm: { phase: "positive", template: "AnnexRealm" },
   asyncIteratorTwin: { phase: "positive", template: "AsyncIteratorTwin", includes: ["asyncHelpers.js"] },
   regExpShield: { phase: "positive", template: "RegExpShield" },
+  functionAccess: { phase: "positive", template: "FunctionAccess" },
+  functionAccessStrict: { phase: "positive", template: "FunctionAccessStrict" },
+  functionAccessSloppy: { phase: "positive", template: "FunctionAccessSloppy" },
+  asyncIteratorProxy: { phase: "positive", template: "AsyncIteratorProxy", includes: ["compareArray.js","asyncHelpers.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -5675,6 +5688,7 @@ const builtinSelector = "test262/SuggestBuiltins.lean";
 
 export function selectorFor(kind) {
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
+  if (kind.startsWith("function") && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
   if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",

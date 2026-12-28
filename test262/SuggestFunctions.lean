@@ -1,0 +1,58 @@
+import Test262FunctionAccess
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def functionAccessSloppyCandidate (body : String) : Bool :=
+  match FunctionAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match FunctionAccess.read .sloppy ts with
+    | some p => FunctionAccess.check p
+    | none => false
+
+
+private def functionAccessCandidate (body : String) : Bool :=
+  match FunctionAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match FunctionAccess.read .both ts with
+    | some p => FunctionAccess.check p
+    | none => false
+
+private def functionAccessStrictCandidate (body : String) : Bool :=
+  match FunctionAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match FunctionAccess.read .strict ts with
+    | some p => FunctionAccess.check p
+    | none => false
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["functionAccess"] => do
+    guard (headerOK header)
+    guard (functionAccessCandidate body)
+    return kind
+  | ["functionAccessStrict"] => do
+    guard (headerOK header)
+    guard (functionAccessStrictCandidate body)
+    return kind
+  | ["functionAccessSloppy"] => do
+    guard (headerOK header)
+    guard (functionAccessSloppyCandidate body)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress
