@@ -2,7 +2,7 @@
 
 ![File counts by milestone and section](progress.svg)
 
-Lean and Node.js agreed in every required mode for **39,038 of 54,112 files** (72.1430%). The 15,074 remaining files include unselected tests and unsupported features.
+Lean and Node.js agreed in every required mode for **39,133 of 54,112 files** (72.3185%). The 14,979 remaining files include unselected tests and unsupported features.
 
 The [pinned suite](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test) includes staging and Intl402. 314 fixtures are dependencies. Node observations do not earn proof credit. See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.
 
@@ -18,35 +18,36 @@ The totals combine several specification editions. The following profiles use a 
 
 | Section | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 16,084 | 7,924 | 24,008 | 66.9943% | 32,041 | 47,703 |
-| [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 21,903 | 2,085 | 23,988 | 91.3082% | 41,556 | 45,017 |
+| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 16,115 | 7,893 | 24,008 | 67.1235% | 32,102 | 47,703 |
+| [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 21,967 | 2,021 | 23,988 | 91.5750% | 41,682 | 45,017 |
 | [intl402](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402) | 486 | 2,950 | 3,436 | 14.1444% | 972 | 6,872 |
 | [staging](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging) | 24 | 1,463 | 1,487 | 1.6140% | 39 | 2,791 |
 | [annexB](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB) | 531 | 543 | 1,074 | 49.4413% | 587 | 1,353 |
 | [harness](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/harness) | 10 | 109 | 119 | 8.4034% | 20 | 236 |
-| **All files** | 39,038 | 15,074 | 54,112 | 72.1430% | 75,215 | 103,972 |
+| **All files** | 39,133 | 14,979 | 54,112 | 72.3185% | 75,402 | 103,972 |
 
 ## Expected outcomes
 
 ![Proved share of files by expected outcome](outcomes.svg)
 
-Lean checked **39,458 files** (75,843 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
+Lean checked **39,553 files** (76,030 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
 
 | Outcome | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Normal completion | 34,212 | 15,013 | 49,225 | 69.5013% | 66,258 | 94,907 |
+| Normal completion | 34,307 | 14,918 | 49,225 | 69.6943% | 66,445 | 94,907 |
 | Syntax or early error | 4,754 | 59 | 4,813 | 98.7742% | 8,859 | 8,965 |
 | Resolution error | 33 | 1 | 34 | 97.0588% | 33 | 34 |
 | Runtime exception | 39 | 1 | 40 | 97.5000% | 65 | 66 |
 
 ## Promise queue semantics
 
-These files carry a [separate source theorem](../../lean/Test262PromiseSpecSource.lean) for reaction delivery. They already appear in the conformance totals. The second row is a subset of the first.
+These [additional proofs](../../test262/README.md#promise-queue-semantics) share their sources with the conformance totals. The first two obligations apply to the same files. The third checks a throwing getter during generator return.
 
 | Proof obligation | Files | Mode variants |
 | --- | ---: | ---: |
 | Native queue and rejection tracking | 111 | 214 |
-| Also checked against separate callback rules | 38 | 76 |
+| Independent callback rules | 111 | 214 |
+| Async generator return and a throwing constructor getter | 3 | 6 |
 
 Separate [diagnostics](differences.md#separate-diagnostics) with verified callback rules and a residual rejection remain pending (1 file). [Scope of the reference interpreter](../../test262/README.md#promise-queue-semantics).
 
@@ -54,8 +55,8 @@ Separate [diagnostics](differences.md#separate-diagnostics) with verified callba
 
 | Mode | Proved | Remaining | Required |
 | --- | ---: | ---: | ---: |
-| sloppy | 37,812 | 14,740 | 52,552 |
-| strict | 36,693 | 13,850 | 50,543 |
+| sloppy | 37,906 | 14,646 | 52,552 |
+| strict | 36,786 | 13,757 | 50,543 |
 | raw | 25 | 5 | 30 |
 | module | 685 | 162 | 847 |
 
@@ -65,14 +66,14 @@ The first matching group determines the row. A test can require more than one ne
 
 | Group | Files |
 | --- | ---: |
-| Synchronous script | 8,376 |
-| Additional harness | 5,656 |
+| Synchronous script | 8,283 |
+| Additional harness | 5,638 |
 | Engine disagreement | 414 |
 | Async completion | 339 |
 | Module | 155 |
 | Unhandled rejection | 51 |
 | Edition difference | 43 |
-| Implementation-defined rendering | 12 |
+| Implementation-defined rendering | 28 |
 | Agent blocking policy | 9 |
 | No engine result | 6 |
 | Raw source | 5 |
@@ -88,7 +89,7 @@ Lean proves the expected outcome for **414 additional files** (616 variants) whe
 
 The [Lean-only cases](differences.md#no-engine-result) add **6 files** (12 variants) for which the pinned engine provided no usable diagnostic. They also remain pending.
 
-[Separate diagnostics](differences.md#separate-diagnostics) cover **114 files** (221 variants). These proofs explain a different edition or a remaining effect. The files stay pending.
+[Separate diagnostics](differences.md#separate-diagnostics) cover **130 files** (253 variants). These proofs explain a different edition or a remaining effect. The files stay pending.
 
 ## History
 
@@ -129,6 +130,7 @@ The graph uses milestone order. The initial point records the empty set before t
 | 30 | eval RegExp and array effects 38508 | 38,508 | 74,172 |
 | 31 | 38915 including resource disposal and eval | 38,915 | 74,984 |
 | 32 | 39038 including Promise queue proofs | 39,038 | 75,215 |
+| 33 | 39133 including generator return proofs | 39,133 | 75,402 |
 
 ## Proved files
 
@@ -168,7 +170,17 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | arrayCallback | [401–664](proved-arrayCallback-2.md) | 264 | 528 |
 | arrayCallbackFrames | [1–229](proved-arrayCallbackFrames-1.md) | 229 | 458 |
 | arrayConcat | [1–26](proved-arrayConcat-1.md) | 26 | 52 |
+| arrayConcatAccess | [1–1](proved-arrayConcatAccess-1.md) | 1 | 2 |
+| arrayConcatClass | [1–1](proved-arrayConcatClass-1.md) | 1 | 2 |
 | arrayConcatCompare | [1–7](proved-arrayConcatCompare-1.md) | 7 | 14 |
+| arrayConcatCreate | [1–1](proved-arrayConcatCreate-1.md) | 1 | 2 |
+| arrayConcatCreateProperty | [1–2](proved-arrayConcatCreateProperty-1.md) | 2 | 4 |
+| arrayConcatItems | [1–1](proved-arrayConcatItems-1.md) | 1 | 2 |
+| arrayConcatItemsCompare | [1–3](proved-arrayConcatItemsCompare-1.md) | 3 | 6 |
+| arrayConcatItemsSloppy | [1–1](proved-arrayConcatItemsSloppy-1.md) | 1 | 1 |
+| arrayConcatProto | [1–2](proved-arrayConcatProto-1.md) | 2 | 4 |
+| arrayConcatProxy | [1–4](proved-arrayConcatProxy-1.md) | 4 | 8 |
+| arrayConcatSparse | [1–1](proved-arrayConcatSparse-1.md) | 1 | 2 |
 | arrayCopy | [1–9](proved-arrayCopy-1.md) | 9 | 18 |
 | arrayCopyCompare | [1–4](proved-arrayCopyCompare-1.md) | 4 | 8 |
 | arrayCopyOrder | [1–7](proved-arrayCopyOrder-1.md) | 7 | 14 |
@@ -229,6 +241,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | arraySizeRealm | [1–1](proved-arraySizeRealm-1.md) | 1 | 2 |
 | arraySort | [1–27](proved-arraySort-1.md) | 27 | 54 |
 | arraySortCompare | [1–10](proved-arraySortCompare-1.md) | 10 | 20 |
+| arraySortHooks | [1–1](proved-arraySortHooks-1.md) | 1 | 2 |
+| arraySortInvalid | [1–2](proved-arraySortInvalid-1.md) | 2 | 4 |
 | arraySparse | [1–9](proved-arraySparse-1.md) | 9 | 18 |
 | arraySpecies | [1–27](proved-arraySpecies-1.md) | 27 | 54 |
 | arraySpeciesCapture | [1–7](proved-arraySpeciesCapture-1.md) | 7 | 14 |
@@ -762,7 +776,10 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | iteratorRegrow | [1–3](proved-iteratorRegrow-1.md) | 3 | 6 |
 | iteratorResize | [1–6](proved-iteratorResize-1.md) | 6 | 12 |
 | iteratorResizeCallback | [1–22](proved-iteratorResizeCallback-1.md) | 22 | 44 |
+| iteratorResizeEdit | [1–3](proved-iteratorResizeEdit-1.md) | 3 | 6 |
+| iteratorResizeSlice | [1–2](proved-iteratorResizeSlice-1.md) | 2 | 4 |
 | iteratorResume | [1–17](proved-iteratorResume-1.md) | 17 | 34 |
+| iteratorSavedSlice | [1–1](proved-iteratorSavedSlice-1.md) | 1 | 2 |
 | iteratorScope | [1–4](proved-iteratorScope-1.md) | 4 | 8 |
 | iteratorSearch | [1–5](proved-iteratorSearch-1.md) | 5 | 10 |
 | iteratorShape | [1–31](proved-iteratorShape-1.md) | 31 | 62 |
@@ -1047,6 +1064,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | regExpNamed | [1–15](proved-regExpNamed-1.md) | 15 | 30 |
 | regExpNest | [1–2](proved-regExpNest-1.md) | 2 | 4 |
 | regExpNewMatcher | [1–2](proved-regExpNewMatcher-1.md) | 2 | 4 |
+| regExpNumberSplit | [1–2](proved-regExpNumberSplit-1.md) | 2 | 4 |
 | regExpOffset | [1–3](proved-regExpOffset-1.md) | 3 | 6 |
 | regExpOutput | [1–2](proved-regExpOutput-1.md) | 2 | 4 |
 | regExpOverride | [1–3](proved-regExpOverride-1.md) | 3 | 6 |
@@ -1063,6 +1081,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | regExpRelation | [1–4](proved-regExpRelation-1.md) | 4 | 8 |
 | regExpReplaceState | [1–10](proved-regExpReplaceState-1.md) | 10 | 20 |
 | regExpResult | [1–17](proved-regExpResult-1.md) | 17 | 34 |
+| regExpSeparatorObject | [1–1](proved-regExpSeparatorObject-1.md) | 1 | 2 |
 | regExpSequence | [1–1](proved-regExpSequence-1.md) | 1 | 2 |
 | regExpSeries | [1–4](proved-regExpSeries-1.md) | 4 | 8 |
 | regExpSetAlias | [1–3](proved-regExpSetAlias-1.md) | 3 | 6 |
@@ -1079,6 +1098,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | regExpSplitSpecies | [1–5](proved-regExpSplitSpecies-1.md) | 5 | 10 |
 | regExpStatement | [1–8](proved-regExpStatement-1.md) | 8 | 16 |
 | regExpStatementEval | [1–2](proved-regExpStatementEval-1.md) | 2 | 4 |
+| regExpSubclassCallback | [1–1](proved-regExpSubclassCallback-1.md) | 1 | 2 |
+| regExpSubclassReplace | [1–1](proved-regExpSubclassReplace-1.md) | 1 | 2 |
 | regExpSubstitution | [1–16](proved-regExpSubstitution-1.md) | 16 | 32 |
 | regExpSweep | [1–2](proved-regExpSweep-1.md) | 2 | 4 |
 | regExpTemplate | [1–7](proved-regExpTemplate-1.md) | 7 | 14 |
@@ -1251,6 +1272,18 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | symbolWriteStrict | [1–1](proved-symbolWriteStrict-1.md) | 1 | 1 |
 | syncAdapterPromise | [1–1](proved-syncAdapterPromise-1.md) | 1 | 2 |
 | syncEvalParams | [1–40](proved-syncEvalParams-1.md) | 40 | 40 |
+| templateCache | [1–6](proved-templateCache-1.md) | 6 | 12 |
+| templateCacheCompile | [1–4](proved-templateCacheCompile-1.md) | 4 | 8 |
+| templateCacheEval | [1–1](proved-templateCacheEval-1.md) | 1 | 2 |
+| templateCacheLoop | [1–1](proved-templateCacheLoop-1.md) | 1 | 2 |
+| templateCacheRealm | [1–1](proved-templateCacheRealm-1.md) | 1 | 2 |
+| templateExpressions | [1–24](proved-templateExpressions-1.md) | 24 | 48 |
+| templateFlow | [1–3](proved-templateFlow-1.md) | 3 | 6 |
+| templateSteps | [1–2](proved-templateSteps-1.md) | 2 | 4 |
+| templateTags | [1–3](proved-templateTags-1.md) | 3 | 6 |
+| templateTagsSloppy | [1–1](proved-templateTagsSloppy-1.md) | 1 | 1 |
+| templateTagsStrict | [1–1](proved-templateTagsStrict-1.md) | 1 | 1 |
+| templateValues | [1–17](proved-templateValues-1.md) | 17 | 34 |
 | temporalBrand | [1–201](proved-temporalBrand-1.md) | 201 | 402 |
 | temporalBuiltin | [1–129](proved-temporalBuiltin-1.md) | 129 | 258 |
 | temporalCalendar | [1–88](proved-temporalCalendar-1.md) | 88 | 176 |

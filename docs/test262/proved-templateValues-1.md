@@ -1,0 +1,23 @@
+# templateValues · 1–17 of 17
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>language/expressions/tagged-template/invalid-escape-sequences.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/tagged-template/invalid-escape-sequences.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/mongolian-vowel-separator-eval.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/mongolian-vowel-separator-eval.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/mongolian-vowel-separator.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/mongolian-vowel-separator.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/no-sub.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/no-sub.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-character-escape-sequence.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-character-escape-sequence.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-hex-escape-sequence.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-hex-escape-sequence.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-line-continuation.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-line-continuation.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-line-terminator-sequence.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-line-terminator-sequence.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-no-substitution.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-no-substitution.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-null-character-escape-sequence.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-null-character-escape-sequence.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-template-character.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-template-character.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-template-characters.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-template-characters.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-template-head.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-template-head.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-template-middle.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-template-middle.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-template-tail.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-template-tail.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-utf16-escape-sequence.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-utf16-escape-sequence.js) | Normal completion | sloppy, strict |
+| [<code>language/expressions/template-literal/tv-zwnbsp.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/expressions/template-literal/tv-zwnbsp.js) | Normal completion | sloppy, strict |
