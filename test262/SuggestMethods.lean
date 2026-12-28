@@ -68,6 +68,7 @@ import Test262ArraySortInvalid
 import Test262ArraySortHooks
 import Test262ArrayConcatItems
 import Test262ArrayConcatProxy
+import Test262ArrayConcatCreate
 import Lean.Data.Json
 
 /- Select only the closed array and method profiles here. The proof worker
@@ -527,6 +528,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayConcatProxy.lexAll body | none
     let p ← ArrayConcatProxy.parse ts
     guard (ArrayConcatProxy.verify p)
+    return kind
+  | ["arrayConcatCreate"] | ["arrayConcatCreateProperty"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConcatCreate.lexAll body | none
+    let p ← ArrayConcatCreate.parse ts
+    guard (ArrayConcatCreate.verify (kind == "arrayConcatCreateProperty") p)
     return kind
   | ["methodBuiltin"] | ["methodBuiltin26"] => do
     guard (headerOK header)

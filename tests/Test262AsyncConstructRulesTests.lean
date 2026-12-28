@@ -1,0 +1,34 @@
+import Test262AsyncConstructRules
+
+#print axioms JsProof.Test262.AsyncConstruct.Restriction
+#print axioms JsProof.Test262.AsyncConstruct.attempt_iff
+#print axioms JsProof.Test262.AsyncConstruct.Initial
+#print axioms JsProof.Test262.AsyncConstruct.initial_iff
+#print axioms JsProof.Test262.AsyncConstruct.answer
+#print axioms JsProof.Test262.AsyncConstruct.Yield
+#print axioms JsProof.Test262.AsyncConstruct.yield_iff
+#print axioms JsProof.Test262.AsyncConstruct.both_delivered
+#print axioms JsProof.Test262.AsyncConstruct.Delivered
+#print axioms JsProof.Test262.AsyncConstruct.deliver_iff
+#print axioms JsProof.Test262.AsyncConstruct.wanted
+#print axioms JsProof.Test262.AsyncConstruct.Compare
+#print axioms JsProof.Test262.AsyncConstruct.both_iff
+#print axioms JsProof.Test262.AsyncConstruct.compare_iff
+#print axioms JsProof.Test262.AsyncConstruct.SyntaxReason
+#print axioms JsProof.Test262.AsyncConstruct.accepted
+#print axioms JsProof.Test262.AsyncConstruct.accepted_iff
+#print axioms JsProof.Test262.AsyncConstruct.Rejection
+#print axioms JsProof.Test262.AsyncConstruct.rejection_iff
+#print axioms JsProof.Test262.AsyncConstruct.Job
+#print axioms JsProof.Test262.AsyncConstruct.Dispatch
+#print axioms JsProof.Test262.AsyncConstruct.dispatch_iff
+#print axioms JsProof.Test262.AsyncConstruct.Reaction
+#print axioms JsProof.Test262.AsyncConstruct.reaction_iff
+#print axioms JsProof.Test262.AsyncConstruct.rules
+#print axioms JsProof.Test262.AsyncConstruct.implements
+#print axioms JsProof.Test262.AsyncConstruct.Origin
+#print axioms JsProof.Test262.AsyncConstruct.origin
+#print axioms JsProof.Test262.AsyncConstruct.Evidence
+#print axioms JsProof.Test262.AsyncConstruct.evidence
+#print axioms JsProof.Test262.AsyncConstruct.Interpreted
+#print axioms JsProof.Test262.AsyncConstruct.interpreted_iff
