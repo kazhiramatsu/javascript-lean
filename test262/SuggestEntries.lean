@@ -11,6 +11,10 @@ open JsProof.Test262
 
 private def select (kind header body : String) : Option String := do
   guard (headerOK header)
+  if let .ok seq := EntrySequence.lexAll body then
+    if let some p := EntrySequence.parse seq then
+      if kind = "entries" && EntrySequence.check .both false p then return "entrySequence"
+      if kind = "entriesCompare" && EntrySequence.check .both true p then return "entrySequenceCompare"
   let .ok ts := SearchScripts.lexAll body | none
   if kind = "entries" then
     if let some p := EntryFailure.parse ts then
@@ -21,9 +25,6 @@ private def select (kind header body : String) : Option String := do
     | "entriesProperty" => if EntryArray.check .both true p then return "entryArrayHelper"
     | "entriesCompare" => if EntryArray.checkWith .both .compare p then return "entryArrayCompare"
     | _ => pure ()
-  if let some p := EntrySequence.parse ts then
-    if kind = "entries" && EntrySequence.check .both false p then return "entrySequence"
-    if kind = "entriesCompare" && EntrySequence.check .both true p then return "entrySequenceCompare"
   none
 
 def main : IO Unit := do
