@@ -2727,8 +2727,10 @@ const modules = [
   "Test262ResourceTargetEdit", "Test262ResourceTargetBind", "Test262ResourceTargetAccess",
   "Test262ResourceSubclass", "Test262ResourceNewTarget",
   "Test262ResourceTargetRealmCase",
+  "Test262BlockSwitchResult",
 ];
 const checks = [
+  "Test262BlockSwitchResultTests",
   "Test262ResourceTargetRealmCaseTests",
   "Test262ResourceNewTargetTests",
   "Test262RegExpCompileFlagsAudit", "Test262RegExpCompileFlagsDirect",

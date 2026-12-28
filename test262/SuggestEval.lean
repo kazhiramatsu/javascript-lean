@@ -232,6 +232,7 @@ private def blockRedeclareCandidate (body : String) : Bool :=
   | .error _ => false
   | .ok ts =>
     match BlockRedeclare.parse ts with
+    | some (.branch _) => false
     | some p => BlockRedeclare.check p
     | none => false
 

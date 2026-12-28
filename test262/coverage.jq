@@ -1214,6 +1214,8 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
   and .summary.pending["Implementation-defined rendering"] == 12
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
+  and .summary.pending["Switch completion"] == 2
+  and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
   and .summary.pending["Enumeration order"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
   and .summary.pending["Implementation-defined approximation"] == 1
