@@ -63,6 +63,10 @@ def scenario (action : Handler) : Reader Case := fun t => do
   let t ← bind false "rab" (early.getD t)
   let (s,t) ← site (← take [.word "CreateRabForTest",.lp,.word "ctor",.rp,.semi] t)
   let t ← if early.isNone then clear false t else some t
+  -- `shared` requires let rab. Its initialized binding is still the exact
+  -- buffer allocated above, so this single read followed by a write to
+  -- the same mutable lexical binding preserves the stored identity.
+  let t := (take [.word "rab",.eq,.word "rab",.semi] t).getD t
   let (after,t) ← nat (← bind false "resizeAfter" t)
   let (size,t) ← width (← bind false "resizeTo" (← take [.semi] t))
   let t ← take [.semi] t
