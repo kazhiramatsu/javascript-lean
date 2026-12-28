@@ -18,6 +18,8 @@ const gate = new Set([
 
 export function speciesProfile(path) {
   const [,method,,name] = prefix.exec(path) ?? [];
+  if (name === "ctor-inherited") return "typedSpeciesInherited";
+  if (["ctor","species","species-use-default-ctor"].includes(name)) return "typedSpeciesDefault";
   if (gate.has(name) && !(method === "subarray" && name === "species-custom-ctor-length-throws"))
     return "typedSpeciesGate";
 }
@@ -26,7 +28,7 @@ export function speciesMetadata(row,profile) {
   const {path} = row;
   assert.ok(profile && profile === speciesProfile(path),path);
   const [,,group,name] = prefix.exec(path);
-  const symbols = name.startsWith("species-") ? ["Symbol.species"] :
+  const symbols = name.startsWith("species") ? ["Symbol.species"] :
     name === "ctor-returns-throws" ? ["Symbol"] : [];
   const features = [...(group ? ["BigInt"] : []),...symbols,"TypedArray"];
   const includes = ["testTypedArray.js"];
@@ -241,6 +243,144 @@ function planGate(ctx,{path,name,method,big}) {
   };
 }
 
+// This observer never invokes a getter to inspect it. In the inherited
+// case only the original source's two subsequent result.constructor
+// reads may enter the getter again.
+function planDefault(ctx,{path,name,method,big}) {
+  const inherited = name === "ctor-inherited";
+  const own = name === "ctor" || inherited;
+  const missing = name === "species-use-default-ctor";
+  const observed = name !== "species";
+  const values = (own ? [40,41,42,43] : [0,0]).map(big ? BigInt : Number);
+  const wanted = missing ? [] : [1];
+  const calls = missing ? 2 : 1;
+  const callbackResult = method === "filter" ? (own ? true : undefined)
+    : big ? 0n : own ? 0 : undefined;
+  function install(visit) {
+    ctx.Object.defineProperty = new Proxy(ctx.Object.defineProperty,{
+      apply(fn,self,args) {
+        const g = visit();
+        assert.ok(g && !missing && !g.defined,path);
+        assert.equal(args.length,3,path);
+        const [holder,key,fields] = args;
+        assert.equal(key,own ? "constructor" : ctx.Symbol.species,path);
+        assert.deepEqual(Reflect.ownKeys(fields),["get"],path);
+        if (inherited) assert.equal(holder,g.ctor.prototype,path);
+        const get = new Proxy(fields.get,{
+          apply(cb,receiver,params) {
+            assert.equal(params.length,0,path);
+            if (g.events) {
+              assert.equal(receiver,own ? g.receiver : holder,path);
+              g.events.push("getter");
+            } else {
+              assert.ok(inherited && g.result && receiver === g.result,path);
+              g.later++;
+            }
+            const v = Reflect.apply(cb,receiver,params);
+            assert.equal(v,undefined,path);
+            return v;
+          },
+        });
+        g.defined = {holder,get};
+        return Reflect.apply(fn,self,[holder,key,{get}]);
+      },
+    });
+    ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
+      apply(fn,self,args) {
+        const g = visit();
+        assert.ok(g && !g.events && g.result,path);
+        const expected = g.assertions.shift();
+        assert.ok(expected,path);
+        assert.equal(args[0],expected[0],path);
+        assert.equal(args[1],expected[0],path);
+        if (expected.length > 1) assert.equal(g.later,expected[1],path);
+        return Reflect.apply(fn,self,args);
+      },
+    });
+    const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
+    proto[method] = new Proxy(proto[method],{
+      apply(fn,self,args) {
+        const g = visit();
+        assert.ok(g && !g.events && g.attempts < calls,path);
+        assert.equal(g.assertions?.length ?? 0,0,path);
+        assert.equal(Object.getPrototypeOf(self),g.ctor.prototype,path);
+        assert.equal(!!self.buffer.resizable,g.resizable,path);
+        assert.deepEqual(Array.from(self),values,path);
+        if (g.receiver === undefined) g.receiver = self;
+        assert.equal(g.receiver,self,path);
+        const holder = own ? (inherited ? g.ctor.prototype : self)
+          : Object.getOwnPropertyDescriptor(self,"constructor").value;
+        const descriptor = Object.getOwnPropertyDescriptor(holder,own ? "constructor" : ctx.Symbol.species);
+        if (missing) {
+          if (g.attempts === 0) assert.equal(descriptor,undefined,path);
+          else assert.equal(descriptor.value,null,path);
+        } else {
+          assert.equal(g.defined.holder,holder,path);
+          assert.equal(descriptor.get,g.defined.get,path);
+          assert.equal(descriptor.configurable,inherited,path);
+          assert.equal(descriptor.enumerable,false,path);
+          assert.equal(descriptor.set,undefined,path);
+        }
+        const expected = [];
+        if (!missing && method !== "filter") expected.push("getter");
+        g.events = [];
+        if (method === "map" || method === "filter") {
+          assert.equal(args.length,1,path);
+          let i = 0;
+          for (const _ of values) expected.push("callback");
+          args = [new Proxy(args[0],{
+            apply(cb,receiver,params) {
+              assert.equal(receiver,undefined,path);
+              assert.equal(params.length,3,path);
+              assert.equal(params[0],values[i],path);
+              assert.equal(params[1],i++,path);
+              assert.equal(params[2],self,path);
+              const result = Reflect.apply(cb,receiver,params);
+              assert.equal(result,callbackResult,path);
+              g.events.push("callback");
+              return result;
+            },
+          })];
+        } else assert.deepEqual(Array.from(args),method === "slice" ? [] : [0],path);
+        if (!missing && method === "filter") expected.push("getter");
+        const out = Reflect.apply(fn,self,args);
+        assert.deepEqual(g.events,expected,path);
+        g.events = undefined;
+        assert.notEqual(out,self,path);
+        assert.notEqual(out,g.result,path);
+        assert.equal(Object.getPrototypeOf(out),g.ctor.prototype,path);
+        assert.equal(out.buffer === self.buffer,method === "subarray",path);
+        assert.equal(out.byteOffset,0,path);
+        const resultValues = method === "filter" && !callbackResult ? []
+          : method === "map" ? values.map(() => big ? 0n :
+              callbackResult === undefined && g.ctor.name.startsWith("Float") ? NaN : 0)
+          : values;
+        assert.deepEqual(Array.from(out),resultValues,path);
+        assert.deepEqual(Array.from(self),values,path);
+        g.result = out;
+        g.attempts++;
+        g.assertions = wanted.map(value => [value,0]);
+        if (observed) g.assertions.push([g.ctor.prototype,0],[inherited ? undefined : g.ctor,inherited ? 1 : 0]);
+        if (inherited) g.assertions.push([7,2]);
+        return out;
+      },
+    });
+  }
+  return {
+    install,
+    input(value) {
+      if (own) assert.deepEqual(Array.from(value),values,path);
+      else assert.equal(value,values.length,path);
+    },
+    finish(g) {
+      assert.equal(g.attempts,calls,path);
+      assert.equal(g.assertions.length,0,path);
+      assert.equal(g.later,inherited ? 2 : 0,path);
+      assert.equal(!!g.defined,!missing,path);
+    },
+  };
+}
+
 export function typedSpeciesPlan(row,source,harness,profile) {
   speciesMetadata(row,profile);
   const {path} = row;
@@ -249,15 +389,20 @@ export function typedSpeciesPlan(row,source,harness,profile) {
   const [,method,group,name] = prefix.exec(path);
   const big = !!group;
   return ctx => {
-    const roster = factoryRoster(ctx,big);
+    const direct = profile === "typedSpeciesInherited";
+    const roster = factoryRoster(ctx,big,direct);
     const key = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
-    const plan = planGate(ctx,{path,name,method,big});
+    const plan = (profile === "typedSpeciesGate" ? planGate : planDefault)(ctx,{path,name,method,big});
     let entries = 0, visits = 0, active;
     plan.install(() => active);
     ctx[key] = new Proxy(ctx[key],{
       apply(fn,receiver,args) {
         assert.equal(entries++,0,path);
-        assert.equal(args.length,1,path);
+        assert.equal(args.length,direct ? 3 : 1,path);
+        if (direct) {
+          assert.equal(args[1],null,path);
+          assert.deepEqual(Array.from(args[2]),["passthrough"],path);
+        }
         const visit = new Proxy(args[0],{
           apply(body,self,pair) {
             assert.equal(pair.length,2,path);
@@ -265,7 +410,7 @@ export function typedSpeciesPlan(row,source,harness,profile) {
             const entry = roster[visits++];
             assert.equal(ctor,entry.ctor,path);
             assert.equal(bound.name,entry.name,path);
-            active = {ctor,allocations:0,attempts:0,countChecks:0,
+            active = {ctor,allocations:0,attempts:0,countChecks:0,later:0,
               resizable:/^bound make(Resizable|Grown|Shrunk)ArrayBuffer$/.test(entry.name)};
             const factory = new Proxy(bound,{
               apply(make,that,inputs) {
@@ -282,7 +427,7 @@ export function typedSpeciesPlan(row,source,harness,profile) {
             return result;
           },
         });
-        return Reflect.apply(fn,receiver,[visit]);
+        return Reflect.apply(fn,receiver,[visit,...args.slice(1)]);
       },
     });
     return completion => {

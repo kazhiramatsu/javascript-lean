@@ -9,6 +9,8 @@ import Test262TypedCallbackDetach
 import Test262TypedPredicateDetach
 import Test262TypedCallbackPredicate
 import Test262TypedSpeciesGate
+import Test262TypedSpeciesDefault
+import Test262TypedSpeciesInherited
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -112,6 +114,22 @@ private def typedSpeciesGateCandidate (body : String) : Bool :=
     | some p => TypedSpeciesGate.verify p
     | none => false
 
+private def typedSpeciesDefaultCandidate (body : String) : Bool :=
+  match TypedSpeciesDefault.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSpeciesDefault.parse ts with
+    | some p => TypedSpeciesDefault.verify p
+    | none => false
+
+private def typedSpeciesInheritedCandidate (body : String) : Bool :=
+  match TypedSpeciesInherited.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSpeciesInherited.parse ts with
+    | some p => TypedSpeciesInherited.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCallback"] => do
@@ -161,6 +179,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSpeciesGate"] => do
     guard (headerOK header)
     guard (typedSpeciesGateCandidate body)
+    return kind
+  | ["typedSpeciesDefault"] => do
+    guard (headerOK header)
+    guard (typedSpeciesDefaultCandidate body)
+    return kind
+  | ["typedSpeciesInherited"] => do
+    guard (headerOK header)
+    guard (typedSpeciesInheritedCandidate body)
     return kind
   | _ => none
 
