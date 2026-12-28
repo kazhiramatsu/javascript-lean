@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpCompileTraits
 import Test262RegExpText
 import Test262RegExpNameEval
 import Test262RegExpLink
@@ -214,3 +215,9 @@ elab "regExpTextSnapshot%" filename:str : term => do
   let some ss := RegExpText.parse ts | throwError "unsupported Unicode String and RegExp script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCompileTraitsSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCompileTraits.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCompileTraits.parse ts | throwError "unsupported Annex B RegExp.prototype.compile attributes script"
+  return Lean.toExpr (ts,ss)
