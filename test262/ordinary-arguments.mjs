@@ -77,8 +77,14 @@ function evalAssertions(ctx,path,root) {
 function monitor(ctx,row,mode,spec,source) {
   requireSource(row,spec,source);
   const {path} = row, k = spec.kind;
-  const root = ctx.Object.prototype, proto = ctx.Function.prototype;
-  const originalEval = ctx.eval, iterator = ctx.Array.prototype.values;
+  // Initialize the lazy iterator intrinsic in the realm of the Script.
+  // A first read through the host context can materialize a different values function.
+  const {root,proto,originalEval,iterator,key} = new Script(`({
+    root:Object.prototype, proto:Function.prototype, originalEval:eval,
+    iterator:Array.prototype.values, key:Symbol.iterator
+  })`).runInContext(ctx,{timeout:1000});
+  assert.equal(key,Symbol.iterator,path);
+  assert.equal(Object.getPrototypeOf(iterator),proto,path);
   const clean = noFailure(ctx,path);
   const captures = k === "defaultFunction" || k === "defaultLexical";
   const checks = k === "call" ? evalAssertions(ctx,path,root) :
@@ -125,7 +131,7 @@ function monitor(ctx,row,mode,spec,source) {
         expectData(path,ctx,"args",a,true,true,false);
         assert.equal(Object.getPrototypeOf(a),root,path);
         expectData(path,a,"length",0,true,false,true);
-        expectData(path,a,Symbol.iterator,iterator,true,false,true);
+        expectData(path,a,key,iterator,true,false,true);
         const d = Object.getOwnPropertyDescriptor(a,"callee");
         assert.ok(d && !d.enumerable && !d.configurable,path);
         assert.equal(typeof d.get,"function",path);
