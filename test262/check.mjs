@@ -3341,8 +3341,17 @@ const modules = [
   "Test262TypedSetTables",
   "Test262CallCaptureRead", "Test262CallCaptureWorld", "Test262CallCaptureLaws",
   "Test262CallCaptureProbe", "Test262CallCapture",
+  "ObjectPrototypeChange", "ObjectPrototypeChangeRules", "Test262PrototypeChangeRealm",
+  "Test262PrototypeChangeTerms", "Test262PrototypeChangeEval", "Test262PrototypeChangeRun",
+  "Test262PrototypeChangeSyntax", "Test262PrototypeChangeRead", "Test262PrototypeChange",
+  "Test262CallBaseReference", "Test262CallBaseRead", "Test262CallBaseHeap", "Test262CallBaseEffects",
+  "Test262CallBase",
 ];
 const checks = [
+  "Test262CallBaseTests",
+  "Test262PrototypeChangeAudit", "Test262PrototypeChangeOrdinary", "Test262PrototypeChangeLegacy",
+  "Test262PrototypeChangeLegacyWrong", "Test262PrototypeChangeWrong",
+  "Test262PrototypeChangeBoundary",
   "Test262CallCaptureTests",
   "Test262TypedSetTablesTests",
   "Test262EvalForeignTests",
@@ -6230,6 +6239,9 @@ const profiles = {
   evalForeignSloppy: { phase: "positive", template: "EvalForeignSloppy" },
   typedSetTables: { phase: "positive", template: "TypedSetTables", includes: ["testTypedArray.js","compareArray.js"] },
   callCapture: { phase: "positive", template: "CallCapture" },
+  prototypeChange: { phase: "positive", template: "PrototypeChange" },
+  prototypeAccessor: { phase: "positive", template: "PrototypeAccessor" },
+  callBaseSloppy: { phase: "positive", template: "CallBaseSloppy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6679,7 +6691,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7887,6 +7899,7 @@ export function selectorFor(kind) {
   if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
+  if (["prototypeChange","prototypeAccessor"].includes(kind)) return "test262/SuggestPrototype.lean";
   if (["entries","entriesProperty","entriesCompare"].includes(kind)) return "test262/SuggestEntries.lean";
   if (kind === "temporalStringOption") return "test262/SuggestTemporalStringOption.lean";
   if (kind === "temporalOverflow") return "test262/SuggestTemporalOverflow.lean";
@@ -7995,6 +8008,7 @@ export function selectorFor(kind) {
   if (["evalInheritedSloppy","evalInheritedStrict"].includes(kind)) return "test262/SuggestCall.lean";
   if (["evalForeignSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["callCapture"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["callBaseSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -8184,6 +8198,17 @@ export function suggestionInputs(inventory) {
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
       continue;
+    }
+    if (row.phase === "positive" && !row.flags.length && !row.includes.length &&
+        row.modes.join(",") === "sloppy,strict" && !row.path.endsWith("/not-a-constructor.js")) {
+      const change = ["Object","Reflect"].some(name =>
+        row.path.startsWith("test/built-ins/" + name + "/setPrototypeOf/"));
+      const accessor = row.path.startsWith("test/built-ins/Object/prototype/__proto__/");
+      if (change || accessor) {
+        const tag = change ? "prototypeChange" : "prototypeAccessor";
+        candidates.push(JSON.stringify([row.path,tag,...split(inventory.read(row))]));
+        continue;
+      }
     }
     if (row.path.startsWith("test/built-ins/Object/fromEntries/") && row.phase === "positive" &&
         !row.flags.length && row.modes.join(",") === "sloppy,strict") {

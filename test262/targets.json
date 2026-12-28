@@ -44000,5 +44000,37 @@
     "test/language/expressions/call/scope-lex-open.js",
     "test/language/expressions/call/scope-var-close.js",
     "test/language/expressions/call/scope-var-open.js"
+  ],
+  "prototypeChange": [
+    "test/built-ins/Object/setPrototypeOf/bigint.js",
+    "test/built-ins/Object/setPrototypeOf/o-not-obj-coercible.js",
+    "test/built-ins/Object/setPrototypeOf/o-not-obj.js",
+    "test/built-ins/Object/setPrototypeOf/proto-not-obj.js",
+    "test/built-ins/Object/setPrototypeOf/set-failure-cycle.js",
+    "test/built-ins/Object/setPrototypeOf/set-failure-non-extensible.js",
+    "test/built-ins/Object/setPrototypeOf/success.js",
+    "test/built-ins/Reflect/setPrototypeOf/proto-is-not-object-and-not-null-throws.js",
+    "test/built-ins/Reflect/setPrototypeOf/proto-is-symbol-throws.js",
+    "test/built-ins/Reflect/setPrototypeOf/return-false-if-target-and-proto-are-the-same.js",
+    "test/built-ins/Reflect/setPrototypeOf/return-false-if-target-is-not-extensible.js",
+    "test/built-ins/Reflect/setPrototypeOf/return-false-if-target-is-prototype-of-proto.js",
+    "test/built-ins/Reflect/setPrototypeOf/return-true-if-new-prototype-is-set.js",
+    "test/built-ins/Reflect/setPrototypeOf/return-true-if-proto-is-current.js",
+    "test/built-ins/Reflect/setPrototypeOf/target-is-not-object-throws.js",
+    "test/built-ins/Reflect/setPrototypeOf/target-is-symbol-throws.js"
+  ],
+  "prototypeAccessor": [
+    "test/built-ins/Object/prototype/__proto__/get-ordinary-obj.js",
+    "test/built-ins/Object/prototype/__proto__/get-to-obj-abrupt.js",
+    "test/built-ins/Object/prototype/__proto__/set-cycle.js",
+    "test/built-ins/Object/prototype/__proto__/set-immutable.js",
+    "test/built-ins/Object/prototype/__proto__/set-invalid-value.js",
+    "test/built-ins/Object/prototype/__proto__/set-non-extensible.js",
+    "test/built-ins/Object/prototype/__proto__/set-non-obj-coercible.js",
+    "test/built-ins/Object/prototype/__proto__/set-non-object.js",
+    "test/built-ins/Object/prototype/__proto__/set-ordinary-obj.js"
+  ],
+  "callBaseSloppy": [
+    "test/language/expressions/call/with-base-obj.js"
   ]
 }

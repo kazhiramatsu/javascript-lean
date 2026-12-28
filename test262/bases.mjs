@@ -320,6 +320,9 @@ const groups = {
   ReplayCallCapture: [
     "CallCapture",
   ],
+  ReplayCallBase: [
+    "CallBaseSloppy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1017,6 +1020,7 @@ const groups = {
   ReplayEntryFailure: ["EntryFailure"],
   ReplayEntryArray: ["EntryArray","EntryArrayCompare"],
   ReplayEntrySequence: ["EntrySequence","EntrySequenceCompare"],
+  ReplayPrototypeChange: ["PrototypeChange","PrototypeAccessor"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
