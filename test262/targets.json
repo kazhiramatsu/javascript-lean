@@ -39721,5 +39721,8 @@
     "test/language/statements/function/S13.2.1_A7_T3.js",
     "test/language/statements/function/S13_A12_T1.js",
     "test/language/statements/function/S13_A12_T2.js"
+  ],
+  "regExpSpaceLoop": [
+    "test/built-ins/RegExp/character-class-escape-non-whitespace.js"
   ]
 }
