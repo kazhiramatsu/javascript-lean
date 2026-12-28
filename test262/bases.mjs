@@ -1001,6 +1001,7 @@ const groups = {
   ReplayDescriptorRecovery: ["DescriptorRecovery"],
   ReplayDescriptorHidden: ["DescriptorHidden"],
   ReplayEntryFailure: ["EntryFailure"],
+  ReplayEntryArray: ["EntryArray","EntryArrayCompare"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

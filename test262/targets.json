@@ -43915,5 +43915,22 @@
   ],
   "typedSetLate": [
     "test/built-ins/TypedArray/prototype/set/array-arg-targetbuffer-detached-on-get-src-value-no-throw.js"
+  ],
+  "entryArray": [
+    "test/built-ins/Object/fromEntries/empty-iterable.js",
+    "test/built-ins/Object/fromEntries/prototype.js",
+    "test/built-ins/Object/fromEntries/requires-argument.js",
+    "test/built-ins/Object/fromEntries/string-entry-object-succeeds.js",
+    "test/built-ins/Object/fromEntries/string-entry-primitive-throws.js",
+    "test/built-ins/Object/fromEntries/string-entry-string-object-succeeds.js",
+    "test/built-ins/Object/fromEntries/supports-symbols.js",
+    "test/built-ins/Object/fromEntries/to-property-key.js",
+    "test/built-ins/Object/fromEntries/uses-define-semantics.js"
+  ],
+  "entryArrayHelper": [
+    "test/built-ins/Object/fromEntries/simple-properties.js"
+  ],
+  "entryArrayCompare": [
+    "test/built-ins/Object/fromEntries/key-order.js"
   ]
 }
