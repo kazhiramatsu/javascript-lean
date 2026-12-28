@@ -7,6 +7,7 @@ import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { promiseHooks } from "node:v8";
+import { sortShortProfile, validateSortShort, observeSortShort } from "./array-sort-short.mjs";
 import { observeSwitch, validateSwitch } from "./block-switch-result.mjs";
 import { diagnoseSine } from "./sine-accuracy.mjs";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
@@ -30,6 +31,7 @@ const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 export const diagnosticTemplates = Object.freeze({
+  [sortShortProfile]: "ArraySortShort",
   blockSwitchResult: "BlockSwitchResult",
   iteratorDraftEffects: "IteratorDraftEffects",
   iteratorDraftGetter: "IteratorDraftGetter",
@@ -79,6 +81,7 @@ export function validateDiagnostic(row, profile) {
   assert.ok(item && Object.hasOwn(diagnosticTemplates, profile), row.path);
   assert.equal(item.profile, profile, row.path);
   assert.equal(row.sha256, item.sha256, row.path);
+  if (profile === sortShortProfile) return validateSortShort(row,profile);
   if (profile === "blockSwitchResult") return validateSwitch(row);
   if (iteratorEdition(profile)) return validateIteratorEdition(row,profile);
   if (profile === resizeOrderProfile) return validateResizeOrder(row,profile);
@@ -113,7 +116,7 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
-  c.profile !== "blockSwitchResult" &&
+  c.profile !== sortShortProfile && c.profile !== "blockSwitchResult" &&
   !iteratorEdition(c.profile) && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
   c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
   !regExpPairEdition(c.profile);
@@ -140,6 +143,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
     + observeIteratorEdition(all.filter(c => iteratorEdition(c.profile)),harness)
     + observeResizeOrder(all.filter(c => c.profile === resizeOrderProfile),harness)
+    + observeSortShort(all.filter(c => c.profile === sortShortProfile),harness)
     + observeSwitch(all.filter(c => c.profile === "blockSwitchResult"),harness)
     + observeClosed(all.filter(c => c.profile === closedProfile),harness)
     + observeRendering(all.filter(c => c.profile === renderingProfile),harness)

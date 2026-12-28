@@ -196,19 +196,28 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 113, variants: 219 });
+  assert.deepEqual(summary.findings, { files: 114, variants: 221 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 12);
   assert.equal(summary.pending["Implementation-defined approximation"], 1);
   assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Switch completion"], 2);
-  assert.equal(summary.pending["Edition difference"], 42);
+  assert.equal(summary.pending["Edition difference"], 43);
   assert.equal(summary.pending["Unhandled rejection"], 51);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
   assert.match(notes, /Five comparisons and \$DONE/);
+  assert.match(notes,/At length one ES2025 gets and sets index 0/);
+  const short = reports.find(f => f.profile === "arraySortShort");
+  const sample = files.get(short.path);
+  assert.throws(() => route(sample,"arrayAlphabet"),/diagnostic cannot receive coverage/);
+  for (const patch of [{flags:["async"]},{modes:["strict"]},{features:["Proxy"]},{includes:["compareArray.js"]},{harness:[]},{sha256:""}]) {
+    const changed = new Map(files);
+    changed.set(short.path,{...sample,...patch});
+    assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
+  }
   const orphan = reports.find(f => f.profile === "asyncChainRejected");
   const chain = files.get(orphan.path);
   assert.throws(() => route(chain,"asyncChainAwait"), /diagnostic cannot receive coverage/);
