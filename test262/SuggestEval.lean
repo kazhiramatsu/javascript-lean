@@ -39,6 +39,7 @@ import Test262TemplateCacheLoop
 import Test262TemplateCacheRealm
 import Test262TemplateTags
 import Test262TemplateFlow
+import Test262TemplateFrozen
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -547,6 +548,32 @@ private def templateFlowCandidate (body : String) : Bool :=
     | some p => TemplateFlow.check p
     | none => false
 
+private def templateFrozenSloppyCandidate (body : String) : Bool :=
+  match TemplateFrozen.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateFrozen.read .sloppy ts with
+    | some p => TemplateFrozen.check p
+    | none => false
+
+
+private def templateFrozenCandidate (body : String) : Bool :=
+  match TemplateFrozen.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateFrozen.read .both ts with
+    | some p => TemplateFrozen.check p
+    | none => false
+
+
+private def templateFrozenStrictCandidate (body : String) : Bool :=
+  match TemplateFrozen.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match TemplateFrozen.read .strict ts with
+    | some p => TemplateFrozen.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -792,6 +819,18 @@ private def choose (kind header body : String) : Option String :=
   | ["templateFlow"] => do
     guard (headerOK header)
     guard (templateFlowCandidate body)
+    return kind
+  | ["templateFrozenSloppy"] => do
+    guard (headerOK header)
+    guard (templateFrozenSloppyCandidate body)
+    return kind
+  | ["templateFrozenStrict"] => do
+    guard (headerOK header)
+    guard (templateFrozenStrictCandidate body)
+    return kind
+  | ["templateFrozen"] => do
+    guard (headerOK header)
+    guard (templateFrozenCandidate body)
     return kind
   | _ => none
 

@@ -1,6 +1,7 @@
 import Test262IteratorResizeSlice
 import Test262IteratorSavedSlice
 import Test262IteratorResizeEdit
+import Test262IteratorFillResize
 import Test262KeyedExtras
 import Test262ClassNative
 import Test262ClassBound
@@ -366,6 +367,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := IteratorResizeEdit.lexAll body | none
     let xs ← IteratorResizeEdit.parse ts
     guard (IteratorResizeEdit.verify xs)
+    return kind
+  | ["iteratorFillResize"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorFillResize.lexAll body | none
+    let xs ← IteratorFillResize.parse ts
+    guard (IteratorFillResize.verify xs)
     return kind
   | ["iteratorResize"] => do
     guard (headerOK header)
