@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpSplitEarly
 import Test262RegExpParts
 import Test262RegExpHint
 import Test262RegExpGroups
@@ -332,5 +333,12 @@ elab "regExpPartsSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpParts.lexAll body | throwError "unsupported token"
   let some ss := RegExpParts.parse ts | throwError "unsupported RegExp symbolic split script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpSplitEarlySnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpSplitEarly.lexAll body | throwError "unsupported token"
+  let some ss := RegExpSplitEarly.parse ts | throwError "unsupported RegExp borrowed split early exceptions script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

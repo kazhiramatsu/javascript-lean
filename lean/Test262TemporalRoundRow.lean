@@ -69,12 +69,12 @@ def evaluate (p : Point) (m : Mode) (x : Text) : Option Payload := do
   return v
 
 def test (p : Point) (view : View) (m : Mode) (b : Row) : Bool :=
-  let args : Args := ⟨b.unit,ascii m.name⟩
+  let args : Args := ⟨b.unit,ascii m.name,none⟩
   args.accepts .round p.payload.family &&
     (evaluate p m b.unit).any (fun v => observes view v b.target)
 
 structure Result (p : Point) (m : Mode) (x : Text) (v : Payload) : Prop where
-  options : Args.accepts ⟨x,ascii m.name⟩ .round p.payload.family = true
+  options : Args.accepts ⟨x,ascii m.name,none⟩ .round p.payload.family = true
   rounded : ∃ u, Options.unitName x = some u ∧ Rounding.Rounded m u p.offset p.payload v
   valid : v.valid = true
 
