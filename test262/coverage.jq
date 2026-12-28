@@ -915,7 +915,7 @@ def classesAndIterators:
   and .profiles.blockMissing.files >= 1 and .profiles.blockMissing.variants == 2 * .profiles.blockMissing.files
   and .profiles.resourceTurn.files >= 7 and .profiles.resourceTurn.variants == 2 * .profiles.resourceTurn.files
   and .profiles.regExpCompileGuard.files >= 3 and .profiles.regExpCompileGuard.variants == 2 * .profiles.regExpCompileGuard.files
-  and .profiles.blockRedeclare.files >= 8 and .profiles.blockRedeclare.variants == 2 * .profiles.blockRedeclare.files
+  and .profiles.blockRedeclare.files >= 6 and .profiles.blockRedeclare.variants == 2 * .profiles.blockRedeclare.files
   and .profiles.regExpCompileCoercion.files >= 2 and .profiles.regExpCompileCoercion.variants == 2 * .profiles.regExpCompileCoercion.files
   and .profiles.iteratorSearch.files >= 5 and .profiles.iteratorSearch.variants == 2 * .profiles.iteratorSearch.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files

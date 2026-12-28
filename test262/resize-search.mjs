@@ -29,7 +29,8 @@ export function observeSearch(ctx,path,roster) {
     apply(fn,self,args) {
       assert.ok(active?.inside && !active.changed,path);
       assert.equal(self,first.buffer,path);
-      assert.deepEqual(args,[active.size * first.BYTES_PER_ELEMENT],path);
+      assert.equal(args.length,1,path);
+      assert.equal(args[0],active.size * first.BYTES_PER_ELEMENT,path);
       active.changed = true;
       return Reflect.apply(fn,self,args);
     }

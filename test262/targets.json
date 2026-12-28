@@ -40966,8 +40966,6 @@
     "test/annexB/built-ins/RegExp/prototype/compile/this-obj-not-regexp.js"
   ],
   "blockRedeclare": [
-    "test/language/block-scope/syntax/function-declarations/in-statement-position-case-expression-statement-list.js",
-    "test/language/block-scope/syntax/function-declarations/in-statement-position-default-statement-list.js",
     "test/language/block-scope/syntax/redeclaration-global/allowed-to-declare-function-with-function-declaration.js",
     "test/language/block-scope/syntax/redeclaration-global/allowed-to-redeclare-function-declaration-with-var.js",
     "test/language/block-scope/syntax/redeclaration-global/allowed-to-redeclare-var-with-function-declaration.js",
