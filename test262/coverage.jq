@@ -903,6 +903,8 @@ def classesAndIterators:
   and .profiles.regExpCompileTraits.files >= 3 and .profiles.regExpCompileTraits.variants == 2 * .profiles.regExpCompileTraits.files
   and .profiles.resourceBrand.files >= 22 and .profiles.resourceBrand.variants == 2 * .profiles.resourceBrand.files
   and .profiles.arrayHas.files >= 2 and .profiles.arrayHas.variants == 2 * .profiles.arrayHas.files
+  and .profiles.resourceConstruct.files >= 10 and .profiles.resourceConstruct.variants == 2 * .profiles.resourceConstruct.files
+  and .profiles.resourceIsConstructor.files >= 12 and .profiles.resourceIsConstructor.variants == 2 * .profiles.resourceIsConstructor.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
