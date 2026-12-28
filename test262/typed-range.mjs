@@ -45,6 +45,10 @@ function plan(path) {
     return {method,name,big,profile:"typedRange",path};
   }
   if (method === "fill" && filled.has(name)) return {method,name,big,profile:"typedRangeFill",path};
+  if (name === "return-this" || name === "get-length-ignores-length-prop" ||
+      method === "fill" && name === "fill-values-conversion-once") {
+    return {method,name,big,profile:"typedRangeReturn",path};
+  }
   const detaches = method === "copyWithin" ? /^coerced-values-(end-detached(-prototype)?|start-detached)$/ :
     /^coerced-(end|start|value)-detach$/;
   if (!big && detaches.test(name)) return {method,name,big,profile:"typedRangeDetach",path};
@@ -63,7 +67,7 @@ export function typedRangeMetadata(row,profile) {
   const features = [...(info.big ? ["BigInt"] : []),
     ...(info.name.includes("symbol") ? ["Symbol"] : []),"TypedArray"];
   const includes = profile === "typedRangeDetach" ? ["testTypedArray.js","detachArrayBuffer.js"] :
-    profile === "typedRangeGate" ? ["testTypedArray.js"] : ["compareArray.js","testTypedArray.js"];
+    ["typedRangeGate","typedRangeReturn"].includes(profile) ? ["testTypedArray.js"] : ["compareArray.js","testTypedArray.js"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],path);
 }
@@ -446,12 +450,165 @@ function observe(ctx,info) {
   };
 }
 
+// Identity, poisoned length and once-only value conversion. The
+// pristine length getter stays available after all three installations.
+function observeReturn(ctx,info) {
+  const {method,big,path,name} = info;
+  const hidden = name === "get-length-ignores-length-prop";
+  const counter = name === "fill-values-conversion-once";
+  const helper = big ? "testWithBigIntTypedArrayConstructors" : "testWithTypedArrayConstructors";
+  const roster = factoryRoster(ctx,big,hidden,!hidden);
+  const proto = ctx.TypedArray.prototype;
+  const lengthOf = Object.getOwnPropertyDescriptor(proto,"length").get;
+  const scalar = n => big ? BigInt(n) : n;
+  let calls = 0, visits = 0, definitions = 0, reads = 0, active;
+  if (hidden) ctx.Object.defineProperty = new Proxy(ctx.Object.defineProperty,{
+    apply(fn,self,args) {
+      const [target,key,d] = args;
+      if (key !== "length" || typeof d?.get !== "function") return Reflect.apply(fn,self,args);
+      const first = definitions++ === 0;
+      if (first) {
+        assert.equal(target,proto,path);
+        assert.equal(active,undefined,path);
+      } else {
+        assert.equal(target,active.defined++ === 0 ? active.C.prototype : active.view,path);
+      }
+      const original = d.get;
+      d.get = new Proxy(original,{
+        apply(get,receiver,actual) {
+          reads++;
+          return Reflect.apply(get,receiver,actual);
+        }
+      });
+      const result = Reflect.apply(fn,self,args);
+      const fresh = Object.getOwnPropertyDescriptor(target,key);
+      assert.equal(result,target,path);
+      assert.equal(fresh.get,d.get,path);
+      assert.equal(fresh.set,undefined,path);
+      assert.equal(fresh.configurable,first,path);
+      assert.equal(fresh.enumerable,false,path);
+      return result;
+    }
+  });
+  proto[method] = new Proxy(proto[method],{
+    apply(fn,self,args) {
+      const {view,index,values} = active;
+      assert.equal(self,view,path);
+      assert.equal(active.phase,"invoke",path);
+      const expected = values.slice();
+      let conversion = 0;
+      if (counter) {
+        assert.equal(args.length,1,path);
+        const box = args[0], original = box.valueOf;
+        assert.ok(Object.hasOwn(box,"valueOf"),path);
+        box.valueOf = new Proxy(original,{
+          apply(impl,receiver,actual) {
+            assert.equal(receiver,box,path);
+            assert.equal(actual.length,0,path);
+            assert.equal(conversion++,0,path);
+            const answer = Reflect.apply(impl,receiver,actual);
+            assert.equal(answer,scalar(1),path);
+            return answer;
+          }
+        });
+        expected.fill(scalar(1));
+      } else if (method === "fill") {
+        const x = scalar(index === 0 ? 1 : 7);
+        assert.deepEqual(Array.from(args),hidden ? [x,0] : [x],path);
+        expected.fill(x);
+      } else {
+        assert.deepEqual(Array.from(args),[index,0],path);
+        for (let i=index;i<expected.length;i++) expected[i] = values[i-index];
+      }
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,self,path);
+      assert.equal(conversion,Number(counter),path);
+      assert.equal(Reflect.apply(lengthOf,self,[]),expected.length,path);
+      assert.deepEqual(expected.map((_,i) => self[i]),expected,path);
+      active.index++;
+      active.phase = "input";
+      return result;
+    }
+  });
+  ctx[helper] = new Proxy(ctx[helper],{
+    apply(fn,self,args) {
+      assert.equal(calls++,0,path);
+      assert.equal(args[1],null,path);
+      assert.equal(args.length,hidden ? 3 : 4,path);
+      if (hidden) assert.deepEqual(Array.from(args[2]),["passthrough"],path);
+      else {
+        assert.equal(args[2],null,path);
+        assert.deepEqual(Array.from(args[3]),["immutable"],path);
+      }
+      const run = new Proxy(args[0],{
+        apply(body,receiver,pair) {
+          const {ctor:C,name:factory} = roster[visits++];
+          assert.equal(pair.length,2,path);
+          assert.equal(pair[0],C,path);
+          assert.equal(pair[1].name,factory,path);
+          const init = counter ? [2] : hidden ? [method === "fill" ? 1 : null] :
+            [null,method === "fill" ? 42 : [1,2,3].map(scalar)];
+          active = {C,index:0,phase:"input",defined:0};
+          const make = new Proxy(pair[1],{
+            apply(impl,receiver,argumentsList) {
+              assert.equal(active.phase,"input",path);
+              const item = init[active.index];
+              assert.equal(argumentsList.length,1,path);
+              if (Array.isArray(item)) assert.deepEqual(Array.from(argumentsList[0]),item,path);
+              else assert.equal(argumentsList[0],item,path);
+              active.argument = Reflect.apply(impl,receiver,argumentsList);
+              active.phase = "create";
+              return active.argument;
+            }
+          });
+          const ctor = new Proxy(C,{
+            construct(impl,argumentsList,newTarget) {
+              assert.equal(newTarget,ctor,path);
+              const item = init[active.index];
+              if (item === null) {
+                assert.equal(active.phase,"input",path);
+                assert.equal(argumentsList.length,0,path);
+              } else {
+                assert.equal(active.phase,"create",path);
+                assert.equal(argumentsList.length,1,path);
+                assert.equal(argumentsList[0],active.argument,path);
+              }
+              const view = Reflect.construct(impl,argumentsList,impl);
+              assert.equal(Object.getPrototypeOf(view),C.prototype,path);
+              assert.notEqual(view,active.view,path);
+              active.values = Array.isArray(item) ? item : Array(item ?? 0).fill(scalar(0));
+              assert.equal(Reflect.apply(lengthOf,view,[]),active.values.length,path);
+              assert.deepEqual(active.values.map((_,i) => view[i]),active.values,path);
+              active.phase = "invoke";
+              active.view = view;
+              return view;
+            }
+          });
+          const result = Reflect.apply(body,receiver,[ctor,make]);
+          assert.equal(active.index,init.length,path);
+          assert.equal(active.phase,"input",path);
+          assert.equal(active.defined,hidden ? 2 : 0,path);
+          active = undefined;
+          return result;
+        }
+      });
+      return Reflect.apply(fn,self,[run,...args.slice(1)]);
+    }
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.equal(active,undefined,path);
+    assert.deepEqual([calls,visits,reads,definitions],[1,roster.length,0,hidden ? 1+visits*2 : 0],path);
+  };
+}
+
 export function typedRangePlan(row,source,harness,profile) {
   typedRangeMetadata(row,profile);
   const {path} = row;
   assert.equal(sha256(source),row.sha256,path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const info = plan(path);
+  if (profile === "typedRangeReturn") return ctx => observeReturn(ctx,info);
   if (profile === "typedRangeDetach") assert.equal(sha256(harness.get("detachArrayBuffer.js")),detachDigest,path);
   else if (profile !== "typedRangeGate") assert.equal(sha256(harness.get("compareArray.js")),compareDigest,path);
   return ctx => observe(ctx,info);
