@@ -1919,8 +1919,11 @@ const modules = [
   "Test262IteratorFromRead", "Test262IteratorFromRealm", "Test262IteratorFromDispatch",
   "Test262IteratorFromCollect", "Test262IteratorFromInputs", "Test262IteratorFromMembers",
   "Test262IteratorFromThrough", "Test262IteratorFrom",
+  "Test262TryFinallyCall", "Test262TryFinallyBody", "Test262TryFinallyCheck",
+  "Test262TryFinallyRead", "Test262TryFinally",
 ];
 const checks = [
+  "Test262TryFinallyTests",
   "Test262IteratorFromTests",
   "Test262RegExpSplitCaptureAudit", "Test262RegExpSplitCaptureRecord",
   "Test262RegExpSplitCaptureBad", "Test262RegExpSplitCaptureBoundary",
@@ -3543,6 +3546,7 @@ const profiles = {
   regExpSplitCapture: { phase: "positive", template: "RegExpSplitCapture" },
   iteratorFrom: { phase: "positive", template: "IteratorFrom" },
   iteratorFromArray: { phase: "positive", template: "IteratorFromArray", includes: ["compareArray.js"] },
+  tryFinally: { phase: "positive", template: "TryFinally" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },

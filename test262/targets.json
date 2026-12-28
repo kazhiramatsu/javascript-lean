@@ -36982,5 +36982,10 @@
     "test/built-ins/Iterator/from/supports-iterable.js",
     "test/built-ins/Iterator/from/supports-iterator.js",
     "test/built-ins/Iterator/from/wrap-next-returns-underlying-result.js"
+  ],
+  "tryFinally": [
+    "test/language/statements/try/completion-values-fn-finally-abrupt.js",
+    "test/language/statements/try/completion-values-fn-finally-normal.js",
+    "test/language/statements/try/completion-values-fn-finally-return.js"
   ]
 }

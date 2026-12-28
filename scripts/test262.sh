@@ -590,6 +590,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.regExpSplitCapture.files >= 3 and .profiles.regExpSplitCapture.variants == 2 * .profiles.regExpSplitCapture.files
   and .profiles.iteratorFrom.files >= 7 and .profiles.iteratorFrom.variants == 2 * .profiles.iteratorFrom.files
   and .profiles.iteratorFromArray.files >= 4 and .profiles.iteratorFromArray.variants == 2 * .profiles.iteratorFromArray.files
+  and .profiles.tryFinally.files >= 3 and .profiles.tryFinally.variants == 2 * .profiles.tryFinally.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
