@@ -22,7 +22,7 @@ open TemporalTypes (Global TypeErrorInfo)
 open TemporalOptions (Clean)
 open Rounding (Mode)
 
-variable {p : Program} {a b out : Point} {arg : Option Point} {m : Mode} {u : Text}
+variable {p : Program} {a b : Point} {arg : Option Point} {m : Mode} {u : Text}
   {S : Type} {r : Realm} {e : TypeErrorInfo} {i j : ObjectId} {w t v z : World S}
   {strict : Bool} {s : Sample}
 
