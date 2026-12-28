@@ -920,3 +920,13 @@ JSCert の [通常のプロパティ取得](https://github.com/jscert/jscert/blo
 [反復子の直接取得](../../../lean/ObjectIteratorDirect.lean)でも、プロパティを取得した状態を次の操作へ渡す。`next` の取得と呼出しの間にヘルパーが返る場合がある。[要求された値を取り出す規則](../../../lean/ObjectIteratorDemand.lean)では、読み飛ばす要素の `done` が偽でも `value` を評価しない。これにより両方の getter が異なる例外を投げ得る場合も区別できる。
 
 [可変長バッファ上の for-in](../../../lean/Test262ForInResize.lean) は別途診断として記録する。[ES2025 の EnumerateObjectProperties](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-enumerate-object-properties) は整数添字付き特殊オブジェクトに通常の列挙順を要求しない。原文の期待する順序とは異なる許容例もあるため、実行エンジンの観測が期待値と一致しても証明済み件数には加えない。
+
+### クロージャーが参照する環境と呼び出し時の値
+
+[JSCert の関数式](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L1931-L1934)では作成時の環境を保持する。[反復ごとの束縛](../../../lean/Test262ClassicForCellsCell.lean)は同じアドレスを共有する関数から書き込みが見えること、次の反復にコピーされた後は新しいアドレスを更新することを区別する。[CreatePerIterationEnvironment](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-createperiterationenvironment) を実行する位置には [continue と finally](../../../lean/Test262ClassicForContinue.lean) の順序が関係する。
+
+[JSCert の関数への進入](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L2585-L2609) は strict とそれ以外を区別する。[置換関数](../../../lean/Test262RegExpThisBinding.lean)には同じ undefined を渡しても、内部で得る `this` が変わる。引数を外部に保存する場合には、[呼び出しごとのオブジェクト](../../../lean/Test262RegExpArgumentsFrame.lean) を追跡する。名前付きキャプチャーを最後に渡す条件は [ECMA-262 の Symbol.replace](https://tc39.es/ecma262/2025/multipage/text-processing.html#sec-regexp.prototype-%symbol.replace%) による。
+
+### 時刻の丸め
+
+日付時刻の演算には [Temporal の RoundTime](https://tc39.es/proposal-temporal/#sec-temporal-roundtime) を使う。ES5 の数値演算をそのまま適用すると、ナノ秒単位の座標で整数の精度が失われる。[丸めの証明](../../../lean/ObjectTemporalRoundInterval.lean)では任意の正の刻みに対して入力をはさむ隣接する倍数を求め、絶対時刻と差のそれぞれに適用する。[オプションの読取り](../../../lean/Test262TemporalRoundOptions.lean)は通常オブジェクトに対する取得規則を再利用する。各回で新しい引数オブジェクトを作り、指定しなかったプロパティもプロトタイプまで調べる。

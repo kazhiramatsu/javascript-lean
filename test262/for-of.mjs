@@ -23,6 +23,7 @@ import { observer as classicForLet } from "./classic-for-let.mjs";
 import { observer as whileGuard } from "./while-guard.mjs";
 import { observer as whileAbrupt } from "./while-abrupt.mjs";
 import { observer as whileLabel } from "./while-label.mjs";
+import { observer as whileEval, permitsEval as permitsWhileEval } from "./while-eval.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -39,7 +40,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { whileEval, whileLabel, whileAbrupt, whileGuard, classicForLet, classicForContinue, classicForCount, classicForCellsEval, classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -75,7 +76,8 @@ export function forOfPlan(row,source,profile,harness) {
   // Pinned scripts use direct eval. A separate pinned helper creates
   // the TypedArray subclass constructors with Function. Authenticate its
   // entire ordered harness before creating a realm that permits strings.
-  observe.strings = (profile === "classicForCellsEval" && permitsClassicForCellsEval(row)) ||
+  observe.strings = (profile === "whileEval" && permitsWhileEval(row)) ||
+    (profile === "classicForCellsEval" && permitsClassicForCellsEval(row)) ||
     (profile === "classicForInEval" && permitsClassicForInEval(row)) ||
     (profile === "classicForEval" && permitsClassicForEval(row)) ||
     (profile === "forInEval" && permitsForInEval(row)) ||

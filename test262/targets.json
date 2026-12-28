@@ -36709,5 +36709,55 @@
   ],
   "regExpHint": [
     "test/built-ins/RegExp/prototype/Symbol.replace/result-coerce-index-undefined.js"
+  ],
+  "whileEval": [
+    "test/language/statements/do-while/S12.6.1_A3.js",
+    "test/language/statements/do-while/S12.6.1_A5.js",
+    "test/language/statements/do-while/S12.6.1_A7.js",
+    "test/language/statements/do-while/S12.6.1_A8.js",
+    "test/language/statements/while/S12.6.2_A3.js",
+    "test/language/statements/while/S12.6.2_A5.js",
+    "test/language/statements/while/S12.6.2_A7.js",
+    "test/language/statements/while/S12.6.2_A8.js"
+  ],
+  "temporalRound": [
+    "test/built-ins/Temporal/Instant/prototype/round/roundingmode-ceil.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingmode-expand.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingmode-floor.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingmode-halfCeil.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingmode-halfEven.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingmode-halfExpand.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingmode-halfFloor.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingmode-halfTrunc.js",
+    "test/built-ins/Temporal/Instant/prototype/round/roundingmode-trunc.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-ceil.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-expand.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-floor.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-halfCeil.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-halfEven.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-halfExpand.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-halfFloor.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-halfTrunc.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/round/roundingmode-trunc.js"
+  ],
+  "temporalRoundHelper": [
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-ceil.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-expand.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-floor.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-halfCeil.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-halfEven.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-halfExpand.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-halfFloor.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-halfTrunc.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/round/roundingmode-trunc.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-ceil.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-expand.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-floor.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-halfCeil.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-halfEven.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-halfExpand.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-halfFloor.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-halfTrunc.js",
+    "test/built-ins/Temporal/PlainTime/prototype/round/roundingmode-trunc.js"
   ]
 }

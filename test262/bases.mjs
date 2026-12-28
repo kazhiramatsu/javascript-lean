@@ -61,6 +61,8 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalRoundHelper",
+    "TemporalRound",
     "TemporalRecordHelper",
     "TemporalRecord",
     "TemporalWrong",
@@ -124,6 +126,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "WhileEval",
     "WhileLabel",
     "WhileAbrupt",
     "WhileGuard",
