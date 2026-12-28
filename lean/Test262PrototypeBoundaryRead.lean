@@ -106,6 +106,17 @@ def shadowReference (base proxy endNode : String) : Reader Reference
     reference (.word ref :: more)
   | _ => none
 
+/-- Both forms compare object identity. The Boolean form can report a
+    failed assertion without trying to stringify a cyclic prototype. -/
+def identity (base proxy endNode : String) : Tokens → Option Reference
+  | .comma :: ts => do
+    let (ref,[.rp,.semi]) ← shadowReference base proxy endNode ts | none
+    return ref
+  | .gt :: .gt :: .gt :: ts => do
+    let (ref,[.comma,.word "true",.rp,.semi]) ← shadowReference base proxy endNode ts | none
+    return ref
+  | _ => none
+
 def readChain : Tokens → Option Code
   | .word "var" :: .word base :: .gt :: .lc :: .rc :: .semi ::
     .word "var" :: .word proxy :: .gt :: .word "new" :: .word "Proxy" :: .lp ::
@@ -114,18 +125,19 @@ def readChain : Tokens → Option Code
     .gt :: .word "Object" :: .dot :: .word "create" :: .lp :: .word fromProxy ::
     .rp :: .semi :: .word self :: .dot :: .word "__proto__" :: .gt :: .word to ::
     .semi :: .word "assert" :: .dot :: .word "sameValue" :: .lp :: .word "Object" ::
-    .dot :: .word "getPrototypeOf" :: .lp :: .word observed :: .rp :: .comma :: tail => do
+    .dot :: .word "getPrototypeOf" :: .lp :: .word observed :: .rp :: tail => do
     guard (distinct [base,proxy,endNode])
     guard (fromBase == base && fromProxy == proxy && self == base &&
       to == endNode && observed == base)
-    let (ref,[.rp,.semi]) ← shadowReference base proxy endNode tail | none
-    return .shadow ref
+    return .shadow (← identity base proxy endNode tail)
   | _ => none
 
 def reader (ts : Tokens) : Option Code :=
   readCaught ts <|> readChain ts
 
 def restricted : Lex.Tokens → Bool
+  | ⟨.gt,a,_⟩ :: ⟨.gt,b,_⟩ :: ⟨.gt,c,_⟩ :: ts =>
+    decide (b = a+1 ∧ c = b+1) && restricted ts
   | ⟨.word "throw",_,_⟩ :: ⟨_,_,true⟩ :: _ => false
   | _::ts => restricted ts
   | [] => true

@@ -15,7 +15,7 @@ private def checked (m : DescriptorScripts.Modes) (helper : Bool) (s : String) :
   guard (!helper)
   return PrototypeBoundary.check m true p
 
-theorem stopped_wrong : checked .both false r#"var a={};var b=new Proxy(Object.create(a),{});var c=Object.create(b);a.__proto__=c;assert.sameValue(Object.getPrototypeOf(a),b);"# = some false := by kernel_rfl
+theorem stopped_wrong : checked .both false r#"var a={};var b=new Proxy(Object.create(a),{});var c=Object.create(b);a.__proto__=c;assert.sameValue(Object.getPrototypeOf(a)===b,true);"# = some false := by kernel_rfl
 theorem other_getter : checked .both false r#"var view=Object.getOwnPropertyDescriptor(Object.prototype,'__proto__').get;var pole=new Proxy({},{setPrototypeOf:function(){throw new Test262Error();}});assert.throws(Test262Error,function(){view.call(pole);});"# = some false := by kernel_rfl
 
 #print axioms JsProof.Test262.PrototypeBoundary.LegacyWrong.stopped_wrong

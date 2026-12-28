@@ -37,7 +37,7 @@ function watch(ctx,id) {
       assert.equal(Object.getPrototypeOf(self),visit.ctor.prototype,id);
       assert.ok(!seen.has(self),id);
       seen.add(self);
-      assert.deepEqual(args,expected,id);
+      assert.deepEqual(Array.from(args),expected,id);
       assert.deepEqual(Array.from(self),[0,0,0,0],id);
       if (expected.length === 2) {
         const value = Reflect.apply(fn,self,args);
