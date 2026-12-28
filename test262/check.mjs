@@ -2553,8 +2553,12 @@ const modules = [
   "ObjectArrayBlockedLength", "Test262ArrayBarrierSyntax", "Test262ArrayBarrierRead",
   "Test262ArrayBarrierSetup", "Test262ArrayBarrierGet", "Test262ArrayBarrierCall",
   "Test262ArrayBarrierObserved", "Test262ArrayBarrier",
+  "Test262EvalResultTransfer", "Test262EvalResultControl", "Test262EvalResultInner",
+  "Test262EvalResultProbe", "Test262EvalResultSequence", "Test262EvalResultParse",
+  "Test262EvalResult",
 ];
 const checks = [
+  "Test262EvalResultTests",
   "Test262ArrayBarrierTests",
   "Test262RegExpPassageAudit", "Test262RegExpPassageCounts", "Test262RegExpPassagePieces",
   "Test262RegExpPassageBoundary",
@@ -4745,6 +4749,7 @@ const profiles = {
   arrayOrder: { phase: "positive", template: "ArrayOrder" },
   regExpPassage: { phase: "positive", template: "RegExpPassage" },
   arrayBarrierSloppy: { phase: "positive", template: "ArrayBarrierSloppy" },
+  evalResult: { phase: "positive", template: "EvalResult" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6025,6 +6030,7 @@ const builtinSelector = "test262/SuggestBuiltins.lean";
 
 export function selectorFor(kind) {
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
+  if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
   if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
