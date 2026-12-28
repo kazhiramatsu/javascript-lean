@@ -32,6 +32,9 @@ test("only known template names select a proof prelude", () => {
   assert.notEqual(basisFor("ArraySearch"), basisFor("Negative"));
   assert.notEqual(basisFor("ArraySearch"), basisFor("Descriptor"));
   assert.notEqual(basisFor("ClassSuper"), basisFor("UpdateCoerce"));
+  assert.notEqual(basisFor("FieldProperties"), basisFor("ClassRegExp"));
+  assert.notEqual(basisFor("FieldProperties"), basisFor("Heritage"));
+  assert.notEqual(basisFor("Heritage"), basisFor("ClassNative"));
   assert.notEqual(basisFor("StringObserver"), basisFor("BigIntWidth"));
 });
 

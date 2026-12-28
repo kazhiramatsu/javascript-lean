@@ -43,6 +43,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalCalendar",
     "TemporalInfinity",
     "TemporalTypes",
     "TemporalOptions",
@@ -101,6 +102,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ClassicFor",
     "ForInAccumulate",
     "ForInEval",
     "ForInGuard",
@@ -424,16 +426,21 @@ const groups = {
   ReplayBinding: [
     "Binding", "LoopExit", "Write", "Yield",
   ],
-  ReplayClass: [
+  // Native subclasses bring in the RegExp model. Keep those imports
+  // out of the high-memory field and descriptor replays.
+  ReplayFieldProperties: ["FieldProperties"],
+  ReplayClassNative: [
     "ClassRegExpProperties",
     "ClassRegExp",
     "ClassBound",
     "ClassNativeTyped",
     "ClassNative",
+  ],
+  ReplayClass: [
     "FunctionOrigin",
     "ProtoRealm",
     "ClassEval", "ClassFactory", "ClassFactoryRealm", "ClassFresh", "ClassPrivateEval",
-    "ClassStamp", "Defaults", "FieldProperties", "Heritage", "Inherited", "PrivateGenerator",
+    "ClassStamp", "Defaults", "Heritage", "Inherited", "PrivateGenerator",
     "PrivateScope",
   ],
   ReplayAsync: [
