@@ -27,10 +27,40 @@ open IteratorResize.Read (nat width site)
 open Assign (lengthKey indexKey)
 
 abbrev Tokens := Lex.Tokens
-def lexAll := IteratorResize.lexAll
+-- Consume the disjunction only when its two bytes are adjacent.
+def punctuation (line : Bool) (c : Char) (cs : List Char) : Option (Lex.Kind × Nat × List Char) :=
+  match c,cs with
+  | '|','|'::'='::_ => none
+  | '|','|'::rest => some (.word "||",2,rest)
+  | _,_ => IteratorStream.punctuation line c cs
+
+def scan (pos : Nat) (line : Bool) (rev : Tokens) : Nat → List Char → Option Tokens
+  | _, [] => some rev.reverse
+  | 0, _ => none
+  | n+1, '/' :: '/' :: cs =>
+    let (next,rest) := ArrayLines.comment (pos+2) cs
+    scan next line rev n rest
+  | n+1, '/' :: '*' :: cs => do
+    let (stride,inside,tail) ← ArrayBlocks.block cs
+    scan (pos+2+stride) (line || inside) rev n tail
+  | n+1, c :: cs => do
+    guard (decide (c.toNat < 128))
+    if whitespace c then
+      return ← scan (pos+1) (line || c == '\n' || c == '\r') rev n cs
+    guard (!(line && ArrayScan.restricted rev))
+    let (kind,stride,tail) ← punctuation line c cs
+    scan (pos+stride) false (⟨kind,pos,line⟩::rev) n tail
+
+def lexAll (s : String) : Result Tokens :=
+  let cs := bytes s
+  if KeyedScan.safeLines cs then
+    match scan 0 false [] s.utf8ByteSize cs with
+    | some ts => .ok ts
+    | none => reject "syntax" "unsupported resize callback token"
+  else reject "syntax" "unsupported Unicode line separator"
 
 inductive Reply where
-  | success | negative | same
+  | success | negative | same | bufferFold | typedZero
   deriving Repr, Lean.ToExpr
 
 structure Handler where
@@ -81,7 +111,24 @@ def functionName (wrapped : Bool) :=
 def collect := take [.word "CollectValuesAndResize",.lp,.word "n",.comma,.word "values",.comma,
   .word "rab",.comma,.word "resizeAfter",.comma,.word "resizeTo",.rp,.semi]
 
+def callbackName (wrapped : Bool) (f : Handler) : String :=
+  match f.answer with
+  | .bufferFold => "ResizeBufferMidIteration"
+  | .typedZero => "ShrinkMidIteration"
+  | _ => functionName wrapped
+
 def handler (wrapped : Bool) : Reader Handler := fun t => do
+  unless wrapped do
+    if let some t := take [.word "function",.word "ResizeBufferMidIteration",.lp,.word "acc",
+        .comma,.word "n",.rp,.lc,.word "return"] t then
+      return (⟨true,.bufferFold⟩,← take [.rc] (← collect t))
+    if let some t := take [.word "function",.word "ShrinkMidIteration",.lp,.word "n",
+        .comma,.word "ix",.comma,.word "ta",.rp,.lc] t then
+      let t ← collect t
+      let t ← take [.word "if",.lp,.word "ta",.word "instanceof",.word "BigInt64Array",
+        .word "||",.word "ta",.word "instanceof",.word "BigUint64Array",.rp,.lc,
+        .word "return",.bigint 0,.semi,.rc,.word "return",.decimal 0,.semi,.rc] t
+      return (⟨false,.typedZero⟩,t)
   let t ← take [.word "function",.word (functionName wrapped),.lp] t
   let fold := take [.word "acc",.comma] t
   let t ← take [.word "n",.rp,.lc] (fold.getD t)

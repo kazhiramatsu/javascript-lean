@@ -73,6 +73,7 @@ import Test262RegExpControl
 import Test262RegExpColumns
 import Test262RegExpRelation
 import Test262RegExpAccessor
+import Test262RegExpHierarchy
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -231,6 +232,9 @@ private def choose (kind header body : String) : Option String :=
     none
   | ["regExpCursor"] => do
     guard (headerOK header)
+    if let .ok ts := RegExpHierarchy.lexAll body then
+      if let some p := RegExpHierarchy.parse ts then
+        if RegExpHierarchy.check p then return "regExpHierarchy"
     if let .ok ts := RegExpAccessor.lexAll body then
       if let some p := RegExpAccessor.parse ts then
         if RegExpAccessor.check p then return "regExpAccessor"

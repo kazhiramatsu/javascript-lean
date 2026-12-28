@@ -38589,5 +38589,36 @@
     "test/built-ins/RegExp/from-regexp-like-get-ctor-err.js",
     "test/built-ins/RegExp/from-regexp-like-get-flags-err.js",
     "test/built-ins/RegExp/from-regexp-like-get-source-err.js"
+  ],
+  "lexicalDynamic": [
+    "test/language/statements/variable/12.2.1-10-s.js",
+    "test/language/statements/variable/12.2.1-16-s.js",
+    "test/language/statements/variable/12.2.1-20-s.js",
+    "test/language/statements/variable/12.2.1-21-s.js",
+    "test/language/statements/variable/12.2.1-22-s.js",
+    "test/language/statements/variable/12.2.1-5-s.js",
+    "test/language/statements/variable/12.2.1-9-s.js"
+  ],
+  "lexicalDynamicStrict": [
+    "test/language/statements/variable/12.2.1-17-s.js",
+    "test/language/statements/variable/12.2.1-6-s.js"
+  ],
+  "lexicalDirectSloppy": [
+    "test/language/statements/variable/12.2.1-11.js"
+  ],
+  "lexicalNamesSloppy": [
+    "test/language/statements/variable/arguments-fn-non-strict.js",
+    "test/language/statements/variable/arguments-non-strict.js",
+    "test/language/statements/variable/eval-non-strict.js"
+  ],
+  "regExpHierarchy": [
+    "test/built-ins/RegExp/S15.10.4.1_A6_T1.js",
+    "test/built-ins/RegExp/S15.10.4.1_A7_T1.js",
+    "test/built-ins/RegExp/S15.10.5_A2_T2.js",
+    "test/built-ins/RegExp/prototype/15.10.6.js",
+    "test/built-ins/RegExp/prototype/S15.10.6.1_A1_T2.js",
+    "test/built-ins/RegExp/prototype/S15.10.6_A1_T1.js",
+    "test/built-ins/RegExp/prototype/S15.10.6_A1_T2.js",
+    "test/built-ins/RegExp/prototype/no-regexp-matcher.js"
   ]
 }

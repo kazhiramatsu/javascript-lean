@@ -57,7 +57,7 @@ theorem Physical.probe (both : Physical c e le before after) (h : Memory)
 theorem Physical.callback (both : Physical c e le before after) {arg out}
     (done : (c.ops (format e).big).invoke h arg = some out) :
     ∃ cell datum, c.handler.cell arg.args = some cell ∧ normalize cell = some datum ∧
-      out.1 = .normal (c.handler.answer.value cell) ∧
+      out.1 = .normal (c.handler.answer.value (format e).big cell) ∧
       out.2.extra.logRev = datum::h.extra.logRev ∧
       (if h.extra.resized = false ∧ h.extra.logRev.length + 1 = c.change.after then
         Resizable.Resize 0 (phase before after h) (c.change.size*e.bytes) true

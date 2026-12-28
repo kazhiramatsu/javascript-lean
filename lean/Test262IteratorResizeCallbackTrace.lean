@@ -98,7 +98,7 @@ theorem Physical.called {e : Element} {le : Bool} {before after : Block}
     (called : event.call = some fn) :
     ∃ h z cell datum, (c.ops (format e).big).invoke h fn = some z ∧
       c.handler.cell fn.args = some cell ∧ normalize cell = some datum ∧
-      z.1 = .normal (c.handler.answer.value cell) ∧
+      z.1 = .normal (c.handler.answer.value (format e).big cell) ∧
       z.2.extra.logRev = datum::h.extra.logRev ∧
       (if h.extra.resized = false ∧ h.extra.logRev.length + 1 = c.change.after then
         Resizable.Resize 0 (phase before after h) (c.change.size*e.bytes) true

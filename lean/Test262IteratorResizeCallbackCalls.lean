@@ -37,10 +37,40 @@ def Handler.cell (f : Handler) (args : List V) : Option V :=
   | false,[x,_,.object i] | true,[_,x,_,.object i] => if i = owner then some x else none
   | _,_ => none
 
-def Reply.value : Reply → V → V
-  | .success,_ => .primitive (.flag true)
+def Reply.value (big : Bool) : Reply → V → V
+  | .typedZero,_ => emitted big 0
+  | .success,_ | .bufferFold,_ => .primitive (.flag true)
   | .negative,_ => .primitive (.flag false)
   | .same,v => v
+
+-- Project just the prototype edges and constructor data read by the
+-- two OrdinaryHasInstance tests. A derived constructor inserts one
+-- more prototype into the chain. The receiver, not the current cell,
+-- selects the return type even after shrinking the viewed buffer.
+def shape (e : Element) (derived : Bool) : GeneratorMeta.World :=
+  let parent := match e with
+    | .bigInt64 => 1
+    | .bigUint64 => 2
+    | _ => 3
+  let ctor (t : Nat) : Object :=
+    {properties:=[(key "prototype",.data (.object t) false false false)]}
+  let proto : Object := {prototype:=some 0}
+  let nodes : List Object := [{},proto,proto,proto,ctor 1,ctor 2,
+    {prototype:=some parent},{prototype:=some (if derived then 6 else parent)}]
+  {helpers:=.plain, heap:=⟨nodes,()⟩,slots:=[(4,.ctor),(5,.ctor),(7,.plain)],
+   vars:=[("BigInt64Array",.object 4),("BigUint64Array",.object 5)]}
+
+def zeroOf (e : Element) (derived : Bool) : Option V := do
+  let h := shape e derived
+  let .object i ← h.read "BigInt64Array" | none
+  if ← h.instanceTest (.object 7) i then return emitted true 0
+  let .object j ← h.read "BigUint64Array" | none
+  return emitted (← h.instanceTest (.object 7) j) 0
+
+set_option maxHeartbeats 800000 in
+theorem typed_zero (e : Element) (derived : Bool) (cell : V) :
+    zeroOf e derived = some (Reply.typedZero.value (format e).big cell) := by
+  cases e <;> cases derived <;> rfl
 
 def State.push (s : State) (u : Change) (v : Datum) : State :=
   let log := v::s.logRev
@@ -60,16 +90,16 @@ theorem when_changed (s : State) (u : Change) (v : Datum) :
 
 def initial : Memory := ⟨IteratorResize.heap.nodes ++ [({} : Object)],{}⟩
 def callbackId := IteratorResize.heap.nodes.length
-def handle (f : Handler) (u : Change) (h : Memory) (arg : Invocation) :
+def handle (big : Bool) (f : Handler) (u : Change) (h : Memory) (arg : Invocation) :
     Option (Outcome State V) := do
   guard (decide (arg.callback = .object callbackId))
   let cell ← f.cell arg.args
   let datum ← normalize cell
-  return (.normal (f.answer.value cell),{h with extra:=h.extra.push u datum})
+  return (.normal (f.answer.value big cell),{h with extra:=h.extra.push u datum})
 
-theorem handled {f u h arg out} (ok : handle f u h arg = some out) :
+theorem handled {big f u h arg out} (ok : handle big f u h arg = some out) :
     ∃ cell datum, arg.callback = .object callbackId ∧ f.cell arg.args = some cell ∧
-      normalize cell = some datum ∧ out = (.normal (f.answer.value cell),
+      normalize cell = some datum ∧ out = (.normal (f.answer.value big cell),
       {h with extra:=h.extra.push u datum}) := by
   obtain ⟨_,cb,rest⟩ := unpack ok
   obtain ⟨_,read,rest⟩ := unpack rest
@@ -101,7 +131,7 @@ def operations (p : Plan) (big : Bool)
 def Case.plan (c : Case) : Plan := ⟨written 4,c.view.region,some c.change⟩
 
 def Case.ops (c : Case) (big : Bool) :=
-  operations c.plan big (handle c.handler c.change)
+  operations c.plan big (handle big c.handler c.change)
 
 def Case.request (c : Case) : ArrayCallback.Request :=
   ⟨c.method,.object owner,.object callbackId,c.seed.map (fun s => .primitive (.text s))⟩

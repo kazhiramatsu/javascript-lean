@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262LexicalDynamic
 import Test262ReturnFlow
 import Test262BlockAbrupt
 import Test262LexicalCapture
@@ -513,4 +514,28 @@ elab "returnFlow%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ReturnFlow.lex body | throwError "unsupported function return token"
   let some p := ReturnFlow.parse ts | throwError "invalid function return test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalDynamic%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported restricted-binding token"
+  let some p := LexicalDynamic.read .both ts | throwError "invalid restricted-binding test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalDynamicStrict%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported restricted-binding token"
+  let some p := LexicalDynamic.read .strict ts | throwError "invalid restricted-binding test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalDirectSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported restricted-binding token"
+  let some p := LexicalDynamic.read .direct ts | throwError "invalid restricted-binding test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "lexicalNamesSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported restricted-binding token"
+  let some p := LexicalDynamic.read .names ts | throwError "invalid restricted-binding test syntax"
   return Lean.toExpr (ts,p)

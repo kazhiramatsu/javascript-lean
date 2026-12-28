@@ -26,32 +26,36 @@ open Assign (lengthKey indexKey)
 
 namespace Read
 
-def arguments (wrapped : Bool) (s : Site) : Reader (Method × Option Text) := fun t => do
+def arguments (wrapped : Bool) (f : Handler) (s : Site) : Reader (Method × Option Text) := fun t => do
   let (op,t) ← if wrapped then do
       pure (Method.find,← take [.word "ArrayFindHelper",.lp] t)
     else do
       let (x,t) ← word (← take [.word "Array",.dot,.word "prototype",.dot] t)
       pure (← method x,← take [.dot,.word "call",.lp] t)
-  let t ← take [.word s.name.text,.comma,.word (functionName wrapped)] t
+  let t ← take [.word s.name.text,.comma,.word (callbackName wrapped f)] t
+  match f.answer with
+  | .bufferFold => guard (op = .reduceRight)
+  | .typedZero => guard (op = .map)
+  | _ => pure ()
   if op.folds then
     let (v,t) ← text (← take [.comma] t)
     return ((op,some v),← take [.rp] t)
   return ((op,none),← take [.rp] t)
 
-def call (wrapped : Bool) (s : Site) : Reader (Method × Option Text × Expected) := fun t => do
+def call (wrapped : Bool) (f : Handler) (s : Site) : Reader (Method × Option Text × Expected) := fun t => do
   if let some t := same t then
-    let ((m,seed),t) ← arguments wrapped s t
+    let ((m,seed),t) ← arguments wrapped f s t
     let (v,t) ← datum (← take [.comma] t)
     return ((m,seed,.value v),← take [.rp,.semi] t)
   if let some t := compare t then
-    let ((m,seed),t) ← arguments wrapped s (← take [.word "ToNumbers",.lp] t)
+    let ((m,seed),t) ← arguments wrapped f s (← take [.word "ToNumbers",.lp] t)
     guard (m = .filter)
     return ((m,seed,.empty),← take [.rp,.comma,.lb,.rb,.rp,.semi] t)
   if let some t := take [.word "assert",.lp] t then
     let neg := take [.bang] t
-    let ((m,seed),t) ← arguments wrapped s (neg.getD t)
+    let ((m,seed),t) ← arguments wrapped f s (neg.getD t)
     return ((m,seed,.truth neg.isSome),← take [.rp,.semi] t)
-  let ((m,seed),t) ← arguments wrapped s t
+  let ((m,seed),t) ← arguments wrapped f s t
   return ((m,seed,.ignore),← take [.semi] t)
 
 def bind (wrapped : Bool) (name : String) (t : Tokens) : Option Tokens := do
@@ -75,7 +79,7 @@ def scenario (outer : Option Handler) : Reader Case := fun t => do
   let (action,t) ← match outer with
     | some h => some (h,t)
     | none => handler true t
-  let ((m,seed,says),t) ← call wrapped s t
+  let ((m,seed,says),t) ← call wrapped action s t
   guard (action.fold = m.folds)
   let (xs,t) ← values t
   return (⟨s,⟨after,size⟩,m,action,seed,says,xs⟩,← take [.rc] t)
