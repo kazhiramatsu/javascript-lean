@@ -16,10 +16,12 @@ const groups = {
   ReplayArrayFlat: ["ArrayFlat", "ArrayFlatCompare", "ArrayFlatStrict"],
   ReplayArrayFlatLike: ["ArrayFlatLike", "ArrayFlatLikeCompare"],
   ReplayArrayFlatTyped: ["ArrayFlatTyped"],
+  ReplayArrowTemplate: ["ArrowTemplate"],
   ReplayArraySortShort: ["ArraySortShort"],
   ReplayArrayAlphabet: ["ArrayAlphabet"],
   ReplayArrayRatings: ["ArrayRatings"],
   ReplayArraySortInvalid: ["ArraySortInvalid"],
+  ReplayArraySortHooks: ["ArraySortHooks"],
   ReplayArrayChanges: ["ArrayCut", "ArrayRangeAbrupt", "ArrayHook", "ArrayBorrow", "ArrayBorrowCompare", "ArrayCopyOrder", "ArrayCopy", "ArrayCopyCompare"],
   ReplayValid: ["KeyedValid", "KeyedValidNaN"],
   ReplayDates: [

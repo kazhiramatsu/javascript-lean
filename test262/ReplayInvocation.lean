@@ -12,7 +12,7 @@ import Test262AsyncYieldIdentifier
 import Test262AsyncYieldFlow
 import Test262AsyncWithMask
 import Test262AsyncNamedScope
-import Test262AsyncGeneratorBrand
+import Test262AsyncGeneratorBrandRules
 import Test262AsyncGeneratorGetter
 import Test262AsyncGeneratorRequests
 import Test262AsyncGeneratorQueueRules

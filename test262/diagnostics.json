@@ -568,5 +568,10 @@
     "path": "test/built-ins/Array/prototype/sort/precise-length-1-no-access.js",
     "profile": "arraySortShort",
     "sha256": "1e54296df42c6f81ad1aeabcba68438404605f1c0ada4a0f799f16953f6d84a4"
+  },
+  {
+    "path": "test/language/expressions/arrow-function/dflt-params-template-literal-division.js",
+    "profile": "arrowTemplate",
+    "sha256": "4dff929a650c416d1601bb011c932dd2bac74391f856118a80ef076aea4b0e2f"
   }
 ]
