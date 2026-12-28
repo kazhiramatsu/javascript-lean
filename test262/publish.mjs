@@ -509,6 +509,10 @@ export function differences(summary, rows) {
           ? "Both source getters run. An equivalent spelling of either regular expression changes the assigned text and fails the last comparison"
         : r.path.endsWith("/arrow-function/dflt-params-template-literal-division.js")
           ? "Four arithmetic checks pass. Equivalent RegExp source text can fail the fifth or sixth comparison"
+        : r.reason === "Implementation-defined rendering" && r.path.includes("/String/prototype/replace")
+          ? "RegExp spelling affects the replacement string or the search string after @@replace is hidden"
+        : r.reason === "Implementation-defined rendering" && r.path.includes("/literals/regexp/")
+          ? "Equivalent RegExp source spelling changes the literal comparison"
         : r.reason === "Implementation-defined rendering" && r.path.includes("/statementList/eval-")
           ? "Direct eval returns a RegExp. Equivalent source spelling changes the final toString comparison"
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"

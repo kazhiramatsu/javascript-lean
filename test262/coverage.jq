@@ -1024,6 +1024,10 @@ def classesAndIterators:
   and .profiles.templateCacheRealm.files >= 1 and .profiles.templateCacheRealm.variants == 2 * .profiles.templateCacheRealm.files
   and .profiles.iteratorResizeSlice.files >= 2 and .profiles.iteratorResizeSlice.variants == 2 * .profiles.iteratorResizeSlice.files
   and .profiles.iteratorSavedSlice.files >= 1 and .profiles.iteratorSavedSlice.variants == 2 * .profiles.iteratorSavedSlice.files
+  and .profiles.templateTags.files >= 3 and .profiles.templateTags.variants == 2 * .profiles.templateTags.files
+  and .profiles.templateTagsSloppy.files >= 1 and .profiles.templateTagsSloppy.variants == .profiles.templateTagsSloppy.files
+  and .profiles.templateTagsStrict.files >= 1 and .profiles.templateTagsStrict.variants == .profiles.templateTagsStrict.files
+  and .profiles.templateFlow.files >= 3 and .profiles.templateFlow.variants == 2 * .profiles.templateFlow.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1310,7 +1314,9 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
   and .summary.pending["Proposal difference"] == 2
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
-  and .summary.pending["Implementation-defined rendering"] == 20
+  and .summary.pending["Implementation-defined rendering"] == 28
+  and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 6
+  and ([.diagnostics.proofs[] | select(.profile == "regExpReplacementRendering")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "templateDisplay")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "regExpStatementRendering")] | length) == 6
   and ([.diagnostics.proofs[] | select(.profile == "arrowTemplate")] | length) == 1
@@ -1392,7 +1398,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 9817 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 9849 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
