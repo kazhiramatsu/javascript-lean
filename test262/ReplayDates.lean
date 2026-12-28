@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262DateSetter
 import Test262DateMutation
 import Test262DateGetter
 import Test262DateBrand
@@ -26,4 +27,10 @@ elab "dateMutationSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TemporalLex.lexAll body | throwError "unsupported dateMutation token"
   let some p := DateMutation.parse ts | throwError "unsupported dateMutation program"
+  return Lean.toExpr (ts,p)
+
+elab "dateSetterSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TemporalLex.lexAll body | throwError "unsupported dateSetter token"
+  let some p := DateSetter.parse ts | throwError "unsupported dateSetter program"
   return Lean.toExpr (ts,p)
