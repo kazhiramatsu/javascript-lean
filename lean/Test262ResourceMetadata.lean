@@ -1,3 +1,4 @@
+import ObjectResourceStack
 import Test262MethodMetadata
 
 /-! ECMAScript 2027 draft §§20.5.8, 27.3 and 27.4. Constructors and
@@ -10,31 +11,21 @@ set_option exponentiation.threshold 4096
 namespace JsProof.Test262.ResourceMetadata
 open Properties
 
-inductive Kind where
-  | sync | async
-  deriving Repr, Lean.ToExpr
+abbrev StackKind := Objects.Resources.Kind
 
-def Kind.name : Kind → String
-  | .sync => "DisposableStack"
-  | .async => "AsyncDisposableStack"
-
-def Kind.dispose : Kind → String
-  | .sync => "dispose"
-  | .async => "disposeAsync"
-
-def Kind.method (kind : Kind) (name : String) (arity : Nat) : Method :=
+def method (kind : StackKind) (name : String) (arity : Nat) : Method :=
   ⟨[kind.name,"prototype"],name,name,arity⟩
 
-def Kind.methods (k : Kind) : Table :=
-  [k.method "adopt" 2, k.method "defer" 1, k.method k.dispose 0,
-    k.method "move" 0, k.method "use" 1]
+def methods (k : StackKind) : Table :=
+  [method k "adopt" 2, method k "defer" 1, method k k.dispose 0,
+    method k "move" 0, method k "use" 1]
 
 def constructors : Table :=
   [⟨[],"DisposableStack","DisposableStack",0⟩,
     ⟨[],"AsyncDisposableStack","AsyncDisposableStack",0⟩,
     ⟨[],"SuppressedError","SuppressedError",3⟩]
 
-def table : Table := constructors ++ Kind.sync.methods ++ Kind.async.methods
+def table : Table := constructors ++ methods .sync ++ methods .async
 
 abbrev Tokens := MethodMetadata.Tokens
 abbrev Program := MethodMetadata.Program

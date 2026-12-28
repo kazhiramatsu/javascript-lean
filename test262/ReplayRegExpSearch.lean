@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpCodePoint
 import Test262RegExpFactory
 import Test262RegExpLastIndex
 import Test262RegExpBirth
@@ -174,3 +175,10 @@ elab "regExpFactorySnapshot%" filename:str : term => do
   let some ss := RegExpFactory.parse ts | throwError "unsupported RegExp factory script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpCodePointSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpCodePoint.lexAll body | throwError "unsupported token"
+  let some ss := RegExpCodePoint.parse ts | throwError "unsupported Unicode character values script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpSetScan.first a,RegExpSetScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
