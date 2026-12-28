@@ -74,6 +74,10 @@ import Test262WithEval
 import Test262WithCapture
 import Test262WithStrict
 import Test262WithTyped
+import Test262VariableFrame
+import Test262StatementTrail
+import Test262ExpressionEval
+import Test262AnnexCatch
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -607,6 +611,36 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := WithTyped.lex body | none
     let p ← WithTyped.parse ts
     guard (WithTyped.check p)
+    return kind
+  | ["variableFrame"] => do
+    guard (headerOK header)
+    let .ok ts := VariableFrame.lex body | none
+    let p ← VariableFrame.parse ts
+    guard (VariableFrame.check p)
+    return kind
+  | ["statementTrail"] => do
+    guard (headerOK header)
+    let .ok ts := StatementTrail.lex body | none
+    let p ← StatementTrail.read .both ts
+    guard (StatementTrail.check p)
+    return kind
+  | ["statementTrailSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := StatementTrail.lex body | none
+    let p ← StatementTrail.read .sloppy ts
+    guard (StatementTrail.check p)
+    return kind
+  | ["expressionEval"] => do
+    guard (headerOK header)
+    let .ok ts := ExpressionEval.lex body | none
+    let p ← ExpressionEval.parse ts
+    guard (ExpressionEval.check p)
+    return kind
+  | ["annexCatch"] => do
+    guard (headerOK header)
+    let .ok ts := AnnexCatch.lex body | none
+    let p ← AnnexCatch.parse ts
+    guard (AnnexCatch.check p)
     return kind
   | ["jumpEval"] => do
     guard (headerOK header)

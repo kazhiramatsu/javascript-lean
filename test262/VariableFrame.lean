@@ -1,0 +1,19 @@
+namespace Case0
+
+def raw := include_str "Case0.raw"
+def header := include_str "Case0.header"
+def body := include_str "Case0.body"
+def proposal : Runtime.Tokens × VariableFrame.Program :=
+  variableFrame% "Case0.body"
+
+theorem bind : raw = header ++ body := by kernel_rfl
+theorem comment : headerOK header = true := by kernel_rfl
+theorem lex : VariableFrame.lex body = .ok proposal.1 := by kernel_rfl
+theorem parse : VariableFrame.parse proposal.1 = some proposal.2 := by kernel_rfl
+theorem evaluated : VariableFrame.check proposal.2 = true := by kernel_rfl
+theorem proved : ∀ strict, VariableFrame.Pass strict (script strict raw) :=
+  VariableFrame.pass_both bind comment lex parse evaluated
+
+end Case0
+#print axioms Case0.proved
+#eval echo Case0.raw

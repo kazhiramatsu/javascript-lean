@@ -40,12 +40,14 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 5 and .summary.unobserved.variants == 10
+  and .summary.unobserved.files == 6 and .summary.unobserved.variants == 12
   and (.kernelOnly.proofs | length) == .summary.unobserved.files
   and ([.kernelOnly.proofs[].modes | length] | add) == .summary.unobserved.variants
   and ([.kernelOnly.proofs[] | select(.profile == "resourceErrors" and (.audit | length) == 2)] | length) == 4
   and ([.kernelOnly.proofs[] | select(.profile == "asyncDynamicCycle" and (.audit | length) == 1
     and (.dependencies | length) == 5 and .modes == ["sloppy","strict"])] | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "asyncIteratorClose" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"] and .path == "test/built-ins/Array/fromAsync/mapfn-throws-close-rejection-not-masked.js")] | length) == 1
   and .summary.kernel.files == (.summary.totals.proved + .summary.divergences.files + .summary.unobserved.files)
   and .summary.kernel.variants == (.observations + .differences.observations + .summary.unobserved.variants)
   and (.summary | all(["parse", "resolution", "runtime"][] as $p | .kernel.phases[$p].files == .phases[$p].files and .kernel.phases[$p].variants == .phases[$p].variants; .))
@@ -733,6 +735,16 @@ def classesAndIterators:
   and .profiles.regExpTemplate.files >= 7 and .profiles.regExpTemplate.variants == 2 * .profiles.regExpTemplate.files
   and .profiles.withTyped.files >= 1 and .profiles.withTyped.variants == .profiles.withTyped.files
   and .profiles.regExpAlternative.files >= 3 and .profiles.regExpAlternative.variants == 2 * .profiles.regExpAlternative.files
+  and .profiles.variableFrame.files >= 3 and .profiles.variableFrame.variants == 2 * .profiles.variableFrame.files
+  and .profiles.statementTrail.files >= 2 and .profiles.statementTrail.variants == 2 * .profiles.statementTrail.files
+  and .profiles.statementTrailSloppy.files >= 1 and .profiles.statementTrailSloppy.variants == .profiles.statementTrailSloppy.files
+  and .profiles.regExpArrow.files >= 2 and .profiles.regExpArrow.variants == 2 * .profiles.regExpArrow.files
+  and .profiles.asyncIteratorReject.files >= 11 and .profiles.asyncIteratorReject.variants == 2 * .profiles.asyncIteratorReject.files
+  and .profiles.asyncIteratorClose.files >= 10 and .profiles.asyncIteratorClose.variants == 2 * .profiles.asyncIteratorClose.files
+  and .profiles.asyncIteratorWait.files >= 1 and .profiles.asyncIteratorWait.variants == 2 * .profiles.asyncIteratorWait.files
+  and .profiles.expressionEval.files >= 2 and .profiles.expressionEval.variants == 2 * .profiles.expressionEval.files
+  and .profiles.regExpShadow.files >= 3 and .profiles.regExpShadow.variants == 2 * .profiles.regExpShadow.files
+  and .profiles.annexCatch.files >= 5 and .profiles.annexCatch.variants == 2 * .profiles.annexCatch.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1076,7 +1088,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 8327 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 8371 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

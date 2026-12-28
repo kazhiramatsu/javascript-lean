@@ -1,4 +1,8 @@
 import ReplayBasis
+import Test262AnnexCatch
+import Test262ExpressionEval
+import Test262StatementTrail
+import Test262VariableFrame
 import Test262WithTyped
 import Test262WithStrict
 import Test262WithCapture
@@ -597,4 +601,34 @@ elab "withTyped%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := WithTyped.lex body | throwError "unsupported with environment transfer token"
   let some p := WithTyped.parse ts | throwError "invalid with environment transfer test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "variableFrame%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := VariableFrame.lex body | throwError "unsupported var declaration order token"
+  let some p := VariableFrame.parse ts | throwError "invalid var declaration order test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "statementTrail%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StatementTrail.lex body | throwError "unsupported statement completion token"
+  let some p := StatementTrail.read .both ts | throwError "invalid statement completion test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "statementTrailSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := StatementTrail.lex body | throwError "unsupported statement completion token"
+  let some p := StatementTrail.read .sloppy ts | throwError "invalid statement completion test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "expressionEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ExpressionEval.lex body | throwError "unsupported direct expression token"
+  let some p := ExpressionEval.parse ts | throwError "invalid direct expression test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "annexCatch%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AnnexCatch.lex body | throwError "unsupported Annex B catch variable token"
+  let some p := AnnexCatch.parse ts | throwError "invalid Annex B catch variable test syntax"
   return Lean.toExpr (ts,p)

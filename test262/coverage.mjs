@@ -5,6 +5,7 @@ import { temporalNode, temporalProfile, temporalMetadata } from "./temporal.mjs"
 import { cyclePath, cycleProfile, validateCycle } from "./import-cycle.mjs";
 import { datePaths, validateDate } from "./date-reentry.mjs";
 import { reentryPaths, validateReentry } from "./iterator-reentry.mjs";
+import { bindingPath, typedPath, validateBinding } from "./binding-resolution.mjs";
 import { uninitializedDelete, validateDeleteDifference } from "./delete-reference.mjs";
 import { changedProperty, validateProperty } from "./property-proof.mjs";
 import { environmentChange, validateEnvironment } from "./assignment-env.mjs";
@@ -15,7 +16,8 @@ import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { evalDifferences, evalMetadata, evalPaths, evalProfile } from "./eval-arguments.mjs";
 import { throwTypeProfile } from "./throw-type.mjs";
 import { linkDiagnostics, superPath } from "./modules.mjs";
-import { concatLimit, noDiagnostic, pin, sha256 } from "./inventory.mjs";
+import { rejectMetadata } from "./iterator-reject.mjs";
+import { concatLimit, noDiagnostic, rejectedClosePath, pin, sha256 } from "./inventory.mjs";
 
 export const format = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 export const percent = (n, d) => (100 * n / d).toFixed(4) + "%";
@@ -92,6 +94,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       assert.equal(proof.profile,cycleProfile);
       assert.ok(Array.isArray(proof.dependencies), row.path);
       validateCycle(row,proof.dependencies);
+    } else if (row.path === rejectedClosePath) {
+      rejectMetadata(row,proof.profile);
     } else {
       assert.deepEqual([proof.profile, row.phase, row.type, row.modes],
         ["resourceErrors", "parse", "SyntaxError", ["sloppy", "strict"]]);
@@ -134,6 +138,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
       validateDate(row);
     } else if (proof.profile === "iteratorResume") {
       validateReentry(row);
+    } else if (proof.profile === "withCapture" || proof.profile === "withTyped") {
+      validateBinding(row,proof.profile);
     } else if (proof.profile === "deleteReference") {
       validateDeleteDifference(row);
     } else if (["assignmentEnv","compoundEnv","updateEnv"].includes(proof.profile)) {
@@ -160,6 +166,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     divergences.variants += row.modes.length;
   }
   for (const path of byPath.keys()) {
+    assert.ok(path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
     assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
   }
   for (const path of evalPaths) assert.ok(!byPath.has(path), "unexpected credit for " + path);

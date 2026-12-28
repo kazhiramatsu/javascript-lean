@@ -120,12 +120,18 @@ export function validateBindings(path,results) {
   return 1;
 }
 
-export function observeBinding(row,source,harness) {
+export function validateBinding(row,profile) {
   const { path } = row;
   assert.ok(digest.has(path));
+  assert.equal(profile,path === bindingPath ? "withCapture" : "withTyped",path);
   assert.deepEqual([row.phase,row.type,row.flags,row.features,row.modes,row.includes,row.harness,row.sha256],
     ["positive",null,["noStrict"],path === typedPath ? ["TypedArray"] : [],["sloppy"],[],
       ["assert.js","sta.js"],digest.get(path)]);
+}
+
+export function observeBinding(row,source,harness) {
+  const { path } = row;
+  validateBinding(row,path === bindingPath ? "withCapture" : "withTyped");
   const task = {path,source,helpers:row.harness.map(n => [n,harness.get(n)])};
   const runtime = process.env.TEST262_TEMPORAL_NODE;
   assert.ok(runtime && isAbsolute(runtime));

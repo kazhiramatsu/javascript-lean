@@ -38811,5 +38811,65 @@
     "test/built-ins/RegExp/named-groups/duplicate-names-replace.js",
     "test/built-ins/RegExp/named-groups/duplicate-names-replaceall.js",
     "test/built-ins/RegExp/named-groups/duplicate-names-search.js"
+  ],
+  "variableFrame": [
+    "test/language/statements/variable/S12.2_A1.js",
+    "test/language/statements/variable/S12.2_A3.js",
+    "test/language/statements/variable/S14_A1.js"
+  ],
+  "statementTrail": [
+    "test/language/statements/debugger/statement.js",
+    "test/language/statements/empty/S12.3_A1.js"
+  ],
+  "statementTrailSloppy": [
+    "test/language/statements/let/syntax/escaped-let.js"
+  ],
+  "regExpArrow": [
+    "test/built-ins/RegExp/named-groups/functional-replace-global.js",
+    "test/built-ins/RegExp/named-groups/functional-replace-non-global.js"
+  ],
+  "asyncIteratorReject": [
+    "test/built-ins/Array/fromAsync/async-iterable-input-iteration-err.js",
+    "test/built-ins/Array/fromAsync/asyncitems-arraylike-length-accessor-throws.js",
+    "test/built-ins/Array/fromAsync/asyncitems-arraylike-too-long.js",
+    "test/built-ins/Array/fromAsync/asyncitems-asynciterator-not-callable.js",
+    "test/built-ins/Array/fromAsync/asyncitems-asynciterator-throws.js",
+    "test/built-ins/Array/fromAsync/asyncitems-iterator-not-callable.js",
+    "test/built-ins/Array/fromAsync/asyncitems-iterator-throws.js",
+    "test/built-ins/Array/fromAsync/asyncitems-null-undefined.js",
+    "test/built-ins/Array/fromAsync/mapfn-not-callable.js",
+    "test/built-ins/Array/fromAsync/non-iterable-input-element-access-err.js",
+    "test/built-ins/Array/fromAsync/sync-iterable-iteration-err.js"
+  ],
+  "asyncIteratorClose": [
+    "test/built-ins/Array/fromAsync/mapfn-async-throws-close-async-iterator.js",
+    "test/built-ins/Array/fromAsync/mapfn-async-throws-close-sync-iterator.js",
+    "test/built-ins/Array/fromAsync/mapfn-async-throws.js",
+    "test/built-ins/Array/fromAsync/mapfn-sync-throws-close-async-iterator.js",
+    "test/built-ins/Array/fromAsync/mapfn-sync-throws-close-sync-iterator.js",
+    "test/built-ins/Array/fromAsync/mapfn-sync-throws.js",
+    "test/built-ins/Array/fromAsync/sync-iterable-with-thenable-async-mapped-callback-err.js",
+    "test/built-ins/Array/fromAsync/sync-iterable-with-thenable-sync-mapped-callback-err.js",
+    "test/built-ins/Array/fromAsync/this-constructor-with-unsettable-element-closes-async-iterator.js",
+    "test/built-ins/Array/fromAsync/this-constructor-with-unsettable-element-closes-sync-iterator.js"
+  ],
+  "asyncIteratorWait": [
+    "test/built-ins/Array/fromAsync/mapfn-throws-close-async-iterator-awaited.js"
+  ],
+  "expressionEval": [
+    "test/language/statements/expression/S12.4_A2_T1.js",
+    "test/language/statements/expression/S12.4_A2_T2.js"
+  ],
+  "regExpShadow": [
+    "test/built-ins/RegExp/named-groups/groups-object-subclass-sans.js",
+    "test/built-ins/RegExp/named-groups/groups-object-subclass.js",
+    "test/built-ins/RegExp/named-groups/groups-object-unmatched.js"
+  ],
+  "annexCatch": [
+    "test/annexB/language/statements/try/catch-redeclared-for-in-var.js",
+    "test/annexB/language/statements/try/catch-redeclared-for-of-var.js",
+    "test/annexB/language/statements/try/catch-redeclared-for-var.js",
+    "test/annexB/language/statements/try/catch-redeclared-var-statement-captured.js",
+    "test/annexB/language/statements/try/catch-redeclared-var-statement.js"
   ]
 }
