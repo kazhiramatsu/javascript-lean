@@ -41229,5 +41229,21 @@
   ],
   "regExpGrid": [
     "test/annexB/built-ins/RegExp/buffer-boundaries/not-supported-outside-unicode-modes.js"
+  ],
+  "regExpStatement": [
+    "test/language/statementList/block-regexp-literal-flags.js",
+    "test/language/statementList/block-regexp-literal.js",
+    "test/language/statementList/block-with-statment-regexp-literal-flags.js",
+    "test/language/statementList/block-with-statment-regexp-literal.js",
+    "test/language/statementList/class-regexp-literal-flags.js",
+    "test/language/statementList/class-regexp-literal.js",
+    "test/language/statementList/fn-regexp-literal-flags.js",
+    "test/language/statementList/fn-regexp-literal.js"
+  ],
+  "arrayCut": [
+    "test/built-ins/Array/prototype/slice/S15.4.4.10_A3_T1.js",
+    "test/built-ins/Array/prototype/slice/S15.4.4.10_A3_T2.js",
+    "test/built-ins/Array/prototype/splice/S15.4.4.12_A6.1_T3.js",
+    "test/built-ins/Array/prototype/splice/set_length_no_args.js"
   ]
 }
