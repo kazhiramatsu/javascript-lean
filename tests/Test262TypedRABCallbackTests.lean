@@ -83,4 +83,10 @@ theorem wrongHolder : sample "let values;let rab;let resizeAfter;let resizeTo;fu
 
 theorem missedResize : sample "let values;let rab;let resizeAfter;let resizeTo;function ResizeMidIteration(n){return CollectValuesAndResize(n,values,rab,resizeAfter,resizeTo);} for(let ctor of ctors){rab=CreateRabForTest(ctor);const lengthTracking=new ctor(rab,0);values=[];resizeAfter=6;resizeTo=2*ctor.BYTES_PER_ELEMENT;lengthTracking.forEach(ResizeMidIteration);assert.compareArray(values,[0,2,4,6]);}" = false := by kernel_rfl
 #print axioms JsProof.Test262.TypedRABCallback.missedResize
+
+theorem selfWrite : sample "let values;let rab;let resizeAfter;let resizeTo;function ResizeMidIteration(n){CollectValuesAndResize(n,values,rab,resizeAfter,resizeTo);return false;} for(let ctor of ctors){rab=CreateRabForTest(ctor);const lengthTracking=new ctor(rab,0);values=[];rab=rab;resizeAfter=1;resizeTo=7*ctor.BYTES_PER_ELEMENT;assert(!lengthTracking.some(ResizeMidIteration));assert.compareArray(values,[0,2,4,6]);}" = true := by kernel_rfl
+#print axioms JsProof.Test262.TypedRABCallback.selfWrite
+
+theorem changedBuffer : sample "let values;let rab;let resizeAfter;let resizeTo;function ResizeMidIteration(n){CollectValuesAndResize(n,values,rab,resizeAfter,resizeTo);return false;} for(let ctor of ctors){rab=CreateRabForTest(ctor);const lengthTracking=new ctor(rab,0);values=[];rab=values;resizeAfter=1;resizeTo=7*ctor.BYTES_PER_ELEMENT;assert(!lengthTracking.some(ResizeMidIteration));assert.compareArray(values,[0,2,4,6]);}" = false := by kernel_rfl
+#print axioms JsProof.Test262.TypedRABCallback.changedBuffer
 end JsProof.Test262.TypedRABCallback
