@@ -188,10 +188,8 @@ const groups = {
   ],
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
+  ReplayAnnex: ["AnnexEval", "AnnexLabel", "AnnexForIn", "AnnexCatch"],
   ReplayEnumeration: [
-    "AnnexLabel",
-    "AnnexForIn",
-    "AnnexCatch",
     "ExpressionEval",
     "StatementTrail", "StatementTrailSloppy",
     "VariableFrame",

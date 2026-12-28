@@ -755,6 +755,7 @@ def classesAndIterators:
   and .profiles.asyncIteratorMap.files >= 6 and .profiles.asyncIteratorMap.variants == 2 * .profiles.asyncIteratorMap.files
   and .profiles.asyncIteratorMapCounter.files >= 2 and .profiles.asyncIteratorMapCounter.variants == 2 * .profiles.asyncIteratorMapCounter.files
   and .profiles.asyncIteratorMapValues.files >= 2 and .profiles.asyncIteratorMapValues.variants == 2 * .profiles.asyncIteratorMapValues.files
+  and .profiles.annexEval.files >= 168 and .profiles.annexEval.variants == .profiles.annexEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
