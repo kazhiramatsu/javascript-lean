@@ -1335,7 +1335,7 @@ def modesAndDiagnostics:
          else (.audit | keys | length) == 1 end)
     and (.audit | keys[0] | endswith(".diagnostic")))
   and (.summary.queue.native.files >= 111 and .summary.queue.native.variants >= 214)
-  and (.summary.queue.reactions.files >= 2 and .summary.queue.reactions.variants >= 4)
+  and (.summary.queue.reactions.files >= 38 and .summary.queue.reactions.variants >= 76)
   and (.summary.queue.diagnostics.files == 1 and .summary.queue.diagnostics.variants == 2)
   and ([.proofs[] | select(any(.audit | keys[]; endswith(".queue")))] as $queued
     | .summary.queue.native == {files: ($queued | length), variants: ([$queued[].modes | length] | add)})

@@ -7,7 +7,7 @@ import Test262AsyncFromHelpers
 import Test262AsyncFromSync
 import Test262AsyncForbidden
 import Test262AsyncYieldStar
-import Test262AsyncSpread
+import Test262AsyncSpreadRules
 import Test262Async
 import Test262AsyncGen
 import Test262AsyncClose
