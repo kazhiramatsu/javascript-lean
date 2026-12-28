@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ArrayHolder
 import Test262ArrayDelete
 import Test262ArrayBarrier
 import Test262ArrayOrder
@@ -165,4 +166,10 @@ elab "arrayDeleteSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayDelete.lexAll body | throwError "unsupported arrayDelete token"
   let some p := ArrayDelete.parse ts | throwError "unsupported arrayDelete script"
+  return Lean.toExpr (ts,p)
+
+elab "arrayHolderSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ArrayHolder.lexAll body | throwError "unsupported arrayHolder token"
+  let some p := ArrayHolder.parse ts | throwError "unsupported arrayHolder script"
   return Lean.toExpr (ts,p)

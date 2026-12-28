@@ -40374,5 +40374,38 @@
     "test/intl402/PluralRules/prototype/resolvedOptions/builtins.js",
     "test/intl402/PluralRules/supportedLocalesOf/supportedLocalesOf.js",
     "test/intl402/String/prototype/localeCompare/builtin.js"
+  ],
+  "evalStrictnessSloppy": [
+    "test/language/eval-code/direct/block-decl-eval-source-is-strict-nostrict.js",
+    "test/language/eval-code/direct/switch-case-decl-eval-source-is-strict-nostrict.js",
+    "test/language/eval-code/direct/switch-dflt-decl-eval-source-is-strict-nostrict.js"
+  ],
+  "evalStrictnessStrict": [
+    "test/language/eval-code/direct/block-decl-eval-source-is-strict-onlystrict.js",
+    "test/language/eval-code/direct/block-decl-onlystrict.js",
+    "test/language/eval-code/direct/switch-case-decl-eval-source-is-strict-onlystrict.js",
+    "test/language/eval-code/direct/switch-case-decl-onlystrict.js",
+    "test/language/eval-code/direct/switch-dflt-decl-eval-source-is-strict-onlystrict.js",
+    "test/language/eval-code/direct/switch-dflt-decl-onlystrict.js",
+    "test/language/eval-code/indirect/always-non-strict.js"
+  ],
+  "evalStrictness": [
+    "test/language/eval-code/direct/strictness-override.js",
+    "test/language/eval-code/indirect/block-decl-strict.js",
+    "test/language/eval-code/indirect/switch-case-decl-strict.js",
+    "test/language/eval-code/indirect/switch-dflt-decl-strict.js"
+  ],
+  "arrayHolder": [
+    "test/built-ins/Array/prototype/every/15.4.4.16-7-7.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-9-7.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-8-7.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-7.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-7.js"
+  ],
+  "regExpQuote": [
+    "test/built-ins/RegExp/prototype/source/value-empty.js",
+    "test/built-ins/RegExp/prototype/source/value-line-terminator.js",
+    "test/built-ins/RegExp/prototype/source/value-slash.js",
+    "test/built-ins/RegExp/prototype/source/value.js"
   ]
 }

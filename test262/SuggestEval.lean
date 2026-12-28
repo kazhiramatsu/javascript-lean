@@ -1,5 +1,6 @@
 import Test262EvalResult
 import Test262EvalSyntax
+import Test262EvalStrictness
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -23,6 +24,31 @@ private def evalSyntaxCandidate (body : String) : Bool :=
     | some p => EvalSyntax.check p
     | none => false
 
+private def evalStrictnessSloppyCandidate (body : String) : Bool :=
+  match EvalStrictness.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalStrictness.read .sloppy ts with
+    | some p => EvalStrictness.check p
+    | none => false
+
+
+private def evalStrictnessCandidate (body : String) : Bool :=
+  match EvalStrictness.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalStrictness.read .both ts with
+    | some p => EvalStrictness.check p
+    | none => false
+
+private def evalStrictnessStrictCandidate (body : String) : Bool :=
+  match EvalStrictness.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalStrictness.read .strict ts with
+    | some p => EvalStrictness.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -32,6 +58,18 @@ private def choose (kind header body : String) : Option String :=
   | ["evalSyntax"] => do
     guard (headerOK header)
     guard (evalSyntaxCandidate body)
+    return kind
+  | ["evalStrictnessSloppy"] => do
+    guard (headerOK header)
+    guard (evalStrictnessSloppyCandidate body)
+    return kind
+  | ["evalStrictnessStrict"] => do
+    guard (headerOK header)
+    guard (evalStrictnessStrictCandidate body)
+    return kind
+  | ["evalStrictness"] => do
+    guard (headerOK header)
+    guard (evalStrictnessCandidate body)
     return kind
   | _ => none
 
