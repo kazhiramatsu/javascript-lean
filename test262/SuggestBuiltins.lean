@@ -3,6 +3,7 @@ import Test262AsyncIteratorReject
 import Test262AsyncIteratorClose
 import Test262AsyncIteratorWait
 import Test262AsyncIteratorThenable
+import Test262AsyncIteratorMap
 import Test262KeyedExtras
 import Test262ClassNative
 import Test262ClassBound
@@ -425,6 +426,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := AsyncIteratorThenable.lexAll body | none
     let p ← AsyncIteratorThenable.parse ts
     guard (AsyncIteratorThenable.verify .cleanup p)
+    return kind
+  | ["asyncIteratorMap"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorMap.lexAll body | none
+    let p ← AsyncIteratorMap.parse ts
+    guard (AsyncIteratorMap.verify .standard p)
+    return kind
+  | ["asyncIteratorMapCounter"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorMap.lexAll body | none
+    let p ← AsyncIteratorMap.parse ts
+    guard (AsyncIteratorMap.verify .counter p)
+    return kind
+  | ["asyncIteratorMapValues"] => do
+    guard (headerOK header)
+    let .ok ts := AsyncIteratorMap.lexAll body | none
+    let p ← AsyncIteratorMap.parse ts
+    guard (AsyncIteratorMap.verify .values p)
     return kind
   | ["iteratorLocate"] => do
     guard (headerOK header)

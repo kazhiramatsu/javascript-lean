@@ -18,7 +18,7 @@ const groups = {
   ],
   // Keep the large resizable buffer token streams independent of the helper imports.
   ReplayIteratorResize: ["IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
-  ReplayAsyncIterator: ["AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
+  ReplayAsyncIterator: ["AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
   ReplayIteratorStream: ["IteratorStream", "IteratorStreamArray"],
   ReplayIteratorPlan: ["IteratorPlan"],
   ReplayIteratorConcatSteps: ["IteratorConcatSteps"],

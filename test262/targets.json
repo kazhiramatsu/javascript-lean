@@ -38907,5 +38907,21 @@
   "regExpNameAccess": [
     "test/built-ins/RegExp/named-groups/non-unicode-property-names.js",
     "test/built-ins/RegExp/named-groups/unicode-property-names.js"
+  ],
+  "asyncIteratorMap": [
+    "test/built-ins/Array/fromAsync/mapfn-async-arraylike.js",
+    "test/built-ins/Array/fromAsync/mapfn-async-iterable-async.js",
+    "test/built-ins/Array/fromAsync/mapfn-async-iterable-sync.js",
+    "test/built-ins/Array/fromAsync/mapfn-sync-arraylike.js",
+    "test/built-ins/Array/fromAsync/mapfn-sync-iterable-async.js",
+    "test/built-ins/Array/fromAsync/mapfn-sync-iterable-sync.js"
+  ],
+  "asyncIteratorMapCounter": [
+    "test/built-ins/Array/fromAsync/async-iterable-async-mapped-awaits-once.js",
+    "test/built-ins/Array/fromAsync/non-iterable-input-with-thenable-async-mapped-awaits-callback-result-once.js"
+  ],
+  "asyncIteratorMapValues": [
+    "test/built-ins/Array/fromAsync/async-iterable-input-does-not-await-input.js",
+    "test/built-ins/Array/fromAsync/async-iterable-input.js"
   ]
 }

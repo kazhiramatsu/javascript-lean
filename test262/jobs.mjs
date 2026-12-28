@@ -24,9 +24,7 @@ import { constructMetadata, monitorConstruct } from "./async-construct.mjs";
 import { reentryMetadata, monitorReentry } from "./reentry.mjs";
 import { fromHelpersMetadata, monitorFromHelpers } from "./from-helpers.mjs";
 import { noDiagnostic } from "./inventory.mjs";
-import { thenableMetadata, monitorThenable } from "./iterator-thenable.mjs";
-import { rejectMetadata, monitorReject } from "./iterator-reject.mjs";
-import { copyMetadata, monitorCopy } from "./iterator-copy.mjs";
+import { fromAsyncMetadata, monitorFromAsync } from "./iterator-from-async.mjs";
 import { fromSyncMetadata, monitorFromSync } from "./from-sync.mjs";
 import { forbiddenMetadata, monitorForbidden } from "./async-forbidden.mjs";
 import { evalMetadata } from "./eval-arguments.mjs";
@@ -49,12 +47,7 @@ export function observeAsync(cases, harness) {
   const required = new Set(helpers);
   const tests = cases.map(({ row, source, profile }) => {
     assert.ok(!noDiagnostic.includes(row.path),row.path);
-    const thenable = ["asyncIteratorThenable","asyncIteratorThenableValues","asyncIteratorFinally"].includes(profile);
-    if (thenable) thenableMetadata(row,profile,source);
-    const reject = ["asyncIteratorReject","asyncIteratorClose","asyncIteratorWait"].includes(profile);
-    if (reject) rejectMetadata(row,profile,source);
-    const copy = profile === "asyncIteratorCopy" || profile === "asyncIteratorCopyValues";
-    if (copy) copyMetadata(row,profile,source);
+    const fromAsync = fromAsyncMetadata(row,profile,source);
     const tryArgs = profile === "asyncPromiseTryArgs";
     if (tryArgs) {
       assert.deepEqual(row.flags, ["async"], row.path);
@@ -69,7 +62,7 @@ export function observeAsync(cases, harness) {
       assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
       assert.deepEqual(row.includes, ["isConstructor.js"], row.path);
     }
-    assert.ok(constructorProbe || tryArgs || copy || thenable || row.includes.length === 0 ||
+    assert.ok(constructorProbe || tryArgs || fromAsync || row.includes.length === 0 ||
       (row.includes.length === 1 && extras.includes(row.includes[0])) ||
       compareAndSequence(row.includes), row.path);
     assert.deepEqual(row.harness, [...helpers, ...row.includes], row.path);
@@ -98,7 +91,7 @@ export function observeAsync(cases, harness) {
     const forbidden = profile === "asyncForbidden";
     if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
-    return { path: row.path, modes: row.modes, extras: row.includes, source, copy, reject, thenable,
+    return { path: row.path, modes: row.modes, extras: row.includes, source, fromAsync,
       doneArity: profile === "asyncIteratorFinally" ? 1 : 0, named, mask,
       activation: activationProfile(profile) ? activationMetadata(row,profile) : null,
       defaults: evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null,
@@ -211,7 +204,7 @@ async function drain(test, mode, init, traceIterator = false) {
   if (test.directEval) assert.equal("arguments" in ctx, false, test.path);
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
   const label = test.path + " (" + mode + ")";
-  const check = test.copy || test.reject || test.thenable
+  const check = test.fromAsync
     ? completionMonitor(ctx,label,false,undefined,false,true,test.doneArity)
     : test.named ? completionMonitor(ctx,label,false,test.named.checks,true,true)
     : test.activation ? completionMonitor(ctx,label,false,test.activation.checks,true,true)
@@ -240,8 +233,7 @@ async function drain(test, mode, init, traceIterator = false) {
   const verifyFromHelpers = test.fromHelpers ? monitorFromHelpers(ctx,test.path) : null;
   const verifyFromSync = test.fromSync ? monitorFromSync(ctx,test.path,true) : null;
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
-  const verifyIterator = !traceIterator ? null : test.copy ? monitorCopy(ctx,test.path)
-    : test.thenable ? monitorThenable(ctx,test.path) : monitorReject(ctx,test.path);
+  const verifyIterator = traceIterator ? monitorFromAsync(ctx,test.path) : null;
   const result = body.runInContext(ctx, { timeout: 1000 });
   await check();
   verifyIterator?.(result);
@@ -275,7 +267,7 @@ if (process.argv[1] === entry) {
     try {
       await drain(test, mode, init);
       pass = "inspection";
-      if (test.copy || test.reject || test.thenable) await drain(test, mode, init, true);
+      if (test.fromAsync) await drain(test, mode, init, true);
     } catch (error) {
       console.error("Failed async Script",test.path,mode,pass);
       throw error;

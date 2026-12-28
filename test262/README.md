@@ -544,6 +544,14 @@ The [rejection model](../lean/Test262AsyncIteratorRejectHarnessLaws.lean) checks
 
 A pending `return()` delays the public rejection. The [suspension proof](../lean/Test262AsyncIteratorWaitSpin.lean) shows that any finite number of isolated `await 0` steps preserves the pending state when the queue is otherwise idle. The pinned test uses ten steps. The [closing proof](../lean/Test262AsyncIteratorCloseReturn.lean) preserves the original throw payload and appends its subscribers to the queue even if the inner result is a rejection.
 
+### Thenables, generator cleanup and mapped values
+
+When a yielded thenable rejects, [AsyncFromSyncIteratorContinuation](https://tc39.es/ecma262/2026/multipage/control-abstraction-objects.html#sec-asyncfromsynciteratorcontinuation) closes the underlying iterator. [Array.fromAsync](https://tc39.es/ecma262/2026/multipage/indexed-collections.html#sec-array.fromasync) propagates rejection from the awaited step. The [Script](../lean/Test262AsyncIteratorThenable.lean) includes a generator whose cleanup increments a counter. The rejection reason is `undefined`. The callback receives one argument even though the harness prints its usual completion message. A separate trace checks the rejected promise and the exact arguments of `$DONE`.
+
+In a [standalone control](iterator-thenable.test.mjs), Node.js 25.2.1 and 26.15.1 each call `return()` twice and execute `finally` once. The original assertion counts only the cleanup. The [generator proof](../lean/Test262AsyncIteratorThenableGenerator.lean) shows that any number of further returns to this completed generator allocate fresh result objects without changing the counter. This explains the matching counter without assuming that the host call trace matches the specification. The standalone control earns no Test262 coverage.
+
+[Mapped inputs](../lean/Test262AsyncIteratorMap.lean) distinguish awaiting an array-like element from reading the `value` property of an already awaited async iterator result. In the latter case a promise in the property keeps its identity. The [host observations](iterator-mapping.mjs) record reads and step requests, the actual arguments and answers of both kinds of mapping callback, and the final data properties. They use a second realm after the unmodified test runs.
+
 ## Engine disagreements
 
 ### Unicode case folding inside a modifier group

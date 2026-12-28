@@ -19,6 +19,9 @@ set_option exponentiation.threshold 4096
 #print axioms JsProof.Test262.AsyncIteratorThenable.Producer.first
 #print axioms JsProof.Test262.AsyncIteratorThenable.Producer.closed
 #print axioms JsProof.Test262.AsyncIteratorThenable.Producer.increment
+#print axioms JsProof.Test262.AsyncIteratorThenable.Producer.completed_leave
+#print axioms JsProof.Test262.AsyncIteratorThenable.Producer.no_second_cleanup
+#print axioms JsProof.Test262.AsyncIteratorThenable.Producer.one_cleanup
 #print axioms JsProof.Test262.AsyncIteratorThenable.read_value
 #print axioms JsProof.Test262.AsyncIteratorThenable.captured
 #print axioms JsProof.Test262.AsyncIteratorThenable.exact_receiver

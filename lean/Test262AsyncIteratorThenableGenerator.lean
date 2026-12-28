@@ -100,5 +100,59 @@ theorem increment (h : Memory) :
       finish s = some t ∧ count t = some (ArrayFrom.index 1) ∧ t.status = .completed := by
   refine ⟨h.nodes.length,_,_,rfl,rfl,rfl,rfl,rfl⟩
 
+/-- A host can invoke return on a generator that is already completed.
+The extra result is fresh, but the body does not execute again. -/
+theorem completed_leave (s : GeneratorControl.State) (done : s.status = .completed)
+    (receiver : s.memory.sameGenerator [] "input" = true) :
+    ∃ o t, GeneratorControl.Invoked s leave (o,t) ∧
+      o.output = .answer s.memory.heap.nodes.length .undef true ∧ o.effects = [] ∧
+      finish s = some t ∧ t.status = .completed ∧
+      t.memory.sameGenerator [] "input" = true ∧ t.memory.vars = s.memory.vars ∧
+      t.memory.heap.nodes.length = s.memory.heap.nodes.length + 1 := by
+  let t : GeneratorControl.State :=
+    ⟨(s.memory.object (GeneratorControl.resultObject .undef true)).2,.completed⟩
+  let o : GeneratorControl.Observation :=
+    ⟨⟨.leave,.undef⟩,.answer s.memory.heap.nodes.length .undef true,[]⟩
+  have invoke : leave.invoke s = some (o,t) := by
+    unfold GeneratorControl.Send.invoke leave
+    dsimp only
+    rw [receiver,done]
+    rfl
+  refine ⟨o,t,GeneratorControl.invoked_iff.mp invoke,rfl,rfl,?_,rfl,receiver,rfl,?_⟩
+  · unfold finish
+    rw [invoke]
+    rfl
+  · change (s.memory.heap.nodes ++ [_]).length = _
+    rw [List.length_append]
+    rfl
+
+def repeatLeave (s : GeneratorControl.State) : Nat → Option GeneratorControl.State
+  | 0 => some s
+  | n+1 => finish s >>= fun t => repeatLeave t n
+
+theorem no_second_cleanup (n : Nat) (s : GeneratorControl.State) (done : s.status = .completed)
+    (receiver : s.memory.sameGenerator [] "input" = true) :
+    ∃ t, repeatLeave s n = some t ∧ t.status = .completed ∧ count t = count s ∧
+      t.memory.heap.nodes.length = s.memory.heap.nodes.length + n := by
+  induction n generalizing s with
+  | zero => exact ⟨s,rfl,done,rfl,rfl⟩
+  | succ n ih =>
+    obtain ⟨_,u,_,_,_,finishS,doneU,receiverU,vars,size⟩ := completed_leave s done receiver
+    obtain ⟨t,more,doneT,stable,growth⟩ := ih u doneU receiverU
+    refine ⟨t,?_,doneT,stable.trans ?_,?_⟩
+    · rw [repeatLeave,finishS]
+      exact more
+    · unfold count GeneratorControl.Memory.lookup
+      rw [vars]
+    · rw [growth,size,Nat.add_assoc,Nat.one_add]
+
+theorem one_cleanup (h : Memory) (extra : Nat) :
+    ∃ i s t u, yielded h = some (i,s) ∧ count s = some (ArrayFrom.index 0) ∧
+      finish s = some t ∧ repeatLeave t extra = some u ∧
+      count u = some (ArrayFrom.index 1) ∧ u.status = .completed := by
+  let t := ((yielded h).bind (fun p => finish p.2)).get (by exact rfl)
+  obtain ⟨u,more,done,stable,_⟩ := no_second_cleanup extra t rfl rfl
+  exact ⟨h.nodes.length,_,t,u,rfl,rfl,rfl,more,stable.trans rfl,done⟩
+
 end Producer
 end JsProof.Test262.AsyncIteratorThenable
