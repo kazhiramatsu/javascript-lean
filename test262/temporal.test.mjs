@@ -166,3 +166,37 @@ test("native ISO parsing distinguishes wrong observations, invalid strings and z
   assert.deepEqual(observeTemporal(cases,controls),
     { node:temporalNode,files:cases.length,observations:2*cases.length });
 });
+
+function yearCase(tail = "") {
+  const source = `const calendar = "gregory";
+    const options = { overflow: "reject" };
+    for (var year = 1999; year < 2002; year++) {
+      const date = Temporal.PlainDate.from({ year, month: 1, calendar, day: 1 });
+      assert.sameValue(date.monthsInYear, 12);
+      ${tail}
+    }`;
+  const row = { ...example().row,includes:[],harness:["assert.js","sta.js"],
+    path:"test/intl402/Temporal/PlainDate/prototype/monthsInYear/basic-gregory.js",
+    features:["Temporal","Intl.Era-monthcode"],sha256:createHash("sha256").update(source).digest("hex") };
+  return { row,source,profile:"temporalYear" };
+}
+
+test("annual calendars require a supported identifier, object and feature set", () => {
+  const { row } = yearCase();
+  temporalMetadata(row,"temporalYear");
+  assert.throws(() => temporalMetadata(row,"temporalEra"));
+  assert.throws(() => temporalMetadata({...row,features:["Temporal"]},"temporalYear"));
+  for (const [from,to] of [["gregory","islamic-umalqura"],["intl402","built-ins"],
+      ["PlainDate","PlainTime"],["monthsInYear","dayOfWeek"]])
+    assert.throws(() => temporalMetadata({...row,path:row.path.replace(from,to)},"temporalYear"));
+});
+
+test("a second realm detects skipped assertions in annual calendar loops",
+    { skip: !process.env.TEST262_TEMPORAL_NODE }, () => {
+  const helpers = new Map([["sta.js",""],["assert.js",`const assert = { sameValue(a,b) {
+    if (!Object.is(a,b)) throw new Error("unexpected annual result");
+  }};`]]);
+  assert.deepEqual(observeTemporal([yearCase()],helpers),{node:temporalNode,files:1,observations:2});
+  assert.throws(() => observeTemporal([yearCase("if (year === 1999) year++;")],helpers));
+  assert.throws(() => observeTemporal([yearCase("assert.sameValue(12,12);")],helpers));
+});

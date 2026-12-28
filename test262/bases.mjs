@@ -109,6 +109,7 @@ const groups = {
     "KeyedEachStrict",
     "KeyedBrand",
   ],
+  ReplayTemporalYear: ["TemporalYear"],
   ReplayTemporal: [
     "TemporalDelta",
     "TemporalRoundHelper",

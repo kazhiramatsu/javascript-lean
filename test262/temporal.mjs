@@ -10,6 +10,7 @@ import { Script } from "node:vm";
 import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, validateConcatStep,
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
+import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { scriptContext } from "./realm.mjs";
 
 const entry = fileURLToPath(import.meta.url);
@@ -24,6 +25,7 @@ const profiles = {
   temporalWrong: [],
   temporalNumeric: [],
   temporalCalendar: [],
+  temporalYear: [],
   temporalEra: ["compareArray.js","temporalHelpers.js"],
   temporalInfinity: ["compareArray.js","temporalHelpers.js"],
   temporalTypes: [],
@@ -46,7 +48,10 @@ export const temporalProfile = profile => Object.hasOwn(profiles,profile);
 export function temporalMetadata(row,profile) {
   const { path } = row;
   assert.ok(temporalProfile(profile),path);
-  if (profile === "temporalEra") {
+  if (profile === "temporalYear") {
+    assert.ok(isCalendarLoop(path),path);
+    assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+  } else if (profile === "temporalEra") {
     assert.ok(path.startsWith("test/intl402/Temporal/") && path.endsWith("/infinity-throws-rangeerror.js"),path);
     assert.deepEqual(row.features,["Temporal"],path);
   } else assert.ok(path.startsWith("test/built-ins/Temporal/"),path);
@@ -64,6 +69,7 @@ export function temporalMetadata(row,profile) {
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (["temporalTypes","temporalCalendar","temporalWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
+    (profile === "temporalYear" && feature === "Intl.Era-monthcode") ||
     (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
@@ -191,7 +197,10 @@ if (process.argv[1] === entry) {
           assert.throws(() => script.runInContext(ctx,{ timeout:1000 }), error =>
             Object.getPrototypeOf(error) === proto && error.message === concatStepMessage);
           assert.equal(new Script("returnCalls").runInContext(ctx,{ timeout:1000 }),1);
-        } else script.runInContext(ctx,{ timeout:1000 });
+        } else {
+          script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalYear") observeYears(row,source,script,ctx,scripts);
+        }
       } catch (error) {
         console.error(family+" Script failed",row.path,mode,error?.message);
         throw error;

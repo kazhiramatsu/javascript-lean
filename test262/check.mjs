@@ -22,6 +22,7 @@ import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, concatStepMessage, validateConcatStep } from "./iterator-concat.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
+import { isCalendarLoop } from "./temporal-year.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { resizeMetadata, resizePlan, resizeProfile } from "./iterator-resize.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
@@ -2136,8 +2137,15 @@ const modules = [
   "Test262IteratorMutateSyntax", "Test262IteratorMutateRead", "Test262IteratorMutateWrites",
   "Test262IteratorMutateMapper", "Test262IteratorMutateCounter", "Test262IteratorMutateRun",
   "Test262IteratorMutate",
+  "ObjectTemporalYear", "ObjectTemporalYearFloor", "ObjectTemporalYearRule",
+  "ObjectTemporalYearLaws", "ObjectTemporalYearAnchor", "ObjectTemporalYearProjection",
+  "ObjectArrayDenseIncludes", "ObjectCountedLoop", "ObjectCountedLoopRun",
+  "Test262TemporalYearSyntax", "Test262TemporalYearRead", "Test262TemporalYearIncludes",
+  "Test262TemporalYearRealm", "Test262TemporalYearBag", "Test262TemporalYearCreation",
+  "Test262TemporalYearTable", "Test262TemporalYearRun", "Test262TemporalYear",
 ];
 const checks = [
+  "Test262TemporalYearTests",
   "Test262IteratorMutateTests",
   "Test262JumpBlockTests",
   "Test262RegExpUnicodeLoopAudit", "Test262RegExpUnicodeLoopChars", "Test262RegExpUnicodeLoopTable",
@@ -3686,6 +3694,7 @@ const profiles = {
   temporalWall: { phase: "positive", template: "TemporalWall" },
   temporalOptions: { phase: "positive", template: "TemporalOptions" },
   temporalTypes: { phase: "positive", template: "TemporalTypes" },
+  temporalYear: { phase: "positive", template: "TemporalYear" },
   temporalEra: { phase: "positive", template: "TemporalEra", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalInfinity: { phase: "positive", template: "TemporalInfinity", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalCalendar: { phase: "positive", template: "TemporalCalendar" },
@@ -5707,6 +5716,11 @@ export function suggestionInputs(inventory) {
     if (row.path.startsWith("test/built-ins/Temporal/") && row.path.endsWith("/options-wrong-type.js") &&
         row.phase === "positive" && !row.flags.length && !row.includes.length) {
       candidates.push(JSON.stringify([row.path,"temporalTypes",...split(inventory.read(row))]));
+      continue;
+    }
+    if (isCalendarLoop(row.path) && row.phase === "positive" && !row.flags.length &&
+        !row.includes.length && row.features.join(",") === "Temporal,Intl.Era-monthcode") {
+      candidates.push(JSON.stringify([row.path,"temporalYear",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/intl402/Temporal/") && row.path.endsWith("/infinity-throws-rangeerror.js") &&
