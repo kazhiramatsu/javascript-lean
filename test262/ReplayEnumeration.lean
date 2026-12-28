@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TryCompletion
 import Test262TryErrors
 import Test262TryWith
 import Test262TryDelete
@@ -310,4 +311,10 @@ elab "tryErrors%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryErrors.lex body | throwError "unsupported error construction under catch token"
   let some p := TryErrors.parse ts | throwError "invalid error construction under catch test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "tryCompletion%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TryCompletion.lex body | throwError "unsupported direct eval and finally token"
+  let some p := TryCompletion.parse ts | throwError "invalid direct eval and finally test syntax"
   return Lean.toExpr (ts,p)
