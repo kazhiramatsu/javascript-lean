@@ -3279,8 +3279,11 @@ const modules = [
   "Test262PrototypeChainState", "Test262PrototypeChainLoop", "Test262PrototypeChainScope",
   "Test262PrototypeChainGuard", "Test262PrototypeChainRun", "Test262PrototypeChainRead",
   "Test262PrototypeChain", "Test262SelectDescriptor",
+  "Test262TypedPrimitive", "Test262TypedStaticAbruptSyntax", "Test262TypedStaticAbruptMachine",
+  "Test262TypedStaticAbruptResult", "Test262TypedStaticAbrupt",
 ];
 const checks = [
+  "Test262TypedStaticAbruptTests",
   "Test262PrototypeChainAudit", "Test262PrototypeChainOrdinary", "Test262PrototypeChainHelper",
   "Test262PrototypeChainWrong", "Test262PrototypeChainBoundary",
   "Test262LiteralBigIntTests",
@@ -6109,6 +6112,7 @@ const profiles = {
   literalBigInt: { phase: "positive", template: "LiteralBigInt" },
   prototypeChain: { phase: "positive", template: "PrototypeChain" },
   prototypeChainHelper: { phase: "positive", template: "PrototypeChain", includes: ["propertyHelper.js"] },
+  typedStaticAbrupt: { phase: "positive", template: "TypedStaticAbrupt", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6211,6 +6215,7 @@ function validateIntl(row,profile) {
 }
 
 const typedStaticProfiles = new Set([
+  "typedStaticAbrupt",
   "typedStaticCustom",
   "typedStaticGate", "typedStaticValues", "typedStaticMap", "typedStaticMapStrict", "typedStaticMapSloppy",
 ]);
@@ -7783,6 +7788,7 @@ export function selectorFor(kind) {
   if (["typedStaticValues"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedStaticMap","typedStaticMapSloppy","typedStaticMapStrict"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedStaticCustom"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedStaticAbrupt"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
