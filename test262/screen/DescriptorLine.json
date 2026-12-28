@@ -1,0 +1,9 @@
+{
+  "prefixes": [
+    "test/built-ins/Object/defineProperty/",
+    "test/built-ins/Object/defineProperties/",
+    "test/built-ins/Object/getOwnPropertyDescriptor/"
+  ],
+  "flags": [],
+  "includes": []
+}
