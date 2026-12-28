@@ -40815,5 +40815,10 @@
   ],
   "evalOtherRealm": [
     "test/language/eval-code/indirect/realm.js"
+  ],
+  "regExpCompileTraits": [
+    "test/annexB/built-ins/RegExp/prototype/compile/B.RegExp.prototype.compile.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/length.js",
+    "test/annexB/built-ins/RegExp/prototype/compile/name.js"
   ]
 }

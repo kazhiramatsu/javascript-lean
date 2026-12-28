@@ -254,6 +254,7 @@ export function compareAssignments(harness) {
     ["Test262RegExpLinkLinked", 7], ["Test262RegExpLinkWrong", 5],
     ["Test262RegExpNameEvalThrows", 5], ["Test262RegExpNameEvalWrong", 4],
     ["Test262RegExpTextPath", 6], ["Test262RegExpTextWrong", 5],
+    ["Test262RegExpCompileTraitsEntry", 3], ["Test262RegExpCompileTraitsWrong", 3],
     ["Test262StringCaseEvalLiteral", 6], ["Test262StringCaseEvalErrors", 3],
     ["Test262StringCaseDirect", 7], ["Test262StringCaseErrors", 4],
     ["Test262StringEntranceReceiver", 8], ["Test262StringEntranceForm", 8],
@@ -310,6 +311,8 @@ export function compareAssignments(harness) {
         file.startsWith("Test262ArrayIteratorProperty") ? "properties"
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
         : /^Test262RegExpLastIndex(?:Data|Wrong)$/.test(file) ? "properties"
+        : /^Test262RegExpCompileTraits(?:Entry|Wrong)$/.test(file) ? "properties"
+        : /^Test262RegExpNameEval(?:Throws|Wrong)$/.test(file) ? "eval"
         : /^Test262RegExpLine(?:Edge|Caught|Wrong)$/.test(file) ? "eval"
         : /^Test262RegExpQuote(?:Construct|Literal|Wrong|Unicode(?:Units|Rebind|Wrong))$/.test(file) ? "eval"
         : /^(Test262StringCaseEval|Test262StringEvalCall|Test262StringEvalVar)/.test(file) ? "eval"
