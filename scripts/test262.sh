@@ -53,7 +53,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 381 and .summary.divergences.variants == 554
+  and .summary.divergences.files == 393 and .summary.divergences.variants == 578
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -540,7 +540,12 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.regExpGlobal.files >= 1 and .profiles.regExpGlobal.variants == 2 * .profiles.regExpGlobal.files
   and .profiles.classicForEmpty.files >= 2 and .profiles.classicForEmpty.variants == 2 * .profiles.classicForEmpty.files
   and .profiles.classicForEval.files >= 2 and .profiles.classicForEval.variants == 2 * .profiles.classicForEval.files
-  and .profiles.iteratorResume.files >= 29 and .profiles.iteratorResume.variants == 2 * .profiles.iteratorResume.files
+  and ([.differences.proofs[] | select(.profile == "iteratorResume")] | length) == 12
+  and .iteratorReentry == {"node":"v26.15.1","files":12,"observations":24}
+  and .profiles.iteratorResume.files >= 17 and .profiles.iteratorResume.variants == 2 * .profiles.iteratorResume.files
+  and .profiles.regExpFlagError.files >= 4 and .profiles.regExpFlagError.variants == 2 * .profiles.regExpFlagError.files
+  and .profiles.classicForInEval.files >= 1 and .profiles.classicForInEval.variants == 2 * .profiles.classicForInEval.files
+  and .profiles.classicForCells.files >= 4 and .profiles.classicForCells.variants == 2 * .profiles.classicForCells.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -873,7 +878,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6677 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6693 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
@@ -884,7 +889,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "iteratorResume" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))

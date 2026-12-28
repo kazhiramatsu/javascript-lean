@@ -166,7 +166,8 @@ async function screen(input, path, jobs) {
     }
     if (names[0] === "Capabilities") {
       assert.equal(names.length, 1);
-      const { capabilities, reentryCapabilities } = await import("./capabilities.mjs");
+      const { capabilities } = await import("./capabilities.mjs");
+      const { reentryCapabilities } = await import("./iterator-reentry.mjs");
       const report = capabilities();
       report.reentry = await reentryCapabilities(inventory());
       console.log(JSON.stringify(report));

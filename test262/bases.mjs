@@ -114,6 +114,8 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "ClassicForCells",
+    "ClassicForInEval",
     "ClassicForEmpty", "ClassicForEval",
     "ClassicForUpdate",
     "ClassicForDeep", "ClassicForDeepSloppy",
@@ -211,6 +213,7 @@ const groups = {
     "StringReplace",
   ],
   ReplayRegExpCalls: [
+    "RegExpFlagError",
     "RegExpGlobal",
     "RegExpInvocation",
     "RegExpZero",

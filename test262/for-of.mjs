@@ -14,6 +14,8 @@ import { observer as classicFor } from "./classic-for.mjs";
 import { observer as classicForLabel } from "./classic-for-label.mjs";
 import { observer as classicForTrap } from "./classic-for-trap.mjs";
 import { observer as classicForUpdate } from "./classic-for-update.mjs";
+import { observer as classicForInEval, permitsEval as permitsClassicForInEval } from "./classic-for-in-eval.mjs";
+import { observer as classicForCells } from "./classic-for-cells.mjs";
 import { observer as forOfAbrupt } from "./for-of-abrupt.mjs";
 import { observer as forOfResult } from "./for-of-result.mjs";
 import { observer as forOfSuspend } from "./for-of-suspend.mjs";
@@ -30,7 +32,7 @@ import { observer as forOfClose } from "./for-of-close.mjs";
 
 // These receipts constrain engine observations. Lean parses the original
 // body independently and never reads this index or the expected trace.
-const observers = { classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
+const observers = { classicForCells, classicForInEval, classicForEmpty, classicForEval, classicForUpdate, classicForDeep, classicForDeepSloppy, classicForTrap, classicForLabel, classicFor, forInAccumulate, forInEval, forInGuard, forInReturn, forInHead, forInHeadSloppy, forInScope, forInScopeEval, forInOrder, optionalLoop, forOfScope, forOfScopeSloppy, forOfScopeEval,
   forOfAbrupt, forOfUsingDraft, forOfResize, forOfAssign, forOfValues, forOfArray, forOfArguments, forOfLive, forOfTyped, forOfSuspend, forOfResult, forOfClose };
 const index = new Map();
 for (const [profile, observer] of Object.entries(observers)) {
@@ -66,7 +68,8 @@ export function forOfPlan(row,source,profile,harness) {
   // Pinned scripts use direct eval. A separate pinned helper creates
   // the TypedArray subclass constructors with Function. Authenticate its
   // entire ordered harness before creating a realm that permits strings.
-  observe.strings = (profile === "classicForEval" && permitsClassicForEval(row)) ||
+  observe.strings = (profile === "classicForInEval" && permitsClassicForInEval(row)) ||
+    (profile === "classicForEval" && permitsClassicForEval(row)) ||
     (profile === "forInEval" && permitsForInEval(row)) ||
     (profile === "forOfScopeEval" &&
     row.path === "test/language/statements/for-of/scope-head-var-none.js") ||
