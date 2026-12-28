@@ -4,6 +4,7 @@ import LinkedBoundary
 #print axioms JsProof.Linked.external
 #print axioms JsProof.Linked.counterexample
 #print axioms JsProof.Linked.unique
+#print axioms JsProof.Linked.Alias.preserves
 #print axioms JsProof.Linked.DenseMap.project
 #print axioms JsProof.Linked.DenseMap.dispatch
 #print axioms JsProof.Linked.DenseMap.deterministic
@@ -13,3 +14,4 @@ import LinkedBoundary
 #print axioms JsProof.Linked.source_iff
 #print axioms JsProof.Linked.mapBoundary
 #print axioms JsProof.Linked.badElement
+#print axioms JsProof.Linked.badResult

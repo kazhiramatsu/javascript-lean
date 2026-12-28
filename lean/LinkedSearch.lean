@@ -73,9 +73,14 @@ def inspect (raw : String) (budget : Nat) : Json :=
   | .error d => Json.mkObj [("error", d.json)]
   | .ok e => Json.mkObj [("evidence", e.json)]
 
+def Alias.json (a : Alias) : Json := Json.mkObj [
+  ("name",.str a.name), ("offset",toJson a.offset),
+  ("init",.str a.init), ("valueOffset",toJson a.valueOffset)]
+
 def Mapping.json (m : Mapping) : Json := Json.mkObj [
   ("name",.str m.name), ("parameter",.str m.param), ("target",.str m.target),
-  ("receiverOffset",toJson m.receiver), ("callbackOffset",toJson m.argument),
+  ("importBinding",.str m.imported), ("aliases",toJson (m.aliases.map Alias.json)),
+  ("callback",.str m.callback), ("receiverOffset",toJson m.receiver), ("callbackOffset",toJson m.argument),
   ("elementKind",.str (match m.kind with | .bigint => "bigint" | .boolean => "boolean")),
   ("elementPost",m.post.json ["element"])]
 

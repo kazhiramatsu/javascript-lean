@@ -1,4 +1,4 @@
-import Certificate
+import LinkedAliases
 
 /-!
 A pointwise refinement for the ordinary dense-array case of
@@ -24,6 +24,9 @@ structure Mapping where
   argument : Nat
   kind : Kind
   post : Formula
+  imported : String
+  aliases : List Alias
+  callback : String
   deriving Repr, Lean.ToExpr
 
 def Mapping.point (m : Mapping) : Function :=
@@ -86,6 +89,7 @@ structure Resolved (p : Program) (m : Mapping) (f : Function) : Prop where
   name : f.name = m.target
   unary : ∃ arg, f.params = [arg]
   input : f.domain = [m.kind]
+  ready : Alias.available [m.imported] m.aliases m.callback = true
 
 theorem dispatch (r : Resolved p m f) (source : List Value) (i : Nat) (x : Value) :
     invoke f source i x = some (enter f [x] [] []) := by
@@ -102,8 +106,12 @@ theorem prefixCall (r : Resolved p m f) (x : Value) :
   have self : (m.param == m.param) = true := decide_eq_true rfl
   rw [self]
 
+def singletonOutput : Completion → Output
+  | .ret y => .normal [y]
+  | .rangeError => .rangeError
+
 theorem single (r : Resolved p m f) (finished : Exec p (start m.point [x]) out tr) :
-    Walk p f [x] 0 [x] (match out with | .ret y => .normal [y] | .rangeError => .rangeError)
+    Walk p f [x] 0 [x] (singletonOutput out)
       [⟨0,x,tr⟩] := by
   have ran := prefix_exec (prefixCall r x) finished
   cases out with

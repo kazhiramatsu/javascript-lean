@@ -26,6 +26,7 @@ const SCOPE: &str = "Only calls to exported entry functions with the declared ar
 const MAP_SCOPE: &str = "The only entry receives one ordinary dense array with the declared primitive element kind. Array.prototype.map and default species are intact. The callback cannot access its extra arguments. The bound applies separately to each element. Direct third-party calls to dependency exports are outside this guarantee.";
 const MODEL: &[Module] = embedded!(
     Inspect,
+    LinkedAliases,
     LinkedMap,
     LinkedMapLaws,
     LinkedSource,
@@ -42,6 +43,7 @@ const GATES: &[&str] = &[
     "JsProof.Linked.external",
     "JsProof.Linked.counterexample",
     "JsProof.Linked.unique",
+    "JsProof.Linked.Alias.preserves",
     "JsProof.Linked.DenseMap.project",
     "JsProof.Linked.DenseMap.dispatch",
     "JsProof.Linked.DenseMap.deterministic",
@@ -51,13 +53,16 @@ const GATES: &[&str] = &[
     "JsProof.Linked.source_iff",
     "JsProof.Linked.mapBoundary",
     "JsProof.Linked.badElement",
+    "JsProof.Linked.badResult",
 ];
 const GOALS: &[&str] = &[
     "CheckedLinked.binding",
     "CheckedLinked.result",
     "CheckedLinked.boundary",
+    "CheckedLinked.callback",
     "CheckedLinked.mapped",
     "CheckedLinked.singleton",
+    "CheckedLinked.mismatch",
 ];
 
 fn model_id() -> String {
@@ -304,8 +309,20 @@ struct Import {
 
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Alias {
+    name: String,
+    offset: usize,
+    init: String,
+    value_offset: usize,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Mapping {
     name: String,
+    import_binding: String,
+    aliases: Vec<Alias>,
+    callback: String,
     parameter: String,
     target: String,
     receiver_offset: usize,
@@ -315,6 +332,41 @@ struct Mapping {
 }
 
 impl Mapping {
+    // Validate reported byte offsets and the initialized-name chain
+    // independently of the proof of callback identity.
+    fn references(&self, source: &str, mut after: usize) -> bool {
+        let at = |offset: usize, name: &str| {
+            !name.is_empty()
+                && source
+                    .get(offset..)
+                    .and_then(|s| s.strip_prefix(name))
+                    .is_some_and(|tail| {
+                        !tail.starts_with(|c: char| {
+                            c.is_ascii_alphanumeric() || c == '$' || c == '_'
+                        })
+                    })
+        };
+        let mut available = BTreeSet::from([self.import_binding.as_str()]);
+        for a in &self.aliases {
+            if !(after < a.offset
+                && a.offset < a.value_offset
+                && at(a.offset, &a.name)
+                && at(a.value_offset, &a.init)
+                && a.name != self.parameter
+                && available.contains(a.init.as_str())
+                && available.insert(&a.name))
+            {
+                return false;
+            }
+            after = a.value_offset;
+        }
+        after < self.receiver_offset
+            && self.receiver_offset < self.callback_offset
+            && at(self.receiver_offset, &self.parameter)
+            && at(self.callback_offset, &self.callback)
+            && available.contains(self.callback.as_str())
+    }
+
     fn domain(&self) -> &'static str {
         match self.element_kind {
             Kind::Bigint => "bigint[]",
@@ -397,17 +449,11 @@ impl Echo {
                 && point.name == m.name
                 && point.params.as_slice() == std::slice::from_ref(&m.parameter)
                 && point.domain.as_slice() == std::slice::from_ref(&m.element_kind)
-                && point.offset < m.receiver_offset
-                && m.receiver_offset < m.callback_offset
-                && source
-                    .get(m.receiver_offset..)
-                    .is_some_and(|s| s.starts_with(&m.parameter))
+                && m.references(source, point.offset)
                 && self.imports.iter().any(|edge| {
                     edge.module == *file
                         && edge.target == m.target
-                        && source
-                            .get(m.callback_offset..)
-                            .is_some_and(|s| s.starts_with(&edge.local))
+                        && edge.local == m.import_binding
                 })
                 && functions
                     .get(m.target.as_str())

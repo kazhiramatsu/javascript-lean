@@ -33,7 +33,7 @@ theorem binding : Linked.Bound raw graph := ⟨rfl,(by intro h; cases h),rfl⟩
 theorem attached : Attached graph := by
   first
   | exact True.intro
-  | exact ⟨rfl,rfl,_,rfl,rfl,⟨_,rfl⟩,rfl⟩
+  | exact ⟨rfl,rfl,rfl,_,rfl,rfl,⟨_,rfl⟩,rfl,rfl⟩
 
 def program := graph.program
 def tickets := match evidence with
@@ -53,6 +53,15 @@ theorem result : SourceVerified raw ↔ evidence.passed = true :=
 theorem boundary : evidence.passed = true → Public graph :=
   fun passed => Linked.external binding ((source_iff binding attached).mp (result.mpr passed))
 
+theorem callback {m : Mapping} (entry : graph.mapping = some m) :
+    ∃ f, lookup program m.target = some f ∧
+      ∀ rest, Alias.evaluate ((m.imported,f)::rest) m.aliases m.callback = some f := by
+  have a := attached
+  unfold Attached at a
+  rw [entry] at a
+  obtain ⟨_,_,_,f,r⟩ := a
+  exact ⟨f,r.lookupTarget,Alias.preserves r.ready f⟩
+
 theorem mapped {m : Mapping} (entry : graph.mapping = some m) (pass : evidence.passed = true) :
     ∃ f, DenseMap.Resolved program m f ∧ DenseMap.Correct program m f ∧
       ∀ x : Value, x.kind = m.kind → Admits f [x] :=
@@ -65,13 +74,22 @@ theorem singleton {m : Mapping} {v : Violation}
   rw [bad] at proof
   exact badElement attached entry root proof
 
+theorem mismatch {m : Mapping} {t : Ticket} {ts : List Ticket} {actual : Completion}
+    (entry : graph.mapping = some m) (inventory : evidence = .tickets (t::ts))
+    (bad : t.answer = .refuted actual) : BadResult program m t.sample actual := by
+  have proof := checked
+  rw [inventory] at proof
+  exact badResult attached entry proof bad
+
 end CheckedLinked
 
 #print axioms CheckedLinked.binding
 #print axioms CheckedLinked.result
 #print axioms CheckedLinked.boundary
+#print axioms CheckedLinked.callback
 #print axioms CheckedLinked.mapped
 #print axioms CheckedLinked.singleton
+#print axioms CheckedLinked.mismatch
 
 open CheckedLinked in
 #eval IO.println ("data " ++ (Linked.echo raw graph evidence).compress)

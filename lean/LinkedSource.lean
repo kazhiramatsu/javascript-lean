@@ -98,8 +98,22 @@ private def punct (c : Char) (xs : Chars) : Result Chars := do
   if x != c then mapError ("expected " ++ String.singleton c)
   return tail
 
-/-- This grammar deliberately restricts the whole module after a single
-import to an exported function returning parameter.map(importedName).
+private def aliases (size : Nat) (fn param : String) :
+    Nat → Chars → Result (List Alias × Chars)
+  | 0,_ => reject "parser-limit" "too many callback aliases"
+  | n+1,xs => do
+    let ("const",tail) := token xs | return ([],xs)
+    let offset := size - (skip tail).length
+    let (localName,tail) ← named tail
+    if localName == fn || localName == param then mapError "shadowed callback binding"
+    let tail ← punct '=' tail
+    let valueOffset := size - (skip tail).length
+    let (init,tail) ← named tail
+    let (rest,tail) ← aliases size fn param n (← punct ';' tail)
+    return (⟨localName,offset,init,valueOffset⟩::rest,tail)
+
+/-- After a single import the only export returns parameter.map(callback).
+An optional prefix of const bindings may copy the imported callback.
 Reject line terminators after return, shadowing and trailing statements. -/
 private def mapDecl (file : String) (size : Nat) (links : List Import) (xs : Chars)
     (fields : List (String × Contract.Json)) : Result Mapping := do
@@ -107,7 +121,8 @@ private def mapDecl (file : String) (size : Nat) (links : List Import) (xs : Cha
   let offset := size - (skip xs).length
   let (fn,tail) ← named (← word "function" (← word "export" xs))
   let (param,tail) ← named (← punct '(' tail)
-  let tail ← word "return" (← punct '{' (← punct ')' tail))
+  let (steps,tail) ← aliases size fn param 256 (← punct '{' (← punct ')' tail))
+  let tail ← word "return" tail
   if (tail.takeWhile whitespace).any (fun c => c == '\n' || c == '\r') then
     mapError "line terminator after return"
   let receiver := size - (skip tail).length
@@ -116,8 +131,10 @@ private def mapDecl (file : String) (size : Nat) (links : List Import) (xs : Cha
   let (target,tail) ← named tail
   let tail ← punct '}' (← punct ';' (← punct ')' tail))
   if !(skip tail).isEmpty then mapError "trailing source"
-  if target != edge.aliasName then mapError "callback must refer to the import"
-  if fn == target || param == target || param == fn then mapError "ambiguous binding"
+  if fn == edge.aliasName || param == edge.aliasName || param == fn then
+    mapError "ambiguous binding"
+  if !Alias.available [edge.aliasName] steps target then
+    mapError "expected an initialized, unshadowed callback"
   if fields.length != 7 then mapError "unexpected map contract fields"
   let some (.str moduleName) := fields.lookup "module" | mapError "expected module"
   let some (.str "strict-module") := fields.lookup "mode" | mapError "expected strict-module"
@@ -136,7 +153,7 @@ private def mapDecl (file : String) (size : Nat) (links : List Import) (xs : Cha
   let spec : Contract.Entry := ⟨fn,[("element",kind)],.boolean true,.obj [("return",formula)]⟩
   let [f] ← Contract.link [decl] [spec] | mapError "expected one element contract"
   let .ret post := f.post | mapError "expected a result for each element"
-  return ⟨fn,offset,param,receiver,target,argument,kind,post⟩
+  return ⟨fn,offset,param,receiver,edge.aliasName,argument,kind,post,edge.aliasName,steps,target⟩
 
 def unit (file source contract : String) : Result UnitSource := do
   if !fileName file then reject "invalid-module" file

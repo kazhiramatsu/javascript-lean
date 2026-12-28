@@ -107,7 +107,11 @@ The bundle contains only `linked.json`. Replay reconstructs the proof from the s
 
 For a single exported function of the form `return xs.map(callback);`, use
 a [map contract](examples/esm/contracts/batch.spec.json) at the entry and
-ordinary contracts for its dependencies.
+ordinary contracts for its dependencies. You can copy the callback with
+`const f = callback;` and call `xs.map(f)`. The [alias proof](lean/LinkedAliases.lean)
+checks that each initializer reads an existing binding and that the final
+reference denotes the same function. The report lists the byte offsets of
+these bindings and reads.
 
 ```sh
 dir=examples/esm/contracts

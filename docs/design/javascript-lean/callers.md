@@ -34,7 +34,11 @@
 ## 配列の各要素に対する呼び出し
 
 [`js-lean.map-contract/1`](../../../examples/esm/contracts/batch.spec.json) は、
-名前付き import が一つだけあり、公開関数の本体が `return xs.map(callback);` である場合に使う。
+名前付き import が一つだけあり、公開関数が `return xs.map(callback);` で終わる場合に使う。
+その前に `const first = callback; const f = first;` と宣言して `xs.map(f)` と書ける。
+[別名の定理](../../../lean/LinkedAliases.lean) は初期化済みの名前だけを読むことを前提に、
+任意の関数値をそのまま取り出せることを示す。前方参照や重複宣言は拒否する。
+`mapping.aliases` に宣言名と初期化式の先頭のバイト位置を記録する。
 引数は一つ。要素型は `bigint` または `boolean` で、事前条件は `true`。
 `post.map` では `$element` が一つの要素を表す。通常の密な配列、データプロパティ、
 組み込みの [Array.prototype.map](https://tc39.es/ecma262/2025/multipage/indexed-collections.html#sec-array.prototype.map)、
@@ -52,6 +56,8 @@
 [`source_iff`](../../../lean/LinkedBoundary.lean) はこの同値を呼び出し元のソースに接続する。
 検査のステップ予算は要素ごと。要素が `0n` のときに呼び先の条件を破れば、
 `CheckedLinked.singleton` から `[0n]` に対する実行と履歴中の違反を取り出せる。
+戻り値の仕様が誤っている場合には、`CheckedLinked.mismatch` が入力と出力を配列に戻し、
+配列の事後条件がその実行では成立しないことを示す。例外なら配列を返さずそのまま伝播する。
 未知のメソッド、穴、getter、Proxy、独自の species を含む場合への一般化は残っている。
 
 ## 値の流れを使う連携案
