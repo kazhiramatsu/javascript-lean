@@ -22,6 +22,7 @@ import Test262KeyedRecord
 import Test262KeyedEach
 import Test262KeyedIterator
 import Test262IteratorGuard
+import Test262IteratorResume
 import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
@@ -246,6 +247,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["iteratorPlan"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorResume.lexAll body then
+      if let some p := IteratorResume.parse ts then
+        if p.both then return "iteratorResume"
     if let .ok ts := IteratorGuard.lexAll body then
       if let some p := IteratorGuard.parse ts then
         if p.both then return "iteratorGuard"

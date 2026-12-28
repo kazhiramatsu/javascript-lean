@@ -36,7 +36,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 34131 and .summary.totals.provedVariants >= 66129
+  and .summary.totals.proved >= 34308 and .summary.totals.provedVariants >= 66477
   and .summary.totals.proved == (.proofs | length)
   and .upsert.node == "v26.15.1" and .upsert == .summary.upsert
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
@@ -536,6 +536,11 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.iteratorGuard.files >= 40 and .profiles.iteratorGuard.variants == 2 * .profiles.iteratorGuard.files
   and .profiles.iteratorGuardArray.files >= 8 and .profiles.iteratorGuardArray.variants == 2 * .profiles.iteratorGuardArray.files
   and .profiles.regExpInvocation.files >= 2 and .profiles.regExpInvocation.variants == 2 * .profiles.regExpInvocation.files
+  and .profiles.classicForUpdate.files >= 5 and .profiles.classicForUpdate.variants == 2 * .profiles.classicForUpdate.files
+  and .profiles.regExpGlobal.files >= 1 and .profiles.regExpGlobal.variants == 2 * .profiles.regExpGlobal.files
+  and .profiles.classicForEmpty.files >= 2 and .profiles.classicForEmpty.variants == 2 * .profiles.classicForEmpty.files
+  and .profiles.classicForEval.files >= 2 and .profiles.classicForEval.variants == 2 * .profiles.classicForEval.files
+  and .profiles.iteratorResume.files >= 29 and .profiles.iteratorResume.variants == 2 * .profiles.iteratorResume.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -868,7 +873,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6657 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6677 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
