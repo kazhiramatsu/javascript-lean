@@ -649,6 +649,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.switchMatch.files >= 5 and .profiles.switchMatch.variants == 2 * .profiles.switchMatch.files
   and .profiles.iteratorReentry.files >= 1 and .profiles.iteratorReentry.variants == 2 * .profiles.iteratorReentry.files
   and .profiles.regExpInvalid.files >= 61 and .profiles.regExpInvalid.variants == 2 * .profiles.regExpInvalid.files
+  and .profiles.tryInteger.files >= 1 and .profiles.tryInteger.variants == 2 * .profiles.tryInteger.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -148,6 +148,7 @@ import Test262TrySwitch
 import Test262DateOrder
 import Test262SwitchMatch
 import Test262RegExpInvalid
+import Test262TryInteger
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -904,6 +905,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := SwitchMatch.lex body | none
     let p ← SwitchMatch.parse ts
     guard (SwitchMatch.check p)
+    return kind
+  | ["tryInteger"] => do
+    guard (headerOK header)
+    let .ok ts := TryInteger.lex body | none
+    let p ← TryInteger.parse ts
+    guard (TryInteger.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
