@@ -14,7 +14,7 @@ def summaryAndTools:
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
   and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/"))] | length)
-  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
+  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalZoneWrong.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -787,6 +787,9 @@ def classesAndIterators:
   and .profiles.methodBuiltin.files >= 3 and .profiles.methodBuiltin.variants == 2 * .profiles.methodBuiltin.files
   and .profiles.methodBuiltin26.files >= 3 and .profiles.methodBuiltin26.variants == 2 * .profiles.methodBuiltin26.files
   and .profiles.regExpPunctuation.files >= 1 and .profiles.regExpPunctuation.variants == 2 * .profiles.regExpPunctuation.files
+  and .profiles.temporalZoneWrong.files >= 4 and .profiles.temporalZoneWrong.variants == 2 * .profiles.temporalZoneWrong.files
+  and .profiles.ordinaryNew.files >= 13 and .profiles.ordinaryNew.variants == 2 * .profiles.ordinaryNew.files
+  and .profiles.ordinaryNewProperty.files >= 2 and .profiles.ordinaryNewProperty.variants == 2 * .profiles.ordinaryNewProperty.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -152,3 +152,49 @@ export function observeZone(row,script,original,ctx) {
   if (key === "zonedDateTimeISO")
     assert.deepEqual(allocated.map(x => x.timeZoneId),expected.filter(x => x !== null),path);
 }
+
+export function validateZoneWrong({path,features}) {
+  const match = /^test\/built-ins\/Temporal\/Now\/(plainDateISO|plainTimeISO|plainDateTimeISO|zonedDateTimeISO)\/timezone-wrong-type\.js$/.exec(path);
+  assert.ok(match,path);
+  assert.deepEqual(features,["BigInt","Symbol","Temporal"],path);
+  return match[1];
+}
+
+// Keep the original run untouched. In a second run reject an attempt to
+// coerce either object, then inspect the prototype of every new error.
+export function observeZoneWrong(row,script,original,ctx) {
+  const {path} = row, name = validateZoneWrong(row);
+  const {T,R,E,O} = new Script("({T:Temporal,R:RangeError,E:TypeError,O:Object})").runInContext(ctx,timeout);
+  const now = T.Now, errors = new Set(), supplied = [];
+  const primitives = [null,true,"",1,19761118,1n];
+  assert.notEqual(now,read.runInContext(original,timeout).Now,path);
+  let conversions = 0;
+  now[name] = new Proxy(now[name],{apply(fn,self,args) {
+    assert.equal(self,now,path);
+    assert.equal(args.length,1,path);
+    const i = supplied.length, arg = args[0];
+    if (i < primitives.length) assert.equal(arg,primitives[i],path);
+    else if (i === 6) assert.equal(typeof arg,"symbol",path);
+    else {
+      assert.ok(i === 7 || i === 8,path);
+      assert.equal(Object.getPrototypeOf(arg),i === 7 ? O.prototype : T.Duration.prototype,path);
+      assert.deepEqual(Reflect.ownKeys(arg),[],path);
+      Object.defineProperty(arg,Symbol.toPrimitive,{get() { conversions++; return () => "UTC"; }});
+    }
+    supplied.push(arg);
+    try {
+      const value = Reflect.apply(fn,self,args);
+      assert.fail(path+" unexpectedly returned a "+typeof value);
+    } catch (e) {
+      const expected = i === 2 ? R : E;
+      assert.equal(Object.getPrototypeOf(e),expected.prototype,path);
+      assert.equal(Object.hasOwn(e,"constructor"),false,path);
+      assert.equal(e.constructor,expected,path);
+      assert.ok(!errors.has(e),path);
+      errors.add(e);
+      throw e;
+    }
+  }});
+  script.runInContext(ctx,timeout);
+  assert.deepEqual([supplied.length,errors.size,conversions],[9,9,0],path);
+}

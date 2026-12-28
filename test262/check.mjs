@@ -2401,8 +2401,15 @@ const modules = [
   "ObjectRegExpPunctuation", "Test262RegExpPunctuationCtor", "Test262RegExpPunctuationExec",
   "Test262RegExpPunctuationInput", "Test262RegExpPunctuationEnv", "Test262RegExpPunctuationLoop",
   "Test262RegExpPunctuationRun", "Test262RegExpPunctuationRead", "Test262RegExpPunctuation",
+  "Test262TemporalZoneWrongInput", "Test262TemporalZoneWrongRealm", "Test262TemporalZoneWrongCall",
+  "Test262TemporalZoneWrongRows", "Test262TemporalZoneWrongSyntax", "Test262TemporalZoneWrong",
+  "Test262FunctionNewConstruct", "Test262FunctionNewRealm", "Test262FunctionNewPrototype",
+  "Test262FunctionNewAccessor", "Test262FunctionNewSteps", "Test262FunctionNewRun",
+  "Test262FunctionNewRead", "Test262FunctionNewParse", "Test262FunctionNew",
 ];
 const checks = [
+  "Test262FunctionNewTests",
+  "Test262TemporalZoneWrongTests",
   "Test262RegExpPunctuationAudit", "Test262RegExpPunctuationChar", "Test262RegExpPunctuationVary",
   "Test262RegExpPunctuationBad", "Test262RegExpPunctuationBoundary",
   "Test262MethodBuiltinTests",
@@ -4472,6 +4479,9 @@ const profiles = {
   methodBuiltin: { phase: "positive", template: "MethodBuiltin" },
   methodBuiltin26: { phase: "positive", template: "MethodBuiltin26" },
   regExpPunctuation: { phase: "positive", template: "RegExpPunctuation" },
+  temporalZoneWrong: { phase: "positive", template: "TemporalZoneWrong" },
+  ordinaryNew: { phase: "positive", template: "OrdinaryNew" },
+  ordinaryNewProperty: { phase: "positive", template: "OrdinaryNewProperty", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -5726,7 +5736,7 @@ const builtinSelector = "test262/SuggestBuiltins.lean";
 
 export function selectorFor(kind) {
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
-  if (kind.startsWith("function") && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
+  if ((kind.startsWith("function") || kind.startsWith("ordinaryNew")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
   if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
   if (["methodBuiltin","methodBuiltin26","keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
@@ -6343,6 +6353,12 @@ export function suggestionInputs(inventory) {
         /\/(?:PlainDate|PlainYearMonth|PlainDateTime|ZonedDateTime|PlainTime|Instant)\/prototype\/(?:since|until)\/roundingmode-(?:ceil|floor|expand|trunc|halfCeil|halfFloor|halfExpand|halfTrunc|halfEven)\.js$/.test(row.path) && !row.flags.length && row.includes.join(",") === "temporalHelpers.js") {
       route(row,"temporalDelta");
       candidates.push(JSON.stringify([row.path,"temporalDelta",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Temporal/Now/") && row.phase === "positive" &&
+        !row.flags.length && !row.includes.length && row.path.endsWith("/timezone-wrong-type.js")) {
+      route(row,"temporalZoneWrong");
+      candidates.push(JSON.stringify([row.path,"temporalZoneWrong",...split(inventory.read(row))]));
       continue;
     }
     if (row.path.startsWith("test/built-ins/Temporal/Now/") && row.phase === "positive" &&

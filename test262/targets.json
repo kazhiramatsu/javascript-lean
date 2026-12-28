@@ -39572,5 +39572,30 @@
   ],
   "regExpPunctuation": [
     "test/built-ins/RegExp/S15.10.2.10_A5.1_T1.js"
+  ],
+  "temporalZoneWrong": [
+    "test/built-ins/Temporal/Now/plainDateISO/timezone-wrong-type.js",
+    "test/built-ins/Temporal/Now/plainDateTimeISO/timezone-wrong-type.js",
+    "test/built-ins/Temporal/Now/plainTimeISO/timezone-wrong-type.js",
+    "test/built-ins/Temporal/Now/zonedDateTimeISO/timezone-wrong-type.js"
+  ],
+  "ordinaryNew": [
+    "test/language/statements/function/S13.2.2_A1_T1.js",
+    "test/language/statements/function/S13.2.2_A1_T2.js",
+    "test/language/statements/function/S13.2.2_A2.js",
+    "test/language/statements/function/S13.2.2_A3_T1.js",
+    "test/language/statements/function/S13.2.2_A3_T2.js",
+    "test/language/statements/function/S13.2.2_A4_T1.js",
+    "test/language/statements/function/S13.2.2_A4_T2.js",
+    "test/language/statements/function/S13.2_A1_T1.js",
+    "test/language/statements/function/S13.2_A1_T2.js",
+    "test/language/statements/function/S13.2_A3.js",
+    "test/language/statements/function/S13.2_A4_T1.js",
+    "test/language/statements/function/S13.2_A4_T2.js",
+    "test/language/statements/function/S13.2_A5.js"
+  ],
+  "ordinaryNewProperty": [
+    "test/language/statements/function/13.2-17-1.js",
+    "test/language/statements/function/13.2-18-1.js"
   ]
 }

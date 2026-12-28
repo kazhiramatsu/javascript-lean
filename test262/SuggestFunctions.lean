@@ -1,4 +1,5 @@
 import Test262FunctionAccess
+import Test262FunctionNew
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -31,6 +32,23 @@ private def functionAccessStrictCandidate (body : String) : Bool :=
     | some p => FunctionAccess.check p
     | none => false
 
+private def ordinaryNewCandidate (body : String) : Bool :=
+  match FunctionNew.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match FunctionNew.read .plain ts with
+    | some p => FunctionNew.check p
+    | none => false
+
+
+private def ordinaryNewPropertyCandidate (body : String) : Bool :=
+  match FunctionNew.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match FunctionNew.read .properties ts with
+    | some p => FunctionNew.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["functionAccess"] => do
@@ -44,6 +62,14 @@ private def choose (kind header body : String) : Option String :=
   | ["functionAccessSloppy"] => do
     guard (headerOK header)
     guard (functionAccessSloppyCandidate body)
+    return kind
+  | ["ordinaryNew"] => do
+    guard (headerOK header)
+    guard (ordinaryNewCandidate body)
+    return kind
+  | ["ordinaryNewProperty"] => do
+    guard (headerOK header)
+    guard (ordinaryNewPropertyCandidate body)
     return kind
   | _ => none
 
