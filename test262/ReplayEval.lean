@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262EvalCells
 import Test262EvalGlobal
 import Test262EvalPreflight
 import Test262EvalLexical
@@ -113,4 +114,10 @@ elab "evalGlobalMulti%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := EvalGlobal.lex body | throwError "unsupported global eval initialization token"
   let some p := EvalGlobal.read false .both ts | throwError "invalid global eval initialization test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "evalCellsSloppy%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := EvalCells.lex body | throwError "unsupported eval cell lifetime token"
+  let some p := EvalCells.parse ts | throwError "invalid eval cell lifetime test syntax"
   return Lean.toExpr (ts,p)

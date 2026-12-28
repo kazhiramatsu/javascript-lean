@@ -5,6 +5,7 @@ import Test262EvalScopes
 import Test262EvalLexical
 import Test262EvalPreflight
 import Test262EvalGlobal
+import Test262EvalCells
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -145,6 +146,14 @@ private def evalGlobalMultiCandidate (body : String) : Bool :=
     | some p => EvalGlobal.check p
     | none => false
 
+private def evalCellsSloppyCandidate (body : String) : Bool :=
+  match EvalCells.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalCells.parse ts with
+    | some p => EvalCells.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["evalResult"] => do
@@ -210,6 +219,10 @@ private def choose (kind header body : String) : Option String :=
   | ["evalGlobalMulti"] => do
     guard (headerOK header)
     guard (evalGlobalMultiCandidate body)
+    return kind
+  | ["evalCellsSloppy"] => do
+    guard (headerOK header)
+    guard (evalCellsSloppyCandidate body)
     return kind
   | _ => none
 
