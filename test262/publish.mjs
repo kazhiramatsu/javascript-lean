@@ -19,6 +19,7 @@ import { keyProfile } from "./key-conversion.mjs";
 import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
 import { regionPath } from "./species-region.mjs";
+import { callTailPath } from "./call-tail.mjs";
 import { tailPath } from "./template-tail.mjs";
 import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
@@ -409,6 +410,20 @@ export function differences(summary, rows) {
         ") | sloppy and strict | `[buffer, offset]` | `[buffer, offset, undefined]` |");
     }
   }
+  const calls = normal.filter(r => callTailPath(r.path));
+  if (calls.length) {
+    lines.push("", "## Ordinary tail calls", "",
+      "The [Lean proof](../../lean/Test262CallTail.lean) binds the original Script and the pinned " +
+      "100,000-step helper. The recursive function is strict in both Script modes. A local or " +
+      "global alias named `eval` calls the same ordinary function. A `with` binding also supplies " +
+      "the receiver. Only the base case increments `callCount`. The Node.js process reaches its " +
+      "stack limit with `callCount` still zero, before the assertion runs.", "",
+      "| Upstream source | Mode | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
+    for (const r of calls) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path +
+        ") | " + r.modes[0] + " | `callCount` is 1 | `RangeError` with message `Maximum call stack size exceeded` |");
+    }
+  }
   const tails = normal.filter(r => tailPath(r.path));
   if (tails.length) {
     lines.push("", "## Strict tail calls in tagged templates", "",
@@ -480,7 +495,7 @@ export function differences(summary, rows) {
     if (r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
