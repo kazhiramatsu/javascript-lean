@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="848" height="316" viewBox="0 0 848 316" role="img" aria-labelledby="outcome-title outcome-desc">
 <title id="outcome-title">Proof coverage by expected outcome</title>
-<desc id="outcome-desc">Normal completion covers 29,482 of 49,225 files with 324 held for engine disagreement and 1 without an engine result. Syntax or early error covers 4,754 of 4,813 files with 55 held for engine disagreement and 4 without an engine result. Resolution error covers 33 of 34 files with 1 held for engine disagreement and 0 without an engine result. Runtime exception covers 39 of 40 files with 1 held for engine disagreement and 0 without an engine result.</desc>
+<desc id="outcome-desc">Normal completion covers 29,920 of 49,225 files with 324 held for engine disagreement and 1 without an engine result. Syntax or early error covers 4,754 of 4,813 files with 55 held for engine disagreement and 4 without an engine result. Resolution error covers 33 of 34 files with 1 held for engine disagreement and 0 without an engine result. Runtime exception covers 39 of 40 files with 1 held for engine disagreement and 0 without an engine result.</desc>
 <style>
     svg { --bg:#fff; --ink:#172733; --muted:#516470; --line:#dae2e7; --green:#087655; --blue:#205f9e }
     @media(prefers-color-scheme: dark) {
@@ -30,14 +30,14 @@
 <path class="grid" d="M30 82 H816 M30 256 H816"/>
 <text x="30" y="112" class="" text-anchor="start">Normal completion</text>
 <rect class="track" x="184" y="101" width="177" height="11"/>
-<rect class="blue" x="184" y="101" width="107.18" height="11"/>
-<rect class="green" x="184" y="101" width="106.01" height="11"/>
-<text x="450" y="112" class="green" text-anchor="end">59.8923%</text>
-<text x="515" y="112" class="green" text-anchor="end">29,482</text>
-<text x="572" y="112" class="blue" text-anchor="end">29,807</text>
+<rect class="blue" x="184" y="101" width="108.75" height="11"/>
+<rect class="green" x="184" y="101" width="107.58" height="11"/>
+<text x="450" y="112" class="green" text-anchor="end">60.7821%</text>
+<text x="515" y="112" class="green" text-anchor="end">29,920</text>
+<text x="572" y="112" class="blue" text-anchor="end">30,245</text>
 <text x="620" y="112" class="" text-anchor="end">324</text>
 <text x="690" y="112" class="" text-anchor="end">1</text>
-<text x="757" y="112" class="" text-anchor="end">19,418</text>
+<text x="757" y="112" class="" text-anchor="end">18,980</text>
 <text x="816" y="112" class="" text-anchor="end">49,225</text>
 <text x="30" y="153" class="" text-anchor="start">Syntax or early error</text>
 <rect class="track" x="184" y="142" width="177" height="11"/>

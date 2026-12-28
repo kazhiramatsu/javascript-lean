@@ -908,3 +908,15 @@ JSCert の [通常のプロパティ取得](https://github.com/jscert/jscert/blo
 ### 値の変換とエラーの順序
 
 [JSCert の object_default_value](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L284)では、Get 直後の状態で呼び出し可能性を確認し、メソッドの返り値がプリミティブなら変換を終える。現行の [ToPrimitive](../../../lean/ObjectExoticPrimitive.lean) はその前に `@@toPrimitive` を取得する。[Temporal の先行引数](../../../lean/Test262TemporalTypesOperands.lean)では、オプションを検査する前に必要な変換と、そこで発生し得る例外を記録する。例えば `day` に負数を渡すと値の変換が失敗するため、オプションの型検査へは到達しない。各例外の種類は、生成したオブジェクトの継承された `constructor` からも確認する。
+
+[Temporal の無限大の検査](../../../lean/Test262TemporalInfinityCall.lean)では `valueOf` への呼出しを記録し、例外の後に別のフィールドへ進めないことを示す。一方、[数値を時刻そのものとして渡す場合](../../../lean/ObjectTemporalLike.lean)は、オブジェクトの取得処理と ISO 文字列の解析を継続として渡す。どちらをどう定義しても、すべての Number は同じヒープで TypeError になる。[引数がオブジェクトの場合](../../../lean/Test262TemporalNumericEntry.lean)は、まず `timeZone` を読み UTC を確定し、その後で `plainTime` の値にこの定理を使う。
+
+### ループの停止と例外時の状態
+
+[JSRef の for 文](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2237-L2279)は初期化、条件、本文、更新の順に状態を渡す。参照版の [run_stat_for_loop_correct](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L5814-L5840) は `Admitted` で終わる。Lean では[遷移規則](../../../lean/Test262ClassicForMachine.lean)から、[終了に必要な最小ステップ数と結果の一意性](../../../lean/Test262ClassicForCost.lean)を証明する。有限の予算を使い切ったことから非停止を推論することはできない。[非停止を示す十分条件](../../../lean/Test262ClassicForProgress.lean)には、各反復が状態の不変条件を保ちながら次の反復へ進むことを用いる。
+
+[ラベルのある入れ子](../../../lean/Test262ClassicForLabel.lean)では各ジャンプを受け取るループを識別する。[例外を捕捉する場合](../../../lean/Test262ClassicForTrapRun.lean)は [JSRef の catch 処理](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L2197-L2227)と同様に、例外が発生した時点のストアを引き継ぐ。例えば前置インクリメントを評価してから投げたときは、捕捉した値と更新後の変数の両方を検査する。
+
+[反復子の直接取得](../../../lean/ObjectIteratorDirect.lean)でも、プロパティを取得した状態を次の操作へ渡す。`next` の取得と呼出しの間にヘルパーが返る場合がある。[要求された値を取り出す規則](../../../lean/ObjectIteratorDemand.lean)では、読み飛ばす要素の `done` が偽でも `value` を評価しない。これにより両方の getter が異なる例外を投げ得る場合も区別できる。
+
+[可変長バッファ上の for-in](../../../lean/Test262ForInResize.lean) は別途診断として記録する。[ES2025 の EnumerateObjectProperties](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-enumerate-object-properties) は整数添字付き特殊オブジェクトに通常の列挙順を要求しない。原文の期待する順序とは異なる許容例もあるため、実行エンジンの観測が期待値と一致しても証明済み件数には加えない。

@@ -90,6 +90,36 @@
     "sha256": "830da0b8e0f7c57912295b05d49cc57fd17a417850752131be8e157df7edf610"
   },
   {
+    "path": "test/built-ins/Iterator/prototype/drop/argument-effect-order.js",
+    "profile": "iteratorDraftEffects",
+    "sha256": "f1e409d1b78b8e053a639d12cd1c6bedfbf453c77e77cefdc1980a2ede896e64"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/drop/argument-validation-failure-closes-underlying.js",
+    "profile": "iteratorDraftGetter",
+    "sha256": "a71490bf1e32cd62471c43dab6d06a0bfa3ffca852fb451fbbbc8fe7bfd74320"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/drop/limit-rangeerror.js",
+    "profile": "iteratorDraftLimit",
+    "sha256": "29ade92894ac124e2ecde44aa574f58c547a75f4b72d8cb18d66a4b1be03e514"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/take/argument-effect-order.js",
+    "profile": "iteratorDraftEffects",
+    "sha256": "d7936e275200e4945a42fd23f57b682d99d1acd0dc81eee1c255eaa572d4f54f"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/take/argument-validation-failure-closes-underlying.js",
+    "profile": "iteratorDraftGetter",
+    "sha256": "0d008d011efa110aca8a616e27171663ae38f33ab9fa7fab18d978818c0b720c"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/take/limit-rangeerror.js",
+    "profile": "iteratorDraftLimit",
+    "sha256": "af392e7ad8e97f43d1468d94f2d474bbab2d5a11b4f00348bde9daf066a66bc9"
+  },
+  {
     "path": "test/built-ins/Promise/all/capability-resolve-throws-no-close.js",
     "profile": "promiseFlowRejected",
     "sha256": "eac369f30599620b7372127f745c8eb183efa84d51cdf4297e779225ae2b1601"
@@ -483,5 +513,10 @@
     "path": "test/language/statements/class/subclass/private-class-field-on-nonextensible-return-override.js",
     "profile": "classPrivateClosedStrict",
     "sha256": "d4b35df3aefd6ac46617714d48ec063b0002676783f8a697a8f202c785676b84"
+  },
+  {
+    "path": "test/language/statements/for-in/resizable-buffer.js",
+    "profile": "forInResize",
+    "sha256": "f3cb58eba8a5ccbc6036d95359d317cace7986f72e7ced811d5068e2596bb810"
   }
 ]
