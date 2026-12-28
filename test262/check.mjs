@@ -3107,8 +3107,11 @@ const modules = [
   "Test262ForwardFailureSyntax", "Test262ForwardFailureCause", "Test262ForwardFailureRun",
   "Test262ForwardFailureLex", "Test262ForwardFailureTerms", "Test262ForwardFailureRead",
   "Test262ForwardFailure",
+  "Test262ComputedReservedSyntax", "Test262ComputedReservedParse", "Test262ComputedReservedDefine",
+  "Test262ComputedReservedRun", "Test262ComputedReserved",
 ];
 const checks = [
+  "Test262ComputedReservedTests",
   "Test262ForwardFailureAudit", "Test262ForwardFailureOrdinary", "Test262ForwardFailureRealm",
   "Test262ForwardFailureBoundary",
   "Test262TypedSpeciesIdentityTests",
@@ -5783,6 +5786,7 @@ const profiles = {
   typedSpeciesIdentity: { phase: "positive", template: "TypedSpeciesIdentity", includes: ["testTypedArray.js","compareArray.js"] },
   forwardFailure: { phase: "positive", template: "ForwardFailure" },
   forwardFailureRealm: { phase: "positive", template: "ForwardFailure", hosts: 1 },
+  computedReserved: { phase: "positive", template: "ComputedReserved" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7362,11 +7366,11 @@ export function selectorFor(kind) {
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackDetach","typedPredicateDetach"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackPredicate"].includes(kind)) return "test262/SuggestTyped.lean";
-  if (["typedSpeciesGate"].includes(kind)) return "test262/SuggestTyped.lean";
-  if (["typedSpeciesDefault","typedSpeciesInherited"].includes(kind)) return "test262/SuggestTyped.lean";
-  if (["typedSpeciesResize"].includes(kind)) return "test262/SuggestTyped.lean";
-  if (["typedSpeciesCount"].includes(kind)) return "test262/SuggestTyped.lean";
-  if (["typedSpeciesIdentity"].includes(kind)) return "test262/SuggestTyped.lean";
+  if (["typedSpeciesGate"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedSpeciesDefault","typedSpeciesInherited"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedSpeciesResize"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedSpeciesCount"].includes(kind)) return "test262/SuggestSpecies.lean";
+  if (["typedSpeciesIdentity"].includes(kind)) return "test262/SuggestSpecies.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7398,10 +7402,11 @@ export function selectorFor(kind) {
   if (["statementPair"].includes(kind)) return "test262/SuggestEval.lean";
   if (["statementPairEval"].includes(kind)) return "test262/SuggestEval.lean";
   if (["literalSpace"].includes(kind)) return "test262/SuggestEval.lean";
-  if (["computedAsync"].includes(kind)) return "test262/SuggestEval.lean";
-  if (["computedPower"].includes(kind)) return "test262/SuggestEval.lean";
-  if (["accessorCapture"].includes(kind)) return "test262/SuggestEval.lean";
-  if (["computedOrder"].includes(kind)) return "test262/SuggestEval.lean";
+  if (["computedAsync"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedPower"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["accessorCapture"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedOrder"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedReserved"].includes(kind)) return "test262/SuggestComputed.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

@@ -42570,5 +42570,22 @@
   "forwardFailureRealm": [
     "test/built-ins/Function/prototype/apply/argarray-not-object-realm.js",
     "test/built-ins/Function/prototype/apply/this-not-callable-realm.js"
+  ],
+  "computedReserved": [
+    "test/language/computed-property-names/class/method/constructor-can-be-generator.js",
+    "test/language/computed-property-names/class/method/constructor-can-be-getter.js",
+    "test/language/computed-property-names/class/method/constructor-can-be-setter.js",
+    "test/language/computed-property-names/class/method/constructor-duplicate-1.js",
+    "test/language/computed-property-names/class/method/constructor-duplicate-2.js",
+    "test/language/computed-property-names/class/method/constructor-duplicate-3.js",
+    "test/language/computed-property-names/class/method/constructor.js",
+    "test/language/computed-property-names/class/static/generator-constructor.js",
+    "test/language/computed-property-names/class/static/generator-prototype.js",
+    "test/language/computed-property-names/class/static/getter-constructor.js",
+    "test/language/computed-property-names/class/static/getter-prototype.js",
+    "test/language/computed-property-names/class/static/method-constructor.js",
+    "test/language/computed-property-names/class/static/method-prototype.js",
+    "test/language/computed-property-names/class/static/setter-constructor.js",
+    "test/language/computed-property-names/class/static/setter-prototype.js"
   ]
 }

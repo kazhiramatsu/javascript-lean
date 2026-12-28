@@ -1076,6 +1076,7 @@ def classesAndIterators:
   and .profiles.typedSpeciesIdentity.files >= 16 and .profiles.typedSpeciesIdentity.variants == 2 * .profiles.typedSpeciesIdentity.files
   and .profiles.forwardFailure.files >= 4 and .profiles.forwardFailure.variants == 2 * .profiles.forwardFailure.files
   and .profiles.forwardFailureRealm.files >= 2 and .profiles.forwardFailureRealm.variants == 2 * .profiles.forwardFailureRealm.files
+  and .profiles.computedReserved.files >= 15 and .profiles.computedReserved.variants == 2 * .profiles.computedReserved.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
