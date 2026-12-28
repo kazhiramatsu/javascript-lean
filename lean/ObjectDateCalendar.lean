@@ -40,10 +40,32 @@ def Parts.makeDay (p : Parts) : Int :=
 def Parts.makeTime (p : Parts) : Int :=
   p.hour * 3600000 + p.minute * 60000 + p.second * 1000 + p.ms
 
+-- MakeTime (§21.4.1.27) has three products and three ordered sums.
+-- Checking only the final sum would miss rounding before cancellation.
+def Parts.timeExact (p : Parts) : Bool :=
+  let h := p.hour * 3600000
+  let m := p.minute * 60000
+  let s := p.second * 1000
+  exact p.hour && exact p.minute && exact p.second && exact p.ms &&
+    exact h && exact m && exact s && exact (h + m) && exact (h + m + s) && exact p.makeTime
+
 def Parts.within (p : Parts) : Bool :=
-  decide (p.year.natAbs ≤ 280000 ∧ p.month.natAbs ≤ 240 ∧ p.day.natAbs ≤ 10000 ∧
-    p.hour.natAbs ≤ 2400 ∧ p.minute.natAbs ≤ 60000 ∧ p.second.natAbs ≤ 60000 ∧
-    p.ms.natAbs ≤ 100000000)
+  decide (p.year.natAbs ≤ 280000 ∧ p.month.natAbs ≤ 240 ∧ p.day.natAbs ≤ 10000) &&
+    p.timeExact
+
+theorem Parts.exactTime {p : Parts} (ok : p.within = true) :
+    let h := p.hour * 3600000
+    let m := p.minute * 60000
+    let s := p.second * 1000
+    exact h = true ∧ exact m = true ∧ exact s = true ∧ exact (h + m) = true ∧
+      exact (h + m + s) = true ∧ exact p.makeTime = true := by
+  have h := (Bool.and_eq_true_iff.mp ok).2
+  rw [timeExact] at h
+  dsimp only at h
+  rw [Bool.and_eq_true,Bool.and_eq_true,Bool.and_eq_true,Bool.and_eq_true,
+    Bool.and_eq_true,Bool.and_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨⟨_,a⟩,b⟩,c⟩,d⟩,e⟩,f⟩ := h
+  exact ⟨a,b,c,d,e,f⟩
 
 def Parts.make (p : Parts) : Option Epoch :=
   let day := p.makeDay * dayMs

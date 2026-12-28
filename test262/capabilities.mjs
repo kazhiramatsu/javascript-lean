@@ -1,5 +1,7 @@
 // Run a small set of fixed feature probes in disposable processes. These
 // describe the development environment only. They cannot produce a receipt.
+import { concatStepCapabilities } from "./iterator-concat.mjs";
+import { regExpPairCapabilities } from "./regexp-pair-edition.mjs";
 import { spawnSync } from "node:child_process";
 
 const source = `
@@ -26,6 +28,26 @@ const source = `
   const temporalIsolation = temporal && { hostFirst:fresh(true), scriptFirst:fresh(false) };
   const iterator = new Script(\`
     typeof Iterator !== "function" ? null : {
+      concatStep:(${concatStepCapabilities.toString()})(),
+      arrayReentry:["keys","values","entries"].map(method => {
+        const events = [];
+        const target = {
+          0:"zero", 1:"one",
+          get length() {
+            if (!events.length) {
+              events.push("length");
+              events.push(iter.next().value);
+            }
+            return 2;
+          }
+        };
+        const iter = Array.prototype[method].call(target);
+        try {
+          events.push(iter.next().value);
+          events.push(iter.next().value);
+          return { method, outcome:"normal", events };
+        } catch (e) { return { method, outcome:e.name, events }; }
+      }),
       dispose:(() => {
         const key = Symbol.dispose;
         if (typeof key !== "symbol") return { symbol:false, callable:false };
@@ -89,10 +111,12 @@ const source = `
       return {primitive:run("xyz"),boxed:run(Object("xyz")),ordinary:run({length:3,2:"z"})};
     })()
   \`).runInContext(context,{timeout:1000});
+  const regExpPairs = new Script(${JSON.stringify("(" + regExpPairCapabilities.toString() + ")()")})
+    .runInContext(context,{timeout:1000});
   const calendars = new Script('typeof Intl === "object" && typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("calendar") : null')
     .runInContext(context);
   console.log(JSON.stringify({
-    temporalIsolation, iterator, substitutions, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
+    temporalIsolation, iterator, substitutions, regExpPairs, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
   }));

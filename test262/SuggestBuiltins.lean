@@ -35,6 +35,15 @@ import Test262IteratorBox
 import Test262IteratorInner
 import Test262IteratorNested
 import Test262IteratorCounter
+import Test262IteratorLimit
+import Test262IteratorConcat
+import Test262IteratorConcatOpen
+import Test262IteratorConcatArrays
+import Test262IteratorConcatMeta
+import Test262IteratorConcatSteps
+import Test262IteratorIndexed
+import Test262IteratorReentry
+import Test262IteratorActuals
 import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
@@ -253,6 +262,12 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["iteratorGuardArray"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorConcatArrays.lexAll body then
+      if let some p := IteratorConcatArrays.parse ts then
+        if p.helpers then return "iteratorConcatArray"
+    if let .ok ts := IteratorLimit.lexAll body then
+      if let some p := IteratorLimit.parse ts then
+        if p.helpers then return "iteratorLimitArray"
     if let .ok ts := IteratorCounter.lexAll body then
       if let some p := IteratorCounter.parse ts then
         if p.helpers then return "iteratorCounterArray"
@@ -277,6 +292,9 @@ private def choose (kind header body : String) : Option String :=
     return kind
   | ["iteratorMetadata"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorConcatMeta.lexAll body then
+      if let some p := IteratorConcatMeta.parse ts then
+        if p.helpers then return "iteratorConcatMeta"
     let .ok ts := IteratorProps.lexAll body | none
     let p ← IteratorProps.parse ts
     if p.disposalHelpers then return "iteratorDisposeMetadata"
@@ -288,8 +306,41 @@ private def choose (kind header body : String) : Option String :=
       if let some p := IteratorObserver.parse ts then
         if p.both then return "iteratorObserver"
     none
+  | ["iteratorActuals"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorActuals.lexAll body | none
+    let p ← IteratorActuals.parse ts
+    guard (p.check false)
+    return kind
+  | ["iteratorIndexed"] => do
+    guard (headerOK header)
+    if let .ok ts := IteratorReentry.lexAll body then
+      if let some p := IteratorReentry.parse ts then
+        if p.both then return "iteratorReentry"
+    let .ok ts := IteratorIndexed.lexAll body | none
+    let p ← IteratorIndexed.parse ts
+    guard p.both
+    return kind
   | ["iteratorPlan"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorConcatSteps.lexAll body then
+      if let some p := IteratorConcatSteps.parse ts then
+        if p.both then return "iteratorConcatSteps"
+    if let .ok ts := IteratorConcatMeta.lexAll body then
+      if let some p := IteratorConcatMeta.parse ts then
+        if p.both then return "iteratorConcatShape"
+    if let .ok ts := IteratorConcatArrays.lexAll body then
+      if let some p := IteratorConcatArrays.parse ts then
+        if p.both then return "iteratorConcatSequence"
+    if let .ok ts := IteratorConcatOpen.lexAll body then
+      if let some p := IteratorConcatOpen.parse ts then
+        if p.both then return "iteratorConcatOpen"
+    if let .ok ts := IteratorConcat.lexAll body then
+      if let some p := IteratorConcat.parse ts then
+        if p.both then return "iteratorConcat"
+    if let .ok ts := IteratorLimit.lexAll body then
+      if let some p := IteratorLimit.parse ts then
+        if p.both then return "iteratorLimit"
     if let .ok ts := IteratorCounter.lexAll body then
       if let some p := IteratorCounter.parse ts then
         if p.both then return "iteratorCounter"

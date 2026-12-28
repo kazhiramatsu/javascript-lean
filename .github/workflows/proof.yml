@@ -37,7 +37,7 @@ jobs:
         with:
           node-only: ${{ inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || startsWith(inputs.preview, 'probe/Engines,') }}
       - name: Prepare the separate native runtime
-        if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, 'temporal') || contains(inputs.preview, 'keyed') || contains(inputs.preview, 'ReplayCollections') || contains(inputs.preview, 'iteratorResume') || contains(inputs.preview, 'dateMutation') || contains(inputs.preview, 'ReplayDates')
+        if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, 'temporal') || contains(inputs.preview, 'keyed') || contains(inputs.preview, 'ReplayCollections') || contains(inputs.preview, 'iteratorResume') || contains(inputs.preview, 'iteratorConcat') || contains(inputs.preview, 'ReplayIteratorHelpers') || contains(inputs.preview, 'dateMutation') || contains(inputs.preview, 'ReplayDates')
         run: bash scripts/temporal-node.sh
       - name: Screen the pinned inventory without issuing proof receipts
         env:

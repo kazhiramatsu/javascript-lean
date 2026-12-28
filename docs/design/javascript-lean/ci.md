@@ -80,7 +80,9 @@ GitHub で公開候補を検査するときは、一つの監査や原文バッ�
 
 ### Temporal とコレクションの挿入メソッドの実行環境
 
-既存の観測環境を維持し、Temporal と Map・WeakMap の挿入メソッドの原文に [Node.js 26.15.1](https://nodejs.org/en/blog/release/v26.15.1) を別プロセスで使う。[実行ファイル](../../../scripts/temporal-node.sh)の配布物を SHA-256 で確認し、PATH には加えない。対象は登録したプロファイル、パス、フラグ、ヘルパーが一致する Script に限定する。子プロセスから同じ順序で返るパス・原文ハッシュ・モードの列と、版・ファイル数・観測数を集計時に照合する。
+既存の観測環境を維持し、Temporal、Map・WeakMap の挿入メソッド、Iterator.concat の原文に [Node.js 26.15.1](https://nodejs.org/en/blog/release/v26.15.1) を別プロセスで使う。[実行ファイル](../../../scripts/temporal-node.sh)の配布物を SHA-256 で確認し、PATH には加えない。対象は登録したプロファイル、パス、フラグ、ヘルパーが一致する Script に限定する。子プロセスから同じ順序で返るパス・原文ハッシュ・モードの列と、版・ファイル数・観測数を集計時に照合する。
+
+[Iterator.concat](../../../test262/iterator-concat.mjs) には [2026 年版の意味論](https://tc39.es/ecma262/2026/multipage/control-abstraction-objects.html#sec-iterator.concat)を用いる。各 Script の実行前に、そのレルムで生成された Iterator と concat の存在を検査する。全モードでパスと原文のハッシュが一致し、Test262 の該当ディレクトリの証明件数と観測件数が対応することを確認する。
 
 [挿入メソッド](../../../test262/upsert.mjs)は、例外の発生を期待する原文でも先に `getOrInsert` と `getOrInsertComputed` の存在を確認する。メソッドが存在しないことで発生した TypeError を誤って数えるのを防ぐ。文字列から関数を生成できるのは、空の `new Function()` を含む原本2件でパスと SHA-256 が一致したときだけである。Temporal と別に実行数を突き合わせる。
 

@@ -36,8 +36,11 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 35217 and .summary.totals.provedVariants >= 68284
+  and .summary.totals.proved >= 35614 and .summary.totals.provedVariants >= 69078
   and .summary.totals.proved == (.proofs | length)
+  and .iteratorConcat.node == "v26.15.1" and .iteratorConcat == .summary.iteratorConcat
+  and .iteratorConcat.files == ([.proofs[] | select(.path | startswith("test/built-ins/Iterator/concat/"))] | length)
+  and .iteratorConcat.observations == 2 * .iteratorConcat.files
   and .upsert.node == "v26.15.1" and .upsert == .summary.upsert
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
@@ -53,7 +56,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 397 and .summary.divergences.variants == 586
+  and .summary.divergences.files == 398 and .summary.divergences.variants == 588
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -495,7 +498,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.forInScope.files >= 10 and .profiles.forInScope.variants == 2 * .profiles.forInScope.files
   and .profiles.forInScopeEval.files >= 1 and .profiles.forInScopeEval.variants == .profiles.forInScopeEval.files
   and .profiles.temporalTypes.files >= 48 and .profiles.temporalTypes.variants == 2 * .profiles.temporalTypes.files
-  and .profiles.regExpArray.files >= 27 and .profiles.regExpArray.variants == 2 * .profiles.regExpArray.files
+  and .profiles.regExpArray.files >= 138 and .profiles.regExpArray.variants == 2 * .profiles.regExpArray.files
   and .profiles.regExpCompare.files >= 18 and .profiles.regExpCompare.variants == 2 * .profiles.regExpCompare.files
   and .profiles.forInHead.files >= 8 and .profiles.forInHead.variants == 2 * .profiles.forInHead.files
   and .profiles.forInHeadSloppy.files >= 5 and .profiles.forInHeadSloppy.variants == .profiles.forInHeadSloppy.files
@@ -611,6 +614,43 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.iteratorCounterArray.files >= 1 and .profiles.iteratorCounterArray.variants == 2 * .profiles.iteratorCounterArray.files
   and .profiles.regExpUnicodeSplit.files >= 2 and .profiles.regExpUnicodeSplit.variants == 2 * .profiles.regExpUnicodeSplit.files
   and .profiles.dateSetter.files >= 33 and .profiles.dateSetter.variants == 2 * .profiles.dateSetter.files
+  and .profiles.regExpUnicodeMatch.files >= 4 and .profiles.regExpUnicodeMatch.variants == 2 * .profiles.regExpUnicodeMatch.files
+  and .profiles.regExpUnicodeExec.files >= 3 and .profiles.regExpUnicodeExec.variants == 2 * .profiles.regExpUnicodeExec.files
+  and .profiles.iteratorLimit.files >= 1 and .profiles.iteratorLimit.variants == 2 * .profiles.iteratorLimit.files
+  and .profiles.iteratorLimitArray.files >= 2 and .profiles.iteratorLimitArray.variants == 2 * .profiles.iteratorLimitArray.files
+  and .profiles.tryBindings.files >= 4 and .profiles.tryBindings.variants == 2 * .profiles.tryBindings.files
+  and .profiles.tryScope.files >= 5 and .profiles.tryScope.variants == 2 * .profiles.tryScope.files
+  and .profiles.tryScopeEval.files >= 1 and .profiles.tryScopeEval.variants == .profiles.tryScopeEval.files
+  and .profiles.dateClip.files >= 8 and .profiles.dateClip.variants == 2 * .profiles.dateClip.files
+  and .profiles.tryCatch.files >= 7 and .profiles.tryCatch.variants == 2 * .profiles.tryCatch.files
+  and .profiles.regExpUnicodeFlag.files >= 2 and .profiles.regExpUnicodeFlag.variants == 2 * .profiles.regExpUnicodeFlag.files
+  and .profiles.throwCall.files >= 1 and .profiles.throwCall.variants == 2 * .profiles.throwCall.files
+  and .profiles.dateFailure.files >= 17 and .profiles.dateFailure.variants == 2 * .profiles.dateFailure.files
+  and .profiles.tryReceiver.files >= 4 and .profiles.tryReceiver.variants == .profiles.tryReceiver.files
+  and .profiles.iteratorConcat.files >= 18 and .profiles.iteratorConcat.variants == 2 * .profiles.iteratorConcat.files
+  and .profiles.iteratorConcatOpen.files >= 6 and .profiles.iteratorConcatOpen.variants == 2 * .profiles.iteratorConcatOpen.files
+  and .profiles.tryDelete.files >= 1 and .profiles.tryDelete.variants == .profiles.tryDelete.files
+  and .profiles.dateValue.files >= 17 and .profiles.dateValue.variants == 2 * .profiles.dateValue.files
+  and .profiles.tryWith.files >= 1 and .profiles.tryWith.variants == .profiles.tryWith.files
+  and .profiles.iteratorConcatSequence.files >= 3 and .profiles.iteratorConcatSequence.variants == 2 * .profiles.iteratorConcatSequence.files
+  and .profiles.iteratorConcatArray.files >= 2 and .profiles.iteratorConcatArray.variants == 2 * .profiles.iteratorConcatArray.files
+  and .profiles.iteratorConcatShape.files >= 5 and .profiles.iteratorConcatShape.variants == 2 * .profiles.iteratorConcatShape.files
+  and .profiles.iteratorConcatMeta.files >= 3 and .profiles.iteratorConcatMeta.variants == 2 * .profiles.iteratorConcatMeta.files
+  and .profiles.tryErrors.files >= 2 and .profiles.tryErrors.variants == 2 * .profiles.tryErrors.files
+  and .profiles.regExpLiteral.files >= 21 and .profiles.regExpLiteral.variants == 2 * .profiles.regExpLiteral.files
+  and .profiles.tryCompletion.files >= 1 and .profiles.tryCompletion.variants == 2 * .profiles.tryCompletion.files
+  and ([.differences.proofs[] | select(.profile == "iteratorConcatSteps")] | length) == 1
+  and .profiles.iteratorConcatSteps.files >= 2 and .profiles.iteratorConcatSteps.variants == 2 * .profiles.iteratorConcatSteps.files
+  and .profiles.regExpContext.files >= 81 and .profiles.regExpContext.variants == 2 * .profiles.regExpContext.files
+  and .profiles.trySwitch.files >= 2 and .profiles.trySwitch.variants == 2 * .profiles.trySwitch.files
+  and .profiles.iteratorIndexed.files >= 18 and .profiles.iteratorIndexed.variants == 2 * .profiles.iteratorIndexed.files
+  and .profiles.dateOrder.files >= 4 and .profiles.dateOrder.variants == 2 * .profiles.dateOrder.files
+  and .profiles.dateOrderArray.files >= 8 and .profiles.dateOrderArray.variants == 2 * .profiles.dateOrderArray.files
+  and .profiles.switchMatch.files >= 5 and .profiles.switchMatch.variants == 2 * .profiles.switchMatch.files
+  and .profiles.iteratorReentry.files >= 1 and .profiles.iteratorReentry.variants == 2 * .profiles.iteratorReentry.files
+  and .profiles.regExpInvalid.files >= 61 and .profiles.regExpInvalid.variants == 2 * .profiles.regExpInvalid.files
+  and .profiles.tryInteger.files >= 1 and .profiles.tryInteger.variants == 2 * .profiles.tryInteger.files
+  and .profiles.iteratorActuals.files >= 8 and .profiles.iteratorActuals.variants == .profiles.iteratorActuals.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -900,7 +940,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftEffects")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftGetter")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftLimit")] | length) == 2
-  and .summary.pending["Edition difference"] == 38 and .summary.pending["Unhandled rejection"] == 50
+  and ([.diagnostics.proofs[] | select(.profile == "regExpPairEdition")] | length) == 2
+  and ([.diagnostics.proofs[] | select(.profile == "regExpPairEditionArray")] | length) == 2
+  and .summary.pending["Edition difference"] == 42 and .summary.pending["Unhandled rejection"] == 50
   and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicCoveredRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1
@@ -943,7 +985,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 7199 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 7441 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
@@ -954,7 +996,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
     (if (.profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
-         .profile == "iteratorResume" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
+         .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "throwType" or .profile == "throwTypeHelper") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))

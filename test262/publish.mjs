@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
+import { concatStepPath } from "./iterator-concat.mjs";
 import { datePaths } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage } from "./iterator-reentry.mjs";
 import { uninitializedDelete, deleteMessage } from "./delete-reference.mjs";
@@ -9,6 +10,7 @@ import { coveredPath } from "./import-covered.mjs";
 import { unaryPath } from "./import-unary.mjs";
 import { cyclePath } from "./import-cycle.mjs";
 import { concatLimit, project } from "./inventory.mjs";
+import { regExpPairDiagnostic } from "./regexp-pair-edition.mjs";
 import { stringDiagnostic } from "./string-edition.mjs";
 import { changedProperty, propertyObservation } from "./property-proof.mjs";
 import { environmentChange } from "./assignment-env.mjs";
@@ -80,10 +82,15 @@ export function markdown(summary, series, pages) {
     "The [pinned suite](" + root + ") includes staging and Intl402. " +
       format(fixtures) + " fixtures are dependencies. Node observations do not earn proof credit. " +
       "See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.", "",
-    ...(summary.temporal?.files ? [
-      "The Temporal profiles account for **" + format(summary.temporal.files) + " files** and " +
-      format(summary.temporal.observations) + " executions on Node.js " + summary.temporal.node +
-      ". The other profiles use Node.js v25.2.1. These totals combine several specification editions.", "",
+    ...([summary.temporal,summary.upsert,summary.iteratorConcat].some(s => s?.files) ? [
+      "The totals combine several specification editions. The following profiles use a separate " +
+      "native runtime. Other credited files use Node.js v25.2.1.", "",
+      "| Native feature | Node.js | Files | Executions |", "| --- | --- | ---: | ---: |",
+      ...[["Temporal",summary.temporal],["Map and WeakMap insertion",summary.upsert],
+          ["Iterator.concat",summary.iteratorConcat]].filter(([,s]) => s?.files)
+        .map(([name,s]) => "| " + name + " | " + s.node + " | " + format(s.files) +
+          " | " + format(s.observations) + " |"),
+      "",
     ] : []),
     "## Sections", "",
     ...table("Section", Object.fromEntries(ordered.map(([key, counts]) =>
@@ -256,6 +263,16 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | 0001-01-01 01:02:03.004 | " + result + " | " + result + " |");
     }
   }
+  const steps = normal.filter(r => r.path === concatStepPath);
+  if (steps.length) {
+    assert.equal(steps.length,1);
+    lines.push("", "## Iterator.concat and abrupt steps", "",
+      "In both modes of [this Script](" + link + concatStepPath + "), " +
+      "[IteratorStepValue](https://tc39.es/ecma262/2026/multipage/control-abstraction-objects.html#sec-iterator.concat) " +
+      "propagates a failure before Yield. Lean proves zero calls to the underlying return method. " +
+      "Node.js 26.15.1 calls it once and fails the first counter assertion. " +
+      "Independent probes also check a throwing done or value getter and a non-object step result.");
+  }
   const reentry = normal.filter(r => reentryPaths.includes(r.path));
   if (reentry.length) {
     lines.push("", "## Iterator reentry during close", "",
@@ -335,7 +352,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+    if (r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
@@ -411,7 +428,7 @@ export function differences(summary, rows) {
         : r.path.endsWith("/rejection-order.js") ? "Parent before leaf in the Module goal (ES2025)"
         : r.path.endsWith("/detached-buffer.js") ? "TypeError after detachment, buffer identity preserved"
         : r.path.includes("/DataView/") ? "TypeError on an attached, out-of-bounds view"
-        : stringDiagnostic(r.path) ?? "A new promise wraps the callback result";
+        : regExpPairDiagnostic(r.path) ?? stringDiagnostic(r.path) ?? "A new promise wraps the callback result";
       lines.push("| [`" + r.path.replace(/^test\/(?:built-ins\/)?/, "") + "`](" + link + r.path + ") | " +
         r.reason + " | " + finding + " |");
     }

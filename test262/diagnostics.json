@@ -255,6 +255,26 @@
     "sha256": "bbcb3cb7f9c20c7042e85b28a5c12d02f16d61e17d47cddbb401e12c31f37342"
   },
   {
+    "path": "test/built-ins/RegExp/prototype/exec/u-lastindex-mid-surrogate-indices.js",
+    "profile": "regExpPairEditionArray",
+    "sha256": "0a95e05fea3609a20551e0c13477b7c83f94cdf801d821bdc1e145d8897d50a8"
+  },
+  {
+    "path": "test/built-ins/RegExp/prototype/exec/u-lastindex-mid-surrogate-sticky.js",
+    "profile": "regExpPairEdition",
+    "sha256": "4ca2acf427422f6f4c43d9bd90f04d93be58e3f716182f56a2358f7fd6447cdc"
+  },
+  {
+    "path": "test/built-ins/RegExp/prototype/exec/u-lastindex-mid-surrogate.js",
+    "profile": "regExpPairEdition",
+    "sha256": "461792a6b20b670fbc50c0cce70fc681de6dd2fa5ed42a9ff75f59c62c6aedc0"
+  },
+  {
+    "path": "test/built-ins/RegExp/prototype/exec/v-lastindex-mid-surrogate-indices.js",
+    "profile": "regExpPairEditionArray",
+    "sha256": "66b236df81d029c0c503cdb45596824838b45dde5ec53ef7e9c4cffbed88799c"
+  },
+  {
     "path": "test/built-ins/String/prototype/match/cstm-matcher-on-bigint-primitive.js",
     "profile": "stringEditionArray",
     "sha256": "e4655ab8abca63f765cc6e78c2daf672de85cb752dbb05b8d5512d6ca16b52ec"
