@@ -42523,5 +42523,24 @@
     "test/built-ins/Function/prototype/call/S15.3.4.4_A1_T1.js",
     "test/built-ins/Function/prototype/call/S15.3.4.4_A7_T4.js",
     "test/built-ins/Function/prototype/call/S15.3.4.4_A7_T5.js"
+  ],
+  "computedOrder": [
+    "test/language/computed-property-names/basics/number.js",
+    "test/language/computed-property-names/basics/string.js",
+    "test/language/computed-property-names/basics/symbol.js",
+    "test/language/computed-property-names/class/method/generator.js",
+    "test/language/computed-property-names/class/method/number.js",
+    "test/language/computed-property-names/class/method/string.js",
+    "test/language/computed-property-names/class/method/symbol.js",
+    "test/language/computed-property-names/class/static/method-number-order.js",
+    "test/language/computed-property-names/class/static/method-number.js",
+    "test/language/computed-property-names/class/static/method-string-order.js",
+    "test/language/computed-property-names/class/static/method-string.js",
+    "test/language/computed-property-names/class/static/method-symbol-order.js",
+    "test/language/computed-property-names/class/static/method-symbol.js",
+    "test/language/computed-property-names/object/method/generator.js",
+    "test/language/computed-property-names/object/method/number.js",
+    "test/language/computed-property-names/object/method/string.js",
+    "test/language/computed-property-names/object/method/symbol.js"
   ]
 }

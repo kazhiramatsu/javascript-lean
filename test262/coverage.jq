@@ -1072,6 +1072,7 @@ def classesAndIterators:
   and .profiles.typedSpeciesCount.files >= 12 and .profiles.typedSpeciesCount.variants == 2 * .profiles.typedSpeciesCount.files
   and .profiles.functionGate.files >= 20 and .profiles.functionGate.variants == 2 * .profiles.functionGate.files
   and .profiles.functionGateDynamic.files >= 6 and .profiles.functionGateDynamic.variants == 2 * .profiles.functionGateDynamic.files
+  and .profiles.computedOrder.files >= 17 and .profiles.computedOrder.variants == 2 * .profiles.computedOrder.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
