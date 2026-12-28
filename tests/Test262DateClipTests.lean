@@ -19,6 +19,14 @@ theorem lowerLimit : checked r#"var edge=8.64e15;var date=new Date(-864000000000
 
 theorem exactLimit : checked r#"var edge=864E+13;var date=new Date(edge);var returnValue;assert.notSameValue(date.getTime(),NaN);returnValue=date.setUTCMilliseconds(0);assert.sameValue(returnValue,NaN);"# = some false := by kernel_rfl
 
+theorem aFullDay : checked r#"var edge=864E+13;var date=new Date(edge);var returnValue;assert.notSameValue(date.getTime(),NaN);returnValue=date.setUTCSeconds(60*60*24);assert.sameValue(returnValue,NaN);"# = some true := by kernel_rfl
+
+private def cancellation : Objects.Dates.Parts :=
+  {year := 1970, month := 0, hour := 3000000000, minute := -180000000000}
+
+theorem sumIsZero : cancellation.makeTime = 0 := by kernel_rfl
+theorem largeProducts : cancellation.make = none := by kernel_rfl
+
 theorem initiallyInvalid : checked r#"var edge=864E+13;var date=new Date(edge+1);var returnValue;assert.notSameValue(date.getTime(),NaN);returnValue=date.setUTCMilliseconds(7);assert.sameValue(returnValue,NaN);"# = some false := by kernel_rfl
 
 theorem secondValue : checked r#"var edge=864E+13;var date=new Date(edge);var returnValue;assert.notSameValue(date.getTime(),NaN);returnValue=date.setUTCMilliseconds(7);assert.sameValue(returnValue,NaN);date=new Date(300);returnValue=date.setTime(edge-13);assert.sameValue(returnValue,NaN);"# = some false := by kernel_rfl
@@ -37,6 +45,10 @@ theorem noAssertion : checked r#"var edge=864E+13;var date=new Date(edge);var re
 
 end JsProof.Test262.DateClip.Controls
 
+#print axioms JsProof.Objects.Dates.Parts.exactTime
+#print axioms JsProof.Test262.DateClip.Controls.aFullDay
+#print axioms JsProof.Test262.DateClip.Controls.sumIsZero
+#print axioms JsProof.Test262.DateClip.Controls.largeProducts
 #print axioms JsProof.Test262.DateWhole.scaled
 #print axioms JsProof.Test262.DateClip.arguments
 #print axioms JsProof.Test262.DateClip.action
