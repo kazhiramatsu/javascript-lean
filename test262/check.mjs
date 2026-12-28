@@ -2043,8 +2043,11 @@ const modules = [
   "Test262RegExpInvalidRead", "Test262RegExpInvalid",
   "Test262TryIntegerFloor", "Test262TryIntegerEffect", "Test262TryIntegerLookup",
   "Test262TryIntegerRun", "Test262TryIntegerRead", "Test262TryInteger",
+  "Test262IteratorActualsRead", "Test262IteratorActualsFrame", "Test262IteratorActualsWrites",
+  "Test262IteratorActualsRun", "Test262IteratorActuals",
 ];
 const checks = [
+  "Test262IteratorActualsTests",
   "Test262TryIntegerTests",
   "Test262RegExpInvalidAudit", "Test262RegExpInvalidRanges", "Test262RegExpInvalidQuantifiers",
   "Test262RegExpInvalidBad", "Test262RegExpInvalidBoundary",
@@ -3783,6 +3786,7 @@ const profiles = {
   iteratorReentry: { phase: "positive", template: "IteratorReentry" },
   regExpInvalid: { phase: "positive", template: "RegExpInvalid" },
   tryInteger: { phase: "positive", template: "TryInteger" },
+  iteratorActuals: { phase: "positive", template: "IteratorActuals" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -3952,7 +3956,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[...generated ? ["generated"] : [], ...sloppy ? ["noStrict"] : []],row.path);
     assert.deepEqual(row.features,[],row.path);
   }
-  if (["compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "superErrorsSloppy", "assignmentSilent"].includes(profile)) {
+  if (["iteratorActuals", "compoundEnv", "updateEnv", "assignmentDeleted", "assignmentOrderWith", "deleteOrdinarySloppy", "deleteArgsSloppy", "deleteScriptSloppy", "superErrorsSloppy", "assignmentSilent"].includes(profile)) {
     assert.deepEqual(row.flags, ["noStrict"], row.path);
     assert.ok(!row.features.includes("cross-realm"), row.path);
   }
@@ -4994,7 +4998,7 @@ const builtinSelector = "test262/SuggestBuiltins.lean";
 export function selectorFor(kind) {
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
-       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
+       "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorActuals","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
        "keyedValidNaN","keyedCombineArray","keyedEachStrict","keyedEachSloppy"].includes(kind) ||
       /^(?:keyedBrand|stringExotic|(?:methodTraits\/)?stringGuard)\//.test(kind)) return builtinSelector;
   return temporalProfile(kind) || forOfProfile(kind) ||
@@ -5237,6 +5241,11 @@ export function suggestionInputs(inventory) {
         row.phase === "positive" && !row.flags.length && row.includes.join(",") === "propertyHelper.js" &&
         !row.features.includes("cross-realm")) {
       candidates.push(JSON.stringify([row.path,"iteratorMetadata",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/ArrayIteratorPrototype/next/") &&
+        row.phase === "positive" && row.flags.join(",") === "noStrict" && !row.includes.length && !row.features.includes("cross-realm")) {
+      candidates.push(JSON.stringify([row.path,"iteratorActuals",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/(?:Array\/prototype\/(?:entries|keys|values|Symbol\.iterator)|ArrayIteratorPrototype\/next)\//.test(row.path) &&
