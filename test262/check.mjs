@@ -3113,8 +3113,12 @@ const modules = [
   "Test262TypedSpeciesDestination",
   "ObjectHasInstance", "Test262FunctionThisRealm", "Test262FunctionThisFrames",
   "Test262FunctionThisRun", "Test262FunctionThisRead", "Test262FunctionThis",
+  "Test262ComputedAccessSyntax", "Test262ComputedAccessParse", "Test262ComputedAccessStore",
+  "Test262ComputedAccessSelect", "Test262ComputedAccessAction", "Test262ComputedAccessFlow",
+  "Test262ComputedAccess",
 ];
 const checks = [
+  "Test262ComputedAccessTests",
   "Test262FunctionThisStrict", "Test262FunctionThisForeign", "Test262FunctionThisBoundary",
   "Test262FunctionThisAudit",
   "Test262TypedSpeciesDestinationTests",
@@ -5797,6 +5801,7 @@ const profiles = {
   typedSpeciesDestination: { phase: "positive", template: "TypedSpeciesDestination", includes: ["testTypedArray.js"] },
   functionThisStrict: { phase: "positive", template: "FunctionThisStrict" },
   functionThisRealm: { phase: "positive", template: "FunctionThisRealm", hosts: 1 },
+  computedAccess: { phase: "positive", template: "ComputedAccess" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7424,6 +7429,7 @@ export function selectorFor(kind) {
   if (["accessorCapture"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["computedOrder"].includes(kind)) return "test262/SuggestComputed.lean";
   if (["computedReserved"].includes(kind)) return "test262/SuggestComputed.lean";
+  if (["computedAccess"].includes(kind)) return "test262/SuggestComputed.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

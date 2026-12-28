@@ -3,6 +3,7 @@ import Test262ComputedPower
 import Test262AccessorCapture
 import Test262ComputedOrder
 import Test262ComputedReserved
+import Test262ComputedAccess
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -50,6 +51,14 @@ private def computedReservedCandidate (body : String) : Bool :=
     | some p => ComputedReserved.check p
     | none => false
 
+private def computedAccessCandidate (body : String) : Bool :=
+  match ComputedAccess.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ComputedAccess.parse ts with
+    | some p => ComputedAccess.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["computedAsync"] => do
@@ -71,6 +80,10 @@ private def choose (kind header body : String) : Option String :=
   | ["computedReserved"] => do
     guard (headerOK header)
     guard (computedReservedCandidate body)
+    return kind
+  | ["computedAccess"] => do
+    guard (headerOK header)
+    guard (computedAccessCandidate body)
     return kind
   | _ => none
 
