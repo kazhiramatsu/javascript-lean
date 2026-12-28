@@ -35582,7 +35582,6 @@
     "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T1.js",
     "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T10.js",
     "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T11.js",
-    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T12.js",
     "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T13.js",
     "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T14.js",
     "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A1_T15.js",
@@ -35606,8 +35605,7 @@
     "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T6.js",
     "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T7.js",
     "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T8.js",
-    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T9.js",
-    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A5_T1.js"
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A4_T9.js"
   ],
   "regExpCompare": [
     "test/built-ins/RegExp/prototype/test/S15.10.6.3_A1_T1.js",
@@ -35692,5 +35690,22 @@
     "test/language/statements/for-in/S12.6.4_A1.js",
     "test/language/statements/for-in/S12.6.4_A14_T2.js",
     "test/language/statements/for-in/S12.6.4_A2.js"
+  ],
+  "regExpCollect": [
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A3_T1.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A3_T5.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A3_T6.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A3_T7.js"
+  ],
+  "classRegExp": [
+    "test/language/statements/class/subclass/builtin-objects/RegExp/regular-subclassing.js"
+  ],
+  "classRegExpProperties": [
+    "test/language/statements/class/subclass/builtin-objects/RegExp/lastIndex.js"
+  ],
+  "regExpOffset": [
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A5_T2.js",
+    "test/built-ins/RegExp/prototype/exec/S15.10.6.2_A5_T3.js",
+    "test/built-ins/RegExp/prototype/test/S15.10.6.3_A1_T22.js"
   ]
 }

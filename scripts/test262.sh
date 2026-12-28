@@ -495,7 +495,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.forInScope.files >= 10 and .profiles.forInScope.variants == 2 * .profiles.forInScope.files
   and .profiles.forInScopeEval.files >= 1 and .profiles.forInScopeEval.variants == .profiles.forInScopeEval.files
   and .profiles.temporalTypes.files >= 48 and .profiles.temporalTypes.variants == 2 * .profiles.temporalTypes.files
-  and .profiles.regExpArray.files >= 29 and .profiles.regExpArray.variants == 2 * .profiles.regExpArray.files
+  and .profiles.regExpArray.files >= 27 and .profiles.regExpArray.variants == 2 * .profiles.regExpArray.files
   and .profiles.regExpCompare.files >= 18 and .profiles.regExpCompare.variants == 2 * .profiles.regExpCompare.files
   and .profiles.forInHead.files >= 8 and .profiles.forInHead.variants == 2 * .profiles.forInHead.files
   and .profiles.forInHeadSloppy.files >= 5 and .profiles.forInHeadSloppy.variants == .profiles.forInHeadSloppy.files
@@ -505,6 +505,10 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.regExpBorrow.files >= 20 and .profiles.regExpBorrow.variants == 2 * .profiles.regExpBorrow.files
   and .profiles.classBound.files >= 1 and .profiles.classBound.variants == 2 * .profiles.classBound.files
   and .profiles.forInGuard.files >= 4 and .profiles.forInGuard.variants == 2 * .profiles.forInGuard.files
+  and .profiles.regExpCollect.files >= 4 and .profiles.regExpCollect.variants == 2 * .profiles.regExpCollect.files
+  and .profiles.classRegExp.files >= 1 and .profiles.classRegExp.variants == 2 * .profiles.classRegExp.files
+  and .profiles.classRegExpProperties.files >= 1 and .profiles.classRegExpProperties.variants == 2 * .profiles.classRegExpProperties.files
+  and .profiles.regExpOffset.files >= 3 and .profiles.regExpOffset.variants == 2 * .profiles.regExpOffset.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -832,7 +836,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6347 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6395 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

@@ -182,6 +182,8 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpOffset",
+    "RegExpCollect",
     "RegExpBorrow",
     "RegExpCompare",
     "RegExpArray",
@@ -412,6 +414,8 @@ const groups = {
     "Binding", "LoopExit", "Write", "Yield",
   ],
   ReplayClass: [
+    "ClassRegExpProperties",
+    "ClassRegExp",
     "ClassBound",
     "ClassNativeTyped",
     "ClassNative",
