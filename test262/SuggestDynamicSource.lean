@@ -1,3 +1,4 @@
+import Test262DynamicSource
 import Test262DynamicPhased
 import Lean.Data.Json
 
@@ -8,7 +9,16 @@ set_option maxRecDepth 18000
 open JsProof.Test262
 
 private def select (kind header body : String) : Option String := do
-  guard (header.isEmpty && kind == "dynamicSourceDormant")
+  guard header.isEmpty
+  if kind == "asyncSourceReject" then
+    let .ok (.arr entries) := Lean.Json.parse body | none
+    let mut files : Array Modules.File := #[]
+    for pair in entries do
+      let .arr #[.str path, .str source] := pair | none
+      files := files.push ⟨path, source⟩
+    guard (DynamicSource.check false files.toList)
+    return kind
+  guard (kind == "dynamicSourceDormant")
   if DynamicDormant.Phased.predicts .source body false then return kind
   if DynamicDormant.Phased.predicts .source body true then return "dynamicSourceClosure"
   none

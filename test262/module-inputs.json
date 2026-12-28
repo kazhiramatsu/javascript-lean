@@ -119,6 +119,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-arrow-import-catch-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -140,6 +147,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-await-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -161,6 +175,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-async-arrow-function-return-await-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -182,6 +203,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-function-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-await-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-await-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-await-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-async-function-await-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -203,6 +231,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-function-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-async-function-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -223,6 +258,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-async-function-return-await-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -245,6 +287,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-gen-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-await-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-await-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-await-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-async-gen-await-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -266,6 +315,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-async-gen-return-await-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -287,6 +343,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-block-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-block-import-catch-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-import-catch-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-block-import-catch-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-block-import-catch-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -308,6 +371,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-block-labeled-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-block-labeled-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-block-labeled-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-block-labeled-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-block-labeled-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -329,6 +399,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-do-while-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-do-while-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-do-while-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-do-while-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-do-while-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -350,6 +427,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-else-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-else-import-catch-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-else-import-catch-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-else-import-catch-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-else-import-catch-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -371,6 +455,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-function-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-function-import-catch-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-function-import-catch-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-function-import-catch-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-function-import-catch-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -392,6 +483,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-if-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-if-import-catch-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-if-import-catch-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-if-import-catch-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-if-import-catch-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -413,6 +511,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/nested-while-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-while-import-catch-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/nested-while-import-catch-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/nested-while-import-catch-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/nested-while-import-catch-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
@@ -434,6 +539,13 @@
     "./script-code_FIXTURE.js"
   ],
   "test/language/expressions/dynamic-import/catch/top-level-import-catch-file-does-not-exist.js": [],
+  "test/language/expressions/dynamic-import/catch/top-level-import-catch-import-source-source-text-module.js": [
+    "./empty_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/catch/top-level-import-catch-import-source-specifier-tostring-abrupt-rejects.js": [],
+  "test/language/expressions/dynamic-import/catch/top-level-import-catch-import-source-specifier-tostring.js": [
+    "./empty_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/catch/top-level-import-catch-instn-iee-err-ambiguous-import.js": [
     "./instn-iee-err-ambiguous-1_FIXTURE.js",
     "./instn-iee-err-ambiguous-2_FIXTURE.js",
