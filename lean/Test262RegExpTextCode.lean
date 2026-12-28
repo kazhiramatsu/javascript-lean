@@ -66,6 +66,7 @@ def bracket (cs : Text) : Option Pattern := do
 
 def pattern (full : Bool) : Text → Option Pattern
   | [] => none
+  | [40,63,58,41] => some .empty -- (?:)
   | 92 :: 112 :: 123 :: xs => if full then escape false xs else none
   | 92 :: 80 :: 123 :: xs => if full then escape true xs else none
   | 91 :: xs => bracket xs

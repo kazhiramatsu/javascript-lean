@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ChainAwait
 import Test262ChainEval
 import Test262ChainOperand
 import Test262ChainReceiver
@@ -259,4 +260,16 @@ elab "chainEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ChainEval.lex body | throwError "unsupported ChainEval token"
   let some p := ChainEval.parse ts | throwError "invalid ChainEval test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "asyncChainAwait%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainAwait.lex body | throwError "unsupported ChainAwait token"
+  let some p := ChainAwait.parse true ts | throwError "invalid ChainAwait test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "asyncChainReturn%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ChainAwait.lex body | throwError "unsupported ChainAwait token"
+  let some p := ChainAwait.parse false ts | throwError "invalid ChainAwait test syntax"
   return Lean.toExpr (ts,p)

@@ -200,6 +200,7 @@ const groups = {
   ReplayTryLoop: ["TryLoop"],
   ReplayTryFunction: ["TryFunction"],
   ReplayEval: [
+    "AsyncChainAwait", "AsyncChainReturn",
     "ChainEval",
     "ChainOperand",
     "ChainReceiver",
@@ -410,6 +411,7 @@ const groups = {
   ReplayRegExpCaptures: ["RegExpTrack", "RegExpGroupView", "RegExpNameReplace", "RegExpShield"],
   ReplayRegExpPassage: ["RegExpPassage"],
   ReplayRegExpSearch: [
+    "RegExpTextReplace",
     "RegExpTextMatch",
     "RegExpTextSearch",
     "RegExpStatementEval",

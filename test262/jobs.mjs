@@ -4,6 +4,7 @@
 // outside this profile.
 import assert from "node:assert/strict";
 import { resourceEffectMetadata, monitorResourceEffects } from "./resource-effects.mjs";
+import { chainAwaitMetadata, monitorChainAwait } from "./chain-await.mjs";
 import { optionalAwaitMetadata, monitorOptionalAwait } from "./optional-await.mjs";
 import { interleavedMetadata, monitorInterleaved } from "./interleaved.mjs";
 import { forOfUsingDraftMetadata, monitorForOfUsing } from "./for-of-using-draft.mjs";
@@ -82,6 +83,8 @@ export function observeAsync(cases, harness) {
     if (reentry) reentryMetadata(row,true);
     const optionalAwait = profile === "asyncOptionalAwait";
     if (optionalAwait) optionalAwaitMetadata(row,source);
+    const chainAwait = profile === "asyncChainAwait" || profile === "asyncChainReturn"
+      ? chainAwaitMetadata(row,profile,source) : null;
     const interleaved = profile === "asyncInterleaved";
     if (interleaved) interleavedMetadata(row,source);
     const resourceLoop = profile === "asyncForOfUsingDraft";
@@ -99,7 +102,7 @@ export function observeAsync(cases, harness) {
       defaults: evalDefaultProfile(profile) ? evalDefaultMetadata(row,profile) : null,
       yieldMethod: profile === "asyncYieldMethod" ? yieldMethodMetadata(row) : null,
       yieldIdentifier, yieldFlow, yieldTicks: profile === "asyncYieldTicks",
-      directEval, construct, forbidden, fromSync, fromHelpers, resourceLoop, interleaved, optionalAwait, reentry };
+      directEval, construct, forbidden, fromSync, fromHelpers, resourceLoop, interleaved, optionalAwait, chainAwait, reentry };
   });
   // Let late unhandled rejections fail this child before reading the
   // count. No process-wide exception handler is added to the driver.
@@ -208,6 +211,7 @@ async function drain(test, mode, init, inspect = false) {
   const label = test.path + " (" + mode + ")";
   const check = test.fromAsync
     ? completionMonitor(ctx,label,false,undefined,false,true,test.doneArity)
+    : test.chainAwait ? completionMonitor(ctx,label,false,test.chainAwait.probes,false,true,test.chainAwait.helper ? 0 : 1)
     : test.named ? completionMonitor(ctx,label,false,test.named.checks,true,true)
     : test.activation ? completionMonitor(ctx,label,false,test.activation.checks,true,true)
     : test.defaults ? completionMonitor(ctx,label,false,test.defaults.checks,true,true)
@@ -229,6 +233,7 @@ async function drain(test, mode, init, inspect = false) {
   const body = new Script(text, { filename: test.path });
   const verifyConstruct = test.construct ? monitorConstruct(ctx,test.path,"asyncGeneratorConstruct") : null;
   const verifyReentry = test.reentry ? monitorReentry(ctx,test.path,true) : null;
+  const verifyChainAwait = test.chainAwait ? monitorChainAwait(ctx,test.path,test.chainAwait) : null;
   const verifyOptionalAwait = test.optionalAwait ? monitorOptionalAwait(ctx,test.path) : null;
   const verifyInterleaved = test.interleaved ? monitorInterleaved(ctx,test.path) : null;
   const verifyResourceLoop = test.resourceLoop ? monitorForOfUsing(ctx,test.path) : null;
@@ -254,6 +259,7 @@ async function drain(test, mode, init, inspect = false) {
   verifyResourceLoop?.(result);
   verifyInterleaved?.(result);
   verifyOptionalAwait?.(result);
+  verifyChainAwait?.(result);
   verifyFromHelpers?.(result);
   verifyFromSync?.(result);
   if (verifyForbidden) verifyForbidden(result);
