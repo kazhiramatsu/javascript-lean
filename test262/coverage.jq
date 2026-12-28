@@ -1080,6 +1080,7 @@ def classesAndIterators:
   and .profiles.typedSpeciesDestination.files >= 6 and .profiles.typedSpeciesDestination.variants == 2 * .profiles.typedSpeciesDestination.files
   and .profiles.functionThisStrict.files >= 6 and .profiles.functionThisStrict.variants == .profiles.functionThisStrict.files
   and .profiles.functionThisRealm.files >= 2 and .profiles.functionThisRealm.variants == 2 * .profiles.functionThisRealm.files
+  and .profiles.computedAccess.files >= 8 and .profiles.computedAccess.variants == 2 * .profiles.computedAccess.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

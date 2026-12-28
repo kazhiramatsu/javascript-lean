@@ -42607,5 +42607,15 @@
   "functionThisRealm": [
     "test/built-ins/Function/call-bind-this-realm-undef.js",
     "test/built-ins/Function/call-bind-this-realm-value.js"
+  ],
+  "computedAccess": [
+    "test/language/computed-property-names/class/accessor/getter-duplicates.js",
+    "test/language/computed-property-names/class/accessor/getter.js",
+    "test/language/computed-property-names/class/accessor/setter-duplicates.js",
+    "test/language/computed-property-names/class/accessor/setter.js",
+    "test/language/computed-property-names/object/accessor/getter-duplicates.js",
+    "test/language/computed-property-names/object/accessor/getter.js",
+    "test/language/computed-property-names/object/accessor/setter-duplicates.js",
+    "test/language/computed-property-names/object/accessor/setter.js"
   ]
 }
