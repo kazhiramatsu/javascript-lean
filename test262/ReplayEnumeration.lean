@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262VariableHoist
 import Test262LexicalDynamic
 import Test262ReturnFlow
 import Test262BlockAbrupt
@@ -538,4 +539,16 @@ elab "lexicalNamesSloppy%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported restricted-binding token"
   let some p := LexicalDynamic.read .names ts | throwError "invalid restricted-binding test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "variableHoist%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported declaration token"
+  let some p := VariableHoist.read .both ts | throwError "invalid declaration test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "variableHoistEval%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := AsyncFromSync.lexAll body | throwError "unsupported declaration token"
+  let some p := VariableHoist.read .sloppy ts | throwError "invalid declaration test syntax"
   return Lean.toExpr (ts,p)

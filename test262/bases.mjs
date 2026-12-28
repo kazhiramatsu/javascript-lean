@@ -187,6 +187,7 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayEnumeration: [
+    "VariableHoist", "VariableHoistEval",
     "LexicalDynamic", "LexicalDynamicStrict", "LexicalDirectSloppy", "LexicalNamesSloppy",
     "ReturnFlow",
     "BlockAbrupt",

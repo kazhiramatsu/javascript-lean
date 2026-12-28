@@ -710,6 +710,8 @@ def classesAndIterators:
   and .profiles.lexicalDirectSloppy.files >= 1 and .profiles.lexicalDirectSloppy.variants == .profiles.lexicalDirectSloppy.files
   and .profiles.lexicalNamesSloppy.files >= 3 and .profiles.lexicalNamesSloppy.variants == .profiles.lexicalNamesSloppy.files
   and .profiles.regExpHierarchy.files >= 8 and .profiles.regExpHierarchy.variants == 2 * .profiles.regExpHierarchy.files
+  and .profiles.variableHoist.files >= 5 and .profiles.variableHoist.variants == 2 * .profiles.variableHoist.files
+  and .profiles.variableHoistEval.files >= 1 and .profiles.variableHoistEval.variants == .profiles.variableHoistEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

@@ -2211,8 +2211,11 @@ const modules = [
   "Test262RegExpHierarchyRealm", "Test262RegExpHierarchyTag", "Test262RegExpHierarchyChain",
   "Test262RegExpHierarchyRun", "Test262RegExpHierarchyPath", "Test262RegExpHierarchyRead",
   "Test262RegExpHierarchy",
+  "Test262VariableHoistCells", "Test262VariableHoistReadback", "Test262VariableHoistLayout",
+  "Test262VariableHoistProgram", "Test262VariableHoistRead", "Test262VariableHoist",
 ];
 const checks = [
+  "Test262VariableHoistTests",
   "Test262RegExpHierarchyAudit", "Test262RegExpHierarchyLookup", "Test262RegExpHierarchyAlias",
   "Test262RegExpHierarchyLabels", "Test262RegExpHierarchyBad", "Test262RegExpHierarchyBoundary",
   "Test262IteratorResizeCallbackFixTests",
@@ -4131,6 +4134,8 @@ const profiles = {
   lexicalDirectSloppy: { phase: "positive", template: "LexicalDirectSloppy" },
   lexicalNamesSloppy: { phase: "positive", template: "LexicalNamesSloppy" },
   regExpHierarchy: { phase: "positive", template: "RegExpHierarchy" },
+  variableHoist: { phase: "positive", template: "VariableHoist" },
+  variableHoistEval: { phase: "positive", template: "VariableHoistEval" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
