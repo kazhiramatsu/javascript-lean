@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpSplitDynamic
 import Test262RegExpSplitCapture
 import Test262RegExpSplitSpecies
 import Test262RegExpSplitEarly
@@ -356,5 +357,12 @@ elab "regExpSplitCaptureSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpSplitCapture.lexAll body | throwError "unsupported token"
   let some ss := RegExpSplitCapture.parse ts | throwError "unsupported RegExp custom split constructor script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpSplitDynamicSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpSplitDynamic.lexAll body | throwError "unsupported token"
+  let some ss := RegExpSplitDynamic.parse ts | throwError "unsupported RegExp custom split state script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

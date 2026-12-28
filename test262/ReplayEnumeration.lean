@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ThrowAlias
 import Test262TryFinally
 import Test262TryLoop
 import Test262ThrowValue
@@ -218,4 +219,10 @@ elab "tryFinally%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TryFinally.lex body | throwError "unsupported function cleanup token"
   let some p := TryFinally.parse ts | throwError "invalid function cleanup test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "throwAlias%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ThrowAlias.lex body | throwError "unsupported caught object token"
+  let some p := ThrowAlias.parse ts | throwError "invalid caught object test syntax"
   return Lean.toExpr (ts,p)
