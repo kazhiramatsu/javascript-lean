@@ -1,0 +1,64 @@
+import ObjectRegExpMatchAppend
+
+/-! Split results receive arbitrary values, including an unmatched
+capture's undefined and a user exec result's raw references,
+without using [[Set]] or looking up an inherited indexed setter. The
+ordinary array definition extends its own writable length in one step. -/
+set_option backward.match.sparseCases false
+namespace JsProof.Objects.RegExpSplit
+open Values (Text)
+open Assign (lengthKey indexKey)
+open Arrays (lengthDesc maxLength)
+variable {S : Type} {h t : Heap S} {array : ObjectId} {v : Value}
+
+def append (h : Heap S) (array n : Nat) (v : Value) : Option (Heap S) := do
+  let o ← h.node array
+  if n < maxLength ∧ o.own lengthKey = some (lengthDesc n true) ∧
+      o.own (indexKey n) = none ∧ o.extensible = true then
+    let (ok,p) := Arrays.writeElement o n true (indexKey n) v
+    if ok then return h.setNode array p else none
+  else none
+
+structure Appended (h : Heap S) (array n : Nat) (v : Value) (t : Heap S) : Prop where
+  room : n < maxLength
+  update : ∃ o p, h.node array = some o ∧ o.own lengthKey = some (lengthDesc n true) ∧
+    o.own (indexKey n) = none ∧ o.extensible = true ∧
+    Arrays.writeElement o n true (indexKey n) v = (true,p) ∧
+    t = h.setNode array p ∧ t.node array = some p ∧
+    Arrays.lengthOf p = some (n+1,true) ∧
+    p.own (indexKey n) = some (.fresh v) ∧
+    ∀ k, k ≠ indexKey n → k ≠ lengthKey → p.own k = o.own k
+  others : ∀ i, i ≠ array → t.node i = h.node i
+  state : t.extra = h.extra
+
+theorem append_iff : append h array n v = some t ↔ Appended h array n v t := by
+  constructor
+  · intro ok
+    rw [append] at ok
+    obtain ⟨o,existsNode,done⟩ := Assign.bind_some_iff.mp ok
+    split at done
+    next allowed =>
+      obtain ⟨small,size,vacant,extensible⟩ := allowed
+      have defn : o.replacement (indexKey n) v =
+          some (.fresh v) := by
+        rw [Object.replacement,vacant,extensible];rfl
+      have write := Arrays.write_extend (Arrays.indexKey_parses small) (Nat.le_refl n) defn
+      rw [write] at done
+      cases done
+      refine ⟨small,⟨o,_,existsNode,size,vacant,extensible,write,rfl,
+        Heap.node_setNode existsNode _,Arrays.length_read _ true small,?_,?_⟩,
+        fun _ ne => Heap.node_setNode_other h ne _,rfl⟩
+      · rw [Arrays.write_readback write,defn]
+      · exact fun _ ne other => Arrays.write_frame ne other write
+    next => cases done
+  · intro proof
+    obtain ⟨o,p,hit,size,vacant,extensible,write,eq,_⟩ := proof.update
+    rw [append,hit]
+    dsimp only [Bind.bind,Option.bind]
+    rw [ite_eq_left ⟨proof.room,size,vacant,extensible⟩,write,eq]
+    rfl
+
+theorem same_text (h : Heap S) (array n : Nat) (s : Text) :
+    append h array n (.primitive (.text s)) = RegExpMatches.append h array n s := rfl
+
+end JsProof.Objects.RegExpSplit

@@ -28,6 +28,7 @@ import Test262IteratorStream
 import Test262IteratorArguments
 import Test262IteratorAccess
 import Test262IteratorShape
+import Test262IteratorProps
 import Test262IteratorPlan
 import Test262KeyedTable
 import Test262KeyedBrand
@@ -256,8 +257,19 @@ private def choose (kind header body : String) : Option String :=
     let p ← IteratorGuard.parse ts
     guard p.helpers
     return kind
+  | ["iteratorMetadata"] => do
+    guard (headerOK header)
+    let .ok ts := IteratorProps.lexAll body | none
+    let p ← IteratorProps.parse ts
+    if p.disposalHelpers then return "iteratorDisposeMetadata"
+    guard p.helpers
+    return kind
   | ["iteratorPlan"] => do
     guard (headerOK header)
+    if let .ok ts := IteratorProps.lexAll body then
+      if let some p := IteratorProps.parse ts then
+        if p.disposal then return "iteratorDispose"
+        if p.both then return "iteratorProps"
     if let .ok ts := IteratorShape.lexAll body then
       if let some p := IteratorShape.parse ts then
         if p.both then return "iteratorShape"

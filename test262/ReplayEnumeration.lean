@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262ThrowValue
 import Test262WhileEval
 import Test262WhileLabel
 import Test262WhileAbrupt
@@ -197,4 +198,10 @@ elab "whileEval%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := WhileEval.lex body | throwError "unsupported while eval token"
   let some p := WhileEval.parse ts | throwError "invalid while eval test syntax"
+  return Lean.toExpr (ts,p)
+
+elab "throwValue%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := ThrowValue.lex body | throwError "unsupported throw operand token"
+  let some p := ThrowValue.parse ts | throwError "invalid throw operand test syntax"
   return Lean.toExpr (ts,p)

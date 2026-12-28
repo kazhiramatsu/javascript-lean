@@ -106,6 +106,8 @@ import Test262RegExpGroups
 import Test262WhileLabel
 import Test262RegExpHint
 import Test262WhileEval
+import Test262RegExpParts
+import Test262ThrowValue
 import Lean.Data.Json
 
 /- Closed discovery routes that do not fall back to the general selector.
@@ -416,6 +418,12 @@ private def choose (kind header body : String) : Option String :=
     let p ← RegExpInvocation.parse ts
     guard (RegExpInvocation.check p)
     return kind
+  | ["regExpParts"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpParts.lexAll body | none
+    let p ← RegExpParts.parse ts
+    guard (RegExpParts.check p)
+    return kind
   | ["regExpCursor"] => do
     guard (headerOK header)
     if let .ok ts := RegExpCount.lexAll body then
@@ -643,6 +651,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := WhileEval.lex body | none
     let p ← WhileEval.parse ts
     guard (WhileEval.check p)
+    return kind
+  | ["throwValue"] => do
+    guard (headerOK header)
+    let .ok ts := ThrowValue.lex body | none
+    let p ← ThrowValue.parse ts
+    guard (ThrowValue.check p)
     return kind
   | ["asyncOptionalAwait"] => do
     guard (headerOK header)
