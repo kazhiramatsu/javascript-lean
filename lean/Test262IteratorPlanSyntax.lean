@@ -114,6 +114,7 @@ inductive Setup where
   deriving Repr, Lean.ToExpr
 
 inductive Probe where
+  | again (localName : String) (a : Apply)
   | fresh (binding : Binding) (localName : String) (init : Setup) (invoke : Option Apply)
   | borrowed (next : Datum) (a : Apply)
   deriving Repr, Lean.ToExpr

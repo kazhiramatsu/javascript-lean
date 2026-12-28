@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { Script } from "node:vm";
 import { promiseHooks } from "node:v8";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
+import { iteratorEdition, observeIteratorEdition, validateIteratorEdition } from "./iterator-edition.mjs";
 import { resizeOrderProfile, validateResizeOrder, observeResizeOrder } from "./for-in-resize.mjs";
 import { closedProfile, validateClosed, observeClosed } from "./private-closed.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
@@ -25,6 +26,9 @@ const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
 export const diagnosticTemplates = Object.freeze({
+  iteratorDraftEffects: "IteratorDraftEffects",
+  iteratorDraftGetter: "IteratorDraftGetter",
+  iteratorDraftLimit: "IteratorDraftLimit",
   [resizeOrderProfile]: "ForInResize",
   [closedProfile]: "ClassPrivateClosedStrict",
   [renderingProfile]: "AsyncRendering",
@@ -63,6 +67,7 @@ export function validateDiagnostic(row, profile) {
   assert.ok(item && Object.hasOwn(diagnosticTemplates, profile), row.path);
   assert.equal(item.profile, profile, row.path);
   assert.equal(row.sha256, item.sha256, row.path);
+  if (iteratorEdition(profile)) return validateIteratorEdition(row,profile);
   if (profile === resizeOrderProfile) return validateResizeOrder(row,profile);
   if (profile === closedProfile) return validateClosed(row);
   if (profile === renderingProfile) return validateRendering(row,profile);
@@ -90,7 +95,7 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
-  c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
+  !iteratorEdition(c.profile) && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
   c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
@@ -105,6 +110,7 @@ export function observeDiagnosticSelection(all,harness) {
   const extra = (modules.length ? observeModules(modules,harness) : 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)
     + observeActive(all.filter(c => importRefusal(c.profile)),harness,true)
+    + observeIteratorEdition(all.filter(c => iteratorEdition(c.profile)),harness)
     + observeResizeOrder(all.filter(c => c.profile === resizeOrderProfile),harness)
     + observeClosed(all.filter(c => c.profile === closedProfile),harness)
     + observeRendering(all.filter(c => c.profile === renderingProfile),harness)

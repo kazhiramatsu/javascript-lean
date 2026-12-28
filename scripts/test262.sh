@@ -533,6 +533,9 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.classicForDeep.files >= 2 and .profiles.classicForDeep.variants == 2 * .profiles.classicForDeep.files
   and .profiles.classicForDeepSloppy.files >= 2 and .profiles.classicForDeepSloppy.variants == .profiles.classicForDeepSloppy.files
   and .profiles.regExpZero.files >= 5 and .profiles.regExpZero.variants == 2 * .profiles.regExpZero.files
+  and .profiles.iteratorGuard.files >= 40 and .profiles.iteratorGuard.variants == 2 * .profiles.iteratorGuard.files
+  and .profiles.iteratorGuardArray.files >= 8 and .profiles.iteratorGuardArray.variants == 2 * .profiles.iteratorGuardArray.files
+  and .profiles.regExpInvocation.files >= 2 and .profiles.regExpInvocation.variants == 2 * .profiles.regExpInvocation.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -819,7 +822,10 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
   and .summary.pending["Host assumption"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncDynamicClock")] | length) == 1
-  and .summary.pending["Edition difference"] == 32 and .summary.pending["Unhandled rejection"] == 50
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftEffects")] | length) == 2
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftGetter")] | length) == 2
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftLimit")] | length) == 2
+  and .summary.pending["Edition difference"] == 38 and .summary.pending["Unhandled rejection"] == 50
   and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicCoveredRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "dynamicUnaryRejected")] | length) == 1
@@ -862,7 +868,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6641 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6657 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14

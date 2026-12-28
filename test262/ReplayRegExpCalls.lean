@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262RegExpInvocation
 import Test262RegExpZero
 import Test262RegExpAttributes
 import Test262RegExpItems
@@ -220,5 +221,12 @@ elab "regExpZeroSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := RegExpZero.lexAll body | throwError "unsupported token"
   let some ss := RegExpZero.parse ts | throwError "unsupported Zero-width match cursor effects script"
+  let (a,b) := ArrayScan.chunks body
+  return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)
+
+elab "regExpInvocationSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := RegExpInvocation.lexAll body | throwError "unsupported token"
+  let some ss := RegExpInvocation.parse ts | throwError "unsupported Dynamic exec argument capture script"
   let (a,b) := ArrayScan.chunks body
   return Lean.toExpr (a,b,RegExpScan.first a,RegExpScan.second a b,ts,ss,a.utf8ByteSize,b.utf8ByteSize)

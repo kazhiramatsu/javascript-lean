@@ -125,6 +125,11 @@ test("async totals follow each proved execution's flags, including Modules", () 
 
 test("diagnostics have fixed sources, never count as conformance or engine disagreements", () => {
   const files = new Map(findings.map(f => {
+    if (f.profile.startsWith("iteratorDraft")) {
+      const includes = f.profile === "iteratorDraftEffects" ? ["compareArray.js"] : [];
+      return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["iterator-helpers"],
+        includes, harness:[...row.harness,...includes] }];
+    }
     if (f.profile === "forInResize") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, includes:["resizableArrayBufferUtils.js"],
       harness:[...row.harness,"resizableArrayBufferUtils.js"],
@@ -172,17 +177,24 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 98, variants: 189 });
+  assert.deepEqual(summary.findings, { files: 104, variants: 201 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 12);
   assert.equal(summary.pending["Host assumption"], 1);
   assert.equal(summary.pending["Enumeration order"], 1);
-  assert.equal(summary.pending["Edition difference"], 32);
+  assert.equal(summary.pending["Edition difference"], 38);
   assert.equal(summary.pending["Unhandled rejection"], 50);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
   assert.match(notes, /TypedArray indices visited as 012/);
+  assert.equal(notes.match(/At 2\^53 the engine/g).length, 6);
+  const effect = reports.find(f => f.profile === "iteratorDraftEffects");
+  for (const patch of [{includes:[]},{flags:["noStrict"]},{features:[]},{harness:row.harness},{sha256:""}]) {
+    const changed = new Map(files);
+    changed.set(effect.path, { ...files.get(effect.path), ...patch });
+    assert.throws(() => coverage({ ...corpus, files:changed }, [], [], [], reports));
+  }
   const resize = reports.find(f => f.profile === "forInResize");
   for (const patch of [{ includes:[] },{ flags:["noStrict"] },{ harness:row.harness },{ sha256:"" }]) {
     const changed = new Map(files);

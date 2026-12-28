@@ -370,6 +370,10 @@ export function differences(summary, rows) {
         : r.path === unaryPath ? "Eight unhandled import rejections from unary expressions"
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"
         : r.reason === "Implementation-defined rendering" ? "V8 spelling accepted, another permitted NativeFunction spelling rejected by the matcher"
+        : r.path.includes("/Iterator/prototype/") ? (r.path.endsWith("/argument-validation-failure-closes-underlying.js")
+          ? "At 2^53 the engine reaches the throwing next getter, the draft closes first"
+          : r.path.endsWith("/argument-effect-order.js") ? "At 2^53 the engine gets next after valueOf, the draft stops first"
+          : "At 2^53 the engine returns a helper, the draft throws RangeError")
         : r.reason === "Enumeration order" ? "TypedArray indices visited as 012, another permitted order 021 fails the assertion"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
