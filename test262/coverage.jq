@@ -817,6 +817,8 @@ def classesAndIterators:
   and .profiles.temporalSubclass.files >= 45 and .profiles.temporalSubclass.variants == 2 * .profiles.temporalSubclass.files
   and .profiles.ordinaryArgumentsSloppy.files >= 16 and .profiles.ordinaryArgumentsSloppy.variants == .profiles.ordinaryArgumentsSloppy.files
   and .profiles.ordinaryArguments.files >= 8 and .profiles.ordinaryArguments.variants == 2 * .profiles.ordinaryArguments.files
+  and .profiles.arrayThis.files >= 6 and .profiles.arrayThis.variants == 2 * .profiles.arrayThis.files
+  and .profiles.arrayThisSloppy.files >= 15 and .profiles.arrayThisSloppy.variants == .profiles.arrayThisSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

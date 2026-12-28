@@ -39729,6 +39729,7 @@
     "test/built-ins/Array/S15.4_A1.1_T9.js",
     "test/built-ins/Array/length/S15.4.5.1_A1.3_T2.js"
   ],
+  "regExpSetFold": [],
   "regExpSetAlias": [
     "test/built-ins/RegExp/property-escapes/character-class.js",
     "test/built-ins/RegExp/property-escapes/special-property-value-Script_Extensions-Unknown.js",
@@ -39816,5 +39817,30 @@
     "test/language/statements/function/S13_A8_T1.js",
     "test/language/statements/function/S13_A8_T2.js",
     "test/language/statements/function/line-terminator.js"
+  ],
+  "arrayThis": [
+    "test/built-ins/Array/prototype/filter/15.4.4.20-5-27.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-5-2.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-5-3.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-5-4.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-5-5.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-5-6.js"
+  ],
+  "arrayThisSloppy": [
+    "test/built-ins/Array/prototype/every/15.4.4.16-5-1-s.js",
+    "test/built-ins/Array/prototype/every/15.4.4.16-5-1.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-5-1-s.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-5-1.js",
+    "test/built-ins/Array/prototype/filter/15.4.4.20-5-30.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-5-1-s.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-5-1.js",
+    "test/built-ins/Array/prototype/forEach/15.4.4.18-5-25.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-5-1-s.js",
+    "test/built-ins/Array/prototype/map/15.4.4.19-5-1.js",
+    "test/built-ins/Array/prototype/reduce/15.4.4.21-9-c-ii-4-s.js",
+    "test/built-ins/Array/prototype/reduceRight/15.4.4.22-9-c-ii-4-s.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-5-1-s.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-5-1.js",
+    "test/built-ins/Array/prototype/some/15.4.4.17-5-25.js"
   ]
 }
