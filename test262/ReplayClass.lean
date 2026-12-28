@@ -10,7 +10,6 @@ import Test262PrivateScope
 import Test262PrivateGenerator
 import Test262Inherited
 import Test262Heritage
-import Test262Field
 import Test262Defaults
 
 set_option Elab.async false
@@ -24,12 +23,6 @@ elab "heritageSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := Heritage.lexAll body | throwError "unsupported heritage token"
   let some p := Heritage.parse ts | throwError "unsupported heritage script"
-  return Lean.toExpr (ts,p)
-
-elab "fieldPropertiesSnapshot%" filename:str : term => do
-  let body ← IO.FS.readFile filename.getString
-  let .ok ts := Classes.Fields.lexAll body | throwError "unsupported fieldProperties token"
-  let some p := Classes.Fields.parse ts | throwError "unsupported fieldProperties script"
   return Lean.toExpr (ts,p)
 
 elab "inheritedSnapshot%" filename:str : term => do

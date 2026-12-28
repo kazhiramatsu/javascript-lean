@@ -39,6 +39,7 @@ const groups = {
     "KeyedBrand",
   ],
   ReplayTemporal: [
+    "TemporalTypes",
     "TemporalOptions",
     "TemporalWall",
     "TemporalLimits",
@@ -95,6 +96,11 @@ const groups = {
     "DynamicDormant", "DynamicLeaf", "DynamicLeafSloppy", "DynamicDiagnostic", "DynamicDiagnosticSloppy",
   ],
   ReplayForOf: [
+    "ForInEval",
+    "ForInGuard",
+    "ForInReturn",
+    "ForInHead", "ForInHeadSloppy",
+    "ForInScope", "ForInScopeEval",
     "ForInOrder",
     "OptionalLoop",
     "UsingLookaheadDraft",
@@ -177,6 +183,14 @@ const groups = {
     "StringReplace",
   ],
   ReplayStringObjects: [
+    "RegExpThrow",
+    "RegExpArrayTail",
+    "RegExpOffset",
+    "RegExpCollect",
+    "RegExpBorrow",
+    "RegExpCompare",
+    "RegExpArray",
+    "RegExpCount",
     "RegExpCursor",
     "RegExpMatchOrder",
     "RegExpMatchSnapshot",
@@ -402,11 +416,21 @@ const groups = {
   ReplayBinding: [
     "Binding", "LoopExit", "Write", "Yield",
   ],
+  // Native subclasses bring in the RegExp model. Keep those imports
+  // out of the high-memory field and descriptor replays.
+  ReplayFieldProperties: ["FieldProperties"],
+  ReplayClassNative: [
+    "ClassRegExpProperties",
+    "ClassRegExp",
+    "ClassBound",
+    "ClassNativeTyped",
+    "ClassNative",
+  ],
   ReplayClass: [
     "FunctionOrigin",
     "ProtoRealm",
     "ClassEval", "ClassFactory", "ClassFactoryRealm", "ClassFresh", "ClassPrivateEval",
-    "ClassStamp", "Defaults", "FieldProperties", "Heritage", "Inherited", "PrivateGenerator",
+    "ClassStamp", "Defaults", "Heritage", "Inherited", "PrivateGenerator",
     "PrivateScope",
   ],
   ReplayAsync: [

@@ -36,14 +36,14 @@ jq -e --slurpfile findings test262/diagnostics.json '
   .schema == "js-lean.test262/1" and .ok and .threads == 1
   and .lean == "4.37.1" and .node == "v25.2.1"
   and .summary.totals.files == 54112 and .summary.totals.variants == 103972
-  and .summary.totals.proved >= 33910 and .summary.totals.provedVariants >= 65689
+  and .summary.totals.proved >= 34131 and .summary.totals.provedVariants >= 66129
   and .summary.totals.proved == (.proofs | length)
   and .upsert.node == "v26.15.1" and .upsert == .summary.upsert
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
   and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/"))] | length)
-  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalSurface.files)
+  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalTypes.files + .profiles.temporalSurface.files)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -471,7 +471,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.temporalLimits.files >= 24 and .profiles.temporalLimits.variants == 2 * .profiles.temporalLimits.files
   and .profiles.regExpMatchError.files >= 9 and .profiles.regExpMatchError.variants == 2 * .profiles.regExpMatchError.files
   and .profiles.regExpMatchPoison.files >= 2 and .profiles.regExpMatchPoison.variants == 2 * .profiles.regExpMatchPoison.files
-  and .profiles.keyedValid.files >= 1 and .profiles.keyedValid.variants == 2 * .profiles.keyedValid.files
+  and .profiles.keyedValid.files >= 2 and .profiles.keyedValid.variants == 2 * .profiles.keyedValid.files
   and .profiles.keyedValidNaN.files >= 2 and .profiles.keyedValidNaN.variants == 2 * .profiles.keyedValidNaN.files
   and .profiles.asyncOptionalAwait.files >= 1 and .profiles.asyncOptionalAwait.variants == 2 * .profiles.asyncOptionalAwait.files
   and .profiles.temporalWall.files >= 1 and .profiles.temporalWall.variants == 2 * .profiles.temporalWall.files
@@ -491,6 +491,27 @@ jq -e --slurpfile findings test262/diagnostics.json '
   and .profiles.keyedExtras.files >= 3 and .profiles.keyedExtras.variants == 2 * .profiles.keyedExtras.files
   and .profiles.keyedExtrasArray.files >= 1 and .profiles.keyedExtrasArray.variants == 2 * .profiles.keyedExtrasArray.files
   and .profiles.keyedExtrasDynamic.files >= 2 and .profiles.keyedExtrasDynamic.variants == 2 * .profiles.keyedExtrasDynamic.files
+  and .profiles.regExpCount.files >= 4 and .profiles.regExpCount.variants == 2 * .profiles.regExpCount.files
+  and .profiles.forInScope.files >= 10 and .profiles.forInScope.variants == 2 * .profiles.forInScope.files
+  and .profiles.forInScopeEval.files >= 1 and .profiles.forInScopeEval.variants == .profiles.forInScopeEval.files
+  and .profiles.temporalTypes.files >= 48 and .profiles.temporalTypes.variants == 2 * .profiles.temporalTypes.files
+  and .profiles.regExpArray.files >= 27 and .profiles.regExpArray.variants == 2 * .profiles.regExpArray.files
+  and .profiles.regExpCompare.files >= 18 and .profiles.regExpCompare.variants == 2 * .profiles.regExpCompare.files
+  and .profiles.forInHead.files >= 8 and .profiles.forInHead.variants == 2 * .profiles.forInHead.files
+  and .profiles.forInHeadSloppy.files >= 5 and .profiles.forInHeadSloppy.variants == .profiles.forInHeadSloppy.files
+  and .profiles.classNative.files >= 4 and .profiles.classNative.variants == 2 * .profiles.classNative.files
+  and .profiles.classNativeTyped.files >= 2 and .profiles.classNativeTyped.variants == 2 * .profiles.classNativeTyped.files
+  and .profiles.forInReturn.files >= 4 and .profiles.forInReturn.variants == 2 * .profiles.forInReturn.files
+  and .profiles.regExpBorrow.files >= 20 and .profiles.regExpBorrow.variants == 2 * .profiles.regExpBorrow.files
+  and .profiles.classBound.files >= 1 and .profiles.classBound.variants == 2 * .profiles.classBound.files
+  and .profiles.forInGuard.files >= 4 and .profiles.forInGuard.variants == 2 * .profiles.forInGuard.files
+  and .profiles.regExpCollect.files >= 4 and .profiles.regExpCollect.variants == 2 * .profiles.regExpCollect.files
+  and .profiles.classRegExp.files >= 1 and .profiles.classRegExp.variants == 2 * .profiles.classRegExp.files
+  and .profiles.classRegExpProperties.files >= 1 and .profiles.classRegExpProperties.variants == 2 * .profiles.classRegExpProperties.files
+  and .profiles.regExpOffset.files >= 3 and .profiles.regExpOffset.variants == 2 * .profiles.regExpOffset.files
+  and .profiles.forInEval.files >= 4 and .profiles.forInEval.variants == 2 * .profiles.forInEval.files
+  and .profiles.regExpArrayTail.files >= 2 and .profiles.regExpArrayTail.variants == 2 * .profiles.regExpArrayTail.files
+  and .profiles.regExpThrow.files >= 5 and .profiles.regExpThrow.variants == 2 * .profiles.regExpThrow.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -818,7 +839,7 @@ jq -e --slurpfile findings test262/diagnostics.json '
     and .timing.usage.maxBatchRssBytes <= .timing.usage.peakRssBytes
     and .timing.usage.batchCpuMs >= 0
   else .timing.usage == null end)
-  and .assignmentChecks == 6267 and .flagOrderChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 6439 and .flagOrderChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "compoundAccess")] | length) == 14
