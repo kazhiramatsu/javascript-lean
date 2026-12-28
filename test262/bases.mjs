@@ -236,6 +236,7 @@ const groups = {
   ReplayStatementPairEval: ["StatementPairEval"],
   ReplayLiteralSpace: ["LiteralSpace"],
   ReplayComputedAsync: ["ComputedAsync"],
+  ReplayComputedPower: ["ComputedPower"],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -866,6 +867,7 @@ const groups = {
   ReplayTypedCallbackLength: ["TypedCallbackLength"],
   ReplayTypedCallbackCount: ["TypedCallbackCount"],
   ReplayBoundInvocation: ["BoundInvocation"],
+  ReplayBoundSurface: ["BoundSurface"],
   ReplayFreshSeal: ["FreshSeal"],
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],

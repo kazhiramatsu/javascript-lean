@@ -123,4 +123,7 @@ theorem countMap : sample "testWithTypedArrayConstructors(function(TA,makeCtorAr
 
 theorem wouldHaveRun : sample "testWithTypedArrayConstructors(function(TA,makeCtorArg){var sample=new TA(makeCtorArg([5,2]));var callCount=0;Object.defineProperty(sample,\"constructor\",{get:function(){throw new Test262Error();}});assert.throws(Test262Error,function(){sample.map(function(){callCount++;});});assert.sameValue(callCount,1);});" = false := by kernel_rfl
 #print axioms JsProof.Test262.TypedSpeciesGate.wouldHaveRun
+#print axioms JsProof.Test262.TypedSpecies.empty_ignores
+#print axioms JsProof.Test262.TypedSpecies.auto_subarray
+
 end JsProof.Test262.TypedSpeciesGate
