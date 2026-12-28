@@ -1,4 +1,5 @@
 import Test262AsyncIteratorObserveRead
+import Test262AsyncIteratorLog
 
 /-!
 Install the getters and setters defined by observeProperty. The
@@ -26,15 +27,9 @@ open AsyncIteratorMap (Loop Cursor)
 open IteratorCells.Id (mapFn control next)
 open Assignments (ascii)
 
-abbrev Response := Outcome State V
-def freshLog := Arrays.build (some arrayProto) 0 []
-def logId := control
 def bagId := IteratorCells.Id.global
 def holder := IteratorCells.Id.repeated
 def generatorId := IteratorCells.Id.expected
-
-def fieldLabel (label : Text) (field : Text) :=
-  if label.isEmpty then field else label ++ [46] ++ field
 
 def property (label : Text) (k : Key) : Option Text := do
   if k = asyncKey then return label ++ ascii "[Symbol.asyncIterator]"
@@ -80,10 +75,6 @@ def getter (ps : List Property) (fn : Nat) (receiver : V) (args : List V)
   guard (decide (fn = getterId i))
   let p ← (ps.drop i).head?
   return (.normal p.result.value,← event h "get" p.name p.field.key)
-
-def orFail (h : Memory) : Option Response → Response
-  | none => (.typeError,h)
-  | some r => r
 
 def accessors (ps : List Property) : Calls State :=
   fun fn v args h => orFail h (getter ps fn v args h)

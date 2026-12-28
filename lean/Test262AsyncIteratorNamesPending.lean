@@ -1,4 +1,4 @@
-import Test262AsyncIteratorNamesThen
+import Test262AsyncIteratorNamesRegistration
 
 /-!
 ECMA-262 (2026) §27.2.2.2. Promise resolution performs Get of then
@@ -25,41 +25,6 @@ open AsyncIteratorObserve (checkArray ArrayContents confirmed orFail fieldLabel 
 open AsyncIteratorMap (scalar multiply)
 open AsyncIteratorReject.Assertion (allocate waitOn attach unit)
 open Assignments (ascii)
-
-inductive Event where
-  | answer (index : Nat)
-  | thenJob (context : Context)
-  | projected (index : Nat)
-  | compare
-
-structure Trace where
-  ready : AsyncIteratorCopy.Ready
-  requests : List Nat := []
-  completions : List Nat := []
-  compared : Bool := false
-
-abbrev Handler := AsyncIteratorReject.Assertion.Handler Unit Event
-abbrev World := AsyncIteratorReject.Assertion.World Unit Event Trace
-abbrev Job := AsyncFromSync.Job Handler
-
-def state (s : World) := s.extra.state
-def update (s : World) (new : Trace) := {s with extra:={s.extra with state:=new}}
-def withHeap (s : World) (h : Memory) :=
-  update s {state s with ready:={(state s).ready with heap:=h}}
-
-def enqueue (s : World) (c : Context) (fn id : Nat) : World :=
-  {s with tasks:={s.tasks with queue:=s.tasks.queue ++ [(.client fn id (.step (.thenJob c)),unit)]}}
-
-def register (s : World) (c : Context) (fn dst : Nat) : Option World := do
-  let (id,t) := allocate s
-  waitOn (enqueue t c fn id) id dst (.step (.projected c.index))
-
-def capture (s : World) (p : Program) (dst x k : Nat) : Option World := do
-  let (c,h) ← mapping (state s).ready.heap p.mapping x k
-  let (.normal (.object fn),t) ← getThen c h | none
-  guard (decide (fn = c.method))
-  let u := withHeap s t
-  register (update u {state u with requests:=(state u).requests ++ [k]}) c fn dst
 
 theorem pending (s : World) (c : Context) (fn dst : Nat) :
     let id := s.tasks.fresh
@@ -97,15 +62,6 @@ theorem scheduled {s p dst x k t} (ok : capture s p dst x k = some t) :
       refine ⟨c,h,u,made,get,queued,subscribed,?_,?_,?_⟩ <;> rw [same] <;> rfl
     | _ => cases ok
   | _ => cases ok
-
-def invoke (p : Program) (s : World) (c : Context) (fn dst : Nat)
-    (out : Async.Outcome) : Option World := do
-  guard (decide (out = unit ∧ fn = c.method))
-  let h ← log (state s).ready.heap c.callName
-  let n ← multiply c.argument p.factor (scalar c.argument)
-  let t := withHeap s h
-  (update t {state t with completions:=(state t).completions ++ [c.index]}).settle
-    dst (.fulfilled (scalar n))
 
 theorem resolved {p s c fn dst out t} (ok : invoke p s c fn dst out = some t) :
     out = unit ∧ fn = c.method ∧

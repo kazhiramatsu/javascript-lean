@@ -1,4 +1,5 @@
 import Test262AsyncIteratorNamesLex
+import Test262AsyncIteratorMapSyntax
 
 /-!
 The mapping function returns a proxy with a single then method.
@@ -10,20 +11,7 @@ set_option maxRecDepth 12000
 namespace JsProof.Test262.AsyncIteratorNames
 open Values Objects
 
-open GeneratorMeta (V Store key str flag num unpack repack guarded)
-open Iteration
-open KeyedTable.Read (take text word datum Reader)
-open Keyed.Constructor (nextKey valueKey doneKey)
-open Assign (lengthKey indexKey)
-open IteratorObjects (iteratorKey)
-open IteratorCells (State Memory)
-open IteratorCells.Id (root source iterProto arrayProto stringProto arrayIter stringIter)
-open IteratorCells (plain)
-open AsyncIteratorCopy (Item Cell Entries request asyncKey)
-open AsyncIteratorObserve (checkArray ArrayContents confirmed orFail fieldLabel logId freshLog)
-open AsyncIteratorMap (scalar multiply)
-open AsyncIteratorReject.Assertion (allocate waitOn attach unit)
-open Assignments (ascii)
+open KeyedTable.Read (take text datum Reader)
 
 structure Program where
   mapping : Text

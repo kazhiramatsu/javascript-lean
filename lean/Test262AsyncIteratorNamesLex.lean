@@ -1,5 +1,4 @@
-import Test262AsyncIteratorObserve
-import Test262IteratorLocateScalars
+import Test262IteratorStreamSyntax
 
 /-!
 A finite set of closed template productions extends the base
@@ -9,23 +8,6 @@ value is computed using the evaluated bindings.
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 namespace JsProof.Test262.AsyncIteratorNames
-open Values Objects
-
-open GeneratorMeta (V Store key str flag num unpack repack guarded)
-open Iteration
-open KeyedTable.Read (take text word datum Reader)
-open Keyed.Constructor (nextKey valueKey doneKey)
-open Assign (lengthKey indexKey)
-open IteratorObjects (iteratorKey)
-open IteratorCells (State Memory)
-open IteratorCells.Id (root source iterProto arrayProto stringProto arrayIter stringIter)
-open IteratorCells (plain)
-open AsyncIteratorCopy (Item Cell Entries request asyncKey)
-open AsyncIteratorObserve (checkArray ArrayContents confirmed orFail fieldLabel logId freshLog)
-open AsyncIteratorMap (scalar multiply)
-open AsyncIteratorReject.Assertion (allocate waitOn attach unit)
-open Assignments (ascii)
-
 abbrev Tokens := Lex.Tokens
 def nameToken := "\u0060thenable_\u0024{ix}\u0060"
 def callToken := "\u0060call \u0024{thenableName}.then\u0060"

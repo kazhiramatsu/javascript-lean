@@ -1,4 +1,5 @@
 import Test262AsyncIteratorNamesPending
+import Test262AsyncIteratorMapPull
 
 /-!
 The saved iterator record is responsible for pulling the next
