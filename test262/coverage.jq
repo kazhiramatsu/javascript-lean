@@ -115,7 +115,19 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 106 and .summary.unobserved.variants == 212
+  and .summary.unobserved.files == 126 and .summary.unobserved.variants == 252
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryGate" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/capability-executor-not-callable.js","test/built-ins/Promise/allKeyed/ctx-ctor-constructed.js","test/built-ins/Promise/allKeyed/ctx-ctor-throws.js","test/built-ins/Promise/allKeyed/ctx-non-ctor.js","test/built-ins/Promise/allSettledKeyed/capability-executor-not-callable.js","test/built-ins/Promise/allSettledKeyed/ctx-ctor-constructed.js","test/built-ins/Promise/allSettledKeyed/ctx-ctor-throws.js","test/built-ins/Promise/allSettledKeyed/ctx-non-ctor.js"]
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurface" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/extensible.js","test/built-ins/Promise/allKeyed/proto.js","test/built-ins/Promise/allSettledKeyed/extensible.js","test/built-ins/Promise/allSettledKeyed/proto.js"]
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurfaceProperty" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/length.js","test/built-ins/Promise/allKeyed/name.js","test/built-ins/Promise/allKeyed/prop-desc.js","test/built-ins/Promise/allSettledKeyed/length.js","test/built-ins/Promise/allSettledKeyed/name.js","test/built-ins/Promise/allSettledKeyed/prop-desc.js"]
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionarySurfaceConstruct" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/not-a-constructor.js","test/built-ins/Promise/allSettledKeyed/not-a-constructor.js"]
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipBasic" and (.audit | length) == 1
     and .modes == ["sloppy","strict"])] | length) == 6
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipPadding" and (.audit | length) == 1
@@ -212,6 +224,7 @@ def syntaxAndObjects:
     .bytes == 20501 and .audit["JsProof.Test262.ByteConversionValues.verified"] == ["propext"])
   and .profiles.dataViewConversion.files >= 10 and .profiles.dataViewConversion.variants >= 20
   and .profiles.typedArrayConversion.files >= 8 and .profiles.typedArrayConversion.variants >= 16
+  and .profiles.promiseDictionarySurfaceTry.files >= 1 and .profiles.promiseDictionarySurfaceTry.variants == 2 * .profiles.promiseDictionarySurfaceTry.files
   and .profiles.promiseStatic.files >= 37 and .profiles.promiseStatic.variants >= 74
   and .profiles.promiseExecutor.files >= 18 and .profiles.promiseExecutor.variants >= 36
   and .profiles.promiseBarrier.files >= 19 and .profiles.promiseBarrier.variants >= 38

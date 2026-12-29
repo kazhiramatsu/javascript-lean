@@ -50103,6 +50103,10 @@
   "stackAccessFailure": [],
   "stackAccessAround": [],
   "stackAccessPair": [],
+  "promiseDictionarySurface": [],
+  "promiseDictionarySurfaceProperty": [],
+  "promiseDictionarySurfaceConstruct": [],
+  "promiseDictionaryGate": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51571,5 +51575,8 @@
     "test/built-ins/Temporal/PlainTime/prototype/since/argument-zoneddatetime-negative-epochnanoseconds.js",
     "test/built-ins/Temporal/PlainTime/prototype/until/argument-zoneddatetime-balance-negative-time-units.js",
     "test/built-ins/Temporal/PlainTime/prototype/until/argument-zoneddatetime-negative-epochnanoseconds.js"
+  ],
+  "promiseDictionarySurfaceTry": [
+    "test/built-ins/Promise/try/prop-desc.js"
   ]
 }

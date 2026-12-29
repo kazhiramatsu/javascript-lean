@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { dictionaries } from "./promise-unavailable.mjs";
 
 // The pinned runtimes lack these methods. Only exact reviewed paths may
 // enter the proof-only group. The independent manifest must agree in full.
@@ -154,6 +155,16 @@ register("iteratorZipBasic",["joint-iteration"],["compareArray.js","propertyHelp
   "zipKeyed/basic-strict.js",
 ]);
 
+// Keep the order in sync with the independently reviewed noDiagnostic list.
+for (const [file,profile,features,includes,flags,sha256] of dictionaries) {
+  const path = "test/built-ins/Promise/" + file;
+  assert.match(file,/^all(?:Settled)?Keyed\/[-a-zA-Z0-9_]+\.js$/);
+  assert.ok(features.includes("await-dictionary"),path);
+  assert.match(sha256,/^[0-9a-f]{64}$/);
+  assert.ok(!records.has(path),path);
+  records.set(path,{profile,features,includes,flags,sha256});
+}
+
 const profiles = new Set([...records.values()].map(r => r.profile));
 export const isProposalProfile = profile => profiles.has(profile);
 export const proposalProfile = path => records.get(path)?.profile;
@@ -167,6 +178,7 @@ export function proposalMetadata(row,profile) {
   assert.deepEqual(row.features,rule.features,row.path);
   assert.deepEqual(row.includes,rule.includes,row.path);
   assert.deepEqual(row.harness,["assert.js","sta.js",...rule.includes],row.path);
-  assert.deepEqual(row.flags,[],row.path);
+  assert.deepEqual(row.flags,rule.flags ?? [],row.path);
+  if (rule.sha256) assert.equal(row.sha256,rule.sha256,row.path);
   assert.deepEqual(row.modes,["sloppy","strict"],row.path);
 }

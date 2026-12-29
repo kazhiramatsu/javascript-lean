@@ -32,7 +32,7 @@ import { alignedSite, observeAligned } from "./temporal-aligned.mjs";
 import { slotSite, observeSlot } from "./temporal-slot.mjs";
 import { leapSite, observeLeap } from "./temporal-leap.mjs";
 import { fastSite, observeFast } from "./temporal-fast.mjs";
-import { epochSite, observeEpoch } from "./temporal-epoch.mjs";
+import { epochSite, observeEpoch } from "./temporal-epoch-conversion.mjs";
 import { precisionSite, observePrecision } from "./temporal-precision.mjs";
 import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";

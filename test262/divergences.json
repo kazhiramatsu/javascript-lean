@@ -1518,6 +1518,26 @@
     "test/built-ins/Iterator/zip/basic-strict.js",
     "test/built-ins/Iterator/zipKeyed/basic-longest.js",
     "test/built-ins/Iterator/zipKeyed/basic-shortest.js",
-    "test/built-ins/Iterator/zipKeyed/basic-strict.js"
+    "test/built-ins/Iterator/zipKeyed/basic-strict.js",
+    "test/built-ins/Promise/allKeyed/extensible.js",
+    "test/built-ins/Promise/allKeyed/proto.js",
+    "test/built-ins/Promise/allSettledKeyed/extensible.js",
+    "test/built-ins/Promise/allSettledKeyed/proto.js",
+    "test/built-ins/Promise/allKeyed/length.js",
+    "test/built-ins/Promise/allKeyed/name.js",
+    "test/built-ins/Promise/allKeyed/prop-desc.js",
+    "test/built-ins/Promise/allSettledKeyed/length.js",
+    "test/built-ins/Promise/allSettledKeyed/name.js",
+    "test/built-ins/Promise/allSettledKeyed/prop-desc.js",
+    "test/built-ins/Promise/allKeyed/not-a-constructor.js",
+    "test/built-ins/Promise/allSettledKeyed/not-a-constructor.js",
+    "test/built-ins/Promise/allKeyed/capability-executor-not-callable.js",
+    "test/built-ins/Promise/allKeyed/ctx-ctor-constructed.js",
+    "test/built-ins/Promise/allKeyed/ctx-ctor-throws.js",
+    "test/built-ins/Promise/allKeyed/ctx-non-ctor.js",
+    "test/built-ins/Promise/allSettledKeyed/capability-executor-not-callable.js",
+    "test/built-ins/Promise/allSettledKeyed/ctx-ctor-constructed.js",
+    "test/built-ins/Promise/allSettledKeyed/ctx-ctor-throws.js",
+    "test/built-ins/Promise/allSettledKeyed/ctx-non-ctor.js"
   ]
 }
