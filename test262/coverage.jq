@@ -1546,6 +1546,10 @@ def typedArraysAndOperators:
   and .profiles.jsonGetter.files >= 1 and .profiles.jsonGetter.variants == 2 * .profiles.jsonGetter.files
   and .profiles.typedSubDetach.files >= 1 and .profiles.typedSubDetach.variants == 2 * .profiles.typedSubDetach.files
   and .profiles.jsonTrap.files >= 8 and .profiles.jsonTrap.variants == 2 * .profiles.jsonTrap.files
+  and .profiles.jsonVisibility.files >= 1 and .profiles.jsonVisibility.variants == 2 * .profiles.jsonVisibility.files
+  and .profiles.typedCtorBacked.files >= 2 and .profiles.typedCtorBacked.variants == 2 * .profiles.typedCtorBacked.files
+  and .profiles.typedCtorSubclass.files >= 1 and .profiles.typedCtorSubclass.variants == 2 * .profiles.typedCtorSubclass.files
+  and .profiles.jsonWrapper.files >= 1 and .profiles.jsonWrapper.variants == 2 * .profiles.jsonWrapper.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
