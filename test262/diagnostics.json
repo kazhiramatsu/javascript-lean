@@ -1533,5 +1533,20 @@
     "path": "test/built-ins/Atomics/wait/undefined-for-timeout.js",
     "profile": "atomicBatch",
     "sha256": "0dd3f74bb8ae3b06012e1b1b047fcd1e499943e63829214da4c16fc49df5d589"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/argument-effect-order.js",
+    "profile": "iteratorProposalOrder",
+    "sha256": "cb577c1bcb324b6908b78294e98b8029e5cd373a9ba136913fc8408785b014f9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/argument-effect-order.js",
+    "profile": "iteratorProposalOrder",
+    "sha256": "a7120be1b73ab980ddef0062be4678649ad5ac19d45f68a650ccb341ad321875"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/argument-effect-order.js",
+    "profile": "iteratorProposalOrder",
+    "sha256": "a09cbfe1ce81bb7a21914741d1ef0e73c60426fb83a877e2500b46beec749d77"
   }
 ]
