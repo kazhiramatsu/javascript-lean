@@ -751,6 +751,8 @@ def regularExpressionsAndScopes:
   and .profiles.temporalDurationReject.files >= 60 and .profiles.temporalDurationReject.variants == 2 * .profiles.temporalDurationReject.files
   and .profiles.temporalDurationInfinity.files >= 27 and .profiles.temporalDurationInfinity.variants == 2 * .profiles.temporalDurationInfinity.files
   and .profiles.temporalDurationLimit.files >= 15 and .profiles.temporalDurationLimit.variants == 2 * .profiles.temporalDurationLimit.files
+  and .profiles.temporalDurationString.files >= 10 and .profiles.temporalDurationString.variants == 2 * .profiles.temporalDurationString.files
+  and .profiles.temporalDurationStringHelper.files >= 16 and .profiles.temporalDurationStringHelper.variants == 2 * .profiles.temporalDurationStringHelper.files
   and .profiles.temporalFraction.files >= 16 and .profiles.temporalFraction.variants == 2 * .profiles.temporalFraction.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
@@ -1190,6 +1192,7 @@ def callbacksAndDescriptors:
   and .profiles.dateCopy.files >= 1 and .profiles.dateCopy.variants == 2 * .profiles.dateCopy.files
   and .profiles.dateFieldStop.files >= 2 and .profiles.dateFieldStop.variants == 2 * .profiles.dateFieldStop.files
   and .profiles.dateFieldLog.files >= 2 and .profiles.dateFieldLog.variants == 2 * .profiles.dateFieldLog.files
+  and .profiles.dateSetGrid.files >= 15 and .profiles.dateSetGrid.variants == 2 * .profiles.dateSetGrid.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2527,7 +2530,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12441 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12451 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

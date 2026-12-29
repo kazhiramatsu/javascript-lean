@@ -170,6 +170,7 @@ const groups = {
   ReplayTemporalDurationReject: ["TemporalDurationReject"],
   ReplayTemporalDurationInfinity: ["TemporalDurationInfinity"],
   ReplayTemporalDurationLimit: ["TemporalDurationLimit"],
+  ReplayTemporalDurationString: ["TemporalDurationString","TemporalDurationStringHelper"],
   ReplayTemporalFraction: ["TemporalFraction"],
   ReplayAnnexHtml: ["AnnexHtml"],
   ReplayYieldRelation: ["YieldRelation"],
@@ -1663,6 +1664,7 @@ const groups = {
   ReplayDateCopy: ["DateCopy"],
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],
+  ReplayDateSetGrid: ["DateSetGrid"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
