@@ -4690,8 +4690,12 @@ const modules = [
   "Test262NumericUnitsDigit", "Test262NumericUnitsFloat", "Test262NumericUnitsInteger",
   "Test262NumericUnitsCount", "Test262NumericUnitsRun", "Test262NumericUnitsLex",
   "Test262NumericUnitsRead", "Test262NumericUnits",
+  "Test262FunctionDescriptorBuild", "Test262FunctionDescriptorRun", "Test262FunctionDescriptorRead",
+  "Test262FunctionDescriptor",
 ];
 const checks = [
+  "Test262FunctionDescriptorAudit", "Test262FunctionDescriptorBoundary",
+  "Test262FunctionDescriptorOrdinary", "Test262FunctionDescriptorWrong",
   "Test262NumericUnitsTests",
   "Test262ArraySortAbortTests",
   "Test262DescriptorRepeatAudit", "Test262DescriptorRepeatBoundary",
@@ -8179,6 +8183,8 @@ const profiles = {
   enumerateOwnFlag: { phase: "positive", template: "EnumerateOwnFlag" },
   prototypeInstance: { phase: "positive", template: "PrototypeInstance" },
   descriptorRepeat: { phase: "positive", template: "DescriptorRepeat" },
+  functionDescriptorDynamic: { phase: "positive", template: "FunctionDescriptor" },
+  functionDescriptor: { phase: "positive", template: "FunctionDescriptor" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9060,6 +9066,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js","functionDescriptorDynamic"],
+  ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-188.js","functionDescriptorDynamic"],
+  ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-3-15.js","functionDescriptor"],
   ["test/built-ins/Object/defineProperty/15.2.3.6-4-5.js","descriptorRepeat"],
   ["test/built-ins/Object/defineProperty/15.2.3.6-4-6.js","descriptorRepeat"],
   ["test/built-ins/Object/prototype/hasOwnProperty/S15.2.4.5_A1_T3.js","prototypeInstance"],

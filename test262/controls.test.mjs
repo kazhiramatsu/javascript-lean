@@ -21,8 +21,21 @@ import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { typedIntegrityMetadata, typedIntegrityPlan } from "./typed-integrity.mjs";
+import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
 import { differences, explorer, historyTable, moduleTable, sourcePages } from "./publish.mjs";
+
+test("a constructor in a descriptor test needs both the pinned path and original script", () => {
+  const profile = "functionDescriptorDynamic";
+  const path = "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js";
+  const row = {path,sha256:"4460ef42b4eddcb4a64ca4c6d8a4ee5ecadbf45e50478c7bddd91cb3809b7e66"};
+  const changed = "Function('return 7;')";
+  assert.equal(compileProfile(profile),true);
+  assert.equal(constructorScript(row,"functionDescriptor",changed),false);
+  assert.throws(() => constructorScript(row,profile,changed));
+  assert.throws(() => constructorScript({...row,sha256:sha256(changed)},profile,changed));
+  assert.throws(() => constructorScript({...row,path:path+"x"},profile,changed));
+});
 
 test("resizable view checks pin the digest, mode, feature and subclass helper", () => {
   const path = "test/built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js";

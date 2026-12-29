@@ -150,6 +150,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Own property checks during enumeration](../lean/Test262EnumerateOwnFlag.lean) follow the flag written by the loop body and distinguish own properties from enumerable ones.
 - [Instances made with `new`](../lean/Test262PrototypeInstance.lean) follow the constructor’s prototype lookup, fresh receiver and writes through `this`. The checks distinguish inherited names from the instance’s own properties.
 - [Repeated descriptor reads](../lean/Test262DescriptorRepeat.lean) allocate independent descriptor objects. Each keeps the original attributes and the same getter identity.
+- [Function property descriptors](../lean/Test262FunctionDescriptor.lean) distinguish a function expression from a constructor with a fixed body. Only two pinned scripts can compile that body, and neither invokes it.
 - [Frozen setters](../lean/Test262DescriptorSetter.lean) check writes through accessors preserved by `Object.freeze`, including observable changes to another binding and the identity of the receiver.
 - [Immutable prototypes](../lean/ObjectPrototypeStable.lean) preserve the null prototype of `Object.prototype`. Repeating that setting succeeds. A different prototype is rejected.
 - [Argument names](../lean/Test262EnumerateArguments.lean) compare the keys returned by `Object.keys` with those visited by `for…in`. The proof varies parameter mapping and counts supplied arguments, including extra ones.
