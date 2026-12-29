@@ -497,6 +497,7 @@ export function compareAssignments(harness) {
     ["Test262DescriptorSnapshotHelper",5], ["Test262DescriptorSnapshotWrong",4],
     ["Test262DescriptorCallbacksOrdinary",5], ["Test262DescriptorCallbacksWrong",6],
     ["Test262BoundIntrinsicOrdinary",6], ["Test262BoundIntrinsicWrong",5],
+    ["Test262PrototypeGuardsOrdinary",1], ["Test262PrototypeGuardsHelper",4], ["Test262PrototypeGuardsWrong",5],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],

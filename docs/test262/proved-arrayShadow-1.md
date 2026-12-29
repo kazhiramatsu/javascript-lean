@@ -1,0 +1,31 @@
+# arrayShadow · 1–25 of 25
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-167.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-167.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-168.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-168.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-169.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-169.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-171.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-171.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-172.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-172.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-173.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-173.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-187.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-187.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-188.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-188.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-189.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-189.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-191.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-191.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-192.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-192.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperties/15.2.3.7-6-a-193.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperties/15.2.3.7-6-a-193.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-163.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-163.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-171.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-171.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-172.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-172.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-173.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-173.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-175.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-175.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-176.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-176.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-177.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-177.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-187.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-187.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-192.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-192.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-193.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-193.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-196.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-196.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-197.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-197.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Object/defineProperty/15.2.3.6-4-198.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Object/defineProperty/15.2.3.6-4-198.js) | Normal completion | sloppy, strict |

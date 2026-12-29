@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
 import { factoryRoster } from "./typed-callback.mjs";
+import { observeHooks } from "./typed-input-hooks.mjs";
 
 const helpers = new Map([
   ["assert.js","206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48"],
@@ -10,6 +11,11 @@ const helpers = new Map([
 
 const prefix = /^test\/built-ins\/TypedArrayConstructors\/ctors(-bigint)?\/object-arg\/([^/]+)\.js$/;
 const actions = new Map([
+  ["throws-setting-obj-to-primitive-typeerror","exoticObject"],
+  ["throws-setting-obj-to-primitive","exoticThrow"],
+  ["throws-setting-obj-valueof-typeerror","ordinaryObject"],
+  ["throws-setting-obj-tostring","ordinaryThrow"],
+  ["throws-setting-obj-valueof","directThrow"],
   ["throws-from-property","cellRead"],
   ["throws-setting-property","cellConvert"],
   ["throws-setting-symbol-property","cellSymbol"],
@@ -24,7 +30,8 @@ function schedule(path) {
   const [,group,stem] = prefix.exec(path) ?? [];
   const kind = actions.get(stem);
   if (kind) return {path,kind,big:!!group,
-    profile:kind.startsWith("cell") ? "typedInputCells" : "typedInput"};
+    profile:/^(?:exotic|ordinary|direct)/.test(kind) ? "typedInputHooks" :
+      kind.startsWith("cell") ? "typedInputCells" : "typedInput"};
 }
 
 export const typedInputProfile = path => schedule(path)?.profile;
@@ -35,6 +42,7 @@ export function typedInputMetadata(row,profile) {
   const {big,kind,path} = info;
   const features = [...(big ? ["BigInt"] : []),
     ...(kind === "iterator" && !big ? ["generators"] : []),
+    ...(kind.startsWith("exotic") ? ["Symbol.toPrimitive"] : []),
     ...(["getter","invalid"].includes(kind) ? ["Symbol.iterator"] : []),
     ...(["symbol","cellSymbol"].includes(kind) ? ["Symbol"] : []),"TypedArray"];
   const includes = ["testTypedArray.js"];
@@ -47,7 +55,7 @@ export function typedInputPlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,row.path);
   for (const [name,digest] of helpers) assert.equal(sha256(harness.get(name)),digest,name);
   const spec = schedule(row.path);
-  return ctx => observe(ctx,spec);
+  return ctx => profile === "typedInputHooks" ? observeHooks(ctx,spec) : observe(ctx,spec);
 }
 
 // The first execution is untouched. This independent second realm
