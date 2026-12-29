@@ -3,8 +3,10 @@ import Test262TemporalMatrixSuffix
 /-!
 Fragments are separated by original line terminators. A completed date
 declaration may therefore use semicolon insertion before the next const.
-Array holes, extra trailing expressions and omitted separators between
-rows all fail to assemble.
+A semicolon after a terminated declaration denotes an EmptyStatement.
+It binds no names and evaluates to an empty normal completion, just like
+the preceding declaration. Only those tokens may follow that declaration.
+Array holes, trailing expressions and missing row separators are rejected.
 -/
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -30,7 +32,7 @@ open TemporalLex (take Tokens)
 
 def declaration (c : Context) (ts : Tokens) : Option Part := do
   let (x,t) ← TemporalMove.Parser.statement c (ts ++ [⟨.js .semi,true⟩])
-  guard (t.isEmpty || (take [.semi] t).any List.isEmpty)
+  guard (t.all fun tok => (take [.semi] [tok]).isSome)
   match x with
   | .calendar | .options | .date .. => return .declare x
   | _ => none
