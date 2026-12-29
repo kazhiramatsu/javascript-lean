@@ -4724,8 +4724,14 @@ const modules = [
   "Test262ArraySortDeleteAccess", "Test262ArraySortDeleteResize", "Test262ArraySortDeleteView",
   "Test262ArraySortDeleteLoop", "Test262ArraySortDeleteObserve", "Test262ArraySortDelete",
   "Test262ArraySortDeleteStage",
+  "Test262RegExpConsistencyExec", "Test262RegExpConsistencyRun", "Test262RegExpConsistencyRead",
+  "Test262RegExpConsistency",
+  "Test262UriBindingHeap", "Test262UriBindingProgram", "Test262UriBindingRead", "Test262UriBinding",
 ];
 const checks = [
+  "Test262UriBindingTests",
+  "Test262RegExpConsistencyAudit", "Test262RegExpConsistencyBoundary",
+  "Test262RegExpConsistencyOrdinary", "Test262RegExpConsistencyWrong",
   "Test262ArraySortDeleteTests",
   "Test262TemporalFractionTests",
   "Test262FunctionConsistencyAudit", "Test262FunctionConsistencyBoundary",
@@ -8235,6 +8241,7 @@ const profiles = {
   enumerateIntrinsicIndex: { phase: "positive", template: "EnumerateIntrinsicIndex" },
   enumerateGlobalMap: { phase: "positive", template: "EnumerateGlobalMap" },
   functionConsistency: { phase: "positive", template: "FunctionConsistency" },
+  regExpConsistency: { phase: "positive", template: "RegExpConsistency" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8438,6 +8445,8 @@ const profiles = {
   numericUnits: { phase: "positive", template: "NumericUnits", includes: ["decimalToHexString.js"] },
   uriReject: { phase: "positive", template: "UriReject", includes: ["decimalToHexString.js"] },
   uriHex: { phase: "positive", template: "UriHex" },
+  uriBindingProperty: { phase: "positive", template: "UriBindingProperty", includes: ["propertyHelper.js"] },
+  uriBinding: { phase: "positive", template: "UriBinding" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -9120,6 +9129,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/internals/DefineOwnProperty/consistent-value-regexp-dollar1.js","regExpConsistency"],
+  ["test/built-ins/Object/internals/DefineOwnProperty/consistent-writable-regexp-dollar1.js","regExpConsistency"],
   ["test/built-ins/Object/internals/DefineOwnProperty/consistent-value-function-arguments.js","functionConsistency"],
   ["test/built-ins/Object/internals/DefineOwnProperty/consistent-value-function-caller.js","functionConsistency"],
   ["test/built-ins/Object/getOwnPropertyNames/15.2.3.4-4-1.js","enumerateGlobalMap"],
@@ -11391,6 +11402,7 @@ export function selectorFor(kind) {
   if (["numericUnits"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (kind === "uriReject") return "test262/SuggestURI.lean";
   if (["uriHex"].includes(kind)) return "test262/SuggestURI.lean";
+  if (["uriBinding","uriBindingProperty"].includes(kind)) return "test262/SuggestURI.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";

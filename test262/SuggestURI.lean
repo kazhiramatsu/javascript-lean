@@ -1,4 +1,5 @@
 import Test262UriHex
+import Test262UriBinding
 import Test262UriReject
 import Lean.Data.Json
 
@@ -14,6 +15,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := UriHex.lex body | none
     let p ← UriHex.parse ts
     guard (UriHex.approved p)
+    return kind
+  | ["uriBinding"] | ["uriBindingProperty"] => do
+    guard (headerOK header)
+    let .ok ts := UriBinding.lex body | none
+    let p ← UriBinding.parse ts
+    guard (UriBinding.approved (kind == "uriBindingProperty") p)
     return kind
   | ["uriReject"] => do
     guard (headerOK header)

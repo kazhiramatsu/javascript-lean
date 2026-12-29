@@ -24,6 +24,7 @@ import Test262FunctionDescriptor
 import Test262EnumerateIntrinsicIndex
 import Test262EnumerateGlobalMap
 import Test262FunctionConsistency
+import Test262RegExpConsistency
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -193,6 +194,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionConsistency.lexAll body | none
     let p ← FunctionConsistency.parse ts
     guard (FunctionConsistency.check p)
+    return kind
+  | ["regExpConsistency"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpConsistency.lexAll body | none
+    let p ← RegExpConsistency.parse ts
+    guard (RegExpConsistency.check p)
     return kind
   | _ => none
 

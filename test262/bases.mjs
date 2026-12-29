@@ -397,6 +397,7 @@ const groups = {
   ReplayNumericUnits: ["NumericUnits","NumericUnitsRadix"],
   ReplayUriReject: ["UriReject"],
   ReplayUriHex: ["UriHex"],
+  ReplayUriBinding: ["UriBinding","UriBindingProperty"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
@@ -1598,6 +1599,7 @@ const groups = {
   ReplayEnumerateIntrinsicIndex: ["EnumerateIntrinsicIndex"],
   ReplayEnumerateGlobalMap: ["EnumerateGlobalMap"],
   ReplayFunctionConsistency: ["FunctionConsistency"],
+  ReplayRegExpConsistency: ["RegExpConsistency"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
