@@ -86,17 +86,89 @@ export function locate(method,values,args) {
   return test ? false : -1;
 }
 
+// Observe the real iterator in situ, retaining its identity and prototype.
+// Ignore internal array iteration (including entry destructuring) by identity.
+function watchViews(ctx,method,path) {
+  const cursors = new WeakMap(), pairs = new WeakSet();
+  const prototype = Object.getPrototypeOf(ctx.Array.prototype.values.call([]));
+  let current;
+  prototype.next = new Proxy(prototype.next,{
+    apply(fn,self,args) {
+      const state = cursors.get(self);
+      if (!state) return Reflect.apply(fn,self,args);
+      assert.equal(args.length,0,path);
+      assert.equal(state,current,path);
+      assert.ok(!state.done,path);
+      const result = Reflect.apply(fn,self,args);
+      const {index,values} = state;
+      assert.equal(result.done,index === values.length,path);
+      if (result.done) {
+        assert.equal(result.value,undefined,path);
+        state.done = true;
+      } else {
+        if (method === "entries") {
+          const pair = result.value;
+          assert.equal(Object.getPrototypeOf(pair),ctx.Array.prototype,path);
+          assert.ok(Array.isArray(pair) && !pairs.has(pair),path);
+          pairs.add(pair);
+          assert.deepEqual(Array.from(pair),[index,values[index]],path);
+        } else assert.equal(result.value,method === "keys" ? index : values[index],path);
+        state.index++;
+      }
+      return result;
+    }
+  });
+  ctx.Array.from = new Proxy(ctx.Array.from,{
+    apply(fn,self,args) {
+      const state = cursors.get(args[0]);
+      if (!state) return Reflect.apply(fn,self,args);
+      assert.equal(method,"keys",path);
+      assert.equal(state,current,path);
+      assert.equal(self,ctx.Array,path);
+      assert.equal(args.length,1,path);
+      assert.ok(!state.copied && !state.done && state.index === 0,path);
+      const result = Reflect.apply(fn,self,args);
+      assert.ok(state.done,path);
+      assert.equal(Object.getPrototypeOf(result),ctx.Array.prototype,path);
+      assert.deepEqual(Array.from(result),Array.from(state.values.keys()),path);
+      state.copied = true;
+      return result;
+    },
+  });
+  return {
+    ready() {
+      if (!current) return;
+      assert.ok(current.done,path);
+      assert.equal(current.copied,method === "keys",path);
+    },
+    record(cursor,values) {
+      assert.ok(!cursors.has(cursor),path);
+      assert.equal(Object.getPrototypeOf(cursor),prototype,path);
+      current = {values,index:0,done:false,copied:false};
+      cursors.set(cursor,current);
+      return cursor;
+    }
+  };
+}
+
 // Only used in the second realm. No callback is evaluated twice.
 export function observeStable(ctx,path,roster,{typed=false}={}) {
   const method = path.split("/").at(-2);
+  const iter = typed && ["entries","keys","values"].includes(method)
+    ? watchViews(ctx,method,path) : undefined;
   const buffers = new Set();
   let index = 0, phase = 0, count = 0, views = new Map(), buffer;
   const size = () => sizes[phase];
   const order = () => {
+    if (iter && method === "entries" && size() < 4) {
+      // Invalid entry calls are repeated as the argument to Array.from.
+      return size() === 3 ? [0,1,0,1,2,3] : [0,1,3,0,1,3,2];
+    }
     if (typed && size() === 1 && ["reduce","reduceRight","forEach"].includes(method)) return [0,1,3,2];
     return schedule(method,size());
   };
   const ready = () => {
+    iter?.ready();
     assert.equal(count,order().length,path);
     assert.equal(views.size,4,path);
   };
@@ -166,6 +238,13 @@ export function observeStable(ctx,path,roster,{typed=false}={}) {
           throw error;
         }
         assert.fail("out-of-bounds typed method returned normally: " + path);
+      }
+      if (iter) {
+        iter.ready();
+        count++;
+        assert.equal(args.length,0,path);
+        if (outside) return rejectInvalid(() => 0);
+        return iter.record(Reflect.apply(fn,self,args),values);
       }
       if (["join","includes","indexOf","lastIndexOf"].includes(method)) {
         count++;

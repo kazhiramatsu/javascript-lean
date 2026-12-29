@@ -6,7 +6,7 @@ import { forOfUsingDraftMetadata, monitorForOfUsing } from "./for-of-using-draft
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { setImmediate } from "node:timers/promises";
-import { basename, dirname } from "node:path";
+import { basename, dirname, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { checkOptions, optionCases, loadOptions, optionAssertions, optionScripts, optionFixture } from "./import-options.mjs";
@@ -21,7 +21,7 @@ import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, validateDeferredCall } from "./deferred-call.mjs";
 import { importValue, importValueMetadata, importValueResults } from "./module-import-values.mjs";
-import { resourceMetadata, resourceAssertions, resourceResults } from "./module-resource.mjs";
+import { resourceMetadata, resourceAssertions, resourceResults, exportedResource, verifyExportFailure } from "./module-resource.mjs";
 import { cacheMetadata, beforeImport, cacheResults, dfsResults, overlapAssertions, overlapResults } from "./module-cache.mjs";
 import { schedule, scheduleResults } from "./module-schedule.mjs";
 import { payload, payloadInputs, observePayload } from "./module-payload.mjs";
@@ -315,7 +315,9 @@ export function observeImportScripts(cases, harness) {
 function runModules(cases, harness, controlsOnly) {
   if (cases.length === 0) return 0;
   const helpers = {};
-  const tests = cases.map(({ row, source, dependencies = [], profile, linkMessage, runtimeMessage, failedReaction }) => {
+  const tests = cases.map(({ row, source, dependencies = [], profile, linkMessage, runtimeMessage, failedReaction, exportFailure = false }) => {
+    assert.equal(exportFailure, exportedResource(row.path), row.path);
+    if (exportFailure) assert.equal(profile, "moduleResourceHook", row.path);
     if (failedReaction !== undefined) {
       assert.ok(controlsOnly && row.path.startsWith("controls/async/"), row.path);
       assert.equal(failedReaction, true);
@@ -366,6 +368,7 @@ function runModules(cases, harness, controlsOnly) {
     return { path: row.path, source, phase: row.phase, type: row.type,
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
       imported: importValue(profile) ? importValueMetadata(row,profile) : null,
+      exportFailure,
       resource: ["moduleResourceHook","moduleResourceScope"].includes(profile) ? resourceMetadata(row,profile) : null,
       dfs: profile === "moduleDfs", overlap: profile === "moduleOverlap",
       cache: profile === "moduleCache" ? cacheMetadata(row) : null,
@@ -377,10 +380,17 @@ function runModules(cases, harness, controlsOnly) {
       controlsOnly, localBindings: profile === "moduleBindings", namespace: profile === "moduleAsyncSpace", rejection: profile === "moduleAsyncDynamic",
       fulfillment: profile === "moduleAsyncThen" || profile === "moduleAsyncSpace" };
   });
+  if (tests.some(t => t.exportFailure)) {
+    assert.equal(tests.length, 1);
+    const other = process.env.TEST262_TEMPORAL_NODE;
+    assert.ok(other && isAbsolute(other), "expected pinned secondary runtime");
+    run([{...tests[0],engine:"v26.15.1"}], helpers, other);
+    return run([{...tests[0],engine:"v25.2.1"}], helpers);
+  }
   return run(tests, helpers);
 }
 
-function run(tests, helpers) {
+function run(tests, helpers, executable = process.execPath) {
   let flags = args;
   const refusal = t => ["nested", "empty", "unary", "covered"].includes(t.active);
   if (tests.some(refusal)) {
@@ -391,7 +401,7 @@ function run(tests, helpers) {
     assert.equal(tests.length, 1);
     flags = ["--experimental-vm-modules", "--unhandled-rejections=throw", entry];
   }
-  const output = execFileSync(process.execPath, flags, {
+  const output = execFileSync(executable, flags, {
     input: JSON.stringify({ tests, helpers }), stdio: "pipe", encoding: "utf8", timeout: 90000,
     env: { ...process.env, NODE_OPTIONS: "" },
   });
@@ -881,6 +891,7 @@ async function check(test, helpers) {
   }
   if (test.log) assert.ok(!(test.log in ctx),test.path);
   const { parse, link, evaluate, dynamic, verifyRequests, timeline, sourceRequests } = graph(ctx, test);
+  if (test.exportFailure) return verifyExportFailure(ctx,test,{parse,link,evaluate,verifyRequests});
   if (test.phase === "positive") {
     let comparisons = test.rejection ? 1 : undefined;
     if (test.dfs) comparisons = 3;

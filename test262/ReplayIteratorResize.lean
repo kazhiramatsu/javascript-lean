@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedRABViewsStage
 import Test262TypedRABLocateStage
 import Test262TypedRABStableStage
 import Test262TypedRABAttemptStage
@@ -697,6 +698,57 @@ elab "typedRABLocateSnapshot%" filename:str : term => do
   let mut complete := mkApp2 (mkConst ``Staged.stop) ctx state
   let mut tail := toExpr ([] : List (IteratorStable.Action Query))
   let actionTy := mkApp (mkConst ``IteratorStable.Action) (mkConst ``TypedRABLocate.Query)
+  for (s,t,a,ok) in steps.reverse do
+    complete := mkAppN (mkConst ``Staged.more) #[ctx,s,t,a,tail,ok,← mkEqRefl t,complete]
+    tail := mkApp3 (mkConst ``List.cons [.zero]) actionTy a tail
+  let ran := mkApp3 (mkConst ``Staged.checked) program init complete
+  return mkApp5 (mkConst ``Staged.Certificate.mk) (toExpr source) root program parse ran
+
+open Lean Meta TypedRABViews TypedRABViews.Staged IteratorReplayFragments in
+elab "typedRABViewsSnapshot%" filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let mut pending : List String := []
+  let mut parts : Array (String × Piece) := #[]
+  for line in source.splitOn "\n" do
+    pending := line :: pending
+    let edge := line.trimAsciiEnd
+    unless edge.endsWith ";" || edge.endsWith "}" do continue
+    let raw := String.intercalate "\n" pending.reverse
+    let some item := TypedRABViews.read raw | continue
+    if let .close := item then continue
+    parts := parts.push (raw,item)
+    pending := []
+  let last := String.intercalate "\n" pending.reverse
+  let some .close := TypedRABViews.read last |
+    throwError "incomplete typedRABViews command after {parts.size} slices"
+  parts := parts.push (last,.close)
+  let some p := grouped (parts.toList.map Prod.snd) | throwError "unsupported typedRABViews layout"
+  let ty := mkConst ``Piece
+  let reader := mkConst ``TypedRABViews.read
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let program := toExpr p
+  let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``TypedRABViews.Script) program
+  let parse ← prove (mkApp (mkConst ``TypedRABViews.grouped) items) target
+  let init ← prove (mkApp (mkConst ``Staged.ready) program) (toExpr true)
+  let ctx := program
+  let mut state := mkApp (mkConst ``IteratorStable.empty) (toExpr p.body.setup.initial)
+  let mut steps : Array (Expr × Expr × Expr × Expr) := #[]
+  for action in p.body.actions do
+    let token := toExpr action
+    let (next,valid) ← match action with
+      | .mutate m => do
+        let valid ← prove (mkApp3 (mkConst ``Staged.step) ctx state token) (toExpr true)
+        pure (mkApp2 (mkConst ``IteratorStable.Mutation.apply) state (toExpr m),valid)
+      | .observe _ => do
+        let valid ← prove (mkApp3 (mkConst ``Staged.step) ctx state token) (toExpr true)
+        pure (state,valid)
+    steps := steps.push (state,next,token,valid)
+    state := next
+  let mut complete := mkApp2 (mkConst ``Staged.stop) ctx state
+  let mut tail := toExpr ([] : List (IteratorStable.Action Query))
+  let actionTy := mkApp (mkConst ``IteratorStable.Action) (mkConst ``TypedRABViews.Query)
   for (s,t,a,ok) in steps.reverse do
     complete := mkAppN (mkConst ``Staged.more) #[ctx,s,t,a,tail,ok,← mkEqRefl t,complete]
     tail := mkApp3 (mkConst ``List.cons [.zero]) actionTy a tail
