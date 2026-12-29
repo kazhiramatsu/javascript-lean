@@ -1267,6 +1267,7 @@ def classesAndIterators:
   and .profiles.typedLocale.files >= 14 and .profiles.typedLocale.variants == 2 * .profiles.typedLocale.files
   and .profiles.throwerRealm.files >= 1 and .profiles.throwerRealm.variants == 2 * .profiles.throwerRealm.files
   and .profiles.stringLegacySloppy.files >= 3 and .profiles.stringLegacySloppy.variants == .profiles.stringLegacySloppy.files
+  and .profiles.stringLineEval.files >= 5 and .profiles.stringLineEval.variants == 2 * .profiles.stringLineEval.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1460,6 +1461,7 @@ def arraysAndModules:
         or .profile == "dynamicIntrinsic" or .profile == "asyncDynamicOnce"
         or .profile == "moduleAsyncDynamicMeta" or .profile == "moduleAsyncDynamicOnce" or .profile == "asyncDynamicOnceScript"
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
+        or .profile == "asyncSourceIndirect"
         or .profile == "asyncSourceAwait" or .profile == "moduleSourceExport" or .profile == "moduleSourceRealm" or .profile == "moduleSourceRealmHelper"
         or .profile == "dynamicSourceObject" or .profile == "dynamicSourceObjectSloppy"
         or .profile == "dynamicInvoke" or .profile == "dynamicOptionOrder" or .profile == "dynamicLeaf" or .profile == "dynamicLeafSloppy"
@@ -1544,6 +1546,7 @@ def modesAndDiagnostics:
   and .profiles.asyncDynamicOptionLoadSloppy.files >= 1 and .profiles.asyncDynamicOptionLoadSloppy.variants == .profiles.asyncDynamicOptionLoadSloppy.files
   and .profiles.asyncDynamicArgument.files >= 22 and .profiles.asyncDynamicArgument.variants == 2 * .profiles.asyncDynamicArgument.files
   and .profiles.asyncDynamicArgumentSloppy.files >= 2 and .profiles.asyncDynamicArgumentSloppy.variants == .profiles.asyncDynamicArgumentSloppy.files
+  and .profiles.asyncSourceIndirect.files >= 1 and .profiles.asyncSourceIndirect.variants == 2 * .profiles.asyncSourceIndirect.files
   and .profiles.asyncSourceAwait.files >= 1 and .profiles.asyncSourceAwait.variants == 2 * .profiles.asyncSourceAwait.files
   and .profiles.asyncSourceReject.files >= 48 and .profiles.asyncSourceReject.variants == 2 * .profiles.asyncSourceReject.files
   and .profiles.asyncDynamic.files >= 80 and .profiles.asyncDynamic.variants >= 160

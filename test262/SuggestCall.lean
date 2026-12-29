@@ -24,6 +24,7 @@ import Test262OperatorTypeof
 import Test262EvalSpacing
 import Test262StringUnits
 import Test262StringLegacy
+import Test262StringLineEval
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -314,6 +315,14 @@ private def stringUnitsCandidate (body : String) : Bool :=
 private def stringLegacySloppyCandidate (body : String) : Bool :=
   StringLegacy.candidate (body.splitOn "\n")
 
+private def stringLineEvalCandidate (body : String) : Bool :=
+  match StringLineEval.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match StringLineEval.parse ts with
+    | some p => StringLineEval.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -459,6 +468,10 @@ private def choose (kind header body : String) : Option String :=
   | ["stringLegacySloppy"] => do
     guard (headerOK header)
     guard (stringLegacySloppyCandidate body)
+    return kind
+  | ["stringLineEval"] => do
+    guard (headerOK header)
+    guard (stringLineEvalCandidate body)
     return kind
   | _ => none
 

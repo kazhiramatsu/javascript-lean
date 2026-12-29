@@ -106,6 +106,65 @@ function sourceObject({row,trace,dependencies}) {
   }};
 }
 
+// Direct and indirect access to the same JavaScript module. Its body is
+// never evaluated. The error must identify its empty source slot.
+function indirect({row,trace,dependencies}) {
+  const {path} = row;
+  assert.equal(dependencies.length,2,path);
+  const [wrapper,leaf] = dependencies;
+  const base = "js-lean://indirect/";
+  const url = name => base + name.slice(2);
+  const file = new Map(dependencies.map(d => [url(d.specifier),d]));
+  const records = dependencies.map(d => new vm.SourceTextModule(d.source));
+  assert.deepEqual(records[0].moduleRequests.map(r => [r.specifier,r.phase,Object.keys(r.attributes)]),
+    [[leaf.specifier,"source",[]]],path);
+  assert.deepEqual(records[1].moduleRequests,[],path);
+  const calls = [], failures = [], requests = [], loads = [];
+  if (trace) {
+    const original = globalThis.assert.throwsAsync;
+    globalThis.assert.throwsAsync = function (type,callback,message) {
+      assert.equal(type,SyntaxError,path);
+      assert.equal(typeof callback,"function",path);
+      const i = calls.length;
+      calls.push(i);
+      return Reflect.apply(original,this,[type,() => {
+        const p = callback();
+        assert.ok(p instanceof Promise,path);
+        p.then(undefined,error => failures.push({i,error}));
+        return p;
+      },message]);
+    };
+  }
+  const hook = registerHooks({
+    resolve(name,{parentURL,importAttributes}) {
+      assert.ok(name === leaf.specifier || name === wrapper.specifier,path);
+      assert.deepEqual(Object.keys(importAttributes),[],path);
+      const parent = file.get(parentURL)?.specifier ?? null;
+      requests.push([parent,name]);
+      return {url:url(name),shortCircuit:true};
+    },
+    load(id) {
+      const d = file.get(id);
+      assert.ok(d,path);
+      loads.push(d.specifier);
+      return {shortCircuit:true,format:"module",source:d.source};
+    },
+  });
+  return {hook,verify() {
+    assert.deepEqual(requests,[[null,leaf.specifier],[null,wrapper.specifier],
+      [wrapper.specifier,leaf.specifier]],path);
+    assert.deepEqual(loads,[leaf.specifier,wrapper.specifier],path);
+    if (!trace) return;
+    assert.deepEqual(calls,[0,1],path);
+    assert.deepEqual(failures.map(f => f.i),calls,path);
+    for (const {error} of failures) {
+      assert.equal(error.constructor,SyntaxError,path);
+      assert.equal(error.code,"ERR_SOURCE_PHASE_NOT_DEFINED",path);
+      assert.equal(error.message,"Source phase import object is not defined for module '" + url(leaf.specifier) + "'",path);
+    }
+  }};
+}
+
 async function check(test) {
   validate(test);
   const {row,profile,helpers,trace,mode} = test;
@@ -126,8 +185,9 @@ async function check(test) {
       return Reflect.apply(done,this,args);
     };
   }
-  assert.equal(profile,"asyncSourceAwait",row.path);
-  const graph = sourceObject(test);
+  assert.ok(nativeScript(profile),row.path);
+  const graph = profile === "asyncSourceIndirect" ? indirect(test)
+    : sourceObject(test);
   try {
     const source = (mode === "strict" ? '"use strict";\n' : "") + test.source;
     const script = new Script(source,{filename:row.path,

@@ -1919,5 +1919,9 @@
     "./bug1488117-import-namespace_FIXTURE.js"
   ],
   "test/staging/sm/module/module-export-name-star.js": [],
+  "test/staging/source-phase-imports/import-source-source-text-module.js": [
+    "./modules-import-source_FIXTURE.js",
+    "./modules-simple_FIXTURE.js"
+  ],
   "test/staging/source-phase-imports/module-source-prototype-chain.js": []
 }

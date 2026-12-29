@@ -10,6 +10,14 @@
       "profile": "asyncSourceAwait",
       "sha256": "375d0c13e9180be9f45e18129ab49a7541a2b776528472773fdae65858361f38",
       "inputs": {}
+    },
+    "test/staging/source-phase-imports/import-source-source-text-module.js": {
+      "profile": "asyncSourceIndirect",
+      "sha256": "324bb2dad79e40239e00f716666f4e39d6f10cf7d6cfe6c99ef84578c3ce4b10",
+      "inputs": {
+        "./modules-import-source_FIXTURE.js": "b9fb17156503ac90c2f82ab6e004afe5ceee57405393414a06f1490eb8486d6c",
+        "./modules-simple_FIXTURE.js": "b18066226ce5c9723030a58e21e17d6dbbabc7fa18b23933037c0b2a93eb9cff"
+      }
     }
   }
 }
