@@ -22,13 +22,13 @@ new Test262Error();}});var item={};var h;JSON.stringify(item,function(){h=this;}
 theorem excluded_wrong_key : admitted r#"Object.defineProperty(Object.prototype,"",{set:function(){throw new Test262Error();}});var item={};var h;JSON.stringify(item,function(){h=this;});assert.sameValue(typeof h,"object");assert.sameValue(Object.getPrototypeOf(h),Object.prototype);assert.sameValue(Object.getOwnPropertyNames(h).length,1);assert(Object.isExtensible(h));verifyProperty(h,"abc",{value:item,writable:true,enumerable:true,configurable:true});"# = false := by kernel_rfl
 theorem excluded_extra : admitted r#"Object.defineProperty(Object.prototype,"",{set:function(){throw new Test262Error();}});var item={};var h;JSON.stringify(item,function(){h=this;});assert.sameValue(typeof h,"object");assert.sameValue(Object.getPrototypeOf(h),Object.prototype);assert.sameValue(Object.getOwnPropertyNames(h).length,1);assert(Object.isExtensible(h));verifyProperty(h,"",{value:item,writable:true,enumerable:true,configurable:true});more();"# = false := by kernel_rfl
 
-#print axioms JsProof.Test262.JSONReplacerHolder.excluded_shadow
-#print axioms JsProof.Test262.JSONReplacerHolder.excluded_unbound
-#print axioms JsProof.Test262.JSONReplacerHolder.excluded_other
-#print axioms JsProof.Test262.JSONReplacerHolder.excluded_mutation
-#print axioms JsProof.Test262.JSONReplacerHolder.excluded_no_throw
-#print axioms JsProof.Test262.JSONReplacerHolder.excluded_line
-#print axioms JsProof.Test262.JSONReplacerHolder.excluded_wrong_key
-#print axioms JsProof.Test262.JSONReplacerHolder.excluded_extra
+#print axioms JsProof.Test262.JSONReplacerHolder.Boundary.excluded_shadow
+#print axioms JsProof.Test262.JSONReplacerHolder.Boundary.excluded_unbound
+#print axioms JsProof.Test262.JSONReplacerHolder.Boundary.excluded_other
+#print axioms JsProof.Test262.JSONReplacerHolder.Boundary.excluded_mutation
+#print axioms JsProof.Test262.JSONReplacerHolder.Boundary.excluded_no_throw
+#print axioms JsProof.Test262.JSONReplacerHolder.Boundary.excluded_line
+#print axioms JsProof.Test262.JSONReplacerHolder.Boundary.excluded_wrong_key
+#print axioms JsProof.Test262.JSONReplacerHolder.Boundary.excluded_extra
 
 end JsProof.Test262.JSONReplacerHolder.Boundary

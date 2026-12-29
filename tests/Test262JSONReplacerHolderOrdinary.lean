@@ -16,7 +16,7 @@ private def checked (s : String) : Option Bool := do
 theorem captured : checked r#"Object.defineProperty(Object.prototype,"",{set:function(){throw new Test262Error();}});var item={};var h;JSON.stringify(item,function(){h=this;});assert.sameValue(typeof h,"object");assert.sameValue(Object.getPrototypeOf(h),Object.prototype);assert.sameValue(Object.getOwnPropertyNames(h).length,1);assert(Object.isExtensible(h));verifyProperty(h,"",{value:item,writable:true,enumerable:true,configurable:true});"# = some true := by kernel_rfl
 theorem message : checked r#"Object.defineProperty(Object.prototype,"",{set:function(){throw new Test262Error('oops');}});var item={};var h;JSON.stringify(item,function(){h=this;});assert.sameValue(typeof h,"object");assert.sameValue(Object.getPrototypeOf(h),Object.prototype);assert.sameValue(Object.getOwnPropertyNames(h).length,1);assert(Object.isExtensible(h));verifyProperty(h,"",{value:item,writable:true,enumerable:true,configurable:true});"# = some true := by kernel_rfl
 
-#print axioms JsProof.Test262.JSONReplacerHolder.captured
-#print axioms JsProof.Test262.JSONReplacerHolder.message
+#print axioms JsProof.Test262.JSONReplacerHolder.Ordinary.captured
+#print axioms JsProof.Test262.JSONReplacerHolder.Ordinary.message
 
 end JsProof.Test262.JSONReplacerHolder.Ordinary

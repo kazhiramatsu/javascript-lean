@@ -18,9 +18,9 @@ theorem primitive : checked r#"var scalar={valueOf:function(){throw new Test262E
 theorem extend : checked r#"var list=new Array(0);Object.defineProperty(list,'2',{get:function(){throw new Test262Error();},});assert.throws(Test262Error,function(){JSON.stringify(null,list);});"# = some true := by kernel_rfl
 theorem setup : checked r#"var items=new Proxy([],{get:function(t,k){if(k==='length'){throw new Test262Error();}},});assert.throws(Test262Error,function(){JSON.stringify([],items);});"# = some true := by kernel_rfl
 
-#print axioms JsProof.Test262.JSONArrayExit.chain
-#print axioms JsProof.Test262.JSONArrayExit.primitive
-#print axioms JsProof.Test262.JSONArrayExit.extend
-#print axioms JsProof.Test262.JSONArrayExit.setup
+#print axioms JsProof.Test262.JSONArrayExit.Ordinary.chain
+#print axioms JsProof.Test262.JSONArrayExit.Ordinary.primitive
+#print axioms JsProof.Test262.JSONArrayExit.Ordinary.extend
+#print axioms JsProof.Test262.JSONArrayExit.Ordinary.setup
 
 end JsProof.Test262.JSONArrayExit.Ordinary

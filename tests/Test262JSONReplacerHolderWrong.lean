@@ -17,8 +17,8 @@ theorem tag : checked r#"Object.defineProperty(Object.prototype,"",{set:function
 theorem count : checked r#"Object.defineProperty(Object.prototype,"",{set:function(){throw new Test262Error();}});var item={};var h;JSON.stringify(item,function(){h=this;});assert.sameValue(typeof h,"object");assert.sameValue(Object.getPrototypeOf(h),Object.prototype);assert.sameValue(Object.getOwnPropertyNames(h).length,2);assert(Object.isExtensible(h));verifyProperty(h,"",{value:item,writable:true,enumerable:true,configurable:true});"# = some false := by kernel_rfl
 theorem locked : checked r#"Object.defineProperty(Object.prototype,"",{set:function(){throw new Test262Error();}});var item={};var h;JSON.stringify(item,function(){h=this;});assert.sameValue(typeof h,"object");assert.sameValue(Object.getPrototypeOf(h),Object.prototype);assert.sameValue(Object.getOwnPropertyNames(h).length,1);assert(Object.isExtensible(h));verifyProperty(h,"",{value:item,writable:true,enumerable:true,configurable:false});"# = some false := by kernel_rfl
 
-#print axioms JsProof.Test262.JSONReplacerHolder.tag
-#print axioms JsProof.Test262.JSONReplacerHolder.count
-#print axioms JsProof.Test262.JSONReplacerHolder.locked
+#print axioms JsProof.Test262.JSONReplacerHolder.Wrong.tag
+#print axioms JsProof.Test262.JSONReplacerHolder.Wrong.count
+#print axioms JsProof.Test262.JSONReplacerHolder.Wrong.locked
 
 end JsProof.Test262.JSONReplacerHolder.Wrong

@@ -22,13 +22,13 @@ theorem excluded_alias : admitted r#"var lib=JSON;var count=0;for(var lib in JSO
 theorem excluded_postfix : admitted r#"var lib=JSON;var count=0;for(var name in JSON){count
 ++;}assert.sameValue(count,0);"# = false := by kernel_rfl
 
-#print axioms JsProof.Test262.JSONNamespace.excluded_shadowed
-#print axioms JsProof.Test262.JSONNamespace.excluded_intrinsic
-#print axioms JsProof.Test262.JSONNamespace.excluded_other
-#print axioms JsProof.Test262.JSONNamespace.excluded_nonempty
-#print axioms JsProof.Test262.JSONNamespace.excluded_corrupt
-#print axioms JsProof.Test262.JSONNamespace.excluded_target
-#print axioms JsProof.Test262.JSONNamespace.excluded_alias
-#print axioms JsProof.Test262.JSONNamespace.excluded_postfix
+#print axioms JsProof.Test262.JSONNamespace.Boundary.excluded_shadowed
+#print axioms JsProof.Test262.JSONNamespace.Boundary.excluded_intrinsic
+#print axioms JsProof.Test262.JSONNamespace.Boundary.excluded_other
+#print axioms JsProof.Test262.JSONNamespace.Boundary.excluded_nonempty
+#print axioms JsProof.Test262.JSONNamespace.Boundary.excluded_corrupt
+#print axioms JsProof.Test262.JSONNamespace.Boundary.excluded_target
+#print axioms JsProof.Test262.JSONNamespace.Boundary.excluded_alias
+#print axioms JsProof.Test262.JSONNamespace.Boundary.excluded_postfix
 
 end JsProof.Test262.JSONNamespace.Boundary

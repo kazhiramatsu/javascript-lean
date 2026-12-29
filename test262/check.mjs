@@ -4518,8 +4518,11 @@ const modules = [
   "Test262ArraySortResizeFlow", "Test262ArraySortResize", "Test262ArraySortResizeStage",
   "Test262JSONArrayExitWorld", "Test262JSONArrayExitAccess", "Test262JSONArrayExitRun",
   "Test262JSONArrayExitRead", "Test262JSONArrayExit",
+  "Test262JSONNonHookValue", "Test262JSONNonHookRun", "Test262JSONNonHookRead", "Test262JSONNonHook",
 ];
 const checks = [
+  "Test262JSONNonHookAudit", "Test262JSONNonHookBoundary", "Test262JSONNonHookOrdinary",
+  "Test262JSONNonHookWrong",
   "Test262JSONArrayExitAudit", "Test262JSONArrayExitBoundary", "Test262JSONArrayExitOrdinary",
   "Test262JSONArrayExitWrong",
   "Test262ArraySortResizeTests",
@@ -8402,6 +8405,7 @@ const profiles = {
   jsonGetterOrder: { phase: "positive", template: "JSONGetterOrder" },
   jsonReplacerHolder: { phase: "positive", template: "JSONReplacerHolder", includes: ["propertyHelper.js"] },
   jsonArrayExit: { phase: "positive", template: "JSONArrayExit" },
+  jsonNonHook: { phase: "positive", template: "JSONNonHook" },
   jsonRawRoundTrip: { phase: "positive", template: "JSONRawRoundTrip" },
   arraySortResize: { phase: "positive", template: "ArraySortResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
@@ -8684,11 +8688,12 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonNonHook", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const exactJSONTargets = new Map([
+  ["test/built-ins/JSON/stringify/value-tojson-not-function.js","jsonNonHook"],
   ["test/built-ins/JSON/stringify/replacer-array-abrupt.js","jsonArrayExit"],
   ["test/built-ins/JSON/stringify/value-array-abrupt.js","jsonArrayExit"],
   ["test/built-ins/JSON/stringify/replacer-function-wrapper.js","jsonReplacerHolder"],
@@ -8718,7 +8723,7 @@ export function route(row, profile) {
       profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ?
       datePresent : stringifyProfiles.has(profile) ? stringifyScript : directJSONScript;
     assert.ok(accepted.test(row.path),row.path);
-    if (profile === "jsonNamespace" || profile === "jsonReplacerHolder") assert.deepEqual(row.features,[],row.path);
+    if (["jsonNamespace","jsonReplacerHolder","jsonNonHook"].includes(profile)) assert.deepEqual(row.features,[],row.path);
     else if (profile === "jsonGetterOrder") assert.deepEqual(row.features,
       row.path.endsWith("/property-order.js") ? ["for-in-order"] : [],row.path);
     else if (profile === "jsonArrayExit") assert.deepEqual(row.features,["Proxy"],row.path);

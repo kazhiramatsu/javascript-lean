@@ -23,14 +23,14 @@ theorem excluded_unsupported : admitted r#"var n=0;var obj={get x(){n+=2;return 
 theorem excluded_binding : admitted r#"var n=0;var obj={get x(){x+=1;return 8;},};assert.sameValue(JSON.stringify(obj,['x','x','x']),'{"x":8}');assert.sameValue(n,1);"# = false := by kernel_rfl
 theorem excluded_injected : admitted r#"var n=0;var obj={get x(){n+=1;return 8;},};assert.sameValue(JSON.stringify(obj,['x','x','x']),'{"x":8}');assert.sameValue(n,1);fail();"# = false := by kernel_rfl
 
-#print axioms JsProof.Test262.JSONGetterOrder.excluded_side_effect
-#print axioms JsProof.Test262.JSONGetterOrder.excluded_shadow
-#print axioms JsProof.Test262.JSONGetterOrder.excluded_reserved
-#print axioms JsProof.Test262.JSONGetterOrder.excluded_alias
-#print axioms JsProof.Test262.JSONGetterOrder.excluded_op
-#print axioms JsProof.Test262.JSONGetterOrder.excluded_line
-#print axioms JsProof.Test262.JSONGetterOrder.excluded_unsupported
-#print axioms JsProof.Test262.JSONGetterOrder.excluded_binding
-#print axioms JsProof.Test262.JSONGetterOrder.excluded_injected
+#print axioms JsProof.Test262.JSONGetterOrder.Boundary.excluded_side_effect
+#print axioms JsProof.Test262.JSONGetterOrder.Boundary.excluded_shadow
+#print axioms JsProof.Test262.JSONGetterOrder.Boundary.excluded_reserved
+#print axioms JsProof.Test262.JSONGetterOrder.Boundary.excluded_alias
+#print axioms JsProof.Test262.JSONGetterOrder.Boundary.excluded_op
+#print axioms JsProof.Test262.JSONGetterOrder.Boundary.excluded_line
+#print axioms JsProof.Test262.JSONGetterOrder.Boundary.excluded_unsupported
+#print axioms JsProof.Test262.JSONGetterOrder.Boundary.excluded_binding
+#print axioms JsProof.Test262.JSONGetterOrder.Boundary.excluded_injected
 
 end JsProof.Test262.JSONGetterOrder.Boundary
