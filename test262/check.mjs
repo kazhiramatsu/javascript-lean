@@ -4446,8 +4446,22 @@ const modules = [
   "Test262TypedPowerLimitAllocate", "Test262TypedPowerLimit",
   "ObjectBufferLockTransfer", "ObjectBufferLockConversion", "Test262BufferProtectHooks",
   "Test262BufferProtectRun", "Test262BufferProtectRead", "Test262BufferProtect",
+  "Test262JSONBigIntState", "Test262JSONBigIntMethods", "Test262JSONBigIntCall",
+  "Test262JSONBigIntOps", "Test262JSONBigIntRun", "Test262JSONBigIntSyntax",
+  "Test262JSONBigIntCounter", "Test262JSONBigIntRead", "Test262JSONBigInt",
+  "Test262JSONBigIntRealmRead", "Test262JSONBigIntRealm",
+  "Test262MethodConstructorsCore", "Test262MethodConstructors",
+  "ObjectBufferLockCopy", "Test262BufferCopyMake", "Test262BufferCopyPaint", "Test262BufferCopyCell",
+  "Test262BufferCopyRun", "Test262BufferCopyLex", "Test262BufferCopyRead", "Test262BufferCopy",
 ];
 const checks = [
+  "Test262BufferCopyTests",
+  "Test262MethodConstructorsAudit", "Test262MethodConstructorsBoundary",
+  "Test262MethodConstructorsOrdinary", "Test262MethodConstructorsWrong",
+  "Test262JSONBigIntRealmAudit", "Test262JSONBigIntRealmBoundary", "Test262JSONBigIntRealmOrdinary",
+  "Test262JSONBigIntRealmWrong",
+  "Test262JSONBigIntAudit", "Test262JSONBigIntBoundary", "Test262JSONBigIntOrdinary",
+  "Test262JSONBigIntWrong",
   "Test262BufferProtectTests",
   "Test262TypedPowerLimitTests",
   "Test262JSONCallbackAudit", "Test262JSONCallbackBoundary", "Test262JSONCallbackOrdinary",
@@ -8227,6 +8241,7 @@ const profiles = {
   typedImmutableBufferProtect: { phase: "positive", template: "BufferProtect", includes: ["compareArray.js"] },
   typedImmutableBufferDetach: { phase: "positive", template: "BufferProtectDetach", includes: ["detachArrayBuffer.js"] },
   typedImmutableBufferReentry: { phase: "positive", template: "BufferProtectReentry", includes: ["compareArray.js","detachArrayBuffer.js"] },
+  typedImmutableBufferCopy: { phase: "positive", template: "BufferCopy", includes: ["compareArray.js"] },
   typedImmutableAtomic: { phase: "positive", template: "TypedImmutableAtomic", includes: ["compareArray.js","testTypedArray.js"] },
   typedSetSameResize: { phase: "positive", template: "TypedSetSameResize", includes: ["testTypedArray.js","compareArray.js"] },
   typedSliceCast: { phase: "positive", template: "TypedSliceCast", includes: ["testTypedArray.js","compareArray.js"] },
@@ -8273,6 +8288,9 @@ const profiles = {
   jsonStringProxy: { phase: "positive", template: "JSONStringProxy" },
   jsonStringProxyRealm: { phase: "positive", template: "JSONStringProxyRealm", hosts: 1 },
   jsonCallback: { phase: "positive", template: "JSONCallback" },
+  jsonBigInt: { phase: "positive", template: "JSONBigInt" },
+  jsonBigIntRealm: { phase: "positive", template: "JSONBigIntRealm", hosts: 1 },
+  methodConstructors: { phase: "positive", template: "MethodConstructors", includes: ["isConstructor.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8401,6 +8419,10 @@ function patternModes(row) {
 }
 
 function methodEdition(path) {
+  if (/^test\/built-ins\/JSON\/(?:isRawJSON|rawJSON)\/not-a-constructor\.js$/.test(path))
+    return ["methodConstructors","json-parse-with-source","Reflect.construct"];
+  if (path === "test/built-ins/Math/sumPrecise/not-a-constructor.js")
+    return ["methodConstructors","Reflect.construct","Math.sumPrecise"];
   if (/^test\/built-ins\/(?:Date\/prototype\/toJSON|JSON\/(?:parse|stringify))\/builtin\.js$/.test(path))
     return ["methodBuiltin","Reflect.construct"];
   if (/^test\/built-ins\/JSON\/(?:isRawJSON|rawJSON)\/builtin\.js$/.test(path))
@@ -8549,9 +8571,9 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonLocked", "jsonInherited",
 ]);
-const stringifyProfiles = new Set(["jsonStringify", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
+const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
@@ -8566,7 +8588,10 @@ export function route(row, profile) {
       datePresent : stringifyProfiles.has(profile) ? stringifyScript : directJSONScript;
     assert.ok(accepted.test(row.path),row.path);
     assert.deepEqual(row.flags,[],row.path);
-    assert.equal(row.features.includes("cross-realm"),profile === "jsonStringProxyRealm",row.path);
+    assert.equal(row.features.includes("cross-realm"),profile === "jsonStringProxyRealm" || profile === "jsonBigIntRealm",row.path);
+    if (profile === "jsonBigIntRealm") assert.deepEqual(row.features,["BigInt","cross-realm"],row.path);
+    if (profile === "jsonBigInt") assert.deepEqual(row.features,
+      row.path.endsWith("value-bigint-order.js")?["BigInt","arrow-function"]:["BigInt"],row.path);
     if (profile === "jsonStringProxyRealm") assert.deepEqual(row.features,["cross-realm","Proxy"],row.path);
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) printMetadata(row,profile);
@@ -8706,10 +8731,10 @@ export function route(row, profile) {
     assert.deepEqual(row.features,["explicit-resource-management","cross-realm","Reflect","Symbol"],row.path);
   }
   const method = methodEdition(row.path);
-  if (method || profile === "methodBuiltin" || profile === "methodBuiltin26") {
+  if (method || profile === "methodConstructors" || profile === "methodBuiltin" || profile === "methodBuiltin26") {
     assert.equal(profile,method?.[0],row.path);
     assert.deepEqual(row.flags,[],row.path);
-    assert.deepEqual(row.features,[method[1]],row.path);
+    assert.deepEqual(row.features,method.slice(1),row.path);
   }
   if (fromAsyncMetadata(row,profile)) return;
   if (flowProfile(profile)) return flowMetadata(row,profile);
@@ -10714,7 +10739,7 @@ export function selectorFor(kind) {
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
   if (kind === "regExpPropertyName") return "test262/SuggestRegExpNames.lean";
   if (intlProfiles.has(kind)) return "test262/SuggestIntl.lean";
-  if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","arrayIncludes","arrayIncludesCompare","resourceTurn","resourceReject","arrayAt","resourceNewTarget","resourceTargetRealmCase","arrayCopy","arrayCopyCompare","arrayCopyOrder","arrayBorrow","arrayBorrowCompare","arrayHook","resourceEffect","resourceEffectAsync","resourceEffectMove","resourceEffectMoveAsync","resourceEffectOrder","arrayRangeAbrupt","resourceSymbols","resourceSymbolsRealm","resourceSymbolsProperties","arrayCut","arrayFlat","arrayFlatCompare","arrayFlatStrict","arrayFlatSpecies","arrayFlatSpeciesCompare","arrayFlatSpeciesProperties","suppression","suppressionProperties","suppressionConstructor","suppressionRealmCase","arrayFlatProxy","arrayFlatLike","arrayFlatLikeCompare","arrayFlatTyped","arrayAlphabet","arrayRatings","arraySortInvalid","arraySortHooks","arrayConcatItems","arrayConcatItemsCompare","arrayConcatItemsSloppy","arrayConcatProxy","arrayConcatCreate","arrayConcatCreateProperty","arrayConcatClass","arrayConcatAccess","arrayConcatProto","arrayConcatSparse","methodBuiltin","methodBuiltin26"].includes(kind)) return "test262/SuggestMethods.lean";
+  if (["arrayOf","arrayOfHelper","arrayLocked","arrayLockedSloppy","arrayLockedStrict","arraySize","arraySizeRealm","arraySizeOrder","arraySizeOrderHints","arrayPrimitive","arraySequence","arraySequenceConstructor","arrayThis","arrayThisSloppy","arrayPrepare","arrayEffects","arrayInherited","arrayZero","arraySparse","arrayOrder","arrayBarrierSloppy","arrayDelete","arrayHolder","arrayFormals","arrayCreated","resourceMetadata","arrayLive","editionMetadata","atomicsMetadata","arrayBrands","arrayEdge","arrayEdgeCompare","arrayHost","arrayNeedle","arrayOffset","arrayProbesSloppy","resourceStack","resourceBrand","arrayHas","resourceConstruct","resourceIsConstructor","resourceInspect","arrayIncludes","arrayIncludesCompare","resourceTurn","resourceReject","arrayAt","resourceNewTarget","resourceTargetRealmCase","arrayCopy","arrayCopyCompare","arrayCopyOrder","arrayBorrow","arrayBorrowCompare","arrayHook","resourceEffect","resourceEffectAsync","resourceEffectMove","resourceEffectMoveAsync","resourceEffectOrder","arrayRangeAbrupt","resourceSymbols","resourceSymbolsRealm","resourceSymbolsProperties","arrayCut","arrayFlat","arrayFlatCompare","arrayFlatStrict","arrayFlatSpecies","arrayFlatSpeciesCompare","arrayFlatSpeciesProperties","suppression","suppressionProperties","suppressionConstructor","suppressionRealmCase","arrayFlatProxy","arrayFlatLike","arrayFlatLikeCompare","arrayFlatTyped","arrayAlphabet","arrayRatings","arraySortInvalid","arraySortHooks","arrayConcatItems","arrayConcatItemsCompare","arrayConcatItemsSloppy","arrayConcatProxy","arrayConcatCreate","arrayConcatCreateProperty","arrayConcatClass","arrayConcatAccess","arrayConcatProto","arrayConcatSparse","methodBuiltin","methodBuiltin26","methodConstructors"].includes(kind)) return "test262/SuggestMethods.lean";
   if (["keyedShapeProperties","keyedShapeConstructors","keyedAdderArray",
        "keyedInsert","keyedInsertProperties","keyedInsertConstructors","keyedRequestStrict","keyedExtrasArray",
        "classNative","classNativeTyped","weakTarget","weakConstruct","weakFresh","weakLife","iteratorObserver","iteratorMetadata","iteratorPlan","iteratorDetach","iteratorAttempt","iteratorStableArray","iteratorStable","iteratorSearch","iteratorFloat","iteratorAt","iteratorLocate","iteratorResizeSlice","iteratorSavedSlice","iteratorResizeEdit","iteratorFillResize","iteratorResize","iteratorRegrow","iteratorResizeCallback","iteratorCopy","iteratorMap","iteratorMapStrict","iteratorMapSloppy","iteratorBuild","iteratorBuildProperties","iteratorCells","iteratorCellsArray","iteratorMutate","iteratorFind","iteratorFindSloppy","iteratorFindStrict","iteratorBoolean","iteratorBooleanArray","iteratorMembers","iteratorMembersProperties","iteratorAsyncMeta","iteratorAsyncCtor","iteratorScope","iteratorActuals","iteratorArrayMeta","iteratorArrayCtor","iteratorIndexed","iteratorGuardArray","classRegExp","classRegExpProperties","classBound",
@@ -10839,15 +10864,16 @@ export function suggestionInputs(inventory) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     const stringify = stringifyScript.test(row.path);
-    const otherJSON = stringify && row.features.join(",")==="cross-realm,Proxy";
+    const otherJSON = stringify && (row.features.join(",")==="cross-realm,Proxy" ? "jsonStringProxyRealm" :
+      row.features.join(",")==="BigInt,cross-realm" ? "jsonBigIntRealm" : undefined);
     const jsonContext = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js,propertyHelper.js";
     const jsonWrapper = directJSONScript.test(row.path) && row.includes.join(",") === "propertyHelper.js";
     const jsonOrder = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js";
     if ((specialMath.test(row.path) || datePresent.test(row.path) || directJSONScript.test(row.path) || stringify) &&
         row.phase === "positive" && (!row.includes.length || jsonOrder || jsonWrapper || jsonContext) && !row.flags.length &&
         (otherJSON || !row.features.includes("cross-realm")) && row.modes.join(",")==="sloppy,strict") {
-      const profile=otherJSON ? "jsonStringProxyRealm" : stringify ? "jsonStringify" : specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ?
-        "intrinsicPresence" : jsonContext ? "jsonSourceScalar" : jsonWrapper ? "jsonWrapper" : jsonOrder ? "jsonReviverOrder" : "jsonDirect";
+      const profile=otherJSON || (stringify ? "jsonStringify" : specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ?
+        "intrinsicPresence" : jsonContext ? "jsonSourceScalar" : jsonWrapper ? "jsonWrapper" : jsonOrder ? "jsonReviverOrder" : "jsonDirect");
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }
@@ -12143,8 +12169,9 @@ export function suggestionInputs(inventory) {
       continue;
     }
     const method = methodEdition(row.path);
-    if (method && row.phase === "positive" && !row.flags.length && !row.includes.length &&
-        row.features.join(",") === method[1]) {
+    if (method && row.phase === "positive" && !row.flags.length &&
+        row.includes.join(",") === (method[0]==="methodConstructors"?"isConstructor.js":"") &&
+        row.features.join(",") === method.slice(1).join(",")) {
       candidates.push(JSON.stringify([row.path,method[0],...split(inventory.read(row))]));
       continue;
     }

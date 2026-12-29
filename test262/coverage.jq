@@ -1558,6 +1558,7 @@ def typedArraysAndOperators:
   and .profiles.typedImmutableBufferProtect.files >= 3 and .profiles.typedImmutableBufferProtect.variants == 2 * .profiles.typedImmutableBufferProtect.files
   and .profiles.typedImmutableBufferDetach.files >= 1 and .profiles.typedImmutableBufferDetach.variants == 2 * .profiles.typedImmutableBufferDetach.files
   and .profiles.typedImmutableBufferReentry.files >= 1 and .profiles.typedImmutableBufferReentry.variants == 2 * .profiles.typedImmutableBufferReentry.files
+  and .profiles.typedImmutableBufferCopy.files >= 2 and .profiles.typedImmutableBufferCopy.variants == 2 * .profiles.typedImmutableBufferCopy.files
   and .profiles.typedImmutableAtomic.files >= 9 and .profiles.typedImmutableAtomic.variants == 2 * .profiles.typedImmutableAtomic.files
   and .profiles.typedSetSameResize.files >= 1 and .profiles.typedSetSameResize.variants == 2 * .profiles.typedSetSameResize.files
   and .profiles.typedSliceCast.files >= 2 and .profiles.typedSliceCast.variants == 2 * .profiles.typedSliceCast.files
@@ -1604,6 +1605,9 @@ def typedArraysAndOperators:
   and .profiles.jsonStringProxy.files >= 6 and .profiles.jsonStringProxy.variants == 2 * .profiles.jsonStringProxy.files
   and .profiles.jsonStringProxyRealm.files >= 1 and .profiles.jsonStringProxyRealm.variants == 2 * .profiles.jsonStringProxyRealm.files
   and .profiles.jsonCallback.files >= 8 and .profiles.jsonCallback.variants == 2 * .profiles.jsonCallback.files
+  and .profiles.jsonBigInt.files >= 3 and .profiles.jsonBigInt.variants == 2 * .profiles.jsonBigInt.files
+  and .profiles.jsonBigIntRealm.files >= 1 and .profiles.jsonBigIntRealm.variants == 2 * .profiles.jsonBigIntRealm.files
+  and .profiles.methodConstructors.files >= 3 and .profiles.methodConstructors.variants == 2 * .profiles.methodConstructors.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

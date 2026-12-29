@@ -18,6 +18,8 @@ import Test262JSONStringEscapes
 import Test262JSONStringProxy
 import Test262JSONStringProxyRealm
 import Test262JSONCallback
+import Test262JSONBigInt
+import Test262JSONBigIntRealm
 import Test262JSONStringMethods
 import Test262JSONStringify
 import Test262MathExact
@@ -131,6 +133,18 @@ private def jsonCallbackCandidate (body : String) : Option String := do
   guard (JSONCallback.check p)
   return "jsonCallback"
 
+private def jsonBigIntCandidate (body : String) : Option String := do
+  let .ok ts := JSONBigInt.lexAll body | none
+  let p ← JSONBigInt.parse ts
+  guard (JSONBigInt.check p)
+  return "jsonBigInt"
+
+private def jsonBigIntRealmCandidate (body : String) : Option String := do
+  let .ok ts := JSONBigIntRealm.lexAll body | none
+  let p ← JSONBigIntRealm.parse ts
+  guard (JSONBigIntRealm.check p)
+  return "jsonBigIntRealm"
+
 private def jsonStringMethodsCandidate (body : String) : Option String := do
   let .ok ts := JSONStringMethods.lexAll body | none
   let p ← JSONStringMethods.parse ts
@@ -158,12 +172,14 @@ private def reviverCandidate (body : String) (ordered : Bool) : Option String :=
 private def choose (kind header body : String) : Option String := do
   guard (headerOK header)
   match kind with
-  | "jsonStringify" | "jsonStringEscapes" | "jsonStringProxy" | "jsonStringProxyRealm" | "jsonCallback" | "jsonStringMethods" | "jsonStringNumber" =>
+  | "jsonStringify" | "jsonStringEscapes" | "jsonStringProxy" | "jsonStringProxyRealm" | "jsonCallback" | "jsonBigInt" | "jsonBigIntRealm" | "jsonStringMethods" | "jsonStringNumber" =>
     jsonStringifyCandidate body <|>
       jsonStringEscapesCandidate body <|>
       jsonStringProxyCandidate body <|>
       jsonStringProxyRealmCandidate body <|>
-      jsonCallbackCandidate body <|> jsonStringMethodsCandidate body <|> jsonStringNumberCandidate body
+      jsonCallbackCandidate body <|>
+      jsonBigIntCandidate body <|>
+      jsonBigIntRealmCandidate body <|> jsonStringMethodsCandidate body <|> jsonStringNumberCandidate body
   | "mathExact" =>
     let .ok ts := MathExact.lexAll body | none
     let p ← MathExact.parse ts
