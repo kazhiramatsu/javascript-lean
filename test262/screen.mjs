@@ -218,6 +218,31 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
+      const {measureOrder} = await import("./deferred-order.mjs");
+      const {default:man} = await import("./deferred-order.json",{with:{type:"json"}});
+      report.order = Object.entries(man).slice(-3).map(([path,spec])=>{
+        const row = inv.files.get(path);
+        const root = "./"+path.split("/").at(-1);
+        const dependencies=Object.keys(spec.files).filter(k=>k!==root).sort().map(specifier=>{
+          const name=path.slice(0,path.lastIndexOf("/")+1)+specifier.slice(2);
+          const r=inv.auxiliary.get(name);
+          return {specifier,path:name,sha256:r.sha256,source:inv.read(r)};
+        });
+        const test={row,profile:spec.profile,source:inv.read(row),dependencies};
+        try {
+          const value=measureOrder(test,inv.harness,!!spec.views.length);
+          return {path,...value};
+        }catch (e) {
+          return {path,error:String(e.stack).slice(0,900)};
+        }
+      });
+      const {spawnSync} = await import("node:child_process");
+      const idpath="test/language/import/import-defer/deferred-namespace-object/identity.js";
+      const parse = `const vm=require("node:vm");let result=null;try{new vm.SourceTextModule(require("node:fs").readFileSync(0,"utf8"))}catch(e){result={name:e.constructor.name,message:e.message}};console.log(JSON.stringify(result))`;
+      report.identity=[process.execPath,process.env.TEST262_TEMPORAL_NODE].map(exe=>{
+        const r=spawnSync(exe,["--experimental-vm-modules","-e",parse],{input:inv.read(inv.files.get(idpath)),encoding:"utf8",timeout:3000});
+        return [r.status,r.stdout,r.stderr.slice(0,90)];
+      });
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
