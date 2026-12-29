@@ -1,4 +1,5 @@
 import Test262YieldRelation
+import Test262YieldOperand
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -13,6 +14,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := YieldRelation.lexAll body | none
     let xs ← YieldRelation.parse ts
     guard (YieldRelation.verify xs)
+    return kind
+  | ["yieldOperand"] => do
+    guard (headerOK header)
+    let .ok ts := YieldOperand.lexAll body | none
+    let xs ← YieldOperand.parse ts
+    guard (YieldOperand.verify xs)
+    return kind
+  | ["yieldWith"] => do
+    guard (headerOK header)
+    let .ok ts := YieldOperand.lexAll body | none
+    let xs ← YieldOperand.parse ts
+    guard (YieldOperand.verifyWith xs)
     return kind
   | _ => none
 

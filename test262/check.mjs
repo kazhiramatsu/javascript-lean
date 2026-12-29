@@ -4816,8 +4816,19 @@ const modules = [
   "Test262YieldRelationRead", "Test262YieldRelation",
   "Test262ScalarConstructorRealm", "Test262ScalarConstructorWitness", "Test262ScalarConstructorRead",
   "Test262ScalarConstructor",
+  "Test262DatePoisonBuild", "Test262DatePoisonCall", "Test262DatePoisonRows",
+  "Test262DatePoisonRead", "Test262DatePoison",
+  "Test262DateValueSlot", "Test262DateForwardFields", "Test262DateForwardRun",
+  "Test262DateForwardRead", "Test262DateForward",
+  "Test262YieldOperandRealm", "Test262YieldOperandFlow", "Test262YieldOperandObserve",
+  "Test262YieldOperandRead", "Test262YieldOperand",
 ];
 const checks = [
+  "Test262YieldOperandTests",
+  "Test262DateForwardAudit", "Test262DateForwardBoundary", "Test262DateForwardOrdinary",
+  "Test262DateForwardWrong",
+  "Test262DatePoisonAudit", "Test262DatePoisonBoundary", "Test262DatePoisonOrdinary",
+  "Test262DatePoisonWrong",
   "Test262ScalarConstructorTests",
   "Test262YieldRelationTests",
   "Test262TypedImmutableDataViewTests",
@@ -7114,6 +7125,8 @@ const profiles = {
   classes: { phase: "positive", template: "Class" },
   annexHtml: { phase: "positive", template: "AnnexHtml" },
   yieldRelation: { phase: "positive", template: "YieldRelation" },
+  yieldWith: { phase: "positive", template: "YieldWith" },
+  yieldOperand: { phase: "positive", template: "YieldOperand" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
@@ -8421,6 +8434,8 @@ const profiles = {
   documentFormHook: { phase: "positive", template: "DocumentFormHook" },
   dateAppearance: { phase: "positive", template: "DateAppearance" },
   dateConstantUse: { phase: "positive", template: "DateConstantUse", includes: ["dateConstants.js"] },
+  datePoison: { phase: "positive", template: "DatePoison" },
+  dateForward: { phase: "positive", template: "DateForward" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9317,6 +9332,21 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/language/expressions/yield/from-with.js","yieldWith"],
+  ["test/language/expressions/yield/rhs-iter.js","yieldOperand"],
+  ["test/language/expressions/yield/rhs-unresolvable.js","yieldOperand"],
+  ["test/built-ins/Date/S15.9.3.1_A6_T1.js","dateForward"],
+  ["test/built-ins/Date/S15.9.3.1_A6_T2.js","dateForward"],
+  ["test/built-ins/Date/S15.9.3.1_A6_T3.js","dateForward"],
+  ["test/built-ins/Date/S15.9.3.1_A6_T4.js","dateForward"],
+  ["test/built-ins/Date/S15.9.3.1_A6_T5.js","dateForward"],
+  ["test/built-ins/Date/S15.9.3.1_A4_T0.js","datePoison"],
+  ["test/built-ins/Date/S15.9.3.1_A4_T1.js","datePoison"],
+  ["test/built-ins/Date/S15.9.3.1_A4_T2.js","datePoison"],
+  ["test/built-ins/Date/S15.9.3.1_A4_T3.js","datePoison"],
+  ["test/built-ins/Date/S15.9.3.1_A4_T4.js","datePoison"],
+  ["test/built-ins/Date/S15.9.3.1_A4_T5.js","datePoison"],
+  ["test/built-ins/Date/S15.9.3.1_A4_T6.js","datePoison"],
   ["test/language/expressions/yield/in-rltn-expr.js","yieldRelation"],
   ["test/language/expressions/yield/star-in-rltn-expr.js","yieldRelation"],
   ["test/built-ins/Date/S15.9.3.2_A1_T1.js","dateConstantUse"],
@@ -9487,7 +9517,10 @@ export function route(row, profile) {
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
     if (typedIntegrityProfiles.has(profile)) typedIntegrityMetadata(row,profile);
-    if (profile === "descriptorSymbol") {
+    if (profile === "yieldWith") {
+      assert.deepEqual(row.flags,["noStrict"],row.path);
+      assert.deepEqual(row.modes,["sloppy"],row.path);
+    } else if (profile === "descriptorSymbol") {
       const suffix = row.path.split("/").at(-1);
       const flags = suffix === "symbol-data-property-default-non-strict.js" ? ["noStrict"] :
         suffix === "symbol-data-property-default-strict.js" ? ["onlyStrict"] : [];
@@ -11700,6 +11733,7 @@ export function selectorFor(kind) {
   if (["typedDefineResize","typedDefineSeries","typedFreeze"].includes(kind)) return "test262/SuggestDefineView.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
+  if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";

@@ -39,6 +39,18 @@ example : acceptedBody (fixture "/*\n*/") = false := by kernel_rfl
 example : acceptedBody "function*f(){using\n_=resource;yield;await suspendFPromise;}var g=f();" =
     false := by kernel_rfl
 
+def readDisposer (keyword gap property : String) : Option Bool := do
+  let s := "var resource={disposed:true," ++ keyword ++ gap ++
+    "[Symbol." ++ property ++ "](){this.disposed=false;}};"
+  let .ok ts := lexAll s | none
+  let ((k,true,false),[]) ← Read.resource ts | none
+  return decide (k = .async)
+
+example : readDisposer "async" "/**/" "asyncDispose" = some true := by kernel_rfl
+example : readDisposer "async" " " "disposeAsync" = none := by kernel_rfl
+example : readDisposer "async" "/*\n*/" "asyncDispose" = none := by kernel_rfl
+example : readDisposer "" "\n" "dispose" = some false := by kernel_rfl
+
 #print axioms JsProof.Objects.Generator.Scope.once
 #print axioms JsProof.Objects.Generator.Scope.retained
 #print axioms JsProof.Test262.GeneratorResource.lifetime

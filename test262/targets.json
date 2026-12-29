@@ -50120,5 +50120,28 @@
   ],
   "scalarConstructorStrict": [
     "test/built-ins/Boolean/prototype/S15.6.3.1_A3.js"
+  ],
+  "datePoison": [
+    "test/built-ins/Date/S15.9.3.1_A4_T0.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T1.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T2.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T3.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T4.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T5.js",
+    "test/built-ins/Date/S15.9.3.1_A4_T6.js"
+  ],
+  "dateForward": [
+    "test/built-ins/Date/S15.9.3.1_A6_T1.js",
+    "test/built-ins/Date/S15.9.3.1_A6_T2.js",
+    "test/built-ins/Date/S15.9.3.1_A6_T3.js",
+    "test/built-ins/Date/S15.9.3.1_A6_T4.js",
+    "test/built-ins/Date/S15.9.3.1_A6_T5.js"
+  ],
+  "yieldOperand": [
+    "test/language/expressions/yield/rhs-iter.js",
+    "test/language/expressions/yield/rhs-unresolvable.js"
+  ],
+  "yieldWith": [
+    "test/language/expressions/yield/from-with.js"
   ]
 }
