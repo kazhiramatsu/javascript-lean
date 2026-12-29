@@ -1366,6 +1366,7 @@ const groups = {
   ReplayTypedInternal: ["TypedInternal"],
   ReplayTypedJoinDetach: ["TypedJoinDetach"],
   ReplayArrayHooks: ["ArrayCoercion"],
+  ReplayArraySigned: ["ArraySigned"],
   ReplayArrayJoinGrowth: ["ArrayJoinGrowth"],
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
   ReplayTypedJoinOnce: ["TypedJoinOnce"],

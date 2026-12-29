@@ -4602,8 +4602,11 @@ const modules = [
   "Test262NumericGlobalsTrace", "Test262NumericGlobalsRead", "Test262NumericGlobals",
   "ObjectEnumerateForIn", "Test262EnumerateArgumentsKeys", "Test262EnumerateArgumentsRun",
   "Test262EnumerateArgumentsRead", "Test262EnumerateArguments",
+  "Test262ArraySignedRead", "Test262ArraySignedWrapper", "Test262ArraySignedObserve",
+  "Test262ArraySigned", "Test262ArraySignedStage",
 ];
 const checks = [
+  "Test262ArraySignedTests",
   "Test262EnumerateArgumentsAudit", "Test262EnumerateArgumentsBoundary",
   "Test262EnumerateArgumentsOrdinary", "Test262EnumerateArgumentsWrong",
   "Test262NumericGlobalsTests",
@@ -8582,6 +8585,7 @@ const profiles = {
   arrayLocaleArgs: { phase: "positive", template: "ArrayLocaleArgs", includes: ["compareArray.js"] },
   arrayJoinGrowth: { phase: "positive", template: "ArrayJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   arrayCoercion: { phase: "positive", template: "ArrayCoercion" },
+  arraySigned: { phase: "positive", template: "ArraySigned" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8867,6 +8871,9 @@ const standardProfiles = new Set([
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const arrayEffectsTargets = new Map([
+  ["test/built-ins/Array/prototype/join/S15.4.4.5_A2_T2.js","arraySigned"],
+  ["test/built-ins/Array/prototype/pop/S15.4.4.6_A2_T2.js","arraySigned"],
+  ["test/built-ins/Array/prototype/shift/S15.4.4.9_A2_T2.js","arraySigned"],
   ["test/built-ins/Array/prototype/join/S15.4.4.5_A2_T4.js","arrayCoercion"],
   ["test/built-ins/Array/prototype/join/S15.4.4.5_A3.1_T2.js","arrayCoercion"],
   ["test/built-ins/Array/prototype/join/S15.4.4.5_A3.2_T2.js","arrayCoercion"],
@@ -10626,7 +10633,9 @@ function compareCases(work, diagnose = false) {
 // This report contains engine observations only. Independent families
 // keep running after an error so a single stopped assertion cannot hide
 // the other disagreements until the next kernel replay.
+import { execFileSync as sampleWriter } from "node:child_process";
 export function engineReview(work, names) {
+  console.log("WRITER-DETAIL",sampleWriter(process.env.TEST262_TEMPORAL_NODE,["--js-immutable-arraybuffer","--input-type=module","-e","import { constants, createContext, Script } from \"node:vm\";\nimport assert from \"node:assert/strict\";\n\nassert.equal(process.version,\"v26.15.1\");\nassert.ok(process.execArgv.includes(\"--js-immutable-arraybuffer\"));\nconst observations=[];\nfor (const strict of [false,true]) for (const locked of [false,true]) {\n  for (const method of [\"setFromBase64\",\"setFromHex\"]) {\n    const capture=createContext(constants.DONT_CONTEXTIFY,{codeGeneration:{strings:false,wasm:false}});\n    const program=(strict ? '\"use strict\";\\n' : \"\")+String.raw`\n    (() => {\n      const method = ${JSON.stringify(method)};\n      const locked = ${locked};\n      const base = method === \"setFromBase64\";\n      const ab = new Uint8Array([1,2,3,4]).buffer;\n      const buf = locked ? ab.transferToImmutable() : ab;\n      const ta = new Uint8Array(buf);\n      const calls=[];\n      const opts={\n        get alphabet() { calls.push(\"alphabet\"); return undefined; },\n        get lastChunkHandling() { calls.push(\"lastChunkHandling\"); return undefined; },\n      };\n      const image=()=>({u8:[...ta], raw:Array.from({length:4},(_,i)=>new DataView(buf).getUint8(i)),\n        locked:buf.immutable,detached:buf.detached});\n      const result={strict:${strict},method,locked,originalDetached:ab.detached,before:image(),input:[]};\n      for (const s of [base ? \"Zm9v\" : \"666f6f\",\"\"]) {\n        calls.length=0;\n        let value,error;\n        try { value=base ? ta[method](s,opts) : ta[method](s); }\n        catch(e) { error=[e.constructor.name,e.message]; }\n        result.input.push({s,value,error,after:image(),calls:[...calls]});\n      }\n      try { result.fill=ta.fill(0)===ta; }\n      catch(e) { result.fill=[e.constructor.name,e.message]; }\n      result.final=image();\n      return result;\n    })()`;\n    observations.push(new Script(program).runInContext(capture,{timeout:1000}));\n  }\n}\nconsole.log(JSON.stringify(observations));\n"],{encoding:"utf8",timeout:15000}));
   const failures = [], groups = Map.groupBy(work.cases,c => c.profile);
   const selected = names.length ? new Set(names) : null;
   if (selected) {

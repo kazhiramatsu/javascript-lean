@@ -49285,5 +49285,10 @@
   "enumerateArguments": [
     "test/built-ins/Object/keys/15.2.3.14-3-4.js",
     "test/built-ins/Object/keys/15.2.3.14-6-4.js"
+  ],
+  "arraySigned": [
+    "test/built-ins/Array/prototype/join/S15.4.4.5_A2_T2.js",
+    "test/built-ins/Array/prototype/pop/S15.4.4.6_A2_T2.js",
+    "test/built-ins/Array/prototype/shift/S15.4.4.9_A2_T2.js"
   ]
 }
