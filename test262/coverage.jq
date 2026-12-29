@@ -1612,6 +1612,9 @@ def typedArraysAndOperators:
   and .profiles.jsonBigIntRealm.files >= 1 and .profiles.jsonBigIntRealm.variants == 2 * .profiles.jsonBigIntRealm.files
   and .profiles.methodConstructors.files >= 2 and .profiles.methodConstructors.variants == 2 * .profiles.methodConstructors.files
   and .profiles.typedSortResize.files >= 2 and .profiles.typedSortResize.variants == 2 * .profiles.typedSortResize.files
+  and .profiles.jsonRaw.files >= 2 and .profiles.jsonRaw.variants == 2 * .profiles.jsonRaw.files
+  and .profiles.jsonRawBrand.files >= 1 and .profiles.jsonRawBrand.variants == 2 * .profiles.jsonRawBrand.files
+  and .profiles.jsonRawShape.files >= 1 and .profiles.jsonRawShape.variants == 2 * .profiles.jsonRawShape.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
