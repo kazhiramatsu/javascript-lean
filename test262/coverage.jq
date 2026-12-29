@@ -826,6 +826,8 @@ def regularExpressionsAndScopes:
   and .profiles.usingCheckpoint.files >= 2 and .profiles.usingCheckpoint.variants == 2 * .profiles.usingCheckpoint.files
   and .profiles.usingInvalid.files >= 5 and .profiles.usingInvalid.variants == 2 * .profiles.usingInvalid.files
   and .profiles.usingInvalidAsync.files >= 8 and .profiles.usingInvalidAsync.variants == 2 * .profiles.usingInvalidAsync.files
+  and .profiles.usingOrder.files >= 3 and .profiles.usingOrder.variants == 2 * .profiles.usingOrder.files
+  and .profiles.usingOrderAsync.files >= 3 and .profiles.usingOrderAsync.variants == 2 * .profiles.usingOrderAsync.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

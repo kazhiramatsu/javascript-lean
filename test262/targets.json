@@ -51181,5 +51181,15 @@
   ],
   "aggregateTargetEval": [
     "test/built-ins/AggregateError/newtarget-proto-fallback.js"
+  ],
+  "usingOrder": [
+    "test/language/statements/using/multiple-resources-disposed-in-reverse-order.js",
+    "test/language/statements/using/puts-initializer-on-top-of-disposableresourcestack-multiple-bindings.js",
+    "test/language/statements/using/puts-initializer-on-top-of-disposableresourcestack-subsequent-usings.js"
+  ],
+  "usingOrderAsync": [
+    "test/language/statements/await-using/multiple-resources-disposed-in-reverse-order.js",
+    "test/language/statements/await-using/puts-initializer-on-top-of-disposableresourcestack-multiple-bindings.js",
+    "test/language/statements/await-using/puts-initializer-on-top-of-disposableresourcestack-subsequent-usings.js"
   ]
 }
