@@ -1,6 +1,7 @@
 import Test262TypedCtorProto
 import Test262TypedCtorRealm
 import Test262TypedCtorNew
+import Test262TypedCtorCopy
 import Test262TypedCtorBuffer
 import Test262TypedCtorDetach
 import Test262TypedCtorIndex
@@ -831,6 +832,14 @@ private def typedWindowAliasValuesCandidate (body : String) : Bool :=
     | some p => TypedWindowAlias.verify .values p
     | none => false
 
+private def typedCtorCopyCandidate (body : String) : Bool :=
+  match TypedCtorCopy.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorCopy.parse ts with
+    | some p => TypedCtorCopy.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -840,6 +849,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedCtorRealm"] => do
     guard (headerOK header)
     guard (typedCtorRealmCandidate body)
+    return kind
+  | ["typedCtorCopy"] => do
+    guard (headerOK header)
+    guard (typedCtorCopyCandidate body)
     return kind
   | ["typedCtorNew"] => do
     guard (headerOK header)

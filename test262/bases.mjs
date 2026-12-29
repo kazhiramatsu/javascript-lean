@@ -155,6 +155,7 @@ const groups = {
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
   ReplayAsyncRelationBrand: ["AsyncRelationBrand"],
+  ReplayAsyncAtomicNotify: ["AsyncAtomicNotify"],
   ReplayAsyncAtomicImmediate: ["AsyncAtomicImmediate"],
   ReplayAsyncLiteralSuper: ["AsyncLiteralSuper"],
   ReplayAsyncPrivateCall: ["AsyncPrivateCall"],
@@ -1170,6 +1171,7 @@ const groups = {
   ReplayTypedViewLength: ["TypedViewLength"],
   ReplayTypedCtorProto: ["TypedCtorProto"],
   ReplayTypedCtorRealm: ["TypedCtorRealm"],
+  ReplayTypedCtorCopy: ["TypedCtorCopy"],
   ReplayTypedCtorNew: ["TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
   ReplayTypedCtorDetach: ["TypedCtorDetach"],
@@ -1340,6 +1342,7 @@ const groups = {
   ReplayIteratorMapped: ["IteratorMapped"],
   ReplayIteratorForeignWrapper: ["IteratorForeignWrapper"],
   ReplayIteratorGuestLazy: ["IteratorGuestLazy"],
+  ReplayIteratorGuestHelper: ["IteratorGuestHelper"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

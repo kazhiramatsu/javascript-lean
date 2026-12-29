@@ -1414,7 +1414,7 @@ def typedArraysAndOperators:
   and .profiles.atomicImmediate.files >= 4 and .profiles.atomicImmediate.variants == 2 * .profiles.atomicImmediate.files
   and .profiles.typedSliceDetach.files >= 12 and .profiles.typedSliceDetach.variants == 2 * .profiles.typedSliceDetach.files
   and .profiles.iteratorProxyField.files >= 1 and .profiles.iteratorProxyField.variants == 2 * .profiles.iteratorProxyField.files
-  and .profiles.asyncAtomicImmediate.files >= 7 and .profiles.asyncAtomicImmediate.variants == 2 * .profiles.asyncAtomicImmediate.files
+  and .profiles.asyncAtomicImmediate.files >= 8 and .profiles.asyncAtomicImmediate.variants == 2 * .profiles.asyncAtomicImmediate.files
   and .profiles.typedWindowAlias.files >= 4 and .profiles.typedWindowAlias.variants == 2 * .profiles.typedWindowAlias.files
   and .profiles.typedWindowAliasValues.files >= 4 and .profiles.typedWindowAliasValues.variants == 2 * .profiles.typedWindowAliasValues.files
   and .profiles.iteratorProxyBatch.files >= 1 and .profiles.iteratorProxyBatch.variants == 2 * .profiles.iteratorProxyBatch.files
@@ -1439,6 +1439,9 @@ def typedArraysAndOperators:
   and .profiles.atomicPause.files >= 1 and .profiles.atomicPause.variants == 2 * .profiles.atomicPause.files
   and .profiles.typedRABWindow.files >= 2 and .profiles.typedRABWindow.variants == 2 * .profiles.typedRABWindow.files
   and .profiles.iteratorGuestLazy.files >= 1 and .profiles.iteratorGuestLazy.variants == 2 * .profiles.iteratorGuestLazy.files
+  and .profiles.iteratorGuestHelper.files >= 1 and .profiles.iteratorGuestHelper.variants == 2 * .profiles.iteratorGuestHelper.files
+  and .profiles.typedCtorCopy.files >= 13 and .profiles.typedCtorCopy.variants == 2 * .profiles.typedCtorCopy.files
+  and .profiles.asyncAtomicNotify.files >= 3 and .profiles.asyncAtomicNotify.variants == 2 * .profiles.asyncAtomicNotify.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1924,7 +1927,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11735 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11749 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
