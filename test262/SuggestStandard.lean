@@ -26,6 +26,7 @@ import Test262JSONRawShape
 import Test262JSONRawWrite
 import Test262JSONNamespace
 import Test262JSONGetterOrder
+import Test262JSONReplacerHolder
 import Test262JSONRawRoundTrip
 import Test262JSONStringMethods
 import Test262JSONStringify
@@ -208,6 +209,11 @@ private def choose (kind header body : String) : Option String := do
     let .ok ts := JSONGetterOrder.lexAll body | none
     let p ← JSONGetterOrder.parse ts
     guard (JSONGetterOrder.check p)
+    return kind
+  | "jsonReplacerHolder" =>
+    let .ok ts := JSONReplacerHolder.lexAll body | none
+    let p ← JSONReplacerHolder.parse ts
+    guard (JSONReplacerHolder.check p)
     return kind
   | "jsonRawRoundTrip" =>
     let .ok ts := JSONRawRoundTrip.lexAll body | none

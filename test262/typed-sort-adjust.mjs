@@ -6,21 +6,40 @@ import { checkImage } from "./resize-edit.mjs";
 
 import { scriptContext } from "./realm.mjs";
 
-const files = new Map([
+const direct = new Map([
   ["test/built-ins/TypedArray/prototype/sort/comparefn-grow.js",
     {count:6,digest:"e0bf17b4e7628a707bbd384e1c895f2db4a573b383a1ab067ca96138fba099ba"}],
   ["test/built-ins/TypedArray/prototype/sort/comparefn-shrink.js",
     {count:2,digest:"3983dfd1bc19bbc4c93a7096471ac66f0d1497192cb44c75590c120717768bec"}],
 ]);
 
-export const typedSortAdjustPaths = Array.from(files.keys());
+const borrowed = new Map([
+  ["test/built-ins/Array/prototype/sort/comparefn-grow.js",
+    {count:6,digest:"06183c9ca90dd8665596a161621dd0cc65e03d0b17b246aa63d6221a9c31ac41"}],
+  ["test/built-ins/Array/prototype/sort/comparefn-shrink.js",
+    {count:2,digest:"55d3efbcbe0c5a6c3e419086d77d49177f85ca0d50cfc1e103d93c46f9b422a6"}],
+]);
+
+export const typedSortAdjustPaths = Array.from(direct.keys());
+export const arraySortAdjustPaths = Array.from(borrowed.keys());
+export function arraySortAdjustProfile(path) {
+  if (borrowed.has(path)) return "arraySortAdjust";
+}
 export function typedSortAdjustProfile(path) {
-  if (files.has(path)) return "typedSortAdjust";
+  if (direct.has(path)) return "typedSortAdjust";
 }
 export function validateTypedSortAdjust(row,profile) {
+  assert.equal(profile,"typedSortAdjust",row.path);
+  assert.equal(profile,typedSortAdjustProfile(row.path),row.path);
+  validate(row,direct);
+}
+export function validateArraySortAdjust(row,profile) {
+  assert.equal(profile,"arraySortAdjust",row.path);
+  assert.equal(profile,arraySortAdjustProfile(row.path),row.path);
+  validate(row,borrowed);
+}
+function validate(row,files) {
   const {path} = row;
-  assert.equal(profile,"typedSortAdjust",path);
-  assert.equal(profile,typedSortAdjustProfile(path),path);
   const {digest,count} = files.get(path);
   assert.equal(row.sha256,digest,path);
   const includes = ["compareArray.js","resizableArrayBufferUtils.js"];
@@ -30,7 +49,7 @@ export function validateTypedSortAdjust(row,profile) {
     ["positive",null,["sloppy","strict"],[],features,includes,["assert.js","sta.js",...includes]],path);
 }
 
-function observe(ctx,path,count) {
+function observe(ctx,path,count,ordinary) {
   const roster = constructors(ctx,path);
   const entries = new Script("ctors").runInContext(ctx,{timeout:1000});
   const old = [10,9,8,7];
@@ -115,7 +134,7 @@ function observe(ctx,path,count) {
     s.phase = "resized";
     return out;
   });
-  hook(Object.getPrototypeOf(ctx.Int8Array.prototype),"sort",(fn,self,args) => {
+  hook(ordinary ? ctx.Array.prototype : Object.getPrototypeOf(ctx.Int8Array.prototype),"sort",(fn,self,args) => {
     assert.equal(s.phase,"sort",path);
     assert.equal(args.length,1,path);
     assert.equal(self,s.views[0],path);
@@ -217,8 +236,17 @@ function fresh(row,harness) {
   return ctx;
 }
 
-export function observeTypedSortAdjust({row,source,profile},harness) {
-  validateTypedSortAdjust(row,profile);
+export function observeTypedSortAdjust(item,harness) {
+  validateTypedSortAdjust(item.row,item.profile);
+  return inspect(item,harness,direct);
+}
+
+export function observeArraySortAdjust(item,harness) {
+  validateArraySortAdjust(item.row,item.profile);
+  return inspect(item,harness,borrowed);
+}
+
+function inspect({row,source},harness,files) {
   assert.equal(sha256(source),row.sha256,row.path);
   verifyResizeHelpers(row,harness);
   for (const mode of row.modes) {
@@ -227,7 +255,7 @@ export function observeTypedSortAdjust({row,source,profile},harness) {
     const run = ctx => script.runInContext(ctx,{timeout:1000});
     assert.equal(run(fresh(row,harness)),undefined,row.path);
     const ctx = fresh(row,harness);
-    const check = observe(ctx,row.path,files.get(row.path).count);
+    const check = observe(ctx,row.path,files.get(row.path).count,files === borrowed);
     check(run(ctx));
   }
   return row.modes.length;

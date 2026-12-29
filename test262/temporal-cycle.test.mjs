@@ -65,3 +65,24 @@ test("table-driven month widths use the actual number of iterations",
       source.replace("${date}","${date.year}"),source.replace("daysInMonth.length","4")])
     assert.throws(()=>run(bad));
 });
+
+test("six month rows use the last array and each individual loop bound",
+    {skip:!process.env.TEST262_TEMPORAL_NODE},()=>{
+  const item=row("basic-hebrew","daysInMonth","PlainDate");
+  const profile="temporalSpan";
+  const source=`const calendar="hebrew";const options={overflow:"reject"};
+    const sampleYears={5730:[30,0],5732:[30,30,0],5778:[30,0],
+      5779:[30,30,0],5781:[30,0],5782:[30,29,0]};
+    for (var [year,daysInMonth] of Object.entries(sampleYears)) {
+      for (var month=1; month<daysInMonth.length; month++) {
+        const date=Temporal.PlainDate.from({year,month,day:1,calendar});
+        assert.sameValue(date.daysInMonth,daysInMonth[month-1],\`\${date}\`);
+      }
+    }`;
+  const run=source=>observeTemporal([{row:{...item,
+    sha256:createHash("sha256").update(source).digest("hex")},source,profile}],helpers);
+  assert.deepEqual(run(source),{node:temporalNode,files:1,observations:2});
+  for (const bad of [source.replace("5778:[30,0],",""),source.replace("5782:[30,29","5782:[30,30"),
+      source+";daysInMonth=sampleYears[5778];",source+";year=5782;"])
+    assert.throws(()=>run(bad));
+});

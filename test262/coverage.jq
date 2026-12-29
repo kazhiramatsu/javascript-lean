@@ -747,7 +747,7 @@ def regularExpressionsAndScopes:
   and .profiles.temporalChain.files >= 52 and .profiles.temporalChain.variants == 2 * .profiles.temporalChain.files
   and .profiles.temporalBoundary.files >= 90 and .profiles.temporalBoundary.variants == 2 * .profiles.temporalBoundary.files
   and .profiles.temporalCycle.files >= 52 and .profiles.temporalCycle.variants == 2 * .profiles.temporalCycle.files
-  and .profiles.temporalSpan.files >= 12 and .profiles.temporalSpan.variants == 2 * .profiles.temporalSpan.files
+  and .profiles.temporalSpan.files >= 16 and .profiles.temporalSpan.variants == 2 * .profiles.temporalSpan.files
   and .profiles.temporalFrom.files >= 32 and .profiles.temporalFrom.variants == 2 * .profiles.temporalFrom.files
   and .profiles.temporalMoveDate.files >= 108 and .profiles.temporalMoveDate.variants == 2 * .profiles.temporalMoveDate.files
   and .profiles.temporalMoveTime.files >= 108 and .profiles.temporalMoveTime.variants == 2 * .profiles.temporalMoveTime.files
@@ -1624,6 +1624,7 @@ def typedArraysAndOperators:
   and .profiles.jsonRawWrite.files >= 1 and .profiles.jsonRawWrite.variants == 2 * .profiles.jsonRawWrite.files
   and .profiles.jsonNamespace.files >= 3 and .profiles.jsonNamespace.variants == 2 * .profiles.jsonNamespace.files
   and .profiles.jsonGetterOrder.files >= 2 and .profiles.jsonGetterOrder.variants == 2 * .profiles.jsonGetterOrder.files
+  and .profiles.jsonReplacerHolder.files >= 1 and .profiles.jsonReplacerHolder.variants == 2 * .profiles.jsonReplacerHolder.files
   and .profiles.jsonRawRoundTrip.files >= 1 and .profiles.jsonRawRoundTrip.variants == 2 * .profiles.jsonRawRoundTrip.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
@@ -2145,7 +2146,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 68
+  and .summary.pending["Host assumption"] == 70
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2192,6 +2193,9 @@ def modesAndDiagnostics:
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSortAdjust")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arraySortAdjust")] as $cases
     | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases
