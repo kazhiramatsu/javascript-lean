@@ -40,7 +40,9 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 529 and .summary.divergences.variants == 820
+  and .summary.divergences.files == 530 and .summary.divergences.variants == 822
+  and ([.differences.proofs[] | select(.profile == "mathSumClose") | .path] | sort) ==
+    ["test/built-ins/Math/sumPrecise/throws-on-non-number.js"]
   and ([.differences.proofs[] | select(.profile == "mathSumIterator") | .path] | sort) ==
     ["test/built-ins/Math/sumPrecise/takes-iterable.js"]
   and ([.differences.proofs[] | select(.profile == "mathSum") | .path] | sort) ==
@@ -2619,6 +2621,7 @@ def comparisonsAndAudits:
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
          .profile == "mathSumIterator" or
+         .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))

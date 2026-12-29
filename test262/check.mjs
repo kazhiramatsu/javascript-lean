@@ -4961,8 +4961,12 @@ const modules = [
   "Test262IteratorZipRowsObserve", "Test262IteratorZipRowsCheck", "Test262IteratorZipRowsRead",
   "Test262IteratorZipRowsAssertions", "Test262IteratorZipRowsLoops", "Test262IteratorZipRowsScript",
   "Test262IteratorZipRows",
+  "Test262MathSumCloseRealm", "Test262MathSumCloseArray", "Test262MathSumClosePrefix",
+  "Test262MathSumCloseRun", "Test262MathSumCloseLex", "Test262MathSumCloseRead",
+  "Test262MathSumClose",
 ];
 const checks = [
+  "Test262MathSumCloseTests",
   "Test262IteratorZipRowsTests",
   "Test262DateJSONBoxAudit", "Test262DateJSONBoxBoundary", "Test262DateJSONBoxOrdinary",
   "Test262DateJSONBoxWrong",
@@ -7361,6 +7365,7 @@ const profiles = {
   iteratorZipRows: { phase: "positive", template: "IteratorZipRows" },
   iteratorZipRowsArray: { phase: "positive", template: "IteratorZipRowsArray" },
   iteratorZipRowsProperties: { phase: "positive", template: "IteratorZipRowsProperties" },
+  mathSumClose: { phase: "positive", template: "MathSumClose" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11149,6 +11154,7 @@ export function disagreements(inventory, cases, manifest) {
     const supported = {
       mathSum: ["positive", null, "TypeError"],
       mathSumIterator: ["positive", null, "TypeError"],
+      mathSumClose: ["positive", null, "Test262Error"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
       asyncEvalParams: ["positive", null, "double $DONE"],
       generatorEvalParams: ["positive", null, "Test262Error"],
@@ -12161,6 +12167,7 @@ export function selectorFor(kind) {
   if (kind === "asiFlow") return "test262/SuggestAsi.lean";
   if (kind === "mathSum") return "test262/SuggestScalar.lean";
   if (kind === "mathSumIterator") return "test262/SuggestScalar.lean";
+  if (kind === "mathSumClose") return "test262/SuggestScalar.lean";
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";
   if (kind === "mathAngle") return "test262/SuggestScalar.lean";
@@ -12372,6 +12379,11 @@ export function suggestionInputs(inventory) {
     if (mathSumProfile(row.path) === "mathSumIterator") {
       route(row,"mathSumIterator");
       candidates.push(JSON.stringify([row.path,"mathSumIterator",...split(inventory.read(row))]));
+      continue;
+    }
+    if (mathSumProfile(row.path) === "mathSumClose") {
+      route(row,"mathSumClose");
+      candidates.push(JSON.stringify([row.path,"mathSumClose",...split(inventory.read(row))]));
       continue;
     }
     if (asiPath(row.path)) {

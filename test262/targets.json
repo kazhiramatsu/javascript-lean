@@ -50082,6 +50082,7 @@
   ],
   "mathSum": [],
   "mathSumIterator": [],
+  "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
   ],

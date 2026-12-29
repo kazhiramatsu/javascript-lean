@@ -13,6 +13,7 @@ import Test262MathRandom
 import Test262MathHalf
 import Test262MathSum
 import Test262MathSumIterator
+import Test262MathSumClose
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -33,6 +34,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := MathSumIterator.lex body | none
     let p ← MathSumIterator.parse ts
     guard (MathSumIterator.approved p)
+    return kind
+  | ["mathSumClose"] => do
+    guard (headerOK header)
+    let .ok ts := MathSumClose.lex body | none
+    let p ← MathSumClose.parse ts
+    guard (MathSumClose.approved p)
     return kind
   | ["scalarArgument"] => do
     guard (headerOK header)
