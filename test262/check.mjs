@@ -4205,8 +4205,15 @@ const modules = [
   "Test262TemporalMoveCall", "Test262TemporalMovePair", "Test262TemporalMoveScope",
   "Test262TemporalMoveBind", "Test262TemporalMoveEffect", "Test262TemporalMoveStep",
   "Test262TemporalMoveExecution", "Test262TemporalMoveStaged",
+  "Test262IteratorProposalForwardClass", "Test262IteratorProposalForwardHooks",
+  "Test262IteratorProposalForwardPull", "Test262IteratorProposalForwardDrive",
+  "Test262IteratorProposalForwardRun", "Test262IteratorProposalForwardProofs",
+  "Test262IteratorProposalForwardTerms", "Test262IteratorProposalForwardRead",
+  "Test262IteratorProposalForward",
 ];
 const checks = [
+  "Test262IteratorProposalForwardAudit", "Test262IteratorProposalForwardBoundary",
+  "Test262IteratorProposalForwardOrdinary", "Test262IteratorProposalForwardWrong",
   "Test262IteratorProposalPlainAudit", "Test262IteratorProposalPlainBoundary",
   "Test262IteratorProposalPlainOrdinary", "Test262IteratorProposalPlainWrong",
   "Test262TypedImmutableAtomicTests",

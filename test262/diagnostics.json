@@ -1673,5 +1673,25 @@
     "path": "test/built-ins/Iterator/prototype/windows/this-plain-iterator.js",
     "profile": "iteratorProposalPlainArray",
     "sha256": "95b8856e7d4ae6a211bf40c5ff7d8f5fcd525babb9f4bee56d9ed5d22842732e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/exhaustion-does-not-call-return.js",
+    "profile": "iteratorProposalForward",
+    "sha256": "296523f2eb0271fb893c439bff70a2266c277dda58cb8a9a581933af72bf2d18"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/exhaustion-does-not-call-return.js",
+    "profile": "iteratorProposalForward",
+    "sha256": "bd7c6fa860576e264ae915ffbdc85f955ffe0425e1c35ba78636873725ab830a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/get-next-method-only-once.js",
+    "profile": "iteratorProposalForward",
+    "sha256": "224c0aa4e8530c1f0c8dedd6d6a514bcfb3407f3cf9ccf8e057b7a2130ee3fc9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/get-next-method-only-once.js",
+    "profile": "iteratorProposalForward",
+    "sha256": "07acde97f273cbb1840b6ffb770bdadf9cd7caf7757f71b6ce6d57468e9b7d33"
   }
 ]
