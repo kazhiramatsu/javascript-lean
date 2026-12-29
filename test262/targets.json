@@ -50229,5 +50229,37 @@
     "test/built-ins/Date/S15.9.4_A4.js",
     "test/built-ins/Date/S15.9.4_A5.js",
     "test/built-ins/Date/now/15.9.4.4-0-4.js"
+  ],
+  "dateUtc": [
+    "test/built-ins/Date/UTC/infinity-make-day.js",
+    "test/built-ins/Date/UTC/infinity-make-time.js",
+    "test/built-ins/Date/UTC/nans.js",
+    "test/built-ins/Date/UTC/no-arg.js",
+    "test/built-ins/Date/UTC/non-integer-values.js",
+    "test/built-ins/Date/UTC/overflow-make-day.js",
+    "test/built-ins/Date/UTC/overflow-make-time.js",
+    "test/built-ins/Date/UTC/return-value.js",
+    "test/built-ins/Date/UTC/time-clip.js",
+    "test/built-ins/Date/UTC/year-offset.js"
+  ],
+  "generatorCaptured": [
+    "test/language/expressions/function/arguments-with-arguments-fn.js",
+    "test/language/expressions/function/arguments-with-arguments-lex.js",
+    "test/language/expressions/generators/arguments-with-arguments-fn.js",
+    "test/language/expressions/generators/arguments-with-arguments-lex.js",
+    "test/language/statements/generators/arguments-with-arguments-fn.js",
+    "test/language/statements/generators/arguments-with-arguments-lex.js"
+  ],
+  "generatorClosed": [
+    "test/language/expressions/function/scope-name-var-close.js",
+    "test/language/expressions/generators/scope-name-var-close.js"
+  ],
+  "generatorFrozen": [
+    "test/language/expressions/function/scope-name-var-open-non-strict.js",
+    "test/language/expressions/generators/scope-name-var-open-non-strict.js"
+  ],
+  "generatorFrozenStrict": [
+    "test/language/expressions/function/scope-name-var-open-strict.js",
+    "test/language/expressions/generators/scope-name-var-open-strict.js"
   ]
 }

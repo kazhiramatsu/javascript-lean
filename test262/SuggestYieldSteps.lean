@@ -2,6 +2,7 @@ import Test262YieldRelation
 import Test262YieldOperand
 import Test262YieldLiteral
 import Test262GeneratorArity
+import Test262GeneratorCapture
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -46,6 +47,30 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := GeneratorArity.lexAll body | none
     let xs ← GeneratorArity.parse ts
     guard (GeneratorArity.verify true xs)
+    return kind
+  | ["generatorCaptured"] => do
+    guard (headerOK header)
+    let .ok ts := GeneratorCapture.lexAll body | none
+    let xs ← GeneratorCapture.parse ts
+    guard (GeneratorCapture.verify .arguments false xs)
+    return kind
+  | ["generatorClosed"] => do
+    guard (headerOK header)
+    let .ok ts := GeneratorCapture.lexAll body | none
+    let xs ← GeneratorCapture.parse ts
+    guard (GeneratorCapture.both xs)
+    return kind
+  | ["generatorFrozen"] => do
+    guard (headerOK header)
+    let .ok ts := GeneratorCapture.lexAll body | none
+    let xs ← GeneratorCapture.parse ts
+    guard (GeneratorCapture.verify .setters false xs)
+    return kind
+  | ["generatorFrozenStrict"] => do
+    guard (headerOK header)
+    let .ok ts := GeneratorCapture.lexAll body | none
+    let xs ← GeneratorCapture.parse ts
+    guard (GeneratorCapture.verify .setters true xs)
     return kind
   | _ => none
 

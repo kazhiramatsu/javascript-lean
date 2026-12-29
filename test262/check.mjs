@@ -4841,8 +4841,15 @@ const modules = [
   "Test262GeneratorArityFormals", "Test262GeneratorArityObserve", "Test262GeneratorArityParams",
   "Test262GeneratorArityRead", "Test262GeneratorArity",
   "Test262DateStaticsRealm", "Test262DateStaticsRun", "Test262DateStaticsRead", "Test262DateStatics",
+  "Test262DateFields", "Test262DateFieldsCalendar", "Test262DateUtcRun", "Test262DateUtcRead",
+  "Test262DateUtc",
+  "Test262GeneratorEnter", "Test262GeneratorCaptureArguments", "Test262GeneratorCaptureNames",
+  "Test262GeneratorCaptureTrace", "Test262GeneratorCaptureBindings", "Test262GeneratorCaptureRead",
+  "Test262GeneratorCapture",
 ];
 const checks = [
+  "Test262GeneratorCaptureTests",
+  "Test262DateUtcAudit", "Test262DateUtcBoundary", "Test262DateUtcOrdinary", "Test262DateUtcWrong",
   "Test262DateStaticsAudit", "Test262DateStaticsBoundary", "Test262DateStaticsOrdinary",
   "Test262DateStaticsWrong",
   "Test262GeneratorArityTests",
@@ -7159,6 +7166,10 @@ const profiles = {
   yieldLiteral: { phase: "positive", template: "YieldLiteral" },
   generatorArityNames: { phase: "positive", template: "GeneratorArityNames", includes: ["propertyHelper.js"] },
   generatorArity: { phase: "positive", template: "GeneratorArity" },
+  generatorCaptured: { phase: "positive", template: "GeneratorCaptured" },
+  generatorClosed: { phase: "positive", template: "GeneratorClosed" },
+  generatorFrozen: { phase: "positive", template: "GeneratorFrozen" },
+  generatorFrozenStrict: { phase: "positive", template: "GeneratorFrozenStrict" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8473,6 +8484,7 @@ const profiles = {
   dateForward: { phase: "positive", template: "DateForward" },
   dateRelative: { phase: "positive", template: "DateRelative", includes: ["assertRelativeDateMs.js"] },
   dateStatics: { phase: "positive", template: "DateStatics" },
+  dateUtc: { phase: "positive", template: "DateUtc" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9369,6 +9381,28 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/language/expressions/function/arguments-with-arguments-fn.js","generatorCaptured"],
+  ["test/language/expressions/function/arguments-with-arguments-lex.js","generatorCaptured"],
+  ["test/language/expressions/generators/arguments-with-arguments-fn.js","generatorCaptured"],
+  ["test/language/expressions/generators/arguments-with-arguments-lex.js","generatorCaptured"],
+  ["test/language/statements/generators/arguments-with-arguments-fn.js","generatorCaptured"],
+  ["test/language/statements/generators/arguments-with-arguments-lex.js","generatorCaptured"],
+  ["test/language/expressions/function/scope-name-var-close.js","generatorClosed"],
+  ["test/language/expressions/generators/scope-name-var-close.js","generatorClosed"],
+  ["test/language/expressions/function/scope-name-var-open-non-strict.js","generatorFrozen"],
+  ["test/language/expressions/generators/scope-name-var-open-non-strict.js","generatorFrozen"],
+  ["test/language/expressions/function/scope-name-var-open-strict.js","generatorFrozenStrict"],
+  ["test/language/expressions/generators/scope-name-var-open-strict.js","generatorFrozenStrict"],
+  ["test/built-ins/Date/UTC/infinity-make-day.js","dateUtc"],
+  ["test/built-ins/Date/UTC/infinity-make-time.js","dateUtc"],
+  ["test/built-ins/Date/UTC/nans.js","dateUtc"],
+  ["test/built-ins/Date/UTC/no-arg.js","dateUtc"],
+  ["test/built-ins/Date/UTC/non-integer-values.js","dateUtc"],
+  ["test/built-ins/Date/UTC/overflow-make-day.js","dateUtc"],
+  ["test/built-ins/Date/UTC/overflow-make-time.js","dateUtc"],
+  ["test/built-ins/Date/UTC/return-value.js","dateUtc"],
+  ["test/built-ins/Date/UTC/time-clip.js","dateUtc"],
+  ["test/built-ins/Date/UTC/year-offset.js","dateUtc"],
   ["test/built-ins/Date/S15.9.4_A1.js","dateStatics"],
   ["test/built-ins/Date/S15.9.4_A2.js","dateStatics"],
   ["test/built-ins/Date/S15.9.4_A3.js","dateStatics"],
@@ -9582,7 +9616,11 @@ export function route(row, profile) {
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
     if (typedIntegrityProfiles.has(profile)) typedIntegrityMetadata(row,profile);
-    if (profile === "yieldWith") {
+    if (["generatorCaptured","generatorFrozen","generatorFrozenStrict"].includes(profile)) {
+      const flags = ["generatorFrozenStrict"].includes(profile) ? ["onlyStrict"] : ["noStrict"];
+      assert.deepEqual(row.flags,flags,row.path);
+      assert.deepEqual(row.modes,modes(flags),row.path);
+    } else if (profile === "yieldWith") {
       assert.deepEqual(row.flags,["noStrict"],row.path);
       assert.deepEqual(row.modes,["sloppy"],row.path);
     } else if (profile === "descriptorSymbol") {
@@ -11806,6 +11844,7 @@ export function selectorFor(kind) {
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldLiteral") return "test262/SuggestYieldSteps.lean";
   if (kind === "generatorArityNames" || kind === "generatorArity") return "test262/SuggestYieldSteps.lean";
+  if (["generatorCaptured","generatorClosed","generatorFrozen","generatorFrozenStrict"].includes(kind)) return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
