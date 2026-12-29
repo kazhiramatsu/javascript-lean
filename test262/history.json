@@ -345,6 +345,13 @@
       "provedVariants": 88975,
       "digest": "97c774e742ef71f6c7f93b86dbdad1e140548b8eb64e306c84687a1aa38c20a0",
       "date": "2026-12-30"
+    },
+    {
+      "label": "46480 files and ASI completion values",
+      "proved": 46480,
+      "provedVariants": 89384,
+      "digest": "2ec18790f1d580c5f77c6dd13b4be5c58c689c6ecfc7e6032bd9aabf4e7b48a7",
+      "date": "2026-12-30"
     }
   ]
 }

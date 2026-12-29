@@ -13,6 +13,7 @@ import { uninitializedDelete, deleteMessage } from "./delete-reference.mjs";
 import { coveredPath } from "./import-covered.mjs";
 import { unaryPath } from "./import-unary.mjs";
 import { cyclePath } from "./import-cycle.mjs";
+import { proposalProfile } from "./iterator-unavailable.mjs";
 import { concatLimit, project, rejectedClosePath } from "./inventory.mjs";
 import { regExpPairDiagnostic } from "./regexp-pair-edition.mjs";
 import { stringDiagnostic } from "./string-edition.mjs";
@@ -33,6 +34,7 @@ import { withResizeDifference } from "./typed-with-resize.mjs";
 import { regionPath } from "./species-region.mjs";
 import { callTailPath } from "./call-tail.mjs";
 import { tailPath } from "./template-tail.mjs";
+import { mathSumProfile, mathSumObservation } from "./math-sum.mjs";
 import { sumPath, sumObservation } from "./sum-precise.mjs";
 import { variantPath, variantField, variantBrandPath } from "./intl-variants.mjs";
 import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
@@ -690,15 +692,15 @@ export function differences(summary, rows) {
         ") | strict | `true` | `RangeError` with message `Maximum call stack size exceeded` |");
     }
   }
-  const sum = normal.filter(r => sumPath(r.path));
+  const sum = normal.filter(r => sumPath(r.path) || mathSumProfile(r.path));
   if (sum.length) {
     lines.push("", "## Math.sumPrecise", "",
       "The [ES2026 method](https://tc39.es/ecma262/2026/multipage/numbers-and-dates.html#sec-math.sumprecise) " +
-      "is absent in Node.js 25.2.1. A second realm records the arguments passed to each helper.", "",
+      "is absent in Node.js 25.2.1. A second realm traces the helper calls or the missing method read.", "",
       "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
     for (const r of sum) {
       lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
-        r.modes.join(", ") + " | Normal completion | " + sumObservation(r.path) + " |");
+        r.modes.join(", ") + " | Normal completion | " + (sumPath(r.path) ? sumObservation(r.path) : mathSumObservation(r.path)) + " |");
     }
   }
   const variants = normal.filter(r => variantPath(r.path));
@@ -748,7 +750,7 @@ export function differences(summary, rows) {
     if (typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
-        publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
+        publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;
     const name = r.path.split("/").slice(2).join("/");
     assert.match(name, /^(expressions|statements)\/class\/elements\/escaped-(get|set)-field-asi-before-[a-z-]+\.js$/);
@@ -784,14 +786,18 @@ export function differences(summary, rows) {
   assert.equal(unavailable.reduce((n,r) => n + r.modes.length, 0), summary.unobserved.variants);
   lines.push("", "## No engine result", "",
     "The engine returned no usable result for four syntax checks, an asynchronous module cycle and an iterator close. " +
+      "The pinned engines also lack Iterator.prototype.join, Iterator.zip and Iterator.zipKeyed. " +
       "CI checks the Lean proof only. These entries do not count as engine disagreements.", "",
     "| Upstream source | Expected and proved | Modes |", "| --- | --- | --- |");
   for (const r of unavailable) {
     const cycle = r.path === cyclePath, closing = r.path === rejectedClosePath;
-    assert.equal(r.phase, cycle || closing ? "positive" : "parse");
+    const proposal = proposalProfile(r.path);
+    assert.equal(r.phase, cycle || closing || proposal ? "positive" : "parse");
     const expected = cycle ? "Both imports reject with the same Error"
-      : closing ? "The original mapper error survives the close rejection" : "SyntaxError";
-    lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " + expected + " | " +
+      : closing ? "The original mapper error survives the close rejection"
+      : proposal ? "Normal completion with proposal semantics" : "SyntaxError";
+    const label = proposal ? r.path.slice("test/built-ins/".length) : r.path.split("/").at(-1);
+    lines.push("| [`" + label + "`](" + link + r.path + ") | " + expected + " | " +
       r.modes.join(", ") + " |");
   }
   if (summary.findings?.files) {

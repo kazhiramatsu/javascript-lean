@@ -3,6 +3,17 @@ import Test262ScalarArgument
 import Test262NumberSpelling
 import Test262NumberHooks
 import Test262NumberBoxed
+import Test262MathGather
+import Test262MathNaN
+import Test262MathAngle
+import Test262MathDual
+import Test262MathRound
+import Test262MathScalar
+import Test262MathRandom
+import Test262MathHalf
+import Test262MathSum
+import Test262MathSumIterator
+import Test262MathSumClose
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -12,6 +23,24 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["mathSum"] => do
+    guard (headerOK header)
+    let .ok ts := MathSum.lex body | none
+    let p ← MathSum.parse ts
+    guard (MathSum.approved p)
+    return kind
+  | ["mathSumIterator"] => do
+    guard (headerOK header)
+    let .ok ts := MathSumIterator.lex body | none
+    let p ← MathSumIterator.parse ts
+    guard (MathSumIterator.approved p)
+    return kind
+  | ["mathSumClose"] => do
+    guard (headerOK header)
+    let .ok ts := MathSumClose.lex body | none
+    let p ← MathSumClose.parse ts
+    guard (MathSumClose.approved p)
+    return kind
   | ["scalarArgument"] => do
     guard (headerOK header)
     let .ok ts := ScalarArgument.lex body | none
@@ -35,6 +64,54 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := NumberBoxed.lex body | none
     let p ← NumberBoxed.parse ts
     guard (NumberBoxed.approved p)
+    return kind
+  | ["mathGather"] => do
+    guard (headerOK header)
+    let .ok ts := MathGather.lex body | none
+    let p ← MathGather.parse ts
+    guard (MathGather.approved p)
+    return kind
+  | ["mathNaN"] => do
+    guard (headerOK header)
+    let .ok ts := MathNaN.lex body | none
+    let p ← MathNaN.parse ts
+    guard (MathNaN.approved p)
+    return kind
+  | ["mathAngle"] => do
+    guard (headerOK header)
+    let .ok ts := MathAngle.lex body | none
+    let p ← MathAngle.parse ts
+    guard (MathAngle.approved p)
+    return kind
+  | ["mathDual"] => do
+    guard (headerOK header)
+    let .ok ts := MathDual.lex body | none
+    let p ← MathDual.parse ts
+    guard (MathDual.approved p)
+    return kind
+  | ["mathRound"] => do
+    guard (headerOK header)
+    let .ok ts := MathRound.lex body | none
+    let p ← MathRound.parse ts
+    guard (MathRound.approved p)
+    return kind
+  | ["mathScalar"] => do
+    guard (headerOK header)
+    let .ok ts := MathScalar.lex body | none
+    let p ← MathScalar.parse ts
+    guard (MathScalar.approved p)
+    return kind
+  | ["mathRandom"] => do
+    guard (headerOK header)
+    let .ok ts := MathRandom.lex body | none
+    let p ← MathRandom.parse ts
+    guard (MathRandom.approved p)
+    return kind
+  | ["mathHalf"] => do
+    guard (headerOK header)
+    let .ok ts := MathHalf.lex body | none
+    let p ← MathHalf.parse ts
+    guard (MathHalf.approved p)
     return kind
   | ["scalarConstructor"] => do
     guard (headerOK header)

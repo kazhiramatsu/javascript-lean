@@ -1,0 +1,18 @@
+# dateHint · 1–12 of 12
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-invalid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-invalid.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-non-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-non-callable.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-valid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-valid.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-default-no-callables.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-no-callables.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-invalid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-invalid.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-non-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-non-callable.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-valid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-valid.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-number-no-callables.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-no-callables.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-invalid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-invalid.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-non-callable.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-non-callable.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-valid.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-valid.js) | Normal completion | sloppy, strict |
+| [<code>built-ins/Date/prototype/Symbol.toPrimitive/hint-string-no-callables.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-no-callables.js) | Normal completion | sloppy, strict |
