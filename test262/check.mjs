@@ -4065,8 +4065,15 @@ const modules = [
   "Test262IteratorProposalValidationRealm", "Test262IteratorProposalValidationRun",
   "Test262IteratorProposalValidationRead", "Test262IteratorProposalValidation",
   "ObjectTemporalCivilBalance",
+  "Test262AsyncAtomicPollInputs", "Test262AsyncAtomicPollRegister", "Test262AsyncAtomicPollTimer",
+  "Test262AsyncAtomicPollJobs", "Test262AsyncAtomicPollLaws", "Test262AsyncAtomicPollPlan",
+  "Test262AsyncAtomicPollBefore", "Test262AsyncAtomicPollOrders", "Test262AsyncAtomicPollClock",
+  "Test262AsyncAtomicPollCuts", "Test262AsyncAtomicPollMonitor", "Test262AsyncAtomicPollProgress",
+  "Test262AsyncAtomicPollRun", "Test262AsyncAtomicPollBoot", "Test262AsyncAtomicPollRead",
+  "Test262AsyncAtomicPoll",
 ];
 const checks = [
+  "Test262AsyncAtomicPollTests",
   "Test262TemporalBalanceTests",
   "Test262IteratorProposalValidationAudit", "Test262IteratorProposalValidationBoundary",
   "Test262IteratorProposalValidationOrdinary", "Test262IteratorProposalValidationWrong",

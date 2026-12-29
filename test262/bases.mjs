@@ -494,6 +494,7 @@ const groups = {
   ReplayAsyncAtomicPair: ["AsyncAtomicPair"],
   ReplayAsyncAtomicLocation: ["AsyncAtomicLocation"],
   ReplayAsyncAtomicWake: ["AsyncAtomicWake"],
+  ReplayAsyncAtomicPoll: ["AsyncAtomicPoll"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],
