@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 513 and .summary.divergences.variants == 791
+  and .summary.divergences.files == 516 and .summary.divergences.variants == 794
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1424,6 +1424,9 @@ def typedArraysAndOperators:
   and .profiles.typedRABStable.files >= 6 and .profiles.typedRABStable.variants == 2 * .profiles.typedRABStable.files
   and .profiles.typedRABStableArray.files >= 3 and .profiles.typedRABStableArray.variants == 2 * .profiles.typedRABStableArray.files
   and .profiles.typedRABLocate.files >= 4 and .profiles.typedRABLocate.variants == 2 * .profiles.typedRABLocate.files
+  and .profiles.iteratorNestedResume.files >= 3 and .profiles.iteratorNestedResume.variants == 2 * .profiles.iteratorNestedResume.files
+  and .profiles.typedRABViews.files >= 3 and .profiles.typedRABViews.variants == 2 * .profiles.typedRABViews.files
+  and .profiles.atomicViews.files >= 16 and .profiles.atomicViews.variants == 2 * .profiles.atomicViews.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1695,8 +1698,9 @@ def arraysAndModules:
   and ([.proofs[] | select(.profile == "moduleOverlap") | .dependencies | length] | sort) == [6]
   and .profiles.moduleResourceScope.files >= 5 and .profiles.moduleResourceScope.variants == .profiles.moduleResourceScope.files
   and ([.proofs[] | select(.profile == "moduleResourceScope") | .dependencies | length] | sort) == [0,0,0,0,0]
-  and .profiles.moduleResourceHook.files >= 6 and .profiles.moduleResourceHook.variants == .profiles.moduleResourceHook.files
-  and ([.proofs[] | select(.profile == "moduleResourceHook") | .dependencies | length] | sort) == [0,0,0,1,1,1]
+  and .profiles.moduleResourceHook.files >= 3 and .profiles.moduleResourceHook.variants == .profiles.moduleResourceHook.files
+  and ([.proofs[] | select(.profile == "moduleResourceHook") | .dependencies | length] | sort) == [0,0,0]
+  and ([.differences.proofs[] | select(.profile == "moduleResourceHook") | .dependencies | length] | sort) == [1,1,1]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
@@ -1902,7 +1906,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11667 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11683 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

@@ -20,6 +20,7 @@ import { keyProfile } from "./key-conversion.mjs";
 import { publicationPath, publishedKey } from "./eval-publication.mjs";
 import { evalSpreadPath } from "./call-eval-spread.mjs";
 import { annexNestedPath } from "./annex-local-alias.mjs";
+import { exportedResource } from "./module-resource.mjs";
 import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mjs";
 import { atomicRevalidateDifference } from "./atomic-revalidate.mjs";
 import { withResizeDifference } from "./typed-with-resize.mjs";
@@ -491,6 +492,20 @@ export function differences(summary, rows) {
       "Replacing the inner declaration with a var conflicts with the outer lexical name. " +
       "Node.js 25.2.1 instead exposes the inner function returning 2, so the original SameValue assertion fails.");
   }
+  const providers = normal.filter(r => exportedResource(r.path));
+  if (providers.length) {
+    lines.push("", "## Exported resource bindings", "",
+      "The [binding initializer](https://tc39.es/ecma262/multipage/ecmascript-language-statements-and-declarations.html#sec-let-and-const-declarations-runtime-semantics-evaluation) " +
+      "registers a resource with the module environment. The module must " +
+      "[dispose it](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html#sec-source-text-module-record-execute-module) " +
+      "before the importing module reads the live flag. Lean checks the local binding, " +
+      "the call and its asynchronous continuations, and the subsequent read. " +
+      "On Node.js 25.2.1 and 26.15.1 the provider finishes with the exported flag still false. " +
+      "The client assertion throws Test262Error before the completion callback.", "",
+      "| Upstream source | Proved flag | Both runtimes |", "| --- | --- | --- |");
+    for (const r of providers) lines.push("| [" + r.path.split("/").at(-1) +
+      "](" + link + r.path + ") | true | false |");
+  }
   const captured = normal.filter(r => atomicCapturedProfile(r.path));
   if (captured.length) {
     lines.push("", "## Atomic wait and notify during index conversion", "",
@@ -629,7 +644,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === annexNestedPath || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||

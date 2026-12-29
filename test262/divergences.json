@@ -1063,6 +1063,18 @@
         "test/built-ins/Atomics/wait/retrieve-length-before-index-coercion.js",
         "test/built-ins/Atomics/waitAsync/retrieve-length-before-index-coercion.js"
       ]
+    },
+    {
+      "profile": "moduleResourceHook",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "resource should be disposed once imported module evaluation finishes",
+      "files": [
+        "test/language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js",
+        "test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js",
+        "test/language/statements/using/initializer-disposed-at-end-of-imported-module.js"
+      ]
     }
   ],
   "noDiagnostic": [

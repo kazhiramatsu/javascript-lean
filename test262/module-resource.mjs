@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import vm from "node:vm";
+import { setImmediate } from "node:timers/promises";
 
 const cases = new Map([
   ["test/language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js", "provider"],
@@ -14,6 +15,10 @@ const cases = new Map([
   ["test/language/statements/using/syntax/using.js", "blocks"],
   ["test/staging/explicit-resource-management/await-using-in-top-level-module.js", "bare"],
 ]);
+
+export const resourceMessage = "resource should be disposed once imported module evaluation finishes";
+export const exportedResource = path => cases.get(path) === "provider";
+export const resourceDifferences = [...cases.keys()].filter(exportedResource).sort();
 
 export function resourceProfile(path) {
   const site = cases.get(path);
@@ -49,7 +54,7 @@ export function resourceAssertions(ctx, test) {
   return () => {
     if (resource === "provider") {
       assert.equal(seen.length, 1, path);
-      assert.equal(seen[0][0], true, path);
+      assert.deepEqual(seen[0], [!test.exportFailure,resourceMessage], path);
     } else if (resource === "self") {
       assert.deepEqual(seen.map(args => args.slice(0,2)), [[false,false],[false,false]], path);
     } else if (resource === "blocks") {
@@ -79,8 +84,40 @@ export function resourceResults(test, ctx, entry, requests, opened, modules) {
   assert.deepEqual(provider.moduleRequests, [], path);
   const exports = provider.namespace;
   assert.deepEqual(Object.keys(exports), ["disposed","resource"], path);
-  assert.equal(exports.disposed, true, path);
+  assert.equal(exports.disposed, !test.exportFailure, path);
   const key = vm.runInContext(path.includes("Symbol.asyncDispose") ? "Symbol.asyncDispose" : "Symbol.dispose", ctx);
   assert.deepEqual(Reflect.ownKeys(exports.resource), [key], path);
   assert.equal(typeof exports.resource[key], "function", path);
+}
+
+// A failed assertion alone cannot identify this disagreement. Confirm
+// the exact provider, the unchanged export and the absence of $DONE.
+export async function verifyExportFailure(ctx, test, {parse,link,evaluate,verifyRequests}) {
+  const { path } = test;
+  assert.ok(exportedResource(path) && test.resource === "provider", path);
+  assert.equal(test.engine, process.version, path);
+  const verify = resourceAssertions(ctx, test);
+  const done = [], printed = [];
+  ctx.print = value => printed.push(value);
+  ctx.$DONE = new Proxy(ctx.$DONE, {
+    apply(target, receiver, args) {
+      done.push(Array.from(args));
+      return Reflect.apply(target,receiver,args);
+    },
+  });
+  const mod = parse();
+  link(mod);
+  assert.equal(mod.status, "linked", path);
+  let failure;
+  try { await evaluate(mod); }
+  catch (err) { failure = err; }
+  await setImmediate();
+  assert.equal(mod.status, "errored", path);
+  assert.equal(mod.error, failure, path);
+  assert.ok(failure instanceof ctx.Test262Error && failure.constructor === ctx.Test262Error, path);
+  assert.equal(failure.message, resourceMessage, path);
+  verifyRequests();
+  verify();
+  assert.deepEqual(done, [], path);
+  assert.deepEqual(printed, [], path);
 }

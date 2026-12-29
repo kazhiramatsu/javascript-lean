@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { orderDifference, orderConflicts, orderMetadata } from "./deferred-order.mjs";
 import { deferredDifference, validateDeferred } from "./deferred-native.mjs";
 import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred-call.mjs";
+import { exportedResource, resourceMetadata as moduleResourceMetadata } from "./module-resource.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
 import { queueCoverage } from "./queue-proofs.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, validateConcatStep } from "./iterator-concat.mjs";
@@ -77,6 +78,9 @@ export function differenceMetadata(row,profile) {
   } else if (profile === "moduleDeferred") {
     validateDeferred(row,profile);
     assert.ok(deferredDifference(row.path),row.path);
+  } else if (profile === "moduleResourceHook") {
+    assert.ok(exportedResource(row.path),row.path);
+    moduleResourceMetadata(row,profile);
   } else if (profile === "moduleSourceExport") {
     assert.equal(row.path,exportConflict);
     validateExport(row,profile);
@@ -225,6 +229,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   }
   for (const path of byPath.keys()) {
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
+    assert.ok(!exportedResource(path),"unexpected resource export credit for " + path);
     assert.ok(!atomicCapturedProfile(path),"unexpected atomic length credit for " + path);
     assert.ok(!atomicRevalidateDifference(path),"unexpected atomics credit for " + path);
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);

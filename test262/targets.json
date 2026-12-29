@@ -46582,11 +46582,8 @@
     "test/staging/explicit-resource-management/await-using-in-top-level-module.js"
   ],
   "moduleResourceHook": [
-    "test/language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js",
     "test/language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-module.js",
-    "test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js",
     "test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-module.js",
-    "test/language/statements/using/initializer-disposed-at-end-of-imported-module.js",
     "test/language/statements/using/initializer-disposed-at-end-of-module.js"
   ],
   "iteratorQuota": [
@@ -46614,5 +46611,33 @@
     "test/built-ins/TypedArray/prototype/indexOf/resizable-buffer.js",
     "test/built-ins/TypedArray/prototype/join/resizable-buffer.js",
     "test/built-ins/TypedArray/prototype/lastIndexOf/resizable-buffer.js"
+  ],
+  "iteratorNestedResume": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-reentry-not-close-iterator.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-throw-on-reentry.js",
+    "test/staging/sm/Iterator/prototype/map/reenter-map-generator-from-mapper.js"
+  ],
+  "typedRABViews": [
+    "test/built-ins/TypedArray/prototype/entries/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/keys/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/values/resizable-buffer.js"
+  ],
+  "atomicViews": [
+    "test/built-ins/Atomics/add/bigint/good-views.js",
+    "test/built-ins/Atomics/add/good-views.js",
+    "test/built-ins/Atomics/and/bigint/good-views.js",
+    "test/built-ins/Atomics/and/good-views.js",
+    "test/built-ins/Atomics/compareExchange/bigint/good-views.js",
+    "test/built-ins/Atomics/compareExchange/good-views.js",
+    "test/built-ins/Atomics/exchange/bigint/good-views.js",
+    "test/built-ins/Atomics/exchange/good-views.js",
+    "test/built-ins/Atomics/load/bigint/good-views.js",
+    "test/built-ins/Atomics/load/good-views.js",
+    "test/built-ins/Atomics/or/bigint/good-views.js",
+    "test/built-ins/Atomics/or/good-views.js",
+    "test/built-ins/Atomics/sub/bigint/good-views.js",
+    "test/built-ins/Atomics/sub/good-views.js",
+    "test/built-ins/Atomics/xor/bigint/good-views.js",
+    "test/built-ins/Atomics/xor/good-views.js"
   ]
 }
