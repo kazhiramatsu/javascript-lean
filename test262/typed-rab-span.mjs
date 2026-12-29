@@ -1,3 +1,4 @@
+import { observeCopy, rangeProfile } from "./typed-rab-range.mjs";
 import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
 import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
@@ -15,6 +16,7 @@ const mapRoot = "test/built-ins/TypedArray/prototype/map/speciesctor-resizable-b
 const mapGrow = mapRoot+"grow.js", mapShrink = mapRoot+"shrink.js";
 
 export function typedRABSpanProfile(path) {
+  if (rangeProfile(path)) return rangeProfile(path);
   if (path === mapGrow || path === mapShrink) return "typedRABMapSpecies";
   if (path === sliceRoot + "speciesctor-resize.js") return "typedRABSpecies";
   if (path === sliceGrow || path === sliceShrink) return "typedRABSlice";
@@ -763,7 +765,8 @@ export function typedRABSpanPlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,path);
   if (path !== offset) {
     verifyResizeHelpers(row,harness);
-    const observe = profile === "typedRABMapSpecies" ? observeMapSpecies :
+    const observe = profile === "typedRABCopy" ? observeCopy :
+      profile === "typedRABMapSpecies" ? observeMapSpecies :
       profile === "typedRABSpecies" ? observeSpecies :
       profile === "typedRABSlice" ? observeSlice : observeSpan;
     return ctx => observe(ctx,path,constructors(ctx,path));

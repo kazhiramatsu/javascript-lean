@@ -29,6 +29,7 @@ import Test262TypedNaNCopy
 import Test262TypedNaNOrigin
 import Test262TypedNaNCompare
 import Test262TypedRABMapSpecies
+import Test262TypedRABCopy
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -292,6 +293,14 @@ private def typedRABMapSpeciesCandidate (body : String) : Bool :=
     | some p => TypedRABMapSpecies.verify p
     | none => false
 
+private def typedRABCopyCandidate (body : String) : Bool :=
+  match TypedRABCopy.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABCopy.parse ts with
+    | some p => TypedRABCopy.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -425,6 +434,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABMapSpecies"] => do
     guard (headerOK header)
     guard (typedRABMapSpeciesCandidate body)
+    return kind
+  | ["typedRABCopy"] => do
+    guard (headerOK header)
+    guard (typedRABCopyCandidate body)
     return kind
   | _ => none
 
