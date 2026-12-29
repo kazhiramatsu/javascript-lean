@@ -45428,5 +45428,36 @@
     "test/built-ins/Function/S15.3_A3_T4.js",
     "test/built-ins/Function/S15.3_A3_T5.js",
     "test/built-ins/Function/S15.3_A3_T6.js"
+  ],
+  "dynamicConstruction": [
+    "test/built-ins/Function/S15.3.5_A2_T1.js",
+    "test/built-ins/Function/S15.3.5_A2_T2.js",
+    "test/built-ins/Function/S15.3.5_A3_T1.js",
+    "test/built-ins/Function/S15.3.5_A3_T2.js"
+  ],
+  "typedRelative": [
+    "test/built-ins/TypedArray/prototype/at/index-argument-tointeger.js",
+    "test/built-ins/TypedArray/prototype/at/index-non-numeric-argument-tointeger-invalid.js",
+    "test/built-ins/TypedArray/prototype/at/index-non-numeric-argument-tointeger.js",
+    "test/built-ins/TypedArray/prototype/at/return-abrupt-from-this.js",
+    "test/built-ins/TypedArray/prototype/at/returns-item-relative-index.js",
+    "test/built-ins/TypedArray/prototype/at/returns-item.js",
+    "test/built-ins/TypedArray/prototype/at/returns-undefined-for-holes-in-sparse-arrays.js",
+    "test/built-ins/TypedArray/prototype/at/returns-undefined-for-out-of-range-index.js"
+  ],
+  "moduleDeferredAsync": [
+    "test/language/import/import-defer/evaluation-top-level-await/flattening-order/main.js",
+    "test/language/import/import-defer/evaluation-top-level-await/import-defer-async-module/main.js",
+    "test/language/import/import-defer/evaluation-top-level-await/import-defer-transitive-async-module/main.js",
+    "test/language/import/import-defer/evaluation-top-level-await/sync-dependency-of-deferred-async-module/main.js"
+  ],
+  "moduleDeferredOrder": [
+    "test/language/import/import-defer/deferred-namespace-object/reexport-deferred-ns-evaluation.js",
+    "test/language/import/import-defer/evaluation-sync/import-defer-does-not-evaluate.js",
+    "test/language/import/import-defer/evaluation-sync/module-imported-defer-and-eager.js"
+  ],
+  "moduleDeferredSyntax": [
+    "test/language/import/import-defer/syntax/import-attributes.js",
+    "test/language/import/import-defer/syntax/valid-defer-namespace.js"
   ]
 }

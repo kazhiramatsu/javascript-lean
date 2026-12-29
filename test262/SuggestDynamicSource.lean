@@ -4,6 +4,7 @@ import Test262ModuleSourceAwait
 import Test262DynamicDeferred
 import Test262DynamicDeferredAbrupt
 import Test262ModuleDeferredProof
+import Test262ModuleDeferredOrder
 import Test262ModuleSourceExport
 import Test262ModuleSourceRealmProof
 import Test262DynamicSourceObjectProof
@@ -24,15 +25,18 @@ private def select (kind header body : String) : Option String := do
     if DynamicDormant.Phased.predicts .deferred body true then return "dynamicDeferredClosure"
     none
   let realm := kind == "moduleSourceRealm" || kind == "moduleSourceRealmHelper"
+  let graph := ["moduleDeferredAsync","moduleDeferredOrder","moduleDeferredSyntax"].contains kind
   let deferred := kind == "moduleDeferred" || kind == "moduleDeferredPrivate"
   let leaf := kind == "dynamicDeferredLeaf" || kind == "dynamicDeferredLeafSloppy"
-  if leaf || kind == "asyncDeferredAbrupt" || realm || deferred || kind == "asyncSourceRefusal" || kind == "asyncSourceIndirect" || kind == "asyncSourceAwait" || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
+  if graph || leaf || kind == "asyncDeferredAbrupt" || realm || deferred || kind == "asyncSourceRefusal" || kind == "asyncSourceIndirect" || kind == "asyncSourceAwait" || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
     let .ok (.arr entries) := Lean.Json.parse body | none
     let mut files : Array Modules.File := #[]
     for pair in entries do
       let .arr #[.str path, .str source] := pair | none
       files := files.push ⟨path, source⟩
-    if leaf then guard (DynamicDeferred.check (kind == "dynamicDeferredLeaf") files.toList)
+    if graph then guard (ModuleDeferredGraph.check (kind == "moduleDeferredAsync")
+      (kind != "moduleDeferredSyntax") files.toList)
+    else if leaf then guard (DynamicDeferred.check (kind == "dynamicDeferredLeaf") files.toList)
     else if kind == "asyncDeferredAbrupt" then guard (DynamicDeferredAbrupt.check false files.toList)
     else if deferred then guard (ModuleDeferred.check (kind == "moduleDeferredPrivate") files.toList)
     else if kind == "asyncSourceRefusal" then guard (ModuleSourceRefusal.check files.toList)
