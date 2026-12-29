@@ -390,6 +390,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "dateReduced" ||
         profile === "iteratorZipBasic" ||
         profile === "globalPrimitive" || profile === "globalPrimitiveSloppy" || profile === "globalPrimitiveStrict" || profile === "globalPrimitiveEval" ||
+        profile === "temporalPrecisionCompare" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

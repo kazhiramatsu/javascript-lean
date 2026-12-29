@@ -629,7 +629,8 @@ def classesAndIterators:
   and .profiles.regExpSplitEarly.files >= 4 and .profiles.regExpSplitEarly.variants == 2 * .profiles.regExpSplitEarly.files
   and .profiles.temporalUnitOrder.files >= 12 and .profiles.temporalUnitOrder.variants == 2 * .profiles.temporalUnitOrder.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
-  and .profiles.temporalPrecisionHelper.files >= 72 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
+  and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
+  and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
   and .profiles.temporalDelta.files >= 108 and .profiles.temporalDelta.variants == 2 * .profiles.temporalDelta.files
   and .profiles.regExpSplitSpecies.files >= 5 and .profiles.regExpSplitSpecies.variants == 2 * .profiles.regExpSplitSpecies.files
   and .profiles.tryLoop.files >= 24 and .profiles.tryLoop.variants == 2 * .profiles.tryLoop.files

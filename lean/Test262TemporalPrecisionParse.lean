@@ -3,8 +3,8 @@ import Test262TemporalPrecisionRead
 /-!
 A result identifier is local to its subsequent assertions. All direct
 helper calls retain the original operand order. Distinct name sets rule
-out aliasing a result, an operand or a harness binding. A fresh inline
-argument is evaluated once and its temporary is not source-addressable.
+out aliasing a result, an operand or a harness binding. Fresh inline
+operands run in order, each once, with distinct internal names.
 -/
 
 set_option Elab.async false
@@ -56,9 +56,12 @@ def assertion (x : String) (t : Tokens) : Option (Expect × Tokens) := do
 
 def Args.code (args : Args) (e : Expect) : List Instruction :=
   let call := Instruction.compare args.receiver args.operand ⟨args.since,args.bag,e⟩
-  match args.inlineSource with
-  | none => [call]
-  | some value => [.declare args.operand value,call]
+  let body := match args.inlineSource with
+    | none => [call]
+    | some value => [.declare args.operand value,call]
+  match args.inlineReceiver with
+  | none => body
+  | some value => .declare args.receiver value :: body
 
 def sequence (seen : List String) : Nat → Tokens → Option (List Instruction)
   | _,[] => some []

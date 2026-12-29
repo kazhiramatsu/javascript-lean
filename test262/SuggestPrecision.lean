@@ -21,7 +21,7 @@ private def choose (kind header body : String) : Option String :=
     let p ← TemporalPrecision.parse ts
     guard (TemporalPrecision.check false p)
     return kind
-  | ["temporalPrecisionHelper"] => do
+  | ["temporalPrecisionHelper"] | ["temporalPrecisionCompare"] => do
     guard (headerOK header)
     let .ok ts := TemporalPrecision.lexAll body | none
     let p ← TemporalPrecision.parse ts

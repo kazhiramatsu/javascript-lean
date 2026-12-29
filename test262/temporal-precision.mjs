@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
 
-const pattern = /^test\/built-ins\/Temporal\/(Instant|PlainDate|PlainDateTime|PlainTime|PlainYearMonth|ZonedDateTime)\/prototype\/(since|until)\/(roundingincrement-undefined|roundingincrement-non-integer|roundingmode-undefined|largestunit-undefined|smallestunit-undefined|options-undefined|options-object)\.js$/;
+const pattern = /^test\/built-ins\/Temporal\/(Instant|PlainDate|PlainDateTime|PlainTime|PlainYearMonth|ZonedDateTime)\/prototype\/(since|until)\/(roundingincrement-undefined|roundingincrement-non-integer|roundingmode-undefined|largestunit-undefined|smallestunit-undefined|options-undefined|options-object|blank-result|basic|days-in-month|days-in-year|smallestunit-higher-units|balance-negative-time-units|round-negative-duration|roundingmode-trunc-is-default|round-relative-to-receiver|rounds-relative-to-receiver|roundingincrement-(?:hours|minutes|seconds|milliseconds|microseconds|nanoseconds))\.js$/;
 const fields = ["years","months","weeks","days","hours","minutes","seconds",
   "milliseconds","microseconds","nanoseconds"];
 const plain = {
@@ -15,6 +15,32 @@ export function precisionSite(path) {
   const hit = pattern.exec(path);
   if (!hit) return;
   const [,family,method,kind] = hit;
+  const fixed = {
+    "blank-result":1,
+    "basic":family === "PlainTime" ? 4 : 0,
+    "days-in-month":family === "PlainDate" && method === "since" ? 3 : 0,
+    "days-in-year":family === "PlainDate" && method === "since" ? 4 : 0,
+    "smallestunit-higher-units":family === "PlainDate" ? 3 : 0,
+    "balance-negative-time-units":["PlainTime","PlainDateTime"].includes(family) ? 6 : 0,
+    "round-negative-duration":family === "PlainDateTime" ? 1 : 0,
+    "roundingmode-trunc-is-default":family === "PlainDateTime" ? 2 : 0,
+    "round-relative-to-receiver":family === "PlainDateTime" && method === "since" ? 2 : 0,
+    "rounds-relative-to-receiver":family === "ZonedDateTime" && method === "since" ? 2 : 0,
+  };
+  const stepUnit = fields.slice(4).find(u => kind === "roundingincrement-" + u);
+  if (stepUnit) {
+    if (family !== "PlainTime") return;
+    const base = stepUnit === "hours" ? 24 : ["minutes","seconds"].includes(stepUnit) ? 60 : 1000;
+    const increments = Array.from({length:base-1}, (_,i)=>i+1).filter(i=>base%i === 0);
+    return { family,method,kind,helper:true,calls:increments.length,stepUnit,increments,
+      profile:"temporalPrecisionHelper",features:["Temporal"] };
+  }
+  if (Object.hasOwn(fixed,kind)) {
+    if (!fixed[kind]) return;
+    const compare = kind === "smallestunit-higher-units" && method === "since";
+    return { family,method,kind,helper:true,calls:fixed[kind],features:["Temporal"],
+      profile:compare ? "temporalPrecisionCompare" : "temporalPrecisionHelper" };
+  }
   if ((kind === "options-undefined" && family === "PlainDate") ||
       (kind === "options-object" && family === "PlainDateTime")) return;
   const helper = kind !== "options-undefined" || family === "PlainYearMonth";
@@ -42,7 +68,7 @@ function instrument(obj,name,apply) {
 // this second copy. Forward every call with its original receiver.
 export function observePrecision(row,script,ctx) {
   const { path } = row;
-  const { family,method,kind,calls,helper } = precisionSite(path);
+  const { family,method,kind,calls,helper,stepUnit,increments } = precisionSite(path);
   const owner = ctx.Temporal[family].prototype;
   const proto = ctx.Temporal.Duration.prototype;
   const results = new Set(), layouts = [], bagIds = new Set();
@@ -76,7 +102,19 @@ export function observePrecision(row,script,ctx) {
         layouts.push(Object.keys(opts).sort().join(","));
       }
     }
+    if (stepUnit) {
+      assert.equal(opts.smallestUnit,stepUnit,path);
+      assert.equal(opts.roundingIncrement,increments[results.size],path);
+    }
+    if (kind === "blank-result") {
+      assert.equal(args.length,1,path);
+      assert.equal(ctx.Temporal[family].compare(self,args[0]),0,path);
+    }
     last = Reflect.apply(target,self,args);
+    if (kind === "blank-result") {
+      assert.equal(last.blank,true,path);
+      for (const f of fields) assert.equal(last[f],0,path);
+    }
     assert.equal(Object.getPrototypeOf(last),proto,path);
     assert.ok(!results.has(last),path);
     results.add(last);
@@ -89,7 +127,8 @@ export function observePrecision(row,script,ctx) {
     instrument(helpers,"assertDuration",(target,self,args)=>{
       assert.equal(self,helpers,path);
       assert.equal(args[0],last,path);
-      assert.equal(args.length,12,path);
+      const noMessage = ["basic","round-negative-duration","rounds-relative-to-receiver"].includes(kind);
+      assert.equal(args.length,noMessage ? 11 : 12,path);
       for (const [i,k] of fields.entries()) assert.equal(last[k],args[i+1],path+" "+k);
       checked++;
       return Reflect.apply(target,self,args);
