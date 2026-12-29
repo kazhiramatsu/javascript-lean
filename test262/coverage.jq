@@ -1469,6 +1469,10 @@ def typedArraysAndOperators:
   and .profiles.htmlDDADefaults.files >= 5 and .profiles.htmlDDADefaults.variants == 2 * .profiles.htmlDDADefaults.files
   and .profiles.typedOfEdit.files >= 1 and .profiles.typedOfEdit.variants == 2 * .profiles.typedOfEdit.files
   and .profiles.asyncAtomicExpiry.files >= 2 and .profiles.asyncAtomicExpiry.variants == 2 * .profiles.asyncAtomicExpiry.files
+  and .profiles.htmlDDAFrom.files >= 1 and .profiles.htmlDDAFrom.variants == 2 * .profiles.htmlDDAFrom.files
+  and .profiles.htmlDDATypedFrom.files >= 1 and .profiles.htmlDDATypedFrom.variants == 2 * .profiles.htmlDDATypedFrom.files
+  and .profiles.typedFromTruncate.files >= 1 and .profiles.typedFromTruncate.variants == 2 * .profiles.typedFromTruncate.files
+  and .profiles.htmlDDAAsync.files >= 1 and .profiles.htmlDDAAsync.variants == 2 * .profiles.htmlDDAAsync.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

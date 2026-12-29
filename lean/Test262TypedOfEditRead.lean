@@ -1,4 +1,4 @@
-import Test262TypedFromEditResult
+import Test262TypedFromEditRead
 
 /-!
 The serialized lexical goal is a single synchronous Script. Decimal
@@ -6,26 +6,15 @@ fields use the bounded natural-number reader. Both return productions
 need a no-LineTerminator check. Indexed assertions must be consecutive
 and cover the entire observed length.
 -/
+set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 namespace JsProof.Test262.TypedOfEdit
-open Values Objects
-
-open GeneratorMeta (V Store key str flag num unpack repack guarded)
-open TypedArrays (Capacity)
-open TypedStaticEdit (Image Painted Edited fresh)
-open TypedArrays.Static (Context Runs run End Ops)
-open TypedArrays.Species (number)
-open KeyedTable.Read (take Reader)
-open TypedCallback (Parts)
-open IteratorResize.Read (nat)
-open Assign (indexKey)
-open TypedStaticGate (ordinary)
-open TypedStaticGate.Id (ctor typed ofFn)
-open TypedFromEdit (Memory State Config Event emit unsupported saved)
+open KeyedTable.Read (take word Reader)
+open TypedFromEdit (nat)
 
 abbrev Tokens := Lex.Tokens
-def lexAll := IteratorStable.lexAll
+def lexAll := TypedFromEdit.lexAll
 
 structure Effect where
   size : Nat
@@ -52,16 +41,15 @@ def effect (label : String) : Reader Effect := fun t => do
   let (v,t) ← nat t
   return (⟨n,v⟩,← take [.semi,.rc,.rc,.semi] t)
 
-def check : Parts := [.word "assert",.dot,.word "sameValue",.lp]
+def check := take [.word "assert",.dot,.word "sameValue",.lp]
 def cells : Nat → List Nat → Reader (List Nat)
   | 0,acc,t => some (acc.reverse,t)
   | n+1,acc,t => do
-    let (v,t) ← nat (← take (check ++
-      [.word "ta",.lb,.decimal acc.length,.rb,.comma]) t)
+    let (v,t) ← nat (← take [.word "ta",.lb,.decimal acc.length,.rb,.comma] (← check t))
     cells n (v::acc) (← take [.rp,.semi] t)
 
 def inspect : Reader (List Nat) := fun t => do
-  let (n,t) ← nat (← take (check ++ [.word "ta",.dot,.word "length",.comma]) t)
+  let (n,t) ← nat (← take [.word "ta",.dot,.word "length",.comma] (← check t))
   guard (n ≤ 10)
   cells n [] (← take [.rp,.semi] t)
 
@@ -69,7 +57,8 @@ def invoke : Reader Nat := fun t => do
   let ⟨.word "ta",_,false⟩ :: t ← take [.word "let",.word "result",.eq,.word "Int8Array",
     .dot,.word "of",.dot,.word "call",.lp,.word "function",.lp,.rp,.lc,.word "return"] t | none
   let (v,t) ← nat (← take [.semi,.rc,.comma,.word "one",.comma,.word "two",.comma] t)
-  return (v,← take ([.rp,.semi] ++ check ++ [.word "result",.comma,.word "ta",.rp,.semi]) t)
+  let t ← check (← take [.rp,.semi] t)
+  return (v,← take [.word "result",.comma,.word "ta",.rp,.semi] t)
 end Read
 
 def parse (t : Tokens) : Option Program := do

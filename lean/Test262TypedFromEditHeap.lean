@@ -1,4 +1,8 @@
 import Test262TypedFromEditRead
+import Test262TypedStaticEditStore
+import Test262TypedStaticGateRealm
+import Test262IteratorPlanRealm
+import ObjectIteratorIndexedView
 
 /-!
 Static method and iterator projection. The typed source is either an
@@ -6,6 +10,7 @@ independent immutable image for this operation or the destination
 itself. The source object is never silently changed to a plain array.
 Calls after constructor invocation observe the current destination.
 -/
+set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 namespace JsProof.Test262.TypedFromEdit
@@ -17,9 +22,6 @@ open TypedStaticEdit (Image Painted Edited)
 open TypedArrays.Static (Context Runs run End Ops)
 open TypedArrays.Species (number)
 open Iteration
-open KeyedTable.Read (take word datum Reader)
-open TypedCallback (Parts)
-open IteratorResize.Read (nat)
 open Assign (indexKey)
 open TypedStaticGate (iteratorKey ordinary symbol)
 

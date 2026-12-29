@@ -17,22 +17,22 @@ open Objects
 open GeneratorMeta (key)
 open TemporalBuiltin (ValueSlot)
 
-def Program.site (p : Program) : TemporalInvalid.Site := ⟨p.kind.family,.withFields⟩
+def Params.site (p : Params) : TemporalInvalid.Site := ⟨p.kind.family,.withFields⟩
 
-def Program.factory (p : Program) : TemporalBuiltin.Target :=
+def Params.factory (p : Params) : TemporalBuiltin.Target :=
   .method p.kind.family.name false "from"
 
 structure Realm extends base : TemporalInvalid.Realm where
   typeError : TemporalTypes.TypeErrorInfo
   factory : ObjectId
 
-structure Live (r : Realm) (p : Program) (w : World S) : Prop where
+structure Live (r : Realm) (p : Params) (w : World S) : Prop where
   clean : TemporalTypes.Clean r.base w
   global : TemporalTypes.Global r.base r.typeError p.site w
   method : ValueSlot w.heap r.ctor "from" r.factory
   callable : r.calls r.factory = true
 
-variable {S : Type} {w t : World S} {r : Realm} {p : Program}
+variable {S : Type} {w t : World S} {r : Realm} {p : Params}
 
 theorem Live.keep (h : Live r p w) (ex : w.extendsHeap t) : Live r p t :=
   ⟨h.clean.preserved ex,h.global.preserved ex,TemporalBrand.keeps ex h.method,h.callable⟩
@@ -49,11 +49,11 @@ def realm : Realm :=
 
 def ctor := (TemporalBuiltin.Example.owner 4).put (key "from") (.data (.object 10) true false true)
 
-def world (p : Program) : World Unit :=
+def world (p : Params) : World Unit :=
   ⟨⟨[box p.kind.family.name 3,{}, {},ctor,box "with" 5,{},box "constructor" 7,{},
       box "constructor" 9,{},{}],()⟩,fun _ => none,0⟩
 
-theorem live (p : Program) : Live realm p (world p) := by
+theorem live (p : Params) : Live realm p (world p) := by
   refine ⟨⟨{},rfl,rfl,fun _ => rfl⟩,⟨⟨?_,?_,?_,rfl,?_⟩,?_,by decide⟩,?_,rfl⟩
   · exact ⟨box _ _,rfl,Object.own_put _ _ _⟩
   · exact ⟨ctor,rfl,rfl⟩
@@ -69,7 +69,7 @@ abbrev Calendars := ObjectId → Option Civil.System
 def put (store : Calendars) (i : ObjectId) (s : Civil.System) : Calendars :=
   fun j => if j = i then some s else store j
 
-structure At (r : Realm) (p : Program) (v : DateValue) (w : World S) (store : Calendars)
+structure At (r : Realm) (p : Params) (v : DateValue) (w : World S) (store : Calendars)
     (i : ObjectId) : Prop where
   node : w.heap.node i = some {prototype := some (r.prototype p.kind.family)}
   slot : w.internal i = some (v.payload p.kind)

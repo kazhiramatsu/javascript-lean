@@ -263,7 +263,7 @@ fn kernel_checks_inputs_results_and_order() -> Result<()> {
     assert_eq!(bundle.profile, Profile::Live);
     assert_eq!(
         bundle.model_sha256,
-        "5ec4790975c22e6f5ee933fd29a0fa07ce5cfbe2a38c9f126c19b6cc90d573a8"
+        "d6156a10d2099e887e7af362ef9a5f597fe6318603edb80c570189f2c4ffa944"
     );
     assert!(
         !build

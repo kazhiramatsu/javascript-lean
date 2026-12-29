@@ -18,6 +18,8 @@ denied({ path: "test/other.js" }, "sloppy", /unregistered IsHTMLDDA path/);
 denied({}, "strict", /IsHTMLDDA source changed/);
 denied({}, "other", assert.AssertionError);
 denied({ features: [] }, "strict", assert.AssertionError);
+denied({ flags: ["async"], harness: [...row.harness, "doneprintHandle.js"] }, "strict", assert.AssertionError);
+denied({ includes: ["testTypedArray.js"], harness: [...row.harness, "testTypedArray.js"] }, "sloppy", assert.AssertionError);
 denied({ phase: "parse" }, "strict", assert.AssertionError);
 
 const observed = observeHTMLDDA();

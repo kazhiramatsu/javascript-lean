@@ -8,6 +8,7 @@ Check the mapper's complete argument pairs, the position of each effect
 relative to writes, the dynamic post-effect capacity and each assigned
 number. Final observations refer to the returned object.
 -/
+set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 namespace JsProof.Test262.TypedFromEdit
@@ -19,9 +20,6 @@ open TypedStaticEdit (Image Painted Edited)
 open TypedArrays.Static (Context Runs run End Ops)
 open TypedArrays.Species (number)
 open Iteration
-open KeyedTable.Read (take word datum Reader)
-open TypedCallback (Parts)
-open IteratorResize.Read (nat)
 open Assign (indexKey)
 open TypedStaticGate (iteratorKey ordinary symbol)
 
@@ -65,14 +63,14 @@ def schedule (c : Change) : Nat → Capacity → List Nat → List Event
   | i,cap,x::xs =>
     let hit := x = c.trigger
     let after := if hit then c.effect else cap
-    let edit := if hit then [Event.edited c.next] else []
+    let writes := Event.written i (number (x+c.delta)) after :: schedule c (i+1) after xs
     .mapped .undef [number x,number i] ::
-      (edit ++ .written i (number (x+c.delta)) after :: schedule c (i+1) after xs)
+      (if hit then .edited c.next :: writes else writes)
 
 def Program.order (p : Program) : List Event :=
-  [.opened] ++ p.values.map (fun x => .advanced (some (number x))) ++
-    [.advanced none,.built [number p.values.length]] ++
+  let done := Event.advanced none :: Event.built [number p.values.length] ::
     schedule p.rule 0 (.live p.start) p.values
+  .opened :: p.values.foldr (fun x tail => Event.advanced (some (number x)) :: tail) done
 
 def first (q : Config) (le : Bool) (a : Image) (want : Option Nat) :=
   match want with

@@ -46944,5 +46944,17 @@
   "asyncAtomicExpiry": [
     "test/built-ins/Atomics/waitAsync/bigint/true-for-timeout-agent.js",
     "test/built-ins/Atomics/waitAsync/true-for-timeout-agent.js"
+  ],
+  "htmlDDAFrom": [
+    "test/annexB/built-ins/Array/from/iterator-method-emulates-undefined.js"
+  ],
+  "htmlDDATypedFrom": [
+    "test/annexB/built-ins/TypedArrayConstructors/from/iterator-method-emulates-undefined.js"
+  ],
+  "typedFromTruncate": [
+    "test/built-ins/TypedArray/from/iterated-array-changed-by-tonumber.js"
+  ],
+  "htmlDDAAsync": [
+    "test/annexB/language/statements/for-await-of/iterator-close-return-emulates-undefined-throws-when-called.js"
   ]
 }

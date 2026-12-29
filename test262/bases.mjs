@@ -1179,7 +1179,7 @@ const groups = {
   ReplayTypedCtorProto: ["TypedCtorProto"],
   ReplayTypedCtorRealm: ["TypedCtorRealm"],
   ReplayTypedCtorCopy: ["TypedCtorCopy"],
-  ReplayTypedCtorNew: ["TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
+  ReplayTypedCtorNew: ["TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
   ReplayTypedCtorDetach: ["TypedCtorDetach"],
   ReplayTypedCtorIndex: ["TypedCtorIndex"],
@@ -1358,6 +1358,8 @@ const groups = {
   ReplayHTMLDDAOperators: ["HTMLDDAOperators"],
   ReplayHTMLDDAProtocol: ["HTMLDDAProtocol"],
   ReplayHTMLDDADefaults: ["HTMLDDADefaults"],
+  ReplayHTMLDDAFrom: ["HTMLDDAFrom", "HTMLDDATypedFrom"],
+  ReplayHTMLDDAAsync: ["HTMLDDAAsync"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

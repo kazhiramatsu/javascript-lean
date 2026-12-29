@@ -7,6 +7,7 @@ then writes each original argument. Side effects happen at numeric
 conversion, including for an index that will be invalid. Check every
 asserted element both before and after the call.
 -/
+set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 namespace JsProof.Test262.TypedOfEdit
@@ -17,9 +18,6 @@ open TypedArrays (Capacity)
 open TypedStaticEdit (Image Painted Edited fresh)
 open TypedArrays.Static (Context Runs run End Ops)
 open TypedArrays.Species (number)
-open KeyedTable.Read (take Reader)
-open TypedCallback (Parts)
-open IteratorResize.Read (nat)
 open Assign (indexKey)
 open TypedStaticGate (ordinary)
 open TypedStaticGate.Id (ctor typed ofFn)

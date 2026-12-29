@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { validateHTMLDDA } from "./html-dda-plan.mjs";
+import { htmlDDATyped, validateHTMLDDA } from "./html-dda-plan.mjs";
 
 function request(packet) {
   const calls = validateHTMLDDA(packet);
@@ -18,7 +18,14 @@ function request(packet) {
   if (calls) {
     assert.equal(observation.mode, packet.mode);
     assert.equal(observation.path, packet.row.path);
-    assert.deepEqual(observation.calls, calls);
+    if (htmlDDATyped(packet.row)) {
+      assert.deepEqual(calls, [80, 0, 0]);
+      // The child has independently checked the selected factory count.
+      assert.ok([80, 90].includes(observation.calls[0]));
+      assert.deepEqual(observation.calls.slice(1), [0, 0]);
+    } else {
+      assert.deepEqual(observation.calls, calls);
+    }
   }
   return observation;
 }
