@@ -67,6 +67,7 @@ export function compareAssignments(harness) {
     ["Test262WrapperBindingsOrdinary",3], ["Test262WrapperBindingsWrong",3],
     ["Test262WrapperTagOrdinary",5], ["Test262WrapperTagWrong",5],
     ["Test262PreventAbruptOrdinary",3], ["Test262PreventAbruptWrong",3],
+    ["Test262ProxyKeyOrderOrdinary",6], ["Test262ProxyKeyOrderWrong",5],
     ["Test262ArrayShadowOrdinary",8], ["Test262ArrayShadowWrong",6],
     ["Test262LengthOperandOrdinary",7], ["Test262LengthOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
@@ -382,7 +383,7 @@ export function compareAssignments(harness) {
         getterOrder.push({ id, source, valid });
         continue;
       }
-      const compare = (file === "Test262DateOrderTests" || file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
+      const compare = (file.startsWith("Test262ProxyKeyOrder") || file === "Test262DateOrderTests" || file.startsWith("Test262Concat") || file.startsWith("Test262Sort") ||
         file.startsWith("Test262StringCallbackLog") || file.startsWith("Test262RegExpTextCollect") ||
         file.startsWith("Test262RegExpTextSeparator") || file.startsWith("Test262RegExpSubclassCallback") ||
         file.startsWith("Test262StringNullSplit")) &&

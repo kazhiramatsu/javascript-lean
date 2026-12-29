@@ -51,6 +51,9 @@ import Test262TypedIterPair
 import Test262TypedGetter
 import Test262TypedOwnKeys
 import Test262TypedOwnResize
+import Test262TypedHas
+import Test262TypedOwnDetach
+import Test262TypedOwnInfinity
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -498,6 +501,30 @@ private def typedOwnResizeCandidate (body : String) : Bool :=
     | some p => TypedOwnResize.verify p
     | none => false
 
+private def typedHasCandidate (body : String) : Bool :=
+  match TypedHas.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedHas.parse ts with
+    | some p => TypedHas.verify p
+    | none => false
+
+private def typedOwnDetachCandidate (body : String) : Bool :=
+  match TypedOwnDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnDetach.parse ts with
+    | some p => TypedOwnDetach.verify p
+    | none => false
+
+private def typedOwnInfinityCandidate (body : String) : Bool :=
+  match TypedOwnInfinity.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedOwnInfinity.parse ts with
+    | some p => TypedOwnInfinity.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -719,6 +746,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedOwnResize"] => do
     guard (headerOK header)
     guard (typedOwnResizeCandidate body)
+    return kind
+  | ["typedHas"] => do
+    guard (headerOK header)
+    guard (typedHasCandidate body)
+    return kind
+  | ["typedOwnDetach"] => do
+    guard (headerOK header)
+    guard (typedOwnDetachCandidate body)
+    return kind
+  | ["typedOwnInfinity"] => do
+    guard (headerOK header)
+    guard (typedOwnInfinityCandidate body)
     return kind
   | _ => none
 

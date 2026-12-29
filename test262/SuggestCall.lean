@@ -31,6 +31,8 @@ import Test262EqualityIdentity
 import Test262EqualityThrow
 import Test262EqualityEval
 import Test262ListActuals
+import Test262NumberGlobals
+import Test262GradualUnderflow
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -377,6 +379,30 @@ private def listActualsCandidate (body : String) : Bool :=
     | some p => ListActuals.check p
     | none => false
 
+private def numberGlobalsCandidate (body : String) : Bool :=
+  match NumberGlobals.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match NumberGlobals.parse ts with
+    | some p => NumberGlobals.check p
+    | none => false
+
+private def numberGlobalsSloppyCandidate (body : String) : Bool :=
+  match NumberGlobals.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match NumberGlobals.parse ts with
+    | some p => NumberGlobals.single p
+    | none => false
+
+private def gradualUnderflowCandidate (body : String) : Bool :=
+  match GradualUnderflow.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match GradualUnderflow.parse ts with
+    | some p => GradualUnderflow.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -550,6 +576,18 @@ private def choose (kind header body : String) : Option String :=
   | ["listActuals"] => do
     guard (headerOK header)
     guard (listActualsCandidate body)
+    return kind
+  | ["numberGlobals"] => do
+    guard (headerOK header)
+    guard (numberGlobalsCandidate body)
+    return kind
+  | ["numberGlobalsSloppy"] => do
+    guard (headerOK header)
+    guard (numberGlobalsSloppyCandidate body)
+    return kind
+  | ["gradualUnderflow"] => do
+    guard (headerOK header)
+    guard (gradualUnderflowCandidate body)
     return kind
   | _ => none
 

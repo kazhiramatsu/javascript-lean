@@ -45241,5 +45241,39 @@
   "dynamicDeferredClosure": [],
   "dynamicDeferredLeaf": [],
   "dynamicDeferredLeafSloppy": [],
-  "asyncDeferredAbrupt": []
+  "asyncDeferredAbrupt": [],
+  "proxyKeyOrder": [
+    "test/built-ins/Object/defineProperties/proxy-no-ownkeys-returned-keys-order.js",
+    "test/built-ins/Object/freeze/proxy-no-ownkeys-returned-keys-order.js",
+    "test/built-ins/Object/getOwnPropertyDescriptors/proxy-no-ownkeys-returned-keys-order.js",
+    "test/built-ins/Object/isFrozen/proxy-no-ownkeys-returned-keys-order.js",
+    "test/built-ins/Object/isSealed/proxy-no-ownkeys-returned-keys-order.js",
+    "test/built-ins/Object/seal/proxy-no-ownkeys-returned-keys-order.js"
+  ],
+  "numberGlobals": [
+    "test/language/types/number/S8.5_A10_T1.js",
+    "test/language/types/number/S8.5_A4_T1.js"
+  ],
+  "numberGlobalsSloppy": [
+    "test/language/types/number/S8.5_A10_T2.js",
+    "test/language/types/number/S8.5_A4_T2.js",
+    "test/language/types/number/S8.5_A9.js"
+  ],
+  "typedHas": [
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/BigInt/abrupt-from-ordinary-has-parent-hasproperty.js",
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/BigInt/inherited-property.js",
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/abrupt-from-ordinary-has-parent-hasproperty.js",
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/inherited-property.js"
+  ],
+  "typedOwnDetach": [
+    "test/built-ins/TypedArrayConstructors/internals/GetOwnProperty/BigInt/enumerate-detached-buffer.js",
+    "test/built-ins/TypedArrayConstructors/internals/GetOwnProperty/enumerate-detached-buffer.js"
+  ],
+  "typedOwnInfinity": [
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/BigInt/infinity-with-detached-buffer.js",
+    "test/built-ins/TypedArrayConstructors/internals/HasProperty/infinity-with-detached-buffer.js"
+  ],
+  "gradualUnderflow": [
+    "test/language/types/number/8.5.1.js"
+  ]
 }
