@@ -1404,6 +1404,7 @@ def typedArraysAndOperators:
   and .profiles.typedReverseProps.files >= 2 and .profiles.typedReverseProps.variants == 2 * .profiles.typedReverseProps.files
   and .profiles.typedSortPrimitive.files >= 2 and .profiles.typedSortPrimitive.variants == 2 * .profiles.typedSortPrimitive.files
   and .profiles.iteratorArrayResult.files >= 2 and .profiles.iteratorArrayResult.variants == 2 * .profiles.iteratorArrayResult.files
+  and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1607,6 +1608,7 @@ def arraysAndModules:
         or .profile == "moduleDeferredDelivery"
         or .profile == "moduleText" or .profile == "moduleBytes"
         or .profile == "moduleSchedule" or .profile == "moduleScheduleCycle"
+        or .profile == "moduleCache"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1654,6 +1656,8 @@ def arraysAndModules:
   and ([.proofs[] | select(.profile == "moduleSchedule") | .dependencies | length] | sort) == [4]
   and .profiles.moduleScheduleCycle.files >= 1 and .profiles.moduleScheduleCycle.variants == .profiles.moduleScheduleCycle.files
   and ([.proofs[] | select(.profile == "moduleScheduleCycle") | .dependencies | length] | sort) == [4]
+  and .profiles.moduleCache.files >= 3 and .profiles.moduleCache.variants == .profiles.moduleCache.files
+  and ([.proofs[] | select(.profile == "moduleCache") | .dependencies | length] | sort) == [1,3,3]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]

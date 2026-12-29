@@ -2422,8 +2422,16 @@
     "./fulfillment-order_b_FIXTURE.js",
     "./fulfillment-order_setup_FIXTURE.js"
   ],
+  "test/language/module-code/top-level-await/import-evaluated-non-root-module.js": [
+    "./import-evaluated-non-root-module_FIXTURE.js"
+  ],
   "test/language/module-code/top-level-await/module-async-import-async-resolution-ticks.js": [
     "./module-import-resolution_FIXTURE.js"
+  ],
+  "test/language/module-code/top-level-await/module-graphs-does-not-hang.js": [
+    "./module-graphs-grandparent-tla_FIXTURE.js",
+    "./module-graphs-parent-tla_FIXTURE.js",
+    "./tla_FIXTURE.js"
   ],
   "test/language/module-code/top-level-await/module-import-rejection-body.js": [
     "./module-import-rejection-body_FIXTURE.js"
@@ -2470,5 +2478,10 @@
     "./modules-import-source_FIXTURE.js",
     "./modules-simple_FIXTURE.js"
   ],
-  "test/staging/source-phase-imports/module-source-prototype-chain.js": []
+  "test/staging/source-phase-imports/module-source-prototype-chain.js": [],
+  "test/staging/top-level-await/tla-hang-entry.js": [
+    "./grandparent-tla_FIXTURE.js",
+    "./parent-tla_FIXTURE.js",
+    "./tla_FIXTURE.js"
+  ]
 }
