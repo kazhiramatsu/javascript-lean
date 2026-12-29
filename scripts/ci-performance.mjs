@@ -114,7 +114,7 @@ export function validate(samples, coverage) {
 }
 
 export function chart(samples) {
-  const rows = samples.slice(-12), refs = rows.filter(s => s.reference);
+  const rows = samples, refs = rows.filter(s => s.reference);
   const extra = refs.length ? 144 + refs.length * 32 : 0;
   const height = 156 + 36 * rows.length + extra;
   const latest = rows.at(-1), max = Math.max(...rows.map(rate));
@@ -188,7 +188,7 @@ export function table(samples) {
     "# Test262 CI performance", "",
     "[Proof coverage](../test262/coverage.md) · [Coverage by area](areas.md) · [Measurements](samples.json) · [How to run the harness](../../test262/README.md)", "",
     "![Throughput, processing time and peak memory by commit](performance.svg)", "",
-    "Each row records one successful GitHub Actions replay. The chart shows up to twelve recent measurements. " +
+    "Each row records one successful GitHub Actions replay. The chart includes every recorded measurement. " +
       "Compare the file mix, tool versions, worker count and process limits when interpreting a change in throughput.", "",
     "| Commit | CI run | Files | Modes | Workers | Jobs per worker | Time | Modes/s | Engine | Batches | Median | P95 | Peak RSS |",
     "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",

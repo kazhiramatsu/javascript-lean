@@ -3,10 +3,39 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { append, chart, group, latest, render, start, table, validate } from "../scripts/proof-trends.mjs";
 import { sha256 } from "./inventory.mjs";
+import { graph } from "./graph.mjs";
 
 const load = name => JSON.parse(readFileSync(new URL(name, import.meta.url)));
 const history = load("./history.json");
 const areas = load("../docs/benchmarks/areas.json");
+
+test("the README retains all milestones and thins only the axis labels", () => {
+  const revision = history.revision;
+  for (const length of [1, 2, 13, 38, 241]) {
+    const points = Array.from({ length }, (_, i) => ({ label: "Step " + i, proved: i }));
+    const totals = { files: 300, variants: 600, proved: length - 1, provedVariants: 2 * (length - 1) };
+    const svg = graph({ totals, revision, sections: {} }, { points });
+    assert.doesNotMatch(svg, /NaN|Infinity/);
+    const line = /<polyline [^>]*points="([^"]+)"/.exec(svg)[1].split(" ");
+    assert.equal(line.length, length);
+    const nodes = [...svg.matchAll(/<circle [^>]*cx="([^"]+)" cy="([^"]+)"[^>]*><title>(.*?)<\/title>/g)];
+    assert.equal(nodes.length, length);
+    for (const [i, [, x, y, label]] of nodes.entries()) {
+      assert.equal(line[i], x + "," + y);
+      assert.ok(label.includes("Step " + i + " · " + i + " files"));
+    }
+    assert.match(svg, />Start<\/text>/);
+    if (length > 1) assert.ok(svg.includes(">#" + (length - 1) + "</text>"));
+    assert.ok([...svg.matchAll(/>#\d+<\/text>/g)].length <= 13);
+  }
+});
+
+test("the area trends cover the same full history as the README", () => {
+  const svg = chart(areas);
+  const lines = [...svg.matchAll(/<polyline [^>]*points="([^"]+)"/g)];
+  assert.ok(lines.length);
+  for (const [, points] of lines) assert.equal(points.split(" ").length, history.points.length);
+});
 
 test("the area history and generated files agree with all proof milestones", () => {
   render(areas, history);
