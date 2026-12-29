@@ -49882,5 +49882,20 @@
   "arrayLengthRestore": [
     "test/built-ins/Object/defineProperties/15.2.3.7-6-a-113.js",
     "test/built-ins/Object/defineProperty/15.2.3.6-4-117.js"
+  ],
+  "arrayConfigGuard": [
+    "test/built-ins/Object/defineProperty/redefine-length-with-various-values-and-configurable-true.js"
+  ],
+  "uriSurrogates": [
+    "test/built-ins/encodeURI/S15.1.3.3_A1.1_T1.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A1.1_T2.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A1.2_T1.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A1.2_T2.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A1.3_T1.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A1.1_T1.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A1.1_T2.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A1.2_T1.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A1.2_T2.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A1.3_T1.js"
   ]
 }

@@ -4740,8 +4740,14 @@ const modules = [
   "Test262UriLiteralCall", "Test262UriLiteralRun", "Test262UriLiteralRead", "Test262UriLiteral",
   "Test262ArrayLengthRestoreBuild", "Test262ArrayLengthRestoreRun", "Test262ArrayLengthRestoreRead",
   "Test262ArrayLengthRestore",
+  "Test262ArrayConfigGuardRun", "Test262ArrayConfigGuardRead", "Test262ArrayConfigGuard",
+  "Test262UriSurrogatesInput", "Test262UriSurrogatesPlan", "Test262UriSurrogatesRun",
+  "Test262UriSurrogatesRead", "Test262UriSurrogates",
 ];
 const checks = [
+  "Test262UriSurrogatesTests",
+  "Test262ArrayConfigGuardAudit", "Test262ArrayConfigGuardBoundary",
+  "Test262ArrayConfigGuardOrdinary", "Test262ArrayConfigGuardWrong",
   "Test262ArrayLengthRestoreAudit", "Test262ArrayLengthRestoreBoundary",
   "Test262ArrayLengthRestoreOrdinary", "Test262ArrayLengthRestoreWrong",
   "Test262UriLiteralTests",
@@ -8268,6 +8274,7 @@ const profiles = {
   regExpConsistency: { phase: "positive", template: "RegExpConsistency" },
   objectPrototypeCall: { phase: "positive", template: "ObjectPrototypeCall" },
   arrayLengthRestore: { phase: "positive", template: "ArrayLengthRestore" },
+  arrayConfigGuard: { phase: "positive", template: "ArrayConfigGuard" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8474,6 +8481,7 @@ const profiles = {
   uriBindingProperty: { phase: "positive", template: "UriBindingProperty", includes: ["propertyHelper.js"] },
   uriBinding: { phase: "positive", template: "UriBinding" },
   uriLiteral: { phase: "positive", template: "UriLiteral" },
+  uriSurrogates: { phase: "positive", template: "UriSurrogates", includes: ["decimalToHexString.js"] },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -9156,6 +9164,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperty/redefine-length-with-various-values-and-configurable-true.js","arrayConfigGuard"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-113.js","arrayLengthRestore"],
   ["test/built-ins/Object/defineProperty/15.2.3.6-4-117.js","arrayLengthRestore"],
   ["test/built-ins/Object/prototype/S15.2.4_A1_T2.js","objectPrototypeCall"],
@@ -11436,6 +11445,7 @@ export function selectorFor(kind) {
   if (["uriHex"].includes(kind)) return "test262/SuggestURI.lean";
   if (["uriBinding","uriBindingProperty"].includes(kind)) return "test262/SuggestURI.lean";
   if (["uriLiteral"].includes(kind)) return "test262/SuggestURI.lean";
+  if (["uriSurrogates"].includes(kind)) return "test262/SuggestURI.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";

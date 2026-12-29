@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { diagnosticReason } from "./diagnostics.mjs";
+import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
@@ -786,6 +786,7 @@ export function differences(summary, rows) {
       "See [the assumptions and comparison procedure](../../test262/README.md#separate-diagnostics).", "",
       "| Upstream source | Reason | Observed in the declared modes |", "| --- | --- | --- |");
     for (const r of findings) {
+      const group = diagnosticProfile(r.path);
       const finding = r.path.endsWith("-nested-imports.js") ? "Two unhandled import rejections after Promise conversion"
         : r.path.endsWith("-empty-str-is-valid-assign-expr.js") ? "One unhandled import rejection for an empty specifier"
         : r.path === coveredPath ? "Three unhandled import rejections after parenthesized new operands"
@@ -893,9 +894,9 @@ export function differences(summary, rows) {
           ? "The host separator fits the result of both strict boolean receiver tests."
         : r.reason === "Host assumption" && /\/Array\/prototype\/(?:map|slice|splice|toReversed|toSorted|toSpliced|with)\/(?:create-.*-invalid-len|length-exceeding-array-length-limit)\.js$/.test(r.path)
           ? "Powers of two in the source are exact. The proof distinguishes excessive array lengths from the safe integer limit."
-        : r.reason === "Host assumption" && /\/Array\/prototype\/(?:pop|push|splice|unshift)\/(?:clamps-(?:length-)?to-integer-limit|length-near-integer-limit|throws-if-integer-limit-exceeded)\.js$/.test(r.path)
+        : r.reason === "Host assumption" && group === "arrayHigh"
           ? "Exponentiation gives exactly 2^53. The proof follows the length write and any preceding sparse property changes."
-        : r.reason === "Host assumption" && /\/Array\/prototype\/(?:slice|splice|toSpliced)\/(?:length-(?:and-deleteCount-)?exceeding-integer-limit(?:-proxied-array|-shrink-array)?|length-near-integer-limit-grow-array|length-clamped-to-2pow53minus1)\.js$/.test(r.path)
+        : r.reason === "Host assumption" && group === "arrayHighList"
           ? "Exponentiation gives exactly 2^53. The proof checks the copied list and the exact sparse keys read, moved or deleted."
         : r.reason === "Host assumption" && ["sort/S15.4.4.11_A5_T1.js","sort/precise-comparefn-throws.js","toSorted/comparefn-stop-after-error.js"].some(s => r.path.endsWith("/Array/prototype/"+s))
           ? "Reaching the throwing comparison requires an implementation schedule with sufficiently many comparisons."
@@ -905,9 +906,9 @@ export function differences(summary, rows) {
           ? "Counting both object conversions depends on at least one default comparison."
         : r.reason === "Host assumption" && r.path.endsWith("/Array/prototype/sort/delete-holes.js")
           ? "The expected write order needs a comparison, ascending output and successful buffer resizes. The initial deletion fails in either order."
-        : r.reason === "Host assumption" && r.path.includes("/Array/prototype/with/index-") && /(?:bigger-or-eq-than-length|smaller-than-minus-length)\.js$/.test(r.path)
+        : r.reason === "Host assumption" && group === "arrayWithLimits"
           ? "The integer derived from exponentiation must lie outside the array bounds after index conversion."
-        : r.reason === "Host assumption" && /(?:\/reverse\/length-exceeding-integer-limit-with-object|\/unshift\/length-near-integer-limit)\.js$/.test(r.path)
+        : r.reason === "Host assumption" && group === "arraySparseExit"
           ? "The exponentiation result must give the array-like length and the getter keys used by the throwing prefix."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"

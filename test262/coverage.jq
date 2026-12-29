@@ -1135,6 +1135,7 @@ def callbacksAndDescriptors:
   and .profiles.regExpConsistency.files >= 2 and .profiles.regExpConsistency.variants == 2 * .profiles.regExpConsistency.files
   and .profiles.objectPrototypeCall.files >= 2 and .profiles.objectPrototypeCall.variants == 2 * .profiles.objectPrototypeCall.files
   and .profiles.arrayLengthRestore.files >= 2 and .profiles.arrayLengthRestore.variants == 2 * .profiles.arrayLengthRestore.files
+  and .profiles.arrayConfigGuard.files >= 1 and .profiles.arrayConfigGuard.variants == 2 * .profiles.arrayConfigGuard.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1347,6 +1348,7 @@ def typedArraysAndOperators:
   and .profiles.uriBindingProperty.files >= 4 and .profiles.uriBindingProperty.variants == 2 * .profiles.uriBindingProperty.files
   and .profiles.uriBinding.files >= 24 and .profiles.uriBinding.variants == 2 * .profiles.uriBinding.files
   and .profiles.uriLiteral.files >= 27 and .profiles.uriLiteral.variants == 2 * .profiles.uriLiteral.files
+  and .profiles.uriSurrogates.files >= 10 and .profiles.uriSurrogates.variants == 2 * .profiles.uriSurrogates.files
   and .profiles.accessorCatalogue.files >= 9 and .profiles.accessorCatalogue.variants == 2 * .profiles.accessorCatalogue.files
   and .profiles.typedJoinGrowth.files >= 2 and .profiles.typedJoinGrowth.variants == 2 * .profiles.typedJoinGrowth.files
   and .profiles.typedJoinOnce.files >= 1 and .profiles.typedJoinOnce.variants == 2 * .profiles.typedJoinOnce.files
@@ -2445,7 +2447,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12249 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12257 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
