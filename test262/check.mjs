@@ -3975,8 +3975,13 @@ const modules = [
   "Test262HTMLDDAHeritageRead", "Test262HTMLDDAHeritage",
   "Test262TypedCtorPopRead", "Test262TypedCtorPopArray", "Test262TypedCtorPopRealm",
   "Test262TypedCtorPopRun", "Test262TypedCtorPop",
+  "Test262AsyncAtomicRaceCut", "Test262AsyncAtomicRaceWorker", "Test262AsyncAtomicRaceTrace",
+  "Test262AsyncAtomicRaceMemory", "Test262AsyncAtomicRaceParent", "Test262AsyncAtomicRaceFair",
+  "Test262AsyncAtomicRaceRun", "Test262AsyncAtomicRaceService", "Test262AsyncAtomicRaceRecovery",
+  "Test262AsyncAtomicRaceRead", "Test262AsyncAtomicRace",
 ];
 const checks = [
+  "Test262AsyncAtomicRaceTests",
   "Test262TypedCtorPopTests",
   "Test262HTMLDDAHeritageAudit", "Test262HTMLDDAHeritageOrdinary", "Test262HTMLDDAHeritageWrong",
   "Test262HTMLDDAHeritageBoundary",

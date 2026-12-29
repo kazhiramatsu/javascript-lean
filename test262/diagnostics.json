@@ -843,5 +843,15 @@
     "path": "test/annexB/language/function-code/function-redeclaration-switch.js",
     "profile": "annexDuplicate",
     "sha256": "780859b6d92926f14a7aff5df1baadc06cf5fd535929a0de88bc1a4d2bad4d24"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/bigint/nan-for-timeout-agent.js",
+    "profile": "asyncAtomicRace",
+    "sha256": "411e4960cf092b6c2ec1d5518283c5177e1d3e51430c6c6d96641bcc9100561e"
+  },
+  {
+    "path": "test/built-ins/Atomics/waitAsync/nan-for-timeout-agent.js",
+    "profile": "asyncAtomicRace",
+    "sha256": "d6141f3e681173a8f13ea914646002fbf1e0e97ec17ace996cc662ea63285c87"
   }
 ]

@@ -488,6 +488,7 @@ const groups = {
   ReplayAsyncAtomicFast: ["AsyncAtomicFast"],
   ReplayAsyncAtomicExpiry: ["AsyncAtomicExpiry"],
   ReplayAsyncAtomicBoundary: ["AsyncAtomicBoundary"],
+  ReplayAsyncAtomicRace: ["AsyncAtomicRace"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],

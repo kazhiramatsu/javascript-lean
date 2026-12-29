@@ -1913,7 +1913,10 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 2
+  and .summary.pending["Host assumption"] == 4
+  and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicRace")] as $races
+    | ($races | length) == 2 and all($races[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "temporalClock")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncDynamicClock")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftEffects")] | length) == 2

@@ -784,6 +784,15 @@ Each [reviewed graph](module-inputs.json) lists its same-directory JavaScript (`
 
 ## Separate diagnostics
 
+In two [Atomics.waitAsync cases](../lean/Test262AsyncAtomicRace.lean) the
+worker increments a counter before registering its wait. Reading the new
+counter value leaves a window in which the parent's notification can wake
+zero waiters. The kernel classifies both orders. A successful execution
+also needs the host to run the ready job. The [worker observer](async-atomic-race.mjs)
+runs the original script after synchronizing registration, then reproduces
+the missed wake in a separate instrumented run. A final diagnostic notification
+checks that one waiter was left behind. Both scripts stay outside coverage.
+
 The [two switch declarations](../lean/Test262BlockSwitchResult.lean) have no source assertion about their completion values. [Annex B.3.2.2](https://tc39.es/ecma262/2025/multipage/additional-ecmascript-features-for-web-browsers.html#sec-web-compat-globaldeclarationinstantiation) ends its assignment with the specification marker `unused`. [CaseBlockEvaluation](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-runtime-semantics-caseblockevaluation) distinguishes a language value from `empty`. The diagnostic models the literal marker and separately proves the result if a host projects it to `empty`. [Node observations](block-switch-result.mjs) compare the sloppy completion with the identity of the new global function. Strict mode checks `undefined` and the absence of that global. These additional observations are outside the conformance totals.
 
 [An async body](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/async-function/evaluation-body.js) sets the expected flag before attempting to create a Promise without an executor. The flag assertion passes. The failed construction leaves an unhandled TypeError rejection. The [separate theorem](../lean/Test262AsyncActivation.lean) accounts for both observations and the file remains pending.
