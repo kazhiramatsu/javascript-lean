@@ -50053,5 +50053,45 @@
     "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-rejected-return.js",
     "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-return-getter.js",
     "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-return.js"
+  ],
+  "dateAppearance": [
+    "test/built-ins/Date/S15.9.3.1_A1_T1.js",
+    "test/built-ins/Date/S15.9.3.1_A1_T2.js",
+    "test/built-ins/Date/S15.9.3.1_A1_T3.js",
+    "test/built-ins/Date/S15.9.3.1_A1_T4.js",
+    "test/built-ins/Date/S15.9.3.1_A1_T5.js",
+    "test/built-ins/Date/S15.9.3.1_A1_T6.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T1.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T2.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T3.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T4.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T5.js",
+    "test/built-ins/Date/S15.9.3.1_A2_T6.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T1.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T1.2.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T2.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T2.2.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T3.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T3.2.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T4.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T4.2.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T5.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T5.2.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T6.1.js",
+    "test/built-ins/Date/S15.9.3.1_A3_T6.2.js"
+  ],
+  "generatorResource": [
+    "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
+  ],
+  "asyncGeneratorResource": [
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-at-end-of-asyncgeneratorbody.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-at-end-of-asyncgeneratorbody.js",
+    "test/language/statements/using/initializer-disposed-at-end-of-asyncgeneratorbody.js"
+  ],
+  "dateConstantUse": [
+    "test/built-ins/Date/S15.9.3.2_A1_T1.js",
+    "test/built-ins/Date/S15.9.3.2_A2_T1.js",
+    "test/built-ins/Date/S15.9.3.2_A3_T1.1.js",
+    "test/built-ins/Date/S15.9.3.2_A3_T1.2.js"
   ]
 }

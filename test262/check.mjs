@@ -38,6 +38,7 @@ import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { futureSite } from "./temporal-future.mjs";
+import { generatorResourceMetadata, generatorResourceSite } from "./generator-resource.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
@@ -232,6 +233,7 @@ import { traceIntlBrand } from "./intl-brand.mjs";
 import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
 import { callTailProfile, callTailPath, callTailPaths, validateCallTail, observeCallTailDifference } from "./call-tail.mjs";
+import { dateConstants, stageDateConstants } from "./date-constants.mjs";
 import { templateTailProfile, tailPaths, tailPath, validateTemplateTail, stageTailHelper, observeTailDifference } from "./template-tail.mjs";
 import { validateSum, sumPaths, sumConstructor, sumPath, observeSum } from "./sum-precise.mjs";
 import { variantPaths, variantBrandPath, variantPath, validateVariant, observeVariant } from "./intl-variants.mjs";
@@ -4799,8 +4801,19 @@ const modules = [
   "Test262AsyncDisposeBody", "Test262AsyncDisposeRequest", "Test262AsyncDisposeJobs",
   "Test262AsyncDisposeRun", "Test262AsyncDisposeRead", "Test262AsyncDisposeObserve",
   "Test262AsyncDispose",
+  "Test262DateAppearanceRealm", "Test262DateAppearanceTag", "Test262DateAppearanceRun",
+  "Test262DateAppearanceRead", "Test262DateAppearance",
+  "ObjectGeneratorResource", "Test262GeneratorResourceFrame", "Test262GeneratorResourceScope",
+  "Test262GeneratorResourceSync", "Test262GeneratorResourceQueue", "Test262GeneratorResourceJobs",
+  "Test262GeneratorResourceLaws", "Test262GeneratorResourceRead", "Test262GeneratorResource",
+  "Test262DateConstants", "Test262DateConstantUseRead", "Test262DateConstantUse",
 ];
 const checks = [
+  "Test262DateConstantUseAudit", "Test262DateConstantUseBoundary", "Test262DateConstantUseOrdinary",
+  "Test262DateConstantUseWrong",
+  "Test262GeneratorResourceTests",
+  "Test262DateAppearanceAudit", "Test262DateAppearanceBoundary", "Test262DateAppearanceOrdinary",
+  "Test262DateAppearanceWrong",
   "Test262AsyncDisposeTests",
   "Test262DocumentFormHookAudit", "Test262DocumentFormHookBoundary",
   "Test262DocumentFormHookOrdinary", "Test262DocumentFormHookWrong",
@@ -7088,6 +7101,8 @@ const profiles = {
   positive: { phase: "positive", template: "Positive" },
   classes: { phase: "positive", template: "Class" },
   annexHtml: { phase: "positive", template: "AnnexHtml" },
+  generatorResource: { phase: "positive", template: "GeneratorResource" },
+  asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   asyncDisposeSurface: { phase: "positive", template: "AsyncDisposeSurface" },
   asyncDisposeDescriptor: { phase: "positive", template: "AsyncDisposeDescriptor", includes: ["propertyHelper.js"] },
   asyncDisposeReturn: { phase: "positive", template: "AsyncDisposeReturn", includes: ["asyncHelpers.js"] },
@@ -8388,6 +8403,8 @@ const profiles = {
   errorReceiverBag: { phase: "positive", template: "ErrorReceiverBag" },
   errorCreateCopy: { phase: "positive", template: "ErrorCreateCopy" },
   documentFormHook: { phase: "positive", template: "DocumentFormHook" },
+  dateAppearance: { phase: "positive", template: "DateAppearance" },
+  dateConstantUse: { phase: "positive", template: "DateConstantUse", includes: ["dateConstants.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9283,6 +9300,34 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/S15.9.3.2_A1_T1.js","dateConstantUse"],
+  ["test/built-ins/Date/S15.9.3.2_A2_T1.js","dateConstantUse"],
+  ["test/built-ins/Date/S15.9.3.2_A3_T1.1.js","dateConstantUse"],
+  ["test/built-ins/Date/S15.9.3.2_A3_T1.2.js","dateConstantUse"],
+  ["test/built-ins/Date/S15.9.3.1_A1_T1.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A1_T2.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A1_T3.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A1_T4.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A1_T5.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A1_T6.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A2_T1.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A2_T2.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A2_T3.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A2_T4.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A2_T5.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A2_T6.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T1.1.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T1.2.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T2.1.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T2.2.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T3.1.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T3.2.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T4.1.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T4.2.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T5.1.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T5.2.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T6.1.js","dateAppearance"],
+  ["test/built-ins/Date/S15.9.3.1_A3_T6.2.js","dateAppearance"],
   ["test/built-ins/Object/defineProperty/S15.2.3.6_A1.js","documentFormHook"],
   ["test/built-ins/Object/create/15.2.3.5-4-14.js","errorCreateCopy"],
   ["test/built-ins/Object/create/15.2.3.5-4-37.js","errorCreateCopy"],
@@ -9403,6 +9448,8 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (["generatorResource","asyncGeneratorResource"].includes(profile) || generatorResourceSite(row.path))
+    return generatorResourceMetadata(row,profile);
   if (profile.startsWith("asyncDispose") || disposeSite(row.path)) return asyncDisposeMetadata(row,profile);
   if (profile === "keyedResume" || profile === "keyedResumeMetadata") resumeMetadata(row,profile);
   if (profile === "annexHtml") validateAnnexMethod(row,profile);
@@ -10351,7 +10398,8 @@ export function observe({ row, source, profile }, harness) {
     for (const mode of row.modes) runHTMLDDA({row,source},harness,mode);
     return row.modes.length;
   }
-  if (["dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+  if (profile === "dateConstantUse") dateConstants(harness);
+  if (["dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {
@@ -11000,6 +11048,7 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
   const config = { modules: share.modules, checks: share.checks, onReady: progress.preparing, measure: true,
     collectFailures: process.env.TEST262_REVIEW === "1" };
   const result = await checkScheduled(config, jobs, async tools => {
+    if (assigned.some(task => task.profile === "dateConstantUse")) stageDateConstants(tools.dir,work.inventory.harness);
     if (assigned.some(task => task.profile === templateTailProfile || callTailProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     const harnessProofs = needsConversions(assigned)
       ? proveConversions({ ...tools, harness: work.inventory.harness }) : undefined;
@@ -11185,6 +11234,7 @@ export async function probe(work, names, closure, jobs, isolate = false) {
   const { modules, checks } = closure([...roots], work.environment.groups);
   console.error("Focused replay:", cases.length, "files,", separate.length, "disagreements,", tasks.length, "batches,", modules.length, "modules,", checks.length, "audits");
   await checkScheduled({ modules, checks, collectFailures: true }, jobs, async tools => {
+    if (tasks.some(task => task.profile === "dateConstantUse")) stageDateConstants(tools.dir,work.inventory.harness);
     if (tasks.some(task => task.profile === templateTailProfile || callTailProfile(task.profile))) stageTailHelper({...tools,harness:work.inventory.harness});
     if (needsConversions(tasks)) proveConversions({ ...tools, harness: work.inventory.harness });
     const prelude = compilePrelude(tools);
@@ -11654,6 +11704,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
+  if (kind === "generatorResource" || kind === "asyncGeneratorResource") return "test262/SuggestGeneratorResource.lean";
   if (kind.startsWith("asyncDispose")) return "test262/SuggestAsyncDispose.lean";
   if (kind === "keyedResume" || kind === "keyedResumeMetadata") return "test262/SuggestKeyedResume.lean";
   if (kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
@@ -11812,6 +11863,12 @@ export function suggestionInputs(inventory) {
     if (uint8LimitDifference(row.path)) {
       route(row,"uint8Limit");
       candidates.push(JSON.stringify([row.path,"uint8Limit",...split(inventory.read(row))]));
+      continue;
+    }
+    const generatorUsing = generatorResourceSite(row.path);
+    if (generatorUsing) {
+      route(row,generatorUsing);
+      candidates.push(JSON.stringify([row.path,generatorUsing,...split(inventory.read(row))]));
       continue;
     }
     const dispose = disposeSite(row.path);

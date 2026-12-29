@@ -170,6 +170,7 @@ const groups = {
   ReplayTemporalDurationReject: ["TemporalDurationReject"],
   ReplayTemporalFraction: ["TemporalFraction"],
   ReplayAnnexHtml: ["AnnexHtml"],
+  ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayAsyncDispose: ["AsyncDisposeSurface","AsyncDisposeDescriptor","AsyncDisposeReturn"],
   ReplayKeyedResume: ["KeyedResume"],
   ReplayKeyedResumeMetadata: ["KeyedResumeMetadata"],
@@ -1632,6 +1633,8 @@ const groups = {
   ReplayErrorReceiverBag: ["ErrorReceiverBag"],
   ReplayErrorCreateCopy: ["ErrorCreateCopy"],
   ReplayDocumentFormHook: ["DocumentFormHook"],
+  ReplayDateAppearance: ["DateAppearance"],
+  ReplayDateConstantUse: ["DateConstantUse"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

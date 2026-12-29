@@ -156,7 +156,7 @@ export function observeDisposeDifference({row,source,profile},harness) {
       for (const helper of helpers) helper.runInContext(ctx,opts);
       if (inspect) {
         ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{apply(fn,self,args) {
-          calls.push(args);
+          calls.push(Array.from(args));
           try { return Reflect.apply(fn,self,args); }
           catch (error) { failures.push(error); throw error; }
         }});
