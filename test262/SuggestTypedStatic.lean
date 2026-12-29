@@ -33,6 +33,7 @@ import Test262TypedRABCopy
 import Test262TypedRABFill
 import Test262TypedRABFillOne
 import Test262TypedRABBound
+import Test262TypedRABZero
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -328,6 +329,14 @@ private def typedRABBoundCandidate (body : String) : Bool :=
     | some p => TypedRABBound.verify p
     | none => false
 
+private def typedRABZeroCandidate (body : String) : Bool :=
+  match TypedRABZero.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABZero.parse ts with
+    | some p => TypedRABZero.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -477,6 +486,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABBound"] => do
     guard (headerOK header)
     guard (typedRABBoundCandidate body)
+    return kind
+  | ["typedRABZero"] => do
+    guard (headerOK header)
+    guard (typedRABZeroCandidate body)
     return kind
   | _ => none
 

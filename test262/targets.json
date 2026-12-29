@@ -48053,5 +48053,18 @@
   ],
   "jsonReviverOrder": [
     "test/built-ins/JSON/parse/reviver-call-order.js"
+  ],
+  "typedRABZero": [
+    "test/built-ins/TypedArray/prototype/slice/resize-count-bytes-to-zero.js"
+  ],
+  "jsonLocked": [
+    "test/built-ins/JSON/parse/reviver-array-non-configurable-prop-create.js",
+    "test/built-ins/JSON/parse/reviver-array-non-configurable-prop-delete.js",
+    "test/built-ins/JSON/parse/reviver-object-non-configurable-prop-create.js",
+    "test/built-ins/JSON/parse/reviver-object-non-configurable-prop-delete.js"
+  ],
+  "jsonInherited": [
+    "test/built-ins/JSON/parse/reviver-array-get-prop-from-prototype.js",
+    "test/built-ins/JSON/parse/reviver-object-get-prop-from-prototype.js"
   ]
 }

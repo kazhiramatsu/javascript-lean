@@ -124,6 +124,7 @@ import { typedRABLengthMetadata, typedRABLengthPlan, typedRABLengthProfile } fro
 import { typedRABProbeMetadata, typedRABProbePlan, typedRABProbeProfile } from "./typed-rab-probe.mjs";
 import { typedRABRestoredMetadata, typedRABRestoredPlan, typedRABRestoredProfile } from "./typed-rab-restored.mjs";
 import { typedRABExhaustedMetadata, typedRABExhaustedPlan, typedRABExhaustedProfile } from "./typed-rab-exhausted.mjs";
+import { typedRABZeroProfile, typedRABZeroMetadata, typedRABZeroPlan } from "./typed-rab-zero.mjs";
 import { typedRABSpanProfile, typedRABSpanMetadata, typedRABSpanPlan } from "./typed-rab-span.mjs";
 import { typedRABStableMetadata, typedRABStablePlan, typedRABStableProfile } from "./typed-rab-stable.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
@@ -4277,8 +4278,25 @@ const modules = [
   "ObjectJSONContext", "ObjectJSONReviver", "ObjectJSONReviverRules", "ObjectJSONReviverMachine",
   "ObjectJSONReviverLaws", "ObjectJSONReviverEdition", "Test262JSONReviverHeap",
   "Test262JSONReviverRun", "Test262JSONReviverRead", "Test262JSONReviver",
+  "Test262TypedRABZeroRead", "Test262TypedRABZeroChoice", "Test262TypedRABZeroPlan",
+  "Test262TypedRABZeroDelivery", "Test262TypedRABZeroStorage", "Test262TypedRABZeroRun",
+  "Test262TypedRABZero",
+  "Test262JSONInspection", "Test262JSONLockedStatus", "Test262JSONLockedRun",
+  "Test262JSONLockedRead", "Test262JSONLocked",
+  "Test262JSONAmbient", "Test262JSONInheritedSet", "Test262JSONInheritedVisit",
+  "Test262JSONInheritedRun", "Test262JSONInheritedRead", "Test262JSONInherited",
+  "Test262AtomicWatchLayout", "Test262AtomicWatchMarker", "Test262AtomicWatchQueue",
+  "Test262AtomicWatchPublication", "Test262AtomicWatchSort", "Test262AtomicWatchTrace",
+  "Test262AtomicWatchRun", "Test262AtomicWatchWorker", "Test262AtomicWatchRead",
+  "Test262AtomicWatch",
 ];
 const checks = [
+  "Test262AtomicWatchTests",
+  "Test262JSONInheritedAudit", "Test262JSONInheritedBoundary", "Test262JSONInheritedOrdinary",
+  "Test262JSONInheritedWrong",
+  "Test262JSONLockedAudit", "Test262JSONLockedBoundary", "Test262JSONLockedOrdinary",
+  "Test262JSONLockedWrong",
+  "Test262TypedRABZeroTests",
   "Test262JSONReviverAudit", "Test262JSONReviverBoundary", "Test262JSONReviverOrdinary",
   "Test262JSONReviverWrong",
   "Test262AtomicTimeoutTests",
@@ -7974,6 +7992,9 @@ const profiles = {
   typedRABBound: { phase: "positive", template: "TypedRABBound", includes: ["resizableArrayBufferUtils.js"] },
   jsonReviverOrder: { phase: "positive", template: "JSONReviverOrder", includes: ["compareArray.js"] },
   jsonReviver: { phase: "positive", template: "JSONReviver" },
+  typedRABZero: { phase: "positive", template: "TypedRABZero", includes: ["compareArray.js","testTypedArray.js"] },
+  jsonLocked: { phase: "positive", template: "JSONLocked" },
+  jsonInherited: { phase: "positive", template: "JSONInherited" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8250,6 +8271,7 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
+  "jsonLocked", "jsonInherited",
 ]);
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
@@ -8658,6 +8680,7 @@ export function route(row, profile) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile)) return typedRABProbeMetadata(row,profile);
   if (["typedRABRestored","typedRABPrototype"].includes(profile)) return typedRABRestoredMetadata(row,profile);
   if (["typedRABExhausted"].includes(profile)) return typedRABExhaustedMetadata(row,profile);
+  if (profile === "typedRABZero") return typedRABZeroMetadata(row,profile);
   if (spanProfiles.has(profile)) return typedRABSpanMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
@@ -9173,12 +9196,13 @@ export function observe({ row, source, profile }, harness) {
     ["typedRABRestored","typedRABPrototype"].includes(profile) ? typedRABRestoredPlan(row,source,harness,profile) :
     ["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile) ? typedRABProbePlan(row,source,harness,profile) :
     ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
+    profile === "typedRABZero" ? typedRABZeroPlan(row,source,harness,profile) :
     spanProfiles.has(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
     ? joinResizePlan(row,source,harness,profile) : null;
-  const stringsForResize = (!!rab && !["typedRABOffset","typedRABFillOne"].includes(profile)) || profile === "typedJoinGrowth" ||
+  const stringsForResize = (!!rab && !["typedRABOffset","typedRABFillOne","typedRABZero"].includes(profile)) || profile === "typedJoinGrowth" ||
     profile === "typedSetResize";
   const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
@@ -10232,6 +10256,7 @@ export function selectorFor(kind) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABRestored","typedRABPrototype"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABExhausted"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (kind === "typedRABZero") return "test262/SuggestTypedStatic.lean";
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
@@ -11011,6 +11036,12 @@ export function suggestionInputs(inventory) {
     if (typedRABExhausted) {
       typedRABExhaustedMetadata(row,typedRABExhausted);
       candidates.push(JSON.stringify([row.path,typedRABExhausted,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedRABZero = typedRABZeroProfile(row.path);
+    if (typedRABZero) {
+      typedRABZeroMetadata(row,typedRABZero);
+      candidates.push(JSON.stringify([row.path,typedRABZero,...split(inventory.read(row))]));
       continue;
     }
     const typedRABSpan = typedRABSpanProfile(row.path);
