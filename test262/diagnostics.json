@@ -1693,5 +1693,15 @@
     "path": "test/built-ins/Iterator/prototype/windows/get-next-method-only-once.js",
     "profile": "iteratorProposalForward",
     "sha256": "07acde97f273cbb1840b6ffb770bdadf9cd7caf7757f71b6ce6d57468e9b7d33"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunkSize-out-of-range.js",
+    "profile": "iteratorProposalExponent",
+    "sha256": "1dfeff83776795db961f2fb38ee0dc4126b598ad981e383ae389a5031952b05f"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windowSize-out-of-range.js",
+    "profile": "iteratorProposalExponent",
+    "sha256": "9abf53709fc2f33c4a52dc7d6efc36bd80deb5a54868b1c334baa6d9aa58de35"
   }
 ]

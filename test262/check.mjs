@@ -4210,8 +4210,13 @@ const modules = [
   "Test262IteratorProposalForwardRun", "Test262IteratorProposalForwardProofs",
   "Test262IteratorProposalForwardTerms", "Test262IteratorProposalForwardRead",
   "Test262IteratorProposalForward",
+  "Test262IteratorProposalExponentNumbers", "Test262IteratorProposalExponentRun",
+  "Test262IteratorProposalExponentProofs", "Test262IteratorProposalExponentRead",
+  "Test262IteratorProposalExponent",
 ];
 const checks = [
+  "Test262IteratorProposalExponentAudit", "Test262IteratorProposalExponentBoundary",
+  "Test262IteratorProposalExponentOrdinary", "Test262IteratorProposalExponentWrong",
   "Test262IteratorProposalForwardAudit", "Test262IteratorProposalForwardBoundary",
   "Test262IteratorProposalForwardOrdinary", "Test262IteratorProposalForwardWrong",
   "Test262IteratorProposalPlainAudit", "Test262IteratorProposalPlainBoundary",
