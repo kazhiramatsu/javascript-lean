@@ -408,6 +408,9 @@ const groups = {
   ReplayAnnexBarrier: [
     "AnnexBarrier",
   ],
+  ReplayAnnexScript: [
+    "AnnexScript", "AnnexScriptCompletion",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",

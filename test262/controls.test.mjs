@@ -141,6 +141,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       ...row, path:f.path, sha256:f.sha256, includes:["resizableArrayBufferUtils.js"],
       harness:[...row.harness,"resizableArrayBufferUtils.js"],
     }];
+    if (f.profile === "annexScriptCompletion") return [f.path, {
+      ...row, path:f.path, sha256:f.sha256, flags:["generated","noStrict"], modes:["sloppy"],
+    }];
     if (f.profile === "privateExponent") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["generated"], features:["exponentiation","class-fields-private"],
     }];
@@ -210,12 +213,13 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 135, variants: 263 });
+  assert.deepEqual(summary.findings, { files: 159, variants: 287 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 6);
   assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
+  assert.equal(summary.pending["Declaration completion"], 24);
   assert.equal(summary.pending["Switch completion"], 2);
   assert.equal(summary.pending["Edition difference"], 43);
   assert.equal(summary.pending["Unhandled rejection"], 51);
