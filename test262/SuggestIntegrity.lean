@@ -22,6 +22,7 @@ import Test262PrototypeInstance
 import Test262DescriptorRepeat
 import Test262FunctionDescriptor
 import Test262EnumerateIntrinsicIndex
+import Test262EnumerateGlobalMap
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -179,6 +180,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := EnumerateIntrinsicIndex.lexAll body | none
     let p ← EnumerateIntrinsicIndex.parse ts
     guard (EnumerateIntrinsicIndex.check p)
+    return kind
+  | ["enumerateGlobalMap"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateGlobalMap.lexAll body | none
+    let p ← EnumerateGlobalMap.parse ts
+    guard (EnumerateGlobalMap.check p)
     return kind
   | _ => none
 

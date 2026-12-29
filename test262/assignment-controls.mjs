@@ -616,6 +616,7 @@ export function compareAssignments(harness) {
     ["DescriptorRepeat",3,3,"false"],
     ["FunctionDescriptor",2,2,"false"],
     ["EnumerateIntrinsicIndex",2,2,"false"],
+    ["EnumerateGlobalMap",2,2,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

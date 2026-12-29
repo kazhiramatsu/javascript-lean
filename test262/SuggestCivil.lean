@@ -14,6 +14,7 @@ import Test262TemporalWrap
 import Test262TemporalChain
 import Test262TemporalFuture
 import Test262TemporalRejectLoop
+import Test262TemporalDurationReject
 import Test262TemporalAlias
 import Test262TemporalFault
 import Test262TemporalMerge
@@ -126,6 +127,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalRejectLoop.lexAll body | none
     let p ← TemporalRejectLoop.parse ts
     guard (TemporalRejectLoop.accepted p)
+    return kind
+  | ["temporalDurationReject"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationReject.lexAll body | none
+    let p ← TemporalDurationReject.parse ts
+    guard (TemporalDurationReject.check p)
     return kind
   | ["temporalAlias"] => do
     guard (headerOK header)

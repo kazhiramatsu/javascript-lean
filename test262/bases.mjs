@@ -167,6 +167,7 @@ const groups = {
   ReplayTemporalChain: ["TemporalChain"],
   ReplayTemporalFuture: ["TemporalFuture"],
   ReplayTemporalRejectLoop: ["TemporalRejectLoop"],
+  ReplayTemporalDurationReject: ["TemporalDurationReject"],
   ReplayTemporalAlias: ["TemporalAlias"],
   ReplayTemporalFault: ["TemporalFault"],
   ReplayTemporalMerge: ["TemporalMerge"],
@@ -1591,6 +1592,7 @@ const groups = {
   ReplayDescriptorRepeat: ["DescriptorRepeat"],
   ReplayFunctionDescriptor: ["FunctionDescriptor"],
   ReplayEnumerateIntrinsicIndex: ["EnumerateIntrinsicIndex"],
+  ReplayEnumerateGlobalMap: ["EnumerateGlobalMap"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
