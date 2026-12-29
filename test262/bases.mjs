@@ -459,6 +459,9 @@ const groups = {
   ReplayAtomicRevalidate: [
     "AtomicRevalidate",
   ],
+  ReplayAtomicWaitGate: [
+    "AtomicWaitGate",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -954,6 +957,7 @@ const groups = {
     "ModuleDeferredDelivery",
     "ModuleText", "ModuleBytes",
     "ModuleSchedule", "ModuleScheduleCycle",
+    "ModuleCache",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",

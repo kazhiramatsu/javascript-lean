@@ -20,6 +20,7 @@ import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, validateDeferredCall } from "./deferred-call.mjs";
+import { cacheMetadata, beforeImport, cacheResults } from "./module-cache.mjs";
 import { schedule, scheduleResults } from "./module-schedule.mjs";
 import { payload, payloadInputs, observePayload } from "./module-payload.mjs";
 import { deferredOrder, observeOrder, orderMetadata } from "./deferred-order.mjs";
@@ -362,6 +363,7 @@ function runModules(cases, harness, controlsOnly) {
     for (const name of row.harness) helpers[name] = harness.get(name);
     return { path: row.path, source, phase: row.phase, type: row.type,
       harness: row.harness, dependencies, linkMessage, runtimeMessage, asynchronous, failedReaction,
+      cache: profile === "moduleCache" ? cacheMetadata(row) : null,
       log: schedule(profile) ? (asynchronous ? "logs" : "test262") : null,
       reuse, once, order, metaConversion, resourceLoop, rejectedOrder: profile === "moduleOrderEdition",
       computedKeys: profile === "moduleAsyncKeys",
@@ -536,10 +538,12 @@ function graph(context, test) {
     return promise;
   }
   const requests = [], opened = new Set(), returned = [], referrers = [], replies = [];
+  let initialDependency;
   let unavailable = false;
   const sourceRequests = [];
   async function dynamic(name, _referrer, attrs, phase) {
     requests.push(name);
+    if (test.cache) initialDependency = beforeImport(test,modules,modules.get(main),_referrer,name,attrs,phase);
     if (test.sourcePhase) {
       assert.equal(phase, "source", test.path);
       assert.deepEqual(Reflect.ownKeys(attrs), [], test.path);
@@ -579,10 +583,11 @@ function graph(context, test) {
         throw error;
       }
     }
-    if (test.load || test.reuse || test.once) returned.push(child.namespace);
+    if (test.load || test.reuse || test.once || test.cache) returned.push(child.namespace);
     return child;
   }
   function verifyRequests() {
+    if (test.cache) return cacheResults(test,requests,opened,modules,initialDependency,returned);
     if (test.log) return scheduleResults(test,context,requests,opened,modules);
     if (test.sourcePhase) {
       const names = test.dependencies.map(d => d.specifier);

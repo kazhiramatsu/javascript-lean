@@ -51,6 +51,7 @@ import Test262AtomicAccess
 import Test262AtomicCell
 import Test262AtomicReject
 import Test262AtomicRevalidate
+import Test262AtomicWaitGate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -717,6 +718,14 @@ private def atomicRevalidateCandidate (body : String) : Bool :=
     | some p => AtomicRevalidate.check p
     | none => false
 
+private def atomicWaitGateCandidate (body : String) : Bool :=
+  match AtomicWaitGate.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicWaitGate.parse ts with
+    | some p => AtomicWaitGate.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1042,6 +1051,10 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicRevalidate"] => do
     guard (headerOK header)
     guard (atomicRevalidateCandidate body)
+    return kind
+  | ["atomicWaitGate"] => do
+    guard (headerOK header)
+    guard (atomicWaitGateCandidate body)
     return kind
   | _ => none
 

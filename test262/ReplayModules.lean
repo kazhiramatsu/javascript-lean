@@ -19,6 +19,7 @@ import Test262ModuleSourceAwait
 import Test262ModuleDeferredProof
 import Test262ModuleDeferredOrder
 import Test262ModuleSync
+import Test262ModuleCache
 import Test262ModuleTraversal
 import Test262ModuleSchedule
 import Test262ModulePayload

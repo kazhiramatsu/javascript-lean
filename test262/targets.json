@@ -46409,5 +46409,47 @@
   "iteratorArrayResult": [
     "test/staging/sm/Iterator/prototype/toArray/iterator-empty.js",
     "test/staging/sm/Iterator/prototype/toArray/toArray.js"
+  ],
+  "atomicWaitGate": [
+    "test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-count-evaluation-throws.js",
+    "test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-index-evaluation-throws.js",
+    "test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-returns-0.js",
+    "test/built-ins/Atomics/notify/count-symbol-throws.js",
+    "test/built-ins/Atomics/notify/count-tointeger-throws-then-wake-throws.js",
+    "test/built-ins/Atomics/notify/negative-index-throws.js",
+    "test/built-ins/Atomics/notify/non-shared-bufferdata-count-evaluation-throws.js",
+    "test/built-ins/Atomics/notify/non-shared-bufferdata-index-evaluation-throws.js",
+    "test/built-ins/Atomics/notify/non-shared-bufferdata-returns-0.js",
+    "test/built-ins/Atomics/notify/out-of-range-index-throws.js",
+    "test/built-ins/Atomics/notify/symbol-for-index-throws.js",
+    "test/built-ins/Atomics/wait/bigint/negative-index-throws.js",
+    "test/built-ins/Atomics/wait/bigint/non-shared-bufferdata-throws.js",
+    "test/built-ins/Atomics/wait/bigint/out-of-range-index-throws.js",
+    "test/built-ins/Atomics/wait/negative-index-throws.js",
+    "test/built-ins/Atomics/wait/non-shared-bufferdata-throws.js",
+    "test/built-ins/Atomics/wait/out-of-range-index-throws.js",
+    "test/built-ins/Atomics/wait/poisoned-object-for-timeout-throws.js",
+    "test/built-ins/Atomics/wait/symbol-for-index-throws.js",
+    "test/built-ins/Atomics/wait/symbol-for-timeout-throws.js",
+    "test/built-ins/Atomics/wait/symbol-for-value-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/negative-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/non-shared-bufferdata-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/out-of-range-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/poisoned-object-for-timeout-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-timeout-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-value-throws.js",
+    "test/built-ins/Atomics/waitAsync/negative-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/non-shared-bufferdata-throws.js",
+    "test/built-ins/Atomics/waitAsync/out-of-range-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/poisoned-object-for-timeout-throws.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-timeout-throws.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-value-throws.js"
+  ],
+  "moduleCache": [
+    "test/language/module-code/top-level-await/import-evaluated-non-root-module.js",
+    "test/language/module-code/top-level-await/module-graphs-does-not-hang.js",
+    "test/staging/top-level-await/tla-hang-entry.js"
   ]
 }

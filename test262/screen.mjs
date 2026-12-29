@@ -218,32 +218,25 @@ async function screen(input, path, jobs) {
     }
     if (names[0] === "Capabilities") {
       assert.equal(names.length, 1);
-      const { scriptContext } = await import("./realm.mjs");
-      const { Script } = await import("node:vm");
-      const inventoryData = inventory();
-      const observations = [];
-      for (const row of inventoryData.files.values()) {
-        if (!/^test\/built-ins\/TypedArrayConstructors\/internals\/Set\/(BigInt\/)?key-is-(canonical-invalid-index|valid-index)-(prototype-chain-set|reflect-set)\.js$/.test(row.path)) continue;
-        assert.deepEqual(row.harness,["assert.js","sta.js","testTypedArray.js"]);
-        assert.deepEqual(row.flags,[]);
-        for (const mode of row.modes) {
-          const ctx = scriptContext();
-          for (const h of row.harness) new Script(inventoryData.harness.get(h),{filename:h}).runInContext(ctx,{timeout:1000});
-          const source = (mode === "strict" ? '"use strict";\n' : '') + inventoryData.read(row);
-          const outcome = {path:row.path,mode,status:"pass"};
-          try { new Script(source,{filename:row.path}).runInContext(ctx,{timeout:1000}); }
-          catch(e) {
-            outcome.status = "mismatch";
-            outcome.kind = e.constructor === ctx.Test262Error ? "Test262Error" : "unexpected";
-            outcome.reason = String(e.message).slice(0,192);
-          }
-          observations.push(outcome);
-        }
-      }
-      assert.equal(observations.length,16);
-      const output = {schema:"typed.probe.1", node:process.version, observations};
-      console.log(JSON.stringify(output));
-      writeFileSync(path,JSON.stringify(output,null,2)+"\n");
+      const { capabilities } = await import("./capabilities.mjs");
+      const { reentryCapabilities } = await import("./iterator-reentry.mjs");
+      const report = capabilities();
+      const { dateCapabilities } = await import("./date-reentry.mjs");
+      const inv = inventory();
+      report.reentry = await reentryCapabilities(inv);
+      report.dateSetters = dateCapabilities(inv);
+      const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
+      report.templateTail = [...inv.files.values()].filter(row => tailPath(row.path)).map(row => ({
+        path:row.path, outcome:classifyTemplateTail({row,source:inv.read(row),profile:templateTailProfile},inv.harness),
+      }));
+      assert.equal(report.templateTail.length,2);
+      const { callTailPath, classifyCallTail, callTailProfileFor } = await import("./call-tail.mjs");
+      report.callTail = [...inv.files.values()].filter(row => callTailPath(row.path)).map(row => ({
+        path:row.path, outcome:classifyCallTail({row,source:inv.read(row),profile:callTailProfileFor(row.path)},inv.harness),
+      }));
+      assert.equal(report.callTail.length,6);
+      console.log(JSON.stringify(report));
+      writeFileSync(path, JSON.stringify(report, null, 2) + "\n");
       return;
     }
     if (names.includes("propertyEscapes") || names.includes("ReplayEscapes")) {

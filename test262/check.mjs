@@ -48,6 +48,7 @@ import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
 import { nativeScript, nativeScriptProfile, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, deferredCalls, deferredCallPath, deferredSyntaxError, observeDeferredCall, validateDeferredCall } from "./deferred-call.mjs";
+import { cacheProfile, cacheMetadata } from "./module-cache.mjs";
 import { schedule, scheduleProfile, scheduleMetadata } from "./module-schedule.mjs";
 import { payload, payloadProfile, payloadMetadata } from "./module-payload.mjs";
 import { deferredOrder, orderProfile, orderMetadata, orderDifference, orderConflicts, conflictPaths, observeOrderDifference } from "./deferred-order.mjs";
@@ -3521,6 +3522,7 @@ const modules = [
   "Test262ModuleAncestors", "Test262ModuleAncestorsLaws", "Test262ModuleTraversal",
   "Test262ModuleTraversalQueue", "Test262ModuleTraversalRun",
   "Test262ModuleScheduleSyntax", "Test262ModuleScheduleRun", "Test262ModuleSchedule",
+  "Test262ModuleCacheContinue", "Test262ModuleCacheSyntax", "Test262ModuleCacheRun", "Test262ModuleCache",
   "Test262ModuleIdentityPool", "Test262ModuleIdentitySyntax", "Test262ModuleIdentityRun", "Test262ModuleIdentity",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
@@ -3759,8 +3761,12 @@ const modules = [
   "Test262TypedInPlaceSurfaceString", "Test262TypedInPlaceSurfaceRead", "Test262TypedInPlaceSurface",
   "ObjectIteratorShift", "ObjectIteratorShiftLoop", "Test262IteratorArrayResultRealm",
   "Test262IteratorArrayResultRun", "Test262IteratorArrayResultRead", "Test262IteratorArrayResult",
+  "Test262AtomicWaitGateArguments", "Test262AtomicWaitGateFlow", "Test262AtomicWaitGateLaws",
+  "Test262AtomicWaitGateProgram", "Test262AtomicWaitGateRun", "Test262AtomicWaitGateSyntax",
+  "Test262AtomicWaitGateRead", "Test262AtomicWaitGate",
 ];
 const checks = [
+  "Test262AtomicWaitGateTests",
   "Test262IteratorArrayResultAudit", "Test262IteratorArrayResultOrdinary",
   "Test262IteratorArrayResultWrong", "Test262IteratorArrayResultBoundary",
   "Test262TypedInPlaceSurfaceTests",
@@ -3914,6 +3920,7 @@ const checks = [
   "Test262ModuleDeliveryTests",
   "Test262ModulePayloadTests",
   "Test262ModuleTraversalTests", "Test262ModuleScheduleTests",
+  "Test262ModuleCacheTests",
   "Test262ModuleSyncTests", "Test262ModuleDeferredGraphTests",
   "Test262ModuleDeferredTests", "Test262DynamicDeferredTests",
   "Test262ModuleSourceRefusalTests",
@@ -5527,6 +5534,7 @@ const moduleGraphs = new Set([
   "moduleDeferredDelivery",
   "moduleText", "moduleBytes",
   "moduleSchedule", "moduleScheduleCycle",
+  "moduleCache",
   "moduleDeferredCycle", "moduleDeferredCycleAsync",
   "dynamicDeferredLeaf", "dynamicDeferredLeafSloppy",
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
@@ -7099,6 +7107,7 @@ const profiles = {
   typedReverseProps: { phase: "positive", template: "TypedReverseProps", includes: ["testTypedArray.js"] },
   typedSortPrimitive: { phase: "positive", template: "TypedSortPrimitive", includes: ["testTypedArray.js","compareArray.js"] },
   iteratorArrayResult: { phase: "positive", template: "IteratorArrayResult" },
+  atomicWaitGate: { phase: "positive", template: "AtomicWaitGate" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7169,6 +7178,7 @@ const profiles = {
   moduleBytes: { phase: "positive", template: "ModuleBytes", includes: ["compareArray.js"] },
   moduleSchedule: { phase: "positive", template: "ModuleSchedule" },
   moduleScheduleCycle: { phase: "positive", template: "ModuleScheduleCycle", asyncModule: true, includes: ["compareArray.js"] },
+  moduleCache: { phase: "positive", template: "ModuleCache", asyncModule: true },
   moduleDeferredCycle: { phase: "positive", template: "ModuleDeferredCycle" },
   moduleDeferredCycleAsync: { phase: "positive", template: "ModuleDeferredCycleAsync", asyncModule: true },
   moduleDeferredAsync: { phase: "positive", template: "ModuleDeferredAsync", asyncModule: true, includes: ["compareArray.js"] },
@@ -7591,6 +7601,7 @@ export function route(row, profile) {
   if (nativeScript(profile)) return validateNativeScript(row,profile);
   if (deferredCall(profile)) return validateDeferredCall(row,profile);
   if (deferred(profile)) return validateDeferred(row,profile);
+  if (profile === "moduleCache") return cacheMetadata(row);
   if (schedule(profile)) return scheduleMetadata(row,profile);
   if (payload(profile)) return payloadMetadata(row,profile);
   if (deferredOrder(profile)) return orderMetadata(row,profile);
@@ -9011,7 +9022,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (deferredCall(kind) || deferred(kind) || deferredOrder(kind) || payload(kind) || schedule(kind) || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
+  if (deferredCall(kind) || deferred(kind) || deferredOrder(kind) || payload(kind) || schedule(kind) || kind === "moduleCache" || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
@@ -9256,6 +9267,7 @@ export function selectorFor(kind) {
   if (["atomicCellTyped","atomicCell"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicReject"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["atomicWaitGate"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -11121,7 +11133,7 @@ export function suggestionInputs(inventory) {
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
       const profile = row.path === metaPath ? metaProfile : deferredCallPath(row.path) ? (row.flags.includes("async") ? "asyncDeferredAbrupt" :
-        row.flags.includes("noStrict") ? "dynamicDeferredLeafSloppy" : "dynamicDeferredLeaf") : scheduleProfile(row.path) ?? payloadProfile(row.path) ?? orderProfile(row.path) ?? deferredProfile(row.path) ?? nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+        row.flags.includes("noStrict") ? "dynamicDeferredLeafSloppy" : "dynamicDeferredLeaf") : cacheProfile(row.path) ?? scheduleProfile(row.path) ?? payloadProfile(row.path) ?? orderProfile(row.path) ?? deferredProfile(row.path) ?? nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("source-phase-imports") ? "asyncSourceReject"
