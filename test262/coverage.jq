@@ -752,6 +752,7 @@ def regularExpressionsAndScopes:
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
   and .profiles.yieldWith.files >= 1 and .profiles.yieldWith.variants == .profiles.yieldWith.files
   and .profiles.yieldOperand.files >= 2 and .profiles.yieldOperand.variants == 2 * .profiles.yieldOperand.files
+  and .profiles.yieldLiteral.files >= 2 and .profiles.yieldLiteral.variants == 2 * .profiles.yieldLiteral.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

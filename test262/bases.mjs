@@ -173,6 +173,7 @@ const groups = {
   ReplayAnnexHtml: ["AnnexHtml"],
   ReplayYieldRelation: ["YieldRelation"],
   ReplayYieldOperand: ["YieldOperand","YieldWith"],
+  ReplayYieldLiteral: ["YieldLiteral"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

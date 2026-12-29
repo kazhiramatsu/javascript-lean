@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262DateAppearance
+import Test262DateAppearanceCuts
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -17,6 +17,7 @@ structure DateAppearanceChunks where
   c6 : FunctionAlias.Chunk.Piece
   c7 : FunctionAlias.Chunk.Piece
   program : DateAppearance.Program
+  marks : List Nat
   deriving Lean.ToExpr
 
 elab "dateAppearanceSnapshot%" filename:str : term => do
@@ -55,4 +56,7 @@ elab "dateAppearanceSnapshot%" filename:str : term => do
       chars := chars.tail
       line := true
   let [c0,c1,c2,c3,c4,c5,c6,c7] := pieces.toList | throwError "incomplete Alias partition"
-  return Lean.ShareCommon.shareCommon (Lean.toExpr (DateAppearanceChunks.mk c0 c1 c2 c3 c4 c5 c6 c7 p))
+  let input := DateAppearance.Cuts.start ts
+  let some marks := DateAppearance.Cuts.mark input.length 16 input
+    | throwError "invalid DateAppearance checkpoint"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (DateAppearanceChunks.mk c0 c1 c2 c3 c4 c5 c6 c7 p marks))
