@@ -46340,5 +46340,28 @@
     "test/built-ins/Atomics/store/expected-return-value.js",
     "test/built-ins/Atomics/sub/expected-return-value.js",
     "test/built-ins/Atomics/xor/expected-return-value.js"
+  ],
+  "iteratorRelay": [
+    "test/staging/sm/Iterator/from/proxy-wrap-next.js",
+    "test/staging/sm/Iterator/from/proxy-wrap-return.js"
+  ],
+  "iteratorRelayNested": [
+    "test/staging/sm/Iterator/from/proxy-not-wrapped.js"
+  ],
+  "iteratorInnerThrow": [
+    "test/staging/sm/Iterator/prototype/flatMap/close-iterator-when-inner-complete-throws.js",
+    "test/staging/sm/Iterator/prototype/flatMap/close-iterator-when-inner-next-throws.js",
+    "test/staging/sm/Iterator/prototype/flatMap/close-iterator-when-inner-value-throws.js"
+  ],
+  "atomicReject": [
+    "test/built-ins/Atomics/add/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/and/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/compareExchange/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/exchange/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/load/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/or/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/store/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/sub/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/xor/non-shared-int-views-throws.js"
   ]
 }

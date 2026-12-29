@@ -453,6 +453,9 @@ const groups = {
   ReplayAtomicCell: [
     "AtomicCellTyped", "AtomicCell",
   ],
+  ReplayAtomicReject: [
+    "AtomicReject",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1273,6 +1276,8 @@ const groups = {
   ReplayIteratorLimits: ["IteratorLimits"],
   ReplayIteratorTrap: ["IteratorTrap"],
   ReplayIteratorProxyCounter: ["IteratorProxyCounter"],
+  ReplayIteratorRelay: ["IteratorRelay","IteratorRelayNested"],
+  ReplayIteratorInnerThrow: ["IteratorInnerThrow"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
