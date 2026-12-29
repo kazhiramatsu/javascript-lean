@@ -1638,5 +1638,10 @@
     "path": "test/built-ins/Atomics/wait/waiterlist-order-of-operations-is-fifo.js",
     "profile": "atomicFifo",
     "sha256": "6503e1b20e4c55d661c165020ee7b83a3cd35326fed0211358df41b67b2adda1"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/infinite-iterator.js",
+    "profile": "iteratorProposalInfinite",
+    "sha256": "2c526014b2ec3f05791d6bd3edc4b23f1d4faaa45d619a055b8090fe771f0046"
   }
 ]
