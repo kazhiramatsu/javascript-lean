@@ -1186,7 +1186,7 @@ const groups = {
   ReplayTypedCtorRealm: ["TypedCtorRealm"],
   ReplayTypedCtorCopy: ["TypedCtorCopy"],
   ReplayTypedRABSpan: ["TypedRABSpecies", "TypedRABSlice", "TypedRABOffset", "TypedRABSpan"],
-  ReplayTypedCtorNew: ["TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
+  ReplayTypedCtorNew: ["TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
   ReplayTypedCtorDetach: ["TypedCtorDetach"],
   ReplayTypedCtorIndex: ["TypedCtorIndex"],

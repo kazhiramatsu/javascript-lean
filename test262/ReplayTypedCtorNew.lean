@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedSliceAlias
 import Test262TypedCtorPop
 import Test262TypedCtorObject
 import Test262TypedFromTruncate
@@ -47,4 +48,10 @@ elab "typedCtorPopSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedCtorPop.lexAll body | throwError "unsupported typedCtorPop token"
   let some p := TypedCtorPop.parse ts | throwError "unsupported typedCtorPop script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedSliceAliasSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedSliceAlias.lexAll body | throwError "unsupported typedSliceAlias token"
+  let some p := TypedSliceAlias.parse ts | throwError "unsupported typedSliceAlias script"
   return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))

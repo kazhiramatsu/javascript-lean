@@ -73,7 +73,7 @@ export function civilYear(calendar,y) {
   return {start,widths:[...Array(12).fill(30),days-360]};
 }
 
-export function monthCode(plan,month) {
+function monthCode(plan,month) {
   const repeated = plan.after && month === plan.after+1;
   const code = plan.after && month > plan.after ? month-1 : month;
   return "M"+String(code).padStart(2,"0")+(repeated ? "L" : "");
@@ -86,7 +86,7 @@ function isoDay(date) {
 
 const checked = new Map();
 
-export function validateYear(calendar,year) {
+function validateYear(calendar,year) {
   const id = calendar+"/"+year;
   if (checked.has(id)) return checked.get(id);
   const plan = civilYear(calendar,year);
@@ -115,7 +115,7 @@ export function checkCivilTables(full = false) {
   validateYear("islamic-umalqura",1447);
 }
 
-export function verifyDate(value,family,calendar,path) {
+function verifyDate(value,family,calendar,path) {
   const ym = family === "PlainYearMonth", zoned = family === "ZonedDateTime";
   assert.equal(value.calendarId,calendar,path);
   const plan = validateYear(calendar,value.year), {month,monthCode:code} = value;

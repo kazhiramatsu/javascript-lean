@@ -7,6 +7,7 @@ import Test262TypedRABSpan
 import Test262TypedRABOffset
 import Test262TypedRABSlice
 import Test262TypedRABSpecies
+import Test262TypedSliceAlias
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -86,6 +87,14 @@ private def typedRABSpeciesCandidate (body : String) : Bool :=
     | some p => TypedRABSpecies.verify p
     | none => false
 
+private def typedSliceAliasCandidate (body : String) : Bool :=
+  match TypedSliceAlias.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSliceAlias.parse ts with
+    | some p => TypedSliceAlias.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -127,6 +136,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABSpecies"] => do
     guard (headerOK header)
     guard (typedRABSpeciesCandidate body)
+    return kind
+  | ["typedSliceAlias"] => do
+    guard (headerOK header)
+    guard (typedSliceAliasCandidate body)
     return kind
   | _ => none
 
