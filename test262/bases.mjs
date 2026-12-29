@@ -373,6 +373,9 @@ const groups = {
   ReplayStringUnits: [
     "StringUnits",
   ],
+  ReplayStringLegacy: [
+    "StringLegacySloppy",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1115,6 +1118,7 @@ const groups = {
   ReplayPrototypeGlobals: ["PrototypeGlobals"],
   ReplayPrototypeGuards: ["PrototypeGuards"],
   ReplayThrowerIntrinsic: ["ThrowerIntrinsic"],
+  ReplayThrowerRealm: ["ThrowerRealm"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

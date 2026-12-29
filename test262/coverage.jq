@@ -1265,6 +1265,8 @@ def classesAndIterators:
   and .profiles.throwerIntrinsicHelper.files >= 2 and .profiles.throwerIntrinsicHelper.variants == 2 * .profiles.throwerIntrinsicHelper.files
   and .profiles.stringUnits.files >= 20 and .profiles.stringUnits.variants == 2 * .profiles.stringUnits.files
   and .profiles.typedLocale.files >= 14 and .profiles.typedLocale.variants == 2 * .profiles.typedLocale.files
+  and .profiles.throwerRealm.files >= 1 and .profiles.throwerRealm.variants == 2 * .profiles.throwerRealm.files
+  and .profiles.stringLegacySloppy.files >= 3 and .profiles.stringLegacySloppy.variants == .profiles.stringLegacySloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1651,7 +1653,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10993 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11007 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
