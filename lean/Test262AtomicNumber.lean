@@ -1,4 +1,5 @@
 import Test262NumericText
+import ValueDomain
 
 /-!
 The supported numeric conversions occur in both atomic stores and
