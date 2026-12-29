@@ -600,6 +600,7 @@ export function compareAssignments(harness) {
     ["EnumerateIntrinsic",2,2,"false"],
     ["EnumerateArguments",3,2,"false"],
     ["EnumerateOrderMap",3,3,"true"],
+    ["EnumerateValuesRecord",3,3,"true"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

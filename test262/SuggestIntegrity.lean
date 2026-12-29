@@ -10,6 +10,7 @@ import Test262EnumerateOwn
 import Test262EnumerateIntrinsic
 import Test262EnumerateArguments
 import Test262EnumerateOrderMap
+import Test262EnumerateValuesRecord
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -95,6 +96,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := EnumerateOrderMap.lexAll body | none
     let p ← EnumerateOrderMap.parse ts
     guard (EnumerateOrderMap.check p)
+    return kind
+  | ["enumerateValuesRecord"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateValuesRecord.lexAll body | none
+    let p ← EnumerateValuesRecord.parse ts
+    guard (EnumerateValuesRecord.check p)
     return kind
   | _ => none
 
