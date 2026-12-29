@@ -53,6 +53,7 @@ import Test262AtomicReject
 import Test262AtomicRevalidate
 import Test262AtomicPermit
 import Test262AtomicWaitGate
+import Test262BufferMove
 import Test262BufferSlots
 import Test262AtomicWaitReceiver
 import Test262AtomicCaptured
@@ -1215,6 +1216,12 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicWaitGate"] => do
     guard (headerOK header)
     guard (atomicWaitGateCandidate body)
+    return kind
+  | ["bufferMove"] => do
+    guard (headerOK header)
+    let .ok ts := BufferMove.lex body | none
+    let p ← BufferMove.parse ts
+    guard (BufferMove.check p)
     return kind
   | ["bufferSlots"] | ["bufferSlotsDetach"] => do
     guard (headerOK header)

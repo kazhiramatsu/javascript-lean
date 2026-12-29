@@ -477,6 +477,7 @@ const groups = {
     "AtomicWaitGate",
   ],
   ReplayBufferSlots: ["BufferSlots","BufferSlotsDetach"],
+  ReplayBufferMove: ["BufferMove"],
   ReplayAtomicWaitReceiver: [
     "AtomicWaitReceiver", "AtomicWaitReceiverDetach",
   ],

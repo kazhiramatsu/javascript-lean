@@ -4322,6 +4322,8 @@ const modules = [
   "Test262JSONSourceHelpers", "Test262JSONSourceScalarRead", "Test262JSONSourceScalar",
   "ObjectTypedRangeAlias", "Test262TypedCopyOffsetRead", "Test262TypedCopyOffsetWindow",
   "Test262TypedCopyOffsetRealm", "Test262TypedCopyOffsetObserve", "Test262TypedCopyOffset",
+  "ObjectBufferMove", "ObjectBufferMoveViews", "Test262BufferMoveRead", "Test262BufferMoveHeap",
+  "Test262BufferMoveRun", "Test262BufferMoveLaws", "Test262BufferMove",
 ];
 const checks = [
   "Test262TypedCopyOffsetTests",
@@ -4544,6 +4546,7 @@ const checks = [
   "Test262IteratorProxyMapBoundary",
   "Test262AtomicCapturedTests",
   "Test262BufferSlotsTests",
+  "Test262BufferMoveTests",
   "Test262AtomicWaitReceiverTests",
   "Test262IteratorMethodViewAudit", "Test262IteratorMethodViewOrdinary",
   "Test262IteratorMethodViewWrong", "Test262IteratorMethodViewBoundary",
@@ -7929,6 +7932,7 @@ const profiles = {
   iteratorMethodView: { phase: "positive", template: "IteratorMethodView" },
   bufferSlots: { phase: "positive", template: "BufferSlots" },
   bufferSlotsDetach: { phase: "positive", template: "BufferSlotsDetach", includes: ["detachArrayBuffer.js"] },
+  bufferMove: { phase: "positive", template: "BufferMove" },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
   atomicCapturedDetach: { phase: "positive", template: "AtomicCapturedDetach", includes: ["detachArrayBuffer.js"] },
@@ -10445,6 +10449,7 @@ export function selectorFor(kind) {
   if (["atomicReject"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
+  if (kind === "bufferMove") return "test262/SuggestCall.lean";
   if (["bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
