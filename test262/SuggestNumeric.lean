@@ -4,6 +4,7 @@ import Test262NumericInput
 import Test262NumericPrefix
 import Test262NumericHooks
 import Test262NumericSpaces
+import Test262NumericUnits
 import Test262NumericGuards
 import Test262NumericWrappers
 import Lean.Data.Json
@@ -50,6 +51,11 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := NumericSpaces.lex body | none
     let p ← NumericSpaces.parse ts
     guard (NumericSpaces.approved p)
+    return kind
+  | ["numericUnits"] => do
+    guard (headerOK header)
+    let .ok ts := NumericUnits.lex body | none
+    let .floating ← NumericUnits.parse ts | none
     return kind
   | ["numericGuards"] => do
     guard (headerOK header)

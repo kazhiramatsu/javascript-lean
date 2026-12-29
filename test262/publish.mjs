@@ -804,6 +804,8 @@ export function differences(summary, rows) {
           ? "These radix loops require exact conversion for the tested integers even in bases that permit an implementation-defined approximation."
         : r.reason === "Implementation-defined approximation" && r.path.includes("/parseInt/S15.1.2.2_A7.")
           ? "These mixed-case parseInt tests require exact results at implementation-approximated radices."
+        : r.reason === "Implementation-defined approximation" && r.path.endsWith("/parseInt/S15.1.2.2_A8.js")
+          ? "This base-36 suffix loop requires parseInt to convert the prefix 1Z to exactly 71."
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" && r.path.includes("/TypedArrayConstructors/internals/Set/")

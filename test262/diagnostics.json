@@ -2278,5 +2278,10 @@
     "path": "test/built-ins/Array/prototype/toSorted/comparefn-called-after-get-elements.js",
     "profile": "arraySortAbortLog",
     "sha256": "78c5e24ae168d6d47d5871ed8545344cad93ce2ec838c15bcb000e6326292a49"
+  },
+  {
+    "path": "test/built-ins/parseInt/S15.1.2.2_A8.js",
+    "profile": "numericUnitsRadix",
+    "sha256": "fd1f595a482b841bbf0ae02b8b80fe58ffcef9609afc4d9f4501e86b721235d9"
   }
 ]
