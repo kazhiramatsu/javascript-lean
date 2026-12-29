@@ -243,6 +243,7 @@ const groups = {
   ReplayStackTable: ["StackTable"],
   ReplayUsingShadow: ["UsingShadow","UsingShadowAsync"],
   ReplayUsingThen: ["UsingThen"],
+  ReplayStackProxy: ["StackProxy","StackProxyAround","StackProxyPair"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],

@@ -40,7 +40,13 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 562 and .summary.divergences.variants == 886
+  and .summary.divergences.files == 566 and .summary.divergences.variants == 894
+  and ([.differences.proofs[] | select(.profile == "stackAccessFailure") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-proxy-trap-rejects.js","test/built-ins/Error/prototype/stack/setter-proxy-trap-throws.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessAround") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-proxy-wrapping-prototype.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessPair") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-receiver-is-proxy.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessTable") | .path] | sort) ==
     ["test/built-ins/Error/prototype/stack/setter-creates-own-property.js","test/built-ins/Error/prototype/stack/setter-receiver-is-other-prototype.js"]
   and ([.differences.proofs[] | select(.profile == "usingConstantAsync") | [.path,.sha256]] ==
@@ -2824,6 +2830,9 @@ def comparisonsAndAudits:
          .profile == "stackAccessDelete" or
          .profile == "stackAccessAssign" or
          .profile == "stackAccessTable" or
+         .profile == "stackAccessFailure" or
+         .profile == "stackAccessAround" or
+         .profile == "stackAccessPair" or
          .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "usingConstantAsync" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
