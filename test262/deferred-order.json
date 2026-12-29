@@ -1,0 +1,363 @@
+{
+  "test/language/import/import-defer/deferred-namespace-object/reexport-deferred-ns-evaluation.js": {
+    "profile": "moduleDeferredOrder",
+    "files": {
+      "./reexport-deferred-ns-evaluation.js": {
+        "sha256": "f122b4a38cb530d7360fe137180c2c55aa6a185ee3bbe359ea0baf32215accd1",
+        "links": [
+          "./deferred_ns_export_FIXTURE.js"
+        ]
+      },
+      "./deferred_ns_export_FIXTURE.js": {
+        "sha256": "ddd0c1bd8c7aaf53fcdbf6cd50cae037347b3850cd007e3ec544b7566841296a",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./dep2_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "8dfcf3b4279ed19729c8af31de00c09b111175e55fe4d5c0e5fd40d2608f41b6",
+        "links": []
+      },
+      "./dep2_FIXTURE.js": {
+        "sha256": "38d0deb820ce8898c673294089a3d8a57e8be28855a930585feda2dbdf848f31",
+        "links": []
+      }
+    },
+    "views": [
+      [
+        "reexport"
+      ],
+      [
+        "reexport",
+        "dep"
+      ]
+    ]
+  },
+  "test/language/import/import-defer/evaluation-sync/import-defer-does-not-evaluate.js": {
+    "profile": "moduleDeferredOrder",
+    "files": {
+      "./import-defer-does-not-evaluate.js": {
+        "sha256": "41d861999ca2ceb1f6b66859b3807110304f54024a77c91a7d04dcd7f3ba106b",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./dep-1_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "d2aa02db730113a30761791619d6b4e9bbabdde9f27d018caa1025d8c2679856",
+        "links": []
+      },
+      "./dep-1_FIXTURE.js": {
+        "sha256": "36dff84bbc0b40a85ae23501d3aebf8c0b3b42444633fcfcb5b9de5c4590c195",
+        "links": [
+          "./dep-1.1_FIXTURE.js",
+          "./dep-1.2_FIXTURE.js"
+        ]
+      },
+      "./dep-1.1_FIXTURE.js": {
+        "sha256": "54cb389d63f6234897a08170e5a230a12f1868ee310a2752cf887fd50a80a89f",
+        "links": []
+      },
+      "./dep-1.2_FIXTURE.js": {
+        "sha256": "944fb85c675ffcb33ac370d7270eb867901005c8969ba6366f13e673f2200318",
+        "links": []
+      }
+    },
+    "views": [
+      [
+        1.1,
+        1
+      ],
+      [
+        1.1,
+        1
+      ],
+      [
+        1.1,
+        1,
+        1.2
+      ]
+    ]
+  },
+  "test/language/import/import-defer/evaluation-sync/module-imported-defer-and-eager.js": {
+    "profile": "moduleDeferredOrder",
+    "files": {
+      "./module-imported-defer-and-eager.js": {
+        "sha256": "ef37f777506a162741c2e7c20d627db3edc31153058f59ab658a84a2cf0aed06",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./dep-1_FIXTURE.js",
+          "./dep-2_FIXTURE.js",
+          "./dep-1_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "d2aa02db730113a30761791619d6b4e9bbabdde9f27d018caa1025d8c2679856",
+        "links": []
+      },
+      "./dep-1_FIXTURE.js": {
+        "sha256": "36dff84bbc0b40a85ae23501d3aebf8c0b3b42444633fcfcb5b9de5c4590c195",
+        "links": [
+          "./dep-1.1_FIXTURE.js",
+          "./dep-1.2_FIXTURE.js"
+        ]
+      },
+      "./dep-1.1_FIXTURE.js": {
+        "sha256": "54cb389d63f6234897a08170e5a230a12f1868ee310a2752cf887fd50a80a89f",
+        "links": []
+      },
+      "./dep-1.2_FIXTURE.js": {
+        "sha256": "944fb85c675ffcb33ac370d7270eb867901005c8969ba6366f13e673f2200318",
+        "links": []
+      },
+      "./dep-2_FIXTURE.js": {
+        "sha256": "8743af57747ab37158ff580805bac7eebfa5f0eefaf8a38588e5e34700130e40",
+        "links": []
+      }
+    },
+    "views": [
+      [
+        2,
+        1.1,
+        1
+      ]
+    ]
+  },
+  "test/language/import/import-defer/evaluation-top-level-await/flattening-order/main.js": {
+    "profile": "moduleDeferredAsync",
+    "files": {
+      "./main.js": {
+        "sha256": "9b98ad4823747eb4f73196e81c5ce52e834953796b8e8faccb35f6b08a3596a8",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./dep-1_FIXTURE.js",
+          "./dep-2_FIXTURE.js",
+          "./dep-3_FIXTURE.js",
+          "./dep-4_FIXTURE.js",
+          "./dep-5_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "d2aa02db730113a30761791619d6b4e9bbabdde9f27d018caa1025d8c2679856",
+        "links": []
+      },
+      "./dep-1_FIXTURE.js": {
+        "sha256": "843ff6b34fb54bf8193e74f911bdd14bb4ab5ab79a0bab0d634e32e238567432",
+        "links": []
+      },
+      "./dep-2_FIXTURE.js": {
+        "sha256": "edd43369708abeb20550caa50f6c29e3249df4f450856fb3b8b1a33c21e8c912",
+        "links": [
+          "./dep-2.1_FIXTURE.js",
+          "./dep-2.2-tla_FIXTURE.js"
+        ]
+      },
+      "./dep-2.1_FIXTURE.js": {
+        "sha256": "c1ed20488c1dd6d97339e11402a22e442ec1bc54b935e0331174814a087c04f3",
+        "links": [
+          "./dep-2.1.1-tla_FIXTURE.js"
+        ]
+      },
+      "./dep-2.1.1-tla_FIXTURE.js": {
+        "sha256": "c3d29155a22c3dc46c445d4d872179e55ce921ce2a4fe27023cb4ce92f763ae5",
+        "links": []
+      },
+      "./dep-2.2-tla_FIXTURE.js": {
+        "sha256": "4366b460f8fccd81c3785d4d581c3cf90d0634653306f6b592b21b3c0e31a0ca",
+        "links": [
+          "./dep-2.2.1_FIXTURE.js"
+        ]
+      },
+      "./dep-2.2.1_FIXTURE.js": {
+        "sha256": "9515377690d8da36f14e6b9c15ea25b41da5e7a1ee8901b002a9ae4dd131f680",
+        "links": []
+      },
+      "./dep-3_FIXTURE.js": {
+        "sha256": "76d3e9b9d1c26c487ae6ff42acd0263d2855c559a4bf1f2139a5cd528030f362",
+        "links": []
+      },
+      "./dep-4_FIXTURE.js": {
+        "sha256": "d56c8725a8294d2ec95f7ff580144ef64c6d6696a5b4e7b50d52159e3c965575",
+        "links": [
+          "./dep-4.1-tla_FIXTURE.js"
+        ]
+      },
+      "./dep-4.1-tla_FIXTURE.js": {
+        "sha256": "3fd799e1dccd800bd1b0c6f478682c3e92cbeaad7ad6149f550dfaf02f86023c",
+        "links": [
+          "./dep-2.2-tla_FIXTURE.js"
+        ]
+      },
+      "./dep-5_FIXTURE.js": {
+        "sha256": "8dcdfcbc023aacb4c8f222d01c54399e725a38af76b6be2920ae9f1cfcf9fbb1",
+        "links": []
+      }
+    },
+    "views": [
+      [
+        "1",
+        "2.1.1 start",
+        "2.2.1",
+        "2.2 start",
+        "3",
+        "5",
+        "2.1.1 end",
+        "2.2 end",
+        "4.1 start",
+        "4.1 end"
+      ],
+      [
+        "2.1",
+        "2"
+      ],
+      [
+        "4"
+      ]
+    ]
+  },
+  "test/language/import/import-defer/evaluation-top-level-await/import-defer-async-module/main.js": {
+    "profile": "moduleDeferredAsync",
+    "files": {
+      "./main.js": {
+        "sha256": "f66a0036941e4277fe65e45d4cb194047172c50a78983f2746cdeb43a85cb41c",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./tla_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "d2aa02db730113a30761791619d6b4e9bbabdde9f27d018caa1025d8c2679856",
+        "links": []
+      },
+      "./tla_FIXTURE.js": {
+        "sha256": "0efddf4590bc7d8e69d7852df9c9de3d23eea8729ef57e2ff850fdec5fbccd29",
+        "links": []
+      }
+    },
+    "views": [
+      [
+        "tla start",
+        "tla end"
+      ],
+      [
+        "tla start",
+        "tla end"
+      ]
+    ]
+  },
+  "test/language/import/import-defer/evaluation-top-level-await/import-defer-transitive-async-module/main.js": {
+    "profile": "moduleDeferredAsync",
+    "files": {
+      "./main.js": {
+        "sha256": "aeff153277bc542b45d4d19c5f1bf54c7aebe30bbf89400e9971547e89389558",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./imports-tla_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "d2aa02db730113a30761791619d6b4e9bbabdde9f27d018caa1025d8c2679856",
+        "links": []
+      },
+      "./imports-tla_FIXTURE.js": {
+        "sha256": "d8cd349de787a3f7151bd6d1a91d7748546b6530b5be4e6838794bafe0708b93",
+        "links": [
+          "./tla_FIXTURE.js"
+        ]
+      },
+      "./tla_FIXTURE.js": {
+        "sha256": "0efddf4590bc7d8e69d7852df9c9de3d23eea8729ef57e2ff850fdec5fbccd29",
+        "links": []
+      }
+    },
+    "views": [
+      [
+        "tla start",
+        "tla end"
+      ],
+      [
+        "tla start",
+        "tla end",
+        "imports-tla"
+      ]
+    ]
+  },
+  "test/language/import/import-defer/evaluation-top-level-await/sync-dependency-of-deferred-async-module/main.js": {
+    "profile": "moduleDeferredAsync",
+    "files": {
+      "./main.js": {
+        "sha256": "ffd52f19faf6e7efaf6efeb6f84342a1af571dae4c2ec8aace58e67a85aeb8fa",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./imports-tla-with-dep_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "d2aa02db730113a30761791619d6b4e9bbabdde9f27d018caa1025d8c2679856",
+        "links": []
+      },
+      "./imports-tla-with-dep_FIXTURE.js": {
+        "sha256": "9c70694dd28086cfb59cd26872da144cca8179896fcab593319dab2c4258a8ef",
+        "links": [
+          "./tla-with-dep_FIXTURE.js"
+        ]
+      },
+      "./tla-with-dep_FIXTURE.js": {
+        "sha256": "0551a31469a2bcca8e2e37aca2c40f32a76245e300220e453169649a7924333b",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      },
+      "./dep_FIXTURE.js": {
+        "sha256": "3b17a362f5062800534f50da95e4d6d4ae89ed3822d267e9e4c2b2bd63356f56",
+        "links": []
+      }
+    },
+    "views": [
+      [
+        "dep",
+        "tla-with-dep start",
+        "tla-with-dep end"
+      ],
+      [
+        "dep",
+        "tla-with-dep start",
+        "tla-with-dep end",
+        "imports-tla-with-dep"
+      ]
+    ]
+  },
+  "test/language/import/import-defer/syntax/import-attributes.js": {
+    "profile": "moduleDeferredSyntax",
+    "files": {
+      "./import-attributes.js": {
+        "sha256": "2aa533ce8b37d711ab17ab431c4d5df171087c64685b069f60a0353c98c381b2",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      },
+      "./dep_FIXTURE.js": {
+        "sha256": "eda681b71b4004d246afdb9111afd26bff308a1fcd08bb6aea73e0e5eea9cc22",
+        "links": []
+      }
+    },
+    "views": []
+  },
+  "test/language/import/import-defer/syntax/valid-defer-namespace.js": {
+    "profile": "moduleDeferredSyntax",
+    "files": {
+      "./valid-defer-namespace.js": {
+        "sha256": "8edea7200c4bf2520f0fe3710525420b6f7bf41a8b387f84ed9490506fca5f31",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      },
+      "./dep_FIXTURE.js": {
+        "sha256": "eda681b71b4004d246afdb9111afd26bff308a1fcd08bb6aea73e0e5eea9cc22",
+        "links": []
+      }
+    },
+    "views": []
+  }
+}
