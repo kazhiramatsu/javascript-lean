@@ -70,6 +70,18 @@ elab "moduleJobsSnapshot%" filename:str : term => do
   let some program := ModuleJobs.parse ts | throwError "unsupported module job schedule"
   return Lean.toExpr (ts, program)
 
+elab "overlapRoot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let some ts := Modules.tokenizeModule body | throwError "unsupported module tokens"
+  let some syntaxTree := ModuleOverlap.Read.root ts | throwError "unsupported module syntax"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr syntaxTree)
+
+elab "overlapBody%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let some ts := Modules.tokenizeModule body | throwError "unsupported module tokens"
+  let some syntaxTree := ModuleOverlap.Read.body ts | throwError "unsupported module syntax"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr syntaxTree)
+
 def echoGraph (files : List Modules.File) : IO Unit := do
   let data := files.toArray.map fun f => Lean.Json.arr #[.str f.name, .str f.source]
   IO.println ("source " ++ (Lean.Json.arr data).compress)

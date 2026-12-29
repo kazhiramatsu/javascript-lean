@@ -1,9 +1,17 @@
 namespace Case0
 
-def graph : List Modules.File := [GRAPH]
+READERS
 
+def graph : List Modules.File := [FILES]
+def proposal : ModuleOverlap.Program := ⟨input0.name,tree0,[ENTRIES]⟩
+
+theorem parsed : ModuleOverlap.Read.Reads graph proposal :=
+  .graph (ModuleSourceBinding.Read.parsed read0) STEPS
+
+theorem names : ModuleSourceBinding.unique graph = true := by kernel_rfl
+theorem exits : ModuleOverlap.validate proposal = true := by kernel_rfl
 theorem proved : ModuleOverlap.Pass graph :=
-  ModuleOverlap.sound (by kernel_rfl)
+  ModuleOverlap.replay parsed names exits
 
 end Case0
 #print axioms Case0.proved
