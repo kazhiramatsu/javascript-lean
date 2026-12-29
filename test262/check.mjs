@@ -4061,8 +4061,15 @@ const modules = [
   "Test262IteratorProposalConstruct",
   "Test262TypedSetCoerceRead", "Test262TypedSetCoerceRealm", "Test262TypedSetCoerceRun",
   "Test262TypedSetCoerce",
+  "ObjectIteratorProposalNumbers", "ObjectIteratorProposalOpen",
+  "Test262IteratorProposalValidationRealm", "Test262IteratorProposalValidationRun",
+  "Test262IteratorProposalValidationRead", "Test262IteratorProposalValidation",
+  "ObjectTemporalCivilBalance",
 ];
 const checks = [
+  "Test262TemporalBalanceTests",
+  "Test262IteratorProposalValidationAudit", "Test262IteratorProposalValidationBoundary",
+  "Test262IteratorProposalValidationOrdinary", "Test262IteratorProposalValidationWrong",
   "Test262TypedSetCoerceTests",
   "Test262IteratorProposalConstructAudit", "Test262IteratorProposalConstructBoundary",
   "Test262IteratorProposalConstructOrdinary", "Test262IteratorProposalConstructWrong",
