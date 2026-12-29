@@ -47,6 +47,7 @@ import { joinResizeProfile, joinResizeMetadata, joinResizePlan } from "./typed-j
 import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join.mjs";
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
 import { nativeScript, nativeScriptProfile, validateNativeScript } from "./source-script.mjs";
+import { deferredCall, deferredCalls, deferredCallPath, deferredSyntaxError, observeDeferredCall, validateDeferredCall } from "./deferred-call.mjs";
 import { deferred, deferredProfile, validateDeferred, deferredDifference, deferredConflicts, deferredRoot, observeDeferred, compareDeferredKeys } from "./deferred-native.mjs";
 import { nativeProfile, validateExport, exportConflict, exportMessage, observeSourceGraph } from "./source-native.mjs";
 import { sourceRealm, sourceRealmProfile, validateSourceRealm } from "./module-source-realm.mjs";
@@ -1042,6 +1043,7 @@ const modules = [
   "Test262StringSearchState", "Test262StringSearchRead", "Test262StringSearch",
   "Test262DynamicActiveSyntax", "Test262DynamicActiveRead", "Test262DynamicActiveRealm",
   "Test262DynamicActiveWith", "Test262DynamicActiveRequest", "Test262DynamicActiveScript",
+  "Test262DynamicLiteral", "Test262DynamicDeferredAbrupt",
   "Test262DynamicSourceObject", "Test262DynamicSourceObjectProof",
   "Test262DynamicActiveTarget", "Test262DynamicActiveRun", "Test262DynamicLeaf",
   "Test262DynamicTiming", "Test262DynamicRefusal", "Test262DynamicDiagnostic",
@@ -3477,7 +3479,7 @@ const modules = [
   "Test262ModuleSourceRefusalScript", "Test262ModuleSourceRefusalLoad", "Test262ModuleSourceRefusalQueue", "Test262ModuleSourceRefusal",
   "Test262ModuleDeferred", "Test262ModuleDeferredSyntax", "Test262ModuleDeferredKeyRead",
   "Test262ModuleDeferredRead", "Test262ModuleDeferredRun", "Test262ModuleDeferredLaws",
-  "Test262ModuleDeferredProof",
+  "Test262ModuleDeferredProof", "Test262DynamicDeferred",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
   "ObjectTypedInput", "ObjectTypedInputRun", "Test262TypedInputRead", "Test262TypedInputRealm",
@@ -3605,7 +3607,7 @@ const checks = [
   "Test262TypedInputCellsTests",
   "Test262TypedInputTests",
   "Test262ModuleSourceIndirectTests",
-  "Test262ModuleDeferredTests",
+  "Test262ModuleDeferredTests", "Test262DynamicDeferredTests",
   "Test262ModuleSourceRefusalTests",
   "Test262ModuleSourceAwaitTests",
   "Test262ModuleSourceExportTests", "Test262ModuleSourceRealmTests",
@@ -5205,9 +5207,10 @@ const checks = [
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
   "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
-const importScripts = new Set(["asyncSourceRefusal", "asyncSourceIndirect", "asyncSourceAwait", ...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
+const importScripts = new Set(["asyncDeferredAbrupt", "asyncSourceRefusal", "asyncSourceIndirect", "asyncSourceAwait", ...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
   "moduleDeferred", "moduleDeferredPrivate",
+  "dynamicDeferredLeaf", "dynamicDeferredLeafSloppy",
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
   cycleProfile, metaProfile, "dynamicUnaryRejected", "dynamicCoveredRejected",
   ...onceProfiles,
@@ -6726,6 +6729,11 @@ const profiles = {
   moduleGlobal: { phase: "positive", template: "ModuleGlobal", includes: ["fnGlobalObject.js"] },
   moduleNames: { phase: "positive", template: "ModuleNames" },
   moduleMeta: { phase: "positive", template: "ModuleMeta" },
+  dynamicDeferredDormant: { phase: "positive", template: "DynamicDeferredDormant" },
+  dynamicDeferredClosure: { phase: "positive", template: "DynamicDeferredDormant" },
+  dynamicDeferredLeaf: { phase: "positive", template: "DynamicDeferredLeaf" },
+  dynamicDeferredLeafSloppy: { phase: "positive", template: "DynamicDeferredLeafSloppy" },
+  asyncDeferredAbrupt: { phase: "positive", template: "AsyncDeferredAbrupt" },
   moduleDeferred: { phase: "positive", template: "ModuleDeferred" },
   moduleDeferredPrivate: { phase: "positive", template: "ModuleDeferredPrivate" },
   moduleSourceExport: { phase: "positive", template: "ModuleSourceExport" },
@@ -7073,6 +7081,7 @@ export function route(row, profile) {
   if (isReuse(profile)) return validateReuse(row, profile);
   if (activeImport(profile)) return validateActive(row, profile);
   if (nativeScript(profile)) return validateNativeScript(row,profile);
+  if (deferredCall(profile)) return validateDeferredCall(row,profile);
   if (deferred(profile)) return validateDeferred(row,profile);
   if (profile === "moduleSourceExport") return validateExport(row,profile);
   if (sourceRealm(profile)) return validateSourceRealm(row,profile);
@@ -7389,6 +7398,7 @@ function inputs(inventory, targets) {
     for (const path of paths) {
       const row = inventory.files.get(path);
       assert.ok(!noDiagnostic.includes(path), "missing engine result for " + path);
+      assert.ok(!deferredCallPath(path),"reserved dynamic deferred import "+path);
       assert.equal(deferredDifference(path),null,"reserved deferred module disagreement");
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
@@ -7503,7 +7513,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         .replaceAll("FORWARD_DYNAMIC", String(compileProfile(profile)))
         .replaceAll("SEAL_DYNAMIC", String(profile === "freshSealDynamic"))
         .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
-        .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure" || profile === "dynamicSourceClosure"))
+        .replaceAll("RETURN_CLOSURE", String(profile === "dynamicClosure" || profile === "dynamicSourceClosure" || profile === "dynamicDeferredClosure"))
         .replaceAll("REQUIRED", patternModes(row))
         .replaceAll("VIEW_HELPER", profile === "dataViewHelpersDetach" ? ".detach"
           : profile === "dataViewHelpersProperty" ? ".property" : ".isConstructor")
@@ -7877,6 +7887,7 @@ export function disagreements(inventory, cases, manifest) {
       resourceErrors: ["parse", "SyntaxError", "accepted"],
       runtime: ["runtime", "ReferenceError", "normal"],
       resolution: ["resolution", "SyntaxError", "parse SyntaxError"],
+      ...Object.fromEntries(Object.keys(deferredCalls).map(p => [p,["positive", null, "parse SyntaxError"]])),
       moduleDeferred: ["positive", null, "Test262Error"],
       moduleSourceExport: ["positive", null, "resolution SyntaxError"],
       moduleLive: ["positive", null, "resolution SyntaxError"],
@@ -7930,6 +7941,10 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleNamespace") {
       assert.equal(message, superMessage);
       assert.deepEqual(files, [superPath]);
+    } else if (deferredCall(profile)) {
+      assert.equal(message,deferredSyntaxError);
+      assert.equal(files.length,deferredCalls[profile]);
+      assert.ok(files.every(deferredCallPath));
     } else if (profile === "moduleDeferred") {
       assert.equal(message,deferredConflicts[profile].message);
       assert.deepEqual(files,deferredConflicts[profile].names.map(n => deferredRoot+n));
@@ -8084,6 +8099,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
       row: { ...row, phase: "runtime", type: "Test262Error" }, source, dependencies, runtimeMessage: superMessage,
     }], harness);
   }
+  if (deferredCall(profile)) return observeDeferredCall({row,source,profile,dependencies});
   if (deferred(profile)) return observeDeferred({row,source,profile,dependencies},harness,true);
   if (profile === "moduleSourceExport") return observeSourceGraph({row,source,profile,dependencies},harness,true);
   if (profile === "moduleLive") {
@@ -8442,7 +8458,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (deferred(kind) || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
+  if (deferredCall(kind) || deferred(kind) || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
@@ -10246,7 +10262,12 @@ export function suggestionInputs(inventory) {
     }
     if (row.phase === "positive" && !row.includes.length && row.flags.join(",") === "generated" &&
         row.path.startsWith("test/language/expressions/dynamic-import/syntax/valid/") &&
-        row.features.includes("source-phase-imports") && !Object.hasOwn(graphInputs, row.path)) {
+        (row.features.includes("source-phase-imports") || row.features.includes("import-defer")) && !Object.hasOwn(graphInputs, row.path)) {
+      if (row.features.includes("import-defer")) {
+        validateDeferredCall(row,"dynamicDeferredDormant");
+        candidates.push(JSON.stringify([row.path,"dynamicDeferredDormant","",inventory.read(row)]));
+        continue;
+      }
       validateDormant(row,"dynamicSourceDormant");
       candidates.push(JSON.stringify([row.path,"dynamicSourceDormant","",inventory.read(row)]));
       continue;
@@ -10266,7 +10287,8 @@ export function suggestionInputs(inventory) {
     }
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
-      const profile = row.path === metaPath ? metaProfile : deferredProfile(row.path) ?? nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+      const profile = row.path === metaPath ? metaProfile : deferredCallPath(row.path) ? (row.flags.includes("async") ? "asyncDeferredAbrupt" :
+        row.flags.includes("noStrict") ? "dynamicDeferredLeafSloppy" : "dynamicDeferredLeaf") : deferredProfile(row.path) ?? nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("source-phase-imports") ? "asyncSourceReject"

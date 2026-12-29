@@ -19,6 +19,7 @@ import { isOnce, onceAssertions, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
 import { nativeScript, observeNativeScript, validateNativeScript } from "./source-script.mjs";
+import { deferredCall, validateDeferredCall } from "./deferred-call.mjs";
 import { deferred, observeDeferred, validateDeferred } from "./deferred-native.mjs";
 import { observeSourceGraph, validateExport } from "./source-native.mjs";
 import { installSourceRealm, sourceRealm, validateSourceRealm } from "./module-source-realm.mjs";
@@ -92,6 +93,7 @@ export const absentRequest = "./THIS_FILE_DOES_NOT_EXIST.js";
 
 export function dependenciesFor(inventory, row, names, profile) {
   if (nativeScript(profile)) validateNativeScript(row,profile,names);
+  if (deferredCall(profile)) validateDeferredCall(row,profile,names);
   if (deferred(profile)) validateDeferred(row,profile,names);
   if (profile === "moduleSourceExport") validateExport(row,profile,names);
   if (sourceRealm(profile)) validateSourceRealm(row,profile,names);

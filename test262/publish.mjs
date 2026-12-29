@@ -27,6 +27,7 @@ import { regExpSetFoldPath, regExpSetFoldMessage } from "./regexp-set-fold.mjs";
 import { unicodeGap } from "./identifiers.mjs";
 import { proxyWithDiagnostics } from "./proxy-with.mjs";
 import { throwTypeDiagnostics } from "./throw-type.mjs";
+import { deferredCallPath, deferredSyntaxError } from "./deferred-call.mjs";
 import { deferredDifference } from "./deferred-native.mjs";
 import { exportConflict, exportMessage } from "./source-native.mjs";
 import { linkDiagnostics, superPath, superMessage } from "./modules.mjs";
@@ -205,6 +206,18 @@ export function differences(summary, rows) {
       "[OrdinarySetWithOwnDescriptor](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-ordinarysetwithowndescriptor) " +
       "reads the receiver's own descriptor. Lean derives the expected ReferenceError because the export is still uninitialized. " +
       "The pinned Node.js runtime links successfully and fails the assertion with `" + superMessage + "`.");
+  }
+  const calls = normal.filter(r => deferredCallPath(r.path));
+  if (calls.length) {
+    lines.push("", "## Dynamic deferred calls", "",
+      "Node.js 25.2.1 stops at the parser. Each source has a separate positive Lean proof " +
+      "for an uncalled function, a deferred namespace request, or a throwing specifier conversion. " +
+      "The syntax error is the only engine observation. It provides no execution evidence.", "",
+      "| Upstream source | Modes | Node.js parse error |", "| --- | --- | --- |");
+    for (const r of calls) {
+      lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +
+        r.modes.join(", ") + " | `" + deferredSyntaxError + "` |");
+    }
   }
   const deferred = normal.filter(r => deferredDifference(r.path));
   if (deferred.length) {
@@ -508,7 +521,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (r.path === bindingPath || r.path === typedPath ||
+    if (deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
