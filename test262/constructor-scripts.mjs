@@ -4,6 +4,12 @@ import assert from "node:assert/strict";
 import { sha256 } from "./inventory.mjs";
 
 const scripts = new Map([
+  ["test/language/expressions/import.meta/syntax/goal-async-function-params-or-body.js",["generatorGoal","cbe2b1c3d4517a3990bd56a420cb7125195adda746591a544e8b4a82a71e27a0"]],
+  ["test/language/expressions/import.meta/syntax/goal-function-params-or-body.js",["generatorGoal","0f0f10d06669f27d6fa67c55415952d892e82cf7037c79f0b74a755289f17bbb"]],
+  ["test/language/expressions/import.meta/syntax/goal-async-generator-params-or-body.js",["generatorGoal","c89ed59d66c4c85396d1da2fa9c0f3d34f6392dd296226c28f58ce32521ddea6"]],
+  ["test/language/expressions/import.meta/syntax/goal-generator-params-or-body.js",["generatorGoal","0a24c4839d48c07a64e6c8cb0dfc9d7747d4cc5542c691bd559abc227de07f53"]],
+  ["test/built-ins/GeneratorFunction/instance-yield-expr-in-param.js",["generatorGoal","d85bb72eb98c02bc8cb2ac618d7ea8cdaec79df640e6d24daf5a254b0dfb5f5b"]],
+  ["test/built-ins/GeneratorFunction/is-a-constructor.js",["generatorGoalIntrinsic","97dc21864112f2e61d38eff7e253b945786d460675ec5ed07b3ddc77fc8757a9"]],
   ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-187.js",["functionDescriptorDynamic","4460ef42b4eddcb4a64ca4c6d8a4ee5ecadbf45e50478c7bddd91cb3809b7e66"]],
   ["test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-188.js",["functionDescriptorDynamic","b359b6bd65f15bb8f45bd8f063668c1b9798e3ad80f4231f5444ddbe7b27ef3c"]],
   ["test/built-ins/Function/is-a-constructor.js",["globalDynamicConstructor","9ae83534bebf2eaf85c7d804386ba92656af3d9c9f82240cec086e283d811ea8"]],
@@ -152,10 +158,25 @@ const scripts = new Map([
 const allowed = new Set(Array.from(scripts.values(), ([profile]) => profile));
 export const compileProfile = profile => allowed.has(profile);
 
-export function constructorScript(row,profile,source) {
+const goalHarness = new Map([
+  ["assert.js","206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48"],
+  ["sta.js","1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
+  ["isConstructor.js","68e1a3e4565a8d33ea7fc918627fbbf446bcf14d7a939777616b2b545a5e7d32"],
+  ["wellKnownIntrinsicObjects.js","bf52f7cca33e62937a9f800b67f6c9d4e4a0bc5819115223f6782f8cb84536a4"],
+]);
+
+function verifyGoalHarness(row,profile,harness) {
+  const names = [...goalHarness.keys()].slice(0,profile === "generatorGoal" ? 2 : 4);
+  assert.deepEqual(row.harness,names,row.path);
+  for (const name of names) assert.equal(sha256(harness.get(name)),goalHarness.get(name),name);
+}
+
+export function constructorScript(row,profile,source,harness) {
   if (!compileProfile(profile)) return false;
   const { path } = row;
   assert.deepEqual(scripts.get(path),[profile,row.sha256],path);
   assert.equal(sha256(source),row.sha256,path);
+  if (profile === "generatorGoal" || profile === "generatorGoalIntrinsic")
+    verifyGoalHarness(row,profile,harness);
   return true;
 }

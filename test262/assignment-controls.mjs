@@ -645,6 +645,16 @@ export function compareAssignments(harness) {
     ["DateUtc",4,3,"false"],
     ["DatePrecision",3,3,"false"],
     ["DateCopy",2,2,"false"],
+    ["DateFieldStop",2,2,"false"],
+    ["DateFieldLog",2,2,"false"],
+    ["DateSetGrid",3,2,"false"],
+    ["DateHint",4,3,"false"],
+    ["DateHintReject",3,3,"false"],
+    ["DateUnbound",2,2,"false"],
+    ["DateJSONAbrupt",3,2,"false"],
+    ["DateJSONTrack",3,3,"false"],
+    ["DateJSONBox",3,3,"false"],
+    ["DateISO",5,4,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

@@ -329,6 +329,48 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "dateCopy" ||
         profile === "generatorFormal" ||
         profile === "numberBoxed" ||
+        profile === "generatorAwait" || profile === "generatorYieldGlobal" ||
+        profile === "dateFieldStop" ||
+        profile === "mathGather" ||
+        profile === "dateFieldLog" ||
+        profile === "mathNaN" ||
+        profile === "generatorGoal" || profile === "generatorGoalIntrinsic" ||
+        profile === "mathAngle" ||
+        profile === "dateSetGrid" ||
+        profile === "temporalDurationString" ||
+        profile === "temporalDurationStringHelper" ||
+        profile === "iteratorDraftMethods" || profile === "iteratorJoinConstructor" ||
+        profile === "mathDual" ||
+        profile === "temporalDateInstantProperty" ||
+        profile === "temporalDateInstantConstructor" ||
+        profile === "temporalDateInstantBrand" ||
+        profile === "iteratorJoin" ||
+        profile === "temporalDurationOperand" ||
+        profile === "temporalDurationOperandHelper" ||
+        profile === "temporalDateInstant" ||
+        profile === "mathRound" ||
+        // Deferred TLA graphs retain parsed dependencies and the complete job trace.
+        profile === "moduleDeferredAsync" ||
+        profile === "dateHint" ||
+        profile === "mathScalar" ||
+        profile === "iteratorZip" || profile === "iteratorZipArray" ||
+        profile === "mathRandom" ||
+        profile === "dateHintReject" ||
+        profile === "iteratorZipGate" || profile === "iteratorZipIntrinsic" ||
+        profile === "mathHalf" ||
+        profile === "dateUnbound" ||
+        profile === "dateJSONAbrupt" ||
+        profile === "iteratorZipOpen" ||
+        profile === "asiFlow" ||
+        profile === "mathSum" ||
+        profile === "dateJSONTrack" ||
+        profile === "mathSumIterator" ||
+        profile === "dateJSONBox" ||
+        profile === "iteratorZipRows" || profile === "iteratorZipRowsArray" || profile === "iteratorZipRowsProperties" ||
+        profile === "mathSumClose" ||
+        profile === "asiCall" ||
+        profile === "iteratorZipResult" ||
+        profile === "dateISO" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

@@ -49,6 +49,20 @@ import Test262DateStatics
 import Test262DateUtc
 import Test262DatePrecision
 import Test262DateCopy
+import Test262DateFieldStop
+import Test262DateFieldLog
+import Test262DateSetGrid
+import Test262DateInstantProperty
+import Test262DateInstantConstructor
+import Test262DateInstantBrand
+import Test262DateInstant
+import Test262DateHint
+import Test262DateHintReject
+import Test262DateUnbound
+import Test262DateJSONAbrupt
+import Test262DateJSONTrack
+import Test262DateJSONBox
+import Test262DateISO
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -368,6 +382,90 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateCopy.lexAll body | none
     let p ← DateCopy.parse ts
     guard (DateCopy.check p)
+    return kind
+  | ["dateFieldStop"] => do
+    guard (headerOK header)
+    let .ok ts := DateFieldStop.lexAll body | none
+    let p ← DateFieldStop.parse ts
+    guard (DateFieldStop.check p)
+    return kind
+  | ["dateFieldLog"] => do
+    guard (headerOK header)
+    let .ok ts := DateFieldLog.lexAll body | none
+    let p ← DateFieldLog.parse ts
+    guard (DateFieldLog.check p)
+    return kind
+  | ["dateSetGrid"] => do
+    guard (headerOK header)
+    let .ok ts := DateSetGrid.lexAll body | none
+    let p ← DateSetGrid.parse ts
+    guard (DateSetGrid.check p)
+    return kind
+  | ["temporalDateInstantProperty"] => do
+    guard (headerOK header)
+    let .ok ts := DateInstantProperty.lexAll body | none
+    let p ← DateInstantProperty.parse ts
+    guard (DateInstantProperty.check p)
+    return kind
+  | ["temporalDateInstantConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := DateInstantConstructor.lexAll body | none
+    let p ← DateInstantConstructor.parse ts
+    guard (DateInstantConstructor.check p)
+    return kind
+  | ["temporalDateInstantBrand"] => do
+    guard (headerOK header)
+    let .ok ts := DateInstantBrand.lexAll body | none
+    let p ← DateInstantBrand.parse ts
+    guard (DateInstantBrand.check p)
+    return kind
+  | ["temporalDateInstant"] => do
+    guard (headerOK header)
+    let .ok ts := DateInstant.lexAll body | none
+    let p ← DateInstant.parse ts
+    guard (DateInstant.check p)
+    return kind
+  | ["dateHint"] => do
+    guard (headerOK header)
+    let .ok ts := DateHint.lexAll body | none
+    let p ← DateHint.parse ts
+    guard (DateHint.check p)
+    return kind
+  | ["dateHintReject"] => do
+    guard (headerOK header)
+    let .ok ts := DateHintReject.lexAll body | none
+    let p ← DateHintReject.parse ts
+    guard (DateHintReject.check p)
+    return kind
+  | ["dateUnbound"] => do
+    guard (headerOK header)
+    let .ok ts := DateUnbound.lexAll body | none
+    let p ← DateUnbound.parse ts
+    guard (DateUnbound.check p)
+    return kind
+  | ["dateJSONAbrupt"] => do
+    guard (headerOK header)
+    let .ok ts := DateJSONAbrupt.lexAll body | none
+    let p ← DateJSONAbrupt.parse ts
+    guard (DateJSONAbrupt.check p)
+    return kind
+  | ["dateJSONTrack"] => do
+    guard (headerOK header)
+    let .ok ts := DateJSONTrack.lexAll body | none
+    let p ← DateJSONTrack.parse ts
+    guard (DateJSONTrack.check p)
+    return kind
+  | ["dateJSONBox"] => do
+    guard (headerOK header)
+    let .ok ts := DateJSONBox.lexAll body | none
+    let p ← DateJSONBox.parse ts
+    guard (DateJSONBox.check p)
+    return kind
+  | ["dateISO"] => do
+    guard (headerOK header)
+    let .ok ts := DateISO.lexAll body | none
+    let p ← DateISO.parse ts
+    guard (DateISO.check p)
     return kind
   | _ => none
 

@@ -1,0 +1,17 @@
+# generatorArity · 1–11 of 11
+
+[Test262 proof coverage](coverage.md#proved-files) · [Proof profiles](../../test262/README.md#what-lean-proves)
+
+| Source | Expected outcome | Modes |
+| --- | --- | --- |
+| [<code>language/rest-parameters/expected-argument-count-binding-pattern-arrow-function.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/rest-parameters/expected-argument-count-binding-pattern-arrow-function.js) | Normal completion | sloppy, strict |
+| [<code>language/rest-parameters/expected-argument-count-binding-pattern-async-arrow-function.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/rest-parameters/expected-argument-count-binding-pattern-async-arrow-function.js) | Normal completion | sloppy, strict |
+| [<code>language/rest-parameters/expected-argument-count-binding-pattern-async-function.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/rest-parameters/expected-argument-count-binding-pattern-async-function.js) | Normal completion | sloppy, strict |
+| [<code>language/rest-parameters/expected-argument-count-binding-pattern-async-generator-function.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/rest-parameters/expected-argument-count-binding-pattern-async-generator-function.js) | Normal completion | sloppy, strict |
+| [<code>language/rest-parameters/expected-argument-count-binding-pattern-class-constructor.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/rest-parameters/expected-argument-count-binding-pattern-class-constructor.js) | Normal completion | sloppy, strict |
+| [<code>language/rest-parameters/expected-argument-count-binding-pattern-class-method.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/rest-parameters/expected-argument-count-binding-pattern-class-method.js) | Normal completion | sloppy, strict |
+| [<code>language/rest-parameters/expected-argument-count-binding-pattern-function-declaration.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/rest-parameters/expected-argument-count-binding-pattern-function-declaration.js) | Normal completion | sloppy, strict |
+| [<code>language/rest-parameters/expected-argument-count-binding-pattern-function-expression.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/rest-parameters/expected-argument-count-binding-pattern-function-expression.js) | Normal completion | sloppy, strict |
+| [<code>language/rest-parameters/expected-argument-count-binding-pattern-generator-function.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/rest-parameters/expected-argument-count-binding-pattern-generator-function.js) | Normal completion | sloppy, strict |
+| [<code>language/rest-parameters/expected-argument-count-binding-pattern-method.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/rest-parameters/expected-argument-count-binding-pattern-method.js) | Normal completion | sloppy, strict |
+| [<code>language/rest-parameters/expected-argument-count.js</code>](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/rest-parameters/expected-argument-count.js) | Normal completion | sloppy, strict |

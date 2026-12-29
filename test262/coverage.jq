@@ -26,10 +26,10 @@ def summaryAndTools:
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
-  and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/"))] | length)
+  and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/"))] | length)
   and all(.proofs[];
     (.profile | startswith("temporal")) ==
-    (.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/")))
+    (.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/")))
   and .temporal.files == ([.profiles | to_entries[] | select(.key | startswith("temporal")) | .value.files] | add)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
@@ -40,7 +40,16 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 524 and .summary.divergences.variants == 810
+  and .summary.divergences.files == 530 and .summary.divergences.variants == 822
+  and ([.differences.proofs[] | select(.profile == "mathSumClose") | .path] | sort) ==
+    ["test/built-ins/Math/sumPrecise/throws-on-non-number.js"]
+  and ([.differences.proofs[] | select(.profile == "mathSumIterator") | .path] | sort) ==
+    ["test/built-ins/Math/sumPrecise/takes-iterable.js"]
+  and ([.differences.proofs[] | select(.profile == "mathSum") | .path] | sort) ==
+    ["test/built-ins/Math/sumPrecise/sum-is-NaN.js",
+     "test/built-ins/Math/sumPrecise/sum-is-infinite.js",
+     "test/built-ins/Math/sumPrecise/sum-is-minus-zero.js",
+     "test/built-ins/Math/sumPrecise/sum.js"]
   and ([.differences.proofs[] | select(.profile == "temporalDurationLimit") | [.path,.sha256]] ==
     [["test/built-ins/Temporal/Duration/from/argument-duration-out-of-range.js",
       "2b10590738cfa4862ae8bae10ab7efdd7a160a797d0a87c5f2802661e5463f96"]])
@@ -62,7 +71,31 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 6 and .summary.unobserved.variants == 12
+  and .summary.unobserved.files == 95 and .summary.unobserved.variants == 190
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipResult" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 2
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRows" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 3
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRowsArray" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 8
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRowsProperties" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 1
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipOpen" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 10
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipGate" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 15
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipIntrinsic" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 2
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZip" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 6
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipArray" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 18
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorJoin" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 14
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorDraftMethods" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 9
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorJoinConstructor" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 1
   and (.kernelOnly.proofs | length) == .summary.unobserved.files
   and ([.kernelOnly.proofs[].modes | length] | add) == .summary.unobserved.variants
   and ([.kernelOnly.proofs[] | select(.profile == "resourceErrors" and (.audit | length) == 2)] | length) == 4
@@ -751,6 +784,10 @@ def regularExpressionsAndScopes:
   and .profiles.temporalDurationReject.files >= 60 and .profiles.temporalDurationReject.variants == 2 * .profiles.temporalDurationReject.files
   and .profiles.temporalDurationInfinity.files >= 27 and .profiles.temporalDurationInfinity.variants == 2 * .profiles.temporalDurationInfinity.files
   and .profiles.temporalDurationLimit.files >= 15 and .profiles.temporalDurationLimit.variants == 2 * .profiles.temporalDurationLimit.files
+  and .profiles.temporalDurationString.files >= 10 and .profiles.temporalDurationString.variants == 2 * .profiles.temporalDurationString.files
+  and .profiles.temporalDurationStringHelper.files >= 16 and .profiles.temporalDurationStringHelper.variants == 2 * .profiles.temporalDurationStringHelper.files
+  and .profiles.temporalDurationOperand.files >= 4 and .profiles.temporalDurationOperand.variants == 2 * .profiles.temporalDurationOperand.files
+  and .profiles.temporalDurationOperandHelper.files >= 12 and .profiles.temporalDurationOperandHelper.variants == 2 * .profiles.temporalDurationOperandHelper.files
   and .profiles.temporalFraction.files >= 16 and .profiles.temporalFraction.variants == 2 * .profiles.temporalFraction.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
@@ -764,6 +801,12 @@ def regularExpressionsAndScopes:
   and .profiles.generatorFrozen.files >= 2 and .profiles.generatorFrozen.variants == .profiles.generatorFrozen.files
   and .profiles.generatorFrozenStrict.files >= 2 and .profiles.generatorFrozenStrict.variants == .profiles.generatorFrozenStrict.files
   and .profiles.generatorFormal.files >= 3 and .profiles.generatorFormal.variants == 2 * .profiles.generatorFormal.files
+  and .profiles.generatorAwait.files >= 8 and .profiles.generatorAwait.variants == 2 * .profiles.generatorAwait.files
+  and .profiles.generatorYieldGlobal.files >= 1 and .profiles.generatorYieldGlobal.variants == .profiles.generatorYieldGlobal.files
+  and .profiles.generatorGoal.files >= 5 and .profiles.generatorGoal.variants == 2 * .profiles.generatorGoal.files
+  and .profiles.generatorGoalIntrinsic.files >= 1 and .profiles.generatorGoalIntrinsic.variants == 2 * .profiles.generatorGoalIntrinsic.files
+  and .profiles.asiCall.files >= 11 and .profiles.asiCall.variants == 2 * .profiles.asiCall.files
+  and .profiles.asiFlow.files >= 56 and .profiles.asiFlow.variants == 2 * .profiles.asiFlow.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1184,6 +1227,20 @@ def callbacksAndDescriptors:
   and .profiles.dateUtc.files >= 10 and .profiles.dateUtc.variants == 2 * .profiles.dateUtc.files
   and .profiles.datePrecision.files >= 3 and .profiles.datePrecision.variants == 2 * .profiles.datePrecision.files
   and .profiles.dateCopy.files >= 1 and .profiles.dateCopy.variants == 2 * .profiles.dateCopy.files
+  and .profiles.dateFieldStop.files >= 2 and .profiles.dateFieldStop.variants == 2 * .profiles.dateFieldStop.files
+  and .profiles.dateFieldLog.files >= 2 and .profiles.dateFieldLog.variants == 2 * .profiles.dateFieldLog.files
+  and .profiles.dateSetGrid.files >= 15 and .profiles.dateSetGrid.variants == 2 * .profiles.dateSetGrid.files
+  and .profiles.temporalDateInstantProperty.files >= 3 and .profiles.temporalDateInstantProperty.variants == 2 * .profiles.temporalDateInstantProperty.files
+  and .profiles.temporalDateInstantConstructor.files >= 1 and .profiles.temporalDateInstantConstructor.variants == 2 * .profiles.temporalDateInstantConstructor.files
+  and .profiles.temporalDateInstantBrand.files >= 2 and .profiles.temporalDateInstantBrand.variants == 2 * .profiles.temporalDateInstantBrand.files
+  and .profiles.temporalDateInstant.files >= 2 and .profiles.temporalDateInstant.variants == 2 * .profiles.temporalDateInstant.files
+  and .profiles.dateHint.files >= 12 and .profiles.dateHint.variants == 2 * .profiles.dateHint.files
+  and .profiles.dateHintReject.files >= 2 and .profiles.dateHintReject.variants == 2 * .profiles.dateHintReject.files
+  and .profiles.dateUnbound.files >= 2 and .profiles.dateUnbound.variants == 2 * .profiles.dateUnbound.files
+  and .profiles.dateJSONAbrupt.files >= 2 and .profiles.dateJSONAbrupt.variants == 2 * .profiles.dateJSONAbrupt.files
+  and .profiles.dateJSONTrack.files >= 3 and .profiles.dateJSONTrack.variants == 2 * .profiles.dateJSONTrack.files
+  and .profiles.dateJSONBox.files >= 2 and .profiles.dateJSONBox.variants == 2 * .profiles.dateJSONBox.files
+  and .profiles.dateISO.files >= 8 and .profiles.dateISO.variants == 2 * .profiles.dateISO.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1700,6 +1757,14 @@ def typedArraysAndOperators:
   and .profiles.numberSpelling.files >= 7 and .profiles.numberSpelling.variants == 2 * .profiles.numberSpelling.files
   and .profiles.numberHooks.files >= 3 and .profiles.numberHooks.variants == 2 * .profiles.numberHooks.files
   and .profiles.numberBoxed.files >= 1 and .profiles.numberBoxed.variants == 2 * .profiles.numberBoxed.files
+  and .profiles.mathGather.files >= 7 and .profiles.mathGather.variants == 2 * .profiles.mathGather.files
+  and .profiles.mathNaN.files >= 3 and .profiles.mathNaN.variants == 2 * .profiles.mathNaN.files
+  and .profiles.mathAngle.files >= 4 and .profiles.mathAngle.variants == 2 * .profiles.mathAngle.files
+  and .profiles.mathDual.files >= 2 and .profiles.mathDual.variants == 2 * .profiles.mathDual.files
+  and .profiles.mathRound.files >= 1 and .profiles.mathRound.variants == 2 * .profiles.mathRound.files
+  and .profiles.mathScalar.files >= 4 and .profiles.mathScalar.variants == 2 * .profiles.mathScalar.files
+  and .profiles.mathRandom.files >= 1 and .profiles.mathRandom.variants == 2 * .profiles.mathRandom.files
+  and .profiles.mathHalf.files >= 1 and .profiles.mathHalf.variants == 2 * .profiles.mathHalf.files
   and .profiles.scalarConstructor.files >= 2 and .profiles.scalarConstructor.variants == 2 * .profiles.scalarConstructor.files
   and .profiles.scalarConstructorProbe.files >= 1 and .profiles.scalarConstructorProbe.variants == 2 * .profiles.scalarConstructorProbe.files
   and .profiles.scalarConstructorStrict.files >= 1 and .profiles.scalarConstructorStrict.variants == .profiles.scalarConstructorStrict.files
@@ -2518,7 +2583,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12425 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12537 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -2558,6 +2623,9 @@ def comparisonsAndAudits:
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "temporalDurationLimit" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
+         .profile == "mathSum" or
+         .profile == "mathSumIterator" or
+         .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))

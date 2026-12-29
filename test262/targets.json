@@ -50080,6 +50080,9 @@
     "test/built-ins/Date/S15.9.3.1_A3_T6.1.js",
     "test/built-ins/Date/S15.9.3.1_A3_T6.2.js"
   ],
+  "mathSum": [],
+  "mathSumIterator": [],
+  "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
   ],
@@ -50299,5 +50302,286 @@
   ],
   "numberBoxed": [
     "test/built-ins/Number/S9.3_A5_T1.js"
+  ],
+  "generatorAwait": [
+    "test/language/expressions/await/await-in-function.js",
+    "test/language/expressions/await/await-in-nested-function.js",
+    "test/language/expressions/await/await-in-nested-generator.js",
+    "test/language/expressions/class/static-init-await-reference.js",
+    "test/language/expressions/function/static-init-await-binding.js",
+    "test/language/expressions/function/static-init-await-reference.js",
+    "test/language/expressions/generators/static-init-await-binding.js",
+    "test/language/expressions/generators/static-init-await-reference.js"
+  ],
+  "generatorYieldGlobal": [
+    "test/language/global-code/yield-non-strict.js"
+  ],
+  "dateFieldStop": [
+    "test/built-ins/Date/UTC/coercion-errors.js",
+    "test/built-ins/Date/coercion-errors.js"
+  ],
+  "mathGather": [
+    "test/built-ins/Math/hypot/Math.hypot_ToNumberErr.js",
+    "test/built-ins/Math/max/15.8.2.11-1.js",
+    "test/built-ins/Math/max/Math.max_each-element-coerced.js",
+    "test/built-ins/Math/max/S15.8.2.11_A4.js",
+    "test/built-ins/Math/min/15.8.2.12-1.js",
+    "test/built-ins/Math/min/Math.min_each-element-coerced.js",
+    "test/built-ins/Math/min/S15.8.2.12_A4.js"
+  ],
+  "dateFieldLog": [
+    "test/built-ins/Date/UTC/coercion-order.js",
+    "test/built-ins/Date/coercion-order.js"
+  ],
+  "mathNaN": [
+    "test/built-ins/Math/atan2/S15.8.2.5_A1.js",
+    "test/built-ins/Math/max/S15.8.2.11_A2.js",
+    "test/built-ins/Math/min/S15.8.2.12_A2.js"
+  ],
+  "generatorGoal": [
+    "test/built-ins/GeneratorFunction/instance-yield-expr-in-param.js",
+    "test/language/expressions/import.meta/syntax/goal-async-function-params-or-body.js",
+    "test/language/expressions/import.meta/syntax/goal-async-generator-params-or-body.js",
+    "test/language/expressions/import.meta/syntax/goal-function-params-or-body.js",
+    "test/language/expressions/import.meta/syntax/goal-generator-params-or-body.js"
+  ],
+  "generatorGoalIntrinsic": [
+    "test/built-ins/GeneratorFunction/is-a-constructor.js"
+  ],
+  "mathAngle": [
+    "test/built-ins/Math/atan2/S15.8.2.5_A14.js",
+    "test/built-ins/Math/atan2/S15.8.2.5_A16.js",
+    "test/built-ins/Math/atan2/S15.8.2.5_A4.js",
+    "test/built-ins/Math/atan2/S15.8.2.5_A8.js"
+  ],
+  "dateSetGrid": [
+    "test/built-ins/Date/prototype/setDate/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setFullYear/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setHours/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setMilliseconds/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setMinutes/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setMonth/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setSeconds/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setTime/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCDate/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCFullYear/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCHours/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCMilliseconds/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCMinutes/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCMonth/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCSeconds/this-value-valid-date-arg-non-finite.js"
+  ],
+  "temporalDurationString": [
+    "test/built-ins/Temporal/Duration/compare/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Duration/compare/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/Instant/prototype/add/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Instant/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-string-negative-fractional-units.js"
+  ],
+  "temporalDurationStringHelper": [
+    "test/built-ins/Temporal/Duration/from/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Duration/from/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/Duration/prototype/add/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Duration/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-string-negative-fractional-units.js"
+  ],
+  "iteratorDraftMethods": [],
+  "iteratorJoinConstructor": [],
+  "mathDual": [
+    "test/built-ins/Math/ceil/S15.8.2.6_A7.js",
+    "test/built-ins/Math/floor/S15.8.2.9_A7.js"
+  ],
+  "temporalDateInstantProperty": [
+    "test/built-ins/Date/prototype/toTemporalInstant/length.js",
+    "test/built-ins/Date/prototype/toTemporalInstant/name.js",
+    "test/built-ins/Date/prototype/toTemporalInstant/prop-desc.js"
+  ],
+  "temporalDateInstantConstructor": [
+    "test/built-ins/Date/prototype/toTemporalInstant/not-a-constructor.js"
+  ],
+  "temporalDateInstantBrand": [
+    "test/built-ins/Date/prototype/toTemporalInstant/this-value-non-date.js",
+    "test/built-ins/Date/prototype/toTemporalInstant/this-value-non-object.js"
+  ],
+  "iteratorJoin": [],
+  "temporalDurationOperand": [
+    "test/built-ins/Temporal/Instant/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/blank-duration.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/blank-duration.js"
+  ],
+  "temporalDurationOperandHelper": [
+    "test/built-ins/Temporal/Duration/from/argument-duration.js",
+    "test/built-ins/Temporal/Duration/from/blank-duration.js",
+    "test/built-ins/Temporal/Duration/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/blank-duration.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/blank-duration.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/blank-duration.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/blank-duration.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/blank-duration.js"
+  ],
+  "temporalDateInstant": [
+    "test/built-ins/Date/prototype/toTemporalInstant/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/toTemporalInstant/this-value-valid-date.js"
+  ],
+  "mathRound": [
+    "test/built-ins/Math/round/S15.8.2.15_A6.js"
+  ],
+  "dateHint": [
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-invalid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-non-callable.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-valid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-no-callables.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-invalid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-non-callable.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-valid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-no-callables.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-invalid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-non-callable.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-valid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-no-callables.js"
+  ],
+  "mathScalar": [
+    "test/built-ins/Math/abs/absolute-value.js",
+    "test/built-ins/Math/imul/results.js",
+    "test/built-ins/Math/trunc/Math.trunc_NegDecimal.js",
+    "test/built-ins/Math/trunc/Math.trunc_PosDecimal.js"
+  ],
+  "iteratorZip": [],
+  "iteratorZipArray": [],
+  "mathRandom": [
+    "test/built-ins/Math/random/S15.8.2.14_A1.js"
+  ],
+  "dateHintReject": [
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-invalid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/this-val-non-obj.js"
+  ],
+  "iteratorZipGate": [],
+  "iteratorZipIntrinsic": [],
+  "mathHalf": [
+    "test/built-ins/Math/f16round/value-conversion.js"
+  ],
+  "dateUnbound": [
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/called-as-function.js",
+    "test/built-ins/Date/prototype/toJSON/called-as-function.js"
+  ],
+  "dateJSONAbrupt": [
+    "test/built-ins/Date/prototype/toJSON/invoke-abrupt.js",
+    "test/built-ins/Date/prototype/toJSON/to-primitive-abrupt.js"
+  ],
+  "iteratorZipOpen": [],
+  "asiFlow": [
+    "test/language/asi/S7.9.2_A1_T2.js",
+    "test/language/asi/S7.9.2_A1_T5.js",
+    "test/language/asi/S7.9_A1.js",
+    "test/language/asi/S7.9_A10_T10.js",
+    "test/language/asi/S7.9_A10_T11.js",
+    "test/language/asi/S7.9_A10_T12.js",
+    "test/language/asi/S7.9_A10_T7.js",
+    "test/language/asi/S7.9_A10_T9.js",
+    "test/language/asi/S7.9_A11_T1.js",
+    "test/language/asi/S7.9_A11_T10.js",
+    "test/language/asi/S7.9_A11_T11.js",
+    "test/language/asi/S7.9_A11_T2.js",
+    "test/language/asi/S7.9_A11_T3.js",
+    "test/language/asi/S7.9_A11_T5.js",
+    "test/language/asi/S7.9_A11_T6.js",
+    "test/language/asi/S7.9_A11_T7.js",
+    "test/language/asi/S7.9_A11_T9.js",
+    "test/language/asi/S7.9_A2.js",
+    "test/language/asi/S7.9_A5.2_T1.js",
+    "test/language/asi/S7.9_A5.4_T1.js",
+    "test/language/asi/S7.9_A5.6_T1.js",
+    "test/language/asi/S7.9_A5.6_T2.js",
+    "test/language/asi/S7.9_A5.8_T1.js",
+    "test/language/asi/S7.9_A5.9_T1.js",
+    "test/language/asi/S7.9_A6.1_T1.js",
+    "test/language/asi/S7.9_A6.1_T10.js",
+    "test/language/asi/S7.9_A6.1_T11.js",
+    "test/language/asi/S7.9_A6.1_T12.js",
+    "test/language/asi/S7.9_A6.1_T13.js",
+    "test/language/asi/S7.9_A6.1_T2.js",
+    "test/language/asi/S7.9_A6.1_T3.js",
+    "test/language/asi/S7.9_A6.1_T4.js",
+    "test/language/asi/S7.9_A6.1_T5.js",
+    "test/language/asi/S7.9_A6.1_T6.js",
+    "test/language/asi/S7.9_A6.1_T7.js",
+    "test/language/asi/S7.9_A6.1_T8.js",
+    "test/language/asi/S7.9_A6.1_T9.js",
+    "test/language/asi/S7.9_A7_T1.js",
+    "test/language/asi/S7.9_A7_T2.js",
+    "test/language/asi/S7.9_A7_T3.js",
+    "test/language/asi/S7.9_A7_T4.js",
+    "test/language/asi/S7.9_A7_T5.js",
+    "test/language/asi/S7.9_A7_T6.js",
+    "test/language/asi/S7.9_A7_T7.js",
+    "test/language/asi/S7.9_A7_T8.js",
+    "test/language/asi/S7.9_A7_T9.js",
+    "test/language/asi/S7.9_A8_T1.js",
+    "test/language/asi/S7.9_A8_T2.js",
+    "test/language/asi/S7.9_A8_T3.js",
+    "test/language/asi/S7.9_A8_T4.js",
+    "test/language/asi/S7.9_A8_T5.js",
+    "test/language/asi/S7.9_A9_T1.js",
+    "test/language/asi/S7.9_A9_T2.js",
+    "test/language/asi/S7.9_A9_T5.js",
+    "test/language/asi/S7.9_A9_T9.js",
+    "test/language/asi/do-while-same-line.js"
+  ],
+  "dateJSONTrack": [
+    "test/built-ins/Date/prototype/toJSON/invoke-arguments.js",
+    "test/built-ins/Date/prototype/toJSON/to-primitive-symbol.js",
+    "test/built-ins/Date/prototype/toJSON/to-primitive-value-of.js"
+  ],
+  "dateJSONBox": [
+    "test/built-ins/Date/prototype/toJSON/non-finite.js",
+    "test/built-ins/Date/prototype/toJSON/to-object.js"
+  ],
+  "iteratorZipRows": [],
+  "iteratorZipRowsArray": [],
+  "iteratorZipRowsProperties": [],
+  "asiCall": [
+    "test/language/asi/S7.9.2_A1_T4.js",
+    "test/language/asi/S7.9.2_A1_T7.js",
+    "test/language/asi/S7.9_A10_T1.js",
+    "test/language/asi/S7.9_A10_T3.js",
+    "test/language/asi/S7.9_A10_T5.js",
+    "test/language/asi/S7.9_A3.js",
+    "test/language/asi/S7.9_A5.5_T1.js",
+    "test/language/asi/S7.9_A5.5_T2.js",
+    "test/language/asi/S7.9_A5.5_T3.js",
+    "test/language/asi/S7.9_A5.5_T4.js",
+    "test/language/asi/S7.9_A5.5_T5.js"
+  ],
+  "iteratorZipResult": [],
+  "dateISO": [
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-10.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-11.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-12.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-14.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-15.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-5.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-8.js",
+    "test/built-ins/Date/prototype/toISOString/15.9.5.43-0-9.js"
   ]
 }

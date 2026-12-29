@@ -161,6 +161,10 @@ At the safe-integer limit, reading the first indexed getter should throw. The pi
 | --- | --- | --- | --- |
 | [`arg-length-near-integer-limit.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Array/prototype/concat/arg-length-near-integer-limit.js) | sloppy, strict | Normal completion after catching the getter exception | Test262Error from assert.throws |
 
+## Async iterator disposal
+
+The [disposal algorithm](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-asynciteratorprototype-asyncdispose) calls the iterator's return method with an empty argument list. The pinned engine passes one explicit undefined. The receiver is correct and the promise fulfills. The [upstream test](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/invokes-return.js) fails its second assertion in sloppy and strict mode because arguments.length is 1.
+
 ## Direct eval in a parameter initializer
 
 A declaration in direct eval conflicts with the implicit arguments binding. The [parameter rules](../../test262/README.md#direct-eval-in-a-parameter-initializer) cover ordinary, generator and async calls. Every source uses sloppy mode.
@@ -298,6 +302,10 @@ The year setter saves the time before calling `valueOf`. The callback writes NaN
 | [`setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-02 12:00:00.000 | 0001-01-02 12:00:00.000 |
 | [`setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-invalid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-01 00:00:00.000 | 0001-01-01 00:00:00.000 |
 | [`setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js`](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Date/prototype/setUTCFullYear/date-value-read-before-tonumber-time-part-correct-when-set-to-valid.js) | sloppy, strict | 0001-01-01 01:02:03.004 | 0001-01-02 12:00:00.000 | 0001-01-02 12:00:00.000 |
+
+## Temporal.Duration.from with a large day count
+
+Lean checks all 48 rows of [this Script](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Temporal/Duration/from/argument-duration-out-of-range.js). The day count in `P18446744073709551615D` exceeds the duration range. Node.js 26.15.1 returns a Duration, so the original RangeError assertion fails in both modes. A second realm checks that return value and a smaller out-of-range input.
 
 ## Iterator.concat and abrupt steps
 

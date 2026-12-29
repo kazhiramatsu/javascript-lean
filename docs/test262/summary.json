@@ -1,6 +1,6 @@
 {
   "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
-  "digest": "80638a791f21f1836a133472543095b95afe5744acd6ac7c314359bb85c41ffc",
+  "digest": "97c774e742ef71f6c7f93b86dbdad1e140548b8eb64e306c84687a1aa38c20a0",
   "fixtures": 314,
   "queue": {
     "native": {
@@ -23,10 +23,10 @@
   "helpers": 44,
   "totals": {
     "files": 54112,
-    "proved": 46065,
-    "remaining": 8047,
+    "proved": 46275,
+    "remaining": 7837,
     "variants": 103972,
-    "provedVariants": 88567
+    "provedVariants": 88975
   },
   "sections": {
     "annexB": {
@@ -38,10 +38,10 @@
     },
     "built-ins": {
       "files": 24008,
-      "proved": 20218,
-      "remaining": 3790,
+      "proved": 20388,
+      "remaining": 3620,
       "variants": 47703,
-      "provedVariants": 40222
+      "provedVariants": 40561
     },
     "harness": {
       "files": 119,
@@ -59,10 +59,10 @@
     },
     "language": {
       "files": 23988,
-      "proved": 22910,
-      "remaining": 1078,
+      "proved": 22950,
+      "remaining": 1038,
       "variants": 45017,
-      "provedVariants": 43238
+      "provedVariants": 43307
     },
     "staging": {
       "files": 1487,
@@ -75,10 +75,10 @@
   "phases": {
     "positive": {
       "files": 49225,
-      "proved": 41239,
-      "remaining": 7986,
+      "proved": 41449,
+      "remaining": 7776,
       "variants": 94907,
-      "provedVariants": 79610
+      "provedVariants": 80018
     },
     "runtime": {
       "files": 40,
@@ -105,11 +105,11 @@
   "modes": {
     "sloppy": {
       "required": 52552,
-      "proved": 44602
+      "proved": 44809
     },
     "strict": {
       "required": 50543,
-      "proved": 43113
+      "proved": 43314
     },
     "raw": {
       "required": 30,
@@ -151,13 +151,13 @@
     }
   },
   "asyncVariants": {
-    "scripts": 10304,
+    "scripts": 10316,
     "modules": 93
   },
   "temporal": {
     "node": "v26.15.1",
-    "files": 3966,
-    "observations": 7932
+    "files": 4008,
+    "observations": 8016
   },
   "upsert": {
     "node": "v26.15.1",
@@ -167,8 +167,8 @@
   "immutable": {
     "node": "v26.15.1",
     "flag": "--js-immutable-arraybuffer",
-    "files": 50,
-    "observations": 100
+    "files": 61,
+    "observations": 122
   },
   "iteratorConcat": {
     "node": "v26.15.1",
@@ -176,26 +176,26 @@
     "observations": 78
   },
   "pending": {
-    "Synchronous script": 4624,
-    "Additional harness": 2229,
-    "Engine disagreement": 522,
+    "Synchronous script": 4464,
+    "Additional harness": 2184,
+    "Engine disagreement": 524,
     "Global binding": 2,
     "Declaration completion": 32,
     "No engine result": 6,
     "Implementation-defined approximation": 20,
     "Host assumption": 115,
     "Edition difference": 83,
-    "Async completion": 195,
     "Implementation-defined rendering": 28,
     "Proposal difference": 132,
     "Unhandled rejection": 51,
+    "Async completion": 188,
     "Switch completion": 2,
     "Raw source": 5,
     "Enumeration order": 1
   },
   "divergences": {
-    "files": 522,
-    "variants": 806
+    "files": 524,
+    "variants": 810
   },
   "unobserved": {
     "files": 6,
@@ -206,12 +206,12 @@
     "variants": 885
   },
   "kernel": {
-    "files": 46593,
-    "variants": 89385,
+    "files": 46805,
+    "variants": 89797,
     "phases": {
       "positive": {
-        "files": 41706,
-        "variants": 80320
+        "files": 41918,
+        "variants": 80732
       },
       "parse": {
         "files": 4813,

@@ -15,6 +15,13 @@ const cases = [
 ];
 const separate = [sample(33,"parse","imports"),sample(34,"parse","imports")];
 
+test("deferred top-level await graphs get distinct kernel invocations", () => {
+  const files = Array.from({length:4}, (_,i) => sample(i,"positive","moduleDeferredAsync"));
+  const { batches } = plan(files,[],2);
+  assert.deepEqual(batches.map(b => b.cases),files.map(file => [file]));
+  assert.deepEqual(batches.map(b => b.offset),[0,1,2,3]);
+});
+
 test("isolated probes retain identities and all lanes without changing the production plan", () => {
   const { batches } = plan(cases,separate,2,[sample(35,"parse","imports")],[sample(36,"positive","diagnostic")]);
   const before = structuredClone(batches);
