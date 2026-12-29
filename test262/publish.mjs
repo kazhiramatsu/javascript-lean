@@ -903,6 +903,8 @@ export function differences(summary, rows) {
           ? "Comparison counts depend on the host schedule. A throwing getter during collection preempts every comparison."
         : r.reason === "Host assumption" && r.path.endsWith("/Array/prototype/sort/bug_596_1.js")
           ? "Counting both object conversions depends on at least one default comparison."
+        : r.reason === "Host assumption" && r.path.endsWith("/Array/prototype/sort/delete-holes.js")
+          ? "The expected write order needs a comparison, ascending output and successful buffer resizes. The initial deletion fails in either order."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

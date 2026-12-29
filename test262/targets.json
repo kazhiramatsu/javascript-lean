@@ -49711,5 +49711,27 @@
     "test/built-ins/decodeURIComponent/S15.1.3.2_A1.12_T3.js",
     "test/built-ins/decodeURIComponent/S15.1.3.2_A1.2_T1.js",
     "test/built-ins/decodeURIComponent/S15.1.3.2_A1.2_T2.js"
+  ],
+  "functionConsistency": [
+    "test/built-ins/Object/internals/DefineOwnProperty/consistent-value-function-arguments.js",
+    "test/built-ins/Object/internals/DefineOwnProperty/consistent-value-function-caller.js"
+  ],
+  "temporalFraction": [
+    "test/built-ins/Temporal/Duration/from/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/add/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/Duration/prototype/with/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/Instant/prototype/add/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/non-integer-throws-rangeerror.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/non-integer-throws-rangeerror.js"
   ]
 }
