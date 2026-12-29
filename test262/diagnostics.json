@@ -2013,5 +2013,10 @@
     "path": "test/built-ins/TypedArray/prototype/sort/comparefn-calls.js",
     "profile": "typedSortCalls",
     "sha256": "1e0143bde64a659b70ce6acc1513c8aea491653ba87a1ba6303a1e738c242c50"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/sort-tonumber.js",
+    "profile": "typedSortDetach",
+    "sha256": "06b2afea445d7d8fbd24918427fd38ea76e9a94aa9f87304de48b1f974364cfa"
   }
 ]

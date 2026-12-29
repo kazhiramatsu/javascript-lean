@@ -846,6 +846,8 @@ export function differences(summary, rows) {
           ? "Power evaluation produces the indicated exact number. Single-byte views also assume the host refuses the oversized allocation."
         : r.reason === "Host assumption" && /\/TypedArray\/prototype\/sort\/(?:BigInt\/)?comparefn-call(?:s|-throws)\.js$/.test(r.path)
           ? "A sort comparison occurs. If the test logs calls, the log fits in an array."
+        : r.reason === "Host assumption" && r.path.endsWith("/TypedArray/prototype/sort/sort-tonumber.js")
+          ? "At least one sort comparison occurs. The argument covers every permitted output permutation after detachment."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"
