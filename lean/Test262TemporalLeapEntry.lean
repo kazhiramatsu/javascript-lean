@@ -56,17 +56,16 @@ theorem direct (r : Realm) (w : World S) (reject : Bool) :
     exact ⟨_,.configured rfl (IntrinsicOwn.reads (w := true) (e := true) (c := true)
       node (Object.own_put _ _ _)),ext⟩
 
-theorem enter (arg : V) (live : Live r s w) (ctx : Bound r w s b i)
-    (check : Checked s b src x) :
+theorem enter_arguments (arg : V) (live : Live r s w) (ctx : Bound r w s b i)
+    (ok : x.call.admitted s b = true) (opt : useReject s x = true) :
     ∃ t, Entered r s b w i arg x.reject x.call t ∧ w.extendsHeap t := by
-  have ok := check.admitted
   generalize h : x.call = a at ok ⊢
   cases a with
   | direct =>
     obtain ⟨_,run,more⟩ := direct r w x.reject
     exact ⟨_,.direct (of_decide_eq_true ok) run,more⟩
   | offset _ =>
-    have bad := check.option
+    have bad := opt
     rw [useReject,h] at bad
     cases bad
   | compare first item =>
@@ -86,5 +85,10 @@ theorem enter (arg : V) (live : Live r s w) (ctx : Bound r w s b i)
     have ext := World.push_preserves w (zoned r arg) none
     exact ⟨_,.wrap ok.1.1 ok.1.2 (ready.method live member) (TemporalRecord.slot ctx ok.2)
       rfl (enters (ready.preserved ext) _) (wrapped _ _ _),ext⟩
+
+theorem enter (arg : V) (live : Live r s w) (ctx : Bound r w s b i)
+    (check : Checked s b src x) :
+    ∃ t, Entered r s b w i arg x.reject x.call t ∧ w.extendsHeap t :=
+  enter_arguments arg live ctx check.admitted check.option
 
 end JsProof.Test262.TemporalLeap

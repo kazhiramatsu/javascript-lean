@@ -62,6 +62,7 @@ import { alignedSite } from "./temporal-aligned.mjs";
 import { slotSite } from "./temporal-slot.mjs";
 import { leapSite } from "./temporal-leap.mjs";
 import { fastSite } from "./temporal-fast.mjs";
+import { epochSite } from "./temporal-epoch.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5242,8 +5243,12 @@ const modules = [
   "Test262StackProxyAround", "Test262StackProxyCreate", "Test262StackProxyUpdate",
   "Test262StackProxyTrace", "Test262StackProxyRun", "Test262StackProxyRead",
   "Test262StackProxyAssertions", "Test262StackProxy",
+  "ObjectTemporalEpochKernel", "Test262TemporalEpochConvert", "Test262TemporalEpochStep",
+  "Test262TemporalEpochProgram", "Test262TemporalEpochArguments", "Test262TemporalEpochRead",
+  "Test262TemporalEpoch",
 ];
 const checks = [
+  "Test262TemporalEpochTests",
   "Test262StackProxyTests",
   "Test262StringRawAudit", "Test262StringRawBoundary", "Test262StringRawOrdinary",
   "Test262StringRawWrong",
@@ -8484,6 +8489,8 @@ const profiles = {
   temporalLeapHelper: { phase: "positive", template: "TemporalLeapHelper", includes: ["temporalHelpers.js"] },
   temporalLeap: { phase: "positive", template: "TemporalLeap" },
   temporalFast: { phase: "positive", template: "TemporalFast", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalEpochHelper: { phase: "positive", template: "TemporalEpochHelper", includes: ["temporalHelpers.js"] },
+  temporalEpoch: { phase: "positive", template: "TemporalEpoch" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -13074,6 +13081,7 @@ export function selectorFor(kind) {
   if (kind === "temporalSlot") return "test262/SuggestPrecision.lean";
   if (kind === "temporalLeap" || kind === "temporalLeapHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalFast") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalEpoch" || kind === "temporalEpochHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -15323,6 +15331,12 @@ export function suggestionInputs(inventory) {
     }
     if (fastSite(row.path)) {
       const {profile} = fastSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (epochSite(row.path)) {
+      const {profile} = epochSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
