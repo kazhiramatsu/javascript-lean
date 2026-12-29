@@ -31,7 +31,7 @@ import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } 
 import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
 import { isOrdinal } from "./temporal-ordinal.mjs";
-import { distanceProfile } from "./temporal-distance.mjs";
+import { distanceProfile, distanceProfiles } from "./temporal-distance.mjs";
 import { moveProfile, moveProfiles } from "./temporal-move.mjs";
 import { isBoundary } from "./temporal-boundary.mjs";
 import { isChain } from "./temporal-chain.mjs";
@@ -4326,6 +4326,12 @@ const modules = [
   "Test262BufferMoveRun", "Test262BufferMoveLaws", "Test262BufferMove",
   "Test262JSONOrigin", "Test262JSONOriginRules", "Test262JSONOriginLinks", "Test262JSONSourceClaim",
   "Test262JSONSourceContainerRun", "Test262JSONSourceContainerRead", "Test262JSONSourceContainer",
+  "Test262TemporalMatrixSyntax", "Test262TemporalMatrixSuffix", "Test262TemporalMatrixRead",
+  "Test262TemporalMatrixEval", "Test262TemporalMatrixCertificate", "Test262TemporalMatrixRealm",
+  "Test262TemporalMatrixVisit", "Test262TemporalMatrixAppend", "Test262TemporalMatrixRest",
+  "Test262TemporalMatrixLiteral", "Test262TemporalMatrixUnits", "Test262TemporalMatrixTable",
+  "Test262TemporalMatrixBody", "Test262TemporalMatrixLoops", "Test262TemporalMatrixScript",
+  "Test262TemporalMatrix",
 ];
 const checks = [
   "Test262JSONSourceContainerAudit", "Test262JSONSourceContainerBoundary",
@@ -5277,6 +5283,7 @@ const checks = [
   "Test262TemporalMonthTests", "Test262TemporalMergeTests", "Test262TemporalDayTests", "Test262TemporalEndTests",
   "Test262TemporalChainTests",
   "ObjectTemporalCivilDifferenceTests", "Test262TemporalDistanceTests",
+  "Test262TemporalMatrixTests",
   "Test262TemporalMoveTests", "Test262TemporalRowsTests", "Test262TemporalOrdinalTests",
   "Test262TemporalBoundaryTests",
   "Test262TemporalSeriesTests",
@@ -6919,6 +6926,10 @@ const profiles = {
   temporalSeries: { phase: "positive", template: "TemporalSeries", includes: ["temporalHelpers.js"] },
   temporalOrdinal: { phase: "positive", template: "TemporalOrdinal" },
   temporalDistance: { phase: "positive", template: "TemporalDistance", includes: ["temporalHelpers.js"] },
+  temporalMatrixDate: { phase: "positive", template: "TemporalMatrix", includes: ["temporalHelpers.js"] },
+  temporalMatrixTime: { phase: "positive", template: "TemporalMatrix", includes: ["temporalHelpers.js"] },
+  temporalMatrixZoned: { phase: "positive", template: "TemporalMatrix", includes: ["temporalHelpers.js"] },
+  temporalMatrixMonth: { phase: "positive", template: "TemporalMatrix", includes: ["temporalHelpers.js"] },
   temporalRows: { phase: "positive", template: "TemporalRows", includes: ["temporalHelpers.js"] },
   temporalMoveDate: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
   temporalMoveTime: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
@@ -10463,7 +10474,7 @@ export function selectorFor(kind) {
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
   if (kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
-  if (kind === "temporalDistance" || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
+  if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicLockFreeBig","atomicLockFree","atomicLockFreeStable"].includes(kind)) return "test262/SuggestCall.lean";

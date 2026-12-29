@@ -159,6 +159,7 @@ const groups = {
   ReplayTemporalOrdinal: ["TemporalOrdinal"],
   ReplayTemporalRows: ["TemporalRows"],
   ReplayTemporalDistance: ["TemporalDistance"],
+  ReplayTemporalMatrix: ["TemporalMatrix"],
   ReplayTemporalMove: ["TemporalMove"],
   ReplayTemporalBoundary: ["TemporalBoundary"],
   ReplayTemporalChain: ["TemporalChain"],

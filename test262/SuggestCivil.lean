@@ -6,6 +6,7 @@ import Test262TemporalMoveStaged
 import Test262TemporalOrdinal
 import Test262TemporalRows
 import Test262TemporalDistance
+import Test262TemporalMatrix
 import Test262TemporalChain
 import Test262TemporalMerge
 import Lean.Data.Json
@@ -43,6 +44,13 @@ private def choose (kind header body : String) : Option String :=
   | ["temporalDistance"] => do
     guard (headerOK header)
     guard (TemporalDistance.candidate body)
+    return kind
+  | ["temporalMatrixDate"]
+  | ["temporalMatrixTime"]
+  | ["temporalMatrixZoned"]
+  | ["temporalMatrixMonth"] => do
+    guard (headerOK header)
+    guard (TemporalMatrix.candidate body)
     return kind
   | ["temporalRows"] => do
     guard (headerOK header)

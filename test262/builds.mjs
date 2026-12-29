@@ -36,6 +36,10 @@ for (const [rate,profiles] of [
 // weights spread these families without consulting any run-time result.
 const calendarBytes = new Map([
   ["temporalDay",272], ["temporalBoundary",272], ["temporalSeries",272],
+  ["temporalMatrixDate",224],
+  ["temporalMatrixTime",224],
+  ["temporalMatrixZoned",224],
+  ["temporalMatrixMonth",224],
   ["temporalRows",320], ["temporalDistance",320],
   ["temporalMoveDate",384], ["temporalMoveTime",384],
   ["temporalMoveZoned",384], ["temporalMoveMonth",384],
