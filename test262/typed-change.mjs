@@ -27,6 +27,7 @@ function script(path) {
   const parts = directory.exec(path);
   if (!parts) return;
   const [,method,name] = parts;
+  if (name === "length-property-ignored") return {profile:"typedChangeLength",method};
   if (name === "ignores-species") return {profile:"typedChangeKind",method};
   const rows = scripts.get(method+"/"+name);
   if (rows) return {profile:"typedChange",method,descending:name==="comparefn-controls-sort",rows};
@@ -51,6 +52,7 @@ export function typedChangePlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,row.path);
   for (const name of row.harness) assert.equal(sha256(harness.get(name)),helpers.get(name),name);
   const spec = script(row.path);
+  if (profile === "typedChangeLength") return ctx => observeLength(ctx,row.path,spec.method);
   if (profile === "typedChangeKind") return ctx => observeKind(ctx,row.path,spec.method);
   return ctx => observe(ctx,row.path,spec);
 }
@@ -265,5 +267,142 @@ function observeKind(ctx,path,method) {
   return completion => {
     assert.equal(completion,undefined,path);
     assert.deepEqual([calls,cursor,poisonReads],[1,roster.length,0],path);
+  };
+}
+
+function observeLength(ctx,path,method) {
+  const schedules = [factoryRoster(ctx,false),factoryRoster(ctx,false,true)];
+  const {image,input,output} = matrix(ctx,path);
+  const proto = ctx.TypedArray.prototype;
+  const before = method === "toReversed" ? [0,1,2] : [3,1,2];
+  const after = method === "toReversed" ? [2,1,0] : method === "toSorted" ? [1,2,3] : [0,1,2];
+  const lengths = [2,3,5,3];
+  let visits = 0, active;
+  ctx.Object.defineProperty = new Proxy(ctx.Object.defineProperty,{
+    apply(fn,self,args) {
+      if (!active || args[1] !== "length") return Reflect.apply(fn,self,args);
+      const [obj,,d] = args;
+      const i = active.changes++;
+      if (!active.second) {
+        assert.equal(i,active.called,path);
+        assert.equal(active.made,i+1,path);
+        assert.deepEqual(Reflect.ownKeys(d),["value"],path);
+        assert.equal(d.value,lengths[2*i],path);
+        active.own = obj;
+      } else {
+        assert.equal(obj,proto,path);
+        assert.equal(i,active.called + active.checked,path);
+        assert.deepEqual(Reflect.ownKeys(d),["get"],path);
+        assert.equal(Reflect.apply(d.get,{},[]),lengths[i],path);
+        d.get = new Proxy(d.get,{
+          apply(getter,receiver,input) {
+            assert.ok(active?.checking,path);
+            assert.equal(receiver,active.result,path);
+            assert.equal(input.length,0,path);
+            ++active.reads;
+            const value = Reflect.apply(getter,receiver,input);
+            assert.equal(value,3,path);
+            return value;
+          }
+        });
+      }
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,obj,path);
+      const set = Object.getOwnPropertyDescriptor(obj,"length");
+      if (active.second) {
+        assert.equal(set.get,d.get,path);
+        assert.deepEqual([set.set,set.enumerable,set.configurable],[undefined,false,true],path);
+      } else {
+        assert.deepEqual([set.value,set.writable,set.enumerable,set.configurable],
+          [lengths[2*i],false,false,false],path);
+      }
+      return result;
+    }
+  });
+  proto[method] = new Proxy(proto[method],{
+    apply(fn,self,args) {
+      const i = active.called++;
+      assert.equal(active.checked,i,path);
+      assert.deepEqual(Array.from(args),method === "with" ? [0,0] : [],path);
+      if (!active.second) assert.equal(self,active.own,path);
+      assert.equal(active.changes,active.second ? 2*i+1 : i+1,path);
+      if (active.second && i === 1) {
+        assert.equal(self,active.prior,path);
+        image(self,active.ctor,before);
+      } else input(self,active.ctor,before);
+      active.prior = self;
+      const result = Reflect.apply(fn,self,args);
+      image(self,active.ctor,before);
+      output(result,active.ctor,after);
+      active.result = result;
+      return result;
+    }
+  });
+  ctx.assert.compareArray = new Proxy(ctx.assert.compareArray,{
+    apply(fn,self,args) {
+      const i = active.checked++;
+      assert.equal(i+1,active.called,path);
+      assert.equal(active.changes,active.second ? 2*i+2 : i+1,path);
+      assert.equal(args.length,2,path);
+      assert.equal(args[0],active.result,path);
+      assert.deepEqual(Array.from(args[1]),after,path);
+      active.reads = 0;
+      active.checking = true;
+      const result = Reflect.apply(fn,self,args);
+      active.checking = false;
+      // One length equality, then four loop tests for the three entries.
+      assert.equal(active.reads,active.second ? 5 : 0,path);
+      return result;
+    }
+  });
+  ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
+    apply(fn,self,args) {
+      assert.equal(active.second,false,path);
+      assert.equal(++active.sizes,active.checked,path);
+      assert.deepEqual(Array.from(args),[3,3],path);
+      return Reflect.apply(fn,self,args);
+    }
+  });
+  ctx.testWithTypedArrayConstructors = new Proxy(ctx.testWithTypedArrayConstructors,{
+    apply(fn,self,args) {
+      const roster = schedules[visits++];
+      const second = visits === 2;
+      let cursor = 0;
+      assert.equal(args.length,second ? 3 : 1,path);
+      if (second) {
+        assert.equal(args[1],null,path);
+        assert.deepEqual(Array.from(args[2]),["passthrough"],path);
+      }
+      args[0] = new Proxy(args[0],{
+        apply(body,that,pair) {
+          const row = roster[cursor++];
+          assert.equal(pair.length,2,path);
+          assert.equal(pair[0],row.ctor,path);
+          assert.equal(pair[1].name,row.name,path);
+          active = {made:0,called:0,checked:0,changes:0,sizes:0,second,ctor:row.ctor};
+          const factory = new Proxy(pair[1],{
+            apply(make,receiver,input) {
+              assert.equal(input.length,1,path);
+              assert.ok(Array.isArray(input[0]),path);
+              assert.deepEqual(Array.from(input[0]),before,path);
+              assert.equal(active.made++,active.called,path);
+              return Reflect.apply(make,receiver,input);
+            }
+          });
+          const result = Reflect.apply(body,that,[pair[0],factory]);
+          assert.deepEqual([active.made,active.called,active.checked,active.changes,active.sizes],
+            second ? [1,2,2,4,0] : [2,2,2,2,2],path);
+          active = undefined;
+          return result;
+        }
+      });
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(cursor,roster.length,path);
+      return result;
+    }
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.equal(visits,2,path);
   };
 }

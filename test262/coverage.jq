@@ -1348,6 +1348,11 @@ def typedArraysAndOperators:
   and .profiles.typedChange.files >= 3 and .profiles.typedChange.variants == 2 * .profiles.typedChange.files
   and .profiles.typedChangeKind.files >= 3 and .profiles.typedChangeKind.variants == 2 * .profiles.typedChangeKind.files
   and .profiles.iteratorLive.files >= 5 and .profiles.iteratorLive.variants == 2 * .profiles.iteratorLive.files
+  and .profiles.typedChangeLength.files >= 3 and .profiles.typedChangeLength.variants == 2 * .profiles.typedChangeLength.files
+  and .profiles.iteratorPass.files >= 2 and .profiles.iteratorPass.variants == 2 * .profiles.iteratorPass.files
+  and .profiles.thisAccessor.files >= 16 and .profiles.thisAccessor.variants == 2 * .profiles.thisAccessor.files
+  and .profiles.thisAccessorStrict.files >= 2 and .profiles.thisAccessorStrict.variants == .profiles.thisAccessorStrict.files
+  and .profiles.thisAccessorSloppy.files >= 2 and .profiles.thisAccessorSloppy.variants == .profiles.thisAccessorSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1784,7 +1789,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11397 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11407 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

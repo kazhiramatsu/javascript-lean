@@ -27,8 +27,6 @@ const hashes = new Map([...scripts,
 
 const cycle = p => p === "moduleDeferredCycle" || p === "moduleDeferredCycleAsync";
 const helpersByKind = new Map([
-  ["moduleDeferredCoordination",[asyncHelpers]],
-  ["moduleDeferredComponent",[]],
   ["moduleDeferredExotic",[property,compare]],
   ["moduleDeferredJSON",[property]],
   ["moduleDeferredTag",[property]],
@@ -36,8 +34,7 @@ const helpersByKind = new Map([
   ["moduleDeferredThrow",[deep]],
   ["moduleDeferredMissing",[asyncHelpers]],
 ]);
-const tla = p => p === "moduleDeferredAsync" || p === "moduleDeferredCycleAsync" ||
-  p === "moduleDeferredCoordination" || p === "moduleDeferredComponent";
+const tla = p => p === "moduleDeferredAsync" || p === "moduleDeferredCycleAsync";
 const waits = p => tla(p) || p === "moduleDeferredReject" || p === "moduleDeferredMissing";
 export const deferredOrder = p =>
   helpersByKind.has(p) || cycle(p) || p === "moduleDeferredSyntax" || p === "moduleDeferredOrder" || p === "moduleDeferredAsync";
@@ -50,14 +47,13 @@ export function orderMetadata(row,profile,names) {
     (cycle(profile) || profile === "moduleDeferredSyntax" ? [] : [compare]);
   const features = ["import-defer"];
   if (tla(profile)) features.push("top-level-await");
-  if (profile === "moduleDeferredComponent") features.push("dynamic-import","promise-with-resolvers");
   if (profile === "moduleDeferredJSON") features.push("import-attributes","json-modules");
   assert.ok(deferredOrder(profile),path);
   assert.equal(orderProfile(path),profile,path);
   const {files,views,slots} = graphs[path];
-  assert.equal(slots !== undefined,cycle(profile) || profile === "moduleDeferredMissing" || profile === "moduleDeferredCoordination",path);
+  assert.equal(slots !== undefined,cycle(profile) || profile === "moduleDeferredMissing",path);
   assert.equal(row.sha256,files[root].sha256,path);
-  assert.equal(views.length > 0,profile === "moduleDeferredComponent" || (!helpersByKind.has(profile) && !!includes.length),path);
+  assert.equal(views.length > 0,!helpersByKind.has(profile) && !!includes.length,path);
   assert.deepEqual([row.phase,row.type,row.modes],["positive",null,["module"]],path);
   assert.deepEqual(row.flags,profile === "moduleDeferredMissing" ? ["async","module"] : async ? ["module","async"] : ["module"],path);
   assert.deepEqual(row.features,features,path);
@@ -182,7 +178,7 @@ async function check(test) {
   const slots = Object.fromEntries(observed.map(name => {
     assert.ok(Object.hasOwn(globalThis,name),name);
     const value = globalThis[name];
-    if (typeof value === "boolean" || Number.isSafeInteger(value)) return [name,value];
+    if (typeof value === "boolean") return [name,value];
     assert.equal(Object.getPrototypeOf(value),TypeError.prototype,name);
     return [name,"TypeError"];
   }));

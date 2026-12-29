@@ -61,6 +61,7 @@ import Test262TypedWithEdit
 import Test262TypedWithResize
 import Test262TypedChange
 import Test262TypedChangeKind
+import Test262TypedChangeLength
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -636,6 +637,14 @@ private def typedChangeKindCandidate (body : String) : Bool :=
     | some p => TypedChangeKind.verify p
     | none => false
 
+private def typedChangeLengthCandidate (body : String) : Bool :=
+  match TypedChangeLength.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChangeLength.parse ts with
+    | some p => TypedChangeLength.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -921,6 +930,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedChangeKind"] => do
     guard (headerOK header)
     guard (typedChangeKindCandidate body)
+    return kind
+  | ["typedChangeLength"] => do
+    guard (headerOK header)
+    guard (typedChangeLengthCandidate body)
     return kind
   | _ => none
 
