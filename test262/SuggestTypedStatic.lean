@@ -15,6 +15,7 @@ import Test262TypedFillCoerce
 import Test262TypedSetCoerce
 import Test262TypedSetResize
 import Test262TypedSetCastResize
+import Test262TypedSetRetry
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -166,6 +167,14 @@ private def typedSetCastResizeCandidate (body : String) : Bool :=
     | some p => TypedSetCastResize.verify p
     | none => false
 
+private def typedSetRetryCandidate (body : String) : Bool :=
+  match TypedSetRetry.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetRetry.parse ts with
+    | some p => TypedSetRetry.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -243,6 +252,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSetCastResize"] => do
     guard (headerOK header)
     guard (typedSetCastResizeCandidate body)
+    return kind
+  | ["typedSetRetry"] => do
+    guard (headerOK header)
+    guard (typedSetRetryCandidate body)
     return kind
   | _ => none
 

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
 import { noCoerceCase, traceIteratorProposalCatches } from "./iterator-proposal-catches.mjs";
+import { firstExpectation, traceIteratorProposalAssertions } from "./iterator-proposal-assertions.mjs";
+import { traceIteratorProposalReceiver } from "./iterator-proposal-receiver.mjs";
 import { scripts } from "./function-checked.mjs";
 import { sha256 } from "./inventory.mjs";
 import { scriptContext } from "./realm.mjs";
@@ -23,6 +25,7 @@ const absentValidation = new Map([
   ["windows/argument-validation-failure-close-throws","return getter is still consulted Expected SameValue(«0», «1») to be true"]
 ]);
 const profileFor = new Map([
+  ["this-non-object","iteratorProposalReceiver"],["this-non-callable-next","iteratorProposalFirst"],
   ["name","iteratorProposalProperties"],["length","iteratorProposalProperties"],
   ["prop-desc","iteratorProposalProperties"],["is-function","iteratorProposalSurface"],
   ["proto","iteratorProposalSurface"],["non-constructible","iteratorProposalConstruct"],
@@ -121,7 +124,17 @@ function observe(row,source,harness,mode,spec) {
   const ctx=fresh();
   const present=inspectIteratorMember(ctx,method,label);
   const run=()=>script.runInContext(ctx,{timeout:1000});
-  if (spec.generator) {
+  const first=firstExpectation(method,check,present);
+  if (first || check==="this-non-object") {
+    if (first?.outcome==="TypeError") {
+      assert.throws(run,e=>Object.getPrototypeOf(e)===ctx.TypeError.prototype,label);
+    } else run();
+    const observed=fresh();
+    assert.equal(inspectIteratorMember(observed,method,label),present,label);
+    const input={ctx:observed,script,label,present,method,check};
+    if (first) traceIteratorProposalAssertions(input,first);
+    else traceIteratorProposalReceiver(input);
+  } else if (spec.generator) {
     run();
     const observed=fresh();
     assert.equal(inspectIteratorMember(observed,method,label),present,label);

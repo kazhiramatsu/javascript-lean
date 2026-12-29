@@ -47219,5 +47219,9 @@
   ],
   "typedSetCastResize": [
     "test/built-ins/TypedArray/prototype/set/array-arg-value-conversion-resizes-array-buffer.js"
+  ],
+  "typedSetRetry": [
+    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-target-out-of-bounds.js",
+    "test/built-ins/TypedArray/prototype/set/typedarray-arg-target-out-of-bounds.js"
   ]
 }
