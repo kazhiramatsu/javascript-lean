@@ -3468,6 +3468,7 @@ const modules = [
   "Test262ModuleSourceRealm", "Test262ModuleSourceSlots", "Test262ModuleSourceRealmRead", "Test262ModuleSourceRealmProof",
   "Test262ModuleSourceBinding", "Test262ModuleSourceBindingRead", "Test262ModuleSourceExport",
   "Test262ModuleSourceAwait",
+  "Test262ModuleSourceThrows", "Test262ModuleSourceIndirect",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
   "ObjectTypedInput", "ObjectTypedInputRun", "Test262TypedInputRead", "Test262TypedInputRealm",
@@ -3497,8 +3498,10 @@ const modules = [
   "Test262ThrowerRealmCall", "Test262ThrowerRealmRun", "Test262ThrowerRealmTerms",
   "Test262ThrowerRealmRead", "Test262ThrowerRealm",
   "Test262StringLegacyDigits", "Test262StringLegacyRead", "Test262StringLegacy",
+  "Test262StringLineEvalText", "Test262StringLineEvalState", "Test262StringLineEval",
 ];
 const checks = [
+  "Test262StringLineEvalTests",
   "Test262StringLegacyTests",
   "Test262ThrowerRealmAudit", "Test262ThrowerRealmOrdinary", "Test262ThrowerRealmWrong",
   "Test262ThrowerRealmBoundary",
@@ -3517,6 +3520,7 @@ const checks = [
   "Test262PrototypeGlobalsBoundary",
   "Test262TypedInputCellsTests",
   "Test262TypedInputTests",
+  "Test262ModuleSourceIndirectTests",
   "Test262ModuleSourceAwaitTests",
   "Test262ModuleSourceExportTests", "Test262ModuleSourceRealmTests",
   "Test262ObjectAttributesTests",
@@ -5115,7 +5119,7 @@ const checks = [
   "ObjectAssignAudit", "Test262AssignAudit", "Test262AssignControls",
   "ObjectProxyAudit", "ObjectPrototypeAudit", "Test262AssignProxyAudit", "ObjectProxyControls",
   "ObjectArrayAudit", "Test262AssignArrayAudit", "Test262AssignArrayBoundary", "Test262AssignArrayControls"];
-const importScripts = new Set(["asyncSourceAwait", ...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
+const importScripts = new Set(["asyncSourceIndirect", "asyncSourceAwait", ...streamProfiles, ...optionScripts, ...argumentScripts, ...namespaceScripts, "asyncSourceReject", "asyncDynamic", "asyncMissing", "asyncThen", "asyncThenGlobal"]);
 const moduleGraphs = new Set([
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
   cycleProfile, metaProfile, "dynamicUnaryRejected", "dynamicCoveredRejected",
@@ -6558,6 +6562,7 @@ const profiles = {
   typedLocale: { phase: "positive", template: "TypedLocale", includes: ["testTypedArray.js"] },
   throwerRealm: { phase: "positive", template: "ThrowerRealm", hosts: 1 },
   stringLegacySloppy: { phase: "positive", template: "StringLegacySloppy" },
+  stringLineEval: { phase: "positive", template: "StringLineEval" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6588,6 +6593,7 @@ const profiles = {
   moduleLocal: { phase: "positive", template: "ModuleLocal" },
   moduleAsync: { phase: "positive", template: "ModuleAsync", asyncModule: true },
   moduleAsyncDynamic: { phase: "positive", template: "ModuleDynamic", asyncModule: true },
+  asyncSourceIndirect: { phase: "positive", template: "AsyncSourceIndirect", includes: ["asyncHelpers.js"] },
   asyncSourceAwait: { phase: "positive", template: "AsyncSourceAwait", includes: ["asyncHelpers.js"] },
   asyncSourceReject: { phase: "positive", template: "AsyncSourceReject" },
   asyncDynamic: { phase: "positive", template: "AsyncDynamic" },
@@ -8452,6 +8458,7 @@ export function selectorFor(kind) {
   if (["evalSpacing"].includes(kind)) return "test262/SuggestCall.lean";
   if (["stringUnits"].includes(kind)) return "test262/SuggestCall.lean";
   if (["stringLegacySloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["stringLineEval"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";

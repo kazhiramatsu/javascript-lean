@@ -44903,5 +44903,15 @@
     "test/language/literals/string/legacy-non-octal-escape-sequence-8-non-strict.js",
     "test/language/literals/string/legacy-non-octal-escape-sequence-9-non-strict.js",
     "test/language/literals/string/legacy-octal-escape-sequence.js"
+  ],
+  "asyncSourceIndirect": [
+    "test/staging/source-phase-imports/import-source-source-text-module.js"
+  ],
+  "stringLineEval": [
+    "test/language/literals/string/mongolian-vowel-separator-eval.js",
+    "test/language/types/string/S8.4_A7.1.js",
+    "test/language/types/string/S8.4_A7.2.js",
+    "test/language/types/string/S8.4_A7.3.js",
+    "test/language/types/string/S8.4_A7.4.js"
   ]
 }

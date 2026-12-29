@@ -1,3 +1,4 @@
+import Test262ModuleSourceIndirect
 import Test262ModuleSourceAwait
 import Test262ModuleSourceExport
 import Test262ModuleSourceRealmProof
@@ -15,13 +16,14 @@ open JsProof.Test262
 private def select (kind header body : String) : Option String := do
   guard header.isEmpty
   let realm := kind == "moduleSourceRealm" || kind == "moduleSourceRealmHelper"
-  if realm || kind == "asyncSourceAwait" || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
+  if realm || kind == "asyncSourceIndirect" || kind == "asyncSourceAwait" || kind == "moduleSourceExport" || kind == "asyncSourceReject" || kind == "dynamicSourceObject" || kind == "dynamicSourceObjectSloppy" then
     let .ok (.arr entries) := Lean.Json.parse body | none
     let mut files : Array Modules.File := #[]
     for pair in entries do
       let .arr #[.str path, .str source] := pair | none
       files := files.push ⟨path, source⟩
-    if kind == "asyncSourceAwait" then guard (ModuleSourceAwait.check files.toList)
+    if kind == "asyncSourceIndirect" then guard (ModuleSourceIndirect.check files.toList)
+    else if kind == "asyncSourceAwait" then guard (ModuleSourceAwait.check files.toList)
     else if kind == "moduleSourceExport" then guard (ModuleSourceBinding.check (files.size == 4) files.toList)
     else if realm then guard (ModuleSourceRealm.check (kind == "moduleSourceRealmHelper") files.toList)
     else if kind == "asyncSourceReject" then guard (DynamicSource.check false files.toList)
