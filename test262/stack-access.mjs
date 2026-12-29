@@ -3,7 +3,7 @@
 // a different exception, or a different failure site is a new result.
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
-import { scriptContext } from "./realm.mjs";
+import { scriptContext, factoryHost } from "./realm.mjs";
 import { sha256 } from "./inventory.mjs";
 
 const helpers = {
@@ -29,6 +29,9 @@ const cases = new Map([
   ["test/built-ins/Error/prototype/stack/getter-error-prototype.js",{"sha256":"6d7da6c8752a79d369dffd2108d18a6fe9673ab85f8ec10c56e4af613a13250d","kind":"get","probes":10,"profile":"stackAccessNative","features":["error-stack-accessor"],"harness":["assert.js","sta.js","nativeErrors.js"]}],
   ["test/built-ins/Error/prototype/stack/getter-foreign-new-target.js",{"sha256":"574d3d267999b83037e2e40331e3f165cac776090358fd1ab4016adf4d92aa07","kind":"get","probes":21,"profile":"stackAccessNative","features":["error-stack-accessor","Reflect.construct"],"harness":["assert.js","sta.js","nativeErrors.js"]}],
   ["test/built-ins/Error/prototype/stack/getter-subclass.js",{"sha256":"c1147393e1f061634c8309a8d0f877f7d56c0e9f635f67f50abd0a1f7c573831","kind":"get","probes":14,"profile":"stackAccessNative","features":["error-stack-accessor","class"],"harness":["assert.js","sta.js","nativeErrors.js"]}],
+  ["test/built-ins/Error/prototype/stack/getter-cross-realm.js",{"sha256":"b2241461c9df86beacaa9a831f2d9a6977901d5e440d0fa66879696049250636","kind":"get","probes":7,"profile":"stackAccessForeign","features":["error-stack-accessor","cross-realm"],"harness":["assert.js","sta.js"]}],
+  ["test/built-ins/Error/prototype/stack/getter-no-error-data.js",{"sha256":"2121fae24c46b62f2c4a344216541b617a632d445d3e868b61952bf389c92fb8","kind":"get","probes":18,"profile":"stackAccessPlain","features":["error-stack-accessor"],"harness":["assert.js","sta.js"]}],
+  ["test/built-ins/Error/prototype/stack/getter-receiver-is-proxy.js",{"sha256":"7c123da652d10d42aad01c61a169f7fadedd265583a95dfe5ea1cc2ea1dd4fc0","kind":"get","probes":4,"profile":"stackAccessProxy","features":["error-stack-accessor","Proxy","Reflect"],"harness":["assert.js","sta.js","proxyTrapsHelper.js"]}],
 ]);
 
 export const stackAccessProfile = path => cases.get(path)?.profile;
@@ -203,8 +206,15 @@ export function observeStackAccessAbsent({row,source,profile},harness) {
     const script=new Script(code,{filename:path});
     const plain=fresh(spec,harness), traced=fresh(spec,harness);
     assert.notEqual(plain.Error,traced.Error,path);
+    // A missing accessor must stop before the cross-realm script's
+    // createRealm call. These two guards admit no actual child realm.
+    const cross=spec.features.includes("cross-realm");
+    const checkPlain=cross?factoryHost(plain,0):undefined;
+    const checkTrace=cross?factoryHost(traced,0):undefined;
     run(plain,script,code,path,spec,false);
     run(traced,script,code,path,spec,true);
+    checkPlain?.();
+    checkTrace?.();
   }
   return row.modes.length;
 }

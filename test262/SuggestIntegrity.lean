@@ -98,6 +98,7 @@ import Test262StringPatternCursor
 import Test262StringPatternObject
 import Test262StringPatternBorrow
 import Test262StringPatternTemplate
+import Test262StringPatternCallback
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -759,6 +760,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringPatternTemplate.lexAll body | none
     let p ← StringPatternTemplate.parse ts
     guard (StringPatternTemplate.check p)
+    return kind
+  | ["stringPatternCallback"] => do
+    guard (headerOK header)
+    let .ok ts := StringPatternCallback.lexAll body | none
+    let p ← StringPatternCallback.parse ts
+    guard (StringPatternCallback.check p)
     return kind
   | _ => none
 

@@ -1262,6 +1262,36 @@
         "test/built-ins/Error/prototype/stack/getter-foreign-new-target.js",
         "test/built-ins/Error/prototype/stack/getter-subclass.js"
       ]
+    },
+    {
+      "profile": "stackAccessForeign",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'get')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/getter-cross-realm.js"
+      ]
+    },
+    {
+      "profile": "stackAccessPlain",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'get')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/getter-no-error-data.js"
+      ]
+    },
+    {
+      "profile": "stackAccessProxy",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'get')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/getter-receiver-is-proxy.js"
+      ]
     }
   ],
   "noDiagnostic": [

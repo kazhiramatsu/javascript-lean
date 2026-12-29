@@ -231,6 +231,7 @@ const groups = {
   ReplayUsingSuspend: ["UsingSuspend"],
   ReplayStackNative: ["StackNative"],
   ReplayUsingName: ["UsingName","UsingNameAsync"],
+  ReplayStackGetter: ["StackGetterForeign","StackGetterPlain","StackGetterProxy"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1770,6 +1771,7 @@ const groups = {
   ReplayStringPatternObject: ["StringPatternObject"],
   ReplayStringPatternBorrow: ["StringPatternBorrow"],
   ReplayStringPatternTemplate: ["StringPatternTemplate"],
+  ReplayStringPatternCallback: ["StringPatternCallback"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
