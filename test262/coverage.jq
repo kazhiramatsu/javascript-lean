@@ -747,6 +747,7 @@ def regularExpressionsAndScopes:
   and .profiles.temporalRejectLoop.files >= 29 and .profiles.temporalRejectLoop.variants == 2 * .profiles.temporalRejectLoop.files
   and .profiles.temporalDurationReject.files >= 60 and .profiles.temporalDurationReject.variants == 2 * .profiles.temporalDurationReject.files
   and .profiles.temporalDurationInfinity.files >= 27 and .profiles.temporalDurationInfinity.variants == 2 * .profiles.temporalDurationInfinity.files
+  and .profiles.temporalDurationLimit.files >= 16 and .profiles.temporalDurationLimit.variants == 2 * .profiles.temporalDurationLimit.files
   and .profiles.temporalFraction.files >= 16 and .profiles.temporalFraction.variants == 2 * .profiles.temporalFraction.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
@@ -1691,6 +1692,7 @@ def typedArraysAndOperators:
   and .profiles.typedImmutableBufferReentry.files >= 1 and .profiles.typedImmutableBufferReentry.variants == 2 * .profiles.typedImmutableBufferReentry.files
   and .profiles.scalarArgument.files >= 8 and .profiles.scalarArgument.variants == 2 * .profiles.scalarArgument.files
   and .profiles.numberSpelling.files >= 7 and .profiles.numberSpelling.variants == 2 * .profiles.numberSpelling.files
+  and .profiles.numberHooks.files >= 3 and .profiles.numberHooks.variants == 2 * .profiles.numberHooks.files
   and .profiles.scalarConstructor.files >= 2 and .profiles.scalarConstructor.variants == 2 * .profiles.scalarConstructor.files
   and .profiles.scalarConstructorProbe.files >= 1 and .profiles.scalarConstructorProbe.variants == 2 * .profiles.scalarConstructorProbe.files
   and .profiles.scalarConstructorStrict.files >= 1 and .profiles.scalarConstructorStrict.variants == .profiles.scalarConstructorStrict.files

@@ -50261,5 +50261,28 @@
   "generatorFrozenStrict": [
     "test/language/expressions/function/scope-name-var-open-strict.js",
     "test/language/expressions/generators/scope-name-var-open-strict.js"
+  ],
+  "temporalDurationLimit": [
+    "test/built-ins/Temporal/Duration/compare/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/Duration/from/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/Duration/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/Instant/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-duration-out-of-range.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-duration-out-of-range.js"
+  ],
+  "numberHooks": [
+    "test/built-ins/Number/S8.12.8_A3.js",
+    "test/built-ins/Number/S8.12.8_A4.js",
+    "test/built-ins/Number/return-abrupt-tonumber-value.js"
   ]
 }
