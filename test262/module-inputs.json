@@ -647,6 +647,31 @@
   "test/language/expressions/dynamic-import/import-attributes/trailing-comma-fulfill.js": [
     "./2nd-param_FIXTURE.js"
   ],
+  "test/language/expressions/dynamic-import/import-defer/import-defer-async-module/main.js": [
+    "./setup_FIXTURE.js",
+    "./tla_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/main.js": [
+    "./imports-tla_FIXTURE.js",
+    "./setup_FIXTURE.js",
+    "./tla_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/promise-prototype-then-not-called.js": [
+    "./imports-tla_FIXTURE.js",
+    "./setup_FIXTURE.js",
+    "./tla_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-defer/sync-dependency-of-deferred-async-module/main.js": [
+    "./dep_FIXTURE.js",
+    "./imports-tla-with-dep_FIXTURE.js",
+    "./setup_FIXTURE.js",
+    "./tla-with-dep_FIXTURE.js"
+  ],
+  "test/language/expressions/dynamic-import/import-defer/sync/main.js": [
+    "./dep_FIXTURE.js",
+    "./setup_FIXTURE.js",
+    "./sync_FIXTURE.js"
+  ],
   "test/language/expressions/dynamic-import/import-errored-module.js": [
     "./import-errored-module_FIXTURE.js"
   ],

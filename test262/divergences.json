@@ -1002,6 +1002,20 @@
       "files": [
         "test/language/import/import-defer/evaluation-top-level-await/async-cycle-dependency-of-deferred-module/main.js"
       ]
+    },
+    {
+      "profile": "moduleDeferredDelivery",
+      "phase": "positive",
+      "expected": null,
+      "observed": "parse SyntaxError",
+      "message": "Unexpected identifier 'defer'",
+      "files": [
+        "test/language/expressions/dynamic-import/import-defer/import-defer-async-module/main.js",
+        "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/main.js",
+        "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/promise-prototype-then-not-called.js",
+        "test/language/expressions/dynamic-import/import-defer/sync-dependency-of-deferred-async-module/main.js",
+        "test/language/expressions/dynamic-import/import-defer/sync/main.js"
+      ]
     }
   ],
   "noDiagnostic": [

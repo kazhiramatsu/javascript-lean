@@ -66,6 +66,7 @@ import Test262TypedSort
 import Test262TypedAnswer
 import Test262TypedAnswerAny
 import Test262TypedAnswerBool
+import Test262TypedTransform
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -697,6 +698,22 @@ private def typedAnswerBoolCandidate (body : String) : Bool :=
     | some p => TypedAnswerBool.verify p
     | none => false
 
+private def typedTransformCandidate (body : String) : Bool :=
+  match TypedTransform.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedTransform.parse .plain ts with
+    | some p => TypedTransform.verify .plain p
+    | none => false
+
+private def typedTransformCompareCandidate (body : String) : Bool :=
+  match TypedTransform.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedTransform.parse .compare ts with
+    | some p => TypedTransform.verify .compare p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -1010,6 +1027,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedAnswerBool"] => do
     guard (headerOK header)
     guard (typedAnswerBoolCandidate body)
+    return kind
+  | ["typedTransform"] => do
+    guard (headerOK header)
+    guard (typedTransformCandidate body)
+    return kind
+  | ["typedTransformCompare"] => do
+    guard (headerOK header)
+    guard (typedTransformCompareCandidate body)
     return kind
   | _ => none
 

@@ -28,6 +28,7 @@ const hashes = new Map([...scripts,
 const cycle = p => p === "moduleDeferredCycle" || p === "moduleDeferredCycleAsync";
 const helpersByKind = new Map([
   ["moduleDeferredIdentity",[]],
+  ["moduleDeferredDelivery",[compare]],
   ["moduleDeferredCoordination",[asyncHelpers]],
   ["moduleDeferredComponent",[]],
   ["moduleDeferredExotic",[property,compare]],
@@ -39,25 +40,43 @@ const helpersByKind = new Map([
 ]);
 const tla = p => p === "moduleDeferredAsync" || p === "moduleDeferredCycleAsync" ||
   p === "moduleDeferredCoordination" || p === "moduleDeferredComponent";
-const waits = p => tla(p) || p === "moduleDeferredReject" || p === "moduleDeferredMissing";
+const waits = p => tla(p) || p === "moduleDeferredDelivery" || p === "moduleDeferredReject" || p === "moduleDeferredMissing";
 export const deferredOrder = p =>
   helpersByKind.has(p) || cycle(p) || p === "moduleDeferredSyntax" || p === "moduleDeferredOrder" || p === "moduleDeferredAsync";
 export const orderProfile = path => graphs[path]?.profile;
 
-const identity = "moduleDeferredIdentity";
+const parserOnly = p => p === "moduleDeferredIdentity" || p === "moduleDeferredDelivery";
 export const orderConflicts = Object.freeze({
   moduleDeferredComponent: {
     path: "test/language/import/import-defer/evaluation-top-level-await/async-cycle-dependency-of-deferred-module/main.js",
     actual: Object.freeze(["B","A-before-await","Middle-before-nsD.z","Middle-after-nsD.z","resolve-blocker","C","A-after-await","D"]),
     message: "Actual [B, A-before-await, Middle-before-nsD.z, Middle-after-nsD.z, resolve-blocker, C, A-after-await, D] and expected [B, A-before-await, resolve-blocker, A-after-await, Middle-before-nsD.z, D, Middle-after-nsD.z, C] should have the same contents. ",
   },
+  moduleDeferredDelivery: {
+    paths: Object.freeze(
+      [
+        "test/language/expressions/dynamic-import/import-defer/import-defer-async-module/main.js",
+        "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/main.js",
+        "test/language/expressions/dynamic-import/import-defer/import-defer-transitive-async-module/promise-prototype-then-not-called.js",
+        "test/language/expressions/dynamic-import/import-defer/sync-dependency-of-deferred-async-module/main.js",
+        "test/language/expressions/dynamic-import/import-defer/sync/main.js"
+      ]),
+    message: "Unexpected identifier 'defer'",
+  },
   moduleDeferredIdentity: {
     path: "test/language/import/import-defer/deferred-namespace-object/identity.js", message: "Unexpected token '*'",
   },
 });
+export function conflictPaths(profile) {
+  const conflict = orderConflicts[profile];
+  return conflict.paths ?? [conflict.path];
+}
+
 export function orderDifference(path) {
   const profile = orderProfile(path);
-  return Object.hasOwn(orderConflicts,profile) ? orderConflicts[profile] : null;
+  if (!Object.hasOwn(orderConflicts,profile)) return null;
+  assert.ok(conflictPaths(profile).includes(path),path);
+  return {path,message:orderConflicts[profile].message};
 }
 
 export function orderMetadata(row,profile,names) {
@@ -66,7 +85,7 @@ export function orderMetadata(row,profile,names) {
   const includes = helpersByKind.get(profile) ??
     (cycle(profile) || profile === "moduleDeferredSyntax" ? [] : [compare]);
   const features = ["import-defer"];
-  if (tla(profile)) features.push("top-level-await");
+  if (tla(profile) || (profile === "moduleDeferredDelivery" && graphs[path]?.top)) features.push("top-level-await");
   if (profile === "moduleDeferredComponent") features.push("dynamic-import","promise-with-resolvers");
   if (profile === "moduleDeferredJSON") features.push("import-attributes","json-modules");
   assert.ok(deferredOrder(profile),path);
@@ -102,7 +121,7 @@ export function measureOrder(test,harness,trace) {
   const helpers = Object.fromEntries(test.row.harness.map(k => [k,harness.get(k)]));
   const input = {...test,helpers,trace};
   validate(input);
-  assert.notEqual(test.profile,identity);
+  assert.equal(parserOnly(test.profile),false);
   const exe = process.env.TEST262_TEMPORAL_NODE;
   assert.ok(exe && isAbsolute(exe),"expected pinned Node "+runtime);
   return JSON.parse(execFileSync(exe,[flag,"--unhandled-rejections=strict",entry],{
@@ -114,7 +133,7 @@ export function measureOrder(test,harness,trace) {
 // The experimental evaluator is never entered for dynamic import.defer.
 // Construct a SourceTextModule in an unflagged parser process without
 // linking or evaluating it. Observe the host's first rejected token.
-function parseIdentity(test,harness) {
+function parseOnly(test,harness) {
   const helpers = Object.fromEntries(test.row.harness.map(k => [k,harness.get(k)]));
   validate({...test,helpers});
   const result = execFileSync(process.execPath,["--experimental-vm-modules","--input-type=module","-e",
@@ -122,13 +141,13 @@ function parseIdentity(test,harness) {
     "const s=readFileSync(0,'utf8');try {new SourceTextModule(s)} catch(e) {" +
     "if(e.constructor!==SyntaxError)throw e;console.log(JSON.stringify(e.message));}"
   ],{input:test.source,stdio:"pipe",encoding:"utf8",timeout:10000,env:{...process.env,NODE_OPTIONS:""}});
-  assert.equal(JSON.parse(result),orderConflicts[identity].message,test.row.path);
+  assert.equal(JSON.parse(result),orderConflicts[test.profile].message,test.row.path);
   return 1;
 }
 
 export function observeOrderDifference(test,harness) {
   assert.equal(orderDifference(test.row.path)?.path,test.row.path);
-  if (test.profile === identity) return parseIdentity(test,harness);
+  if (parserOnly(test.profile)) return parseOnly(test,harness);
   assert.equal(test.profile,"moduleDeferredComponent");
   const {path,actual,message} = orderConflicts.moduleDeferredComponent;
   const [expected] = graphs[path].views;
@@ -194,7 +213,7 @@ function install({row,source,dependencies},root) {
 
 async function check(test) {
   const root = validate(test), {row,helpers} = test;
-  assert.notEqual(test.profile,identity);
+  assert.equal(parserOnly(test.profile),false);
   assert.equal(process.version,runtime);
   assert.ok(process.execArgv.includes(flag));
   const printed = [], arrays = [];

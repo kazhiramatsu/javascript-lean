@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { orderConflicts } from "./deferred-order.mjs";
+import { orderConflicts, conflictPaths } from "./deferred-order.mjs";
 import ordered from "./deferred-order.json" with { type:"json" };
 import manifest from "./source-graphs.json" with { type: "json" };
 import { exportConflict, exportMessage } from "./source-native.mjs";
@@ -46,16 +46,19 @@ test("the published file gates agree with the manifest before replay starts", ()
 });
 
 test("deferred namespace parsing and suspended cycles have independent evidence", () => {
-  const summary = {revision:"fixture",divergences:{files:2,variants:2},unobserved:{files:0,variants:0}};
-  const separate = Object.entries(orderConflicts).map(([profile,{path}]) => {
+  const summary = {revision:"fixture",divergences:{files:7,variants:7},unobserved:{files:0,variants:0}};
+  const separate = Object.keys(orderConflicts).flatMap(profile => conflictPaths(profile).map(path => {
     const {sha256} = ordered[path].files["./"+path.split("/").at(-1)];
     const cycle = profile === "moduleDeferredComponent";
+    const dynamic = profile === "moduleDeferredDelivery", async = dynamic || cycle;
+    const helpers = dynamic ? ["compareArray.js"] : [];
     return {profile,row:{path,phase:"positive",type:null,modes:["module"],sha256,
-      flags:cycle ? ["module","async"] : ["module"], includes:[],
-      harness:cycle ? ["assert.js","sta.js","doneprintHandle.js"] : ["assert.js","sta.js"],
-      features:cycle ? ["import-defer","top-level-await","dynamic-import","promise-with-resolvers"] : ["import-defer"],
+      flags:async ? ["module","async"] : ["module"], includes:helpers,
+      harness:async ? ["assert.js","sta.js","doneprintHandle.js",...helpers] : ["assert.js","sta.js"],
+      features:cycle ? ["import-defer","top-level-await","dynamic-import","promise-with-resolvers"] :
+        ordered[path].top ? ["import-defer","top-level-await"] : ["import-defer"],
       status:"pending",reason:"Engine disagreement"}};
-  });
+  }));
   const work = {separate,kernelOnly:[],diagnostics:[]};
   checkDifferenceLinks(work);
   const rendered = differences(summary,separate.map(r => r.row));
