@@ -4371,8 +4371,16 @@ const modules = [
   "Test262TypedRABSetSourceArray", "Test262TypedRABSetSourceDense",
   "Test262TypedRABSetSourceAcquire", "Test262TypedRABSetSourceMove", "Test262TypedRABSetSourceFlow",
   "Test262TypedRABSetSource", "Test262TypedRABSetSourceStage",
+  "ObjectBufferViewed", "Test262BufferViewData", "Test262BufferViewTyped", "Test262BufferViewRun",
+  "Test262BufferViewRead", "Test262BufferView",
+  "ObjectJSONSetup", "ObjectJSONSetupRules", "ObjectJSONSetupMachine", "ObjectJSONSetupLaws",
+  "Test262JSONStringRealm", "Test262JSONStringValue", "Test262JSONStringCall",
+  "Test262JSONStringifyRun", "Test262JSONStringExpr", "Test262JSONStringifyRead",
+  "Test262JSONStringify",
 ];
 const checks = [
+  "Test262JSONStringifyAudit", "Test262JSONStringifyBoundary", "Test262JSONStringifyOrdinary",
+  "Test262JSONStringifyWrong",
   "Test262TypedRABSetSourceTests",
   "Test262JSONForwardReplaceAudit", "Test262JSONForwardReplaceBoundary",
   "Test262JSONForwardReplaceOrdinary", "Test262JSONForwardReplaceWrong",
@@ -4607,6 +4615,7 @@ const checks = [
   "Test262BufferAttemptTests",
   "Test262BufferSpeciesTests",
   "Test262BufferSliceTests",
+  "Test262BufferViewTests",
   "Test262AtomicWaitReceiverTests",
   "Test262IteratorMethodViewAudit", "Test262IteratorMethodViewOrdinary",
   "Test262IteratorMethodViewWrong", "Test262IteratorMethodViewBoundary",
@@ -8005,6 +8014,8 @@ const profiles = {
   bufferAttemptDetach: { phase: "positive", template: "BufferAttemptDetach", includes: ["detachArrayBuffer.js"] },
   bufferSpecies: { phase: "positive", template: "BufferSpecies" },
   bufferSlice: { phase: "positive", template: "BufferSlice" },
+  bufferViewTyped: { phase: "positive", template: "BufferViewTyped", includes: ["testTypedArray.js"] },
+  bufferView: { phase: "positive", template: "BufferView" },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
   atomicCapturedDetach: { phase: "positive", template: "AtomicCapturedDetach", includes: ["detachArrayBuffer.js"] },
@@ -8140,6 +8151,7 @@ const profiles = {
   typedRABOrigin: { phase: "positive", template: "TypedRABOrigin", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   jsonForwardReplace: { phase: "positive", template: "JSONForwardReplace", includes: ["compareArray.js"] },
   typedRABSetSource: { phase: "positive", template: "TypedRABSetSource", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  jsonStringify: { phase: "positive", template: "JSONStringify" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8416,8 +8428,9 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonLocked", "jsonInherited",
 ]);
+const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
 
@@ -8427,7 +8440,9 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (standardProfiles.has(profile)) {
-    assert.ok((profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ? datePresent : directJSONScript).test(row.path),row.path);
+    const accepted = profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ?
+      datePresent : profile === "jsonStringify" ? stringifyScript : directJSONScript;
+    assert.ok(accepted.test(row.path),row.path);
     assert.deepEqual(row.flags,[],row.path);
     assert.ok(!row.features.includes("cross-realm"),row.path);
   }
@@ -10540,6 +10555,7 @@ export function selectorFor(kind) {
   if (kind === "bufferMove") return "test262/SuggestCall.lean";
   if (kind === "bufferSpecies") return "test262/SuggestCall.lean";
   if (kind === "bufferSlice") return "test262/SuggestCall.lean";
+  if (kind === "bufferView" || kind === "bufferViewTyped") return "test262/SuggestCall.lean";
   if (["bufferResize","bufferUnbound","bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
@@ -10682,13 +10698,14 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    const stringify = stringifyScript.test(row.path);
     const jsonContext = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js,propertyHelper.js";
     const jsonWrapper = directJSONScript.test(row.path) && row.includes.join(",") === "propertyHelper.js";
     const jsonOrder = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js";
-    if ((specialMath.test(row.path) || datePresent.test(row.path) || directJSONScript.test(row.path)) &&
+    if ((specialMath.test(row.path) || datePresent.test(row.path) || directJSONScript.test(row.path) || stringify) &&
         row.phase === "positive" && (!row.includes.length || jsonOrder || jsonWrapper || jsonContext) && !row.flags.length &&
         !row.features.includes("cross-realm") && row.modes.join(",")==="sloppy,strict") {
-      const profile=specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ?
+      const profile=stringify ? "jsonStringify" : specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ?
         "intrinsicPresence" : jsonContext ? "jsonSourceScalar" : jsonWrapper ? "jsonWrapper" : jsonOrder ? "jsonReviverOrder" : "jsonDirect";
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

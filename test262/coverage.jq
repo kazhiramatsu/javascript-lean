@@ -1436,6 +1436,8 @@ def typedArraysAndOperators:
   and .profiles.bufferUnbound.files >= 3 and .profiles.bufferUnbound.variants == 2 * .profiles.bufferUnbound.files
   and .profiles.bufferSpecies.files >= 22 and .profiles.bufferSpecies.variants == 2 * .profiles.bufferSpecies.files
   and .profiles.bufferSlice.files >= 34 and .profiles.bufferSlice.variants == 2 * .profiles.bufferSlice.files
+  and .profiles.bufferView.files >= 8 and .profiles.bufferView.variants == 2 * .profiles.bufferView.files
+  and .profiles.bufferViewTyped.files >= 5 and .profiles.bufferViewTyped.variants == 2 * .profiles.bufferViewTyped.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
   and .profiles.iteratorCrossBrand.files >= 2 and .profiles.iteratorCrossBrand.variants == 2 * .profiles.iteratorCrossBrand.files
   and .profiles.iteratorMethodView.files >= 1 and .profiles.iteratorMethodView.variants == 2 * .profiles.iteratorMethodView.files
@@ -1572,6 +1574,7 @@ def typedArraysAndOperators:
   and .profiles.typedRABOrigin.files >= 1 and .profiles.typedRABOrigin.variants == 2 * .profiles.typedRABOrigin.files
   and .profiles.jsonForwardReplace.files >= 1 and .profiles.jsonForwardReplace.variants == 2 * .profiles.jsonForwardReplace.files
   and .profiles.typedRABSetSource.files >= 1 and .profiles.typedRABSetSource.variants == 2 * .profiles.typedRABSetSource.files
+  and .profiles.jsonStringify.files >= 18 and .profiles.jsonStringify.variants == 2 * .profiles.jsonStringify.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
