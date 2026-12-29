@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262ArrayFlatSpecies
+import Test262ArrayFlatSpeciesFrames
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -18,7 +18,10 @@ elab "arrayFlatSpeciesCompareSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := ArrayFlatSpecies.lexAll body | throwError "unsupported arrayFlatSpeciesCompare token"
   let some p := ArrayFlatSpecies.parse ts | throwError "unsupported arrayFlatSpeciesCompare script"
-  return Lean.toExpr (ts,p)
+  let some start := ArrayFlatSpecies.enter p | throwError "failed initial flatMap"
+  let some first := ArrayFlatSpecies.advance start | throwError "failed first species check"
+  let some second := ArrayFlatSpecies.advance first | throwError "failed second species check"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p,start,first,second))
 
 elab "arrayFlatSpeciesPropertiesSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
