@@ -97,6 +97,20 @@ test("long operator placement uses source bytes independently of split hints or 
     cost(text) + cost("x") - 2);
 });
 
+test("calendar tables are charged by original bytes and keep a single batch overhead", () => {
+  const cost = (profile,...sources) => batchCost({
+    profile,cases:sources.map(source=>({source})),
+  });
+  for (const profile of ["temporalDay","temporalBoundary","temporalSeries","temporalRows",
+      "temporalDistance","temporalMoveDate","temporalMoveTime","temporalMoveZoned","temporalMoveMonth"]) {
+    const body = "x".repeat(10240);
+    assert.equal(cost(profile,""),4);
+    assert.ok(cost(profile,body) > cost(profile,body.slice(0,2000)));
+    assert.equal(cost(profile,body),cost(profile,"é".repeat(5120)));
+    assert.equal(cost(profile,body,body),2*cost(profile,body)-2);
+  }
+});
+
 test("proof bodies guide placement independently of long import or axiom lists", () => {
   const pre = "import Shared\n#print axioms JsProof.Example\n".repeat(100);
   const plain = "theorem example : check = true := by kernel_rfl\n".repeat(40);

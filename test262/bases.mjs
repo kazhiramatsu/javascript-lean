@@ -1019,6 +1019,7 @@ const groups = {
   ReplayJSONVisibility: ["JSONVisibility"],
   ReplayJSONWrapper: ["JSONWrapper"],
   ReplayJSONSourceScalar: ["JSONSourceScalar"],
+  ReplayJSONSourceContainer: ["JSONSourceContainer"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModuleComponent: ["ModuleDeferredComponent"],

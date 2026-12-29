@@ -48210,5 +48210,9 @@
     "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-same.js",
     "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-smaller.js",
     "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-zero.js"
+  ],
+  "jsonSourceContainer": [
+    "test/built-ins/JSON/parse/reviver-context-source-array-literal.js",
+    "test/built-ins/JSON/parse/reviver-context-source-object-literal.js"
   ]
 }

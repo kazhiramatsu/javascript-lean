@@ -30,13 +30,26 @@ for (const [rate,profiles] of [
   [15, ["asyncYieldStar"]], [16, ["longLiteral"]], [38, ["stringCase"]],
 ]) for (const profile of profiles) rates.set(profile,rate);
 
+// Calendar tables often fit in a single case despite dozens of
+// independent checks. In run 52508718252, the day and boundary groups
+// alone consumed 1,555 CPU seconds for 508 kB of source. Static byte
+// weights spread these families without consulting any run-time result.
+const calendarBytes = new Map([
+  ["temporalDay",272], ["temporalBoundary",272], ["temporalSeries",272],
+  ["temporalRows",320], ["temporalDistance",320],
+  ["temporalMoveDate",384], ["temporalMoveTime",384],
+  ["temporalMoveZoned",384], ["temporalMoveMonth",384],
+]);
+
 export function batchCost(task) {
   // One long operator script can require dozens of separate kernel
   // reductions. Run 52153219081 used about one module of CPU time per
   // 659 bytes. Use fixed UTF-8 byte weights independent of split hints.
-  if (task.profile === "operatorGroups" || task.profile === "operatorSequence") {
+  const weight = calendarBytes.get(task.profile) ??
+    (task.profile === "operatorGroups" || task.profile === "operatorSequence" ? 640 : undefined);
+  if (weight) {
     return 2 + task.cases.reduce((cost, c) =>
-      cost + Math.max(2, Math.ceil(Buffer.byteLength(c.source) / 640)), 0);
+      cost + Math.max(2, Math.ceil(Buffer.byteLength(c.source) / weight)), 0);
   }
   return 2 + (rates.get(task.profile) ?? 2) * task.cases.length;
 }
