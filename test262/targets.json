@@ -48184,5 +48184,31 @@
   ],
   "typedCopyOffset": [
     "test/built-ins/TypedArray/prototype/copyWithin/byteoffset.js"
+  ],
+  "bufferMove": [
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-larger-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-larger.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-same-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-same.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-smaller-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-smaller.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-zero-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-fixed-to-zero.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-resizable-to-larger.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-resizable-to-same.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-resizable-to-smaller.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/from-resizable-to-zero.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-larger-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-larger.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-same-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-same.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-smaller-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-smaller.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-zero-no-resizable.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-fixed-to-zero.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-larger.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-same.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-smaller.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/from-resizable-to-zero.js"
   ]
 }
