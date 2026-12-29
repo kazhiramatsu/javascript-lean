@@ -20,7 +20,7 @@ import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
-import { differences, explorer, moduleTable, sourcePages } from "./publish.mjs";
+import { differences, explorer, historyTable, moduleTable, sourcePages } from "./publish.mjs";
 
 test("with resolves a var initializer against an object after reserving its global", () => {
   const ctx = scriptContext();
@@ -168,12 +168,22 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     if (f.profile.startsWith("iteratorProposal")) {
       const features=f.path.includes("/includes/")?["iterator-includes"]:["iterator-chunking"];
       if (f.profile==="iteratorProposalNoCoerce") features.push("generators");
-      if (features[0]==="iterator-chunking" && f.profile==="iteratorProposalSteps") features.push("class");
+      if (features[0]==="iterator-chunking" &&
+          ["iteratorProposalSteps","iteratorProposalClosing","iteratorProposalInherited"].includes(f.profile)) features.push("class");
       if (features[0]==="iterator-chunking" && f.profile==="iteratorProposalConstruct") {
         features.push("generators");
         if (f.path.includes("/chunks/")) features.push("class");
       }
       const includes=f.profile==="iteratorProposalProperties"?["propertyHelper.js"]:[];
+      if (f.profile==="iteratorProposalResult" && features[0]==="iterator-chunking") features.push("generators");
+      if (f.profile==="iteratorProposalInterleave") {
+        features.push("generators");
+        if (f.path.endsWith("advanced-in-parallel.js")) includes.push("compareArray.js");
+      }
+      if (f.profile==="iteratorProposalGroups") {
+        features.push("generators");
+        if (/\/(chunks|windows)-/.test(f.path)) includes.push("compareArray.js");
+      }
       return [f.path,{...row,path:f.path,sha256:f.sha256,features,includes,harness:[...row.harness,...includes]}];
     }
     if (f.profile === "iteratorPower") return [f.path, {
@@ -261,8 +271,8 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 257, variants: 473 });
-  assert.equal(summary.pending["Proposal difference"], 58);
+  assert.deepEqual(summary.findings, { files: 301, variants: 561 });
+  assert.equal(summary.pending["Proposal difference"], 102);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
   assert.equal(summary.pending["Host assumption"], 33);
@@ -277,7 +287,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.match(notes, /Separate diagnostics/);
   assert.equal(notes.match(/Both waiters must register/g).length,4);
   assert.equal(notes.match(/Each waiter must register/g).length,2);
-  assert.equal(notes.match(/Proposal method/g).length,56);
+  assert.equal(notes.match(/Proposal method/g).length,100);
   assert.equal(notes.match(/Two mapped values/g).length,1);
   assert.equal(notes.match(/The measured interval must reach/g).length,18);
   assert.equal(notes.match(/The polling loop checks/g).length,3);
@@ -1728,6 +1738,9 @@ test("milestones are reproducible and a new pin cannot change the denominator in
   assert.throws(() => history({ ...current, files: 2 }, summary));
   assert.match(graph(summary, current), /1 \/ 1/);
   assert.match(graph(summary, current), /100\.0000%/);
+  const page = historyTable(current).join("\n");
+  assert.match(page, /every milestone from the \[empty baseline\]/);
+  assert.match(page, /\| 0 \| Before Test262 \| 0 \| 0 \|\n\| 1 \| Sample \| 1 \| 2 \|/);
 });
 
 test("source lists partition the exact proof set into bounded pages", () => {

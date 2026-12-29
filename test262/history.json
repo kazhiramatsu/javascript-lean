@@ -260,6 +260,12 @@
       "proved": 43732,
       "provedVariants": 83904,
       "digest": "dee8340550c9fae1f3107dd4a5b3580a79e86017df3d92b2f0c2f7037c455605"
+    },
+    {
+      "label": "43836 files with month boundaries",
+      "proved": 43836,
+      "provedVariants": 84112,
+      "digest": "b12d3a12202369208f776338114d822caab0d15e1ffef04a05fc69754d15d10c"
     }
   ]
 }

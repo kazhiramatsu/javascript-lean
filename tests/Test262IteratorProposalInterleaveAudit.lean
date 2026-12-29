@@ -1,0 +1,13 @@
+import Test262IteratorProposalInterleave
+
+
+namespace JsProof.Test262.IteratorProposalInterleave
+#print axioms JsProof.Test262.IteratorProposalInterleave.called
+#print axioms JsProof.Test262.IteratorProposalInterleave.performed
+#print axioms JsProof.Test262.IteratorProposalInterleave.independent
+#print axioms JsProof.Test262.IteratorProposalInterleave.value_read
+#print axioms JsProof.Test262.IteratorProposalInterleave.observed
+#print axioms JsProof.Test262.IteratorProposalInterleave.executed
+#print axioms JsProof.Test262.IteratorProposalInterleave.verified
+#print axioms JsProof.Test262.IteratorProposalInterleave.diagnostic_both
+end JsProof.Test262.IteratorProposalInterleave

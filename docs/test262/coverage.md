@@ -2,7 +2,7 @@
 
 ![File counts by milestone and section](progress.svg)
 
-Lean and Node.js agreed in every required mode for **43,732 of 54,112 files** (80.8176%). The 10,380 remaining files include unselected tests and unsupported features.
+Lean and Node.js agreed in every required mode for **43,836 of 54,112 files** (81.0098%). The 10,276 remaining files include unselected tests and unsupported features.
 
 The [pinned suite](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test) includes staging and Intl402. 314 fixtures are dependencies. Node observations do not earn proof credit. See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.
 
@@ -10,31 +10,32 @@ The totals combine several specification editions. The following profiles use a 
 
 | Native feature | Node.js | Files | Executions |
 | --- | --- | ---: | ---: |
-| Temporal | v26.15.1 | 2,793 | 5,586 |
+| Temporal | v26.15.1 | 2,883 | 5,766 |
 | Map and WeakMap insertion | v26.15.1 | 72 | 142 |
 | Iterator.concat | v26.15.1 | 39 | 78 |
+| Immutable ArrayBuffer proposal (`--js-immutable-arraybuffer`) | v26.15.1 | 10 | 20 |
 
 ## Sections
 
 | Section | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 19,055 | 4,953 | 24,008 | 79.3694% | 37,899 | 47,703 |
+| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 19,069 | 4,939 | 24,008 | 79.4277% | 37,927 | 47,703 |
 | [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 22,910 | 1,078 | 23,988 | 95.5061% | 43,238 | 45,017 |
-| [intl402](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402) | 706 | 2,730 | 3,436 | 20.5471% | 1,412 | 6,872 |
+| [intl402](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402) | 796 | 2,640 | 3,436 | 23.1665% | 1,592 | 6,872 |
 | [staging](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging) | 206 | 1,281 | 1,487 | 13.8534% | 399 | 2,791 |
 | [annexB](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB) | 843 | 231 | 1,074 | 78.4916% | 934 | 1,353 |
 | [harness](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/harness) | 12 | 107 | 119 | 10.0840% | 22 | 236 |
-| **All files** | 43,732 | 10,380 | 54,112 | 80.8176% | 83,904 | 103,972 |
+| **All files** | 43,836 | 10,276 | 54,112 | 81.0098% | 84,112 | 103,972 |
 
 ## Expected outcomes
 
 ![Proved share of files by expected outcome](outcomes.svg)
 
-Lean checked **44,255 files** (84,712 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
+Lean checked **44,359 files** (84,920 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
 
 | Outcome | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Normal completion | 38,906 | 10,319 | 49,225 | 79.0371% | 74,947 | 94,907 |
+| Normal completion | 39,010 | 10,215 | 49,225 | 79.2483% | 75,155 | 94,907 |
 | Syntax or early error | 4,754 | 59 | 4,813 | 98.7742% | 8,859 | 8,965 |
 | Resolution error | 33 | 1 | 34 | 97.0588% | 33 | 34 |
 | Runtime exception | 39 | 1 | 40 | 97.5000% | 65 | 66 |
@@ -55,8 +56,8 @@ Separate [diagnostics](differences.md#separate-diagnostics) with verified callba
 
 | Mode | Proved | Remaining | Required |
 | --- | ---: | ---: | ---: |
-| sloppy | 42,270 | 10,282 | 52,552 |
-| strict | 40,782 | 9,761 | 50,543 |
+| sloppy | 42,374 | 10,178 | 52,552 |
+| strict | 40,886 | 9,657 | 50,543 |
 | raw | 25 | 5 | 30 |
 | module | 827 | 20 | 847 |
 
@@ -78,11 +79,11 @@ The first matching group determines the row. A test can require more than one ne
 
 | Group | Files |
 | --- | ---: |
-| Synchronous script | 5,801 |
-| Additional harness | 3,590 |
+| Synchronous script | 5,767 |
+| Additional harness | 3,476 |
 | Engine disagreement | 517 |
 | Async completion | 195 |
-| Proposal difference | 58 |
+| Proposal difference | 102 |
 | Unhandled rejection | 51 |
 | Edition difference | 43 |
 | Host assumption | 33 |
@@ -102,11 +103,11 @@ Lean proves the expected outcome for **517 additional files** (796 variants) whe
 
 The [Lean-only cases](differences.md#no-engine-result) add **6 files** (12 variants) for which the pinned engine provided no usable diagnostic. They also remain pending.
 
-[Separate diagnostics](differences.md#separate-diagnostics) cover **257 files** (473 variants). These proofs explain a different edition or a remaining effect. The files stay pending.
+[Separate diagnostics](differences.md#separate-diagnostics) cover **301 files** (561 variants). These proofs explain a different edition or a remaining effect. The files stay pending.
 
 ## History
 
-The graph uses milestone order. The initial point records the empty set before the first Test262 proof at [d968d78](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61). Every later point identifies a distinct set of checked paths and modes. The graph shows the latest twelve points.
+The graph shows every milestone from the [empty baseline](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61) through the latest result. The [first Test262 proofs](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) landed on December 27, 2026 (JST). Each step represents a distinct set of checked paths and modes.
 
 | # | Milestone | Proved files | Proved variants |
 | ---: | --- | ---: | ---: |
@@ -153,6 +154,7 @@ The graph uses milestone order. The initial point records the empty set before t
 | 40 | 43517 files with smaller parser | 43,517 | 83,474 |
 | 41 | 43651 files with all IsHTMLDDA cases | 43,651 | 83,742 |
 | 42 | 43732 files with calendar chaining | 43,732 | 83,904 |
+| 43 | 43836 files with month boundaries | 43,836 | 84,112 |
 
 ## Proved files
 
@@ -477,6 +479,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | atomicPause | [1–1](proved-atomicPause-1.md) | 1 | 2 |
 | atomicPauseConstructor | [1–1](proved-atomicPauseConstructor-1.md) | 1 | 2 |
 | atomicReject | [1–9](proved-atomicReject-1.md) | 9 | 18 |
+| atomicRetry | [1–4](proved-atomicRetry-1.md) | 4 | 8 |
 | atomicStoreViews | [1–2](proved-atomicStoreViews-1.md) | 2 | 4 |
 | atomicViews | [1–16](proved-atomicViews-1.md) | 16 | 32 |
 | atomicWaitGate | [1–35](proved-atomicWaitGate-1.md) | 35 | 70 |
@@ -1615,6 +1618,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | templateTagsStrict | [1–1](proved-templateTagsStrict-1.md) | 1 | 1 |
 | templateValues | [1–17](proved-templateValues-1.md) | 17 | 34 |
 | temporalAccessor | [1–87](proved-temporalAccessor-1.md) | 87 | 174 |
+| temporalBoundary | [1–90](proved-temporalBoundary-1.md) | 90 | 180 |
 | temporalBrand | [1–201](proved-temporalBrand-1.md) | 201 | 402 |
 | temporalBuiltin | [1–129](proved-temporalBuiltin-1.md) | 129 | 258 |
 | temporalCalendar | [1–88](proved-temporalCalendar-1.md) | 88 | 176 |
@@ -1763,6 +1767,9 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | typedFromTruncate | [1–1](proved-typedFromTruncate-1.md) | 1 | 2 |
 | typedGetter | [1–15](proved-typedGetter-1.md) | 15 | 30 |
 | typedHas | [1–4](proved-typedHas-1.md) | 4 | 8 |
+| typedImmutableCreate | [1–2](proved-typedImmutableCreate-1.md) | 2 | 4 |
+| typedImmutableGate | [1–5](proved-typedImmutableGate-1.md) | 5 | 10 |
+| typedImmutableSpecies | [1–3](proved-typedImmutableSpecies-1.md) | 3 | 6 |
 | typedInput | [1–10](proved-typedInput-1.md) | 10 | 20 |
 | typedInputBig | [1–7](proved-typedInputBig-1.md) | 7 | 14 |
 | typedInputCells | [1–6](proved-typedInputCells-1.md) | 6 | 12 |

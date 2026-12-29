@@ -1,0 +1,184 @@
+import assert from "node:assert/strict";
+import { Worker, MessageChannel, receiveMessageOnPort } from "node:worker_threads";
+import { performance } from "node:perf_hooks";
+
+// Give each participant its own message channel and VM. A private host
+// ticket counter linearizes report publication across the channels. A
+// later packet can arrive first, but getReport cannot consume it first.
+export async function withBlockingAgents(path,mode,agents,url,identify,invoke) {
+  assert.ok(Number.isInteger(agents) && 1<=agents && agents<=4,path);
+  const workers=[],packets=new Map();
+  const delay=new Int32Array(new SharedArrayBuffer(4));
+  const tickets=new Int32Array(new SharedArrayBuffer(4));
+  const end=performance.now()+16000;
+  const log={reported:[],slept:[],misses:0,producers:[],buffer:null,
+    completed:[],finished:[],releases:[]};
+  let broadcasted=false;
+  function watchdog(where) {
+    if (performance.now()>end) throw new Error(path+" blocking agent watchdog at "+where);
+    for (const slot of workers) if (slot.failure) throw slot.failure;
+  }
+  function take(slot,blocking,where) {
+    for (;;) {
+      watchdog(where);
+      const packet=receiveMessageOnPort(slot.port1);
+      if (packet) {
+        const event=packet.message;
+        if (event.op==="error") throw new Error(path+" worker "+slot.id+": "+event.reason);
+        return event;
+      }
+      if (!blocking) return null;
+      Atomics.wait(delay,0,0,1);
+    }
+  }
+  function collect(slot,event) {
+    assert.equal(event.op,"report",path);
+    assert.equal(typeof event.text,"string",path);
+    assert.ok(Number.isSafeInteger(event.ticket),path);
+    assert.ok(event.ticket>=log.reported.length && !packets.has(event.ticket),path);
+    packets.set(event.ticket,{id:slot.id,text:event.text});
+  }
+  function complete(slot,event) {
+    assert.equal(event.op,"done",path);
+    assert.equal(slot.done,false,path);
+    slot.done=true;
+    log.completed[slot.id]=event.data;
+    log.finished.push(slot.id);
+  }
+  const host={
+    start(code) {
+      assert.equal(arguments.length,1,path);
+      assert.equal(broadcasted,false,path);
+      const id=workers.length;
+      assert.ok(id<agents,path);
+      identify(path,id,code);
+      const gate=new Int32Array(new SharedArrayBuffer(4));
+      const {port1,port2}=new MessageChannel();
+      const slot={port1,port2,id,gate,done:false};
+      workers.push(slot);
+      slot.worker=new Worker(url,{
+        workerData:{path,id,code,mode,tickets,gate,port:port2},
+        transferList:[port2],execArgv:[],env:{},stdin:false,stdout:false,stderr:false
+      });
+      slot.exited=new Promise(resolve=>slot.worker.once("exit",resolve));
+      slot.worker.on("error",error=>{slot.failure=error;});
+      assert.equal(take(slot,true,"start").op,"ready",path);
+    },
+    broadcast(buffer) {
+      assert.equal(arguments.length,1,path);
+      assert.equal(broadcasted,false,path);
+      assert.equal(workers.length,agents,path);
+      log.buffer=buffer;
+      for (const slot of workers) slot.port1.postMessage({buffer,id:0});
+      for (const slot of workers) assert.equal(take(slot,true,"broadcast").op,"received",path);
+      broadcasted=true;
+    },
+    getReport() {
+      assert.equal(arguments.length,0,path);
+      assert.equal(broadcasted,true,path);
+      watchdog("getReport");
+      for (const slot of workers) {
+        while (!slot.done) {
+          const event=take(slot,false,"report");
+          if (!event) break;
+          if (event.op==="done") complete(slot,event);
+          else collect(slot,event);
+        }
+      }
+      const next=log.reported.length;
+      if (!packets.has(next)) {
+        log.misses++;
+        return null;
+      }
+      const {id,text}=packets.get(next);
+      packets.delete(next);
+      log.producers.push(id);
+      log.reported.push(text);
+      return text;
+    },
+    sleep(ms) {
+      assert.equal(arguments.length,1,path);
+      assert.ok(ms===1 || ms===100,path);
+      watchdog("sleep");
+      log.slept.push(ms);
+      Atomics.wait(delay,0,0,ms);
+    },
+    // This control cell is never visible to either source. Releasing it
+    // permits the worker to enter wait. It never wakes a data waiter.
+    release(id) {
+      const slot=workers[id];
+      assert.equal(broadcasted,true,path);
+      assert.ok(slot && !slot.done,path);
+      assert.equal(Atomics.load(slot.gate,0),0,path);
+      log.releases.push(id);
+      Atomics.store(slot.gate,0,1);
+    }
+  };
+  try {
+    const verify=await invoke(host);
+    assert.equal(workers.length,agents,path);
+    assert.equal(broadcasted,true,path);
+    for (const slot of workers) {
+      if (!slot.done) complete(slot,take(slot,true,"exit"));
+    }
+    assert.equal(packets.size,0,path);
+    assert.equal(Atomics.load(tickets,0),log.reported.length,path);
+    let timer;
+    try {
+      const status=await Promise.race([
+        Promise.all(workers.map(slot=>slot.exited)),
+        new Promise((_,reject)=>{
+          timer=setTimeout(()=>reject(new Error(path+" missing worker exit")),3500);
+        })
+      ]);
+      watchdog("joined");
+      for (const code of status) assert.equal(code,0,path);
+    } finally {
+      clearTimeout(timer);
+    }
+    for (const slot of workers) assert.equal(receiveMessageOnPort(slot.port1),undefined,path);
+    verify(log);
+  } finally {
+    for (const slot of workers) {
+      slot.port1.close();
+      slot.port2.close();
+    }
+    const closed=await Promise.allSettled(workers.map(slot=>slot.worker?.terminate()));
+    for (const result of closed) if (result.status==="rejected") throw result.reason;
+  }
+}
+
+export async function runBlockingWorker({port,gate,tickets,path},action) {
+  function write(text) {
+    const ticket=Atomics.add(tickets,0,1);
+    port.postMessage({op:"report",ticket,text});
+  }
+  function pause() {
+    const end=performance.now()+11000;
+    while (Atomics.load(gate,0)===0) {
+      if (performance.now()>end) throw new Error(path+" gate watchdog");
+      Atomics.wait(gate,0,0,5);
+    }
+    assert.equal(Atomics.load(gate,0),1,path);
+  }
+  function receive() {
+    const wait=new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error(path+" missing broadcast")),9000);
+      port.once("message",message=>{clearTimeout(timer);resolve(message);});
+    });
+    port.postMessage({op:"ready"});
+    return wait.then(packet=>{
+      port.postMessage({op:"received"});
+      return packet;
+    });
+  }
+  try {
+    const data=await action({write,pause,receive});
+    port.postMessage({op:"done",data});
+  } catch (error) {
+    port.postMessage({op:"error",reason:error.stack||String(error)});
+    process.exitCode=1;
+  } finally {
+    port.close();
+  }
+}

@@ -24,10 +24,13 @@ import { keyDiagnostics, keyFiles, keyProfile, observeKeyDifference } from "./ke
 import { validateUnrelated, observeUnrelated } from "./string-edition.mjs";
 import { metaPath, metaProfile, validateMeta } from "./import-meta.mjs";
 import { concatProfile, concatPath, concatMetadata, concatStepPath, concatStepMessage, validateConcatStep } from "./iterator-concat.mjs";
+import { immutableFeature, typedImmutableProfile, typedImmutableMetadata,
+  observeImmutable } from "./immutable-runtime.mjs";
 import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } from "./binding-resolution.mjs";
 import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
+import { isBoundary } from "./temporal-boundary.mjs";
 import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
@@ -125,6 +128,7 @@ import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbac
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
 import { runHTMLDDA } from "./html-dda.mjs";
 import { htmlDDAFor, htmlDDAMetadata, usesHTMLDDA } from "./html-dda-plan.mjs";
+import { atomicRetryFor, atomicRetryProfile, validateAtomicRetry, observeAtomicRetry } from "./atomic-retry.mjs";
 import { atomicAgentFor, atomicAgentProfile, validateAtomicAgent, observeAtomicAgent } from "./atomic-agent.mjs";
 import { asyncAtomicAgentFor, asyncAtomicAgentProfile, validateAsyncAtomicAgent, observeAsyncAtomicAgent } from "./async-atomic-agent.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
@@ -167,7 +171,7 @@ import { literalReplay } from "./long-literal.mjs";
 import { operatorReplay } from "./operator-groups.mjs";
 import { queueTheorems } from "./queue-proofs.mjs";
 import { assignment, buildFor, collect, dependencyReceipts, environment, isolateBatches, plan, theoremNames, validate } from "./parts.mjs";
-import { liveReplay, overlapReplay } from "./live-replay.mjs";
+import { componentReplay, liveReplay, overlapReplay } from "./live-replay.mjs";
 import { basisFor, prepareBases } from "./bases.mjs";
 import { observeWithDifference, proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { checkSplit, throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
@@ -3887,7 +3891,7 @@ const modules = [
   "Test262TypedRABResultSyntax", "Test262TypedRABResultStore", "Test262TypedRABResultMachine",
   "Test262TypedRABResultExecution", "Test262TypedRABResult", "Test262TypedRABResultStage",
   "Test262TypedRABAtSyntax", "Test262TypedRABAtOperation", "Test262TypedRABAt",
-  "Test262AtomicStoreViewsInput", "Test262AtomicStoreViewsNormalize",
+  "Test262AtomicNumber", "Test262AtomicStoreViewsInput", "Test262AtomicStoreViewsNormalize",
   "Test262AtomicStoreViewsCompile", "Test262AtomicStoreViewsEffects", "Test262AtomicStoreViewsRun",
   "Test262AtomicStoreViewsSyntax", "Test262AtomicStoreViewsRead", "Test262AtomicStoreViews",
   "Test262AtomicLockFreeAgent", "Test262AtomicLockFreeInputs", "Test262AtomicLockFreeExecute",
@@ -4098,8 +4102,73 @@ const modules = [
   "Test262IteratorProposalStepsRun", "Test262IteratorProposalStepsProofs",
   "Test262IteratorProposalStepsTerms", "Test262IteratorProposalStepsRead",
   "Test262IteratorProposalSteps",
+  "Test262IteratorProposalArraysValues", "Test262IteratorProposalArraysRun",
+  "Test262IteratorProposalArraysSteps", "Test262IteratorProposalArraysRead",
+  "Test262IteratorProposalArrays", "Test262IteratorProposalArraySlices",
+  "ObjectTypedImmutable", "ObjectTypedImmutableBytes", "Test262TypedImmutableGateSyntax",
+  "Test262TypedImmutableGateRead", "Test262TypedImmutableGateConvert",
+  "Test262TypedImmutableGatePrepare", "Test262TypedImmutableGateRun", "Test262TypedImmutableGate",
+  "ObjectTypedImmutableCreate", "Test262TypedImmutableSpeciesSyntax",
+  "Test262TypedImmutableSpeciesRead", "Test262TypedImmutableSpeciesInput",
+  "Test262TypedImmutableSpeciesRealm", "Test262TypedImmutableSpeciesFilter",
+  "Test262TypedImmutableSpeciesSlice", "Test262TypedImmutableSpeciesRun",
+  "Test262TypedImmutableSpeciesContrast", "Test262TypedImmutableSpecies",
+  "ObjectIteratorProposalYield", "Test262IteratorProposalSequence", "Test262IteratorProposalDriver",
+  "Test262IteratorProposalCollect", "Test262IteratorProposalGroupsRun",
+  "Test262IteratorProposalGroupsSteps", "Test262IteratorProposalGroupsTerms",
+  "Test262IteratorProposalGroupsRead", "Test262IteratorProposalGroups",
+  "Test262AtomicRetryPool", "Test262AtomicRetrySlots", "Test262AtomicRetryGrant",
+  "Test262AtomicRetryQueue", "Test262AtomicRetryMachine", "Test262AtomicRetryProgress",
+  "Test262AtomicRetryCounter", "Test262AtomicRetryMemory", "Test262AtomicRetryCalls",
+  "Test262AtomicRetryResponses", "Test262AtomicRetryDriver", "Test262AtomicRetryExecution",
+  "Test262AtomicRetryRun", "Test262AtomicRetryWorker", "Test262AtomicRetryStart",
+  "Test262AtomicRetryRead", "Test262AtomicRetrySchedule", "Test262AtomicRetryDelivery",
+  "Test262AtomicRetry",
+  "ObjectTypedImmutableStatic", "Test262TypedImmutableCreateSyntax",
+  "Test262TypedImmutableCreateRead", "Test262TypedImmutableCreateRealm",
+  "Test262TypedImmutableCreateRun", "Test262TypedImmutableCreateObserve",
+  "Test262TypedImmutableCreate",
+  "Test262IteratorProposalFinite", "Test262IteratorProposalResultRun",
+  "Test262IteratorProposalResultSteps", "Test262IteratorProposalResultRead",
+  "Test262IteratorProposalResult",
+  "Test262TemporalBoundarySyntax", "Test262TemporalBoundaryRead", "Test262TemporalBoundaryLoop",
+  "Test262TemporalBoundaryPair", "Test262TemporalBoundaryRealm", "Test262TemporalBoundaryDuration",
+  "Test262TemporalBoundaryArgument", "Test262TemporalBoundaryGetter",
+  "Test262TemporalBoundaryProgress", "Test262TemporalBoundaryJourney",
+  "Test262TemporalBoundaryBlock", "Test262TemporalBoundaryCycle", "Test262TemporalBoundaryArray",
+  "Test262TemporalBoundaryNext", "Test262TemporalBoundaryFor", "Test262TemporalBoundaryCreate",
+  "Test262TemporalBoundaryList", "Test262TemporalBoundaryNames", "Test262TemporalBoundaryCheck",
+  "Test262TemporalBoundaryNested", "Test262TemporalBoundaryReadback", "Test262TemporalBoundaryInput",
+  "Test262TemporalBoundary", "Test262TemporalBoundaryFragments",
+  "Test262IteratorProposalInterleaveState", "Test262IteratorProposalInterleaveFields",
+  "Test262IteratorProposalInterleaveSteps", "Test262IteratorProposalInterleaveTerms",
+  "Test262IteratorProposalInterleaveRead", "Test262IteratorProposalInterleave",
+  "Test262IteratorProposalClosingRealm", "Test262IteratorProposalClosingOpen",
+  "Test262IteratorProposalClosingRun", "Test262IteratorProposalClosingSteps",
+  "Test262IteratorProposalClosingTerms", "Test262IteratorProposalClosingRead",
+  "Test262IteratorProposalClosing",
+  "Test262IteratorProposalInheritedClasses", "Test262IteratorProposalInheritedRun",
+  "Test262IteratorProposalInheritedSteps", "Test262IteratorProposalInheritedRead",
+  "Test262IteratorProposalInherited",
 ];
 const checks = [
+  "Test262IteratorProposalInheritedAudit", "Test262IteratorProposalInheritedBoundary",
+  "Test262IteratorProposalInheritedOrdinary", "Test262IteratorProposalInheritedWrong",
+  "Test262IteratorProposalClosingAudit", "Test262IteratorProposalClosingBoundary",
+  "Test262IteratorProposalClosingOrdinary", "Test262IteratorProposalClosingWrong",
+  "Test262IteratorProposalInterleaveAudit", "Test262IteratorProposalInterleaveBoundary",
+  "Test262IteratorProposalInterleaveOrdinary", "Test262IteratorProposalInterleaveWrong",
+  "Test262IteratorProposalResultAudit", "Test262IteratorProposalResultBoundary",
+  "Test262IteratorProposalResultOrdinary", "Test262IteratorProposalResultWrong",
+  "Test262TypedImmutableCreateTests",
+  "Test262AtomicRetryTests",
+  "Test262IteratorProposalGroupsAudit", "Test262IteratorProposalGroupsBoundary",
+  "Test262IteratorProposalGroupsOrdinary", "Test262IteratorProposalGroupsWrong",
+  "Test262TypedImmutableSpeciesTests",
+  "Test262TypedImmutableGateTests",
+  "Test262IteratorProposalArraySlicesAudit",
+  "Test262IteratorProposalArraysAudit", "Test262IteratorProposalArraysBoundary",
+  "Test262IteratorProposalArraysOrdinary", "Test262IteratorProposalArraysWrong",
   "Test262IteratorProposalStepsAudit", "Test262IteratorProposalStepsBoundary",
   "Test262IteratorProposalStepsOrdinary", "Test262IteratorProposalStepsWrong",
   "Test262TypedSetRetryTests",
@@ -4952,6 +5021,7 @@ const checks = [
   "Test262IteratorLocateTests",
   "Test262TemporalMonthTests", "Test262TemporalMergeTests", "Test262TemporalDayTests", "Test262TemporalEndTests",
   "Test262TemporalChainTests",
+  "Test262TemporalBoundaryTests",
   "Test262TemporalSeriesTests",
   "Test262WithEvalTests",
   "Test262RegExpOverrideAudit", "Test262RegExpOverrideConstruct", "Test262RegExpOverrideApply",
@@ -6590,6 +6660,7 @@ const profiles = {
   temporalDay: { phase: "positive", template: "TemporalDay", includes: ["temporalHelpers.js"] },
   temporalEnd: { phase: "positive", template: "TemporalEnd" },
   temporalSeries: { phase: "positive", template: "TemporalSeries", includes: ["temporalHelpers.js"] },
+  temporalBoundary: { phase: "positive", template: "TemporalBoundary", includes: ["temporalHelpers.js"] },
   temporalChain: { phase: "positive", template: "TemporalChain", includes: ["temporalHelpers.js"] },
   temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
   temporalMonth: { phase: "positive", template: "TemporalMonth" },
@@ -7689,6 +7760,10 @@ const profiles = {
   typedSetResize: { phase: "positive", template: "TypedSetResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   typedSetCastResize: { phase: "positive", template: "TypedSetCastResize", includes: ["compareArray.js"] },
   typedSetRetry: { phase: "positive", template: "TypedSetRetry", includes: ["testTypedArray.js"] },
+  typedImmutableGate: { phase: "positive", template: "TypedImmutableGate", includes: ["testTypedArray.js","compareArray.js"] },
+  typedImmutableSpecies: { phase: "positive", template: "TypedImmutableSpecies", includes: ["testTypedArray.js","compareArray.js"] },
+  atomicRetry: { phase: "positive", template: "AtomicRetry", includes: ["atomicsHelper.js"] },
+  typedImmutableCreate: { phase: "positive", template: "TypedImmutableCreate", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7963,8 +8038,10 @@ export function route(row, profile) {
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) printMetadata(row,profile);
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
+  if (immutableFeature(profile) || typedImmutableProfile(row.path)) return typedImmutableMetadata(row,profile);
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
   if (usesHTMLDDA(row,profile)) return htmlDDAMetadata(row,profile);
+  if (atomicRetryProfile(profile) || atomicRetryFor(row.path)) return validateAtomicRetry(row,profile);
   if (atomicAgentProfile(profile) || atomicAgentFor(row.path)) return validateAtomicAgent(row,profile);
   if (asyncAtomicAgentProfile(profile) || asyncAtomicAgentFor(row.path)) return validateAsyncAtomicAgent(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
@@ -8649,6 +8726,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       if (row.phase === "positive") {
         statements.push(profile === "moduleLive" ? liveReplay(template, id, files.length)
           : profile === "moduleOverlap" ? overlapReplay(template, id, files.length)
+          : profile === "moduleDeferredComponent" ? componentReplay(template, id, files.length)
           : template.replace("GRAPH", files.join(",\n  ")));
         audits.push(theoremNames(row, offset + i, Object.hasOwn(diagnosticTemplates, profile) ? "diagnostics" : "review", profile));
       } else {
@@ -8819,6 +8897,7 @@ function requireCallerFeature() {
 
 export function observe({ row, source, profile }, harness) {
   assert.ok(!concatProfile(profile) && !concatPath(row.path), "Iterator.concat needs the separate native runtime");
+  assert.ok(!immutableFeature(profile) && !typedImmutableProfile(row.path), "immutable buffers need their native runtime");
   assert.ok(!upsertProfile(profile) && !upsertPath(row.path), "upsert needs the separate native runtime");
   assert.ok(!temporalProfile(profile), "Temporal needs its own native runtime");
   assert.ok(!noDiagnostic.includes(row.path), row.path);
@@ -9473,7 +9552,8 @@ export async function prove(work, worker = 0, onProgress = () => {}, jobs = 1) {
 const usesCache = c => isReuse(c.profile) || isOnce(c.profile);
 
 export function ordinaryScript(c) {
-  return !atomicAgentProfile(c.profile) && !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
+  return !immutableFeature(c.profile) && !typedImmutableProfile(c.row.path) &&
+    !atomicRetryProfile(c.profile) && !atomicAgentProfile(c.profile) && !concatProfile(c.profile) && !upsertProfile(c.profile) && !temporalProfile(c.profile) &&
     !dormant(c.profile) && !usesCache(c) && !activeImport(c.profile) && !synchronousOptions(c.profile) &&
     !c.row.flags.some(f => f === "module" || f === "async");
 }
@@ -9507,11 +9587,13 @@ function compareCases(work, diagnose = false) {
   const activeObservations = reused.sync + observeActive(work.cases.filter(c => activeImport(c.profile)), work.inventory.harness);
   const optionObservations = observeOptions(work.cases.filter(c => synchronousOptions(c.profile)), work.inventory.harness);
   const iteratorConcat = observeConcat(work.cases.filter(c => concatProfile(c.profile)), work.inventory.harness);
+  const immutable = observeImmutable(work.cases.filter(c => immutableFeature(c.profile)),work.inventory.harness);
   const upsert = observeUpsert(work.cases.filter(c => upsertProfile(c.profile)), work.inventory.harness);
   const temporal = observeTemporal(work.cases.filter(c => temporalProfile(c.profile)), work.inventory.harness);
   let observations = asyncObservations + moduleObservations + dormantObservations +
     activeObservations + optionObservations + (temporal?.observations ?? 0) + (upsert?.observations ?? 0) +
-    (iteratorConcat?.observations ?? 0);
+    (iteratorConcat?.observations ?? 0) + (immutable?.observations ?? 0);
+  observations += observeAtomicRetry(work.cases.filter(c => atomicRetryProfile(c.profile)),work.inventory.harness);
   const agents = work.cases.filter(c => atomicAgentProfile(c.profile));
   observations += observeAtomicAgent(agents,work.inventory.harness);
   for (const c of work.cases) {
@@ -9525,7 +9607,7 @@ function compareCases(work, diagnose = false) {
     }
   }
   if (failures.length) throw new AggregateError(failures, "Script comparisons failed");
-  return { observations, temporal, upsert, iteratorConcat, dormantObservations, activeObservations, optionObservations,
+  return { observations, temporal, upsert, immutable, iteratorConcat, dormantObservations, activeObservations, optionObservations,
     asyncObservations, moduleObservations, asyncModuleObservations };
 }
 
@@ -9843,6 +9925,7 @@ export function selectorFor(kind) {
   if (["typedSetCoerce"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetCastResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (immutableFeature(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetRetry"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -10026,9 +10109,10 @@ export function selectorFor(kind) {
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
+  if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
-  if (kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
+  if (kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicLockFreeBig","atomicLockFree","atomicLockFreeStable"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11476,6 +11560,10 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,typedSetCastResizeProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
+    if (typedImmutableProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedImmutableProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
     if (typedSetRetryProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,typedSetRetryProfile(row.path),...split(inventory.read(row))]));
       continue;
@@ -11911,6 +11999,11 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalSeries",...split(inventory.read(row))]));
       continue;
     }
+    if (isBoundary(row.path)) {
+      route(row,"temporalBoundary");
+      candidates.push(JSON.stringify([row.path,"temporalBoundary",...split(inventory.read(row))]));
+      continue;
+    }
     if (isChain(row.path)) {
       route(row,"temporalChain");
       candidates.push(JSON.stringify([row.path,"temporalChain",...split(inventory.read(row))]));
@@ -12017,7 +12110,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalGetter",...split(inventory.read(row))]));
       continue;
     }
-    const scope = htmlDDAFor(row.path) ?? asyncAtomicAgentFor(row.path) ?? atomicAgentFor(row.path) ?? (row.path === atomicLockFreePath ? "atomicLockFree" : null) ?? atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
+    const scope = htmlDDAFor(row.path) ?? asyncAtomicAgentFor(row.path) ?? atomicRetryFor(row.path) ?? atomicAgentFor(row.path) ?? (row.path === atomicLockFreePath ? "atomicLockFree" : null) ?? atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
       ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path)
       ?? flatCompletionFor(row.path) ?? flowFor(row.path) ?? usingDraftFor(row.path) ?? usingLookaheadFor(row.path)
