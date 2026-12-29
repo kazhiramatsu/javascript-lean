@@ -1,8 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { metadata, sha256 } from "./inventory.mjs";
+import { payloadBytes, payloadInputs, payloadMetadata } from "./module-payload.mjs";
+import payloads from "./module-payload.json" with {type:"json"};
 import { observe, receipts, route } from "./check.mjs";
 import { dependenciesFor, graphSources, linkDiagnostics, observeActive, observeReuse, observeOptions, observeDormant, observeImportScripts, observeModules, superMessage, superPath } from "./modules.mjs";
+
+test("binary transport is lossless and rejects truncation, case changes and altered bytes", () => {
+  const raw = Buffer.from([0,255,195,10]);
+  const hash = sha256(raw);
+  assert.deepEqual(payloadBytes("00ffc30a",hash),raw);
+  assert.deepEqual(payloadBytes("",sha256(Buffer.alloc(0))),Buffer.alloc(0));
+  for (const invalid of ["00ffc30a1","00ffc30aff","00ffc30a00","00ffc30a?","00FFC30A","00ffc30b"]) {
+    assert.throws(() => payloadBytes(invalid,hash));
+  }
+});
+
+test("text self-import uses the entry hash and a distinct type without a second file", () => {
+  const path = "test/language/import/import-attributes/text-self.js";
+  const row = {path,sha256:payloads[path].root,flags:["module"],modes:["module"],phase:"positive",type:null,
+    includes:[],harness:["assert.js","sta.js"],features:["import-attributes","import-text"]};
+  assert.deepEqual(payloadInputs({},row,[],"moduleText"),[]);
+  assert.throws(() => payloadMetadata({...row,sha256:sha256("")},"moduleText"));
+  assert.throws(() => payloadMetadata(row,"moduleBytes"));
+  assert.throws(() => payloadInputs({},row,["./text-self.js"],"moduleText"));
+  assert.throws(() => payloadInputs({},row,["../text-self.js"],"moduleText"));
+});
 
 const helpers = new Map([["assert.js", ""], ["sta.js", ""]]);
 function sample(phase, body, dependency, type = "SyntaxError") {

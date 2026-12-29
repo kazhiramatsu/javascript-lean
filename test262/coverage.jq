@@ -1590,6 +1590,7 @@ def arraysAndModules:
         or .profile == "moduleDeferredCoordination"
         or .profile == "moduleDeferredComponent"
         or .profile == "moduleDeferredDelivery"
+        or .profile == "moduleText" or .profile == "moduleBytes"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1629,6 +1630,10 @@ def arraysAndModules:
   and ([.proofs[] | select(.profile == "moduleDeferredCoordination") | .dependencies | length] | sort) == [3,4]
   and ([.differences.proofs[] | select(.profile == "moduleDeferredComponent") | .dependencies | length] | sort) == [7]
   and ([.differences.proofs[] | select(.profile == "moduleDeferredDelivery") | .dependencies | length] | sort) == [2,3,3,3,4]
+  and .profiles.moduleText.files >= 5 and .profiles.moduleText.variants == .profiles.moduleText.files
+  and ([.proofs[] | select(.profile == "moduleText") | .dependencies | length] | sort) == [0,1,1,1,1]
+  and .profiles.moduleBytes.files >= 5 and .profiles.moduleBytes.variants == .profiles.moduleBytes.files
+  and ([.proofs[] | select(.profile == "moduleBytes") | .dependencies | length] | sort) == [1,1,1,1,1]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
