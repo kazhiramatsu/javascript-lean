@@ -1571,6 +1571,7 @@ const groups = {
   ReplayEnumerateTrapKeys: ["EnumerateTrapKeys"],
   ReplayProxyLineage: ["ProxyLineage"],
   ReplayTypedFreeze: ["TypedFreeze"],
+  ReplayTypedDefineResize: ["TypedDefineResize"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

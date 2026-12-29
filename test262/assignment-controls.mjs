@@ -607,6 +607,7 @@ export function compareAssignments(harness) {
     ["EnumerateTrapKeys",2,2,"false"],
     ["ProxyLineage",3,2,"traps"],
     ["TypedFreeze",3,1,"view"],
+    ["TypedDefineResize",2,2,"viewArray"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

@@ -4650,8 +4650,13 @@ const modules = [
   "Test262NumericWrappersRealm", "Test262NumericWrappersMethods", "Test262NumericWrappersPreserved",
   "Test262NumericWrappersCall", "Test262NumericWrappersRun", "Test262NumericWrappersRead",
   "Test262NumericWrappers",
+  "Test262TypedViewWrite", "Test262TypedViewDefine", "Test262TypedViewObserve",
+  "Test262TypedDefineResizeKey", "Test262TypedDefineResizeRun", "Test262TypedDefineResizeRead",
+  "Test262TypedDefineResize",
 ];
 const checks = [
+  "Test262TypedDefineResizeAudit", "Test262TypedDefineResizeBoundary",
+  "Test262TypedDefineResizeOrdinary", "Test262TypedDefineResizeWrong",
   "Test262NumericWrappersTests",
   "Test262ArrayViewConcatTests",
   "Test262TypedFreezeAudit", "Test262TypedFreezeBoundary", "Test262TypedFreezeOrdinary",
@@ -8106,6 +8111,7 @@ const profiles = {
   enumerateTrapKeys: { phase: "positive", template: "EnumerateTrapKeys" },
   proxyLineage: { phase: "positive", template: "ProxyLineage", includes: ["proxyTrapsHelper.js"] },
   typedFreeze: { phase: "positive", template: "TypedFreeze", includes: ["resizableArrayBufferUtils.js"] },
+  typedDefineResize: { phase: "positive", template: "TypedDefineResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8978,6 +8984,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperty/coerced-P-grow.js","typedDefineResize"],
+  ["test/built-ins/Object/defineProperty/coerced-P-shrink.js","typedDefineResize"],
   ["test/built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js","typedFreeze"],
   ["test/built-ins/Object/prototype/isPrototypeOf/arg-is-proxy.js","proxyLineage"],
   ["test/built-ins/Object/keys/proxy-keys.js","enumerateTrapKeys"],
