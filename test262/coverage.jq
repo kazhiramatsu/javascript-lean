@@ -40,7 +40,13 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 556 and .summary.divergences.variants == 874
+  and .summary.divergences.files == 559 and .summary.divergences.variants == 880
+  and ([.differences.proofs[] | select(.profile == "stackAccessBorrow") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-cross-realm.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessDelete") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-delete-round-trip.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessAssign") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-via-assignment.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessData") | .path] | sort) ==
     ["test/built-ins/Error/prototype/stack/setter-empty-string.js","test/built-ins/Error/prototype/stack/setter-existing-own-property.js","test/built-ins/Error/prototype/stack/setter-non-writable-stack.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessOther") | .path] | sort) ==
@@ -1361,6 +1367,7 @@ def callbacksAndDescriptors:
   and .profiles.stringPatternOrder.files >= 4 and .profiles.stringPatternOrder.variants == 2 * .profiles.stringPatternOrder.files
   and .profiles.stringCodes.files >= 10 and .profiles.stringCodes.variants == 2 * .profiles.stringCodes.files
   and .profiles.stringCodeUnits.files >= 6 and .profiles.stringCodeUnits.variants == 2 * .profiles.stringCodeUnits.files
+  and .profiles.stringCodeAlias.files >= 3 and .profiles.stringCodeAlias.variants == 2 * .profiles.stringCodeAlias.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2745,7 +2752,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12911 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12923 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -2801,6 +2808,9 @@ def comparisonsAndAudits:
          .profile == "stackAccessGuard" or
          .profile == "stackAccessData" or
          .profile == "stackAccessOther" or
+         .profile == "stackAccessBorrow" or
+         .profile == "stackAccessDelete" or
+         .profile == "stackAccessAssign" or
          .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and

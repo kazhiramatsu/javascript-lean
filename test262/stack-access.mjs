@@ -41,6 +41,9 @@ const cases = new Map([
   ["test/built-ins/Error/prototype/stack/setter-non-error-receiver.js",{"sha256":"c5b9199473cb169f961705e5252bc4bf678be170cd618015e9190e3cbe155f01","kind":"set","probes":4,"profile":"stackAccessOther","features":["error-stack-accessor"],"harness":["assert.js","sta.js","propertyHelper.js"]}],
   ["test/built-ins/Error/prototype/stack/setter-non-writable-stack.js",{"sha256":"a9a11fa96f783197aa73d23f13d51e318fc825c68c15559ce5d7fd11b1efe051","kind":"set","probes":28,"profile":"stackAccessData","features":["error-stack-accessor"],"harness":["assert.js","sta.js","propertyHelper.js","nativeErrors.js"]}],
   ["test/built-ins/Error/prototype/stack/setter-receiver-is-null-proto.js",{"sha256":"e051fd295eb9e11eb64a8c4fe995f68427c7d1727b7c6a0d021f724ec13a915f","kind":"set","probes":1,"profile":"stackAccessOther","features":["error-stack-accessor","__proto__"],"harness":["assert.js","sta.js","propertyHelper.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-cross-realm.js",{"sha256":"c5f285647e114e5a388b711308aac5afa26066a2984746353dc468e9e801c8d5","kind":"set","probes":8,"profile":"stackAccessBorrow","features":["error-stack-accessor","cross-realm"],"harness":["assert.js","sta.js","propertyHelper.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-delete-round-trip.js",{"sha256":"7e51b9edb6d2663c2cfc252e9b7cf986516ade760e7930adee22c116d5acacb0","kind":"get","probes":63,"profile":"stackAccessDelete","features":["error-stack-accessor"],"harness":["assert.js","sta.js","nativeErrors.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-via-assignment.js",{"sha256":"cc8d0fd5672ee0b400cb2d6966388f3162b59de0634ecb13a984664e5763f93d","kind":"get","probes":37,"profile":"stackAccessAssign","features":["error-stack-accessor"],"harness":["assert.js","sta.js","propertyHelper.js","nativeErrors.js"]}],
 ]);
 
 export const stackAccessProfile = path => cases.get(path)?.profile;

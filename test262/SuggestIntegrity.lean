@@ -102,6 +102,7 @@ import Test262StringPatternCallback
 import Test262StringPatternOrder
 import Test262StringCodes
 import Test262StringCodeUnits
+import Test262StringCodeAlias
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -787,6 +788,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StringCodeUnits.lexAll body | none
     let p ← StringCodeUnits.parse ts
     guard (StringCodeUnits.check p)
+    return kind
+  | ["stringCodeAlias"] => do
+    guard (headerOK header)
+    let .ok ts := StringCodeAlias.lexAll body | none
+    let p ← StringCodeAlias.parse ts
+    guard (StringCodeAlias.check p)
     return kind
   | _ => none
 
