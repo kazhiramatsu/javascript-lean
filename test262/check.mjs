@@ -4632,14 +4632,19 @@ const modules = [
   "ObjectProxyRecorder", "Test262EnumerateTrapKeysRealm", "Test262EnumerateTrapKeysRun",
   "Test262EnumerateTrapKeysTerms", "Test262EnumerateTrapKeysRead", "Test262EnumerateTrapKeys",
   "Test262NumericPrefixDecimal", "Test262NumericPrefixRadix", "Test262NumericPrefixInteger",
-  "Test262NumericPrefixInvoke", "Test262NumericPrefixProgram", "Test262NumericPrefixLex",
+  "Test262NumericPrefixInvoke", "Test262NumericPrefixProgram",
+  "Test262NumericPrefixRound", "Test262NumericPrefixLex",
   "Test262NumericPrefixRead", "Test262NumericPrefix",
   "ObjectArrayShorten", "Test262ArrayShortenRead", "Test262ArrayShortenExpected",
   "Test262ArrayShortenCopy", "Test262ArrayShorten",
+  "Test262ProxyLineageWalk", "Test262ProxyLineageRun", "Test262ProxyLineageRead",
+  "Test262ProxyLineage",
 ];
 const checks = [
+  "Test262ProxyLineageAudit", "Test262ProxyLineageBoundary", "Test262ProxyLineageOrdinary",
+  "Test262ProxyLineageWrong",
   "Test262ArrayShortenTests",
-  "Test262NumericPrefixTests",
+  "Test262NumericPrefixRoundTests", "Test262NumericPrefixTests",
   "Test262EnumerateTrapKeysAudit", "Test262EnumerateTrapKeysBoundary",
   "Test262EnumerateTrapKeysOrdinary", "Test262EnumerateTrapKeysWrong",
   "Test262TemporalAliasTests",
@@ -8083,6 +8088,7 @@ const profiles = {
   enumerateTrapMap: { phase: "positive", template: "EnumerateTrapMap", includes: ["proxyTrapsHelper.js"] },
   enumerateTrapMissing: { phase: "positive", template: "EnumerateTrapMissing", includes: ["proxyTrapsHelper.js"] },
   enumerateTrapKeys: { phase: "positive", template: "EnumerateTrapKeys" },
+  proxyLineage: { phase: "positive", template: "ProxyLineage", includes: ["proxyTrapsHelper.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8953,6 +8959,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/prototype/isPrototypeOf/arg-is-proxy.js","proxyLineage"],
   ["test/built-ins/Object/keys/proxy-keys.js","enumerateTrapKeys"],
   ["test/built-ins/Object/getOwnPropertyDescriptors/proxy-undefined-descriptor.js","enumerateTrapMissing"],
   ["test/built-ins/Object/getOwnPropertyDescriptors/observable-operations.js","enumerateTrapMap"],

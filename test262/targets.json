@@ -49409,10 +49409,18 @@
     "test/built-ins/parseInt/S15.1.2.2_A4.2_T2.js",
     "test/built-ins/parseInt/S15.1.2.2_A5.1_T1.js",
     "test/built-ins/parseInt/S15.1.2.2_A5.2_T1.js",
-    "test/built-ins/parseInt/S15.1.2.2_A5.2_T2.js"
+    "test/built-ins/parseInt/S15.1.2.2_A5.2_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A7.1_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A7.2_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A7.2_T3.js",
+    "test/built-ins/parseInt/S15.1.2.2_A7.3_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A7.3_T3.js"
   ],
   "arrayShorten": [
     "test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-start.js",
     "test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-target.js"
+  ],
+  "proxyLineage": [
+    "test/built-ins/Object/prototype/isPrototypeOf/arg-is-proxy.js"
   ]
 }

@@ -1566,6 +1566,7 @@ const groups = {
   ReplayEnumerateTrapMap: ["EnumerateTrapMap"],
   ReplayEnumerateTrapMissing: ["EnumerateTrapMissing"],
   ReplayEnumerateTrapKeys: ["EnumerateTrapKeys"],
+  ReplayProxyLineage: ["ProxyLineage"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

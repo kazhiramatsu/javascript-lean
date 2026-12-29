@@ -604,6 +604,7 @@ export function compareAssignments(harness) {
     ["EnumerateTrapMap",2,2,"traps"],
     ["EnumerateTrapMissing",2,2,"traps"],
     ["EnumerateTrapKeys",2,2,"false"],
+    ["ProxyLineage",3,2,"traps"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

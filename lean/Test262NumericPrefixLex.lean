@@ -1,5 +1,6 @@
 import Test262NumericPrefixProgram
 import Test262RuntimeLex
+import Test262NumericPrefixRound
 
 /-!
 Statement-level decimal and fractional literals use the checked Test262
@@ -39,9 +40,7 @@ def runChars : Input → Input × Input
 def numeral (chars : Input) : Option Number := do
   let .ok [⟨kind,_,_⟩] := Lex.lexAll (String.ofList chars) | none
   match kind with
-  | .decimal m =>
-    guard (m < 10^20)
-    Decimal.ofRatio false m 1
+  | .decimal m => DecimalToken.read m
   | .fraction m e => Decimal.ofParts false m e
   | _ => none
 
