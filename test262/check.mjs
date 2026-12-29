@@ -4998,8 +4998,24 @@ const modules = [
   "Test262TemporalPrecisionRead",
   "Test262TemporalPrecisionParse",
   "Test262TemporalPrecision",
+  "Test262DateLocalISORealm", "Test262DateLocalISORun", "Test262DateLocalISORead",
+  "Test262DateLocalISO",
+  "Test262DateJSONResultDate", "Test262DateJSONResultPlain", "Test262DateJSONResultRun",
+  "Test262DateJSONResultRead", "Test262DateJSONResult",
+  "ObjectDateDisplayFields", "ObjectDateDisplay", "Test262DateDisplayRealm",
+  "Test262DateDisplayInvalidRun", "Test262DateDisplayInvalidRead", "Test262DateDisplayInvalid",
+  "ObjectDateCanonical", "Test262DateEnglishRun", "Test262DateEnglishRead", "Test262DateEnglish",
 ];
 const checks = [
+  "ObjectDateCanonicalTests",
+  "Test262DateEnglishAudit", "Test262DateEnglishBoundary", "Test262DateEnglishOrdinary",
+  "Test262DateEnglishWrong",
+  "Test262DateDisplayInvalidAudit", "Test262DateDisplayInvalidBoundary",
+  "Test262DateDisplayInvalidOrdinary", "Test262DateDisplayInvalidWrong",
+  "Test262DateJSONResultAudit", "Test262DateJSONResultBoundary", "Test262DateJSONResultOrdinary",
+  "Test262DateJSONResultWrong",
+  "Test262DateLocalISOAudit", "Test262DateLocalISOBoundary", "Test262DateLocalISOOrdinary",
+  "Test262DateLocalISOWrong",
   "Test262TemporalPrecisionTests",
   "Test262IteratorZipPaddingTests",
   "Test262DateTimeClipValueAudit", "Test262DateTimeClipValueBoundary",
@@ -8766,6 +8782,10 @@ const profiles = {
   dateISO: { phase: "positive", template: "DateISO" },
   dateNoSlot: { phase: "positive", template: "DateNoSlot" },
   dateTimeClipValue: { phase: "positive", template: "DateTimeClipValue" },
+  dateLocalISO: { phase: "positive", template: "DateLocalISO" },
+  dateJSONResult: { phase: "positive", template: "DateJSONResult" },
+  dateDisplayInvalid: { phase: "positive", template: "DateDisplayInvalid" },
+  dateEnglish: { phase: "positive", template: "DateEnglish" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9662,6 +9682,14 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/toUTCString/day-names.js","dateEnglish"],
+  ["test/built-ins/Date/prototype/toUTCString/month-names.js","dateEnglish"],
+  ["test/built-ins/Date/prototype/toDateString/invalid-date.js","dateDisplayInvalid"],
+  ["test/built-ins/Date/prototype/toString/invalid-date.js","dateDisplayInvalid"],
+  ["test/built-ins/Date/prototype/toTimeString/invalid-date.js","dateDisplayInvalid"],
+  ["test/built-ins/Date/prototype/toUTCString/invalid-date.js","dateDisplayInvalid"],
+  ["test/built-ins/Date/prototype/toJSON/invoke-result.js","dateJSONResult"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-4.js","dateLocalISO"],
   ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-13.js","dateTimeClipValue"],
   ["test/built-ins/Date/prototype/valueOf/S9.4_A3_T1.js","dateTimeClipValue"],
   ["test/built-ins/Date/prototype/valueOf/S9.4_A3_T2.js","dateTimeClipValue"],
@@ -10936,7 +10964,7 @@ export function observe({ row, source, profile }, harness) {
   }
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
-  if (["dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+  if (["dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {

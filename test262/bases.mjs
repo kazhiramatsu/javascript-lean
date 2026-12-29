@@ -1700,6 +1700,10 @@ const groups = {
   ReplayDateISO: ["DateISO"],
   ReplayDateNoSlot: ["DateNoSlot"],
   ReplayDateTimeClipValue: ["DateTimeClipValue"],
+  ReplayDateLocalISO: ["DateLocalISO"],
+  ReplayDateJSONResult: ["DateJSONResult"],
+  ReplayDateDisplayInvalid: ["DateDisplayInvalid"],
+  ReplayDateEnglish: ["DateEnglish"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
