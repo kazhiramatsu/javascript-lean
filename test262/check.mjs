@@ -38,6 +38,7 @@ import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { futureSite } from "./temporal-future.mjs";
+import { fractionSite } from "./temporal-fractions.mjs";
 import { aliasSite } from "./temporal-alias.mjs";
 import { isFault } from "./temporal-fault.mjs";
 import { isMerge } from "./temporal-merge.mjs";
@@ -4665,8 +4666,16 @@ const modules = [
   "Test262TemporalFutureLoop", "Test262TemporalFuture",
   "Test262PropertyNaNStore", "Test262PropertyNaNRun", "Test262PropertyNaNScan",
   "Test262PropertyNaNRead", "Test262PropertyNaN",
+  "Test262TemporalRejectLoopRead", "Test262TemporalRejectLoopRun", "Test262TemporalRejectLoop",
+  "Test262NumericSpacesLoop", "Test262NumericSpacesRow", "Test262NumericSpacesRun",
+  "Test262NumericSpacesLex", "Test262NumericSpacesRead", "Test262NumericSpaces",
+  "Test262ErrorIntegrityRun", "Test262ErrorIntegrityRead", "Test262ErrorIntegrity",
 ];
 const checks = [
+  "Test262ErrorIntegrityAudit", "Test262ErrorIntegrityBoundary", "Test262ErrorIntegrityOrdinary",
+  "Test262ErrorIntegrityWrong",
+  "Test262NumericSpacesTests",
+  "Test262TemporalRejectLoopTests",
   "Test262PropertyNaNAudit", "Test262PropertyNaNBoundary", "Test262PropertyNaNOrdinary",
   "Test262PropertyNaNWrong",
   "Test262TemporalFutureTests",
@@ -7443,6 +7452,7 @@ const profiles = {
   temporalBoundary: { phase: "positive", template: "TemporalBoundary", includes: ["temporalHelpers.js"] },
   temporalChain: { phase: "positive", template: "TemporalChain", includes: ["temporalHelpers.js"] },
   temporalFuture: { phase: "positive", template: "TemporalFuture", includes: ["temporalHelpers.js"] },
+  temporalRejectLoop: { phase: "positive", template: "TemporalRejectLoop" },
   temporalAlias: { phase: "positive", template: "TemporalAlias" },
   temporalFault: { phase: "positive", template: "TemporalFault" },
   temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
@@ -8134,6 +8144,7 @@ const profiles = {
   typedDefineResize: { phase: "positive", template: "TypedDefineResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   typedDefineSeries: { phase: "positive", template: "TypedDefineSeries", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   propertyNaN: { phase: "positive", template: "PropertyNaN", includes: ["nans.js"] },
+  errorIntegrity: { phase: "positive", template: "ErrorIntegrity" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8333,6 +8344,7 @@ const profiles = {
   numericGuards: { phase: "positive", template: "NumericGuards" },
   numericWrappers: { phase: "positive", template: "NumericWrappers" },
   numericHooks: { phase: "positive", template: "NumericHooks" },
+  numericSpaces: { phase: "positive", template: "NumericSpaces" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -9009,6 +9021,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/freeze/15.2.3.9-2-d-8.js","errorIntegrity"],
   ["test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reassign.js","propertyNaN"],
   ["test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reconfigure.js","propertyNaN"],
   ["test/built-ins/Object/defineProperties/typedarray-backed-by-resizable-buffer.js","typedDefineSeries"],
@@ -11259,6 +11272,7 @@ export function selectorFor(kind) {
   if (["numericInput","numericInputNaN"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericPrefix"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericHooks"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (["numericSpaces"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11320,7 +11334,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
-  if (kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
+  if (kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -13351,6 +13365,11 @@ export function suggestionInputs(inventory) {
     if (futureSite(row.path)) {
       route(row,"temporalFuture");
       candidates.push(JSON.stringify([row.path,"temporalFuture",...split(inventory.read(row))]));
+      continue;
+    }
+    if (fractionSite(row.path)) {
+      route(row,"temporalRejectLoop");
+      candidates.push(JSON.stringify([row.path,"temporalRejectLoop",...split(inventory.read(row))]));
       continue;
     }
     if (aliasSite(row.path)) {

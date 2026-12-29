@@ -19,6 +19,7 @@ import Test262TypedFreeze
 import Test262TypedDefineResize
 import Test262TypedDefineSeries
 import Test262PropertyNaN
+import Test262ErrorIntegrity
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -158,6 +159,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := PropertyNaN.lexAll body | none
     let p ← PropertyNaN.parse ts
     guard (PropertyNaN.check p)
+    return kind
+  | ["errorIntegrity"] => do
+    guard (headerOK header)
+    let .ok ts := ErrorIntegrity.lexAll body | none
+    let p ← ErrorIntegrity.parse ts
+    guard (ErrorIntegrity.check p)
     return kind
   | _ => none
 

@@ -49504,5 +49504,46 @@
   "propertyNaN": [
     "test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reassign.js",
     "test/built-ins/Object/internals/DefineOwnProperty/nan-equivalence-define-own-property-reconfigure.js"
+  ],
+  "temporalRejectLoop": [
+    "test/built-ins/Temporal/Instant/compare/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/Instant/from/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/Instant/prototype/equals/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/Instant/prototype/since/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/Instant/prototype/until/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainDate/compare/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainDate/from/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainDateTime/from/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/equals/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainTime/compare/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainTime/from/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/no-fractional-minutes-hours.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/no-fractional-minutes-hours.js"
+  ],
+  "numericSpaces": [
+    "test/built-ins/parseFloat/S15.1.2.3_A2_T10.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A2_T10_U180E.js",
+    "test/built-ins/parseInt/S15.1.2.2_A2_T10.js",
+    "test/built-ins/parseInt/S15.1.2.2_A2_T10_U180E.js",
+    "test/built-ins/parseInt/S15.1.2.2_A7.1_T1.js"
+  ],
+  "errorIntegrity": [
+    "test/built-ins/Object/freeze/15.2.3.9-2-d-8.js"
   ]
 }
