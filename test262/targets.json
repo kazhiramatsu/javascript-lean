@@ -48396,5 +48396,46 @@
     "test/intl402/Temporal/PlainYearMonth/prototype/until/intercalary-month-coptic.js",
     "test/intl402/Temporal/PlainYearMonth/prototype/until/intercalary-month-ethioaa.js",
     "test/intl402/Temporal/PlainYearMonth/prototype/until/intercalary-month-ethiopic.js"
+  ],
+  "bufferAttempt": [
+    "test/built-ins/ArrayBuffer/prototype/resize/extensible.js",
+    "test/built-ins/ArrayBuffer/prototype/resize/new-length-excessive.js",
+    "test/built-ins/ArrayBuffer/prototype/resize/new-length-negative.js",
+    "test/built-ins/ArrayBuffer/prototype/resize/new-length-non-number.js",
+    "test/built-ins/ArrayBuffer/prototype/resize/this-is-not-arraybuffer-object.js",
+    "test/built-ins/ArrayBuffer/prototype/resize/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/resize/this-is-not-resizable-arraybuffer-object.js",
+    "test/built-ins/ArrayBuffer/prototype/resize/this-is-sharedarraybuffer.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/extensible.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/new-length-excessive.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/new-length-non-number.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/this-is-not-arraybuffer-object.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/this-is-sharedarraybuffer.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/extensible.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/new-length-excessive.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/new-length-non-number.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/this-is-not-arraybuffer-object.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/this-is-not-object.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/this-is-sharedarraybuffer.js",
+    "test/built-ins/SharedArrayBuffer/prototype/grow/extensible.js",
+    "test/built-ins/SharedArrayBuffer/prototype/grow/new-length-excessive.js",
+    "test/built-ins/SharedArrayBuffer/prototype/grow/new-length-negative.js",
+    "test/built-ins/SharedArrayBuffer/prototype/grow/new-length-non-number.js",
+    "test/built-ins/SharedArrayBuffer/prototype/grow/this-is-not-arraybuffer-object.js",
+    "test/built-ins/SharedArrayBuffer/prototype/grow/this-is-not-object.js",
+    "test/built-ins/SharedArrayBuffer/prototype/grow/this-is-not-resizable-arraybuffer-object.js",
+    "test/built-ins/SharedArrayBuffer/prototype/grow/this-is-sharedarraybuffer.js"
+  ],
+  "bufferAttemptDetach": [
+    "test/built-ins/ArrayBuffer/prototype/resize/coerced-new-length-detach.js",
+    "test/built-ins/ArrayBuffer/prototype/resize/this-is-detached.js",
+    "test/built-ins/ArrayBuffer/prototype/transfer/this-is-detached.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToFixedLength/this-is-detached.js"
+  ],
+  "typedRABBatch": [
+    "test/built-ins/TypedArray/prototype/copyWithin/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/fill/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/reverse/resizable-buffer.js"
   ]
 }

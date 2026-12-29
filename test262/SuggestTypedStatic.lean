@@ -38,6 +38,7 @@ import Test262TypedSubDetach
 import Test262TypedCtorBacked
 import Test262TypedCtorSubclass
 import Test262TypedCopyOffset
+import Test262TypedRABBatchStage
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -542,6 +543,12 @@ private def choose (kind header body : String) : Option String :=
   | ["typedCopyOffset"] => do
     guard (headerOK header)
     guard (typedCopyOffsetCandidate body)
+    return kind
+  | ["typedRABBatch"] => do
+    guard (headerOK header)
+    let .ok ts := TypedRABBatch.lexAll body | none
+    let xs ← TypedRABBatch.parse ts
+    guard (TypedRABBatch.verify xs)
     return kind
   | _ => none
 

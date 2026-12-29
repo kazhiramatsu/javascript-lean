@@ -67,6 +67,11 @@ test("each nested date call must use the original row and reach its own assertio
   const run=source=>observeTemporal([{profile:"temporalMatrixDate",source,row:{...row,
     path:path.replace("proleptic","basic"),sha256:createHash("sha256").update(source).digest("hex")}}],helpers);
   assert.deepEqual(run(body),{node:temporalNode,files:1,observations:2});
+  const clamped=body.replace("month: 3, day: 30","month: 2, day: 30")
+    .replaceAll("0, 1, 0, 30","0, 0, 0, 29")
+    .replace("0, 0, 8, 3","0, 0, 4, 1").replace("0, 0, 0, 59","0, 0, 0, 29");
+  assert.deepEqual(run(clamped),{node:temporalNode,files:1,observations:2});
+  assert.throws(()=>run(clamped.replace("day: 30, calendar }","day: 30, calendar }, {overflow:'reject'}")));
   assert.throws(()=>run(body.replace("of units","of units.slice(1)")));
   assert.throws(()=>run(body.replace("0, descr);",'0, "changed");')));
   assert.throws(()=>run(body.replace("one.until(two","two.until(one")));

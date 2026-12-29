@@ -129,6 +129,7 @@ import { typedRABZeroProfile, typedRABZeroMetadata, typedRABZeroPlan } from "./t
 import { typedSubDetachProfile, typedSubDetachMetadata, typedSubDetachPlan } from "./typed-sub-detach.mjs";
 import { typedCtorBackedProfile, typedCtorBackedMetadata, typedCtorBackedPlan } from "./typed-ctor-backed.mjs";
 import { typedCopyOffsetProfile, typedCopyOffsetMetadata, typedCopyOffsetPlan } from "./typed-copy-offset.mjs";
+import { typedRABBatchProfile, typedRABBatchMetadata, typedRABBatchPlan } from "./typed-rab-batch.mjs";
 import { typedRABSpanProfile, typedRABSpanMetadata, typedRABSpanPlan } from "./typed-rab-span.mjs";
 import { typedRABStableMetadata, typedRABStablePlan, typedRABStableProfile } from "./typed-rab-stable.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
@@ -137,6 +138,7 @@ import { regionProfile, regionPaths, regionPath, validateRegionArgs } from "./sp
 import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
 import { bufferSlotsDetach } from "./buffer-slots.mjs";
+import { bufferAttemptDetach } from "./buffer-attempt.mjs";
 import { atomicPermitFor, usesAtomicPermit, atomicPermitMetadata, runAtomicPermit } from "./atomic-permit.mjs";
 import { runHTMLDDA } from "./html-dda.mjs";
 import { htmlDDAFor, htmlDDAMetadata, usesHTMLDDA } from "./html-dda-plan.mjs";
@@ -4332,8 +4334,16 @@ const modules = [
   "Test262TemporalMatrixLiteral", "Test262TemporalMatrixUnits", "Test262TemporalMatrixTable",
   "Test262TemporalMatrixBody", "Test262TemporalMatrixLoops", "Test262TemporalMatrixScript",
   "Test262TemporalMatrix",
+  "Test262TypedRABBatchSyntax", "Test262TypedRABBatchWrites", "Test262TypedRABBatchSteps",
+  "Test262TypedRABBatchCopy", "Test262TypedRABBatchGate", "Test262TypedRABBatchCalls",
+  "Test262TypedRABBatchInvoke", "Test262TypedRABBatchFlow", "Test262TypedRABBatch",
+  "Test262TypedRABBatchStage",
+  "ObjectBufferAttemptArg", "ObjectBufferAttempt", "Test262BufferAttemptLex",
+  "Test262BufferAttemptModel", "Test262BufferAttemptDecode", "Test262BufferAttemptRun",
+  "Test262BufferAttempt",
 ];
 const checks = [
+  "Test262TypedRABBatchTests",
   "Test262JSONSourceContainerAudit", "Test262JSONSourceContainerBoundary",
   "Test262JSONSourceContainerOrdinary", "Test262JSONSourceContainerWrong",
   "Test262TypedCopyOffsetTests",
@@ -4557,6 +4567,7 @@ const checks = [
   "Test262AtomicCapturedTests",
   "Test262BufferSlotsTests",
   "Test262BufferMoveTests",
+  "Test262BufferAttemptTests",
   "Test262AtomicWaitReceiverTests",
   "Test262IteratorMethodViewAudit", "Test262IteratorMethodViewOrdinary",
   "Test262IteratorMethodViewWrong", "Test262IteratorMethodViewBoundary",
@@ -7948,6 +7959,8 @@ const profiles = {
   bufferSlots: { phase: "positive", template: "BufferSlots" },
   bufferSlotsDetach: { phase: "positive", template: "BufferSlotsDetach", includes: ["detachArrayBuffer.js"] },
   bufferMove: { phase: "positive", template: "BufferMove" },
+  bufferAttempt: { phase: "positive", template: "BufferAttempt" },
+  bufferAttemptDetach: { phase: "positive", template: "BufferAttemptDetach", includes: ["detachArrayBuffer.js"] },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
   atomicCapturedDetach: { phase: "positive", template: "AtomicCapturedDetach", includes: ["detachArrayBuffer.js"] },
@@ -8078,6 +8091,7 @@ const profiles = {
   jsonSourceScalar: { phase: "positive", template: "JSONSourceScalar", includes: ["compareArray.js","propertyHelper.js"] },
   typedCopyOffset: { phase: "positive", template: "TypedCopyOffset", includes: ["testTypedArray.js","compareArray.js"] },
   jsonSourceContainer: { phase: "positive", template: "JSONSourceContainer", includes: ["compareArray.js","propertyHelper.js"] },
+  typedRABBatch: { phase: "positive", template: "TypedRABBatch", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8768,6 +8782,7 @@ export function route(row, profile) {
   if (profile === "typedSubDetach") return typedSubDetachMetadata(row,profile);
   if (profile === "typedCtorBacked" || profile === "typedCtorSubclass") return typedCtorBackedMetadata(row,profile);
   if (profile === "typedCopyOffset") return typedCopyOffsetMetadata(row,profile);
+  if (profile === "typedRABBatch") return typedRABBatchMetadata(row,profile);
   if (spanProfiles.has(profile)) return typedRABSpanMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
@@ -9273,7 +9288,7 @@ export function observe({ row, source, profile }, harness) {
     ["typedJoinDetach"].includes(profile) ||
     profile === "typedSearchDetach" || profile === "typedSetDetach";
   const singleDetach = profile === "atomicWaitReceiverDetach";
-  const needsDetach = profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
+  const needsDetach = profile === "bufferAttemptDetach" || profile === "bufferSlotsDetach" || detachTyped || singleDetach || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
     profile === "typedArrayDeleteDetach" || profile === "iteratorDetach";
@@ -9292,6 +9307,7 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedSubDetach" ? typedSubDetachPlan(row,source,harness,profile) :
     profile === "typedCtorBacked" || profile === "typedCtorSubclass" ? typedCtorBackedPlan(row,source,harness,profile) :
     profile === "typedCopyOffset" ? typedCopyOffsetPlan(row,source,harness,profile) :
+    profile === "typedRABBatch" ? typedRABBatchPlan(row,source,harness,profile) :
     spanProfiles.has(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
@@ -9391,7 +9407,8 @@ export function observe({ row, source, profile }, harness) {
       : sourceText ? { codeGeneration: { strings: profile === "asyncSourceDynamic", wasm: false } } : undefined);
     const checkPrint = profile === "regExpGlobalPrint" ? arrayPrintHost(ctx) : undefined;
     const checkDetach = needsDetach ? detachHost(ctx) : undefined;
-    let detachCount = profile === "bufferSlotsDetach" ? bufferSlotsDetach.get(row.path).detach :
+    let detachCount = profile === "bufferAttemptDetach" ? bufferAttemptDetach.get(row.path).detach :
+      profile === "bufferSlotsDetach" ? bufferSlotsDetach.get(row.path).detach :
       singleDetach ? 1 : undefined;
     const arrays = visits?.(ctx);
     realm(row, harness, ctx);
@@ -10356,6 +10373,7 @@ export function selectorFor(kind) {
   if (kind === "typedSubDetach") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedCtorBacked" || kind === "typedCtorSubclass") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedCopyOffset") return "test262/SuggestTypedStatic.lean";
+  if (kind === "typedRABBatch") return "test262/SuggestTypedStatic.lean";
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
@@ -10466,7 +10484,7 @@ export function selectorFor(kind) {
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind === "bufferMove") return "test262/SuggestCall.lean";
-  if (["bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11162,6 +11180,12 @@ export function suggestionInputs(inventory) {
     if (typedCopyOffset) {
       typedCopyOffsetMetadata(row,typedCopyOffset);
       candidates.push(JSON.stringify([row.path,typedCopyOffset,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedRABBatch = typedRABBatchProfile(row.path);
+    if (typedRABBatch) {
+      typedRABBatchMetadata(row,typedRABBatch);
+      candidates.push(JSON.stringify([row.path,typedRABBatch,...split(inventory.read(row))]));
       continue;
     }
     const typedRABSpan = typedRABSpanProfile(row.path);
