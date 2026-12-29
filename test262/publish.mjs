@@ -261,6 +261,16 @@ export function differences(summary, rows) {
         ") | One evaluation | `" + message + "` |");
     }
   }
+  const component = orderConflicts.moduleDeferredComponent;
+  if (normal.some(r => r.path === component.path)) {
+    lines.push("", "## Deferred dependency of a suspended cycle", "",
+      "In the [two dynamic imports](" + link + component.path + "), B has run, but its cycle root A is suspended. " +
+      "Under [the deferred evaluation proposal](https://tc39.es/proposal-defer-import-eval/), the middle module " +
+      "must wait for A. The other sibling resolves the blocker, A resumes, then reading the missing property " +
+      "runs D between the two middle events. Node.js 26.15.1 with the experimental flag reaches the middle " +
+      "module early and runs D last. The comparison fails before the completion signal.", "",
+      "Observed order was `" + component.actual.join(" → ") + "`.");
+  }
   const identity = orderConflicts.moduleDeferredIdentity;
   if (normal.some(r => r.path === identity.path)) {
     lines.push("", "## Deferred namespace identity", "",

@@ -1572,6 +1572,15 @@
     "./dep-2_FIXTURE.js",
     "./setup_FIXTURE.js"
   ],
+  "test/language/import/import-defer/evaluation-top-level-await/async-cycle-dependency-of-deferred-module/main.js": [
+    "./a-tla_FIXTURE.js",
+    "./b_FIXTURE.js",
+    "./c_FIXTURE.js",
+    "./d_FIXTURE.js",
+    "./middle_FIXTURE.js",
+    "./resolve-blocker_FIXTURE.js",
+    "./setup_FIXTURE.js"
+  ],
   "test/language/import/import-defer/evaluation-top-level-await/flattening-order/main.js": [
     "./dep-1_FIXTURE.js",
     "./dep-2.1.1-tla_FIXTURE.js",

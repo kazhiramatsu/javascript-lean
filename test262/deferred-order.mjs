@@ -46,6 +46,11 @@ export const orderProfile = path => graphs[path]?.profile;
 
 const identity = "moduleDeferredIdentity";
 export const orderConflicts = Object.freeze({
+  moduleDeferredComponent: {
+    path: "test/language/import/import-defer/evaluation-top-level-await/async-cycle-dependency-of-deferred-module/main.js",
+    actual: Object.freeze(["B","A-before-await","Middle-before-nsD.z","Middle-after-nsD.z","resolve-blocker","C","A-after-await","D"]),
+    message: "Actual [B, A-before-await, Middle-before-nsD.z, Middle-after-nsD.z, resolve-blocker, C, A-after-await, D] and expected [B, A-before-await, resolve-blocker, A-after-await, Middle-before-nsD.z, D, Middle-after-nsD.z, C] should have the same contents. ",
+  },
   moduleDeferredIdentity: {
     path: "test/language/import/import-defer/deferred-namespace-object/identity.js", message: "Unexpected token '*'",
   },
@@ -124,7 +129,21 @@ function parseIdentity(test,harness) {
 export function observeOrderDifference(test,harness) {
   assert.equal(orderDifference(test.row.path)?.path,test.row.path);
   if (test.profile === identity) return parseIdentity(test,harness);
-  assert.fail("unregistered order difference");
+  assert.equal(test.profile,"moduleDeferredComponent");
+  const {path,actual,message} = orderConflicts.moduleDeferredComponent;
+  const [expected] = graphs[path].views;
+  assert.notDeepEqual(actual,expected,path);
+  assert.equal(message,"Actual ["+actual.join(", ")+"] and expected ["+expected.join(", ")+
+    "] should have the same contents. ",path);
+  // A failing assertion prevents $DONE. Require the unmodified graph to
+  // fail identically and capture the precise array at the comparison in
+  // a separate realm. Nothing may append after the failure.
+  for (const trace of [false,true]) {
+    assert.deepEqual(measureOrder(test,harness,trace),{
+      failure:message, printed:[], slots:{}, last:actual, arrays:trace ? [actual] : [],
+    },path);
+  }
+  return 1;
 }
 
 export function observeOrder(test,harness) {

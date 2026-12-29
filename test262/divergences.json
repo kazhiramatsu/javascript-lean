@@ -992,6 +992,16 @@
       "files": [
         "test/language/import/import-defer/deferred-namespace-object/identity.js"
       ]
+    },
+    {
+      "profile": "moduleDeferredComponent",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Actual [B, A-before-await, Middle-before-nsD.z, Middle-after-nsD.z, resolve-blocker, C, A-after-await, D] and expected [B, A-before-await, resolve-blocker, A-after-await, Middle-before-nsD.z, D, Middle-after-nsD.z, C] should have the same contents. ",
+      "files": [
+        "test/language/import/import-defer/evaluation-top-level-await/async-cycle-dependency-of-deferred-module/main.js"
+      ]
     }
   ],
   "noDiagnostic": [

@@ -704,5 +704,72 @@
       "error on ns.foo while evaluating-async": "TypeError",
       "value of ns.foo when evaluated": 1
     }
+  },
+  "test/language/import/import-defer/evaluation-top-level-await/async-cycle-dependency-of-deferred-module/main.js": {
+    "profile": "moduleDeferredComponent",
+    "files": {
+      "./main.js": {
+        "sha256": "baebbfdf86a681e77cd8f07a83a698c0f67ea572c11dcc3e3fb6241e4e499375",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./a-tla_FIXTURE.js",
+          "./c_FIXTURE.js"
+        ]
+      },
+      "./setup_FIXTURE.js": {
+        "sha256": "6a07328d3bb4bf09a736b4e986c70de597f9f44f8a155911f2296fd161c52a79",
+        "links": []
+      },
+      "./a-tla_FIXTURE.js": {
+        "sha256": "cc102eddd83c431bc2bdf46847dcb8825b1323ce3768e9257ad8ea1a63eb7a82",
+        "links": [
+          "./setup_FIXTURE.js",
+          "./b_FIXTURE.js"
+        ]
+      },
+      "./b_FIXTURE.js": {
+        "sha256": "ce6da4a4569538b12aa16394db8868ef002b99243cb86ab69225595f000c4c59",
+        "links": [
+          "./a-tla_FIXTURE.js"
+        ]
+      },
+      "./c_FIXTURE.js": {
+        "sha256": "edca07acb251a4553e43a96e8b8041c5f94495140958879a6a75c60dd29ff4ef",
+        "links": [
+          "./middle_FIXTURE.js",
+          "./resolve-blocker_FIXTURE.js"
+        ]
+      },
+      "./middle_FIXTURE.js": {
+        "sha256": "ed53ca7e337d3c269b02ed109dfe50150559beae79366db1aa6fac60503a6b27",
+        "links": [
+          "./d_FIXTURE.js"
+        ]
+      },
+      "./d_FIXTURE.js": {
+        "sha256": "29f004d2d6cff615d3b6537bd76360e786c5094be2a6efa21d5bca22455f1dd9",
+        "links": [
+          "./b_FIXTURE.js"
+        ]
+      },
+      "./resolve-blocker_FIXTURE.js": {
+        "sha256": "79016b122b5dd5a5ea3a04b4b8803afbd1a22c81c486461083e1a571e1a91eee",
+        "links": [
+          "./setup_FIXTURE.js"
+        ]
+      }
+    },
+    "views": [
+      [
+        "B",
+        "A-before-await",
+        "resolve-blocker",
+        "A-after-await",
+        "Middle-before-nsD.z",
+        "D",
+        "Middle-after-nsD.z",
+        "C"
+      ]
+    ]
   }
 }
