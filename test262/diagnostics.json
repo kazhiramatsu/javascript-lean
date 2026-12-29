@@ -1728,5 +1728,80 @@
     "path": "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-same-buffer-same-type-resized.js",
     "profile": "typedSetSameGrow",
     "sha256": "72bc9da5d86279777992d2f73077eb1ec6cc34c77bb6f8a5f3ccda872835c0d1"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/false-for-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "30818849f231757c0fce413f31fa235c63236f9268eab982ce58078d427fade1"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/false-for-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "0bf627f3b7354bbb37d02abc8c3ca4774873fe3cf87472849920c3572a434b39"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/negative-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "098159fb9b6c3619ee5eaf445333bf5b20088fc46e9227c8de383bfd3550b014"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/negative-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "bf49f8eb232a16c35d2f4f1b1942e71658ded2de87eb086648c9a5bd089d3d6c"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/false-for-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "1f155c405b5b137c902e5e385a5a39a858444ad63941bdde5ca6762844e978a2"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/false-for-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "459f488c29885d2b5b9e8ae5d8506ac1b76654be41a1cb9109016160b007ab6e"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/negative-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "8d2236937f9a3d792cfda706d7d7703642c21bbda26729ca29421d89cb3865eb"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/negative-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "8e54e4d26098da74a16f0a87ebe0166da7c5f139088600cbcfefe843b55a2bfb"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/null-for-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "407d2a0a8bf72382dfeb22b711cce26ea562a8b2da1c79e941c50315e78f7a30"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/null-for-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "74cd4a05501ced70d81d297bdb726732e554738a45f60c3ae079173c3bd1375b"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/object-for-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "c7ecd98803298b5fbc82f6f68d16bce6f3246800a9ef79b526ae55be06d41d0f"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/object-for-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "3e7fccb90cd4932270f729322bde5da5efce8e91165827fe7853c5c6b80f4329"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/true-for-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "742792a79f511dd8581771d134c8355bd39d7eb90b70884e6ef5e3a810680cec"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/true-for-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "f3f60f9182f295f3dbb3faf4e77c1af6862b3910c444b42c6bfa7746fccbc3f8"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/good-views.js",
+    "profile": "atomicWindow2023",
+    "sha256": "7ab45f324e0f668a9d9f3df03c866b0ac32276eb1dfb649d1e5783a88f70bb21"
   }
 ]
