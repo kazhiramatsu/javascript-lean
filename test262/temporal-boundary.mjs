@@ -41,7 +41,7 @@ export function observeBoundary(row,script,original,ctx) {
   const expected=[...lexical(original,"durations")];
   const initial=[...lexical(original,"dates")];
   const lunar=calendar==="chinese" || calendar==="dangi";
-  assert.deepEqual(expected.map(d=>d.months),lunar?[1,-1,4,-4,6,-6]:[6,-6],path);
+  assert.deepEqual(expected.map(d=>direction*d.months),lunar?[1,-1,4,-4,6,-6]:[6,-6],path);
   assert.equal(initial.length,lunar?5:1,path);
 
   const save = (x,kind) => {

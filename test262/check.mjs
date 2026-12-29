@@ -4143,8 +4143,14 @@ const modules = [
   "Test262IteratorProposalInterleaveState", "Test262IteratorProposalInterleaveFields",
   "Test262IteratorProposalInterleaveSteps", "Test262IteratorProposalInterleaveTerms",
   "Test262IteratorProposalInterleaveRead", "Test262IteratorProposalInterleave",
+  "Test262IteratorProposalClosingRealm", "Test262IteratorProposalClosingOpen",
+  "Test262IteratorProposalClosingRun", "Test262IteratorProposalClosingSteps",
+  "Test262IteratorProposalClosingTerms", "Test262IteratorProposalClosingRead",
+  "Test262IteratorProposalClosing",
 ];
 const checks = [
+  "Test262IteratorProposalClosingAudit", "Test262IteratorProposalClosingBoundary",
+  "Test262IteratorProposalClosingOrdinary", "Test262IteratorProposalClosingWrong",
   "Test262IteratorProposalInterleaveAudit", "Test262IteratorProposalInterleaveBoundary",
   "Test262IteratorProposalInterleaveOrdinary", "Test262IteratorProposalInterleaveWrong",
   "Test262IteratorProposalResultAudit", "Test262IteratorProposalResultBoundary",
