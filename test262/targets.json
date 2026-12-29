@@ -44737,5 +44737,13 @@
     "test/built-ins/TypedArrayConstructors/ctors/object-arg/iterator-throws.js",
     "test/built-ins/TypedArrayConstructors/ctors/object-arg/length-is-symbol-throws.js",
     "test/built-ins/TypedArrayConstructors/ctors/object-arg/length-throws.js"
+  ],
+  "typedInputCells": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/throws-from-property.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/throws-setting-property.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/throws-setting-symbol-property.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/throws-from-property.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/throws-setting-property.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/throws-setting-symbol-property.js"
   ]
 }

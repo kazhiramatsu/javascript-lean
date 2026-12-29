@@ -87,4 +87,8 @@ function monitor(ctx,row,mode,spec,source) {
     }
   };
 }
-export const objectAttributes = makeObserver(cases,monitor);
+function observer(profile) {
+  return makeObserver(new Map([...cases].filter(([,entry]) => entry.profile === profile)),monitor);
+}
+export const objectAttributes = observer("objectAttributes");
+export const objectAttributesSloppy = observer("objectAttributesSloppy");

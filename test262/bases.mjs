@@ -1067,6 +1067,7 @@ const groups = {
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
   ReplayTypedJoinOnce: ["TypedJoinOnce"],
   ReplayTypedInput: ["TypedInput"],
+  ReplayTypedInputCells: ["TypedInputCells"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],

@@ -3464,8 +3464,11 @@ const modules = [
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
   "ObjectTypedInput", "ObjectTypedInputRun", "Test262TypedInputRead", "Test262TypedInputRealm",
   "Test262TypedInput",
+  "ObjectTypedInputSim", "Test262TypedInputCellsRead", "Test262TypedInputCellsRealm",
+  "Test262TypedInputCellsStorage", "Test262TypedInputCells",
 ];
 const checks = [
+  "Test262TypedInputCellsTests",
   "Test262TypedInputTests",
   "Test262ObjectAttributesTests",
   "Test262BoundDispatchAudit", "Test262BoundDispatchOrdinary", "Test262BoundDispatchWrong",
@@ -6489,6 +6492,7 @@ const profiles = {
   objectAttributesSloppy: { phase: "positive", template: "ObjectAttributesSloppy" },
   objectAttributes: { phase: "positive", template: "ObjectAttributes" },
   typedInput: { phase: "positive", template: "TypedInput", includes: ["testTypedArray.js"] },
+  typedInputCells: { phase: "positive", template: "TypedInputCells", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6602,6 +6606,7 @@ const typedWindowProfiles = new Set([
   "typedWindow",
 ]);
 const typedInputProfiles = new Set([
+  "typedInputCells",
   "typedInput",
 ]);
 const typedRangeProfiles = new Set([
@@ -8272,6 +8277,7 @@ export function selectorFor(kind) {
   if (["typedInternal","typedJoinDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedJoinGrowth","typedJoinOnce"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInput"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedInputCells"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
