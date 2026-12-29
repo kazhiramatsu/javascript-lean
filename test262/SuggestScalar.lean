@@ -8,6 +8,7 @@ import Test262MathNaN
 import Test262MathAngle
 import Test262MathDual
 import Test262MathRound
+import Test262MathScalar
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -70,6 +71,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := MathRound.lex body | none
     let p ← MathRound.parse ts
     guard (MathRound.approved p)
+    return kind
+  | ["mathScalar"] => do
+    guard (headerOK header)
+    let .ok ts := MathScalar.lex body | none
+    let p ← MathScalar.parse ts
+    guard (MathScalar.approved p)
     return kind
   | ["scalarConstructor"] => do
     guard (headerOK header)

@@ -178,6 +178,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Signed zeros in `atan2`](../lean/Test262MathAngle.lean) preserve the sign of finite inputs when the second argument is positive infinity, and of either zero with a positive second argument. The observer also checks sparse array initialization and read order.
 - [Ceiling and floor](../lean/Test262MathDual.lean) are dual under negation, including signed zero and NaN. The loop proof tracks binary64 division, exact counter increments, the final variable and the number of comparisons without unrolling every iteration.
 - [Rounding near half integers](../lean/Test262MathRound.lean) proves the two finite loops with binary64 error bounds. A separate step covers the replacement at the negative half. The controls show why `floor(x + 0.5)` cannot stand for `round(x)` in general.
+- [Scalar Math calls](../lean/Test262MathScalar.lean) check width-sensitive hexadecimal input and signed `imul` products, as well as the signs of `abs` and `trunc` results.
 - [Boolean and BigInt constructors](../lean/Test262ScalarConstructor.lean) check the Boolean prototype attributes, including the strict deletion exception, and the absence of an own BigInt.parseInt method.
 - [Immutable DataView setters](../lean/Test262TypedImmutableDataViewGate.lean) check the receiver brand and reject a protected backing store before offset or value coercion. Two reads observe the original bytes. The [proposal](https://tc39.es/proposal-immutable-arraybuffer/#sec-setviewvalue) runs in a separate native process, with a mutable receiver as a control.
 - [Async iterator disposal](../lean/Test262AsyncDispose.lean) follows the post-2025 Symbol.asyncDispose method from the shared prototype through return lookup, receiver forwarding and abrupt completions. A [specialized job model](../lean/Test262AsyncDisposeJobs.lean) checks the reaction order under a same-realm native Promise assumption. The harness observes the original method and helper callbacks, including the final zero-argument completion. The pinned engine supplies one explicit undefined to return. The [arity test](async-dispose.mjs) remains a disagreement in both modes, with a separate check for the receiver and argument value.
@@ -1298,6 +1299,8 @@ class Fields {
 ```
 
 ### Missing engine results
+
+The [joint iteration proof](../lean/Test262IteratorZip.lean) distinguishes shortest, longest and strict iteration. In strict mode a probe may read `done` without reading `value`. Pending iterators are closed in reverse order while preserving the first error. These proofs share the same exclusion from engine counts.
 
 The [`Iterator.prototype.join` proof](../lean/Test262IteratorJoin.lean) counts requests and preserves abrupt completions. A failed separator or element conversion closes the iterator. A failure while obtaining or stepping the iterator propagates directly.
 

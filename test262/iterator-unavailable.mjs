@@ -46,6 +46,35 @@ register("iteratorJoin",["Iterator.prototype.join"],[],[
   "prototype/join/separator-tostring.js",
 ]);
 
+register("iteratorZip",["joint-iteration"],[],[
+  "zip/suspended-start-iterator-close-calls-next.js",
+  "zip/suspended-start-iterator-close-calls-return.js",
+  "zipKeyed/suspended-start-iterator-close-calls-next.js",
+  "zipKeyed/suspended-start-iterator-close-calls-return.js",
+  "zipKeyed/suspended-yield-iterator-close-calls-next.js",
+  "zipKeyed/suspended-yield-iterator-close-calls-return.js",
+]);
+register("iteratorZipArray",["joint-iteration"],["compareArray.js"],[
+  "zip/iterator-zip-iteration-iterator-close-abrupt-completion.js",
+  "zip/iterator-zip-iteration-iterator-step-value-abrupt-completion.js",
+  "zip/iterator-zip-iteration-longest-iterator-close-abrupt-completion.js",
+  "zip/iterator-zip-iteration-shortest-iterator-close-abrupt-completion.js",
+  "zip/iterator-zip-iteration-strict-checks-remaining-done.js",
+  "zip/iterator-zip-iteration-strict-iterator-close-i-is-not-zero-abrupt-completion.js",
+  "zip/iterator-zip-iteration-strict-iterator-close-i-is-zero-abrupt-completion.js",
+  "zip/iterator-zip-iteration-strict-iterator-step-abrupt-completion.js",
+  "zip/suspended-yield-iterator-close-calls-next.js",
+  "zip/suspended-yield-iterator-close-calls-return.js",
+  "zipKeyed/iterator-zip-iteration-iterator-close-abrupt-completion.js",
+  "zipKeyed/iterator-zip-iteration-iterator-step-value-abrupt-completion.js",
+  "zipKeyed/iterator-zip-iteration-longest-iterator-close-abrupt-completion.js",
+  "zipKeyed/iterator-zip-iteration-shortest-iterator-close-abrupt-completion.js",
+  "zipKeyed/iterator-zip-iteration-strict-checks-remaining-done.js",
+  "zipKeyed/iterator-zip-iteration-strict-iterator-close-i-is-not-zero-abrupt-completion.js",
+  "zipKeyed/iterator-zip-iteration-strict-iterator-close-i-is-zero-abrupt-completion.js",
+  "zipKeyed/iterator-zip-iteration-strict-iterator-step-abrupt-completion.js",
+]);
+
 const profiles = new Set([...records.values()].map(r => r.profile));
 export const isProposalProfile = profile => profiles.has(profile);
 export const proposalProfile = path => records.get(path)?.profile;

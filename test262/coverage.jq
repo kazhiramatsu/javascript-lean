@@ -62,7 +62,11 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 30 and .summary.unobserved.variants == 60
+  and .summary.unobserved.files == 54 and .summary.unobserved.variants == 108
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZip" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 6
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipArray" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 18
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorJoin" and (.audit | length) == 1
     and .modes == ["sloppy","strict"])] | length) == 14
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorDraftMethods" and (.audit | length) == 1
@@ -1727,6 +1731,7 @@ def typedArraysAndOperators:
   and .profiles.mathAngle.files >= 4 and .profiles.mathAngle.variants == 2 * .profiles.mathAngle.files
   and .profiles.mathDual.files >= 2 and .profiles.mathDual.variants == 2 * .profiles.mathDual.files
   and .profiles.mathRound.files >= 1 and .profiles.mathRound.variants == 2 * .profiles.mathRound.files
+  and .profiles.mathScalar.files >= 4 and .profiles.mathScalar.variants == 2 * .profiles.mathScalar.files
   and .profiles.scalarConstructor.files >= 2 and .profiles.scalarConstructor.variants == 2 * .profiles.scalarConstructor.files
   and .profiles.scalarConstructorProbe.files >= 1 and .profiles.scalarConstructorProbe.variants == 2 * .profiles.scalarConstructorProbe.files
   and .profiles.scalarConstructorStrict.files >= 1 and .profiles.scalarConstructorStrict.variants == .profiles.scalarConstructorStrict.files
