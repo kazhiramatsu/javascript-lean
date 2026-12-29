@@ -601,6 +601,7 @@ export function compareAssignments(harness) {
     ["EnumerateArguments",3,2,"false"],
     ["EnumerateOrderMap",3,3,"true"],
     ["EnumerateValuesRecord",3,3,"true"],
+    ["EnumerateTrapMap",2,2,"traps"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [
@@ -636,6 +637,7 @@ export function compareAssignments(harness) {
       if (compare === "true" || compare === "emptyFunction") helpers.push("compareArray.js");
       if (compare === "iterator") helpers.push("compareArray.js", "compareIterator.js", "regExpUtils.js");
       if (compare === "properties" || compare === "evalProperties") helpers.push("propertyHelper.js");
+      if (compare === "traps") helpers.push("proxyTrapsHelper.js");
       if (compare === "constructor") helpers.push("isConstructor.js");
       for (const name of helpers) {
         new Script(harness.get(name), { filename: name }).runInContext(ctx, { timeout: 1000 });
