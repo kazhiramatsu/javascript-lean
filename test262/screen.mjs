@@ -223,6 +223,29 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
+      const {spawnSync} = await import("node:child_process");
+      const inspectLoader = async () => {
+        const result = {
+          version:process.version,
+          immutable:Object.getOwnPropertyNames(ArrayBuffer.prototype),
+          flags:[...process.allowedNodeEnvironmentFlags].filter(k=>/import|immutable|data|bytes|text|arraybuffer/.test(k))
+        };
+        for (const type of ["text","bytes"]) {
+          try {
+            const {default:value} = await import("data:text/plain,Hello%20%F0%9F%98%8A",{with:{type}});
+            result[type]=[typeof value, value?.constructor?.name, value?.buffer?.immutable ?? null, Array.from(value)];
+          } catch(e) { result[type]=[e.name,e.code,e.message]; }
+        }
+        console.log(JSON.stringify(result));
+      };
+      report.attributeLoads=[process.execPath,process.env.TEST262_TEMPORAL_NODE].filter(Boolean).map(node=>{
+        const opts={encoding:"utf8",env:{...process.env,NODE_OPTIONS:""},timeout:12000};
+        const flags=spawnSync(node,["--v8-options"],opts).stdout.split("\n").filter(s=>s.includes("immutable-arraybuffer")||s.includes("immutable-array-buffer"));
+        return [flags,...[[],["--js-staging"],["--harmony"]].map(args=>{
+          const ret=spawnSync(node,[...args,"-e","("+inspectLoader.toString()+")()"],opts);
+          return ret.status===0?JSON.parse(ret.stdout):[ret.status,ret.stderr.slice(0,120)];
+        })];
+      });
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
