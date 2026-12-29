@@ -133,6 +133,12 @@ const scripts = new Map([
   ["test/built-ins/Function/S15.3.5_A1_T2.js",["dynamicMetadata","c37f56f8dabff4b25aeec629f1afe76917c2dda522d695abc78e545754a0d862"]],
   ["test/built-ins/Function/prototype/call/S15.3.4.4_A2_T2.js",["dynamicMetadata","ccf4e7f728bdfebd441aee0e67543133a463af0c2f28ca26a1fbc5ba1b185614"]],
   ["test/built-ins/Function/instance-name.js",["dynamicMetadataHelper","c1dab727bcc6c8c62e176cc7ab9afcadb0a23b2109dcbeecb5906a59e9f9df07"]],
+  ["test/built-ins/Function/S15.3_A3_T1.js",["dynamicLookup","296c979e5665dba8c8a8b31f39ac379e4c01d7792881737b175f13b0342dc1a9"]],
+  ["test/built-ins/Function/S15.3_A3_T2.js",["dynamicLookup","6fc44e199cddcf36ec777292ef7af1baaf04654034d59f36b64f8f4395af72df"]],
+  ["test/built-ins/Function/S15.3_A3_T3.js",["dynamicLookup","5a109f2bafd54e73725e5c36ab78955e93ecddf64fcc480f23394fed89cbd39a"]],
+  ["test/built-ins/Function/S15.3_A3_T4.js",["dynamicLookup","da24cf59d6ca4e437a40b779ce6bed12f6c87978d79c16abfde25598e8b80290"]],
+  ["test/built-ins/Function/S15.3_A3_T5.js",["dynamicLookup","48cae28618de54d1fa0361c1d279159c1d4b3c4207d37a27d32f00403ebfd62a"]],
+  ["test/built-ins/Function/S15.3_A3_T6.js",["dynamicLookup","1e77057c5b1ea5fd98172ccf07fcfd2a1c8b196f6eeacf111ec41fbdb3b17093"]],
 ]);
 
 const allowed = new Set(Array.from(scripts.values(), ([profile]) => profile));

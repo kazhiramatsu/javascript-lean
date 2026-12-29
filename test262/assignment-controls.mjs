@@ -69,6 +69,7 @@ export function compareAssignments(harness) {
     ["Test262PreventAbruptOrdinary",3], ["Test262PreventAbruptWrong",3],
     ["Test262ProxyKeyOrderOrdinary",6], ["Test262ProxyKeyOrderWrong",5],
     ["Test262IntegrityPatchOrdinary",3], ["Test262IntegrityPatchWrong",4],
+    ["Test262DynamicLookupOrdinary",5], ["Test262DynamicLookupWrong",4],
     ["Test262ArrayShadowOrdinary",8], ["Test262ArrayShadowWrong",6],
     ["Test262LengthOperandOrdinary",7], ["Test262LengthOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
@@ -404,7 +405,7 @@ export function compareAssignments(harness) {
         : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
         : file === "Test262ApplyEffectsRestControls" ? "emptyFunction"
-        : file === "Test262FunctionGateDynamic" || file === "Test262FreshSealDynamic" || file.startsWith("Test262ForwardReceiverDynamic") ||
+        : file.startsWith("Test262DynamicLookup") || file === "Test262FunctionGateDynamic" || file === "Test262FreshSealDynamic" || file.startsWith("Test262ForwardReceiverDynamic") ||
           file.startsWith("Test262ForwardArguments") ||
           file.startsWith("Test262DynamicFormals") || file.startsWith("Test262DynamicFunction") || file.startsWith("Test262DynamicLength") ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"

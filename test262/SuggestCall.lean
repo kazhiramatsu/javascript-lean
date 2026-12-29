@@ -33,6 +33,7 @@ import Test262EqualityEval
 import Test262ListActuals
 import Test262NumberGlobals
 import Test262GradualUnderflow
+import Test262AnnexBarrier
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -403,6 +404,14 @@ private def gradualUnderflowCandidate (body : String) : Bool :=
     | some p => GradualUnderflow.check p
     | none => false
 
+private def annexBarrierCandidate (body : String) : Bool :=
+  match AnnexBarrier.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexBarrier.parse ts with
+    | some p => AnnexBarrier.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -588,6 +597,10 @@ private def choose (kind header body : String) : Option String :=
   | ["gradualUnderflow"] => do
     guard (headerOK header)
     guard (gradualUnderflowCandidate body)
+    return kind
+  | ["annexBarrier"] => do
+    guard (headerOK header)
+    guard (annexBarrierCandidate body)
     return kind
   | _ => none
 
