@@ -128,7 +128,13 @@ export function observePrecision(row,script,ctx) {
       assert.equal(self,helpers,path);
       assert.equal(args[0],last,path);
       const noMessage = ["basic","round-negative-duration","rounds-relative-to-receiver"].includes(kind);
-      assert.equal(args.length,noMessage ? 11 : 12,path);
+      if (kind === "round-relative-to-receiver" && results.size === 2) {
+        // The second assertion passes zero as its description and a
+        // thirteenth literal which is evaluated but unused by the helper.
+        assert.equal(args.length,13,path);
+        assert.equal(args[11],0,path);
+        assert.equal(typeof args[12],"string",path);
+      } else assert.equal(args.length,noMessage ? 11 : 12,path);
       for (const [i,k] of fields.entries()) assert.equal(last[k],args[i+1],path+" "+k);
       checked++;
       return Reflect.apply(target,self,args);

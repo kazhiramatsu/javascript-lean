@@ -14,6 +14,15 @@ def accept (helper : Bool) (s : String) := Id.run do
   let some p := parse ts | return false
   return check helper p
 
+theorem case_zero_description : accept true
+    "TemporalHelpers.assertDuration(new Temporal.PlainTime(6).until(new Temporal.PlainTime(7)),0,0,0,0,1,0,0,0,0,0,0,'extra');" = true := by kernel_rfl
+
+theorem case_side_effecting_extra : accept true
+    "TemporalHelpers.assertDuration(new Temporal.PlainTime(6).until(new Temporal.PlainTime(7)),0,0,0,0,1,0,0,0,0,0,0,f());" = false := by kernel_rfl
+
+theorem case_wrong_before_extra : accept true
+    "TemporalHelpers.assertDuration(new Temporal.PlainTime(6).until(new Temporal.PlainTime(7)),0,0,0,0,2,0,0,0,0,0,0,'extra');" = false := by kernel_rfl
+
 theorem case_blank_date : accept true
     "const d1=new Temporal.PlainDate(2024,2,28);const d2=new Temporal.PlainDate(2024,2,28);const result=d1.since(d2);TemporalHelpers.assertDuration(result,0,0,0,0,0,0,0,0,0,0,'fields');" = true := by kernel_rfl
 
@@ -151,6 +160,9 @@ theorem case_wrong_utc : accept true
 
 end JsProof.Test262.TemporalPrecision.Tests
 
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_zero_description
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_side_effecting_extra
+#print axioms JsProof.Test262.TemporalPrecision.Tests.case_wrong_before_extra
 #print axioms JsProof.Test262.TemporalPrecision.Tests.case_blank_date
 #print axioms JsProof.Test262.TemporalPrecision.Tests.case_blank_zoned
 #print axioms JsProof.Test262.TemporalPrecision.Tests.case_blank_year_month

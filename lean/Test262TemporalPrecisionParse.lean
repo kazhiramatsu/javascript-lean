@@ -30,9 +30,18 @@ namespace Read
 
 def helperStart := take [.word "TemporalHelpers",.dot,.word "assertDuration",.lp]
 
+/-- The helper takes ten expected components followed by a description.
+A literal zero selects the empty prefix. An extra string literal is
+evaluated without effects and has no corresponding parameter. -/
+def endDuration (ts : Tokens) : Option Tokens := do
+  if let some u := take [.comma,.number 0,.comma] ts then
+    let (_,t) ← string u
+    return ← take [.rp,.semi] t
+  endTest ts
+
 def fields (ts : Tokens) : Option (Expect × Tokens) := do
   let (xs,u) ← TemporalText.Read.many 10 ts
-  return (.helper xs,← endTest u)
+  return (.helper xs,← endDuration u)
 
 def getter (name : String) (ts : Tokens) : Option ((String × Int) × Tokens) := do
   let t ← take [.word "assert",.dot,.word "sameValue",.lp,.word name,.dot] ts

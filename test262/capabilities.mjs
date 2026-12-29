@@ -302,6 +302,14 @@ const source = `
     const calls = { source:await importCalls("source"), defer:await importCalls("defer"), wasm:await sourceObject(), abstract:abstractSource(), graph:await sourceGraph() };
     console.log(JSON.stringify({
     sumPrecise: new Script('typeof Math.sumPrecise === "function" ? {name: Math.sumPrecise.name, length: Math.sumPrecise.length, exact: Math.sumPrecise([1e20,1,-1e20]) === 1} : null').runInContext(context),
+    errors: new Script(\`(() => {
+      const d = Object.getOwnPropertyDescriptor(Error.prototype,"stack");
+      const own = Object.getOwnPropertyDescriptor(new Error(),"stack");
+      const shape = x => x ? { getter:typeof x.get, setter:typeof x.set, data:"value" in x,
+        enumerable:x.enumerable,configurable:x.configurable } : null;
+      return { isError:typeof Error.isError, suppressed:typeof SuppressedError,
+        stack:shape(d), ownStack:shape(own) };
+    })()\`).runInContext(context),
     calls, temporalIsolation, overlappingSlice, iterator, substitutions, regExpPairs, regExpSets, argumentIterators, localeProperties, calendars, node: process.versions.node, v8: process.versions.v8, temporal, module: parses("export {};"),
     deferred: parses('import defer * as ns from "./dep.js";'),
     source: parses('import source value from "./dep.js";')
@@ -314,7 +322,13 @@ function probe(flags, executable = process.execPath) {
     { encoding: "utf8", timeout: 10_000 });
   if (child.error) throw child.error;
   if (child.status !== 0) return { flags, error: child.stderr.trim().slice(0,256), signal: child.signal };
-  return { flags, ...JSON.parse(child.stdout) };
+  const options = spawnSync(executable,["--v8-options"],{ encoding:"utf8", timeout:10_000 });
+  if (options.error) throw options.error;
+  if (options.status !== 0) throw new Error("Could not list V8 options");
+  const errorFlags = options.stdout.split("\n")
+    .filter(line => /^\s*--(?:harmony|js)-.*(?:error|stack)/i.test(line))
+    .map(line => line.trim().split(/\s+/)[0]);
+  return { flags, errorFlags, ...JSON.parse(child.stdout) };
 }
 
 export function capabilities() {
