@@ -21,6 +21,8 @@ import Test262TypedImmutableSpecies
 import Test262TypedImmutableCreate
 import Test262TypedImmutableDescriptor
 import Test262TypedImmutableDefine
+import Test262TypedChangePreserves
+import Test262TypedImmutableAtomic
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -220,6 +222,22 @@ private def typedImmutableDefineCandidate (body : String) : Bool :=
     | some p => TypedImmutableDefine.verify p
     | none => false
 
+private def typedChangePreservesCandidate (body : String) : Bool :=
+  match TypedChangePreserves.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChangePreserves.parse ts with
+    | some p => TypedChangePreserves.verify p
+    | none => false
+
+private def typedImmutableAtomicCandidate (body : String) : Bool :=
+  match TypedImmutableAtomic.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedImmutableAtomic.parse ts with
+    | some p => TypedImmutableAtomic.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -321,6 +339,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedImmutableDefine"] => do
     guard (headerOK header)
     guard (typedImmutableDefineCandidate body)
+    return kind
+  | ["typedChangePreserves"] => do
+    guard (headerOK header)
+    guard (typedChangePreservesCandidate body)
+    return kind
+  | ["typedImmutableAtomic"] => do
+    guard (headerOK header)
+    guard (typedImmutableAtomicCandidate body)
     return kind
   | _ => none
 

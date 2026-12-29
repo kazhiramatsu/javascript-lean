@@ -27,6 +27,7 @@ function script(path) {
   const parts = directory.exec(path);
   if (!parts) return;
   const [,method,name] = parts;
+  if (name === "immutable") return {profile:"typedChangePreserves",method};
   if (name === "length-property-ignored") return {profile:"typedChangeLength",method};
   if (name === "ignores-species") return {profile:"typedChangeKind",method};
   const rows = scripts.get(method+"/"+name);
@@ -52,6 +53,7 @@ export function typedChangePlan(row,source,harness,profile) {
   assert.equal(sha256(source),row.sha256,row.path);
   for (const name of row.harness) assert.equal(sha256(harness.get(name)),helpers.get(name),name);
   const spec = script(row.path);
+  if (profile === "typedChangePreserves") return ctx => observePreserves(ctx,row.path,spec.method);
   if (profile === "typedChangeLength") return ctx => observeLength(ctx,row.path,spec.method);
   if (profile === "typedChangeKind") return ctx => observeKind(ctx,row.path,spec.method);
   return ctx => observe(ctx,row.path,spec);
@@ -404,5 +406,104 @@ function observeLength(ctx,path,method) {
   return completion => {
     assert.equal(completion,undefined,path);
     assert.equal(visits,2,path);
+  };
+}
+
+// Receiver identity, original contents, untouched backing bytes and fresh
+// results. The first output is deliberately discarded by the Script.
+function observePreserves(ctx,path,method) {
+  const roster = factoryRoster(ctx,false);
+  const {input,image,output} = matrix(ctx,path);
+  const before = method === "toReversed" ? [0,1,2] : [3,1,2];
+  const argsList = method === "with" ? [[0,2],[0,2],[0,3]] : [[],[]];
+  const proto = ctx.TypedArray.prototype;
+  const bytes = obj => Array.from(new ctx.Uint8Array(obj.buffer));
+  let calls = 0, cursor = 0, active;
+  proto[method] = new Proxy(proto[method],{
+    apply(fn,self,args) {
+      const s = active;
+      const i = s.count++;
+      assert.equal(s.phase,i ? "probed" : "created",path);
+      assert.ok(i < argsList.length,path);
+      assert.deepEqual(Array.from(args),argsList[i],path);
+      if (i === 0) {
+        s.source = self;
+        input(self,s.ctor,before);
+        s.buffer = self.buffer;
+        s.bytes = bytes(self);
+      }
+      assert.equal(self,s.source,path);
+      image(self,s.ctor,before);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(self.buffer,s.buffer,path);
+      assert.deepEqual(bytes(self),s.bytes,path);
+      image(self,s.ctor,before);
+      const expected = method === "toReversed" ? [2,1,0] :
+        method === "toSorted" ? [1,2,3] : [argsList[i][1],1,2];
+      output(result,s.ctor,expected);
+      s.last = result;
+      s.phase = i ? "identity" : "contents";
+      return result;
+    },
+  });
+  ctx.assert.compareArray = new Proxy(ctx.assert.compareArray,{
+    apply(fn,self,args) {
+      const s = active;
+      assert.equal(s.phase,"contents",path);
+      assert.equal(args.length,2,path);
+      assert.equal(args[0],s.source,path);
+      assert.ok(Array.isArray(args[1]),path);
+      assert.deepEqual(Array.from(args[1]),before,path);
+      s.phase = "probed";
+      return Reflect.apply(fn,self,args);
+    },
+  });
+  ctx.assert.notSameValue = new Proxy(ctx.assert.notSameValue,{
+    apply(fn,self,args) {
+      const s = active;
+      assert.equal(s.phase,"identity",path);
+      assert.equal(args.length,2,path);
+      assert.equal(args[0],s.last,path);
+      assert.equal(args[1],s.source,path);
+      assert.notEqual(s.last,s.source,path);
+      s.phase = "probed";
+      return Reflect.apply(fn,self,args);
+    },
+  });
+  ctx.testWithTypedArrayConstructors = new Proxy(ctx.testWithTypedArrayConstructors,{
+    apply(fn,self,args) {
+      assert.equal(++calls,1,path);
+      assert.equal(args.length,1,path);
+      args[0] = new Proxy(args[0],{
+        apply(cb,that,pair) {
+          assert.equal(pair.length,2,path);
+          const {ctor,name} = roster[cursor++];
+          assert.equal(pair[0],ctor,path);
+          assert.equal(pair[1].name,name,path);
+          const s = active = {ctor,count:0,phase:"create"};
+          pair[1] = new Proxy(pair[1],{
+            apply(create,receiver,values) {
+              assert.equal(s.phase,"create",path);
+              assert.equal(values.length,1,path);
+              assert.deepEqual(Array.from(values[0]),before,path);
+              s.phase = "created";
+              return Reflect.apply(create,receiver,values);
+            },
+          });
+          const out = Reflect.apply(cb,that,pair);
+          assert.equal(out,undefined,path);
+          assert.equal(s.phase,"probed",path);
+          assert.equal(s.count,argsList.length,path);
+          active = undefined;
+          return out;
+        },
+      });
+      return Reflect.apply(fn,self,args);
+    },
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    assert.deepEqual([calls,cursor],[1,roster.length],path);
+    assert.equal(active,undefined,path);
   };
 }
