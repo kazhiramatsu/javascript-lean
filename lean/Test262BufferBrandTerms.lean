@@ -80,10 +80,10 @@ def values (m : Method) (g : Group) : Parts :=
 def target (k : String) (n : Nat) : Parts :=
   [.word "var",.word k,.eq,.word "badReceivers",.lb,.word "i",.rb,.lb,.number n,.rb,.semi]
 
-def loop (g : Group) : Parts :=
+def loop (g : Group) (m : Method := .getter) : Parts :=
   [.word "for",.lp,.word "var",.word "i",.eq,.number 0,.semi,.word "i",.word "<",
     .word "badReceivers",.dot,.word "length",.semi,.word "i",.increment,.rp,.lc] ++
-  (if g = .primitives then [.word "if",.lp,.bang,.word "badReceivers",.lb,.word "i",.rb,
+  (if g = .primitives ∧ m = .getter then [.word "if",.lp,.bang,.word "badReceivers",.lb,.word "i",.rb,
     .rp,.word "continue",.semi] else []) ++ target "label" 0 ++ target "value" 1
 
 def args : Method → Parts
@@ -126,7 +126,7 @@ def suite (m : Method) : Group → Parts
       .semi] ++ throws (borrowed m true) [] ++
     empty m [txt "Must verify non-SharedArrayBuffer receiver before reading arguments."]
   | g =>
-    values m g ++ loop g ++ iteration m ++
+    values m g ++ loop g m ++ iteration m ++
       (if g = .objects then extra m true ++ extra m false else [])
 
 def terms (p : Program) : Parts := head p.method ++ setup p.method p.group ++ suite p.method p.group

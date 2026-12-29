@@ -81,6 +81,19 @@ def sample := synth ⟨.slice,.objects⟩
 #guard bad (sample.map fun t => if t.lexeme = .increment then ⟨.increment,true⟩ else t)
 #guard bad (sample.filter fun t => t.lexeme != .word "compareArray")
 
+-- On the fully equipped host all rows are pairs. Only the getter conditionally skips one.
+def front := "for(var i=0;i<badReceivers.length;i++){"
+def reads := "var label=badReceivers[i][0]; var value=badReceivers[i][1];"
+def skipping := "if(!badReceivers[i])continue;"
+example : matchesOnly (front ++ reads) (Read.loop .primitives .slice) = true := by kernel_rfl
+example : matchesOnly (front ++ reads) (Read.loop .primitives .transfer) = true := by kernel_rfl
+example : matchesOnly (front ++ skipping ++ reads)
+    (Read.loop .primitives .getter) = true := by kernel_rfl
+#guard !matchesOnly (front ++ reads) (Read.loop .primitives .getter)
+#guard !matchesOnly (front ++ skipping ++ reads) (Read.loop .primitives .slice)
+#guard !matchesOnly (front ++ skipping ++ reads) (Read.loop .primitives .transfer)
+#guard !matchesOnly (front ++ "continue;" ++ reads) (Read.loop .primitives .transfer)
+
 
 end JsProof.Test262.BufferBrand.Tests
 

@@ -7,7 +7,11 @@ import { typedImmutableAtomicProfile as atomProfile, typedImmutableAtomicMetadat
 import { typedImmutableBufferBrandProfile, typedImmutableBufferBrandMetadata,
   observeTypedImmutableBufferBrand } from "./typed-immutable-buffer-brand.mjs";
 
+import { typedImmutableBufferSurfaceProfile, typedImmutableBufferSurfaceMetadata,
+  observeTypedImmutableBufferSurface } from "./typed-immutable-buffer-surface.mjs";
+
 const runtimes = [
+  [typedImmutableBufferSurfaceProfile, typedImmutableBufferSurfaceMetadata, observeTypedImmutableBufferSurface],
   [typedImmutableBufferBrandProfile, typedImmutableBufferBrandMetadata, observeTypedImmutableBufferBrand],
   [atomProfile, atomMetadata, observeTypedImmutableAtomic],
   [baseProfile, baseMetadata, observeTypedImmutable],

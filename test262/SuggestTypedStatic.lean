@@ -17,6 +17,7 @@ import Test262TypedSetResize
 import Test262TypedSetCastResize
 import Test262TypedSetRetry
 import Test262BufferBrand
+import Test262BufferSurface
 import Test262TypedImmutableGate
 import Test262TypedImmutableSpecies
 import Test262TypedImmutableCreate
@@ -466,6 +467,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := BufferBrand.lex body | none
     let p ← BufferBrand.parse ts
     guard (BufferBrand.approved (kind == "typedImmutableBufferMethod") p)
+    return kind
+  | ["typedImmutableBufferSurface"] | ["typedImmutableBufferConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := BufferSurface.lex body | none
+    let p ← BufferSurface.parse ts
+    guard (BufferSurface.approved (kind == "typedImmutableBufferConstructor") p)
     return kind
   | ["typedImmutableGate"] => do
     guard (headerOK header)

@@ -48846,5 +48846,14 @@
     "test/intl402/Temporal/ZonedDateTime/prototype/until/leap-months-chinese.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/until/leap-months-dangi.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/until/leap-months-hebrew.js"
+  ],
+  "typedImmutableBufferSurface": [
+    "test/built-ins/ArrayBuffer/prototype/immutable/prop-desc.js",
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/prop-desc.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/prop-desc.js"
+  ],
+  "typedImmutableBufferConstructor": [
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/not-a-constructor.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/not-a-constructor.js"
   ]
 }
