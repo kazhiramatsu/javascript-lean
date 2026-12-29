@@ -596,7 +596,7 @@ export function differences(summary, rows) {
   }
   if (summary.findings?.files) {
     const findings = rows.filter(r => r.status === "pending" &&
-      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Switch completion", "Proposal difference", "Implementation-defined rendering",
+      ["Edition difference", "Unhandled rejection", "Host assumption", "Enumeration order", "Declaration completion", "Switch completion", "Proposal difference", "Implementation-defined rendering",
         "Implementation-defined approximation"].includes(r.reason));
     assert.equal(findings.length, summary.findings.files);
     assert.equal(findings.reduce((n,r) => n + r.modes.length, 0), summary.findings.variants);
@@ -634,6 +634,8 @@ export function differences(summary, rows) {
           : "At 2^53 the engine returns a helper, the draft throws RangeError")
         : r.path.endsWith("/sort/precise-length-1-no-access.js")
           ? "At length one ES2025 gets and sets index 0. Node and the draft return after reading length"
+        : r.reason === "Declaration completion"
+          ? "All assertions pass. The final statement completes with the newly published global function in sloppy mode"
         : r.reason === "Switch completion" ? "Sloppy completion equals the published function. Strict completion is undefined."
         : r.reason === "Enumeration order" ? "TypedArray indices visited as 012, another permitted order 021 fails the assertion"
         : r.path === "test/built-ins/Temporal/Now/instant/return-value-value.js"
