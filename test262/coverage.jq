@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 507 and .summary.divergences.variants == 779
+  and .summary.divergences.files == 513 and .summary.divergences.variants == 791
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1409,8 +1409,6 @@ def typedArraysAndOperators:
   and .profiles.iteratorMethodView.files >= 1 and .profiles.iteratorMethodView.variants == 2 * .profiles.iteratorMethodView.files
   and .profiles.atomicWaitReceiver.files >= 17 and .profiles.atomicWaitReceiver.variants == 2 * .profiles.atomicWaitReceiver.files
   and .profiles.atomicWaitReceiverDetach.files >= 6 and .profiles.atomicWaitReceiverDetach.variants == 2 * .profiles.atomicWaitReceiverDetach.files
-  and .profiles.atomicCapturedDetach.files >= 1 and .profiles.atomicCapturedDetach.variants == 2 * .profiles.atomicCapturedDetach.files
-  and .profiles.atomicCaptured.files >= 5 and .profiles.atomicCaptured.variants == 2 * .profiles.atomicCaptured.files
   and .profiles.iteratorProxyMap.files >= 3 and .profiles.iteratorProxyMap.variants == 2 * .profiles.iteratorProxyMap.files
   and .profiles.typedOtherSet.files >= 8 and .profiles.typedOtherSet.variants == 2 * .profiles.typedOtherSet.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
@@ -1895,6 +1893,8 @@ def comparisonsAndAudits:
       and $spread[0].modes == ["sloppy","strict"])
   and ([.differences.proofs[] | select(.profile == "annexNested" and .modes == ["sloppy"])] | length) == 1
   and .withResizeChecks == 4
+  and ([.differences.proofs[] | select(.profile == "atomicCaptured")] | length) == 5
+  and ([.differences.proofs[] | select(.profile == "atomicCapturedDetach")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "atomicRevalidate")] | length) == 9
   and ([.differences.proofs[] | select(.profile == "typedWithResize")] | length) == 3
   and ([.differences.proofs[] | select(.profile == "typedSpeciesRegionArgs")] as $region
@@ -1916,7 +1916,7 @@ def comparisonsAndAudits:
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then

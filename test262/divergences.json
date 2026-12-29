@@ -1033,6 +1033,36 @@
         "test/built-ins/Atomics/sub/revalidate-range.js",
         "test/built-ins/Atomics/xor/revalidate-range.js"
       ]
+    },
+    {
+      "profile": "atomicCapturedDetach",
+      "phase": "positive",
+      "expected": null,
+      "observed": "RangeError",
+      "files": [
+        "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-detached.js"
+      ]
+    },
+    {
+      "profile": "atomicCaptured",
+      "phase": "positive",
+      "expected": null,
+      "observed": "RangeError",
+      "files": [
+        "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared-resize-to-zero.js"
+      ]
+    },
+    {
+      "profile": "atomicCaptured",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion-non-shared.js",
+        "test/built-ins/Atomics/notify/retrieve-length-before-index-coercion.js",
+        "test/built-ins/Atomics/wait/retrieve-length-before-index-coercion.js",
+        "test/built-ins/Atomics/waitAsync/retrieve-length-before-index-coercion.js"
+      ]
     }
   ],
   "noDiagnostic": [
