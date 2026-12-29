@@ -218,18 +218,14 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
-      const {deferredProfile,measureDeferred} = await import("./deferred-native.mjs");
-      const {default:deferredManifest} = await import("./deferred-graphs.json",{with:{type:"json"}});
-      report.defer = Object.entries(deferredManifest.roots).map(([path,approved])=>{
-        const row = inv.files.get(path);
-        const dependencies=[approved.dependency,"./setup_FIXTURE.js"].map(specifier=>{
-          const name=path.slice(0,path.lastIndexOf("/")+1)+specifier.slice(2);
-          const r=inv.auxiliary.get(name);
-          return {specifier,path:name,sha256:r.sha256,source:inv.read(r)};
-        });
-        const test={row,profile:deferredProfile(path),source:inv.read(row),dependencies};
-        const value=measureDeferred(test,inv.harness);
-        return {name:path.split("/").pop(),...value};
+      const {spawnSync:optionsProbe}=await import("node:child_process");
+      const v8=optionsProbe(process.env.TEST262_TEMPORAL_NODE,["--v8-options"],{encoding:"utf8",maxBuffer:4194304});
+      report.privateFields = v8.stdout.split("\n").filter(x=>/(?:private|extensible)/i.test(x)).slice(0,30);
+      const list=report.privateFields.map(x=>x.trim().split(" ")[0]).filter(x=>/^--(?:js-|harmony-).*extensible/.test(x));
+      report.privateSupport = list.map(flag=>{
+        const text="import defer * as ns from 'data:text/javascript,export const value=1';class S extends (class {constructor(v){return v}}){#v=0;static test(x){return #v in x}}let threw='none';try{new S(ns)}catch(e){threw=e.name}console.log(threw,S.test(ns))";
+        const r=optionsProbe(process.env.TEST262_TEMPORAL_NODE,["--js-defer-import-eval",flag,"--input-type=module","-e",text],{encoding:"utf8",timeout:4000});
+        return {flag,status:r.status,text:r.stdout?.trim(),warn:r.stderr?.slice(0,157)}
       });
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
