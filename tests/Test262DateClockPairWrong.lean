@@ -21,6 +21,6 @@ theorem negate : checked r#"function near(a,b){
 assert(!near(Date(1),(new Date()).toString()), "one tick");
 "# = some false := by kernel_rfl
 
-#print axioms negate
+#print axioms JsProof.Test262.DateClockPair.Wrong.negate
 
 end JsProof.Test262.DateClockPair.Wrong
