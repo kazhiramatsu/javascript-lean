@@ -5252,8 +5252,14 @@ const modules = [
   "Test262PromiseDictionarySurface",
   "Test262PromiseDictionaryGateRead", "Test262PromiseDictionaryGateBoundary",
   "Test262PromiseDictionaryGateSupplied", "Test262PromiseDictionaryGate",
+  "ObjectStringRawPrefix", "Test262StringRawGetterReach", "Test262StringRawGetterFocus",
+  "Test262StringRawGetterInstall", "Test262StringRawGetterObserve", "Test262StringRawGetterReplace",
+  "Test262StringRawGetterRun", "Test262StringRawGetterTerms", "Test262StringRawGetterRead",
+  "Test262StringRawGetter",
 ];
 const checks = [
+  "Test262StringRawGetterAudit", "Test262StringRawGetterBoundary", "Test262StringRawGetterOrdinary",
+  "Test262StringRawGetterWrong",
   "Test262PromiseDictionaryGateTests",
   "Test262PromiseDictionarySurfaceTests",
   "Test262TemporalEpochTests",
@@ -9302,6 +9308,7 @@ const profiles = {
   stringCodeZero: { phase: "positive", template: "StringCodeZero" },
   stringCodeHooks: { phase: "positive", template: "StringCodeHooks" },
   stringRaw: { phase: "positive", template: "StringRaw" },
+  stringRawGetter: { phase: "positive", template: "StringRawGetter" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10198,6 +10205,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/raw/returns-abrupt-from-next-key.js","stringRawGetter"],
+  ["test/built-ins/String/raw/template-length-throws.js","stringRawGetter"],
+  ["test/built-ins/String/raw/template-raw-throws.js","stringRawGetter"],
   ["test/built-ins/String/raw/nextkey-is-symbol-throws.js","stringRaw"],
   ["test/built-ins/String/raw/return-empty-string-from-empty-array-length.js","stringRaw"],
   ["test/built-ins/String/raw/return-empty-string-if-length-is-negative-infinity.js","stringRaw"],

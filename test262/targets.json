@@ -51578,5 +51578,10 @@
   ],
   "promiseDictionarySurfaceTry": [
     "test/built-ins/Promise/try/prop-desc.js"
+  ],
+  "stringRawGetter": [
+    "test/built-ins/String/raw/returns-abrupt-from-next-key.js",
+    "test/built-ins/String/raw/template-length-throws.js",
+    "test/built-ins/String/raw/template-raw-throws.js"
   ]
 }

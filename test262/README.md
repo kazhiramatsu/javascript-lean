@@ -279,6 +279,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Signed zero](../lean/Test262StringCodeZeroRun.lean) checks the character code and the sign of its reciprocal independently. Division here requires a signed zero denominator.
 - [Rebound coercion hooks](../lean/Test262StringCodeHooksShift.lean) prove when an unsigned shift throws during conversion, including the thrown value and the order of the hooks.
 - [String.raw](../lean/ObjectStringRawEffects.lean) snapshots length, performs the indexed reads and conversions in order, and preserves the state at the first throw. A substitution beyond the last gap has no effect after argument evaluation.
+- [String.raw getter failures](../lean/Test262StringRawGetterObserve.lean) require every earlier lookup to succeed and the specified getter to run on its receiver. A later delete and replacement assignment must succeed separately.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
