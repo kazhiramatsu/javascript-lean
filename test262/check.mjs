@@ -49,6 +49,10 @@ import { durationRejectionSite } from "./temporal-duration-reject.mjs";
 import { durationInfinitySite } from "./temporal-duration-infinity.mjs";
 import { durationLimitSite, wideDuration, wideFailure, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { durationStringSite } from "./temporal-duration-string.mjs";
+import { unitOrderSite } from "./temporal-unit-order.mjs";
+import { resolutionSite } from "./temporal-resolution.mjs";
+import { wideSite } from "./temporal-wide.mjs";
+import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
 import { fractionSite } from "./temporal-fractions.mjs";
@@ -4975,8 +4979,165 @@ const modules = [
   "Test262IteratorZipResultRun", "Test262IteratorZipResultRead", "Test262IteratorZipResult",
   "ObjectDateISO", "Test262DateISORealm", "Test262DateISOInputs", "Test262DateISORun",
   "Test262DateISORead", "Test262DateISO",
+  "Test262DateNoSlotRealm", "Test262DateNoSlotRun", "Test262DateNoSlotRead", "Test262DateNoSlot",
+  "Test262IteratorZipProxySyntax", "Test262IteratorZipProxyDispatch", "Test262IteratorZipProxyCalls",
+  "Test262IteratorZipProxyRun", "Test262IteratorZipProxyLaws", "Test262IteratorZipProxyRead",
+  "Test262IteratorZipProxyScript", "Test262IteratorZipProxy",
+  "Test262MathSqrtCut", "Test262MathSqrtAdjacent", "Test262MathSqrtSearch", "Test262MathSqrtExact",
+  "Test262MathSqrtLiteral", "Test262MathSqrtRows", "Test262MathSqrtLoop", "Test262MathSqrtRead",
+  "Test262MathSqrt",
+  "ObjectDateTimeClip", "Test262DateTimeClipValueLex", "Test262DateTimeClipValueNumber",
+  "Test262DateTimeClipValueRun", "Test262DateTimeClipValueRead", "Test262DateTimeClipValue",
+  "Test262IteratorZipPaddingRun", "Test262IteratorZipPaddingSchedule",
+  "Test262IteratorZipPaddingRead", "Test262IteratorZipPaddingScript", "Test262IteratorZipPadding",
+  "ObjectTemporalPrecisionStep",
+  "ObjectTemporalPrecisionDelta",
+  "Test262TemporalPrecisionBag",
+  "Test262TemporalPrecisionOptions",
+  "Test262TemporalPrecisionObserve",
+  "Test262TemporalPrecisionCall",
+  "Test262TemporalPrecisionEnv",
+  "Test262TemporalPrecisionProgram",
+  "Test262TemporalPrecisionRead",
+  "Test262TemporalPrecisionParse",
+  "Test262TemporalPrecision",
+  "Test262DateLocalISORealm", "Test262DateLocalISORun", "Test262DateLocalISORead",
+  "Test262DateLocalISO",
+  "Test262DateJSONResultDate", "Test262DateJSONResultPlain", "Test262DateJSONResultRun",
+  "Test262DateJSONResultRead", "Test262DateJSONResult",
+  "ObjectDateDisplayFields", "ObjectDateDisplay", "Test262DateDisplayRealm",
+  "Test262DateDisplayInvalidRun", "Test262DateDisplayInvalidRead", "Test262DateDisplayInvalid",
+  "ObjectDateCanonical", "Test262DateEnglishRun", "Test262DateEnglishRead", "Test262DateEnglish",
+  "Test262MathApproxIdeal", "Test262MathApproxChoice", "Test262MathApproxRun",
+  "Test262MathApproxRead", "Test262MathApprox",
+  "Test262GlobalVisibilityShape", "Test262GlobalVisibilityTransfer",
+  "Test262GlobalVisibilityBinding", "Test262GlobalVisibilitySites", "Test262GlobalVisibilityStart",
+  "Test262GlobalVisibilityRun", "Test262GlobalVisibilityRead", "Test262GlobalVisibility",
+  "ObjectTemporalUnitOrderPairs", "Test262TemporalUnitOrderExecute",
+  "Test262TemporalUnitOrderProgram", "Test262TemporalUnitOrderRead", "Test262TemporalUnitOrder",
+  "ObjectStringFieldPrefix", "ObjectDateDisplayYear", "Test262DateDisplayYearField",
+  "Test262DateDisplayYearPolicy", "Test262DateDisplayYearRun", "Test262DateDisplayYearRead",
+  "Test262DateDisplayYear",
+  "Test262DateDisplayYearZone",
+  "Test262DateCalendarReads", "Test262DateParseLimitRun", "Test262DateParseLimitRead",
+  "Test262DateParseLimit",
+  "ObjectDateReduced", "Test262DateReducedRun", "Test262DateReducedRead", "Test262DateReduced",
+  "ObjectIteratorZipDense", "ObjectIteratorZipDenseResult", "ObjectIteratorZipDenseBounds",
+  "ObjectIteratorZipDenseLanes", "ObjectIteratorZipDenseArray", "ObjectIteratorZipDenseMachine",
+  "ObjectIteratorZipDensePadding", "Test262IteratorZipBasicProbe", "Test262IteratorZipBasicLength",
+  "Test262IteratorZipBasicLayout", "Test262IteratorZipBasicVerify",
+  "Test262IteratorZipBasicDelivery", "Test262IteratorZipBasicSetup",
+  "Test262IteratorZipBasicPadding", "Test262IteratorZipBasicOptions",
+  "Test262IteratorZipBasicSequence", "Test262IteratorZipBasicObserve",
+  "Test262IteratorZipBasicHarness", "Test262IteratorZipBasicSchedule", "Test262IteratorZipBasicBody",
+  "Test262IteratorZipBasicRead", "Test262IteratorZipBasic",
+  "Test262GlobalPrimitiveFixed", "Test262GlobalPrimitiveVars", "Test262GlobalPrimitiveInspect",
+  "Test262GlobalPrimitiveCases", "Test262GlobalPrimitiveRun", "Test262GlobalPrimitiveRead",
+  "Test262GlobalPrimitive",
+  "ObjectProxyForward", "ObjectProxyForwardRun", "ObjectProxyInvoke", "ObjectProxyInvokeLists",
+  "Test262ProxyForwardRealm", "Test262ProxyForwardRun", "Test262ProxyForwardCheck",
+  "Test262ProxyForwardRead", "Test262ProxyForward",
+  "Test262GlobalIdentityCell", "Test262GlobalIdentityNames", "Test262GlobalIdentityCall",
+  "Test262GlobalIdentityRun", "Test262GlobalIdentityRead", "Test262GlobalIdentity",
+  "ObjectDateArgumentValue", "ObjectDateArgument", "Test262DateArgumentSelect",
+  "Test262DateArgumentState", "Test262DateArgumentResults", "Test262DateCoercionRun",
+  "Test262DateCoercionRead", "Test262DateCoercion",
+  "Test262ProxyDelegateSyntax", "Test262ProxyDelegateCall", "Test262ProxyDelegateConstruct",
+  "Test262ProxyDelegateGenerator", "Test262ProxyDelegateCheck", "Test262ProxyDelegateRead",
+  "Test262ProxyDelegateScript", "Test262ProxyDelegate",
+  "Test262DateArgumentGetter", "Test262DateArgumentThrowRun", "Test262DateArgumentThrowRead",
+  "Test262DateArgumentThrow",
+  "Test262DateArgumentLogRun", "Test262DateArgumentLogRead", "Test262DateArgumentLog",
+  "Test262EvalBuiltinRealm", "Test262EvalBuiltinFault", "Test262EvalBuiltinChecks",
+  "Test262EvalBuiltinRun", "Test262EvalBuiltinRead", "Test262EvalBuiltin",
+  "ObjectTemporalResolutionSlots", "ObjectTemporalResolutionBreakdown",
+  "ObjectTemporalResolutionUnit", "Test262TemporalResolutionCall",
+  "Test262TemporalResolutionProgram", "Test262TemporalResolution",
+  "ObjectProxyQueries", "Test262ProxyQueryRealm", "Test262ProxyQueryRun", "Test262ProxyQueryCheck",
+  "Test262ProxyQueryRead", "Test262ProxyQuerySections", "Test262ProxyQueryScript",
+  "Test262ProxyQuery",
+  "Test262ErrorRenderRealm", "Test262ErrorRenderInstance", "Test262ErrorRenderGeneric",
+  "Test262ErrorRenderTag", "Test262ErrorRenderRun", "Test262ErrorRenderRead", "Test262ErrorRender",
+  "Test262ErrorRenderFamily",
+  "Test262DateArgumentObjectRun", "Test262DateArgumentObjectRead", "Test262DateArgumentObject",
+  "ObjectDateCallNow", "Test262DateArgumentSlots", "Test262DateArgumentBypassRun",
+  "Test262DateArgumentBypassRead", "Test262DateArgumentBypass",
+  "Test262DateCallTypeRun", "Test262DateCallTypeRead", "Test262DateCallType",
+  "ObjectDateNewTarget", "Test262DateSubclassRealm", "Test262DateSubclassRun",
+  "Test262DateSubclassRead", "Test262DateSubclass",
+  "ObjectProxyMutation", "ObjectProxyMutationWrite", "Test262ProxyUpdateRealm",
+  "Test262ProxyUpdateRun", "Test262ProxyUpdateCheck", "Test262ProxyUpdateRead",
+  "Test262ProxyUpdateSections", "Test262ProxyUpdateScript", "Test262ProxyUpdate",
+  "Test262ErrorAbruptMessage", "Test262ErrorAbruptArgument", "Test262ErrorAbruptGetter",
+  "Test262ErrorAbruptSequence", "Test262ErrorAbruptReceiver", "Test262ErrorAbruptRead",
+  "Test262ErrorAbrupt",
+  "Test262DatePatternStore", "Test262DatePatternRun", "Test262DatePatternRead", "Test262DatePattern",
+  "Test262ProxyRemoveRealm", "Test262ProxyRemoveCheck", "Test262ProxyRemoveRead",
+  "Test262ProxyRemoveScript", "Test262ProxyRemove",
+  "Test262ErrorPrototypeDescriptor", "Test262ErrorPrototypeInstance", "Test262ErrorPrototypeRun",
+  "Test262ErrorPrototypeRead", "Test262ErrorPrototype",
+  "ObjectTemporalWideAfter", "Test262TemporalWideRealm", "Test262TemporalWideFollow",
+  "Test262TemporalWideProgram", "Test262TemporalWide",
 ];
 const checks = [
+  "Test262TemporalWideTests",
+  "Test262ErrorPrototypeTests",
+  "Test262ProxyRemoveTests",
+  "Test262DatePatternAudit", "Test262DatePatternBoundary", "Test262DatePatternOrdinary",
+  "Test262DatePatternWrong",
+  "Test262ErrorAbruptTests",
+  "Test262ProxyUpdateTests",
+  "Test262DateSubclassAudit", "Test262DateSubclassBoundary", "Test262DateSubclassOrdinary",
+  "Test262DateSubclassWrong",
+  "Test262DateCallTypeAudit", "Test262DateCallTypeBoundary", "Test262DateCallTypeOrdinary",
+  "Test262DateCallTypeWrong",
+  "Test262DateArgumentBypassAudit", "Test262DateArgumentBypassBoundary",
+  "Test262DateArgumentBypassOrdinary", "Test262DateArgumentBypassWrong",
+  "Test262DateArgumentObjectAudit", "Test262DateArgumentObjectBoundary",
+  "Test262DateArgumentObjectOrdinary", "Test262DateArgumentObjectWrong",
+  "Test262ErrorRenderTests",
+  "Test262ProxyQueryTests",
+  "Test262TemporalResolutionTests",
+  "Test262EvalBuiltinTests",
+  "Test262DateArgumentLogAudit", "Test262DateArgumentLogBoundary", "Test262DateArgumentLogOrdinary",
+  "Test262DateArgumentLogWrong",
+  "Test262DateArgumentThrowAudit", "Test262DateArgumentThrowBoundary",
+  "Test262DateArgumentThrowOrdinary", "Test262DateArgumentThrowWrong",
+  "Test262ProxyDelegateTests",
+  "Test262DateCoercionAudit", "Test262DateCoercionBoundary", "Test262DateCoercionOrdinary",
+  "Test262DateCoercionWrong",
+  "Test262GlobalIdentityTests",
+  "Test262ProxyForwardTests",
+  "Test262GlobalPrimitiveTests",
+  "Test262IteratorZipBasicTests",
+  "Test262DateReducedAudit", "Test262DateReducedBoundary", "Test262DateReducedOrdinary",
+  "Test262DateReducedWrong",
+  "Test262DateParseLimitAudit", "Test262DateParseLimitBoundary", "Test262DateParseLimitOrdinary",
+  "Test262DateParseLimitWrong",
+  "Test262DateDisplayYearZoneAudit", "Test262DateDisplayYearZoneBoundary",
+  "Test262DateDisplayYearZoneOrdinary", "Test262DateDisplayYearZoneWrong",
+  "Test262DateDisplayYearAudit", "Test262DateDisplayYearBoundary", "Test262DateDisplayYearOrdinary",
+  "Test262DateDisplayYearWrong",
+  "Test262TemporalUnitOrderTests",
+  "Test262GlobalVisibilityTests",
+  "Test262MathApproxTests",
+  "ObjectDateCanonicalTests",
+  "Test262DateEnglishAudit", "Test262DateEnglishBoundary", "Test262DateEnglishOrdinary",
+  "Test262DateEnglishWrong",
+  "Test262DateDisplayInvalidAudit", "Test262DateDisplayInvalidBoundary",
+  "Test262DateDisplayInvalidOrdinary", "Test262DateDisplayInvalidWrong",
+  "Test262DateJSONResultAudit", "Test262DateJSONResultBoundary", "Test262DateJSONResultOrdinary",
+  "Test262DateJSONResultWrong",
+  "Test262DateLocalISOAudit", "Test262DateLocalISOBoundary", "Test262DateLocalISOOrdinary",
+  "Test262DateLocalISOWrong",
+  "Test262TemporalPrecisionTests",
+  "Test262IteratorZipPaddingTests",
+  "Test262DateTimeClipValueAudit", "Test262DateTimeClipValueBoundary",
+  "Test262DateTimeClipValueOrdinary", "Test262DateTimeClipValueWrong",
+  "Test262MathSqrtTests",
+  "Test262IteratorZipProxyTests",
+  "Test262DateNoSlotAudit", "Test262DateNoSlotBoundary", "Test262DateNoSlotOrdinary",
+  "Test262DateNoSlotWrong",
   "Test262DateISOAudit", "Test262DateISOBoundary", "Test262DateISOOrdinary", "Test262DateISOWrong",
   "Test262IteratorZipResultTests",
   "Test262AsiCallTests",
@@ -7382,6 +7543,9 @@ const profiles = {
   iteratorZipRowsProperties: { phase: "positive", template: "IteratorZipRowsProperties" },
   mathSumClose: { phase: "positive", template: "MathSumClose" },
   iteratorZipResult: { phase: "positive", template: "IteratorZipResult" },
+  iteratorZipProxy: { phase: "positive", template: "IteratorZipProxy" },
+  iteratorZipPadding: { phase: "positive", template: "IteratorZipPadding" },
+  iteratorZipBasic: { phase: "positive", template: "IteratorZipBasic" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -7396,6 +7560,22 @@ const profiles = {
   mathScalar: { phase: "positive", template: "MathScalar" },
   mathRandom: { phase: "positive", template: "MathRandom" },
   mathHalf: { phase: "positive", template: "MathHalf", includes: ["byteConversionValues.js"] },
+  globalVisibility: { phase: "positive", template: "GlobalVisibility" },
+  globalVisibilityEval: { phase: "positive", template: "GlobalVisibilityEval" },
+  globalPrimitive: { phase: "positive", template: "GlobalPrimitive" },
+  globalPrimitiveSloppy: { phase: "positive", template: "GlobalPrimitiveSloppy" },
+  globalPrimitiveStrict: { phase: "positive", template: "GlobalPrimitiveStrict" },
+  globalPrimitiveEval: { phase: "positive", template: "GlobalPrimitiveEval" },
+  globalIdentity: { phase: "positive", template: "GlobalIdentity" },
+  globalIdentityStrict: { phase: "positive", template: "GlobalIdentityStrict" },
+  evalBuiltin: { phase: "positive", template: "EvalBuiltin" },
+  evalBuiltinProperty: { phase: "positive", template: "EvalBuiltinProperty", includes: ["propertyHelper.js"] },
+  evalBuiltinPrivate: { phase: "positive", template: "EvalBuiltinPrivate" },
+  errorRender: { phase: "positive", template: "ErrorRender" },
+  errorAbrupt: { phase: "positive", template: "ErrorAbrupt" },
+  errorPrototype: { phase: "positive", template: "ErrorPrototype" },
+  errorPrototypeProperty: { phase: "positive", template: "ErrorPrototypeProperty", includes: ["propertyHelper.js"] },
+  mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -7985,6 +8165,12 @@ const profiles = {
   temporalDurationLimit: { phase: "positive", template: "TemporalDurationLimit" },
   temporalDurationStringHelper: { phase: "positive", template: "TemporalDurationStringHelper", includes: ["temporalHelpers.js"] },
   temporalDurationString: { phase: "positive", template: "TemporalDurationString" },
+  temporalUnitOrder: { phase: "positive", template: "TemporalUnitOrder" },
+  temporalResolution: { phase: "positive", template: "TemporalResolution", includes: ["temporalHelpers.js"] },
+  temporalWide: { phase: "positive", template: "TemporalWide" },
+  temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
+  temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
   temporalDurationOperandHelper: { phase: "positive", template: "TemporalDurationOperandHelper", includes: ["temporalHelpers.js"] },
   temporalDurationOperand: { phase: "positive", template: "TemporalDurationOperand" },
   temporalFraction: { phase: "positive", template: "TemporalFraction" },
@@ -8728,6 +8914,34 @@ const profiles = {
   dateJSONTrack: { phase: "positive", template: "DateJSONTrack" },
   dateJSONBox: { phase: "positive", template: "DateJSONBox" },
   dateISO: { phase: "positive", template: "DateISO" },
+  dateNoSlot: { phase: "positive", template: "DateNoSlot" },
+  dateTimeClipValue: { phase: "positive", template: "DateTimeClipValue" },
+  dateLocalISO: { phase: "positive", template: "DateLocalISO" },
+  dateJSONResult: { phase: "positive", template: "DateJSONResult" },
+  dateDisplayInvalid: { phase: "positive", template: "DateDisplayInvalid" },
+  dateEnglish: { phase: "positive", template: "DateEnglish" },
+  dateDisplayYear: { phase: "positive", template: "DateDisplayYear" },
+  dateDisplayYearZone: { phase: "positive", template: "DateDisplayYearZone" },
+  dateParseLimit: { phase: "positive", template: "DateParseLimit" },
+  dateReduced: { phase: "positive", template: "DateReduced" },
+  proxyForward: { phase: "positive", template: "ProxyForward" },
+  dateCoercion: { phase: "positive", template: "DateCoercion" },
+  proxyDelegate: { phase: "positive", template: "ProxyDelegate" },
+  proxyDelegateArray: { phase: "positive", template: "ProxyDelegateArray", includes: ["compareArray.js"] },
+  dateArgumentThrow: { phase: "positive", template: "DateArgumentThrow" },
+  dateArgumentLog: { phase: "positive", template: "DateArgumentLog" },
+  proxyQuery: { phase: "positive", template: "ProxyQuery" },
+  proxyQueryArray: { phase: "positive", template: "ProxyQueryArray", includes: ["compareArray.js"] },
+  dateArgumentObject: { phase: "positive", template: "DateArgumentObject" },
+  dateArgumentBypass: { phase: "positive", template: "DateArgumentBypass" },
+  dateCallType: { phase: "positive", template: "DateCallType" },
+  dateSubclass: { phase: "positive", template: "DateSubclass" },
+  proxyUpdate: { phase: "positive", template: "ProxyUpdate" },
+  proxyUpdateArray: { phase: "positive", template: "ProxyUpdateArray", includes: ["compareArray.js"] },
+  datePattern: { phase: "positive", template: "DatePattern" },
+  proxyRemove: { phase: "positive", template: "ProxyRemove" },
+  proxyRemoveSloppy: { phase: "positive", template: "ProxyRemoveSloppy" },
+  proxyRemoveStrict: { phase: "positive", template: "ProxyRemoveStrict" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9624,6 +9838,81 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Proxy/deleteProperty/trap-is-undefined-strict.js","proxyRemoveStrict"],
+  ["test/built-ins/Proxy/deleteProperty/trap-is-undefined-not-strict.js","proxyRemoveSloppy"],
+  ["test/built-ins/Proxy/deleteProperty/trap-is-missing-target-is-proxy.js","proxyRemove"],
+  ["test/built-ins/Proxy/deleteProperty/trap-is-null-target-is-proxy.js","proxyRemove"],
+  ["test/built-ins/Proxy/deleteProperty/trap-is-undefined-target-is-proxy.js","proxyRemove"],
+  ["test/built-ins/Date/prototype/toDateString/format.js","datePattern"],
+  ["test/built-ins/Date/prototype/toUTCString/format.js","datePattern"],
+  ["test/built-ins/Proxy/set/trap-is-missing-receiver-multiple-calls-index.js","proxyUpdateArray"],
+  ["test/built-ins/Proxy/set/trap-is-missing-receiver-multiple-calls.js","proxyUpdateArray"],
+  ["test/built-ins/Proxy/set/trap-is-null-target-is-proxy.js","proxyUpdateArray"],
+  ["test/built-ins/Proxy/set/trap-is-missing-target-is-proxy.js","proxyUpdate"],
+  ["test/built-ins/Proxy/set/trap-is-null-receiver.js","proxyUpdate"],
+  ["test/built-ins/Proxy/set/trap-is-undefined-no-property.js","proxyUpdate"],
+  ["test/built-ins/Proxy/set/trap-is-undefined-target-is-proxy.js","proxyUpdate"],
+  ["test/built-ins/Proxy/set/trap-is-undefined.js","proxyUpdate"],
+  ["test/built-ins/Date/subclassing.js","dateSubclass"],
+  ["test/built-ins/Date/S15.9.2.1_A1.js","dateCallType"],
+  ["test/built-ins/Date/value-to-primitive-get-meth-err.js","dateArgumentBypass"],
+  ["test/built-ins/Date/value-symbol-to-prim-return-obj.js","dateArgumentObject"],
+  ["test/built-ins/Date/value-to-primitive-result-faulty.js","dateArgumentObject"],
+  ["test/built-ins/Proxy/get/trap-is-undefined-target-is-proxy.js","proxyQueryArray"],
+  ["test/built-ins/Proxy/get/trap-is-missing-target-is-proxy.js","proxyQuery"],
+  ["test/built-ins/Proxy/get/trap-is-null-target-is-proxy.js","proxyQuery"],
+  ["test/built-ins/Proxy/get/trap-is-undefined-no-property.js","proxyQuery"],
+  ["test/built-ins/Proxy/get/trap-is-undefined-receiver.js","proxyQuery"],
+  ["test/built-ins/Proxy/get/trap-is-undefined.js","proxyQuery"],
+  ["test/built-ins/Proxy/has/trap-is-missing-target-is-proxy.js","proxyQuery"],
+  ["test/built-ins/Proxy/has/trap-is-null-target-is-proxy.js","proxyQuery"],
+  ["test/built-ins/Proxy/has/trap-is-undefined-target-is-proxy.js","proxyQuery"],
+  ["test/built-ins/Proxy/has/trap-is-undefined.js","proxyQuery"],
+  ["test/built-ins/Date/value-symbol-to-prim-invocation.js","dateArgumentLog"],
+  ["test/built-ins/Date/value-to-primitive-call.js","dateArgumentLog"],
+  ["test/built-ins/Date/value-get-symbol-to-prim-err.js","dateArgumentThrow"],
+  ["test/built-ins/Date/value-symbol-to-prim-err.js","dateArgumentThrow"],
+  ["test/built-ins/Date/value-to-primitive-call-err.js","dateArgumentThrow"],
+  ["test/built-ins/Proxy/apply/trap-is-undefined-target-is-proxy.js","proxyDelegateArray"],
+  ["test/built-ins/Proxy/construct/trap-is-missing-target-is-proxy.js","proxyDelegateArray"],
+  ["test/built-ins/Proxy/apply/trap-is-missing-target-is-proxy.js","proxyDelegate"],
+  ["test/built-ins/Proxy/apply/trap-is-null-target-is-proxy.js","proxyDelegate"],
+  ["test/built-ins/Proxy/construct/trap-is-null-target-is-proxy.js","proxyDelegate"],
+  ["test/built-ins/Proxy/construct/trap-is-undefined-target-is-proxy.js","proxyDelegate"],
+  ["test/built-ins/Date/value-symbol-to-prim-return-prim.js","dateCoercion"],
+  ["test/built-ins/Date/value-to-primitive-result-non-string-prim.js","dateCoercion"],
+  ["test/built-ins/Date/value-to-primitive-result-string.js","dateCoercion"],
+  ["test/built-ins/Proxy/apply/call-result.js","proxyForward"],
+  ["test/built-ins/Proxy/apply/trap-is-null.js","proxyForward"],
+  ["test/built-ins/Proxy/apply/trap-is-undefined-no-property.js","proxyForward"],
+  ["test/built-ins/Proxy/apply/trap-is-undefined.js","proxyForward"],
+  ["test/built-ins/Proxy/construct/call-result.js","proxyForward"],
+  ["test/built-ins/Proxy/construct/trap-is-null.js","proxyForward"],
+  ["test/built-ins/Proxy/construct/trap-is-undefined-no-property.js","proxyForward"],
+  ["test/built-ins/Proxy/construct/trap-is-undefined.js","proxyForward"],
+  ["test/built-ins/Date/15.9.1.15-1.js","dateReduced"],
+  ["test/built-ins/Date/parse/without-utc-offset.js","dateReduced"],
+  ["test/built-ins/Date/parse/time-value-maximum-range.js","dateParseLimit"],
+  ["test/built-ins/Date/prototype/toString/negative-year.js","dateDisplayYearZone"],
+  ["test/built-ins/Date/prototype/toDateString/negative-year.js","dateDisplayYear"],
+  ["test/built-ins/Date/prototype/toUTCString/negative-year.js","dateDisplayYear"],
+  ["test/built-ins/Date/prototype/toUTCString/day-names.js","dateEnglish"],
+  ["test/built-ins/Date/prototype/toUTCString/month-names.js","dateEnglish"],
+  ["test/built-ins/Date/prototype/toDateString/invalid-date.js","dateDisplayInvalid"],
+  ["test/built-ins/Date/prototype/toString/invalid-date.js","dateDisplayInvalid"],
+  ["test/built-ins/Date/prototype/toTimeString/invalid-date.js","dateDisplayInvalid"],
+  ["test/built-ins/Date/prototype/toUTCString/invalid-date.js","dateDisplayInvalid"],
+  ["test/built-ins/Date/prototype/toJSON/invoke-result.js","dateJSONResult"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-4.js","dateLocalISO"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-13.js","dateTimeClipValue"],
+  ["test/built-ins/Date/prototype/valueOf/S9.4_A3_T1.js","dateTimeClipValue"],
+  ["test/built-ins/Date/prototype/valueOf/S9.4_A3_T2.js","dateTimeClipValue"],
+  ["test/built-ins/Date/prototype/no-date-value.js","dateNoSlot"],
+  ["test/built-ins/Date/prototype/setFullYear/15.9.5.40_1.js","dateNoSlot"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-16.js","dateNoSlot"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-6.js","dateNoSlot"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-7.js","dateNoSlot"],
+  ["test/built-ins/Date/prototype/toString/non-date-receiver.js","dateNoSlot"],
   ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-10.js","dateISO"],
   ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-11.js","dateISO"],
   ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-12.js","dateISO"],
@@ -9941,12 +10230,43 @@ export function route(row, profile) {
   }
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
+    if (profile === "proxyForward") assert.deepEqual(row.features,
+      row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
+    if (["dateCoercion","dateArgumentLog","dateArgumentThrow","dateArgumentObject","dateArgumentBypass"].includes(profile))
+      assert.deepEqual(row.features,["Symbol.toPrimitive"],row.path);
+    if (profile === "proxyDelegate") assert.deepEqual(row.features,
+      row.path.includes("/construct/") ? ["class","Proxy","Reflect","Reflect.construct"] :
+        row.path.includes("/trap-is-missing-") ? ["Proxy","Reflect"] : ["Proxy"],row.path);
+    if (profile === "proxyDelegateArray") assert.deepEqual(row.features,
+      row.path.includes("/construct/") ? ["class","Proxy","Reflect","Reflect.construct"] : ["generators","Proxy","Reflect"],row.path);
+    if (profile === "proxyQuery") assert.deepEqual(row.features,
+      row.path.endsWith("/get/trap-is-missing-target-is-proxy.js") ? ["Proxy","Symbol.match"] :
+      row.path.endsWith("/get/trap-is-null-target-is-proxy.js") ? ["Proxy","Symbol"] :
+      row.path.endsWith("/has/trap-is-missing-target-is-proxy.js") ? ["Proxy","Symbol.replace","Reflect"] :
+      row.path.endsWith("/has/trap-is-null-target-is-proxy.js") ? ["Proxy","Symbol","Reflect","Array.prototype.includes"] :
+      row.path.endsWith("/has/trap-is-undefined-target-is-proxy.js") ? ["Proxy","Reflect"] : ["Proxy"],row.path);
+    if (profile === "proxyQueryArray") assert.deepEqual(row.features,
+      ["Proxy"],row.path);
+    if (profile === "proxyUpdate") assert.deepEqual(row.features,
+      row.path.endsWith("-target-is-proxy.js") ? ["Proxy","Reflect"] : ["Proxy"],row.path);
+    if (profile === "proxyUpdateArray") assert.deepEqual(row.features,
+      ["Proxy","Reflect"],row.path);
+    if (profile === "proxyRemove") assert.deepEqual(row.features,
+      ["Proxy","Reflect"],row.path);
+    if (profile === "proxyRemoveSloppy") assert.deepEqual(row.features,
+      ["Proxy"],row.path);
+    if (profile === "proxyRemoveStrict") assert.deepEqual(row.features,
+      ["Proxy","Reflect"],row.path);
     if (profile === "dateJSONBox") assert.deepEqual(row.features,
       row.path.endsWith("/to-object.js") ? ["Symbol"] : [],row.path);
     if (profile === "dateJSONTrack") assert.deepEqual(row.features,
       row.path.endsWith("/to-primitive-symbol.js") ? ["Symbol","Symbol.toPrimitive"] : [],row.path);
     if (typedIntegrityProfiles.has(profile)) typedIntegrityMetadata(row,profile);
-    if (["generatorYieldGlobal","generatorCaptured","generatorFrozen","generatorFrozenStrict"].includes(profile)) {
+    if (profile === "proxyRemoveSloppy" || profile === "proxyRemoveStrict") {
+      const flags = profile === "proxyRemoveStrict" ? ["onlyStrict"] : ["noStrict"];
+      assert.deepEqual(row.flags,flags,row.path);
+      assert.deepEqual(row.modes,modes(flags),row.path);
+    } else if (["generatorYieldGlobal","generatorCaptured","generatorFrozen","generatorFrozenStrict"].includes(profile)) {
       const flags = ["generatorFrozenStrict"].includes(profile) ? ["onlyStrict"] : ["noStrict"];
       assert.deepEqual(row.flags,flags,row.path);
       assert.deepEqual(row.modes,modes(flags),row.path);
@@ -10889,7 +11209,8 @@ export function observe({ row, source, profile }, harness) {
   }
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
-  if (["dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+  if ((profile === "datePattern" && row.path.includes("/toDateString/")) ||
+      ["dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {
@@ -12189,6 +12510,10 @@ export function selectorFor(kind) {
   if (kind === "numberSpelling") return "test262/SuggestScalar.lean";
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
+  if (kind === "temporalResolution") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalWide") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
   if (kind === "mathSum") return "test262/SuggestScalar.lean";
   if (kind === "mathSumIterator") return "test262/SuggestScalar.lean";
@@ -12201,6 +12526,14 @@ export function selectorFor(kind) {
   if (kind === "mathScalar") return "test262/SuggestScalar.lean";
   if (kind === "mathRandom") return "test262/SuggestScalar.lean";
   if (kind === "mathHalf") return "test262/SuggestScalar.lean";
+  if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["evalBuiltin","evalBuiltinProperty","evalBuiltinPrivate"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["errorRender"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["errorAbrupt"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["errorPrototype","errorPrototypeProperty"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
@@ -14354,6 +14687,30 @@ export function suggestionInputs(inventory) {
       const {profile} = durationStringSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (unitOrderSite(row.path)) {
+      const {profile} = unitOrderSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (resolutionSite(row.path)) {
+      const {profile} = resolutionSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (wideSite(row.path)) {
+      const {profile} = wideSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    const precision = precisionSite(row.path);
+    if (precision) {
+      route(row,precision.profile);
+      candidates.push(JSON.stringify([row.path,precision.profile,...split(inventory.read(row))]));
       continue;
     }
     if (durationOperandSite(row.path)) {

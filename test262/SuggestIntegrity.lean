@@ -63,6 +63,29 @@ import Test262DateJSONAbrupt
 import Test262DateJSONTrack
 import Test262DateJSONBox
 import Test262DateISO
+import Test262DateNoSlot
+import Test262DateTimeClipValue
+import Test262DateLocalISO
+import Test262DateJSONResult
+import Test262DateDisplayInvalid
+import Test262DateEnglish
+import Test262DateDisplayYear
+import Test262DateDisplayYearZone
+import Test262DateParseLimit
+import Test262DateReduced
+import Test262ProxyForward
+import Test262DateCoercion
+import Test262ProxyDelegate
+import Test262DateArgumentThrow
+import Test262DateArgumentLog
+import Test262ProxyQuery
+import Test262DateArgumentObject
+import Test262DateArgumentBypass
+import Test262DateCallType
+import Test262DateSubclass
+import Test262ProxyUpdate
+import Test262DatePattern
+import Test262ProxyRemove
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -466,6 +489,174 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateISO.lexAll body | none
     let p ← DateISO.parse ts
     guard (DateISO.check p)
+    return kind
+  | ["dateNoSlot"] => do
+    guard (headerOK header)
+    let .ok ts := DateNoSlot.lexAll body | none
+    let p ← DateNoSlot.parse ts
+    guard (DateNoSlot.check p)
+    return kind
+  | ["dateTimeClipValue"] => do
+    guard (headerOK header)
+    let .ok ts := DateTimeClipValue.lexAll body | none
+    let p ← DateTimeClipValue.parse ts
+    guard (DateTimeClipValue.check p)
+    return kind
+  | ["dateLocalISO"] => do
+    guard (headerOK header)
+    let .ok ts := DateLocalISO.lexAll body | none
+    let p ← DateLocalISO.parse ts
+    guard (DateLocalISO.check p)
+    return kind
+  | ["dateJSONResult"] => do
+    guard (headerOK header)
+    let .ok ts := DateJSONResult.lexAll body | none
+    let p ← DateJSONResult.parse ts
+    guard (DateJSONResult.check p)
+    return kind
+  | ["dateDisplayInvalid"] => do
+    guard (headerOK header)
+    let .ok ts := DateDisplayInvalid.lexAll body | none
+    let p ← DateDisplayInvalid.parse ts
+    guard (DateDisplayInvalid.check p)
+    return kind
+  | ["dateEnglish"] => do
+    guard (headerOK header)
+    let .ok ts := DateEnglish.lexAll body | none
+    let p ← DateEnglish.parse ts
+    guard (DateEnglish.check p)
+    return kind
+  | ["dateDisplayYear"] => do
+    guard (headerOK header)
+    let .ok ts := DateDisplayYear.lexAll body | none
+    let p ← DateDisplayYear.parse ts
+    guard (DateDisplayYear.check p)
+    return kind
+  | ["dateDisplayYearZone"] => do
+    guard (headerOK header)
+    let .ok ts := DateDisplayYearZone.lexAll body | none
+    let p ← DateDisplayYearZone.parse ts
+    guard (DateDisplayYearZone.check p)
+    return kind
+  | ["dateParseLimit"] => do
+    guard (headerOK header)
+    let .ok ts := DateParseLimit.lexAll body | none
+    let p ← DateParseLimit.parse ts
+    guard (DateParseLimit.check p)
+    return kind
+  | ["dateReduced"] => do
+    guard (headerOK header)
+    let .ok ts := DateReduced.lexAll body | none
+    let p ← DateReduced.parse ts
+    guard (DateReduced.check p)
+    return kind
+  | ["proxyForward"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyForward.lexAll body | none
+    let xs ← ProxyForward.parse ts
+    guard (ProxyForward.verify xs)
+    return kind
+  | ["dateCoercion"] => do
+    guard (headerOK header)
+    let .ok ts := DateCoercion.lexAll body | none
+    let p ← DateCoercion.parse ts
+    guard (DateCoercion.check p)
+    return kind
+  | ["proxyDelegate"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyDelegate.lexAll body | none
+    let xs ← ProxyDelegate.parse ts
+    guard (ProxyDelegate.verify false xs)
+    return kind
+  | ["proxyDelegateArray"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyDelegate.lexAll body | none
+    let xs ← ProxyDelegate.parse ts
+    guard (ProxyDelegate.verify true xs)
+    return kind
+  | ["dateArgumentThrow"] => do
+    guard (headerOK header)
+    let .ok ts := DateArgumentThrow.lexAll body | none
+    let p ← DateArgumentThrow.parse ts
+    guard (DateArgumentThrow.check p)
+    return kind
+  | ["dateArgumentLog"] => do
+    guard (headerOK header)
+    let .ok ts := DateArgumentLog.lexAll body | none
+    let p ← DateArgumentLog.parse ts
+    guard (DateArgumentLog.check p)
+    return kind
+  | ["proxyQuery"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyQuery.lexAll body | none
+    let xs ← ProxyQuery.parse ts
+    guard (ProxyQuery.verify false xs)
+    return kind
+  | ["proxyQueryArray"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyQuery.lexAll body | none
+    let xs ← ProxyQuery.parse ts
+    guard (ProxyQuery.verify true xs)
+    return kind
+  | ["dateArgumentObject"] => do
+    guard (headerOK header)
+    let .ok ts := DateArgumentObject.lexAll body | none
+    let p ← DateArgumentObject.parse ts
+    guard (DateArgumentObject.check p)
+    return kind
+  | ["dateArgumentBypass"] => do
+    guard (headerOK header)
+    let .ok ts := DateArgumentBypass.lexAll body | none
+    let p ← DateArgumentBypass.parse ts
+    guard (DateArgumentBypass.check p)
+    return kind
+  | ["dateCallType"] => do
+    guard (headerOK header)
+    let .ok ts := DateCallType.lexAll body | none
+    let p ← DateCallType.parse ts
+    guard (DateCallType.check p)
+    return kind
+  | ["dateSubclass"] => do
+    guard (headerOK header)
+    let .ok ts := DateSubclass.lexAll body | none
+    let p ← DateSubclass.parse ts
+    guard (DateSubclass.check p)
+    return kind
+  | ["proxyUpdate"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyUpdate.lexAll body | none
+    let xs ← ProxyUpdate.parse ts
+    guard (ProxyUpdate.verify false xs)
+    return kind
+  | ["proxyUpdateArray"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyUpdate.lexAll body | none
+    let xs ← ProxyUpdate.parse ts
+    guard (ProxyUpdate.verify true xs)
+    return kind
+  | ["datePattern"] => do
+    guard (headerOK header)
+    let .ok ts := DatePattern.lexAll body | none
+    let p ← DatePattern.parse ts
+    guard (DatePattern.check p)
+    return kind
+  | ["proxyRemove"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyRemove.lexAll body | none
+    let xs ← ProxyRemove.parse ts
+    guard (ProxyRemove.both xs)
+    return kind
+  | ["proxyRemoveSloppy"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyRemove.lexAll body | none
+    let xs ← ProxyRemove.parse ts
+    guard (ProxyRemove.verify false xs)
+    return kind
+  | ["proxyRemoveStrict"] => do
+    guard (headerOK header)
+    let .ok ts := ProxyRemove.lexAll body | none
+    let xs ← ProxyRemove.parse ts
+    guard (ProxyRemove.verify true xs)
     return kind
   | _ => none
 

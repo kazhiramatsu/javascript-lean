@@ -833,6 +833,11 @@ export function differences(summary, rows) {
           ? "These mixed-case parseInt tests require exact results at implementation-approximated radices."
         : r.reason === "Implementation-defined approximation" && r.path.endsWith("/parseInt/S15.1.2.2_A8.js")
           ? "This base-36 suffix loop requires parseInt to convert the prefix 1Z to exactly 71."
+        : group === "mathApprox"
+          ? (r.path.includes("/hypot/") ? "The norm of 3 and 4 must round to 5."
+            : r.path.includes("/pow/") ? "Raising 2 and 1 to −2³¹ must give positive zero and 1, respectively."
+            : "Special logarithm cases are fixed. The positive powers must yield exact integer logarithms.") +
+            " The next higher value breaks the first approximation-dependent assertion."
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" && r.path.includes("/TypedArrayConstructors/internals/Set/")

@@ -1,0 +1,54 @@
+import Test262TemporalUnitOrder
+import Test262TemporalResolution
+import Test262TemporalWide
+import Test262TemporalPrecision
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 28000
+open JsProof.Test262 JsProof.Values
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["temporalUnitOrder"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalUnitOrder.lexAll body | none
+    let p ← TemporalUnitOrder.parse ts
+    guard (TemporalUnitOrder.check p)
+    return kind
+  | ["temporalResolution"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalResolution.lexAll body | none
+    let p ← TemporalResolution.parse ts
+    guard (TemporalResolution.check p)
+    return kind
+  | ["temporalWide"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalWide.lexAll body | none
+    let p ← TemporalWide.parse ts
+    guard (TemporalWide.check p)
+    return kind
+  | ["temporalPrecision"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalPrecision.lexAll body | none
+    let p ← TemporalPrecision.parse ts
+    guard (TemporalPrecision.check false p)
+    return kind
+  | ["temporalPrecisionHelper"] | ["temporalPrecisionCompare"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalPrecision.lexAll body | none
+    let p ← TemporalPrecision.parse ts
+    guard (TemporalPrecision.check true p)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress
