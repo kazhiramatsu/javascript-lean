@@ -1757,6 +1757,7 @@ const groups = {
   ReplayDateClockPair: ["DateClockPair"],
   ReplayStringPatternSearch: ["StringPatternSearch"],
   ReplayStringPatternMatch: ["StringPatternMatch"],
+  ReplayStringPatternCursor: ["StringPatternCursor"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

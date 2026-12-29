@@ -223,10 +223,6 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
-      const { execFileSync } = await import("node:child_process");
-      report.stack = [process.execPath, process.env.TEST262_TEMPORAL_NODE].map(node =>
-        JSON.parse(execFileSync(node,["test262/probe-error-stack.mjs",inv.dir],
-          {encoding:"utf8",timeout:45000})));
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
