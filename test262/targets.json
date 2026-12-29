@@ -46573,5 +46573,40 @@
   ],
   "atomicNotifyNaN": [
     "test/built-ins/Atomics/notify/count-from-nans.js"
+  ],
+  "moduleResourceScope": [
+    "test/language/statements/await-using/syntax/await-using-allowed-at-top-level-of-module.js",
+    "test/language/statements/await-using/syntax/await-using.js",
+    "test/language/statements/using/syntax/using-allowed-at-top-level-of-module.js",
+    "test/language/statements/using/syntax/using.js",
+    "test/staging/explicit-resource-management/await-using-in-top-level-module.js"
+  ],
+  "moduleResourceHook": [
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js",
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-module.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-module.js",
+    "test/language/statements/using/initializer-disposed-at-end-of-imported-module.js",
+    "test/language/statements/using/initializer-disposed-at-end-of-module.js"
+  ],
+  "iteratorQuota": [
+    "test/staging/sm/Iterator/prototype/drop/drop-more-than-available.js",
+    "test/staging/sm/Iterator/prototype/flatMap/inner-empty-iterable.js",
+    "test/staging/sm/Iterator/prototype/map/output-at-generator-end.js",
+    "test/staging/sm/Iterator/prototype/take/close-iterator-when-none-remaining.js",
+    "test/staging/sm/Iterator/prototype/take/take-more-than-available.js"
+  ],
+  "typedRABStable": [
+    "test/built-ins/TypedArray/prototype/every/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/find/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/findIndex/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/findLast/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/some/resizable-buffer.js"
+  ],
+  "typedRABStableArray": [
+    "test/built-ins/TypedArray/prototype/forEach/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/reduce/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/resizable-buffer.js"
   ]
 }

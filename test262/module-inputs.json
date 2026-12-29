@@ -2487,10 +2487,27 @@
     "./verify-dfs-a_FIXTURE.js",
     "./verify-dfs-b_FIXTURE.js"
   ],
+  "test/language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js": [
+    "./initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module_FIXTURE.js"
+  ],
+  "test/language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-module.js": [],
+  "test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js": [
+    "./initializer-Symbol.dispose-disposed-at-end-of-imported-module_FIXTURE.js"
+  ],
+  "test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-module.js": [],
+  "test/language/statements/await-using/syntax/await-using-allowed-at-top-level-of-module.js": [],
+  "test/language/statements/await-using/syntax/await-using.js": [],
   "test/language/statements/class/cpn-class-decl-accessors-computed-property-name-from-await-expression.js": [],
   "test/language/statements/class/cpn-class-decl-computed-property-name-from-await-expression.js": [],
   "test/language/statements/class/cpn-class-decl-fields-computed-property-name-from-await-expression.js": [],
   "test/language/statements/class/cpn-class-decl-fields-methods-computed-property-name-from-await-expression.js": [],
+  "test/language/statements/using/initializer-disposed-at-end-of-imported-module.js": [
+    "./initializer-disposed-at-end-of-imported-module_FIXTURE.js"
+  ],
+  "test/language/statements/using/initializer-disposed-at-end-of-module.js": [],
+  "test/language/statements/using/syntax/using-allowed-at-top-level-of-module.js": [],
+  "test/language/statements/using/syntax/using.js": [],
+  "test/staging/explicit-resource-management/await-using-in-top-level-module.js": [],
   "test/staging/sm/module/bug1488117.js": [
     "./bug1488117-empty_FIXTURE.js",
     "./bug1488117-import-namespace_FIXTURE.js"

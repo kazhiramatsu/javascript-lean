@@ -19,6 +19,7 @@ import Test262ModuleSourceAwait
 import Test262ModuleDeferredProof
 import Test262ModuleDeferredOrder
 import Test262ModuleSync
+import Test262ModuleResource
 import Test262ModuleOverlap
 import Test262ModuleDfs
 import Test262ModuleImportValues
