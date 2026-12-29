@@ -5131,8 +5131,13 @@ const modules = [
   "Test262AggregateTarget",
   "Test262UsingRunSelect", "Test262UsingRunCall", "Test262UsingRun", "Test262UsingOrderStart",
   "Test262UsingOrderRead", "Test262UsingOrder",
+  "Test262RegExpIdentitySpace", "Test262StringPatternValues", "Test262StringPatternRows",
+  "Test262StringPatternLoop", "Test262StringPatternMatchRun", "Test262StringPatternFields",
+  "Test262StringPatternMatchRead", "Test262StringPatternMatch",
 ];
 const checks = [
+  "Test262StringPatternMatchAudit", "Test262StringPatternMatchBoundary",
+  "Test262StringPatternMatchOrdinary", "Test262StringPatternMatchWrong",
   "Test262UsingOrderTests",
   "Test262AggregateTargetTests",
   "Test262UsingInvalidTests",
@@ -9051,6 +9056,7 @@ const profiles = {
   dateRoundTrip: { phase: "positive", template: "DateRoundTrip" },
   proxyRevoke: { phase: "positive", template: "ProxyRevoke", hosts: 1 },
   stringPatternSearch: { phase: "positive", template: "StringPatternSearch" },
+  stringPatternMatch: { phase: "positive", template: "StringPatternMatch" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9947,6 +9953,13 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T1.js","stringPatternMatch"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T2.js","stringPatternMatch"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T3.js","stringPatternMatch"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T4.js","stringPatternMatch"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T5.js","stringPatternMatch"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T6.js","stringPatternMatch"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T7.js","stringPatternMatch"],
   ["test/built-ins/String/prototype/search/S15.5.4.12_A1_T6.js","stringPatternSearch"],
   ["test/built-ins/String/prototype/search/S15.5.4.12_A1_T7.js","stringPatternSearch"],
   ["test/built-ins/String/prototype/search/S15.5.4.12_A2_T1.js","stringPatternSearch"],

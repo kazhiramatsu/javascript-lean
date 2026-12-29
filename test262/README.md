@@ -252,6 +252,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
   assumes that native Date.parse accepts its own display and agrees
   with the independent weekday, calendar and clock decoder. The engine
   probe is specific to the epoch.
+- [String matching](../lean/Test262StringPatternMatchRun.lean) checks the returned array and each element, including loops that rerun the match on every access. For non-Unicode patterns the scanner proves when an escaped space can be treated as a literal space.
 - [String search dispatch](../lean/Test262StringPatternSearchRun.lean) follows `Symbol.search` on a RegExp and pattern construction for primitives. The checks include `lastIndex` restoration between two uses of a stored global pattern, a boxed receiver and comparison of the resulting positions.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
