@@ -50325,5 +50325,30 @@
     "test/built-ins/Math/min/15.8.2.12-1.js",
     "test/built-ins/Math/min/Math.min_each-element-coerced.js",
     "test/built-ins/Math/min/S15.8.2.12_A4.js"
+  ],
+  "dateFieldLog": [
+    "test/built-ins/Date/UTC/coercion-order.js",
+    "test/built-ins/Date/coercion-order.js"
+  ],
+  "mathNaN": [
+    "test/built-ins/Math/atan2/S15.8.2.5_A1.js",
+    "test/built-ins/Math/max/S15.8.2.11_A2.js",
+    "test/built-ins/Math/min/S15.8.2.12_A2.js"
+  ],
+  "generatorGoal": [
+    "test/built-ins/GeneratorFunction/instance-yield-expr-in-param.js",
+    "test/language/expressions/import.meta/syntax/goal-async-function-params-or-body.js",
+    "test/language/expressions/import.meta/syntax/goal-async-generator-params-or-body.js",
+    "test/language/expressions/import.meta/syntax/goal-function-params-or-body.js",
+    "test/language/expressions/import.meta/syntax/goal-generator-params-or-body.js"
+  ],
+  "generatorGoalIntrinsic": [
+    "test/built-ins/GeneratorFunction/is-a-constructor.js"
+  ],
+  "mathAngle": [
+    "test/built-ins/Math/atan2/S15.8.2.5_A14.js",
+    "test/built-ins/Math/atan2/S15.8.2.5_A16.js",
+    "test/built-ins/Math/atan2/S15.8.2.5_A4.js",
+    "test/built-ins/Math/atan2/S15.8.2.5_A8.js"
   ]
 }
