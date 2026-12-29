@@ -47,7 +47,7 @@ def seed : Reader Seed
   | .str s :: ts => some (.text s,ts)
   | .lb :: .str s :: .rb :: ts => some (.array s,ts)
   | .lc :: .word name :: .colon :: .str v :: .rc :: ts => do
-    guard (name != "__proto__" && name != "toString")
+    guard (JSONMember.propertyName name && name != "__proto__" && name != "toString")
     return (.record (ascii name) v,ts)
   | _ => none
 

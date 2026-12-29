@@ -2109,7 +2109,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 48
+  and .summary.pending["Host assumption"] == 52
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2135,6 +2135,9 @@ def modesAndDiagnostics:
     | ($cases | length) == 6 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "atomicFifo")] as $cases
+    | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "bufferLimit")] as $cases
     | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases

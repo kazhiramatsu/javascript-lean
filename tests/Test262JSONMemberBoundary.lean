@@ -18,6 +18,8 @@ theorem excluded_reviver : admitted r#"var a=JSON.parse('[]',function(k,v){retur
 theorem excluded_unused : admitted r#"var a=JSON.parse('{}');"# = false := by kernel_rfl
 theorem excluded_unobserved_effect : admitted r#"var a=JSON.parse('{}');a.name=1;assert.sameValue(a.name,1);"# = false := by kernel_rfl
 theorem excluded_root_assignment : admitted r#"var a=JSON.parse('{}');assert.sameValue(a.__proto__=null,null);"# = false := by kernel_rfl
+theorem excluded_operator_field : admitted r#"var t=JSON.parse('{"<":2}');assert.sameValue(t.<,2);"# = false := by kernel_rfl
+theorem allows_keyword : admitted r#"var obj=JSON.parse('{"default":1,"<":2}');assert.sameValue(obj.default,1);assert.sameValue(obj["<"],2);"# = true := by kernel_rfl
 
 #print axioms JsProof.Test262.JSONMember.Boundary.excluded_shadow
 #print axioms JsProof.Test262.JSONMember.Boundary.excluded_other
@@ -25,5 +27,7 @@ theorem excluded_root_assignment : admitted r#"var a=JSON.parse('{}');assert.sam
 #print axioms JsProof.Test262.JSONMember.Boundary.excluded_unused
 #print axioms JsProof.Test262.JSONMember.Boundary.excluded_unobserved_effect
 #print axioms JsProof.Test262.JSONMember.Boundary.excluded_root_assignment
+#print axioms JsProof.Test262.JSONMember.Boundary.excluded_operator_field
+#print axioms JsProof.Test262.JSONMember.Boundary.allows_keyword
 
 end JsProof.Test262.JSONMember.Boundary

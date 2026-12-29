@@ -54,6 +54,7 @@ def parse (tokens : Runtime.Tokens) : Option Program := do
   let (record,ts) ← receiver (← JSONReviver.separated tokens)
   let (length,.comma :: .word field :: .colon :: ts) ←
     JSONDirect.literal (← consume [.lc,.word "length",.colon] ts) | none
+  guard (JSONMember.propertyName field)
   guard (field ≠ "__proto__" ∧ field ≠ "length")
   let (value,ts) ← JSONDirect.literal ts
   let (array,ts) ← receiver (← consume [.rc,.comma,.lc,.rc,.rp,.semi] ts)

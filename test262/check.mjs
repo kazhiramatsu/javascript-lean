@@ -4408,8 +4408,11 @@ const modules = [
   "Test262JSONStringEscapes",
   "Test262BufferMetaRealm", "Test262BufferMetaProbe", "Test262BufferMetaRun",
   "Test262BufferMetaRead", "Test262BufferMeta",
+  "Test262BufferLimitRequest", "Test262BufferLimitEffects", "Test262BufferLimitRead",
+  "Test262BufferLimit",
 ];
 const checks = [
+  "Test262BufferLimitTests",
   "Test262JSONStringEscapesAudit", "Test262JSONStringEscapesBoundary",
   "Test262JSONStringEscapesOrdinary", "Test262JSONStringEscapesWrong",
   "Test262JSONStringNumberAudit", "Test262JSONStringNumberBoundary",

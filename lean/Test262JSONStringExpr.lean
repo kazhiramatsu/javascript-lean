@@ -24,7 +24,9 @@ def scalar : Reader JSONDirect.Literal
 def label : Reader Text
   | .str text :: ts => some (text,ts)
   | .number n :: ts => some (Objects.Reviver.index n,ts)
-  | .word name :: ts => some (ascii name,ts)
+  | .word name :: ts => do
+    guard (JSONMember.propertyName name)
+    return (ascii name,ts)
   | _ => none
 
 def cells (term : Reader Term) : Nat → Reader (List (Option Term))
