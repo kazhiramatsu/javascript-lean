@@ -36,6 +36,12 @@ import Test262TypedJoin
 import Test262TypedWindowDiff
 import Test262TypedInternal
 import Test262TypedJoinDetach
+import Test262ArrayLocaleElementsArgs
+import Test262ArrayCoercionStage
+import Test262ArraySignedStage
+import Test262ArrayBoundaryProgram
+import Test262ArrayIntrinsicStage
+import Test262ArrayShorten
 import Test262ArrayJoinGrowth
 import Test262TypedJoinGrowth
 import Test262TypedJoinOnce
@@ -1002,6 +1008,39 @@ private def choose (kind header body : String) : Option String :=
   | ["typedJoinDetach"] => do
     guard (headerOK header)
     guard (typedJoinDetachCandidate body)
+    return kind
+  | ["arrayLocaleArgs"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayLocaleElements.Args.lexAll body | none
+    let xs ← ArrayLocaleElements.Args.parse ts
+    guard (ArrayLocaleElements.Args.verify xs)
+    return kind
+  | ["arrayCoercion"] => do
+    guard (headerOK header)
+    let p ← ArrayCoercion.proposal body
+    guard (ArrayCoercion.verify p)
+    return kind
+  | ["arraySigned"] => do
+    guard (headerOK header)
+    let p ← ArraySigned.proposal body
+    guard (ArraySigned.verify p)
+    return kind
+  | ["arrayBoundary"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayBoundary.lexAll body | none
+    let xs ← ArrayBoundary.parse ts
+    guard (ArrayBoundary.verify xs)
+    return kind
+  | ["arrayIntrinsic"] => do
+    guard (headerOK header)
+    let p ← ArrayIntrinsic.proposal body
+    guard (ArrayIntrinsic.verify p)
+    return kind
+  | ["arrayShorten"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayShorten.lexAll body | none
+    let xs ← ArrayShorten.parse ts
+    guard (ArrayShorten.verify xs)
     return kind
   | ["arrayJoinGrowth"] => do
     guard (headerOK header)

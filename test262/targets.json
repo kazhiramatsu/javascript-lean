@@ -49179,5 +49179,290 @@
     "test/built-ins/Uint8Array/prototype/setFromBase64/target-size.js",
     "test/built-ins/Uint8Array/prototype/setFromBase64/whitespace.js",
     "test/built-ins/Uint8Array/prototype/setFromBase64/writes-up-to-error.js"
+  ],
+  "temporalFault": [
+    "test/intl402/Temporal/PlainDate/from/calendarresolvefields-error-ordering-chinese.js",
+    "test/intl402/Temporal/PlainDate/from/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/PlainDate/from/calendarresolvefields-error-ordering-japanese.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/calendarresolvefields-error-ordering-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/from/calendarresolvefields-error-ordering-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/calendarresolvefields-error-ordering-japanese.js",
+    "test/intl402/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/PlainYearMonth/from/calendarresolvefields-error-ordering-japanese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/with/calendarresolvefields-error-ordering-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/from/calendarresolvefields-error-ordering-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/calendarresolvefields-error-ordering-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/calendarresolvefields-error-ordering-japanese.js"
+  ],
+  "uint8Options": [
+    "test/built-ins/Uint8Array/fromBase64/option-coercion.js",
+    "test/built-ins/Uint8Array/prototype/setFromBase64/option-coercion.js"
+  ],
+  "uint8Factory": [
+    "test/built-ins/Uint8Array/fromBase64/ignores-receiver.js",
+    "test/built-ins/Uint8Array/fromHex/ignores-receiver.js"
+  ],
+  "uint8Limit": [
+    "test/built-ins/Uint8Array/prototype/setFromBase64/trailing-garbage-empty.js"
+  ],
+  "descriptorBagArguments": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-135.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-214.js"
+  ],
+  "descriptorBagArgumentsHelper": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-5-b-161.js"
+  ],
+  "descriptorIntrinsicSlot": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-17.js",
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-20.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-183.js",
+    "test/built-ins/Object/getOwnPropertyDescriptor/15.2.3.3-4-184.js"
+  ],
+  "descriptorIntrinsicSlotHelper": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-38.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-41.js"
+  ],
+  "descriptorGlobalSlot": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-399.js"
+  ],
+  "descriptorGlobalSlotHelper": [
+    "test/built-ins/Object/defineProperties/15.2.3.7-6-a-24.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-45.js"
+  ],
+  "arrayLocaleArgs": [
+    "test/built-ins/Array/prototype/toLocaleString/invoke-element-tolocalestring.js"
+  ],
+  "prototypeImmutable": [
+    "test/built-ins/Object/prototype/setPrototypeOf-with-different-values.js",
+    "test/built-ins/Object/prototype/setPrototypeOf-with-non-circular-values-__proto__.js",
+    "test/built-ins/Object/prototype/setPrototypeOf-with-non-circular-values.js",
+    "test/built-ins/Object/prototype/setPrototypeOf-with-same-value.js"
+  ],
+  "enumerateOwn": [
+    "test/built-ins/Object/entries/inherited-properties-omitted.js",
+    "test/built-ins/Object/getOwnPropertyDescriptors/inherited-properties-omitted.js",
+    "test/built-ins/Object/values/inherited-properties-omitted.js"
+  ],
+  "enumerateIntrinsic": [
+    "test/built-ins/Object/getOwnPropertyNames/15.2.3.4-2-4.js",
+    "test/built-ins/Object/keys/15.2.3.14-2-3.js"
+  ],
+  "typedImmutableUint8": [],
+  "arrayCoercion": [
+    "test/built-ins/Array/prototype/join/S15.4.4.5_A2_T4.js",
+    "test/built-ins/Array/prototype/join/S15.4.4.5_A3.1_T2.js",
+    "test/built-ins/Array/prototype/join/S15.4.4.5_A3.2_T2.js",
+    "test/built-ins/Array/prototype/pop/S15.4.4.6_A2_T4.js",
+    "test/built-ins/Array/prototype/push/S15.4.4.7_A2_T3.js",
+    "test/built-ins/Array/prototype/shift/S15.4.4.9_A2_T5.js",
+    "test/built-ins/Array/prototype/toString/S15.4.4.2_A1_T4.js",
+    "test/built-ins/Array/prototype/unshift/S15.4.4.13_A2_T3.js"
+  ],
+  "numericGlobals": [
+    "test/built-ins/isFinite/return-abrupt-from-tonumber-number-symbol.js",
+    "test/built-ins/isFinite/return-abrupt-from-tonumber-number.js",
+    "test/built-ins/isFinite/toprimitive-call-abrupt.js",
+    "test/built-ins/isFinite/toprimitive-get-abrupt.js",
+    "test/built-ins/isFinite/toprimitive-not-callable-throws.js",
+    "test/built-ins/isFinite/toprimitive-result-is-object-throws.js",
+    "test/built-ins/isFinite/toprimitive-result-is-symbol-throws.js",
+    "test/built-ins/isFinite/toprimitive-valid-result.js",
+    "test/built-ins/isNaN/return-abrupt-from-tonumber-number.js",
+    "test/built-ins/isNaN/toprimitive-call-abrupt.js",
+    "test/built-ins/isNaN/toprimitive-get-abrupt.js",
+    "test/built-ins/isNaN/toprimitive-not-callable-throws.js",
+    "test/built-ins/isNaN/toprimitive-result-is-object-throws.js",
+    "test/built-ins/isNaN/toprimitive-result-is-symbol-throws.js",
+    "test/built-ins/isNaN/toprimitive-valid-result.js"
+  ],
+  "enumerateArguments": [
+    "test/built-ins/Object/keys/15.2.3.14-3-4.js",
+    "test/built-ins/Object/keys/15.2.3.14-6-4.js"
+  ],
+  "arraySigned": [
+    "test/built-ins/Array/prototype/join/S15.4.4.5_A2_T2.js",
+    "test/built-ins/Array/prototype/pop/S15.4.4.6_A2_T2.js",
+    "test/built-ins/Array/prototype/shift/S15.4.4.9_A2_T2.js"
+  ],
+  "enumerateOrderMap": [
+    "test/built-ins/Object/getOwnPropertyDescriptors/order-after-define-property.js"
+  ],
+  "arrayBoundary": [
+    "test/built-ins/Array/prototype/exotic-array.js",
+    "test/built-ins/Array/prototype/push/array-non-extensible.js"
+  ],
+  "numericBinding": [
+    "test/built-ins/isFinite/S15.1.2.5_A2.6.js",
+    "test/built-ins/isFinite/S15.1.2.5_A2.7.js",
+    "test/built-ins/isNaN/S15.1.2.4_A2.6.js",
+    "test/built-ins/isNaN/S15.1.2.4_A2.7.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A7.5.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A7.6.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A7.7.js",
+    "test/built-ins/parseInt/S15.1.2.2_A9.5.js",
+    "test/built-ins/parseInt/S15.1.2.2_A9.6.js"
+  ],
+  "numericBindingProperty": [
+    "test/built-ins/isFinite/prop-desc.js",
+    "test/built-ins/isNaN/prop-desc.js",
+    "test/built-ins/parseFloat/prop-desc.js",
+    "test/built-ins/parseInt/prop-desc.js"
+  ],
+  "enumerateValuesRecord": [
+    "test/built-ins/Object/values/order-after-define-property.js"
+  ],
+  "enumerateTrapMap": [
+    "test/built-ins/Object/getOwnPropertyDescriptors/observable-operations.js"
+  ],
+  "arrayIntrinsic": [
+    "test/built-ins/Array/prototype/toString/non-callable-join-string-tag.js"
+  ],
+  "numericInput": [
+    "test/built-ins/isFinite/return-false-on-nan-or-infinities.js",
+    "test/built-ins/isFinite/tonumber-operations.js",
+    "test/built-ins/isNaN/tonumber-operations.js"
+  ],
+  "numericInputNaN": [
+    "test/built-ins/isNaN/return-true-nan.js"
+  ],
+  "enumerateTrapMissing": [
+    "test/built-ins/Object/getOwnPropertyDescriptors/proxy-undefined-descriptor.js"
+  ],
+  "temporalAlias": [
+    "test/intl402/Temporal/PlainDate/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDate/from/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDate/prototype/equals/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDate/prototype/withCalendar/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/from/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/equals/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/withCalendar/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainMonthDay/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainMonthDay/from/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/equals/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/from/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/equals/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/from/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/equals/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/withCalendar/canonicalize-calendar.js"
+  ],
+  "enumerateTrapKeys": [
+    "test/built-ins/Object/keys/proxy-keys.js"
+  ],
+  "numericPrefix": [
+    "test/built-ins/parseFloat/15.1.2.3-2-1.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A1_T1.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A1_T3.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A3_T1.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A3_T2.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A3_T3.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-dd-dot-dd-ep-sign-minus-dd-nsl-dd.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-dd-dot-dd-ep-sign-minus-dds-nsl-dd.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-dd-dot-dd-ep-sign-plus-dd-nsl-dd.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-dd-dot-dd-ep-sign-plus-dds-nsl-dd.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-dd-nsl-dd-one-of.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-dds-dot-dd-nsl-dd-ep-dd.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-dds-nsl-dd.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-dot-dd-nsl-dd-ep.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-dot-dd-nsl-dds-ep.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-dot-dds-nsl-dd-ep.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-dot-dds-nsl-dds-ep.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-nzd-nsl-dd-one-of.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-nzd-nsl-dd.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-nzd-nsl-dds.js",
+    "test/built-ins/parseFloat/tonumber-numeric-separator-literal-sign-plus-dds-nsl-dd.js",
+    "test/built-ins/parseInt/15.1.2.2-2-1.js",
+    "test/built-ins/parseInt/S15.1.2.2_A1_T1.js",
+    "test/built-ins/parseInt/S15.1.2.2_A1_T3.js",
+    "test/built-ins/parseInt/S15.1.2.2_A2_T1.js",
+    "test/built-ins/parseInt/S15.1.2.2_A2_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A2_T3.js",
+    "test/built-ins/parseInt/S15.1.2.2_A2_T4.js",
+    "test/built-ins/parseInt/S15.1.2.2_A2_T5.js",
+    "test/built-ins/parseInt/S15.1.2.2_A2_T6.js",
+    "test/built-ins/parseInt/S15.1.2.2_A2_T7.js",
+    "test/built-ins/parseInt/S15.1.2.2_A2_T8.js",
+    "test/built-ins/parseInt/S15.1.2.2_A2_T9.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.1_T1.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.1_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.1_T3.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.2_T1.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.2_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.2_T3.js",
+    "test/built-ins/parseInt/S15.1.2.2_A4.1_T1.js",
+    "test/built-ins/parseInt/S15.1.2.2_A4.1_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A4.2_T1.js",
+    "test/built-ins/parseInt/S15.1.2.2_A4.2_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A5.1_T1.js",
+    "test/built-ins/parseInt/S15.1.2.2_A5.2_T1.js",
+    "test/built-ins/parseInt/S15.1.2.2_A5.2_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A7.1_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A7.2_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A7.2_T3.js",
+    "test/built-ins/parseInt/S15.1.2.2_A7.3_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A7.3_T3.js"
+  ],
+  "arrayShorten": [
+    "test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-start.js",
+    "test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-target.js"
+  ],
+  "proxyLineage": [
+    "test/built-ins/Object/prototype/isPrototypeOf/arg-is-proxy.js"
+  ],
+  "numericGuards": [
+    "test/built-ins/parseFloat/S15.1.2.3_A2_T1.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A2_T2.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A2_T3.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A2_T4.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A2_T5.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A2_T6.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A2_T7.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A2_T8.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A2_T9.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A4_T1.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A4_T2.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A4_T3.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A4_T4.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A4_T5.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A4_T6.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A4_T7.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A5_T1.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A5_T2.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A5_T3.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A5_T4.js"
+  ],
+  "typedFreeze": [
+    "test/built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js"
+  ],
+  "numericWrappers": [
+    "test/built-ins/parseFloat/S15.1.2.3_A1_T2.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A1_T4.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A1_T5.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A1_T6.js",
+    "test/built-ins/parseInt/S15.1.2.2_A1_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A1_T4.js",
+    "test/built-ins/parseInt/S15.1.2.2_A1_T5.js",
+    "test/built-ins/parseInt/S15.1.2.2_A1_T6.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.1_T4.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.1_T5.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.1_T6.js"
+  ],
+  "typedDefineResize": [
+    "test/built-ins/Object/defineProperty/coerced-P-grow.js",
+    "test/built-ins/Object/defineProperty/coerced-P-shrink.js"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "revision": "3bdf15a6e251c469fea90cc613486b84272785a7",
-  "digest": "60e44d4fad5a1b71b4a50900052338ba77ca4ecc00286bb529dedc906c195e62",
+  "digest": "d382d444ea6fc54d31abd96a04a2403affe5b8352e6ccfbf4bf1f0e7006cb917",
   "fixtures": 314,
   "queue": {
     "native": {
@@ -23,10 +23,10 @@
   "helpers": 44,
   "totals": {
     "files": 54112,
-    "proved": 44621,
-    "remaining": 9491,
+    "proved": 45410,
+    "remaining": 8702,
     "variants": 103972,
-    "provedVariants": 85682
+    "provedVariants": 87258
   },
   "sections": {
     "annexB": {
@@ -38,10 +38,10 @@
     },
     "built-ins": {
       "files": 24008,
-      "proved": 19396,
-      "remaining": 4612,
+      "proved": 19729,
+      "remaining": 4279,
       "variants": 47703,
-      "provedVariants": 38581
+      "provedVariants": 39245
     },
     "harness": {
       "files": 119,
@@ -52,10 +52,10 @@
     },
     "intl402": {
       "files": 3436,
-      "proved": 1254,
-      "remaining": 2182,
+      "proved": 1710,
+      "remaining": 1726,
       "variants": 6872,
-      "provedVariants": 2508
+      "provedVariants": 3420
     },
     "language": {
       "files": 23988,
@@ -75,10 +75,10 @@
   "phases": {
     "positive": {
       "files": 49225,
-      "proved": 39795,
-      "remaining": 9430,
+      "proved": 40584,
+      "remaining": 8641,
       "variants": 94907,
-      "provedVariants": 76725
+      "provedVariants": 78301
     },
     "runtime": {
       "files": 40,
@@ -105,11 +105,11 @@
   "modes": {
     "sloppy": {
       "required": 52552,
-      "proved": 43159
+      "proved": 43947
     },
     "strict": {
       "required": 50543,
-      "proved": 41671
+      "proved": 42459
     },
     "raw": {
       "required": 30,
@@ -156,8 +156,8 @@
   },
   "temporal": {
     "node": "v26.15.1",
-    "files": 3341,
-    "observations": 6682
+    "files": 3797,
+    "observations": 7594
   },
   "upsert": {
     "node": "v26.15.1",
@@ -167,8 +167,8 @@
   "immutable": {
     "node": "v26.15.1",
     "flag": "--js-immutable-arraybuffer",
-    "files": 21,
-    "observations": 42
+    "files": 50,
+    "observations": 100
   },
   "iteratorConcat": {
     "node": "v26.15.1",
@@ -176,15 +176,15 @@
     "observations": 78
   },
   "pending": {
-    "Additional harness": 2940,
-    "Synchronous script": 5442,
-    "Engine disagreement": 517,
+    "Additional harness": 2442,
+    "Synchronous script": 5124,
+    "Engine disagreement": 519,
     "Global binding": 2,
     "Declaration completion": 32,
     "No engine result": 6,
+    "Host assumption": 73,
     "Edition difference": 83,
     "Async completion": 195,
-    "Host assumption": 48,
     "Implementation-defined rendering": 28,
     "Proposal difference": 132,
     "Unhandled rejection": 51,
@@ -194,24 +194,24 @@
     "Enumeration order": 1
   },
   "divergences": {
-    "files": 517,
-    "variants": 796
+    "files": 519,
+    "variants": 800
   },
   "unobserved": {
     "files": 6,
     "variants": 12
   },
   "findings": {
-    "files": 386,
-    "variants": 727
+    "files": 411,
+    "variants": 777
   },
   "kernel": {
-    "files": 45144,
-    "variants": 86490,
+    "files": 45935,
+    "variants": 88070,
     "phases": {
       "positive": {
-        "files": 40257,
-        "variants": 77425
+        "files": 41048,
+        "variants": 79005
       },
       "parse": {
         "files": 4813,

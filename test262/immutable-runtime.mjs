@@ -22,7 +22,11 @@ import { typedImmutableBufferSliceProfile, typedImmutableBufferSliceMetadata,
 import { typedImmutableBufferConversionsProfile, typedImmutableBufferConversionsMetadata,
   observeTypedImmutableBufferConversions } from "./typed-immutable-buffer-conversions.mjs";
 
+import { typedImmutableUint8Profile, typedImmutableUint8Metadata,
+  observeTypedImmutableUint8 } from "./typed-immutable-uint8.mjs";
+
 const runtimes = [
+  [typedImmutableUint8Profile, typedImmutableUint8Metadata, observeTypedImmutableUint8],
   [typedImmutableBufferConversionsProfile, typedImmutableBufferConversionsMetadata, observeTypedImmutableBufferConversions],
   [typedImmutableBufferSliceProfile, typedImmutableBufferSliceMetadata, observeTypedImmutableBufferSlice],
   [typedImmutableBufferCopyProfile, typedImmutableBufferCopyMetadata, observeTypedImmutableBufferCopy],
@@ -65,6 +69,7 @@ export function observeImmutable(cases,harness) {
   for (const c of cases) {
     const {row,profile}=c;
     assert.ok(immutableFeature(profile),row.path);
+    assert.notEqual(profile,"typedImmutableUint8","immutable byte writes must reproduce the disagreement");
     assert.ok(!seen.has(row.path),row.path);
     seen.add(row.path);
     const observe = runtime(row,profile);

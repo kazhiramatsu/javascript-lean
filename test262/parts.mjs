@@ -196,6 +196,47 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "descriptorCapture" ||
         profile === "descriptorCaptureHelper" ||
         profile === "uint8Decode" || profile === "uint8DecodeArray" ||
+        profile === "temporalFault" ||
+        profile === "uint8Options" ||
+        profile === "uint8Factory" ||
+        profile === "uint8Limit" ||
+        profile === "descriptorBagArguments" ||
+        profile === "descriptorBagArgumentsHelper" ||
+        profile === "descriptorIntrinsicSlot" ||
+        profile === "descriptorIntrinsicSlotHelper" ||
+        profile === "descriptorGlobalSlot" ||
+        profile === "descriptorGlobalSlotHelper" ||
+        profile === "arrayLocaleElements" || profile === "arrayLocaleStrict" || profile === "arrayLocaleArgs" ||
+        profile === "arrayReserve" ||
+        profile === "arrayHigh" || profile === "arrayHighList" ||
+        profile === "prototypeImmutable" ||
+        profile === "enumerateOwn" ||
+        profile === "enumerateIntrinsic" ||
+        profile === "typedImmutableUint8" ||
+        profile === "arrayCoercion" ||
+        profile === "numericGlobals" ||
+        profile === "enumerateArguments" ||
+        profile === "arraySigned" ||
+        profile === "enumerateOrderMap" ||
+        profile === "arrayBoundary" ||
+        profile === "numericBinding" ||
+        profile === "numericBindingProperty" ||
+        profile === "enumerateValuesRecord" ||
+        profile === "enumerateTrapMap" ||
+        profile === "arrayIntrinsic" ||
+        profile === "numericInput" ||
+        profile === "numericInputNaN" || profile === "numericPower" ||
+        profile === "enumerateTrapMissing" ||
+        profile === "temporalAlias" ||
+        profile === "enumerateTrapKeys" ||
+        profile === "numericPrefix" ||
+        profile === "arrayShorten" ||
+        profile === "proxyLineage" ||
+        profile === "numericGuards" ||
+        profile === "typedFreeze" ||
+        profile === "arrayViewConcat" ||
+        profile === "numericWrappers" ||
+        profile === "typedDefineResize" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
