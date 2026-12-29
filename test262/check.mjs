@@ -4982,15 +4982,15 @@ const modules = [
   "Test262MathSqrtCut", "Test262MathSqrtAdjacent", "Test262MathSqrtSearch", "Test262MathSqrtExact",
   "Test262MathSqrtLiteral", "Test262MathSqrtRows", "Test262MathSqrtLoop", "Test262MathSqrtRead",
   "Test262MathSqrt",
+  "ObjectDateTimeClip", "Test262DateTimeClipValueLex", "Test262DateTimeClipValueNumber",
+  "Test262DateTimeClipValueRun", "Test262DateTimeClipValueRead", "Test262DateTimeClipValue",
   "Test262IteratorZipPaddingRun", "Test262IteratorZipPaddingSchedule",
   "Test262IteratorZipPaddingRead", "Test262IteratorZipPaddingScript", "Test262IteratorZipPadding",
-  "ObjectDateTimeClip", "Test262DateClipLex", "Test262DateClipNumber", "Test262DateClipRun",
-  "Test262DateClipRead", "Test262DateClip",
 ];
 const checks = [
-  "Test262DateClipAudit", "Test262DateClipBoundary", "Test262DateClipOrdinary",
-  "Test262DateClipWrong",
   "Test262IteratorZipPaddingTests",
+  "Test262DateTimeClipValueAudit", "Test262DateTimeClipValueBoundary",
+  "Test262DateTimeClipValueOrdinary", "Test262DateTimeClipValueWrong",
   "Test262MathSqrtTests",
   "Test262IteratorZipProxyTests",
   "Test262DateNoSlotAudit", "Test262DateNoSlotBoundary", "Test262DateNoSlotOrdinary",
@@ -8750,7 +8750,7 @@ const profiles = {
   dateJSONBox: { phase: "positive", template: "DateJSONBox" },
   dateISO: { phase: "positive", template: "DateISO" },
   dateNoSlot: { phase: "positive", template: "DateNoSlot" },
-  dateClip: { phase: "positive", template: "DateClip" },
+  dateTimeClipValue: { phase: "positive", template: "DateTimeClipValue" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9647,9 +9647,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
-  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-13.js","dateClip"],
-  ["test/built-ins/Date/prototype/valueOf/S9.4_A3_T1.js","dateClip"],
-  ["test/built-ins/Date/prototype/valueOf/S9.4_A3_T2.js","dateClip"],
+  ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-13.js","dateTimeClipValue"],
+  ["test/built-ins/Date/prototype/valueOf/S9.4_A3_T1.js","dateTimeClipValue"],
+  ["test/built-ins/Date/prototype/valueOf/S9.4_A3_T2.js","dateTimeClipValue"],
   ["test/built-ins/Date/prototype/no-date-value.js","dateNoSlot"],
   ["test/built-ins/Date/prototype/setFullYear/15.9.5.40_1.js","dateNoSlot"],
   ["test/built-ins/Date/prototype/toISOString/15.9.5.43-0-16.js","dateNoSlot"],

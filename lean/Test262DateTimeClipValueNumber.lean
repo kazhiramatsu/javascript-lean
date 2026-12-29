@@ -12,7 +12,7 @@ Date methods through each allocation.
 -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 18000
-namespace JsProof.Test262.DateClip
+namespace JsProof.Test262.DateTimeClipValue
 open Objects Objects.Dates Values
 open IntrinsicOwn (HasSlot Reads)
 open GeneratorMeta (key)
@@ -78,4 +78,4 @@ theorem argument {w a n} (pre : Ready w) (ok : eval a = some n) : Argument w a n
   | flag b => cases ok; exact .flag (by cases b <;> intro ops <;> rfl)
   | nanProperty => cases ok; exact .nan (HasSlot.read pre.nan)
 
-end JsProof.Test262.DateClip
+end JsProof.Test262.DateTimeClipValue

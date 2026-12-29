@@ -1,4 +1,4 @@
-import Test262DateClip
+import Test262DateTimeClipValue
 import Test262Reflexivity
 
 set_option Elab.async false
@@ -6,11 +6,11 @@ set_option backward.match.sparseCases false
 set_option maxHeartbeats 6000000
 set_option maxRecDepth 24000
 
-namespace JsProof.Test262.DateClip.Boundary
+namespace JsProof.Test262.DateTimeClipValue.Boundary
 
 private def admitted (s : String) : Bool := Id.run do
-  let .ok ts := DateClip.lexAll s | return false
-  return (DateClip.parse ts).isSome
+  let .ok ts := DateTimeClipValue.lexAll s | return false
+  return (DateTimeClipValue.parse ts).isSome
 
 theorem excluded_suffix : admitted r#"var t = new Date(1e2q);
 assert.sameValue(t.valueOf(), 100, "clipped t");
@@ -33,11 +33,11 @@ theorem excluded_wrong : admitted r#"var t = new Date(2);
 assert.sameValue(other.valueOf(), 2, "clipped t");
 "# = false := by kernel_rfl
 
-#print axioms JsProof.Test262.DateClip.Boundary.excluded_suffix
-#print axioms JsProof.Test262.DateClip.Boundary.excluded_incomplete
-#print axioms JsProof.Test262.DateClip.Boundary.excluded_overwritten
-#print axioms JsProof.Test262.DateClip.Boundary.excluded_shadow
-#print axioms JsProof.Test262.DateClip.Boundary.excluded_increment
-#print axioms JsProof.Test262.DateClip.Boundary.excluded_wrong
+#print axioms JsProof.Test262.DateTimeClipValue.Boundary.excluded_suffix
+#print axioms JsProof.Test262.DateTimeClipValue.Boundary.excluded_incomplete
+#print axioms JsProof.Test262.DateTimeClipValue.Boundary.excluded_overwritten
+#print axioms JsProof.Test262.DateTimeClipValue.Boundary.excluded_shadow
+#print axioms JsProof.Test262.DateTimeClipValue.Boundary.excluded_increment
+#print axioms JsProof.Test262.DateTimeClipValue.Boundary.excluded_wrong
 
-end JsProof.Test262.DateClip.Boundary
+end JsProof.Test262.DateTimeClipValue.Boundary

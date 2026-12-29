@@ -8,7 +8,7 @@ check the Script token boundary. The sign remains a unary operator.
 -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 18000
-namespace JsProof.Test262.DateClip
+namespace JsProof.Test262.DateTimeClipValue
 open JsProof.Test262.Runtime (Tokens)
 
 def encode (n : Nat) : Int → Nat × Nat
@@ -41,6 +41,6 @@ def scan : Nat → Bool → List Char → Option Tokens
 def lexAll (s : String) : JsProof.Result Tokens :=
   match scan (s.utf8ByteSize+1) false (bytes s) with
   | some ts => .ok ts
-  | none => JsProof.reject "dateClip" "unsupported date number token"
+  | none => JsProof.reject "dateTimeClipValue" "unsupported date number token"
 
-end JsProof.Test262.DateClip
+end JsProof.Test262.DateTimeClipValue
