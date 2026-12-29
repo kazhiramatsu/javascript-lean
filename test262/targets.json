@@ -46868,5 +46868,39 @@
     "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-japanese.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-persian.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/with/mutually-exclusive-fields-roc.js"
+  ],
+  "asyncAtomicAgent": [
+    "test/built-ins/Atomics/waitAsync/bigint/poisoned-object-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-index-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-value-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/bigint/value-not-equal-agent.js",
+    "test/built-ins/Atomics/waitAsync/poisoned-object-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-index-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-timeout-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-value-throws-agent.js",
+    "test/built-ins/Atomics/waitAsync/value-not-equal-agent.js"
+  ],
+  "typedRABExhausted": [
+    "test/built-ins/TypedArray/prototype/values/make-in-bounds-after-exhausted.js",
+    "test/built-ins/TypedArray/prototype/values/make-out-of-bounds-after-exhausted.js"
+  ],
+  "htmlDDAOperators": [
+    "test/annexB/built-ins/Object/is/emulates-undefined.js",
+    "test/annexB/language/expressions/coalesce/emulates-undefined.js",
+    "test/annexB/language/expressions/conditional/emulates-undefined.js",
+    "test/annexB/language/expressions/does-not-equals/emulates-undefined.js",
+    "test/annexB/language/expressions/equals/emulates-undefined.js",
+    "test/annexB/language/expressions/logical-and/emulates-undefined.js",
+    "test/annexB/language/expressions/logical-assignment/emulates-undefined-and.js",
+    "test/annexB/language/expressions/logical-assignment/emulates-undefined-coalesce.js",
+    "test/annexB/language/expressions/logical-assignment/emulates-undefined-or.js",
+    "test/annexB/language/expressions/logical-not/emulates-undefined.js",
+    "test/annexB/language/expressions/logical-or/emulates-undefined.js",
+    "test/annexB/language/expressions/strict-does-not-equals/emulates-undefined.js",
+    "test/annexB/language/expressions/strict-equals/emulates-undefined.js",
+    "test/annexB/language/expressions/typeof/emulates-undefined.js",
+    "test/annexB/language/statements/if/emulated-undefined.js",
+    "test/annexB/language/statements/switch/emulates-undefined.js"
   ]
 }

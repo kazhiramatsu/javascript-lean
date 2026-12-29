@@ -3,6 +3,7 @@ import { parentPort, workerData } from "node:worker_threads";
 import { createContext, Script } from "node:vm";
 import { performance } from "node:perf_hooks";
 import { identifyChild, planFor } from "./atomic-agent-meta.mjs";
+import { asyncAtomicAgentFor, identifyChild as identifyAsync, planFor as planAsync } from "./async-atomic-agent-meta.mjs";
 
 const {path,code,port,inspect}=workerData;
 const limits={timeout:1500};
@@ -53,11 +54,11 @@ const probe=new Script(`(() => {
       }
     };
   }
-  for (const method of ["add","store","wait"]) {
+  for (const method of ["add","store","wait","waitAsync"]) {
     Atomics[method]=new Proxy(Atomics[method],trap(method));
   }
   return {ops:Atomics,steps,hooks,int32:Int32Array.prototype,int64:BigInt64Array.prototype,
-    type:TypeError.prototype,native:Error.prototype};
+    type:TypeError.prototype,native:Error.prototype,object:Object.prototype};
 })()`,{filename:"atomic-agent-child-observation.js"});
 
 function checkTrial(r,i,plan,log) {
@@ -97,6 +98,20 @@ function checkTrial(r,i,plan,log) {
   else assert.equal(typeof Object.getOwnPropertyDescriptor(timeout,method)?.value,"function",path);
 }
 
+function resultText(step,plan,log) {
+  if (!plan.async) return step.result;
+  assert.equal(Object.hasOwn(step,"caught"),false,path);
+  const result=step.result;
+  assert.equal(Object.getPrototypeOf(result),log.object,path);
+  assert.deepEqual(Reflect.ownKeys(result),["async","value"],path);
+  for (const [key,value] of [["async",false],["value","not-equal"]]) {
+    assert.deepEqual(Object.getOwnPropertyDescriptor(result,key),
+      {value,writable:true,enumerable:true,configurable:true},path);
+  }
+  assert.equal(Object.isExtensible(result),true,path);
+  return result.value;
+}
+
 function verifyWorker(log,plan,buffer,events) {
   const {stored,empty,zero,one,saved,kind,reports}=plan;
   const {steps,hooks,ops}=log;
@@ -117,16 +132,17 @@ function verifyWorker(log,plan,buffer,events) {
   const inline = stored || kind === "fraction";
   assert.deepEqual(events.map(r=>r.at), empty ? [1] : inline ? [2,3,3] : [3,3,3],path);
   if (empty) return;
-  assert.equal(b.method,"wait",path);
+  const method=plan.async ? "waitAsync" : "wait";
+  assert.equal(b.method,method,path);
   if (stored) {
     assert.equal(a.method,"store",path);
     assert.deepEqual([...a.args].slice(1),[0,saved],path);
     assert.deepEqual([a.before,a.result,a.after],[zero,saved,saved],path);
     assert.deepEqual([...b.args].slice(1),[0,zero],path);
-    assert.deepEqual([b.before,b.result,b.after],[saved,"not-equal",saved],path);
+    assert.deepEqual([b.before,resultText(b,plan,log),b.after],[saved,"not-equal",saved],path);
     assert.equal(events[0].value,saved,path);
   } else {
-    assert.equal(a.method,"wait",path);
+    assert.equal(a.method,method,path);
     for (const [i,r] of [a,b].entries()) {
       assert.deepEqual([r.before,r.after],[zero,zero],path);
       checkTrial(r,i,plan,log);
@@ -145,7 +161,8 @@ function nextBroadcast() {
 }
 
 async function run() {
-  const spec=identifyChild(path,code),plan=planFor(spec.kind);
+  const plan=asyncAtomicAgentFor(path) === "asyncAtomicAgent"
+    ? planAsync(identifyAsync(path,code).kind) : planFor(identifyChild(path,code).kind);
   const ctx=createContext({},{
     codeGeneration:{strings:false,wasm:false},microtaskMode:"afterEvaluate"
   });

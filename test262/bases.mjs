@@ -46,7 +46,7 @@ const groups = {
     "DateBrand",
   ],
   // Keep the large resizable buffer token streams independent of the helper imports.
-  ReplayIteratorResize: ["TypedRABPrototype", "TypedRABRestored", "TypedRABBackward", "TypedRABFloat", "TypedRABProbe", "TypedRABProbeSingle", "TypedRABLength", "TypedRABWindow", "TypedRABAt", "TypedRABResult", "TypedRABViews", "TypedRABLocate", "TypedRABStable", "TypedRABStableArray", "IteratorFillResize", "IteratorResizeEdit", "IteratorSavedSlice", "IteratorResizeSlice", "IteratorAt", "IteratorFloat", "IteratorSearch", "IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "TypedRABAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
+  ReplayIteratorResize: ["TypedRABExhausted", "TypedRABPrototype", "TypedRABRestored", "TypedRABBackward", "TypedRABFloat", "TypedRABProbe", "TypedRABProbeSingle", "TypedRABLength", "TypedRABWindow", "TypedRABAt", "TypedRABResult", "TypedRABViews", "TypedRABLocate", "TypedRABStable", "TypedRABStableArray", "IteratorFillResize", "IteratorResizeEdit", "IteratorSavedSlice", "IteratorResizeSlice", "IteratorAt", "IteratorFloat", "IteratorSearch", "IteratorLocate", "IteratorStable", "IteratorStableArray", "IteratorAttempt", "TypedRABAttempt", "IteratorResizeCallback", "IteratorRegrow", "IteratorResize"],
   ReplayAsyncIteratorThis: ["AsyncIteratorThis","AsyncIteratorThisSloppy","AsyncIteratorThisStrict"],
   ReplayAsyncIteratorObserve: ["AsyncIteratorObserve", "AsyncIteratorNames"],
   ReplayAsyncIterator: ["AsyncIteratorProxy", "AsyncIteratorTwin", "AsyncIteratorIsolation", "AsyncIteratorConstruct", "AsyncIteratorConstructValues", "AsyncIteratorMap", "AsyncIteratorMapCounter", "AsyncIteratorMapValues", "AsyncIteratorThenable", "AsyncIteratorThenableValues", "AsyncIteratorFinally", "AsyncIteratorWait", "AsyncIteratorClose", "AsyncIteratorReject", "AsyncIteratorCopy", "AsyncIteratorCopyValues"],
@@ -482,6 +482,7 @@ const groups = {
     "AtomicViews",
   ],
   ReplayAtomicAgent: ["AtomicAgent"],
+  ReplayAsyncAtomicAgent: ["AsyncAtomicAgent"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],
@@ -1352,6 +1353,7 @@ const groups = {
   ReplayIteratorMethodPair: ["IteratorMethodPair"],
   ReplayIteratorHTMLDDA: ["IteratorHTMLDDA"],
   ReplayIteratorHTMLDDAFilter: ["IteratorHTMLDDAFilter"],
+  ReplayHTMLDDAOperators: ["HTMLDDAOperators"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
