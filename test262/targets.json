@@ -50093,5 +50093,32 @@
     "test/built-ins/Date/S15.9.3.2_A2_T1.js",
     "test/built-ins/Date/S15.9.3.2_A3_T1.1.js",
     "test/built-ins/Date/S15.9.3.2_A3_T1.2.js"
+  ],
+  "typedImmutableDataView": [
+    "test/built-ins/DataView/prototype/setBigInt64/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setBigUint64/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setFloat16/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setFloat32/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setFloat64/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setInt16/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setInt32/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setInt8/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setUint16/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setUint32/immutable-buffer.js",
+    "test/built-ins/DataView/prototype/setUint8/immutable-buffer.js"
+  ],
+  "yieldRelation": [
+    "test/language/expressions/yield/in-rltn-expr.js",
+    "test/language/expressions/yield/star-in-rltn-expr.js"
+  ],
+  "scalarConstructor": [
+    "test/built-ins/BigInt/parseInt/nonexistent.js",
+    "test/built-ins/Boolean/prototype/S15.6.3.1_A4.js"
+  ],
+  "scalarConstructorProbe": [
+    "test/built-ins/Boolean/prototype/S15.6.3.1_A2.js"
+  ],
+  "scalarConstructorStrict": [
+    "test/built-ins/Boolean/prototype/S15.6.3.1_A3.js"
   ]
 }

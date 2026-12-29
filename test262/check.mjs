@@ -4807,8 +4807,20 @@ const modules = [
   "Test262GeneratorResourceSync", "Test262GeneratorResourceQueue", "Test262GeneratorResourceJobs",
   "Test262GeneratorResourceLaws", "Test262GeneratorResourceRead", "Test262GeneratorResource",
   "Test262DateConstants", "Test262DateConstantUseRead", "Test262DateConstantUse",
+  "Test262TypedImmutableDataViewGate", "Test262TypedImmutableDataViewStore",
+  "Test262TypedImmutableDataViewHooks", "Test262TypedImmutableDataViewEffects",
+  "Test262TypedImmutableDataViewReadPair", "Test262TypedImmutableDataViewWrite",
+  "Test262TypedImmutableDataViewRead", "Test262TypedImmutableDataView",
+  "Test262GeneratorPause", "Test262YieldRelationRealm", "Test262YieldRelationInner",
+  "Test262YieldRelationOuter", "Test262YieldRelationTrace", "Test262YieldRelationResults",
+  "Test262YieldRelationRead", "Test262YieldRelation",
+  "Test262ScalarConstructorRealm", "Test262ScalarConstructorWitness", "Test262ScalarConstructorRead",
+  "Test262ScalarConstructor",
 ];
 const checks = [
+  "Test262ScalarConstructorTests",
+  "Test262YieldRelationTests",
+  "Test262TypedImmutableDataViewTests",
   "Test262DateConstantUseAudit", "Test262DateConstantUseBoundary", "Test262DateConstantUseOrdinary",
   "Test262DateConstantUseWrong",
   "Test262GeneratorResourceTests",
@@ -7101,8 +7113,12 @@ const profiles = {
   positive: { phase: "positive", template: "Positive" },
   classes: { phase: "positive", template: "Class" },
   annexHtml: { phase: "positive", template: "AnnexHtml" },
+  yieldRelation: { phase: "positive", template: "YieldRelation" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
+  scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
+  scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
+  scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
   asyncDisposeSurface: { phase: "positive", template: "AsyncDisposeSurface" },
   asyncDisposeDescriptor: { phase: "positive", template: "AsyncDisposeDescriptor", includes: ["propertyHelper.js"] },
   asyncDisposeReturn: { phase: "positive", template: "AsyncDisposeReturn", includes: ["asyncHelpers.js"] },
@@ -8909,6 +8925,7 @@ const profiles = {
   typedImmutableBufferProtect: { phase: "positive", template: "BufferProtect", includes: ["compareArray.js"] },
   typedImmutableBufferDetach: { phase: "positive", template: "BufferProtectDetach", includes: ["detachArrayBuffer.js"] },
   typedImmutableBufferReentry: { phase: "positive", template: "BufferProtectReentry", includes: ["compareArray.js","detachArrayBuffer.js"] },
+  typedImmutableDataView: { phase: "positive", template: "TypedImmutableDataView", includes: ["compareArray.js"] },
   typedImmutableBufferCopy: { phase: "positive", template: "BufferCopy", includes: ["compareArray.js"] },
   typedImmutableBufferSlice: { phase: "positive", template: "BufferWindow", includes: ["compareArray.js"] },
   typedImmutableBufferSliceDetach: { phase: "positive", template: "BufferWindowDetach", includes: ["compareArray.js","detachArrayBuffer.js"] },
@@ -9300,6 +9317,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/language/expressions/yield/in-rltn-expr.js","yieldRelation"],
+  ["test/language/expressions/yield/star-in-rltn-expr.js","yieldRelation"],
   ["test/built-ins/Date/S15.9.3.2_A1_T1.js","dateConstantUse"],
   ["test/built-ins/Date/S15.9.3.2_A2_T1.js","dateConstantUse"],
   ["test/built-ins/Date/S15.9.3.2_A3_T1.1.js","dateConstantUse"],
@@ -11679,6 +11698,8 @@ export function selectorFor(kind) {
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
   if (["typedDefineResize","typedDefineSeries","typedFreeze"].includes(kind)) return "test262/SuggestDefineView.lean";
+  if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
+  if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
