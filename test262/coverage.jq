@@ -69,7 +69,13 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 81 and .summary.unobserved.variants == 162
+  and .summary.unobserved.files == 93 and .summary.unobserved.variants == 186
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRows" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 3
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRowsArray" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 8
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipRowsProperties" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 1
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipOpen" and (.audit | length) == 1
     and .modes == ["sloppy","strict"])] | length) == 10
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipGate" and (.audit | length) == 1
@@ -1228,6 +1234,7 @@ def callbacksAndDescriptors:
   and .profiles.dateUnbound.files >= 2 and .profiles.dateUnbound.variants == 2 * .profiles.dateUnbound.files
   and .profiles.dateJSONAbrupt.files >= 2 and .profiles.dateJSONAbrupt.variants == 2 * .profiles.dateJSONAbrupt.files
   and .profiles.dateJSONTrack.files >= 3 and .profiles.dateJSONTrack.variants == 2 * .profiles.dateJSONTrack.files
+  and .profiles.dateJSONBox.files >= 2 and .profiles.dateJSONBox.variants == 2 * .profiles.dateJSONBox.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2570,7 +2577,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12507 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12519 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

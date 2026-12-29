@@ -50551,5 +50551,12 @@
     "test/built-ins/Date/prototype/toJSON/invoke-arguments.js",
     "test/built-ins/Date/prototype/toJSON/to-primitive-symbol.js",
     "test/built-ins/Date/prototype/toJSON/to-primitive-value-of.js"
-  ]
+  ],
+  "dateJSONBox": [
+    "test/built-ins/Date/prototype/toJSON/non-finite.js",
+    "test/built-ins/Date/prototype/toJSON/to-object.js"
+  ],
+  "iteratorZipRows": [],
+  "iteratorZipRowsArray": [],
+  "iteratorZipRowsProperties": []
 }

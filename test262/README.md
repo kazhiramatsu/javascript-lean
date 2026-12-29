@@ -215,6 +215,7 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Detached Date methods](../lean/Test262DateUnbound.lean) distinguish an unbound function call from a method call. The proof follows global binding lookup and shows why the installed getter cannot provide a receiver.
 - [Date JSON conversion](../lean/Test262DateJSONAbruptRun.lean) tracks the receiver passed by an unbound call and covers both ordinary and null-prototype objects. A throwing primitive conversion or a throwing `toISOString` getter or call preserves the exception and its constructor.
 - [Successful Date JSON calls](../lean/Test262DateJSONTrackRun.lean) preserve object identity through primitive conversion and check the arguments received by the hook. The expected receiver and result are compared with the recorded objects, including a fresh function returned by a getter.
+- [Date JSON receivers](../lean/Test262DateJSONBoxRun.lean) use the boxed object for primitive receivers. Non-finite numeric primitives must return null before looking up an ISO method.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
@@ -1312,6 +1313,8 @@ class Fields {
 The [joint iteration proof](../lean/Test262IteratorZip.lean) distinguishes shortest, longest and strict iteration. In strict mode a probe may read `done` without reading `value`. Pending iterators are closed in reverse order while preserving the first error. These proofs share the same exclusion from engine counts.
 
 The [`Iterator.prototype.join` proof](../lean/Test262IteratorJoin.lean) counts requests and preserves abrupt completions. A failed separator or element conversion closes the iterator. A failure while obtaining or stepping the iterator propagates directly.
+
+[Collecting zipped rows](../lean/ObjectIteratorZipConsumer.lean) threads the heap through each resumed iterator and the consuming `Array.from`. The [observations](../lean/Test262IteratorZipRowsObserve.lean) distinguish key order, data descriptors and getter effects when a source deletes or changes properties.
 
 [Acquiring inputs for joint iteration](../lean/Test262IteratorZipOpenRun.lean) separates a failed outer step from a failure while obtaining an inner iterator. The proofs retain the original thrown value and the heap after the required closes, including the effects of user-defined return methods.
 

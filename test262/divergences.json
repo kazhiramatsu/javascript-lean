@@ -1249,6 +1249,18 @@
     "test/built-ins/Iterator/zipKeyed/iterables-iteration-get-abrupt-completion.js",
     "test/built-ins/Iterator/zipKeyed/iterables-iteration-get-iterator-flattenable-abrupt-completion.js",
     "test/built-ins/Iterator/zipKeyed/iterables-iteration-get-own-property-abrupt-completion.js",
-    "test/built-ins/Iterator/zipKeyed/padding-iteration-get-abrupt-completion.js"
+    "test/built-ins/Iterator/zipKeyed/padding-iteration-get-abrupt-completion.js",
+    "test/built-ins/Iterator/zipKeyed/result-objects-are-fresh.js",
+    "test/built-ins/Iterator/zipKeyed/results-object-from-array.js",
+    "test/built-ins/Iterator/zipKeyed/results-object-has-no-undefined-iterables-properties.js",
+    "test/built-ins/Iterator/zip/iterables-containing-string-objects.js",
+    "test/built-ins/Iterator/zip/result-arrays-are-fresh.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-containing-string-objects.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-iteration-deleted.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-iteration-enumerable.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-iteration-inherited.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-iteration-symbol-key.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-iteration-undefined.js",
+    "test/built-ins/Iterator/zipKeyed/results-object-has-default-attributes.js"
   ]
 }
