@@ -832,6 +832,8 @@ def regularExpressionsAndScopes:
   and .profiles.usingAccess.files >= 5 and .profiles.usingAccess.variants == 2 * .profiles.usingAccess.files
   and .profiles.usingAccessAsync.files >= 10 and .profiles.usingAccessAsync.variants == 2 * .profiles.usingAccessAsync.files
   and .profiles.usingAccessOrder.files >= 3 and .profiles.usingAccessOrder.variants == 2 * .profiles.usingAccessOrder.files
+  and .profiles.usingThrow.files >= 2 and .profiles.usingThrow.variants == 2 * .profiles.usingThrow.files
+  and .profiles.usingThrowAsync.files >= 2 and .profiles.usingThrowAsync.variants == 2 * .profiles.usingThrowAsync.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files

@@ -4,8 +4,10 @@ import { usingCheckpointSite, usingCheckpointMetadata, monitorUsingCheckpoint } 
 import { usingInvalidSite, usingInvalidMetadata, monitorUsingInvalid } from "./using-invalid.mjs";
 import { usingOrderSite, usingOrderMetadata, monitorUsingOrder } from "./using-order.mjs";
 import { usingAccessSite, usingAccessMetadata, monitorUsingAccess } from "./using-access.mjs";
+import { usingThrowSite, usingThrowMetadata, monitorUsingThrow } from "./using-throw.mjs";
 
 const handlers = [
+  [["usingThrow","usingThrowAsync"],usingThrowSite,usingThrowMetadata,monitorUsingThrow],
   [["usingAccess","usingAccessAsync","usingAccessOrder"],usingAccessSite,usingAccessMetadata,monitorUsingAccess],
   [["usingOrder","usingOrderAsync"],usingOrderSite,usingOrderMetadata,monitorUsingOrder],
   [["usingInvalid","usingInvalidAsync"],usingInvalidSite,usingInvalidMetadata,monitorUsingInvalid],
