@@ -47340,5 +47340,8 @@
   ],
   "typedImmutableDescriptor": [
     "test/built-ins/TypedArrayConstructors/internals/GetOwnProperty/immutable-buffer.js"
+  ],
+  "typedImmutableDefine": [
+    "test/built-ins/TypedArrayConstructors/internals/DefineOwnProperty/immutable-buffer.js"
   ]
 }

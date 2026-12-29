@@ -1202,6 +1202,7 @@ const groups = {
   ReplayTypedImmutableCreate: ["TypedImmutableCreate"],
   ReplayTypedImmutableSet: ["TypedImmutableSetStrict","TypedImmutableSetSloppy"],
   ReplayTypedImmutableDescriptor: ["TypedImmutableDescriptor"],
+  ReplayTypedImmutableDefine: ["TypedImmutableDefine"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
   ReplayTypedCtorDetach: ["TypedCtorDetach"],
