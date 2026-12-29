@@ -11,8 +11,8 @@ end JsProof.Test262.IteratorProposal
 
 
 namespace JsProof.Test262.IteratorProposalProperties
-#print axioms JsProof.Test262.IteratorProposal.row
-#print axioms JsProof.Test262.IteratorProposal.site
-#print axioms JsProof.Test262.IteratorProposal.verified
-#print axioms JsProof.Test262.IteratorProposal.diagnostic_both
+#print axioms JsProof.Test262.IteratorProposalProperties.row
+#print axioms JsProof.Test262.IteratorProposalProperties.site
+#print axioms JsProof.Test262.IteratorProposalProperties.verified
+#print axioms JsProof.Test262.IteratorProposalProperties.diagnostic_both
 end JsProof.Test262.IteratorProposalProperties
