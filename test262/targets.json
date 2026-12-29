@@ -50182,5 +50182,9 @@
     "test/built-ins/Temporal/PlainYearMonth/prototype/add/negative-infinity-throws-rangeerror.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/infinity-throws-rangeerror.js",
     "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/negative-infinity-throws-rangeerror.js"
+  ],
+  "yieldLiteral": [
+    "test/language/expressions/yield/rhs-regexp.js",
+    "test/language/expressions/yield/rhs-template-middle.js"
   ]
 }

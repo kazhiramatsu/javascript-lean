@@ -4830,8 +4830,14 @@ const modules = [
   "Test262TemporalDurationInfinityArgument", "Test262TemporalDurationInfinityCall",
   "Test262TemporalDurationInfinityLoops", "Test262TemporalDurationInfinityRun",
   "Test262TemporalDurationInfinityRead", "Test262TemporalDurationInfinity",
+  "Test262DateAppearanceCuts",
+  "Test262YieldLiteralValue", "Test262YieldLiteralRealm", "Test262YieldLiteralFlow",
+  "Test262YieldLiteralRun", "Test262YieldLiteralScan", "Test262YieldLiteralRead",
+  "Test262YieldLiteral",
 ];
 const checks = [
+  "Test262YieldLiteralTests",
+  "Test262DateAppearanceCutsAudit",
   "Test262TemporalDurationInfinityTests",
   "Test262ScalarArgumentTests",
   "Test262YieldOperandTests",
@@ -7137,6 +7143,7 @@ const profiles = {
   yieldRelation: { phase: "positive", template: "YieldRelation" },
   yieldWith: { phase: "positive", template: "YieldWith" },
   yieldOperand: { phase: "positive", template: "YieldOperand" },
+  yieldLiteral: { phase: "positive", template: "YieldLiteral" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9344,6 +9351,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/language/expressions/yield/rhs-regexp.js","yieldLiteral"],
+  ["test/language/expressions/yield/rhs-template-middle.js","yieldLiteral"],
   ["test/language/expressions/yield/from-with.js","yieldWith"],
   ["test/language/expressions/yield/rhs-iter.js","yieldOperand"],
   ["test/language/expressions/yield/rhs-unresolvable.js","yieldOperand"],
@@ -11747,6 +11756,7 @@ export function selectorFor(kind) {
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
+  if (kind === "yieldLiteral") return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
