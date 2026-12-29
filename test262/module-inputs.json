@@ -7,6 +7,7 @@
   "test/built-ins/AbstractModuleSource/prototype/constructor.js": [],
   "test/built-ins/AbstractModuleSource/prototype/proto.js": [],
   "test/built-ins/AbstractModuleSource/throw-from-constructor.js": [],
+  "test/built-ins/Proxy/preventExtensions/trap-is-undefined-target-is-proxy.js": [],
   "test/language/comments/hashbang/module.js": [],
   "test/language/eval-code/direct/export.js": [],
   "test/language/eval-code/direct/import.js": [],
@@ -16,6 +17,7 @@
   "test/language/expressions/class/cpn-class-expr-computed-property-name-from-await-expression.js": [],
   "test/language/expressions/class/cpn-class-expr-fields-computed-property-name-from-await-expression.js": [],
   "test/language/expressions/class/cpn-class-expr-fields-methods-computed-property-name-from-await-expression.js": [],
+  "test/language/expressions/class/elements/class-name-static-initializer-default-export.js": [],
   "test/language/expressions/dynamic-import/always-create-new-promise.js": [
     "./dynamic-import-module_FIXTURE.js"
   ],
@@ -2390,6 +2392,7 @@
   "test/language/module-code/namespace/internals/super-access-to-tdz-binding.js": [],
   "test/language/module-code/namespace/internals/super-set-to-tdz-binding-with-accessor.js": [],
   "test/language/module-code/parse-export-empty.js": [],
+  "test/language/module-code/privatename-valid-no-earlyerr.js": [],
   "test/language/module-code/source-phase-import/import-source.js": [
     "./ensure-linking-error_FIXTURE.js",
     "./import-source-binding-name-2_FIXTURE.js",

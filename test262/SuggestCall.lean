@@ -57,6 +57,7 @@ import Test262AtomicCaptured
 import Test262AtomicImmediate
 import Test262AtomicNotify
 import Test262AtomicViews
+import Test262AtomicStoreViews
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -795,6 +796,14 @@ private def atomicViewsCandidate (body : String) : Bool :=
     | some p => AtomicViews.check p
     | none => false
 
+private def atomicStoreViewsCandidate (body : String) : Bool :=
+  match AtomicStoreViews.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicStoreViews.parse ts with
+    | some p => AtomicStoreViews.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1156,6 +1165,10 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicViews"] => do
     guard (headerOK header)
     guard (atomicViewsCandidate body)
+    return kind
+  | ["atomicStoreViews"] => do
+    guard (headerOK header)
+    guard (atomicStoreViewsCandidate body)
     return kind
   | _ => none
 

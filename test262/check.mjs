@@ -49,6 +49,7 @@ import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./type
 import { nativeScript, nativeScriptProfile, validateNativeScript } from "./source-script.mjs";
 import { deferredCall, deferredCalls, deferredCallPath, deferredSyntaxError, observeDeferredCall, validateDeferredCall } from "./deferred-call.mjs";
 import { importValue, importValueProfile, importValueMetadata } from "./module-import-values.mjs";
+import { objectMetadata, objectModuleProfile } from "./module-object.mjs";
 import { resourceProfile as moduleResourceProfile, resourceMetadata as moduleResourceMetadata, exportedResource, resourceDifferences, resourceMessage } from "./module-resource.mjs";
 import { cacheProfile, cacheMetadata, dfsMetadata, overlapMetadata } from "./module-cache.mjs";
 import { schedule, scheduleProfile, scheduleMetadata } from "./module-schedule.mjs";
@@ -3538,6 +3539,7 @@ const modules = [
   "Test262ModuleOverlapRelease", "Test262ModuleOverlapQueue", "Test262ModuleOverlap",
   "Test262ModuleResourceMethod", "Test262ModuleResourceSyntax", "Test262ModuleResourceQueue", "Test262ModuleResourceExit",
   "Test262ModuleResourceBindings", "Test262ModuleResourceScopes", "Test262ModuleResourceEffects", "Test262ModuleResource",
+  "Test262ModuleObjectForward", "Test262ModuleObjectClasses", "Test262ModuleObjectRead", "Test262ModuleObject",
   "Test262ModuleIdentityPool", "Test262ModuleIdentitySyntax", "Test262ModuleIdentityRun", "Test262ModuleIdentity",
   "Test262ObjectAttributesLocked", "Test262ObjectAttributesLoop", "Test262ObjectAttributesCreation",
   "Test262ObjectAttributesOutcome", "Test262ObjectAttributesRead", "Test262ObjectAttributes",
@@ -3835,8 +3837,22 @@ const modules = [
   "Test262AtomicViewsRealize", "Test262AtomicViewsHistory", "Test262AtomicViewsBoundary",
   "Test262AtomicViewsRun", "Test262AtomicViewsLex", "Test262AtomicViewsSyntax",
   "Test262AtomicViewsRead", "Test262AtomicViews",
+  "Test262IteratorMappedIndex", "Test262IteratorMappedRealm", "Test262IteratorMappedCalls",
+  "Test262IteratorMappedEnter", "Test262IteratorMappedRun", "Test262IteratorMappedTerms",
+  "Test262IteratorMappedRead", "Test262IteratorMapped",
+  "Test262TypedRABResultSyntax", "Test262TypedRABResultStore", "Test262TypedRABResultMachine",
+  "Test262TypedRABResultExecution", "Test262TypedRABResult", "Test262TypedRABResultStage",
+  "Test262TypedRABAtSyntax", "Test262TypedRABAtOperation", "Test262TypedRABAt",
+  "Test262AtomicStoreViewsInput", "Test262AtomicStoreViewsNormalize",
+  "Test262AtomicStoreViewsCompile", "Test262AtomicStoreViewsEffects", "Test262AtomicStoreViewsRun",
+  "Test262AtomicStoreViewsSyntax", "Test262AtomicStoreViewsRead", "Test262AtomicStoreViews",
 ];
 const checks = [
+  "Test262AtomicStoreViewsTests",
+  "Test262TypedRABAtTests",
+  "Test262TypedRABResultTests",
+  "Test262IteratorMappedAudit", "Test262IteratorMappedOrdinary", "Test262IteratorMappedWrong",
+  "Test262IteratorMappedBoundary",
   "Test262AtomicViewsTests",
   "Test262TypedRABViewsTests",
   "Test262IteratorNestedResumeAudit", "Test262IteratorNestedResumeOrdinary",
@@ -4022,6 +4038,7 @@ const checks = [
   "Test262ModuleDfsTests",
   "Test262ModuleOverlapTests",
   "Test262ModuleResourceTests",
+  "Test262ModuleObjectTests",
   "Test262ModuleSyncTests", "Test262ModuleDeferredGraphTests",
   "Test262ModuleDeferredTests", "Test262DynamicDeferredTests",
   "Test262ModuleSourceRefusalTests",
@@ -5640,6 +5657,7 @@ const moduleGraphs = new Set([
   "moduleDfs",
   "moduleOverlap",
   "moduleResourceScope", "moduleResourceHook",
+  "moduleObject",
   "moduleDeferredCycle", "moduleDeferredCycleAsync",
   "dynamicDeferredLeaf", "dynamicDeferredLeafSloppy",
   "moduleSourceExport", "moduleSourceRealm", "moduleSourceRealmHelper",
@@ -7237,6 +7255,10 @@ const profiles = {
   iteratorNestedResume: { phase: "positive", template: "IteratorNestedResume" },
   typedRABViews: { phase: "positive", template: "TypedRABViews", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   atomicViews: { phase: "positive", template: "AtomicViews", includes: ["testAtomics.js","testTypedArray.js"] },
+  iteratorMapped: { phase: "positive", template: "IteratorMapped" },
+  typedRABResult: { phase: "positive", template: "TypedRABResult", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  typedRABAt: { phase: "positive", template: "TypedRABAt", includes: ["resizableArrayBufferUtils.js"] },
+  atomicStoreViews: { phase: "positive", template: "AtomicStoreViews", includes: ["testAtomics.js","testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7316,6 +7338,7 @@ const profiles = {
   moduleOverlap: { phase: "positive", template: "ModuleOverlap", asyncModule: true, includes: ["compareArray.js"] },
   moduleResourceScope: { phase: "positive", template: "ModuleResourceScope" },
   moduleResourceHook: { phase: "positive", template: "ModuleResourceHook", asyncModule: true },
+  moduleObject: { phase: "positive", template: "ModuleObject" },
   moduleDeferredCycle: { phase: "positive", template: "ModuleDeferredCycle" },
   moduleDeferredCycleAsync: { phase: "positive", template: "ModuleDeferredCycleAsync", asyncModule: true },
   moduleDeferredAsync: { phase: "positive", template: "ModuleDeferredAsync", asyncModule: true, includes: ["compareArray.js"] },
@@ -7755,6 +7778,7 @@ export function route(row, profile) {
   if (deferredCall(profile)) return validateDeferredCall(row,profile);
   if (deferred(profile)) return validateDeferred(row,profile);
   if (importValue(profile)) return importValueMetadata(row,profile);
+  if (profile === "moduleObject") return objectMetadata(row);
   if (profile === "moduleResourceScope" || profile === "moduleResourceHook") return moduleResourceMetadata(row,profile);
   if (profile === "moduleOverlap") return overlapMetadata(row);
   if (profile === "moduleDfs") return dfsMetadata(row);
@@ -7866,7 +7890,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, [], row.path);
   }
   if (profile === "applyEffects" || profile === "applyEffectsRest") applyMetadata(row,profile);
-  if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews"].includes(profile)) return typedRABStableMetadata(row,profile);
+  if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
   if (callbackKind(profile)) callbackMetadata(row,profile);
@@ -7884,7 +7908,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","iteratorProxyField","iteratorProxyBatch","iteratorQuota","iteratorNestedResume","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","iteratorProxyField","iteratorProxyBatch","iteratorQuota","iteratorNestedResume","iteratorMapped","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -8368,7 +8392,7 @@ export function observe({ row, source, profile }, harness) {
     : profile === "iteratorAttempt" || profile === "typedAttempt" ? attemptPlan(row,source,harness,profile) : null;
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
-  const rab = ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
+  const rab = ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
     ? joinResizePlan(row,source,harness,profile) : null;
@@ -9205,7 +9229,7 @@ export function selectorFor(kind) {
   if (kind === "boundNewTarget") return "test262/SuggestBoundNewTarget.lean";
   if (kind === "boundMetadata" || kind === "boundMetadataHelper") return "test262/SuggestBoundMetadata.lean";
   if (["reflectRead","reflectReadProperty","reflectReadCompare","objectIdentity"].includes(kind)) return "test262/SuggestReflectData.lean";
-  if (deferredCall(kind) || deferred(kind) || deferredOrder(kind) || payload(kind) || schedule(kind) || importValue(kind) || kind === "moduleCache" || kind === "moduleDfs" || kind === "moduleOverlap" || kind === "moduleResourceScope" || kind === "moduleResourceHook" || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
+  if (deferredCall(kind) || deferred(kind) || deferredOrder(kind) || payload(kind) || schedule(kind) || importValue(kind) || kind === "moduleCache" || kind === "moduleDfs" || kind === "moduleOverlap" || kind === "moduleObject" || kind === "moduleResourceScope" || kind === "moduleResourceHook" || nativeScript(kind) || kind === "moduleSourceExport" || sourceRealm(kind) || ["asyncSourceReject","dynamicSourceDormant","dynamicSourceObject","dynamicSourceObjectSloppy"].includes(kind)) return "test262/SuggestDynamicSource.lean";
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
@@ -9253,6 +9277,7 @@ export function selectorFor(kind) {
   if (kind === "iteratorProxyBatch") return "test262/SuggestIteratorProxyBatch.lean";
   if (kind === "iteratorQuota") return "test262/SuggestIteratorQuota.lean";
   if (kind === "iteratorNestedResume") return "test262/SuggestIteratorNestedResume.lean";
+  if (kind === "iteratorMapped") return "test262/SuggestIteratorMapped.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -9354,7 +9379,7 @@ export function selectorFor(kind) {
   if (["typedOtherSet"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSliceDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowAlias","typedWindowAliasValues"].includes(kind)) return "test262/SuggestConstruction.lean";
-  if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -9467,6 +9492,7 @@ export function selectorFor(kind) {
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -9860,6 +9886,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/staging\/sm\/Iterator\/prototype\/(?:lazy-methods-(?:reentry-not-close-iterator|throw-on-reentry)|map\/reenter-map-generator-from-mapper)\.js$/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"iteratorNestedResume",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/staging\/sm\/Iterator\/prototype\/map\/(?:interleaved-map-calls|mutate-iterator(?:-after-done)?|pass-lastValue-to-next|values-pass-through-chained-maps-to-next)\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"iteratorMapped",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&
@@ -11388,7 +11419,7 @@ export function suggestionInputs(inventory) {
     if (Object.hasOwn(graphInputs, row.path)) {
       const source = inventory.read(row);
       const profile = row.path === metaPath ? metaProfile : deferredCallPath(row.path) ? (row.flags.includes("async") ? "asyncDeferredAbrupt" :
-        row.flags.includes("noStrict") ? "dynamicDeferredLeafSloppy" : "dynamicDeferredLeaf") : importValueProfile(row.path) ?? cacheProfile(row.path) ?? moduleResourceProfile(row.path) ?? scheduleProfile(row.path) ?? payloadProfile(row.path) ?? orderProfile(row.path) ?? deferredProfile(row.path) ?? nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
+        row.flags.includes("noStrict") ? "dynamicDeferredLeafSloppy" : "dynamicDeferredLeaf") : importValueProfile(row.path) ?? cacheProfile(row.path) ?? moduleResourceProfile(row.path) ?? objectModuleProfile(row.path) ?? scheduleProfile(row.path) ?? payloadProfile(row.path) ?? orderProfile(row.path) ?? deferredProfile(row.path) ?? nativeScriptProfile(row.path) ?? nativeProfile(row.path) ?? sourceRealmProfile(row.path) ?? streamProfile(row.path) ?? onceProfile(row.path) ?? reuseProfile(row.path) ?? (row.phase === "positive"
         ? (!row.flags.includes("module") ? (!row.flags.includes("async") ?
           (row.flags.length === 0 && row.features.includes("import-attributes") ? "dynamicOptionOrder" : activeProfile(row))
           : row.features.includes("source-phase-imports") ? "asyncSourceReject"
