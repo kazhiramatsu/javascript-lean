@@ -229,8 +229,7 @@ function captureCompletion(ctx,label,checkpoint,allAssertions,track,failures) {
       assert.deepEqual(printed, expected, label);
       return;
     }
-    assert.equal(errors.length, 0, "suppressed assertion in " + label +
-      (errors.length && typeof errors[0]?.message === "string" ? " (" + errors[0].message + ")" : ""));
+    assert.equal(errors.length, 0, "suppressed assertion in " + label);
     if (doneArity !== undefined) assert.deepEqual(arities,[doneArity],label);
     if (exactDone) assert.deepEqual(events, [undefined], label);
     else assert.deepEqual(events.map(Boolean), [false], label);

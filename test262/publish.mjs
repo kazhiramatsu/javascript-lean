@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { diagnosticProfile, diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
 import { datePaths } from "./date-reentry.mjs";
@@ -389,6 +390,15 @@ export function differences(summary, rows) {
       "| [`arg-length-near-integer-limit.js`](" + link + concatLimit + ") | " + limit[0].modes.join(", ") +
       " | Normal completion after catching the getter exception | Test262Error from assert.throws |");
   }
+  const disposal = normal.filter(r => r.path === disposeDifference);
+  if (disposal.length) {
+    assert.equal(disposal.length,1);
+    lines.push("", "## Async iterator disposal", "",
+      "The [disposal algorithm](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-asynciteratorprototype-asyncdispose) calls the iterator's return method with an empty argument list. " +
+      "The pinned engine passes one explicit undefined. The receiver is correct and the promise fulfills. " +
+      "The [upstream test](" + link + disposeDifference + ") fails its second assertion in " +
+      disposal[0].modes.join(" and ") + " mode because arguments.length is 1.");
+  }
   const paramEval = normal.filter(r => evalPaths.has(r.path));
   if (paramEval.length) {
     const asyncCalls = new Set(evalDifferences("asyncEvalParams"));
@@ -726,7 +736,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === disposeDifference || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;

@@ -2,7 +2,8 @@
 // Async disposal, return, Promise, then and the original assertion
 // callbacks retain their realm identities and implementations.
 import assert from "node:assert/strict";
-import { Script } from "node:vm";
+import { createContext, Script } from "node:vm";
+import { createHash } from "node:crypto";
 import { types } from "node:util";
 
 const root = "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/";
@@ -117,4 +118,77 @@ export function monitorAsyncDispose(ctx,path,profile) {
     assert.equal(done.before,count(),path);
     assert.equal(done.after,count(),path);
   };
+}
+
+export const disposeDifference = root + "invokes-return.js";
+export const disposeFailure = "Expected SameValue(«1», «0») to be true";
+
+const digest = value => createHash("sha256").update(value).digest("hex");
+const helperDigests = new Map([
+  ["assert.js","206e274ca325eb8a652e3911c3fbd090e2480d11ed7579dc17a5d17a2360ed48"],
+  ["sta.js","1930c54af79455c484799f43e9a28e2b2f15c40d0917c9941ca54e26db243f35"],
+  ["doneprintHandle.js","01282de15feb05d865dfc2cdfc68f59d8e760eb7d81a14ade3bc08cbc8520add"],
+  ["asyncHelpers.js","9132aa08e6814bc5b2a573b0ea49f1e20621be1c3ed95e447a2a2407c983ddd5"],
+]);
+
+// Preserve the original harness on the first run. In a separate realm
+// check the two assertions, the failure identity and its delivery to $DONE.
+// A third realm distinguishes an absent argument from explicit undefined.
+export function observeDisposeDifference({row,source,profile},harness) {
+  assert.equal(row.path,disposeDifference);
+  asyncDisposeMetadata(row,profile);
+  assert.equal(digest(source),row.sha256,row.path);
+  const helpers = row.harness.map(name => {
+    const text = harness.get(name);
+    assert.equal(digest(text),helperDigests.get(name),name);
+    return new Script(text,{filename:"harness/"+name});
+  });
+  const fresh = globals => createContext(globals,{
+    microtaskMode:"afterEvaluate", codeGeneration:{strings:false,wasm:false},
+  });
+  const opts = {timeout:1000};
+  for (const mode of row.modes) {
+    const prefix = mode === "strict" ? '"use strict";\n' : "";
+    const body = new Script(prefix + source,{filename:row.path});
+    for (const inspect of [false,true]) {
+      const prints = [], calls = [], failures = [], done = [];
+      const ctx = fresh({print:value=>prints.push(value)});
+      for (const helper of helpers) helper.runInContext(ctx,opts);
+      if (inspect) {
+        ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{apply(fn,self,args) {
+          calls.push(args);
+          try { return Reflect.apply(fn,self,args); }
+          catch (error) { failures.push(error); throw error; }
+        }});
+        ctx.$DONE = new Proxy(ctx.$DONE,{apply(fn,self,args) {
+          done.push(args);
+          return Reflect.apply(fn,self,args);
+        }});
+      }
+      assert.equal(body.runInContext(ctx,opts),undefined);
+      assert.deepEqual(prints,["Test262:AsyncTestFailure:Test262Error: Test262Error: "+disposeFailure]);
+      if (inspect) {
+        assert.deepEqual(calls,[[true,true],[1,0]]);
+        assert.equal(failures.length,1);
+        assert.equal(failures[0].constructor,ctx.Test262Error);
+        assert.ok(failures[0] instanceof ctx.Test262Error);
+        assert.equal(failures[0].message,disposeFailure);
+        assert.deepEqual(done.map(row=>row.length),[1]);
+        assert.equal(done[0][0],failures[0]);
+      }
+    }
+    const calls = [];
+    const ctx = fresh({report:(...values)=>calls.push(values)});
+    new Script(prefix + `
+      const proto = Object.getPrototypeOf(Object.getPrototypeOf((async function*(){}).prototype));
+      const it = Object.create(proto);
+      it.return = async function () {
+        report(this === it,arguments.length,arguments[0] === undefined);
+        return {done:true};
+      };
+      it[Symbol.asyncDispose]().then(x=>report(x),e=>report(false,e));
+    `).runInContext(ctx,opts);
+    assert.deepEqual(calls,[[true,1,true],[undefined]]);
+  }
+  return row.modes.length;
 }

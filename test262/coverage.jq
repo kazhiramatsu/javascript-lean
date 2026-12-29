@@ -40,7 +40,10 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 522 and .summary.divergences.variants == 806
+  and .summary.divergences.files == 523 and .summary.divergences.variants == 808
+  and ([.differences.proofs[] | select(.profile == "asyncDisposeReturn") | [.path,.sha256]] ==
+    [["test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/invokes-return.js",
+      "e377810769a55f19f5629c0f641bf7b145936a32460eadd76807ac1c58619bfb"]])
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -747,7 +750,7 @@ def regularExpressionsAndScopes:
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
   and .profiles.asyncDisposeDescriptor.files >= 3 and .profiles.asyncDisposeDescriptor.variants == 2 * .profiles.asyncDisposeDescriptor.files
-  and .profiles.asyncDisposeReturn.files >= 4 and .profiles.asyncDisposeReturn.variants == 2 * .profiles.asyncDisposeReturn.files
+  and .profiles.asyncDisposeReturn.files >= 3 and .profiles.asyncDisposeReturn.variants == 2 * .profiles.asyncDisposeReturn.files
   and .profiles.keyedResume.files >= 16 and .profiles.keyedResume.variants == 2 * .profiles.keyedResume.files
   and .profiles.keyedResumeMetadata.files >= 6 and .profiles.keyedResumeMetadata.variants == 2 * .profiles.keyedResumeMetadata.files
   and .profiles.annexMethods.files >= 56 and .profiles.annexMethods.variants == 2 * .profiles.annexMethods.files
@@ -2520,7 +2523,7 @@ def comparisonsAndAudits:
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then
