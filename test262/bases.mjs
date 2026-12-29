@@ -216,6 +216,7 @@ const groups = {
   ReplayUsingScope: ["UsingScope","UsingScopeAsync"],
   ReplayUsingCheckpoint: ["UsingCheckpoint"],
   ReplayAggregateFields: ["AggregateFields","AggregateFieldsProperty"],
+  ReplayUsingInvalid: ["UsingInvalid","UsingInvalidAsync"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1749,6 +1750,7 @@ const groups = {
   ReplayDateRoundTrip: ["DateRoundTrip"],
   ReplayProxyRevoke: ["ProxyRevoke"],
   ReplayDateClockPair: ["DateClockPair"],
+  ReplayStringPatternSearch: ["StringPatternSearch"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

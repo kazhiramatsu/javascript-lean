@@ -30,8 +30,7 @@ import { withMaskProfile, withMaskMetadata, monitorWithMask } from "./with-mask.
 import { namedScopeProfile, namedScopeMetadata, monitorNamedScope } from "./named-scope.mjs";
 import { constructMetadata, monitorConstruct } from "./async-construct.mjs";
 import { reentryMetadata, monitorReentry } from "./reentry.mjs";
-import { usingScopeMetadata, monitorUsingScope } from "./using-scope.mjs";
-import { usingCheckpointMetadata, monitorUsingCheckpoint } from "./using-checkpoint.mjs";
+import { usingMetadata, monitorUsing } from "./using.mjs";
 import { generatorResourceMetadata, monitorGeneratorResource } from "./generator-resource.mjs";
 import { asyncDisposeMetadata, monitorAsyncDispose } from "./async-dispose.mjs";
 import { fromHelpersMetadata, monitorFromHelpers } from "./from-helpers.mjs";
@@ -99,9 +98,7 @@ export function observeAsync(cases, harness) {
     if (interleaved) interleavedMetadata(row,source);
     const resourceLoop = profile === "asyncForOfUsingDraft";
     if (resourceLoop) forOfUsingDraftMetadata(row,profile,source);
-    const using = profile === "usingScopeAsync" || profile === "usingCheckpoint" ? profile : null;
-    if (using === "usingScopeAsync") usingScopeMetadata(row,profile);
-    if (using === "usingCheckpoint") usingCheckpointMetadata(row,profile);
+    const using = usingMetadata(row,profile) ? profile : null;
     const resources = profile === "asyncGeneratorResource" ? profile : null;
     if (resources) generatorResourceMetadata(row,profile);
     const dispose = profile === "asyncDisposeReturn" && asyncDisposeMetadata(row,profile) ? profile : null;
@@ -297,9 +294,7 @@ async function drain(test, mode, init, inspect = false) {
   const verifyOptionalAwait = test.optionalAwait ? monitorOptionalAwait(ctx,test.path) : null;
   const verifyInterleaved = test.interleaved ? monitorInterleaved(ctx,test.path) : null;
   const verifyResourceLoop = test.resourceLoop ? monitorForOfUsing(ctx,test.path) : null;
-  const verifyUsing = !inspect ? null
-    : test.using === "usingScopeAsync" ? monitorUsingScope(ctx,test.path,test.using)
-    : test.using === "usingCheckpoint" ? monitorUsingCheckpoint(ctx,test.path,test.using) : null;
+  const verifyUsing = inspect && test.using ? monitorUsing(ctx,test.path,test.using) : null;
   const verifyResources = inspect && test.resources ? monitorGeneratorResource(ctx,test.path,test.resources) : null;
   const verifyDispose = inspect && test.dispose ? monitorAsyncDispose(ctx,test.path,test.dispose) : null;
   const verifyFromHelpers = test.fromHelpers ? monitorFromHelpers(ctx,test.path) : null;

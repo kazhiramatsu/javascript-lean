@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { usingScopeSite, usingScopeMetadata, monitorUsingScope } from "./using-scope.mjs";
+import { usingCheckpointSite, usingCheckpointMetadata, monitorUsingCheckpoint } from "./using-checkpoint.mjs";
+
+import { usingInvalidSite, usingInvalidMetadata, monitorUsingInvalid } from "./using-invalid.mjs";
+
+const handlers = [
+  [["usingInvalid","usingInvalidAsync"],usingInvalidSite,usingInvalidMetadata,monitorUsingInvalid],
+  [["usingScope","usingScopeAsync"],usingScopeSite,usingScopeMetadata,monitorUsingScope],
+  [["usingCheckpoint"],usingCheckpointSite,usingCheckpointMetadata,monitorUsingCheckpoint],
+];
+
+const profiles = new Map();
+for (const [names,site,metadata,observe] of handlers) {
+  for (const name of names) {
+    assert.ok(!profiles.has(name),name);
+    profiles.set(name,{site,metadata,observe});
+  }
+}
+
+export const usingProfile = name => profiles.has(name);
+
+export function usingSite(path) {
+  for (const [,site] of handlers) {
+    const profile = site(path);
+    if (profile) return profile;
+  }
+}
+
+export function usingMetadata(row,profile) {
+  const spec = profiles.get(profile);
+  if (!spec && !usingSite(row.path)) return false;
+  assert.ok(spec,row.path);
+  assert.equal(spec.site(row.path),profile,row.path);
+  spec.metadata(row,profile);
+  return true;
+}
+
+export function monitorUsing(ctx,path,profile) {
+  const spec = profiles.get(profile);
+  assert.equal(spec.site(path),profile,path);
+  return spec.observe(ctx,path,profile);
+}
