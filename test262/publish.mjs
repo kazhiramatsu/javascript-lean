@@ -26,6 +26,7 @@ import { annexNestedPath } from "./annex-local-alias.mjs";
 import { exportedResource } from "./module-resource.mjs";
 import { typedImmutableUint8Profile } from "./typed-immutable-uint8.mjs";
 import { uint8LimitDifference, uint8LimitPaths } from "./uint8-limit-difference.mjs";
+import { stackAccessProfile } from "./stack-access.mjs";
 import { emptySharedPath } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, atomicCapturedPaths } from "./atomic-captured.mjs";
@@ -600,6 +601,13 @@ export function differences(summary, rows) {
       "Node.js 25.2.1 throws TypeError on the first call in both modes. " +
       "An independent realm verifies the receiver, the empty argument list and the exact exception. This file earns no matched coverage.");
   }
+  const stack = normal.filter(r => stackAccessProfile(r.path));
+  if (stack.length) {
+    lines.push("", "## Error stack accessors", "",
+      stack.length + " scripts exercise the [Stage 3 draft](https://tc39.es/proposal-error-stack-accessor/) " +
+      "which installs an accessor on Error.prototype. The pinned engine installs an own accessor on fresh " +
+      "errors instead. Each observation checks the precise failure in both modes. These scripts are excluded from matched coverage.");
+  }
   if (normal.some(r => r.path === atomicLockFreePath)) {
     lines.push("", "## Fractional atomic sizes", "",
       "The [size conversion](https://tc39.es/ecma262/multipage/structured-data.html#sec-atomics.islockfree) " +
@@ -747,7 +755,7 @@ export function differences(summary, rows) {
       "Lean proves normal completion. Node.js rejects the source during parsing.", "",
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
-    if (typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
+    if (stackAccessProfile(r.path) || typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
         r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || mathSumProfile(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||

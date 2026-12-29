@@ -40,7 +40,21 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 530 and .summary.divergences.variants == 822
+  and .summary.divergences.files == 538 and .summary.divergences.variants == 838
+  and ([.differences.proofs[] | select(.profile == "stackAccessOwn") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/instance-no-own-stack.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessNames") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/instance-not-enumerable.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessProperty") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/prop-desc.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessGet") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-this-not-object.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessGetCtor") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-not-a-constructor.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessSet") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-receiver-is-prototype.js","test/built-ins/Error/prototype/stack/setter-this-not-object.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessSetCtor") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-not-a-constructor.js"]
   and ([.differences.proofs[] | select(.profile == "mathSumClose") | .path] | sort) ==
     ["test/built-ins/Math/sumPrecise/throws-on-non-number.js"]
   and ([.differences.proofs[] | select(.profile == "mathSumIterator") | .path] | sort) ==
@@ -2738,6 +2752,13 @@ def comparisonsAndAudits:
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "mathSum" or
          .profile == "mathSumIterator" or
+         .profile == "stackAccessGet" or
+         .profile == "stackAccessGetCtor" or
+         .profile == "stackAccessSet" or
+         .profile == "stackAccessSetCtor" or
+         .profile == "stackAccessOwn" or
+         .profile == "stackAccessNames" or
+         .profile == "stackAccessProperty" or
          .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and

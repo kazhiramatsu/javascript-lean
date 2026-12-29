@@ -1176,6 +1176,77 @@
       "files": [
         "test/built-ins/SharedArrayBuffer/prototype/slice/zero-length-buffer.js"
       ]
+    },
+    {
+      "profile": "stackAccessGet",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'get')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/getter-this-not-object.js"
+      ]
+    },
+    {
+      "profile": "stackAccessGetCtor",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'get')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/getter-not-a-constructor.js"
+      ]
+    },
+    {
+      "profile": "stackAccessSet",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'set')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/setter-receiver-is-prototype.js",
+        "test/built-ins/Error/prototype/stack/setter-this-not-object.js"
+      ]
+    },
+    {
+      "profile": "stackAccessSetCtor",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'set')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/setter-not-a-constructor.js"
+      ]
+    },
+    {
+      "profile": "stackAccessOwn",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Error: hasOwnProperty(\"stack\") is false Expected SameValue(«true», «false») to be true",
+      "files": [
+        "test/built-ins/Error/prototype/stack/instance-no-own-stack.js"
+      ]
+    },
+    {
+      "profile": "stackAccessNames",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Error: getOwnPropertyNames does not include \"stack\" Expected SameValue(«0», «-1») to be true",
+      "files": [
+        "test/built-ins/Error/prototype/stack/instance-not-enumerable.js"
+      ]
+    },
+    {
+      "profile": "stackAccessProperty",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Error.prototype.stack getter should be a function Expected SameValue(«\"undefined\"», «\"function\"») to be true",
+      "files": [
+        "test/built-ins/Error/prototype/stack/prop-desc.js"
+      ]
     }
   ],
   "noDiagnostic": [

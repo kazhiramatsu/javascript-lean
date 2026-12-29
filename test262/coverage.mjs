@@ -23,6 +23,7 @@ import { publicationPath, publicationProfile, validatePublication } from "./eval
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { annexNestedPath, validateAnnexNested } from "./annex-local-alias.mjs";
 import { uint8LimitDifference, validateUint8LimitDifference } from "./uint8-limit-difference.mjs";
+import { stackAccessProfile, validateStackAccess } from "./stack-access.mjs";
 import { emptySharedPath, validateEmptyShared } from "./buffer-slice-difference.mjs";
 import { atomicLockFreePath, validateAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedProfile, validateAtomicCaptured } from "./atomic-captured.mjs";
@@ -81,7 +82,9 @@ function add(group, row, proved) {
 // Check the same routing policy on source rows before launching proofs
 // and independently on the submitted receipts during collection.
 export function differenceMetadata(row,profile) {
-  if (mathSumProfile(row.path) || profile.startsWith("mathSum")) {
+  if (stackAccessProfile(row.path) || profile.startsWith("stackAccess")) {
+    validateStackAccess(row,profile);
+  } else if (mathSumProfile(row.path) || profile.startsWith("mathSum")) {
     validateMathSum(row,profile);
   } else if (Object.hasOwn(orderConflicts,profile)) {
     orderMetadata(row,profile);
@@ -263,6 +266,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     assert.ok(!uint8LimitDifference(path),"unexpected Base64 capacity credit");
     assert.notEqual(path,emptySharedPath,"unexpected empty shared slice credit");
     assert.notEqual(path,atomicLockFreePath,"unexpected fractional atomic size credit");
+    assert.ok(!stackAccessProfile(path),"unexpected stack accessor credit " + path);
     assert.ok(!mathSumProfile(path),"unexpected precise sum credit for " + path);
     assert.ok(!atomicCapturedProfile(path),"unexpected atomic length credit for " + path);
     assert.ok(!atomicRevalidateDifference(path),"unexpected atomics credit for " + path);
