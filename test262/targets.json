@@ -49331,5 +49331,33 @@
   ],
   "enumerateTrapMissing": [
     "test/built-ins/Object/getOwnPropertyDescriptors/proxy-undefined-descriptor.js"
+  ],
+  "temporalAlias": [
+    "test/intl402/Temporal/PlainDate/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDate/from/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDate/prototype/equals/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDate/prototype/since/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDate/prototype/until/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDate/prototype/withCalendar/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/from/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/equals/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/since/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/until/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/withCalendar/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainMonthDay/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainMonthDay/from/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainMonthDay/prototype/equals/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/from/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/equals/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/since/canonicalize-calendar.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/until/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/from/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/equals/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/since/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/until/canonicalize-calendar.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/withCalendar/canonicalize-calendar.js"
   ]
 }
