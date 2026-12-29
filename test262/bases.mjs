@@ -405,6 +405,9 @@ const groups = {
   ReplayGradualUnderflow: [
     "GradualUnderflow",
   ],
+  ReplayAnnexBarrier: [
+    "AnnexBarrier",
+  ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
     "ArrowSuper",
@@ -1176,6 +1179,7 @@ const groups = {
   ReplayProxyKeyOrder: ["ProxyKeyOrder"],
   ReplayIntegrityPatch: ["IntegrityPatch"],
   ReplayDynamicMetadata: ["DynamicMetadata"],
+  ReplayDynamicLookup: ["DynamicLookup"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
