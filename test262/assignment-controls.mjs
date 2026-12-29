@@ -653,6 +653,7 @@ export function compareAssignments(harness) {
     ["DateUnbound",2,2,"false"],
     ["DateJSONAbrupt",3,2,"false"],
     ["DateJSONTrack",3,3,"false"],
+    ["DateJSONBox",3,3,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

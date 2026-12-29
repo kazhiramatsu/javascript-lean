@@ -190,6 +190,7 @@ const groups = {
   ReplayAsi: ["AsiFlow"],
   ReplayMathSum: ["MathSum"],
   ReplayMathSumIterator: ["MathSumIterator"],
+  ReplayIteratorZipRows: ["IteratorZipRows","IteratorZipRowsArray","IteratorZipRowsProperties"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1688,6 +1689,7 @@ const groups = {
   ReplayDateUnbound: ["DateUnbound"],
   ReplayDateJSONAbrupt: ["DateJSONAbrupt"],
   ReplayDateJSONTrack: ["DateJSONTrack"],
+  ReplayDateJSONBox: ["DateJSONBox"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

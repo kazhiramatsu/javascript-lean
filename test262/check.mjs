@@ -4954,8 +4954,18 @@ const modules = [
   "Test262DateJSONTrack",
   "Test262MathSumIteratorGenerator", "Test262MathSumIteratorAcquire", "Test262MathSumIteratorNext",
   "Test262MathSumIteratorRun", "Test262MathSumIteratorRead", "Test262MathSumIterator",
+  "Test262DateJSONBoxRealm", "Test262DateJSONBoxState", "Test262DateJSONBoxRun",
+  "Test262DateJSONBoxRead", "Test262DateJSONBox",
+  "ObjectIteratorZipConsumer", "Test262IteratorZipRowsSyntax", "Test262IteratorZipRowsHeap",
+  "Test262IteratorZipRowsCalls", "Test262IteratorZipRowsDrive", "Test262IteratorZipRowsProbe",
+  "Test262IteratorZipRowsObserve", "Test262IteratorZipRowsCheck", "Test262IteratorZipRowsRead",
+  "Test262IteratorZipRowsAssertions", "Test262IteratorZipRowsLoops", "Test262IteratorZipRowsScript",
+  "Test262IteratorZipRows",
 ];
 const checks = [
+  "Test262IteratorZipRowsTests",
+  "Test262DateJSONBoxAudit", "Test262DateJSONBoxBoundary", "Test262DateJSONBoxOrdinary",
+  "Test262DateJSONBoxWrong",
   "Test262MathSumIteratorTests",
   "Test262DateJSONTrackAudit", "Test262DateJSONTrackBoundary", "Test262DateJSONTrackOrdinary",
   "Test262DateJSONTrackWrong",
@@ -7348,6 +7358,9 @@ const profiles = {
   asiFlow: { phase: "positive", template: "AsiFlow" },
   mathSum: { phase: "positive", template: "MathSum" },
   mathSumIterator: { phase: "positive", template: "MathSumIterator" },
+  iteratorZipRows: { phase: "positive", template: "IteratorZipRows" },
+  iteratorZipRowsArray: { phase: "positive", template: "IteratorZipRowsArray" },
+  iteratorZipRowsProperties: { phase: "positive", template: "IteratorZipRowsProperties" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8692,6 +8705,7 @@ const profiles = {
   dateUnbound: { phase: "positive", template: "DateUnbound" },
   dateJSONAbrupt: { phase: "positive", template: "DateJSONAbrupt" },
   dateJSONTrack: { phase: "positive", template: "DateJSONTrack" },
+  dateJSONBox: { phase: "positive", template: "DateJSONBox" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9588,6 +9602,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/toJSON/non-finite.js","dateJSONBox"],
+  ["test/built-ins/Date/prototype/toJSON/to-object.js","dateJSONBox"],
   ["test/built-ins/Date/prototype/toJSON/invoke-arguments.js","dateJSONTrack"],
   ["test/built-ins/Date/prototype/toJSON/to-primitive-symbol.js","dateJSONTrack"],
   ["test/built-ins/Date/prototype/toJSON/to-primitive-value-of.js","dateJSONTrack"],
@@ -9895,6 +9911,8 @@ export function route(row, profile) {
   }
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
+    if (profile === "dateJSONBox") assert.deepEqual(row.features,
+      row.path.endsWith("/to-object.js") ? ["Symbol"] : [],row.path);
     if (profile === "dateJSONTrack") assert.deepEqual(row.features,
       row.path.endsWith("/to-primitive-symbol.js") ? ["Symbol","Symbol.toPrimitive"] : [],row.path);
     if (typedIntegrityProfiles.has(profile)) typedIntegrityMetadata(row,profile);
