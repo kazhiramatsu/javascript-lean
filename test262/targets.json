@@ -50416,5 +50416,29 @@
     "test/built-ins/Date/prototype/toTemporalInstant/this-value-non-date.js",
     "test/built-ins/Date/prototype/toTemporalInstant/this-value-non-object.js"
   ],
-  "iteratorJoin": []
+  "iteratorJoin": [],
+  "temporalDurationOperand": [
+    "test/built-ins/Temporal/Instant/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/blank-duration.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/blank-duration.js"
+  ],
+  "temporalDurationOperandHelper": [
+    "test/built-ins/Temporal/Duration/from/argument-duration.js",
+    "test/built-ins/Temporal/Duration/from/blank-duration.js",
+    "test/built-ins/Temporal/Duration/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/blank-duration.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/blank-duration.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/blank-duration.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/blank-duration.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/add/blank-duration.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/subtract/blank-duration.js"
+  ],
+  "temporalDateInstant": [
+    "test/built-ins/Date/prototype/toTemporalInstant/this-value-invalid-date.js",
+    "test/built-ins/Date/prototype/toTemporalInstant/this-value-valid-date.js"
+  ]
 }

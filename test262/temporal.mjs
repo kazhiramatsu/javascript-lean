@@ -23,6 +23,7 @@ import { durationRejectionSite, observeDurationRejections } from "./temporal-dur
 import { durationInfinitySite, observeDurationInfinity } from "./temporal-duration-infinity.mjs";
 import { durationLimitSite, observeDurationLimit, wideDuration, observeWideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { durationStringSite, observeDurationString } from "./temporal-duration-string.mjs";
+import { durationOperandSite, observeDurationOperand } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
 import { fractionSite, observeFractions } from "./temporal-fractions.mjs";
 import { validateAlias, observeAlias } from "./temporal-alias.mjs";
@@ -48,6 +49,7 @@ const profiles = {
   temporalDateInstantProperty: ["propertyHelper.js"],
   temporalDateInstantConstructor: ["isConstructor.js"],
   temporalDateInstantBrand: [],
+  temporalDateInstant: [],
   temporalGetter: [],
   temporalSubclass: ["temporalHelpers.js"],
   temporalNow: [],
@@ -71,6 +73,8 @@ const profiles = {
   temporalDurationLimit: [],
   temporalDurationStringHelper: ["temporalHelpers.js"],
   temporalDurationString: [],
+  temporalDurationOperandHelper: ["temporalHelpers.js"],
+  temporalDurationOperand: [],
   temporalFraction: [],
   temporalRejectLoop: [],
   temporalAlias: [],
@@ -157,6 +161,9 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,["Temporal"],path);
   } else if (profile === "temporalDurationString" || profile === "temporalDurationStringHelper") {
     assert.equal(durationStringSite(path)?.profile,profile,path);
+    assert.deepEqual(row.features,["Temporal"],path);
+  } else if (profile === "temporalDurationOperand" || profile === "temporalDurationOperandHelper") {
+    assert.equal(durationOperandSite(path)?.profile,profile,path);
     assert.deepEqual(row.features,["Temporal"],path);
   } else if (profile === "temporalFraction") {
     const site = fractionalFieldSite(path);
@@ -444,6 +451,8 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDurationLimit") observeDurationLimit(row,script,ctx,initialized(row));
           if (item.profile === "temporalDurationString" || item.profile === "temporalDurationStringHelper")
             observeDurationString(row,script,ctx,initialized(row));
+          if (item.profile === "temporalDurationOperand" || item.profile === "temporalDurationOperandHelper")
+            observeDurationOperand(row,script,ctx,initialized(row));
           if (item.profile === "temporalFraction") observeFractionalFields(row,script,ctx,initialized(row));
           if (item.profile === "temporalAlias") observeAlias(row,script,ctx,initialized(row));
           if (item.profile === "temporalFault") observeFault(row,script,ctx,initialized(row));
