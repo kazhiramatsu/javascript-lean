@@ -3824,8 +3824,11 @@ const modules = [
   "Test262IteratorQuotaRead", "Test262IteratorQuota",
   "Test262TypedRABStableSyntax", "Test262TypedRABStableRun", "Test262TypedRABStableRead",
   "Test262TypedRABStableStage",
+  "Test262TypedRABLocateSyntax", "Test262TypedRABLocateLink", "Test262TypedRABLocateSearch",
+  "Test262TypedRABLocateJoin", "Test262TypedRABLocate", "Test262TypedRABLocateStage",
 ];
 const checks = [
+  "Test262TypedRABLocateTests",
   "Test262TypedRABStableTests",
   "Test262IteratorQuotaAudit", "Test262IteratorQuotaOrdinary", "Test262IteratorQuotaWrong",
   "Test262IteratorQuotaBoundary",
@@ -7217,6 +7220,7 @@ const profiles = {
   iteratorQuota: { phase: "positive", template: "IteratorQuota" },
   typedRABStable: { phase: "positive", template: "TypedRABStable", includes: ["resizableArrayBufferUtils.js"] },
   typedRABStableArray: { phase: "positive", template: "TypedRABStableArray", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  typedRABLocate: { phase: "positive", template: "TypedRABLocate", includes: ["resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7846,7 +7850,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, [], row.path);
   }
   if (profile === "applyEffects" || profile === "applyEffectsRest") applyMetadata(row,profile);
-  if (["typedRABStable","typedRABStableArray"].includes(profile)) return typedRABStableMetadata(row,profile);
+  if (["typedRABStable","typedRABStableArray","typedRABLocate"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
   if (callbackKind(profile)) callbackMetadata(row,profile);
@@ -8347,7 +8351,7 @@ export function observe({ row, source, profile }, harness) {
     : profile === "iteratorAttempt" || profile === "typedAttempt" ? attemptPlan(row,source,harness,profile) : null;
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
-  const rab = ["typedRABStable","typedRABStableArray"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
+  const rab = ["typedRABStable","typedRABStableArray","typedRABLocate"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
     ? joinResizePlan(row,source,harness,profile) : null;
@@ -9324,7 +9328,7 @@ export function selectorFor(kind) {
   if (["typedOtherSet"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSliceDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowAlias","typedWindowAliasValues"].includes(kind)) return "test262/SuggestConstruction.lean";
-  if (["typedRABStable","typedRABStableArray"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedRABStable","typedRABStableArray","typedRABLocate"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";

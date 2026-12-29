@@ -3,6 +3,7 @@ import Test262TypedRABIterator
 import Test262TypedRABAttempt
 import Test262TypedViewLength
 import Test262TypedRABStableStage
+import Test262TypedRABLocateStage
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -58,6 +59,14 @@ private def typedRABStableArrayCandidate (body : String) : Bool :=
     | some p => TypedRABStable.verify true p
     | none => false
 
+private def typedRABLocateCandidate (body : String) : Bool :=
+  match TypedRABLocate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABLocate.parse ts with
+    | some p => p.both
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedRABCallback"] => do
@@ -83,6 +92,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABStableArray"] => do
     guard (headerOK header)
     guard (typedRABStableArrayCandidate body)
+    return kind
+  | ["typedRABLocate"] => do
+    guard (headerOK header)
+    guard (typedRABLocateCandidate body)
     return kind
   | _ => none
 
