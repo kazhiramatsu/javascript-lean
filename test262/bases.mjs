@@ -381,6 +381,7 @@ const groups = {
   ],
   ReplayNumericGlobals: ["NumericGlobals"],
   ReplayNumericBinding: ["NumericBinding","NumericBindingProperty"],
+  ReplayArrayViewConcat: ["ArrayViewConcat"],
   ReplayNumericInput: ["NumericInput","NumericInputNaN","NumericInputPower"],
   ReplayNumericPrefix: ["NumericPrefix"],
   ReplayNumericGuards: ["NumericGuards"],

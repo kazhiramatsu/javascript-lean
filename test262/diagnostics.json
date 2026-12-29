@@ -2208,5 +2208,15 @@
     "path": "test/built-ins/isNaN/return-false-not-nan-numbers.js",
     "profile": "numericPower",
     "sha256": "337eb404476fb5b2068e451416007d899850823f23e63de417df384f839cef1e"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/concat/Array.prototype.concat_large-typed-array.js",
+    "profile": "arrayViewConcat",
+    "sha256": "6b01d53b467f224a25c8c1a0a95c13627f4261ac5592dafb2d838235bef92eec"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/concat/Array.prototype.concat_small-typed-array.js",
+    "profile": "arrayViewConcat",
+    "sha256": "c564955350118c490da1e221eaf76200306f157dc5817c4afde810b40fec219a"
   }
 ]
