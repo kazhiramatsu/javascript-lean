@@ -45,6 +45,11 @@ TemporalHelpers.assertPlainDate(instance.subtract("PT24.55H"),2001,2,"M02",28,"y
 theorem stamp : admitted true r#"const datetime=new Temporal.PlainDateTime(2000,3,1);
 TemporalHelpers.assertPlainDateTime(datetime.add("-PT0.125H"),2000,2,"M02",29,23,52,30,0,0,0,"before");"# = true := by kernel_rfl
 
+theorem minute_twice : admitted false r#"const expectedA=new Temporal.Duration(0,0,0,0,0,-3,-30);
+const resultL=Temporal.Duration.compare("-PT3.5M",expectedA);
+assert.sameValue(resultL,0,"left");
+assert.sameValue(Temporal.Duration.compare("-PT3.5M",expectedA),0,"second argument");"# = true := by kernel_rfl
+
 theorem epoch_offset : admitted false r#"const epoch=new Temporal.Instant(42n);
 assert.sameValue(epoch.add("PT1.000000001S").epochNanoseconds,1_000_000_044n,"clock");"# = false := by kernel_rfl
 
@@ -183,6 +188,7 @@ end JsProof.Test262.TemporalDurationString.Checks
 #print axioms JsProof.Test262.TemporalDurationString.Checks.time
 #print axioms JsProof.Test262.TemporalDurationString.Checks.date
 #print axioms JsProof.Test262.TemporalDurationString.Checks.stamp
+#print axioms JsProof.Test262.TemporalDurationString.Checks.minute_twice
 #print axioms JsProof.Test262.TemporalDurationString.Checks.epoch_offset
 #print axioms JsProof.Test262.TemporalDurationString.Checks.epoch_precision
 #print axioms JsProof.Test262.TemporalDurationString.Checks.unit_after_fraction

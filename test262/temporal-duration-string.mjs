@@ -25,7 +25,9 @@ export function observeDurationString(row,script,original,ctx) {
   const ctor = ctx.Temporal[family], owner = member ? ctor.prototype : ctor;
   const size = compare ? 4 : op === "from" && !negative ? 8 : 2;
   const values = new Set(), inputs = new Set(), pairs = new Map();
-  const start = negative ? [0,1,0,1] : [0,0,1,1];
+  // In the pinned negative-minute case the last message says second
+  // argument, but both calls pass the string first. Follow the source.
+  const start = negative ? [0,1,0,0] : [0,0,1,1];
   let calls = 0, checks = 0, receiver, actual;
   owner[op] = new Proxy(owner[op],{apply(fn,self,args) {
     assert.equal(calls,checks,path);
@@ -42,7 +44,7 @@ export function observeDurationString(row,script,original,ctx) {
     if (compare) {
       const other = args[1-index];
       assert.equal(Object.getPrototypeOf(other),ctor.prototype,path);
-      if (index === 0) {
+      if (negative ? calls % 2 === 0 : calls < 2) {
         assert.ok(!pairs.has(text) && !values.has(other),path);
         pairs.set(text,other);
         values.add(other);

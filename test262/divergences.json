@@ -1161,6 +1161,20 @@
     "test/built-ins/Iterator/zipKeyed/length.js",
     "test/built-ins/Iterator/zipKeyed/name.js",
     "test/built-ins/Iterator/zipKeyed/prop-desc.js",
-    "test/built-ins/Iterator/prototype/join/not-a-constructor.js"
+    "test/built-ins/Iterator/prototype/join/not-a-constructor.js",
+    "test/built-ins/Iterator/prototype/join/closes-on-contents-coercion-exception.js",
+    "test/built-ins/Iterator/prototype/join/closes-on-separator-coercion-exception.js",
+    "test/built-ins/Iterator/prototype/join/contents-nullish.js",
+    "test/built-ins/Iterator/prototype/join/contents-tostring.js",
+    "test/built-ins/Iterator/prototype/join/does-not-close-on-iterator-error.js",
+    "test/built-ins/Iterator/prototype/join/does-not-close-on-iterator-exhaustion.js",
+    "test/built-ins/Iterator/prototype/join/does-not-close-on-iterator-protocol-violation.js",
+    "test/built-ins/Iterator/prototype/join/does-not-close-on-next-getter-error.js",
+    "test/built-ins/Iterator/prototype/join/next-lookup-after-separator-tostring.js",
+    "test/built-ins/Iterator/prototype/join/receiver-not-object.js",
+    "test/built-ins/Iterator/prototype/join/results-empty-separator.js",
+    "test/built-ins/Iterator/prototype/join/results-no-separator.js",
+    "test/built-ins/Iterator/prototype/join/results-nonempty-separator.js",
+    "test/built-ins/Iterator/prototype/join/separator-tostring.js"
   ]
 }

@@ -42,7 +42,7 @@ import { evalDifferences, evalMetadata, evalPaths, evalProfile } from "./eval-ar
 import { throwTypeProfile } from "./throw-type.mjs";
 import { linkDiagnostics, superPath } from "./modules.mjs";
 import { rejectMetadata } from "./iterator-reject.mjs";
-import { proposalProfile, proposalMetadata } from "./iterator-proposals.mjs";
+import { proposalProfile, proposalMetadata } from "./iterator-unavailable.mjs";
 import { concatLimit, noDiagnostic, rejectedClosePath, pin, sha256 } from "./inventory.mjs";
 
 export const format = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -200,7 +200,8 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
     if (concatProfile(proof.profile) || concatPath(row.path)) concatMetadata(row,proof.profile);
     if (immutableFeature(proof.profile) || typedImmutableProfile(row.path)) typedImmutableMetadata(row,proof.profile);
     if (upsertProfile(proof.profile) || upsertPath(row.path)) upsertMetadata(row,proof.profile);
-    if (temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/")) temporalMetadata(row,proof.profile);
+    if (temporalProfile(proof.profile) || row.path.startsWith("test/built-ins/Temporal/") ||
+      row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) temporalMetadata(row,proof.profile);
     assert.equal(row.sha256, proof.sha256, row.path);
     assert.deepEqual(row.modes, proof.modes, "partial proof " + row.path);
     byPath.set(row.path, proof);

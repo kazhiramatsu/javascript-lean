@@ -13,7 +13,7 @@ import { uninitializedDelete, deleteMessage } from "./delete-reference.mjs";
 import { coveredPath } from "./import-covered.mjs";
 import { unaryPath } from "./import-unary.mjs";
 import { cyclePath } from "./import-cycle.mjs";
-import { proposalProfile } from "./iterator-proposals.mjs";
+import { proposalProfile } from "./iterator-unavailable.mjs";
 import { concatLimit, project, rejectedClosePath } from "./inventory.mjs";
 import { regExpPairDiagnostic } from "./regexp-pair-edition.mjs";
 import { stringDiagnostic } from "./string-edition.mjs";
