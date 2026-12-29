@@ -15,7 +15,15 @@ test("calendar shift admission distinguishes families and loop syntax",()=>{
   assert.equal(moveProfile(path),profile);
   assert.equal(moveProfile(path.replace("PlainDate","PlainYearMonth")),"temporalMoveMonth");
   assert.equal(moveProfile(path.replace("add/","subtract/")),profile);
-  for (const name of ["basic-unknown","constrain-day-indian","month-boundary-gregory",
+  for (const calendar of ["indian","islamic-umalqura"]) {
+    const loop=path.replace("basic-gregory","constrain-day-"+calendar);
+    assert.equal(moveProfile(loop),"temporalRows");
+    assert.equal(moveProfile(loop.replace("PlainDate","PlainYearMonth")),undefined);
+    temporalMetadata({...row,path:loop},"temporalRows");
+    assert.throws(()=>temporalMetadata({...row,path:loop},profile));
+    assert.throws(()=>temporalMetadata({...row,path:loop,includes:[]},"temporalRows"));
+  }
+  for (const name of ["basic-unknown","month-boundary-gregory",
       "leap-month-hebrew-numerical-months"]) {
     assert.equal(moveProfile(path.replace("basic-gregory",name)),undefined);
   }

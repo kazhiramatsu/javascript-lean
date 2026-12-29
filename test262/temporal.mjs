@@ -54,6 +54,7 @@ const profiles = {
   temporalEnd: [],
   temporalSeries: ["temporalHelpers.js"],
   temporalOrdinal: [],
+  temporalRows: ["temporalHelpers.js"],
   temporalMoveDate: ["temporalHelpers.js"],
   temporalMoveTime: ["temporalHelpers.js"],
   temporalMoveZoned: ["temporalHelpers.js"],
