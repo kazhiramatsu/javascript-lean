@@ -37,6 +37,7 @@ import Test262TypedInternal
 import Test262TypedJoinDetach
 import Test262TypedJoinGrowth
 import Test262TypedJoinOnce
+import Test262TypedInput
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -372,6 +373,14 @@ private def typedJoinOnceCandidate (body : String) : Bool :=
     | some p => TypedJoinOnce.verify p
     | none => false
 
+private def typedInputCandidate (body : String) : Bool :=
+  match TypedInput.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInput.parse ts with
+    | some p => TypedInput.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -537,6 +546,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedJoinOnce"] => do
     guard (headerOK header)
     guard (typedJoinOnceCandidate body)
+    return kind
+  | ["typedInput"] => do
+    guard (headerOK header)
+    guard (typedInputCandidate body)
     return kind
   | _ => none
 

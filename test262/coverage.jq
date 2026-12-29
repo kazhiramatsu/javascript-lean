@@ -1247,6 +1247,10 @@ def classesAndIterators:
   and .profiles.typedJoinGrowth.files >= 2 and .profiles.typedJoinGrowth.variants == 2 * .profiles.typedJoinGrowth.files
   and .profiles.typedJoinOnce.files >= 1 and .profiles.typedJoinOnce.variants == 2 * .profiles.typedJoinOnce.files
   and .profiles.boundIntrinsic.files >= 6 and .profiles.boundIntrinsic.variants == 2 * .profiles.boundIntrinsic.files
+  and .profiles.boundDispatch.files >= 4 and .profiles.boundDispatch.variants == 2 * .profiles.boundDispatch.files
+  and .profiles.objectAttributesSloppy.files >= 2 and .profiles.objectAttributesSloppy.variants == .profiles.objectAttributesSloppy.files
+  and .profiles.objectAttributes.files >= 2 and .profiles.objectAttributes.variants == 2 * .profiles.objectAttributes.files
+  and .profiles.typedInput.files >= 10 and .profiles.typedInput.variants == 2 * .profiles.typedInput.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1627,7 +1631,7 @@ def modesAndDiagnostics:
 
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
-  and .assignmentChecks == 10913 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 10927 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
