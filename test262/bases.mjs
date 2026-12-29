@@ -488,6 +488,7 @@ const groups = {
   ReplayBufferBuild: ["BufferBuild"],
   ReplayBufferTarget: ["BufferTarget","BufferTargetEmpty"],
   ReplayBufferIndex: ["BufferIndex"],
+  ReplayBufferMeta: ["BufferMeta","BufferMetaProperties"],
   ReplayAtomicWaitReceiver: [
     "AtomicWaitReceiver", "AtomicWaitReceiverDetach",
   ],
@@ -1035,6 +1036,7 @@ const groups = {
   ReplayJSONStringify: ["JSONStringify"],
   ReplayJSONStringMethods: ["JSONStringMethods"],
   ReplayJSONStringNumber: ["JSONStringNumber"],
+  ReplayJSONStringEscapes: ["JSONStringEscapes"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModuleComponent: ["ModuleDeferredComponent"],

@@ -48724,5 +48724,15 @@
   ],
   "jsonStringNumber": [
     "test/built-ins/JSON/stringify/value-number.js"
+  ],
+  "jsonStringEscapes": [
+    "test/built-ins/JSON/stringify/value-string-escape-ascii.js"
+  ],
+  "bufferMeta": [
+    "test/built-ins/ArrayBuffer/Symbol.species/return-value.js"
+  ],
+  "bufferMetaProperties": [
+    "test/built-ins/ArrayBuffer/Symbol.species/symbol-species-name.js",
+    "test/built-ins/ArrayBuffer/name.js"
   ]
 }

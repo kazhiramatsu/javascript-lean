@@ -4312,7 +4312,9 @@ const modules = [
   "Test262TypedSubDetachConvert", "Test262TypedSubDetachCreate", "Test262TypedSubDetach",
   "Test262JSONTrapRealm", "Test262JSONTrapHooks", "Test262JSONTrapVisit", "Test262JSONTrapCall",
   "Test262JSONTrapRun", "Test262JSONTrapRead", "Test262JSONTrap",
-  "ObjectTemporalCivilDifferenceCompare", "ObjectTemporalCivilDifferenceSearch",
+  "ObjectTemporalCivilDifferenceCompare", "ObjectTemporalCivilDifferenceContinue",
+  "ObjectTemporalCivilDifferenceCross", "ObjectTemporalCivilDifferenceCursor",
+  "ObjectTemporalCivilDifferenceSearch",
   "ObjectTemporalCivilDifferenceTail", "ObjectTemporalCivilDifferenceRecord",
   "ObjectTemporalCivilDifference", "Test262TemporalDistanceRealm", "Test262TemporalDistanceOptions",
   "Test262TemporalDistanceCall", "Test262TemporalDistanceInvoke", "Test262TemporalDistanceRead",
@@ -4401,8 +4403,15 @@ const modules = [
   "Test262TypedMixedSetVerify", "Test262TypedMixedSet", "Test262TypedMixedSetStage",
   "Test262JSONDecimal", "Test262JSONStringNumberTable", "Test262JSONStringNumberRead",
   "Test262JSONStringNumber",
+  "ObjectStringSplitStream", "Test262JSONEscapeDictionary", "Test262JSONEscapeText",
+  "Test262JSONStringEscapesLoop", "Test262JSONStringEscapesLex", "Test262JSONStringEscapesRead",
+  "Test262JSONStringEscapes",
+  "Test262BufferMetaRealm", "Test262BufferMetaProbe", "Test262BufferMetaRun",
+  "Test262BufferMetaRead", "Test262BufferMeta",
 ];
 const checks = [
+  "Test262JSONStringEscapesAudit", "Test262JSONStringEscapesBoundary",
+  "Test262JSONStringEscapesOrdinary", "Test262JSONStringEscapesWrong",
   "Test262JSONStringNumberAudit", "Test262JSONStringNumberBoundary",
   "Test262JSONStringNumberOrdinary", "Test262JSONStringNumberWrong",
   "Test262TypedMixedSetTests",
@@ -4649,6 +4658,7 @@ const checks = [
   "Test262BufferBuildTests",
   "Test262BufferTargetTests",
   "Test262BufferIndexTests",
+  "Test262BufferMetaTests",
   "Test262AtomicWaitReceiverTests",
   "Test262IteratorMethodViewAudit", "Test262IteratorMethodViewOrdinary",
   "Test262IteratorMethodViewWrong", "Test262IteratorMethodViewBoundary",
@@ -8053,6 +8063,8 @@ const profiles = {
   bufferTargetEmpty: { phase: "positive", template: "BufferTargetEmpty" },
   bufferTarget: { phase: "positive", template: "BufferTarget" },
   bufferIndex: { phase: "positive", template: "BufferIndex" },
+  bufferMetaProperties: { phase: "positive", template: "BufferMetaProperties", includes: ["propertyHelper.js"] },
+  bufferMeta: { phase: "positive", template: "BufferMeta" },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
   atomicCapturedDetach: { phase: "positive", template: "AtomicCapturedDetach", includes: ["detachArrayBuffer.js"] },
@@ -8193,6 +8205,7 @@ const profiles = {
   jsonStringMethods: { phase: "positive", template: "JSONStringMethods" },
   typedMixedSet: { phase: "positive", template: "TypedMixedSet", includes: ["testTypedArray.js","compareArray.js"] },
   jsonStringNumber: { phase: "positive", template: "JSONStringNumber" },
+  jsonStringEscapes: { phase: "positive", template: "JSONStringEscapes" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8469,9 +8482,9 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonLocked", "jsonInherited",
 ]);
-const stringifyProfiles = new Set(["jsonStringify", "jsonStringMethods", "jsonStringNumber"]);
+const stringifyProfiles = new Set(["jsonStringify", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
@@ -10614,6 +10627,7 @@ export function selectorFor(kind) {
   if (kind === "bufferBuild") return "test262/SuggestCall.lean";
   if (kind === "bufferTarget" || kind === "bufferTargetEmpty") return "test262/SuggestCall.lean";
   if (kind === "bufferIndex") return "test262/SuggestCall.lean";
+  if (kind === "bufferMeta" || kind === "bufferMetaProperties") return "test262/SuggestCall.lean";
   if (["bufferResize","bufferUnbound","bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
