@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { diagnosticReason } from "./diagnostics.mjs";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
@@ -167,6 +168,29 @@ export function explorer(template, chart, rows, revision, byOutcome = "") {
   const data = JSON.stringify({ revision, files }).replaceAll("<", "\\u003c");
   return template.replace("<!--graph-->", () => chart).replace("<!--outcomes-->", () => byOutcome)
     .replace("<!--inventory-->", () => data);
+}
+
+// Exercise the publication route for every pending observation before
+// checking proofs. This returns no report and cannot supply a receipt.
+export function checkDifferenceLinks({ separate, kernelOnly, diagnostics }) {
+  const rows = [], summary = { revision: "preflight" };
+  for (const [group,cases,reason] of [
+    ["divergences", separate, "Engine disagreement"],
+    ["unobserved", kernelOnly, "No engine result"],
+    ["findings", diagnostics, null],
+  ]) {
+    const totals = summary[group] = { files: cases.length, variants: 0 };
+    for (const { row, profile } of cases) {
+      totals.variants += row.modes.length;
+      rows.push({ ...row, status: "pending", reason: reason ?? diagnosticReason(profile) });
+    }
+  }
+  const paths = new Set(rows.map(row => row.path));
+  assert.equal(paths.size, rows.length, "duplicate pending source");
+  for (const [,path] of differences(summary, rows).matchAll(/\/preflight\/([^)]+)\)/g)) {
+    assert.ok(paths.delete(path), "duplicate or unknown link " + path);
+  }
+  assert.deepEqual([...paths], [], "pending sources without a link");
 }
 
 export function differences(summary, rows) {
@@ -588,6 +612,8 @@ export function differences(summary, rows) {
         : r.path === unaryPath ? "Eight unhandled import rejections from unary expressions"
         : r.path.includes("/compound-assignment/left-hand-side-private-reference-") && r.path.endsWith("-exp.js")
           ? "The assignment and the updated private cell both yield 1000 for 10 ** 3. An unbranded receiver throws TypeError"
+        : r.path.startsWith("test/language/types/number/S8.5_")
+          ? "Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison"
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" ? "Private field installed on a nonextensible receiver (ES2025), first expected TypeError absent"

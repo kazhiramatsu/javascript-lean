@@ -210,10 +210,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.totals.proved, 0);
   assert.equal(summary.kernel.files, 0);
   assert.equal(summary.divergences.files, 0);
-  assert.deepEqual(summary.findings, { files: 132, variants: 257 });
+  assert.deepEqual(summary.findings, { files: 135, variants: 263 });
   assert.equal(summary.pending["Proposal difference"], 2);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
-  assert.equal(summary.pending["Implementation-defined approximation"], 3);
+  assert.equal(summary.pending["Implementation-defined approximation"], 6);
   assert.equal(summary.pending["Host assumption"], 2);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Switch completion"], 2);

@@ -15,6 +15,7 @@ import { arrowTemplateProfile, validateArrowTemplate, observeArrowTemplate } fro
 import { sortShortProfile, validateSortShort, observeSortShort } from "./array-sort-short.mjs";
 import { observeSwitch, validateSwitch } from "./block-switch-result.mjs";
 import { privateExponentProfile, validatePrivateExponent, observePrivateExponent } from "./private-exponent.mjs";
+import { powerBoundaryProfile, validatePowerBoundary, observePowerBoundary } from "./power-boundary.mjs";
 import { diagnoseSine } from "./sine-accuracy.mjs";
 import { runActivationFault, checkActivationFault } from "./activation-fault.mjs";
 import { iteratorEdition, observeIteratorEdition, validateIteratorEdition } from "./iterator-edition.mjs";
@@ -53,6 +54,7 @@ export const diagnosticTemplates = Object.freeze({
   [clockProfile]: "AsyncDynamicClock",
   temporalClock: "TemporalClock",
   [privateExponentProfile]: "PrivateExponent",
+  [powerBoundaryProfile]: "PowerBoundary",
   sineAccuracyDiagnostic: "SineAccuracyDiagnostic",
   regExpPairEdition: "RegExpPairEdition",
   regExpPairEditionArray: "RegExpPairEdition",
@@ -77,7 +79,7 @@ export const diagnosticTemplates = Object.freeze({
 
 export function diagnosticReason(profile) {
   assert.ok(Object.hasOwn(diagnosticTemplates, profile));
-  if (profile === privateExponentProfile || profile === "sineAccuracyDiagnostic") return "Implementation-defined approximation";
+  if (profile === privateExponentProfile || profile === powerBoundaryProfile || profile === "sineAccuracyDiagnostic") return "Implementation-defined approximation";
   if (profile === resizeOrderProfile) return "Enumeration order";
   if (profile === "blockSwitchResult") return "Switch completion";
   if (profile === closedProfile) return "Proposal difference";
@@ -96,6 +98,7 @@ export function validateDiagnostic(row, profile) {
   assert.ok(item && Object.hasOwn(diagnosticTemplates, profile), row.path);
   assert.equal(item.profile, profile, row.path);
   assert.equal(row.sha256, item.sha256, row.path);
+  if (profile === powerBoundaryProfile) return validatePowerBoundary(row,profile);
   if (profile === privateExponentProfile) return validatePrivateExponent(row,profile);
   if (profile === regExpStatementRenderingProfile) return validateRegExpStatementRendering(row,profile);
   if (profile === templateDisplayProfile) return validateTemplateDisplay(row,profile);
@@ -142,7 +145,7 @@ const promiseOrEdition = c =>
   c.profile !== regExpStatementRenderingProfile &&
   c.profile !== templateDisplayProfile && c.profile !== arrowTemplateProfile && c.profile !== sortShortProfile && c.profile !== "blockSwitchResult" &&
   !iteratorEdition(c.profile) && c.profile !== resizeOrderProfile && c.profile !== closedProfile && c.profile !== renderingProfile && c.profile !== clockProfile &&
-  c.profile !== privateExponentProfile && c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
+  c.profile !== powerBoundaryProfile && c.profile !== privateExponentProfile && c.profile !== "sineAccuracyDiagnostic" && c.profile !== "temporalClock" && c.profile !== "moduleOrderEdition" && !importRefusal(c.profile) && !stringEdition(c.profile) &&
   !regExpPairEdition(c.profile);
 
 export function observeDiagnostics(all, harness) {
@@ -172,6 +175,7 @@ export function observeDiagnosticSelection(all,harness) {
     + observeTemplateDisplay(all.filter(c => c.profile === templateDisplayProfile),harness)
     + observeRegExpReplacementRendering(all.filter(c => c.profile === regExpReplacementRenderingProfile),harness)
     + observeRegExpLiteralRendering(all.filter(c => c.profile === regExpLiteralRenderingProfile),harness)
+    + observePowerBoundary(all.filter(c => c.profile === powerBoundaryProfile),harness)
     + observeArrowTemplate(all.filter(c => c.profile === arrowTemplateProfile),harness)
     + observeSortShort(all.filter(c => c.profile === sortShortProfile),harness,"draft")
     + observeSwitch(all.filter(c => c.profile === "blockSwitchResult"),harness)

@@ -45275,5 +45275,9 @@
   ],
   "gradualUnderflow": [
     "test/language/types/number/8.5.1.js"
+  ],
+  "integrityPatch": [
+    "test/built-ins/Object/freeze/proxy-with-defineProperty-handler.js",
+    "test/built-ins/Object/seal/proxy-with-defineProperty-handler.js"
   ]
 }

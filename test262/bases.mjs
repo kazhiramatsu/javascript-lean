@@ -251,6 +251,7 @@ const groups = {
   ReplayLiteralSpace: ["LiteralSpace"],
   ReplayComputedAsync: ["ComputedAsync"],
   ReplayComputedPower: ["ComputedPower"],
+  ReplayPowerBoundary: ["PowerBoundary"],
   ReplayPrivateExponent: ["PrivateExponent"],
   ReplayAccessorCapture: ["AccessorCapture"],
   ReplayComputedOrder: ["ComputedOrder"],
@@ -1170,6 +1171,7 @@ const groups = {
   ReplayWrapperTag: ["WrapperTag"],
   ReplayPreventAbrupt: ["PreventAbrupt"],
   ReplayProxyKeyOrder: ["ProxyKeyOrder"],
+  ReplayIntegrityPatch: ["IntegrityPatch"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
