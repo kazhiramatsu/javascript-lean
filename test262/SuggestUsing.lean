@@ -4,6 +4,7 @@ import Test262UsingInvalid
 import Test262UsingOrder
 import Test262UsingAccess
 import Test262UsingThrow
+import Test262UsingAborted
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -84,6 +85,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := UsingThrow.lexAll body | none
     let xs ← UsingThrow.parse ts
     guard (UsingThrow.verify true xs)
+    return kind
+  | ["usingAborted"] => do
+    guard (headerOK header)
+    let .ok ts := UsingAborted.lexAll body | none
+    let xs ← UsingAborted.parse ts
+    guard (UsingAborted.verify false xs)
+    return kind
+  | ["usingAbortedAsync"] => do
+    guard (headerOK header)
+    let .ok ts := UsingAborted.lexAll body | none
+    let xs ← UsingAborted.parse ts
+    guard (UsingAborted.verify true xs)
     return kind
   | _ => none
 

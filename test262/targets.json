@@ -51274,5 +51274,15 @@
     "test/built-ins/String/prototype/search/S15.5.4.12_A1_T12.js",
     "test/built-ins/String/prototype/search/S15.5.4.12_A1_T13.js",
     "test/built-ins/String/prototype/search/S15.5.4.12_A1_T14.js"
+  ],
+  "usingAborted": [
+    "test/language/statements/using/initializer-disposed-if-subsequent-initializer-throws-in-forstatement-head.js",
+    "test/language/statements/using/initializer-disposed-if-subsequent-initializer-throws.js"
+  ],
+  "usingAbortedAsync": [
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-if-subsequent-initializer-throws-in-forstatement-head.js",
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-if-subsequent-initializer-throws.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-if-subsequent-initializer-throws-in-forstatement-head.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-called-if-subsequent-initializer-throws.js"
   ]
 }

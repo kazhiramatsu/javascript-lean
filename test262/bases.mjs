@@ -223,6 +223,7 @@ const groups = {
   ReplayUsingAccess: ["UsingAccess","UsingAccessAsync","UsingAccessOrder"],
   ReplayAggregateIter: ["AggregateIter","AggregateIterArray","AggregateIterOrder"],
   ReplayUsingThrow: ["UsingThrow","UsingThrowAsync"],
+  ReplayUsingAborted: ["UsingAborted","UsingAbortedAsync"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
