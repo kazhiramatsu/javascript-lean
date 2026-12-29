@@ -1200,6 +1200,7 @@ const groups = {
   ReplayDynamicConstruction: ["DynamicConstruction"],
   ReplayEnumerationIntrinsic: ["EnumerationIntrinsic"],
   ReplayIteratorSurface: ["IteratorSurface"],
+  ReplayIteratorInputs: ["IteratorInputs"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
