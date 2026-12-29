@@ -4788,8 +4788,19 @@ const modules = [
   "Test262UriOctets",
   "Test262ErrorReceiverBagRealm", "Test262ErrorReceiverBagRun", "Test262ErrorReceiverBagRead",
   "Test262ErrorReceiverBag",
+  "Test262UriWriteByte", "Test262UriWriteHelper", "Test262UriWriteScalar", "Test262UriWriteRound",
+  "Test262UriWriteTable", "Test262UriWriteLoop", "Test262UriWriteRead", "Test262UriWrite",
+  "ObjectOwnNamesForEach", "Test262ErrorCreateCopyRealm", "Test262ErrorCreateCopyRun",
+  "Test262ErrorCreateCopyWitness", "Test262ErrorCreateCopyRead", "Test262ErrorCreateCopy",
+  "Test262DocumentFormHookHost", "Test262DocumentFormHookRun", "Test262DocumentFormHookRead",
+  "Test262DocumentFormHook",
 ];
 const checks = [
+  "Test262DocumentFormHookAudit", "Test262DocumentFormHookBoundary",
+  "Test262DocumentFormHookOrdinary", "Test262DocumentFormHookWrong",
+  "Test262ErrorCreateCopyAudit", "Test262ErrorCreateCopyBoundary", "Test262ErrorCreateCopyOrdinary",
+  "Test262ErrorCreateCopyWrong",
+  "Test262UriWriteTests",
   "Test262ErrorReceiverBagAudit", "Test262ErrorReceiverBagBoundary",
   "Test262ErrorReceiverBagOrdinary", "Test262ErrorReceiverBagWrong",
   "Test262UriOctetsTests",
@@ -8366,6 +8377,8 @@ const profiles = {
   argumentBagTag: { phase: "positive", template: "ArgumentBagTag" },
   globalBagFailure: { phase: "positive", template: "GlobalBagFailure" },
   errorReceiverBag: { phase: "positive", template: "ErrorReceiverBag" },
+  errorCreateCopy: { phase: "positive", template: "ErrorCreateCopy" },
+  documentFormHook: { phase: "positive", template: "DocumentFormHook" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8578,6 +8591,7 @@ const profiles = {
   uriHooks: { phase: "positive", template: "UriHooks" },
   uriAscii: { phase: "positive", template: "UriAscii", includes: ["decimalToHexString.js"] },
   uriOctets: { phase: "positive", template: "UriOctets", includes: ["decimalToHexString.js"] },
+  uriWrite: { phase: "positive", template: "UriWrite", includes: ["decimalToHexString.js"] },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -9260,6 +9274,9 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/defineProperty/S15.2.3.6_A1.js","documentFormHook"],
+  ["test/built-ins/Object/create/15.2.3.5-4-14.js","errorCreateCopy"],
+  ["test/built-ins/Object/create/15.2.3.5-4-37.js","errorCreateCopy"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-2-15.js","errorReceiverBag"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-2-18.js","globalBagFailure"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-2-16.js","argumentBagTag"],
@@ -11558,6 +11575,7 @@ export function selectorFor(kind) {
   if (["uriHooks"].includes(kind)) return "test262/SuggestURI.lean";
   if (["uriAscii"].includes(kind)) return "test262/SuggestURI.lean";
   if (["uriOctets"].includes(kind)) return "test262/SuggestURI.lean";
+  if (["uriWrite"].includes(kind)) return "test262/SuggestURI.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";

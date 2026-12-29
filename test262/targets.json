@@ -50020,5 +50020,24 @@
   ],
   "errorReceiverBag": [
     "test/built-ins/Object/defineProperties/15.2.3.7-2-15.js"
+  ],
+  "uriWrite": [
+    "test/built-ins/encodeURI/S15.1.3.3_A2.2_T1.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A2.3_T1.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A2.4_T1.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A2.4_T2.js",
+    "test/built-ins/encodeURI/S15.1.3.3_A2.5_T1.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A2.2_T1.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A2.3_T1.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A2.4_T1.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A2.4_T2.js",
+    "test/built-ins/encodeURIComponent/S15.1.3.4_A2.5_T1.js"
+  ],
+  "errorCreateCopy": [
+    "test/built-ins/Object/create/15.2.3.5-4-14.js",
+    "test/built-ins/Object/create/15.2.3.5-4-37.js"
+  ],
+  "documentFormHook": [
+    "test/built-ins/Object/defineProperty/S15.2.3.6_A1.js"
   ]
 }
