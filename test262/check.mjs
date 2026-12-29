@@ -51,6 +51,7 @@ import { durationLimitSite, wideDuration, wideFailure, validateWideDuration } fr
 import { durationStringSite } from "./temporal-duration-string.mjs";
 import { unitOrderSite } from "./temporal-unit-order.mjs";
 import { resolutionSite } from "./temporal-resolution.mjs";
+import { wideSite } from "./temporal-wide.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5071,8 +5072,17 @@ const modules = [
   "Test262ErrorAbruptSequence", "Test262ErrorAbruptReceiver", "Test262ErrorAbruptRead",
   "Test262ErrorAbrupt",
   "Test262DatePatternStore", "Test262DatePatternRun", "Test262DatePatternRead", "Test262DatePattern",
+  "Test262ProxyRemoveRealm", "Test262ProxyRemoveCheck", "Test262ProxyRemoveRead",
+  "Test262ProxyRemoveScript", "Test262ProxyRemove",
+  "Test262ErrorPrototypeDescriptor", "Test262ErrorPrototypeInstance", "Test262ErrorPrototypeRun",
+  "Test262ErrorPrototypeRead", "Test262ErrorPrototype",
+  "ObjectTemporalWideAfter", "Test262TemporalWideRealm", "Test262TemporalWideFollow",
+  "Test262TemporalWideProgram", "Test262TemporalWide",
 ];
 const checks = [
+  "Test262TemporalWideTests",
+  "Test262ErrorPrototypeTests",
+  "Test262ProxyRemoveTests",
   "Test262DatePatternAudit", "Test262DatePatternBoundary", "Test262DatePatternOrdinary",
   "Test262DatePatternWrong",
   "Test262ErrorAbruptTests",
@@ -7563,6 +7573,8 @@ const profiles = {
   evalBuiltinPrivate: { phase: "positive", template: "EvalBuiltinPrivate" },
   errorRender: { phase: "positive", template: "ErrorRender" },
   errorAbrupt: { phase: "positive", template: "ErrorAbrupt" },
+  errorPrototype: { phase: "positive", template: "ErrorPrototype" },
+  errorPrototypeProperty: { phase: "positive", template: "ErrorPrototypeProperty", includes: ["propertyHelper.js"] },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -8155,6 +8167,7 @@ const profiles = {
   temporalDurationString: { phase: "positive", template: "TemporalDurationString" },
   temporalUnitOrder: { phase: "positive", template: "TemporalUnitOrder" },
   temporalResolution: { phase: "positive", template: "TemporalResolution", includes: ["temporalHelpers.js"] },
+  temporalWide: { phase: "positive", template: "TemporalWide" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -8926,6 +8939,9 @@ const profiles = {
   proxyUpdate: { phase: "positive", template: "ProxyUpdate" },
   proxyUpdateArray: { phase: "positive", template: "ProxyUpdateArray", includes: ["compareArray.js"] },
   datePattern: { phase: "positive", template: "DatePattern" },
+  proxyRemove: { phase: "positive", template: "ProxyRemove" },
+  proxyRemoveSloppy: { phase: "positive", template: "ProxyRemoveSloppy" },
+  proxyRemoveStrict: { phase: "positive", template: "ProxyRemoveStrict" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9822,6 +9838,11 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Proxy/deleteProperty/trap-is-undefined-strict.js","proxyRemoveStrict"],
+  ["test/built-ins/Proxy/deleteProperty/trap-is-undefined-not-strict.js","proxyRemoveSloppy"],
+  ["test/built-ins/Proxy/deleteProperty/trap-is-missing-target-is-proxy.js","proxyRemove"],
+  ["test/built-ins/Proxy/deleteProperty/trap-is-null-target-is-proxy.js","proxyRemove"],
+  ["test/built-ins/Proxy/deleteProperty/trap-is-undefined-target-is-proxy.js","proxyRemove"],
   ["test/built-ins/Date/prototype/toDateString/format.js","datePattern"],
   ["test/built-ins/Date/prototype/toUTCString/format.js","datePattern"],
   ["test/built-ins/Proxy/set/trap-is-missing-receiver-multiple-calls-index.js","proxyUpdateArray"],
@@ -10227,15 +10248,25 @@ export function route(row, profile) {
     if (profile === "proxyQueryArray") assert.deepEqual(row.features,
       ["Proxy"],row.path);
     if (profile === "proxyUpdate") assert.deepEqual(row.features,
-      ["Proxy"],row.path);
+      row.path.endsWith("-target-is-proxy.js") ? ["Proxy","Reflect"] : ["Proxy"],row.path);
     if (profile === "proxyUpdateArray") assert.deepEqual(row.features,
+      ["Proxy","Reflect"],row.path);
+    if (profile === "proxyRemove") assert.deepEqual(row.features,
+      ["Proxy","Reflect"],row.path);
+    if (profile === "proxyRemoveSloppy") assert.deepEqual(row.features,
       ["Proxy"],row.path);
+    if (profile === "proxyRemoveStrict") assert.deepEqual(row.features,
+      ["Proxy","Reflect"],row.path);
     if (profile === "dateJSONBox") assert.deepEqual(row.features,
       row.path.endsWith("/to-object.js") ? ["Symbol"] : [],row.path);
     if (profile === "dateJSONTrack") assert.deepEqual(row.features,
       row.path.endsWith("/to-primitive-symbol.js") ? ["Symbol","Symbol.toPrimitive"] : [],row.path);
     if (typedIntegrityProfiles.has(profile)) typedIntegrityMetadata(row,profile);
-    if (["generatorYieldGlobal","generatorCaptured","generatorFrozen","generatorFrozenStrict"].includes(profile)) {
+    if (profile === "proxyRemoveSloppy" || profile === "proxyRemoveStrict") {
+      const flags = profile === "proxyRemoveStrict" ? ["onlyStrict"] : ["noStrict"];
+      assert.deepEqual(row.flags,flags,row.path);
+      assert.deepEqual(row.modes,modes(flags),row.path);
+    } else if (["generatorYieldGlobal","generatorCaptured","generatorFrozen","generatorFrozenStrict"].includes(profile)) {
       const flags = ["generatorFrozenStrict"].includes(profile) ? ["onlyStrict"] : ["noStrict"];
       assert.deepEqual(row.flags,flags,row.path);
       assert.deepEqual(row.modes,modes(flags),row.path);
@@ -12480,6 +12511,7 @@ export function selectorFor(kind) {
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
   if (kind === "temporalResolution") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalWide") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -12500,6 +12532,7 @@ export function selectorFor(kind) {
   if (["evalBuiltin","evalBuiltinProperty","evalBuiltinPrivate"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorRender"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["errorAbrupt"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["errorPrototype","errorPrototypeProperty"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
@@ -14664,6 +14697,12 @@ export function suggestionInputs(inventory) {
     }
     if (resolutionSite(row.path)) {
       const {profile} = resolutionSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (wideSite(row.path)) {
+      const {profile} = wideSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
