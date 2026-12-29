@@ -19,6 +19,7 @@ import Test262TypedSetRetry
 import Test262TypedImmutableGate
 import Test262TypedImmutableSpecies
 import Test262TypedImmutableCreate
+import Test262TypedImmutableSet
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -202,6 +203,22 @@ private def typedImmutableCreateCandidate (body : String) : Bool :=
     | some p => TypedImmutableCreate.verify p
     | none => false
 
+private def typedImmutableSetStrictCandidate (body : String) : Bool :=
+  match TypedImmutableSet.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedImmutableSet.parse ts with
+    | some p => (p.strict == true) && TypedImmutableSet.verify p
+    | none => false
+
+private def typedImmutableSetSloppyCandidate (body : String) : Bool :=
+  match TypedImmutableSet.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedImmutableSet.parse ts with
+    | some p => (p.strict == false) && TypedImmutableSet.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -295,6 +312,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedImmutableCreate"] => do
     guard (headerOK header)
     guard (typedImmutableCreateCandidate body)
+    return kind
+  | ["typedImmutableSetStrict"] => do
+    guard (headerOK header)
+    guard (typedImmutableSetStrictCandidate body)
+    return kind
+  | ["typedImmutableSetSloppy"] => do
+    guard (headerOK header)
+    guard (typedImmutableSetSloppyCandidate body)
     return kind
   | _ => none
 

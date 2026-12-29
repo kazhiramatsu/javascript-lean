@@ -47337,5 +47337,13 @@
     "test/intl402/Temporal/ZonedDateTime/prototype/subtract/month-boundary-japanese.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/subtract/month-boundary-persian.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/subtract/month-boundary-roc.js"
+  ],
+  "typedImmutableSetStrict": [
+    "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-strict.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-strict.js"
+  ],
+  "typedImmutableSetSloppy": [
+    "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-non-strict.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-non-strict.js"
   ]
 }

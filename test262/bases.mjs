@@ -498,6 +498,7 @@ const groups = {
   ReplayAsyncAtomicWake: ["AsyncAtomicWake"],
   ReplayAsyncAtomicPoll: ["AsyncAtomicPoll"],
   ReplayAsyncAtomicWoken: ["AsyncAtomicWoken"],
+  ReplayAtomicBatch: ["AtomicBatch"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],
@@ -1198,6 +1199,7 @@ const groups = {
   ReplayTypedImmutableGate: ["TypedImmutableGate"],
   ReplayTypedImmutableSpecies: ["TypedImmutableSpecies"],
   ReplayTypedImmutableCreate: ["TypedImmutableCreate"],
+  ReplayTypedImmutableSet: ["TypedImmutableSetStrict","TypedImmutableSetSloppy"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
   ReplayTypedCtorDetach: ["TypedCtorDetach"],

@@ -22,6 +22,10 @@ const runtime = "v26.15.1";
 const enable = "--js-immutable-arraybuffer";
 export { runtime as immutableNode, enable as immutableFlag };
 const cases = new Map([
+  ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-non-strict.js",{profile:"typedImmutableSetSloppy",strict:false,chain:false}],
+  ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-non-strict.js",{profile:"typedImmutableSetSloppy",strict:false,chain:true}],
+  ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-strict.js",{profile:"typedImmutableSetStrict",strict:true,chain:true}],
+  ["test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-strict.js",{profile:"typedImmutableSetStrict",strict:true,chain:false}],
   ["test/built-ins/TypedArrayConstructors/from/custom-ctor-returns-immutable-arraybuffer.js",{profile:"typedImmutableCreate",method:"from"}],
   ["test/built-ins/TypedArrayConstructors/of/custom-ctor-returns-immutable-arraybuffer.js",{profile:"typedImmutableCreate",method:"of"}],
   ["test/built-ins/TypedArray/prototype/filter/speciesctor-destination-backed-by-immutable-buffer.js",{profile:"typedImmutableSpecies",method:"filter",all:true}],
@@ -44,8 +48,11 @@ export function typedImmutableMetadata(row,profile) {
     ...(profile === "typedImmutableCreate" ? ["Symbol.iterator"] : []),
     "TypedArray","immutable-arraybuffer"];
   const includes = ["testTypedArray.js","compareArray.js"];
+  const {strict} = cases.get(row.path);
+  const flags = strict === undefined ? [] : [strict ? "onlyStrict" : "noStrict"];
+  const modes = strict === undefined ? ["sloppy","strict"] : [strict ? "strict" : "sloppy"];
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
-    ["positive",null,[],["sloppy","strict"],features,includes,["assert.js","sta.js",...includes]],
+    ["positive",null,flags,modes,features,includes,["assert.js","sta.js",...includes]],
     row.path);
 }
 
@@ -125,6 +132,7 @@ function instrument(ctx,item,hooks) {
     apply(f,self,args) {
       assert.ok(!invoked);
       invoked = true;
+      finish.start?.();
       const [body,...tail] = args;
       if (item.all) assert.equal(tail.length,0);
       else {
@@ -519,7 +527,184 @@ function create(ctx,{method},current) {
   };
 }
 
-const observers = {typedImmutableGate:gate,typedImmutableSpecies:species,
+function propertyWrites(ctx,{chain,strict},current) {
+  const strings = chain ? ["1","2","3"] : ["1","2"];
+  const cells = s => strings.map(["BigInt64Array","BigUint64Array"].includes(s.ctor.name)
+    ? BigInt : Number);
+  function target(s,view) {
+    assert.equal(Object.getPrototypeOf(view),s.ctor.prototype);
+    assert.equal(view.buffer,s.blocks[0]);
+    assert.equal(view.buffer,s.products[0]);
+    assert.deepEqual(Array.from(view),cells(s));
+    if (s.view) assert.equal(view,s.view);
+    else s.view = view;
+  }
+  const show = (s,x) => x === s.key ? "key object" : x === s.value ? "value object" : x;
+  ctx.Object.create = new Proxy(ctx.Object.create,{
+    apply(f,self,args) {
+      const out = Reflect.apply(f,self,args);
+      if (!ctx.ArrayBuffer.isView(args[0])) return out;
+      const s = current();
+      assert.ok(chain && !s.receiver);
+      target(s,args[0]);
+      assert.equal(Object.getPrototypeOf(out),s.view);
+      assert.deepEqual(Reflect.ownKeys(out),["2","3"]);
+      for (const i of [2,3]) {
+        assert.deepEqual(Object.getOwnPropertyDescriptor(out,i),
+          {value:undefined,writable:true,configurable:false,enumerable:false});
+      }
+      s.receiver = out;
+      return out;
+    },
+  });
+  ctx.Reflect.set = new Proxy(ctx.Reflect.set,{
+    apply(f,self,args) {
+      const s = current();
+      const [view,k,v] = args;
+      const own = !!s.receiver && view === s.receiver;
+      if (own) assert.equal(args.length,3);
+      else {
+        target(s,view);
+        assert.equal(args.length,chain ? 4 : 3);
+        if (chain) assert.equal(args[3],s.receiver);
+      }
+      s.events.push(["reflect",show(s,k),show(s,v)]);
+      const out = Reflect.apply(f,self,args);
+      assert.equal(out,own);
+      if (own) assert.equal(view[k],v);
+      else target(s,view);
+      s.events.push(["set",out]);
+      return out;
+    },
+  });
+  ctx.assert.throws = new Proxy(ctx.assert.throws,{
+    apply(f,self,args) {
+      assert.ok(strict);
+      assert.equal(args[0],ctx.TypeError);
+      const s = current();
+      const body = new Proxy(args[1],{
+        apply(cb,thisArg,input) {
+          s.events.push("assign");
+          return assertTypeError(ctx,() => Reflect.apply(cb,thisArg,input),() =>
+            s.events.push("TypeError"));
+        },
+      });
+      return Reflect.apply(f,self,[args[0],body,...args.slice(2)]);
+    },
+  });
+  ctx.assert.sameValue = new Proxy(ctx.assert.sameValue,{
+    apply(f,self,args) {
+      const out = Reflect.apply(f,self,args);
+      current().events.push(["same",args[0],args[1]]);
+      return out;
+    },
+  });
+  ctx.assert.compareArray = new Proxy(ctx.assert.compareArray,{
+    apply(f,self,args) {
+      const s = current();
+      const [actual,expected] = args;
+      if (s.view === actual) {
+        target(s,actual);
+        assert.notEqual(actual,expected);
+        assert.equal(Object.getPrototypeOf(expected),s.ctor.prototype);
+        assert.deepEqual(Array.from(expected),cells(s));
+        s.events.push("unchanged");
+      } else {
+        assert.equal(actual,s.log);
+        assert.deepEqual(Array.from(actual),["key toString","key toString"]);
+        s.events.push("calls");
+      }
+      return Reflect.apply(f,self,args);
+    },
+  });
+  function finish(s) {
+    assert.deepEqual(s.args,[strings]);
+    assert.equal(s.blocks.length,1);
+    assert.equal(s.products.length,1);
+    target(s,s.view);
+    assert.equal(!!s.receiver,chain);
+    if (chain) {
+      assert.deepEqual(Reflect.ownKeys(s.receiver),["2","3"]);
+      for (const i of [2,3]) assert.equal(s.receiver[i],"foo");
+    }
+    const rows = [
+      ["0","1"],[0,"1"],["key object","value object"],["1",cells(s)[0]],[1,cells(s)[0]],
+      ["1","0"],[1,"0"],["10","0"],[10,"0"],["-0","0"],["-1","0"],["1.5","0"],
+      ["590295810358705700000","0"],["5e-324","0"],["1.7976931348623157e+308","0"],
+      ["Infinity","0"],["NaN","0"],
+    ];
+    const want = [];
+    for (const [i,[k,v]] of rows.entries()) {
+      const hit = i < 7;
+      const conversion = k === "key object" ? ["key toString"] : [];
+      want.push(["own",k],...conversion,["has",hit],
+        ["reflect",k,v],...conversion,["set",false],["same",false,false]);
+      if (strict) want.push("assign");
+      want.push(...conversion);
+      if (strict) want.push("TypeError");
+      want.push(["own",k],...conversion,["has",hit],["same",hit,hit]);
+      if (chain) want.push(["child",k],...conversion,["has",false],["same",false,false]);
+    }
+    if (chain) {
+      for (const k of [2,3]) for (const v of ["0","foo"]) {
+        want.push(["reflect",k,v],["set",true],["same",true,true],["same",v,v],["same",v,v]);
+      }
+    }
+    want.push("unchanged","calls");
+    assert.deepEqual(s.events,want);
+  }
+  // Script-level declarations exist at the point the helper is called.
+  // Installing wrappers sooner would let declaration instantiation replace them.
+  finish.start = () => {
+    assert.equal(ctx.hasReflectSet,ctx.Reflect.set);
+    ctx.makeSpy = new Proxy(ctx.makeSpy,{
+      apply(f,self,args) {
+        const s = current();
+        const [log,label,text] = args;
+        assert.equal(text,"0");
+        if (label === "key") {
+          assert.equal(s.log,undefined);
+          s.log = log;
+        } else {
+          assert.equal(label,"value");
+          assert.equal(log,s.log);
+        }
+        assert.equal(s[label],undefined);
+        const obj = s[label] = Reflect.apply(f,self,args);
+        for (const name of ["toString","valueOf"]) {
+          obj[name] = new Proxy(obj[name],{
+            apply(g,receiver,input) {
+              assert.equal(receiver,obj);
+              assert.equal(input.length,0);
+              s.events.push(label+" "+name);
+              return Reflect.apply(g,receiver,input);
+            },
+          });
+        }
+        return obj;
+      },
+    });
+    ctx.unloggedHasOwn = new Proxy(ctx.unloggedHasOwn,{
+      apply(f,self,args) {
+        const s = current();
+        const [obj,k,log] = args;
+        assert.equal(log,s.log);
+        const child = !!s.receiver && obj === s.receiver;
+        if (!child) target(s,obj);
+        const old = Array.from(log);
+        s.events.push([child ? "child" : "own",show(s,k)]);
+        const out = Reflect.apply(f,self,args);
+        assert.deepEqual(Array.from(log),old);
+        s.events.push(["has",out]);
+        return out;
+      },
+    });
+  };
+  return finish;
+}
+
+const observers = {typedImmutableSetStrict:propertyWrites,
+  typedImmutableSetSloppy:propertyWrites,typedImmutableGate:gate,typedImmutableSpecies:species,
   typedImmutableCreate:create};
 
 if (process.argv[1] === entry) {

@@ -1503,5 +1503,35 @@
     "path": "test/built-ins/Iterator/prototype/windows/underlying-iterator-not-closed-when-step-throws.js",
     "profile": "iteratorProposalInherited",
     "sha256": "077be0f7052149fbdf4d9743e3c97485f43d9f9094d9549a0cfc98e1e3b42e73"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/count-defaults-to-infinity-missing.js",
+    "profile": "atomicBatch",
+    "sha256": "5bc3aee123dafa5dd70ff92a8c73385880a26118e5d110f79d809707225f6a6b"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/count-defaults-to-infinity-undefined.js",
+    "profile": "atomicBatch",
+    "sha256": "57afbd3a2f85800ee919c038809d605511102f6ee99504f5b833f97cf75c7efb"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-all.js",
+    "profile": "atomicBatch",
+    "sha256": "0a68a903a51def1d8869c2c93fb7e3640bf6389f148482e5a4cb8bc42e7926d9"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/nan-for-timeout.js",
+    "profile": "atomicBatch",
+    "sha256": "7109bf013ce44e8e36d88ce1eda639b0f844fee89c04f31cf8356475b6b89021"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/nan-for-timeout.js",
+    "profile": "atomicBatch",
+    "sha256": "efaa0c6981a9a485a0dd40b145fd071f3667d4d7bef28a5c844a22f9bcd1c1d2"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/undefined-for-timeout.js",
+    "profile": "atomicBatch",
+    "sha256": "0dd3f74bb8ae3b06012e1b1b047fcd1e499943e63829214da4c16fc49df5d589"
   }
 ]

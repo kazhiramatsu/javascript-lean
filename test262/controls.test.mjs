@@ -200,6 +200,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       ...row, path: f.path, sha256: f.sha256, includes: ["nativeFunctionMatcher.js"],
       harness: [...row.harness, "nativeFunctionMatcher.js"],
     }];
+    if (f.profile === "atomicBatch") return [f.path, {
+      ...row, path:f.path, sha256:f.sha256, flags:[],
+      features:["Atomics",...(f.path.includes("/bigint/") ? ["BigInt"] : []),"SharedArrayBuffer","TypedArray"],
+      includes:["atomicsHelper.js"],harness:[...row.harness,"atomicsHelper.js"],
+    }];
     if (["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake","asyncAtomicPoll","asyncAtomicWoken"].includes(f.profile)) return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["async"],
       features:f.profile==="asyncAtomicPoll" ? (f.path.endsWith("/true-for-timeout.js")
@@ -271,11 +276,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 301, variants: 561 });
+  assert.deepEqual(summary.findings, { files: 307, variants: 573 });
   assert.equal(summary.pending["Proposal difference"], 102);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 33);
+  assert.equal(summary.pending["Host assumption"], 39);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -292,11 +297,12 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(notes.match(/The measured interval must reach/g).length,18);
   assert.equal(notes.match(/The polling loop checks/g).length,3);
   assert.equal(notes.match(/The waiter must enroll/g).length,2);
+  assert.equal(notes.match(/The readiness counter can advance/g).length,6);
   assert.equal(notes.match(/A notification before registration/g).length,2);
-  for (const item of reports.filter(f => ["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake","asyncAtomicPoll","asyncAtomicWoken"].includes(f.profile))) {
+  for (const item of reports.filter(f => ["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake","asyncAtomicPoll","asyncAtomicWoken","atomicBatch"].includes(f.profile))) {
     const base = files.get(item.path);
     assert.throws(() => route(base,"asyncAtomicAgent"),/diagnostic cannot receive coverage/);
-    for (const patch of [{flags:[]},{modes:["strict"]},{features:[]},
+    for (const patch of [{flags:base.flags.length ? [] : ["async"]},{modes:["strict"]},{features:[]},
       {includes:[]},{harness:[]},{sha256:""}]) {
       const changed = new Map(files);
       changed.set(item.path,{...base,...patch});
