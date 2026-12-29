@@ -49320,5 +49320,16 @@
   ],
   "arrayIntrinsic": [
     "test/built-ins/Array/prototype/toString/non-callable-join-string-tag.js"
+  ],
+  "numericInput": [
+    "test/built-ins/isFinite/return-false-on-nan-or-infinities.js",
+    "test/built-ins/isFinite/tonumber-operations.js",
+    "test/built-ins/isNaN/tonumber-operations.js"
+  ],
+  "numericInputNaN": [
+    "test/built-ins/isNaN/return-true-nan.js"
+  ],
+  "enumerateTrapMissing": [
+    "test/built-ins/Object/getOwnPropertyDescriptors/proxy-undefined-descriptor.js"
   ]
 }

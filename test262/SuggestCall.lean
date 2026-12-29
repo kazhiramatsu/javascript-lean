@@ -20,6 +20,7 @@ import Test262ReferenceAliases
 import Test262AccessorBuiltin
 import Test262NumericGlobals
 import Test262NumericBinding
+import Test262NumericInput
 import Test262AccessorCatalogue
 import Test262ObjectAttributes
 import Test262OperatorTypeof
@@ -1000,6 +1001,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := NumericBinding.lex body | none
     let p ← NumericBinding.parse ts
     guard (NumericBinding.approved (kind == "numericBindingProperty") p)
+    return kind
+  | ["numericInput"] | ["numericInputNaN"] => do
+    guard (headerOK header)
+    let .ok ts := NumericInput.lex body | none
+    let p ← NumericInput.parse ts
+    guard (NumericInput.approved (if kind == "numericInputNaN" then .helper else .direct) p)
     return kind
   | ["accessorCatalogue"] => do
     guard (headerOK header)

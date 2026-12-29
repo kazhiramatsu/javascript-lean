@@ -380,6 +380,7 @@ const groups = {
   ],
   ReplayNumericGlobals: ["NumericGlobals"],
   ReplayNumericBinding: ["NumericBinding","NumericBindingProperty"],
+  ReplayNumericInput: ["NumericInput","NumericInputNaN","NumericInputPower"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
@@ -1560,6 +1561,7 @@ const groups = {
   ReplayEnumerateOrderMap: ["EnumerateOrderMap"],
   ReplayEnumerateValuesRecord: ["EnumerateValuesRecord"],
   ReplayEnumerateTrapMap: ["EnumerateTrapMap"],
+  ReplayEnumerateTrapMissing: ["EnumerateTrapMissing"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

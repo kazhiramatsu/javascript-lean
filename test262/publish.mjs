@@ -796,6 +796,8 @@ export function differences(summary, rows) {
           ? "Exact powers pass. The preceding binary64 value of 2^971 changes the product and fails the comparison"
         : r.path === "test/staging/sm/Iterator/prototype/map/call-next-on-iterator-while-iterating.js"
           ? "Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3"
+        : r.reason === "Implementation-defined approximation" && (r.path.includes("/isFinite/") || r.path.includes("/isNaN/"))
+          ? "Both calls to Math.pow(2, 53) return finite values. The numeric predicate is checked for every finite output."
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
         : r.reason === "Proposal difference" && r.path.includes("/TypedArrayConstructors/internals/Set/")

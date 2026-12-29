@@ -2198,5 +2198,15 @@
     "path": "test/built-ins/Array/prototype/toSpliced/length-clamped-to-2pow53minus1.js",
     "profile": "arrayHighList",
     "sha256": "551fb2ec45a075966cc787eb3b349fd5afea782068cbf512b2a31814746a59fb"
+  },
+  {
+    "path": "test/built-ins/isFinite/return-true-for-valid-finite-numbers.js",
+    "profile": "numericPower",
+    "sha256": "7760298d0e97e190fe96fb48e8739f030b9dd512d3763326c1c1bbdc784059c7"
+  },
+  {
+    "path": "test/built-ins/isNaN/return-false-not-nan-numbers.js",
+    "profile": "numericPower",
+    "sha256": "337eb404476fb5b2068e451416007d899850823f23e63de417df384f839cef1e"
   }
 ]
