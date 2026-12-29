@@ -4466,8 +4466,20 @@ const modules = [
   "Test262BufferWindowBytes", "Test262BufferWindowSpecies", "Test262BufferWindowCell",
   "Test262BufferWindowSteps", "Test262BufferWindowRun", "Test262BufferWindowTerms",
   "Test262BufferWindowRead", "Test262BufferWindow",
+  "ObjectJSONRaw", "ObjectJSONRawBrand", "Test262JSONRawText", "Test262JSONRawEmpty",
+  "Test262JSONRawValue", "Test262JSONRawRun", "Test262JSONRawSyntax", "Test262JSONRawRead",
+  "Test262JSONRaw",
+  "Test262JSONRawBrandValue", "Test262JSONRawBrandRun", "Test262JSONRawBrandRead",
+  "Test262JSONRawBrand",
+  "Test262JSONRawShapeFacts", "Test262JSONRawShapeRun", "Test262JSONRawShapeRead",
+  "Test262JSONRawShape",
 ];
 const checks = [
+  "Test262JSONRawShapeAudit", "Test262JSONRawShapeBoundary", "Test262JSONRawShapeOrdinary",
+  "Test262JSONRawShapeWrong",
+  "Test262JSONRawBrandAudit", "Test262JSONRawBrandBoundary", "Test262JSONRawBrandOrdinary",
+  "Test262JSONRawBrandWrong",
+  "Test262JSONRawAudit", "Test262JSONRawBoundary", "Test262JSONRawOrdinary", "Test262JSONRawWrong",
   "Test262BufferWindowTests",
   "Test262TypedSortResizeTests",
   "Test262BufferCopyTests",
@@ -8310,6 +8322,9 @@ const profiles = {
   jsonBigIntRealm: { phase: "positive", template: "JSONBigIntRealm", hosts: 1 },
   methodConstructors: { phase: "positive", template: "MethodConstructors", includes: ["isConstructor.js"] },
   typedSortResize: { phase: "positive", template: "TypedSortResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  jsonRaw: { phase: "positive", template: "JSONRaw" },
+  jsonRawBrand: { phase: "positive", template: "JSONRawBrand" },
+  jsonRawShape: { phase: "positive", template: "JSONRawShape", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8590,10 +8605,17 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonLocked", "jsonInherited",
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
+const rawJSONTargets = new Map([
+  ["test/built-ins/JSON/rawJSON/returns-expected-object.js","jsonRawShape"],
+  ["test/built-ins/JSON/isRawJSON/basic.js","jsonRawBrand"],
+  ["test/built-ins/JSON/rawJSON/illegal-empty-and-start-end-chars.js","jsonRaw"],
+  ["test/built-ins/JSON/rawJSON/invalid-JSON-text.js","jsonRaw"],
+]);
+const rawJSONProfiles = new Set(rawJSONTargets.values());
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
 
@@ -8603,9 +8625,13 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (standardProfiles.has(profile)) {
-    const accepted = profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ?
+    const accepted = rawJSONProfiles.has(profile) ? {test:path=>rawJSONTargets.get(path)===profile} :
+      profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ?
       datePresent : stringifyProfiles.has(profile) ? stringifyScript : directJSONScript;
     assert.ok(accepted.test(row.path),row.path);
+    if (rawJSONProfiles.has(profile)) assert.deepEqual(row.features,
+      row.path.endsWith("/bigint-raw-json-can-be-stringified.js")?
+        ["BigInt","json-parse-with-source"]:["json-parse-with-source"],row.path);
     assert.deepEqual(row.flags,[],row.path);
     assert.equal(row.features.includes("cross-realm"),profile === "jsonStringProxyRealm" || profile === "jsonBigIntRealm",row.path);
     if (profile === "jsonBigIntRealm") assert.deepEqual(row.features,["BigInt","cross-realm"],row.path);
@@ -10891,6 +10917,12 @@ export function suggestionInputs(inventory) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     const stringify = stringifyScript.test(row.path);
+    const rawMethod=rawJSONTargets.get(row.path);
+    if (rawMethod) {
+      route(row,rawMethod);
+      candidates.push(JSON.stringify([row.path,rawMethod,...split(inventory.read(row))]));
+      continue;
+    }
     const otherJSON = stringify && (row.features.join(",")==="cross-realm,Proxy" ? "jsonStringProxyRealm" :
       row.features.join(",")==="BigInt,cross-realm" ? "jsonBigIntRealm" : undefined);
     const jsonContext = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js,propertyHelper.js";

@@ -20,6 +20,9 @@ import Test262JSONStringProxyRealm
 import Test262JSONCallback
 import Test262JSONBigInt
 import Test262JSONBigIntRealm
+import Test262JSONRaw
+import Test262JSONRawBrand
+import Test262JSONRawShape
 import Test262JSONStringMethods
 import Test262JSONStringify
 import Test262MathExact
@@ -172,6 +175,21 @@ private def reviverCandidate (body : String) (ordered : Bool) : Option String :=
 private def choose (kind header body : String) : Option String := do
   guard (headerOK header)
   match kind with
+  | "jsonRaw" =>
+    let .ok ts := JSONRaw.lexAll body | none
+    let p ← JSONRaw.parse ts
+    guard (JSONRaw.check p)
+    return kind
+  | "jsonRawBrand" =>
+    let .ok ts := JSONRawBrand.lexAll body | none
+    let p ← JSONRawBrand.parse ts
+    guard (JSONRawBrand.check p)
+    return kind
+  | "jsonRawShape" =>
+    let .ok ts := JSONRawShape.lexAll body | none
+    let p ← JSONRawShape.parse ts
+    guard (JSONRawShape.check p)
+    return kind
   | "jsonStringify" | "jsonStringEscapes" | "jsonStringProxy" | "jsonStringProxyRealm" | "jsonCallback" | "jsonBigInt" | "jsonBigIntRealm" | "jsonStringMethods" | "jsonStringNumber" =>
     jsonStringifyCandidate body <|>
       jsonStringEscapesCandidate body <|>

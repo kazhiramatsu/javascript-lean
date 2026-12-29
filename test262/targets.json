@@ -48994,5 +48994,15 @@
     "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-becomes-detached.js",
     "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-is-not-detached.js",
     "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/this-shrinks.js"
+  ],
+  "jsonRaw": [
+    "test/built-ins/JSON/rawJSON/illegal-empty-and-start-end-chars.js",
+    "test/built-ins/JSON/rawJSON/invalid-JSON-text.js"
+  ],
+  "jsonRawBrand": [
+    "test/built-ins/JSON/isRawJSON/basic.js"
+  ],
+  "jsonRawShape": [
+    "test/built-ins/JSON/rawJSON/returns-expected-object.js"
   ]
 }
