@@ -1369,6 +1369,7 @@ const groups = {
   ReplayArrayHooks: ["ArrayCoercion"],
   ReplayArraySigned: ["ArraySigned"],
   ReplayArrayBoundary: ["ArrayBoundary"],
+  ReplayArrayIntrinsic: ["ArrayIntrinsic"],
   ReplayArrayJoinGrowth: ["ArrayJoinGrowth"],
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
   ReplayTypedJoinOnce: ["TypedJoinOnce"],
@@ -1558,6 +1559,7 @@ const groups = {
   ReplayEnumerateArguments: ["EnumerateArguments"],
   ReplayEnumerateOrderMap: ["EnumerateOrderMap"],
   ReplayEnumerateValuesRecord: ["EnumerateValuesRecord"],
+  ReplayEnumerateTrapMap: ["EnumerateTrapMap"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

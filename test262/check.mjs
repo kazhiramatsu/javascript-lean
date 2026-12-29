@@ -4614,8 +4614,16 @@ const modules = [
   "ObjectProxyRedefine", "Test262EnumerateValuesRecordBuild", "Test262EnumerateValuesRecordChange",
   "Test262EnumerateValuesRecordRun", "Test262EnumerateValuesRecordRead",
   "Test262EnumerateValuesRecord",
+  "ObjectOwnDescriptorEffects", "Test262EnumerateTrapMapRun", "Test262EnumerateTrapMapRead",
+  "Test262EnumerateTrapMap",
+  "Test262ArrayIntrinsicSyntax", "Test262ArrayIntrinsicRead", "Test262ArrayIntrinsicRealm",
+  "Test262ArrayIntrinsicProxy", "Test262ArrayIntrinsicRevoke", "Test262ArrayIntrinsicFallback",
+  "Test262ArrayIntrinsicExecute", "Test262ArrayIntrinsic", "Test262ArrayIntrinsicStage",
 ];
 const checks = [
+  "Test262ArrayIntrinsicTests",
+  "Test262EnumerateTrapMapAudit", "Test262EnumerateTrapMapBoundary",
+  "Test262EnumerateTrapMapOrdinary", "Test262EnumerateTrapMapWrong",
   "Test262EnumerateValuesRecordAudit", "Test262EnumerateValuesRecordBoundary",
   "Test262EnumerateValuesRecordOrdinary", "Test262EnumerateValuesRecordWrong",
   "Test262NumericBindingTests",
@@ -8046,6 +8054,7 @@ const profiles = {
   enumerateArguments: { phase: "positive", template: "EnumerateArguments" },
   enumerateOrderMap: { phase: "positive", template: "EnumerateOrderMap", includes: ["compareArray.js"] },
   enumerateValuesRecord: { phase: "positive", template: "EnumerateValuesRecord", includes: ["compareArray.js"] },
+  enumerateTrapMap: { phase: "positive", template: "EnumerateTrapMap", includes: ["proxyTrapsHelper.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8607,6 +8616,7 @@ const profiles = {
   arrayCoercion: { phase: "positive", template: "ArrayCoercion" },
   arraySigned: { phase: "positive", template: "ArraySigned" },
   arrayBoundary: { phase: "positive", template: "ArrayBoundary" },
+  arrayIntrinsic: { phase: "positive", template: "ArrayIntrinsic" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8892,6 +8902,7 @@ const standardProfiles = new Set([
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const arrayEffectsTargets = new Map([
+  ["test/built-ins/Array/prototype/toString/non-callable-join-string-tag.js","arrayIntrinsic"],
   ["test/built-ins/Array/prototype/exotic-array.js","arrayBoundary"],
   ["test/built-ins/Array/prototype/push/array-non-extensible.js","arrayBoundary"],
   ["test/built-ins/Array/prototype/join/S15.4.4.5_A2_T2.js","arraySigned"],
@@ -8908,6 +8919,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/getOwnPropertyDescriptors/observable-operations.js","enumerateTrapMap"],
   ["test/built-ins/Object/values/order-after-define-property.js","enumerateValuesRecord"],
   ["test/built-ins/Object/getOwnPropertyDescriptors/order-after-define-property.js","enumerateOrderMap"],
   ["test/built-ins/Object/keys/15.2.3.14-3-4.js","enumerateArguments"],
@@ -8986,7 +8998,8 @@ export function route(row, profile) {
     assert.equal(arrayEffectsTargets.get(row.path),profile,row.path);
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.modes,["sloppy","strict"],row.path);
-    assert.deepEqual(row.features,[],row.path);
+    const features = profile === "arrayIntrinsic" ? ["Symbol.toStringTag","Proxy","Reflect","BigInt"] : [];
+    assert.deepEqual(row.features,features,row.path);
   }
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);

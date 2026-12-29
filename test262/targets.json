@@ -49314,5 +49314,11 @@
   ],
   "enumerateValuesRecord": [
     "test/built-ins/Object/values/order-after-define-property.js"
+  ],
+  "enumerateTrapMap": [
+    "test/built-ins/Object/getOwnPropertyDescriptors/observable-operations.js"
+  ],
+  "arrayIntrinsic": [
+    "test/built-ins/Array/prototype/toString/non-callable-join-string-tag.js"
   ]
 }
