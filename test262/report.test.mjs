@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { exportConflict, exportMessage } from "./source-native.mjs";
-import { differences } from "./publish.mjs";
+import { checkDifferenceLinks, differences } from "./publish.mjs";
 import { evalPaths } from "./eval-arguments.mjs";
 import { bindingPath, typedPath } from "./binding-resolution.mjs";
 import { uninitializedDelete } from "./delete-reference.mjs";
@@ -46,6 +46,9 @@ test("the source-phase re-export retains its link diagnostic in the report", () 
   const summary = {revision:"fixture",divergences:{files:1,variants:1},unobserved:{files:0,variants:0}};
   const row = {path:exportConflict,phase:"positive",modes:["module"],
     status:"pending",reason:"Engine disagreement"};
+  const work = {separate:[{row}],kernelOnly:[],diagnostics:[]};
+  checkDifferenceLinks(work);
+  assert.throws(() => checkDifferenceLinks({...work,separate:[{row},{row}]}), /duplicate pending source/);
   const rendered = differences(summary,[row]);
   assert.equal(rendered.split("/fixture/"+row.path+")").length,2);
   assert.ok(rendered.includes(exportMessage));

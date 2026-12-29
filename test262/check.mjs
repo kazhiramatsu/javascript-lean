@@ -3569,9 +3569,15 @@ const modules = [
   "Test262GradualUnderflowGrid", "Test262GradualUnderflowSeries", "Test262GradualUnderflowFill",
   "Test262GradualUnderflowLoops", "Test262GradualUnderflowLiteral", "Test262GradualUnderflowRead",
   "Test262GradualUnderflow",
+  "Test262PowerBoundaryChoice", "Test262PowerBoundaryMath", "Test262PowerBoundaryRun",
+  "Test262PowerBoundaryRead", "Test262PowerBoundary",
+  "Test262IntegrityPatchTrap", "Test262IntegrityPatchLiteral", "Test262IntegrityPatchRun",
+  "Test262IntegrityPatchRead", "Test262IntegrityPatch",
 ];
 const checks = [
-  "Test262GradualUnderflowTests",
+  "Test262IntegrityPatchAudit", "Test262IntegrityPatchOrdinary", "Test262IntegrityPatchWrong",
+  "Test262IntegrityPatchBoundary",
+  "Test262GradualUnderflowTests", "Test262PowerBoundaryTests",
   "Test262TypedOwnInfinityTests",
   "Test262TypedOwnDetachTests",
   "Test262TypedHasTests",
@@ -6706,6 +6712,7 @@ const profiles = {
   typedOwnDetach: { phase: "positive", template: "TypedOwnDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   typedOwnInfinity: { phase: "positive", template: "TypedOwnInfinity", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   gradualUnderflow: { phase: "positive", template: "GradualUnderflow" },
+  integrityPatch: { phase: "positive", template: "IntegrityPatch" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7240,7 +7247,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -8512,6 +8519,7 @@ export function selectorFor(kind) {
   if (kind === "wrapperTag") return "test262/SuggestWrapperTag.lean";
   if (kind === "preventAbrupt") return "test262/SuggestPreventAbrupt.lean";
   if (kind === "proxyKeyOrder") return "test262/SuggestProxyKeyOrder.lean";
+  if (kind === "integrityPatch") return "test262/SuggestIntegrityPatch.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
   if (["prototypeChange","prototypeAccessor","prototypeAttributes"].includes(kind)) return "test262/SuggestPrototype.lean";
@@ -8904,6 +8912,11 @@ export function suggestionInputs(inventory) {
     if (/^test\/built-ins\/Object\/(?:defineProperties|freeze|getOwnPropertyDescriptors|isFrozen|isSealed|seal)\/proxy-no-ownkeys-returned-keys-order\.js$/.test(row.path) && row.phase === "positive" &&
         row.includes.join(",") === "compareArray.js" && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"proxyKeyOrder",...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/Object\/(?:freeze|seal)\/proxy-with-defineProperty-handler\.js$/.test(row.path) && row.phase === "positive" &&
+        !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      candidates.push(JSON.stringify([row.path,"integrityPatch",...split(inventory.read(row))]));
       continue;
     }
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5-2-[345689]\.js$/.test(row.path) && row.phase === "positive" &&

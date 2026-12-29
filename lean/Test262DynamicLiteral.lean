@@ -1,6 +1,5 @@
 import Test262DynamicActiveScript
 
-
 /-!
 A phased ImportCall returns a new promise to its caller. The precise
 phase is retained in the trace. Subsequent source and deferred namespace
