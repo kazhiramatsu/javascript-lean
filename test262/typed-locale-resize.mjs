@@ -8,21 +8,30 @@ const prefix = "test/built-ins/TypedArray/prototype/toLocaleString/";
 const ordinary = prefix + "resizable-buffer.js";
 const grow = prefix + "user-provided-tolocalestring-grow.js";
 const shrink = prefix + "user-provided-tolocalestring-shrink.js";
+const array = "test/built-ins/Array/prototype/toLocaleString/";
+const borrowedHashes = new Map([
+  [array+"resizable-buffer.js","0ab2ab5dd1a500fd11254e72ea77b14c2bd8971a52fd1bcb25730530c1cd12d3"],
+  [array+"user-provided-tolocalestring-grow.js","f1e230eab2c1268e58e880c513c262b5b245c3266eac6ccaebc2c8a3000022c5"],
+  [array+"user-provided-tolocalestring-shrink.js","796db74e847333ca59642f720d0dbf58e8a9d937665762ee506b644a641afc8f"],
+]);
+const variant = path => borrowedHashes.has(path) ? prefix+path.slice(array.length) : path;
 const hashes = new Map([
   [ordinary,"75dfe663e4db48a8a014d98960e2b890a3b47fa62fd71dd2644102a88a7ea5f1"],
   [grow,"206f6718f5ae54e331acaa5c364326915c2ef2741b041805e22a7e8abe23724f"],
   [shrink,"428e04f4f8c79887c0a4ef57df02326c13f1b7e1f97eb083d5fa34bcfbc7c2a6"],
 ]);
 
+export const arrayLocaleResizePaths = Array.from(borrowedHashes.keys());
 export const typedLocaleResizePaths = Array.from(hashes.keys());
 export function typedLocaleResizeProfile(path) {
   if (hashes.has(path)) return "typedLocaleResize";
+  if (borrowedHashes.has(path)) return "arrayLocaleResize";
 }
 export function validateTypedLocaleResize(row,profile) {
   const {path} = row;
-  assert.equal(profile,"typedLocaleResize",path);
+  assert.ok(profile === "typedLocaleResize" || profile === "arrayLocaleResize",path);
   assert.equal(profile,typedLocaleResizeProfile(path),path);
-  assert.equal(row.sha256,hashes.get(path),path);
+  assert.equal(row.sha256,hashes.get(path) ?? borrowedHashes.get(path),path);
   const includes = ["resizableArrayBufferUtils.js"];
   assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
     ["positive",null,["sloppy","strict"],[],["resizable-arraybuffer"],includes,
@@ -40,7 +49,7 @@ function *setup(C,kind) {
   for (const [id,tail] of tails.entries()) yield {op:"construct",id,tail};
 }
 
-function *runOrdinary(C) {
+function *runOrdinary(C,borrowed) {
   yield* setup(C);
   let cells = zeros(4);
   for (const [n,ids] of [[4,[0,1,2,3]],[3,[0,1,2,3]],[1,[0,1,3,2]],[0,[0,1,3,2]],[6,[0,1,2,3]]]) {
@@ -58,23 +67,26 @@ function *runOrdinary(C) {
       const offset = 2*(id%2);
       const invalid = n < (id < 2 ? 4 : offset);
       const xs = invalid ? [] : cells.slice(offset,id < 2 ? 4 : n);
-      if (invalid) yield {op:"throws"};
+      if (invalid && !borrowed) yield {op:"throws"};
       yield {op:"typed",id,cells,xs,invalid,offset:invalid ? 0 : offset};
-      if (invalid) continue;
+      if (borrowed) yield {op:"length",count:xs.length};
+      else if (invalid) continue;
       for (const x of xs) yield {op:"native",x};
       yield {op:"separator"};
+      if (borrowed) yield {op:"join",xs};
       yield {op:"compare",xs};
     }
   }
 }
 
-function *runOverride(C,kind,n) {
+function *runOverride(C,kind,n,borrowed) {
   yield* setup(C,kind);
   yield {op:"install",big:false};
   yield {op:"install",big:true};
   const cells = zeros(4);
   const xs = n === 2 ? [0,0,"",""] : cells;
   yield {op:"typed",id:0,offset:0,cells,xs:cells,invalid:false};
+  if (borrowed) yield {op:"length",count:4};
   for (let i=0;i<Math.min(n,4);++i) {
     yield {op:"user",x:0};
     if (i === 1) yield {op:"resize",cells,after:zeros(n)};
@@ -84,12 +96,12 @@ function *runOverride(C,kind,n) {
   yield {op:"compare",xs};
 }
 
-function *history(path,roster) {
+function *history(path,roster,borrowed) {
   if (path === ordinary) {
-    for (const C of roster) yield* runOrdinary(C);
+    for (const C of roster) yield* runOrdinary(C,borrowed);
   } else {
     for (const kind of ["fixed","tracking"]) for (const C of roster)
-      yield* runOverride(C,kind,path === shrink ? 2 : 6);
+      yield* runOverride(C,kind,path === shrink ? 2 : 6,borrowed);
     yield {op:"restore",big:false};
     yield {op:"restore",big:true};
   }
@@ -100,8 +112,10 @@ function wrap(proto,key,apply) { proto[key] = new Proxy(proto[key],{apply}); }
 function observe(ctx,path,mode) {
   const entries = new Script("ctors").runInContext(ctx,{timeout:1000});
   const roster = constructors(ctx,path);
-  const events = history(path,roster);
-  const custom = path !== ordinary;
+  const borrowed = borrowedHashes.has(path);
+  const kind = variant(path);
+  const events = history(kind,roster,borrowed);
+  const custom = kind !== ordinary;
   const sep = new Script("['',''].toLocaleString()").runInContext(ctx,{timeout:1000});
   assert.equal(typeof sep,"string",path);
   assert.ok(sep.length <= 128,path);
@@ -248,28 +262,60 @@ function observe(ctx,path,mode) {
     expecting = false;
     return result;
   });
-  wrap(Object.getPrototypeOf(ctx.Uint8Array.prototype),"toLocaleString",(fn,self,args) => {
+  const shared = Object.getPrototypeOf(ctx.Uint8Array.prototype);
+  let pending;
+  if (borrowed) {
+    const getter = Object.getOwnPropertyDescriptor(shared,"length").get;
+    Object.defineProperty(shared,"length",{
+      get: new Proxy(getter,{
+        apply(fn,self,args) {
+          const out = Reflect.apply(fn,self,args);
+          if (pending !== undefined) {
+            assert.equal(self,pending,path);
+            assert.equal(args.length,0,path);
+            assert.equal(out,next("length").count,path);
+            pending = undefined;
+          }
+          return out;
+        }
+      })
+    });
+    if (!custom) wrap(ctx.Array.prototype,"join",(fn,self,args) => {
+      const {xs} = next("join");
+      assert.equal(Object.getPrototypeOf(self),ctx.Array.prototype,path);
+      assert.deepEqual(Array.from(self),xs,path);
+      assert.deepEqual(Array.from(args),[sep],path);
+      const result = Reflect.apply(fn,self,args);
+      assert.equal(result,xs.join(sep),path);
+      return result;
+    });
+  }
+  function invoke(fn,self,args) {
     const {id,cells,xs,invalid,offset} = next("typed");
     assert.equal(self,state.views[id],path);
-    assert.equal(expecting,invalid,path);
+    assert.equal(expecting,invalid && !borrowed,path);
     assert.equal(self.byteOffset,offset*state.width,path);
     assert.equal(args.length,0,path);
     image(cells);
     assert.equal(self.length,xs.length,path);
     for (let i=0;i<xs.length;++i) assert.equal(self[i],value(state.C,xs[i]),path);
     try {
+      if (borrowed) pending = self;
       actual = Reflect.apply(fn,self,args);
-      assert.equal(invalid,false,path);
-      const pieces = custom && path === shrink ? [0,0,"",""] : xs;
+      assert.equal(pending,undefined,path);
+      assert.ok(!invalid || borrowed,path);
+      const pieces = custom && kind === shrink ? [0,0,"",""] : xs;
       assert.equal(actual,pieces.join(sep),path);
       return actual;
     } catch (error) {
-      assert.ok(invalid && error.constructor === ctx.TypeError,path);
+      assert.ok(!borrowed && invalid && error.constructor === ctx.TypeError,path);
       ++errors;
       throw error;
     }
-  });
+  }
+  if (!borrowed) wrap(shared,"toLocaleString",invoke);
   wrap(ctx.Array.prototype,"toLocaleString",(fn,self,args) => {
+    if (borrowed && !Array.isArray(self)) return invoke(fn,self,args);
     next("separator");
     assert.equal(Object.getPrototypeOf(self),ctx.Array.prototype,path);
     assert.equal(args.length,0,path);
@@ -297,10 +343,11 @@ function observe(ctx,path,mode) {
     assert.equal(ctx.BigInt.prototype.toLocaleString,bigint,path);
     assert.equal(expecting,false,path);
     assert.ok(events.next().done,path);
-    assert.equal(errors,custom ? 0 : 8*roster.length,path);
+    assert.equal(errors,custom || borrowed ? 0 : 8*roster.length,path);
+    assert.equal(pending,undefined,path);
     assert.equal(blocks.size,(custom ? 2 : 1)*roster.length,path);
     assert.equal(users.size,custom ? 4*roster.length : 0,path);
-    const expectedBoxes = path === grow ? 8 : 4;
+    const expectedBoxes = kind === grow ? 8 : 4;
     assert.equal(boxes.size,custom && mode === "sloppy" ? expectedBoxes*roster.length : 0,path);
   };
 }
@@ -323,7 +370,7 @@ export function observeTypedLocaleResize({row,source,profile},harness) {
     const direct = fresh(row,harness);
     const number = direct.Number.prototype.toLocaleString;
     const bigInt = direct.BigInt.prototype.toLocaleString;
-    assert.equal(run(direct),row.path === ordinary ? undefined : bigInt,row.path);
+    assert.equal(run(direct),variant(row.path) === ordinary ? undefined : bigInt,row.path);
     assert.equal(direct.Number.prototype.toLocaleString,number,row.path);
     assert.equal(direct.BigInt.prototype.toLocaleString,bigInt,row.path);
     const ctx = fresh(row,harness);

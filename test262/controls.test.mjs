@@ -231,6 +231,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features,includes,
         harness:[...row.harness,...includes]}];
     }
+    if (f.profile === "arrayLocaleResize") {
+      const includes=["resizableArrayBufferUtils.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],features:["resizable-arraybuffer"],
+        includes,harness:[...row.harness,...includes]}];
+    }
     if (f.profile === "typedSetSameGrow") {
       const includes=["testTypedArray.js","compareArray.js"];
       return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],
@@ -377,11 +382,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 408, variants: 771 });
+  assert.deepEqual(summary.findings, { files: 411, variants: 777 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 70);
+  assert.equal(summary.pending["Host assumption"], 73);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -485,6 +490,16 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   }
   assert.equal(notes.split("A comparison resizes the store during Array.prototype.sort. Growth assumes numeric order. Shrinkage admits any permutation.").length-1,2);
   for (const item of reports.filter(f=>f.profile==="arraySortAdjust")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
+    for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.split("Borrowed locale conversion observes each live element, assuming ASCII digits for the numeric strings.").length-1,3);
+  for (const item of reports.filter(f=>f.profile==="arrayLocaleResize")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"typedSortGate"),/diagnostic cannot receive coverage/);
     for (const patch of [{features:[]},{includes:[]},{sha256:""},{modes:["strict"]},{flags:["onlyStrict"]},{harness:[]}]) {

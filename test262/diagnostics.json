@@ -2038,5 +2038,20 @@
     "path": "test/built-ins/Array/prototype/sort/comparefn-shrink.js",
     "profile": "arraySortAdjust",
     "sha256": "55d3efbcbe0c5a6c3e419086d77d49177f85ca0d50cfc1e103d93c46f9b422a6"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toLocaleString/resizable-buffer.js",
+    "profile": "arrayLocaleResize",
+    "sha256": "0ab2ab5dd1a500fd11254e72ea77b14c2bd8971a52fd1bcb25730530c1cd12d3"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toLocaleString/user-provided-tolocalestring-grow.js",
+    "profile": "arrayLocaleResize",
+    "sha256": "f1e230eab2c1268e58e880c513c262b5b245c3266eac6ccaebc2c8a3000022c5"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/toLocaleString/user-provided-tolocalestring-shrink.js",
+    "profile": "arrayLocaleResize",
+    "sha256": "796db74e847333ca59642f720d0dbf58e8a9d937665762ee506b644a641afc8f"
   }
 ]

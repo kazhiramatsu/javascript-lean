@@ -852,6 +852,8 @@ export function differences(summary, rows) {
           ? "A comparison resizes the backing store. Growth assumes numeric order. Shrinkage admits any permutation."
         : r.reason === "Host assumption" && /\/Array\/prototype\/sort\/comparefn-(?:grow|shrink)\.js$/.test(r.path)
           ? "A comparison resizes the store during Array.prototype.sort. Growth assumes numeric order. Shrinkage admits any permutation."
+        : r.reason === "Host assumption" && /\/Array\/prototype\/toLocaleString\/(?:resizable-buffer|user-provided-tolocalestring-(?:grow|shrink))\.js$/.test(r.path)
+          ? "Borrowed locale conversion observes each live element, assuming ASCII digits for the numeric strings."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

@@ -4534,8 +4534,19 @@ const modules = [
   "Test262TemporalTableYearExecute", "Test262TemporalTableYear",
   "Test262JSONInterceptor", "Test262JSONReplacerSwitchCall", "Test262JSONReplacerSwitchRun",
   "Test262JSONReplacerSwitchRead", "Test262JSONReplacerSwitch",
+  "Test262Uint8BrandTyped", "Test262Uint8BrandProgram", "Test262Uint8BrandRead", "Test262Uint8Brand",
+  "Test262JSONReplacerAppendCall", "Test262JSONReplacerAppendRun", "Test262JSONReplacerAppendRead",
+  "Test262JSONReplacerAppend",
+  "ObjectArrayLocale", "Test262ArrayLocaleResizeRead", "Test262ArrayLocaleResizeProbe",
+  "Test262ArrayLocaleResizeStock", "Test262ArrayLocaleResizeCheck", "Test262ArrayLocaleResizeFlow",
+  "Test262ArrayLocaleResizeTurns", "Test262ArrayLocaleResize", "Test262ArrayLocaleResizeStage",
+  "Test262ArrayLocaleResizeContrast",
 ];
 const checks = [
+  "Test262ArrayLocaleResizeTests",
+  "Test262JSONReplacerAppendAudit", "Test262JSONReplacerAppendBoundary",
+  "Test262JSONReplacerAppendOrdinary", "Test262JSONReplacerAppendWrong",
+  "Test262Uint8BrandTests",
   "Test262JSONReplacerSwitchAudit", "Test262JSONReplacerSwitchBoundary",
   "Test262JSONReplacerSwitchOrdinary", "Test262JSONReplacerSwitchWrong",
   "Test262TemporalTableYearTests",
@@ -8264,6 +8275,7 @@ const profiles = {
   uint8Guard: { phase: "positive", template: "Uint8Guard" },
   uint8GuardConstructor: { phase: "positive", template: "Uint8GuardConstructor", includes: ["isConstructor.js"] },
   uint8GuardDetach: { phase: "positive", template: "Uint8GuardDetach", includes: ["detachArrayBuffer.js"] },
+  uint8Brand: { phase: "positive", template: "Uint8Brand", includes: ["testTypedArray.js"] },
   bufferMeta: { phase: "positive", template: "BufferMeta" },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
@@ -8437,6 +8449,7 @@ const profiles = {
   jsonIgnoredKeys: { phase: "positive", template: "JSONIgnoredKeys" },
   jsonHookArguments: { phase: "positive", template: "JSONHookArguments" },
   jsonReplacerSwitch: { phase: "positive", template: "JSONReplacerSwitch" },
+  jsonReplacerAppend: { phase: "positive", template: "JSONReplacerAppend" },
   jsonRawRoundTrip: { phase: "positive", template: "JSONRawRoundTrip" },
   arraySortResize: { phase: "positive", template: "ArraySortResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   arrayJoinGrowth: { phase: "positive", template: "ArrayJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
@@ -8720,11 +8733,12 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonNonHook", "jsonIgnoredKeys", "jsonHookArguments", "jsonReplacerSwitch", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonNonHook", "jsonIgnoredKeys", "jsonHookArguments", "jsonReplacerSwitch", "jsonReplacerAppend", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const exactJSONTargets = new Map([
+  ["test/built-ins/JSON/stringify/replacer-function-tojson.js","jsonReplacerAppend"],
   ["test/built-ins/JSON/stringify/replacer-function-result.js","jsonReplacerSwitch"],
   ["test/built-ins/JSON/stringify/value-tojson-arguments.js","jsonHookArguments"],
   ["test/built-ins/JSON/stringify/replacer-array-wrong-type.js","jsonIgnoredKeys"],
@@ -8758,7 +8772,7 @@ export function route(row, profile) {
       profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ?
       datePresent : stringifyProfiles.has(profile) ? stringifyScript : directJSONScript;
     assert.ok(accepted.test(row.path),row.path);
-    if (["jsonNamespace","jsonReplacerHolder","jsonNonHook","jsonHookArguments","jsonReplacerSwitch"].includes(profile)) assert.deepEqual(row.features,[],row.path);
+    if (["jsonNamespace","jsonReplacerHolder","jsonNonHook","jsonHookArguments","jsonReplacerSwitch","jsonReplacerAppend"].includes(profile)) assert.deepEqual(row.features,[],row.path);
     else if (profile === "jsonGetterOrder") assert.deepEqual(row.features,
       row.path.endsWith("/property-order.js") ? ["for-in-order"] : [],row.path);
     else if (profile === "jsonArrayExit") assert.deepEqual(row.features,["Proxy"],row.path);
@@ -10916,6 +10930,7 @@ export function selectorFor(kind) {
   if (kind === "bufferIndex") return "test262/SuggestCall.lean";
   if (kind === "uint8Hex" || kind === "uint8HexArray") return "test262/SuggestCall.lean";
   if (kind === "uint8Guard" || kind === "uint8GuardConstructor" || kind === "uint8GuardDetach") return "test262/SuggestCall.lean";
+  if (kind === "uint8Brand") return "test262/SuggestCall.lean";
   if (kind === "bufferMeta" || kind === "bufferMetaProperties") return "test262/SuggestCall.lean";
   if (["bufferResize","bufferUnbound","bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
