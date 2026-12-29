@@ -3,6 +3,7 @@ import { Script } from "node:vm";
 import { noCoerceCase, traceIteratorProposalCatches } from "./iterator-proposal-catches.mjs";
 import { firstExpectation, traceIteratorProposalAssertions } from "./iterator-proposal-assertions.mjs";
 import { traceIteratorProposalReceiver } from "./iterator-proposal-receiver.mjs";
+import { stepChecks, stepExpectation } from "./iterator-proposal-steps.mjs";
 import { scripts } from "./function-checked.mjs";
 import { sha256 } from "./inventory.mjs";
 import { scriptContext } from "./realm.mjs";
@@ -25,6 +26,7 @@ const absentValidation = new Map([
   ["windows/argument-validation-failure-close-throws","return getter is still consulted Expected SameValue(«0», «1») to be true"]
 ]);
 const profileFor = new Map([
+  ...Array.from(stepChecks,x=>[x,"iteratorProposalSteps"]),
   ["this-non-object","iteratorProposalReceiver"],["this-non-callable-next","iteratorProposalFirst"],
   ["name","iteratorProposalProperties"],["length","iteratorProposalProperties"],
   ["prop-desc","iteratorProposalProperties"],["is-function","iteratorProposalSurface"],
@@ -44,6 +46,7 @@ export function validateIteratorProposal(row,profile) {
   const includes=profile==="iteratorProposalProperties"?[property]:[];
   const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
   if (generator) features.push("generators");
+  if (method!=="includes" && stepChecks.has(check)) features.push("class");
   if (method!=="includes" && check==="non-constructible") {
     features.push("generators");
     if (method==="chunks") features.push("class");
@@ -124,15 +127,19 @@ function observe(row,source,harness,mode,spec) {
   const ctx=fresh();
   const present=inspectIteratorMember(ctx,method,label);
   const run=()=>script.runInContext(ctx,{timeout:1000});
-  const first=firstExpectation(method,check,present);
-  if (first || check==="this-non-object") {
-    if (first?.outcome==="TypeError") {
-      assert.throws(run,e=>Object.getPrototypeOf(e)===ctx.TypeError.prototype,label);
+  const expected=firstExpectation(method,check,present) ?? stepExpectation(method,check,present);
+  if (expected || check==="this-non-object") {
+    if (expected && expected.outcome!=="normal") {
+      assert.throws(run,e=>{
+        assert.equal(Object.getPrototypeOf(e),ctx[expected.outcome].prototype,label);
+        if (expected.message!==undefined) assert.equal(e.message,expected.message,label);
+        return true;
+      },label);
     } else run();
     const observed=fresh();
     assert.equal(inspectIteratorMember(observed,method,label),present,label);
     const input={ctx:observed,script,label,present,method,check};
-    if (first) traceIteratorProposalAssertions(input,first);
+    if (expected) traceIteratorProposalAssertions(input,expected);
     else traceIteratorProposalReceiver(input);
   } else if (spec.generator) {
     run();

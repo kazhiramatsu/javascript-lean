@@ -4094,8 +4094,14 @@ const modules = [
   "Test262IteratorProposalFirstRead", "Test262IteratorProposalFirst",
   "Test262TypedSetRetryRead", "Test262TypedSetRetryDispatch", "Test262TypedSetRetryInspect",
   "Test262TypedSetRetry",
+  "Test262IteratorProposalStepsRealm", "Test262IteratorProposalStepsHooks",
+  "Test262IteratorProposalStepsRun", "Test262IteratorProposalStepsProofs",
+  "Test262IteratorProposalStepsTerms", "Test262IteratorProposalStepsRead",
+  "Test262IteratorProposalSteps",
 ];
 const checks = [
+  "Test262IteratorProposalStepsAudit", "Test262IteratorProposalStepsBoundary",
+  "Test262IteratorProposalStepsOrdinary", "Test262IteratorProposalStepsWrong",
   "Test262TypedSetRetryTests",
   "Test262IteratorProposalFirstAudit", "Test262IteratorProposalFirstBoundary",
   "Test262IteratorProposalFirstOrdinary", "Test262IteratorProposalFirstWrong",
