@@ -1629,6 +1629,7 @@ def typedArraysAndOperators:
   and .profiles.jsonReplacerHolder.files >= 1 and .profiles.jsonReplacerHolder.variants == 2 * .profiles.jsonReplacerHolder.files
   and .profiles.jsonArrayExit.files >= 2 and .profiles.jsonArrayExit.variants == 2 * .profiles.jsonArrayExit.files
   and .profiles.jsonNonHook.files >= 1 and .profiles.jsonNonHook.variants == 2 * .profiles.jsonNonHook.files
+  and .profiles.jsonIgnoredKeys.files >= 1 and .profiles.jsonIgnoredKeys.variants == 2 * .profiles.jsonIgnoredKeys.files
   and .profiles.jsonRawRoundTrip.files >= 1 and .profiles.jsonRawRoundTrip.variants == 2 * .profiles.jsonRawRoundTrip.files
   and .profiles.arraySortResize.files >= 2 and .profiles.arraySortResize.variants == 2 * .profiles.arraySortResize.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
