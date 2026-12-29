@@ -7,6 +7,7 @@ import Test262TypedRABLocateStage
 import Test262TypedRABViewsStage
 import Test262TypedRABResultStage
 import Test262TypedRABAt
+import Test262TypedRABWindowStage
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -94,6 +95,14 @@ private def typedRABAtCandidate (body : String) : Bool :=
     | some p => TypedRABAt.verify p
     | none => false
 
+private def typedRABWindowCandidate (body : String) : Bool :=
+  match TypedRABWindow.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABWindow.parse ts with
+    | some p => TypedRABWindow.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedRABCallback"] => do
@@ -135,6 +144,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABAt"] => do
     guard (headerOK header)
     guard (typedRABAtCandidate body)
+    return kind
+  | ["typedRABWindow"] => do
+    guard (headerOK header)
+    guard (typedRABWindowCandidate body)
     return kind
   | _ => none
 

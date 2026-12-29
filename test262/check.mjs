@@ -71,6 +71,7 @@ import { typedRelativeProfile, typedRelativeMetadata, typedRelativePlan } from "
 import { typedWithProfile, typedWithMetadata, typedWithPlan } from "./typed-with.mjs";
 import { typedWithEditProfile, typedWithEditMetadata, typedWithEditPlan } from "./typed-with-edit.mjs";
 import { annexNestedPath, validateAnnexNested, observeAnnexNested } from "./annex-local-alias.mjs";
+import { atomicLockFreePath, validateAtomicLockFree, observeAtomicLockFree } from "./atomic-lock-free-difference.mjs";
 import { atomicCapturedPaths, atomicCapturedProfile, validateAtomicCaptured, observeAtomicCaptured } from "./atomic-captured.mjs";
 import { atomicRevalidatePaths, atomicRevalidateDifference, validateAtomicRevalidate, observeAtomicRevalidate } from "./atomic-revalidate.mjs";
 import { withResizePaths, withResizeDifference, validateWithResizeDifference, observeWithResizeDifference, checkWithResizeControls } from "./typed-with-resize.mjs";
@@ -3852,8 +3853,14 @@ const modules = [
   "Test262IteratorForeign", "Test262IteratorForeignWrapperCalls",
   "Test262IteratorForeignWrapperApply", "Test262IteratorForeignWrapperRun",
   "Test262IteratorForeignWrapperRead", "Test262IteratorForeignWrapper",
+  "Test262AtomicPauseHint", "Test262AtomicPauseRead", "Test262AtomicPause",
+  "Test262TypedRABWindowSyntax", "Test262TypedRABWindowPlan", "Test262TypedRABWindowConstruct",
+  "Test262TypedRABWindowBytes", "Test262TypedRABWindowExecution", "Test262TypedRABWindowSaved",
+  "Test262TypedRABWindowSteps", "Test262TypedRABWindow", "Test262TypedRABWindowStage",
 ];
 const checks = [
+  "Test262TypedRABWindowTests",
+  "Test262AtomicPauseTests",
   "Test262IteratorForeignWrapperAudit", "Test262IteratorForeignWrapperOrdinary",
   "Test262IteratorForeignWrapperWrong", "Test262IteratorForeignWrapperBoundary",
   "Test262AtomicLockFreeTests",
@@ -7272,6 +7279,9 @@ const profiles = {
   atomicLockFree: { phase: "positive", template: "AtomicLockFree", includes: [] },
   atomicLockFreeStable: { phase: "positive", template: "AtomicLockFreeStable", includes: [] },
   iteratorForeignWrapper: { phase: "positive", template: "IteratorForeignWrapper", hosts: 1 },
+  atomicPauseConstructor: { phase: "positive", template: "AtomicPauseConstructor", includes: ["isConstructor.js"] },
+  atomicPause: { phase: "positive", template: "AtomicPause", includes: [] },
+  typedRABWindow: { phase: "positive", template: "TypedRABWindow", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7550,6 +7560,7 @@ export function route(row, profile) {
   }
   if (profile === "evalSpread" || row.path === evalSpreadPath) return validateEvalSpread(row,profile);
   if (profile === "annexNested" || row.path === annexNestedPath) return validateAnnexNested(row,profile);
+  if (profile === "atomicLockFree" || row.path === atomicLockFreePath) return validateAtomicLockFree(row,profile);
   if (profile === "atomicCaptured" || profile === "atomicCapturedDetach" || atomicCapturedProfile(row.path)) {
     return validateAtomicCaptured(row,profile);
   }
@@ -7903,7 +7914,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags, [], row.path);
   }
   if (profile === "applyEffects" || profile === "applyEffectsRest") applyMetadata(row,profile);
-  if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt"].includes(profile)) return typedRABStableMetadata(row,profile);
+  if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
   if (callbackKind(profile)) callbackMetadata(row,profile);
@@ -8128,6 +8139,7 @@ function inputs(inventory, targets) {
       assert.ok(!publicationPath(path), "reserved eval publication disagreement " + path);
       assert.notEqual(path,evalSpreadPath,"reserved spread eval disagreement " + path);
       assert.notEqual(path,annexNestedPath,"reserved nested declaration disagreement");
+      assert.notEqual(path,atomicLockFreePath,"reserved fractional atomic size disagreement");
       assert.ok(!atomicCapturedProfile(path),"reserved atomic length disagreement " + path);
       assert.ok(!atomicRevalidateDifference(path),"reserved atomic revalidation disagreement " + path);
       assert.ok(!withResizeDifference(path),"reserved resize disagreement " + path);
@@ -8405,7 +8417,7 @@ export function observe({ row, source, profile }, harness) {
     : profile === "iteratorAttempt" || profile === "typedAttempt" ? attemptPlan(row,source,harness,profile) : null;
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
-  const rab = ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
+  const rab = ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
     ? joinResizePlan(row,source,harness,profile) : null;
@@ -8645,6 +8657,7 @@ export function disagreements(inventory, cases, manifest) {
       evalPreflightSloppy: ["positive", null, "published binding"],
       evalSpread: ["positive", null, "Test262Error"],
       annexNested: ["positive", null, "Test262Error"],
+      atomicLockFree: ["positive", null, "Test262Error"],
       atomicCaptured: ["positive", null, observed === "RangeError" ? "RangeError" : "Test262Error"],
       atomicCapturedDetach: ["positive", null, "RangeError"],
       atomicRevalidate: ["positive", null, "Test262Error"],
@@ -8747,6 +8760,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "annexNested") {
       assert.equal(message,undefined);
       assert.deepEqual(files,[annexNestedPath]);
+    } else if (profile === "atomicLockFree") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,[atomicLockFreePath]);
     } else if (profile === "atomicCaptured" || profile === "atomicCapturedDetach") {
       assert.equal(message,undefined);
       assert.ok(files.length);
@@ -8813,6 +8829,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
   if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
+  if (profile === "atomicLockFree") return observeAtomicLockFree({row,source,profile},harness);
   if (profile === "annexNested") return observeAnnexNested({row,source,profile},harness);
   if (profile === "atomicCaptured" || profile === "atomicCapturedDetach") {
     return observeAtomicCaptured({row,source,profile},harness);
@@ -9393,7 +9410,7 @@ export function selectorFor(kind) {
   if (["typedOtherSet"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedSliceDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedWindowAlias","typedWindowAliasValues"].includes(kind)) return "test262/SuggestConstruction.lean";
-  if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -9508,6 +9525,7 @@ export function selectorFor(kind) {
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicLockFreeBig","atomicLockFree","atomicLockFreeStable"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["atomicPauseConstructor","atomicPause"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -11339,7 +11357,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalGetter",...split(inventory.read(row))]));
       continue;
     }
-    const scope = atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
+    const scope = (row.path === atomicLockFreePath ? "atomicLockFree" : null) ?? atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
       ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path)
       ?? flatCompletionFor(row.path) ?? flowFor(row.path) ?? usingDraftFor(row.path) ?? usingLookaheadFor(row.path)

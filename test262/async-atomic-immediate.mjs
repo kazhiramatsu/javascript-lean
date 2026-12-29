@@ -8,6 +8,7 @@ import { monitorImmediateCalls } from "./atomic-immediate.mjs";
 const cases = new Map([
   ["test/built-ins/Atomics/waitAsync/bigint/false-for-timeout.js",{"sha256":"5ef2491773347fc9a89fe628e9229bc32184339544fb3b9cd876aabad101ca38","profile":"asyncAtomicImmediate","kind":"false64","probes":7}],
   ["test/built-ins/Atomics/waitAsync/bigint/negative-timeout.js",{"sha256":"c2ec5effe4e6ca60bb2abb2a15dfc25df43606f771cbca41a9f6f86c60fc8944","profile":"asyncAtomicImmediate","kind":"negative64","probes":2}],
+  ["test/built-ins/Atomics/waitAsync/bigint/object-for-timeout.js",{"sha256":"a22b2a40952070a87718164d4a7de0aff40d24bf03ef753069ae6171e2704d03","profile":"asyncAtomicImmediate","kind":"objects64","probes":7}],
   ["test/built-ins/Atomics/waitAsync/bigint/value-not-equal.js",{"sha256":"992334b8086da70aee9608414e8d05b6927bed0cb98f5a1f8cb0bd30c3449670","profile":"asyncAtomicImmediate","kind":"store64","probes":3}],
   ["test/built-ins/Atomics/waitAsync/false-for-timeout.js",{"sha256":"cf0e79128f9ef3329ef3a8a5a28ed3e6620486713183153cc465cc1ebd645be0","profile":"asyncAtomicImmediate","kind":"false32","probes":7}],
   ["test/built-ins/Atomics/waitAsync/negative-timeout.js",{"sha256":"ce793307fdeced1e22c68f83da8d5534fa4e152e319d0edd136ea67a0b7c1cc1","profile":"asyncAtomicImmediate","kind":"negative32","probes":2}],
@@ -47,7 +48,7 @@ function layout(kind) {
   if (kind.startsWith("negative")) {
     return {...base,steps:[{expected,timeout:-1,output}],values:[output]};
   }
-  const rules=kind==="objects" ? [
+  const rules=(kind==="objects" || kind==="objects64") ? [
     {expected,timeout:0,hook:"valueOf",output},
     {expected,timeout:"0",hook:"toString",output},
     {expected,timeout:0,hook:"toPrimitive",output}

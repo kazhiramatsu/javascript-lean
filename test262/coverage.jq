@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 516 and .summary.divergences.variants == 794
+  and .summary.divergences.files == 517 and .summary.divergences.variants == 796
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1432,9 +1432,12 @@ def typedArraysAndOperators:
   and .profiles.typedRABAt.files >= 2 and .profiles.typedRABAt.variants == 2 * .profiles.typedRABAt.files
   and .profiles.atomicStoreViews.files >= 2 and .profiles.atomicStoreViews.variants == 2 * .profiles.atomicStoreViews.files
   and .profiles.atomicLockFreeBig.files >= 1 and .profiles.atomicLockFreeBig.variants == 2 * .profiles.atomicLockFreeBig.files
-  and .profiles.atomicLockFree.files >= 1 and .profiles.atomicLockFree.variants == 2 * .profiles.atomicLockFree.files
+  and ([.differences.proofs[] | select(.profile == "atomicLockFree")] | length) == 1
   and .profiles.atomicLockFreeStable.files >= 1 and .profiles.atomicLockFreeStable.variants == 2 * .profiles.atomicLockFreeStable.files
   and .profiles.iteratorForeignWrapper.files >= 1 and .profiles.iteratorForeignWrapper.variants == 2 * .profiles.iteratorForeignWrapper.files
+  and .profiles.atomicPauseConstructor.files >= 1 and .profiles.atomicPauseConstructor.variants == 2 * .profiles.atomicPauseConstructor.files
+  and .profiles.atomicPause.files >= 1 and .profiles.atomicPause.variants == 2 * .profiles.atomicPause.files
+  and .profiles.typedRABWindow.files >= 2 and .profiles.typedRABWindow.variants == 2 * .profiles.typedRABWindow.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1955,7 +1958,7 @@ def comparisonsAndAudits:
     (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
-         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
+         .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and
          (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))
      elif .profile == "callTailStrict" then
