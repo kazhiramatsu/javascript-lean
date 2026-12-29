@@ -7,6 +7,8 @@ const base = ["assert.js", "sta.js"];
 
 const profiles = new Set(Object.values(plans).map(plan => plan.profile));
 
+export const htmlDDAFor = path => Object.hasOwn(plans,path) ? plans[path].profile : undefined;
+
 export function usesHTMLDDA(row, profile) {
   return profiles.has(profile) || Object.hasOwn(plans, row.path);
 }

@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedRABExhausted
 import Test262TypedRABPrototype
 import Test262TypedRABRestored
 import Test262TypedRABBackward
@@ -970,4 +971,10 @@ elab "typedRABPrototypeSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedRABPrototype.lexAll body | throwError "unsupported typedRABPrototype token"
   let some p := TypedRABPrototype.parse ts | throwError "unsupported typedRABPrototype script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedRABExhaustedSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedRABExhausted.lexAll body | throwError "unsupported typedRABExhausted token"
+  let some p := TypedRABExhausted.parse ts | throwError "unsupported typedRABExhausted script"
   return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))

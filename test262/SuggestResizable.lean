@@ -15,6 +15,7 @@ import Test262TypedRABFloat
 import Test262TypedRABBackward
 import Test262TypedRABRestored
 import Test262TypedRABPrototype
+import Test262TypedRABExhausted
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -174,6 +175,14 @@ private def typedRABPrototypeCandidate (body : String) : Bool :=
     | some p => TypedRABPrototype.verify p
     | none => false
 
+private def typedRABExhaustedCandidate (body : String) : Bool :=
+  match TypedRABExhausted.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABExhausted.parse ts with
+    | some p => TypedRABExhausted.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedRABCallback"] => do
@@ -255,6 +264,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedRABPrototype"] => do
     guard (headerOK header)
     guard (typedRABPrototypeCandidate body)
+    return kind
+  | ["typedRABExhausted"] => do
+    guard (headerOK header)
+    guard (typedRABExhaustedCandidate body)
     return kind
   | _ => none
 

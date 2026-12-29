@@ -101,6 +101,7 @@ import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
 import { typedRABLengthMetadata, typedRABLengthPlan, typedRABLengthProfile } from "./typed-rab-length.mjs";
 import { typedRABProbeMetadata, typedRABProbePlan, typedRABProbeProfile } from "./typed-rab-probe.mjs";
 import { typedRABRestoredMetadata, typedRABRestoredPlan, typedRABRestoredProfile } from "./typed-rab-restored.mjs";
+import { typedRABExhaustedMetadata, typedRABExhaustedPlan, typedRABExhaustedProfile } from "./typed-rab-exhausted.mjs";
 import { typedRABStableMetadata, typedRABStablePlan, typedRABStableProfile } from "./typed-rab-stable.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
 import { speciesMetadata, speciesProfile, typedSpeciesPlan, typedSpeciesRegionPlan } from "./typed-species.mjs";
@@ -108,8 +109,9 @@ import { regionProfile, regionPaths, regionPath, validateRegionArgs } from "./sp
 import { callbackKind, callbackMetadata, callbackProfile, detaches, typedCallbackPlan } from "./typed-callback.mjs";
 import { resizeMetadata, resizePlan, resizeProfile, resizeObserver } from "./iterator-resize.mjs";
 import { runHTMLDDA } from "./html-dda.mjs";
-import { htmlDDAMetadata, usesHTMLDDA } from "./html-dda-plan.mjs";
+import { htmlDDAFor, htmlDDAMetadata, usesHTMLDDA } from "./html-dda-plan.mjs";
 import { atomicAgentFor, atomicAgentProfile, validateAtomicAgent, observeAtomicAgent } from "./atomic-agent.mjs";
+import { asyncAtomicAgentFor, asyncAtomicAgentProfile, validateAsyncAtomicAgent, observeAsyncAtomicAgent } from "./async-atomic-agent.mjs";
 import { loopProfileFor, forOfProfile, forOfMetadata, forOfPlan } from "./for-of.mjs";
 import { resourceLoopFor, forOfUsingDraftMetadata } from "./for-of-using-draft.mjs";
 import { usingLookaheadFor, usingLookaheadDraftPlan, usingLookaheadDraftMetadata,
@@ -3920,8 +3922,20 @@ const modules = [
   "Test262IteratorHTMLDDAFilterLoop", "Test262IteratorHTMLDDAFilterRun",
   "Test262IteratorHTMLDDAFilter",
   "Test262TypedRABPrototypeRead", "Test262TypedRABPrototypeRealm", "Test262TypedRABPrototype",
+  "Test262AsyncAtomicAgentAwait", "Test262AsyncAtomicAgentStart", "Test262AsyncAtomicAgentAdopt",
+  "Test262AsyncAtomicAgentFinish", "Test262AsyncAtomicAgentCounter", "Test262AsyncAtomicAgentRun",
+  "Test262AsyncAtomicAgentRead", "Test262AsyncAtomicAgentDelivery", "Test262AsyncAtomicAgent",
+  "Test262TypedRABExhaustedRead", "Test262TypedRABExhaustedStore", "Test262TypedRABExhaustedReply",
+  "Test262TypedRABExhaustedTrace", "Test262TypedRABExhausted",
+  "ObjectHTMLDDAOperators", "Test262HTMLDDAOperatorsState", "Test262HTMLDDAOperatorsExpr",
+  "Test262HTMLDDAOperatorsControl", "Test262HTMLDDAOperatorsRun", "Test262HTMLDDAOperatorsLex",
+  "Test262HTMLDDAOperatorsRead", "Test262HTMLDDAOperators",
 ];
 const checks = [
+  "Test262HTMLDDAOperatorsAudit", "Test262HTMLDDAOperatorsOrdinary", "Test262HTMLDDAOperatorsWrong",
+  "Test262HTMLDDAOperatorsBoundary",
+  "Test262TypedRABExhaustedTests",
+  "Test262AsyncAtomicAgentTests", "Test262AsyncAtomicAgentProtocolTests",
   "Test262TypedRABPrototypeTests",
   "Test262IteratorHTMLDDAFilterAudit", "Test262IteratorHTMLDDAFilterOrdinary",
   "Test262IteratorHTMLDDAFilterWrong", "Test262IteratorHTMLDDAFilterBoundary",
@@ -7394,6 +7408,9 @@ const profiles = {
   typedRABRestored: { phase: "positive", template: "TypedRABRestored", includes: ["resizableArrayBufferUtils.js"] },
   iteratorHTMLDDAFilter: { phase: "positive", template: "IteratorHTMLDDAFilter" },
   typedRABPrototype: { phase: "positive", template: "TypedRABPrototype", includes: ["resizableArrayBufferUtils.js"] },
+  asyncAtomicAgent: { phase: "positive", template: "AsyncAtomicAgent", includes: ["atomicsHelper.js"] },
+  typedRABExhausted: { phase: "positive", template: "TypedRABExhausted", includes: [] },
+  htmlDDAOperators: { phase: "positive", template: "HTMLDDAOperators" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7671,6 +7688,7 @@ export function route(row, profile) {
   if (upsertProfile(profile) || upsertPath(row.path)) upsertMetadata(row,profile);
   if (usesHTMLDDA(row,profile)) return htmlDDAMetadata(row,profile);
   if (atomicAgentProfile(profile) || atomicAgentFor(row.path)) return validateAtomicAgent(row,profile);
+  if (asyncAtomicAgentProfile(profile) || asyncAtomicAgentFor(row.path)) return validateAsyncAtomicAgent(row,profile);
   if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
   if (intlProfiles.has(profile)) validateIntl(row,profile);
   if (profile === "resourceMetadata") {
@@ -8042,6 +8060,7 @@ export function route(row, profile) {
   if (["typedRABLength","typedRABTracking"].includes(profile)) return typedRABLengthMetadata(row,profile);
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile)) return typedRABProbeMetadata(row,profile);
   if (["typedRABRestored","typedRABPrototype"].includes(profile)) return typedRABRestoredMetadata(row,profile);
+  if (["typedRABExhausted"].includes(profile)) return typedRABExhaustedMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
@@ -8550,7 +8569,8 @@ export function observe({ row, source, profile }, harness) {
     : profile === "iteratorAttempt" || profile === "typedAttempt" ? attemptPlan(row,source,harness,profile) : null;
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
-  const rab = ["typedRABRestored","typedRABPrototype"].includes(profile) ? typedRABRestoredPlan(row,source,harness,profile) :
+  const rab = ["typedRABExhausted"].includes(profile) ? typedRABExhaustedPlan(row,source,harness,profile) :
+    ["typedRABRestored","typedRABPrototype"].includes(profile) ? typedRABRestoredPlan(row,source,harness,profile) :
     ["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile) ? typedRABProbePlan(row,source,harness,profile) :
     ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
@@ -9167,7 +9187,8 @@ function compareCases(work, diagnose = false) {
   const failures = [];
   const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module") && !usesCache(c));
   const reused = observeReuse(work.cases.filter(c => usesCache(c) && !c.row.flags.includes("module")), work.inventory.harness);
-  const asyncObservations = reused.async + observeAsync(pending.filter(c => !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
+  const asyncObservations = reused.async + observeAsync(pending.filter(c => !asyncAtomicAgentProfile(c.profile) && !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
+    + observeAsyncAtomicAgent(pending.filter(c => asyncAtomicAgentProfile(c.profile)), work.inventory.harness)
     + observeOptions(pending.filter(c => noRequest(c.profile)), work.inventory.harness)
     + observeImportScripts(pending.filter(c => importScripts.has(c.profile)), work.inventory.harness);
   const modules = work.cases.filter(c => c.row.flags.includes("module"));
@@ -9453,6 +9474,7 @@ export function selectorFor(kind) {
   if (kind === "iteratorResultCopy") return "test262/SuggestIteratorResultCopy.lean";
   if (kind === "iteratorMethodChain") return "test262/SuggestIteratorMethodChain.lean";
   if (kind === "iteratorMethodPair") return "test262/SuggestIteratorMethodPair.lean";
+  if (kind === "htmlDDAOperators") return "test262/SuggestHTMLDDAOperators.lean";
   if (kind === "iteratorHTMLDDA") return "test262/SuggestIteratorHTMLDDA.lean";
   if (kind === "iteratorHTMLDDAFilter") return "test262/SuggestIteratorHTMLDDAFilter.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
@@ -9560,6 +9582,7 @@ export function selectorFor(kind) {
   if (["typedRABLength","typedRABTracking"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABRestored","typedRABPrototype"].includes(kind)) return "test262/SuggestResizable.lean";
+  if (["typedRABExhausted"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
@@ -9673,6 +9696,7 @@ export function selectorFor(kind) {
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
+  if (asyncAtomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicLockFreeBig","atomicLockFree","atomicLockFreeStable"].includes(kind)) return "test262/SuggestCall.lean";
@@ -10304,6 +10328,12 @@ export function suggestionInputs(inventory) {
     if (typedRABRestored) {
       typedRABRestoredMetadata(row,typedRABRestored);
       candidates.push(JSON.stringify([row.path,typedRABRestored,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedRABExhausted = typedRABExhaustedProfile(row.path);
+    if (typedRABExhausted) {
+      typedRABExhaustedMetadata(row,typedRABExhausted);
+      candidates.push(JSON.stringify([row.path,typedRABExhausted,...split(inventory.read(row))]));
       continue;
     }
     const typedRABStable = typedRABStableProfile(row.path);
@@ -11570,7 +11600,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalGetter",...split(inventory.read(row))]));
       continue;
     }
-    const scope = atomicAgentFor(row.path) ?? (row.path === atomicLockFreePath ? "atomicLockFree" : null) ?? atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
+    const scope = htmlDDAFor(row.path) ?? asyncAtomicAgentFor(row.path) ?? atomicAgentFor(row.path) ?? (row.path === atomicLockFreePath ? "atomicLockFree" : null) ?? atomicCapturedProfile(row.path) ?? (atomicRevalidateDifference(row.path) ? "atomicRevalidate" : null) ?? namedScopeFor(row.path) ?? withMaskFor(row.path)
       ?? yieldFlowFor(row.path) ?? yieldIdentifierFor(row.path) ?? yieldTicksFor(row.path)
       ?? yieldMethodFor(row.path) ?? evalDefaultFor(row.path) ?? activationFor(row.path) ?? generatorEnterFor(row.path)
       ?? flatCompletionFor(row.path) ?? flowFor(row.path) ?? usingDraftFor(row.path) ?? usingLookaheadFor(row.path)
