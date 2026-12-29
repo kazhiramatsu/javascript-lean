@@ -15,8 +15,9 @@ elab "arraySortResizeSnapshot%" filename:str : term => do
   let mut parts : Array (String × TypedSortResize.Piece) := #[]
   for line in source.splitOn "\n" do
     pending := line :: pending
-    let edge := line.trimAsciiEnd
-    unless edge.endsWith ";" || edge.endsWith "}" do continue
+    -- A trailing comment can follow the terminator. The full text
+    -- still has to be accepted by readPiece before we emit a slice.
+    unless line.contains ";" || line.contains "}" do continue
     let raw := String.intercalate "\n" pending.reverse
     let some item := ArraySortResize.readPiece raw | continue
     if let .close := item then continue

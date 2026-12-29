@@ -491,6 +491,7 @@ const groups = {
   ReplayBufferTarget: ["BufferTarget","BufferTargetEmpty"],
   ReplayBufferIndex: ["BufferIndex"],
   ReplayUint8Hex: ["Uint8Hex","Uint8HexArray"],
+  ReplayUint8Guard: ["Uint8Guard","Uint8GuardConstructor","Uint8GuardDetach"],
   ReplayBufferMeta: ["BufferMeta","BufferMetaProperties"],
   ReplayBufferLimit: ["BufferLimit"],
   ReplayAtomicWaitReceiver: [
@@ -1057,6 +1058,7 @@ const groups = {
   ReplayJSONArrayExit: ["JSONArrayExit"],
   ReplayJSONNonHook: ["JSONNonHook"],
   ReplayJSONIgnoredKeys: ["JSONIgnoredKeys"],
+  ReplayJSONHookArguments: ["JSONHookArguments"],
   ReplayJSONRawRoundTrip: ["JSONRawRoundTrip"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
@@ -1345,6 +1347,7 @@ const groups = {
   ReplayTypedWindowDiff: ["TypedWindowDiff"],
   ReplayTypedInternal: ["TypedInternal"],
   ReplayTypedJoinDetach: ["TypedJoinDetach"],
+  ReplayArrayJoinGrowth: ["ArrayJoinGrowth"],
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
   ReplayTypedJoinOnce: ["TypedJoinOnce"],
   ReplayTypedInput: ["TypedInput"],

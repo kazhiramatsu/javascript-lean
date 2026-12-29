@@ -180,6 +180,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "jsonArrayExit" ||
         profile === "jsonNonHook" ||
         profile === "jsonIgnoredKeys" ||
+        profile === "uint8Guard" || profile === "uint8GuardConstructor" || profile === "uint8GuardDetach" ||
+        profile === "jsonHookArguments" ||
+        profile === "arrayJoinGrowth" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
