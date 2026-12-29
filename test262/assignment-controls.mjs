@@ -62,6 +62,7 @@ export function compareAssignments(harness) {
     ["Test262BoundDispatchOrdinary",4], ["Test262BoundDispatchWrong",3],
     ["Test262PrototypeGlobalsOrdinary",6], ["Test262PrototypeGlobalsWrong",7],
     ["Test262ThrowerRealmOrdinary",4], ["Test262ThrowerRealmWrong",3],
+    ["Test262AccessorSurfaceOrdinary",6], ["Test262AccessorSurfaceWrong",6],
     ["Test262ArrayShadowOrdinary",8], ["Test262ArrayShadowWrong",6],
     ["Test262LengthOperandOrdinary",7], ["Test262LengthOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
@@ -383,7 +384,7 @@ export function compareAssignments(harness) {
         file.startsWith("Test262StringNullSplit")) &&
         source.includes("compareArray");
       const helpers = file === "Test262DynamicLengthProperties" ? "evalProperties"
-        : file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
+        : file.startsWith("Test262AccessorSurface") || file === "Test262StringExoticHelper" || file.startsWith("Test262StringSurfaceHelper") ||
         file.startsWith("Test262ProtocolProperty") || file.startsWith("Test262IteratorProperty") ||
         file.startsWith("Test262ArrayIteratorProperty") ? "properties"
         : /^Test262RegexpFlag(?:Property|Write)/.test(file) ? "properties"
