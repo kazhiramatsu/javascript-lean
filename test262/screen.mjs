@@ -224,28 +224,42 @@ async function screen(input, path, jobs) {
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
       const {spawnSync} = await import("node:child_process");
-      const inspectLoader = async () => {
-        const result = {
-          version:process.version,
-          immutable:Object.getOwnPropertyNames(ArrayBuffer.prototype),
-          flags:[...process.allowedNodeEnvironmentFlags].filter(k=>/import|immutable|data|bytes|text|arraybuffer/.test(k))
-        };
-        for (const type of ["text","bytes"]) {
-          try {
-            const {default:value} = await import("data:text/plain,Hello%20%F0%9F%98%8A",{with:{type}});
-            result[type]=[typeof value, value?.constructor?.name, value?.buffer?.immutable ?? null, Array.from(value)];
-          } catch(e) { result[type]=[e.name,e.code,e.message]; }
-        }
-        console.log(JSON.stringify(result));
+      const exercise = async () => {
+        const m = await import("node:module"), v = await import("node:vm");
+        const source = "import t from './root.js' with { type: 'text' }; export default t;";
+        const loads=[];
+        const hook = m.registerHooks({
+          resolve(s,ctx) {
+            loads.push(["resolve",s,ctx.importAttributes]);
+            return {shortCircuit:true,url:"test://m/root.js"};
+          },
+          load(url,ctx) {
+            loads.push(["load",url,ctx.importAttributes]);
+            return {format:ctx.importAttributes.type ?? "module",shortCircuit:true,source:Buffer.from(source)};
+          }
+        });
+        const r = {};
+        try { r.native = (await import("./root.js")).default === source; }
+        catch(e) {r.native=[e.name,e.code,e.message]}
+        hook.deregister(); r.loads=loads;
+        try {
+          const blob = new Uint8Array([0xff,1,0]).buffer.transferToImmutable();
+          const arr = new Uint8Array(blob);
+          r.view = [arr.length,blob.immutable,Array.from(arr),ArrayBuffer.isView(arr)];
+          const root = new v.SourceTextModule("import value from './x' with { type: 'bytes' };export default value;");
+          const mod = new v.SyntheticModule(["default"],function(){this.setExport("default",arr)});
+          await root.link((name,ref,extra)=>{r.attrs=extra.attributes;return mod});
+          await root.evaluate();
+          r.linked = root.namespace.default === arr;
+          r.errors = [];
+          for(const test of [()=>blob.resize(0),()=>blob.transfer()])try{test()}catch(e){r.errors.push(e.constructor.name)}
+        } catch(e){ r.viewError = [e.name,e.code,e.message] }
+        console.log(JSON.stringify(r));
       };
-      report.attributeLoads=[process.execPath,process.env.TEST262_TEMPORAL_NODE].filter(Boolean).map(node=>{
-        const opts={encoding:"utf8",env:{...process.env,NODE_OPTIONS:""},timeout:12000};
-        const flags=spawnSync(node,["--v8-options"],opts).stdout.split("\n").filter(s=>s.includes("immutable-arraybuffer")||s.includes("immutable-array-buffer"));
-        return [flags,...[[],["--js-staging"],["--harmony"]].map(args=>{
-          const ret=spawnSync(node,[...args,"-e","("+inspectLoader.toString()+")()"],opts);
-          return ret.status===0?JSON.parse(ret.stdout):[ret.status,ret.stderr.slice(0,120)];
-        })];
-      });
+      const ret=spawnSync(process.env.TEST262_TEMPORAL_NODE,
+        ["--experimental-vm-modules","--experimental-import-text","--js-immutable-arraybuffer","--input-type=module","-e","("+exercise.toString()+")()"],{
+        encoding:"utf8",timeout:8000,env:{...process.env,NODE_OPTIONS:""}});
+      report.payload=ret.status===0?JSON.parse(ret.stdout):[ret.status,ret.stderr.slice(0,400)];
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
