@@ -53,6 +53,11 @@ test("fresh return values, original options and caught errors are all required",
   const run=source=>observeTemporal([{profile,source,row:{...row,
     sha256:createHash("sha256").update(source).digest("hex")}}],helpers);
   assert.deepEqual(run(body),{node:temporalNode,files:1,observations:2});
+  const clipped=body.replace("month:1,day:31},options","month:2,day:31}")
+    .replace("assert.throws(RangeError,()=>a.add(d,options));",
+      "if(a.day!==29||result.month!==3||result.day!==29)throw 1;");
+  assert.deepEqual(run(clipped),{node:temporalNode,files:1,observations:2});
+  assert.throws(()=>run(clipped.replace("day:31}","day:31},options")));
   assert.throws(()=>run(body.replace("assertPlainDate(result)","assertPlainDate(a)")));
   assert.throws(()=>run(body.replace("a.add(d,options)","a.add(d,{...options})")));
   assert.throws(()=>run(body.replace("()=>a.add(d,options)","()=>{throw new RangeError()}")));
