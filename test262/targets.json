@@ -50350,5 +50350,52 @@
     "test/built-ins/Math/atan2/S15.8.2.5_A16.js",
     "test/built-ins/Math/atan2/S15.8.2.5_A4.js",
     "test/built-ins/Math/atan2/S15.8.2.5_A8.js"
+  ],
+  "dateSetGrid": [
+    "test/built-ins/Date/prototype/setDate/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setFullYear/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setHours/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setMilliseconds/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setMinutes/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setMonth/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setSeconds/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setTime/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCDate/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCFullYear/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCHours/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCMilliseconds/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCMinutes/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCMonth/this-value-valid-date-arg-non-finite.js",
+    "test/built-ins/Date/prototype/setUTCSeconds/this-value-valid-date-arg-non-finite.js"
+  ],
+  "temporalDurationString": [
+    "test/built-ins/Temporal/Duration/compare/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Duration/compare/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/Instant/prototype/add/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Instant/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Instant/prototype/subtract/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/subtract/argument-string-negative-fractional-units.js"
+  ],
+  "temporalDurationStringHelper": [
+    "test/built-ins/Temporal/Duration/from/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Duration/from/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/Duration/prototype/add/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Duration/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/Duration/prototype/subtract/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainDate/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainDate/prototype/subtract/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/subtract/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/PlainTime/prototype/add/argument-string-negative-fractional-units.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-string-fractional-units-rounding-mode.js",
+    "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-string-negative-fractional-units.js"
   ]
 }

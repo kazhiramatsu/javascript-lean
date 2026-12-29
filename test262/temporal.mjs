@@ -22,6 +22,7 @@ import { futureSite, observeFuture } from "./temporal-future.mjs";
 import { durationRejectionSite, observeDurationRejections } from "./temporal-duration-reject.mjs";
 import { durationInfinitySite, observeDurationInfinity } from "./temporal-duration-infinity.mjs";
 import { durationLimitSite, observeDurationLimit, wideDuration, observeWideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
+import { durationStringSite, observeDurationString } from "./temporal-duration-string.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
 import { fractionSite, observeFractions } from "./temporal-fractions.mjs";
 import { validateAlias, observeAlias } from "./temporal-alias.mjs";
@@ -64,6 +65,8 @@ const profiles = {
   temporalDurationReject: [],
   temporalDurationInfinity: [],
   temporalDurationLimit: [],
+  temporalDurationStringHelper: ["temporalHelpers.js"],
+  temporalDurationString: [],
   temporalFraction: [],
   temporalRejectLoop: [],
   temporalAlias: [],
@@ -145,6 +148,9 @@ export function temporalMetadata(row,profile) {
   } else if (profile === "temporalDurationLimit") {
     assert.ok(durationLimitSite(path),path);
     if (path === wideDuration) validateWideDuration(row,profile);
+    assert.deepEqual(row.features,["Temporal"],path);
+  } else if (profile === "temporalDurationString" || profile === "temporalDurationStringHelper") {
+    assert.equal(durationStringSite(path)?.profile,profile,path);
     assert.deepEqual(row.features,["Temporal"],path);
   } else if (profile === "temporalFraction") {
     const site = fractionalFieldSite(path);
@@ -427,6 +433,8 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalDurationReject") observeDurationRejections(row,script,ctx,initialized(row));
           if (item.profile === "temporalDurationInfinity") observeDurationInfinity(row,script,ctx,initialized(row));
           if (item.profile === "temporalDurationLimit") observeDurationLimit(row,script,ctx,initialized(row));
+          if (item.profile === "temporalDurationString" || item.profile === "temporalDurationStringHelper")
+            observeDurationString(row,script,ctx,initialized(row));
           if (item.profile === "temporalFraction") observeFractionalFields(row,script,ctx,initialized(row));
           if (item.profile === "temporalAlias") observeAlias(row,script,ctx,initialized(row));
           if (item.profile === "temporalFault") observeFault(row,script,ctx,initialized(row));

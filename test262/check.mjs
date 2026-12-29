@@ -45,6 +45,7 @@ import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
 import { durationRejectionSite } from "./temporal-duration-reject.mjs";
 import { durationInfinitySite } from "./temporal-duration-infinity.mjs";
 import { durationLimitSite, wideDuration, wideFailure, validateWideDuration } from "./temporal-duration-limit.mjs";
+import { durationStringSite } from "./temporal-duration-string.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
 import { fractionSite } from "./temporal-fractions.mjs";
 import { aliasSite } from "./temporal-alias.mjs";
@@ -4879,8 +4880,19 @@ const modules = [
   "Test262GeneratorGoal",
   "Test262MathAngleSigned", "Test262MathAngleArray", "Test262MathAngleRun", "Test262MathAngleRead",
   "Test262MathAngle",
+  "ObjectDenseApply", "ObjectDateNonFinite", "Test262DateSetGridRealm", "Test262DateSetGridInvoke",
+  "Test262DateSetGridRun", "Test262DateSetGridRead", "Test262DateSetGrid",
+  "ObjectTemporalDurationTime", "ObjectTemporalDurationApply",
+  "Test262TemporalDurationStringSyntax", "Test262TemporalDurationStringSlots",
+  "Test262TemporalDurationStringRealm", "Test262TemporalDurationStringObserve",
+  "Test262TemporalDurationStringCall", "Test262TemporalDurationStringInvoke",
+  "Test262TemporalDurationStringRun", "Test262TemporalDurationStringRead",
+  "Test262TemporalDurationString",
 ];
 const checks = [
+  "Test262TemporalDurationStringTests",
+  "Test262DateSetGridAudit", "Test262DateSetGridBoundary", "Test262DateSetGridOrdinary",
+  "Test262DateSetGridWrong",
   "Test262MathAngleTests",
   "Test262GeneratorGoalTests",
   "Test262MathNaNTests",
@@ -7821,6 +7833,8 @@ const profiles = {
   temporalDurationReject: { phase: "positive", template: "TemporalDurationReject" },
   temporalDurationInfinity: { phase: "positive", template: "TemporalDurationInfinity" },
   temporalDurationLimit: { phase: "positive", template: "TemporalDurationLimit" },
+  temporalDurationStringHelper: { phase: "positive", template: "TemporalDurationStringHelper", includes: ["temporalHelpers.js"] },
+  temporalDurationString: { phase: "positive", template: "TemporalDurationString" },
   temporalFraction: { phase: "positive", template: "TemporalFraction" },
   temporalRejectLoop: { phase: "positive", template: "TemporalRejectLoop" },
   temporalAlias: { phase: "positive", template: "TemporalAlias" },
@@ -8550,6 +8564,7 @@ const profiles = {
   dateCopy: { phase: "positive", template: "DateCopy" },
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
+  dateSetGrid: { phase: "positive", template: "DateSetGrid" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9446,6 +9461,21 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/setDate/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setFullYear/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setHours/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setMilliseconds/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setMinutes/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setMonth/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setSeconds/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setTime/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setUTCDate/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setUTCFullYear/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setUTCHours/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setUTCMilliseconds/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setUTCMinutes/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setUTCMonth/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
+  ["test/built-ins/Date/prototype/setUTCSeconds/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
   ["test/language/expressions/import.meta/syntax/goal-async-function-params-or-body.js","generatorGoal"],
   ["test/language/expressions/import.meta/syntax/goal-function-params-or-body.js","generatorGoal"],
   ["test/language/expressions/import.meta/syntax/goal-async-generator-params-or-body.js","generatorGoal"],
@@ -10647,7 +10677,7 @@ export function observe({ row, source, profile }, harness) {
   }
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
-  if (["dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+  if (["dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {
@@ -11981,7 +12011,7 @@ export function selectorFor(kind) {
   if (kind === "keyedResume" || kind === "keyedResumeMetadata") return "test262/SuggestKeyedResume.lean";
   if (kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
   if (kind === "annexMethods" || kind === "annexConstructors") return "test262/SuggestAnnexMethods.lean";
-  if (kind === "temporalDurationLimit" || kind === "temporalDurationInfinity" || kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
+  if (kind === "temporalDurationStringHelper" || kind === "temporalDurationString" || kind === "temporalDurationLimit" || kind === "temporalDurationInfinity" || kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -14068,6 +14098,12 @@ export function suggestionInputs(inventory) {
     if (durationLimitSite(row.path)) {
       route(row,"temporalDurationLimit");
       candidates.push(JSON.stringify([row.path,"temporalDurationLimit",...split(inventory.read(row))]));
+      continue;
+    }
+    if (durationStringSite(row.path)) {
+      const {profile} = durationStringSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }
     if (fractionalFieldSite(row.path)) {
