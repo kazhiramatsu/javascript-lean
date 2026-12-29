@@ -46195,5 +46195,18 @@
     "test/built-ins/TypedArray/prototype/filter/result-full-callbackfn-returns-true.js",
     "test/built-ins/TypedArray/prototype/filter/values-are-set.js"
   ],
-  "moduleDeferredDelivery": []
+  "moduleDeferredDelivery": [],
+  "typedFilterOrder": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/callbackfn-called-before-ctor.js",
+    "test/built-ins/TypedArray/prototype/filter/BigInt/callbackfn-called-before-species.js",
+    "test/built-ins/TypedArray/prototype/filter/callbackfn-called-before-ctor.js",
+    "test/built-ins/TypedArray/prototype/filter/callbackfn-called-before-species.js"
+  ],
+  "iteratorTrap": [
+    "test/staging/sm/Iterator/prototype/every/check-fn-after-getting-iterator.js",
+    "test/staging/sm/Iterator/prototype/find/check-fn-after-getting-iterator.js",
+    "test/staging/sm/Iterator/prototype/forEach/check-fn-after-getting-iterator.js",
+    "test/staging/sm/Iterator/prototype/reduce/check-fn-after-getting-iterator.js",
+    "test/staging/sm/Iterator/prototype/some/check-fn-after-getting-iterator.js"
+  ]
 }

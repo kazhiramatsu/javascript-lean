@@ -1199,6 +1199,7 @@ const groups = {
   ReplayTypedAnswerBool: ["TypedAnswerBool"],
   ReplayTypedTransform: ["TypedTransform"],
   ReplayTypedTransformCompare: ["TypedTransformCompare"],
+  ReplayTypedFilterOrder: ["TypedFilterOrder"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1260,6 +1261,7 @@ const groups = {
   ReplayIteratorRelease: ["IteratorRelease"],
   ReplayIteratorBinding: ["IteratorBinding"],
   ReplayIteratorLimits: ["IteratorLimits"],
+  ReplayIteratorTrap: ["IteratorTrap"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
