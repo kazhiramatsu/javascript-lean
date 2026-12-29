@@ -19,6 +19,25 @@ import Test262TypedSetRetry
 import Test262TypedImmutableGate
 import Test262TypedImmutableSpecies
 import Test262TypedImmutableCreate
+import Test262TypedImmutableDescriptor
+import Test262TypedImmutableDefine
+import Test262TypedChangePreserves
+import Test262TypedImmutableAtomic
+import Test262TypedSetSameResize
+import Test262TypedSliceCast
+import Test262TypedNaNCopy
+import Test262TypedNaNOrigin
+import Test262TypedNaNCompare
+import Test262TypedRABMapSpecies
+import Test262TypedRABCopy
+import Test262TypedRABFill
+import Test262TypedRABFillOne
+import Test262TypedRABBound
+import Test262TypedRABZero
+import Test262TypedSubDetach
+import Test262TypedCtorBacked
+import Test262TypedCtorSubclass
+import Test262TypedCopyOffset
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -202,6 +221,158 @@ private def typedImmutableCreateCandidate (body : String) : Bool :=
     | some p => TypedImmutableCreate.verify p
     | none => false
 
+private def typedImmutableDescriptorCandidate (body : String) : Bool :=
+  match TypedImmutableDescriptor.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedImmutableDescriptor.parse ts with
+    | some p => TypedImmutableDescriptor.verify p
+    | none => false
+
+private def typedImmutableDefineCandidate (body : String) : Bool :=
+  match TypedImmutableDefine.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedImmutableDefine.parse ts with
+    | some p => TypedImmutableDefine.verify p
+    | none => false
+
+private def typedChangePreservesCandidate (body : String) : Bool :=
+  match TypedChangePreserves.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChangePreserves.parse ts with
+    | some p => TypedChangePreserves.verify p
+    | none => false
+
+private def typedImmutableAtomicCandidate (body : String) : Bool :=
+  match TypedImmutableAtomic.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedImmutableAtomic.parse ts with
+    | some p => TypedImmutableAtomic.verify p
+    | none => false
+
+private def typedSetSameResizeCandidate (body : String) : Bool :=
+  match TypedSetSameResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetSameResize.parse ts with
+    | some p => TypedSetSameResize.verify false p
+    | none => false
+
+private def typedSliceCastCandidate (body : String) : Bool :=
+  match TypedSliceCast.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSliceCast.parse ts with
+    | some p => TypedSliceCast.verify p
+    | none => false
+
+private def typedNaNCopyCandidate (body : String) : Bool :=
+  match TypedNaNCopy.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedNaNCopy.parse ts with
+    | some p => TypedNaNCopy.verify p
+    | none => false
+
+private def typedNaNOriginCandidate (body : String) : Bool :=
+  match TypedNaNOrigin.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedNaNOrigin.parse ts with
+    | some p => TypedNaNOrigin.verify p
+    | none => false
+
+private def typedNaNCompareCandidate (body : String) : Bool :=
+  match TypedNaNCompare.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedNaNCompare.parse ts with
+    | some p => TypedNaNCompare.verify p
+    | none => false
+
+private def typedRABMapSpeciesCandidate (body : String) : Bool :=
+  match TypedRABMapSpecies.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABMapSpecies.parse ts with
+    | some p => TypedRABMapSpecies.verify p
+    | none => false
+
+private def typedRABCopyCandidate (body : String) : Bool :=
+  match TypedRABCopy.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABCopy.parse ts with
+    | some p => TypedRABCopy.verify p
+    | none => false
+
+private def typedRABFillCandidate (body : String) : Bool :=
+  match TypedRABFill.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABFill.parse ts with
+    | some p => TypedRABFill.verify p
+    | none => false
+
+private def typedRABFillOneCandidate (body : String) : Bool :=
+  match TypedRABFillOne.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABFillOne.parse ts with
+    | some p => TypedRABFillOne.verify p
+    | none => false
+
+private def typedRABBoundCandidate (body : String) : Bool :=
+  match TypedRABBound.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABBound.parse ts with
+    | some p => TypedRABBound.verify p
+    | none => false
+
+private def typedRABZeroCandidate (body : String) : Bool :=
+  match TypedRABZero.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABZero.parse ts with
+    | some p => TypedRABZero.verify p
+    | none => false
+
+private def typedSubDetachCandidate (body : String) : Bool :=
+  match TypedSubDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSubDetach.parse ts with
+    | some p => TypedSubDetach.verify p
+    | none => false
+
+private def typedCtorBackedCandidate (body : String) : Bool :=
+  match TypedCtorBacked.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorBacked.parse ts with
+    | some p => TypedCtorBacked.verify p
+    | none => false
+
+private def typedCtorSubclassCandidate (body : String) : Bool :=
+  match TypedCtorSubclass.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorSubclass.parse ts with
+    | some p => TypedCtorSubclass.verify p
+    | none => false
+
+private def typedCopyOffsetCandidate (body : String) : Bool :=
+  match TypedCopyOffset.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCopyOffset.parse ts with
+    | some p => TypedCopyOffset.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -295,6 +466,82 @@ private def choose (kind header body : String) : Option String :=
   | ["typedImmutableCreate"] => do
     guard (headerOK header)
     guard (typedImmutableCreateCandidate body)
+    return kind
+  | ["typedImmutableDescriptor"] => do
+    guard (headerOK header)
+    guard (typedImmutableDescriptorCandidate body)
+    return kind
+  | ["typedImmutableDefine"] => do
+    guard (headerOK header)
+    guard (typedImmutableDefineCandidate body)
+    return kind
+  | ["typedChangePreserves"] => do
+    guard (headerOK header)
+    guard (typedChangePreservesCandidate body)
+    return kind
+  | ["typedImmutableAtomic"] => do
+    guard (headerOK header)
+    guard (typedImmutableAtomicCandidate body)
+    return kind
+  | ["typedSetSameResize"] => do
+    guard (headerOK header)
+    guard (typedSetSameResizeCandidate body)
+    return kind
+  | ["typedSliceCast"] => do
+    guard (headerOK header)
+    guard (typedSliceCastCandidate body)
+    return kind
+  | ["typedNaNCopy"] => do
+    guard (headerOK header)
+    guard (typedNaNCopyCandidate body)
+    return kind
+  | ["typedNaNOrigin"] => do
+    guard (headerOK header)
+    guard (typedNaNOriginCandidate body)
+    return kind
+  | ["typedNaNCompare"] => do
+    guard (headerOK header)
+    guard (typedNaNCompareCandidate body)
+    return kind
+  | ["typedRABMapSpecies"] => do
+    guard (headerOK header)
+    guard (typedRABMapSpeciesCandidate body)
+    return kind
+  | ["typedRABCopy"] => do
+    guard (headerOK header)
+    guard (typedRABCopyCandidate body)
+    return kind
+  | ["typedRABFill"] => do
+    guard (headerOK header)
+    guard (typedRABFillCandidate body)
+    return kind
+  | ["typedRABFillOne"] => do
+    guard (headerOK header)
+    guard (typedRABFillOneCandidate body)
+    return kind
+  | ["typedRABBound"] => do
+    guard (headerOK header)
+    guard (typedRABBoundCandidate body)
+    return kind
+  | ["typedRABZero"] => do
+    guard (headerOK header)
+    guard (typedRABZeroCandidate body)
+    return kind
+  | ["typedSubDetach"] => do
+    guard (headerOK header)
+    guard (typedSubDetachCandidate body)
+    return kind
+  | ["typedCtorBacked"] => do
+    guard (headerOK header)
+    guard (typedCtorBackedCandidate body)
+    return kind
+  | ["typedCtorSubclass"] => do
+    guard (headerOK header)
+    guard (typedCtorSubclassCandidate body)
+    return kind
+  | ["typedCopyOffset"] => do
+    guard (headerOK header)
+    guard (typedCopyOffsetCandidate body)
     return kind
   | _ => none
 

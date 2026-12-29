@@ -51,7 +51,10 @@ import Test262AtomicAccess
 import Test262AtomicCell
 import Test262AtomicReject
 import Test262AtomicRevalidate
+import Test262AtomicPermit
 import Test262AtomicWaitGate
+import Test262BufferMove
+import Test262BufferSlots
 import Test262AtomicWaitReceiver
 import Test262AtomicCaptured
 import Test262AtomicImmediate
@@ -728,12 +731,28 @@ private def atomicRevalidateCandidate (body : String) : Bool :=
     | some p => AtomicRevalidate.check p
     | none => false
 
+private def atomicPermitCandidate (body : String) : Bool :=
+  match AtomicPermit.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicPermit.parse ts with
+    | some p => AtomicPermit.check p
+    | none => false
+
 private def atomicWaitGateCandidate (body : String) : Bool :=
   match AtomicWaitGate.lex body with
   | .error _ => false
   | .ok ts =>
     match AtomicWaitGate.parse ts with
     | some p => AtomicWaitGate.check p
+    | none => false
+
+private def bufferSlotsCandidate (detached : Bool) (body : String) : Bool :=
+  match BufferSlots.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match BufferSlots.parse ts with
+    | some p => BufferSlots.approved detached p
     | none => false
 
 private def atomicWaitReceiverCandidate (body : String) : Bool :=
@@ -1190,9 +1209,23 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     guard (atomicRevalidateCandidate body)
     return kind
+  | ["atomicPermit"] => do
+    guard (headerOK header)
+    guard (atomicPermitCandidate body)
+    return kind
   | ["atomicWaitGate"] => do
     guard (headerOK header)
     guard (atomicWaitGateCandidate body)
+    return kind
+  | ["bufferMove"] => do
+    guard (headerOK header)
+    let .ok ts := BufferMove.lex body | none
+    let p ← BufferMove.parse ts
+    guard (BufferMove.check p)
+    return kind
+  | ["bufferSlots"] | ["bufferSlotsDetach"] => do
+    guard (headerOK header)
+    guard (bufferSlotsCandidate (kind == "bufferSlotsDetach") body)
     return kind
   | ["atomicWaitReceiver"] => do
     guard (headerOK header)

@@ -28,12 +28,13 @@ export function requireLocalImports(path, text, local, registered) {
 
 export function environment(modules, checks) {
   const paths = [
-    "lean-toolchain", "scripts/test262.sh", "scripts/temporal-node.sh", "tests/lean.mjs", "tests/lean-resources.mjs", "tests/lean-schedule.mjs",
+    "lean-toolchain", "scripts/test262.sh", "scripts/temporal-node.sh",
+    "scripts/test262-html-dda.sh", "scripts/test262-atomic-permit.sh", "tests/lean.mjs", "tests/lean-resources.mjs", "tests/lean-schedule.mjs",
     "tests/compare-objects.mjs",
     "tests/IntrinsicInventory.lean", "tests/RealmInventory.lean", "tests/object-test262.json", "tests/ObjectCases.lean", "tests/proxy-controls.mjs",
     ...modules.map(m => "lean/" + m + ".lean"),
     ...checks.map(c => "tests/" + c + ".lean"),
-    ...readdirSync(join(project, "test262")).filter(f => /\.(lean|json|mjs|jq)$/.test(f) &&
+    ...readdirSync(join(project, "test262")).filter(f => /\.(lean|json|mjs|jq|cc)$/.test(f) &&
       !["history.json", "controls.test.mjs"].includes(f)).sort().map(f => "test262/" + f),
   ];
   const local = new Set(readdirSync(join(project, "lean")));
@@ -105,6 +106,33 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "atomicRetry" ||
         profile === "typedImmutableCreate" ||
         profile === "temporalBoundary" ||
+        profile === "typedImmutableSetStrict" || profile === "typedImmutableSetSloppy" ||
+        profile === "typedImmutableDescriptor" ||
+        profile === "typedImmutableDefine" ||
+        profile === "typedChangePreserves" ||
+        profile === "typedImmutableAtomic" ||
+        profile === "temporalMoveDate" || profile === "temporalMoveTime" || profile === "temporalMoveZoned" || profile === "temporalMoveMonth" ||
+        profile === "typedSetSameResize" ||
+        profile === "typedSliceCast" ||
+        profile === "temporalOrdinal" ||
+        profile === "typedNaNCopy" ||
+        profile === "typedNaNOrigin" ||
+        profile === "typedNaNCompare" ||
+        profile === "typedRABMapSpecies" ||
+        profile === "typedRABCopy" ||
+        profile === "temporalRows" ||
+        profile === "typedRABFill" ||
+        profile === "typedRABFillOne" ||
+        profile === "typedRABBound" ||
+        profile === "typedRABZero" ||
+        profile === "typedSubDetach" ||
+        profile === "temporalDistance" ||
+        profile === "jsonVisibility" ||
+        profile === "typedCtorBacked" ||
+        profile === "typedCtorSubclass" ||
+        profile === "jsonSourceScalar" ||
+        profile === "typedCopyOffset" ||
+        profile === "jsonSourceContainer" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

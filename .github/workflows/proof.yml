@@ -50,6 +50,9 @@ jobs:
       - name: Prepare the IsHTMLDDA host for focused V8 checks
         if: contains(inputs.preview, 'HTMLDDA') && !contains(inputs.preview, ',Controls') && !startsWith(inputs.preview, 'probe/Suggest,')
         run: bash scripts/test262-html-dda.sh
+      - name: Check the isolated nonblocking Atomics host
+        if: inputs.preview == 'probe/Capabilities' || inputs.preview == 'probe/Engines' || contains(inputs.preview, ',Controls') || contains(inputs.preview, 'AtomicPermit') || contains(inputs.preview, 'atomicPermit')
+        run: bash scripts/test262-atomic-permit.sh
       - name: Screen the pinned inventory without issuing proof receipts
         env:
           DISCOVERY: ${{ inputs.preview }}
@@ -129,7 +132,8 @@ jobs:
     name: Test262 proof coverage
     needs: test262-worker
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # Allow a slow checkout or a download retry before the engine comparison.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -147,6 +151,8 @@ jobs:
         run: bash scripts/temporal-node.sh
       - name: Prepare the pinned IsHTMLDDA host
         run: bash scripts/test262-html-dda.sh
+      - name: Prepare the isolated nonblocking Atomics host
+        run: bash scripts/test262-atomic-permit.sh
       - name: Validate coverage, compare with Node.js and verify the graph
         env:
           TEST262_EXPECT_JOBS: "4"

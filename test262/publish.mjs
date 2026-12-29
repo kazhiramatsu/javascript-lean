@@ -766,6 +766,8 @@ export function differences(summary, rows) {
           ? "Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3"
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
+        : r.reason === "Proposal difference" && r.path.includes("/TypedArrayConstructors/internals/Set/")
+          ? "The immutable buffer rejects canonical numeric keys. Node returns true for the out-of-bounds key 10"
         : r.reason === "Proposal difference" && r.path.includes("/Iterator/prototype/")
           ? (r.path.endsWith("/non-constructible.js")
             ? "Proposal method checked separately. A missing method also throws TypeError when called with new"
@@ -809,6 +811,22 @@ export function differences(summary, rows) {
           ? "The polling loop checks elapsed time before results. A late callback reports Test timed out even with settled waits"
         : r.path.includes("/Atomics/waitAsync/") && r.path.endsWith("/was-woken-before-timeout.js")
           ? "The waiter must enroll before the notification, resume before the time limit and report the expected status"
+        : r.path.endsWith("/notify-all-on-loc.js") && r.path.includes("/Atomics/notify/")
+          ? "A waiter at another index can time out. Its marker read can precede or follow the store after notification"
+        : r.reason === "Edition difference" && r.path.includes("/Atomics/notify/")
+          ? "Notification counts only active waiters. The remaining synchronous waits depend on the ES2023 timeout rule"
+        : r.path.includes("/Atomics/wait/") && r.path.includes("/no-spurious-wakeup-")
+          ? "A synchronous wait needs a measured interval of at least 200 ms and the ES2023 timeout result. A prior change can give not-equal"
+        : r.reason === "Edition difference" && r.path.includes("/Atomics/wait/")
+          ? "The ES2023 timeout steps remove the waiting agent and return timed-out. The ES2025 synchronous steps leave the initial result unchanged on this trace"
+        : r.path.includes("/Atomics/notify/notify-in-order") || r.path.endsWith("/waiterlist-order-of-operations-is-fifo.js")
+          ? "FIFO applies to the wait list. Each worker can announce readiness before it joins that list"
+        : r.reason === "Host assumption" && /\/(?:notify-renotify-noop|was-woken-before-timeout|undefined-index-defaults-to-zero)\.js$/.test(r.path)
+          ? "The signal can arrive before the worker starts waiting. Timed checks also depend on elapsed time after the notification"
+        : r.reason === "Host assumption" && /\/Atomics\/(notify|wait)\//.test(r.path)
+          ? "The readiness counter can advance before wait-list registration. A single notification may wake fewer agents than expected"
+        : r.path === "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-same-buffer-same-type-resized.js"
+          ? "A refused grow leaves BigInt elements in the view. The fallback expects Number values, so the first comparison fails"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

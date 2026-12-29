@@ -32,6 +32,16 @@ import { validateAsyncAtomicLocation, observeAsyncAtomicLocation } from "./async
 import { validateAsyncAtomicWake, observeAsyncAtomicWake } from "./async-atomic-wake.mjs";
 import { validateAsyncAtomicPoll, observeAsyncAtomicPoll } from "./async-atomic-poll.mjs";
 import { validateAsyncAtomicWoken, observeAsyncAtomicWoken } from "./async-atomic-woken.mjs";
+import { observeImmutableSetDifference, validateImmutableSetDifference } from "./typed-immutable.mjs";
+import { validateAtomicBatch, observeAtomicBatch } from "./atomic-batch.mjs";
+import { validateAtomicFifo, observeAtomicFifo } from "./atomic-fifo.mjs";
+import { observeTypedSetSameGrow, validateTypedSetSameGrow } from "./typed-set-same-resize.mjs";
+import { validateAtomicSignal, observeAtomicSignal } from "./atomic-signal.mjs";
+import { validateAtomicWindow2023, observeAtomicWindow2023 } from "./atomic-window2023.mjs";
+import { validateAtomicSuspend, observeAtomicSuspend, atomicSuspendProfile } from "./atomic-suspend.mjs";
+import { validateAtomicSleep2023, observeAtomicSleep2023 } from "./atomic-sleep2023.mjs";
+import { validateAtomicTimeout2023, observeAtomicTimeout2023 } from "./atomic-timeout2023.mjs";
+import { validateAtomicWatch2023, observeAtomicWatch2023 } from "./atomic-watch2023.mjs";
 import { renderingProfile, validateRendering, observeRendering } from "./async-rendering.mjs";
 import { clockProfile, validateClock } from "./import-clock.mjs";
 import { observeTemporal, temporalMetadata } from "./temporal.mjs";
@@ -48,7 +58,20 @@ const entry = fileURLToPath(import.meta.url);
 const records = JSON.parse(readFileSync(new URL("diagnostics.json", import.meta.url)));
 const byPath = new Map(records.map(r => [r.path, r]));
 assert.equal(records.length, byPath.size);
+const immutableSet = p => p === "typedImmutableSetStrict" || p === "typedImmutableSetSloppy";
 export const diagnosticTemplates = Object.freeze({
+  atomicWatch2023: "AtomicWatch2023",
+  atomicTimeout2023: "AtomicTimeout2023",
+  atomicSleep2023: "AtomicSleep2023",
+  typedSetSameGrow: "TypedSetSameGrow",
+  atomicSignal: "AtomicSignal",
+  atomicWindow2023: "AtomicWindow2023",
+  atomicSuspend2023: "AtomicSuspend2023",
+  atomicSuspend2023Worker: "AtomicSuspend2023Worker",
+  atomicFifo: "AtomicFifo",
+  typedImmutableSetStrict: "TypedImmutableSetStrict",
+  typedImmutableSetSloppy: "TypedImmutableSetSloppy",
+  atomicBatch: "AtomicBatch",
   asyncAtomicWoken: "AsyncAtomicWoken",
   asyncAtomicPoll: "AsyncAtomicPoll",
   asyncAtomicWake: "AsyncAtomicWake",
@@ -87,6 +110,16 @@ export const diagnosticTemplates = Object.freeze({
   iteratorProposalInterleave: "IteratorProposalInterleave",
   iteratorProposalClosing: "IteratorProposalClosing",
   iteratorProposalInherited: "IteratorProposalInherited",
+  iteratorProposalOrder: "IteratorProposalOrder",
+  iteratorProposalSkipped: "IteratorProposalSkipped",
+  iteratorProposalCounts: "IteratorProposalCounts",
+  iteratorProposalRetained: "IteratorProposalRetained",
+  iteratorProposalInfinite: "IteratorProposalInfinite",
+  iteratorProposalReenter: "IteratorProposalReenter",
+  iteratorProposalPlain: "IteratorProposalPlain",
+  iteratorProposalPlainArray: "IteratorProposalPlain",
+  iteratorProposalForward: "IteratorProposalForward",
+  iteratorProposalExponent: "IteratorProposalExponent",
   [iteratorPowerProfile]: "IteratorPower",
   [privateExponentProfile]: "PrivateExponent",
   [powerBoundaryProfile]: "PowerBoundary",
@@ -119,12 +152,12 @@ export function diagnosticReason(profile) {
   if (profile === "annexDuplicate") return "Global binding";
   if (profile === "annexGlobalCompletion" || profile === "annexScriptCompletion") return "Declaration completion";
   if (profile === "blockSwitchResult") return "Switch completion";
-  if (profile === closedProfile || iteratorProposalProfiles.has(profile)) return "Proposal difference";
+  if (profile === closedProfile || iteratorProposalProfiles.has(profile) || immutableSet(profile)) return "Proposal difference";
   if ([renderingProfile, regExpLiteralRenderingProfile, regExpReplacementRenderingProfile,
     templateDisplayProfile, arrowTemplateProfile, regExpStatementRenderingProfile].includes(profile)) {
     return "Implementation-defined rendering";
   }
-  if (profile === "asyncAtomicRace" || profile === "asyncAtomicPair" || profile === "asyncAtomicLocation" || profile === "asyncAtomicWake" || profile === "asyncAtomicPoll" || profile === "asyncAtomicWoken" || profile === clockProfile || profile === "temporalClock") return "Host assumption";
+  if (profile === "asyncAtomicRace" || profile === "asyncAtomicPair" || profile === "asyncAtomicLocation" || profile === "asyncAtomicWake" || profile === "asyncAtomicPoll" || profile === "asyncAtomicWoken" || profile === "atomicBatch" || profile === "atomicFifo" || profile === "atomicSignal" || profile === "typedSetSameGrow" || profile === clockProfile || profile === "temporalClock") return "Host assumption";
   return (importRefusal(profile) || profile.endsWith("Rejected")) ? "Unhandled rejection" : "Edition difference";
 }
 
@@ -141,6 +174,16 @@ export function validateDiagnostic(row, profile) {
   if (profile === "asyncAtomicWake") return validateAsyncAtomicWake(row,profile);
   if (profile === "asyncAtomicPoll") return validateAsyncAtomicPoll(row,profile);
   if (profile === "asyncAtomicWoken") return validateAsyncAtomicWoken(row,profile);
+  if (immutableSet(profile)) return validateImmutableSetDifference(row,profile);
+  if (profile === "atomicBatch") return validateAtomicBatch(row,profile);
+  if (profile === "atomicFifo") return validateAtomicFifo(row,profile);
+  if (profile === "typedSetSameGrow") return validateTypedSetSameGrow(row,profile);
+  if (profile === "atomicWindow2023") return validateAtomicWindow2023(row,profile);
+  if (atomicSuspendProfile(profile)) return validateAtomicSuspend(row,profile);
+  if (profile === "atomicSignal") return validateAtomicSignal(row,profile);
+  if (profile === "atomicSleep2023") return validateAtomicSleep2023(row,profile);
+  if (profile === "atomicTimeout2023") return validateAtomicTimeout2023(row,profile);
+  if (profile === "atomicWatch2023") return validateAtomicWatch2023(row,profile);
   if (profile === powerBoundaryProfile) return validatePowerBoundary(row,profile);
   if (iteratorProposalProfiles.has(profile)) return validateIteratorProposal(row,profile);
   if (profile === iteratorPowerProfile) return validateIteratorPower(row,profile);
@@ -188,6 +231,16 @@ export function diagnosticCases(inventory) {
 }
 
 const promiseOrEdition = c =>
+  c.profile !== "atomicWatch2023" &&
+  c.profile !== "atomicTimeout2023" &&
+  c.profile !== "atomicSleep2023" &&
+  c.profile !== "typedSetSameGrow" &&
+  c.profile !== "atomicWindow2023" &&
+  !atomicSuspendProfile(c.profile) &&
+  c.profile !== "atomicSignal" &&
+  c.profile !== "atomicFifo" &&
+  !immutableSet(c.profile) &&
+  c.profile !== "atomicBatch" &&
   c.profile !== "asyncAtomicWoken" &&
   c.profile !== "asyncAtomicPoll" &&
   !iteratorProposalProfiles.has(c.profile) &&
@@ -220,6 +273,7 @@ export function observeDiagnosticSelection(all,harness) {
     console.error("Math.sin threshold observations",JSON.stringify(sine));
   }
   const extra = sine.length + (modules.length ? observeModules(modules,harness) : 0)
+    + all.filter(c=>immutableSet(c.profile)).reduce((n,c)=>n+observeImmutableSetDifference(c,harness),0)
     + observeAsyncAtomicRace(all.filter(c => c.profile === "asyncAtomicRace"),harness)
     + observeAsyncAtomicPair(all.filter(c => c.profile === "asyncAtomicPair"),harness)
     + observeAsyncAtomicLocation(all.filter(c => c.profile === "asyncAtomicLocation"),harness)
@@ -228,6 +282,15 @@ export function observeDiagnosticSelection(all,harness) {
     + observeIteratorPower(all.filter(c => c.profile === iteratorPowerProfile),harness)
     + observeAsyncAtomicPoll(all.filter(c => c.profile === "asyncAtomicPoll"),harness)
     + observeAsyncAtomicWoken(all.filter(c => c.profile === "asyncAtomicWoken"),harness)
+    + observeAtomicBatch(all.filter(c => c.profile === "atomicBatch"),harness)
+    + observeAtomicFifo(all.filter(c => c.profile === "atomicFifo"),harness)
+    + all.filter(c=>c.profile==="typedSetSameGrow").reduce((n,c)=>n+observeTypedSetSameGrow(c,harness),0)
+    + observeAtomicWindow2023(all.filter(c => c.profile === "atomicWindow2023"),harness)
+    + observeAtomicSuspend(all.filter(c => atomicSuspendProfile(c.profile)),harness)
+    + observeAtomicSignal(all.filter(c => c.profile === "atomicSignal"),harness)
+    + observeAtomicSleep2023(all.filter(c => c.profile === "atomicSleep2023"),harness)
+    + observeAtomicTimeout2023(all.filter(c => c.profile === "atomicTimeout2023"),harness)
+    + observeAtomicWatch2023(all.filter(c => c.profile === "atomicWatch2023"),harness)
     + observePrivateExponent(all.filter(c => c.profile === privateExponentProfile),harness)
     + (observeTemporal(all.filter(c => c.profile === "temporalClock"),harness)?.observations ?? 0)
     + observeImportScripts(all.filter(c => c.profile === clockProfile),harness)

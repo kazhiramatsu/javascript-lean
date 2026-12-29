@@ -1,0 +1,141 @@
+import Test262JSONDirect
+import Test262JSONControlLoop
+import Test262JSONMember
+import Test262JSONCoercion
+import Test262JSONReviver
+import Test262JSONLocked
+import Test262JSONInherited
+import Test262JSONGetter
+import Test262JSONTrap
+import Test262JSONVisibility
+import Test262JSONWrapper
+import Test262JSONSourceScalar
+import Test262JSONSourceContainer
+import Test262MathExact
+import Test262IntrinsicPresence
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262
+
+private def jsonDirectCandidate (body : String) : Option String := do
+  let .ok ts := JSONDirect.lexAll body | none
+  let p ← JSONDirect.parse ts
+  guard (JSONDirect.check p)
+  return "jsonDirect"
+
+private def jsonControlLoopCandidate (body : String) : Option String := do
+  let .ok ts := JSONControlLoop.lexAll body | none
+  let p ← JSONControlLoop.parse ts
+  guard (JSONControlLoop.check p)
+  return "jsonControlLoop"
+
+private def jsonMemberCandidate (body : String) : Option String := do
+  let .ok ts := JSONMember.lexAll body | none
+  let p ← JSONMember.parse ts
+  guard (JSONMember.check p)
+  return "jsonMember"
+
+private def jsonCoercionCandidate (body : String) : Option String := do
+  let .ok ts := JSONCoercion.lexAll body | none
+  let p ← JSONCoercion.parse ts
+  guard (JSONCoercion.check p)
+  return "jsonCoercion"
+
+private def jsonLockedCandidate (body : String) : Option String := do
+  let .ok ts := JSONLocked.lexAll body | none
+  let p ← JSONLocked.parse ts
+  guard (JSONLocked.check p)
+  return "jsonLocked"
+
+private def jsonInheritedCandidate (body : String) : Option String := do
+  let .ok ts := JSONInherited.lexAll body | none
+  let p ← JSONInherited.parse ts
+  guard (JSONInherited.check p)
+  return "jsonInherited"
+
+private def jsonGetterCandidate (body : String) : Option String := do
+  let .ok ts := JSONGetter.lexAll body | none
+  let p ← JSONGetter.parse ts
+  guard (JSONGetter.check p)
+  return "jsonGetter"
+
+private def jsonTrapCandidate (body : String) : Option String := do
+  let .ok ts := JSONTrap.lexAll body | none
+  let p ← JSONTrap.parse ts
+  guard (JSONTrap.check p)
+  return "jsonTrap"
+
+private def jsonVisibilityCandidate (body : String) : Option String := do
+  let .ok ts := JSONVisibility.lexAll body | none
+  let p ← JSONVisibility.parse ts
+  guard (JSONVisibility.check p)
+  return "jsonVisibility"
+
+private def sourceScalarCandidate (body : String) : Option String := do
+  let .ok ts := JSONSourceScalar.lexAll body | none
+  let p ← JSONSourceScalar.parse ts
+  guard (JSONSourceScalar.check p)
+  return "jsonSourceScalar"
+
+private def sourceContainerCandidate (body : String) : Option String := do
+  let .ok ts := JSONSourceContainer.lexAll body | none
+  let p ← JSONSourceContainer.parse ts
+  guard (JSONSourceContainer.check p)
+  return "jsonSourceContainer"
+
+private def reviverCandidate (body : String) (ordered : Bool) : Option String := do
+  let .ok ts := JSONReviver.lexAll body | none
+  let p ← JSONReviver.parse ts
+  guard (p.ordered == ordered && JSONReviver.check p)
+  return if ordered then "jsonReviverOrder" else "jsonReviver"
+
+private def choose (kind header body : String) : Option String := do
+  guard (headerOK header)
+  match kind with
+  | "mathExact" =>
+    let .ok ts := MathExact.lexAll body | none
+    let p ← MathExact.parse ts
+    guard (MathExact.check p)
+    return kind
+  | "intrinsicPresence" =>
+    let .ok ts := IntrinsicPresence.lexAll body | none
+    let p ← IntrinsicPresence.parse ts
+    guard (IntrinsicPresence.check p)
+    return kind
+  | "jsonDirect" | "jsonControlLoop" | "jsonMember" | "jsonCoercion" | "jsonLocked" | "jsonInherited"
+  | "jsonGetter"
+  | "jsonTrap"
+  | "jsonVisibility"
+  | "jsonReviver" =>
+    jsonDirectCandidate body <|>
+      jsonControlLoopCandidate body <|>
+      jsonMemberCandidate body <|>
+      jsonCoercionCandidate body <|>
+      jsonLockedCandidate body <|>
+      jsonInheritedCandidate body <|>
+      jsonGetterCandidate body <|>
+      jsonTrapCandidate body <|>
+      jsonVisibilityCandidate body <|>
+      reviverCandidate body false
+  | "jsonSourceScalar" | "jsonSourceContainer" =>
+    sourceScalarCandidate body <|> sourceContainerCandidate body
+  | "jsonWrapper" => do
+    let .ok ts := JSONWrapper.lexAll body | none
+    let p ← JSONWrapper.parse ts
+    guard (JSONWrapper.check p)
+    return "jsonWrapper"
+  | "jsonReviverOrder" => reviverCandidate body true
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

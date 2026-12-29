@@ -1,0 +1,24 @@
+import Test262IteratorProposalCounts
+import Test262Reflexivity
+
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 24000
+
+namespace JsProof.Test262.IteratorProposalCounts.Ordinary
+
+private def checked (s : String) : Option Bool := do
+  let .ok ts := IteratorProposalCounts.lexAll s | none
+  let c ← IteratorProposalCounts.parse ts
+  return IteratorProposalCounts.check c
+
+theorem hit : checked r#"let i=0;let stopped=false;let src={__proto__:Iterator.prototype,next(){++i;return {done:false,value:i};},return(){stopped=true;return {};}};assert.sameValue(src.includes(3),true);assert.sameValue(i,3);assert.sameValue(stopped,true);"# = some true := by kernel_rfl
+theorem infinite_skip : checked r#"let n=0;let r=0;let it={__proto__:Iterator.prototype,next(){++n;if(n<=2){return {done:false,value:n};}return {done:true,value:undefined};},return(){++r;return {};}};assert.sameValue(it.includes(2,Infinity),false);assert.sameValue(n,3);assert.sameValue(r,0);"# = some true := by kernel_rfl
+theorem close_getter : checked r#"let n=0;let it={__proto__:Iterator.prototype,next(){if(n===0){++n;return {done:false,value:7};}else{return {done:true,value:undefined};}},get return(){throw new Test262Error('closed');}};assert.sameValue(it.includes(3),false);n=0;assert.throws(Test262Error,function(){it.includes(7);});"# = some true := by kernel_rfl
+
+#print axioms JsProof.Test262.IteratorProposalCounts.Ordinary.hit
+#print axioms JsProof.Test262.IteratorProposalCounts.Ordinary.infinite_skip
+#print axioms JsProof.Test262.IteratorProposalCounts.Ordinary.close_getter
+
+end JsProof.Test262.IteratorProposalCounts.Ordinary
