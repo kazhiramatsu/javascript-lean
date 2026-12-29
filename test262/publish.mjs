@@ -32,7 +32,7 @@ import { deferredCallPath, deferredSyntaxError } from "./deferred-call.mjs";
 import { deferredDifference } from "./deferred-native.mjs";
 import { exportConflict, exportMessage } from "./source-native.mjs";
 import { linkDiagnostics, superPath, superMessage } from "./modules.mjs";
-import { format, percent } from "./coverage.mjs";
+import { differenceMetadata, format, percent } from "./coverage.mjs";
 import { graph, outcomeGraph, outcomes } from "./graph.mjs";
 
 function table(name, data) {
@@ -173,6 +173,7 @@ export function explorer(template, chart, rows, revision, byOutcome = "") {
 // Exercise the publication route for every pending observation before
 // checking proofs. This returns no report and cannot supply a receipt.
 export function checkDifferenceLinks({ separate, kernelOnly, diagnostics }) {
+  for (const {row,profile} of separate) differenceMetadata(row,profile);
   const rows = [], summary = { revision: "preflight" };
   for (const [group,cases,reason] of [
     ["divergences", separate, "Engine disagreement"],
