@@ -51284,5 +51284,32 @@
     "test/language/statements/await-using/initializer-Symbol.asyncDispose-called-if-subsequent-initializer-throws.js",
     "test/language/statements/await-using/initializer-Symbol.dispose-called-if-subsequent-initializer-throws-in-forstatement-head.js",
     "test/language/statements/await-using/initializer-Symbol.dispose-called-if-subsequent-initializer-throws.js"
+  ],
+  "temporalSlot": [
+    "test/built-ins/Temporal/Duration/compare/calendar-temporal-object.js",
+    "test/built-ins/Temporal/Duration/prototype/round/calendar-temporal-object.js",
+    "test/built-ins/Temporal/Duration/prototype/total/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDate/compare/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDate/from/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/equals/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDateTime/compare/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDateTime/from/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/equals/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainMonthDay/from/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainMonthDay/prototype/equals/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/compare/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/from/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/equals/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/calendar-temporal-object.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/calendar-temporal-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/compare/calendar-temporal-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/from/calendar-temporal-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/equals/calendar-temporal-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/calendar-temporal-object.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/calendar-temporal-object.js"
   ]
 }
