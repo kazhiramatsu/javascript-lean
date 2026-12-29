@@ -1526,6 +1526,9 @@ def typedArraysAndOperators:
   and .profiles.typedNaNCopy.files >= 2 and .profiles.typedNaNCopy.variants == 2 * .profiles.typedNaNCopy.files
   and .profiles.typedNaNOrigin.files >= 2 and .profiles.typedNaNOrigin.variants == 2 * .profiles.typedNaNOrigin.files
   and .profiles.typedNaNCompare.files >= 3 and .profiles.typedNaNCompare.variants == 2 * .profiles.typedNaNCompare.files
+  and .profiles.typedRABMapSpecies.files >= 2 and .profiles.typedRABMapSpecies.variants == 2 * .profiles.typedRABMapSpecies.files
+  and .profiles.jsonDirect.files >= 34 and .profiles.jsonDirect.variants == 2 * .profiles.jsonDirect.files
+  and .profiles.jsonControlLoop.files >= 10 and .profiles.jsonControlLoop.variants == 2 * .profiles.jsonControlLoop.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
