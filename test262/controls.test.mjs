@@ -199,6 +199,10 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path, { ...row, path:f.path, sha256:f.sha256, features:["iterator-helpers"],
         includes, harness:[...row.harness,...includes] }];
     }
+    if (f.profile === "proxyEnumerate") return [f.path, {
+      ...row,path:f.path,sha256:f.sha256,features:["Proxy","Symbol","Symbol.iterator"],
+      includes:["compareArray.js"],harness:[...row.harness,"compareArray.js"],
+    }];
     if (f.profile === "forInResize") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, includes:["resizableArrayBufferUtils.js"],
       harness:[...row.harness,"resizableArrayBufferUtils.js"],
@@ -510,12 +514,12 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 470, variants: 893 });
+  assert.deepEqual(summary.findings, { files: 471, variants: 895 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 24);
   assert.equal(summary.pending["Host assumption"], 115);
-  assert.equal(summary.pending["Enumeration order"], 1);
+  assert.equal(summary.pending["Enumeration order"], 2);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
   assert.equal(summary.pending["Switch completion"], 2);
@@ -928,6 +932,14 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       changed.set(item.path,{...base,...patch});
       assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
     }
+  }
+  assert.match(notes,/Proxy keys visited as 012/);
+  const proxyKeys = reports.find(f => f.profile === "proxyEnumerate");
+  for (const patch of [{ includes:[] },{ flags:["noStrict"] },{ modes:["strict"] },
+    { harness:row.harness },{ features:["Proxy"] },{ sha256:"" }]) {
+    const changed = new Map(files);
+    changed.set(proxyKeys.path,{...files.get(proxyKeys.path),...patch});
+    assert.throws(() => coverage({...corpus,files:changed},[],[],[],reports));
   }
   const resize = reports.find(f => f.profile === "forInResize");
   for (const patch of [{ includes:[] },{ flags:["noStrict"] },{ harness:row.harness },{ sha256:"" }]) {

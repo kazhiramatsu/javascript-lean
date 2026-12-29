@@ -51053,5 +51053,22 @@
   ],
   "errorIdentityDynamic": [
     "test/built-ins/Error/isError/non-error-objects-other-realm.js"
+  ],
+  "temporalCoercion": [
+    "test/built-ins/Temporal/Instant/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/Instant/prototype/until/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/roundingincrement-wrong-type.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/roundingincrement-wrong-type.js"
+  ],
+  "dateRoundTrip": [
+    "test/built-ins/Date/parse/zero.js"
   ]
 }

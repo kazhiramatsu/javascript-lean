@@ -52,6 +52,7 @@ import { durationStringSite } from "./temporal-duration-string.mjs";
 import { unitOrderSite } from "./temporal-unit-order.mjs";
 import { resolutionSite } from "./temporal-resolution.mjs";
 import { wideSite } from "./temporal-wide.mjs";
+import { coercionSite } from "./temporal-coercion.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5091,8 +5092,19 @@ const modules = [
   "Test262ErrorIdentitySlot", "Test262ErrorIdentityRealm", "Test262ErrorIdentityCreate",
   "Test262ErrorIdentitySpoof", "Test262ErrorIdentityCases", "Test262ErrorIdentityLex",
   "Test262ErrorIdentityRead", "Test262ErrorIdentity",
+  "Test262TemporalCoercionPlain", "Test262TemporalCoercionSample",
+  "Test262TemporalCoercionDifference", "Test262TemporalCoercionAnswer",
+  "Test262TemporalCoercionCall", "Test262TemporalCoercionProgram", "Test262TemporalCoercion",
+  "Test262ProxyEnumerateSetup", "Test262ProxyEnumerateValues", "Test262ProxyEnumerateCheck",
+  "Test262ProxyEnumerateRead", "Test262ProxyEnumerate",
+  "ObjectDateEnglishText", "ObjectDateEnglishHost", "Test262DateRoundTripRun",
+  "Test262DateRoundTripRead", "Test262DateRoundTrip",
 ];
 const checks = [
+  "Test262DateRoundTripAudit", "Test262DateRoundTripBoundary", "Test262DateRoundTripOrdinary",
+  "Test262DateRoundTripWrong",
+  "Test262ProxyEnumerateTests",
+  "Test262TemporalCoercionTests",
   "Test262ErrorIdentityTests",
   "Test262ProxyNamesTests",
   "Test262DateYearZeroAudit", "Test262DateYearZeroBoundary", "Test262DateYearZeroOrdinary",
@@ -8192,6 +8204,7 @@ const profiles = {
   temporalUnitOrder: { phase: "positive", template: "TemporalUnitOrder" },
   temporalResolution: { phase: "positive", template: "TemporalResolution", includes: ["temporalHelpers.js"] },
   temporalWide: { phase: "positive", template: "TemporalWide" },
+  temporalCoercion: { phase: "positive", template: "TemporalCoercion", includes: ["temporalHelpers.js","compareArray.js"] },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -8973,6 +8986,7 @@ const profiles = {
   dateYearZero: { phase: "positive", template: "DateYearZero" },
   proxyNames: { phase: "positive", template: "ProxyNames" },
   proxyNamesArray: { phase: "positive", template: "ProxyNamesArray", includes: ["compareArray.js"] },
+  dateRoundTrip: { phase: "positive", template: "DateRoundTrip" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9869,6 +9883,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/parse/zero.js","dateRoundTrip"],
   ["test/built-ins/Proxy/ownKeys/trap-is-missing-target-is-proxy.js","proxyNamesArray"],
   ["test/built-ins/Proxy/ownKeys/trap-is-null-target-is-proxy.js","proxyNamesArray"],
   ["test/built-ins/Proxy/ownKeys/trap-is-undefined-target-is-proxy.js","proxyNamesArray"],
@@ -11293,10 +11308,21 @@ export function observe({ row, source, profile }, harness) {
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
   if ((profile === "datePattern" && row.path.includes("/toDateString/")) ||
-      ["datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+      ["dateRoundTrip", "datePatternZone", "dateDisplayYear", "dateDisplayYearZone", "dateReduced", "dateLocalISO", "dateISO", "dateSetGrid", "dateFieldLog", "datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "datePatternZone") requireDateZonePattern(row.path);
+  if (profile === "dateRoundTrip") {
+    const [utc,local,parsedUTC,parsedLocal] = new Script(`
+      (() => {
+        const d = new Date(0), a = d.toUTCString(), b = d.toString();
+        return [a,b,Date.parse(a),Date.parse(b)];
+      })()`).runInNewContext({},{timeout:1000});
+    assert.equal(utc,"Thu, 01 Jan 1970 00:00:00 GMT",row.path);
+    assert.ok(local.startsWith("Thu Jan 01 1970 00:00:00 GMT+0000"),row.path);
+    assert.equal(parsedUTC,0,row.path);
+    assert.equal(parsedLocal,0,row.path);
+  }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {
     printMetadata(row,profile);
     assert.equal(sha256(source),row.sha256,row.path);
@@ -12596,6 +12622,7 @@ export function selectorFor(kind) {
   if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
   if (kind === "temporalResolution") return "test262/SuggestPrecision.lean";
   if (kind === "temporalWide") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalCoercion") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -14788,6 +14815,12 @@ export function suggestionInputs(inventory) {
     }
     if (wideSite(row.path)) {
       const {profile} = wideSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (coercionSite(row.path)) {
+      const {profile} = coercionSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
