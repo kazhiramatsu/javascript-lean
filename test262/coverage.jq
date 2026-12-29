@@ -21,7 +21,7 @@ def summaryAndTools:
   and .immutable.node == "v26.15.1" and .immutable == .summary.immutable
   and .immutable.flag == "--js-immutable-arraybuffer"
   and .immutable.files == ([.proofs[] | select(.profile | startswith("typedImmutable"))] | length)
-  and .immutable.observations == 2 * .immutable.files
+  and .immutable.observations == ([.proofs[] | select(.profile | startswith("typedImmutable")) | .modes | length] | add)
   and .upsert.node == "v26.15.1" and .upsert == .summary.upsert
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
@@ -1510,6 +1510,8 @@ def typedArraysAndOperators:
   and .profiles.typedImmutableSpecies.files >= 3 and .profiles.typedImmutableSpecies.variants == 2 * .profiles.typedImmutableSpecies.files
   and .profiles.atomicRetry.files >= 4 and .profiles.atomicRetry.variants == 2 * .profiles.atomicRetry.files
   and .profiles.typedImmutableCreate.files >= 2 and .profiles.typedImmutableCreate.variants == 2 * .profiles.typedImmutableCreate.files
+  and .profiles.typedImmutableSetStrict.files >= 2 and .profiles.typedImmutableSetStrict.variants == .profiles.typedImmutableSetStrict.files
+  and .profiles.typedImmutableSetSloppy.files >= 2 and .profiles.typedImmutableSetSloppy.variants == .profiles.typedImmutableSetSloppy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1988,7 +1990,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 33
+  and .summary.pending["Host assumption"] == 39
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2003,6 +2005,9 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicWoken")] as $cases
     | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicBatch")] as $cases
+    | ($cases | length) == 6 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicRace")] as $races
     | ($races | length) == 2 and all($races[]; .modes == ["sloppy","strict"]
