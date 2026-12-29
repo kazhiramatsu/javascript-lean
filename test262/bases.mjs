@@ -1038,6 +1038,7 @@ const groups = {
   ReplayJSONStringMethods: ["JSONStringMethods"],
   ReplayJSONStringNumber: ["JSONStringNumber"],
   ReplayJSONStringEscapes: ["JSONStringEscapes"],
+  ReplayJSONStringProxy: ["JSONStringProxy"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModuleComponent: ["ModuleDeferredComponent"],

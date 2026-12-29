@@ -48734,5 +48734,13 @@
   "bufferMetaProperties": [
     "test/built-ins/ArrayBuffer/Symbol.species/symbol-species-name.js",
     "test/built-ins/ArrayBuffer/name.js"
+  ],
+  "jsonStringProxy": [
+    "test/built-ins/JSON/stringify/replacer-array-proxy-revoked.js",
+    "test/built-ins/JSON/stringify/replacer-array-proxy.js",
+    "test/built-ins/JSON/stringify/value-array-proxy-revoked.js",
+    "test/built-ins/JSON/stringify/value-array-proxy.js",
+    "test/built-ins/JSON/stringify/value-object-proxy-revoked.js",
+    "test/built-ins/JSON/stringify/value-object-proxy.js"
   ]
 }

@@ -1589,6 +1589,7 @@ def typedArraysAndOperators:
   and .profiles.typedMixedSet.files >= 1 and .profiles.typedMixedSet.variants == 2 * .profiles.typedMixedSet.files
   and .profiles.jsonStringNumber.files >= 1 and .profiles.jsonStringNumber.variants == 2 * .profiles.jsonStringNumber.files
   and .profiles.jsonStringEscapes.files >= 1 and .profiles.jsonStringEscapes.variants == 2 * .profiles.jsonStringEscapes.files
+  and .profiles.jsonStringProxy.files >= 6 and .profiles.jsonStringProxy.variants == 2 * .profiles.jsonStringProxy.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

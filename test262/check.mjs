@@ -4415,8 +4415,13 @@ const modules = [
   "Test262TypedJoinFormatMatch", "Test262TypedJoinFormatMap", "Test262TypedJoinFormatVisit",
   "Test262TypedJoinFormatTrail", "Test262TypedJoinFormatOrder", "Test262TypedJoinFormatObserve",
   "Test262TypedJoinFormat", "Test262TypedJoinFormatStage",
+  "ObjectProxyChainOwn", "Test262JSONStringProxySlot", "Test262JSONStringProxyHooks",
+  "Test262JSONStringProxyWorld", "Test262JSONStringProxyRun", "Test262JSONStringProxySyntax",
+  "Test262JSONStringProxyRead", "Test262JSONStringProxy",
 ];
 const checks = [
+  "Test262JSONStringProxyAudit", "Test262JSONStringProxyBoundary", "Test262JSONStringProxyOrdinary",
+  "Test262JSONStringProxyWrong",
   "Test262TypedJoinFormatTests",
   "Test262BufferLimitTests",
   "Test262JSONStringEscapesAudit", "Test262JSONStringEscapesBoundary",
@@ -8215,6 +8220,7 @@ const profiles = {
   typedMixedSet: { phase: "positive", template: "TypedMixedSet", includes: ["testTypedArray.js","compareArray.js"] },
   jsonStringNumber: { phase: "positive", template: "JSONStringNumber" },
   jsonStringEscapes: { phase: "positive", template: "JSONStringEscapes" },
+  jsonStringProxy: { phase: "positive", template: "JSONStringProxy" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8491,9 +8497,9 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonLocked", "jsonInherited",
 ]);
-const stringifyProfiles = new Set(["jsonStringify", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
+const stringifyProfiles = new Set(["jsonStringify", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
