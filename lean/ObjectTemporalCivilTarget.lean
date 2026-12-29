@@ -27,7 +27,7 @@ def target (s : System) (v : DateValue) (d : Amount) : Option Target := do
   let z ← s.plan y
   let code ← z.choose s (sourceCode v)
   let m ← z.ordinal code
-  let t ← move s .months 32 y (↑m - 1 + d.months)
+  let t ← move s .months 130 y (↑m - 1 + d.months)
   let w ← CalendarMonth.width t.plan.widths t.index.toNat
   guard (decide (0 < w))
   return ⟨z,code,m,t,w⟩
