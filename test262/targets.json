@@ -51382,5 +51382,23 @@
     "test/built-ins/String/prototype/replace/S15.5.4.11_A4_T2.js",
     "test/built-ins/String/prototype/replace/S15.5.4.11_A4_T3.js",
     "test/built-ins/String/prototype/replace/S15.5.4.11_A4_T4.js"
+  ],
+  "usingSyntax": [
+    "test/language/statements/using/syntax/using-invalid-arraybindingpattern-does-not-break-element-access.js"
+  ],
+  "usingSyntaxAsync": [
+    "test/language/statements/await-using/syntax/await-using-invalid-arraybindingpattern-does-not-break-element-access.js"
+  ],
+  "usingSyntaxSloppy": [
+    "test/language/statements/using/syntax/using-declaring-let-split-across-two-lines.js"
+  ],
+  "usingSyntaxSloppyAsync": [
+    "test/language/statements/await-using/syntax/await-using-declaring-let-split-across-two-lines.js"
+  ],
+  "stringPatternOrder": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T10.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T11.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T12.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A1_T13.js"
   ]
 }

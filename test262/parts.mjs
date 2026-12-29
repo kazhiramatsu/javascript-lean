@@ -458,6 +458,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "usingName" || profile === "usingNameAsync" ||
         profile === "stackAccessForeign" || profile === "stackAccessPlain" || profile === "stackAccessProxy" ||
         profile === "stringPatternCallback" ||
+        profile === "usingSyntax" || profile === "usingSyntaxAsync" || profile === "usingSyntaxSloppy" || profile === "usingSyntaxSloppyAsync" ||
+        profile === "stringPatternOrder" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

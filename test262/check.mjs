@@ -5187,8 +5187,16 @@ const modules = [
   "Test262StringPatternArguments", "Test262StringPatternCallbackBody",
   "Test262StringPatternCallbackFunction", "Test262StringPatternCallbackRun",
   "Test262StringPatternCallbackRead", "Test262StringPatternCallback",
+  "Test262UsingSyntaxRead", "Test262UsingSyntaxAwait", "Test262UsingSyntaxSplit",
+  "Test262UsingSyntaxIndex", "Test262UsingSyntax",
+  "Test262StringPatternOrderEffects", "Test262StringPatternOrderObjects",
+  "Test262StringPatternOrderSetup", "Test262StringPatternOrderRun", "Test262StringPatternOrderRead",
+  "Test262StringPatternOrder",
 ];
 const checks = [
+  "Test262StringPatternOrderAudit", "Test262StringPatternOrderBoundary",
+  "Test262StringPatternOrderOrdinary", "Test262StringPatternOrderWrong",
+  "Test262UsingSyntaxTests",
   "Test262StringPatternCallbackAudit", "Test262StringPatternCallbackBoundary",
   "Test262StringPatternCallbackOrdinary", "Test262StringPatternCallbackWrong",
   "Test262StackGetterTests",
@@ -7736,6 +7744,10 @@ const profiles = {
   usingSuspend: { phase: "positive", template: "UsingSuspend", includes: ["asyncHelpers.js"] },
   usingName: { phase: "positive", template: "UsingName", includes: ["propertyHelper.js"] },
   usingNameAsync: { phase: "positive", template: "UsingNameAsync", includes: ["propertyHelper.js","asyncHelpers.js"] },
+  usingSyntax: { phase: "positive", template: "UsingSyntax" },
+  usingSyntaxAsync: { phase: "positive", template: "UsingSyntaxAsync", includes: ["asyncHelpers.js"] },
+  usingSyntaxSloppy: { phase: "positive", template: "UsingSyntaxSloppy" },
+  usingSyntaxSloppyAsync: { phase: "positive", template: "UsingSyntaxSloppyAsync", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9167,6 +9179,7 @@ const profiles = {
   stringPatternBorrow: { phase: "positive", template: "StringPatternBorrow" },
   stringPatternTemplate: { phase: "positive", template: "StringPatternTemplate" },
   stringPatternCallback: { phase: "positive", template: "StringPatternCallback" },
+  stringPatternOrder: { phase: "positive", template: "StringPatternOrder" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10063,6 +10076,10 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T10.js","stringPatternOrder"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T11.js","stringPatternOrder"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T12.js","stringPatternOrder"],
+  ["test/built-ins/String/prototype/replace/S15.5.4.11_A1_T13.js","stringPatternOrder"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A4_T1.js","stringPatternCallback"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A4_T2.js","stringPatternCallback"],
   ["test/built-ins/String/prototype/replace/S15.5.4.11_A4_T3.js","stringPatternCallback"],
