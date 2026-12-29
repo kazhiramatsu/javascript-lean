@@ -817,6 +817,8 @@ export function differences(summary, rows) {
           ? "The signal can arrive before the worker starts waiting. Timed checks also depend on elapsed time after the notification"
         : r.reason === "Host assumption" && /\/Atomics\/(notify|wait)\//.test(r.path)
           ? "The readiness counter can advance before wait-list registration. A single notification may wake fewer agents than expected"
+        : r.path === "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-same-buffer-same-type-resized.js"
+          ? "A refused grow leaves BigInt elements in the view. The fallback expects Number values, so the first comparison fails"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

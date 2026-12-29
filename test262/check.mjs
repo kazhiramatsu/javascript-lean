@@ -58,6 +58,8 @@ import { typedFillCoerceProfile, typedFillCoerceMetadata, typedFillCoercePlan } 
 import { typedSetCoerceProfile, typedSetCoerceMetadata, typedSetCoercePlan } from "./typed-set-coerce.mjs";
 import { typedSetResizeProfile, typedSetResizeMetadata, typedSetResizePlan } from "./typed-set-resize.mjs";
 import { typedSetCastResizeProfile, typedSetCastResizeMetadata, typedSetCastResizePlan } from "./typed-set-cast-resize.mjs";
+import { typedSetSameResizeProfile, typedSetSameResizeMetadata, typedSetSameResizePlan } from "./typed-set-same-resize.mjs";
+import { typedSliceCastProfile, typedSliceCastMetadata, typedSliceCastPlan } from "./typed-slice-cast.mjs";
 import { typedSetRetryProfile, typedSetRetryMetadata, typedSetRetryPlan } from "./typed-set-retry.mjs";
 import { typedStaticEditProfile, typedStaticEditMetadata, typedStaticEditPlan } from "./typed-static-edit.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
@@ -4217,8 +4219,16 @@ const modules = [
   "Test262AtomicSignalEffects", "Test262AtomicSignalReports", "Test262AtomicSignalExpand",
   "Test262AtomicSignalWorker", "Test262AtomicSignalRead", "Test262AtomicSignalRun",
   "Test262AtomicSignal",
+  "ObjectTypedTransferIdentity", "Test262TypedSetSameResizeColumn",
+  "Test262TypedSetSameResizeTransfer", "Test262TypedSetSameResizeSeed",
+  "Test262TypedSetSameResizeRead", "Test262TypedSetSameResizeDecide", "Test262TypedSetSameResizeRun",
+  "Test262TypedSetSameResize",
+  "Test262TypedSliceCastRead", "Test262TypedSliceCastRealm", "Test262TypedSliceCastWindow",
+  "Test262TypedSliceCastConvert", "Test262TypedSliceCastDelivery", "Test262TypedSliceCast",
 ];
 const checks = [
+  "Test262TypedSliceCastTests",
+  "Test262TypedSetSameResizeTests",
   "Test262AtomicSignalTests",
   "Test262IteratorProposalExponentAudit", "Test262IteratorProposalExponentBoundary",
   "Test262IteratorProposalExponentOrdinary", "Test262IteratorProposalExponentWrong",
@@ -7867,6 +7877,8 @@ const profiles = {
   typedImmutableDefine: { phase: "positive", template: "TypedImmutableDefine", includes: ["testTypedArray.js","compareArray.js","deepEqual.js"] },
   typedChangePreserves: { phase: "positive", template: "TypedChangePreserves", includes: ["testTypedArray.js","compareArray.js"] },
   typedImmutableAtomic: { phase: "positive", template: "TypedImmutableAtomic", includes: ["compareArray.js","testTypedArray.js"] },
+  typedSetSameResize: { phase: "positive", template: "TypedSetSameResize", includes: ["testTypedArray.js","compareArray.js"] },
+  typedSliceCast: { phase: "positive", template: "TypedSliceCast", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8295,6 +8307,8 @@ export function route(row, profile) {
   if (["typedSetCoerce"].includes(profile)) return typedSetCoerceMetadata(row,profile);
   if (["typedSetResize"].includes(profile)) return typedSetResizeMetadata(row,profile);
   if (["typedSetCastResize"].includes(profile)) return typedSetCastResizeMetadata(row,profile);
+  if (profile === "typedSetSameResize") return typedSetSameResizeMetadata(row,profile);
+  if (profile === "typedSliceCast") return typedSliceCastMetadata(row,profile);
   if (["typedSetRetry"].includes(profile)) return typedSetRetryMetadata(row,profile);
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
@@ -9098,6 +9112,8 @@ export function observe({ row, source, profile }, harness) {
     : ["typedSetCoerce"].includes(profile) ? typedSetCoercePlan(row,source,harness,profile)
     : ["typedSetResize"].includes(profile) ? typedSetResizePlan(row,source,harness,profile)
     : ["typedSetCastResize"].includes(profile) ? typedSetCastResizePlan(row,source,harness,profile)
+    : profile === "typedSetSameResize" ? typedSetSameResizePlan(row,source,harness,profile)
+    : profile === "typedSliceCast" ? typedSliceCastPlan(row,source,harness,profile)
     : ["typedSetRetry"].includes(profile) ? typedSetRetryPlan(row,source,harness,profile)
     : ["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
@@ -10030,7 +10046,7 @@ export function selectorFor(kind) {
   if (["typedSetResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetCastResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (immutableFeature(kind)) return "test262/SuggestTypedStatic.lean";
-  if (["typedChangePreserves","typedSetRetry"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedChangePreserves","typedSetSameResize","typedSliceCast","typedSetRetry"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -11666,6 +11682,14 @@ export function suggestionInputs(inventory) {
     }
     if (typedImmutableProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,typedImmutableProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedSetSameResizeProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedSetSameResizeProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedSliceCastProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedSliceCastProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
     if (typedSetRetryProfile(row.path)) {

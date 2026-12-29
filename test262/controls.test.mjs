@@ -165,6 +165,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     if (f.profile === "annexScriptCompletion") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["generated","noStrict"], modes:["sloppy"],
     }];
+    if (f.profile === "typedSetSameGrow") {
+      const includes=["testTypedArray.js","compareArray.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],
+        features:["BigInt","TypedArray","resizable-arraybuffer"],includes,harness:[...row.harness,...includes]}];
+    }
     if (f.profile.startsWith("typedImmutableSet")) {
       const strict=f.profile==="typedImmutableSetStrict";
       const includes=["testTypedArray.js","compareArray.js"];
@@ -292,11 +297,11 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 345, variants: 645 });
+  assert.deepEqual(summary.findings, { files: 346, variants: 647 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 47);
+  assert.equal(summary.pending["Host assumption"], 48);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
@@ -327,6 +332,17 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(notes.match(/The waiter must enroll/g).length,2);
   assert.equal(notes.match(/The readiness counter can advance/g).length,6);
   assert.equal(notes.match(/FIFO applies to the wait list/g).length,4);
+  assert.equal(notes.match(/A refused grow leaves BigInt/g).length,1);
+  for (const item of reports.filter(f=>f.profile==="typedSetSameGrow")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSetSameResize"),/diagnostic cannot receive coverage/);
+    for (const patch of [{includes:[]},{features:[]},{sha256:""},{modes:["strict"]},
+        {flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
   assert.equal(notes.match(/The signal can arrive/g).length,4);
   assert.equal(notes.match(/A notification before registration/g).length,2);
   for (const item of reports.filter(f => ["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake","asyncAtomicPoll","asyncAtomicWoken","atomicBatch","atomicFifo","atomicSignal"].includes(f.profile))) {
