@@ -38,7 +38,7 @@ import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { futureSite } from "./temporal-future.mjs";
-import { asyncDisposeMetadata, disposeSite } from "./async-dispose.mjs";
+import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
 import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
 import { durationRejectionSite } from "./temporal-duration-reject.mjs";
@@ -10080,6 +10080,7 @@ function inputs(inventory, targets) {
       assert.equal(deferredDifference(path),null,"reserved deferred module disagreement");
       assert.ok(!exportedResource(path),"reserved resource export disagreement " + path);
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
+      assert.notEqual(path,disposeDifference,"reserved async iterator disposal disagreement");
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
       assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
       assert.ok(!changedProperty(path), "reserved UCD property change " + path);
@@ -10637,6 +10638,7 @@ export function disagreements(inventory, cases, manifest) {
   const seen = new Set(cases.map(c => c.row.path));
   return groups.flatMap(({ profile, phase, expected, observed, message, files }) => {
     const supported = {
+      asyncDisposeReturn: ["positive", null, "Test262Error"],
       asyncEvalParams: ["positive", null, "double $DONE"],
       generatorEvalParams: ["positive", null, "Test262Error"],
       syncEvalParams: ["positive", null, "Test262Error"],
@@ -10697,7 +10699,10 @@ export function disagreements(inventory, cases, manifest) {
     };
     assert.ok(Object.hasOwn(supported, profile));
     assert.deepEqual([phase, expected, observed], supported[profile]);
-    if (evalProfile(profile)) {
+    if (profile === "asyncDisposeReturn") {
+      assert.deepEqual(files,[disposeDifference]);
+      assert.equal(message,disposeFailure);
+    } else if (evalProfile(profile)) {
       assert.equal(message, profile === "asyncEvalParams" ? undefined : evalMissingThrow);
       assert.deepEqual(files, evalDifferences(profile));
     } else if (profile === "proxyWith" || profile === "proxyWithLog") {
@@ -10849,6 +10854,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
   if (profile === "typedImmutableUint8") return observeTypedImmutableUint8({row,source,profile},harness);
   if (profile === "uint8Limit") return observeUint8LimitDifference({row,source,profile},harness);
+  if (profile === "asyncDisposeReturn") return observeDisposeDifference({row,source,profile},harness);
   if (profile === "bufferSlice") return observeEmptyShared({row,source,profile},harness);
   if (profile === "atomicLockFree") return observeAtomicLockFree({row,source,profile},harness);
   if (profile === "annexNested") return observeAnnexNested({row,source,profile},harness);

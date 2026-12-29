@@ -50050,7 +50050,6 @@
     "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/prop-desc.js"
   ],
   "asyncDisposeReturn": [
-    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/invokes-return.js",
     "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-rejected-return.js",
     "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-return-getter.js",
     "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-return.js"

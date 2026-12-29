@@ -11,6 +11,7 @@ import { Script } from "node:vm";
 import findings from "./diagnostics.json" with { type: "json" };
 import { realmInventory, compareRealmNames, intrinsicInventory, compareIntrinsicNames, scriptContext, detachHost, foreignArrayHost } from "./realm.mjs";
 import { proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
+import { disposeDifference, disposeFailure } from "./async-dispose.mjs";
 import { evalDifferences, evalMissingThrow } from "./eval-arguments.mjs";
 import { evalSpreadPath, validateEvalSpread } from "./call-eval-spread.mjs";
 import { regionPaths, regionProfile, validateRegionArgs } from "./species-region.mjs";
@@ -1917,6 +1918,32 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.deepEqual(summary.divergences,{files:2,variants:4});
   assert.equal(summary.totals.proved,0);
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
+});
+
+test("one explicit undefined leaves async iterator disposal arity outside credit", () => {
+  const profile = "asyncDisposeReturn";
+  const item = {...row,path:disposeDifference,phase:"positive",type:null,flags:["async"],
+    features:["explicit-resource-management"],modes:["sloppy","strict"],includes:["asyncHelpers.js"],
+    harness:["assert.js","sta.js","doneprintHandle.js","asyncHelpers.js"],
+    sha256:"e377810769a55f19f5629c0f641bf7b145936a32460eadd76807ac1c58619bfb"};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",
+    message:disposeFailure,files:[item.path]};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const [disputed] = disagreements(inventory,[],manifest);
+  assert.equal(disputed.row,item);
+  for (const change of [{includes:[]},{harness:[]},{modes:["strict"]},{flags:[]},{sha256:"a".repeat(64)}])
+    assert.throws(()=>route({...item,...change},profile));
+  for (const change of [{files:[]},{message:"failure"},{observed:"TypeError"},{expected:"TypeError"}])
+    assert.throws(()=>disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(()=>disagreements(inventory,[disputed],manifest));
+  assert.throws(()=>observeDisagreement(disputed,new Map()));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.throws(()=>coverage(inventory,[receipt]),/unexpected credit/);
+  const {summary,rows} = coverage(inventory,[],[receipt]);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved,0);
+  assert.match(differences(summary,rows),/Async iterator disposal/);
 });
 
 test("a direct eval scope mismatch requires the exact spread argument and both modes", () => {

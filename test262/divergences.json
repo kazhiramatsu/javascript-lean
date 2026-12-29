@@ -3,6 +3,16 @@
   "node": "v25.2.1",
   "groups": [
     {
+      "profile": "asyncDisposeReturn",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "message": "Expected SameValue(«1», «0») to be true",
+      "files": [
+        "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/invokes-return.js"
+      ]
+    },
+    {
       "profile": "imports",
       "phase": "parse",
       "expected": "SyntaxError",
