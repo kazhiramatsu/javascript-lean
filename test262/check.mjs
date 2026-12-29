@@ -38,7 +38,7 @@ import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { isMerge } from "./temporal-merge.mjs";
-import { isMonthLoop } from "./temporal-month.mjs";
+import { isMonthLoop, spanProfile as temporalSpanProfile } from "./temporal-month.mjs";
 import { cycleProfile as temporalCycleProfile } from "./temporal-cycle.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
@@ -132,6 +132,7 @@ import { typedSubDetachProfile, typedSubDetachMetadata, typedSubDetachPlan } fro
 import { typedCtorBackedProfile, typedCtorBackedMetadata, typedCtorBackedPlan } from "./typed-ctor-backed.mjs";
 import { typedCopyOffsetProfile, typedCopyOffsetMetadata, typedCopyOffsetPlan } from "./typed-copy-offset.mjs";
 import { typedSortResizeProfile, typedSortResizeMetadata, typedSortResizePlan } from "./typed-sort-resize.mjs";
+import { typedSortStableProfile, typedSortStableMetadata, typedSortStablePlan } from "./typed-sort-stable.mjs";
 import { typedRABBatchProfile, typedRABBatchMetadata, typedRABBatchPlan } from "./typed-rab-batch.mjs";
 import { typedRABOriginProfile, typedRABOriginMetadata, typedRABOriginPlan } from "./typed-rab-origin.mjs";
 import { typedRABSetSourceProfile, typedRABSetSourceMetadata, typedRABSetSourcePlan } from "./typed-rab-set-source.mjs";
@@ -2401,7 +2402,7 @@ const modules = [
   "Test262WithEvalReference", "Test262WithEvalHeap", "Test262WithEvalEffects",
   "Test262WithEvalObserve", "Test262WithEvalProgram", "Test262WithEvalLiteral",
   "Test262WithEvalRead", "Test262WithEval",
-  "ObjectEnumeratePair", "Test262TemporalMonthSyntax",
+  "ObjectEnumeratePair", "ObjectTemporalCivilMetricMonth", "Test262TemporalMonthSyntax",
   "Test262TemporalMonthRead", "Test262TemporalMonthBag", "Test262TemporalMonthRealm",
   "Test262TemporalMonthCreation", "Test262TemporalMonthMessage", "Test262TemporalMonthBounds",
   "Test262TemporalMonthTable", "Test262TemporalMonthEntries", "Test262TemporalMonthIterator",
@@ -4473,8 +4474,19 @@ const modules = [
   "Test262JSONRawBrand",
   "Test262JSONRawShapeFacts", "Test262JSONRawShapeRun", "Test262JSONRawShapeRead",
   "Test262JSONRawShape",
+  "Test262TypedIndexMid", "Test262TypedIndexHigh", "Test262TypedSortStableWindow",
+  "Test262TypedSortStableGrade", "Test262TypedSortStableLanes", "Test262TypedSortStableLaneFloat",
+  "Test262TypedSortStableLaneInt", "Test262TypedSortStableLaneUint", "Test262TypedSortStableCodec",
+  "Test262TypedSortStableComparator", "Test262TypedSortStableInput", "Test262TypedSortStableReverse",
+  "Test262TypedSortStableOrder", "Test262TypedSortStableCall", "Test262TypedSortStableScan",
+  "Test262TypedSortStableRead", "Test262TypedSortStable",
+  "ObjectJSONRawGrowth", "Test262JSONRawWriteValue", "Test262JSONRawWriteRun",
+  "Test262JSONRawWriteRead", "Test262JSONRawWrite",
 ];
 const checks = [
+  "Test262JSONRawWriteAudit", "Test262JSONRawWriteBoundary", "Test262JSONRawWriteOrdinary",
+  "Test262JSONRawWriteWrong",
+  "Test262TypedSortStableTests",
   "Test262JSONRawShapeAudit", "Test262JSONRawShapeBoundary", "Test262JSONRawShapeOrdinary",
   "Test262JSONRawShapeWrong",
   "Test262JSONRawBrandAudit", "Test262JSONRawBrandBoundary", "Test262JSONRawBrandOrdinary",
@@ -7140,6 +7152,7 @@ const profiles = {
   temporalChain: { phase: "positive", template: "TemporalChain", includes: ["temporalHelpers.js"] },
   temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
   temporalMonth: { phase: "positive", template: "TemporalMonth" },
+  temporalSpan: { phase: "positive", template: "TemporalMonth" },
   temporalCycle: { phase: "positive", template: "TemporalYear" },
   temporalYear: { phase: "positive", template: "TemporalYear" },
   temporalEra: { phase: "positive", template: "TemporalEra", includes: ["compareArray.js","temporalHelpers.js"] },
@@ -8325,6 +8338,8 @@ const profiles = {
   jsonRaw: { phase: "positive", template: "JSONRaw" },
   jsonRawBrand: { phase: "positive", template: "JSONRawBrand" },
   jsonRawShape: { phase: "positive", template: "JSONRawShape", includes: ["compareArray.js"] },
+  typedSortStable: { phase: "positive", template: "TypedSortStable", includes: ["testTypedArray.js","compareArray.js"] },
+  jsonRawWrite: { phase: "positive", template: "JSONRawWrite" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8605,11 +8620,12 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonLocked", "jsonInherited",
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const rawJSONTargets = new Map([
+  ["test/built-ins/JSON/rawJSON/basic.js","jsonRawWrite"],
   ["test/built-ins/JSON/rawJSON/returns-expected-object.js","jsonRawShape"],
   ["test/built-ins/JSON/isRawJSON/basic.js","jsonRawBrand"],
   ["test/built-ins/JSON/rawJSON/illegal-empty-and-start-end-chars.js","jsonRaw"],
@@ -9040,6 +9056,7 @@ export function route(row, profile) {
   if (profile === "typedCtorBacked" || profile === "typedCtorSubclass") return typedCtorBackedMetadata(row,profile);
   if (profile === "typedCopyOffset") return typedCopyOffsetMetadata(row,profile);
   if (profile === "typedSortResize") return typedSortResizeMetadata(row,profile);
+  if (profile === "typedSortStable") return typedSortStableMetadata(row,profile);
   if (profile === "typedRABBatch") return typedRABBatchMetadata(row,profile);
   if (profile === "typedRABOrigin") return typedRABOriginMetadata(row,profile);
   if (profile === "typedRABSetSource") return typedRABSetSourceMetadata(row,profile);
@@ -9571,6 +9588,7 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedCtorBacked" || profile === "typedCtorSubclass" ? typedCtorBackedPlan(row,source,harness,profile) :
     profile === "typedCopyOffset" ? typedCopyOffsetPlan(row,source,harness,profile) :
     profile === "typedSortResize" ? typedSortResizePlan(row,source,harness,profile) :
+    profile === "typedSortStable" ? typedSortStablePlan(row,source,harness,profile) :
     profile === "typedRABBatch" ? typedRABBatchPlan(row,source,harness,profile) :
     profile === "typedRABOrigin" ? typedRABOriginPlan(row,source,harness,profile) :
     profile === "typedRABSetSource" ? typedRABSetSourcePlan(row,source,harness,profile) :
@@ -10652,6 +10670,7 @@ export function selectorFor(kind) {
   if (kind === "typedCtorBacked" || kind === "typedCtorSubclass") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedCopyOffset") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedSortResize") return "test262/SuggestTypedStatic.lean";
+  if (kind === "typedSortStable") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABBatch") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABOrigin") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABSetSource") return "test262/SuggestTypedStatic.lean";
@@ -10781,7 +10800,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
-  if (kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
+  if (kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11485,6 +11504,12 @@ export function suggestionInputs(inventory) {
     if (typedSortResize) {
       typedSortResizeMetadata(row,typedSortResize);
       candidates.push(JSON.stringify([row.path,typedSortResize,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedSortStable = typedSortStableProfile(row.path);
+    if (typedSortStable) {
+      typedSortStableMetadata(row,typedSortStable);
+      candidates.push(JSON.stringify([row.path,typedSortStable,...split(inventory.read(row))]));
       continue;
     }
     const typedRABBatch = typedRABBatchProfile(row.path);
@@ -12769,7 +12794,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalOrdinal",...split(inventory.read(row))]));
       continue;
     }
-    const moving=distanceProfile(row.path) ?? moveProfile(row.path) ?? temporalCycleProfile(row.path);
+    const moving=distanceProfile(row.path) ?? moveProfile(row.path) ?? temporalCycleProfile(row.path) ?? temporalSpanProfile(row.path);
     if (moving) {
       route(row,moving);
       candidates.push(JSON.stringify([row.path,moving,...split(inventory.read(row))]));

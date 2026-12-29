@@ -1,9 +1,12 @@
+import { validateYear } from "./temporal-merge.mjs";
 import { firstDay } from "./temporal-epoch.mjs";
 import assert from "node:assert/strict";
 import { Script } from "node:vm";
 
 const pathPattern = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/daysInMonth\/basic-(buddhist|coptic|ethioaa|ethiopic|gregory|indian|islamic-civil|islamic-tbla|japanese|persian|roc)\.js$/;
 export const isMonthLoop = path => pathPattern.test(path);
+const spanPattern = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/daysInMonth\/basic-(chinese|dangi|islamic-umalqura)\.js$/;
+export const spanProfile = path => spanPattern.test(path) ? "temporalSpan" : undefined;
 
 const globals = new Script(`(() => {
   const entries = typeof sampleYears !== "undefined";
@@ -62,7 +65,8 @@ function inspect(glob,calendar,limit,path) {
 
 export function observeMonths(row,source,script,original,ctx) {
   const path = row.path;
-  const [,kind,calendar] = path.match(pathPattern);
+  const span = spanProfile(path);
+  const [,kind,calendar] = path.match(span ? spanPattern : pathPattern);
   const head = source.match(/\bfor\s*\(\s*var\s+month\s*=\s*1\s*;\s*month\s*<\s*(\d+|daysInMonth\.length)\s*;\s*month\+\+\s*\)/);
   assert.ok(head,path);
   const limit = head[1] === "daysInMonth.length" ? null : Number(head[1]);
@@ -80,7 +84,8 @@ export function observeMonths(row,source,script,original,ctx) {
     kind === "PlainDateTime" ? "T12:34:00" : "";
   let i = 0;
   for (const [year,cells] of result.table) {
-    let day = firstDay(calendar,+year);
+    const plan = span ? validateYear(calendar,+year) : undefined;
+    let day = plan?.start ?? firstDay(calendar,+year);
     for (let m=1; m<(limit ?? cells.length); m++) {
       const [tag,item,bag,argc] = events[i++];
       assert.equal(tag,"from",path);
@@ -99,6 +104,10 @@ export function observeMonths(row,source,script,original,ctx) {
       assert.equal(get,"get",path);
       assert.equal(self,item,path);
       assert.ok(Number.isInteger(width) && width > 0 && width <= 31,path);
+      if (plan) {
+        assert.equal(width,plan.widths[m-1],path);
+        assert.deepEqual([item.calendarId,item.year,item.month],[calendar,+year,m],path);
+      }
       if (cells) assert.equal(width,cells[m-1],path);
       const [print,receiver,text,arity] = events[i++];
       assert.equal(print,"print",path);
