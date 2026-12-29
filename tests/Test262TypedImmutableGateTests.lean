@@ -31,6 +31,12 @@ example (w : TypedArrays.Immutable.World) :
     TypedArrays.Immutable.enter (slots .int16 0) w.load w.locked (.sort false) (.object 3)
       = .denied .comparator := rfl
 
+def fillSource := "testWithAllTypedArrayConstructors((TA,makeCtorArg)=>{\nvar calls=[];\nvar ta=new TA(makeCtorArg([\"7\"]));\nvar value={valueOf(){calls.push(\"value.valueOf\");return \"5\";}};\nvar start={valueOf(){calls.push(\"start.valueOf\");return 0;}};\nvar end={valueOf(){calls.push(\"end.valueOf\");return 1;}};\nassert.throws(TypeError,function(){ta.fill(value,start,end);});\nassert.compareArray(calls,[]);\nassert.compareArray(ta,new TA([\"7\"]));\n},null,[\"immutable\"]);"
+example : accepts fillSource = true := by kernel_rfl
+
+def missingRange := "testWithAllTypedArrayConstructors((TA,makeCtorArg)=>{\nvar calls=[];\nvar ta=new TA(makeCtorArg([\"7\"]));\nvar value={valueOf(){calls.push(\"value.valueOf\");return \"5\";}};\nvar start={valueOf(){calls.push(\"start.valueOf\");return 0;}};\nassert.throws(TypeError,function(){ta.fill(value,start,end);});\nassert.compareArray(calls,[]);\nassert.compareArray(ta,new TA([\"7\"]));\n},null,[\"immutable\"]);"
+example : accepts missingRange = false := by kernel_rfl
+
 #print axioms JsProof.Objects.TypedArrays.Immutable.Transferred.fixed
 #print axioms JsProof.Test262.TypedImmutableGate.passBoth
 end JsProof.Test262.TypedImmutableGate.Checks

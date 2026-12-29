@@ -1,5 +1,5 @@
 import ReplayBasis
-import Test262IteratorProposalArrays
+import Test262IteratorProposalArraySlices
 
 set_option Elab.async false
 set_option backward.match.sparseCases false
@@ -11,4 +11,5 @@ elab "iteratorProposalArraysSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok tokens := IteratorProposalArrays.lexAll body | throwError "unsupported draft iterator Arrays script tokens"
   let some invocation := IteratorProposalArrays.parse tokens | throwError "unsupported draft iterator Arrays script"
-  return Lean.ShareCommon.shareCommon (Lean.toExpr (tokens,invocation))
+  let some marks := IteratorProposalArrays.Slices.suggest invocation | throwError "unsupported draft iterator array execution"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr ((tokens,invocation),marks))
