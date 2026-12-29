@@ -49,6 +49,7 @@ import Test262CallActivation
 import Test262ActivationScope
 import Test262AtomicAccess
 import Test262AtomicCell
+import Test262AtomicReject
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -699,6 +700,14 @@ private def atomicCellTypedCandidate (body : String) : Bool :=
     | some p => AtomicCell.checkAs false p
     | none => false
 
+private def atomicRejectCandidate (body : String) : Bool :=
+  match AtomicReject.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AtomicReject.parse ts with
+    | some p => AtomicReject.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -1016,6 +1025,10 @@ private def choose (kind header body : String) : Option String :=
   | ["atomicCell"] => do
     guard (headerOK header)
     guard (atomicCellCandidate body)
+    return kind
+  | ["atomicReject"] => do
+    guard (headerOK header)
+    guard (atomicRejectCandidate body)
     return kind
   | _ => none
 
