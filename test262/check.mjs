@@ -172,7 +172,7 @@ import { literalReplay } from "./long-literal.mjs";
 import { operatorReplay } from "./operator-groups.mjs";
 import { queueTheorems } from "./queue-proofs.mjs";
 import { assignment, buildFor, collect, dependencyReceipts, environment, isolateBatches, plan, theoremNames, validate } from "./parts.mjs";
-import { liveReplay, overlapReplay } from "./live-replay.mjs";
+import { componentReplay, liveReplay, overlapReplay } from "./live-replay.mjs";
 import { basisFor, prepareBases } from "./bases.mjs";
 import { observeWithDifference, proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { checkSplit, throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
@@ -4213,8 +4213,13 @@ const modules = [
   "Test262IteratorProposalExponentNumbers", "Test262IteratorProposalExponentRun",
   "Test262IteratorProposalExponentProofs", "Test262IteratorProposalExponentRead",
   "Test262IteratorProposalExponent",
+  "Test262AtomicSignalMemory", "Test262AtomicSignalQueue", "Test262AtomicSignalGate",
+  "Test262AtomicSignalEffects", "Test262AtomicSignalReports", "Test262AtomicSignalExpand",
+  "Test262AtomicSignalWorker", "Test262AtomicSignalRead", "Test262AtomicSignalRun",
+  "Test262AtomicSignal",
 ];
 const checks = [
+  "Test262AtomicSignalTests",
   "Test262IteratorProposalExponentAudit", "Test262IteratorProposalExponentBoundary",
   "Test262IteratorProposalExponentOrdinary", "Test262IteratorProposalExponentWrong",
   "Test262IteratorProposalForwardAudit", "Test262IteratorProposalForwardBoundary",
@@ -8825,6 +8830,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       if (row.phase === "positive") {
         statements.push(profile === "moduleLive" ? liveReplay(template, id, files.length)
           : profile === "moduleOverlap" ? overlapReplay(template, id, files.length)
+          : profile === "moduleDeferredComponent" ? componentReplay(template, id, files.length)
           : template.replace("GRAPH", files.join(",\n  ")));
         audits.push(theoremNames(row, offset + i, Object.hasOwn(diagnosticTemplates, profile) ? "diagnostics" : "review", profile));
       } else {
