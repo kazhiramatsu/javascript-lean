@@ -21,17 +21,20 @@ const hashes = new Map([...scripts,
   [compare,"3330423fe116cd96db70077d194471319ae9767ba1c8e2f73d7c133c5204509d"],
 ]);
 
+const cycle = p => p === "moduleDeferredCycle" || p === "moduleDeferredCycleAsync";
+const waits = p => p === "moduleDeferredAsync" || p === "moduleDeferredCycleAsync";
 export const deferredOrder = p =>
-  p === "moduleDeferredSyntax" || p === "moduleDeferredOrder" || p === "moduleDeferredAsync";
+  cycle(p) || p === "moduleDeferredSyntax" || p === "moduleDeferredOrder" || p === "moduleDeferredAsync";
 export const orderProfile = path => graphs[path]?.profile;
 
 export function orderMetadata(row,profile,names) {
   const { path } = row, root = "./" + basename(path);
-  const async = profile === "moduleDeferredAsync";
-  const includes = profile === "moduleDeferredSyntax" ? [] : [compare];
+  const async = waits(profile);
+  const includes = cycle(profile) || profile === "moduleDeferredSyntax" ? [] : [compare];
   assert.ok(deferredOrder(profile),path);
   assert.equal(orderProfile(path),profile,path);
-  const {files,views} = graphs[path];
+  const {files,views,slots} = graphs[path];
+  assert.equal(slots !== undefined,cycle(profile),path);
   assert.equal(row.sha256,files[root].sha256,path);
   assert.equal(views.length > 0,!!includes.length,path);
   assert.deepEqual([row.phase,row.type,row.modes],["positive",null,["module"]],path);
@@ -70,11 +73,11 @@ export function measureOrder(test,harness,trace) {
 }
 
 export function observeOrder(test,harness) {
-  const {path} = test.row, {views} = graphs[path];
-  const printed = test.profile === "moduleDeferredAsync" ? ["Test262:AsyncTestComplete"] : [];
+  const {path} = test.row, {views,slots = {}} = graphs[path];
+  const printed = waits(test.profile) ? ["Test262:AsyncTestComplete"] : [];
   for (const trace of views.length ? [false,true] : [false]) {
     assert.deepEqual(measureOrder(test,harness,trace),{
-      failure:null, printed, last:views.at(-1) ?? null, arrays:trace ? views : [],
+      failure:null, printed, slots, last:views.at(-1) ?? null, arrays:trace ? views : [],
     },path);
   }
   return 1;
@@ -122,6 +125,8 @@ async function check(test) {
     new Script(helpers[name],{filename:"harness/"+name}).runInThisContext({timeout:1000});
   }
   assert.ok(!Object.hasOwn(globalThis,"evaluations"));
+  const observed = Object.keys(graphs[row.path].slots ?? {});
+  for (const name of observed) assert.ok(!Object.hasOwn(globalThis,name),name);
   if (test.trace) {
     const compareArray = globalThis.assert.compareArray;
     globalThis.assert.compareArray = function (...args) {
@@ -144,9 +149,16 @@ async function check(test) {
   graph.verify();
   await new Promise(resolve => setImmediate(resolve));
   const last = globalThis.evaluations;
-  if (test.profile === "moduleDeferredSyntax") assert.ok(!Object.hasOwn(globalThis,"evaluations"));
+  if (cycle(test.profile) || test.profile === "moduleDeferredSyntax") assert.ok(!Object.hasOwn(globalThis,"evaluations"));
   else assert.ok(Array.isArray(last));
-  return {failure,printed,last:last ?? null,arrays};
+  const slots = Object.fromEntries(observed.map(name => {
+    assert.ok(Object.hasOwn(globalThis,name),name);
+    const value = globalThis[name];
+    if (typeof value === "boolean") return [name,value];
+    assert.equal(Object.getPrototypeOf(value),TypeError.prototype,name);
+    return [name,"TypeError"];
+  }));
+  return {failure,printed,slots,last:last ?? null,arrays};
 }
 
 if (process.argv[1] === entry) {

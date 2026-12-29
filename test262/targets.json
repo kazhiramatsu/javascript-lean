@@ -45603,5 +45603,83 @@
   "enumerationIntrinsicDynamic": [
     "test/built-ins/Object/entries/tamper-with-global-object.js",
     "test/built-ins/Object/values/tamper-with-global-object.js"
+  ],
+  "iteratorSurface": [
+    "test/staging/sm/Iterator/constructor-subclassable.js",
+    "test/staging/sm/Iterator/constructor-throw-when-called-directly.js",
+    "test/staging/sm/Iterator/constructor-throw-without-new.js",
+    "test/staging/sm/Iterator/constructor.js",
+    "test/staging/sm/Iterator/from/Iterator.from-descriptor.js",
+    "test/staging/sm/Iterator/from/Iterator.from-length.js",
+    "test/staging/sm/Iterator/from/Iterator.from-name.js",
+    "test/staging/sm/Iterator/iterator.js",
+    "test/staging/sm/Iterator/length.js",
+    "test/staging/sm/Iterator/name.js",
+    "test/staging/sm/Iterator/proto.js",
+    "test/staging/sm/Iterator/prototype/drop/length.js",
+    "test/staging/sm/Iterator/prototype/drop/name.js",
+    "test/staging/sm/Iterator/prototype/every/descriptor.js",
+    "test/staging/sm/Iterator/prototype/every/length.js",
+    "test/staging/sm/Iterator/prototype/every/name.js",
+    "test/staging/sm/Iterator/prototype/filter/length.js",
+    "test/staging/sm/Iterator/prototype/filter/name.js",
+    "test/staging/sm/Iterator/prototype/find/descriptor.js",
+    "test/staging/sm/Iterator/prototype/find/length.js",
+    "test/staging/sm/Iterator/prototype/find/name.js",
+    "test/staging/sm/Iterator/prototype/flatMap/length.js",
+    "test/staging/sm/Iterator/prototype/flatMap/name.js",
+    "test/staging/sm/Iterator/prototype/forEach/descriptor.js",
+    "test/staging/sm/Iterator/prototype/forEach/length.js",
+    "test/staging/sm/Iterator/prototype/forEach/name.js",
+    "test/staging/sm/Iterator/prototype/map/length.js",
+    "test/staging/sm/Iterator/prototype/map/name.js",
+    "test/staging/sm/Iterator/prototype/reduce/descriptor.js",
+    "test/staging/sm/Iterator/prototype/reduce/length.js",
+    "test/staging/sm/Iterator/prototype/reduce/name.js",
+    "test/staging/sm/Iterator/prototype/some/descriptor.js",
+    "test/staging/sm/Iterator/prototype/some/length.js",
+    "test/staging/sm/Iterator/prototype/some/name.js",
+    "test/staging/sm/Iterator/prototype/take/length.js",
+    "test/staging/sm/Iterator/prototype/take/name.js",
+    "test/staging/sm/Iterator/prototype/toArray/descriptor.js",
+    "test/staging/sm/Iterator/prototype/toArray/length.js",
+    "test/staging/sm/Iterator/prototype/toArray/name.js"
+  ],
+  "moduleDeferredCycle": [
+    "test/language/import/import-defer/errors/get-other-while-dep-evaluating/main.js",
+    "test/language/import/import-defer/errors/get-other-while-evaluating/main.js",
+    "test/language/import/import-defer/errors/get-self-while-defer-evaluating/main.js",
+    "test/language/import/import-defer/errors/get-self-while-evaluating.js"
+  ],
+  "moduleDeferredCycleAsync": [
+    "test/language/import/import-defer/errors/get-self-while-evaluating-async/main.js"
+  ],
+  "annexCapture": [
+    "test/annexB/language/function-code/block-decl-func-block-scoping.js",
+    "test/annexB/language/function-code/if-decl-else-decl-a-func-block-scoping.js",
+    "test/annexB/language/function-code/if-decl-else-decl-b-func-block-scoping.js",
+    "test/annexB/language/function-code/if-decl-else-stmt-func-block-scoping.js",
+    "test/annexB/language/function-code/if-decl-no-else-func-block-scoping.js",
+    "test/annexB/language/function-code/if-stmt-else-decl-func-block-scoping.js",
+    "test/annexB/language/function-code/switch-case-func-block-scoping.js",
+    "test/annexB/language/function-code/switch-dflt-func-block-scoping.js",
+    "test/annexB/language/global-code/block-decl-global-block-scoping.js",
+    "test/annexB/language/global-code/if-decl-else-decl-a-global-block-scoping.js",
+    "test/annexB/language/global-code/if-decl-else-decl-b-global-block-scoping.js",
+    "test/annexB/language/global-code/if-decl-else-stmt-global-block-scoping.js",
+    "test/annexB/language/global-code/if-decl-no-else-global-block-scoping.js",
+    "test/annexB/language/global-code/if-stmt-else-decl-global-block-scoping.js",
+    "test/annexB/language/global-code/switch-case-global-block-scoping.js",
+    "test/annexB/language/global-code/switch-dflt-global-block-scoping.js"
+  ],
+  "typedWithValues": [
+    "test/built-ins/TypedArray/prototype/with/index-casted-to-number.js",
+    "test/built-ins/TypedArray/prototype/with/index-negative.js",
+    "test/built-ins/TypedArray/prototype/with/order-of-evaluation.js"
+  ],
+  "typedWithCalls": [
+    "test/built-ins/TypedArray/prototype/with/index-throw-completion.js",
+    "test/built-ins/TypedArray/prototype/with/negative-fractional-index-truncated-to-zero.js",
+    "test/built-ins/TypedArray/prototype/with/value-throw-completion.js"
   ]
 }

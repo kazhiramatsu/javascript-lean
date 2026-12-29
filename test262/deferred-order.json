@@ -359,5 +359,115 @@
       }
     },
     "views": []
+  },
+  "test/language/import/import-defer/errors/get-other-while-dep-evaluating/main.js": {
+    "profile": "moduleDeferredCycle",
+    "files": {
+      "./main.js": {
+        "sha256": "a431be98493f31746212b920ed6724fcfd99538ddc554c82b5cba375441312cf",
+        "links": [
+          "./dep-1_FIXTURE.js"
+        ]
+      },
+      "./dep-1_FIXTURE.js": {
+        "sha256": "66b3cb977d9fe772dd64c4d4f9b81cb1dbe7b58d88ab546aba6c30e95e217f2a",
+        "links": [
+          "./dep-2_FIXTURE.js"
+        ]
+      },
+      "./dep-2_FIXTURE.js": {
+        "sha256": "8c2f640e45330ae3bfc6e29be082ad307658140867603d4919f0d169e5c4f0fe",
+        "links": [
+          "./dep-3_FIXTURE.js",
+          "./main.js"
+        ]
+      },
+      "./dep-3_FIXTURE.js": {
+        "sha256": "e8dce8d220179c6a1f8973e0afb7aa8654e9ba5553f67842cb4de9492697146f",
+        "links": []
+      }
+    },
+    "slots": {
+      "evaluating dep2.foo error": "TypeError",
+      "evaluating dep2.foo evaluates dep3": false,
+      "dep3evaluated": false
+    },
+    "views": []
+  },
+  "test/language/import/import-defer/errors/get-other-while-evaluating/main.js": {
+    "profile": "moduleDeferredCycle",
+    "files": {
+      "./main.js": {
+        "sha256": "a5ec39d061e6182f943073364f8db1684cd7b487c0b0363adda632e09d9c71e1",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      },
+      "./dep_FIXTURE.js": {
+        "sha256": "112d3c1858fac13498ec87b22c8e0273083dd0490af1d7dee02ae35d60898978",
+        "links": [
+          "./main.js"
+        ]
+      }
+    },
+    "slots": {
+      "error on main.foo": "TypeError"
+    },
+    "views": []
+  },
+  "test/language/import/import-defer/errors/get-self-while-defer-evaluating/main.js": {
+    "profile": "moduleDeferredCycle",
+    "files": {
+      "./main.js": {
+        "sha256": "5357ca44cf352a087d18ee8d9e0a2b0129045713162e7862ce52a7a35cd9ce58",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      },
+      "./dep_FIXTURE.js": {
+        "sha256": "4e50167f046f95d5257d83397a80ebd7f9e504d3516d1834531d6871ccefff42",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      }
+    },
+    "slots": {
+      "error on ns.foo": "TypeError"
+    },
+    "views": []
+  },
+  "test/language/import/import-defer/errors/get-self-while-evaluating-async/main.js": {
+    "profile": "moduleDeferredCycleAsync",
+    "files": {
+      "./main.js": {
+        "sha256": "a26534d4acbffd8ed1840a0a1fd756852fad367c00e8c87d64ca420a11723d73",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      },
+      "./dep_FIXTURE.js": {
+        "sha256": "fa6ef242b402125957d5883ad424fa9953ebb2e591c318cb53fc1d77fa6f672a",
+        "links": [
+          "./dep_FIXTURE.js"
+        ]
+      }
+    },
+    "slots": {
+      "error on ns.foo": "TypeError"
+    },
+    "views": []
+  },
+  "test/language/import/import-defer/errors/get-self-while-evaluating.js": {
+    "profile": "moduleDeferredCycle",
+    "files": {
+      "./get-self-while-evaluating.js": {
+        "sha256": "ad9323949c21483c8d23717740babffc12d449e6a41738f9904ab34437c361a6",
+        "links": [
+          "./get-self-while-evaluating.js"
+        ]
+      }
+    },
+    "slots": {},
+    "views": []
   }
 }
