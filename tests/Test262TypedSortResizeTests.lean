@@ -33,9 +33,9 @@ example : verify ⟨context,[.resize 7,.seed,.sort .fixed .standard false,check 
     false := by kernel_rfl
 example : sort Order.oddFirst.grade [8,8,7,7,5,8,0] = [5,7,7,0,8,8,8] := by kernel_rfl
 
-#print axioms sorted
-#print axioms put
-#print axioms seed_loop
-#print axioms Staged.passBoth
-#print axioms passBoth
+#print axioms JsProof.Test262.TypedSortResize.sorted
+#print axioms JsProof.Test262.TypedSortResize.put
+#print axioms JsProof.Test262.TypedSortResize.seed_loop
+#print axioms JsProof.Test262.TypedSortResize.Staged.passBoth
+#print axioms JsProof.Test262.TypedSortResize.passBoth
 end JsProof.Test262.TypedSortResize.Checks
