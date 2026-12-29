@@ -5138,8 +5138,11 @@ const modules = [
   "ObjectTemporalAlignedWindow", "ObjectTemporalAlignedKernel", "Test262TemporalAlignedSource",
   "Test262TemporalAlignedCall", "Test262TemporalAlignedStep", "Test262TemporalAlignedProgram",
   "Test262TemporalAligned",
+  "Test262UsingAccessInput", "Test262UsingAccessGet", "Test262UsingAccessRead",
+  "Test262UsingAccessRun", "Test262UsingAccess",
 ];
 const checks = [
+  "Test262UsingAccessTests",
   "Test262TemporalAlignedTests",
   "Test262StringPatternMatchAudit", "Test262StringPatternMatchBoundary",
   "Test262StringPatternMatchOrdinary", "Test262StringPatternMatchWrong",
@@ -7641,6 +7644,9 @@ const profiles = {
   usingInvalidAsync: { phase: "positive", template: "UsingInvalidAsync", includes: ["asyncHelpers.js"] },
   usingOrder: { phase: "positive", template: "UsingOrder" },
   usingOrderAsync: { phase: "positive", template: "UsingOrderAsync", includes: ["asyncHelpers.js"] },
+  usingAccess: { phase: "positive", template: "UsingAccess" },
+  usingAccessAsync: { phase: "positive", template: "UsingAccessAsync", includes: ["asyncHelpers.js"] },
+  usingAccessOrder: { phase: "positive", template: "UsingAccessOrder", includes: ["asyncHelpers.js","deepEqual.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },

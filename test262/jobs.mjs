@@ -74,7 +74,8 @@ export function observeAsync(cases, harness) {
       assert.deepEqual(row.includes, ["isConstructor.js"], row.path);
     }
     const resourceEffect = resourceEffectMetadata(row,profile);
-    assert.ok(resourceEffect || constructorProbe || tryArgs || fromAsync || row.includes.length === 0 ||
+    const using = usingMetadata(row,profile) ? profile : null;
+    assert.ok(resourceEffect || using || constructorProbe || tryArgs || fromAsync || row.includes.length === 0 ||
       (row.includes.length === 1 && extras.includes(row.includes[0])) ||
       compareAndSequence(row.includes), row.path);
     assert.deepEqual(row.harness, [...helpers, ...row.includes], row.path);
@@ -98,7 +99,6 @@ export function observeAsync(cases, harness) {
     if (interleaved) interleavedMetadata(row,source);
     const resourceLoop = profile === "asyncForOfUsingDraft";
     if (resourceLoop) forOfUsingDraftMetadata(row,profile,source);
-    const using = usingMetadata(row,profile) ? profile : null;
     const resources = profile === "asyncGeneratorResource" ? profile : null;
     if (resources) generatorResourceMetadata(row,profile);
     const dispose = profile === "asyncDisposeReturn" && asyncDisposeMetadata(row,profile) ? profile : null;

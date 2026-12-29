@@ -441,6 +441,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "usingOrder" || profile === "usingOrderAsync" ||
         profile === "stringPatternMatch" ||
         profile === "temporalAligned" ||
+        profile === "usingAccess" || profile === "usingAccessAsync" || profile === "usingAccessOrder" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
