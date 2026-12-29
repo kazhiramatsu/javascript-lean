@@ -78,6 +78,7 @@ import Test262TypedSliceDetach
 import Test262TypedWindowAlias
 import Test262TypedFromEdit
 import Test262TypedOfEdit
+import Test262TypedFromTruncate
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -858,6 +859,14 @@ private def typedOfEditCandidate (body : String) : Bool :=
     | some p => TypedOfEdit.verify p
     | none => false
 
+private def typedFromTruncateCandidate (body : String) : Bool :=
+  match TypedFromTruncate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFromTruncate.parse ts with
+    | some p => TypedFromTruncate.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -1251,6 +1260,10 @@ private def choose (kind header body : String) : Option String :=
   | ["typedOfEdit"] => do
     guard (headerOK header)
     guard (typedOfEditCandidate body)
+    return kind
+  | ["typedFromTruncate"] => do
+    guard (headerOK header)
+    guard (typedFromTruncateCandidate body)
     return kind
   | _ => none
 

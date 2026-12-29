@@ -27,6 +27,13 @@ inductive Trial where
   | throws (extra : Fields)
   deriving Repr, Lean.ToExpr
 
+/-- The receiver family and calendar determine the intrinsics and reads.
+They are shared by all statements in both property-bag clients. -/
+structure Params where
+  system : Civil.System
+  kind : CalendarYear.Kind
+  deriving Lean.ToExpr
+
 structure Program where
   system : Civil.System
   kind : CalendarYear.Kind
@@ -35,6 +42,8 @@ structure Program where
   initial : Expected
   trials : List Trial
   deriving Lean.ToExpr
+
+def Program.params (p : Program) : Params := ⟨p.system,p.kind⟩
 
 namespace Parser
 open TemporalLex (Reader take word name family string)

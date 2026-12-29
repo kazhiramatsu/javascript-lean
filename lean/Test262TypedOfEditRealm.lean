@@ -1,4 +1,5 @@
 import Test262TypedOfEditRead
+import Test262TypedFromEditResult
 import Test262TypedStaticEditConvert
 
 /-!
@@ -7,6 +8,7 @@ ordinary objects have their own valueOf methods, both reached by
 ordinary property lookup. Static.of and Function.prototype.call
 are inherited. Any unexpected invocation poisons the trace.
 -/
+set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 namespace JsProof.Test262.TypedOfEdit
@@ -17,9 +19,6 @@ open TypedArrays (Capacity)
 open TypedStaticEdit (Image Painted Edited fresh)
 open TypedArrays.Static (Context Runs run End Ops)
 open TypedArrays.Species (number)
-open KeyedTable.Read (take Reader)
-open TypedCallback (Parts)
-open IteratorResize.Read (nat)
 open Assign (indexKey)
 open TypedStaticGate (ordinary)
 open TypedStaticGate.Id (ctor typed ofFn)

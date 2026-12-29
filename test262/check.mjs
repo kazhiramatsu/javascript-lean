@@ -3947,8 +3947,18 @@ const modules = [
   "Test262AsyncAtomicExpiryRound", "Test262AsyncAtomicExpiryChain", "Test262AsyncAtomicExpiryWorker",
   "Test262AsyncAtomicExpiryRun", "Test262AsyncAtomicExpiryObservation",
   "Test262AsyncAtomicExpiryRead", "Test262AsyncAtomicExpiry",
+  "Test262HTMLDDAIterator", "Test262HTMLDDAFromRun", "Test262HTMLDDAFromRead", "Test262HTMLDDAFrom",
+  "Test262TypedFromTruncateRead", "Test262TypedFromTruncateRealm", "Test262TypedFromTruncateRun",
+  "Test262TypedFromTruncate",
+  "Test262HTMLDDAAsyncAcquire", "Test262HTMLDDAAsyncError", "Test262HTMLDDAAsyncRun",
+  "Test262HTMLDDAAsyncRead", "Test262HTMLDDAAsync",
 ];
 const checks = [
+  "Test262HTMLDDAAsyncAudit", "Test262HTMLDDAAsyncOrdinary", "Test262HTMLDDAAsyncWrong",
+  "Test262HTMLDDAAsyncBoundary",
+  "Test262TypedFromTruncateTests",
+  "Test262HTMLDDAFromAudit", "Test262HTMLDDAFromOrdinary", "Test262HTMLDDAFromWrong",
+  "Test262HTMLDDAFromBoundary",
   "Test262AsyncAtomicExpiryTests",
   "Test262TypedOfEditTests",
   "Test262HTMLDDADefaultsAudit", "Test262HTMLDDADefaultsOrdinary", "Test262HTMLDDADefaultsWrong",
@@ -7443,6 +7453,10 @@ const profiles = {
   htmlDDADefaults: { phase: "positive", template: "HTMLDDADefaults" },
   typedOfEdit: { phase: "positive", template: "TypedOfEdit", includes: [] },
   asyncAtomicExpiry: { phase: "positive", template: "AsyncAtomicExpiry", includes: ["atomicsHelper.js"] },
+  htmlDDAFrom: { phase: "positive", template: "HTMLDDAFrom" },
+  htmlDDATypedFrom: { phase: "positive", template: "HTMLDDATypedFrom", includes: ["testTypedArray.js"] },
+  typedFromTruncate: { phase: "positive", template: "TypedFromTruncate", includes: [] },
+  htmlDDAAsync: { phase: "positive", template: "HTMLDDAAsync" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7859,7 +7873,7 @@ export function route(row, profile) {
     return forOfUsingDraftMetadata(row,profile);
   if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
   if (profile === "typedCtorCopy") return typedCtorCopyMetadata(row,profile);
-  if (["typedFromDetach","typedFromShrink","typedOfEdit"].includes(profile)) return typedStaticEditMetadata(row,profile);
+  if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
   if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
@@ -8647,7 +8661,7 @@ export function observe({ row, source, profile }, harness) {
     : profile === "typedCtorBuffer" || profile === "typedCtorDetach"
     ? typedCtorBufferPlan(row,source,harness,profile)
     : profile === "typedCtorCopy" ? typedCtorCopyPlan(row,source,harness,profile)
-    : ["typedFromDetach","typedFromShrink","typedOfEdit"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
+    : ["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
     ? typedCtorPlan(row,source,harness,profile)
@@ -9221,7 +9235,12 @@ function compareCases(work, diagnose = false) {
   const failures = [];
   const pending = work.cases.filter(c => c.row.flags.includes("async") && !c.row.flags.includes("module") && !usesCache(c));
   const reused = observeReuse(work.cases.filter(c => usesCache(c) && !c.row.flags.includes("module")), work.inventory.harness);
-  const asyncObservations = reused.async + observeAsync(pending.filter(c => !asyncAtomicAgentProfile(c.profile) && !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
+  const asyncObservations = reused.async + observeAsync(pending.filter(c => !usesHTMLDDA(c.row,c.profile) && !asyncAtomicAgentProfile(c.profile) && !importScripts.has(c.profile) && !noRequest(c.profile)), work.inventory.harness)
+    + pending.filter(c => usesHTMLDDA(c.row,c.profile)).reduce((count, c) => {
+      htmlDDAMetadata(c.row, c.profile);
+      for (const mode of c.row.modes) runHTMLDDA(c, work.inventory.harness, mode);
+      return count + c.row.modes.length;
+    }, 0)
     + observeAsyncAtomicAgent(pending.filter(c => asyncAtomicAgentProfile(c.profile)), work.inventory.harness)
     + observeOptions(pending.filter(c => noRequest(c.profile)), work.inventory.harness)
     + observeImportScripts(pending.filter(c => importScripts.has(c.profile)), work.inventory.harness);
@@ -9511,6 +9530,8 @@ export function selectorFor(kind) {
   if (kind === "htmlDDAOperators") return "test262/SuggestHTMLDDAOperators.lean";
   if (kind === "htmlDDAProtocol") return "test262/SuggestHTMLDDAProtocol.lean";
   if (kind === "htmlDDADefaults") return "test262/SuggestHTMLDDADefaults.lean";
+  if (kind === "htmlDDAFrom" || kind === "htmlDDATypedFrom") return "test262/SuggestHTMLDDAFrom.lean";
+  if (kind === "htmlDDAAsync") return "test262/SuggestHTMLDDAAsync.lean";
   if (kind === "iteratorHTMLDDA") return "test262/SuggestIteratorHTMLDDA.lean";
   if (kind === "iteratorHTMLDDAFilter") return "test262/SuggestIteratorHTMLDDAFilter.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
@@ -9551,7 +9572,7 @@ export function selectorFor(kind) {
   if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorCopy"].includes(kind)) return "test262/SuggestConstruction.lean";
-  if (["typedFromDetach","typedFromShrink","typedOfEdit"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorIndex"].includes(kind)) return "test262/SuggestConstruction.lean";

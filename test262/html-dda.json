@@ -277,5 +277,32 @@
       0,
       0
     ]
+  },
+  "test/annexB/built-ins/Array/from/iterator-method-emulates-undefined.js": {
+    "profile": "htmlDDAFrom",
+    "sha256": "f25bbcaf0ff2d7943eea56ce6c11214f4c5c7f7824c74d0fe63964df6855440b",
+    "calls": [
+      1,
+      0,
+      0
+    ]
+  },
+  "test/annexB/built-ins/TypedArrayConstructors/from/iterator-method-emulates-undefined.js": {
+    "profile": "htmlDDATypedFrom",
+    "sha256": "0db413b2472f8e3ba42c8d957719d71de97fb64041bff4c7f09ced25a8fd35ec",
+    "calls": [
+      80,
+      0,
+      0
+    ]
+  },
+  "test/annexB/language/statements/for-await-of/iterator-close-return-emulates-undefined-throws-when-called.js": {
+    "profile": "htmlDDAAsync",
+    "sha256": "daa382f54ea2e19859f2f1ccf114d0e0a121ccea34f9c0363dc92725ec19c527",
+    "calls": [
+      1,
+      0,
+      0
+    ]
   }
 }

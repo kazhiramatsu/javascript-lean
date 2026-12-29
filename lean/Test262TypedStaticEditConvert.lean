@@ -6,6 +6,7 @@ ToPrimitive with a Number hint runs before integer-indexed writes.
 Preserve changes to the JS heap, the backing bytes and the current
 capacity. This fragment admits only conversions returning Numbers.
 -/
+set_option Elab.async false
 set_option backward.match.sparseCases false
 namespace JsProof.Test262.TypedStaticEdit
 open Objects Values

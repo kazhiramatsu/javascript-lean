@@ -6,6 +6,7 @@ ECMA-262 (2025) §23.2.2.1. All callback arguments and effect order are
 checked even when the source asserts only destination identity and
 length. Each enabled profile requires the matching marked host helper.
 -/
+set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 namespace JsProof.Test262.TypedFromEdit
@@ -17,9 +18,6 @@ open TypedStaticEdit (Image Painted Edited)
 open TypedArrays.Static (Context Runs run End Ops)
 open TypedArrays.Species (number)
 open Iteration
-open KeyedTable.Read (take word datum Reader)
-open TypedCallback (Parts)
-open IteratorResize.Read (nat)
 open Assign (indexKey)
 open TypedStaticGate (iteratorKey ordinary symbol)
 

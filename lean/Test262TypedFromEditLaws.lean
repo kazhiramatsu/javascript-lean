@@ -6,6 +6,7 @@ input initialization and the exact post-conversion [[Set]] operations.
 The no-mapper initialization of a fresh typed source uses the dense
 IteratorToList, allocation and Set path of §§23.2.5.1.4 and 23.2.2.1.
 -/
+set_option Elab.async false
 set_option backward.match.sparseCases false
 set_option maxRecDepth 12000
 namespace JsProof.Test262.TypedFromEdit
@@ -17,9 +18,6 @@ open TypedStaticEdit (Image Painted Edited)
 open TypedArrays.Static (Context Runs run End Ops)
 open TypedArrays.Species (number)
 open Iteration
-open KeyedTable.Read (take word datum Reader)
-open TypedCallback (Parts)
-open IteratorResize.Read (nat)
 open Assign (indexKey)
 open TypedStaticGate (iteratorKey ordinary symbol)
 

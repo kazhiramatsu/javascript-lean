@@ -7,6 +7,22 @@ const base = ["assert.js", "sta.js"];
 
 const profiles = new Set(Object.values(plans).map(plan => plan.profile));
 
+const typedSource = "test/annexB/built-ins/TypedArrayConstructors/from/iterator-method-emulates-undefined.js";
+const asyncSource = "test/annexB/language/statements/for-await-of/iterator-close-return-emulates-undefined-throws-when-called.js";
+export const htmlDDAAsync = row => row.path === asyncSource;
+export const htmlDDATyped = row => row.path === typedSource;
+
+function layout(row) {
+  const flags = htmlDDAAsync(row) ? ["async"] : [];
+  const includes = htmlDDATyped(row) ? ["testTypedArray.js"] : [];
+  const harness = [...base, ...(htmlDDAAsync(row) ? ["doneprintHandle.js"] : []), ...includes];
+  assert.deepEqual(row.flags, flags, row.path);
+  assert.deepEqual(row.includes, includes, row.path);
+  assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
+  assert.deepEqual(row.harness, harness, row.path);
+  return harness;
+}
+
 export const htmlDDAFor = path => Object.hasOwn(plans,path) ? plans[path].profile : undefined;
 
 export function usesHTMLDDA(row, profile) {
@@ -19,10 +35,7 @@ export function htmlDDAMetadata(row, profile) {
   assert.equal(row.sha256, plans[row.path].sha256, row.path);
   assert.equal(row.phase, "positive", row.path);
   assert.ok(row.features.includes("IsHTMLDDA"), row.path);
-  assert.deepEqual(row.flags, [], row.path);
-  assert.deepEqual(row.includes, [], row.path);
-  assert.deepEqual(row.modes, ["sloppy", "strict"], row.path);
-  assert.deepEqual(row.harness, base, row.path);
+  layout(row);
 }
 
 // Keep the native host tied to explicitly reviewed positive Scripts.
@@ -37,17 +50,14 @@ export function validateHTMLDDA(packet) {
   assert.ok(Object.hasOwn(plans, row.path), "unregistered IsHTMLDDA path");
   assert.equal(row.phase, "positive");
   assert.ok(Array.isArray(row.features) && row.features.includes("IsHTMLDDA"));
-  assert.deepEqual(row.flags, []);
-  assert.deepEqual(row.includes, []);
-  assert.deepEqual(row.modes, ["sloppy", "strict"]);
   assert.ok(row.modes.includes(mode));
-  assert.deepEqual(row.harness, base);
-  assert.deepEqual(files.map(item => item[0]), base);
+  assert.deepEqual(files.map(item => item[0]), layout(row));
   const { sha256, calls } = plans[row.path];
   assert.equal(typeof source, "string");
   assert.equal(row.sha256, sha256);
   assert.equal(createHash("sha256").update(source, "utf8").digest("hex"), sha256, "IsHTMLDDA source changed");
   const { helpers } = JSON.parse(readFileSync(new URL("./source-scripts.json", import.meta.url), "utf8"));
+  helpers["testTypedArray.js"] = "5123918585ff2c0865126a811d92952fcf75c352fb9f94de2d16477f95c2b0d0";
   for (const [name, text] of files) {
     assert.equal(typeof text, "string");
     assert.equal(createHash("sha256").update(text, "utf8").digest("hex"), helpers[name]);

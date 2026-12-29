@@ -41,17 +41,17 @@ def check (p : Program) : Bool :=
   decide (p.receiver = "instance" ∨ p.receiver = "lastDayOfShowa") &&
     match createDate p.system p.kind p.input with
     | none => false
-    | some v => p.initial.ok p v && all p v p.trials
+    | some v => p.initial.ok p.params v && all p.params v p.trials
 
 structure Verified (strict : Bool) (p : Program) : Prop where
-  factory : p.factory.Listed
-  method : p.site.target.Listed
-  possible : Live Example.realm p (Example.world p)
+  factory : p.params.factory.Listed
+  method : p.params.site.target.Listed
+  possible : Live Example.realm p.params (Example.world p.params)
   execute : ∀ (S : Type) (w : World S) (store : Calendars) (r : Realm) (global : Object),
-    Live r p w → ∃ id opt v t u later, Bindings strict global p.receiver opt id ∧
+    Live r p.params w → ∃ id opt v t u later, Bindings strict global p.receiver opt id ∧
     Initial strict r p v w store id opt t ∧
-    Runs r p v id opt t (put store id p.system) p.trials u later ∧
-    w.extendsHeap u ∧ Ready r p v id opt u later
+    Runs r p.params v id opt t (put store id p.system) p.trials u later ∧
+    w.extendsHeap u ∧ Ready r p.params v id opt u later
 
 theorem known (k : CalendarYear.Kind) :
     (TemporalBuiltin.Target.method k.family.name false "from").admitted = true ∧
@@ -60,7 +60,7 @@ theorem known (k : CalendarYear.Kind) :
 
 theorem verified {p : Program} (ok : check p) (strict : Bool) : Verified strict p := by
   refine ⟨TemporalBuiltin.listed (known p.kind).1,
-    TemporalBuiltin.listed (known p.kind).2,Example.live p,?_⟩
+    TemporalBuiltin.listed (known p.kind).2,Example.live p.params,?_⟩
   intro S w store r global live
   unfold check at ok
   obtain ⟨name,run⟩ := Bool.and_eq_true_iff.mp ok
@@ -69,7 +69,7 @@ theorem verified {p : Program} (ok : check p) (strict : Bool) : Verified strict 
   | some v =>
     rw [h] at run
     obtain ⟨one,rest⟩ := Bool.and_eq_true_iff.mp run
-    obtain ⟨id,opt,t,start⟩ := initial strict live store h one
+    obtain ⟨id,opt,t,start⟩ := initial (p := p) strict live store h one
     obtain ⟨u,later,steps,kept,last⟩ := runs start.ready rest
     exact ⟨id,opt,v,t,u,later,bindings strict global opt id (of_decide_eq_true name),
       start,steps,World.append start.kept kept,last⟩
