@@ -229,7 +229,8 @@ function captureCompletion(ctx,label,checkpoint,allAssertions,track,failures) {
       assert.deepEqual(printed, expected, label);
       return;
     }
-    assert.equal(errors.length, 0, "suppressed assertion in " + label);
+    assert.equal(errors.length, 0, "suppressed assertion in " + label +
+      (errors.length && typeof errors[0]?.message === "string" ? " (" + errors[0].message + ")" : ""));
     if (doneArity !== undefined) assert.deepEqual(arities,[doneArity],label);
     if (exactDone) assert.deepEqual(events, [undefined], label);
     else assert.deepEqual(events.map(Boolean), [false], label);
@@ -255,7 +256,7 @@ async function drain(test, mode, init, inspect = false) {
   if (test.directEval) assert.equal("arguments" in ctx, false, test.path);
   for (const script of init) script.runInContext(ctx, { timeout: 1000 });
   const label = test.path + " (" + mode + ")";
-  const check = test.fromAsync
+  const check = test.fromAsync || test.dispose
     ? completionMonitor(ctx,label,false,undefined,false,true,test.doneArity)
     : test.relationBrand ? completionMonitor(ctx,label,false,test.relationBrand.probes,false,true,1)
     : test.atomicDeadline ? completionMonitor(ctx,label,false,test.atomicDeadline.probes,true,true,0,drainAtomicWait)
@@ -289,7 +290,7 @@ async function drain(test, mode, init, inspect = false) {
   const verifyOptionalAwait = test.optionalAwait ? monitorOptionalAwait(ctx,test.path) : null;
   const verifyInterleaved = test.interleaved ? monitorInterleaved(ctx,test.path) : null;
   const verifyResourceLoop = test.resourceLoop ? monitorForOfUsing(ctx,test.path) : null;
-  const verifyDispose = test.dispose ? monitorAsyncDispose(ctx,test.path,test.dispose) : null;
+  const verifyDispose = inspect && test.dispose ? monitorAsyncDispose(ctx,test.path,test.dispose) : null;
   const verifyFromHelpers = test.fromHelpers ? monitorFromHelpers(ctx,test.path) : null;
   const verifyFromSync = test.fromSync ? monitorFromSync(ctx,test.path,true) : null;
   const verifyForbidden = test.forbidden ? monitorForbidden(ctx, test.path) : null;
@@ -346,7 +347,7 @@ if (process.argv[1] === entry) {
     try {
       await drain(test, mode, init);
       pass = "inspection";
-      if (test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
+      if (test.dispose || test.fromAsync || test.resourceEffect || test.atomicImmediate || test.atomicNotify || test.atomicDeadline) await drain(test, mode, init, true);
     } catch (error) {
       console.error("Failed async Script",test.path,mode,pass);
       throw error;

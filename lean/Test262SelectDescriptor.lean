@@ -1,3 +1,4 @@
+import Test262Arguments
 import Test262DescriptorView
 import Test262DescriptorFlow
 import Test262DescriptorFactory
@@ -27,6 +28,12 @@ private def descriptorBag (body : String) : Option String := do
   let p ← DescriptorBag.parse ts
   guard (DescriptorBag.check p)
   return "descriptorBag"
+
+def mappedArgumentTokens (wanted : Destructuring.Write.Modes) (helpers : Bool)
+    (ts : Lex.Tokens) : Option String := do
+  let p ← ArgumentScripts.parseProgram ts
+  guard (ArgumentScripts.check wanted helpers p)
+  return if helpers then "argumentMapProperties" else "argumentMap"
 
 def descriptorTokens (wanted : Destructuring.Write.Modes) (helpers : Bool)
     (body : String) (ts : Lex.Tokens) : Option String := do
@@ -103,6 +110,10 @@ def descriptors (kind header body : String) : Option String := do
   let (helpers,wanted) ← descriptorMode kind
   if let .ok ts := SearchScripts.lexAll body then
     if let some profile := descriptorTokens wanted helpers body ts then return profile
+    -- Only composite descriptor queries run the mapped-argument grammar.
+    -- Other tags need their own fallback even with an identical body.
+    if kind.contains "/descriptor/" then
+      if let some profile := mappedArgumentTokens wanted helpers ts then return profile
   let .both := wanted | none
   descriptorExtras helpers body
 

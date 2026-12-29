@@ -1261,9 +1261,7 @@ private def descriptorCandidate (mode : String) (helpers : Bool) (header body : 
     return if helpers then "objectLiteralProperties" else "objectLiteral"
   if !helpers && scopeEvalCandidate wanted body then return "scopeEval"
   let .ok ts := SearchScripts.lexAll body | none
-  if let some p := ArgumentScripts.parseProgram ts then
-    if ArgumentScripts.check wanted helpers p then
-      return if helpers then "argumentMapProperties" else "argumentMap"
+  if let some profile := mappedArgumentTokens wanted helpers ts then return profile
   if let some p := UnmappedScripts.parseProgram ts then
     if UnmappedScripts.check wanted helpers p then
       return if helpers then "unmappedProperties" else "unmapped"
