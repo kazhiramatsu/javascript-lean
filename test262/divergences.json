@@ -795,6 +795,15 @@
         "test/built-ins/TypedArray/prototype/subarray/BigInt/speciesctor-get-species-custom-ctor-invocation.js",
         "test/built-ins/TypedArray/prototype/subarray/speciesctor-get-species-custom-ctor-invocation.js"
       ]
+    },
+    {
+      "profile": "evalSpread",
+      "phase": "positive",
+      "expected": null,
+      "observed": "Test262Error",
+      "files": [
+        "test/language/expressions/call/eval-spread.js"
+      ]
     }
   ],
   "noDiagnostic": [

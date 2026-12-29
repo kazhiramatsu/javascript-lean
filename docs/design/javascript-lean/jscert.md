@@ -1044,3 +1044,15 @@ Lean の [正常な読み取り](../../../lean/ObjectArgumentReads.lean) と [�
 JSRef は [プロパティ取得](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L164-L218) と [プリミティブへの変換](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L292) の間で状態を引き継ぐ。この順序を [Proxy の get トラップ](../../../lean/Test262TemporalObservedTrap.lean) と [ラッパーの変換](../../../lean/Test262TemporalObservedConversions.lean) に適用した。ES5 以降に追加された Symbol.toPrimitive の確認を先に行い、通常の変換に進んだ場合は、呼び出し時の receiver と引数も調べる。
 
 [GetDifferenceSettings](https://tc39.es/proposal-temporal/#sec-temporal-getdifferencesettings) は入力を一つずつ取得して変換したあと、許される単位や大小関係を確認する。[実行定理](../../../lean/Test262TemporalObserved.lean) では、入力から得た期待値と、例外に至るまでの実際の読み取りの記録を最後に比較する。各変換内でしか使われない一時オブジェクトには局所的な識別子を与える。[独立した観測](../../../test262/temporal-observed.mjs) では各ラッパーが新しく、例外が投げられた時点ですべての操作が記録されていることも確認する。
+
+## 変換を何回呼んだか
+
+[JSRef の配列長の定義](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L535-L546) は、同じ記述子の値に `to_uint32` と `to_number` を順に適用する。最初の変換が返した状態を次の変換に渡す。例えば最初の `valueOf` でメソッドを差し替えると、次の変換で別の結果を返せる。Lean の [twice](../../../lean/Test262LengthOperandTwice.lean) は、両方が成功する経路で各変換によって呼び出し履歴が伸び、さらに結果の長さ比較が成立することを示す。現行の手順は [ArraySetLength](https://tc39.es/ecma262/2025/multipage/ordinary-and-exotic-objects-behaviours.html#sec-arraysetlength) を参照する。
+
+一方、Temporal の文字列オプションでプリミティブが得られた後は、次の変換メソッドを探索しない。[JSCert の規則](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsPrettyRules.v#L1924-L1968) と [JSRef の実行器](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsInterpreter.v#L253-L278) から、メソッドを取得する段階と呼び出す段階を分ける考え方を採用した。[Lean の変換](../../../lean/ObjectTemporalCoerceOptionTrace.lean) は最初の `@@toPrimitive` 探索や、通常のオブジェクトに継承された `toString` が行う `@@toStringTag` の読み取りも扱う。[呼び出し元の状態](../../../lean/Test262TemporalStringOptionInvoke.lean) から変換に必要なプロパティを取り出したモデルを使い、引数として渡された値と得られた文字列を対応付ける。固定したヘルパーの意味と標準組込みの前提は明示し、任意のユーザーコードを含むヒープ全体の同値性までは主張しない。
+
+## 呼び出しとイテレーターの例外
+
+参照版の [引数リスト](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L3099-L3113) と [関数呼び出し](https://github.com/jscert/jscert/blob/891828c11308350836cdb8e832e4d00ed3019d9c/coq/JsCorrectness.v#L3150-L3180) には証明スクリプトと `Admitted` が同居する。規則の順序を比較し、[Lean 側の呼び出し順序](../../../lean/ObjectCallSequence.lean) と途中停止は独立に証明する。
+
+ES5 の対象外である `Object.fromEntries` では、[AddEntriesFromIterable](https://tc39.es/ecma262/2025/multipage/keyed-collections.html#sec-add-entries-from-iterable) が [IteratorStepValue](https://tc39.es/ecma262/2025/multipage/abstract-operations.html#sec-iteratorstepvalue) の失敗をそのまま返す。一方、要素を得た後のキーや値の取得、プロパティキーへの変換が失敗すると `IteratorClose` が必要になる。どちらも同じ例外を投げうるので、[呼び出し回数](../../../lean/Test262EntryFailureRun.lean) と [別の実行環境での観測](../../../test262/entry-close-controls.mjs) で区別する。

@@ -6,6 +6,7 @@ import { interleavedMetadata } from "./interleaved.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Script } from "node:vm";
+import { evalSpreadPath, validateEvalSpread, observeEvalSpread } from "./call-eval-spread.mjs";
 import { evalDifferences, evalMetadata, evalMissingThrow, evalPaths, evalProfile, observeEvalDifference } from "./eval-arguments.mjs";
 import { arrayPrintHost, arrayPrintPath, printMetadata } from "./array-print.mjs";
 import { concatLimit, modes, noDiagnostic, rejectedClosePath, pin, sha256 } from "./inventory.mjs";
@@ -30,11 +31,19 @@ import { observeShield } from "./regexp-shield.mjs";
 import { isMonthLoop } from "./temporal-month.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
-import { observedPath } from "./temporal-observed.mjs";
+import { stringOptionPath } from "./temporal-string-option.mjs";
+import { overflowPath } from "./temporal-overflow.mjs";
+import { defaultProfile } from "./temporal-default.mjs";
+import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
 import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
+import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
+import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
+import { typedCtorIndexProfile, typedCtorIndexMetadata, typedCtorIndexPlan } from "./typed-ctor-index.mjs";
+import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
+import { typedStaticProfile, typedStaticMetadata, typedStaticPlan } from "./typed-static.mjs";
 import { typedCtorProfile, typedCtorMetadata, typedCtorPlan } from "./typed-ctor.mjs";
 import { typedAttemptMethod, attemptMethod, attemptMetadata, attemptPlan } from "./resize-attempt.mjs";
 import { applyProfile, applyMetadata, applyPlan } from "./apply-effects.mjs";
@@ -3185,8 +3194,214 @@ const modules = [
   "Test262RelationBrandSyntax", "Test262RelationBrandSlots", "Test262RelationBrandClass",
   "Test262RelationBrandIterator", "Test262RelationBrandRead", "Test262RelationBrandParse",
   "Test262RelationBrandObserve", "Test262RelationBrand",
+  "Test262RelationRhsShift", "Test262RelationRhsRead", "Test262RelationRhsAction",
+  "Test262RelationRhs",
+  "Test262ArrayShadowStore", "Test262ArrayShadowShrink", "Test262ArrayShadowLocal",
+  "Test262ArrayShadowRun", "Test262ArrayShadowData", "Test262ArrayShadowSyntax",
+  "Test262ArrayShadowRead", "Test262ArrayShadow",
+  "ObjectTypedRegion", "ObjectTypedRegionLaws", "Test262TypedCtorBufferSyntax",
+  "Test262TypedCtorBufferRead", "Test262TypedCtorBufferConversion", "Test262TypedCtorBufferObserve",
+  "Test262TypedCtorBufferRun", "Test262TypedCtorBuffer",
+  "Test262TypedCtorDetach",
+  "ObjectTemporalFieldOrderMonth", "ObjectTemporalFieldOrderSettings",
+  "Test262TemporalFieldOrderAccess", "Test262TemporalFieldOrderRead", "Test262TemporalFieldOrderFailure",
+  "Test262TemporalFieldOrderCheck", "Test262TemporalFieldOrderSetup", "Test262TemporalFieldOrder",
+  "Test262AsyncRelationBrandRead", "Test262AsyncRelationBrandCall", "Test262AsyncRelationBrandQueue",
+  "Test262AsyncRelationBrandJobs", "Test262AsyncRelationBrandDrain", "Test262AsyncRelationBrand",
+  "Test262LengthOperandCalls", "Test262LengthOperandTwice", "Test262LengthOperandBuild",
+  "Test262LengthOperandCollect", "Test262LengthOperandRun", "Test262LengthOperandLex",
+  "Test262LengthOperandSyntax", "Test262LengthOperandRead", "Test262LengthOperand",
+  "ObjectArrayDenseTable", "Test262TypedCtorIndexRead", "Test262TypedCtorIndexInput",
+  "Test262TypedCtorIndexRun", "Test262TypedCtorIndex",
+  "Test262DescriptorLine",
+  "Test262DescriptorFactoryWorld", "Test262DescriptorFactoryInstall",
+  "Test262DescriptorFactoryAttach", "Test262DescriptorFactoryStep", "Test262DescriptorFactoryRun",
+  "Test262DescriptorFactoryRead", "Test262DescriptorFactory",
+  "Test262LiteralMethodSyntax", "Test262LiteralMethodStaticRead", "Test262LiteralMethodCallRead",
+  "Test262LiteralMethodRealm", "Test262LiteralMethodFrame", "Test262LiteralMethodInvoke",
+  "Test262LiteralMethodPromise", "Test262LiteralMethodObserve", "Test262LiteralMethodStatic",
+  "Test262LiteralMethodScript", "Test262LiteralMethod",
+  "ObjectTypedSearch", "ObjectTypedSearchRun", "Test262TypedSearchKey", "Test262TypedSearchSnapshot",
+  "Test262TypedSearchRead", "Test262TypedSearchConvert", "Test262TypedSearchBuild",
+  "Test262TypedSearch",
+  "Test262TypedSearchDetach",
+  "Test262StrictCallerHook", "Test262StrictCallerWorld", "Test262StrictCallerRoute",
+  "Test262StrictCallerRun", "Test262StrictCallerNames", "Test262StrictCallerSites",
+  "Test262StrictCallerRead", "Test262StrictCaller",
+  "Test262LiteralSuperRealm", "Test262LiteralSuperParent", "Test262LiteralSuperReference",
+  "Test262LiteralSuperExecution", "Test262LiteralSuperLayout", "Test262LiteralSuperRead",
+  "Test262LiteralSuperObserve", "Test262LiteralSuper",
+  "ObjectTemporalConstrainBounds", "ObjectTemporalConstrainCivil", "ObjectTemporalConstrainShift",
+  "ObjectTemporalConstrainOptions", "Test262TemporalDefaultFields", "Test262TemporalDefaultSyntax",
+  "Test262TemporalDefaultPrefix", "Test262TemporalDefaultRead", "Test262TemporalDefaultObserve",
+  "Test262TemporalDefaultCompute", "Test262TemporalDefaultSetup", "Test262TemporalDefaultDuration",
+  "Test262TemporalDefaultPrepare", "Test262TemporalDefaultResult", "Test262TemporalDefault",
+  "ObjectTemporalCoerceOptionRealm", "ObjectTemporalCoerceOptionTrace", "ObjectTemporalCoerceOptionBag",
+  "ObjectTemporalCoerceOptionGate", "ObjectTemporalCoerceOptionStops", "Test262TemporalStringOptionSyntax",
+  "ObjectTemporalExactDate", "ObjectTemporalExactMaximal", "ObjectTemporalExactBalance",
+  "ObjectTemporalExactDifference", "Test262TemporalStringOptionDelta",
+  "Test262TemporalStringOptionRead", "Test262TemporalStringOptionCompute", "Test262TemporalStringOptionSample",
+  "Test262TemporalStringOptionObject", "Test262TemporalStringOptionContext", "Test262TemporalStringOptionInvoke",
+  "Test262TemporalStringOptionLoop", "Test262TemporalStringOption",
+  "Test262TemporalOverflowSyntax", "Test262TemporalOverflowRead", "Test262TemporalOverflowOptions",
+  "Test262TemporalOverflowItems", "Test262TemporalOverflowConversion", "Test262TemporalOverflowInvoke",
+  "Test262TemporalOverflowLoop", "Test262TemporalOverflowMethod", "Test262TemporalOverflow",
+  "Test262AsyncLiteralSuperRead", "Test262AsyncLiteralSuperEnter", "Test262AsyncLiteralSuperJobs",
+  "Test262AsyncLiteralSuper",
+  "Test262TypedColumnConvert", "Test262TypedColumnWrites", "Test262TypedColumn",
+  "Test262TypedSearchNaNRead", "Test262TypedSearchNaN",
+  "Test262DescriptorBagWorld", "Test262DescriptorBagEffect", "Test262DescriptorBagInstall",
+  "Test262DescriptorBagChild", "Test262DescriptorBagCollect", "Test262DescriptorBagRun",
+  "Test262DescriptorBagSeed", "Test262DescriptorBagTerms", "Test262DescriptorBagRead",
+  "Test262DescriptorBag",
+  "ObjectTypedStatic", "ObjectTypedStaticRun", "ObjectTypedStaticLaws",
+  "Test262TypedStaticGateSyntax", "Test262TypedStaticGateRead", "Test262TypedStaticGateRealm",
+  "Test262TypedStaticGate",
+  "Test262LiteralKeysSyntax", "Test262LiteralKeysCall", "Test262LiteralKeysProperty",
+  "Test262LiteralKeysScan", "Test262LiteralKeysGenerator", "Test262LiteralKeysObserve",
+  "Test262LiteralKeysOrder", "Test262LiteralKeysYieldRead", "Test262LiteralKeysRead",
+  "Test262LiteralKeys",
+  "Test262DescriptorMirrorFields", "Test262DescriptorMirrorCollect", "Test262DescriptorMirrorImage",
+  "Test262DescriptorMirrorDistinct", "Test262DescriptorMirrorExec", "Test262DescriptorMirrorObserve",
+  "Test262DescriptorMirrorStep", "Test262DescriptorMirrorRun", "Test262DescriptorMirrorTerms",
+  "Test262DescriptorMirrorRead", "Test262DescriptorMirror",
+  "Test262LiteralProtoField", "Test262LiteralProtoContrast", "Test262LiteralProtoRealm",
+  "Test262LiteralProtoMethod", "Test262LiteralProtoRead", "Test262LiteralProtoRun",
+  "Test262LiteralProto",
+  "Test262LiteralWithBody", "Test262LiteralWithEnvironment", "Test262LiteralWith",
+  "ObjectTypedStaticAgreement", "Test262TypedStaticValuesSyntax", "Test262TypedStaticValuesRead",
+  "Test262TypedStaticValuesRealm", "Test262TypedStaticValuesSimulation",
+  "Test262TypedStaticValuesStorage", "Test262TypedStaticValuesResult", "Test262TypedStaticValues",
+  "Test262LiteralParamsTransfer", "Test262LiteralParams",
+  "Test262DescriptorReceiverWorld", "Test262DescriptorReceiverScope",
+  "Test262DescriptorReceiverGuard", "Test262DescriptorReceiverRead", "Test262DescriptorReceiver",
+  "Test262TypedStaticMapSyntax", "Test262TypedStaticMapMachine", "Test262TypedStaticMapResult",
+  "Test262TypedStaticMap",
+  "Test262PrototypeObservationWorld", "Test262PrototypeObservationBound",
+  "Test262PrototypeObservationScope", "Test262PrototypeObservationGuard",
+  "Test262PrototypeObservationRun", "Test262PrototypeObservationRead", "Test262PrototypeObservation",
+  "Test262LiteralCopyOrder", "Test262LiteralCopyProxy", "Test262LiteralCopyProbe",
+  "Test262LiteralCopyRun", "Test262LiteralCopyReader", "Test262LiteralCopy",
+  "Test262TypedStaticStore", "Test262TypedStaticStoreBytes", "Test262TypedStaticCustomSyntax",
+  "Test262TypedStaticCustomCall", "Test262TypedStaticCustomReuse", "Test262TypedStaticCustom",
+  "Test262LiteralBigIntNames", "Test262LiteralBigIntRead", "Test262LiteralBigIntHeap",
+  "Test262LiteralBigIntCall", "Test262LiteralBigIntRun", "Test262LiteralBigInt",
+  "Test262PrototypeChainState", "Test262PrototypeChainLoop", "Test262PrototypeChainScope",
+  "Test262PrototypeChainGuard", "Test262PrototypeChainRun", "Test262PrototypeChainRead",
+  "Test262PrototypeChain",
+  "Test262TypedPrimitive", "Test262TypedStaticAbruptSyntax", "Test262TypedStaticAbruptMachine",
+  "Test262TypedStaticAbruptResult", "Test262TypedStaticAbrupt",
+  "Test262DescriptorRecoveryStop", "Test262DescriptorRecoveryResume",
+  "Test262DescriptorRecoveryScope", "Test262DescriptorRecoveryRun",
+  "Test262DescriptorRecoverySyntax", "Test262DescriptorRecoveryRead", "Test262DescriptorRecovery",
+  "ObjectCallSequence", "Test262CallMemberSyntax", "Test262CallMemberRead", "Test262CallMemberRealm",
+  "Test262CallMemberOrder", "Test262CallMemberRun", "Test262CallMember",
+  "Test262DescriptorHiddenLoop", "Test262DescriptorHiddenScope", "Test262DescriptorHiddenRun",
+  "Test262DescriptorHiddenRead", "Test262DescriptorHidden", "Test262SelectDescriptor",
+  "ObjectCallConstruct", "Test262CallInvalidRead", "Test262CallInvalidDispatch",
+  "Test262CallInvalidCatch", "Test262CallInvalid",
+  "ObjectTypedTransfer", "ObjectTypedTransferRun", "ObjectTypedTransferLaws",
+  "ObjectTypedTransferOrder", "Test262TypedSetGateSyntax", "Test262TypedSetGateRealm",
+  "Test262TypedSetGateGeometry", "Test262TypedSetGateResult", "Test262TypedSetGate",
+  "Test262NewCaptureRead", "Test262NewCaptureInvoke", "Test262NewCaptureRealm",
+  "Test262NewCaptureRun", "Test262NewCapture",
+  "ObjectFromEntriesWrite", "ObjectFromEntries", "ObjectFromEntriesLaws", "Test262EntryFailureTerms",
+  "Test262EntryFailureRealm", "Test262EntryFailureCall", "Test262EntryFailureRun",
+  "Test262EntryFailureSyntax", "Test262EntryFailureRead", "Test262EntryFailure",
+  "Test262CallActualRead", "Test262CallActualFrame", "Test262CallActualRun", "Test262CallActual",
+  "Test262TypedSetDetachSyntax", "Test262TypedSetDetachRealm", "Test262TypedSetDetachGeometry",
+  "Test262TypedSetDetach",
+  "Test262CallOrderRead", "Test262CallOrderFrame", "Test262CallOrderRules", "Test262CallOrderRun",
+  "Test262CallOrder",
+  "Test262TypedSetStore", "Test262TypedSetStoreWrites", "Test262TypedSetStoreReceiver",
+  "Test262TypedSetEffectsSyntax", "Test262TypedSetEffectsRead", "Test262TypedSetEffectsRealm",
+  "Test262TypedSetEffectsObserve", "Test262TypedSetEffects",
+  "Test262TypedSetLate",
+  "Test262EntryArrayData", "Test262EntryArrayBuild", "Test262EntryArrayNext", "Test262EntryArrayKey",
+  "Test262EntryArrayObserve", "Test262EntryArrayRun", "Test262EntryArraySyntax",
+  "Test262EntryArrayRead", "Test262EntryArray",
+  "Test262EvalArgumentsSpread", "Test262EvalArgumentsEnter", "Test262EvalArgumentsRead",
+  "Test262EvalArgumentsFrame", "Test262EvalArgumentsEffects", "Test262EvalArgumentsObserve",
+  "Test262EvalArgumentsChecks", "Test262EvalArguments",
+  "ObjectTypedTransferBytes", "ObjectTypedTransferClone", "ObjectTypedTransferCall",
+  "Test262TypedSetCopyWorld", "Test262TypedSetCopyRaw", "Test262TypedSetCopyPayload",
+  "Test262TypedSetPayload",
+  "Test262EvalInheritedStrict", "Test262EvalInheritedExecute", "Test262EvalInheritedRead",
+  "Test262EvalInherited",
+  "Test262EntrySequenceCode", "Test262EntrySequenceRealm", "Test262EntrySequenceStep",
+  "Test262EntrySequenceCall", "Test262EntrySequenceRun", "Test262EntrySequenceHooks",
+  "Test262EntrySequenceLoop", "Test262EntrySequenceRead", "Test262EntrySequence",
 ];
 const checks = [
+  "Test262EntrySequenceCompare",
+  "Test262EntrySequenceAudit", "Test262EntrySequenceOrdinary", "Test262EntrySequenceWrong",
+  "Test262EntrySequenceBoundary",
+  "Test262EvalInheritedTests",
+  "Test262TypedSetPayloadTests",
+  "Test262EvalArgumentsTests",
+  "Test262EntryArrayCompare",
+  "Test262EntryArrayAudit", "Test262EntryArrayOrdinary", "Test262EntryArrayHelper",
+  "Test262EntryArrayWrong", "Test262EntryArrayBoundary",
+
+  "Test262TypedSetEffectsTests",
+  "Test262CallOrderTests",
+  "Test262TypedSetDetachTests",
+  "Test262CallActualTests",
+  "Test262EntryFailureAudit", "Test262EntryFailureOrdinary", "Test262EntryFailureWrong",
+  "Test262EntryFailureBoundary",
+  "Test262NewCaptureTests",
+  "Test262TypedSetGateTests",
+  "Test262CallInvalidTests",
+  "Test262DescriptorHiddenAudit", "Test262DescriptorHiddenOrdinary", "Test262DescriptorHiddenWrong",
+  "Test262DescriptorHiddenBoundary",
+  "Test262CallMemberTests",
+  "Test262DescriptorRecoveryAudit", "Test262DescriptorRecoveryHelper",
+  "Test262DescriptorRecoveryWrong", "Test262DescriptorRecoveryBoundary",
+  "Test262TypedStaticAbruptTests",
+  "Test262PrototypeChainAudit", "Test262PrototypeChainOrdinary", "Test262PrototypeChainHelper",
+  "Test262PrototypeChainWrong", "Test262PrototypeChainBoundary",
+  "Test262LiteralBigIntTests",
+  "Test262TypedStaticCustomTests",
+  "Test262LiteralCopyTests",
+  "Test262PrototypeObservationAudit", "Test262PrototypeObservationOrdinary",
+  "Test262PrototypeObservationHelper", "Test262PrototypeObservationWrong",
+  "Test262PrototypeObservationBoundary",
+  "Test262TypedStaticMapTests",
+  "Test262DescriptorReceiverAudit", "Test262DescriptorReceiverOrdinary",
+  "Test262DescriptorReceiverHelper", "Test262DescriptorReceiverWrong",
+  "Test262DescriptorReceiverBoundary",
+  "Test262LiteralParamsTests",
+  "Test262TypedStaticValuesTests",
+  "Test262LiteralWithTests",
+  "Test262LiteralProtoTests",
+  "Test262DescriptorMirrorAudit", "Test262DescriptorMirrorOrdinary", "Test262DescriptorMirrorWrong",
+  "Test262DescriptorMirrorBoundary",
+  "Test262LiteralKeysTests",
+  "Test262TypedStaticGateTests",
+  "Test262DescriptorBagAudit", "Test262DescriptorBagOrdinary", "Test262DescriptorBagWrong",
+  "Test262DescriptorBagBoundary",
+  "Test262TypedSearchNaNTests",
+  "Test262AsyncLiteralSuperTests",
+  "Test262LiteralSuperTests",
+  "Test262StrictCallerAudit", "Test262StrictCallerOrdinary", "Test262StrictCallerDynamic",
+  "Test262StrictCallerBoundary",
+
+  "Test262TypedSearchTests",
+  "Test262LiteralMethodTests",
+  "Test262DescriptorFactoryAudit", "Test262DescriptorFactoryOrdinary",
+  "Test262DescriptorFactoryHelper", "Test262DescriptorFactoryWrong",
+  "Test262DescriptorFactoryBoundary",
+  "Test262DescriptorLineAudit", "Test262DescriptorLineOrdinary", "Test262DescriptorLineWrong",
+  "Test262DescriptorLineBoundary",
+  "Test262TypedCtorIndexTests",
+  "Test262LengthOperandAudit", "Test262LengthOperandOrdinary", "Test262LengthOperandWrong",
+  "Test262LengthOperandBoundary",
+  "Test262AsyncRelationBrandTests",
+
+  "Test262TypedCtorBufferTests",
+  "Test262ArrayShadowAudit", "Test262ArrayShadowOrdinary", "Test262ArrayShadowWrong",
+  "Test262ArrayShadowBoundary",
+  "Test262RelationRhsTests",
   "Test262RelationBrandTests",
   "Test262KeyOperandAudit", "Test262KeyOperandOrdinary", "Test262KeyOperandWrong",
   "Test262KeyOperandBoundary",
@@ -3239,6 +3454,9 @@ const checks = [
   "Test262ForwardReceiverBoundary",
   "Test262TypedSpeciesInheritedTests",
   "Test262TypedSpeciesDefaultTests",
+  "Test262TemporalStringOptionTests",
+  "Test262TemporalOverflowTests",
+  "Test262TemporalDefaultTests", "Test262TemporalFieldOrderTests",
   "Test262TemporalIncrementTests", "Test262TemporalObservedTests",
   "Test262ComputedPowerTests",
   "Test262BoundSurfaceAudit", "Test262BoundSurfaceOrdinary", "Test262BoundSurfaceWrong",
@@ -5193,6 +5411,11 @@ const profiles = {
   temporalOffsetHelper: { phase: "positive", template: "TemporalOffsetHelper", includes: ["temporalHelpers.js"] },
   temporalLimits: { phase: "positive", template: "TemporalLimits" },
   temporalWall: { phase: "positive", template: "TemporalWall" },
+  temporalStringOption: { phase: "positive", template: "TemporalStringOption", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalOverflow: { phase: "positive", template: "TemporalOverflow" },
+  temporalDefault: { phase: "positive", template: "TemporalDefault" },
+  temporalDefaultHelper: { phase: "positive", template: "TemporalDefault", includes: ["temporalHelpers.js"] },
+  temporalFieldOrder: { phase: "positive", template: "TemporalFieldOrder", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalObserved: { phase: "positive", template: "TemporalObserved", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalIncrement: { phase: "positive", template: "TemporalIncrement" },
   temporalOptions: { phase: "positive", template: "TemporalOptions" },
@@ -5924,6 +6147,73 @@ const profiles = {
   keyOperand: { phase: "positive", template: "KeyOperand" },
   relationBrand: { phase: "positive", template: "RelationBrand" },
   relationBrandSloppy: { phase: "positive", template: "RelationBrandSloppy" },
+  relationRhs: { phase: "positive", template: "RelationRhs" },
+  arrayShadow: { phase: "positive", template: "ArrayShadow" },
+  typedCtorBuffer: { phase: "positive", template: "TypedCtorBuffer", includes: ["testTypedArray.js"] },
+  typedCtorDetach: { phase: "positive", template: "TypedCtorDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  asyncRelationBrand: { phase: "positive", template: "AsyncRelationBrand" },
+  lengthOperand: { phase: "positive", template: "LengthOperand" },
+  typedCtorIndex: { phase: "positive", template: "TypedCtorIndex", includes: ["testTypedArray.js"] },
+  descriptorLine: { phase: "positive", template: "DescriptorLine" },
+  descriptorFactory: { phase: "positive", template: "DescriptorFactory" },
+  descriptorFactoryHelper: { phase: "positive", template: "DescriptorFactory", includes: ["propertyHelper.js"] },
+  literalMethod: { phase: "positive", template: "LiteralMethod" },
+  literalMethodSloppy: { phase: "positive", template: "LiteralMethodSloppy" },
+  typedSearch: { phase: "positive", template: "TypedSearch", includes: ["testTypedArray.js"] },
+  typedSearchDetach: { phase: "positive", template: "TypedSearchDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  strictCaller: { phase: "positive", template: "StrictCaller" },
+  strictCallerEval: { phase: "positive", template: "StrictCaller" },
+  literalSuper: { phase: "positive", template: "LiteralSuper" },
+  asyncLiteralSuper: { phase: "positive", template: "AsyncLiteralSuper" },
+  typedSearchNaN: { phase: "positive", template: "TypedSearchNaN", includes: ["testTypedArray.js"] },
+  descriptorBag: { phase: "positive", template: "DescriptorBag" },
+  typedStaticGate: { phase: "positive", template: "TypedStaticGate", includes: ["testTypedArray.js"] },
+  literalKeys: { phase: "positive", template: "LiteralKeys" },
+  literalKeysSloppy: { phase: "positive", template: "LiteralKeysSloppy" },
+  descriptorMirror: { phase: "positive", template: "DescriptorMirror" },
+  literalProto: { phase: "positive", template: "LiteralProto" },
+  literalWithSloppy: { phase: "positive", template: "LiteralWithSloppy" },
+  typedStaticValues: { phase: "positive", template: "TypedStaticValues", includes: ["testTypedArray.js"] },
+  literalParamsSloppy: { phase: "positive", template: "LiteralParamsSloppy" },
+  descriptorReceiver: { phase: "positive", template: "DescriptorReceiver" },
+  descriptorReceiverHelper: { phase: "positive", template: "DescriptorReceiver", includes: ["propertyHelper.js"] },
+  typedStaticMap: { phase: "positive", template: "TypedStaticMap", includes: ["testTypedArray.js"] },
+  typedStaticMapSloppy: { phase: "positive", template: "TypedStaticMapSloppy", includes: ["testTypedArray.js"] },
+  typedStaticMapStrict: { phase: "positive", template: "TypedStaticMapStrict", includes: ["testTypedArray.js"] },
+  prototypeObservation: { phase: "positive", template: "PrototypeObservation" },
+  prototypeObservationHelper: { phase: "positive", template: "PrototypeObservation", includes: ["propertyHelper.js"] },
+  literalCopyProperty: { phase: "positive", template: "LiteralCopyProperty", includes: ["compareArray.js","propertyHelper.js"] },
+  literalCopy: { phase: "positive", template: "LiteralCopy", includes: ["compareArray.js"] },
+  typedStaticCustom: { phase: "positive", template: "TypedStaticCustom", includes: ["testTypedArray.js"] },
+  literalBigInt: { phase: "positive", template: "LiteralBigInt" },
+  prototypeChain: { phase: "positive", template: "PrototypeChain" },
+  prototypeChainHelper: { phase: "positive", template: "PrototypeChain", includes: ["propertyHelper.js"] },
+  typedStaticAbrupt: { phase: "positive", template: "TypedStaticAbrupt", includes: ["testTypedArray.js"] },
+  descriptorRecoveryHelper: { phase: "positive", template: "DescriptorRecovery", includes: ["propertyHelper.js"] },
+  callMember: { phase: "positive", template: "CallMember" },
+  callMemberSloppy: { phase: "positive", template: "CallMemberSloppy" },
+  descriptorHidden: { phase: "positive", template: "DescriptorHidden" },
+  callInvalid: { phase: "positive", template: "CallInvalid" },
+  typedSetGate: { phase: "positive", template: "TypedSetGate", includes: ["testTypedArray.js"] },
+  newCapture: { phase: "positive", template: "NewCapture" },
+  newCaptureRealm: { phase: "positive", template: "NewCaptureRealm" },
+  entryFailure: { phase: "positive", template: "EntryFailure" },
+  callActual: { phase: "positive", template: "CallActual" },
+  typedSetDetach: { phase: "positive", template: "TypedSetDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  callOrderSloppy: { phase: "positive", template: "CallOrderSloppy" },
+  callOrder: { phase: "positive", template: "CallOrder" },
+  typedSetEffects: { phase: "positive", template: "TypedSetEffects", includes: ["testTypedArray.js","compareArray.js"] },
+  typedSetLate: { phase: "positive", template: "TypedSetLate", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  entryArray: { phase: "positive", template: "EntryArray" },
+  entryArrayHelper: { phase: "positive", template: "EntryArray", includes: ["propertyHelper.js"] },
+  entryArrayCompare: { phase: "positive", template: "EntryArrayCompare", includes: ["compareArray.js"] },
+  evalSpread: { phase: "positive", template: "EvalArguments" },
+  evalArguments: { phase: "positive", template: "EvalArguments" },
+  typedSetPayload: { phase: "positive", template: "TypedSetPayload", includes: ["nans.js","compareArray.js","testTypedArray.js"] },
+  evalInheritedSloppy: { phase: "positive", template: "EvalInheritedSloppy" },
+  evalInheritedStrict: { phase: "positive", template: "EvalInheritedStrict" },
+  entrySequence: { phase: "positive", template: "EntrySequence" },
+  entrySequenceCompare: { phase: "positive", template: "EntrySequenceCompare", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6025,6 +6315,18 @@ function validateIntl(row,profile) {
     "Intl.DisplayNames","Intl-enumeration","Symbol.toStringTag"].includes(f)),row.path);
 }
 
+const typedSetProfiles = new Set([
+  "typedSetPayload",
+  "typedSetEffects", "typedSetLate",
+  "typedSetDetach",
+  "typedSetGate",
+]);
+const typedStaticProfiles = new Set([
+  "typedStaticAbrupt",
+  "typedStaticCustom",
+  "typedStaticGate", "typedStaticValues", "typedStaticMap", "typedStaticMapStrict", "typedStaticMapSloppy",
+]);
+
 export function route(row, profile) {
   assert.ok(row, "target missing from the pinned inventory");
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
@@ -6040,6 +6342,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,[],row.path);
     assert.deepEqual(row.features,["explicit-resource-management"],row.path);
   }
+  if (profile === "evalSpread" || row.path === evalSpreadPath) return validateEvalSpread(row,profile);
   if (profile === regionProfile || regionPath(row.path)) validateRegionArgs(row,profile);
   if (profile === templateTailProfile || tailPath(row.path)) validateTemplateTail(row,profile);
   if (profile === "editionMetadata") {
@@ -6160,7 +6463,12 @@ export function route(row, profile) {
   if (flowProfile(profile)) return flowMetadata(row,profile);
   if (resourceLoopFor(row.path) || ["asyncForOfUsingDraft","moduleAsyncForOfUsingDraft"].includes(profile))
     return forOfUsingDraftMetadata(row,profile);
+  if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
+  if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
+  if (profile === "typedCtorIndex") return typedCtorIndexMetadata(row,profile);
+  if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
+  if (typedStaticProfiles.has(profile)) return typedStaticMetadata(row,profile);
   if (profile === "typedCtorProto" || profile === "typedCtorRealm") return typedCtorMetadata(row,profile);
   if (profile === "typedViewLength") return viewLengthMetadata(row,profile);
   if (profile === "iteratorAttempt" || profile === "typedAttempt") return attemptMetadata(row,profile);
@@ -6198,6 +6506,8 @@ export function route(row, profile) {
   if (profile === "generatorParamThrow" || profile === "generatorPatternThrow" || profile === "argumentCalls") {
     assert.deepEqual(row.flags, ["generated"], row.path);
   }
+  if (profile === "asyncRelationBrand") assert.deepEqual(row.flags,["async"],row.path);
+  if (profile === "asyncLiteralSuper") assert.deepEqual(row.flags,["async"],row.path);
   if (profile === "asyncReturned" || profile === "asyncYieldStar" || profile === "asyncSpread" || profile === "asyncSpreadCompare" ||
       profile === "asyncDelegate" || profile === "asyncReject" || profile === "asyncParams" ||
       profile === "asyncElements" || profile === "asyncClassAll" ||
@@ -6343,12 +6653,16 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,local ? ["onlyStrict"] : [],row.path);
     assert.deepEqual(row.modes,local ? ["strict"] : ["sloppy","strict"],row.path);
   }
+  if (profile === "strictCaller" || profile === "strictCallerEval") {
+    assert.deepEqual(row.flags,["onlyStrict"],row.path);
+    assert.deepEqual(row.modes,["strict"],row.path);
+  }
   if (profile.startsWith("forwardReceiver")) {
     const sloppy = profile.endsWith("Sloppy");
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -6491,7 +6805,7 @@ export function route(row, profile) {
   if (["Async", "AsyncGen", "AsyncClose", "AsyncBinding", "AsyncForBinding", "AsyncForWrite",
     "AsyncGeneratorGetter", "AsyncGeneratorBrand", "AsyncGeneratorRequests", "AsyncGeneratorAwaitRequests",
     "AsyncForYield", "AsyncTicks", "AsyncGeneratorQueue", "AsyncReturned", "AsyncYieldStar", "AsyncSpread", "AsyncSpreadCompare", "AsyncDelegate", "AsyncReject", "AsyncParams", "AsyncElements",
-    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
+    "AsyncClassAll", "AsyncClassBare", "AsyncPrivateCall", "AsyncLiteralSuper", "AsyncRelationBrand", "AsyncArgumentCalls", "AsyncHead", "AsyncNull",
     "ResourceEffectAsync", "ResourceEffectMoveAsync", "ResourceEffectOrder", "ResourceReject", "ResourceTurn", "PromiseMethod",
     "AsyncPromiseIter", "AsyncPromiseInvoke", "AsyncPromiseDispatch", "AsyncThenable",
     "AsyncThenableHelper", "AsyncPromiseOrder", "AsyncPromiseOrderCompare", "AsyncPromiseResolve",
@@ -6544,6 +6858,7 @@ function inputs(inventory, targets) {
       assert.ok(!environmentChange(path),"reserved captured-reference disagreement " + path);
       assert.ok(!keyProfile(path), "reserved computed-key disagreement " + path);
       assert.ok(!publicationPath(path), "reserved eval publication disagreement " + path);
+      assert.notEqual(path,evalSpreadPath,"reserved spread eval disagreement " + path);
       assert.ok(!regionPath(path), "reserved subarray constructor disagreement " + path);
       assert.ok(!tailPath(path), "reserved strict tail call disagreement " + path);
       assert.ok(!sumPath(path), "reserved Math.sumPrecise disagreement " + path);
@@ -6644,6 +6959,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
         .replaceAll("EXPECT_HELPER", String(profile === "stringExoticProperties"))
         .replaceAll("OBSERVED_MESSAGE", JSON.stringify(closedMessage))
         .replaceAll("FORWARD_REMOTE", String(profile === "forwardFailureRealm"))
+        .replaceAll("TEMPORAL_HELPER", String(row.includes.includes("temporalHelpers.js")))
         .replaceAll("FORWARD_DYNAMIC", String(compileProfile(profile)))
         .replaceAll("SEAL_DYNAMIC", String(profile === "freshSealDynamic"))
         .replaceAll("SCOPE_EVAL", String(namedScopeEval(row,profile)))
@@ -6797,7 +7113,10 @@ export function observe({ row, source, profile }, harness) {
     route(row, profile);
     requireCallerFeature();
   }
-  const needsDetach = detaches(profile) || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
+  const detachTyped = detaches(profile) || profile === "typedCtorDetach" ||
+    ["typedSetLate"].includes(profile) ||
+    profile === "typedSearchDetach" || profile === "typedSetDetach";
+  const needsDetach = detachTyped || profile === "dataViewDetach" || profile === "dataViewConstructDetach" ||
     profile === "dataViewHelpersDetach" || profile === "typedArrayDetach" ||
     profile === "typedArrayIndexDetach" || profile === "typedArrayOrdinaryDetach" ||
     profile === "typedArrayDeleteDetach" || profile === "iteratorDetach";
@@ -6809,7 +7128,14 @@ export function observe({ row, source, profile }, harness) {
   // The pinned resize helper creates three subclasses via new Function.
   // Verify its digest before enabling strings in either observation realm.
   const rab = profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
-  const typed = profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
+  const typed = typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
+    : typedStaticProfiles.has(profile) ? typedStaticPlan(row,source,harness,profile)
+    : profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach"
+    ? typedSearchPlan(row,source,harness,profile)
+    : profile === "typedCtorIndex" ? typedCtorIndexPlan(row,source,harness,profile)
+    : profile === "typedCtorBuffer" || profile === "typedCtorDetach"
+    ? typedCtorBufferPlan(row,source,harness,profile)
+    : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
     ? typedCtorPlan(row,source,harness,profile)
     : callbackKind(profile)
@@ -6932,7 +7258,7 @@ export function observe({ row, source, profile }, harness) {
         }
         if (typed) {
           const traced = scriptContext({codeGeneration:{strings:!!rab,wasm:false}});
-          const checkTrace = detaches(profile) ? detachHost(traced) : undefined;
+          const checkTrace = detachTyped ? detachHost(traced) : undefined;
           const checkForeign = profile === "typedCtorRealm" ? factoryHost(traced,1) : null;
           const finish = typed(realm(row,harness,traced));
           const completion = script.runInContext(traced,{timeout:1000});
@@ -7000,6 +7326,7 @@ export function disagreements(inventory, cases, manifest) {
       moduleNamespace: ["positive", null, "Test262Error"],
       evalPreflight: ["positive", null, "published binding"],
       evalPreflightSloppy: ["positive", null, "published binding"],
+      evalSpread: ["positive", null, "Test262Error"],
       [regionProfile]: ["positive", null, "Test262Error"],
       [templateTailProfile]: ["positive", null, "stack-limit"],
       editionMetadata: ["positive", null, "missing method"],
@@ -7074,6 +7401,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (publicationProfile(profile)) {
       assert.equal(message,undefined);
       assert.deepEqual(files,publicationPaths(profile));
+    } else if (profile === "evalSpread") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,[evalSpreadPath]);
     } else if (profile === regionProfile) {
       assert.equal(message,undefined);
       assert.deepEqual(files,regionPaths);
@@ -7126,6 +7456,7 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
+  if (profile === "evalSpread") return observeEvalSpread({row,source,profile},harness);
   if (profile === regionProfile) return observeRegionDifference({row,source,profile},harness);
   if (profile === templateTailProfile) return observeTailDifference({row,source,profile},harness);
   if (profile === "editionMetadata") return observeSum(row,source,() => realm(row,harness));
@@ -7362,10 +7693,10 @@ export function engineReview(work, names) {
   }
   let controls;
   review("Controls", () => {
-    const { assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
+    const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
     const proxyChecks = compareProxies();
     const moduleChecks = compareModules(work.inventory.harness);
-    controls = { foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks, proxyChecks, moduleChecks };
+    controls = { foldVersions: compareFolding(), assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks, proxyChecks, moduleChecks };
     console.error("Control comparisons", controls);
   });
   let matched = 0, disagreements = 0, findings = 0;
@@ -7486,17 +7817,33 @@ function compareRemaining(work, result) {
   const globals = compareRealmNames(work.inventory.harness, result.realmNames);
   const proxyChecks = compareProxies();
   const moduleChecks = compareModules(work.inventory.harness);
-  const { assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
+  const { assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks } = compareAssignments(work.inventory.harness);
   const observations = compareCases(work);
   for (const c of work.separate) result.differences.observations += observeDisagreement(c, work.inventory.harness);
   const dateReentry = compareDates(work.separate,work.inventory.harness);
   const iteratorReentry = compareReentry(work.separate,work.inventory.harness);
-  return { ...result, globals, ...observations, foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, dateClockChecks, proxyChecks,
+  return { ...result, globals, ...observations, foldVersions: compareFolding(), dateReentry, iteratorReentry, assignmentChecks, flagOrderChecks, indexedGroupChecks, entryCloseChecks, dateClockChecks, proxyChecks,
     moduleChecks };
 }
 
 const generalSelector = "test262/Suggest.lean";
 const builtinSelector = "test262/SuggestBuiltins.lean";
+const descriptorSelector = "test262/SuggestDescriptor.lean";
+// The broad driver tries descriptor programs before the surrounding
+// intrinsic and generator metadata fallbacks. Pass the full tag to both.
+const descriptorRetry = new Map([
+  ["keyOperand","test262/SuggestKeyOperand.lean"],
+  ["freshSeal","test262/SuggestFreshSeal.lean"],
+]);
+const descriptorTags = new Set(["intrinsicOwn","intrinsicIntegrity","ownCheck","objectLineage",
+  "intrinsicType/intrinsicOwn","intrinsicType/objectLineage"]);
+const descriptorComposite = new RegExp(
+  "^(?:(?:valueScripts|methodTraits|objectCreateHelper|assignmentReadonly|deleteOrdinaryStrict|deleteReference)/)?" +
+  "(?:(?:primitiveProto|primitiveDescriptor)/)?(?:(?:intrinsicType|intrinsicVerify)/)?" +
+  "(?:(?:enumerate|enumerateCompare)/)?(?:positive|properties|arrayScript|classComputed|spread)" +
+  "/descriptor/(?:both|sloppy|strict)(?:/generator/(?:both|sloppy|strict))?" +
+  "(?:/generatorMeta/(?:positive|properties|constructors))?$",
+);
 
 const asyncSelectors = new Set([
   "asyncPromiseFinallyConstructor", "asyncYieldMethod", "asyncYieldTicks",
@@ -7515,6 +7862,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
+  if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
   if (["typedCallback","typedCallbackGate"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7522,6 +7870,11 @@ export function selectorFor(kind) {
   if (kind === "forwardReceiver" || kind === "forwardReceiverSloppy") return "test262/SuggestForwardReceiver.lean";
   if (kind === "boundInvocation") return "test262/SuggestBoundInvocation.lean";
   if (kind === "boundSurface") return "test262/SuggestBoundSurface.lean";
+  if (["entries","entriesProperty","entriesCompare"].includes(kind)) return "test262/SuggestEntries.lean";
+  if (kind === "temporalStringOption") return "test262/SuggestTemporalStringOption.lean";
+  if (kind === "temporalOverflow") return "test262/SuggestTemporalOverflow.lean";
+  if (kind === "temporalDefault") return "test262/SuggestTemporalDefault.lean";
+  if (kind === "temporalFieldOrder") return "test262/SuggestTemporalFieldOrder.lean";
   if (kind === "temporalObserved") return "test262/SuggestTemporalObserved.lean";
   if (kind === "temporalIncrement") return "test262/SuggestTemporal.lean";
   if (kind === "forwardArguments") return "test262/SuggestForwardArguments.lean";
@@ -7533,8 +7886,7 @@ export function selectorFor(kind) {
   if (kind === "dynamicFunction") return "test262/SuggestDynamicFunction.lean";
   if (kind === "dynamicLength") return "test262/SuggestDynamicLength.lean";
   if (kind === "keyIteration") return "test262/SuggestKeyIteration.lean";
-  if (kind === "keyOperand") return "test262/SuggestKeyOperand.lean";
-  if (kind === "freshSeal") return "test262/SuggestFreshSeal.lean";
+  if (kind === "strictCaller") return "test262/SuggestStrictCaller.lean";
   if (["typedCallbackLength","typedCallbackCount"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackChange"].includes(kind)) return "test262/SuggestTyped.lean";
   if (["typedCallbackDetach","typedPredicateDetach"].includes(kind)) return "test262/SuggestTyped.lean";
@@ -7550,6 +7902,19 @@ export function selectorFor(kind) {
   if (["typedViewLength"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedCtorIndex"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSearch","typedSearchDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSearchNaN"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedStaticGate"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedStaticValues"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedStaticMap","typedStaticMapSloppy","typedStaticMapStrict"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedStaticCustom"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedStaticAbrupt"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetGate"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetEffects","typedSetLate"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedSetPayload"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -7594,6 +7959,22 @@ export function selectorFor(kind) {
   if (["relationCode"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["relationMethod"].includes(kind)) return "test262/SuggestRelation.lean";
   if (["relationBrand","relationBrandSloppy"].includes(kind)) return "test262/SuggestRelation.lean";
+  if (["relationRhs"].includes(kind)) return "test262/SuggestRelation.lean";
+  if (["literalMethod","literalMethodSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalSuper"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalKeys","literalKeysSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalProto"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalWithSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalParamsSloppy"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalCopyProperty","literalCopy"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["literalBigInt"].includes(kind)) return "test262/SuggestLiteral.lean";
+  if (["callMember","callMemberSloppy"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["callInvalid"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["newCapture","newCaptureRealm"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["callActual"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["callOrderSloppy","callOrder"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["evalArguments"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["evalInheritedSloppy","evalInheritedStrict"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
@@ -7627,21 +8008,27 @@ function selectorGroups(candidates) {
     seen.add(path);
     const name = selectorFor(kind);
     if (!groups.has(name)) groups.set(name,[]);
-    groups.get(name).push({ path, line, index, fallback:name === builtinSelector && kind.includes("/") });
+    const fallback = descriptorRetry.get(kind) ??
+      (name === descriptorSelector || (name === builtinSelector && kind.includes("/")) ? generalSelector : null);
+    groups.get(name).push({ path, line, index, fallback });
   }
   return groups;
 }
 
 // The same plan drives full discovery and selective builds. Run each
-// interpreter at most once per bounded chunk. Only an unclaimed compound
-// tag can fall through. Keep the exact input and the original position.
+// interpreter at most once per bounded chunk. Try prior proof grammars
+// before broader ones, retaining the exact input and original position.
 export function* selectorPasses(candidates) {
   const groups = selectorGroups(candidates);
   const hits = new Array(candidates.length);
   let offset = 0;
-  const general = groups.get(generalSelector) ?? [];
-  groups.delete(generalSelector);
-  groups.set(generalSelector,general);
+  // Preserve the descriptor proof when a key coercion or a seal case
+  // also fits. Queue only unclaimed inputs for the specialized parsers.
+  for (const name of [descriptorSelector,...descriptorRetry.values(),generalSelector]) {
+    const group = groups.get(name) ?? [];
+    groups.delete(name);
+    groups.set(name,group);
+  }
   for (const [name,group] of groups) {
     if (!group.length) continue;
     const lean = yield {name, size:group.length};
@@ -7665,8 +8052,8 @@ export function* selectorPasses(candidates) {
       offset += end - start;
       start = end;
     }
-    if (name === builtinSelector)
-      for (const item of group) if (item.fallback && !hits[item.index]) general.push(item);
+    for (const {index,fallback,path,line} of group)
+      if (fallback && !hits[index]) groups.get(fallback).push({ path, line, index, fallback:null });
   }
   return hits.filter(Boolean);
 }
@@ -7715,7 +8102,7 @@ function resourceStackCase(path) {
 export function suggestionInputs(inventory) {
   const candidates = [];
   for (const row of inventory.files.values()) {
-    if (noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
+    if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     if (/^test\/built-ins\/Function\/prototype\/bind\/15\.3\.4\.5\.[12]-4-/.test(row.path) && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
@@ -7768,9 +8155,45 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"keyOperand",...split(inventory.read(row))]));
       continue;
     }
+    if (row.path.startsWith("test/built-ins/Function/15.3.5.4_2-") && row.phase === "positive" &&
+        !row.includes.length && row.flags.join(",") === "onlyStrict" && row.modes.join(",") === "strict") {
+      candidates.push(JSON.stringify([row.path,"strictCaller",...split(inventory.read(row))]));
+      continue;
+    }
     if (row.path.startsWith("test/built-ins/Object/seal/seal-") && row.phase === "positive" &&
         !row.includes.length && !row.flags.length && row.modes.join(",") === "sloppy,strict") {
       candidates.push(JSON.stringify([row.path,"freshSeal",...split(inventory.read(row))]));
+      continue;
+    }
+    if (row.path.startsWith("test/built-ins/Object/fromEntries/") && row.phase === "positive" &&
+        !row.flags.length && row.modes.join(",") === "sloppy,strict") {
+      const tag = !row.includes.length ? "entries"
+        : row.includes.join(",") === "propertyHelper.js" ? "entriesProperty"
+        : row.includes.join(",") === "compareArray.js" ? "entriesCompare" : null;
+      if (tag && !/\/(?:name|length)\.js$/.test(row.path)) {
+        candidates.push(JSON.stringify([row.path,tag,...split(inventory.read(row))]));
+        continue;
+      }
+    }
+    if (stringOptionPath(row.path)) {
+      temporalMetadata(row,"temporalStringOption");
+      candidates.push(JSON.stringify([row.path,"temporalStringOption",...split(inventory.read(row))]));
+      continue;
+    }
+    if (overflowPath(row.path)) {
+      temporalMetadata(row,"temporalOverflow");
+      candidates.push(JSON.stringify([row.path,"temporalOverflow",...split(inventory.read(row))]));
+      continue;
+    }
+    const defaults = defaultProfile(row.path);
+    if (defaults) {
+      temporalMetadata(row,defaults);
+      candidates.push(JSON.stringify([row.path,"temporalDefault",...split(inventory.read(row))]));
+      continue;
+    }
+    if (fieldOrderPath(row.path)) {
+      temporalMetadata(row,"temporalFieldOrder");
+      candidates.push(JSON.stringify([row.path,"temporalFieldOrder",...split(inventory.read(row))]));
       continue;
     }
     if (observedPath(row.path)) {
@@ -8531,8 +8954,32 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
       continue;
     }
+    const typedSearch = typedSearchProfile(row.path);
+    if (typedSearch) {
+      candidates.push(JSON.stringify([row.path,typedSearch,...split(inventory.read(row))]));
+      continue;
+    }
+    const bufferForm = typedCtorBufferProfile(row.path);
+    if (bufferForm) {
+      candidates.push(JSON.stringify([row.path,bufferForm,...split(inventory.read(row))]));
+      continue;
+    }
     if (typedCtorNewProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,"typedCtorNew",...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedCtorIndexProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,"typedCtorIndex",...split(inventory.read(row))]));
+      continue;
+    }
+    const setProfile = typedSetProfile(row.path);
+    if (setProfile) {
+      candidates.push(JSON.stringify([row.path,setProfile,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedStatic = typedStaticProfile(row.path);
+    if (typedStatic) {
+      candidates.push(JSON.stringify([row.path,typedStatic,...split(inventory.read(row))]));
       continue;
     }
     if (typedCtorProfile(row.path)) {
@@ -9388,7 +9835,7 @@ export function suggestionInputs(inventory) {
     }
     const generators = kind === "positive" && row.features.includes("generators");
     const descriptors = (kind === "positive" || kind === "properties") &&
-      (literal || /\b(?:Object|Reflect)\s*\.\s*(?:definePropert(?:y|ies)|create|getOwnPropertyDescriptor|isExtensible|preventExtensions|seal|freeze|isSealed|isFrozen)\s*\(/.test(body) ||
+      (literal || /\b(?:Object|Reflect)\s*\.\s*(?:definePropert(?:y|ies)|create|getOwnPropertyDescriptors?|isExtensible|preventExtensions|seal|freeze|isSealed|isFrozen)\s*\(/.test(body) ||
         /\barguments\b/.test(body) || (/\beval\s*\(/.test(body) && (/\bSyntaxError\b/.test(body) || /\beval\s*\(\s*["']\s*var\b/.test(body))));
     if (!negative && /\bsuper\s*\(/.test(body) && body.includes("...")) {
       if (kind === "positive") kind = "superItems";

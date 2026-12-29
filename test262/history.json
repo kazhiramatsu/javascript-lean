@@ -218,6 +218,12 @@
       "proved": 40386,
       "provedVariants": 77871,
       "digest": "f52cc6f2944f25d30ce08eef09b38f83dabedfe4bfaac8d510e33e4b664fa00c"
+    },
+    {
+      "label": "41176 and direct eval scope",
+      "proved": 41176,
+      "provedVariants": 79396,
+      "digest": "5dc5bb72753873aa58d13f88a038a7eb3ca4c30e7e8e7c69d09fdaf3985d7978"
     }
   ]
 }

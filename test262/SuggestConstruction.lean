@@ -1,6 +1,22 @@
 import Test262TypedCtorProto
 import Test262TypedCtorRealm
 import Test262TypedCtorNew
+import Test262TypedCtorBuffer
+import Test262TypedCtorDetach
+import Test262TypedCtorIndex
+import Test262TypedSearch
+import Test262TypedSearchDetach
+import Test262TypedSearchNaN
+import Test262TypedStaticGate
+import Test262TypedStaticValues
+import Test262TypedStaticMap
+import Test262TypedStaticCustom
+import Test262TypedStaticAbrupt
+import Test262TypedSetGate
+import Test262TypedSetDetach
+import Test262TypedSetEffects
+import Test262TypedSetLate
+import Test262TypedSetPayload
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -32,6 +48,150 @@ private def typedCtorNewCandidate (body : String) : Bool :=
     | some p => TypedCtorNew.verify p
     | none => false
 
+private def typedCtorBufferCandidate (body : String) : Bool :=
+  match TypedCtorBuffer.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorBuffer.parse ts with
+    | some p => TypedCtorBuffer.verify p
+    | none => false
+
+private def typedCtorDetachCandidate (body : String) : Bool :=
+  match TypedCtorDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorDetach.parse ts with
+    | some p => TypedCtorDetach.verify p
+    | none => false
+
+private def typedCtorIndexCandidate (body : String) : Bool :=
+  match TypedCtorIndex.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorIndex.parse ts with
+    | some p => TypedCtorIndex.verify p
+    | none => false
+
+private def typedSearchCandidate (body : String) : Bool :=
+  match TypedSearch.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSearch.parse ts with
+    | some p => TypedSearch.verify p
+    | none => false
+
+private def typedSearchDetachCandidate (body : String) : Bool :=
+  match TypedSearchDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSearchDetach.parse ts with
+    | some p => TypedSearchDetach.verify p
+    | none => false
+
+private def typedSearchNaNCandidate (body : String) : Bool :=
+  match TypedSearchNaN.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSearchNaN.parse ts with
+    | some p => TypedSearchNaN.verify p
+    | none => false
+
+private def typedStaticGateCandidate (body : String) : Bool :=
+  match TypedStaticGate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticGate.parse ts with
+    | some p => TypedStaticGate.verify p
+    | none => false
+
+private def typedStaticValuesCandidate (body : String) : Bool :=
+  match TypedStaticValues.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticValues.parse ts with
+    | some p => TypedStaticValues.verify p
+    | none => false
+
+private def typedStaticMapCandidate (body : String) : Bool :=
+  match TypedStaticMap.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticMap.parse ts with
+    | some p => TypedStaticMap.verify p
+    | none => false
+
+private def typedStaticMapSloppyCandidate (body : String) : Bool :=
+  match TypedStaticMap.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticMap.parse ts with
+    | some p => TypedStaticMap.verifyMode false p
+    | none => false
+
+private def typedStaticMapStrictCandidate (body : String) : Bool :=
+  match TypedStaticMap.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticMap.parse ts with
+    | some p => TypedStaticMap.verifyMode true p
+    | none => false
+
+private def typedStaticCustomCandidate (body : String) : Bool :=
+  match TypedStaticCustom.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticCustom.parse ts with
+    | some p => TypedStaticCustom.verify p
+    | none => false
+
+private def typedStaticAbruptCandidate (body : String) : Bool :=
+  match TypedStaticAbrupt.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedStaticAbrupt.parse ts with
+    | some p => TypedStaticAbrupt.verify p
+    | none => false
+
+private def typedSetGateCandidate (body : String) : Bool :=
+  match TypedSetGate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetGate.parse ts with
+    | some p => TypedSetGate.verify p
+    | none => false
+
+private def typedSetDetachCandidate (body : String) : Bool :=
+  match TypedSetDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetDetach.parse ts with
+    | some p => TypedSetDetach.verify p
+    | none => false
+
+private def typedSetEffectsCandidate (body : String) : Bool :=
+  match TypedSetEffects.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetEffects.parse ts with
+    | some p => TypedSetEffects.verify p
+    | none => false
+
+private def typedSetLateCandidate (body : String) : Bool :=
+  match TypedSetLate.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetLate.parse ts with
+    | some p => TypedSetLate.verify p
+    | none => false
+
+private def typedSetPayloadCandidate (body : String) : Bool :=
+  match TypedSetPayload.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetPayload.parse ts with
+    | some p => TypedSetPayload.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -45,6 +205,78 @@ private def choose (kind header body : String) : Option String :=
   | ["typedCtorNew"] => do
     guard (headerOK header)
     guard (typedCtorNewCandidate body)
+    return kind
+  | ["typedCtorBuffer"] => do
+    guard (headerOK header)
+    guard (typedCtorBufferCandidate body)
+    return kind
+  | ["typedCtorDetach"] => do
+    guard (headerOK header)
+    guard (typedCtorDetachCandidate body)
+    return kind
+  | ["typedCtorIndex"] => do
+    guard (headerOK header)
+    guard (typedCtorIndexCandidate body)
+    return kind
+  | ["typedSearch"] => do
+    guard (headerOK header)
+    guard (typedSearchCandidate body)
+    return kind
+  | ["typedSearchDetach"] => do
+    guard (headerOK header)
+    guard (typedSearchDetachCandidate body)
+    return kind
+  | ["typedSearchNaN"] => do
+    guard (headerOK header)
+    guard (typedSearchNaNCandidate body)
+    return kind
+  | ["typedStaticGate"] => do
+    guard (headerOK header)
+    guard (typedStaticGateCandidate body)
+    return kind
+  | ["typedStaticValues"] => do
+    guard (headerOK header)
+    guard (typedStaticValuesCandidate body)
+    return kind
+  | ["typedStaticMap"] => do
+    guard (headerOK header)
+    guard (typedStaticMapCandidate body)
+    return kind
+  | ["typedStaticMapSloppy"] => do
+    guard (headerOK header)
+    guard (typedStaticMapSloppyCandidate body)
+    return kind
+  | ["typedStaticMapStrict"] => do
+    guard (headerOK header)
+    guard (typedStaticMapStrictCandidate body)
+    return kind
+  | ["typedStaticCustom"] => do
+    guard (headerOK header)
+    guard (typedStaticCustomCandidate body)
+    return kind
+  | ["typedStaticAbrupt"] => do
+    guard (headerOK header)
+    guard (typedStaticAbruptCandidate body)
+    return kind
+  | ["typedSetGate"] => do
+    guard (headerOK header)
+    guard (typedSetGateCandidate body)
+    return kind
+  | ["typedSetDetach"] => do
+    guard (headerOK header)
+    guard (typedSetDetachCandidate body)
+    return kind
+  | ["typedSetEffects"] => do
+    guard (headerOK header)
+    guard (typedSetEffectsCandidate body)
+    return kind
+  | ["typedSetLate"] => do
+    guard (headerOK header)
+    guard (typedSetLateCandidate body)
+    return kind
+  | ["typedSetPayload"] => do
+    guard (headerOK header)
+    guard (typedSetPayloadCandidate body)
     return kind
   | _ => none
 

@@ -1,0 +1,159 @@
+import Test262CallMember
+import Test262CallInvalid
+import Test262NewCapture
+import Test262CallActual
+import Test262CallOrder
+import Test262EvalArguments
+import Test262EvalInherited
+import Lean.Data.Json
+
+set_option Elab.async false
+set_option maxHeartbeats 6000000
+set_option maxRecDepth 18000
+open JsProof.Test262 JsProof.Values
+
+private def callMemberCandidate (body : String) : Bool :=
+  match CallMember.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallMember.parse ts with
+    | some p => CallMember.check p
+    | none => false
+
+private def callMemberSloppyCandidate (body : String) : Bool :=
+  match CallMember.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallMember.parse ts with
+    | some p => CallMember.succeeds false p
+    | none => false
+
+private def callInvalidCandidate (body : String) : Bool :=
+  match CallInvalid.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallInvalid.parse ts with
+    | some p => CallInvalid.check p
+    | none => false
+
+private def newCaptureCandidate (body : String) : Bool :=
+  match NewCapture.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match NewCapture.parse ts with
+    | some p => NewCapture.check false p
+    | none => false
+
+private def newCaptureRealmCandidate (body : String) : Bool :=
+  match NewCapture.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match NewCapture.parse ts with
+    | some p => NewCapture.check true p
+    | none => false
+
+private def callActualCandidate (body : String) : Bool :=
+  match CallActual.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallActual.parse ts with
+    | some p => CallActual.check p
+    | none => false
+
+private def callOrderCandidate (body : String) : Bool :=
+  match CallOrder.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallOrder.parse ts with
+    | some p => CallOrder.check p
+    | none => false
+
+private def callOrderSloppyCandidate (body : String) : Bool :=
+  match CallOrder.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match CallOrder.parse ts with
+    | some p => CallOrder.succeeds false p
+    | none => false
+
+private def evalArgumentsCandidate (body : String) : Bool :=
+  match EvalArguments.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalArguments.parse ts with
+    | some p => EvalArguments.check p
+    | none => false
+
+private def evalInheritedStrictCandidate (body : String) : Bool :=
+  match EvalInherited.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalInherited.parse ts with
+    | some p => EvalInherited.succeeds true p
+    | none => false
+
+private def evalInheritedSloppyCandidate (body : String) : Bool :=
+  match EvalInherited.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match EvalInherited.parse ts with
+    | some p => EvalInherited.succeeds false p
+    | none => false
+
+private def choose (kind header body : String) : Option String :=
+  match kind.splitOn "/" with
+  | ["callMember"] => do
+    guard (headerOK header)
+    guard (callMemberCandidate body)
+    return kind
+  | ["callMemberSloppy"] => do
+    guard (headerOK header)
+    guard (callMemberSloppyCandidate body)
+    return kind
+  | ["callInvalid"] => do
+    guard (headerOK header)
+    guard (callInvalidCandidate body)
+    return kind
+  | ["newCapture"] => do
+    guard (headerOK header)
+    guard (newCaptureCandidate body)
+    return kind
+  | ["newCaptureRealm"] => do
+    guard (headerOK header)
+    guard (newCaptureRealmCandidate body)
+    return kind
+  | ["callActual"] => do
+    guard (headerOK header)
+    guard (callActualCandidate body)
+    return kind
+  | ["callOrderSloppy"] => do
+    guard (headerOK header)
+    guard (callOrderSloppyCandidate body)
+    return kind
+  | ["callOrder"] => do
+    guard (headerOK header)
+    guard (callOrderCandidate body)
+    return kind
+  | ["evalArguments"] => do
+    guard (headerOK header)
+    guard (evalArgumentsCandidate body)
+    return kind
+  | ["evalInheritedSloppy"] => do
+    guard (headerOK header)
+    guard (evalInheritedSloppyCandidate body)
+    return kind
+  | ["evalInheritedStrict"] => do
+    guard (headerOK header)
+    guard (evalInheritedStrictCandidate body)
+    return kind
+  | _ => none
+
+def main : IO Unit := do
+  let stdin ← IO.getStdin
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    let .ok (.arr #[.str id, .str kind, .str header, .str body]) := Lean.Json.parse line
+      | throw (IO.userError "invalid input")
+    if let some profile := choose kind header body then
+      IO.println (Lean.Json.arr #[.str profile, .str id]).compress

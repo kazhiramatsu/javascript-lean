@@ -154,7 +154,13 @@ const groups = {
   ReplayIntl: ["IntlBound", "IntlBuiltinHelper", "IntlParent", "IntlBuiltin", "IntlBrand", "IntlGetter", "IntlSurface", "IntlProperty"],
   ReplayTemporalNow: ["TemporalClock", "TemporalRegion", "TemporalOverride", "TemporalZoneWrong", "TemporalZone", "TemporalNow"],
   ReplayTemporalYear: ["TemporalYear","TemporalMonth"],
+  ReplayAsyncRelationBrand: ["AsyncRelationBrand"],
+  ReplayAsyncLiteralSuper: ["AsyncLiteralSuper"],
   ReplayAsyncPrivateCall: ["AsyncPrivateCall"],
+  ReplayTemporalFieldOrder: ["TemporalFieldOrder"],
+  ReplayTemporalStringOption: ["TemporalStringOption"],
+  ReplayTemporalOverflow: ["TemporalOverflow"],
+  ReplayTemporalDefault: ["TemporalDefault"],
   ReplayTemporalObserved: ["TemporalObserved"],
   ReplayTemporalIncrement: ["TemporalIncrement"],
   ReplayTemporal: [
@@ -259,6 +265,54 @@ const groups = {
   ],
   ReplayRelationBrand: [
     "RelationBrand", "RelationBrandSloppy",
+  ],
+  ReplayRelationRhs: [
+    "RelationRhs",
+  ],
+  ReplayLiteralMethod: [
+    "LiteralMethod", "LiteralMethodSloppy",
+  ],
+  ReplayLiteralSuper: [
+    "LiteralSuper",
+  ],
+  ReplayLiteralKeys: [
+    "LiteralKeys", "LiteralKeysSloppy",
+  ],
+  ReplayLiteralProto: [
+    "LiteralProto",
+  ],
+  ReplayLiteralWith: [
+    "LiteralWithSloppy",
+  ],
+  ReplayLiteralParams: [
+    "LiteralParamsSloppy",
+  ],
+  ReplayLiteralCopy: [
+    "LiteralCopyProperty", "LiteralCopy",
+  ],
+  ReplayLiteralBigInt: [
+    "LiteralBigInt",
+  ],
+  ReplayCallMember: [
+    "CallMember", "CallMemberSloppy",
+  ],
+  ReplayCallInvalid: [
+    "CallInvalid",
+  ],
+  ReplayNewCapture: [
+    "NewCapture", "NewCaptureRealm",
+  ],
+  ReplayCallActual: [
+    "CallActual",
+  ],
+  ReplayCallOrder: [
+    "CallOrderSloppy", "CallOrder",
+  ],
+  ReplayEvalArguments: [
+    "EvalArguments",
+  ],
+  ReplayEvalInherited: [
+    "EvalInheritedSloppy", "EvalInheritedStrict",
   ],
   ReplayEval: [
     "ArrowEnvironmentSloppy", "ArrowEnvironment", "ArrowEnvironmentStrict",
@@ -903,6 +957,8 @@ const groups = {
   ReplayKeyIteration: ["KeyIteration"],
   ReplayKeySequence: ["KeySequence"],
   ReplayKeyOperand: ["KeyOperand"],
+  ReplayArrayShadow: ["ArrayShadow"],
+  ReplayLengthOperand: ["LengthOperand"],
   ReplayFreshSeal: ["FreshSeal"],
   ReplayTypedCallbackChange: ["TypedCallbackChange"],
   ReplayTypedCallbackDetach: ["TypedCallbackDetach"],
@@ -922,7 +978,38 @@ const groups = {
   ReplayTypedCtorProto: ["TypedCtorProto"],
   ReplayTypedCtorRealm: ["TypedCtorRealm"],
   ReplayTypedCtorNew: ["TypedCtorNew"],
+  ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
+  ReplayTypedCtorDetach: ["TypedCtorDetach"],
+  ReplayTypedCtorIndex: ["TypedCtorIndex"],
+  ReplayTypedSearch: ["TypedSearch"],
+  ReplayTypedSearchDetach: ["TypedSearchDetach"],
+  ReplayTypedSearchNaN: ["TypedSearchNaN"],
+  ReplayTypedStaticGate: ["TypedStaticGate"],
+  ReplayTypedStaticValues: ["TypedStaticValues"],
+  ReplayTypedStaticMap: ["TypedStaticMap"],
+  ReplayTypedStaticMapSloppy: ["TypedStaticMapSloppy"],
+  ReplayTypedStaticMapStrict: ["TypedStaticMapStrict"],
+  ReplayTypedStaticCustom: ["TypedStaticCustom"],
+  ReplayTypedStaticAbrupt: ["TypedStaticAbrupt"],
+  ReplayTypedSetGate: ["TypedSetGate"],
+  ReplayTypedSetDetach: ["TypedSetDetach"],
+  ReplayTypedSetEffects: ["TypedSetEffects"],
+  ReplayTypedSetLate: ["TypedSetLate"],
+  ReplayTypedSetPayload: ["TypedSetPayload"],
   ReplayDescriptorView: ["DescriptorView"],
+  ReplayDescriptorLine: ["DescriptorLine"],
+  ReplayDescriptorFactory: ["DescriptorFactory"],
+  ReplayStrictCaller: ["StrictCaller"],
+  ReplayDescriptorBag: ["DescriptorBag"],
+  ReplayDescriptorMirror: ["DescriptorMirror"],
+  ReplayDescriptorReceiver: ["DescriptorReceiver"],
+  ReplayPrototypeObservation: ["PrototypeObservation"],
+  ReplayPrototypeChain: ["PrototypeChain"],
+  ReplayDescriptorRecovery: ["DescriptorRecovery"],
+  ReplayDescriptorHidden: ["DescriptorHidden"],
+  ReplayEntryFailure: ["EntryFailure"],
+  ReplayEntryArray: ["EntryArray","EntryArrayCompare"],
+  ReplayEntrySequence: ["EntrySequence","EntrySequenceCompare"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

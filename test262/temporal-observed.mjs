@@ -5,10 +5,14 @@ import { Script } from "node:vm";
 
 const request = /^test\/built-ins\/Temporal\/(Instant|PlainDate|PlainDateTime|PlainTime|PlainYearMonth|ZonedDateTime)\/prototype\/(round|since|until|toString)\/options-read-before-algorithmic-validation\.js$/;
 export const observedPath = path => request.test(path);
+const fieldRequest = /^test\/built-ins\/Temporal\/(PlainDate|PlainDateTime|PlainMonthDay|PlainTime|PlainYearMonth|ZonedDateTime)\/(from|prototype\/with)\/options-read-before-algorithmic-validation\.js$/;
+export const fieldOrderPath = path => fieldRequest.test(path);
 const capture = new Script("({ Temporal, TemporalHelpers, RangeError, Object, assert })");
 const timeout = {timeout:1000};
 
 function fields(type,method) {
+  if (method === "from" || method === "with")
+    return type === "ZonedDateTime" ? ["disambiguation","offset","overflow"] : ["overflow"];
   if (method === "round") return ["roundingIncrement","roundingMode","smallestUnit"];
   if (method !== "toString") return ["largestUnit","roundingIncrement","roundingMode","smallestUnit"];
   const zone = type === "ZonedDateTime";
@@ -19,7 +23,11 @@ function fields(type,method) {
 
 export function observeOptions(row,script,ctx) {
   const {path} = row;
-  const [,type,method] = request.exec(path);
+  const byFields = fieldOrderPath(path);
+  const [,type,member] = (byFields ? fieldRequest : request).exec(path);
+  const method = member === "prototype/with" ? "with" : member;
+  const factory = method === "from";
+  let argument;
   const {Temporal:T, TemporalHelpers:H, RangeError:Range, Object:Obj, assert:A} = capture.runInContext(ctx,timeout);
   const order = fields(type,method);
   const difference = method === "since" || method === "until";
@@ -90,12 +98,17 @@ export function observeOptions(row,script,ctx) {
       return result;
     },
   });
-  const original = proto[method];
-  proto[method] = new Proxy(original,{
+  const holder = factory ? T[type] : proto;
+  const original = holder[method];
+  holder[method] = new Proxy(original,{
     apply(fn,self,args) {
-      assert.equal(inputs.length,difference ? 2 : 1,path);
-      assert.equal(self,inputs[0],path);
-      assert.equal(args.length,inputs.length,path);
+      assert.equal(inputs.length,factory ? 0 : difference ? 2 : 1,path);
+      assert.equal(self,factory ? T[type] : inputs[0],path);
+      assert.equal(args.length,byFields ? 2 : inputs.length,path);
+      if (byFields) {
+        argument = args[0];
+        assert.equal(Object.getPrototypeOf(argument),Obj.prototype,path);
+      }
       if (difference) assert.equal(args[0],inputs[1],path);
       assert.equal(args.at(-1),proxy,path);
       assert.equal(log.length,0,path);
@@ -132,6 +145,22 @@ export function observeOptions(row,script,ctx) {
   });
   script.runInContext(ctx,timeout);
   assert.deepEqual([checks,compared],[1,1],path);
+  if (byFields) {
+    const run = (fields,options) => Reflect.apply(original,factory ? T[type] : inputs[0],[fields,options]);
+    const valid = type === "PlainTime" ? {hour:23} : {...argument,monthCode:"M08"};
+    assert.equal(Object.getPrototypeOf(run(valid,values)),proto,path);
+    const marker = new Error("reading the options");
+    const trap = new Proxy(values,{get(){ throw marker; }});
+    assert.throws(()=>run(argument,trap),e=>e===marker,path);
+    if (type === "PlainTime") {
+      assert.equal(values.overflow,"reject",path);
+      assert.equal(run(argument,{...values,overflow:"constrain"}).hour,23,path);
+    } else {
+      assert.throws(()=>run({...argument,monthCode:"M00"},trap),Range,path);
+      assert.throws(()=>run({...argument,monthCode:"M13"},trap),e=>e===marker,path);
+      assert.throws(()=>run({...argument,monthCode:"M13"},values),Range,path);
+    }
+  }
   // The last independent option and the later unit check can both
   // produce RangeError. Change one value at a time on fresh bags.
   if (type === "ZonedDateTime" && method === "toString") {

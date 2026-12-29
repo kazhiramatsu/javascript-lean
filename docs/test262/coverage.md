@@ -2,7 +2,7 @@
 
 ![File counts by milestone and section](progress.svg)
 
-Lean and Node.js agreed in every required mode for **40,386 of 54,112 files** (74.6341%). The 13,726 remaining files include unselected tests and unsupported features.
+Lean and Node.js agreed in every required mode for **41,176 of 54,112 files** (76.0940%). The 12,936 remaining files include unselected tests and unsupported features.
 
 The [pinned suite](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test) includes staging and Intl402. 314 fixtures are dependencies. Node observations do not earn proof credit. See the [proof boundary and reproduction steps](../../test262/README.md) for the supported semantics.
 
@@ -10,7 +10,7 @@ The totals combine several specification editions. The following profiles use a 
 
 | Native feature | Node.js | Files | Executions |
 | --- | --- | ---: | ---: |
-| Temporal | v26.15.1 | 2,333 | 4,666 |
+| Temporal | v26.15.1 | 2,440 | 4,880 |
 | Map and WeakMap insertion | v26.15.1 | 72 | 142 |
 | Iterator.concat | v26.15.1 | 39 | 78 |
 
@@ -18,23 +18,23 @@ The totals combine several specification editions. The following profiles use a 
 
 | Section | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 17,125 | 6,883 | 24,008 | 71.3304% | 34,090 | 47,703 |
-| [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 22,210 | 1,778 | 23,988 | 92.5880% | 42,163 | 45,017 |
+| [built-ins](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins) | 17,796 | 6,212 | 24,008 | 74.1253% | 35,405 | 47,703 |
+| [language](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/language) | 22,329 | 1,659 | 23,988 | 93.0840% | 42,373 | 45,017 |
 | [intl402](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/intl402) | 486 | 2,950 | 3,436 | 14.1444% | 972 | 6,872 |
 | [staging](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/staging) | 24 | 1,463 | 1,487 | 1.6140% | 39 | 2,791 |
 | [annexB](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/annexB) | 531 | 543 | 1,074 | 49.4413% | 587 | 1,353 |
 | [harness](https://github.com/tc39/test262/tree/3bdf15a6e251c469fea90cc613486b84272785a7/test/harness) | 10 | 109 | 119 | 8.4034% | 20 | 236 |
-| **All files** | 40,386 | 13,726 | 54,112 | 74.6341% | 77,871 | 103,972 |
+| **All files** | 41,176 | 12,936 | 54,112 | 76.0940% | 79,396 | 103,972 |
 
 ## Expected outcomes
 
 ![Proved share of files by expected outcome](outcomes.svg)
 
-Lean checked **40,810 files** (78,505 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
+Lean checked **41,601 files** (80,032 mode variants) including those with a missing or differing engine result. The table and milestone history count only files with a matching result in every required mode.
 
 | Outcome | Proved files | Remaining | Total | Coverage | Proved variants | Required variants |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Normal completion | 35,560 | 13,665 | 49,225 | 72.2397% | 68,914 | 94,907 |
+| Normal completion | 36,350 | 12,875 | 49,225 | 73.8446% | 70,439 | 94,907 |
 | Syntax or early error | 4,754 | 59 | 4,813 | 98.7742% | 8,859 | 8,965 |
 | Resolution error | 33 | 1 | 34 | 97.0588% | 33 | 34 |
 | Runtime exception | 39 | 1 | 40 | 97.5000% | 65 | 66 |
@@ -55,8 +55,8 @@ Separate [diagnostics](differences.md#separate-diagnostics) with verified callba
 
 | Mode | Proved | Remaining | Required |
 | --- | ---: | ---: | ---: |
-| sloppy | 39,144 | 13,408 | 52,552 |
-| strict | 38,017 | 12,526 | 50,543 |
+| sloppy | 39,908 | 12,644 | 52,552 |
+| strict | 38,778 | 11,765 | 50,543 |
 | raw | 25 | 5 | 30 |
 | module | 685 | 162 | 847 |
 
@@ -66,10 +66,10 @@ The first matching group determines the row. A test can require more than one ne
 
 | Group | Files |
 | --- | ---: |
-| Synchronous script | 7,604 |
-| Additional harness | 5,066 |
-| Engine disagreement | 418 |
-| Async completion | 331 |
+| Synchronous script | 7,237 |
+| Additional harness | 4,645 |
+| Engine disagreement | 419 |
+| Async completion | 328 |
 | Module | 155 |
 | Unhandled rejection | 51 |
 | Edition difference | 43 |
@@ -85,7 +85,7 @@ The first matching group determines the row. A test can require more than one ne
 
 ## Engine disagreements
 
-Lean proves the expected outcome for **418 additional files** (622 variants) where the pinned Node.js result differs. These remain pending in the chart and totals. [Inspect the discrepancies](../../test262/README.md#engine-disagreements) or [browse the affected files](differences.md).
+Lean proves the expected outcome for **419 additional files** (624 variants) where the pinned Node.js result differs. These remain pending in the chart and totals. [Inspect the discrepancies](../../test262/README.md#engine-disagreements) or [browse the affected files](differences.md).
 
 The [Lean-only cases](differences.md#no-engine-result) add **6 files** (12 variants) for which the pinned engine provided no usable diagnostic. They also remain pending.
 
@@ -133,6 +133,7 @@ The graph uses milestone order. The initial point records the empty set before t
 | 33 | 39133 including generator return proofs | 39,133 | 75,402 |
 | 34 | 39815 including typed callback proofs | 39,815 | 76,748 |
 | 35 | 40386 plus audited species arity splits | 40,386 | 77,871 |
+| 36 | 41176 and direct eval scope | 41,176 | 79,396 |
 
 ## Proved files
 
@@ -240,6 +241,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | arraySequence | [1–3](proved-arraySequence-1.md) | 3 | 6 |
 | arraySequenceConstructor | [1–1](proved-arraySequenceConstructor-1.md) | 1 | 2 |
 | arraySetter | [1–9](proved-arraySetter-1.md) | 9 | 18 |
+| arrayShadow | [1–25](proved-arrayShadow-1.md) | 25 | 50 |
 | arraySize | [1–2](proved-arraySize-1.md) | 2 | 4 |
 | arraySizeOrder | [1–1](proved-arraySizeOrder-1.md) | 1 | 2 |
 | arraySizeOrderHints | [1–1](proved-arraySizeOrderHints-1.md) | 1 | 2 |
@@ -366,6 +368,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | asyncIteratorThisStrict | [1–2](proved-asyncIteratorThisStrict-1.md) | 2 | 2 |
 | asyncIteratorTwin | [1–1](proved-asyncIteratorTwin-1.md) | 1 | 2 |
 | asyncIteratorWait | [1–1](proved-asyncIteratorWait-1.md) | 1 | 2 |
+| asyncLiteralSuper | [1–2](proved-asyncLiteralSuper-1.md) | 2 | 4 |
 | asyncMissing | [1–16](proved-asyncMissing-1.md) | 16 | 32 |
 | asyncNamedScopeSloppy | [1–6](proved-asyncNamedScopeSloppy-1.md) | 6 | 6 |
 | asyncNamedScopeStrict | [1–6](proved-asyncNamedScopeStrict-1.md) | 6 | 6 |
@@ -396,6 +399,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | asyncPromiseTry | [1–3](proved-asyncPromiseTry-1.md) | 3 | 6 |
 | asyncPromiseTryArgs | [1–1](proved-asyncPromiseTryArgs-1.md) | 1 | 2 |
 | asyncReject | [1–84](proved-asyncReject-1.md) | 84 | 168 |
+| asyncRelationBrand | [1–1](proved-asyncRelationBrand-1.md) | 1 | 2 |
 | asyncReturned | [1–66](proved-asyncReturned-1.md) | 66 | 132 |
 | asyncSourceDynamic | [1–4](proved-asyncSourceDynamic-1.md) | 4 | 8 |
 | asyncSourceText | [1–51](proved-asyncSourceText-1.md) | 51 | 102 |
@@ -455,6 +459,12 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | branchSyntax | [1–1](proved-branchSyntax-1.md) | 1 | 2 |
 | branchSyntaxEval | [1–1](proved-branchSyntaxEval-1.md) | 1 | 2 |
 | branchValue | [1–14](proved-branchValue-1.md) | 14 | 28 |
+| callActual | [1–4](proved-callActual-1.md) | 4 | 8 |
+| callInvalid | [1–22](proved-callInvalid-1.md) | 22 | 44 |
+| callMember | [1–7](proved-callMember-1.md) | 7 | 14 |
+| callMemberSloppy | [1–1](proved-callMemberSloppy-1.md) | 1 | 1 |
+| callOrder | [1–3](proved-callOrder-1.md) | 3 | 6 |
+| callOrderSloppy | [1–2](proved-callOrderSloppy-1.md) | 2 | 2 |
 | callbackBranch | [1–315](proved-callbackBranch-1.md) | 315 | 630 |
 | chainCall | [1–1](proved-chainCall-1.md) | 1 | 2 |
 | chainEval | [1–1](proved-chainEval-1.md) | 1 | 2 |
@@ -603,10 +613,19 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | descriptor | [1–400](proved-descriptor-1.md) | 400 | 800 |
 | descriptor | [401–800](proved-descriptor-2.md) | 400 | 800 |
 | descriptor | [801–1,197](proved-descriptor-3.md) | 397 | 778 |
+| descriptorBag | [1–21](proved-descriptorBag-1.md) | 21 | 42 |
+| descriptorFactory | [1–19](proved-descriptorFactory-1.md) | 19 | 38 |
+| descriptorFactoryHelper | [1–1](proved-descriptorFactoryHelper-1.md) | 1 | 2 |
 | descriptorFlow | [1–18](proved-descriptorFlow-1.md) | 18 | 36 |
 | descriptorFlowHelper | [1–14](proved-descriptorFlowHelper-1.md) | 14 | 28 |
+| descriptorHidden | [1–12](proved-descriptorHidden-1.md) | 12 | 24 |
+| descriptorLine | [1–15](proved-descriptorLine-1.md) | 15 | 30 |
+| descriptorMirror | [1–20](proved-descriptorMirror-1.md) | 20 | 40 |
 | descriptorProperties | [1–400](proved-descriptorProperties-1.md) | 400 | 798 |
 | descriptorProperties | [401–578](proved-descriptorProperties-2.md) | 178 | 356 |
+| descriptorReceiver | [1–26](proved-descriptorReceiver-1.md) | 26 | 52 |
+| descriptorReceiverHelper | [1–2](proved-descriptorReceiverHelper-1.md) | 2 | 4 |
+| descriptorRecoveryHelper | [1–43](proved-descriptorRecoveryHelper-1.md) | 43 | 86 |
 | descriptorView | [1–106](proved-descriptorView-1.md) | 106 | 212 |
 | descriptorViewHelper | [1–4](proved-descriptorViewHelper-1.md) | 4 | 8 |
 | directConstructors | [1–4](proved-directConstructors-1.md) | 4 | 8 |
@@ -625,6 +644,12 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | dynamicOptionOrder | [1–1](proved-dynamicOptionOrder-1.md) | 1 | 2 |
 | dynamicYieldStar | [1–1](proved-dynamicYieldStar-1.md) | 1 | 2 |
 | editionMetadata | [1–25](proved-editionMetadata-1.md) | 25 | 50 |
+| entryArray | [1–9](proved-entryArray-1.md) | 9 | 18 |
+| entryArrayCompare | [1–1](proved-entryArrayCompare-1.md) | 1 | 2 |
+| entryArrayHelper | [1–1](proved-entryArrayHelper-1.md) | 1 | 2 |
+| entryFailure | [1–9](proved-entryFailure-1.md) | 9 | 18 |
+| entrySequence | [1–1](proved-entrySequence-1.md) | 1 | 2 |
+| entrySequenceCompare | [1–1](proved-entrySequenceCompare-1.md) | 1 | 2 |
 | enumerate | [1–55](proved-enumerate-1.md) | 55 | 110 |
 | enumerateCompare | [1–21](proved-enumerateCompare-1.md) | 21 | 42 |
 | enumerateProxy | [1–12](proved-enumerateProxy-1.md) | 12 | 24 |
@@ -633,6 +658,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | errorFamily | [1–47](proved-errorFamily-1.md) | 47 | 94 |
 | errorFamilyConstructor | [1–7](proved-errorFamilyConstructor-1.md) | 7 | 14 |
 | errorFamilyProperty | [1–35](proved-errorFamilyProperty-1.md) | 35 | 70 |
+| evalArguments | [1–6](proved-evalArguments-1.md) | 6 | 12 |
 | evalCellsSloppy | [1–6](proved-evalCellsSloppy-1.md) | 6 | 6 |
 | evalDefaultSloppy | [1–11](proved-evalDefaultSloppy-1.md) | 11 | 11 |
 | evalErrors | [1–31](proved-evalErrors-1.md) | 31 | 32 |
@@ -640,6 +666,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | evalGlobalMulti | [1–1](proved-evalGlobalMulti-1.md) | 1 | 2 |
 | evalGlobalMultiSloppy | [1–1](proved-evalGlobalMultiSloppy-1.md) | 1 | 1 |
 | evalGlobalSloppy | [1–5](proved-evalGlobalSloppy-1.md) | 5 | 5 |
+| evalInheritedSloppy | [1–1](proved-evalInheritedSloppy-1.md) | 1 | 1 |
+| evalInheritedStrict | [1–1](proved-evalInheritedStrict-1.md) | 1 | 1 |
 | evalLexical | [1–12](proved-evalLexical-1.md) | 12 | 24 |
 | evalMeta | [1–16](proved-evalMeta-1.md) | 16 | 32 |
 | evalOtherRealm | [1–1](proved-evalOtherRealm-1.md) | 1 | 2 |
@@ -874,6 +902,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | legacyAccessors | [1–38](proved-legacyAccessors-1.md) | 38 | 76 |
 | legacyAccessorsHelper | [1–16](proved-legacyAccessorsHelper-1.md) | 16 | 32 |
 | legacyCaller | [1–2](proved-legacyCaller-1.md) | 2 | 2 |
+| lengthOperand | [1–14](proved-lengthOperand-1.md) | 14 | 28 |
 | letLine | [1–4](proved-letLine-1.md) | 4 | 4 |
 | letLoop | [1–2](proved-letLoop-1.md) | 2 | 2 |
 | lexicalCapture | [1–3](proved-lexicalCapture-1.md) | 3 | 6 |
@@ -887,7 +916,18 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | lexicalShadow | [1–4](proved-lexicalShadow-1.md) | 4 | 8 |
 | lexicalSwitch | [1–6](proved-lexicalSwitch-1.md) | 6 | 12 |
 | lexicalUpdate | [1–3](proved-lexicalUpdate-1.md) | 3 | 6 |
+| literalBigInt | [1–1](proved-literalBigInt-1.md) | 1 | 2 |
+| literalCopy | [1–4](proved-literalCopy-1.md) | 4 | 8 |
+| literalCopyProperty | [1–2](proved-literalCopyProperty-1.md) | 2 | 4 |
+| literalKeys | [1–6](proved-literalKeys-1.md) | 6 | 12 |
+| literalKeysSloppy | [1–6](proved-literalKeysSloppy-1.md) | 6 | 6 |
+| literalMethod | [1–14](proved-literalMethod-1.md) | 14 | 28 |
+| literalMethodSloppy | [1–11](proved-literalMethodSloppy-1.md) | 11 | 11 |
+| literalParamsSloppy | [1–4](proved-literalParamsSloppy-1.md) | 4 | 4 |
+| literalProto | [1–4](proved-literalProto-1.md) | 4 | 8 |
 | literalSpace | [1–25](proved-literalSpace-1.md) | 25 | 50 |
+| literalSuper | [1–8](proved-literalSuper-1.md) | 8 | 16 |
+| literalWithSloppy | [1–2](proved-literalWithSloppy-1.md) | 2 | 2 |
 | longLiteral | [1–2](proved-longLiteral-1.md) | 2 | 4 |
 | loopExit | [1–12](proved-loopExit-1.md) | 12 | 24 |
 | memberIdentifier | [1–49](proved-memberIdentifier-1.md) | 49 | 98 |
@@ -925,6 +965,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | namedScopeSloppy | [1–6](proved-namedScopeSloppy-1.md) | 6 | 6 |
 | namedScopeStrict | [1–6](proved-namedScopeStrict-1.md) | 6 | 6 |
 | names | [1–273](proved-names-1.md) | 273 | 504 |
+| newCapture | [1–4](proved-newCapture-1.md) | 4 | 8 |
+| newCaptureRealm | [1–1](proved-newCaptureRealm-1.md) | 1 | 2 |
 | numberFormat | [1–37](proved-numberFormat-1.md) | 37 | 74 |
 | numberRadix | [1–79](proved-numberRadix-1.md) | 79 | 158 |
 | numeral | [1–98](proved-numeral-1.md) | 98 | 196 |
@@ -1001,6 +1043,10 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | protoRealm | [1–38](proved-protoRealm-1.md) | 38 | 76 |
 | protocolConstructor | [1–6](proved-protocolConstructor-1.md) | 6 | 12 |
 | protocolProperty | [1–16](proved-protocolProperty-1.md) | 16 | 32 |
+| prototypeChain | [1–8](proved-prototypeChain-1.md) | 8 | 16 |
+| prototypeChainHelper | [1–2](proved-prototypeChainHelper-1.md) | 2 | 4 |
+| prototypeObservation | [1–16](proved-prototypeObservation-1.md) | 16 | 32 |
+| prototypeObservationHelper | [1–4](proved-prototypeObservationHelper-1.md) | 4 | 8 |
 | proxyCall | [1–17](proved-proxyCall-1.md) | 17 | 34 |
 | proxyCallHelper | [1–5](proved-proxyCallHelper-1.md) | 5 | 10 |
 | proxyCreate | [1–33](proved-proxyCreate-1.md) | 33 | 66 |
@@ -1178,6 +1224,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | relationMethod | [1–9](proved-relationMethod-1.md) | 9 | 18 |
 | relationOrder | [1–30](proved-relationOrder-1.md) | 30 | 60 |
 | relationOrderSloppy | [1–2](proved-relationOrderSloppy-1.md) | 2 | 2 |
+| relationRhs | [1–2](proved-relationRhs-1.md) | 2 | 4 |
 | resolution | [1–33](proved-resolution-1.md) | 33 | 33 |
 | resourceBrand | [1–22](proved-resourceBrand-1.md) | 22 | 44 |
 | resourceConstruct | [1–10](proved-resourceConstruct-1.md) | 10 | 20 |
@@ -1210,6 +1257,8 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | statementTrailSloppy | [1–1](proved-statementTrailSloppy-1.md) | 1 | 1 |
 | staticArrow | [1–8](proved-staticArrow-1.md) | 8 | 16 |
 | staticArrowUsing | [1–1](proved-staticArrowUsing-1.md) | 1 | 2 |
+| strictCaller | [1–19](proved-strictCaller-1.md) | 19 | 19 |
+| strictCallerEval | [1–4](proved-strictCallerEval-1.md) | 4 | 4 |
 | stringAbrupt | [1–12](proved-stringAbrupt-1.md) | 12 | 24 |
 | stringAnnexConstructor | [1–1](proved-stringAnnexConstructor-1.md) | 1 | 2 |
 | stringAnnexProperties | [1–3](proved-stringAnnexProperties-1.md) | 3 | 6 |
@@ -1341,8 +1390,11 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | temporalBuiltin | [1–129](proved-temporalBuiltin-1.md) | 129 | 258 |
 | temporalCalendar | [1–88](proved-temporalCalendar-1.md) | 88 | 176 |
 | temporalConstructor | [1–123](proved-temporalConstructor-1.md) | 123 | 246 |
+| temporalDefault | [1–18](proved-temporalDefault-1.md) | 18 | 36 |
+| temporalDefaultHelper | [1–13](proved-temporalDefaultHelper-1.md) | 13 | 26 |
 | temporalDelta | [1–108](proved-temporalDelta-1.md) | 108 | 216 |
 | temporalEra | [1–22](proved-temporalEra-1.md) | 22 | 44 |
+| temporalFieldOrder | [1–12](proved-temporalFieldOrder-1.md) | 12 | 24 |
 | temporalGetter | [1–99](proved-temporalGetter-1.md) | 99 | 198 |
 | temporalIncrement | [1–34](proved-temporalIncrement-1.md) | 34 | 68 |
 | temporalInfinity | [1–31](proved-temporalInfinity-1.md) | 31 | 62 |
@@ -1355,6 +1407,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | temporalOffset | [1–17](proved-temporalOffset-1.md) | 17 | 34 |
 | temporalOffsetHelper | [1–19](proved-temporalOffsetHelper-1.md) | 19 | 38 |
 | temporalOptions | [1–75](proved-temporalOptions-1.md) | 75 | 150 |
+| temporalOverflow | [1–20](proved-temporalOverflow-1.md) | 20 | 40 |
 | temporalOverride | [1–1](proved-temporalOverride-1.md) | 1 | 2 |
 | temporalProperty | [1–397](proved-temporalProperty-1.md) | 397 | 794 |
 | temporalRecord | [1–40](proved-temporalRecord-1.md) | 40 | 80 |
@@ -1362,6 +1415,7 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | temporalRegion | [1–3](proved-temporalRegion-1.md) | 3 | 6 |
 | temporalRound | [1–18](proved-temporalRound-1.md) | 18 | 36 |
 | temporalRoundHelper | [1–18](proved-temporalRoundHelper-1.md) | 18 | 36 |
+| temporalStringOption | [1–44](proved-temporalStringOption-1.md) | 44 | 88 |
 | temporalSubclass | [1–45](proved-temporalSubclass-1.md) | 45 | 90 |
 | temporalSurface | [1–28](proved-temporalSurface-1.md) | 28 | 56 |
 | temporalText | [1–68](proved-temporalText-1.md) | 68 | 136 |
@@ -1426,12 +1480,23 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | typedCallbackPredicate | [1–8](proved-typedCallbackPredicate-1.md) | 8 | 16 |
 | typedCallbackThisSloppy | [1–8](proved-typedCallbackThisSloppy-1.md) | 8 | 8 |
 | typedCallbackThisStrict | [1–8](proved-typedCallbackThisStrict-1.md) | 8 | 8 |
+| typedCtorBuffer | [1–68](proved-typedCtorBuffer-1.md) | 68 | 136 |
+| typedCtorDetach | [1–6](proved-typedCtorDetach-1.md) | 6 | 12 |
+| typedCtorIndex | [1–10](proved-typedCtorIndex-1.md) | 10 | 20 |
 | typedCtorNew | [1–36](proved-typedCtorNew-1.md) | 36 | 72 |
 | typedCtorProto | [1–34](proved-typedCtorProto-1.md) | 34 | 68 |
 | typedCtorRealm | [1–12](proved-typedCtorRealm-1.md) | 12 | 24 |
 | typedPredicateDetach | [1–8](proved-typedPredicateDetach-1.md) | 8 | 16 |
 | typedRABCallback | [1–22](proved-typedRABCallback-1.md) | 22 | 44 |
 | typedRABIterator | [1–6](proved-typedRABIterator-1.md) | 6 | 12 |
+| typedSearch | [1–63](proved-typedSearch-1.md) | 63 | 126 |
+| typedSearchDetach | [1–12](proved-typedSearchDetach-1.md) | 12 | 24 |
+| typedSearchNaN | [1–3](proved-typedSearchNaN-1.md) | 3 | 6 |
+| typedSetDetach | [1–8](proved-typedSetDetach-1.md) | 8 | 16 |
+| typedSetEffects | [1–10](proved-typedSetEffects-1.md) | 10 | 20 |
+| typedSetGate | [1–22](proved-typedSetGate-1.md) | 22 | 44 |
+| typedSetLate | [1–1](proved-typedSetLate-1.md) | 1 | 2 |
+| typedSetPayload | [1–1](proved-typedSetPayload-1.md) | 1 | 2 |
 | typedSpeciesCount | [1–12](proved-typedSpeciesCount-1.md) | 12 | 24 |
 | typedSpeciesDefault | [1–24](proved-typedSpeciesDefault-1.md) | 24 | 48 |
 | typedSpeciesDestination | [1–6](proved-typedSpeciesDestination-1.md) | 6 | 12 |
@@ -1439,6 +1504,13 @@ Each page lists complete sources for one proof profile. Links point to the pinne
 | typedSpeciesIdentity | [1–16](proved-typedSpeciesIdentity-1.md) | 16 | 32 |
 | typedSpeciesInherited | [1–8](proved-typedSpeciesInherited-1.md) | 8 | 16 |
 | typedSpeciesResize | [1–6](proved-typedSpeciesResize-1.md) | 6 | 12 |
+| typedStaticAbrupt | [1–4](proved-typedStaticAbrupt-1.md) | 4 | 8 |
+| typedStaticCustom | [1–8](proved-typedStaticCustom-1.md) | 8 | 16 |
+| typedStaticGate | [1–37](proved-typedStaticGate-1.md) | 37 | 74 |
+| typedStaticMap | [1–4](proved-typedStaticMap-1.md) | 4 | 8 |
+| typedStaticMapSloppy | [1–2](proved-typedStaticMapSloppy-1.md) | 2 | 2 |
+| typedStaticMapStrict | [1–2](proved-typedStaticMapStrict-1.md) | 2 | 2 |
+| typedStaticValues | [1–30](proved-typedStaticValues-1.md) | 30 | 60 |
 | typedViewLength | [1–12](proved-typedViewLength-1.md) | 12 | 24 |
 | unicodeBindings | [1–32](proved-unicodeBindings-1.md) | 32 | 64 |
 | unicodeDeclarations | [1–112](proved-unicodeDeclarations-1.md) | 112 | 224 |

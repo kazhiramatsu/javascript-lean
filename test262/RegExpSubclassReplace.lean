@@ -3,11 +3,13 @@ namespace Case0
 def raw := include_str "Case0.raw"
 def header := include_str "Case0.header"
 def body := include_str "Case0.body"
-def proposal : List RegExpSubclass.Slices.Slice × RegExpSubclassReplace.Program × List RegExpSubclass.ForOf.Cuts.Delta :=
+def proposal : List RegExpSubclass.Slices.Slice × RegExpSubclassReplace.Program ×
+    List RegExpSubclass.ForOf.Cuts.Delta × List RegExpSubclassReplace.Phases.Mark :=
   regExpSubclassReplaceSnapshot% "Case0.body"
 def part (n : Nat) := (proposal.1.drop n).headD ⟨"",0,0,[]⟩
 def program := proposal.2.1
-def updates := proposal.2.2
+def updates := proposal.2.2.1
+def marks := proposal.2.2.2
 
 theorem bind : raw = header ++ body := by kernel_rfl
 theorem comment : headerOK header = true := by kernel_rfl
@@ -68,109 +70,83 @@ theorem spelling : body = RegExpSubclass.Slices.join (pieces.map RegExpSubclass.
 theorem parsed : RegExpSubclassReplace.parse (RegExpSubclass.Slices.tokens pieces) = some program := by kernel_rfl
 
 theorem step0 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 0 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 0 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step1 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 1 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 1 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step2 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 2 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 2 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step3 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 3 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 3 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step4 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 4 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 4 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step5 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 5 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 5 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step6 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 6 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 6 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step7 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 7 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 7 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step8 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 8 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 8 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step9 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 9 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 9 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step10 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 10 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 10 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step11 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 11 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 11 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step12 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 12 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 12 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step13 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 13 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 13 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step14 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 14 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 14 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step15 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 15 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 15 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step16 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 16 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 16 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step17 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 17 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 17 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step18 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 18 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 18 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step19 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 19 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 19 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step20 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 20 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 20 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step21 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 21 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 21 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step22 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 22 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 22 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step23 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 23 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 23 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step24 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 24 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 24 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 theorem step25 : RegExpSubclass.ForOf.Cuts.Step
-    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 25 := by
-  unfold RegExpSubclass.ForOf.Cuts.Step
-  kernel_rfl
+    RegExpSubclassReplace.call (RegExpSubclassReplace.plan program) updates 25 :=
+  RegExpSubclassReplace.Phases.staged marks (by kernel_rfl) (by kernel_rfl) (by kernel_rfl)
 
 theorem evaluated : RegExpSubclassReplace.check program = true := by
   apply RegExpSubclassReplace.checked (ds := updates) (by kernel_rfl)

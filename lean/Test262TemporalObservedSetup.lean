@@ -20,33 +20,35 @@ open Values (Number Text)
 open TemporalOptions (fieldKey)
 variable {S : Type} {r : Realm} {w t : World S} {p : Program} {a d i : ObjectId}
 
-structure Handles (p : Program) (w : World S) (a d i : ObjectId) : Prop where
-  expected : TemporalTypes.Available w a p.labels.length 0 p.labels
-  target : w.heap.node d = some (table p.bag)
+variable {b : Bag} {labels : List Objects.Value}
+
+structure Handles (b : Bag) (labels : List Objects.Value) (w : World S) (a d i : ObjectId) : Prop where
+  expected : TemporalTypes.Available w a labels.length 0 labels
+  target : w.heap.node d = some (table b)
   proxy : w.heap.node i = some {}
   distinct : d ≠ i
 
-theorem Handles.later (h : Handles p w a d i) (e : w.extendsHeap t) : Handles p t a d i :=
+theorem Handles.later (h : Handles b labels w a d i) (e : w.extendsHeap t) : Handles b labels t a d i :=
   ⟨h.expected.later e,(e.2 _ _ h.target).1,(e.2 _ _ h.proxy).1,h.distinct⟩
 
-theorem Handles.reflect {k : Field} {v : Entry} (h : Handles p w a d i)
-    (found : fetch k p.bag = some v) (call : Calls S) :
+theorem Handles.reflect {k : Field} {v : Entry} (h : Handles b labels w a d i)
+    (found : fetch k b = some v) (call : Calls S) :
     Objects.get call w.heap d (fieldKey k) (.object i) 1 = some (.normal v.value,w.heap) := by
   rw [Objects.get,search,h.target]
   dsimp only
   rw [own found]
   rfl
 
-def Installed (r : Realm) (p : Program) (w : World S) (a d i : ObjectId) (t : World S) :=
-  ∃ u v, TemporalTypes.Literal r w p.labels a u ∧
-    d = u.heap.nodes.length ∧ v = u.push (table p.bag) none ∧
+def Installed (r : Realm) (b : Bag) (labels : List Objects.Value) (w : World S) (a d i : ObjectId) (t : World S) :=
+  ∃ u v, TemporalTypes.Literal r w labels a u ∧
+    d = u.heap.nodes.length ∧ v = u.push (table b) none ∧
     i = v.heap.nodes.length ∧ t = v.push {} none
 
-theorem install (r : Realm) (w : World S) (ok : Checked p) :
-    ∃ a d i t, Installed r p w a d i t ∧ Handles p t a d i ∧ w.extendsHeap t := by
-  obtain ⟨a,u,array,expected,wu⟩ := TemporalTypes.literal r w ok.size
-  let v := u.push (table p.bag) none
-  obtain ⟨_,target,_,uv⟩ := World.push_state u (table p.bag) none
+theorem install (r : Realm) (w : World S) (b : Bag) (size : labels.length ≤ Arrays.maxLength) :
+    ∃ a d i t, Installed r b labels w a d i t ∧ Handles b labels t a d i ∧ w.extendsHeap t := by
+  obtain ⟨a,u,array,expected,wu⟩ := TemporalTypes.literal r w size
+  let v := u.push (table b) none
+  obtain ⟨_,target,_,uv⟩ := World.push_state u (table b) none
   obtain ⟨fresh,proxy,_,vt⟩ := World.push_state v {} none
   have diff : u.heap.nodes.length ≠ v.heap.nodes.length := Nat.ne_of_lt (Heap.node_lt target)
   have pres := World.append uv vt
