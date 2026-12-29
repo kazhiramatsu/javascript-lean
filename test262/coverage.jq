@@ -40,7 +40,9 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 560 and .summary.divergences.variants == 882
+  and .summary.divergences.files == 562 and .summary.divergences.variants == 886
+  and ([.differences.proofs[] | select(.profile == "stackAccessTable") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-creates-own-property.js","test/built-ins/Error/prototype/stack/setter-receiver-is-other-prototype.js"]
   and ([.differences.proofs[] | select(.profile == "usingConstantAsync") | [.path,.sha256]] ==
     [["test/language/statements/await-using/syntax/await-using-invalid-assignment-statement-body-for-of.js","5a9e595a0efaf3836c193e72fd81c3b7ac254b3b91a58d794870b37d0461b8cf"]])
   and ([.differences.proofs[] | select(.profile == "stackAccessBorrow") | .path] | sort) ==
@@ -888,6 +890,8 @@ def regularExpressionsAndScopes:
   and .profiles.usingConstantAsync.files >= 1 and .profiles.usingConstantAsync.variants == 2 * .profiles.usingConstantAsync.files
   and .profiles.usingEval.files >= 1 and .profiles.usingEval.variants == 2 * .profiles.usingEval.files
   and .profiles.usingEvalAsync.files >= 1 and .profiles.usingEvalAsync.variants == 2 * .profiles.usingEvalAsync.files
+  and .profiles.usingShadow.files >= 1 and .profiles.usingShadow.variants == 2 * .profiles.usingShadow.files
+  and .profiles.usingShadowAsync.files >= 1 and .profiles.usingShadowAsync.variants == 2 * .profiles.usingShadowAsync.files
   and .profiles.generatorResource.files >= 1 and .profiles.generatorResource.variants == 2 * .profiles.generatorResource.files
   and .profiles.asyncGeneratorResource.files >= 3 and .profiles.asyncGeneratorResource.variants == 2 * .profiles.asyncGeneratorResource.files
   and .profiles.asyncDisposeSurface.files >= 2 and .profiles.asyncDisposeSurface.variants == 2 * .profiles.asyncDisposeSurface.files
@@ -1370,6 +1374,7 @@ def callbacksAndDescriptors:
   and .profiles.stringCodes.files >= 10 and .profiles.stringCodes.variants == 2 * .profiles.stringCodes.files
   and .profiles.stringCodeUnits.files >= 6 and .profiles.stringCodeUnits.variants == 2 * .profiles.stringCodeUnits.files
   and .profiles.stringCodeAlias.files >= 3 and .profiles.stringCodeAlias.variants == 2 * .profiles.stringCodeAlias.files
+  and .profiles.stringCodeGetter.files >= 1 and .profiles.stringCodeGetter.variants == 2 * .profiles.stringCodeGetter.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2754,7 +2759,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12923 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12931 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -2813,6 +2818,7 @@ def comparisonsAndAudits:
          .profile == "stackAccessBorrow" or
          .profile == "stackAccessDelete" or
          .profile == "stackAccessAssign" or
+         .profile == "stackAccessTable" or
          .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "usingConstantAsync" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and

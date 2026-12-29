@@ -12,8 +12,10 @@ import { usingNameSite, usingNameMetadata, monitorUsingName } from "./using-name
 import { usingSyntaxSite, usingSyntaxMetadata, monitorUsingSyntax } from "./using-syntax.mjs";
 import { usingConstantSite, usingConstantMetadata, monitorUsingConstant } from "./using-constant.mjs";
 import { usingEvalSite, usingEvalMetadata, monitorUsingEval } from "./using-eval.mjs";
+import { usingShadowSite, usingShadowMetadata, monitorUsingShadow } from "./using-shadow.mjs";
 
 const handlers = [
+  [["usingShadow","usingShadowAsync"],usingShadowSite,usingShadowMetadata,monitorUsingShadow],
   [["usingEval","usingEvalAsync"],usingEvalSite,usingEvalMetadata,monitorUsingEval],
   [["usingConstant","usingConstantAsync"],usingConstantSite,usingConstantMetadata,monitorUsingConstant],
   [["usingSyntax","usingSyntaxAsync","usingSyntaxSloppy","usingSyntaxSloppyAsync"],usingSyntaxSite,usingSyntaxMetadata,monitorUsingSyntax],

@@ -44,6 +44,8 @@ const cases = new Map([
   ["test/built-ins/Error/prototype/stack/setter-cross-realm.js",{"sha256":"c5f285647e114e5a388b711308aac5afa26066a2984746353dc468e9e801c8d5","kind":"set","probes":8,"profile":"stackAccessBorrow","features":["error-stack-accessor","cross-realm"],"harness":["assert.js","sta.js","propertyHelper.js"]}],
   ["test/built-ins/Error/prototype/stack/setter-delete-round-trip.js",{"sha256":"7e51b9edb6d2663c2cfc252e9b7cf986516ade760e7930adee22c116d5acacb0","kind":"get","probes":63,"profile":"stackAccessDelete","features":["error-stack-accessor"],"harness":["assert.js","sta.js","nativeErrors.js"]}],
   ["test/built-ins/Error/prototype/stack/setter-via-assignment.js",{"sha256":"cc8d0fd5672ee0b400cb2d6966388f3162b59de0634ecb13a984664e5763f93d","kind":"get","probes":37,"profile":"stackAccessAssign","features":["error-stack-accessor"],"harness":["assert.js","sta.js","propertyHelper.js","nativeErrors.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-creates-own-property.js",{"sha256":"7383bac5b7ca2c479a06362289ac51bb7c4437ec7cce052cde6e920a74e383a9","kind":"set","probes":28,"profile":"stackAccessTable","features":["error-stack-accessor"],"harness":["assert.js","sta.js","nativeErrors.js","propertyHelper.js"]}],
+  ["test/built-ins/Error/prototype/stack/setter-receiver-is-other-prototype.js",{"sha256":"39f15f056c6d9f320f6de583522ae61c9e3a24437628aef7b905385345c48e54","kind":"set","probes":24,"profile":"stackAccessTable","features":["error-stack-accessor"],"harness":["assert.js","sta.js","nativeErrors.js","propertyHelper.js"]}],
 ]);
 
 export const stackAccessProfile = path => cases.get(path)?.profile;

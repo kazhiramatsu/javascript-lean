@@ -1368,6 +1368,17 @@
       "files": [
         "test/language/statements/await-using/syntax/await-using-invalid-assignment-statement-body-for-of.js"
       ]
+    },
+    {
+      "profile": "stackAccessTable",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'set')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/setter-creates-own-property.js",
+        "test/built-ins/Error/prototype/stack/setter-receiver-is-other-prototype.js"
+      ]
     }
   ],
   "noDiagnostic": [

@@ -11,6 +11,7 @@ import Test262UsingName
 import Test262UsingSyntax
 import Test262UsingConstant
 import Test262UsingEval
+import Test262UsingShadow
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -181,6 +182,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := UsingEval.lexAll body | none
     let xs ← UsingEval.parse ts
     guard (UsingEval.verify true xs)
+    return kind
+  | ["usingShadow"] => do
+    guard (headerOK header)
+    let .ok ts := UsingShadow.lexAll body | none
+    let xs ← UsingShadow.parse ts
+    guard (UsingShadow.verify false xs)
+    return kind
+  | ["usingShadowAsync"] => do
+    guard (headerOK header)
+    let .ok ts := UsingShadow.lexAll body | none
+    let xs ← UsingShadow.parse ts
+    guard (UsingShadow.verify true xs)
     return kind
   | _ => none
 
