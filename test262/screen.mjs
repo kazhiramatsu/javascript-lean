@@ -218,6 +218,12 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
+      const {execFileSync} = await import("node:child_process");
+      const exec = process.env.TEST262_TEMPORAL_NODE;
+      const capabilitiesV8 = execFileSync(exec,["--v8-options"],{encoding:"utf8"});
+      report.iteratorOptions = capabilitiesV8.split("\n").filter(s=>/^  --.*iterator/i.test(s));
+      report.iteratorModes = [[],["--js-staging"]].map(flags=>JSON.parse(execFileSync(exec,
+        [...flags,"-e",'console.log(JSON.stringify({version:process.version,flags:process.execArgv.slice(0,-2),methods:Object.getOwnPropertyNames(Iterator.prototype),ctors:Object.getOwnPropertyNames(Iterator)}))'],{encoding:"utf8"})));
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");

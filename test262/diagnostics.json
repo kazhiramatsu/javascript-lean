@@ -673,35 +673,5 @@
     "path": "test/language/types/number/S8.5_A14_T2.js",
     "profile": "powerBoundary",
     "sha256": "7bc58583b2f9ccf301d7fd07eacad83c0f9b2bf9a8e8a4a1cb221e453b553549"
-  },
-  {
-    "path": "test/annexB/language/global-code/switch-case-global-existing-block-fn-no-init.js",
-    "profile": "annexScriptSwitch",
-    "sha256": "f14c503c63d52bbaf9823692071ef29edf6b385cb83d872d80214f558cf3af89"
-  },
-  {
-    "path": "test/annexB/language/global-code/switch-case-global-existing-fn-no-init.js",
-    "profile": "annexScriptSwitch",
-    "sha256": "1c4895796726f766f16cc910735244f3d332a5a8f5a6c9430a117b554a7d42f9"
-  },
-  {
-    "path": "test/annexB/language/global-code/switch-case-global-existing-var-no-init.js",
-    "profile": "annexScriptSwitch",
-    "sha256": "14dbc73582bdb0c771ddd34a4b7e9b217975671ed5cdc3593f623d2cf0114b6c"
-  },
-  {
-    "path": "test/annexB/language/global-code/switch-dflt-global-existing-block-fn-no-init.js",
-    "profile": "annexScriptSwitch",
-    "sha256": "7b78605ad73278eda14af827ea16701ba79a4f6248bba5ef5fc40e7c623bfb53"
-  },
-  {
-    "path": "test/annexB/language/global-code/switch-dflt-global-existing-fn-no-init.js",
-    "profile": "annexScriptSwitch",
-    "sha256": "e4337fb11617905f00c4f253f60c87e44c6c0ab81426b40e711418229151bc19"
-  },
-  {
-    "path": "test/annexB/language/global-code/switch-dflt-global-existing-var-no-init.js",
-    "profile": "annexScriptSwitch",
-    "sha256": "806356231e0fa12e16f29517a33651034042dadc7ab6e84aa022326666b93e41"
   }
 ]

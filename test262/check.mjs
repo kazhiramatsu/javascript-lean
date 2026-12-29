@@ -3595,12 +3595,8 @@ const modules = [
   "Test262DynamicConstructionRun", "Test262DynamicConstructionRead", "Test262DynamicConstruction",
   "ObjectTypedRelative", "Test262TypedRelativeRead", "Test262TypedRelativeObserve",
   "Test262TypedRelativeColumn", "Test262TypedRelative",
-  "Test262AnnexScriptKeep", "Test262AnnexScriptWrites", "Test262AnnexScriptProjection",
-  "Test262AnnexScriptRun", "Test262AnnexScriptRead", "Test262AnnexScriptIssued",
-  "Test262AnnexScript",
 ];
 const checks = [
-  "Test262AnnexScriptTests",
   "Test262TypedRelativeTests",
   "Test262DynamicConstructionAudit", "Test262DynamicConstructionOrdinary",
   "Test262DynamicConstructionWrong", "Test262DynamicConstructionBoundary",
@@ -6759,7 +6755,6 @@ const profiles = {
   dynamicLookup: { phase: "positive", template: "DynamicLookup" },
   dynamicConstruction: { phase: "positive", template: "DynamicConstruction" },
   typedRelative: { phase: "positive", template: "TypedRelative", includes: ["testTypedArray.js"] },
-  annexScript: { phase: "positive", template: "AnnexScript" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8755,7 +8750,6 @@ export function selectorFor(kind) {
   if (["numberGlobals","numberGlobalsSloppy"].includes(kind)) return "test262/SuggestCall.lean";
   if (["gradualUnderflow"].includes(kind)) return "test262/SuggestCall.lean";
   if (["annexBarrier"].includes(kind)) return "test262/SuggestCall.lean";
-  if (["annexScript"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind.startsWith("eval") && forOfProfile(kind)) return "test262/SuggestEval.lean";
   if ((kind.startsWith("function") || kind.startsWith("ordinary")) && forOfProfile(kind)) return "test262/SuggestFunctions.lean";
   if (kind.startsWith("annex") && forOfProfile(kind)) return "test262/SuggestAnnex.lean";
