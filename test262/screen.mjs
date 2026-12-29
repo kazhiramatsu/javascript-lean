@@ -218,6 +218,25 @@ async function screen(input, path, jobs) {
       const report = capabilities();
       const { dateCapabilities } = await import("./date-reentry.mjs");
       const inv = inventory();
+      const { scriptContext } = await import("./realm.mjs");
+      const { Script } = await import("node:vm");
+      const thrower = inv.files.get("test/built-ins/ThrowTypeError/unique-per-realm-function-proto.js");
+      assert.equal(thrower.sha256,"c23a65bd4316cd9944daaef3ede08f09b81dd62da389f0a7f8522e756b22ad8b");
+      report.thrower = thrower.modes.map(mode => {
+        const ctx = scriptContext({codeGeneration:{strings:false,wasm:false}});
+        for (const name of thrower.harness) new Script(inv.harness.get(name)).runInContext(ctx,{timeout:1000});
+        const pairs = [], prev = ctx.assert.sameValue;
+        ctx.assert.sameValue = function(a,b,k) {
+          pairs.push([a.name,b.name,k,a===b]);
+          return Reflect.apply(prev,this,arguments);
+        };
+        try {
+          new Script((mode === "strict" ? '"use strict";\n' : "") + inv.read(thrower)).runInContext(ctx,{timeout:1000});
+          return {mode,pairs,ok:true};
+        } catch (e) {
+          return {mode,pairs,thrown:e instanceof ctx.Test262Error,message:e.message};
+        }
+      });
       report.reentry = await reentryCapabilities(inv);
       report.dateSetters = dateCapabilities(inv);
       const { tailPath, classifyTemplateTail, templateTailProfile } = await import("./template-tail.mjs");
