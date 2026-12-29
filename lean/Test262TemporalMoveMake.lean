@@ -1,0 +1,83 @@
+import Test262TemporalMoveState
+
+/-!
+Method operands may come from an existing immutable binding or be
+constructed immediately. Lookup of the overflow property takes place
+in the heap after evaluation of the corresponding argument.
+-/
+set_option Elab.async false
+set_option backward.match.sparseCases false
+set_option maxHeartbeats 1900000
+set_option maxRecDepth 26000
+set_option exponentiation.threshold 4096
+namespace JsProof.Test262.TemporalMove
+open Objects Objects.Temporal Objects.Temporal.Civil
+open TemporalMerge (Params Expected Calendars At OptionAt)
+open TemporalBoundary (Host Live Start Span)
+open TemporalDay (Extension same grow)
+open GeneratorMeta (key V str)
+open Civil.Shift (Amount)
+
+open TopLevel (Env Goal)
+open TemporalDay (bound Pending Initialized)
+variable {S : Type} {r : Host} {c : Context} {st : Store} {e f : Env} {w t u : World S}
+  {a b h : Calendars} {x : Start} {d : Amount} {i j : ObjectId} {v z : DateValue}
+  {k : Key} {g : Goal} {arg : V} {item : Item}
+open TemporalMerge (Prepared origin prepare put)
+open TemporalBoundary (NewSpan newSpan)
+variable {strict flag : Bool} {op : Operand Start} {amt : Operand Amount}
+
+inductive Arguments (strict : Bool) (r : Host) (e : Env) (w : World S) (i : ObjectId) :
+    Bool → List V → Prop where
+  | omitted : Arguments strict r e w i false [.object i]
+  | reject {j : ObjectId} (ref : e.read (.script strict) policy = some (.object j))
+      (obj : OptionAt r.base w j)
+      (read : ∀ call, Get call w.heap j (key "overflow") (.object j) 1
+        (.normal (str "reject"),w.heap)) :
+      Arguments strict r e w i true [.object i,.object j]
+
+theorem arguments (strict : Bool) (s : State r c st e w a) (i : ObjectId) (ok : ready st flag) :
+    ∃ xs, Arguments strict r e w i flag xs := by
+  cases flag with
+  | false => exact ⟨_,.omitted⟩
+  | true =>
+    obtain ⟨j,h,b⟩ := s.policy ok
+    exact ⟨_,.reject (h.read _).1 b b.read⟩
+
+structure Made (strict : Bool) (r : Host) (c : Context) (e : Env) (x : Start) (w : World S)
+    (a : Calendars) (j : ObjectId) (v : DateValue) (t : World S) (b : Calendars) : Prop where
+  method : TemporalBuiltin.Resolved strict w.heap r.root r.factory c.p.factory
+  calendar : e.read (.script strict) cal = some (str c.p.system.name)
+  fields : ∃ i u args, Prepared r.base w (origin c.p x.fields) i u ∧
+    Arguments strict r e u i x.reject args ∧
+    u.create r.prototype (v.payload c.p.kind) = some (j,t) ∧
+    World.Created u r.prototype (v.payload c.p.kind) j t
+  complete : (x.fields.prepare c.p.system.eras c.p.kind).incomplete c.p.system.eras c.p.kind = false
+  exactFields : Resolved (x.fields.prepare c.p.system.eras c.p.kind) c.p.system c.p.kind v
+  calendarSlot : b = put a j c.p.system
+
+theorem made (strict : Bool) (s : State r c st e w a) (ok : make c st x = some v) :
+    ∃ j t b, Made strict r c e x w a j v t b ∧ Shift.Valid c.p.system c.p.kind v ∧
+      At r.host c.p v t b j ∧ Extension w a t b := by
+  unfold make at ok
+  cases hit : seek cal st.refs with
+  | none => rw [hit] at ok;contradiction
+  | some item =>
+    rw [hit] at ok
+    cases item with
+    | calendar =>
+      obtain ⟨y,boundCal,rep⟩ := s.prior hit
+      change y = _ at rep
+      subst y
+      obtain ⟨_,op,built⟩ := Shift.unpack ok
+      obtain ⟨complete,value⟩ := Civil.created built
+      obtain ⟨i,u,bag⟩ := prepare s.live.fields.live.clean (origin c.p x.fields)
+      obtain ⟨args,given⟩ := arguments strict (s.extend (same bag.kept a)) i (Shift.requireTrue op)
+      obtain ⟨j,t,create,new⟩ := World.created u r.prototype value.projection.valid
+      exact ⟨j,t,put a j c.p.system,⟨s.live.fields.live.lookup strict,(boundCal.read _).1,
+        ⟨i,u,args,bag,given,create,new⟩,complete,value,rfl⟩,Shift.opening built,
+        TemporalMerge.allocated r.host a value new,
+        (same bag.kept a).trans (grow new.2.2.2.2.2.2 a c.p.system new.2.1)⟩
+    | _ => contradiction
+
+end JsProof.Test262.TemporalMove
