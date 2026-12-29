@@ -69,6 +69,12 @@ import Test262TypedAnswerBool
 import Test262TypedTransform
 import Test262TypedFilterOrder
 import Test262TypedFilterCut
+import Test262TypedReverse
+import Test262TypedInPlaceLength
+import Test262TypedInPlaceSurface
+import Test262TypedOtherSet
+import Test262TypedSliceDetach
+import Test262TypedWindowAlias
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -748,6 +754,83 @@ private def typedFilterDraftShrinkCandidate (body : String) : Bool :=
     | some p => TypedFilterCut.verify .draftShrink p
     | none => false
 
+private def typedReverseCandidate (body : String) : Bool :=
+  match TypedReverse.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedReverse.parse .identity ts with
+    | some p => TypedReverse.verify .identity p
+    | none => false
+
+private def typedReverseViewsCandidate (body : String) : Bool :=
+  match TypedReverse.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedReverse.parse .views ts with
+    | some p => TypedReverse.verify .views p
+    | none => false
+
+private def typedReverseLengthCandidate (body : String) : Bool :=
+  match TypedInPlaceLength.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInPlaceLength.parse .reverse ts with
+    | some p => TypedInPlaceLength.verify .reverse p
+    | none => false
+
+private def typedSortLengthCandidate (body : String) : Bool :=
+  match TypedInPlaceLength.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInPlaceLength.parse .sort ts with
+    | some p => TypedInPlaceLength.verify .sort p
+    | none => false
+
+private def typedReversePropsCandidate (body : String) : Bool :=
+  match TypedInPlaceSurface.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInPlaceSurface.parse .props ts with
+    | some p => TypedInPlaceSurface.verify .props p
+    | none => false
+
+private def typedSortPrimitiveCandidate (body : String) : Bool :=
+  match TypedInPlaceSurface.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInPlaceSurface.parse .primitive ts with
+    | some p => TypedInPlaceSurface.verify .primitive p
+    | none => false
+
+private def typedOtherSetCandidate (body : String) : Bool :=
+  match TypedOtherSet.lexAll body with
+  | none => false
+  | some ts => (TypedOtherSet.parse ts).any TypedOtherSet.verify
+
+private def typedSliceDetachCandidate (body : String) : Bool :=
+  match TypedSliceDetach.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSliceDetach.parse ts with
+    | some p => TypedSliceDetach.verify p
+    | none => false
+
+private def typedWindowAliasCandidate (body : String) : Bool :=
+  match TypedWindowAlias.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWindowAlias.parse .own ts with
+    | some p => TypedWindowAlias.verify .own p
+    | none => false
+
+private def typedWindowAliasValuesCandidate (body : String) : Bool :=
+  match TypedWindowAlias.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedWindowAlias.parse .values ts with
+    | some p => TypedWindowAlias.verify .values p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -1085,6 +1168,46 @@ private def choose (kind header body : String) : Option String :=
   | ["typedFilterDraftShrink"] => do
     guard (headerOK header)
     guard (typedFilterDraftShrinkCandidate body)
+    return kind
+  | ["typedReverse"] => do
+    guard (headerOK header)
+    guard (typedReverseCandidate body)
+    return kind
+  | ["typedReverseViews"] => do
+    guard (headerOK header)
+    guard (typedReverseViewsCandidate body)
+    return kind
+  | ["typedReverseLength"] => do
+    guard (headerOK header)
+    guard (typedReverseLengthCandidate body)
+    return kind
+  | ["typedSortLength"] => do
+    guard (headerOK header)
+    guard (typedSortLengthCandidate body)
+    return kind
+  | ["typedReverseProps"] => do
+    guard (headerOK header)
+    guard (typedReversePropsCandidate body)
+    return kind
+  | ["typedSortPrimitive"] => do
+    guard (headerOK header)
+    guard (typedSortPrimitiveCandidate body)
+    return kind
+  | ["typedOtherSet"] => do
+    guard (headerOK header)
+    guard (typedOtherSetCandidate body)
+    return kind
+  | ["typedSliceDetach"] => do
+    guard (headerOK header)
+    guard (typedSliceDetachCandidate body)
+    return kind
+  | ["typedWindowAlias"] => do
+    guard (headerOK header)
+    guard (typedWindowAliasCandidate body)
+    return kind
+  | ["typedWindowAliasValues"] => do
+    guard (headerOK header)
+    guard (typedWindowAliasValuesCandidate body)
     return kind
   | _ => none
 

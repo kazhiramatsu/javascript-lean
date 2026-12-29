@@ -6,6 +6,7 @@ import { relationBrandMetadata, monitorRelationBrand } from "./async-relation-br
 import { literalSuperMetadata, monitorLiteralSuper } from "./async-literal-super.mjs";
 import { privateCallMetadata, monitorPrivateCall } from "./async-private-call.mjs";
 import assert from "node:assert/strict";
+import { asyncAtomicImmediateMetadata, monitorAsyncAtomicImmediate } from "./async-atomic-immediate.mjs";
 import { resourceEffectMetadata, monitorResourceEffects } from "./resource-effects.mjs";
 import { chainAwaitMetadata, monitorChainAwait } from "./chain-await.mjs";
 import { optionalAwaitMetadata, monitorOptionalAwait } from "./optional-await.mjs";
@@ -100,6 +101,7 @@ export function observeAsync(cases, harness) {
     if (forbidden) forbiddenMetadata(row);
     if (directEval) evalMetadata(row, profile);
     return { path: row.path, modes: row.modes, extras: row.includes, source, fromAsync, resourceEffect,
+      atomicImmediate: asyncAtomicImmediateMetadata(row,profile,source,harness),
       relationBrand: relationBrandMetadata(row,profile,source),
       literalSuper: literalSuperMetadata(row,profile,source),
       privateCall: privateCallMetadata(row,profile,source),
@@ -218,6 +220,7 @@ async function drain(test, mode, init, inspect = false) {
   const check = test.fromAsync
     ? completionMonitor(ctx,label,false,undefined,false,true,test.doneArity)
     : test.relationBrand ? completionMonitor(ctx,label,false,test.relationBrand.probes,false,true,1)
+    : test.atomicImmediate ? completionMonitor(ctx,label,false,test.atomicImmediate.probes,false,true,1)
     : test.literalSuper ? completionMonitor(ctx,label,false,test.literalSuper.probes,false,true,1)
     : test.privateCall ? completionMonitor(ctx,label,false,test.privateCall.probes,false,true,1)
     : test.chainAwait ? completionMonitor(ctx,label,false,test.chainAwait.probes,false,true,test.chainAwait.helper ? 0 : 1)
@@ -252,6 +255,8 @@ async function drain(test, mode, init, inspect = false) {
   const verifyBrand = test.relationBrand ? monitorRelationBrand(ctx,test.path) : null;
   const verifySuper = test.literalSuper ? monitorLiteralSuper(ctx,test.path) : null;
   const verifyPrivateCall = test.privateCall ? monitorPrivateCall(ctx,test.path,test.privateCall) : null;
+  const verifyImmediate = inspect && test.atomicImmediate ?
+    monitorAsyncAtomicImmediate(ctx,test.path,test.atomicImmediate) : null;
   const verifyIterator = inspect && test.fromAsync ? monitorFromAsync(ctx,test.path) : null;
   const verifyEffects = inspect && test.resourceEffect ? monitorResourceEffects(ctx,test.path) : null;
   const result = body.runInContext(ctx, { timeout: 1000 });
@@ -259,6 +264,7 @@ async function drain(test, mode, init, inspect = false) {
   verifyBrand?.(result);
   verifySuper?.(result);
   verifyPrivateCall?.(result);
+  verifyImmediate?.(result);
   verifyIterator?.(result);
   verifyEffects?.();
   verifyActivation?.(result);
@@ -292,7 +298,7 @@ if (process.argv[1] === entry) {
     try {
       await drain(test, mode, init);
       pass = "inspection";
-      if (test.fromAsync || test.resourceEffect) await drain(test, mode, init, true);
+      if (test.fromAsync || test.resourceEffect || test.atomicImmediate) await drain(test, mode, init, true);
     } catch (error) {
       console.error("Failed async Script",test.path,mode,pass);
       throw error;

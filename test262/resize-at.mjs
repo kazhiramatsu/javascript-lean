@@ -1,19 +1,23 @@
 import assert from "node:assert/strict";
 
-// Only the second realm is instrumented. ArrayAtHelper borrows the
-// Array intrinsic. It never calls the typed-array-specific method.
-export function observeAt(ctx,path,roster) {
+// Only the second realm is instrumented. Preserve ArrayAtHelper's
+// borrowed path by default. TypedArrayAtHelper validates directly.
+export function observeAt(ctx,path,roster,{typed=false}={}) {
   const coerced = path.endsWith("/coerced-index-resize.js");
   const sizes = [4,3,1,6];
   // fixed, fixed with offset, tracking, tracking with offset
   const orders = [[0,2,1,3],[0,1,2,3],[0,1,3,2],[0,2,1,3]];
   const buffers = new Set(), views = new Map();
-  const methods = ctx.Array.prototype, blocks = ctx.ArrayBuffer.prototype;
+  const methods = typed ? Object.getPrototypeOf(ctx.Int8Array.prototype) : ctx.Array.prototype;
+  const blocks = ctx.ArrayBuffer.prototype;
   let calls = 0, converted = 0, resized = 0, current, nested, pending;
+  let rejected = 0, waiting = false;
   const keep = ctx.Convert;
   ctx.Convert = new Proxy(keep,{
     apply(fn,self,args) {
-      assert.ok(!coerced && converted+1 === calls,path);
+      assert.ok((typed || !coerced) && waiting,path);
+      assert.equal(converted+1+rejected,calls,path);
+      waiting = false;
       assert.equal(args.length,1,path);
       assert.equal(args[0],pending,path);
       const value = Reflect.apply(fn,self,args);
@@ -44,6 +48,7 @@ export function observeAt(ctx,path,roster) {
   methods.at = new Proxy(methods.at,{
     apply(fn,self,args) {
       if (!ArrayBuffer.isView(self)) return Reflect.apply(fn,self,args);
+      assert.equal(waiting,false,path);
       const index = coerced ? calls % roster.length : Math.floor(calls/16);
       const C = roster[index], phase = Math.floor((calls%16)/4);
       assert.ok(C && self.constructor === C,path);
@@ -82,6 +87,8 @@ export function observeAt(ctx,path,roster) {
         assert.equal(self.length,fixed ? 0 : Math.floor(2/width),path);
         assert.equal(value,undefined,path);
         nested = undefined;
+        pending = value;
+        waiting = typed;
         calls++;
         return value;
       }
@@ -99,16 +106,32 @@ export function observeAt(ctx,path,roster) {
         return C.name.includes("Big") ? BigInt(n) : n;
       });
       assert.deepEqual(Array.from(new C(current)),words,path);
+      const invalid = size < (kind < 2 ? 4 : offset);
+      if (typed && invalid) {
+        try {
+          Reflect.apply(fn,self,args);
+        } catch (error) {
+          assert.equal(Object.getPrototypeOf(error),ctx.TypeError.prototype,path);
+          calls++;
+          rejected++;
+          throw error;
+        }
+        assert.fail("at accepted an invalid receiver: " + path);
+      }
       pending = length ? words[offset+length-1] : undefined;
       const answer = Reflect.apply(fn,self,args);
       assert.equal(answer,pending,path);
+      waiting = true;
       calls++;
       return answer;
     }
   });
-  return () => {
+  return completion => {
+    if (typed) assert.equal(completion,undefined,path);
+    assert.equal(waiting,false,path);
     assert.equal(calls,roster.length*(coerced ? 2 : 16),path);
-    assert.equal(converted,coerced ? 0 : calls,path);
+    assert.equal(rejected,typed && !coerced ? roster.length*5 : 0,path);
+    assert.equal(converted,coerced && !typed ? 0 : calls-rejected,path);
     assert.equal(resized,roster.length*(coerced ? 2 : 3),path);
     assert.equal(buffers.size,roster.length*(coerced ? 2 : 1),path);
     assert.equal(nested,undefined,path);

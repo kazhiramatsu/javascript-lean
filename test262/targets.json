@@ -46340,5 +46340,328 @@
     "test/built-ins/Atomics/store/expected-return-value.js",
     "test/built-ins/Atomics/sub/expected-return-value.js",
     "test/built-ins/Atomics/xor/expected-return-value.js"
+  ],
+  "iteratorRelay": [
+    "test/staging/sm/Iterator/from/proxy-wrap-next.js",
+    "test/staging/sm/Iterator/from/proxy-wrap-return.js"
+  ],
+  "iteratorRelayNested": [
+    "test/staging/sm/Iterator/from/proxy-not-wrapped.js"
+  ],
+  "iteratorInnerThrow": [
+    "test/staging/sm/Iterator/prototype/flatMap/close-iterator-when-inner-complete-throws.js",
+    "test/staging/sm/Iterator/prototype/flatMap/close-iterator-when-inner-next-throws.js",
+    "test/staging/sm/Iterator/prototype/flatMap/close-iterator-when-inner-value-throws.js"
+  ],
+  "atomicReject": [
+    "test/built-ins/Atomics/add/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/and/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/compareExchange/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/exchange/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/load/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/or/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/store/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/sub/non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/xor/non-shared-int-views-throws.js"
+  ],
+  "typedReverse": [
+    "test/built-ins/TypedArray/prototype/reverse/BigInt/returns-original-object.js",
+    "test/built-ins/TypedArray/prototype/reverse/returns-original-object.js"
+  ],
+  "typedReverseViews": [
+    "test/built-ins/TypedArray/prototype/reverse/BigInt/reverts.js",
+    "test/built-ins/TypedArray/prototype/reverse/reverts.js"
+  ],
+  "iteratorRealmError": [
+    "test/staging/sm/Iterator/prototype/every/error-from-correct-realm.js",
+    "test/staging/sm/Iterator/prototype/find/error-from-correct-realm.js",
+    "test/staging/sm/Iterator/prototype/forEach/error-from-correct-realm.js",
+    "test/staging/sm/Iterator/prototype/reduce/error-from-correct-realm.js",
+    "test/staging/sm/Iterator/prototype/some/error-from-correct-realm.js"
+  ],
+  "atomicRevalidate": [],
+  "typedReverseLength": [
+    "test/built-ins/TypedArray/prototype/reverse/BigInt/get-length-uses-internal-arraylength.js",
+    "test/built-ins/TypedArray/prototype/reverse/get-length-uses-internal-arraylength.js"
+  ],
+  "typedSortLength": [
+    "test/built-ins/TypedArray/prototype/sort/BigInt/arraylength-internal.js",
+    "test/built-ins/TypedArray/prototype/sort/arraylength-internal.js"
+  ],
+  "iteratorRealmResult": [
+    "test/staging/sm/Iterator/from/wrap-new-global.js",
+    "test/staging/sm/Iterator/prototype/toArray/create-in-current-realm.js"
+  ],
+  "moduleSchedule": [
+    "test/language/module-code/top-level-await/dfs-invariant.js"
+  ],
+  "moduleScheduleCycle": [
+    "test/language/module-code/top-level-await/pending-async-dep-from-cycle.js"
+  ],
+  "typedReverseProps": [
+    "test/built-ins/TypedArray/prototype/reverse/BigInt/preserves-non-numeric-properties.js",
+    "test/built-ins/TypedArray/prototype/reverse/preserves-non-numeric-properties.js"
+  ],
+  "typedSortPrimitive": [
+    "test/built-ins/TypedArray/prototype/sort/BigInt/sortcompare-with-no-tostring.js",
+    "test/built-ins/TypedArray/prototype/sort/sortcompare-with-no-tostring.js"
+  ],
+  "iteratorArrayResult": [
+    "test/staging/sm/Iterator/prototype/toArray/iterator-empty.js",
+    "test/staging/sm/Iterator/prototype/toArray/toArray.js"
+  ],
+  "atomicWaitGate": [
+    "test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-count-evaluation-throws.js",
+    "test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-index-evaluation-throws.js",
+    "test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-returns-0.js",
+    "test/built-ins/Atomics/notify/count-symbol-throws.js",
+    "test/built-ins/Atomics/notify/count-tointeger-throws-then-wake-throws.js",
+    "test/built-ins/Atomics/notify/negative-index-throws.js",
+    "test/built-ins/Atomics/notify/non-shared-bufferdata-count-evaluation-throws.js",
+    "test/built-ins/Atomics/notify/non-shared-bufferdata-index-evaluation-throws.js",
+    "test/built-ins/Atomics/notify/non-shared-bufferdata-returns-0.js",
+    "test/built-ins/Atomics/notify/out-of-range-index-throws.js",
+    "test/built-ins/Atomics/notify/symbol-for-index-throws.js",
+    "test/built-ins/Atomics/wait/bigint/negative-index-throws.js",
+    "test/built-ins/Atomics/wait/bigint/non-shared-bufferdata-throws.js",
+    "test/built-ins/Atomics/wait/bigint/out-of-range-index-throws.js",
+    "test/built-ins/Atomics/wait/negative-index-throws.js",
+    "test/built-ins/Atomics/wait/non-shared-bufferdata-throws.js",
+    "test/built-ins/Atomics/wait/out-of-range-index-throws.js",
+    "test/built-ins/Atomics/wait/poisoned-object-for-timeout-throws.js",
+    "test/built-ins/Atomics/wait/symbol-for-index-throws.js",
+    "test/built-ins/Atomics/wait/symbol-for-timeout-throws.js",
+    "test/built-ins/Atomics/wait/symbol-for-value-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/negative-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/non-shared-bufferdata-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/out-of-range-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/poisoned-object-for-timeout-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-timeout-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/symbol-for-value-throws.js",
+    "test/built-ins/Atomics/waitAsync/negative-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/non-shared-bufferdata-throws.js",
+    "test/built-ins/Atomics/waitAsync/out-of-range-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/poisoned-object-for-timeout-throws.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-index-throws.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-timeout-throws.js",
+    "test/built-ins/Atomics/waitAsync/symbol-for-value-throws.js"
+  ],
+  "moduleCache": [
+    "test/language/module-code/top-level-await/import-evaluated-non-root-module.js",
+    "test/language/module-code/top-level-await/module-graphs-does-not-hang.js",
+    "test/staging/top-level-await/tla-hang-entry.js"
+  ],
+  "iteratorCrossBrand": [
+    "test/staging/sm/Iterator/prototype/generator-methods-throw-on-iterator-helpers.js",
+    "test/staging/sm/Iterator/prototype/iterator-helper-methods-throw-on-generators.js"
+  ],
+  "iteratorMethodView": [
+    "test/staging/sm/Iterator/prototype/map/map.js"
+  ],
+  "atomicWaitReceiver": [
+    "test/built-ins/Atomics/notify/bigint/non-bigint64-typedarray-throws.js",
+    "test/built-ins/Atomics/notify/bigint/non-shared-bufferdata-non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/notify/non-int32-typedarray-throws.js",
+    "test/built-ins/Atomics/notify/non-shared-bufferdata-non-shared-int-views-throws.js",
+    "test/built-ins/Atomics/notify/non-shared-int-views.js",
+    "test/built-ins/Atomics/notify/not-a-typedarray-throws.js",
+    "test/built-ins/Atomics/notify/not-an-object-throws.js",
+    "test/built-ins/Atomics/wait/bigint/non-bigint64-typedarray-throws.js",
+    "test/built-ins/Atomics/wait/non-int32-typedarray-throws.js",
+    "test/built-ins/Atomics/wait/not-a-typedarray-throws.js",
+    "test/built-ins/Atomics/wait/not-an-object-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/non-bigint64-typedarray-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/not-a-typedarray-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/not-an-object-throws.js",
+    "test/built-ins/Atomics/waitAsync/non-int32-typedarray-throws.js",
+    "test/built-ins/Atomics/waitAsync/not-a-typedarray-throws.js",
+    "test/built-ins/Atomics/waitAsync/not-an-object-throws.js"
+  ],
+  "atomicWaitReceiverDetach": [
+    "test/built-ins/Atomics/notify/bigint/null-bufferdata-throws.js",
+    "test/built-ins/Atomics/notify/null-bufferdata-throws.js",
+    "test/built-ins/Atomics/wait/bigint/null-bufferdata-throws.js",
+    "test/built-ins/Atomics/wait/null-bufferdata-throws.js",
+    "test/built-ins/Atomics/waitAsync/bigint/null-bufferdata-throws.js",
+    "test/built-ins/Atomics/waitAsync/null-bufferdata-throws.js"
+  ],
+  "atomicCapturedDetach": [],
+  "atomicCaptured": [],
+  "iteratorProxyMap": [
+    "test/staging/sm/Iterator/prototype/map/proxy-abrupt-completion-in-iteratorValue.js",
+    "test/staging/sm/Iterator/prototype/map/proxy-abrupt-completion-in-yield.js",
+    "test/staging/sm/Iterator/prototype/map/proxy-abrupt-completion.js"
+  ],
+  "typedOtherSet": [
+    "test/built-ins/TypedArrayConstructors/internals/Set/BigInt/key-is-canonical-invalid-index-prototype-chain-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/BigInt/key-is-canonical-invalid-index-reflect-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/BigInt/key-is-valid-index-prototype-chain-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/BigInt/key-is-valid-index-reflect-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/key-is-canonical-invalid-index-prototype-chain-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/key-is-canonical-invalid-index-reflect-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/key-is-valid-index-prototype-chain-set.js",
+    "test/built-ins/TypedArrayConstructors/internals/Set/key-is-valid-index-reflect-set.js"
+  ],
+  "moduleAwaitExports": [
+    "test/language/module-code/top-level-await/await-dynamic-import-resolution.js"
+  ],
+  "moduleThenExports": [
+    "test/language/module-code/top-level-await/dynamic-import-resolution.js"
+  ],
+  "moduleImportFailure": [
+    "test/language/module-code/top-level-await/dynamic-import-rejection.js"
+  ],
+  "moduleImportCatch": [
+    "test/language/module-code/top-level-await/syntax/await-expr-dyn-import.js"
+  ],
+  "moduleDfs": [
+    "test/language/module-code/verify-dfs.js"
+  ],
+  "atomicImmediate": [
+    "test/built-ins/Atomics/waitAsync/bigint/null-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/null-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/returns-result-object-value-is-string-not-equal.js",
+    "test/built-ins/Atomics/waitAsync/returns-result-object-value-is-string-timed-out.js"
+  ],
+  "typedSliceDetach": [
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-custom-ctor-other-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-custom-ctor-same-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-get-ctor.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-speciesctor-get-species-custom-ctor-throws.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-zero-count-custom-ctor-other-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/BigInt/detached-buffer-zero-count-custom-ctor-same-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-custom-ctor-other-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-custom-ctor-same-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-get-ctor.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-speciesctor-get-species-custom-ctor-throws.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-zero-count-custom-ctor-other-targettype.js",
+    "test/built-ins/TypedArray/prototype/slice/detached-buffer-zero-count-custom-ctor-same-targettype.js"
+  ],
+  "moduleOverlap": [
+    "test/language/module-code/top-level-await/unobservable-global-async-evaluation-count-reset.js"
+  ],
+  "iteratorProxyField": [
+    "test/staging/sm/Iterator/prototype/map/proxy-accesses.js"
+  ],
+  "asyncAtomicImmediate": [
+    "test/built-ins/Atomics/waitAsync/bigint/false-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/bigint/negative-timeout.js",
+    "test/built-ins/Atomics/waitAsync/bigint/value-not-equal.js",
+    "test/built-ins/Atomics/waitAsync/false-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/negative-timeout.js",
+    "test/built-ins/Atomics/waitAsync/object-for-timeout.js",
+    "test/built-ins/Atomics/waitAsync/value-not-equal.js"
+  ],
+  "typedWindowAlias": [
+    "test/built-ins/TypedArray/prototype/slice/BigInt/result-does-not-copy-ordinary-properties.js",
+    "test/built-ins/TypedArray/prototype/slice/result-does-not-copy-ordinary-properties.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/result-does-not-copy-ordinary-properties.js",
+    "test/built-ins/TypedArray/prototype/subarray/result-does-not-copy-ordinary-properties.js"
+  ],
+  "typedWindowAliasValues": [
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/result-is-new-instance-from-same-ctor.js",
+    "test/built-ins/TypedArray/prototype/subarray/BigInt/result-is-new-instance-with-shared-buffer.js",
+    "test/built-ins/TypedArray/prototype/subarray/result-is-new-instance-from-same-ctor.js",
+    "test/built-ins/TypedArray/prototype/subarray/result-is-new-instance-with-shared-buffer.js"
+  ],
+  "iteratorProxyBatch": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-proxy-accesses.js"
+  ],
+  "atomicNotify": [
+    "test/built-ins/Atomics/notify/count-boundary-cases.js"
+  ],
+  "atomicNotifyNaN": [
+    "test/built-ins/Atomics/notify/count-from-nans.js"
+  ],
+  "moduleResourceScope": [
+    "test/language/statements/await-using/syntax/await-using-allowed-at-top-level-of-module.js",
+    "test/language/statements/await-using/syntax/await-using.js",
+    "test/language/statements/using/syntax/using-allowed-at-top-level-of-module.js",
+    "test/language/statements/using/syntax/using.js",
+    "test/staging/explicit-resource-management/await-using-in-top-level-module.js"
+  ],
+  "moduleResourceHook": [
+    "test/language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-module.js",
+    "test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-module.js",
+    "test/language/statements/using/initializer-disposed-at-end-of-module.js"
+  ],
+  "iteratorQuota": [
+    "test/staging/sm/Iterator/prototype/drop/drop-more-than-available.js",
+    "test/staging/sm/Iterator/prototype/flatMap/inner-empty-iterable.js",
+    "test/staging/sm/Iterator/prototype/map/output-at-generator-end.js",
+    "test/staging/sm/Iterator/prototype/take/close-iterator-when-none-remaining.js",
+    "test/staging/sm/Iterator/prototype/take/take-more-than-available.js"
+  ],
+  "typedRABStable": [
+    "test/built-ins/TypedArray/prototype/every/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/find/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/findIndex/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/findLast/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/findLastIndex/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/some/resizable-buffer.js"
+  ],
+  "typedRABStableArray": [
+    "test/built-ins/TypedArray/prototype/forEach/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/reduce/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/reduceRight/resizable-buffer.js"
+  ],
+  "typedRABLocate": [
+    "test/built-ins/TypedArray/prototype/includes/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/indexOf/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/join/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/lastIndexOf/resizable-buffer.js"
+  ],
+  "iteratorNestedResume": [
+    "test/staging/sm/Iterator/prototype/lazy-methods-reentry-not-close-iterator.js",
+    "test/staging/sm/Iterator/prototype/lazy-methods-throw-on-reentry.js",
+    "test/staging/sm/Iterator/prototype/map/reenter-map-generator-from-mapper.js"
+  ],
+  "typedRABViews": [
+    "test/built-ins/TypedArray/prototype/entries/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/keys/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/values/resizable-buffer.js"
+  ],
+  "atomicViews": [
+    "test/built-ins/Atomics/add/bigint/good-views.js",
+    "test/built-ins/Atomics/add/good-views.js",
+    "test/built-ins/Atomics/and/bigint/good-views.js",
+    "test/built-ins/Atomics/and/good-views.js",
+    "test/built-ins/Atomics/compareExchange/bigint/good-views.js",
+    "test/built-ins/Atomics/compareExchange/good-views.js",
+    "test/built-ins/Atomics/exchange/bigint/good-views.js",
+    "test/built-ins/Atomics/exchange/good-views.js",
+    "test/built-ins/Atomics/load/bigint/good-views.js",
+    "test/built-ins/Atomics/load/good-views.js",
+    "test/built-ins/Atomics/or/bigint/good-views.js",
+    "test/built-ins/Atomics/or/good-views.js",
+    "test/built-ins/Atomics/sub/bigint/good-views.js",
+    "test/built-ins/Atomics/sub/good-views.js",
+    "test/built-ins/Atomics/xor/bigint/good-views.js",
+    "test/built-ins/Atomics/xor/good-views.js"
+  ],
+  "moduleObject": [
+    "test/built-ins/Proxy/preventExtensions/trap-is-undefined-target-is-proxy.js",
+    "test/language/expressions/class/elements/class-name-static-initializer-default-export.js",
+    "test/language/module-code/privatename-valid-no-earlyerr.js"
+  ],
+  "iteratorMapped": [
+    "test/staging/sm/Iterator/prototype/map/interleaved-map-calls.js",
+    "test/staging/sm/Iterator/prototype/map/mutate-iterator-after-done.js",
+    "test/staging/sm/Iterator/prototype/map/mutate-iterator.js",
+    "test/staging/sm/Iterator/prototype/map/pass-lastValue-to-next.js",
+    "test/staging/sm/Iterator/prototype/map/values-pass-through-chained-maps-to-next.js"
+  ],
+  "typedRABResult": [
+    "test/built-ins/TypedArray/prototype/filter/resizable-buffer.js",
+    "test/built-ins/TypedArray/prototype/map/resizable-buffer.js"
+  ],
+  "typedRABAt": [
+    "test/built-ins/TypedArray/prototype/at/coerced-index-resize.js",
+    "test/built-ins/TypedArray/prototype/at/resizable-buffer.js"
+  ],
+  "atomicStoreViews": [
+    "test/built-ins/Atomics/store/bigint/good-views.js",
+    "test/built-ins/Atomics/store/good-views.js"
   ]
 }
