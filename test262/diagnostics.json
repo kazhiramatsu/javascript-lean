@@ -2313,5 +2313,10 @@
     "path": "test/built-ins/Array/prototype/unshift/length-near-integer-limit.js",
     "profile": "arraySparseExit",
     "sha256": "57fe78876aaf67cfdb9008ddb2d198cc702aa1b03f9434eaae5eb350b66227d3"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/reverse/length-exceeding-integer-limit-with-proxy.js",
+    "profile": "arraySparseProxy",
+    "sha256": "3a0c20b30f84e807e3baf56594a93a942c417318838ff03758d3d4966a5a37b4"
   }
 ]

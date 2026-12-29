@@ -28,6 +28,7 @@ import Test262RegExpConsistency
 import Test262ObjectPrototypeCall
 import Test262ArrayLengthRestore
 import Test262ArrayConfigGuard
+import Test262ArrayHiddenIndex
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -221,6 +222,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ArrayConfigGuard.lexAll body | none
     let p ← ArrayConfigGuard.parse ts
     guard (ArrayConfigGuard.check p)
+    return kind
+  | ["arrayHiddenIndex"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayHiddenIndex.lexAll body | none
+    let p ← ArrayHiddenIndex.parse ts
+    guard (ArrayHiddenIndex.check p)
     return kind
   | _ => none
 

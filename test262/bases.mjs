@@ -401,6 +401,7 @@ const groups = {
   ReplayUriBinding: ["UriBinding","UriBindingProperty"],
   ReplayUriLiteral: ["UriLiteral"],
   ReplayUriSurrogates: ["UriSurrogates"],
+  ReplayUriUnits: ["UriUnits","UriUnitsRaw"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
@@ -1399,6 +1400,7 @@ const groups = {
   ReplayArraySortDelete: ["ArraySortDelete"],
   ReplayArrayWithLimits: ["ArrayWithLimits"],
   ReplayArraySparseExit: ["ArraySparseExit"],
+  ReplayArraySparseProxy: ["ArraySparseProxy"],
   ReplayArrayJoinGrowth: ["ArrayJoinGrowth"],
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
   ReplayTypedJoinOnce: ["TypedJoinOnce"],
@@ -1608,6 +1610,7 @@ const groups = {
   ReplayObjectPrototypeCall: ["ObjectPrototypeCall"],
   ReplayArrayLengthRestore: ["ArrayLengthRestore"],
   ReplayArrayConfigGuard: ["ArrayConfigGuard"],
+  ReplayArrayHiddenIndex: ["ArrayHiddenIndex"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

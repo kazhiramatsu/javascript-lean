@@ -47,7 +47,7 @@ theorem counter : ¬ (adjusted true).Condition (choose 1) := by
   cases miss
 
 #print axioms JsProof.Test262.ArrayWithLimits.passBoth
-#print axioms JsProof.Test262.ArrayWithLimits.counter
+#print axioms JsProof.Test262.ArrayWithLimits.Checks.counter
 #print axioms JsProof.Test262.ArrayWithLimits.Located.error_iff
 
 end JsProof.Test262.ArrayWithLimits.Checks
