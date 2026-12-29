@@ -209,6 +209,8 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Date heaps](../lean/Test262DateTree.lean) prove that all prototype references in eight starting layouts point to existing objects and are acyclic. The negative examples cover self-links and missing parents even when an own property resolves successfully.
 - [Primitive Date hints](../lean/Test262DateHint.lean) respect the order chosen by `Symbol.toPrimitive`. The proof tracks skipped non-callables, object results, successful conversions and a TypeError if both methods fail.
 - [Rejected Date hints](../lean/Test262DateHintReject.lean) leave the Date slots intact and raise a fresh TypeError before any conversion hook can run.
+- [Detached Date methods](../lean/Test262DateUnbound.lean) distinguish an unbound function call from a method call. The proof follows global binding lookup and shows why the installed getter cannot provide a receiver.
+- [Date JSON conversion](../lean/Test262DateJSONAbruptRun.lean) tracks the receiver passed by an unbound call and covers both ordinary and null-prototype objects. A throwing primitive conversion or a throwing `toISOString` getter or call preserves the exception and its constructor.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
@@ -1306,6 +1308,8 @@ class Fields {
 The [joint iteration proof](../lean/Test262IteratorZip.lean) distinguishes shortest, longest and strict iteration. In strict mode a probe may read `done` without reading `value`. Pending iterators are closed in reverse order while preserving the first error. These proofs share the same exclusion from engine counts.
 
 The [`Iterator.prototype.join` proof](../lean/Test262IteratorJoin.lean) counts requests and preserves abrupt completions. A failed separator or element conversion closes the iterator. A failure while obtaining or stepping the iterator propagates directly.
+
+[Acquiring inputs for joint iteration](../lean/Test262IteratorZipOpenRun.lean) separates a failed outer step from a failure while obtaining an inner iterator. The proofs retain the original thrown value and the heap after the required closes, including the effects of user-defined return methods.
 
 The pinned Node.js versions lack `Iterator.prototype.join`, `Iterator.zip` and `Iterator.zipKeyed`. The [proposal list](iterator-unavailable.mjs) records the exact paths and harness requirements that may receive a kernel proof without an engine result. Both Script modes must pass. The main coverage figure excludes these files. The [method proofs](../lean/Test262IteratorDraft.lean) use [Iterator Join](https://tc39.es/proposal-iterator-join/) and [Joint Iteration](https://tc39.es/proposal-joint-iteration/) for the built-in descriptors and construction checks.
 

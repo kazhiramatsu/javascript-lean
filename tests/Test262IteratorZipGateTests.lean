@@ -43,9 +43,9 @@ example : check true (.invoke .plain (.object (Read.optionMode "longest") .raise
 
 example : check false (.invoke (.bare true) .absent .typeError) = true := by kernel_rfl
 
-#print axioms JsProof.Test262.IteratorZipGate.Checks.prototype_obtained
-#print axioms JsProof.Test262.IteratorZipGate.Checks.before_options
-#print axioms JsProof.Test262.IteratorZipGate.Checks.mode_object
+#print axioms JsProof.Test262.IteratorZipGate.prototype_obtained
+#print axioms JsProof.Test262.IteratorZipGate.before_options
+#print axioms JsProof.Test262.IteratorZipGate.mode_object
 #print axioms JsProof.Objects.Iteration.Zip.ordinary_mode
 #print axioms JsProof.Objects.Iteration.Zip.longest_mode
 #print axioms JsProof.Test262.IteratorZipGate.passBoth

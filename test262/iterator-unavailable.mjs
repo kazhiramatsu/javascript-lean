@@ -97,6 +97,19 @@ register("iteratorZipIntrinsic",["joint-iteration"],["wellKnownIntrinsicObjects.
   "zipKeyed/result-is-iterator.js",
 ]);
 
+register("iteratorZipOpen",["joint-iteration"],["compareArray.js"],[
+  "zip/iterables-iteration-after-reading-options.js",
+  "zip/iterables-iteration-get-iterator-flattenable-abrupt-completion.js",
+  "zip/iterables-iteration-iterator-step-value-abrupt-completion.js",
+  "zip/padding-iteration-get-iterator-abrupt-completion.js",
+  "zip/padding-iteration-iterator-close-abrupt-completion.js",
+  "zip/padding-iteration-iterator-step-value-abrupt-completion.js",
+  "zipKeyed/iterables-iteration-get-abrupt-completion.js",
+  "zipKeyed/iterables-iteration-get-iterator-flattenable-abrupt-completion.js",
+  "zipKeyed/iterables-iteration-get-own-property-abrupt-completion.js",
+  "zipKeyed/padding-iteration-get-abrupt-completion.js",
+]);
+
 const profiles = new Set([...records.values()].map(r => r.profile));
 export const isProposalProfile = profile => profiles.has(profile);
 export const proposalProfile = path => records.get(path)?.profile;

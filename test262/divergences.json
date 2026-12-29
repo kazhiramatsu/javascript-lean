@@ -1216,6 +1216,16 @@
     "test/built-ins/Iterator/zipKeyed/options.js",
     "test/built-ins/Iterator/zipKeyed/proto.js",
     "test/built-ins/Iterator/zip/result-is-iterator.js",
-    "test/built-ins/Iterator/zipKeyed/result-is-iterator.js"
+    "test/built-ins/Iterator/zipKeyed/result-is-iterator.js",
+    "test/built-ins/Iterator/zip/iterables-iteration-after-reading-options.js",
+    "test/built-ins/Iterator/zip/iterables-iteration-get-iterator-flattenable-abrupt-completion.js",
+    "test/built-ins/Iterator/zip/iterables-iteration-iterator-step-value-abrupt-completion.js",
+    "test/built-ins/Iterator/zip/padding-iteration-get-iterator-abrupt-completion.js",
+    "test/built-ins/Iterator/zip/padding-iteration-iterator-close-abrupt-completion.js",
+    "test/built-ins/Iterator/zip/padding-iteration-iterator-step-value-abrupt-completion.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-iteration-get-abrupt-completion.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-iteration-get-iterator-flattenable-abrupt-completion.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-iteration-get-own-property-abrupt-completion.js",
+    "test/built-ins/Iterator/zipKeyed/padding-iteration-get-abrupt-completion.js"
   ]
 }
