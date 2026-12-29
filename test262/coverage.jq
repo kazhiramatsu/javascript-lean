@@ -40,7 +40,13 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 544 and .summary.divergences.variants == 850
+  and .summary.divergences.files == 547 and .summary.divergences.variants == 856
+  and ([.differences.proofs[] | select(.profile == "stackAccessForeign") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-cross-realm.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessPlain") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-no-error-data.js"]
+  and ([.differences.proofs[] | select(.profile == "stackAccessProxy") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/getter-receiver-is-proxy.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessNative") | .path] | sort) ==
     ["test/built-ins/Error/prototype/stack/getter-data-property-shadows.js","test/built-ins/Error/prototype/stack/getter-error-as-prototype.js","test/built-ins/Error/prototype/stack/getter-error-instance.js","test/built-ins/Error/prototype/stack/getter-error-prototype.js","test/built-ins/Error/prototype/stack/getter-foreign-new-target.js","test/built-ins/Error/prototype/stack/getter-subclass.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessOwn") | .path] | sort) ==
@@ -1335,6 +1341,7 @@ def callbacksAndDescriptors:
   and .profiles.stringPatternObject.files >= 10 and .profiles.stringPatternObject.variants == 2 * .profiles.stringPatternObject.files
   and .profiles.stringPatternBorrow.files >= 7 and .profiles.stringPatternBorrow.variants == 2 * .profiles.stringPatternBorrow.files
   and .profiles.stringPatternTemplate.files >= 14 and .profiles.stringPatternTemplate.variants == 2 * .profiles.stringPatternTemplate.files
+  and .profiles.stringPatternCallback.files >= 4 and .profiles.stringPatternCallback.variants == 2 * .profiles.stringPatternCallback.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2719,7 +2726,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12843 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12857 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
@@ -2769,6 +2776,9 @@ def comparisonsAndAudits:
          .profile == "stackAccessNames" or
          .profile == "stackAccessProperty" or
          .profile == "stackAccessNative" or
+         .profile == "stackAccessForeign" or
+         .profile == "stackAccessPlain" or
+         .profile == "stackAccessProxy" or
          .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and

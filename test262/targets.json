@@ -50090,6 +50090,9 @@
   "stackAccessNames": [],
   "stackAccessProperty": [],
   "stackAccessNative": [],
+  "stackAccessForeign": [],
+  "stackAccessPlain": [],
+  "stackAccessProxy": [],
   "mathSumClose": [],
   "generatorResource": [
     "test/language/statements/using/initializer-disposed-at-end-of-generatorbody.js"
@@ -51373,5 +51376,11 @@
     "test/language/statements/await-using/fn-name-cover.js",
     "test/language/statements/await-using/fn-name-fn.js",
     "test/language/statements/await-using/fn-name-gen.js"
+  ],
+  "stringPatternCallback": [
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A4_T1.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A4_T2.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A4_T3.js",
+    "test/built-ins/String/prototype/replace/S15.5.4.11_A4_T4.js"
   ]
 }

@@ -30,6 +30,7 @@ import Test262AggregateIter
 import Test262StackAccess
 import Test262StackProbe
 import Test262StackNative
+import Test262StackGetter
 import Test262MathSqrt
 import Lean.Data.Json
 
@@ -357,6 +358,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := StackNative.lex body | none
     let p ← StackNative.parse ts
     guard (StackNative.approved true p)
+    return kind
+  | ["stackAccessForeign"] => do
+    guard (headerOK header)
+    let .ok ts := StackGetter.lex body | none
+    let p ← StackGetter.parse ts
+    guard (StackGetter.approved StackGetter.Mode.foreign p)
+    return kind
+  | ["stackAccessPlain"] => do
+    guard (headerOK header)
+    let .ok ts := StackGetter.lex body | none
+    let p ← StackGetter.parse ts
+    guard (StackGetter.approved StackGetter.Mode.plain p)
+    return kind
+  | ["stackAccessProxy"] => do
+    guard (headerOK header)
+    let .ok ts := StackGetter.lex body | none
+    let p ← StackGetter.parse ts
+    guard (StackGetter.approved StackGetter.Mode.proxy p)
     return kind
   | ["mathSqrt"] => do
     guard (headerOK header)
