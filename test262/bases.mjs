@@ -1292,6 +1292,7 @@ const groups = {
   ReplayTypedSortResize: ["TypedSortResize"],
   ReplayBufferWindow: ["BufferWindow","BufferWindowDetach"],
   ReplayTypedSortStable: ["TypedSortStable"],
+  ReplayTypedSortCalls: ["TypedSortCalls"],
   ReplayTypedRABBatch: ["TypedRABBatch"],
   ReplayTypedCtorNew: ["TypedSetRetry", "TypedSetCastResize", "TypedSetCoerce", "TypedFillCoerce", "TypedChangeInvalid", "TypedChangeBorrow", "TypedSortGate", "TypedSliceAlias", "TypedCtorPop", "TypedCtorObject", "TypedFromTruncate", "TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],

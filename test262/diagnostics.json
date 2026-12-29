@@ -1993,5 +1993,25 @@
     "path": "test/built-ins/TypedArrayConstructors/ctors/object-arg/length-excessive-throws.js",
     "profile": "typedPowerLimit",
     "sha256": "d939b91fa8674e048f2ce1c62ec7774e33e87f4cdac3fc3eb14b16e58d257cbb"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/BigInt/comparefn-call-throws.js",
+    "profile": "typedSortCalls",
+    "sha256": "74825141a5c1f38204d412b7b1318cb639be8c17ca46d560a7c5c3c767a8c686"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/BigInt/comparefn-calls.js",
+    "profile": "typedSortCalls",
+    "sha256": "a0eed5425635898bcc87db45acf8d24999bef4dd9bb6f669f3c904090272d0ac"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/comparefn-call-throws.js",
+    "profile": "typedSortCalls",
+    "sha256": "9173cc1428ac403c83c3bd1108ae3896ba7a4c23e9e223c7727285dd1292aedb"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/sort/comparefn-calls.js",
+    "profile": "typedSortCalls",
+    "sha256": "1e0143bde64a659b70ce6acc1513c8aea491653ba87a1ba6303a1e738c242c50"
   }
 ]
