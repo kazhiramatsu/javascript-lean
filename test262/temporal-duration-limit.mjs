@@ -96,3 +96,31 @@ export function observeDurationLimit(row,script,original,ctx) {
   assert.equal(others.size,times === 2 ? count : 0,path);
   if (member) assert.equal(receiver,read(binding,ctx),path);
 }
+
+export const wideDuration = "test/built-ins/Temporal/Duration/from/argument-duration-out-of-range.js";
+export const wideFailure = "string with days = 2^64 - 1 is out of range Expected a RangeError to be thrown but no exception was thrown at all";
+
+export function validateWideDuration(row,profile) {
+  assert.equal(profile,"temporalDurationLimit");
+  assert.equal(row.path,wideDuration);
+  assert.equal(row.sha256,"2b10590738cfa4862ae8bae10ab7efdd7a160a797d0a87c5f2802661e5463f96");
+  assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.features,row.includes,row.harness],
+    ["positive",null,[],["sloppy","strict"],["Temporal"],[],["assert.js","sta.js"]]);
+}
+
+export function observeWideDuration(row,script,ctx,probe) {
+  const proto = read(new Script("Test262Error.prototype"),ctx);
+  assert.throws(() => script.runInContext(ctx,{timeout:2000}),error =>
+    Object.getPrototypeOf(error) === proto && error.message === wideFailure);
+  const cases = read(table,ctx);
+  assert.equal(cases.length,48,row.path);
+  const pair = cases.find(([value]) => value === "P18446744073709551615D");
+  assert.equal(pair[1],"string with days = 2^64 - 1",row.path);
+  // Pin the actual defect separately. A different harness error with a
+  // matching message or an unavailable constructor cannot stand in for it.
+  const Duration = probe.Temporal.Duration, Range = read(range,probe);
+  const result = Duration.from(pair[0]);
+  assert.equal(Object.getPrototypeOf(result),Duration.prototype,row.path);
+  assert.throws(() => Duration.from("P104249991375D"),error =>
+    Object.getPrototypeOf(error) === Range.prototype);
+}

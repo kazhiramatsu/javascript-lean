@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { disposeDifference } from "./async-dispose.mjs";
 import { evalPaths, evalDifferences } from "./eval-arguments.mjs";
+import { wideDuration } from "./temporal-duration-limit.mjs";
 import { concatStepPath } from "./iterator-concat.mjs";
 import { datePaths } from "./date-reentry.mjs";
 import { reentryPaths, reentryMessage } from "./iterator-reentry.mjs";
@@ -428,6 +429,15 @@ export function differences(summary, rows) {
         ") | " + r.modes.join(", ") + " | 0001-01-01 01:02:03.004 | " + result + " | " + result + " |");
     }
   }
+  const wide = normal.filter(r => r.path === wideDuration);
+  if (wide.length) {
+    assert.equal(wide.length,1);
+    lines.push("", "## Temporal.Duration.from with a large day count", "",
+      "Lean checks all 48 rows of [this Script](" + link + wideDuration + "). " +
+      "The day count in `P18446744073709551615D` exceeds the duration range. " +
+      "Node.js 26.15.1 returns a Duration, so the original RangeError assertion fails in both modes. " +
+      "A second realm checks that return value and a smaller out-of-range input.");
+  }
   const steps = normal.filter(r => r.path === concatStepPath);
   if (steps.length) {
     assert.equal(steps.length,1);
@@ -736,7 +746,7 @@ export function differences(summary, rows) {
     "| Upstream source | Modes | Expected and proved | Node.js |", "| --- | --- | --- | --- |");
   for (const r of normal) {
     if (typedImmutableUint8Profile(r.path) || uint8LimitDifference(r.path) || r.path === emptySharedPath || r.path === atomicLockFreePath || r.path === annexNestedPath || exportedResource(r.path) || atomicCapturedProfile(r.path) || atomicRevalidateDifference(r.path) || withResizeDifference(r.path) || deferredCallPath(r.path) || r.path === bindingPath || r.path === typedPath ||
-        r.path === disposeDifference || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
+        r.path === disposeDifference || r.path === wideDuration || r.path === concatStepPath || r.path === uninitializedDelete || datePaths.includes(r.path) || reentryPaths.includes(r.path) || evalPaths.has(r.path) ||
         r.path === concatLimit || environmentChange(r.path) || keyProfile(r.path) || changedProperty(r.path) ||
         publicationPath(r.path) || callTailPath(r.path) || tailPath(r.path) || r.path === evalSpreadPath || regionPath(r.path) || sumPath(r.path) || variantPath(r.path) || regExpSetFoldPath(r.path) || unicodeGap.includes(r.path) || r.modes.includes("module") || throwTypeDiagnostics.has(r.path) ||
         proxyWithDiagnostics.has(r.path)) continue;

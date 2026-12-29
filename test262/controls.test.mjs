@@ -2,6 +2,7 @@ import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { wideDuration, wideFailure } from "./temporal-duration-limit.mjs";
 import { temporalMetadata, observeTemporal } from "./temporal.mjs";
 import { cyclePath, cycleProfile, cycleTargets } from "./import-cycle.mjs";
 import { concatLimit, metadata, modes, noDiagnostic, pin, sha256 } from "./inventory.mjs";
@@ -1918,6 +1919,32 @@ test("a subarray species can distinguish an absent argument from undefined", () 
   assert.deepEqual(summary.divergences,{files:2,variants:4});
   assert.equal(summary.totals.proved,0);
   assert.equal(differences(summary,rows).match(/buffer, offset, undefined/g).length,2);
+});
+
+test("a wide Temporal day count needs the pinned failure and stays outside credit", () => {
+  const profile = "temporalDurationLimit";
+  const item = {...row,path:wideDuration,phase:"positive",type:null,flags:[],section:"built-ins",
+    features:["Temporal"],modes:["sloppy","strict"],includes:[],
+    harness:["assert.js","sta.js"],
+    sha256:"2b10590738cfa4862ae8bae10ab7efdd7a160a797d0a87c5f2802661e5463f96"};
+  const inventory = {...corpus,files:new Map([[item.path,item]]),read:()=>""};
+  const group = {profile,phase:"positive",expected:null,observed:"Test262Error",
+    message:wideFailure,files:[item.path]};
+  const manifest = {revision:pin.revision,node:process.version,groups:[group]};
+  const [disputed] = disagreements(inventory,[],manifest);
+  assert.equal(disputed.row,item);
+  for (const change of [{features:[]},{harness:[]},{modes:["strict"]},{flags:["module"]},{sha256:"a".repeat(64)}])
+    assert.throws(()=>route({...item,...change},profile));
+  for (const change of [{files:[]},{message:"failure"},{observed:"TypeError"},{expected:"TypeError"}])
+    assert.throws(()=>disagreements(inventory,[],{...manifest,groups:[{...group,...change}]}));
+  assert.throws(()=>disagreements(inventory,[disputed],manifest));
+  assert.throws(()=>observeTemporal([disputed],new Map()));
+  const receipt = {...proof,path:item.path,sha256:item.sha256,modes:item.modes,profile};
+  assert.throws(()=>coverage(inventory,[receipt]),/unexpected large duration credit/);
+  const {summary,rows} = coverage(inventory,[],[receipt]);
+  assert.deepEqual(summary.divergences,{files:1,variants:2});
+  assert.equal(summary.totals.proved + summary.temporal.files,0);
+  assert.equal(differences(summary,rows).split(item.path).length,2);
 });
 
 test("one explicit undefined leaves async iterator disposal arity outside credit", () => {

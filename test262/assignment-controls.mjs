@@ -643,6 +643,8 @@ export function compareAssignments(harness) {
     ["DateRelative",2,2,"relativeDate"],
     ["DateStatics",3,3,"false"],
     ["DateUtc",4,3,"false"],
+    ["DatePrecision",3,3,"false"],
+    ["DateCopy",2,2,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

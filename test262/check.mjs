@@ -44,7 +44,7 @@ import { resumeMetadata, resumeSite } from "./keyed-resume.mjs";
 import { annexMethod, validateAnnexMethod } from "./annex-methods.mjs";
 import { durationRejectionSite } from "./temporal-duration-reject.mjs";
 import { durationInfinitySite } from "./temporal-duration-infinity.mjs";
-import { durationLimitSite } from "./temporal-duration-limit.mjs";
+import { durationLimitSite, wideDuration, wideFailure, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
 import { fractionSite } from "./temporal-fractions.mjs";
 import { aliasSite } from "./temporal-alias.mjs";
@@ -60,7 +60,7 @@ import { overflowPath } from "./temporal-overflow.mjs";
 import { defaultProfile } from "./temporal-default.mjs";
 import { fieldOrderPath, observedPath } from "./temporal-observed.mjs";
 import { incrementPath } from "./temporal-increment.mjs";
-import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, temporalProfile, temporalMetadata } from "./temporal.mjs";
+import { observeTemporal, observeUpsert, observeConcat, observeConcatStep, observeWideDifference, temporalProfile, temporalMetadata } from "./temporal.mjs";
 import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-view-length.mjs";
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
@@ -4855,8 +4855,23 @@ const modules = [
   "Test262NumberHooksRealm", "Test262NumberHooksEffects", "Test262NumberHooksCatch",
   "Test262NumberHooksAbrupt", "Test262NumberHooksRun", "Test262NumberHooksRead",
   "Test262NumberHooks",
+  "Test262DateRounding", "Test262DateRoundingClock", "Test262DatePrecisionFields",
+  "Test262DatePrecisionReceiver", "Test262DatePrecisionRun", "Test262DatePrecisionRead",
+  "Test262DatePrecision",
+  "Test262DateCopySlot", "Test262DateCopyHooks", "Test262DateCopyRun", "Test262DateCopyRead",
+  "Test262DateCopy",
+  "Test262GeneratorFormalCreate", "Test262GeneratorFormalFlow", "Test262GeneratorFormalRun",
+  "Test262GeneratorFormalRead", "Test262GeneratorFormal",
+  "Test262NumberBoxedSlot", "Test262NumberBoxedArray", "Test262NumberBoxedJoin",
+  "Test262NumberBoxedRun", "Test262NumberBoxedRead", "Test262NumberBoxed",
 ];
 const checks = [
+  "Test262NumberBoxedTests",
+  "Test262GeneratorFormalTests",
+  "Test262DateCopyAudit", "Test262DateCopyBoundary", "Test262DateCopyOrdinary",
+  "Test262DateCopyWrong",
+  "Test262DatePrecisionAudit", "Test262DatePrecisionBoundary", "Test262DatePrecisionOrdinary",
+  "Test262DatePrecisionWrong",
   "Test262NumberHooksTests",
   "Test262TemporalDurationLimitTests",
   "Test262GeneratorCaptureTests",
@@ -7181,11 +7196,13 @@ const profiles = {
   generatorClosed: { phase: "positive", template: "GeneratorClosed" },
   generatorFrozen: { phase: "positive", template: "GeneratorFrozen" },
   generatorFrozenStrict: { phase: "positive", template: "GeneratorFrozenStrict" },
+  generatorFormal: { phase: "positive", template: "GeneratorFormal" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
   numberSpelling: { phase: "positive", template: "NumberSpelling" },
   numberHooks: { phase: "positive", template: "NumberHooks" },
+  numberBoxed: { phase: "positive", template: "NumberBoxed" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -8498,6 +8515,8 @@ const profiles = {
   dateRelative: { phase: "positive", template: "DateRelative", includes: ["assertRelativeDateMs.js"] },
   dateStatics: { phase: "positive", template: "DateStatics" },
   dateUtc: { phase: "positive", template: "DateUtc" },
+  datePrecision: { phase: "positive", template: "DatePrecision" },
+  dateCopy: { phase: "positive", template: "DateCopy" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9394,6 +9413,13 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/language/expressions/await/await-in-generator.js","generatorFormal"],
+  ["test/language/expressions/generators/implicit-name.js","generatorFormal"],
+  ["test/language/expressions/generators/no-name.js","generatorFormal"],
+  ["test/built-ins/Date/construct_with_date.js","dateCopy"],
+  ["test/built-ins/Date/TimeClip_negative_zero.js","datePrecision"],
+  ["test/built-ins/Date/UTC/fp-evaluation-order.js","datePrecision"],
+  ["test/built-ins/Date/makedate-float-arithmetic.js","datePrecision"],
   ["test/language/expressions/function/arguments-with-arguments-fn.js","generatorCaptured"],
   ["test/language/expressions/function/arguments-with-arguments-lex.js","generatorCaptured"],
   ["test/language/expressions/generators/arguments-with-arguments-fn.js","generatorCaptured"],
@@ -10295,6 +10321,7 @@ function inputs(inventory, targets) {
       assert.equal(deferredDifference(path),null,"reserved deferred module disagreement");
       assert.ok(!exportedResource(path),"reserved resource export disagreement " + path);
       assert.notEqual(path,exportConflict,"reserved source export disagreement");
+      assert.notEqual(path,wideDuration,"reserved large duration disagreement");
       assert.notEqual(path,disposeDifference,"reserved async iterator disposal disagreement");
       assert.ok(!evalPaths.has(path), "reserved eval disagreement " + path);
       assert.ok(!proxyWithDiagnostics.has(path), "reserved Proxy disagreement " + path);
@@ -10568,7 +10595,7 @@ export function observe({ row, source, profile }, harness) {
   }
   if (profile === "dateConstantUse") dateConstants(harness);
   if (profile === "dateRelative") relativeDate(harness);
-  if (["dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+  if (["datePrecision", "dateRelative", "dateConstantUse", "dateAppearance", "dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {
@@ -10901,6 +10928,7 @@ export function disagreements(inventory, cases, manifest) {
       throwTypeHelper: ["positive", null, "Test262Error"],
       classElements: ["positive", null, "parse SyntaxError"],
       unicodeDeclarations: ["positive", null, "parse SyntaxError"],
+      temporalDurationLimit: ["positive", null, "Test262Error"],
       iteratorConcatSteps: ["positive", null, "Test262Error"],
       dateMutation: ["positive", null, "Test262Error"],
       iteratorResume: ["positive", null, "Test262Error"],
@@ -10954,6 +10982,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === "moduleLive") {
       assert.equal(message, undefined);
       assert.deepEqual(files, [...linkDiagnostics.keys()].sort());
+    } else if (profile === "temporalDurationLimit") {
+      assert.deepEqual(files,[wideDuration]);
+      assert.equal(message,wideFailure);
     } else if (profile === "iteratorConcatSteps") {
       assert.equal(message,concatStepMessage);
       assert.deepEqual(files,[concatStepPath]);
@@ -11054,6 +11085,7 @@ export function disagreements(inventory, cases, manifest) {
       if (profile === "intlGetter" || profile === "intlBrand") validateVariant(row,profile);
       if (profile === "regExpSetFold") validateRegExpSetFold(row);
       if (profile === "iteratorResume") validateReentry(row);
+      if (profile === "temporalDurationLimit") validateWideDuration(row,profile);
       if (profile === "iteratorConcatSteps") validateConcatStep(row,profile);
       if (profile === "dateMutation") validateDate(row);
       assert.equal(row.type, expected);
@@ -11065,6 +11097,7 @@ export function disagreements(inventory, cases, manifest) {
 export function observeDisagreement({ row, source, profile, dependencies }, harness) {
   route(row, profile);
   assert.ok(!noDiagnostic.includes(row.path), row.path);
+  if (profile === "temporalDurationLimit") return observeWideDifference({row,source,profile},harness);
   if (profile === "iteratorConcatSteps") return observeConcatStep({row,source,profile},harness);
   if (profile === "dateMutation") return observeDate(row,source,harness);
   if (publicationProfile(profile)) return observePublication({row,source,profile},harness);
@@ -11853,12 +11886,14 @@ export function selectorFor(kind) {
   if (kind === "scalarArgument") return "test262/SuggestScalar.lean";
   if (kind === "numberSpelling") return "test262/SuggestScalar.lean";
   if (kind === "numberHooks") return "test262/SuggestScalar.lean";
+  if (kind === "numberBoxed") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldLiteral") return "test262/SuggestYieldSteps.lean";
   if (kind === "generatorArityNames" || kind === "generatorArity") return "test262/SuggestYieldSteps.lean";
   if (["generatorCaptured","generatorClosed","generatorFrozen","generatorFrozenStrict"].includes(kind)) return "test262/SuggestYieldSteps.lean";
+  if (kind === "generatorFormal") return "test262/SuggestYieldSteps.lean";
   if (integrityProfiles.has(kind) || kind.startsWith("descriptorSymbol/")) return "test262/SuggestIntegrity.lean";
   if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
   if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
@@ -13972,6 +14007,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalDurationInfinity",...split(inventory.read(row))]));
       continue;
     }
+    if (row.path === wideDuration) continue;
     if (durationLimitSite(row.path)) {
       route(row,"temporalDurationLimit");
       candidates.push(JSON.stringify([row.path,"temporalDurationLimit",...split(inventory.read(row))]));

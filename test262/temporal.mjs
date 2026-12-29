@@ -21,7 +21,7 @@ import { isDay, isSeries, observeDay } from "./temporal-day.mjs";
 import { futureSite, observeFuture } from "./temporal-future.mjs";
 import { durationRejectionSite, observeDurationRejections } from "./temporal-duration-reject.mjs";
 import { durationInfinitySite, observeDurationInfinity } from "./temporal-duration-infinity.mjs";
-import { durationLimitSite, observeDurationLimit } from "./temporal-duration-limit.mjs";
+import { durationLimitSite, observeDurationLimit, wideDuration, observeWideDuration, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { fractionalFieldSite, observeFractionalFields } from "./temporal-fractional-fields.mjs";
 import { fractionSite, observeFractions } from "./temporal-fractions.mjs";
 import { validateAlias, observeAlias } from "./temporal-alias.mjs";
@@ -144,6 +144,7 @@ export function temporalMetadata(row,profile) {
     assert.deepEqual(row.features,["Temporal"],path);
   } else if (profile === "temporalDurationLimit") {
     assert.ok(durationLimitSite(path),path);
+    if (path === wideDuration) validateWideDuration(row,profile);
     assert.deepEqual(row.features,["Temporal"],path);
   } else if (profile === "temporalFraction") {
     const site = fractionalFieldSite(path);
@@ -260,18 +261,26 @@ export function checkRegions(lookup) {
 }
 
 function checked({ row, source, profile }, family) {
-  if (family === "Iterator.concat step") validateConcatStep(row,profile);
+  if (family === "Temporal large duration") {
+    validateWideDuration(row,profile);
+    temporalMetadata(row,profile);
+  } else if (family === "Iterator.concat step") validateConcatStep(row,profile);
   else if (family === "upsert") upsertMetadata(row,profile);
   else if (family === "Iterator.concat") {
     assert.notEqual(row.path,concatStepPath,"reserved Iterator.concat disagreement");
     concatMetadata(row,profile);
-  } else temporalMetadata(row,profile);
+  } else {
+    assert.notEqual(row.path,wideDuration,"reserved large duration disagreement");
+    temporalMetadata(row,profile);
+  }
   assert.equal(createHash("sha256").update(source).digest("hex"),row.sha256,row.path);
 }
 
 // The child returns a receipt for every path, source digest and mode, in
 // order. A failed or missing execution cannot be offset by a duplicate.
 export const observeTemporal = (cases,harness) => observeNative("Temporal",cases,harness);
+export const observeWideDifference = (item,harness) =>
+  observeNative("Temporal large duration",[item],harness).observations;
 export const observeConcatStep = (item,harness) =>
   observeNative("Iterator.concat step",[item],harness).observations;
 export const observeConcat = (cases,harness) => observeNative("Iterator.concat",cases,harness);
@@ -309,8 +318,9 @@ function observeNative(family,cases,harness) {
 if (process.argv[1] === entry) {
   assert.equal(process.version,temporalNode);
   const { family, cases, helpers } = JSON.parse(readFileSync(0,"utf8"));
+  const wide = family === "Temporal large duration";
   const concatStep = family === "Iterator.concat step";
-  assert.ok(family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
+  assert.ok(wide || family === "Temporal" || family === "upsert" || family === "Iterator.concat" || concatStep);
   if (cases.some(c => ["temporalCalendar","temporalRecord","temporalRecordHelper","temporalFuture"].includes(c.profile)))
     checkCalendars(Intl.supportedValuesOf("calendar"));
   if (cases.some(c => c.profile === "temporalAlias")) {
@@ -379,7 +389,9 @@ if (process.argv[1] === entry) {
         const ctx = initialized(row,strings);
         const text = (mode === "strict" ? '"use strict";\n' : "") + source;
         const script = new Script(text,{ filename:row.path });
-        if (concatStep) {
+        if (wide) {
+          observeWideDuration(row,script,ctx,initialized(row));
+        } else if (concatStep) {
           const proto = new Script("Test262Error.prototype").runInContext(ctx,{ timeout:1000 });
           assert.throws(() => script.runInContext(ctx,{ timeout:1000 }), error =>
             Object.getPrototypeOf(error) === proto && error.message === concatStepMessage);

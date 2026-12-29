@@ -50264,7 +50264,6 @@
   ],
   "temporalDurationLimit": [
     "test/built-ins/Temporal/Duration/compare/argument-duration-out-of-range.js",
-    "test/built-ins/Temporal/Duration/from/argument-duration-out-of-range.js",
     "test/built-ins/Temporal/Duration/prototype/add/argument-duration-out-of-range.js",
     "test/built-ins/Temporal/Duration/prototype/subtract/argument-duration-out-of-range.js",
     "test/built-ins/Temporal/Instant/prototype/add/argument-duration-out-of-range.js",
@@ -50284,5 +50283,21 @@
     "test/built-ins/Number/S8.12.8_A3.js",
     "test/built-ins/Number/S8.12.8_A4.js",
     "test/built-ins/Number/return-abrupt-tonumber-value.js"
+  ],
+  "datePrecision": [
+    "test/built-ins/Date/TimeClip_negative_zero.js",
+    "test/built-ins/Date/UTC/fp-evaluation-order.js",
+    "test/built-ins/Date/makedate-float-arithmetic.js"
+  ],
+  "dateCopy": [
+    "test/built-ins/Date/construct_with_date.js"
+  ],
+  "generatorFormal": [
+    "test/language/expressions/await/await-in-generator.js",
+    "test/language/expressions/generators/implicit-name.js",
+    "test/language/expressions/generators/no-name.js"
+  ],
+  "numberBoxed": [
+    "test/built-ins/Number/S9.3_A5_T1.js"
   ]
 }
