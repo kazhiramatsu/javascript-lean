@@ -49129,5 +49129,17 @@
   ],
   "jsonReplacerArguments": [
     "test/built-ins/JSON/stringify/replacer-function-arguments.js"
+  ],
+  "uint8Encode": [
+    "test/built-ins/Uint8Array/prototype/toBase64/alphabet.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/omit-padding.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/option-coercion.js",
+    "test/built-ins/Uint8Array/prototype/toBase64/results.js"
+  ],
+  "descriptorDiagnostic": [
+    "test/built-ins/Object/seal/configurable-attribute-all-own-properties-set-from-true-to-false-property-are-unaltered.js",
+    "test/built-ins/Object/seal/configurable-attribute-own-accessor-property-set-from-true-to-false-property-are-unaltered.js",
+    "test/built-ins/Object/seal/object-seal-all-own-properties-of-o-are-already-non-configurable.js",
+    "test/built-ins/Object/seal/object-seal-configurable-attribute-of-own-data-property-of-o-is-set-from-true-to-false-and-other-attributes-of-the-property-are-unaltered.js"
   ]
 }

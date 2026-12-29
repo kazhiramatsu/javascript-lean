@@ -4544,8 +4544,15 @@ const modules = [
   "Test262JSONReplacerArgumentsCall", "Test262JSONReplacerArgumentsTrace",
   "Test262JSONReplacerArgumentsRun", "Test262JSONReplacerArgumentsRead",
   "Test262JSONReplacerArguments",
+  "ObjectUint8Sextet", "ObjectUint8Quantum", "ObjectUint8Encode", "Test262Uint8EncodeField",
+  "Test262Uint8EncodeOutput", "Test262Uint8EncodeProgram", "Test262Uint8EncodeRead",
+  "Test262Uint8EncodeEffects", "Test262Uint8Encode",
+  "Test262DescriptorDiagnosticRead", "Test262DescriptorDiagnostic",
 ];
 const checks = [
+  "Test262DescriptorDiagnosticAudit", "Test262DescriptorDiagnosticBoundary",
+  "Test262DescriptorDiagnosticOrdinary", "Test262DescriptorDiagnosticWrong",
+  "Test262Uint8EncodeTests",
   "Test262JSONReplacerArgumentsAudit", "Test262JSONReplacerArgumentsBoundary",
   "Test262JSONReplacerArgumentsOrdinary", "Test262JSONReplacerArgumentsWrong",
   "Test262ArrayLocaleResizeTests",
@@ -7912,6 +7919,7 @@ const profiles = {
   typedCallbackExtra: { phase: "positive", template: "TypedCallbackExtra", includes: ["testTypedArray.js"] },
   typedCallbackThisStrict: { phase: "positive", template: "TypedCallbackThisStrict", includes: ["testTypedArray.js"] },
   typedCallbackThisSloppy: { phase: "positive", template: "TypedCallbackThisSloppy", includes: ["testTypedArray.js"] },
+  descriptorDiagnostic: { phase: "positive", template: "DescriptorDiagnostic", includes: ["propertyHelper.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8281,6 +8289,7 @@ const profiles = {
   uint8GuardConstructor: { phase: "positive", template: "Uint8GuardConstructor", includes: ["isConstructor.js"] },
   uint8GuardDetach: { phase: "positive", template: "Uint8GuardDetach", includes: ["detachArrayBuffer.js"] },
   uint8Brand: { phase: "positive", template: "Uint8Brand", includes: ["testTypedArray.js"] },
+  uint8Encode: { phase: "positive", template: "Uint8Encode" },
   bufferMeta: { phase: "positive", template: "BufferMeta" },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
@@ -9221,7 +9230,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","iteratorProxyField","iteratorProxyBatch","iteratorQuota","iteratorNestedResume","iteratorMapped","iteratorForeignWrapper","iteratorGuestLazy","iteratorGuestHelper","iteratorResultCopy","iteratorMethodChain","iteratorMethodPair","iteratorSymbolWrite","iteratorInvalidInner","iteratorFlatDelegate","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorDiagnostic","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","accessorSurface","numberSurface","numberSurfaceHelper","numberRange","numberRangeHelper","wrapperInheritance","wrapperBindings","wrapperTag","preventAbrupt","proxyKeyOrder","integrityPatch","dynamicMetadata","dynamicMetadataHelper","dynamicLookup","dynamicConstruction","enumerationIntrinsic","enumerationIntrinsicDynamic","iteratorSurface","iteratorInputs","iteratorClosure","iteratorProxyValue","iteratorEager","iteratorAdapt","iteratorLive","iteratorPass","iteratorConsumer","iteratorLazy","iteratorRelease","iteratorBinding","iteratorLimits","iteratorTrap","iteratorProxyCounter","iteratorRelay","iteratorRelayNested","iteratorInnerThrow","iteratorRealmError","iteratorRealmResult","iteratorArrayResult","iteratorCrossBrand","iteratorMethodView","iteratorProxyMap","iteratorProxyField","iteratorProxyBatch","iteratorQuota","iteratorNestedResume","iteratorMapped","iteratorForeignWrapper","iteratorGuestLazy","iteratorGuestHelper","iteratorResultCopy","iteratorMethodChain","iteratorMethodPair","iteratorSymbolWrite","iteratorInvalidInner","iteratorFlatDelegate","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -10928,18 +10937,21 @@ export function selectorFor(kind) {
   if (["atomicReject"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
-  if (kind === "bufferMove") return "test262/SuggestCall.lean";
-  if (kind === "bufferSpecies") return "test262/SuggestCall.lean";
-  if (kind === "bufferSlice") return "test262/SuggestCall.lean";
-  if (kind === "bufferView" || kind === "bufferViewTyped") return "test262/SuggestCall.lean";
-  if (kind === "bufferBuild") return "test262/SuggestCall.lean";
-  if (kind === "bufferTarget" || kind === "bufferTargetEmpty") return "test262/SuggestCall.lean";
-  if (kind === "bufferIndex") return "test262/SuggestCall.lean";
-  if (kind === "uint8Hex" || kind === "uint8HexArray") return "test262/SuggestCall.lean";
-  if (kind === "uint8Guard" || kind === "uint8GuardConstructor" || kind === "uint8GuardDetach") return "test262/SuggestCall.lean";
-  if (kind === "uint8Brand") return "test262/SuggestCall.lean";
-  if (kind === "bufferMeta" || kind === "bufferMetaProperties") return "test262/SuggestCall.lean";
-  if (["bufferResize","bufferUnbound","bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
+  if (kind === "descriptorDiagnostic") return "test262/SuggestIntegrity.lean";
+  if (kind === "bufferMove") return "test262/SuggestBuffer.lean";
+  if (kind === "bufferSpecies") return "test262/SuggestBuffer.lean";
+  if (kind === "bufferSlice") return "test262/SuggestBuffer.lean";
+  if (kind === "bufferView" || kind === "bufferViewTyped") return "test262/SuggestBuffer.lean";
+  if (kind === "bufferBuild") return "test262/SuggestBuffer.lean";
+  if (kind === "bufferTarget" || kind === "bufferTargetEmpty") return "test262/SuggestBuffer.lean";
+  if (kind === "bufferIndex") return "test262/SuggestBuffer.lean";
+  if (kind === "uint8Hex" || kind === "uint8HexArray") return "test262/SuggestBuffer.lean";
+  if (kind === "uint8Guard" || kind === "uint8GuardConstructor" || kind === "uint8GuardDetach") return "test262/SuggestBuffer.lean";
+  if (kind === "uint8Brand") return "test262/SuggestBuffer.lean";
+  if (kind === "uint8Encode") return "test262/SuggestBuffer.lean";
+  if (kind === "bufferMeta" || kind === "bufferMetaProperties") return "test262/SuggestBuffer.lean";
+  if (["atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["bufferResize","bufferUnbound","bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach"].includes(kind)) return "test262/SuggestBuffer.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
