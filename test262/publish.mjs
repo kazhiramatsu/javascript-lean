@@ -124,9 +124,9 @@ export function historyTable(series) {
   return [
     "## History", "",
     "The graph shows every milestone from the [empty baseline](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61) through the latest result. " +
-      "The [first Test262 proofs](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) landed on December 27, 2026 (JST). Each step represents a distinct set of checked paths and modes.", "",
-    "| # | Milestone | Proved files | Proved variants |", "| ---: | --- | ---: | ---: |",
-    ...series.points.map((p, i) => `| ${i} | ${p.label} | ${format(p.proved)} | ${format(p.provedVariants)} |`), "",
+      "The [first Test262 proofs](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) landed on December 27, 2026 (JST). Each step represents a distinct set of checked paths and modes. Dates use Japan Standard Time. Earlier dates come from the first main-branch commit that included each milestone. New milestones use the date of the reviewed report.", "",
+    "| # | Date (JST) | Milestone | Proved files | Proved variants |", "| ---: | --- | --- | ---: | ---: |",
+    ...series.points.map((p, i) => `| ${i} | ${p.date} | ${p.label} | ${format(p.proved)} | ${format(p.provedVariants)} |`), "",
   ];
 }
 

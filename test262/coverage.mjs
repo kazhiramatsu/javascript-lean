@@ -323,13 +323,26 @@ export function validateLabel(label) {
   assert.match(label, /^[a-zA-Z0-9 .+/-]{1,44}$/, "invalid milestone name");
 }
 
-export function history(previous, summary, label) {
+function checkDate(day, prior) {
+  assert.match(day, /^\d{4}-\d{2}-\d{2}$/, "invalid milestone date");
+  const time = Date.parse(day + "T00:00:00Z");
+  assert.ok(Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === day,
+    "invalid milestone date");
+  if (prior) assert.ok(day >= prior, "milestone dates must be chronological");
+}
+
+// Only a new proof set gets a date. A later replay or retry must preserve
+// the recorded day, even when it finishes after midnight in Japan.
+export function history(previous, summary, label, now = Date.now()) {
   assert.equal(previous.revision, summary.revision, "start a new series for a new Test262 revision");
   const { files, variants, proved, provedVariants } = summary.totals;
   assert.equal(previous.files, files, "file denominator changed");
   assert.equal(previous.variants, variants, "variant denominator changed");
   const points = previous.points.slice();
+  let prior;
   for (const p of points) {
+    checkDate(p.date, prior);
+    prior = p.date;
     validateLabel(p.label);
     assert.match(p.digest, /^[\da-f]{64}$/);
     assert.ok(Number.isInteger(p.proved) && p.proved >= 0 && p.proved <= files);
@@ -344,7 +357,9 @@ export function history(previous, summary, label) {
     assert.ok(label, "proof set changed, record a new milestone with --record");
     validateLabel(label);
     assert.ok(!points.some(p => p.label === label), "use a distinct milestone name");
-    points.push({ label, proved, provedVariants, digest: summary.digest });
+    const date = new Date(now + 9 * 60 * 60 * 1000).toISOString().slice(0,10);
+    checkDate(date, prior);
+    points.push({ label, proved, provedVariants, digest: summary.digest, date });
   }
   return { revision: summary.revision, files, variants, points };
 }
