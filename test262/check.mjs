@@ -4647,8 +4647,12 @@ const modules = [
   "ObjectArrayConcatBranches", "Test262ArrayViewConcatSyntax", "Test262ArrayViewConcatRead",
   "Test262ArrayViewConcatPlan", "Test262ArrayViewConcatItems", "Test262ArrayViewConcatBytes",
   "Test262ArrayViewConcatObserve", "Test262ArrayViewConcatInputs", "Test262ArrayViewConcat",
+  "Test262NumericWrappersRealm", "Test262NumericWrappersMethods", "Test262NumericWrappersPreserved",
+  "Test262NumericWrappersCall", "Test262NumericWrappersRun", "Test262NumericWrappersRead",
+  "Test262NumericWrappers",
 ];
 const checks = [
+  "Test262NumericWrappersTests",
   "Test262ArrayViewConcatTests",
   "Test262TypedFreezeAudit", "Test262TypedFreezeBoundary", "Test262TypedFreezeOrdinary",
   "Test262TypedFreezeWrong",
@@ -8299,6 +8303,7 @@ const profiles = {
   numericInput: { phase: "positive", template: "NumericInput" },
   numericPrefix: { phase: "positive", template: "NumericPrefix" },
   numericGuards: { phase: "positive", template: "NumericGuards" },
+  numericWrappers: { phase: "positive", template: "NumericWrappers" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -11210,11 +11215,12 @@ export function selectorFor(kind) {
   if (["referenceCounter"].includes(kind)) return "test262/SuggestCall.lean";
   if (["referenceAliases"].includes(kind)) return "test262/SuggestCall.lean";
   if (["accessorBuiltin"].includes(kind)) return "test262/SuggestCall.lean";
-  if (["numericGlobals"].includes(kind)) return "test262/SuggestCall.lean";
-  if (["numericBinding","numericBindingProperty"].includes(kind)) return "test262/SuggestCall.lean";
-  if (["numericInput","numericInputNaN"].includes(kind)) return "test262/SuggestCall.lean";
-  if (["numericPrefix"].includes(kind)) return "test262/SuggestCall.lean";
-  if (["numericGuards"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["numericGlobals"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (["numericBinding","numericBindingProperty"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (["numericInput","numericInputNaN"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (["numericPrefix"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
   if (["objectAttributesSloppy","objectAttributes"].includes(kind)) return "test262/SuggestCall.lean";
   if (["operatorTypeof","operatorTypeofFunction"].includes(kind)) return "test262/SuggestCall.lean";

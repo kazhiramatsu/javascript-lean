@@ -49447,5 +49447,18 @@
   ],
   "typedFreeze": [
     "test/built-ins/Object/freeze/typedarray-backed-by-resizable-buffer.js"
+  ],
+  "numericWrappers": [
+    "test/built-ins/parseFloat/S15.1.2.3_A1_T2.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A1_T4.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A1_T5.js",
+    "test/built-ins/parseFloat/S15.1.2.3_A1_T6.js",
+    "test/built-ins/parseInt/S15.1.2.2_A1_T2.js",
+    "test/built-ins/parseInt/S15.1.2.2_A1_T4.js",
+    "test/built-ins/parseInt/S15.1.2.2_A1_T5.js",
+    "test/built-ins/parseInt/S15.1.2.2_A1_T6.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.1_T4.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.1_T5.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.1_T6.js"
   ]
 }
