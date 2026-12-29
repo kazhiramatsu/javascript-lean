@@ -38,11 +38,12 @@ inductive Poison where
   deriving Lean.ToExpr, DecidableEq, Repr
 
 inductive Declarations where
-  | none | single (message : Bool) | both
+  | none | single (message : Bool) | both | sameMessage
   deriving Lean.ToExpr, DecidableEq, Repr
 
 def Declarations.bound : Declarations → Poison → Bool
-  | .single _, .simple | .both, .valueOf | .both, .primitive => true
+  | .single _, .simple | .both, .valueOf | .both, .primitive
+  | .sameMessage, .valueOf | .sameMessage, .primitive => true
   | _, _ => false
 
 def Poison.name : Poison → String
@@ -59,7 +60,7 @@ def Poison.args : Poison → List Text
 def Poison.reason (defs : Declarations) (x : Poison) : Option Text :=
   match x,defs with
   | .simple,.single false => none
-  | .primitive,_ => some (ascii "passing a poisoned object using @@ToPrimitive")
+  | .primitive,.both => some (ascii "passing a poisoned object using @@ToPrimitive")
   | _,_ => some (ascii "should not evaluate this code")
 
 inductive Arg where

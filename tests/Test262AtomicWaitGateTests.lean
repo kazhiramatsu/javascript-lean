@@ -107,6 +107,23 @@ example : test (banner ++ view false false ++ probe "TypeError"
 example : test (banner ++ view true false ++ both ++ asError "i32a, 0, 0, poisonedValueOf" ++
   "more();") = false := by kernel_rfl
 
+def similar (reason : String) :=
+  "const poisonedValueOf={valueOf(){throw new Test262Error(" ++
+  "'should not evaluate this code');}};const poisonedToPrimitive={" ++
+  "[Symbol.toPrimitive](){throw new Test262Error('" ++ reason ++ "');}};"
+
+def first := "i32a, poisonedToPrimitive, poisonedToPrimitive, poisonedToPrimitive"
+
+example : test (banner ++ view true false ++ similar "should not evaluate this code" ++
+  asError first) = true := by kernel_rfl
+example : test (banner ++ view true false ++ similar "unknown" ++ asError first) = false :=
+  by kernel_rfl
+example : Poison.primitive.reason .sameMessage =
+    some (GeneratorMeta.ascii "should not evaluate this code") := by kernel_rfl
+example : Arg.events .sameMessage .index (.trap .primitive) =
+    [.convert .index,.call .index .primitive [GeneratorMeta.ascii "number"]
+      (some (GeneratorMeta.ascii "should not evaluate this code"))] := by kernel_rfl
+
 
 end JsProof.Test262.AtomicWaitGate.Tests
 
