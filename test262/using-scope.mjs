@@ -50,7 +50,7 @@ const intrinsics = new Script(`({
   promise:Promise.prototype, error:ReferenceError
 })`,{filename:"using-scope-intrinsics.js"});
 
-export function monitorUsingScope(ctx,path,profile) {
+export function monitorUsingScope(ctx,path,profile,mode) {
   assert.equal(usingScopeSite(path),profile,path);
   const [,async,expected] = scripts.get(path);
   const realm = intrinsics.runInContext(ctx,{timeout:1000});
@@ -102,7 +102,10 @@ export function monitorUsingScope(ctx,path,profile) {
   }
   watch(ctx.assert,"throws");
   return result => {
-    assert.equal(result,undefined,path);
+    // A declaration has empty completion. With no assertion call to
+    // replace it, the directive's value survives the statement list.
+    const directive = mode === "strict" && !async && expected === "none";
+    assert.equal(result,directive ? "use strict" : undefined,path);
     const events = expected === "none" ? [] : [expected];
     assert.deepEqual(observed.map(x=>x.key),async ? ["asyncTest",...events,"$DONE"] : events,path);
     if (async) {

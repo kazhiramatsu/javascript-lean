@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { usingScopeSite, usingScopeMetadata, monitorUsingScope } from "./using-scope.mjs";
 import { usingCheckpointSite, usingCheckpointMetadata, monitorUsingCheckpoint } from "./using-checkpoint.mjs";
-
 import { usingInvalidSite, usingInvalidMetadata, monitorUsingInvalid } from "./using-invalid.mjs";
 
 const handlers = [
@@ -36,8 +35,9 @@ export function usingMetadata(row,profile) {
   return true;
 }
 
-export function monitorUsing(ctx,path,profile) {
+export function monitorUsing(ctx,path,profile,mode) {
   const spec = profiles.get(profile);
   assert.equal(spec.site(path),profile,path);
-  return spec.observe(ctx,path,profile);
+  assert.ok(mode === "strict" || mode === "sloppy",path);
+  return spec.observe(ctx,path,profile,mode);
 }
