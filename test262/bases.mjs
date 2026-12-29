@@ -1387,6 +1387,7 @@ const groups = {
   ReplayArrayBare: ["ArrayBare"],
   ReplayArraySpliceWrites: ["ArraySpliceWrites","ArraySpliceWritesLog"],
   ReplayArraySortAbort: ["ArraySortAbort","ArraySortAbortLog"],
+  ReplayArraySortPair: ["ArraySortPairSloppy","ArraySortPairCalls"],
   ReplayArrayJoinGrowth: ["ArrayJoinGrowth"],
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
   ReplayTypedJoinOnce: ["TypedJoinOnce"],
@@ -1589,6 +1590,7 @@ const groups = {
   ReplayPrototypeInstance: ["PrototypeInstance"],
   ReplayDescriptorRepeat: ["DescriptorRepeat"],
   ReplayFunctionDescriptor: ["FunctionDescriptor"],
+  ReplayEnumerateIntrinsicIndex: ["EnumerateIntrinsicIndex"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

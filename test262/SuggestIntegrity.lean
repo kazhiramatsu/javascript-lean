@@ -21,6 +21,7 @@ import Test262EnumerateOwnFlag
 import Test262PrototypeInstance
 import Test262DescriptorRepeat
 import Test262FunctionDescriptor
+import Test262EnumerateIntrinsicIndex
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -172,6 +173,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := FunctionDescriptor.lexAll body | none
     let p ← FunctionDescriptor.parse ts
     guard (FunctionDescriptor.check (kind == "functionDescriptorDynamic") p)
+    return kind
+  | ["enumerateIntrinsicIndex"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateIntrinsicIndex.lexAll body | none
+    let p ← EnumerateIntrinsicIndex.parse ts
+    guard (EnumerateIntrinsicIndex.check p)
     return kind
   | _ => none
 

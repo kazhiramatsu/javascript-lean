@@ -1125,6 +1125,7 @@ def callbacksAndDescriptors:
   and .profiles.descriptorRepeat.files >= 2 and .profiles.descriptorRepeat.variants == 2 * .profiles.descriptorRepeat.files
   and .profiles.functionDescriptor.files >= 1 and .profiles.functionDescriptor.variants == 2 * .profiles.functionDescriptor.files
   and .profiles.functionDescriptorDynamic.files >= 2 and .profiles.functionDescriptorDynamic.variants == 2 * .profiles.functionDescriptorDynamic.files
+  and .profiles.enumerateIntrinsicIndex.files >= 1 and .profiles.enumerateIntrinsicIndex.variants == 2 * .profiles.enumerateIntrinsicIndex.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1707,6 +1708,7 @@ def typedArraysAndOperators:
   and .profiles.arrayBoundary.files >= 2 and .profiles.arrayBoundary.variants == 2 * .profiles.arrayBoundary.files
   and .profiles.arrayIntrinsic.files >= 1 and .profiles.arrayIntrinsic.variants == 2 * .profiles.arrayIntrinsic.files
   and .profiles.arrayShorten.files >= 2 and .profiles.arrayShorten.variants == 2 * .profiles.arrayShorten.files
+  and .profiles.arraySortPairSloppy.files >= 1 and .profiles.arraySortPairSloppy.variants == .profiles.arraySortPairSloppy.files
   and .profiles.arrayBare.files >= 1 and .profiles.arrayBare.variants == 2 * .profiles.arrayBare.files
   and .profiles.arraySpliceWrites.files >= 1 and .profiles.arraySpliceWrites.variants == 2 * .profiles.arraySpliceWrites.files
   and .profiles.arraySpliceWritesLog.files >= 1 and .profiles.arraySpliceWritesLog.variants == 2 * .profiles.arraySpliceWritesLog.files
@@ -2230,7 +2232,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 106
+  and .summary.pending["Host assumption"] == 107
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2319,6 +2321,9 @@ def modesAndDiagnostics:
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "numericUnitsRadix")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arraySortPairCalls")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases
@@ -2417,7 +2422,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12191 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12199 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
