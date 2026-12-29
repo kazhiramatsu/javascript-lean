@@ -48921,8 +48921,7 @@
   ],
   "methodConstructors": [
     "test/built-ins/JSON/isRawJSON/not-a-constructor.js",
-    "test/built-ins/JSON/rawJSON/not-a-constructor.js",
-    "test/built-ins/Math/sumPrecise/not-a-constructor.js"
+    "test/built-ins/JSON/rawJSON/not-a-constructor.js"
   ],
   "typedImmutableBufferCopy": [
     "test/built-ins/ArrayBuffer/prototype/transferToImmutable/to-larger.js",

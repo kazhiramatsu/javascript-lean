@@ -651,7 +651,7 @@ export function differences(summary, rows) {
   if (sum.length) {
     lines.push("", "## Math.sumPrecise", "",
       "The [ES2026 method](https://tc39.es/ecma262/2026/multipage/numbers-and-dates.html#sec-math.sumprecise) " +
-      "is absent in Node.js 25.2.1. A second realm records the receiver and key passed to the helper.", "",
+      "is absent in Node.js 25.2.1. A second realm records the arguments passed to each helper.", "",
       "| Upstream source | Modes | Expected and proved | Node.js observation |", "| --- | --- | --- | --- |");
     for (const r of sum) {
       lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " +

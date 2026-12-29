@@ -153,8 +153,8 @@ export function differenceMetadata(row,profile) {
     validateCallTail(row,profile);
   } else if (profile === templateTailProfile) {
     validateTemplateTail(row,profile);
-  } else if (profile === "editionMetadata") {
-    validateSum(row);
+  } else if (profile === "editionMetadata" || profile === "methodConstructors") {
+    validateSum(row,profile);
   } else if (profile === "intlGetter" || profile === "intlBrand") {
     validateVariant(row,profile);
   } else if (profile === "regExpSetFold") {
