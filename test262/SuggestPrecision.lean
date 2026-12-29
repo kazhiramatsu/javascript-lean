@@ -6,6 +6,7 @@ import Test262TemporalCarry
 import Test262TemporalAligned
 import Test262TemporalSlot
 import Test262TemporalLeap
+import Test262TemporalFast
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -69,6 +70,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalLeap.lexAll body | none
     let p ← TemporalLeap.parse ts
     guard (TemporalLeap.check false p)
+    return kind
+  | ["temporalFast"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalFast.lexAll body | none
+    let p ← TemporalFast.parse ts
+    guard (TemporalFast.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
