@@ -5147,8 +5147,11 @@ const modules = [
   "Test262AggregateIter", "Test262AggregateIterPieces",
   "Test262StringPatternPosition", "Test262StringPatternCursorWrite", "Test262StringPatternCursorRun",
   "Test262StringPatternCursorRead", "Test262StringPatternCursor",
+  "Test262UsingThrowTrial", "Test262UsingThrowBody", "Test262UsingThrowSuppression",
+  "Test262UsingThrowRun", "Test262UsingThrowRead", "Test262UsingThrow",
 ];
 const checks = [
+  "Test262UsingThrowTests",
   "Test262StringPatternCursorAudit", "Test262StringPatternCursorBoundary",
   "Test262StringPatternCursorOrdinary", "Test262StringPatternCursorWrong",
   "Test262AggregateIterTests",
@@ -7657,6 +7660,8 @@ const profiles = {
   usingAccess: { phase: "positive", template: "UsingAccess" },
   usingAccessAsync: { phase: "positive", template: "UsingAccessAsync", includes: ["asyncHelpers.js"] },
   usingAccessOrder: { phase: "positive", template: "UsingAccessOrder", includes: ["asyncHelpers.js","deepEqual.js"] },
+  usingThrow: { phase: "positive", template: "UsingThrow" },
+  usingThrowAsync: { phase: "positive", template: "UsingThrowAsync", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },

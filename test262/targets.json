@@ -51254,5 +51254,13 @@
     "test/built-ins/String/prototype/match/S15.5.4.10_A2_T16.js",
     "test/built-ins/String/prototype/match/S15.5.4.10_A2_T8.js",
     "test/built-ins/String/prototype/match/S15.5.4.10_A2_T9.js"
+  ],
+  "usingThrow": [
+    "test/language/statements/using/throws-error-as-is-if-only-one-error-during-disposal.js",
+    "test/language/statements/using/throws-suppressederror-if-multiple-errors-during-disposal.js"
+  ],
+  "usingThrowAsync": [
+    "test/language/statements/await-using/throws-error-as-is-if-only-one-error-during-disposal.js",
+    "test/language/statements/await-using/throws-suppressederror-if-multiple-errors-during-disposal.js"
   ]
 }
