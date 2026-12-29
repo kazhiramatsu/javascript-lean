@@ -1507,6 +1507,7 @@ def typedArraysAndOperators:
   and .profiles.typedSetRetry.files >= 2 and .profiles.typedSetRetry.variants == 2 * .profiles.typedSetRetry.files
   and .profiles.typedImmutableGate.files >= 5 and .profiles.typedImmutableGate.variants == 2 * .profiles.typedImmutableGate.files
   and .profiles.typedImmutableSpecies.files >= 3 and .profiles.typedImmutableSpecies.variants == 2 * .profiles.typedImmutableSpecies.files
+  and .profiles.atomicRetry.files >= 4 and .profiles.atomicRetry.variants == 2 * .profiles.atomicRetry.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

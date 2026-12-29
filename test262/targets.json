@@ -47235,5 +47235,11 @@
     "test/built-ins/TypedArray/prototype/filter/speciesctor-destination-backed-by-immutable-buffer.js",
     "test/built-ins/TypedArray/prototype/map/speciesctor-destination-backed-by-immutable-buffer.js",
     "test/built-ins/TypedArray/prototype/slice/speciesctor-destination-backed-by-immutable-buffer.js"
+  ],
+  "atomicRetry": [
+    "test/built-ins/Atomics/notify/notify-with-no-matching-agents-waiting.js",
+    "test/built-ins/Atomics/notify/undefined-index-defaults-to-zero.js",
+    "test/built-ins/Atomics/wait/bigint/waiterlist-block-indexedposition-wake.js",
+    "test/built-ins/Atomics/wait/waiterlist-block-indexedposition-wake.js"
   ]
 }
