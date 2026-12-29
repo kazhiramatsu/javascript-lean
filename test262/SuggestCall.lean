@@ -19,6 +19,7 @@ import Test262ReferenceCounter
 import Test262ReferenceAliases
 import Test262AccessorBuiltin
 import Test262NumericGlobals
+import Test262NumericBinding
 import Test262AccessorCatalogue
 import Test262ObjectAttributes
 import Test262OperatorTypeof
@@ -993,6 +994,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := NumericGlobals.lex body | none
     let p ← NumericGlobals.parse ts
     guard (NumericGlobals.approved p)
+    return kind
+  | ["numericBinding"] | ["numericBindingProperty"] => do
+    guard (headerOK header)
+    let .ok ts := NumericBinding.lex body | none
+    let p ← NumericBinding.parse ts
+    guard (NumericBinding.approved (kind == "numericBindingProperty") p)
     return kind
   | ["accessorCatalogue"] => do
     guard (headerOK header)

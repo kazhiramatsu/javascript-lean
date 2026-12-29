@@ -4609,8 +4609,16 @@ const modules = [
   "Test262EnumerateOrderMapRead", "Test262EnumerateOrderMap",
   "ObjectArrayLockedPush", "Test262ArrayBoundaryRead", "Test262ArrayBoundaryPush",
   "Test262ArrayBoundaryProto", "Test262ArrayBoundaryProgram",
+  "Test262NumericBindingHeap", "Test262NumericBindingProgram", "Test262NumericBindingRead",
+  "Test262NumericBinding",
+  "ObjectProxyRedefine", "Test262EnumerateValuesRecordBuild", "Test262EnumerateValuesRecordChange",
+  "Test262EnumerateValuesRecordRun", "Test262EnumerateValuesRecordRead",
+  "Test262EnumerateValuesRecord",
 ];
 const checks = [
+  "Test262EnumerateValuesRecordAudit", "Test262EnumerateValuesRecordBoundary",
+  "Test262EnumerateValuesRecordOrdinary", "Test262EnumerateValuesRecordWrong",
+  "Test262NumericBindingTests",
   "Test262ArrayBoundaryTests",
   "Test262EnumerateOrderMapAudit", "Test262EnumerateOrderMapBoundary",
   "Test262EnumerateOrderMapOrdinary", "Test262EnumerateOrderMapWrong",
@@ -8037,6 +8045,7 @@ const profiles = {
   enumerateIntrinsic: { phase: "positive", template: "EnumerateIntrinsic" },
   enumerateArguments: { phase: "positive", template: "EnumerateArguments" },
   enumerateOrderMap: { phase: "positive", template: "EnumerateOrderMap", includes: ["compareArray.js"] },
+  enumerateValuesRecord: { phase: "positive", template: "EnumerateValuesRecord", includes: ["compareArray.js"] },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8228,6 +8237,8 @@ const profiles = {
   typedJoinDetach: { phase: "positive", template: "TypedJoinDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   descriptorCallbacks: { phase: "positive", template: "DescriptorCallbacks" },
   numericGlobals: { phase: "positive", template: "NumericGlobals" },
+  numericBindingProperty: { phase: "positive", template: "NumericBindingProperty", includes: ["propertyHelper.js"] },
+  numericBinding: { phase: "positive", template: "NumericBinding" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -8897,6 +8908,7 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/values/order-after-define-property.js","enumerateValuesRecord"],
   ["test/built-ins/Object/getOwnPropertyDescriptors/order-after-define-property.js","enumerateOrderMap"],
   ["test/built-ins/Object/keys/15.2.3.14-3-4.js","enumerateArguments"],
   ["test/built-ins/Object/keys/15.2.3.14-6-4.js","enumerateArguments"],
@@ -11126,6 +11138,7 @@ export function selectorFor(kind) {
   if (["referenceAliases"].includes(kind)) return "test262/SuggestCall.lean";
   if (["accessorBuiltin"].includes(kind)) return "test262/SuggestCall.lean";
   if (["numericGlobals"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["numericBinding","numericBindingProperty"].includes(kind)) return "test262/SuggestCall.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
   if (["objectAttributesSloppy","objectAttributes"].includes(kind)) return "test262/SuggestCall.lean";
   if (["operatorTypeof","operatorTypeofFunction"].includes(kind)) return "test262/SuggestCall.lean";
