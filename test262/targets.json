@@ -46276,5 +46276,23 @@
   ],
   "atomicAccess": [
     "test/built-ins/Atomics/waitAsync/validate-arraytype-before-timeout-coercion.js"
+  ],
+  "iteratorProxyCounter": [
+    "test/staging/sm/Iterator/prototype/every/proxy.js",
+    "test/staging/sm/Iterator/prototype/find/proxy.js",
+    "test/staging/sm/Iterator/prototype/forEach/proxy.js",
+    "test/staging/sm/Iterator/prototype/reduce/proxy.js",
+    "test/staging/sm/Iterator/prototype/some/proxy.js",
+    "test/staging/sm/Iterator/prototype/toArray/proxy.js"
+  ],
+  "typedFilterDetach": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/callbackfn-detachbuffer.js",
+    "test/built-ins/TypedArray/prototype/filter/callbackfn-detachbuffer.js"
+  ],
+  "typedFilterDraftDetach": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/callbackfn-detachbuffer-kept-undefined.js"
+  ],
+  "typedFilterDraftShrink": [
+    "test/built-ins/TypedArray/prototype/filter/BigInt/callbackfn-shrink-kept-undefined.js"
   ]
 }
