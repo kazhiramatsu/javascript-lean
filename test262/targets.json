@@ -47066,5 +47066,25 @@
   ],
   "typedCtorPop": [
     "test/built-ins/TypedArrayConstructors/ctors/object-arg/iterated-array-with-modified-array-iterator.js"
+  ],
+  "temporalEnd": [
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-buddhist.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-coptic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-ethioaa.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-ethiopic.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-gregory.js",
+    "test/intl402/Temporal/PlainDate/prototype/with/wrapping-at-end-of-month-japanese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-buddhist.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-coptic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-ethioaa.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-ethiopic.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-gregory.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/with/wrapping-at-end-of-month-japanese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-buddhist.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-coptic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-ethioaa.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-ethiopic.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-gregory.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/with/wrapping-at-end-of-month-japanese.js"
   ]
 }

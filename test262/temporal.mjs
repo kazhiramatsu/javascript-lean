@@ -10,6 +10,7 @@ import { Script } from "node:vm";
 import { concatMetadata, concatIntrinsics, concatStepPath, concatStepMessage, validateConcatStep,
   concatStepCapabilities, checkConcatStepCases } from "./iterator-concat.mjs";
 import { upsertMetadata } from "./upsert.mjs";
+import { isMonthEnd, observeEnd } from "./temporal-end.mjs";
 import { isDay, observeDay } from "./temporal-day.mjs";
 import { isMerge, observeMerge, checkCivilTables } from "./temporal-merge.mjs";
 import { isMonthLoop, observeMonths } from "./temporal-month.mjs";
@@ -46,6 +47,7 @@ const profiles = {
   temporalCalendar: [],
   temporalDay: ["temporalHelpers.js"],
   temporalMerge: ["temporalHelpers.js"],
+  temporalEnd: [],
   temporalMonth: [],
   temporalYear: [],
   temporalEra: ["compareArray.js","temporalHelpers.js"],
@@ -81,6 +83,9 @@ export function temporalMetadata(row,profile) {
   assert.ok(temporalProfile(profile),path);
   if (profile === "temporalMerge" || profile === "temporalDay") {
     assert.ok(profile === "temporalMerge" ? isMerge(path) : isDay(path),path);
+    assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
+  } else if (profile === "temporalEnd") {
+    assert.ok(isMonthEnd(path),path);
     assert.deepEqual(row.features,["Temporal","Intl.Era-monthcode"],path);
   } else if (profile === "temporalYear" || profile === "temporalMonth") {
     assert.ok(profile === "temporalYear" ? isCalendarLoop(path) : isMonthLoop(path),path);
@@ -143,7 +148,7 @@ export function temporalMetadata(row,profile) {
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
     (["temporalClock","temporalDefault","temporalAccessor"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalCalendar","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
-    ((profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
+    ((profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
     (profile === "temporalBrand" && feature === "Symbol") ||
     ["Temporal","Reflect.construct","arrow-function","Symbol.toStringTag"].includes(feature)),path);
 }
@@ -314,6 +319,7 @@ if (process.argv[1] === entry) {
           if (item.profile === "temporalZone" || item.profile === "temporalRegion")
             observeZone(row,script,ctx,initialized(row));
           if (item.profile === "temporalNow") observeNow(row,script,ctx,initialized(row));
+          if (item.profile === "temporalEnd") observeEnd(row,script,ctx,initialized(row));
           if (item.profile === "temporalDay") observeDay(row,source,script,ctx,initialized(row));
           if (item.profile === "temporalMerge") observeMerge(row,script,ctx,initialized(row));
           if (item.profile === "temporalMonth") observeMonths(row,source,script,ctx,initialized(row));

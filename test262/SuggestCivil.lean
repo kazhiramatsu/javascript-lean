@@ -1,4 +1,5 @@
 import Test262TemporalDay
+import Test262TemporalEnd
 import Test262TemporalMerge
 import Lean.Data.Json
 
@@ -14,6 +15,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalDay.lexAll body | none
     let p ← TemporalDay.parse ts
     guard (TemporalDay.check p)
+    return kind
+  | ["temporalEnd"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalEnd.lexAll body | none
+    let p ← TemporalEnd.parse ts
+    guard (TemporalEnd.check p)
     return kind
   | ["temporalMerge"] => do
     guard (headerOK header)
