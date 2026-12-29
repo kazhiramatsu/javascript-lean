@@ -11,6 +11,7 @@ import Test262JSONVisibility
 import Test262JSONWrapper
 import Test262JSONSourceScalar
 import Test262JSONSourceContainer
+import Test262JSONForwardAppend
 import Test262MathExact
 import Test262IntrinsicPresence
 import Lean.Data.Json
@@ -86,6 +87,12 @@ private def sourceContainerCandidate (body : String) : Option String := do
   guard (JSONSourceContainer.check p)
   return "jsonSourceContainer"
 
+private def jsonForwardAppendCandidate (body : String) : Option String := do
+  let .ok ts := JSONForwardAppend.lexAll body | none
+  let p ← JSONForwardAppend.parse ts
+  guard (JSONForwardAppend.check p)
+  return "jsonForwardAppend"
+
 private def reviverCandidate (body : String) (ordered : Bool) : Option String := do
   let .ok ts := JSONReviver.lexAll body | none
   let p ← JSONReviver.parse ts
@@ -127,7 +134,8 @@ private def choose (kind header body : String) : Option String := do
     let p ← JSONWrapper.parse ts
     guard (JSONWrapper.check p)
     return "jsonWrapper"
-  | "jsonReviverOrder" => reviverCandidate body true
+  | "jsonReviverOrder" | "jsonForwardAppend" =>
+    reviverCandidate body true <|> jsonForwardAppendCandidate body
   | _ => none
 
 def main : IO Unit := do

@@ -4341,8 +4341,17 @@ const modules = [
   "ObjectBufferAttemptArg", "ObjectBufferAttempt", "Test262BufferAttemptLex",
   "Test262BufferAttemptModel", "Test262BufferAttemptDecode", "Test262BufferAttemptRun",
   "Test262BufferAttempt",
+  "ObjectJSONQuote", "ObjectJSONWrite", "ObjectJSONWriteRules", "ObjectJSONWriteMachine",
+  "ObjectJSONWriteLaws", "Test262JSONWriteHeap", "Test262JSONForwardWrite",
+  "Test262JSONForwardAppendCall", "Test262JSONForwardAppendRun", "Test262JSONForwardAppendLex",
+  "Test262JSONForwardAppendRead", "Test262JSONForwardAppend",
+  "Test262BufferBoundaryReference", "Test262BufferBoundaryRead", "Test262BufferBoundaryResize",
+  "Test262BufferBoundaryRun", "Test262BufferBoundary",
 ];
 const checks = [
+  "Test262BufferBoundaryTests",
+  "Test262JSONForwardAppendAudit", "Test262JSONForwardAppendBoundary",
+  "Test262JSONForwardAppendOrdinary", "Test262JSONForwardAppendWrong",
   "Test262TypedRABBatchTests",
   "Test262JSONSourceContainerAudit", "Test262JSONSourceContainerBoundary",
   "Test262JSONSourceContainerOrdinary", "Test262JSONSourceContainerWrong",
@@ -7959,6 +7968,8 @@ const profiles = {
   bufferSlots: { phase: "positive", template: "BufferSlots" },
   bufferSlotsDetach: { phase: "positive", template: "BufferSlotsDetach", includes: ["detachArrayBuffer.js"] },
   bufferMove: { phase: "positive", template: "BufferMove" },
+  bufferResize: { phase: "positive", template: "BufferResize" },
+  bufferUnbound: { phase: "positive", template: "BufferUnbound" },
   bufferAttempt: { phase: "positive", template: "BufferAttempt" },
   bufferAttemptDetach: { phase: "positive", template: "BufferAttemptDetach", includes: ["detachArrayBuffer.js"] },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
@@ -8092,6 +8103,7 @@ const profiles = {
   typedCopyOffset: { phase: "positive", template: "TypedCopyOffset", includes: ["testTypedArray.js","compareArray.js"] },
   jsonSourceContainer: { phase: "positive", template: "JSONSourceContainer", includes: ["compareArray.js","propertyHelper.js"] },
   typedRABBatch: { phase: "positive", template: "TypedRABBatch", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  jsonForwardAppend: { phase: "positive", template: "JSONForwardAppend", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8368,7 +8380,7 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonLocked", "jsonInherited",
 ]);
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
@@ -10484,7 +10496,7 @@ export function selectorFor(kind) {
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind === "bufferMove") return "test262/SuggestCall.lean";
-  if (["bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
+  if (["bufferResize","bufferUnbound","bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicNotify","atomicNotifyNaN"].includes(kind)) return "test262/SuggestCall.lean";
