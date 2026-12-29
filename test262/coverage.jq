@@ -2258,6 +2258,8 @@ def modesAndDiagnostics:
     if .profile == "withMaskSloppy" or .profile == "asyncWithMaskSloppy" or
       .profile == "namedScopeSloppy" or .profile == "asyncNamedScopeSloppy" then .modes == ["sloppy"]
     elif .profile == "namedScopeStrict" or .profile == "asyncNamedScopeStrict" then .modes == ["strict"]
+    elif .profile == "globalPrimitiveSloppy" then .modes == ["sloppy"]
+    elif .profile == "globalPrimitiveStrict" then .modes == ["strict"]
     else true end)
   and all(.proofs[]; if .profile == "asyncSpaceSloppy" then .modes == ["sloppy"]
       elif .profile == "asyncSpaceStrict" then .modes == ["strict"]
