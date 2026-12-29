@@ -47765,5 +47765,12 @@
     "test/intl402/Temporal/PlainYearMonth/prototype/subtract/leap-year-japanese.js",
     "test/intl402/Temporal/PlainYearMonth/prototype/subtract/leap-year-persian.js",
     "test/intl402/Temporal/PlainYearMonth/prototype/subtract/leap-year-roc.js"
+  ],
+  "typedSetSameResize": [
+    "test/built-ins/TypedArray/prototype/set/typedarray-arg-set-values-same-buffer-same-type-resized.js"
+  ],
+  "typedSliceCast": [
+    "test/built-ins/TypedArray/prototype/slice/BigInt/set-values-from-different-ctor-type.js",
+    "test/built-ins/TypedArray/prototype/slice/set-values-from-different-ctor-type.js"
   ]
 }

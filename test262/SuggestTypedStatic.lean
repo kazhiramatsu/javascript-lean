@@ -23,6 +23,8 @@ import Test262TypedImmutableDescriptor
 import Test262TypedImmutableDefine
 import Test262TypedChangePreserves
 import Test262TypedImmutableAtomic
+import Test262TypedSetSameResize
+import Test262TypedSliceCast
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -238,6 +240,22 @@ private def typedImmutableAtomicCandidate (body : String) : Bool :=
     | some p => TypedImmutableAtomic.verify p
     | none => false
 
+private def typedSetSameResizeCandidate (body : String) : Bool :=
+  match TypedSetSameResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetSameResize.parse ts with
+    | some p => TypedSetSameResize.verify false p
+    | none => false
+
+private def typedSliceCastCandidate (body : String) : Bool :=
+  match TypedSliceCast.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSliceCast.parse ts with
+    | some p => TypedSliceCast.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -347,6 +365,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedImmutableAtomic"] => do
     guard (headerOK header)
     guard (typedImmutableAtomicCandidate body)
+    return kind
+  | ["typedSetSameResize"] => do
+    guard (headerOK header)
+    guard (typedSetSameResizeCandidate body)
+    return kind
+  | ["typedSliceCast"] => do
+    guard (headerOK header)
+    guard (typedSliceCastCandidate body)
     return kind
   | _ => none
 
