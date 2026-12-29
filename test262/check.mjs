@@ -4519,8 +4519,12 @@ const modules = [
   "Test262JSONArrayExitWorld", "Test262JSONArrayExitAccess", "Test262JSONArrayExitRun",
   "Test262JSONArrayExitRead", "Test262JSONArrayExit",
   "Test262JSONNonHookValue", "Test262JSONNonHookRun", "Test262JSONNonHookRead", "Test262JSONNonHook",
+  "Test262JSONIgnoredKeysWorld", "Test262JSONIgnoredKeysRun", "Test262JSONIgnoredKeysRead",
+  "Test262JSONIgnoredKeys",
 ];
 const checks = [
+  "Test262JSONIgnoredKeysAudit", "Test262JSONIgnoredKeysBoundary", "Test262JSONIgnoredKeysOrdinary",
+  "Test262JSONIgnoredKeysWrong",
   "Test262JSONNonHookAudit", "Test262JSONNonHookBoundary", "Test262JSONNonHookOrdinary",
   "Test262JSONNonHookWrong",
   "Test262JSONArrayExitAudit", "Test262JSONArrayExitBoundary", "Test262JSONArrayExitOrdinary",
@@ -8406,6 +8410,7 @@ const profiles = {
   jsonReplacerHolder: { phase: "positive", template: "JSONReplacerHolder", includes: ["propertyHelper.js"] },
   jsonArrayExit: { phase: "positive", template: "JSONArrayExit" },
   jsonNonHook: { phase: "positive", template: "JSONNonHook" },
+  jsonIgnoredKeys: { phase: "positive", template: "JSONIgnoredKeys" },
   jsonRawRoundTrip: { phase: "positive", template: "JSONRawRoundTrip" },
   arraySortResize: { phase: "positive", template: "ArraySortResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
@@ -8688,11 +8693,12 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonNonHook", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonNonHook", "jsonIgnoredKeys", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const exactJSONTargets = new Map([
+  ["test/built-ins/JSON/stringify/replacer-array-wrong-type.js","jsonIgnoredKeys"],
   ["test/built-ins/JSON/stringify/value-tojson-not-function.js","jsonNonHook"],
   ["test/built-ins/JSON/stringify/replacer-array-abrupt.js","jsonArrayExit"],
   ["test/built-ins/JSON/stringify/value-array-abrupt.js","jsonArrayExit"],
@@ -8727,6 +8733,7 @@ export function route(row, profile) {
     else if (profile === "jsonGetterOrder") assert.deepEqual(row.features,
       row.path.endsWith("/property-order.js") ? ["for-in-order"] : [],row.path);
     else if (profile === "jsonArrayExit") assert.deepEqual(row.features,["Proxy"],row.path);
+    else if (profile === "jsonIgnoredKeys") assert.deepEqual(row.features,["Proxy","Symbol"],row.path);
     else if (exactJSONProfiles.has(profile)) assert.deepEqual(row.features,
       row.path.endsWith("/bigint-raw-json-can-be-stringified.js")?
         ["BigInt","json-parse-with-source"]:["json-parse-with-source"],row.path);

@@ -49072,5 +49072,8 @@
   ],
   "jsonNonHook": [
     "test/built-ins/JSON/stringify/value-tojson-not-function.js"
+  ],
+  "jsonIgnoredKeys": [
+    "test/built-ins/JSON/stringify/replacer-array-wrong-type.js"
   ]
 }

@@ -29,6 +29,7 @@ import Test262JSONGetterOrder
 import Test262JSONReplacerHolder
 import Test262JSONArrayExit
 import Test262JSONNonHook
+import Test262JSONIgnoredKeys
 import Test262JSONRawRoundTrip
 import Test262JSONStringMethods
 import Test262JSONStringify
@@ -226,6 +227,11 @@ private def choose (kind header body : String) : Option String := do
     let .ok ts := JSONNonHook.lexAll body | none
     let p ← JSONNonHook.parse ts
     guard (JSONNonHook.check p)
+    return kind
+  | "jsonIgnoredKeys" =>
+    let .ok ts := JSONIgnoredKeys.lexAll body | none
+    let p ← JSONIgnoredKeys.parse ts
+    guard (JSONIgnoredKeys.check p)
     return kind
   | "jsonRawRoundTrip" =>
     let .ok ts := JSONRawRoundTrip.lexAll body | none
