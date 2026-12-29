@@ -49102,5 +49102,22 @@
   "arrayJoinGrowth": [
     "test/built-ins/Array/prototype/join/coerced-separator-grow.js",
     "test/built-ins/Array/prototype/join/coerced-separator-shrink.js"
+  ],
+  "temporalYearTable": [
+    "test/intl402/Temporal/PlainDate/prototype/daysInYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInYear/basic-hebrew.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInYear/basic-hebrew.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInYear/basic-chinese.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInYear/basic-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInYear/basic-hebrew.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInYear/basic-chinese.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInYear/basic-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInYear/basic-hebrew.js"
+  ],
+  "jsonReplacerSwitch": [
+    "test/built-ins/JSON/stringify/replacer-function-result.js"
   ]
 }
