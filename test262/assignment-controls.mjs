@@ -69,6 +69,9 @@ export function compareAssignments(harness) {
     ["Test262PreventAbruptOrdinary",3], ["Test262PreventAbruptWrong",3],
     ["Test262ProxyKeyOrderOrdinary",6], ["Test262ProxyKeyOrderWrong",5],
     ["Test262IntegrityPatchOrdinary",3], ["Test262IntegrityPatchWrong",4],
+    ["Test262DynamicLookupOrdinary",5], ["Test262DynamicLookupWrong",4],
+    ["Test262DynamicConstructionOrdinary",4], ["Test262DynamicConstructionWrong",4],
+    ["Test262IteratorSurfaceOrdinary",5], ["Test262IteratorSurfaceWrong",5],
     ["Test262ArrayShadowOrdinary",8], ["Test262ArrayShadowWrong",6],
     ["Test262LengthOperandOrdinary",7], ["Test262LengthOperandWrong",6],
     ["Test262FreshSealOrdinary",4], ["Test262FreshSealDynamic",2],
@@ -404,7 +407,7 @@ export function compareAssignments(harness) {
         : file === "Test262StringIntrinsicTest" || file.startsWith("Test262ProtocolConstructor") ? "constructor"
         : file === "Test262StringCreationCall" && id === "call_empty" ? "eval"
         : file === "Test262ApplyEffectsRestControls" ? "emptyFunction"
-        : file === "Test262FunctionGateDynamic" || file === "Test262FreshSealDynamic" || file.startsWith("Test262ForwardReceiverDynamic") ||
+        : file.startsWith("Test262DynamicLookup") || file.startsWith("Test262DynamicConstruction") || file === "Test262FunctionGateDynamic" || file === "Test262FreshSealDynamic" || file.startsWith("Test262ForwardReceiverDynamic") ||
           file.startsWith("Test262ForwardArguments") ||
           file.startsWith("Test262DynamicFormals") || file.startsWith("Test262DynamicFunction") || file.startsWith("Test262DynamicLength") ? "eval"
         : file === "Test262BinaryEffectsControls" && id === "throughEval" ? "eval"
@@ -510,6 +513,8 @@ export function compareAssignments(harness) {
     ["Test262GlobalConstructorOrdinary",4], ["Test262GlobalConstructorWrong",3],
     ["Test262NumberSurfaceOrdinary",4], ["Test262NumberSurfaceHelperExamples",7], ["Test262NumberSurfaceWrong",7],
     ["Test262NumberRangeOrdinary",2], ["Test262NumberRangeHelper",1], ["Test262NumberRangeWrong",5],
+    ["Test262DynamicMetadataOrdinary",3], ["Test262DynamicMetadataHelper",1], ["Test262DynamicMetadataWrong",4],
+    ["Test262EnumerationIntrinsicOrdinary",3], ["Test262EnumerationIntrinsicHelper",1], ["Test262EnumerationIntrinsicWrong",2],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],
@@ -529,7 +534,9 @@ export function compareAssignments(harness) {
       }
       const directEval = ["Test262StrictCallerDynamic", "Test262ArgumentContextControls", "Test262EvalErrorsControls", "Test262ScopeEvalTests"]
         .includes(file) && helpers === "false";
-      const kind = file.startsWith("Test262GlobalConstructor") ? "constructor" : directEval ? "eval" : helpers === "true" ? "properties" : "false";
+      const kind = file === "Test262EnumerationIntrinsicHelper" ? "eval"
+        : file.startsWith("Test262DynamicMetadata") ? (helpers === "true" ? "evalProperties" : "eval")
+        : file.startsWith("Test262GlobalConstructor") ? "constructor" : directEval ? "eval" : helpers === "true" ? "properties" : "false";
       cases.push([null, id, kind, source, valid, mode]);
     }
   }

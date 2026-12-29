@@ -33,6 +33,10 @@ import Test262EqualityEval
 import Test262ListActuals
 import Test262NumberGlobals
 import Test262GradualUnderflow
+import Test262AnnexBarrier
+import Test262AnnexScript
+import Test262AnnexParameter
+import Test262AnnexCapture
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -403,6 +407,38 @@ private def gradualUnderflowCandidate (body : String) : Bool :=
     | some p => GradualUnderflow.check p
     | none => false
 
+private def annexBarrierCandidate (body : String) : Bool :=
+  match AnnexBarrier.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexBarrier.parse ts with
+    | some p => AnnexBarrier.check p
+    | none => false
+
+private def annexScriptCandidate (body : String) : Bool :=
+  match AnnexScript.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexScript.parse ts with
+    | some p => AnnexScript.checkKind false p
+    | none => false
+
+private def annexParameterCandidate (body : String) : Bool :=
+  match AnnexParameter.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexParameter.parse ts with
+    | some p => AnnexParameter.check p
+    | none => false
+
+private def annexCaptureCandidate (body : String) : Bool :=
+  match AnnexCapture.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match AnnexCapture.parse ts with
+    | some p => AnnexCapture.check p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -588,6 +624,22 @@ private def choose (kind header body : String) : Option String :=
   | ["gradualUnderflow"] => do
     guard (headerOK header)
     guard (gradualUnderflowCandidate body)
+    return kind
+  | ["annexBarrier"] => do
+    guard (headerOK header)
+    guard (annexBarrierCandidate body)
+    return kind
+  | ["annexScript"] => do
+    guard (headerOK header)
+    guard (annexScriptCandidate body)
+    return kind
+  | ["annexParameter"] => do
+    guard (headerOK header)
+    guard (annexParameterCandidate body)
+    return kind
+  | ["annexCapture"] => do
+    guard (headerOK header)
+    guard (annexCaptureCandidate body)
     return kind
   | _ => none
 

@@ -1311,6 +1311,23 @@ def typedArraysAndOperators:
   and .profiles.typedOwnInfinity.files >= 2 and .profiles.typedOwnInfinity.variants == .profiles.typedOwnInfinity.files
   and .profiles.gradualUnderflow.files >= 1 and .profiles.gradualUnderflow.variants == 2 * .profiles.gradualUnderflow.files
   and .profiles.integrityPatch.files >= 2 and .profiles.integrityPatch.variants == 2 * .profiles.integrityPatch.files
+  and .profiles.dynamicMetadata.files >= 4 and .profiles.dynamicMetadata.variants == 2 * .profiles.dynamicMetadata.files
+  and .profiles.dynamicMetadataHelper.files >= 1 and .profiles.dynamicMetadataHelper.variants == 2 * .profiles.dynamicMetadataHelper.files
+  and .profiles.typedDefineOrdinary.files >= 6 and .profiles.typedDefineOrdinary.variants == 2 * .profiles.typedDefineOrdinary.files
+  and .profiles.typedDefineNumeric.files >= 2 and .profiles.typedDefineNumeric.variants == 2 * .profiles.typedDefineNumeric.files
+  and .profiles.typedDefineClosed.files >= 4 and .profiles.typedDefineClosed.variants == 2 * .profiles.typedDefineClosed.files
+  and .profiles.annexBarrier.files >= 112 and .profiles.annexBarrier.variants == .profiles.annexBarrier.files
+  and .profiles.dynamicLookup.files >= 6 and .profiles.dynamicLookup.variants == 2 * .profiles.dynamicLookup.files
+  and .profiles.dynamicConstruction.files >= 4 and .profiles.dynamicConstruction.variants == 2 * .profiles.dynamicConstruction.files
+  and .profiles.typedRelative.files >= 8 and .profiles.typedRelative.variants == 2 * .profiles.typedRelative.files
+  and .profiles.annexScript.files >= 88 and .profiles.annexScript.variants == .profiles.annexScript.files
+  and .profiles.annexParameter.files >= 40 and .profiles.annexParameter.variants == .profiles.annexParameter.files
+  and .profiles.enumerationIntrinsic.files >= 6 and .profiles.enumerationIntrinsic.variants == 2 * .profiles.enumerationIntrinsic.files
+  and .profiles.enumerationIntrinsicDynamic.files >= 2 and .profiles.enumerationIntrinsicDynamic.variants == 2 * .profiles.enumerationIntrinsicDynamic.files
+  and .profiles.iteratorSurface.files >= 39 and .profiles.iteratorSurface.variants == 2 * .profiles.iteratorSurface.files
+  and .profiles.annexCapture.files >= 16 and .profiles.annexCapture.variants == .profiles.annexCapture.files
+  and .profiles.typedWithValues.files >= 3 and .profiles.typedWithValues.variants == 2 * .profiles.typedWithValues.files
+  and .profiles.typedWithCalls.files >= 3 and .profiles.typedWithCalls.variants == 2 * .profiles.typedWithCalls.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1506,6 +1523,8 @@ def arraysAndModules:
         or .profile == "dynamicFresh" or .profile == "moduleAsyncReuse" or .profile == "asyncDynamicReuse"
         or .profile == "dynamicDeferredLeaf" or .profile == "dynamicDeferredLeafSloppy" or .profile == "asyncDeferredAbrupt"
         or .profile == "moduleDeferred" or .profile == "moduleDeferredPrivate"
+        or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
+        or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
         or .profile == "asyncSourceIndirect"
         or .profile == "asyncSourceAwait" or .profile == "moduleSourceExport" or .profile == "moduleSourceRealm" or .profile == "moduleSourceRealmHelper"
@@ -1526,6 +1545,16 @@ def arraysAndModules:
   and ([.differences.proofs[] | select(.profile == "dynamicDeferredLeaf" and (.dependencies | length) == 1 and .dependencies[0].specifier == "./empty_FIXTURE.js")] | length) == 18
   and ([.differences.proofs[] | select(.profile == "dynamicDeferredLeafSloppy" and (.dependencies | length) == 1 and .dependencies[0].specifier == "./empty_FIXTURE.js")] | length) == 4
   and ([.differences.proofs[] | select(.profile == "asyncDeferredAbrupt" and .dependencies == [])] | length) == 16
+  and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
+  and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
+  and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
+  and all(.proofs[]; if .profile == "moduleDeferredCycleAsync" then (.dependencies|length) == 1 else true end)
+  and .profiles.moduleDeferredAsync.files >= 4 and .profiles.moduleDeferredAsync.variants == .profiles.moduleDeferredAsync.files
+  and .profiles.moduleDeferredOrder.files >= 3 and .profiles.moduleDeferredOrder.variants == .profiles.moduleDeferredOrder.files
+  and .profiles.moduleDeferredSyntax.files >= 2 and .profiles.moduleDeferredSyntax.variants == .profiles.moduleDeferredSyntax.files
+  and ([.proofs[] | select(.profile == "moduleDeferredAsync") | .dependencies | length] | sort) == [2,3,4,11]
+  and ([.proofs[] | select(.profile == "moduleDeferredOrder") | .dependencies | length] | sort) == [3,4,5]
+  and all(.proofs[]; if .profile == "moduleDeferredSyntax" then (.dependencies | length) == 1 else true end)
   and .profiles.moduleDeferred.files >= 67 and .profiles.moduleDeferred.variants == .profiles.moduleDeferred.files
   and ([.differences.proofs[] | select(.profile == "moduleDeferred")] | length) == 2
   and .profiles.moduleDeferredPrivate.files >= 1 and .profiles.moduleDeferredPrivate.variants == .profiles.moduleDeferredPrivate.files
@@ -1634,6 +1663,8 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "arrowTemplate")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "asyncRendering")] | length) == 12
   and .summary.pending["Switch completion"] == 2
+  and .summary.pending["Declaration completion"] == 24
+  and ([.diagnostics.proofs[] | select(.profile == "annexScriptCompletion")] | length) == 24
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
   and .summary.pending["Enumeration order"] == 1
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
@@ -1669,6 +1700,7 @@ def modesAndDiagnostics:
   and all(.diagnostics.proofs[];
     (if .profile == "moduleOrderEdition" then .modes == ["module"] and (.dependencies | length) == 5
       and all(.dependencies[]; (.sha256 | test("^[a-f0-9]{64}$")))
+     elif .profile == "annexScriptCompletion" then .modes == ["sloppy"] and .dependencies == null
      elif .profile == "classPrivateClosedStrict" then .modes == ["strict"] and .dependencies == null
      elif .profile == "asyncDynamicClock" then
        (.path | endswith("/await-import-evaluation.js")) and .modes == ["sloppy","strict"]
@@ -1715,7 +1747,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11195 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11277 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
