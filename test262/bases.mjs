@@ -505,6 +505,7 @@ const groups = {
   ReplayAtomicSuspend2023: ["AtomicSuspend2023"],
   ReplayAtomicSuspend2023Worker: ["AtomicSuspend2023Worker"],
   ReplayAtomicWindow2023: ["AtomicWindow2023"],
+  ReplayAtomicSleep2023: ["AtomicSleep2023"],
   ReplayAtomicSignal: ["AtomicSignal"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
@@ -1001,6 +1002,7 @@ const groups = {
   ReplayIntrinsicPresence: ["IntrinsicPresence"],
   ReplayJSONDirect: ["JSONDirect"],
   ReplayJSONControlLoop: ["JSONControlLoop"],
+  ReplayJSONMember: ["JSONMember"],
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModuleComponent: ["ModuleDeferredComponent"],

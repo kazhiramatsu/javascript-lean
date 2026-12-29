@@ -234,7 +234,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       return [f.path,{...row,path:f.path,sha256:f.sha256,features,includes,
         flags:worker?[]:["CanBlockIsTrue"],harness:[...row.harness,...includes]}];
     }
-    if (f.profile === "atomicBatch" || f.profile === "atomicSignal" || f.profile === "atomicFifo") return [f.path, {
+    if (["atomicBatch","atomicSignal","atomicFifo","atomicSleep2023"].includes(f.profile)) return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:[],
       features:["Atomics",...(f.path.includes("/bigint/") ? ["BigInt"] : []),"SharedArrayBuffer","TypedArray"],
       includes:["atomicsHelper.js"],harness:[...row.harness,"atomicsHelper.js"],
@@ -310,7 +310,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 361, variants: 677 });
+  assert.deepEqual(summary.findings, { files: 379, variants: 713 });
   assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
@@ -319,7 +319,7 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
   assert.equal(summary.pending["Switch completion"], 2);
-  assert.equal(summary.pending["Edition difference"], 58);
+  assert.equal(summary.pending["Edition difference"], 76);
   assert.equal(summary.pending["Unhandled rejection"], 51);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
@@ -357,7 +357,9 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     }
   }
   assert.equal(notes.match(/The ES2023 timeout steps/g).length,15);
-  for (const item of reports.filter(f=>f.profile.startsWith("atomicSuspend2023") || f.profile==="atomicWindow2023")) {
+  assert.equal(notes.match(/A synchronous wait needs a measured interval/g).length,18);
+  for (const item of reports.filter(f=>f.profile.startsWith("atomicSuspend2023") ||
+      f.profile==="atomicWindow2023" || f.profile==="atomicSleep2023")) {
     const base=files.get(item.path);
     assert.throws(()=>route(base,"atomicViews"),/diagnostic cannot receive coverage/);
     for (const patch of [{modes:["strict"]},{features:[]},{flags:["async"]},{sha256:""},

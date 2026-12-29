@@ -4253,8 +4253,16 @@ const modules = [
   "Test262JSONDirectCall", "Test262JSONDirectRun", "Test262JSONDirectRead", "Test262JSONDirect",
   "ObjectArrayForInDense", "ObjectArrayForInWalk", "Test262JSONControlBody", "Test262JSONControlRun",
   "Test262JSONControlLoopRead", "Test262JSONControlLoop",
+  "Test262AtomicSleepOperand", "Test262AtomicSleepQueue", "Test262AtomicSleepMemory",
+  "Test262AtomicSleepParent", "Test262AtomicSleepRun", "Test262AtomicSleepObservations",
+  "Test262AtomicSleepLex", "Test262AtomicSleepRead", "Test262AtomicSleep",
+  "Test262JSONContainerShape", "Test262JSONContainerHeap", "Test262JSONMemberRun",
+  "Test262JSONMemberRead", "Test262JSONMember",
 ];
 const checks = [
+  "Test262JSONMemberAudit", "Test262JSONMemberBoundary", "Test262JSONMemberOrdinary",
+  "Test262JSONMemberWrong",
+  "Test262AtomicSleepTests",
   "Test262JSONControlLoopAudit", "Test262JSONControlLoopBoundary", "Test262JSONControlLoopOrdinary",
   "Test262JSONControlLoopWrong",
   "Test262JSONDirectAudit", "Test262JSONDirectBoundary", "Test262JSONDirectOrdinary",
@@ -7930,6 +7938,7 @@ const profiles = {
   typedRABMapSpecies: { phase: "positive", template: "TypedRABMapSpecies", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   jsonDirect: { phase: "positive", template: "JSONDirect" },
   jsonControlLoop: { phase: "positive", template: "JSONControlLoop" },
+  jsonMember: { phase: "positive", template: "JSONMember" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8207,7 +8216,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
-  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop"].includes(profile)) {
+  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember"].includes(profile)) {
     assert.ok((profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ? datePresent : directJSONScript).test(row.path),row.path);
     assert.deepEqual(row.flags,[],row.path);
     assert.ok(!row.features.includes("cross-realm"),row.path);
@@ -9982,7 +9991,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
-  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop"].includes(kind)) return "test262/SuggestStandard.lean";
+  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember"].includes(kind)) return "test262/SuggestStandard.lean";
   if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";

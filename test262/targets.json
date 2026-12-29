@@ -48012,5 +48012,9 @@
     "test/built-ins/JSON/parse/15.12.2-2-7.js",
     "test/built-ins/JSON/parse/15.12.2-2-8.js",
     "test/built-ins/JSON/parse/15.12.2-2-9.js"
+  ],
+  "jsonMember": [
+    "test/built-ins/JSON/parse/S15.12.2_A1.js",
+    "test/built-ins/JSON/parse/duplicate-proto.js"
   ]
 }
