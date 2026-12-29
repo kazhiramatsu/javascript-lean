@@ -167,8 +167,9 @@ const source = `
   }
   async function sourceGraph() {
     const sources = new Map([
-      ["./left", "import source value from '<module source>'; export {value}"],
-      ["./right", "import source value from '<module source>'; export {value}"],
+      ["./root", "import {mod} from './bridge'; export {mod}"],
+      ["./left", "import source mod from '<module source>'; export {mod}"],
+      ["./right", "import source mod from '<module source>'; export {mod}"],
       ["./bridge", "export * from './left'; export * from './right'"],
       ["./leaf", "export const n=31"],
       ["./indirect", "import source data from './leaf'"],
@@ -193,10 +194,10 @@ const source = `
     });
     const load = s=>new Script(s,{importModuleDynamically:constants.USE_MAIN_CONTEXT_DEFAULT_LOADER}).runInThisContext({timeout:1000});
     try {
-      for(const [k,e] of [['star',"import('./bridge')"],['one',"import('./left')"],['host',"import.source('<module source>')"],['direct',"import.source('./leaf')"],['indirect',"import('./indirect')"],['bad',"import('./unused')"]]){
+      for(const [k,e] of [['read',"import('./root')"],['star',"import('./bridge')"],['one',"import('./left')"],['host',"import.source('<module source>')"],['direct',"import.source('./leaf')"],['indirect',"import('./indirect')"],['bad',"import('./unused')"]]){
         try {
           const x=await load(e);
-          const a=k==='host'?x:x.value;
+          const a=k==='host'?x:x.mod;
           const C=Object.getPrototypeOf(WebAssembly.Module);
           result[k]={keys:Object.keys(x),type:typeof a,brand:a instanceof C,base:a&&Object.getPrototypeOf(Object.getPrototypeOf(a))===C.prototype};
         } catch (err) {result[k]={name:err.name,code:err.code,msg:err.message.slice(0,128),syntax:err instanceof SyntaxError}}
