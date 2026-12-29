@@ -30,6 +30,7 @@ import { withMaskProfile, withMaskMetadata, monitorWithMask } from "./with-mask.
 import { namedScopeProfile, namedScopeMetadata, monitorNamedScope } from "./named-scope.mjs";
 import { constructMetadata, monitorConstruct } from "./async-construct.mjs";
 import { reentryMetadata, monitorReentry } from "./reentry.mjs";
+import { usingEvalStrings } from "./using-eval.mjs";
 import { usingMetadata, monitorUsing } from "./using.mjs";
 import { generatorResourceMetadata, monitorGeneratorResource } from "./generator-resource.mjs";
 import { asyncDisposeMetadata, monitorAsyncDispose } from "./async-dispose.mjs";
@@ -235,7 +236,10 @@ function captureCompletion(ctx,label,checkpoint,allAssertions,track,failures) {
       return;
     }
     assert.equal(errors.length, 0, "suppressed assertion in " + label);
-    if (doneArity !== undefined) assert.deepEqual(arities,[doneArity],label);
+    if (doneArity !== undefined) {
+      const detail = printed.filter(x => typeof x === "string").join(" ").slice(0,512);
+      assert.deepEqual(arities,[doneArity],detail ? label + " " + detail : label);
+    }
     if (exactDone) assert.deepEqual(events, [undefined], label);
     else assert.deepEqual(events.map(Boolean), [false], label);
     assert.deepEqual(printed, ["Test262:AsyncTestComplete"], label);
@@ -252,7 +256,8 @@ async function drain(test, mode, init, inspect = false) {
   const ctx = createContext({ report: unexpected, assertionFailure: unexpected }, {
     microtaskMode: "afterEvaluate",
     codeGeneration: {
-      strings: evalDefaultStrings(test.path,test.source,test.defaults) ||
+      strings: usingEvalStrings(test.path,test.source,test.using) ||
+        evalDefaultStrings(test.path,test.source,test.defaults) ||
         test.directEval === true || test.construct === true || test.named?.strings === true,
       wasm: false,
     },

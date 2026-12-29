@@ -41,6 +41,7 @@ import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { futureSite } from "./temporal-future.mjs";
+import { usingEvalStrings } from "./using-eval.mjs";
 import { monitorUsing, usingMetadata, usingProfile, usingSite } from "./using.mjs";
 import { generatorResourceMetadata, generatorResourceSite } from "./generator-resource.mjs";
 import { asyncDisposeMetadata, disposeSite, disposeDifference, disposeFailure, observeDisposeDifference } from "./async-dispose.mjs";
@@ -5204,8 +5205,19 @@ const modules = [
   "Test262StringCodesNumeric", "Test262StringCodesTrace", "Test262StringCodesRealm",
   "Test262StringCodesArguments", "Test262StringCodesRun", "Test262StringCodesRead",
   "Test262StringCodes",
+  "Test262UsingEvalInner", "Test262UsingEvalRead", "Test262UsingEvalRealm", "Test262UsingEvalRun",
+  "Test262UsingEval",
+  "Test262StringCodeUnitsCore", "Test262StringCodeUnitsRun", "Test262StringCodeUnitsRead",
+  "Test262StringCodeUnits",
+  "Test262StackDataEnumerate", "Test262StackDataProbe", "Test262StackDataCycle",
+  "Test262StackDataReplace", "Test262StackDataLiteral", "Test262StackDataNative",
+  "Test262StackDataRead", "Test262StackData",
 ];
 const checks = [
+  "Test262StackDataTests",
+  "Test262StringCodeUnitsAudit", "Test262StringCodeUnitsBoundary", "Test262StringCodeUnitsOrdinary",
+  "Test262StringCodeUnitsWrong",
+  "Test262UsingEvalTests",
   "Test262StringCodesAudit", "Test262StringCodesBoundary", "Test262StringCodesOrdinary",
   "Test262StringCodesWrong",
   "Test262UsingConstantTests",
@@ -7738,6 +7750,8 @@ const profiles = {
   stackAccessPlain: { phase: "positive", template: "StackGetterPlain" },
   stackAccessProxy: { phase: "positive", template: "StackGetterProxy", includes: ["proxyTrapsHelper.js"] },
   stackAccessGuard: { phase: "positive", template: "StackGuard", includes: ["nativeErrors.js"] },
+  stackAccessData: { phase: "positive", template: "StackData", includes: ["propertyHelper.js","nativeErrors.js"] },
+  stackAccessOther: { phase: "positive", template: "StackDataOther", includes: ["propertyHelper.js"] },
   mathSumClose: { phase: "positive", template: "MathSumClose" },
   iteratorZipResult: { phase: "positive", template: "IteratorZipResult" },
   iteratorZipProxy: { phase: "positive", template: "IteratorZipProxy" },
@@ -7768,6 +7782,8 @@ const profiles = {
   usingSyntaxSloppyAsync: { phase: "positive", template: "UsingSyntaxSloppyAsync", includes: ["asyncHelpers.js"] },
   usingConstant: { phase: "positive", template: "UsingConstant" },
   usingConstantAsync: { phase: "positive", template: "UsingConstantAsync", includes: ["asyncHelpers.js"] },
+  usingEval: { phase: "positive", template: "UsingEval" },
+  usingEvalAsync: { phase: "positive", template: "UsingEvalAsync", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -9203,6 +9219,7 @@ const profiles = {
   stringPatternCallback: { phase: "positive", template: "StringPatternCallback" },
   stringPatternOrder: { phase: "positive", template: "StringPatternOrder" },
   stringCodes: { phase: "positive", template: "StringCodes" },
+  stringCodeUnits: { phase: "positive", template: "StringCodeUnits" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -10099,6 +10116,12 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/fromCharCode/S9.7_A2.1.js","stringCodeUnits"],
+  ["test/built-ins/String/fromCharCode/S9.7_A2.2.js","stringCodeUnits"],
+  ["test/built-ins/String/fromCharCode/S9.7_A3.1_T1.js","stringCodeUnits"],
+  ["test/built-ins/String/fromCharCode/S9.7_A3.1_T2.js","stringCodeUnits"],
+  ["test/built-ins/String/fromCharCode/S9.7_A3.1_T3.js","stringCodeUnits"],
+  ["test/built-ins/String/fromCharCode/S9.7_A3.2_T1.js","stringCodeUnits"],
   ["test/built-ins/String/fromCharCode/S15.5.3.2_A2.js","stringCodes"],
   ["test/built-ins/String/fromCharCode/S15.5.3.2_A3_T1.js","stringCodes"],
   ["test/built-ins/String/fromCharCode/touint16-tonumber-throws-bigint.js","stringCodes"],
@@ -11750,13 +11773,14 @@ export function observe({ row, source, profile }, harness) {
   const identifier = yieldIdentifierProfile(profile) ? yieldIdentifierMetadata(row,profile) : null;
   const mask = withMaskProfile(profile) ? withMaskMetadata(row,profile) : null;
   const scope = namedScopeProfile(profile) ? namedScopeMetadata(row,profile) : null;
+  const usingStrings = usingEvalStrings(row.path,source,profile);
   const syncAdapter = profile === "syncAdapterPromise";
   const generatorSync = profile === "generatorSyncPromise";
   if (needsDetach || visits || syncAdapter || generatorSync) route(row, profile);
   for (const mode of row.modes) {
     const sourceText = profile === "asyncSourceText" || profile === "asyncSourceDynamic";
     const execution = control ?? draft ?? declarations ?? (lookahead ? { strings:false } : null);
-    const ctx = scriptContext((resize || stringsForResize || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
+    const ctx = scriptContext((usingStrings || resize || stringsForResize || regExpEval || statementEval || compileConstructor) ? { codeGeneration: { strings:true, wasm:false } }
       : loop ? { codeGeneration: { strings: loop.strings, wasm: false } }
       : execution ? { codeGeneration: { strings: execution.strings, wasm: false } }
       : defaults ? { codeGeneration: { strings: evalDefaultStrings(row.path,source,defaults), wasm: false } }
@@ -11827,7 +11851,7 @@ export function observe({ row, source, profile }, harness) {
         const verifyMeta = profile.startsWith("generatorAsyncMeta") ? monitorAsyncMeta(ctx,row,profile) : null;
         const result = script.runInContext(ctx, { timeout: loop?.timeout ?? 1000 });
         if (usingProfile(profile)) {
-          const traced = realm(row,harness);
+          const traced = realm(row,harness,scriptContext({codeGeneration:{strings:usingStrings,wasm:false}}));
           const finish = monitorUsing(traced,row.path,profile,mode);
           finish(script.runInContext(traced,{timeout:1000}));
         }
@@ -11926,6 +11950,8 @@ export function disagreements(inventory, cases, manifest) {
       stackAccessPlain: ["positive", null, "TypeError"],
       stackAccessProxy: ["positive", null, "TypeError"],
       stackAccessGuard: ["positive", null, "TypeError"],
+      stackAccessData: ["positive", null, "TypeError"],
+      stackAccessOther: ["positive", null, "TypeError"],
       mathSumClose: ["positive", null, "Test262Error"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
       asyncEvalParams: ["positive", null, "double $DONE"],
@@ -12957,6 +12983,7 @@ export function selectorFor(kind) {
   if (["stackAccessNative"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessForeign","stackAccessPlain","stackAccessProxy"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessGuard"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["stackAccessData","stackAccessOther"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSumClose") return "test262/SuggestScalar.lean";
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";
