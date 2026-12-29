@@ -44,6 +44,6 @@ example : check false .probe = false := rfl
 #print axioms JsProof.Test262.GeneratorGoal.passBoth
 #print axioms JsProof.Test262.GeneratorGoal.enters
 #print axioms JsProof.Test262.GeneratorGoal.failure_iff
-#print axioms noModule
+#print axioms JsProof.Test262.GeneratorGoal.Checks.noModule
 
 end JsProof.Test262.GeneratorGoal.Checks
