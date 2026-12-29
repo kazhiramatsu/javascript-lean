@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
-import { validateYear } from "./temporal-merge.mjs";
+import { civilYear } from "./temporal-merge.mjs";
 import { cycleProfile } from "./temporal-cycle.mjs";
 import { observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
 
@@ -99,7 +99,7 @@ test("calendar tables bind string keys and include only the specified message",
     assert.throws(()=>temporalMetadata({...item,...patch},profile));
   const values=Array.from({length:80},(_,i)=>{
     const year=5730+i;
-    const days=validateYear("hebrew",year).widths.reduce((a,b)=>a+b,0);
+    const days=civilYear("hebrew",year).widths.reduce((a,b)=>a+b,0);
     return year+":"+days;
   });
   const source=`const calendar="hebrew";const options={overflow:"reject"};
