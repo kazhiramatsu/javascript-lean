@@ -50468,5 +50468,14 @@
   "iteratorZipArray": [],
   "mathRandom": [
     "test/built-ins/Math/random/S15.8.2.14_A1.js"
+  ],
+  "dateHintReject": [
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-invalid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/this-val-non-obj.js"
+  ],
+  "iteratorZipGate": [],
+  "iteratorZipIntrinsic": [],
+  "mathHalf": [
+    "test/built-ins/Math/f16round/value-conversion.js"
   ]
 }

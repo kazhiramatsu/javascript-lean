@@ -1199,6 +1199,23 @@
     "test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-strict-checks-remaining-done.js",
     "test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-strict-iterator-close-i-is-not-zero-abrupt-completion.js",
     "test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-strict-iterator-close-i-is-zero-abrupt-completion.js",
-    "test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-strict-iterator-step-abrupt-completion.js"
+    "test/built-ins/Iterator/zipKeyed/iterator-zip-iteration-strict-iterator-step-abrupt-completion.js",
+    "test/built-ins/Iterator/zip/is-function.js",
+    "test/built-ins/Iterator/zip/iterables-primitive.js",
+    "test/built-ins/Iterator/zip/iterator-non-iterable.js",
+    "test/built-ins/Iterator/zip/non-constructible.js",
+    "test/built-ins/Iterator/zip/options-mode.js",
+    "test/built-ins/Iterator/zip/options-padding.js",
+    "test/built-ins/Iterator/zip/options.js",
+    "test/built-ins/Iterator/zip/proto.js",
+    "test/built-ins/Iterator/zipKeyed/is-function.js",
+    "test/built-ins/Iterator/zipKeyed/iterables-primitive.js",
+    "test/built-ins/Iterator/zipKeyed/non-constructible.js",
+    "test/built-ins/Iterator/zipKeyed/options-mode.js",
+    "test/built-ins/Iterator/zipKeyed/options-padding.js",
+    "test/built-ins/Iterator/zipKeyed/options.js",
+    "test/built-ins/Iterator/zipKeyed/proto.js",
+    "test/built-ins/Iterator/zip/result-is-iterator.js",
+    "test/built-ins/Iterator/zipKeyed/result-is-iterator.js"
   ]
 }

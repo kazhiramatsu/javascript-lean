@@ -62,7 +62,11 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 54 and .summary.unobserved.variants == 108
+  and .summary.unobserved.files == 71 and .summary.unobserved.variants == 142
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipGate" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 15
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipIntrinsic" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 2
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZip" and (.audit | length) == 1
     and .modes == ["sloppy","strict"])] | length) == 6
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorZipArray" and (.audit | length) == 1
@@ -1210,6 +1214,7 @@ def callbacksAndDescriptors:
   and .profiles.temporalDateInstantBrand.files >= 2 and .profiles.temporalDateInstantBrand.variants == 2 * .profiles.temporalDateInstantBrand.files
   and .profiles.temporalDateInstant.files >= 2 and .profiles.temporalDateInstant.variants == 2 * .profiles.temporalDateInstant.files
   and .profiles.dateHint.files >= 12 and .profiles.dateHint.variants == 2 * .profiles.dateHint.files
+  and .profiles.dateHintReject.files >= 2 and .profiles.dateHintReject.variants == 2 * .profiles.dateHintReject.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -1733,6 +1738,7 @@ def typedArraysAndOperators:
   and .profiles.mathRound.files >= 1 and .profiles.mathRound.variants == 2 * .profiles.mathRound.files
   and .profiles.mathScalar.files >= 4 and .profiles.mathScalar.variants == 2 * .profiles.mathScalar.files
   and .profiles.mathRandom.files >= 1 and .profiles.mathRandom.variants == 2 * .profiles.mathRandom.files
+  and .profiles.mathHalf.files >= 1 and .profiles.mathHalf.variants == 2 * .profiles.mathHalf.files
   and .profiles.scalarConstructor.files >= 2 and .profiles.scalarConstructor.variants == 2 * .profiles.scalarConstructor.files
   and .profiles.scalarConstructorProbe.files >= 1 and .profiles.scalarConstructorProbe.variants == 2 * .profiles.scalarConstructorProbe.files
   and .profiles.scalarConstructorStrict.files >= 1 and .profiles.scalarConstructorStrict.variants == .profiles.scalarConstructorStrict.files
@@ -2551,7 +2557,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12465 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12477 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

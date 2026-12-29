@@ -57,6 +57,7 @@ import Test262DateInstantConstructor
 import Test262DateInstantBrand
 import Test262DateInstant
 import Test262DateHint
+import Test262DateHintReject
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -424,6 +425,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateHint.lexAll body | none
     let p ← DateHint.parse ts
     guard (DateHint.check p)
+    return kind
+  | ["dateHintReject"] => do
+    guard (headerOK header)
+    let .ok ts := DateHintReject.lexAll body | none
+    let p ← DateHintReject.parse ts
+    guard (DateHintReject.check p)
     return kind
   | _ => none
 
