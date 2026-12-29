@@ -58,6 +58,7 @@ import { observeArrayWithLimits, validateArrayWithLimits } from "./array-with-li
 import { observeArraySparseExit, validateArraySparseExit } from "./array-sparse-exit.mjs";
 import { observeArraySparseProxy, validateArraySparseProxy } from "./array-sparse-proxy.mjs";
 import { observeArraySparseSplice, validateArraySparseSplice } from "./array-sparse-splice.mjs";
+import { observeArrayJoinNumbers, validateArrayJoinNumbers } from "./array-join-numbers.mjs";
 import { observeTypedSetSameGrow, validateTypedSetSameGrow } from "./typed-set-same-resize.mjs";
 import { validateAtomicSignal, observeAtomicSignal } from "./atomic-signal.mjs";
 import { validateAtomicWindow2023, observeAtomicWindow2023 } from "./atomic-window2023.mjs";
@@ -113,6 +114,7 @@ export const diagnosticTemplates = Object.freeze({
   arraySparseExit: "ArraySparseExit",
   arraySparseProxy: "ArraySparseProxy",
   arraySparseSplice: "ArraySparseSplice",
+  arrayJoinNumbers: "ArrayJoinNumbers",
   typedSetSameGrow: "TypedSetSameGrow",
   atomicSignal: "AtomicSignal",
   atomicWindow2023: "AtomicWindow2023",
@@ -231,6 +233,7 @@ export function diagnosticReason(profile) {
   if (profile === "arraySparseExit") return "Host assumption";
   if (profile === "arraySparseProxy") return "Host assumption";
   if (profile === "arraySparseSplice") return "Host assumption";
+  if (profile === "arrayJoinNumbers") return "Host assumption";
   if (profile === "asyncAtomicRace" || profile === "asyncAtomicPair" || profile === "asyncAtomicLocation" || profile === "asyncAtomicWake" || profile === "asyncAtomicPoll" || profile === "asyncAtomicWoken" || profile === "atomicBatch" || profile === "atomicFifo" || profile === "atomicSignal" || profile === "typedSetSameGrow" || profile === clockProfile || profile === "temporalClock") return "Host assumption";
   return (importRefusal(profile) || profile.endsWith("Rejected")) ? "Unhandled rejection" : "Edition difference";
 }
@@ -276,6 +279,7 @@ export function validateDiagnostic(row, profile) {
   if (profile === "arraySparseExit") return validateArraySparseExit(row,profile);
   if (profile === "arraySparseProxy") return validateArraySparseProxy(row,profile);
   if (profile === "arraySparseSplice") return validateArraySparseSplice(row,profile);
+  if (profile === "arrayJoinNumbers") return validateArrayJoinNumbers(row,profile);
   if (profile === "typedSetSameGrow") return validateTypedSetSameGrow(row,profile);
   if (profile === "atomicWindow2023") return validateAtomicWindow2023(row,profile);
   if (atomicSuspendProfile(profile)) return validateAtomicSuspend(row,profile);
@@ -357,6 +361,7 @@ const promiseOrEdition = c =>
   c.profile !== "arraySparseExit" &&
   c.profile !== "arraySparseProxy" &&
   c.profile !== "arraySparseSplice" &&
+  c.profile !== "arrayJoinNumbers" &&
   c.profile !== "typedSetSameGrow" &&
   c.profile !== "atomicWindow2023" &&
   !atomicSuspendProfile(c.profile) &&
@@ -431,6 +436,7 @@ export function observeDiagnosticSelection(all,harness) {
     + all.filter(c=>c.profile === "arraySparseExit").reduce((n,c)=>n+observeArraySparseExit(c,harness),0)
     + all.filter(c=>c.profile === "arraySparseProxy").reduce((n,c)=>n+observeArraySparseProxy(c,harness),0)
     + all.filter(c=>c.profile === "arraySparseSplice").reduce((n,c)=>n+observeArraySparseSplice(c,harness),0)
+    + all.filter(c=>c.profile === "arrayJoinNumbers").reduce((n,c)=>n+observeArrayJoinNumbers(c,harness),0)
     + all.filter(c=>c.profile==="typedSetSameGrow").reduce((n,c)=>n+observeTypedSetSameGrow(c,harness),0)
     + observeAtomicWindow2023(all.filter(c => c.profile === "atomicWindow2023"),harness)
     + observeAtomicSuspend(all.filter(c => atomicSuspendProfile(c.profile)),harness)

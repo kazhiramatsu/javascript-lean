@@ -45,10 +45,24 @@ end JsProof.Test262.UriHooks.Tests
 
 #print axioms JsProof.Test262.UriHooks.Body
 #print axioms JsProof.Test262.UriHooks.Methods
-#print axioms JsProof.Test262.UriHooks.Body.slot
-#print axioms JsProof.Test262.UriHooks.Methods.slots
+#print axioms JsProof.Test262.UriHooks.Call
+#print axioms JsProof.Test262.UriHooks.EventLog
+#print axioms JsProof.Test262.UriHooks.Memory
+#print axioms JsProof.Test262.UriHooks.Answer
+#print axioms JsProof.Test262.UriHooks.objectId
+#print axioms JsProof.Test262.UriHooks.inheritedNumber
+#print axioms JsProof.Test262.UriHooks.inheritedString
+#print axioms JsProof.Test262.UriHooks.valueFn
+#print axioms JsProof.Test262.UriHooks.stringFn
+#print axioms JsProof.Test262.UriHooks.empty
+#print axioms JsProof.Test262.UriHooks.root
+#print axioms JsProof.Test262.UriHooks.install
+#print axioms JsProof.Test262.UriHooks.Methods.literal
 #print axioms JsProof.Test262.UriHooks.initial
+#print axioms JsProof.Test262.UriHooks.record
 #print axioms JsProof.Test262.UriHooks.Body.reply
+#print axioms JsProof.Test262.UriHooks.inert
+#print axioms JsProof.Test262.UriHooks.tags
 #print axioms JsProof.Test262.UriHooks.dispatch
 #print axioms JsProof.Test262.UriHooks.conversion
 #print axioms JsProof.Test262.UriHooks.operations
@@ -85,6 +99,8 @@ end JsProof.Test262.UriHooks.Tests
 #print axioms JsProof.Test262.UriHooks.Read.declare
 #print axioms JsProof.Test262.UriHooks.Read.call
 #print axioms JsProof.Test262.UriHooks.Read.normal
+#print axioms JsProof.Test262.UriHooks.Read.caught
+#print axioms JsProof.Test262.UriHooks.Read.normalCatch
 #print axioms JsProof.Test262.UriHooks.Read.abrupt
 #print axioms JsProof.Test262.UriHooks.Read.trial
 #print axioms JsProof.Test262.UriHooks.Read.sequence

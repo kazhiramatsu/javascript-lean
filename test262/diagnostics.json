@@ -2323,5 +2323,10 @@
     "path": "test/built-ins/Array/prototype/splice/create-species-length-exceeding-integer-limit.js",
     "profile": "arraySparseSplice",
     "sha256": "cffa35256e8eab822eb1a0a31d4f08bfc7e088669124840f49e3c31fb6911475"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/join/number-elements.js",
+    "profile": "arrayJoinNumbers",
+    "sha256": "54fb044158acf917728c1d413135845a3f0df244ed30bf3bbd2f027cb779fa0b"
   }
 ]

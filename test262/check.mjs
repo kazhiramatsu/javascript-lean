@@ -4758,8 +4758,32 @@ const modules = [
   "Test262AnnexHtml",
   "Test262ArrayWritableProbeCalls", "Test262ArrayWritableProbeRun", "Test262ArrayWritableProbeRead",
   "Test262ArrayWritableProbe",
+  "Test262ArgumentDetach",
+  "ObjectClosedDefinition", "Test262ObjectPreventGrowthRun", "Test262ObjectPreventGrowthRead",
+  "Test262ObjectPreventGrowth",
+  "Test262UriAsciiUpper", "Test262UriAsciiSelection", "Test262UriAsciiRoute", "Test262UriAsciiRun",
+  "Test262UriAsciiRead", "Test262UriAscii",
+  "ObjectWriteProbeFrame", "Test262DateInheritedPropertyRun", "Test262DateInheritedPropertyRead",
+  "Test262DateInheritedProperty",
+  "Test262GlobalLockedShadowRun", "Test262GlobalLockedShadowRead", "Test262GlobalLockedShadow",
+  "Test262NumberTextWitness", "Test262ArrayJoinNumbersValue", "Test262ArrayJoinNumbersRead",
+  "Test262ArrayJoinNumbersGroup", "Test262ArrayJoinNumbersJoin", "Test262ArrayJoinNumbersLoop",
+  "Test262ArrayJoinNumbers", "Test262ArrayJoinNumbersStage",
+  "Test262DateObjectIdentityRun", "Test262DateObjectIdentityRead", "Test262DateObjectIdentity",
 ];
 const checks = [
+  "Test262DateObjectIdentityAudit", "Test262DateObjectIdentityBoundary",
+  "Test262DateObjectIdentityOrdinary", "Test262DateObjectIdentityWrong",
+  "Test262ArrayJoinNumbersTests",
+  "Test262GlobalLockedShadowAudit", "Test262GlobalLockedShadowBoundary",
+  "Test262GlobalLockedShadowOrdinary", "Test262GlobalLockedShadowWrong",
+  "Test262DateInheritedPropertyAudit", "Test262DateInheritedPropertyBoundary",
+  "Test262DateInheritedPropertyOrdinary", "Test262DateInheritedPropertyWrong",
+  "Test262UriAsciiTests",
+  "Test262ObjectPreventGrowthAudit", "Test262ObjectPreventGrowthBoundary",
+  "Test262ObjectPreventGrowthOrdinary", "Test262ObjectPreventGrowthWrong",
+  "Test262ArgumentDetachAudit", "Test262ArgumentDetachBoundary", "Test262ArgumentDetachHelper",
+  "Test262ArgumentDetachWrong",
   "Test262ArrayWritableProbeAudit", "Test262ArrayWritableProbeBoundary",
   "Test262ArrayWritableProbeOrdinary", "Test262ArrayWritableProbeWrong",
   "Test262AnnexHtmlTests",
@@ -8305,6 +8329,10 @@ const profiles = {
   arrayHiddenIndex: { phase: "positive", template: "ArrayHiddenIndex" },
   arrayPrototypeIndex: { phase: "positive", template: "ArrayPrototypeIndex" },
   arrayWritableProbe: { phase: "positive", template: "ArrayWritableProbe", includes: ["propertyHelper.js"] },
+  objectPreventGrowth: { phase: "positive", template: "ObjectPreventGrowth" },
+  dateInheritedProperty: { phase: "positive", template: "DateInheritedProperty", includes: ["propertyHelper.js"] },
+  globalLockedShadow: { phase: "positive", template: "GlobalLockedShadow" },
+  dateObjectIdentity: { phase: "positive", template: "DateObjectIdentity" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -8515,6 +8543,7 @@ const profiles = {
   uriUnitsRaw: { phase: "positive", template: "UriUnitsRaw", includes: ["decimalToHexString.js"] },
   uriUnits: { phase: "positive", template: "UriUnits" },
   uriHooks: { phase: "positive", template: "UriHooks" },
+  uriAscii: { phase: "positive", template: "UriAscii", includes: ["decimalToHexString.js"] },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -9197,6 +9226,10 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Object/S15.2.2.1_A2_T5.js","dateObjectIdentity"],
+  ["test/built-ins/Object/defineProperty/15.2.3.6-4-625gs.js","globalLockedShadow"],
+  ["test/built-ins/Object/defineProperty/15.2.3.6-3-171-1.js","dateInheritedProperty"],
+  ["test/built-ins/Object/defineProperty/15.2.3.6-4-1.js","objectPreventGrowth"],
   ["test/built-ins/Object/defineProperty/15.2.3.6-4-195.js","arrayWritableProbe"],
   ["test/built-ins/Object/defineProperty/15.2.3.6-4-191.js","arrayPrototypeIndex"],
   ["test/built-ins/Object/defineProperties/15.2.3.7-6-a-203.js","arrayHiddenIndex"],
@@ -10252,7 +10285,7 @@ export function observe({ row, source, profile }, harness) {
     for (const mode of row.modes) runHTMLDDA({row,source},harness,mode);
     return row.modes.length;
   }
-  if (["dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
+  if (["dateObjectIdentity", "dateGetter", "dateMutation", "dateSetter", "dateClip", "dateFailure", "dateValue", "dateOrder", "dateOrderArray"].includes(profile)) {
     assert.equal(Intl.DateTimeFormat("en").resolvedOptions().timeZone, "UTC", "Date proofs require TZ=UTC");
   }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) {
@@ -11485,6 +11518,7 @@ export function selectorFor(kind) {
   if (["uriSurrogates"].includes(kind)) return "test262/SuggestURI.lean";
   if (["uriUnits","uriUnitsRaw"].includes(kind)) return "test262/SuggestURI.lean";
   if (["uriHooks"].includes(kind)) return "test262/SuggestURI.lean";
+  if (["uriAscii"].includes(kind)) return "test262/SuggestURI.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";

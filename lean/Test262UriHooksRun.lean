@@ -11,7 +11,6 @@ set_option exponentiation.threshold 4096
 namespace JsProof.Test262.UriHooks
 open JsProof.Values JsProof.Objects
 open UriBinding (Native)
-open ArrayPrimitive (Call Memory EventLog objectId Answer valueFn stringFn record)
 open GeneratorMeta (V)
 
 inductive Claim where
