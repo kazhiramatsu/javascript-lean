@@ -45,7 +45,8 @@ function contrast(script,harness,delta) {
     apply(target,self,args) {
       assert.equal(next,"apply",path);
       next = "construct";
-      calls.push(args);
+      // Proxy argument lists may belong to the script's realm.
+      calls.push(Array.from(args));
       return first;
     },
     construct(target,args,newTarget) {
