@@ -130,6 +130,7 @@ import { typedSubDetachProfile, typedSubDetachMetadata, typedSubDetachPlan } fro
 import { typedCtorBackedProfile, typedCtorBackedMetadata, typedCtorBackedPlan } from "./typed-ctor-backed.mjs";
 import { typedCopyOffsetProfile, typedCopyOffsetMetadata, typedCopyOffsetPlan } from "./typed-copy-offset.mjs";
 import { typedRABBatchProfile, typedRABBatchMetadata, typedRABBatchPlan } from "./typed-rab-batch.mjs";
+import { typedRABOriginProfile, typedRABOriginMetadata, typedRABOriginPlan } from "./typed-rab-origin.mjs";
 import { typedRABSpanProfile, typedRABSpanMetadata, typedRABSpanPlan } from "./typed-rab-span.mjs";
 import { typedRABStableMetadata, typedRABStablePlan, typedRABStableProfile } from "./typed-rab-stable.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
@@ -4347,8 +4348,21 @@ const modules = [
   "Test262JSONForwardAppendRead", "Test262JSONForwardAppend",
   "Test262BufferBoundaryReference", "Test262BufferBoundaryRead", "Test262BufferBoundaryResize",
   "Test262BufferBoundaryRun", "Test262BufferBoundary",
+  "Test262TypedRABOriginCast", "Test262TypedRABOriginConvert", "Test262TypedRABOriginImage",
+  "Test262TypedRABOriginSyntax", "Test262TypedRABOriginRead", "Test262TypedRABOriginEdit",
+  "Test262TypedRABOriginBirth", "Test262TypedRABOriginFlow", "Test262TypedRABOrigin",
+  "Test262TypedRABOriginStage",
+  "ObjectBufferSlice", "ObjectBufferSliceSpecies", "Test262BufferSpeciesRun",
+  "Test262BufferSpeciesCopy", "Test262BufferSpeciesRead", "Test262BufferSpecies",
+  "Test262JSONForwardInputs", "Test262JSONForwardEffects", "Test262JSONForwardClaims",
+  "Test262JSONForwardReplaceRun", "Test262JSONForwardJobs", "Test262JSONForwardLex",
+  "Test262JSONForwardBodyRead", "Test262JSONForwardClaimRead", "Test262JSONForwardReplaceRead",
+  "Test262JSONForwardReplace",
 ];
 const checks = [
+  "Test262JSONForwardReplaceAudit", "Test262JSONForwardReplaceBoundary",
+  "Test262JSONForwardReplaceOrdinary", "Test262JSONForwardReplaceWrong",
+  "Test262TypedRABOriginTests",
   "Test262BufferBoundaryTests",
   "Test262JSONForwardAppendAudit", "Test262JSONForwardAppendBoundary",
   "Test262JSONForwardAppendOrdinary", "Test262JSONForwardAppendWrong",
@@ -4577,6 +4591,7 @@ const checks = [
   "Test262BufferSlotsTests",
   "Test262BufferMoveTests",
   "Test262BufferAttemptTests",
+  "Test262BufferSpeciesTests",
   "Test262AtomicWaitReceiverTests",
   "Test262IteratorMethodViewAudit", "Test262IteratorMethodViewOrdinary",
   "Test262IteratorMethodViewWrong", "Test262IteratorMethodViewBoundary",
@@ -7972,6 +7987,7 @@ const profiles = {
   bufferUnbound: { phase: "positive", template: "BufferUnbound" },
   bufferAttempt: { phase: "positive", template: "BufferAttempt" },
   bufferAttemptDetach: { phase: "positive", template: "BufferAttemptDetach", includes: ["detachArrayBuffer.js"] },
+  bufferSpecies: { phase: "positive", template: "BufferSpecies" },
   atomicWaitReceiver: { phase: "positive", template: "AtomicWaitReceiver" },
   atomicWaitReceiverDetach: { phase: "positive", template: "AtomicWaitReceiverDetach", includes: ["detachArrayBuffer.js"] },
   atomicCapturedDetach: { phase: "positive", template: "AtomicCapturedDetach", includes: ["detachArrayBuffer.js"] },
@@ -8104,6 +8120,8 @@ const profiles = {
   jsonSourceContainer: { phase: "positive", template: "JSONSourceContainer", includes: ["compareArray.js","propertyHelper.js"] },
   typedRABBatch: { phase: "positive", template: "TypedRABBatch", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   jsonForwardAppend: { phase: "positive", template: "JSONForwardAppend", includes: ["compareArray.js"] },
+  typedRABOrigin: { phase: "positive", template: "TypedRABOrigin", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  jsonForwardReplace: { phase: "positive", template: "JSONForwardReplace", includes: ["compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8380,7 +8398,7 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonLocked", "jsonInherited",
 ]);
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
@@ -8795,6 +8813,7 @@ export function route(row, profile) {
   if (profile === "typedCtorBacked" || profile === "typedCtorSubclass") return typedCtorBackedMetadata(row,profile);
   if (profile === "typedCopyOffset") return typedCopyOffsetMetadata(row,profile);
   if (profile === "typedRABBatch") return typedRABBatchMetadata(row,profile);
+  if (profile === "typedRABOrigin") return typedRABOriginMetadata(row,profile);
   if (spanProfiles.has(profile)) return typedRABSpanMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
@@ -9320,6 +9339,7 @@ export function observe({ row, source, profile }, harness) {
     profile === "typedCtorBacked" || profile === "typedCtorSubclass" ? typedCtorBackedPlan(row,source,harness,profile) :
     profile === "typedCopyOffset" ? typedCopyOffsetPlan(row,source,harness,profile) :
     profile === "typedRABBatch" ? typedRABBatchPlan(row,source,harness,profile) :
+    profile === "typedRABOrigin" ? typedRABOriginPlan(row,source,harness,profile) :
     spanProfiles.has(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
@@ -10386,6 +10406,7 @@ export function selectorFor(kind) {
   if (kind === "typedCtorBacked" || kind === "typedCtorSubclass") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedCopyOffset") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedRABBatch") return "test262/SuggestTypedStatic.lean";
+  if (kind === "typedRABOrigin") return "test262/SuggestTypedStatic.lean";
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
@@ -10496,6 +10517,7 @@ export function selectorFor(kind) {
   if (["atomicRevalidate"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicWaitGate","atomicPermit"].includes(kind)) return "test262/SuggestCall.lean";
   if (kind === "bufferMove") return "test262/SuggestCall.lean";
+  if (kind === "bufferSpecies") return "test262/SuggestCall.lean";
   if (["bufferResize","bufferUnbound","bufferAttempt","bufferAttemptDetach","bufferSlots","bufferSlotsDetach","atomicWaitReceiver","atomicWaitReceiverDetach"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicCapturedDetach","atomicCaptured"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicImmediate"].includes(kind)) return "test262/SuggestCall.lean";
@@ -11198,6 +11220,12 @@ export function suggestionInputs(inventory) {
     if (typedRABBatch) {
       typedRABBatchMetadata(row,typedRABBatch);
       candidates.push(JSON.stringify([row.path,typedRABBatch,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedRABOrigin = typedRABOriginProfile(row.path);
+    if (typedRABOrigin) {
+      typedRABOriginMetadata(row,typedRABOrigin);
+      candidates.push(JSON.stringify([row.path,typedRABOrigin,...split(inventory.read(row))]));
       continue;
     }
     const typedRABSpan = typedRABSpanProfile(row.path);

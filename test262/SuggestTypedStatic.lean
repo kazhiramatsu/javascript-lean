@@ -38,6 +38,7 @@ import Test262TypedSubDetach
 import Test262TypedCtorBacked
 import Test262TypedCtorSubclass
 import Test262TypedCopyOffset
+import Test262TypedRABOriginStage
 import Test262TypedRABBatchStage
 import Lean.Data.Json
 
@@ -543,6 +544,12 @@ private def choose (kind header body : String) : Option String :=
   | ["typedCopyOffset"] => do
     guard (headerOK header)
     guard (typedCopyOffsetCandidate body)
+    return kind
+  | ["typedRABOrigin"] => do
+    guard (headerOK header)
+    let .ok ts := TypedRABOrigin.lexAll body | none
+    let xs ← TypedRABOrigin.parse ts
+    guard (TypedRABOrigin.verify xs)
     return kind
   | ["typedRABBatch"] => do
     guard (headerOK header)
