@@ -12,6 +12,7 @@ const sliceGrow = sliceRoot + "coerced-start-end-grow.js";
 const sliceShrink = sliceRoot + "coerced-start-end-shrink.js";
 
 export function typedRABSpanProfile(path) {
+  if (path === sliceRoot + "speciesctor-resize.js") return "typedRABSpecies";
   if (path === sliceGrow || path === sliceShrink) return "typedRABSlice";
   if (path === offset) return "typedRABOffset";
   if (path === grow || path === shrink) return "typedRABSpan";
@@ -393,13 +394,170 @@ function observeSlice(ctx,path,roster) {
   };
 }
 
+// Observe one extra derived constructor over each permitted helper
+// constructor. A proxy observes the outer Construct operation, then
+// invokes the original class with itself as newTarget. Its super call,
+// resize, and return run the original class body in the test realm.
+function observeSpecies(ctx,path,roster) {
+  const proto = Object.getPrototypeOf(ctx.Int8Array.prototype);
+  const symbol = ctx.Symbol.species;
+  const stores = new WeakSet();
+  let index = 0, s;
+  const finish = () => {
+    if (s) assert.equal(s.phase,"done",path);
+  };
+  const bytes = buffer => Array.from(new ctx.Uint8Array(buffer));
+  ctx.CreateResizableArrayBuffer = new Proxy(ctx.CreateResizableArrayBuffer,{
+    apply(fn,self,args) {
+      finish();
+      const kind = Math.floor(index / roster.length);
+      const split = kind === 3;
+      const C = split ? ctx.Uint16Array : roster[index % roster.length];
+      index++;
+      const width = C.BYTES_PER_ELEMENT;
+      assert.deepEqual(Array.from(args),[4*width,8*width],path);
+      const buffer = Reflect.apply(fn,self,args);
+      assert.equal(buffer.byteLength,4*width,path);
+      assert.equal(buffer.maxByteLength,8*width,path);
+      assert.ok(!stores.has(buffer),path);
+      stores.add(buffer);
+      s = {kind,split,C,width,buffer,phase:"initial",writes:0,
+           size:split ? 5 : 2*width,count:kind === 2 ? 2 : 4};
+      return buffer;
+    },
+  });
+  ctx.MayNeedBigInt = new Proxy(ctx.MayNeedBigInt,{
+    apply(fn,self,args) {
+      assert.equal(s.phase,"initial",path);
+      assert.notEqual(s.kind,0,path);
+      const [view,n] = args;
+      s.writer ??= view;
+      assert.equal(s.writer,view,path);
+      assert.equal(view.constructor,s.split ? ctx.Uint8Array : s.C,path);
+      assert.equal(view.buffer,s.buffer,path);
+      assert.equal(args.length,2,path);
+      assert.equal(n,s.split ? 255 : 1,path);
+      s.writes++;
+      const x = Reflect.apply(fn,self,args);
+      assert.equal(x,s.C.name.includes("Big") ? BigInt(n) : n,path);
+      return x;
+    },
+  });
+  ctx.ArrayBuffer.prototype.resize = new Proxy(ctx.ArrayBuffer.prototype.resize,{
+    apply(fn,self,args) {
+      assert.equal(s.phase,"construct",path);
+      assert.equal(self,s.buffer,path);
+      assert.deepEqual(Array.from(args),[s.size],path);
+      assert.deepEqual(bytes(self),s.before,path);
+      const result = Reflect.apply(fn,self,args);
+      assert.deepEqual(bytes(self),s.before.slice(0,s.size),path);
+      assert.equal(s.receiver.length,s.kind === 0 ? 0 : 2,path);
+      s.phase = "resized";
+      return result;
+    },
+  });
+  proto.slice = new Proxy(proto.slice,{
+    apply(fn,self,args) {
+      assert.equal(s.phase,s.split ? "checked" : "initial",path);
+      assert.equal(s.writes,s.split ? 8 : s.kind === 0 ? 0 : 4,path);
+      assert.deepEqual(Array.from(args),s.kind === 2 ? [-3,-1] : [],path);
+      const C = self.constructor;
+      assert.equal(Object.getPrototypeOf(C),s.C,path);
+      assert.equal(Object.getPrototypeOf(C.prototype),s.C.prototype,path);
+      assert.equal(self.buffer,s.buffer,path);
+      assert.equal(self.byteOffset,0,path);
+      assert.equal(self.length,4,path);
+      assert.notEqual(self,s.writer,path);
+      if (s.split) assert.equal(self,s.prechecked,path);
+      assert.deepEqual(Array.from(self,Number),Array(4).fill(s.split ? 65535 : s.kind === 0 ? 0 : 1),path);
+      s.receiver = self;
+      s.before = bytes(self.buffer);
+      s.phase = "enter";
+      const proxy = new Proxy(C,{
+        construct(target,params,newTarget) {
+          assert.equal(s.phase,"species",path);
+          assert.equal(newTarget,proxy,path);
+          assert.deepEqual(Array.from(params),[s.count],path);
+          s.phase = "construct";
+          const made = Reflect.construct(target,params,target);
+          assert.equal(s.phase,"resized",path);
+          assert.equal(Object.getPrototypeOf(made),C.prototype,path);
+          assert.equal(made.length,s.count,path);
+          assert.equal(made.byteOffset,0,path);
+          assert.ok(!stores.has(made.buffer),path);
+          stores.add(made.buffer);
+          assert.equal(made.buffer.resizable,false,path);
+          assert.deepEqual(bytes(made.buffer),Array(s.width*s.count).fill(0),path);
+          s.output = made;
+          s.phase = "constructed";
+          return made;
+        },
+      });
+      assert.ok(!Object.hasOwn(C,symbol),path);
+      Object.defineProperty(C,symbol,{configurable:true,get() {
+        assert.equal(this,C,path);
+        assert.equal(s.phase,"enter",path);
+        assert.equal(Reflect.get(s.C,symbol,C),C,path);
+        s.phase = "species";
+        return proxy;
+      }});
+      let value;
+      try {
+        value = Reflect.apply(fn,self,args);
+      } catch (e) {
+        if (s.kind !== 0) throw e;
+        assert.equal(s.phase,"constructed",path);
+        assert.equal(Object.getPrototypeOf(e),ctx.TypeError.prototype,path);
+        s.phase = "done";
+        throw e;
+      } finally {
+        delete C[symbol];
+      }
+      assert.notEqual(s.kind,0,path);
+      assert.equal(s.phase,"constructed",path);
+      assert.equal(value,s.output,path);
+      const start = s.kind === 2 ? 1 : 0;
+      const prefix = s.before.slice(start*s.width,2*s.width);
+      assert.deepEqual(bytes(value.buffer),
+        [...prefix,...Array(s.width*s.count-prefix.length).fill(0)],path);
+      s.values = Array.from(value,Number);
+      s.phase = s.split ? "done" : "returned";
+      return value;
+    },
+  });
+  ctx.ToNumbers = new Proxy(ctx.ToNumbers,{
+    apply(fn,self,args) {
+      assert.equal(args.length,1,path);
+      const out = Reflect.apply(fn,self,args);
+      if (s.split) {
+        assert.equal(s.phase,"initial",path);
+        s.prechecked = args[0];
+        assert.deepEqual(Array.from(out),Array(4).fill(65535),path);
+        s.phase = "checked";
+      } else {
+        assert.equal(s.phase,"returned",path);
+        assert.equal(args[0],s.output,path);
+        assert.deepEqual(Array.from(out),s.values,path);
+        s.phase = "done";
+      }
+      return out;
+    },
+  });
+  return completion => {
+    assert.equal(completion,undefined,path);
+    finish();
+    assert.equal(index,roster.length*3+1,path);
+  };
+}
+
 export function typedRABSpanPlan(row,source,harness,profile) {
   const {path} = row;
   typedRABSpanMetadata(row,profile);
   assert.equal(sha256(source),row.sha256,path);
   if (path !== offset) {
     verifyResizeHelpers(row,harness);
-    const observe = profile === "typedRABSlice" ? observeSlice : observeSpan;
+    const observe = profile === "typedRABSpecies" ? observeSpecies :
+      profile === "typedRABSlice" ? observeSlice : observeSpan;
     return ctx => observe(ctx,path,constructors(ctx,path));
   }
   assert.equal(sha256(harness.get("assert.js")),

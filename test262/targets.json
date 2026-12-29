@@ -47108,5 +47108,8 @@
     "test/intl402/Temporal/PlainDateTime/prototype/with/constrain-day-islamic-umalqura.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-indian.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/with/constrain-day-islamic-umalqura.js"
+  ],
+  "typedRABSpecies": [
+    "test/built-ins/TypedArray/prototype/slice/speciesctor-resize.js"
   ]
 }

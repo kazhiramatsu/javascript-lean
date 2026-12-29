@@ -548,6 +548,10 @@ The [binding initializer](https://tc39.es/ecma262/multipage/ecmascript-language-
 | [initializer-Symbol.dispose-disposed-at-end-of-imported-module.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js) | true | false |
 | [initializer-disposed-at-end-of-imported-module.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/language/statements/using/initializer-disposed-at-end-of-imported-module.js) | true | false |
 
+## Fractional atomic sizes
+
+The [size conversion](https://tc39.es/ecma262/multipage/structured-data.html#sec-atomics.islockfree) truncates a fraction before querying the agent. Lean proves all 14 comparisons in [corner-cases.js](https://github.com/tc39/test262/blob/3bdf15a6e251c469fea90cc613486b84272785a7/test/built-ins/Atomics/isLockFree/corner-cases.js) for every permitted choice of the agent fields. In each Script mode Node.js 25.2.1 returns false for 2.1 and true for 2. The twelfth assertion throws Test262Error. Separate probes also distinguish 2.9 from 2 and 4.5 from 4. These probes earn no coverage.
+
 ## Atomic wait and notify during index conversion
 
 [ValidateAtomicAccess](https://tc39.es/ecma262/multipage/structured-data.html#sec-validateatomicaccess) captures the length before converting the index. After growth from zero, the original index is out of bounds. Node.js 25.2.1 proceeds to a throwing count or value conversion. After detachment or a shrink to zero, the original index was valid and notify on a non-shared buffer should return zero. Node.js throws RangeError.
