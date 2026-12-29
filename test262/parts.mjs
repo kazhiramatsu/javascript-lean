@@ -445,6 +445,7 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "aggregateIter" || profile === "aggregateIterArray" || profile === "aggregateIterOrder" ||
         profile === "stringPatternCursor" ||
         profile === "usingThrow" || profile === "usingThrowAsync" ||
+        profile === "stringPatternObject" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

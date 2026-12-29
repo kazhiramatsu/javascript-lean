@@ -5149,8 +5149,13 @@ const modules = [
   "Test262StringPatternCursorRead", "Test262StringPatternCursor",
   "Test262UsingThrowTrial", "Test262UsingThrowBody", "Test262UsingThrowSuppression",
   "Test262UsingThrowRun", "Test262UsingThrowRead", "Test262UsingThrow",
+  "Test262StringPatternBuild", "Test262StringPatternMethods", "Test262StringPatternObjectInput",
+  "Test262StringPatternObjectCall", "Test262StringPatternObjectRun",
+  "Test262StringPatternObjectSyntax", "Test262StringPatternObjectRead", "Test262StringPatternObject",
 ];
 const checks = [
+  "Test262StringPatternObjectAudit", "Test262StringPatternObjectBoundary",
+  "Test262StringPatternObjectOrdinary", "Test262StringPatternObjectWrong",
   "Test262UsingThrowTests",
   "Test262StringPatternCursorAudit", "Test262StringPatternCursorBoundary",
   "Test262StringPatternCursorOrdinary", "Test262StringPatternCursorWrong",
@@ -9088,6 +9093,7 @@ const profiles = {
   stringPatternSearch: { phase: "positive", template: "StringPatternSearch" },
   stringPatternMatch: { phase: "positive", template: "StringPatternMatch" },
   stringPatternCursor: { phase: "positive", template: "StringPatternCursor" },
+  stringPatternObject: { phase: "positive", template: "StringPatternObject" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9984,6 +9990,16 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T10.js","stringPatternObject"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T11.js","stringPatternObject"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T12.js","stringPatternObject"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T13.js","stringPatternObject"],
+  ["test/built-ins/String/prototype/match/S15.5.4.10_A1_T14.js","stringPatternObject"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A1_T10.js","stringPatternObject"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A1_T11.js","stringPatternObject"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A1_T12.js","stringPatternObject"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A1_T13.js","stringPatternObject"],
+  ["test/built-ins/String/prototype/search/S15.5.4.12_A1_T14.js","stringPatternObject"],
   ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T10.js","stringPatternCursor"],
   ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T11.js","stringPatternCursor"],
   ["test/built-ins/String/prototype/match/S15.5.4.10_A2_T12.js","stringPatternCursor"],
