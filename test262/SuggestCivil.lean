@@ -18,6 +18,7 @@ import Test262TemporalDurationReject
 import Test262TemporalDurationInfinity
 import Test262TemporalDurationLimit
 import Test262TemporalDurationString
+import Test262TemporalDurationOperand
 import Test262TemporalFraction
 import Test262TemporalAlias
 import Test262TemporalFault
@@ -161,6 +162,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalDurationString.lexAll body | none
     let p ← TemporalDurationString.parse ts
     guard (TemporalDurationString.check false p)
+    return kind
+  | ["temporalDurationOperandHelper"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationOperand.lexAll body | none
+    let p ← TemporalDurationOperand.parse ts
+    guard (TemporalDurationOperand.check true p)
+    return kind
+  | ["temporalDurationOperand"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalDurationOperand.lexAll body | none
+    let p ← TemporalDurationOperand.parse ts
+    guard (TemporalDurationOperand.check false p)
     return kind
   | ["temporalFraction"] => do
     guard (headerOK header)

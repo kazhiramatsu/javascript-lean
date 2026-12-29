@@ -47,6 +47,7 @@ import { durationRejectionSite } from "./temporal-duration-reject.mjs";
 import { durationInfinitySite } from "./temporal-duration-infinity.mjs";
 import { durationLimitSite, wideDuration, wideFailure, validateWideDuration } from "./temporal-duration-limit.mjs";
 import { durationStringSite } from "./temporal-duration-string.mjs";
+import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
 import { fractionSite } from "./temporal-fractions.mjs";
 import { aliasSite } from "./temporal-alias.mjs";
@@ -4900,8 +4901,17 @@ const modules = [
   "Test262IteratorJoinSyntax", "Test262IteratorJoinRealm", "Test262IteratorJoinCalls",
   "Test262IteratorJoinRun", "Test262IteratorJoinRead", "Test262IteratorJoinLiteral",
   "Test262IteratorJoinScript", "Test262IteratorJoin",
+  "Test262DateTree",
+  "Test262TemporalDurationOperandSyntax", "Test262TemporalDurationOperandRun",
+  "Test262TemporalDurationOperandRead", "Test262TemporalDurationOperand",
+  "ObjectDateInstant", "Test262DateInstantHeap", "Test262DateInstantRun", "Test262DateInstantLex",
+  "Test262DateInstantRead", "Test262DateInstant",
 ];
 const checks = [
+  "Test262DateInstantAudit", "Test262DateInstantBoundary", "Test262DateInstantOrdinary",
+  "Test262DateInstantWrong", "Test262DateInstantGraph",
+  "Test262TemporalDurationOperandTests",
+  "Test262DateTreeAudit", "Test262DateTreeBoundary",
   "Test262IteratorJoinTests",
   "Test262DateInstantBrandAudit", "Test262DateInstantBrandBoundary",
   "Test262DateInstantBrandOrdinary", "Test262DateInstantBrandWrong",
@@ -7860,6 +7870,8 @@ const profiles = {
   temporalDurationLimit: { phase: "positive", template: "TemporalDurationLimit" },
   temporalDurationStringHelper: { phase: "positive", template: "TemporalDurationStringHelper", includes: ["temporalHelpers.js"] },
   temporalDurationString: { phase: "positive", template: "TemporalDurationString" },
+  temporalDurationOperandHelper: { phase: "positive", template: "TemporalDurationOperandHelper", includes: ["temporalHelpers.js"] },
+  temporalDurationOperand: { phase: "positive", template: "TemporalDurationOperand" },
   temporalFraction: { phase: "positive", template: "TemporalFraction" },
   temporalRejectLoop: { phase: "positive", template: "TemporalRejectLoop" },
   temporalAlias: { phase: "positive", template: "TemporalAlias" },
@@ -8593,6 +8605,7 @@ const profiles = {
   temporalDateInstantProperty: { phase: "positive", template: "DateInstantProperty", includes: ["propertyHelper.js"] },
   temporalDateInstantConstructor: { phase: "positive", template: "DateInstantConstructor", includes: ["isConstructor.js"] },
   temporalDateInstantBrand: { phase: "positive", template: "DateInstantBrand" },
+  temporalDateInstant: { phase: "positive", template: "DateInstant" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9489,6 +9502,8 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/toTemporalInstant/this-value-invalid-date.js","temporalDateInstant"],
+  ["test/built-ins/Date/prototype/toTemporalInstant/this-value-valid-date.js","temporalDateInstant"],
   ["test/built-ins/Date/prototype/toTemporalInstant/this-value-non-date.js","temporalDateInstantBrand"],
   ["test/built-ins/Date/prototype/toTemporalInstant/this-value-non-object.js","temporalDateInstantBrand"],
   ["test/built-ins/Date/prototype/toTemporalInstant/not-a-constructor.js","temporalDateInstantConstructor"],
@@ -12048,7 +12063,7 @@ export function selectorFor(kind) {
   if (kind === "keyedResume" || kind === "keyedResumeMetadata") return "test262/SuggestKeyedResume.lean";
   if (kind === "annexHtml") return "test262/SuggestAnnexMethods.lean";
   if (kind === "annexMethods" || kind === "annexConstructors") return "test262/SuggestAnnexMethods.lean";
-  if (kind === "temporalDurationStringHelper" || kind === "temporalDurationString" || kind === "temporalDurationLimit" || kind === "temporalDurationInfinity" || kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
+  if (kind === "temporalDurationStringHelper" || kind === "temporalDurationString" || kind === "temporalDurationLimit" || kind === "temporalDurationOperandHelper" || kind === "temporalDurationOperand" || kind === "temporalDurationInfinity" || kind === "temporalFraction" || kind === "temporalDurationReject" || kind === "temporalRejectLoop" || kind === "temporalFuture" || kind === "temporalAlias" || kind === "temporalFault" || kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -14139,6 +14154,12 @@ export function suggestionInputs(inventory) {
     }
     if (durationStringSite(row.path)) {
       const {profile} = durationStringSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (durationOperandSite(row.path)) {
+      const {profile} = durationOperandSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;

@@ -759,6 +759,8 @@ def regularExpressionsAndScopes:
   and .profiles.temporalDurationLimit.files >= 15 and .profiles.temporalDurationLimit.variants == 2 * .profiles.temporalDurationLimit.files
   and .profiles.temporalDurationString.files >= 10 and .profiles.temporalDurationString.variants == 2 * .profiles.temporalDurationString.files
   and .profiles.temporalDurationStringHelper.files >= 16 and .profiles.temporalDurationStringHelper.variants == 2 * .profiles.temporalDurationStringHelper.files
+  and .profiles.temporalDurationOperand.files >= 4 and .profiles.temporalDurationOperand.variants == 2 * .profiles.temporalDurationOperand.files
+  and .profiles.temporalDurationOperandHelper.files >= 12 and .profiles.temporalDurationOperandHelper.variants == 2 * .profiles.temporalDurationOperandHelper.files
   and .profiles.temporalFraction.files >= 16 and .profiles.temporalFraction.variants == 2 * .profiles.temporalFraction.files
   and .profiles.annexHtml.files >= 30 and .profiles.annexHtml.variants == 2 * .profiles.annexHtml.files
   and .profiles.yieldRelation.files >= 2 and .profiles.yieldRelation.variants == 2 * .profiles.yieldRelation.files
@@ -1202,6 +1204,7 @@ def callbacksAndDescriptors:
   and .profiles.temporalDateInstantProperty.files >= 3 and .profiles.temporalDateInstantProperty.variants == 2 * .profiles.temporalDateInstantProperty.files
   and .profiles.temporalDateInstantConstructor.files >= 1 and .profiles.temporalDateInstantConstructor.variants == 2 * .profiles.temporalDateInstantConstructor.files
   and .profiles.temporalDateInstantBrand.files >= 2 and .profiles.temporalDateInstantBrand.variants == 2 * .profiles.temporalDateInstantBrand.files
+  and .profiles.temporalDateInstant.files >= 2 and .profiles.temporalDateInstant.variants == 2 * .profiles.temporalDateInstant.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files

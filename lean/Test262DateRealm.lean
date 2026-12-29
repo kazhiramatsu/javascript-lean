@@ -93,8 +93,10 @@ namespace Example
 def realm : Realm :=
   ⟨0,1,2,3,4,5,6,7,8,fun i => i == 0 || i == 2 || i == 4 || i == 6⟩
 
+/-- Date heaps reserve index 1 for Date.prototype and 7 for Object.prototype.
+Use the Date layout even for properties with an immediately visible own hit. -/
 def box (x : String) (i : ObjectId) : Object :=
-  TemporalBuiltin.Example.box x i
+  ({prototype := some realm.objectProto} : Object).put (key x) (.data (.object i) true false true)
 
 def world (m : Method) (s : S) : World S :=
   ⟨⟨[TemporalBuiltin.Example.owner 1,box m.name 2,{prototype := some 3},box "call" 4,{},
