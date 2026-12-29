@@ -1,3 +1,4 @@
+import Test262UriHex
 import Test262UriReject
 import Lean.Data.Json
 
@@ -8,6 +9,12 @@ open JsProof.Test262 JsProof.Values
 
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
+  | ["uriHex"] => do
+    guard (headerOK header)
+    let .ok ts := UriHex.lex body | none
+    let p ← UriHex.parse ts
+    guard (UriHex.approved p)
+    return kind
   | ["uriReject"] => do
     guard (headerOK header)
     let .ok ts := UriReject.lex body | none
