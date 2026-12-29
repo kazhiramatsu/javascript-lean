@@ -1193,5 +1193,95 @@
     "path": "test/built-ins/Iterator/prototype/windows/this-non-callable-next.js",
     "profile": "iteratorProposalFirst",
     "sha256": "2fcfd7dca0081379c97ea717129348f2b6b10a3d148f7d4576e7dd00c0621cdd"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/get-next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "0027aa3402230f2077bea04569a62f582a942b22c79227707888d4d1d8af0d43"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/get-next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "0d302ae40023f71d202614dd28932d77d6eecc8c1e0050d75896fdc397650224"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/get-next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "5f19dec8b4a709764d8cad858427c6a052d6d7cfc86dae51f581a968e8bc814e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/next-method-returns-non-object.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "7216820440004f3c676e54c30c9529e49b803bc6a861a1edfced817b1a027858"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/next-method-returns-non-object.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "8503183301287978fd0eeff86a6e75bd12ac381e68343b224384f673507e0e98"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/next-method-returns-non-object.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "98b2430e5b301e78d8a67535dd158c7bbc272a6fb9f1420cc6c3ec77e5747b9a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "2d157ff1af66725020122a0945d1ad443e79b9a78cdb884a91c5c356f5c6bd68"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "e58f2520193cb40683f6644d21070a67ba82daed0ebecaed13668a2744f0726b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/next-method-throws.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "4c6ac0cd1b2b34ee6a02d86db2b27aec4df5936d78ef0b018ae8abd1f661479e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/next-method-returns-throwing-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "66df2874498eb1a4446e54744b386f070279967230704a2162130bae83fb4969"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/next-method-returns-throwing-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "d9723b75bb5b78509e7a36ff6a984b4f9983318678eb797f2cf4f9d0cbf1f615"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "c0532d1603d90ad2c8a7dae44516bacebcc9f4c7cb7f9f9f81e77c2fa57e49be"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/next-method-returns-throwing-value.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "f6e79ac8de9dfc70e453eedf9ac8a21fca73733fa97b8be383395ff9dcea6f72"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/next-method-returns-throwing-value.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "b958dc53267d7d97c7b49ee8b8335a74c7fcf417c815f22a6975fb64b7282332"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-value.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "1fef7d2c5012e675ca90416698b6e9159bfb6489d7c31b721d24573f94babb88"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/next-method-returns-throwing-value-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "6a7a9f208b4c836acb73a10b9cd4944597f19a6249236cf3c72d188aa86da6ce"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/next-method-returns-throwing-value-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "b8dfbef7ae8a7f784718cc9d97cf5d1f6a1b95bb4f4120f4306cbd7ab028e7e0"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/next-method-returns-throwing-value-done.js",
+    "profile": "iteratorProposalSteps",
+    "sha256": "e56d5920c9badef6903ad2680b4cfd60442c5c7be5e83f326dfc4a76c531386b"
   }
 ]
