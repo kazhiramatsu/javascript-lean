@@ -243,6 +243,11 @@ The [callback proof](../lean/Test262TypedCallback.lean) quantifies over the muta
 - [Expanded negative zero years](../lean/Test262DateYearZero.lean)
   must fail both ISO parsing and construction. This proof covers
   otherwise conforming strings with the forbidden `-000000` year.
+- [Epoch round trips](../lean/Test262DateRoundTrip.lean) have an ISO
+  proof and a conditional English display proof under UTC. The latter
+  assumes that native Date.parse accepts its own display and agrees
+  with the independent weekday, calendar and clock decoder. The engine
+  probe is specific to the epoch.
 - [Date constants](../lean/Test262DateConstants.lean) check the ten dateConstants.js declarations against the year boundaries and the TimeClip limits. The harness text is bound to the source proof, with shadowed names rejected.
 - [Date construction](../lean/Test262DateAppearance.lean) follows argument evaluation and allocation in the UTC host, then checks the object tag, prototype, constructor and type observations for each row.
 - [Nonenumerable indices](../lean/Test262ArrayHiddenIndex.lean) follow array getter definitions through the length update and subsequent enumeration, with an enumerable control.
@@ -484,6 +489,14 @@ formatting, addition and comparison. Both conversions lose precision.
 The exact sum increases by 1,000 ns, yet the new object has the same
 stored components as the original and compares equal with positive zero.
 The independent observer derives both rounds from the operand coordinates.
+
+The [rounding increment helper](../lean/Test262TemporalCoercion.lean)
+runs seven calls on one receiver. The proof distinguishes a failed
+ToNumber from an out-of-range result. The empty object falls back to
+the inherited toString method. The observer's valueOf getter allocates
+a function that returns 2, and both normal results satisfy all ten
+duration assertions. The native trace checks both early exits and the
+ordering of the two observer events relative to the four option reads.
 
 The [precision option proofs](../lean/Test262TemporalPrecisionCall.lean) cover `since` and `until` for six ISO or UTC families. They distinguish omitted and undefined options from literals and arrow functions. [Increment validation](../lean/ObjectTemporalPrecisionStep.lean) truncates the binary64 value before checking divisibility. Calendar units with an increment of one use the calendar difference model. Larger increments use an exact scale or a short sequence of whole months. Each comparison runs on the heap returned by the preceding one. In a separate realm, [the observer](temporal-precision.mjs) records fresh duration identities, option shapes and the asserted fields.
 
@@ -1194,6 +1207,10 @@ The [diagnostic inventory](diagnostics.json) pins the digest of each source. The
 - [Approximation policies](../lean/Test262MathApprox.lean) separate 19 fixed logarithm cases from nine calls to `hypot`, `log10`, `log2` and `pow` whose assertions depend on the chosen approximation. The proof characterizes exactly which outputs let each script pass. It proves success for a reference policy and identifies the first failure for a policy one representable value higher. The [observer](math-approx.mjs) runs each original script first. A fresh realm traces calls and another applies the perturbation as a control. All four files remain diagnostics.
 - [Finite differences with Math.sin](../lean/Test262SineAccuracy.lean) give a conditional result. The proof characterizes both outcomes over the permitted host approximations, including equality at the threshold. An [independent trace](sine-accuracy.mjs) compares four actual results with the Script's comparison against 1/65536 and records the outcome for each mode.
 - [Clock readings](../lean/Test262TemporalClock.lean) characterize the comparison of two `Date.now()` results with `Temporal.Now.instant().epochNanoseconds / 1000000n`. The [host hook](https://tc39.es/proposal-temporal/#sec-hostsystemutcepochnanoseconds) supplies three inputs. Ordered readings with a nonnegative middle sample suffice. A backward clock can fail either bound. Even three equal readings one nanosecond before 1970 can fail, because milliseconds are rounded down while [BigInt division](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-numeric-types-bigint-divide) truncates toward zero. The [observer](temporal-clock.mjs) compares each run with the exact values it stored. No clock trace is assumed across executions.
+- [Proxy enumeration](../lean/Test262ProxyEnumerate.lean) depends on
+  the order of keys in `for-in`. Swapping the first two keys breaks the
+  assertion. The `for-of` and manual iterator checks are independent of
+  this choice. The diagnostic is excluded from conformance coverage.
 - [TypedArray enumeration](../lean/Test262ForInResize.lean) checks a fixed-length view over a resizable buffer. The [ES2025 ordering rule](https://tc39.es/ecma262/2025/multipage/ecmascript-language-statements-and-declarations.html#sec-enumerate-object-properties) exempts TypedArrays from the ordinary iterator order. The proof gives both a successful `012` trace and a permitted `021` counterexample. The [observer](for-in-resize.mjs) runs each mode in pristine and instrumented realms.
 - [Native function rendering](../lean/Test262AsyncRendering.lean) examines twelve sources involving bound functions, proxies and symbol names. A permitted spelling can fall outside the pinned matcher. The [observer](async-rendering.mjs) checks the grammar witnesses and the actual rendering separately.
 - [Iterator limit validation](../lean/ObjectIteratorLimit.lean) distinguishes the [ES2025 rule](https://tc39.es/ecma262/2025/multipage/control-abstraction-objects.html#sec-iterator.prototype.drop) from the draft rules for [drop](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-iterator.prototype.drop) and [take](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-iterator.prototype.take). The draft rejects finite values above `Number.MAX_SAFE_INTEGER` before getting `next`. Infinity still passes. [Six diagnostic receipts](../lean/Test262IteratorGuard.lean) require every assertion to pass under the draft and locate the first failed assertion under ES2025. The [native observer](iterator-edition.mjs) checks the exact failure in a fresh realm, then records the calls in a second realm. [The boundary probe](https://github.com/kazhiramatsu/javascript-lean/actions/runs/52201005546) covers both pinned engines. These diagnostics stay outside proof coverage.

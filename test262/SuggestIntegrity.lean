@@ -90,6 +90,7 @@ import Test262DatePatternZone
 import Test262ProxyInspect
 import Test262DateYearZero
 import Test262ProxyNames
+import Test262DateRoundTrip
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -703,6 +704,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := ProxyNames.lexAll body | none
     let xs ← ProxyNames.parse ts
     guard (ProxyNames.verify true xs)
+    return kind
+  | ["dateRoundTrip"] => do
+    guard (headerOK header)
+    let .ok ts := DateRoundTrip.lexAll body | none
+    let p ← DateRoundTrip.parse ts
+    guard (DateRoundTrip.check p)
     return kind
   | _ => none
 

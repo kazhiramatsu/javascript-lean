@@ -199,6 +199,7 @@ const groups = {
   ReplayTemporalUnitOrder: ["TemporalUnitOrder"],
   ReplayTemporalResolution: ["TemporalResolution"],
   ReplayTemporalWide: ["TemporalWide"],
+  ReplayTemporalCoercion: ["TemporalCoercion"],
   ReplayTemporalPrecision: ["TemporalPrecision","TemporalPrecisionHelper","TemporalPrecisionCompare"],
   ReplayGlobalVisibility: ["GlobalVisibility","GlobalVisibilityEval"],
   ReplayIteratorZipBasic: ["IteratorZipBasic"],
@@ -1738,6 +1739,8 @@ const groups = {
   ReplayProxyInspect: ["ProxyInspect","ProxyInspectHelper","ProxyInspectArray"],
   ReplayDateYearZero: ["DateYearZero"],
   ReplayProxyNames: ["ProxyNames","ProxyNamesArray"],
+  ReplayProxyEnumerate: ["ProxyEnumerate"],
+  ReplayDateRoundTrip: ["DateRoundTrip"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

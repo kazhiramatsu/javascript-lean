@@ -630,6 +630,7 @@ def classesAndIterators:
   and .profiles.temporalUnitOrder.files >= 12 and .profiles.temporalUnitOrder.variants == 2 * .profiles.temporalUnitOrder.files
   and .profiles.temporalResolution.files >= 24 and .profiles.temporalResolution.variants == 2 * .profiles.temporalResolution.files
   and .profiles.temporalWide.files >= 6 and .profiles.temporalWide.variants == 2 * .profiles.temporalWide.files
+  and .profiles.temporalCoercion.files >= 12 and .profiles.temporalCoercion.variants == 2 * .profiles.temporalCoercion.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -1288,6 +1289,7 @@ def callbacksAndDescriptors:
   and .profiles.dateYearZero.files >= 2 and .profiles.dateYearZero.variants == 2 * .profiles.dateYearZero.files
   and .profiles.proxyNames.files >= 1 and .profiles.proxyNames.variants == 2 * .profiles.proxyNames.files
   and .profiles.proxyNamesArray.files >= 3 and .profiles.proxyNamesArray.variants == 2 * .profiles.proxyNamesArray.files
+  and .profiles.dateRoundTrip.files >= 1 and .profiles.dateRoundTrip.variants == 2 * .profiles.dateRoundTrip.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files
@@ -2361,7 +2363,10 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "annexGlobalCompletion")] | length) == 8
   and ([.diagnostics.proofs[] | select(.profile == "annexScriptCompletion")] | length) == 24
   and ([.diagnostics.proofs[] | select(.profile == "blockSwitchResult")] | length) == 2
-  and .summary.pending["Enumeration order"] == 1
+  and .summary.pending["Enumeration order"] == 2
+  and ([.diagnostics.proofs[] | select(.profile == "proxyEnumerate")] as $cases
+    | ($cases | length) == 1 and ($cases | all(.modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$")))))
   and ([.diagnostics.proofs[] | select(.profile == "forInResize")] | length) == 1
   and .summary.pending["Implementation-defined approximation"] == 24
   and ([.diagnostics.proofs[] | select(.profile == "mathApprox")] as $cases
@@ -2655,7 +2660,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 12727 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 12735 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
