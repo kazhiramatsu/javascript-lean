@@ -13,6 +13,7 @@ import Test262EnumerateOrderMap
 import Test262EnumerateValuesRecord
 import Test262EnumerateTrapMap
 import Test262EnumerateTrapMissing
+import Test262EnumerateTrapKeys
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -116,6 +117,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := EnumerateTrapMissing.lexAll body | none
     let p ← EnumerateTrapMissing.parse ts
     guard (EnumerateTrapMissing.check p)
+    return kind
+  | ["enumerateTrapKeys"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateTrapKeys.lexAll body | none
+    let p ← EnumerateTrapKeys.parse ts
+    guard (EnumerateTrapKeys.check p)
     return kind
   | _ => none
 

@@ -382,6 +382,7 @@ const groups = {
   ReplayNumericGlobals: ["NumericGlobals"],
   ReplayNumericBinding: ["NumericBinding","NumericBindingProperty"],
   ReplayNumericInput: ["NumericInput","NumericInputNaN","NumericInputPower"],
+  ReplayNumericPrefix: ["NumericPrefix"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
@@ -1372,6 +1373,7 @@ const groups = {
   ReplayArraySigned: ["ArraySigned"],
   ReplayArrayBoundary: ["ArrayBoundary"],
   ReplayArrayIntrinsic: ["ArrayIntrinsic"],
+  ReplayArrayShorten: ["ArrayShorten"],
   ReplayArrayJoinGrowth: ["ArrayJoinGrowth"],
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
   ReplayTypedJoinOnce: ["TypedJoinOnce"],
@@ -1563,6 +1565,7 @@ const groups = {
   ReplayEnumerateValuesRecord: ["EnumerateValuesRecord"],
   ReplayEnumerateTrapMap: ["EnumerateTrapMap"],
   ReplayEnumerateTrapMissing: ["EnumerateTrapMissing"],
+  ReplayEnumerateTrapKeys: ["EnumerateTrapKeys"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
