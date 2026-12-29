@@ -1599,6 +1599,7 @@ def typedArraysAndOperators:
   and .profiles.jsonStringEscapes.files >= 1 and .profiles.jsonStringEscapes.variants == 2 * .profiles.jsonStringEscapes.files
   and .profiles.jsonStringProxy.files >= 6 and .profiles.jsonStringProxy.variants == 2 * .profiles.jsonStringProxy.files
   and .profiles.jsonStringProxyRealm.files >= 1 and .profiles.jsonStringProxyRealm.variants == 2 * .profiles.jsonStringProxyRealm.files
+  and .profiles.jsonCallback.files >= 8 and .profiles.jsonCallback.variants == 2 * .profiles.jsonCallback.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2119,7 +2120,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 57
+  and .summary.pending["Host assumption"] == 61
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2155,6 +2156,9 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedLocaleResize")] as $cases
     | ($cases | length) == 3 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "typedPowerLimit")] as $cases
+    | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]

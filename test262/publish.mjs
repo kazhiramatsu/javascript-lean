@@ -842,6 +842,8 @@ export function differences(summary, rows) {
           ? "Both joins agree if Number formatting stays consistent across calls, including the value 2^53"
         : r.reason === "Host assumption" && r.path.includes("/TypedArray/prototype/toLocaleString/")
           ? "The length is captured before conversion and each element is read live. The expected text assumes ASCII decimal digits for the small integers"
+        : r.reason === "Host assumption" && /\/(?:index-(?:bigger-or-eq-than|smaller-than-minus)-length|length-excessive-throws)\.js$/.test(r.path) && r.path.includes("/TypedArray")
+          ? "Power evaluation produces the indicated exact number. Single-byte views also assume the host refuses the oversized allocation."
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

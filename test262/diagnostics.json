@@ -1973,5 +1973,25 @@
     "path": "test/built-ins/TypedArray/prototype/toLocaleString/user-provided-tolocalestring-shrink.js",
     "profile": "typedLocaleResize",
     "sha256": "428e04f4f8c79887c0a4ef57df02326c13f1b7e1f97eb083d5fa34bcfbc7c2a6"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/with/index-bigger-or-eq-than-length.js",
+    "profile": "typedPowerLimit",
+    "sha256": "60e6236813dfb89e23b987db9542adf4ac2c95dcc16d41b21bf7916af4b825f2"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/with/index-smaller-than-minus-length.js",
+    "profile": "typedPowerLimit",
+    "sha256": "113b2ce2c860506e2c11cebf4bfdf04b5605b43500994f2388e266cc9ab0b3fb"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/length-excessive-throws.js",
+    "profile": "typedPowerLimit",
+    "sha256": "0b3c0d042a729843d6272b22e263499f00fdbbb9d1994f9f771b5eefffe91001"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/ctors/object-arg/length-excessive-throws.js",
+    "profile": "typedPowerLimit",
+    "sha256": "d939b91fa8674e048f2ce1c62ec7774e33e87f4cdac3fc3eb14b16e58d257cbb"
   }
 ]
