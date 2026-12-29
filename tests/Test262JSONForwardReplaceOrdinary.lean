@@ -18,11 +18,17 @@ theorem item_record : checked r#"function inspect(it,names,hint){assert.compareA
 theorem overwritten : checked r#"{let cursor=0;const labels=['a','b',''];const fn=function(k,v,{source}){assert.sameValue(k,labels[cursor++]);if(k==='a'){this.b=8;assert.sameValue(source,'0');}else if(k==='b'){assert.sameValue(v,8);assert.sameValue(source,undefined);}return v;};const result=JSON.parse('{"a":0,"b":1}',fn);assert.sameValue(result.b,8);}"# = some true := by kernel_rfl
 theorem same_number : checked r#"{let cursor=0;const labels=['a','b',''];const fn=function(k,v,{source}){assert.sameValue(k,labels[cursor++]);if(k==='a'){this.b=8;assert.sameValue(source,'0');}else if(k==='b'){assert.sameValue(v,8);assert.sameValue(source,'8.00');}return v;};const result=JSON.parse('{"a":0,"b":8.00}',fn);assert.sameValue(result.b,8);}"# = some true := by kernel_rfl
 theorem new_zero : checked r#"{let cursor=0;const labels=['a','b',''];const fn=function(k,v,{source}){assert.sameValue(k,labels[cursor++]);if(k==='a'){this.b=0;assert.sameValue(source,'0');}else if(k==='b'){assert.sameValue(v,0);assert.sameValue(source,undefined);}return v;};const result=JSON.parse('{"a":0,"b":-0}',fn);assert.sameValue(result.b,0);}"# = some true := by kernel_rfl
+theorem asi_declaration : checked r#"{let cursor=0;const labels=['a','b',''];const fn=function(k,v,{source}){assert.sameValue(k,labels[cursor++]);if(k==='a'){this.b=8;assert.sameValue(source,'0');}else if(k==='b'){assert.sameValue(v,8);assert.sameValue(source,undefined);}return v;}/*
+*/const result=JSON.parse('{"a":0,"b":1}',fn);assert.sameValue(result.b,8);}"# = some true := by kernel_rfl
+theorem asi_assertion : checked r#"{let n=0;const names=['0','1',''];const change=function(key,val,{source}){assert.sameValue(key,names[n++]);if(key==='0'){this[1]=9;}else if(key==='1'){assert.sameValue(source,undefined);}return val;}
+assert.compareArray(JSON.parse('[1, {"x":2}]',change),[1,9],'nested');}"# = some true := by kernel_rfl
 
 #print axioms JsProof.Test262.JSONForwardReplace.Ordinary.item_array
 #print axioms JsProof.Test262.JSONForwardReplace.Ordinary.item_record
 #print axioms JsProof.Test262.JSONForwardReplace.Ordinary.overwritten
 #print axioms JsProof.Test262.JSONForwardReplace.Ordinary.same_number
 #print axioms JsProof.Test262.JSONForwardReplace.Ordinary.new_zero
+#print axioms JsProof.Test262.JSONForwardReplace.Ordinary.asi_declaration
+#print axioms JsProof.Test262.JSONForwardReplace.Ordinary.asi_assertion
 
 end JsProof.Test262.JSONForwardReplace.Ordinary

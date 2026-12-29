@@ -65,8 +65,20 @@ def sections (scope : Scope) : Nat → Input → Option (List Block)
       let (sectionBody,ts) ← loop scope ts <|> direct scope ts
       return sectionBody :: (← sections scope n ts)
 
+-- §12.10. The direct callback expression ends in `return value; }`.
+-- A following declaration or assertion cannot continue that expression.
+-- Insert only at a line terminator. Preserve all line flags, including
+-- the no-LineTerminator restriction after return and before postfix ++.
+def callbackASI : Runtime.Tokens → Runtime.Tokens
+  | ⟨.word "return",a⟩ :: ⟨.word v,false⟩ :: ⟨.semi,b⟩ :: ⟨.rc,c⟩ :: ⟨.word w,true⟩ :: ts =>
+    let tail := ⟨Runtime.Lexeme.word w,true⟩ :: callbackASI ts
+    let rest := if w == "const" || w == "assert" then ⟨.semi,false⟩ :: tail else tail
+    ⟨.word "return",a⟩ :: ⟨.word v,false⟩ :: ⟨.semi,b⟩ :: ⟨.rc,c⟩ :: rest
+  | t :: ts => t :: callbackASI ts
+  | [] => []
+
 def parse (tokens : Runtime.Tokens) : Option Program := do
-  let (scope,inputs,ts) ← preamble (← JSONSourceLex.input tokens)
+  let (scope,inputs,ts) ← preamble (← JSONSourceLex.input (callbackASI tokens))
   let blocks ← sections scope 65 ts
   guard (!blocks.isEmpty)
   return ⟨inputs,blocks⟩
