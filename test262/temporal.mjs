@@ -32,6 +32,7 @@ import { isMonthLoop, spanProfile, observeMonths } from "./temporal-month.mjs";
 import { observeNow, validateNow, observeZone, validateZone, validateRegion, observeZoneWrong, validateZoneWrong, observeOverride } from "./temporal-now.mjs";
 import { isCalendarLoop, observeYears } from "./temporal-year.mjs";
 import { observeSubclass } from "./temporal-subclass.mjs";
+import { checkInstantDate, instantDate, observeInstantDate } from "./date-instant.mjs";
 import { accessorFeatures, observeAccessor } from "./temporal-accessor.mjs";
 import { observeStringOption, stringOptionPath, factoryOptionPath } from "./temporal-string-option.mjs";
 import { observeOverflow, overflowPath } from "./temporal-overflow.mjs";
@@ -44,6 +45,9 @@ import { scriptContext } from "./realm.mjs";
 const entry = fileURLToPath(import.meta.url);
 export const temporalNode = "v26.15.1";
 const profiles = {
+  temporalDateInstantProperty: ["propertyHelper.js"],
+  temporalDateInstantConstructor: ["isConstructor.js"],
+  temporalDateInstantBrand: [],
   temporalGetter: [],
   temporalSubclass: ["temporalHelpers.js"],
   temporalNow: [],
@@ -120,7 +124,9 @@ export const temporalProfile = profile => Object.hasOwn(profiles,profile);
 export function temporalMetadata(row,profile) {
   const { path } = row;
   assert.ok(temporalProfile(profile),path);
-  if (profile === "temporalOrdinal") {
+  if (profile.startsWith("temporalDateInstant") || instantDate(path)) {
+    checkInstantDate(row,profile);
+  } else if (profile === "temporalOrdinal") {
     assert.ok(isOrdinal(path),path);
     assert.deepEqual(row.features,["Temporal"],path);
   } else if (distanceProfiles.has(profile)) {
@@ -233,6 +239,7 @@ export function temporalMetadata(row,profile) {
   assert.deepEqual([row.phase,row.type,row.flags,row.modes,row.includes,row.harness],
     ["positive",null,[],["sloppy","strict"],helpers,["assert.js","sta.js",...helpers]],path);
   assert.ok(row.features.includes("Temporal") && row.features.every(feature =>
+    (profile.startsWith("temporalDateInstant") && (feature === "BigInt" || feature === "Symbol")) ||
     (["temporalClock","temporalDefault","temporalAccessor"].includes(profile) && feature === "BigInt") ||
     (["temporalTypes","temporalCalendar","temporalWrong","temporalZoneWrong"].includes(profile) && (feature === "Symbol" || feature === "BigInt")) ||
     ((profile === "temporalFuture" || profile === "temporalAlias" || profile === "temporalFault" || profile === "temporalYearTable" || profile === "temporalSpan" || profile === "temporalCycle" || distanceProfiles.has(profile) || moveProfiles.has(profile) || profile === "temporalBoundary" || profile === "temporalChain" || profile === "temporalSeries" || profile === "temporalEnd" || profile === "temporalDay" || profile === "temporalMerge" || profile === "temporalYear" || profile === "temporalMonth") && feature === "Intl.Era-monthcode") ||
@@ -406,6 +413,8 @@ if (process.argv[1] === entry) {
           observeClock(row,script,ctx,initialized(row));
         } else {
           script.runInContext(ctx,{ timeout:1000 });
+          if (item.profile === "temporalDateInstant" || item.profile === "temporalDateInstantBrand")
+            observeInstantDate(row,script,initialized(row));
           if (item.profile === "temporalAccessor") observeAccessor(row,script,initialized(row));
           if (item.profile === "temporalStringOption" || item.profile === "temporalFactoryOption")
             observeStringOption(row,script,initialized(row));

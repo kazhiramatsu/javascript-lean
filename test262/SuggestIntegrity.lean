@@ -52,6 +52,9 @@ import Test262DateCopy
 import Test262DateFieldStop
 import Test262DateFieldLog
 import Test262DateSetGrid
+import Test262DateInstantProperty
+import Test262DateInstantConstructor
+import Test262DateInstantBrand
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -389,6 +392,24 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := DateSetGrid.lexAll body | none
     let p ← DateSetGrid.parse ts
     guard (DateSetGrid.check p)
+    return kind
+  | ["temporalDateInstantProperty"] => do
+    guard (headerOK header)
+    let .ok ts := DateInstantProperty.lexAll body | none
+    let p ← DateInstantProperty.parse ts
+    guard (DateInstantProperty.check p)
+    return kind
+  | ["temporalDateInstantConstructor"] => do
+    guard (headerOK header)
+    let .ok ts := DateInstantConstructor.lexAll body | none
+    let p ← DateInstantConstructor.parse ts
+    guard (DateInstantConstructor.check p)
+    return kind
+  | ["temporalDateInstantBrand"] => do
+    guard (headerOK header)
+    let .ok ts := DateInstantBrand.lexAll body | none
+    let p ← DateInstantBrand.parse ts
+    guard (DateInstantBrand.check p)
     return kind
   | _ => none
 

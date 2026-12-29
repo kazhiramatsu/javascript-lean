@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+
+// The pinned runtimes lack these methods. Only exact reviewed paths may
+// enter the proof-only group. The independent manifest must agree in full.
+const prefix = "test/built-ins/Iterator/";
+const records = new Map();
+function register(profile,features,includes,paths) {
+  for (const file of paths) {
+    const path = prefix + file;
+    assert.ok(!records.has(path),path);
+    records.set(path,{profile,features,includes});
+  }
+}
+
+register("iteratorDraftMethods",["Iterator.prototype.join"],["propertyHelper.js"],[
+  "prototype/join/descriptor.js",
+  "prototype/join/length.js",
+  "prototype/join/name.js",
+]);
+register("iteratorDraftMethods",["joint-iteration"],["propertyHelper.js"],[
+  "zip/length.js",
+  "zip/name.js",
+  "zip/prop-desc.js",
+  "zipKeyed/length.js",
+  "zipKeyed/name.js",
+  "zipKeyed/prop-desc.js",
+]);
+register("iteratorJoinConstructor",["Iterator.prototype.join","Reflect.construct"],["isConstructor.js"],[
+  "prototype/join/not-a-constructor.js",
+]);
+
+register("iteratorJoin",["Iterator.prototype.join"],[],[
+  "prototype/join/closes-on-contents-coercion-exception.js",
+  "prototype/join/closes-on-separator-coercion-exception.js",
+  "prototype/join/contents-nullish.js",
+  "prototype/join/contents-tostring.js",
+  "prototype/join/does-not-close-on-iterator-error.js",
+  "prototype/join/does-not-close-on-iterator-exhaustion.js",
+  "prototype/join/does-not-close-on-iterator-protocol-violation.js",
+  "prototype/join/does-not-close-on-next-getter-error.js",
+  "prototype/join/next-lookup-after-separator-tostring.js",
+  "prototype/join/receiver-not-object.js",
+  "prototype/join/results-empty-separator.js",
+  "prototype/join/results-no-separator.js",
+  "prototype/join/results-nonempty-separator.js",
+  "prototype/join/separator-tostring.js",
+]);
+
+const profiles = new Set([...records.values()].map(r => r.profile));
+export const isProposalProfile = profile => profiles.has(profile);
+export const proposalProfile = path => records.get(path)?.profile;
+export const proposalPaths = Object.freeze([...records.keys()]);
+
+export function proposalMetadata(row,profile) {
+  const rule = records.get(row.path);
+  assert.ok(rule,row.path);
+  assert.equal(rule.profile,profile,row.path);
+  assert.deepEqual([row.phase,row.type],["positive",null],row.path);
+  assert.deepEqual(row.features,rule.features,row.path);
+  assert.deepEqual(row.includes,rule.includes,row.path);
+  assert.deepEqual(row.harness,["assert.js","sta.js",...rule.includes],row.path);
+  assert.deepEqual(row.flags,[],row.path);
+  assert.deepEqual(row.modes,["sloppy","strict"],row.path);
+}

@@ -26,10 +26,10 @@ def summaryAndTools:
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
-  and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/"))] | length)
+  and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/"))] | length)
   and all(.proofs[];
     (.profile | startswith("temporal")) ==
-    (.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/")))
+    (.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/") or startswith("test/built-ins/Date/prototype/toTemporalInstant/")))
   and .temporal.files == ([.profiles | to_entries[] | select(.key | startswith("temporal")) | .value.files] | add)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
@@ -62,7 +62,9 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 16 and .summary.unobserved.variants == 32
+  and .summary.unobserved.files == 30 and .summary.unobserved.variants == 60
+  and ([.kernelOnly.proofs[] | select(.profile == "iteratorJoin" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"])] | length) == 14
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorDraftMethods" and (.audit | length) == 1
     and .modes == ["sloppy","strict"])] | length) == 9
   and ([.kernelOnly.proofs[] | select(.profile == "iteratorJoinConstructor" and (.audit | length) == 1
@@ -1197,6 +1199,9 @@ def callbacksAndDescriptors:
   and .profiles.dateFieldStop.files >= 2 and .profiles.dateFieldStop.variants == 2 * .profiles.dateFieldStop.files
   and .profiles.dateFieldLog.files >= 2 and .profiles.dateFieldLog.variants == 2 * .profiles.dateFieldLog.files
   and .profiles.dateSetGrid.files >= 15 and .profiles.dateSetGrid.variants == 2 * .profiles.dateSetGrid.files
+  and .profiles.temporalDateInstantProperty.files >= 3 and .profiles.temporalDateInstantProperty.variants == 2 * .profiles.temporalDateInstantProperty.files
+  and .profiles.temporalDateInstantConstructor.files >= 1 and .profiles.temporalDateInstantConstructor.variants == 2 * .profiles.temporalDateInstantConstructor.files
+  and .profiles.temporalDateInstantBrand.files >= 2 and .profiles.temporalDateInstantBrand.variants == 2 * .profiles.temporalDateInstantBrand.files
   and .profiles.descriptorFlow.files >= 18 and .profiles.descriptorFlow.variants == 2 * .profiles.descriptorFlow.files
   and .profiles.descriptorFlowHelper.files >= 14 and .profiles.descriptorFlowHelper.variants == 2 * .profiles.descriptorFlowHelper.files
   and .profiles.statementPair.files >= 32 and .profiles.statementPair.variants == 2 * .profiles.statementPair.files

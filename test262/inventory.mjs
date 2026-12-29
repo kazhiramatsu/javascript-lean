@@ -1,7 +1,7 @@
 // The inventory never evaluates test code. Include every non-fixture file,
 // regardless of extension or the current proof profiles.
 import assert from "node:assert/strict";
-import { proposalPaths } from "./iterator-proposals.mjs";
+import { proposalPaths } from "./iterator-unavailable.mjs";
 import { isUtf8 } from "node:buffer";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";

@@ -182,6 +182,7 @@ const groups = {
   ReplayGeneratorAwait: ["GeneratorAwait","GeneratorYieldGlobal"],
   ReplayGeneratorGoal: ["GeneratorGoal","GeneratorGoalIntrinsic"],
   ReplayIteratorDraft: ["IteratorDraftMethods","IteratorJoinConstructor"],
+  ReplayIteratorJoin: ["IteratorJoin"],
   ReplayGeneratorResource: ["GeneratorResource","AsyncGeneratorResource"],
   ReplayTypedImmutableDataView: ["TypedImmutableDataView"],
   ReplayScalarArgument: ["ScalarArgument"],
@@ -1667,6 +1668,9 @@ const groups = {
   ReplayDateFieldStop: ["DateFieldStop"],
   ReplayDateFieldLog: ["DateFieldLog"],
   ReplayDateSetGrid: ["DateSetGrid"],
+  ReplayDateInstantProperty: ["DateInstantProperty"],
+  ReplayDateInstantConstructor: ["DateInstantConstructor"],
+  ReplayDateInstantBrand: ["DateInstantBrand"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

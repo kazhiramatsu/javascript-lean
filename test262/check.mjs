@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { proposalProfile, proposalMetadata, isProposalProfile } from "./iterator-proposals.mjs";
+import { proposalProfile, proposalMetadata, isProposalProfile } from "./iterator-unavailable.mjs";
 import { compareScripts } from "./script-workers.mjs";
 import { chainAwaitMetadata } from "./chain-await.mjs";
 import { optionalAwaitMetadata } from "./optional-await.mjs";
@@ -4892,8 +4892,23 @@ const modules = [
   "Test262IteratorDraftRealm", "Test262IteratorDraftRead", "Test262IteratorDraft",
   "Test262MathDualInteger", "Test262MathDualTenth", "Test262MathDualCeil", "Test262MathDualLoop",
   "Test262MathDualRead", "Test262MathDual",
+  "Test262DateInstantProperty",
+  "Test262DateInstantRealm", "Test262DateInstantConstructorRun", "Test262DateInstantConstructorRead",
+  "Test262DateInstantConstructor",
+  "Test262DateInstantBrandRun", "Test262DateInstantBrandRead", "Test262DateInstantBrand",
+  "ObjectIteratorJoin", "ObjectIteratorJoinOpen", "ObjectIteratorJoinMove", "ObjectIteratorJoinLaws",
+  "Test262IteratorJoinSyntax", "Test262IteratorJoinRealm", "Test262IteratorJoinCalls",
+  "Test262IteratorJoinRun", "Test262IteratorJoinRead", "Test262IteratorJoinLiteral",
+  "Test262IteratorJoinScript", "Test262IteratorJoin",
 ];
 const checks = [
+  "Test262IteratorJoinTests",
+  "Test262DateInstantBrandAudit", "Test262DateInstantBrandBoundary",
+  "Test262DateInstantBrandOrdinary", "Test262DateInstantBrandWrong",
+  "Test262DateInstantConstructorAudit", "Test262DateInstantConstructorBoundary",
+  "Test262DateInstantConstructorOrdinary", "Test262DateInstantConstructorWrong",
+  "Test262DateInstantPropertyAudit", "Test262DateInstantPropertyBoundary",
+  "Test262DateInstantPropertyOrdinary", "Test262DateInstantPropertyWrong",
   "Test262MathDualTests",
   "Test262IteratorDraftTests",
   "Test262TemporalDurationStringTests",
@@ -7245,6 +7260,7 @@ const profiles = {
   generatorGoalIntrinsic: { phase: "positive", template: "GeneratorGoalIntrinsic", includes: ["isConstructor.js","wellKnownIntrinsicObjects.js"] },
   iteratorDraftMethods: { phase: "positive", template: "IteratorDraftMethods" },
   iteratorJoinConstructor: { phase: "positive", template: "IteratorJoinConstructor" },
+  iteratorJoin: { phase: "positive", template: "IteratorJoin" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -8574,6 +8590,9 @@ const profiles = {
   dateFieldStop: { phase: "positive", template: "DateFieldStop" },
   dateFieldLog: { phase: "positive", template: "DateFieldLog" },
   dateSetGrid: { phase: "positive", template: "DateSetGrid" },
+  temporalDateInstantProperty: { phase: "positive", template: "DateInstantProperty", includes: ["propertyHelper.js"] },
+  temporalDateInstantConstructor: { phase: "positive", template: "DateInstantConstructor", includes: ["isConstructor.js"] },
+  temporalDateInstantBrand: { phase: "positive", template: "DateInstantBrand" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9470,6 +9489,12 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/toTemporalInstant/this-value-non-date.js","temporalDateInstantBrand"],
+  ["test/built-ins/Date/prototype/toTemporalInstant/this-value-non-object.js","temporalDateInstantBrand"],
+  ["test/built-ins/Date/prototype/toTemporalInstant/not-a-constructor.js","temporalDateInstantConstructor"],
+  ["test/built-ins/Date/prototype/toTemporalInstant/length.js","temporalDateInstantProperty"],
+  ["test/built-ins/Date/prototype/toTemporalInstant/name.js","temporalDateInstantProperty"],
+  ["test/built-ins/Date/prototype/toTemporalInstant/prop-desc.js","temporalDateInstantProperty"],
   ["test/built-ins/Date/prototype/setDate/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
   ["test/built-ins/Date/prototype/setFullYear/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
   ["test/built-ins/Date/prototype/setHours/this-value-valid-date-arg-non-finite.js","dateSetGrid"],
@@ -9794,7 +9819,8 @@ export function route(row, profile) {
   if (atomicRetryProfile(profile) || atomicRetryFor(row.path)) return validateAtomicRetry(row,profile);
   if (atomicAgentProfile(profile) || atomicAgentFor(row.path)) return validateAtomicAgent(row,profile);
   if (asyncAtomicAgentProfile(profile) || asyncAtomicAgentFor(row.path)) return validateAsyncAtomicAgent(row,profile);
-  if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/")) return temporalMetadata(row,profile);
+  if (temporalProfile(profile) || row.path.startsWith("test/built-ins/Temporal/") ||
+      row.path.startsWith("test/built-ins/Date/prototype/toTemporalInstant/")) return temporalMetadata(row,profile);
   if (intlProfiles.has(profile)) validateIntl(row,profile);
   if (profile === "resourceMetadata") {
     assert.ok(/^test\/built-ins\/(?:(?:(?:Async)?DisposableStack|SuppressedError)\/(?:name|length|prop-desc)|(?:Async)?DisposableStack\/prototype\/(?:adopt|defer|dispose|disposeAsync|move|use)\/(?:length|name|prop-desc))\.js$/.test(row.path),row.path);
