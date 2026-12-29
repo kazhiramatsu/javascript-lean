@@ -17,8 +17,11 @@ theorem hidden_own : checked r#"var jar = {}; Object.defineProperties(jar, { key
 theorem seen_own : checked r#"var box = {}; Object.defineProperty(box, "toy", { enumerable: true }); var seen = false; for (var item in box) { if (box.hasOwnProperty(item) && item === "toy") { seen = true; } } assert(box.hasOwnProperty("toy"), "created"); assert(seen);"# = some true := by kernel_rfl
 theorem present_hidden : checked r#"var box = {}; Object.defineProperty(box, "toy", { enumerable: false }); var seen = false; for (var item in box) { if (box.hasOwnProperty(item) && item === "toy") { seen = true; } } assert(box.hasOwnProperty("toy"), "created"); assert(!seen);"# = some true := by kernel_rfl
 
+theorem local_marker : checked r#"var box = {}; Object.defineProperty(box, "toy", { enumerable: true }); var isEnumerable = false; for (var item in box) { if (box.hasOwnProperty(item) && item === "toy") { isEnumerable = true; } } assert(box.hasOwnProperty("toy"), "created"); assert(isEnumerable, 'set by toy');"# = some true := by kernel_rfl
+
 #print axioms JsProof.Test262.EnumerateOwnFlag.Ordinary.hidden_own
 #print axioms JsProof.Test262.EnumerateOwnFlag.Ordinary.seen_own
 #print axioms JsProof.Test262.EnumerateOwnFlag.Ordinary.present_hidden
+#print axioms JsProof.Test262.EnumerateOwnFlag.Ordinary.local_marker
 
 end JsProof.Test262.EnumerateOwnFlag.Ordinary

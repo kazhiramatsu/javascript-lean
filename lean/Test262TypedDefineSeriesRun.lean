@@ -1,3 +1,4 @@
+import Test262TypedDefineSeriesSyntax
 import Test262TypedViewEntries
 import Test262TypedViewObserve
 
@@ -13,26 +14,6 @@ open IteratorResize (Region Buffer Image)
 open TypedViewDefine (Applied)
 open TypedViewEntries (Input)
 open Resizable (Block Resize)
-
-inductive Response where
-  | normal | typeError | rangeError
-  deriving Repr, Lean.ToExpr, DecidableEq
-
-inductive Command where
-  | change (size : Nat)
-  | observe (expected : List Nat)
-  | put (slot : Slot) (index value : Nat) (expected : Response)
-  deriving Repr, Lean.ToExpr
-
-structure Context where
-  many : Bool
-  layout : Layout
-  deriving Repr, Lean.ToExpr
-
-structure Program where
-  context : Context
-  commands : List Command
-  deriving Repr, Lean.ToExpr
 
 def full : Region := ⟨0,none⟩
 

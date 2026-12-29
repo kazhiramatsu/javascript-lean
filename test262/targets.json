@@ -49560,5 +49560,9 @@
     "test/built-ins/Object/prototype/hasOwnProperty/S15.2.4.5_A1_T3.js",
     "test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A1_T1.js",
     "test/built-ins/Object/prototype/propertyIsEnumerable/S15.2.4.7_A2_T2.js"
+  ],
+  "descriptorRepeat": [
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-5.js",
+    "test/built-ins/Object/defineProperty/15.2.3.6-4-6.js"
   ]
 }
