@@ -48112,5 +48112,18 @@
     "test/intl402/Temporal/ZonedDateTime/prototype/until/proleptic-gregory.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/until/proleptic-japanese.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/until/proleptic-roc.js"
+  ],
+  "jsonVisibility": [
+    "test/built-ins/JSON/parse/revived-proxy.js"
+  ],
+  "typedCtorBacked": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/buffer-arg/typedarray-backed-by-sharedarraybuffer.js",
+    "test/built-ins/TypedArrayConstructors/ctors/buffer-arg/typedarray-backed-by-sharedarraybuffer.js"
+  ],
+  "typedCtorSubclass": [
+    "test/built-ins/TypedArrayConstructors/ctors/no-species.js"
+  ],
+  "jsonWrapper": [
+    "test/built-ins/JSON/parse/reviver-wrapper.js"
   ]
 }

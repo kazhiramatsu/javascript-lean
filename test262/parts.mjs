@@ -126,6 +126,9 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "typedRABZero" ||
         profile === "typedSubDetach" ||
         profile === "temporalDistance" ||
+        profile === "jsonVisibility" ||
+        profile === "typedCtorBacked" ||
+        profile === "typedCtorSubclass" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

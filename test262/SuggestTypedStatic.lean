@@ -35,6 +35,8 @@ import Test262TypedRABFillOne
 import Test262TypedRABBound
 import Test262TypedRABZero
 import Test262TypedSubDetach
+import Test262TypedCtorBacked
+import Test262TypedCtorSubclass
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -346,6 +348,22 @@ private def typedSubDetachCandidate (body : String) : Bool :=
     | some p => TypedSubDetach.verify p
     | none => false
 
+private def typedCtorBackedCandidate (body : String) : Bool :=
+  match TypedCtorBacked.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorBacked.parse ts with
+    | some p => TypedCtorBacked.verify p
+    | none => false
+
+private def typedCtorSubclassCandidate (body : String) : Bool :=
+  match TypedCtorSubclass.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedCtorSubclass.parse ts with
+    | some p => TypedCtorSubclass.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -503,6 +521,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedSubDetach"] => do
     guard (headerOK header)
     guard (typedSubDetachCandidate body)
+    return kind
+  | ["typedCtorBacked"] => do
+    guard (headerOK header)
+    guard (typedCtorBackedCandidate body)
+    return kind
+  | ["typedCtorSubclass"] => do
+    guard (headerOK header)
+    guard (typedCtorSubclassCandidate body)
     return kind
   | _ => none
 

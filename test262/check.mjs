@@ -127,6 +127,7 @@ import { typedRABRestoredMetadata, typedRABRestoredPlan, typedRABRestoredProfile
 import { typedRABExhaustedMetadata, typedRABExhaustedPlan, typedRABExhaustedProfile } from "./typed-rab-exhausted.mjs";
 import { typedRABZeroProfile, typedRABZeroMetadata, typedRABZeroPlan } from "./typed-rab-zero.mjs";
 import { typedSubDetachProfile, typedSubDetachMetadata, typedSubDetachPlan } from "./typed-sub-detach.mjs";
+import { typedCtorBackedProfile, typedCtorBackedMetadata, typedCtorBackedPlan } from "./typed-ctor-backed.mjs";
 import { typedRABSpanProfile, typedRABSpanMetadata, typedRABSpanPlan } from "./typed-rab-span.mjs";
 import { typedRABStableMetadata, typedRABStablePlan, typedRABStableProfile } from "./typed-rab-stable.mjs";
 import { rabProfile, rabMetadata, typedRABPlan } from "./typed-rab.mjs";
@@ -4304,8 +4305,22 @@ const modules = [
   "ObjectTemporalCivilDifference", "Test262TemporalDistanceRealm", "Test262TemporalDistanceOptions",
   "Test262TemporalDistanceCall", "Test262TemporalDistanceInvoke", "Test262TemporalDistanceRead",
   "Test262TemporalDistanceExecution", "Test262TemporalDistance",
+  "Test262JSONVisibilityWorld", "Test262JSONVisibilitySteps", "Test262JSONVisibilityRead",
+  "Test262JSONVisibility",
+  "Test262TypedCtorBackedRead", "Test262TypedCtorBackedView", "Test262TypedCtorBackedBuffer",
+  "Test262TypedCtorBacked",
+  "Test262TypedCtorSubclassRead", "Test262TypedCtorSubclassSpread", "Test262TypedCtorSubclassBirth",
+  "Test262TypedCtorSubclass",
+  "Test262JSONProbe", "Test262JSONWrapperRoot", "Test262JSONWrapperRun", "Test262JSONWrapperRead",
+  "Test262JSONWrapper",
 ];
 const checks = [
+  "Test262JSONWrapperAudit", "Test262JSONWrapperBoundary", "Test262JSONWrapperOrdinary",
+  "Test262JSONWrapperWrong",
+  "Test262TypedCtorSubclassTests",
+  "Test262TypedCtorBackedTests",
+  "Test262JSONVisibilityAudit", "Test262JSONVisibilityBoundary", "Test262JSONVisibilityOrdinary",
+  "Test262JSONVisibilityWrong",
   "Test262JSONTrapAudit", "Test262JSONTrapBoundary", "Test262JSONTrapOrdinary",
   "Test262JSONTrapWrong",
   "Test262TypedSubDetachTests",
@@ -8022,6 +8037,10 @@ const profiles = {
   jsonGetter: { phase: "positive", template: "JSONGetter" },
   typedSubDetach: { phase: "positive", template: "TypedSubDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
   jsonTrap: { phase: "positive", template: "JSONTrap" },
+  jsonVisibility: { phase: "positive", template: "JSONVisibility" },
+  typedCtorBacked: { phase: "positive", template: "TypedCtorBacked", includes: ["testTypedArray.js"] },
+  typedCtorSubclass: { phase: "positive", template: "TypedCtorSubclass" },
+  jsonWrapper: { phase: "positive", template: "JSONWrapper", includes: ["propertyHelper.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8298,7 +8317,7 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonLocked", "jsonInherited",
 ]);
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
@@ -8710,6 +8729,7 @@ export function route(row, profile) {
   if (["typedRABExhausted"].includes(profile)) return typedRABExhaustedMetadata(row,profile);
   if (profile === "typedRABZero") return typedRABZeroMetadata(row,profile);
   if (profile === "typedSubDetach") return typedSubDetachMetadata(row,profile);
+  if (profile === "typedCtorBacked" || profile === "typedCtorSubclass") return typedCtorBackedMetadata(row,profile);
   if (spanProfiles.has(profile)) return typedRABSpanMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
@@ -9232,12 +9252,13 @@ export function observe({ row, source, profile }, harness) {
     ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
     profile === "typedRABZero" ? typedRABZeroPlan(row,source,harness,profile) :
     profile === "typedSubDetach" ? typedSubDetachPlan(row,source,harness,profile) :
+    profile === "typedCtorBacked" || profile === "typedCtorSubclass" ? typedCtorBackedPlan(row,source,harness,profile) :
     spanProfiles.has(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
     ? joinResizePlan(row,source,harness,profile) : null;
-  const stringsForResize = (!!rab && !["typedRABOffset","typedRABFillOne","typedRABZero","typedSubDetach"].includes(profile)) || profile === "typedJoinGrowth" ||
+  const stringsForResize = (!!rab && !["typedRABOffset","typedRABFillOne","typedRABZero","typedSubDetach","typedCtorBacked","typedCtorSubclass"].includes(profile)) || profile === "typedJoinGrowth" ||
     profile === "typedSetResize";
   const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
@@ -10293,6 +10314,7 @@ export function selectorFor(kind) {
   if (["typedRABExhausted"].includes(kind)) return "test262/SuggestResizable.lean";
   if (kind === "typedRABZero") return "test262/SuggestTypedStatic.lean";
   if (kind === "typedSubDetach") return "test262/SuggestTypedStatic.lean";
+  if (kind === "typedCtorBacked" || kind === "typedCtorSubclass") return "test262/SuggestTypedStatic.lean";
   if (spanProfiles.has(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
@@ -10544,12 +10566,13 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    const jsonWrapper = directJSONScript.test(row.path) && row.includes.join(",") === "propertyHelper.js";
     const jsonOrder = directJSONScript.test(row.path) && row.includes.join(",") === "compareArray.js";
     if ((specialMath.test(row.path) || datePresent.test(row.path) || directJSONScript.test(row.path)) &&
-        row.phase === "positive" && (!row.includes.length || jsonOrder) && !row.flags.length &&
+        row.phase === "positive" && (!row.includes.length || jsonOrder || jsonWrapper) && !row.flags.length &&
         !row.features.includes("cross-realm") && row.modes.join(",")==="sloppy,strict") {
       const profile=specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ?
-        "intrinsicPresence" : jsonOrder ? "jsonReviverOrder" : "jsonDirect";
+        "intrinsicPresence" : jsonWrapper ? "jsonWrapper" : jsonOrder ? "jsonReviverOrder" : "jsonDirect";
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
     }
@@ -11084,6 +11107,12 @@ export function suggestionInputs(inventory) {
     if (typedSubDetach) {
       typedSubDetachMetadata(row,typedSubDetach);
       candidates.push(JSON.stringify([row.path,typedSubDetach,...split(inventory.read(row))]));
+      continue;
+    }
+    const typedCtorBacked = typedCtorBackedProfile(row.path);
+    if (typedCtorBacked) {
+      typedCtorBackedMetadata(row,typedCtorBacked);
+      candidates.push(JSON.stringify([row.path,typedCtorBacked,...split(inventory.read(row))]));
       continue;
     }
     const typedRABSpan = typedRABSpanProfile(row.path);

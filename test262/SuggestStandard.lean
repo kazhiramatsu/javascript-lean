@@ -7,6 +7,8 @@ import Test262JSONLocked
 import Test262JSONInherited
 import Test262JSONGetter
 import Test262JSONTrap
+import Test262JSONVisibility
+import Test262JSONWrapper
 import Test262MathExact
 import Test262IntrinsicPresence
 import Lean.Data.Json
@@ -64,6 +66,12 @@ private def jsonTrapCandidate (body : String) : Option String := do
   guard (JSONTrap.check p)
   return "jsonTrap"
 
+private def jsonVisibilityCandidate (body : String) : Option String := do
+  let .ok ts := JSONVisibility.lexAll body | none
+  let p ← JSONVisibility.parse ts
+  guard (JSONVisibility.check p)
+  return "jsonVisibility"
+
 private def reviverCandidate (body : String) (ordered : Bool) : Option String := do
   let .ok ts := JSONReviver.lexAll body | none
   let p ← JSONReviver.parse ts
@@ -86,6 +94,7 @@ private def choose (kind header body : String) : Option String := do
   | "jsonDirect" | "jsonControlLoop" | "jsonMember" | "jsonCoercion" | "jsonLocked" | "jsonInherited"
   | "jsonGetter"
   | "jsonTrap"
+  | "jsonVisibility"
   | "jsonReviver" =>
     jsonDirectCandidate body <|>
       jsonControlLoopCandidate body <|>
@@ -95,7 +104,13 @@ private def choose (kind header body : String) : Option String := do
       jsonInheritedCandidate body <|>
       jsonGetterCandidate body <|>
       jsonTrapCandidate body <|>
+      jsonVisibilityCandidate body <|>
       reviverCandidate body false
+  | "jsonWrapper" => do
+    let .ok ts := JSONWrapper.lexAll body | none
+    let p ← JSONWrapper.parse ts
+    guard (JSONWrapper.check p)
+    return "jsonWrapper"
   | "jsonReviverOrder" => reviverCandidate body true
   | _ => none
 
