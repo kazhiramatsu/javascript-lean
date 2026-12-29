@@ -47114,5 +47114,8 @@
   ],
   "htmlDDANullish": [
     "test/staging/sm/expressions/nullish-coalescing.js"
+  ],
+  "typedSliceAlias": [
+    "test/built-ins/TypedArray/prototype/slice/speciesctor-return-same-buffer-with-offset.js"
   ]
 }

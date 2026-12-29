@@ -45,6 +45,7 @@ import { viewLengthProfile, viewLengthMetadata, viewLengthPlan } from "./typed-v
 import { typedCtorBufferProfile, typedCtorBufferMetadata, typedCtorBufferPlan } from "./typed-ctor-buffer.mjs";
 import { typedCtorCopyProfile, typedCtorCopyMetadata, typedCtorCopyPlan } from "./typed-ctor-copy.mjs";
 import { typedCtorObjectProfile, typedCtorObjectMetadata, typedCtorObjectPlan } from "./typed-ctor-object.mjs";
+import { typedSliceAliasProfile, typedSliceAliasMetadata, typedSliceAliasPlan } from "./typed-slice-alias.mjs";
 import { typedStaticEditProfile, typedStaticEditMetadata, typedStaticEditPlan } from "./typed-static-edit.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
@@ -4007,8 +4008,11 @@ const modules = [
   "Test262HTMLDDANullishBasic", "Test262HTMLDDANullishEffects", "Test262HTMLDDANullishOptional",
   "Test262HTMLDDANullishRun", "Test262HTMLDDANullishScan", "Test262HTMLDDANullishTerms",
   "Test262HTMLDDANullishCases", "Test262HTMLDDANullishRead", "Test262HTMLDDANullish",
+  "ObjectTypedWindowOverlap", "Test262TypedSliceAliasRead", "Test262TypedSliceAliasView",
+  "Test262TypedSliceAliasCall", "Test262TypedSliceAliasBytes", "Test262TypedSliceAlias",
 ];
 const checks = [
+  "Test262TypedSliceAliasTests",
   "Test262HTMLDDANullishAudit", "Test262HTMLDDANullishOrdinary", "Test262HTMLDDANullishWrong",
   "Test262HTMLDDANullishBoundary",
   "Test262TypedRABSpeciesTests",
@@ -7544,6 +7548,7 @@ const profiles = {
   typedRABSlice: { phase: "positive", template: "TypedRABSlice", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   typedRABSpecies: { phase: "positive", template: "TypedRABSpecies", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   htmlDDANullish: { phase: "positive", template: "HTMLDDANullish" },
+  typedSliceAlias: { phase: "positive", template: "TypedSliceAlias", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7961,6 +7966,7 @@ export function route(row, profile) {
   if (profile === "typedCtorBuffer" || profile === "typedCtorDetach") return typedCtorBufferMetadata(row,profile);
   if (profile === "typedCtorCopy") return typedCtorCopyMetadata(row,profile);
   if (["typedCtorObject","typedCtorPop"].includes(profile)) return typedCtorObjectMetadata(row,profile);
+  if (["typedSliceAlias"].includes(profile)) return typedSliceAliasMetadata(row,profile);
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
@@ -8752,6 +8758,7 @@ export function observe({ row, source, profile }, harness) {
     ? typedCtorBufferPlan(row,source,harness,profile)
     : profile === "typedCtorCopy" ? typedCtorCopyPlan(row,source,harness,profile)
     : ["typedCtorObject","typedCtorPop"].includes(profile) ? typedCtorObjectPlan(row,source,harness,profile)
+    : ["typedSliceAlias"].includes(profile) ? typedSliceAliasPlan(row,source,harness,profile)
     : ["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
@@ -9668,6 +9675,7 @@ export function selectorFor(kind) {
   if (["typedCtorProto","typedCtorRealm"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorCopy"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorObject","typedCtorPop"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedSliceAlias"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -11251,6 +11259,10 @@ export function suggestionInputs(inventory) {
     }
     if (typedCtorObjectProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,typedCtorObjectProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedSliceAliasProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedSliceAliasProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
     if (typedStaticEditProfile(row.path)) {
