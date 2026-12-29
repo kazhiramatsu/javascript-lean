@@ -4655,8 +4655,14 @@ const modules = [
   "Test262TypedDefineResize",
   "Test262TypedViewEntries", "Test262TypedDefineSeriesRun", "Test262TypedDefineSeriesRules",
   "Test262TypedDefineSeriesRead", "Test262TypedDefineSeries",
+  "Test262NumericHooksOrder", "Test262NumericHooksRun", "Test262NumericHooksRead",
+  "Test262NumericHooks",
+  "ObjectArrayBare", "ObjectArrayBareBindings", "ObjectArrayBareGuards", "ObjectArrayBareCalls",
+  "Test262ArrayBareSyntax", "Test262ArrayBareRead", "Test262ArrayBare", "Test262ArrayBareStage",
 ];
 const checks = [
+  "Test262ArrayBareTests",
+  "Test262NumericHooksTests",
   "Test262TypedDefineSeriesAudit", "Test262TypedDefineSeriesBoundary",
   "Test262TypedDefineSeriesOrdinary", "Test262TypedDefineSeriesWrong",
   "Test262TypedDefineResizeAudit", "Test262TypedDefineResizeBoundary",
@@ -8315,6 +8321,7 @@ const profiles = {
   numericPrefix: { phase: "positive", template: "NumericPrefix" },
   numericGuards: { phase: "positive", template: "NumericGuards" },
   numericWrappers: { phase: "positive", template: "NumericWrappers" },
+  numericHooks: { phase: "positive", template: "NumericHooks" },
   accessorCatalogue: { phase: "positive", template: "AccessorCatalogue" },
   typedJoinGrowth: { phase: "positive", template: "TypedJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
   typedJoinOnce: { phase: "positive", template: "TypedJoinOnce", includes: [] },
@@ -8685,6 +8692,7 @@ const profiles = {
   arrayBoundary: { phase: "positive", template: "ArrayBoundary" },
   arrayIntrinsic: { phase: "positive", template: "ArrayIntrinsic" },
   arrayShorten: { phase: "positive", template: "ArrayShorten", includes: ["compareArray.js"] },
+  arrayBare: { phase: "positive", template: "ArrayBare" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8970,6 +8978,7 @@ const standardProfiles = new Set([
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const arrayEffectsTargets = new Map([
+  ["test/built-ins/Array/prototype/methods-called-as-functions.js","arrayBare"],
   ["test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-start.js","arrayShorten"],
   ["test/built-ins/Array/prototype/copyWithin/coerced-values-start-change-target.js","arrayShorten"],
   ["test/built-ins/Array/prototype/toString/non-callable-join-string-tag.js","arrayIntrinsic"],
@@ -11234,6 +11243,7 @@ export function selectorFor(kind) {
   if (["numericBinding","numericBindingProperty"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericInput","numericInputNaN"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericPrefix"].includes(kind)) return "test262/SuggestNumeric.lean";
+  if (["numericHooks"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericGuards"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["numericWrappers"].includes(kind)) return "test262/SuggestNumeric.lean";
   if (["accessorCatalogue"].includes(kind)) return "test262/SuggestCall.lean";
