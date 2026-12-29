@@ -85,7 +85,7 @@ export function observeDisplay({path},script,ctx) {
   }
   script.runInContext(ctx,{timeout:1000});
   const start = fields.indexOf(name);
-  const target = !getter || negative ? [name] : start < 4 ? fields.slice(start) :
+  const target = !getter || negative ? [name] : start < 3 ? fields.slice(start) :
     ["minute",...fields.slice(start)];
   assert.deepEqual(observed,target,path);
 }
