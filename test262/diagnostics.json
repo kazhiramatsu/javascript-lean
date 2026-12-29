@@ -2028,5 +2028,15 @@
     "path": "test/built-ins/TypedArray/prototype/sort/comparefn-shrink.js",
     "profile": "typedSortAdjust",
     "sha256": "3983dfd1bc19bbc4c93a7096471ac66f0d1497192cb44c75590c120717768bec"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/sort/comparefn-grow.js",
+    "profile": "arraySortAdjust",
+    "sha256": "06183c9ca90dd8665596a161621dd0cc65e03d0b17b246aa63d6221a9c31ac41"
+  },
+  {
+    "path": "test/built-ins/Array/prototype/sort/comparefn-shrink.js",
+    "profile": "arraySortAdjust",
+    "sha256": "55d3efbcbe0c5a6c3e419086d77d49177f85ca0d50cfc1e103d93c46f9b422a6"
   }
 ]

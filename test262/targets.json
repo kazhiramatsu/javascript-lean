@@ -49008,15 +49008,19 @@
   "temporalSpan": [
     "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-chinese.js",
     "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-hebrew.js",
     "test/intl402/Temporal/PlainDate/prototype/daysInMonth/basic-islamic-umalqura.js",
     "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-chinese.js",
     "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-hebrew.js",
     "test/intl402/Temporal/PlainDateTime/prototype/daysInMonth/basic-islamic-umalqura.js",
     "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-chinese.js",
     "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-hebrew.js",
     "test/intl402/Temporal/PlainYearMonth/prototype/daysInMonth/basic-islamic-umalqura.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-chinese.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-dangi.js",
+    "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-hebrew.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/daysInMonth/basic-islamic-umalqura.js"
   ],
   "typedSortStable": [
@@ -49040,5 +49044,8 @@
   "jsonGetterOrder": [
     "test/built-ins/JSON/stringify/property-order.js",
     "test/built-ins/JSON/stringify/replacer-array-duplicates.js"
+  ],
+  "jsonReplacerHolder": [
+    "test/built-ins/JSON/stringify/replacer-function-wrapper.js"
   ]
 }
