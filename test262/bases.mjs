@@ -1128,6 +1128,9 @@ const groups = {
   ReplayTypedHas: ["TypedHas"],
   ReplayTypedOwnDetach: ["TypedOwnDetach"],
   ReplayTypedOwnInfinity: ["TypedOwnInfinity"],
+  ReplayTypedDefineOrdinary: ["TypedDefineOrdinary"],
+  ReplayTypedDefineNumeric: ["TypedDefineNumeric"],
+  ReplayTypedDefineClosed: ["TypedDefineClosed"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1172,6 +1175,7 @@ const groups = {
   ReplayPreventAbrupt: ["PreventAbrupt"],
   ReplayProxyKeyOrder: ["ProxyKeyOrder"],
   ReplayIntegrityPatch: ["IntegrityPatch"],
+  ReplayDynamicMetadata: ["DynamicMetadata"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

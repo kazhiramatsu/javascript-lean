@@ -54,6 +54,7 @@ import Test262TypedOwnResize
 import Test262TypedHas
 import Test262TypedOwnDetach
 import Test262TypedOwnInfinity
+import Test262TypedDefine
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -525,6 +526,30 @@ private def typedOwnInfinityCandidate (body : String) : Bool :=
     | some p => TypedOwnInfinity.verify p
     | none => false
 
+private def typedDefineOrdinaryCandidate (body : String) : Bool :=
+  match TypedDefine.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedDefine.parse .ordinary ts with
+    | some p => TypedDefine.verify .ordinary p
+    | none => false
+
+private def typedDefineNumericCandidate (body : String) : Bool :=
+  match TypedDefine.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedDefine.parse .numeric ts with
+    | some p => TypedDefine.verify .numeric p
+    | none => false
+
+private def typedDefineClosedCandidate (body : String) : Bool :=
+  match TypedDefine.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedDefine.parse .closed ts with
+    | some p => TypedDefine.verify .closed p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -758,6 +783,18 @@ private def choose (kind header body : String) : Option String :=
   | ["typedOwnInfinity"] => do
     guard (headerOK header)
     guard (typedOwnInfinityCandidate body)
+    return kind
+  | ["typedDefineOrdinary"] => do
+    guard (headerOK header)
+    guard (typedDefineOrdinaryCandidate body)
+    return kind
+  | ["typedDefineNumeric"] => do
+    guard (headerOK header)
+    guard (typedDefineNumericCandidate body)
+    return kind
+  | ["typedDefineClosed"] => do
+    guard (headerOK header)
+    guard (typedDefineClosedCandidate body)
     return kind
   | _ => none
 
