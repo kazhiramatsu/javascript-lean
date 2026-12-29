@@ -5177,8 +5177,15 @@ const modules = [
   "Test262StringPatternReplace", "Test262StringPatternTemplateValue",
   "Test262StringPatternTemplateCall", "Test262StringPatternTemplateRun",
   "Test262StringPatternTemplateRead", "Test262StringPatternTemplate",
+  "Test262StackNativeFrame", "Test262StackNativePrepare", "Test262StackNativeMake",
+  "Test262StackNativeTable", "Test262StackNativeInherit", "Test262StackNativeTarget",
+  "Test262StackNativeRun", "Test262StackNativeRead", "Test262StackNative",
+  "Test262UsingNameForm", "Test262UsingNameRealm", "Test262UsingNameCreate", "Test262UsingNameProbe",
+  "Test262UsingNameLex", "Test262UsingNameRead", "Test262UsingNameRun", "Test262UsingName",
 ];
 const checks = [
+  "Test262UsingNameTests",
+  "Test262StackNativeTests",
   "Test262StringPatternTemplateAudit", "Test262StringPatternTemplateBoundary",
   "Test262StringPatternTemplateOrdinary", "Test262StringPatternTemplateWrong",
   "Test262StringPatternBorrowAudit", "Test262StringPatternBorrowBoundary",
@@ -7693,6 +7700,7 @@ const profiles = {
   stackAccessOwn: { phase: "positive", template: "StackProbeOwn", includes: ["nativeErrors.js"] },
   stackAccessNames: { phase: "positive", template: "StackProbeNames", includes: ["nativeErrors.js"] },
   stackAccessProperty: { phase: "positive", template: "StackProbeProperty", includes: ["propertyHelper.js"] },
+  stackAccessNative: { phase: "positive", template: "StackNative", includes: ["nativeErrors.js"] },
   mathSumClose: { phase: "positive", template: "MathSumClose" },
   iteratorZipResult: { phase: "positive", template: "IteratorZipResult" },
   iteratorZipProxy: { phase: "positive", template: "IteratorZipProxy" },
@@ -7715,6 +7723,8 @@ const profiles = {
   usingLoop: { phase: "positive", template: "UsingLoop" },
   usingLoopAsync: { phase: "positive", template: "UsingLoopAsync", includes: ["asyncHelpers.js"] },
   usingSuspend: { phase: "positive", template: "UsingSuspend", includes: ["asyncHelpers.js"] },
+  usingName: { phase: "positive", template: "UsingName", includes: ["propertyHelper.js"] },
+  usingNameAsync: { phase: "positive", template: "UsingNameAsync", includes: ["propertyHelper.js","asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -11845,6 +11855,7 @@ export function disagreements(inventory, cases, manifest) {
       stackAccessOwn: ["positive", null, "Test262Error"],
       stackAccessNames: ["positive", null, "Test262Error"],
       stackAccessProperty: ["positive", null, "Test262Error"],
+      stackAccessNative: ["positive", null, "TypeError"],
       mathSumClose: ["positive", null, "Test262Error"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
       asyncEvalParams: ["positive", null, "double $DONE"],
@@ -12872,6 +12883,7 @@ export function selectorFor(kind) {
   if (kind === "mathSumIterator") return "test262/SuggestScalar.lean";
   if (["stackAccessGet","stackAccessGetCtor","stackAccessSet","stackAccessSetCtor"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessOwn","stackAccessNames","stackAccessProperty"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["stackAccessNative"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSumClose") return "test262/SuggestScalar.lean";
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";
