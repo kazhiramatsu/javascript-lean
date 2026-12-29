@@ -681,6 +681,8 @@ def classesAndIterators:
   and .profiles.temporalLeap.files >= 16 and .profiles.temporalLeap.variants == 2 * .profiles.temporalLeap.files
   and .profiles.temporalLeapHelper.files >= 16 and .profiles.temporalLeapHelper.variants == 2 * .profiles.temporalLeapHelper.files
   and .profiles.temporalFast.files >= 16 and .profiles.temporalFast.variants == 2 * .profiles.temporalFast.files
+  and .profiles.temporalEpoch.files >= 10 and .profiles.temporalEpoch.variants == 2 * .profiles.temporalEpoch.files
+  and .profiles.temporalEpochHelper.files >= 16 and .profiles.temporalEpochHelper.variants == 2 * .profiles.temporalEpochHelper.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
