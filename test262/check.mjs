@@ -31,6 +31,7 @@ import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } 
 import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
 import { isOrdinal } from "./temporal-ordinal.mjs";
+import { distanceProfile } from "./temporal-distance.mjs";
 import { moveProfile, moveProfiles } from "./temporal-move.mjs";
 import { isBoundary } from "./temporal-boundary.mjs";
 import { isChain } from "./temporal-chain.mjs";
@@ -4296,8 +4297,17 @@ const modules = [
   "Test262JSONGetter",
   "Test262TypedSubDetachRead", "Test262TypedSubDetachSetup", "Test262TypedSubDetachRealm",
   "Test262TypedSubDetachConvert", "Test262TypedSubDetachCreate", "Test262TypedSubDetach",
+  "Test262JSONTrapRealm", "Test262JSONTrapHooks", "Test262JSONTrapVisit", "Test262JSONTrapCall",
+  "Test262JSONTrapRun", "Test262JSONTrapRead", "Test262JSONTrap",
+  "ObjectTemporalCivilDifferenceCompare", "ObjectTemporalCivilDifferenceSearch",
+  "ObjectTemporalCivilDifferenceTail", "ObjectTemporalCivilDifferenceRecord",
+  "ObjectTemporalCivilDifference", "Test262TemporalDistanceRealm", "Test262TemporalDistanceOptions",
+  "Test262TemporalDistanceCall", "Test262TemporalDistanceInvoke", "Test262TemporalDistanceRead",
+  "Test262TemporalDistanceExecution", "Test262TemporalDistance",
 ];
 const checks = [
+  "Test262JSONTrapAudit", "Test262JSONTrapBoundary", "Test262JSONTrapOrdinary",
+  "Test262JSONTrapWrong",
   "Test262TypedSubDetachTests",
   "Test262JSONGetterAudit", "Test262JSONGetterBoundary", "Test262JSONGetterOrdinary",
   "Test262JSONGetterWrong",
@@ -5231,6 +5241,7 @@ const checks = [
   "Test262IteratorLocateTests",
   "Test262TemporalMonthTests", "Test262TemporalMergeTests", "Test262TemporalDayTests", "Test262TemporalEndTests",
   "Test262TemporalChainTests",
+  "ObjectTemporalCivilDifferenceTests", "Test262TemporalDistanceTests",
   "Test262TemporalMoveTests", "Test262TemporalRowsTests", "Test262TemporalOrdinalTests",
   "Test262TemporalBoundaryTests",
   "Test262TemporalSeriesTests",
@@ -6872,6 +6883,7 @@ const profiles = {
   temporalEnd: { phase: "positive", template: "TemporalEnd" },
   temporalSeries: { phase: "positive", template: "TemporalSeries", includes: ["temporalHelpers.js"] },
   temporalOrdinal: { phase: "positive", template: "TemporalOrdinal" },
+  temporalDistance: { phase: "positive", template: "TemporalDistance", includes: ["temporalHelpers.js"] },
   temporalRows: { phase: "positive", template: "TemporalRows", includes: ["temporalHelpers.js"] },
   temporalMoveDate: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
   temporalMoveTime: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
@@ -8009,6 +8021,7 @@ const profiles = {
   jsonInherited: { phase: "positive", template: "JSONInherited" },
   jsonGetter: { phase: "positive", template: "JSONGetter" },
   typedSubDetach: { phase: "positive", template: "TypedSubDetach", includes: ["testTypedArray.js","detachArrayBuffer.js"] },
+  jsonTrap: { phase: "positive", template: "JSONTrap" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8285,7 +8298,7 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonLocked", "jsonInherited",
 ]);
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
@@ -10397,7 +10410,7 @@ export function selectorFor(kind) {
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
   if (kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
-  if (moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
+  if (kind === "temporalDistance" || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicLockFreeBig","atomicLockFree","atomicLockFreeStable"].includes(kind)) return "test262/SuggestCall.lean";
@@ -12324,7 +12337,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalOrdinal",...split(inventory.read(row))]));
       continue;
     }
-    const moving=moveProfile(row.path);
+    const moving=distanceProfile(row.path) ?? moveProfile(row.path);
     if (moving) {
       route(row,moving);
       candidates.push(JSON.stringify([row.path,moving,...split(inventory.read(row))]));
