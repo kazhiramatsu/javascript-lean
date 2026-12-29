@@ -24,7 +24,7 @@ export function validateAsyncAtomicAgent(row,profile) {
 }
 
 export function asyncAtomicAgentProfile(profile) {
-  return profile==="asyncAtomicAgent" || profile==="asyncAtomicFast";
+  return profile==="asyncAtomicAgent" || profile==="asyncAtomicFast" || profile==="asyncAtomicExpiry";
 }
 
 const entry=fileURLToPath(import.meta.url);

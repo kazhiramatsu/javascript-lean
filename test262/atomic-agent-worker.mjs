@@ -6,6 +6,7 @@ import { identifyChild, planFor } from "./atomic-agent-meta.mjs";
 import { asyncAtomicAgentFor, identifyChild as identifyAsync, planFor as planAsync } from "./async-atomic-agent-meta.mjs";
 
 import { asyncAtomicFastFor, identifyChild as identifyFast, planFor as planFast } from "./async-atomic-fast-meta.mjs";
+import { dispatchExpiry } from "./async-atomic-expiry-worker.mjs";
 import { dispatchFast, verifyFastWorker } from "./async-atomic-fast-worker.mjs";
 
 const {path,code,port,inspect}=workerData;
@@ -54,6 +55,12 @@ const probe=new Script(`(() => {
         }
         try {
           item.result=Reflect.apply(fn,self,args);
+          if (method==="waitAsync" && item.result.async===true) {
+            item.reactions=[];
+            item.result.value.then(
+              value=>item.reactions.push({value,index:steps.length}),
+              error=>item.reactions.push({error}));
+          }
           return item.result;
         } catch (error) {
           item.caught=error;
@@ -69,7 +76,7 @@ const probe=new Script(`(() => {
     Atomics[method]=new Proxy(Atomics[method],trap(method));
   }
   return {ops:Atomics,steps,hooks,int32:Int32Array.prototype,int64:BigInt64Array.prototype,
-    type:TypeError.prototype,native:Error.prototype,object:Object.prototype};
+    type:TypeError.prototype,native:Error.prototype,object:Object.prototype,promise:Promise.prototype};
 })()`,{filename:"atomic-agent-child-observation.js"});
 
 function checkTrial(r,i,plan,log) {
@@ -177,7 +184,7 @@ function nextBroadcast() {
 }
 
 async function run() {
-  const plan=asyncAtomicFastFor(path) === "asyncAtomicFast"
+  const plan=asyncAtomicFastFor(path) !== undefined
     ? planFast(identifyFast(path,code).kind)
     : asyncAtomicAgentFor(path) === "asyncAtomicAgent"
     ? planAsync(identifyAsync(path,code).kind) : planFor(identifyChild(path,code).kind);
@@ -235,7 +242,9 @@ async function run() {
   assert.equal(id,0,path);
   port.postMessage({op:"received"});
   const invoke=()=>Reflect.apply(action,undefined,[buffer,id]);
-  if (plan.fast) {
+  if (plan.expiry) {
+    await dispatchExpiry(path,ctx,limits,invoke,log,events,()=>left);
+  } else if (plan.fast) {
     dispatchFast(path,ctx,limits,invoke,plan,log,events);
   } else {
     const bind=new Script('fn=>{globalThis.dispatch=()=>fn();}');

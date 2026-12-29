@@ -11,6 +11,8 @@ const cases = new Map([
   ["test/built-ins/Atomics/waitAsync/negative-timeout-agent.js",{"sha256":"6b98b55f6c9a4f7f72c702d70a6dcf897f2749859d261b30d04c85abdce95628","profile":"asyncAtomicFast","kind":"negative32","probes":4,"child":"8da266df7f48d21eb02ef6014235889ca6ac528c86a6231d1c399bb9028c06fb"}],
   ["test/built-ins/Atomics/waitAsync/null-for-timeout-agent.js",{"sha256":"fe21414bb1420fae68fe661ca2493ce1d8a8ba3cd8d69bfa85258a803c7f9d36","profile":"asyncAtomicFast","kind":"null32","probes":9,"child":"adea10cb9f18da8ca463cd56a4c3b817822d844ee5ceff3b8da1c40af1ab99fa"}],
   ["test/built-ins/Atomics/waitAsync/object-for-timeout-agent.js",{"sha256":"02516c2948a2046106aa37276c84465f9c3bd43a21340878cd793d6841f77acd","profile":"asyncAtomicFast","kind":"objects32","probes":9,"child":"fb17f6bc862b7b8c827787692119cfea7c35354309a82227a2423e58107809cb"}],
+  ["test/built-ins/Atomics/waitAsync/bigint/true-for-timeout-agent.js",{"sha256":"0739cde080a560087ccd72903080594af365ab3b8d2c87e6c4161eca6745acd5","profile":"asyncAtomicExpiry","kind":"truth64","probes":6,"child":"40f53c1495d77696d5da1f3cdd6c46e678f9aaa7d2a35edbc2c1dd45e95f8da0"}],
+  ["test/built-ins/Atomics/waitAsync/true-for-timeout-agent.js",{"sha256":"c158f98f1287e63eeb097d0ca795e66b26d7473983b3d61be64527ae23890b41","profile":"asyncAtomicExpiry","kind":"truth32","probes":6,"child":"56933c5a9e0991f8bbaafc68d642de187dca761726d882c4009c660852076b01"}],
 ]);
 
 export const asyncAtomicFastFor = path => cases.get(path)?.profile;
@@ -47,10 +49,11 @@ export function authenticate({row,profile,source},harness) {
 
 export function planFor(id) {
   const big=id.endsWith("64"),kind=id.slice(0,-2);
-  assert.ok(["flag","null","objects","negative"].includes(kind),id);
+  assert.ok(["flag","null","objects","negative","truth"].includes(kind),id);
   assert.ok(big || id.endsWith("32"),id);
-  const count=kind==="negative" ? 1 : 6;
-  return {kind,big,empty:false,stored:false,bytes:big ? 32 : 16,async:true,fast:true,
+  const expiry=kind==="truth";
+  const count=expiry ? 3 : kind==="negative" ? 1 : 6;
+  return {kind,big,empty:false,stored:false,bytes:big ? 32 : 16,async:true,fast:true,expiry,
     reports:Array(count).fill("timed-out"),paused:count===1 ? 1 : 3,
     one:big ? 1n : 1,zero:big ? 0n : 0};
 }

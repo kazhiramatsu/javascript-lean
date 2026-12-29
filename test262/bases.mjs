@@ -484,6 +484,7 @@ const groups = {
   ReplayAtomicAgent: ["AtomicAgent"],
   ReplayAsyncAtomicAgent: ["AsyncAtomicAgent"],
   ReplayAsyncAtomicFast: ["AsyncAtomicFast"],
+  ReplayAsyncAtomicExpiry: ["AsyncAtomicExpiry"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],
@@ -1178,7 +1179,7 @@ const groups = {
   ReplayTypedCtorProto: ["TypedCtorProto"],
   ReplayTypedCtorRealm: ["TypedCtorRealm"],
   ReplayTypedCtorCopy: ["TypedCtorCopy"],
-  ReplayTypedCtorNew: ["TypedCtorNew"],
+  ReplayTypedCtorNew: ["TypedOfEdit", "TypedFromEdit", "TypedCtorNew"],
   ReplayTypedCtorBuffer: ["TypedCtorBuffer"],
   ReplayTypedCtorDetach: ["TypedCtorDetach"],
   ReplayTypedCtorIndex: ["TypedCtorIndex"],
@@ -1356,6 +1357,7 @@ const groups = {
   ReplayIteratorHTMLDDAFilter: ["IteratorHTMLDDAFilter"],
   ReplayHTMLDDAOperators: ["HTMLDDAOperators"],
   ReplayHTMLDDAProtocol: ["HTMLDDAProtocol"],
+  ReplayHTMLDDADefaults: ["HTMLDDADefaults"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
