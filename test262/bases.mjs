@@ -194,6 +194,7 @@ const groups = {
   ReplayMathNaN: ["MathNaN"],
   ReplayMathAngle: ["MathAngle"],
   ReplayMathDual: ["MathDual"],
+  ReplayMathRound: ["MathRound"],
   ReplayScalarConstructor: ["ScalarConstructor","ScalarConstructorProbe","ScalarConstructorStrict"],
   ReplayAsyncDispose: ["AsyncDisposeSurface","AsyncDisposeDescriptor","AsyncDisposeReturn"],
   ReplayKeyedResume: ["KeyedResume"],
@@ -1130,6 +1131,7 @@ const groups = {
   ReplayModuleKeys: ["ModuleAsyncKeys"],
   ReplayImportSpace: ["ModuleSpace", "AsyncSpace", "AsyncSpaceStrict", "AsyncSpaceSloppy"],
   ReplayModuleComponent: ["ModuleDeferredComponent"],
+  ReplayDeferredOrder: ["ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax"],
   ReplayModules: [
     "AsyncSourceIndirect",
     "AsyncSourceRefusal",
@@ -1149,7 +1151,6 @@ const groups = {
     "ModuleShadow",
     "ModuleHelper", "ModuleNoDone", "ModuleDeclaration", "ModuleCatch", "ModuleChain",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
-    "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
     "ModuleOrder", "ModuleOrderEdition",
     "ModuleJSON", "ModuleJSONProperty", "ModuleAsyncJSON",
@@ -1673,6 +1674,7 @@ const groups = {
   ReplayDateInstantConstructor: ["DateInstantConstructor"],
   ReplayDateInstantBrand: ["DateInstantBrand"],
   ReplayDateInstant: ["DateInstant"],
+  ReplayDateHint: ["DateHint"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

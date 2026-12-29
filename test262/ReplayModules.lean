@@ -17,7 +17,6 @@ import Test262ModuleSourceIndirect
 import Test262ModuleSourceRefusal
 import Test262ModuleSourceAwait
 import Test262ModuleDeferredProof
-import Test262ModuleDeferredOrder
 import Test262ModuleSync
 import Test262ModuleClient
 import Test262ModuleChain

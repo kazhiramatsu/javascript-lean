@@ -4901,13 +4901,23 @@ const modules = [
   "Test262IteratorJoinSyntax", "Test262IteratorJoinRealm", "Test262IteratorJoinCalls",
   "Test262IteratorJoinRun", "Test262IteratorJoinRead", "Test262IteratorJoinLiteral",
   "Test262IteratorJoinScript", "Test262IteratorJoin",
-  "Test262DateTree",
+  "ObjectPrototypeRank", "Test262DateTree",
   "Test262TemporalDurationOperandSyntax", "Test262TemporalDurationOperandRun",
   "Test262TemporalDurationOperandRead", "Test262TemporalDurationOperand",
   "ObjectDateInstant", "Test262DateInstantHeap", "Test262DateInstantRun", "Test262DateInstantLex",
   "Test262DateInstantRead", "Test262DateInstant",
+  "Test262MathRoundGrid", "Test262MathRoundBias", "Test262MathRoundClose", "Test262MathRoundWindow",
+  "Test262MathRoundShift", "Test262MathRoundHalf", "Test262MathRoundExact",
+  "Test262MathRoundCounter", "Test262MathRoundLoop", "Test262MathRoundRead", "Test262MathRound",
+  "ObjectPrototypeAllocation", "ObjectTemporalHeap", "Test262TemporalDurationGraph",
+  "ObjectDateHint", "Test262DateHintRealm", "Test262DateHintObject", "Test262DateHintRun",
+  "Test262DateHintRead", "Test262DateHint",
 ];
 const checks = [
+  "Test262DateHintAudit", "Test262DateHintBoundary", "Test262DateHintOrdinary",
+  "Test262DateHintWrong",
+  "Test262TemporalDurationGraphTests",
+  "Test262MathRoundTests",
   "Test262DateInstantAudit", "Test262DateInstantBoundary", "Test262DateInstantOrdinary",
   "Test262DateInstantWrong", "Test262DateInstantGraph",
   "Test262TemporalDurationOperandTests",
@@ -7281,6 +7291,7 @@ const profiles = {
   mathNaN: { phase: "positive", template: "MathNaN" },
   mathAngle: { phase: "positive", template: "MathAngle" },
   mathDual: { phase: "positive", template: "MathDual" },
+  mathRound: { phase: "positive", template: "MathRound" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -8606,6 +8617,7 @@ const profiles = {
   temporalDateInstantConstructor: { phase: "positive", template: "DateInstantConstructor", includes: ["isConstructor.js"] },
   temporalDateInstantBrand: { phase: "positive", template: "DateInstantBrand" },
   temporalDateInstant: { phase: "positive", template: "DateInstant" },
+  dateHint: { phase: "positive", template: "DateHint" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9502,6 +9514,18 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-invalid.js","dateHint"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-non-callable.js","dateHint"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-valid.js","dateHint"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-no-callables.js","dateHint"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-invalid.js","dateHint"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-non-callable.js","dateHint"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-valid.js","dateHint"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-no-callables.js","dateHint"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-invalid.js","dateHint"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-non-callable.js","dateHint"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-valid.js","dateHint"],
+  ["test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-no-callables.js","dateHint"],
   ["test/built-ins/Date/prototype/toTemporalInstant/this-value-invalid-date.js","temporalDateInstant"],
   ["test/built-ins/Date/prototype/toTemporalInstant/this-value-valid-date.js","temporalDateInstant"],
   ["test/built-ins/Date/prototype/toTemporalInstant/this-value-non-date.js","temporalDateInstantBrand"],
@@ -12024,6 +12048,7 @@ export function selectorFor(kind) {
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";
   if (kind === "mathAngle") return "test262/SuggestScalar.lean";
   if (kind === "mathDual") return "test262/SuggestScalar.lean";
+  if (kind === "mathRound") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";

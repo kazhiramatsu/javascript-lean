@@ -50440,5 +50440,22 @@
   "temporalDateInstant": [
     "test/built-ins/Date/prototype/toTemporalInstant/this-value-invalid-date.js",
     "test/built-ins/Date/prototype/toTemporalInstant/this-value-valid-date.js"
+  ],
+  "mathRound": [
+    "test/built-ins/Math/round/S15.8.2.15_A6.js"
+  ],
+  "dateHint": [
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-invalid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-non-callable.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-first-valid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-default-no-callables.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-invalid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-non-callable.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-first-valid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-number-no-callables.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-invalid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-non-callable.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-first-valid.js",
+    "test/built-ins/Date/prototype/Symbol.toPrimitive/hint-string-no-callables.js"
   ]
 }

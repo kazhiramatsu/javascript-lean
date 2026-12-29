@@ -28,6 +28,8 @@ test("only known template names select a proof prelude", () => {
   for (const forged of [null, "../ReplaySearch", "toString", "ArrayScript\nimport Lean", "__proto__"]) {
     assert.throws(() => basisFor(forged), /missing proof prelude/);
   }
+  assert.notEqual(basisFor("ModuleDeferredAsync"), basisFor("Module"));
+  assert.equal(basisFor("ModuleDeferredAsync"), basisFor("ModuleDeferredOrder"));
   assert.notEqual(basisFor("ArrayScript"), basisFor("ArraySearch"));
   assert.notEqual(basisFor("ArraySearch"), basisFor("Negative"));
   assert.notEqual(basisFor("ArraySearch"), basisFor("Descriptor"));

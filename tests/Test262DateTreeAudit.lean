@@ -2,8 +2,8 @@ import Test262DateTree
 
 
 namespace JsProof.Test262.DateTree
-#print axioms JsProof.Test262.DateTree.edge
-#print axioms JsProof.Test262.DateTree.whole
+#print axioms JsProof.Objects.PrototypeRank.edge
+#print axioms JsProof.Objects.PrototypeRank.whole
 #print axioms JsProof.Test262.DateTree.base
 #print axioms JsProof.Test262.DateTree.methods
 #print axioms JsProof.Test262.DateTree.utc

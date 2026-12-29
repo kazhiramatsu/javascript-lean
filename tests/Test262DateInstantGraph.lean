@@ -6,7 +6,7 @@ namespace JsProof.Test262.DateInstant
 
 theorem linked :
     initial.dates.heap.Linked ∧ initial.dates.heap.Acyclic :=
-  DateTree.whole (rank := DateTree.level) rfl
+  Objects.PrototypeRank.whole (rank := DateTree.level) rfl
 
 theorem same_heap (s : Store) : s.dates.heap = s.time.heap := rfl
 
