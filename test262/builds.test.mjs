@@ -113,6 +113,30 @@ test("calendar tables are charged by original bytes and keep a single batch over
   }
 });
 
+test("similar size calendar scripts account for different proof densities", () => {
+  const cases = [{source:"a".repeat(3000)}];
+  const cost = profile => batchCost({profile,cases});
+  assert.ok(cost("temporalMatrixMonth") > cost("temporalMoveMonth"));
+  assert.ok(cost("temporalMoveMonth") > cost("temporalBoundary"));
+  assert.ok(cost("temporalBoundary") > cost("temporalWrap"));
+});
+
+test("a medium family can share a single prelude without losing independent audits", () => {
+  const batches = Array.from({length:30},(_,i) => ({
+    offset:i*8, profile:i < 12 ? "stringCase" : "longLiteral",
+    cases:Array.from({length:8}, () => ({source:""})),
+  }));
+  const library = profile => profile === "stringCase" ? "ReplayC" : "ReplayA";
+  const work = distribute({workers:4,batches},env,library,read);
+  const owners = kind => new Set(work.batches.filter(t => t.profile === kind).map(t => t.worker));
+  assert.equal(owners("stringCase").size,4);
+  assert.equal(owners("longLiteral").size,1);
+  assert.deepEqual(work.batches.map(t=>t.offset),batches.map(t=>t.offset));
+  assert.equal(work.builds.filter(b=>b.checks.includes("Large")).length,2);
+  assert.ok(work.builds.filter(b=>b.modules.includes("Deep")).length >= 2);
+  assert.deepEqual(work,distribute({workers:4,batches},env,library,read));
+});
+
 test("proof bodies guide placement independently of long import or axiom lists", () => {
   const pre = "import Shared\n#print axioms JsProof.Example\n".repeat(100);
   const plain = "theorem example : check = true := by kernel_rfl\n".repeat(40);

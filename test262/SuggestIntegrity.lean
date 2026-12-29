@@ -15,8 +15,28 @@ import Test262EnumerateTrapMap
 import Test262EnumerateTrapMissing
 import Test262EnumerateTrapKeys
 import Test262ProxyLineage
-import Test262TypedFreeze
-import Test262TypedDefineResize
+import Test262PropertyNaN
+import Test262ErrorIntegrity
+import Test262EnumerateOwnFlag
+import Test262PrototypeInstance
+import Test262DescriptorRepeat
+import Test262FunctionDescriptor
+import Test262EnumerateIntrinsicIndex
+import Test262EnumerateGlobalMap
+import Test262FunctionConsistency
+import Test262RegExpConsistency
+import Test262ObjectPrototypeCall
+import Test262ArrayLengthRestore
+import Test262ArrayConfigGuard
+import Test262ArrayHiddenIndex
+import Test262ArrayPrototypeIndex
+import Test262ArrayWritableProbe
+import Test262ObjectPreventGrowth
+import Test262DateInheritedProperty
+import Test262GlobalLockedShadow
+import Test262DateObjectIdentity
+import Test262ArgumentBagTag
+import Test262GlobalBagFailure
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -133,17 +153,137 @@ private def choose (kind header body : String) : Option String :=
     let p ← ProxyLineage.parse ts
     guard (ProxyLineage.check p)
     return kind
-  | ["typedFreeze"] => do
+  | ["propertyNaN"] => do
     guard (headerOK header)
-    let .ok ts := TypedFreeze.lexAll body | none
-    let p ← TypedFreeze.parse ts
-    guard (TypedFreeze.check p)
+    let .ok ts := PropertyNaN.lexAll body | none
+    let p ← PropertyNaN.parse ts
+    guard (PropertyNaN.check p)
     return kind
-  | ["typedDefineResize"] => do
+  | ["errorIntegrity"] => do
     guard (headerOK header)
-    let .ok ts := TypedDefineResize.lexAll body | none
-    let p ← TypedDefineResize.parse ts
-    guard (TypedDefineResize.check p)
+    let .ok ts := ErrorIntegrity.lexAll body | none
+    let p ← ErrorIntegrity.parse ts
+    guard (ErrorIntegrity.check p)
+    return kind
+  | ["enumerateOwnFlag"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateOwnFlag.lexAll body | none
+    let p ← EnumerateOwnFlag.parse ts
+    guard (EnumerateOwnFlag.check p)
+    return kind
+  | ["prototypeInstance"] => do
+    guard (headerOK header)
+    let .ok ts := PrototypeInstance.lexAll body | none
+    let p ← PrototypeInstance.parse ts
+    guard (PrototypeInstance.check p)
+    return kind
+  | ["descriptorRepeat"] => do
+    guard (headerOK header)
+    let .ok ts := DescriptorRepeat.lexAll body | none
+    let p ← DescriptorRepeat.parse ts
+    guard (DescriptorRepeat.check p)
+    return kind
+  | ["functionDescriptor"] | ["functionDescriptorDynamic"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionDescriptor.lexAll body | none
+    let p ← FunctionDescriptor.parse ts
+    guard (FunctionDescriptor.check (kind == "functionDescriptorDynamic") p)
+    return kind
+  | ["enumerateIntrinsicIndex"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateIntrinsicIndex.lexAll body | none
+    let p ← EnumerateIntrinsicIndex.parse ts
+    guard (EnumerateIntrinsicIndex.check p)
+    return kind
+  | ["enumerateGlobalMap"] => do
+    guard (headerOK header)
+    let .ok ts := EnumerateGlobalMap.lexAll body | none
+    let p ← EnumerateGlobalMap.parse ts
+    guard (EnumerateGlobalMap.check p)
+    return kind
+  | ["functionConsistency"] => do
+    guard (headerOK header)
+    let .ok ts := FunctionConsistency.lexAll body | none
+    let p ← FunctionConsistency.parse ts
+    guard (FunctionConsistency.check p)
+    return kind
+  | ["regExpConsistency"] => do
+    guard (headerOK header)
+    let .ok ts := RegExpConsistency.lexAll body | none
+    let p ← RegExpConsistency.parse ts
+    guard (RegExpConsistency.check p)
+    return kind
+  | ["objectPrototypeCall"] => do
+    guard (headerOK header)
+    let .ok ts := ObjectPrototypeCall.lexAll body | none
+    let p ← ObjectPrototypeCall.parse ts
+    guard (ObjectPrototypeCall.check p)
+    return kind
+  | ["arrayLengthRestore"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayLengthRestore.lexAll body | none
+    let p ← ArrayLengthRestore.parse ts
+    guard (ArrayLengthRestore.check p)
+    return kind
+  | ["arrayConfigGuard"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayConfigGuard.lexAll body | none
+    let p ← ArrayConfigGuard.parse ts
+    guard (ArrayConfigGuard.check p)
+    return kind
+  | ["arrayHiddenIndex"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayHiddenIndex.lexAll body | none
+    let p ← ArrayHiddenIndex.parse ts
+    guard (ArrayHiddenIndex.check p)
+    return kind
+  | ["arrayPrototypeIndex"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayPrototypeIndex.lexAll body | none
+    let p ← ArrayPrototypeIndex.parse ts
+    guard (ArrayPrototypeIndex.check p)
+    return kind
+  | ["arrayWritableProbe"] => do
+    guard (headerOK header)
+    let .ok ts := ArrayWritableProbe.lexAll body | none
+    let p ← ArrayWritableProbe.parse ts
+    guard (ArrayWritableProbe.check p)
+    return kind
+  | ["objectPreventGrowth"] => do
+    guard (headerOK header)
+    let .ok ts := ObjectPreventGrowth.lexAll body | none
+    let p ← ObjectPreventGrowth.parse ts
+    guard (ObjectPreventGrowth.check p)
+    return kind
+  | ["dateInheritedProperty"] => do
+    guard (headerOK header)
+    let .ok ts := DateInheritedProperty.lexAll body | none
+    let p ← DateInheritedProperty.parse ts
+    guard (DateInheritedProperty.check p)
+    return kind
+  | ["globalLockedShadow"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalLockedShadow.lexAll body | none
+    let p ← GlobalLockedShadow.parse ts
+    guard (GlobalLockedShadow.check p)
+    return kind
+  | ["dateObjectIdentity"] => do
+    guard (headerOK header)
+    let .ok ts := DateObjectIdentity.lexAll body | none
+    let p ← DateObjectIdentity.parse ts
+    guard (DateObjectIdentity.check p)
+    return kind
+  | ["argumentBagTag"] => do
+    guard (headerOK header)
+    let .ok ts := ArgumentBagTag.lexAll body | none
+    let p ← ArgumentBagTag.parse ts
+    guard (ArgumentBagTag.check p)
+    return kind
+  | ["globalBagFailure"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalBagFailure.lexAll body | none
+    let p ← GlobalBagFailure.parse ts
+    guard (GlobalBagFailure.check p)
     return kind
   | _ => none
 

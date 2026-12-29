@@ -5,6 +5,8 @@ import Test262SearchEffects
 import Test262SearchTrace
 import Test262SortSplit
 import Test262Arguments
+import ObjectContract
+import Test262ArgumentSequence
 import Test262EvalErrors
 import Test262ArgumentEscape
 import Test262LegacyCaller

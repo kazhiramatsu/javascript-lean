@@ -6,9 +6,11 @@ import { importNames, imports } from "../tests/lean-schedule.mjs";
 // Relative CPU costs in units of one Lean module. Runs 52170500390 and
 // 52175205621 use the common modules to normalize the measured CPU times.
 // Use fixed weights so clocks, cache hits and outcomes are never inputs.
-// A larger stripe limits repeated imports as the set of preludes grows.
-const stripe = 1000;
-const auditImportWeight = 4;
+// Calibrated with the 44,621- and 45,410-file receipts. Group medium
+// families on fewer workers and strongly prefer already built imports
+// when placing the two independent copies of each audit.
+const stripe = 3200;
+const auditImportWeight = 24;
 const rates = new Map();
 for (const [rate,profiles] of [
   [0.25, ["blocks","control","functions","regexp","moduleErrors","unicodeSets"]],
@@ -19,10 +21,9 @@ for (const [rate,profiles] of [
   [1.25, ["propertyEscapes","classComputed","constructors","temporalConstructor"]],
   [1.5, ["arrayCallbackFrames","arraySearch","moduleAwait"]],
   [1.75, ["arrayCallback","write"]],
-  [2.25, ["descriptor","descriptorProperties"]],
-  [2.5, ["binary","asyncForWrite","callbackBranch","asyncGen"]],
-  [2.75, ["binding","asyncBinding","asyncForBinding"]],
-  [3, ["asyncDelegate","bindingProperties","defaults","methodTraits"]],
+  [2.5, ["asyncDelegate","binary","asyncForWrite","callbackBranch","asyncGen",
+    "binding","asyncBinding","asyncForBinding"]],
+  [3, ["bindingProperties","defaults","methodTraits"]],
   [3.25, ["arrayEdit"]], [3.5, ["argumentMapProperties"]],
   [4, ["privateGeneratorProperties","classProperties","asyncForbidden"]],
   [4.5, ["asyncSpace","dataViewBytes","fieldProperties","typedArrayResize"]], [4.75, ["asyncElements"]],
@@ -34,23 +35,24 @@ for (const [rate,profiles] of [
 // independent checks. In run 52508718252, the day and boundary groups
 // alone consumed 1,555 CPU seconds for 508 kB of source. Static byte
 // weights spread these families without consulting any run-time result.
-// In run 52508781192 the four move families used 12,510 CPU seconds.
-// One average module cost about as much as 249–261 source bytes.
+// The dense move and matrix checks need more work per byte than the
+// wrapper scripts. Recalibration uses normalized CPU, including the
+// successful 45,410-file replay in run 52565610972.
 const calendarBytes = new Map([
-  ["temporalDay",272], ["temporalBoundary",272], ["temporalSeries",272],
+  ["temporalDay",208], ["temporalBoundary",272], ["temporalSeries",272],
   ["temporalPairDate",176], ["temporalPairTime",176],
   ["temporalPairMonth",192], ["temporalPairZoned",176],
-  ["temporalWrap",320],
-  ["temporalMatrixDate",224],
-  ["temporalMatrixTime",224],
-  ["temporalMatrixZoned",224],
-  ["temporalMatrixMonth",224],
-  ["temporalRows",320], ["temporalDistance",320],
+  ["temporalWrap",400],
+  ["temporalMatrixDate",144],
+  ["temporalMatrixTime",144],
+  ["temporalMatrixZoned",144],
+  ["temporalMatrixMonth",144],
+  ["temporalRows",192], ["temporalDistance",320],
   ["temporalCycle",256],
   ["temporalSpan",256],
   ["temporalYearTable",256], ["temporalFault",256],
-  ["temporalFrom",256], ["temporalMoveDate",256], ["temporalMoveTime",256],
-  ["temporalMoveZoned",256], ["temporalMoveMonth",256],
+  ["temporalFrom",256], ["temporalMoveDate",192], ["temporalMoveTime",192],
+  ["temporalMoveZoned",192], ["temporalMoveMonth",192],
 ]);
 
 export function batchCost(task) {

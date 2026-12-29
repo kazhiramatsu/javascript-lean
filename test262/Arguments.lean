@@ -23,8 +23,11 @@ theorem lex : SearchScripts.lexAll body = .ok proposal.tokens :=
 theorem parse : ArgumentScripts.parseProgram proposal.tokens = proposal.statements.head? := by kernel_rfl
 theorem evaluated : proposal.statements.head?.any (ArgumentScripts.check required HELPERS) = true := by kernel_rfl
 theorem proved : ∀ strict, required.includes strict = true →
-    ArgumentScripts.Pass HELPERS strict (script strict raw) :=
-  ArgumentScripts.pass bind comment lex parse evaluated
+    ArgumentScripts.Pass HELPERS strict (script strict raw) ∧
+      ArgumentScripts.Segmented HELPERS strict (script strict raw) := by
+  intro strict included
+  have checked := ArgumentScripts.pass bind comment lex parse evaluated strict included
+  exact ⟨checked,checked.segmented⟩
 
 end Case0
 #print axioms Case0.proved
