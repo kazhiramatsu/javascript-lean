@@ -1292,6 +1292,19 @@
       "files": [
         "test/built-ins/Error/prototype/stack/getter-receiver-is-proxy.js"
       ]
+    },
+    {
+      "profile": "stackAccessGuard",
+      "phase": "positive",
+      "expected": null,
+      "observed": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'set')",
+      "files": [
+        "test/built-ins/Error/prototype/stack/setter-no-argument.js",
+        "test/built-ins/Error/prototype/stack/setter-non-extensible-receiver.js",
+        "test/built-ins/Error/prototype/stack/setter-non-string-value.js",
+        "test/built-ins/Error/prototype/stack/setter-own-accessor.js"
+      ]
     }
   ],
   "noDiagnostic": [

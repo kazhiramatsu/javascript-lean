@@ -40,7 +40,9 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 547 and .summary.divergences.variants == 856
+  and .summary.divergences.files == 551 and .summary.divergences.variants == 864
+  and ([.differences.proofs[] | select(.profile == "stackAccessGuard") | .path] | sort) ==
+    ["test/built-ins/Error/prototype/stack/setter-no-argument.js","test/built-ins/Error/prototype/stack/setter-non-extensible-receiver.js","test/built-ins/Error/prototype/stack/setter-non-string-value.js","test/built-ins/Error/prototype/stack/setter-own-accessor.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessForeign") | .path] | sort) ==
     ["test/built-ins/Error/prototype/stack/getter-cross-realm.js"]
   and ([.differences.proofs[] | select(.profile == "stackAccessPlain") | .path] | sort) ==
@@ -656,6 +658,8 @@ def classesAndIterators:
   and .profiles.temporalCarry.files >= 12 and .profiles.temporalCarry.variants == 2 * .profiles.temporalCarry.files
   and .profiles.temporalAligned.files >= 8 and .profiles.temporalAligned.variants == 2 * .profiles.temporalAligned.files
   and .profiles.temporalSlot.files >= 25 and .profiles.temporalSlot.variants == 2 * .profiles.temporalSlot.files
+  and .profiles.temporalLeap.files >= 16 and .profiles.temporalLeap.variants == 2 * .profiles.temporalLeap.files
+  and .profiles.temporalLeapHelper.files >= 16 and .profiles.temporalLeapHelper.variants == 2 * .profiles.temporalLeapHelper.files
   and .profiles.temporalPrecision.files >= 8 and .profiles.temporalPrecision.variants == 2 * .profiles.temporalPrecision.files
   and .profiles.temporalPrecisionCompare.files >= 1 and .profiles.temporalPrecisionCompare.variants == 2 * .profiles.temporalPrecisionCompare.files
   and .profiles.temporalPrecisionHelper.files >= 111 and .profiles.temporalPrecisionHelper.variants == 2 * .profiles.temporalPrecisionHelper.files
@@ -2784,6 +2788,7 @@ def comparisonsAndAudits:
          .profile == "stackAccessForeign" or
          .profile == "stackAccessPlain" or
          .profile == "stackAccessProxy" or
+         .profile == "stackAccessGuard" or
          .profile == "mathSumClose" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "asyncDisposeReturn" or .profile == "typedImmutableUint8" or .profile == "uint8Limit" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then
        .modes == ["sloppy","strict"] and (.audit | length) == 1 and

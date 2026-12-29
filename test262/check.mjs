@@ -58,6 +58,7 @@ import { coercionSite } from "./temporal-coercion.mjs";
 import { carrySite } from "./temporal-carry.mjs";
 import { alignedSite } from "./temporal-aligned.mjs";
 import { slotSite } from "./temporal-slot.mjs";
+import { leapSite } from "./temporal-leap.mjs";
 import { precisionSite } from "./temporal-precision.mjs";
 import { durationOperandSite } from "./temporal-duration-operand.mjs";
 import { fractionalFieldSite } from "./temporal-fractional-fields.mjs";
@@ -5192,8 +5193,16 @@ const modules = [
   "Test262StringPatternOrderEffects", "Test262StringPatternOrderObjects",
   "Test262StringPatternOrderSetup", "Test262StringPatternOrderRun", "Test262StringPatternOrderRead",
   "Test262StringPatternOrder",
+  "ObjectTemporalLeapKernel", "ObjectTemporalLeapSource", "Test262TemporalLeapCall",
+  "Test262TemporalLeapStorage", "Test262TemporalLeapEntry", "Test262TemporalLeapFinish",
+  "Test262TemporalLeapProgram", "Test262TemporalLeapArguments", "Test262TemporalLeapRead",
+  "Test262TemporalLeap",
+  "Test262StackGuardProtect", "Test262StackGuardOwn", "Test262StackGuardCapture",
+  "Test262StackGuardRun", "Test262StackGuardRead", "Test262StackGuard",
 ];
 const checks = [
+  "Test262StackGuardTests",
+  "Test262TemporalLeapTests",
   "Test262StringPatternOrderAudit", "Test262StringPatternOrderBoundary",
   "Test262StringPatternOrderOrdinary", "Test262StringPatternOrderWrong",
   "Test262UsingSyntaxTests",
@@ -7720,6 +7729,7 @@ const profiles = {
   stackAccessForeign: { phase: "positive", template: "StackGetterForeign" },
   stackAccessPlain: { phase: "positive", template: "StackGetterPlain" },
   stackAccessProxy: { phase: "positive", template: "StackGetterProxy", includes: ["proxyTrapsHelper.js"] },
+  stackAccessGuard: { phase: "positive", template: "StackGuard", includes: ["nativeErrors.js"] },
   mathSumClose: { phase: "positive", template: "MathSumClose" },
   iteratorZipResult: { phase: "positive", template: "IteratorZipResult" },
   iteratorZipProxy: { phase: "positive", template: "IteratorZipProxy" },
@@ -8389,6 +8399,8 @@ const profiles = {
   temporalCarry: { phase: "positive", template: "TemporalCarry", includes: ["temporalHelpers.js"] },
   temporalAligned: { phase: "positive", template: "TemporalAligned", includes: ["temporalHelpers.js"] },
   temporalSlot: { phase: "positive", template: "TemporalSlot", includes: ["compareArray.js","temporalHelpers.js"] },
+  temporalLeapHelper: { phase: "positive", template: "TemporalLeapHelper", includes: ["temporalHelpers.js"] },
+  temporalLeap: { phase: "positive", template: "TemporalLeap" },
   temporalPrecision: { phase: "positive", template: "TemporalPrecision" },
   temporalPrecisionCompare: { phase: "positive", template: "TemporalPrecisionCompare", includes: ["compareArray.js","temporalHelpers.js"] },
   temporalPrecisionHelper: { phase: "positive", template: "TemporalPrecisionHelper", includes: ["temporalHelpers.js"] },
@@ -11892,6 +11904,7 @@ export function disagreements(inventory, cases, manifest) {
       stackAccessForeign: ["positive", null, "TypeError"],
       stackAccessPlain: ["positive", null, "TypeError"],
       stackAccessProxy: ["positive", null, "TypeError"],
+      stackAccessGuard: ["positive", null, "TypeError"],
       mathSumClose: ["positive", null, "Test262Error"],
       asyncDisposeReturn: ["positive", null, "Test262Error"],
       asyncEvalParams: ["positive", null, "double $DONE"],
@@ -12912,6 +12925,7 @@ export function selectorFor(kind) {
   if (kind === "temporalCarry") return "test262/SuggestPrecision.lean";
   if (kind === "temporalAligned") return "test262/SuggestPrecision.lean";
   if (kind === "temporalSlot") return "test262/SuggestPrecision.lean";
+  if (kind === "temporalLeap" || kind === "temporalLeapHelper") return "test262/SuggestPrecision.lean";
   if (kind === "temporalUnitOrder") return "test262/SuggestPrecision.lean";
   if (kind === "temporalPrecisionCompare" || kind === "temporalPrecisionHelper" || kind === "temporalPrecision") return "test262/SuggestPrecision.lean";
   if (kind === "asiCall" || kind === "asiFlow") return "test262/SuggestAsi.lean";
@@ -12921,6 +12935,7 @@ export function selectorFor(kind) {
   if (["stackAccessOwn","stackAccessNames","stackAccessProperty"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessNative"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["stackAccessForeign","stackAccessPlain","stackAccessProxy"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["stackAccessGuard"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSumClose") return "test262/SuggestScalar.lean";
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";
@@ -15144,6 +15159,12 @@ export function suggestionInputs(inventory) {
     }
     if (slotSite(row.path)) {
       const {profile} = slotSite(row.path);
+      route(row,profile);
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
+    if (leapSite(row.path)) {
+      const {profile} = leapSite(row.path);
       route(row,profile);
       candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
       continue;
