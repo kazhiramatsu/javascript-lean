@@ -42,6 +42,7 @@ import Test262AnnexLocalContrast
 import Test262ThisForward
 import Test262ThisNest
 import Test262ThisAccessor
+import Test262ThisCreated
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -540,6 +541,30 @@ private def thisAccessorStrictCandidate (body : String) : Bool :=
     | some p => ThisAccessor.succeeds true p
     | none => false
 
+private def thisCreatedCandidate (body : String) : Bool :=
+  match ThisCreated.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisCreated.parse ts with
+    | some p => ThisCreated.check p
+    | none => false
+
+private def thisCreatedSloppyCandidate (body : String) : Bool :=
+  match ThisCreated.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisCreated.parse ts with
+    | some p => ThisCreated.succeeds false p
+    | none => false
+
+private def thisCreatedStrictCandidate (body : String) : Bool :=
+  match ThisCreated.lex body with
+  | .error _ => false
+  | .ok ts =>
+    match ThisCreated.parse ts with
+    | some p => ThisCreated.succeeds true p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["callMember"] => do
@@ -781,6 +806,18 @@ private def choose (kind header body : String) : Option String :=
   | ["thisAccessorSloppy"] => do
     guard (headerOK header)
     guard (thisAccessorSloppyCandidate body)
+    return kind
+  | ["thisCreatedSloppy"] => do
+    guard (headerOK header)
+    guard (thisCreatedSloppyCandidate body)
+    return kind
+  | ["thisCreatedStrict"] => do
+    guard (headerOK header)
+    guard (thisCreatedStrictCandidate body)
+    return kind
+  | ["thisCreated"] => do
+    guard (headerOK header)
+    guard (thisCreatedCandidate body)
     return kind
   | _ => none
 

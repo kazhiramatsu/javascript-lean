@@ -1353,6 +1353,12 @@ def typedArraysAndOperators:
   and .profiles.thisAccessor.files >= 16 and .profiles.thisAccessor.variants == 2 * .profiles.thisAccessor.files
   and .profiles.thisAccessorStrict.files >= 2 and .profiles.thisAccessorStrict.variants == .profiles.thisAccessorStrict.files
   and .profiles.thisAccessorSloppy.files >= 2 and .profiles.thisAccessorSloppy.variants == .profiles.thisAccessorSloppy.files
+  and .profiles.typedSort.files >= 3 and .profiles.typedSort.variants == 2 * .profiles.typedSort.files
+  and .profiles.typedSortExplicit.files >= 2 and .profiles.typedSortExplicit.variants == 2 * .profiles.typedSortExplicit.files
+  and .profiles.typedSortValues.files >= 2 and .profiles.typedSortValues.variants == 2 * .profiles.typedSortValues.files
+  and .profiles.thisCreatedSloppy.files >= 10 and .profiles.thisCreatedSloppy.variants == .profiles.thisCreatedSloppy.files
+  and .profiles.thisCreatedStrict.files >= 6 and .profiles.thisCreatedStrict.variants == .profiles.thisCreatedStrict.files
+  and .profiles.thisCreated.files >= 1 and .profiles.thisCreated.variants == 2 * .profiles.thisCreated.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
