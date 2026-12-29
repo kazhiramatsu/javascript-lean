@@ -4486,8 +4486,21 @@ const modules = [
   "Test262TypedSortCallsHistory", "Test262TypedSortCallsVisit", "Test262TypedSortCalls",
   "Test262JSONRawRoundTripCall", "Test262JSONRawRoundTripParse", "Test262JSONRawRoundTripEmit",
   "Test262JSONRawRoundTripRun", "Test262JSONRawRoundTripRead", "Test262JSONRawRoundTrip",
+  "Test262BufferConversionsBox", "Test262BufferConversionsRows", "Test262BufferConversionsArguments",
+  "Test262BufferConversionsMatrix", "Test262BufferConversionsReject",
+  "Test262BufferConversionsTable", "Test262BufferConversionsContents",
+  "Test262BufferConversionsRuns", "Test262BufferConversionsEmit", "Test262BufferConversionsLengths",
+  "Test262BufferConversionsPairs", "Test262BufferConversionsRead", "Test262BufferConversions",
+  "Test262TypedSortDetachRead", "Test262TypedSortDetachHook", "Test262TypedSortDetachWrite",
+  "Test262TypedSortDetachFlow", "Test262TypedSortDetach",
+  "Test262JSONNamespaceRealm", "Test262JSONNamespaceRun", "Test262JSONNamespaceRead",
+  "Test262JSONNamespace",
 ];
 const checks = [
+  "Test262JSONNamespaceAudit", "Test262JSONNamespaceOrdinary", "Test262JSONNamespaceBoundary",
+  "Test262JSONNamespaceWrong",
+  "Test262TypedSortDetachTests",
+  "Test262BufferConversionsTests",
   "Test262JSONRawRoundTripAudit", "Test262JSONRawRoundTripBoundary",
   "Test262JSONRawRoundTripOrdinary", "Test262JSONRawRoundTripWrong",
   "Test262JSONRawRoundTripPrecision",
@@ -8293,6 +8306,7 @@ const profiles = {
   typedImmutableBufferCopy: { phase: "positive", template: "BufferCopy", includes: ["compareArray.js"] },
   typedImmutableBufferSlice: { phase: "positive", template: "BufferWindow", includes: ["compareArray.js"] },
   typedImmutableBufferSliceDetach: { phase: "positive", template: "BufferWindowDetach", includes: ["compareArray.js","detachArrayBuffer.js"] },
+  typedImmutableBufferConversions: { phase: "positive", template: "BufferConversions", includes: ["compareArray.js"] },
   typedImmutableAtomic: { phase: "positive", template: "TypedImmutableAtomic", includes: ["compareArray.js","testTypedArray.js"] },
   typedSetSameResize: { phase: "positive", template: "TypedSetSameResize", includes: ["testTypedArray.js","compareArray.js"] },
   typedSliceCast: { phase: "positive", template: "TypedSliceCast", includes: ["testTypedArray.js","compareArray.js"] },
@@ -8348,6 +8362,7 @@ const profiles = {
   jsonRawShape: { phase: "positive", template: "JSONRawShape", includes: ["compareArray.js"] },
   typedSortStable: { phase: "positive", template: "TypedSortStable", includes: ["testTypedArray.js","compareArray.js"] },
   jsonRawWrite: { phase: "positive", template: "JSONRawWrite" },
+  jsonNamespace: { phase: "positive", template: "JSONNamespace" },
   jsonRawRoundTrip: { phase: "positive", template: "JSONRawRoundTrip" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
@@ -8629,11 +8644,14 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
-const rawJSONTargets = new Map([
+const exactJSONTargets = new Map([
+  ["test/built-ins/JSON/15.12-0-2.js","jsonNamespace"],
+  ["test/built-ins/JSON/15.12-0-3.js","jsonNamespace"],
+  ["test/built-ins/JSON/15.12-0-4.js","jsonNamespace"],
   ["test/built-ins/JSON/rawJSON/bigint-raw-json-can-be-stringified.js","jsonRawRoundTrip"],
   ["test/built-ins/JSON/rawJSON/basic.js","jsonRawWrite"],
   ["test/built-ins/JSON/rawJSON/returns-expected-object.js","jsonRawShape"],
@@ -8641,7 +8659,7 @@ const rawJSONTargets = new Map([
   ["test/built-ins/JSON/rawJSON/illegal-empty-and-start-end-chars.js","jsonRaw"],
   ["test/built-ins/JSON/rawJSON/invalid-JSON-text.js","jsonRaw"],
 ]);
-const rawJSONProfiles = new Set(rawJSONTargets.values());
+const exactJSONProfiles = new Set(exactJSONTargets.values());
 const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
 
@@ -8651,11 +8669,11 @@ export function route(row, profile) {
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
   if (standardProfiles.has(profile)) {
-    const accepted = rawJSONProfiles.has(profile) ? {test:path=>rawJSONTargets.get(path)===profile} :
+    const accepted = exactJSONProfiles.has(profile) ? {test:path=>exactJSONTargets.get(path)===profile} :
       profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ?
       datePresent : stringifyProfiles.has(profile) ? stringifyScript : directJSONScript;
     assert.ok(accepted.test(row.path),row.path);
-    if (rawJSONProfiles.has(profile)) assert.deepEqual(row.features,
+    if (exactJSONProfiles.has(profile)) assert.deepEqual(row.features,
       row.path.endsWith("/bigint-raw-json-can-be-stringified.js")?
         ["BigInt","json-parse-with-source"]:["json-parse-with-source"],row.path);
     assert.deepEqual(row.flags,[],row.path);
@@ -10946,10 +10964,10 @@ export function suggestionInputs(inventory) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
     const stringify = stringifyScript.test(row.path);
-    const rawMethod=rawJSONTargets.get(row.path);
-    if (rawMethod) {
-      route(row,rawMethod);
-      candidates.push(JSON.stringify([row.path,rawMethod,...split(inventory.read(row))]));
+    const exactMethod=exactJSONTargets.get(row.path);
+    if (exactMethod) {
+      route(row,exactMethod);
+      candidates.push(JSON.stringify([row.path,exactMethod,...split(inventory.read(row))]));
       continue;
     }
     const otherJSON = stringify && (row.features.join(",")==="cross-realm,Proxy" ? "jsonStringProxyRealm" :

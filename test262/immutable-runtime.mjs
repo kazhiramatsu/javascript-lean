@@ -19,7 +19,11 @@ import { typedImmutableBufferCopyProfile, typedImmutableBufferCopyMetadata,
 import { typedImmutableBufferSliceProfile, typedImmutableBufferSliceMetadata,
   observeTypedImmutableBufferSlice } from "./typed-immutable-buffer-slice.mjs";
 
+import { typedImmutableBufferConversionsProfile, typedImmutableBufferConversionsMetadata,
+  observeTypedImmutableBufferConversions } from "./typed-immutable-buffer-conversions.mjs";
+
 const runtimes = [
+  [typedImmutableBufferConversionsProfile, typedImmutableBufferConversionsMetadata, observeTypedImmutableBufferConversions],
   [typedImmutableBufferSliceProfile, typedImmutableBufferSliceMetadata, observeTypedImmutableBufferSlice],
   [typedImmutableBufferCopyProfile, typedImmutableBufferCopyMetadata, observeTypedImmutableBufferCopy],
   [typedImmutableBufferProtectProfile, typedImmutableBufferProtectMetadata, observeTypedImmutableBufferProtect],

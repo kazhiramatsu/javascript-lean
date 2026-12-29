@@ -49,8 +49,9 @@ export function immutableBufferVM(url,cases,instrument,prepare) {
     const spec = validate(input);
     const exe = process.env.TEST262_TEMPORAL_NODE;
     assert.ok(exe && isAbsolute(exe),"expected pinned Node "+immutableNode);
+    const fullGrid = profile==="typedImmutableBufferConversions" && spec.slice===true;
     const result = JSON.parse(execFileSync(exe,[immutableFlag,"--unhandled-rejections=strict",entry],{
-      input:JSON.stringify(input),stdio:"pipe",encoding:"utf8",timeout:12000,
+      input:JSON.stringify(input),stdio:"pipe",encoding:"utf8",timeout:fullGrid ? 45000 : 12000,
       env:{...process.env,NODE_OPTIONS:""},
     }));
     assert.deepEqual(result,{hash:row.sha256,profile,modes:row.modes,
@@ -79,7 +80,9 @@ export function immutableBufferVM(url,cases,instrument,prepare) {
         for (const name of row.harness)
           new Script(scripts[name],{filename:"harness/"+name}).runInContext(ctx,{timeout:1000});
         const finish = auxiliary ? instrument(ctx,spec,row.path) : null;
-        const answer = script.runInContext(ctx,{timeout:1000});
+        // Four fresh-VM executions in the process check 38,893 assertions each.
+        const fullGrid = profile==="typedImmutableBufferConversions" && spec.slice===true;
+        const answer = script.runInContext(ctx,{timeout:fullGrid ? 10000 : 1000});
         assert.equal(answer,spec.completion,row.path);
         check?.();
         if (auxiliary) {

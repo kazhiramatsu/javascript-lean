@@ -49027,5 +49027,14 @@
   ],
   "jsonRawRoundTrip": [
     "test/built-ins/JSON/rawJSON/bigint-raw-json-can-be-stringified.js"
+  ],
+  "typedImmutableBufferConversions": [
+    "test/built-ins/ArrayBuffer/prototype/sliceToImmutable/argument-coercion.js",
+    "test/built-ins/ArrayBuffer/prototype/transferToImmutable/new-length-coercion.js"
+  ],
+  "jsonNamespace": [
+    "test/built-ins/JSON/15.12-0-2.js",
+    "test/built-ins/JSON/15.12-0-3.js",
+    "test/built-ins/JSON/15.12-0-4.js"
   ]
 }

@@ -24,6 +24,7 @@ import Test262JSONRaw
 import Test262JSONRawBrand
 import Test262JSONRawShape
 import Test262JSONRawWrite
+import Test262JSONNamespace
 import Test262JSONRawRoundTrip
 import Test262JSONStringMethods
 import Test262JSONStringify
@@ -196,6 +197,11 @@ private def choose (kind header body : String) : Option String := do
     let .ok ts := JSONRawWrite.lexAll body | none
     let p ← JSONRawWrite.parse ts
     guard (JSONRawWrite.check p)
+    return kind
+  | "jsonNamespace" =>
+    let .ok ts := JSONNamespace.lexAll body | none
+    let p ← JSONNamespace.parse ts
+    guard (JSONNamespace.check p)
     return kind
   | "jsonRawRoundTrip" =>
     let .ok ts := JSONRawRoundTrip.lexAll body | none
