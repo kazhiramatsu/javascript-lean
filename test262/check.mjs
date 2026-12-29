@@ -5268,8 +5268,12 @@ const modules = [
   "Test262ShadowGateCheck", "Test262ShadowGateHooks", "Test262ShadowGateEffects",
   "Test262ShadowGateRefusal", "Test262ShadowGateProgram", "Test262ShadowGateRead",
   "Test262ShadowGate",
+  "Test262PromiseDictionaryTypesRead", "Test262PromiseDictionaryTypesGate",
+  "Test262PromiseDictionaryTypesQueue", "Test262PromiseDictionaryTypesRun",
+  "Test262PromiseDictionaryTypes",
 ];
 const checks = [
+  "Test262PromiseDictionaryTypesTests",
   "Test262ShadowGateTests",
   "Test262StringRawTagAudit", "Test262StringRawTagBoundary", "Test262StringRawTagOrdinary",
   "Test262StringRawTagWrong",
@@ -7887,6 +7891,7 @@ const profiles = {
   promiseDictionaryAbrupt: { phase: "positive", template: "PromiseDictionaryAbrupt", includes: ["asyncHelpers.js"] },
   shadowGate: { phase: "positive", template: "ShadowGate" },
   shadowGateCtor: { phase: "positive", template: "ShadowGateCtor", includes: ["isConstructor.js"] },
+  promiseDictionaryTypes: { phase: "positive", template: "PromiseDictionaryTypes", includes: ["asyncHelpers.js"] },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },

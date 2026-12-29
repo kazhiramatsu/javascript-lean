@@ -28,6 +28,10 @@ theorem length : checked r#"var holder = {raw:{length:1}};
 Object.defineProperty(holder.raw, 'length', {get: function(){throw new Test262Error();}});
 assert.throws(Test262Error,function(){String.raw(holder);});
 "# = some true := by kernel_rfl
+theorem absent_length : checked r#"var holder = {raw:{}};
+Object.defineProperty(holder.raw, 'length', {get: function(){throw new Test262Error();}});
+assert.throws(Test262Error,function(){String.raw(holder);});
+"# = some true := by kernel_rfl
 theorem top : checked r#"var holder = {};
 Object.defineProperty(holder, 'raw', {get: function(){throw new Test262Error();}});
 assert.throws(Test262Error,function(){String.raw(holder);});
@@ -36,6 +40,7 @@ assert.throws(Test262Error,function(){String.raw(holder);});
 #print axioms JsProof.Test262.StringRawGetter.Ordinary.after_delete
 #print axioms JsProof.Test262.StringRawGetter.Ordinary.earliest
 #print axioms JsProof.Test262.StringRawGetter.Ordinary.length
+#print axioms JsProof.Test262.StringRawGetter.Ordinary.absent_length
 #print axioms JsProof.Test262.StringRawGetter.Ordinary.top
 
 end JsProof.Test262.StringRawGetter.Ordinary

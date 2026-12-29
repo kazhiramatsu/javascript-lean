@@ -63,6 +63,7 @@ structure Ready where
   owner : ObjectId
   fn : ObjectId
   heap : World
+  prior : Option Descriptor
 
 def install (h : World) (name : String) (s : Slot) : Option Ready := do
   let a ← StringCodes.ref h 34 (key "Object") 41
@@ -71,7 +72,7 @@ def install (h : World) (name : String) (s : Slot) : Option Ready := do
   let (attr,u) := descriptor t s.configurable
   let (.normal (.object j),w) ← Objects.Properties.defineProperty .object hooks u 3
     (.object i) s.site.key (.object attr) | none
-  if j = i then return ⟨i,t.nodes.length+1,w⟩ else none
+  if j = i then return ⟨i,t.nodes.length+1,w,(t.node i).bind fun o => o.own s.site.key⟩ else none
 
 def Defined (h : World) (name : String) (s : Slot) (r : Ready) :=
   ∃ a b t,
@@ -79,6 +80,7 @@ def Defined (h : World) (name : String) (s : Slot) (r : Ready) :=
     Get getter a 41 (key "defineProperty") (.object 41) 3 (.normal (.object 42),b) ∧
     Target b name s.site r.owner t ∧
     r.fn = t.nodes.length+1 ∧
+    r.prior = (t.node r.owner).bind (fun o => o.own s.site.key) ∧
     let attrs := descriptor t s.configurable
     OwnCheck.Probe.Keyed StringCalls.ops.conversion StringCalls.ops.toPrimitive
         attrs.2 (.primitive (.text s.site.text)) (.normal s.site.key,attrs.2) ∧
@@ -102,7 +104,7 @@ theorem defined (ok : install h name s = some r) : Defined h name s r := by
         subst j
         cases rest
         exact ⟨a,b,t,StringCodes.referenced base,StringCodes.referenced method,targeted arg,
-          rfl,keyed _ _,Objects.Properties.successful_definition applied⟩
+          rfl,rfl,keyed _ _,Objects.Properties.successful_definition applied⟩
       next => cases rest
     | _ => cases rest
   | _ => cases rest

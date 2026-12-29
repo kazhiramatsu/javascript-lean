@@ -691,7 +691,7 @@ export function compareAssignments(harness) {
     ["StringCodeZero",3,3,"false"],
     ["StringCodeHooks",5,3,"false"],
     ["StringRaw",8,5,"false"],
-    ["StringRawGetter",4,2,"false"],
+    ["StringRawGetter",5,2,"false"],
     ["StringRawTag",4,3,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {

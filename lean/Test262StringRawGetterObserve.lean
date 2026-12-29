@@ -16,14 +16,14 @@ def inspect (r : Ready) (name : String) (s : Slot) (want : StringCodes.Expected)
     Option World := do
   let h ← JsProof.Test262.StringRaw.select r.heap
   let .object root ← h.extra.read name | none
-  let u ← checkpoint h root r.owner r.fn s
+  let u ← checkpoint h root r.owner r.fn s r.prior
   let t := (u.allocate (proto 6)).2
   if StringCodes.observe t (.thrown (.object u.nodes.length)) want then return t else none
 
 def Inspected (r : Ready) (name : String) (s : Slot) (want : StringCodes.Expected)
     (t : World) :=
   ∃ h root u, JsProof.Test262.StringRaw.Selected r.heap h ∧
-    h.extra.read name = some (.object root) ∧ Trigger h root r.owner r.fn s u ∧
+    h.extra.read name = some (.object root) ∧ Trigger h root r.owner r.fn s r.prior u ∧
     t = (u.allocate (proto 6)).2 ∧
     JsProof.Test262.StringRaw.Observed r.heap (invocation name) want t
 

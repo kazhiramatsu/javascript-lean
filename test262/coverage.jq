@@ -119,7 +119,10 @@ def summaryAndTools:
     if (.profile | startswith("proxyWith")) then .modes == ["sloppy"] else true end)
   and ([.differences.proofs[] | select(.profile == "throwType")] | length) == 2
   and ([.differences.proofs[] | select(.profile == "throwTypeHelper")] | length) == 2
-  and .summary.unobserved.files == 142 and .summary.unobserved.variants == 284
+  and .summary.unobserved.files == 152 and .summary.unobserved.variants == 304
+  and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryTypes" and (.audit | length) == 1
+    and .modes == ["sloppy","strict"]) | .path] | sort) ==
+    ["test/built-ins/Promise/allKeyed/arg-not-object-reject-bigint.js","test/built-ins/Promise/allKeyed/arg-not-object-reject.js","test/built-ins/Promise/allKeyed/invoke-then-not-callable-reject.js","test/built-ins/Promise/allKeyed/resolve-missing-reject-with-typeerror.js","test/built-ins/Promise/allKeyed/resolve-not-callable-reject-with-typeerror.js","test/built-ins/Promise/allSettledKeyed/arg-not-object-reject-bigint.js","test/built-ins/Promise/allSettledKeyed/arg-not-object-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-then-not-callable-reject.js","test/built-ins/Promise/allSettledKeyed/resolve-missing-reject-with-typeerror.js","test/built-ins/Promise/allSettledKeyed/resolve-not-callable-reject-with-typeerror.js"]
   and ([.kernelOnly.proofs[] | select(.profile == "promiseDictionaryAbrupt" and (.audit | length) == 1
     and .modes == ["sloppy","strict"]) | .path] | sort) ==
     ["test/built-ins/Promise/allKeyed/capability-resolve-throws-reject.js","test/built-ins/Promise/allKeyed/get-value-throws-reject.js","test/built-ins/Promise/allKeyed/getownproperty-throws.js","test/built-ins/Promise/allKeyed/invoke-resolve-error-reject.js","test/built-ins/Promise/allKeyed/invoke-resolve-get-error-reject.js","test/built-ins/Promise/allKeyed/invoke-then-error-reject.js","test/built-ins/Promise/allKeyed/invoke-then-get-error-reject.js","test/built-ins/Promise/allKeyed/ownkeys-throws.js","test/built-ins/Promise/allSettledKeyed/capability-resolve-throws-reject.js","test/built-ins/Promise/allSettledKeyed/get-value-throws-reject.js","test/built-ins/Promise/allSettledKeyed/getownproperty-throws.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-error-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-resolve-get-error-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-then-error-reject.js","test/built-ins/Promise/allSettledKeyed/invoke-then-get-error-reject.js","test/built-ins/Promise/allSettledKeyed/ownkeys-throws.js"]
@@ -2799,7 +2802,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 13011 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 13013 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1
