@@ -46663,5 +46663,17 @@
   "atomicStoreViews": [
     "test/built-ins/Atomics/store/bigint/good-views.js",
     "test/built-ins/Atomics/store/good-views.js"
+  ],
+  "atomicLockFreeBig": [
+    "test/built-ins/Atomics/isLockFree/bigint/expected-return-value.js"
+  ],
+  "atomicLockFree": [
+    "test/built-ins/Atomics/isLockFree/corner-cases.js"
+  ],
+  "atomicLockFreeStable": [
+    "test/built-ins/Atomics/isLockFree/expected-return-value.js"
+  ],
+  "iteratorForeignWrapper": [
+    "test/staging/sm/Iterator/from/wrap-functions-on-other-global.js"
   ]
 }
