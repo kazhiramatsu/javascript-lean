@@ -750,6 +750,7 @@ def regularExpressionsAndScopes:
   and .profiles.temporalOrdinal.files >= 24 and .profiles.temporalOrdinal.variants == 2 * .profiles.temporalOrdinal.files
   and .profiles.temporalRows.files >= 12 and .profiles.temporalRows.variants == 2 * .profiles.temporalRows.files
   and .profiles.temporalDistance.files >= 24 and .profiles.temporalDistance.variants == 2 * .profiles.temporalDistance.files
+  and .profiles.temporalWrap.files >= 90 and .profiles.temporalWrap.variants == 2 * .profiles.temporalWrap.files
   and .profiles.temporalMatrixDate.files >= 46 and .profiles.temporalMatrixDate.variants == 2 * .profiles.temporalMatrixDate.files
   and .profiles.temporalMatrixTime.files >= 46 and .profiles.temporalMatrixTime.variants == 2 * .profiles.temporalMatrixTime.files
   and .profiles.temporalMatrixZoned.files >= 46 and .profiles.temporalMatrixZoned.variants == 2 * .profiles.temporalMatrixZoned.files
@@ -1434,6 +1435,7 @@ def typedArraysAndOperators:
   and .profiles.bufferResize.files >= 7 and .profiles.bufferResize.variants == 2 * .profiles.bufferResize.files
   and .profiles.bufferUnbound.files >= 3 and .profiles.bufferUnbound.variants == 2 * .profiles.bufferUnbound.files
   and .profiles.bufferSpecies.files >= 22 and .profiles.bufferSpecies.variants == 2 * .profiles.bufferSpecies.files
+  and .profiles.bufferSlice.files >= 34 and .profiles.bufferSlice.variants == 2 * .profiles.bufferSlice.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
   and .profiles.iteratorCrossBrand.files >= 2 and .profiles.iteratorCrossBrand.variants == 2 * .profiles.iteratorCrossBrand.files
   and .profiles.iteratorMethodView.files >= 1 and .profiles.iteratorMethodView.variants == 2 * .profiles.iteratorMethodView.files
@@ -1569,6 +1571,7 @@ def typedArraysAndOperators:
   and .profiles.jsonForwardAppend.files >= 1 and .profiles.jsonForwardAppend.variants == 2 * .profiles.jsonForwardAppend.files
   and .profiles.typedRABOrigin.files >= 1 and .profiles.typedRABOrigin.variants == 2 * .profiles.typedRABOrigin.files
   and .profiles.jsonForwardReplace.files >= 1 and .profiles.jsonForwardReplace.variants == 2 * .profiles.jsonForwardReplace.files
+  and .profiles.typedRABSetSource.files >= 1 and .profiles.typedRABSetSource.variants == 2 * .profiles.typedRABSetSource.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

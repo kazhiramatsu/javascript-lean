@@ -5,13 +5,15 @@ import { validateYear, verifyDate } from "./temporal-merge.mjs";
 
 const paths = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|ZonedDateTime)\/prototype\/(since|until)\/proleptic-(buddhist|gregory|japanese|roc)\.js$/;
 const matrices = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|PlainYearMonth|ZonedDateTime)\/prototype\/(since|until)\/(basic|intercalary-month|leap-year)-(buddhist|chinese|coptic|dangi|ethioaa|ethiopic|gregory|hebrew|indian|islamic-civil|islamic-tbla|islamic-umalqura|japanese|persian|roc)\.js$/;
+const monthEnds = /^test\/intl402\/Temporal\/(PlainDate|PlainDateTime|ZonedDateTime)\/prototype\/(since|until)\/wrapping-at-end-of-month-(buddhist|chinese|coptic|dangi|ethioaa|ethiopic|gregory|hebrew|indian|islamic-civil|islamic-tbla|islamic-umalqura|japanese|persian|roc)\.js$/;
 const families = new Map([
   ["PlainDate","temporalMatrixDate"],["PlainDateTime","temporalMatrixTime"],
   ["ZonedDateTime","temporalMatrixZoned"],["PlainYearMonth","temporalMatrixMonth"],
 ]);
-export const distanceProfiles = new Set(["temporalDistance",...families.values()]);
+export const distanceProfiles = new Set(["temporalDistance","temporalWrap",...families.values()]);
 export function distanceProfile(path) {
   if (paths.test(path)) return "temporalDistance";
+  if (monthEnds.test(path)) return "temporalWrap";
   const match=matrices.exec(path);
   if (!match) return;
   const [,family,,group,calendar]=match;
@@ -31,15 +33,44 @@ function index(calendar,date) {
   return start+widths.slice(0,date.month-1).reduce((a,b)=>a+b,0)+(date.day??1)-1;
 }
 
+// In each month-end loop, the end date is bound before the loop.
+// The receiver is created anew inside the loop for each largest unit.
+function checkMonthEnds(traces,path) {
+  const groups=new Map();
+  for (const trace of traces) {
+    const {two,unit,message}=trace;
+    const label=/ \((years|months)\)$/.exec(message);
+    if (!label) continue;
+    assert.equal(label[1],unit,path);
+    let group=groups.get(two);
+    if (!group) groups.set(two,group=[]);
+    group.push({...trace,title:message.slice(0,label.index)});
+  }
+  assert.ok(groups.size>0,path);
+  for (const group of groups.values()) {
+    const n=group.length/2;
+    assert.ok(Number.isInteger(n),path);
+    for (let i=0;i<n;i++) {
+      const year=group[i],month=group[n+i];
+      assert.equal(year.unit,"years",path);
+      assert.equal(month.unit,"months",path);
+      assert.equal(year.title,month.title,path);
+      assert.notEqual(year.one,month.one,path);
+      assert.equal(String(year.one),String(month.one),path);
+      assert.deepEqual(year.values,month.values,path);
+    }
+  }
+}
+
 // The first realm executes the original script. In a new realm require
 // each duration to reach the helper once and check the inverse calendar
 // operation independently, including its month-end clamping point.
 export function observeDistance(row,script,original,ctx) {
   const {path}=row;
   assert.ok(distanceProfile(path),path);
-  const matrix=matrices.exec(path);
-  const [,family,method]=matrix??paths.exec(path);
-  const calendar=matrix?matrix[4]:paths.exec(path)[3];
+  const matrix=matrices.exec(path),wrap=monthEnds.exec(path);
+  const [,family,method]=matrix??wrap??paths.exec(path);
+  const calendar=matrix?matrix[4]:(wrap??paths.exec(path))[3];
   const traces=[];
   let reject;
   assert.equal(lexical(original,"calendar"),calendar,path);
@@ -52,7 +83,7 @@ export function observeDistance(row,script,original,ctx) {
     apply(fn,self,args) {
       assert.equal(self,owner,path);
       if (args.length===2) {
-        assert.ok(matrix,path);
+        assert.ok(matrix||wrap,path);
         assert.deepEqual(Reflect.ownKeys(args[1]),["overflow"],path);
         assert.equal(args[1].overflow,"reject",path);
         if (reject) assert.equal(args[1],reject,path);
@@ -104,7 +135,7 @@ export function observeDistance(row,script,original,ctx) {
       const oriented=values.slice(0,4).map(n=>sign*n);
       assert.equal(destination(calendar,self,oriented,false),index(calendar,other),path);
       results.set(out,values);
-      if (matrix) traces.push({one:self,two:other,unit:opt.value,values});
+      if (matrix||wrap) traces.push({one:self,two:other,unit:opt.value,values});
       pending=out;
       return out;
     }
@@ -116,7 +147,7 @@ export function observeDistance(row,script,original,ctx) {
       assert.ok(pending && args[0]===pending,path);
       assert.deepEqual(Array.from(args).slice(1,11),results.get(pending),path);
       assert.equal(typeof args[11],"string",path);
-      if (matrix) traces.at(-1).message=args[11];
+      if (matrix||wrap) traces.at(-1).message=args[11];
       pending=undefined;
       return Reflect.apply(fn,self,args);
     }
@@ -127,6 +158,7 @@ export function observeDistance(row,script,original,ctx) {
   assert.ok(results.size>0,path);
   assert.equal(bags.size,results.size,path);
   if (reject) assert.equal(lexical(ctx,"options"),reject,path);
+  if (wrap) checkMonthEnds(traces,path);
   if (matrix) {
     const table=lexical(ctx,"tests"), arrays=new Set();
     const mark=xs=>{

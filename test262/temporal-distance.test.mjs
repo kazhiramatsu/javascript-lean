@@ -52,6 +52,8 @@ test("table profiles distinguish leap years, extra months and the year-month ari
       ["ZonedDateTime","Zoned"],["PlainYearMonth","Month"]]) {
     const p=path.replace("PlainDate",family).replace("proleptic","basic");
     assert.equal(distanceProfile(p),"temporalMatrix"+kind);
+    assert.equal(distanceProfile(p.replace("basic","wrapping-at-end-of-month")),
+      kind==="Month"?undefined:"temporalWrap");
     assert.equal(distanceProfile(p.replace("basic-gregory","intercalary-month-coptic")),"temporalMatrix"+kind);
     assert.equal(distanceProfile(p.replace("basic","leap-year")),kind==="Month"?undefined:"temporalMatrix"+kind);
     assert.equal(distanceProfile(p.replace("basic","intercalary-month")),undefined);
@@ -75,4 +77,19 @@ test("each nested date call must use the original row and reach its own assertio
   assert.throws(()=>run(body.replace("of units","of units.slice(1)")));
   assert.throws(()=>run(body.replace("0, descr);",'0, "changed");')));
   assert.throws(()=>run(body.replace("one.until(two","two.until(one")));
+});
+
+
+test("month-end loops reuse the end date and create a new receiver for each unit",
+    {skip:!process.env.TEST262_TEMPORAL_NODE},()=>{
+  const helpers=new Map([["sta.js",""],["assert.js","var assert={};"],
+    ["temporalHelpers.js","const TemporalHelpers={assertDuration(){}};"]]);
+  const body="const calendar = \"gregory\";\nconst options = { overflow: \"reject\" };\n// synthetic 0\n{\n const end = Temporal.PlainDate.from({ year: 2024, month: 2, day: 29, calendar }, options);\n for (const largestUnit of [\"years\", \"months\"]) {\n   TemporalHelpers.assertDuration(Temporal.PlainDate.from({ year: 2024, month: 1, day: 30, calendar }).until(end, { largestUnit }), 0, 0, 0, 30, 0, 0, 0, 0, 0, 0, `clipped (${largestUnit})`);\n }\n}\n{\nconst end = Temporal.PlainDate.from({ year: 2024, month: 3, day: 1, calendar }, options);\nconst start = Temporal.PlainDate.from({ year: 2024, month: 2, day: 29, calendar }, options);\nTemporalHelpers.assertDuration(start.until(end, { largestUnit: \"days\" }), 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, \"fixed\");\n}\n";
+  const run=source=>observeTemporal([{profile:"temporalWrap",source,row:{...row,
+    path:path.replace("proleptic","wrapping-at-end-of-month"),
+    sha256:createHash("sha256").update(source).digest("hex")}}],helpers);
+  assert.deepEqual(run(body),{node:temporalNode,files:1,observations:2});
+  assert.throws(()=>run(body.replace('["years", "months"]','["months", "years"]')));
+  assert.throws(()=>run(body.replace('${largestUnit}',"years")));
+  assert.throws(()=>run(body.replace("until(end,", "until(Temporal.PlainDate.from({year:2024,month:2,day:29,calendar}, options),")));
 });
