@@ -4190,8 +4190,15 @@ const modules = [
   "Test262IteratorProposalGetter", "Test262IteratorProposalReenterRealm",
   "Test262IteratorProposalReenterRun", "Test262IteratorProposalReenterRead",
   "Test262IteratorProposalReenter",
+  "ObjectBufferFresh", "Test262TypedChangePreservesBytes", "Test262TypedChangePreservesRead",
+  "Test262TypedChangePreserves",
+  "Test262TypedImmutableAtomicGate", "Test262TypedImmutableAtomicBuffer",
+  "Test262TypedImmutableAtomicNotify", "Test262TypedImmutableAtomicCoercion",
+  "Test262TypedImmutableAtomicRead", "Test262TypedImmutableAtomicRun", "Test262TypedImmutableAtomic",
 ];
 const checks = [
+  "Test262TypedImmutableAtomicTests",
+  "Test262TypedChangePreservesTests",
   "Test262IteratorProposalReenterAudit", "Test262IteratorProposalReenterBoundary",
   "Test262IteratorProposalReenterOrdinary", "Test262IteratorProposalReenterWrong",
   "Test262TypedImmutableDefineTests",
@@ -7824,6 +7831,8 @@ const profiles = {
   typedImmutableCreate: { phase: "positive", template: "TypedImmutableCreate", includes: ["testTypedArray.js","compareArray.js"] },
   typedImmutableDescriptor: { phase: "positive", template: "TypedImmutableDescriptor", includes: ["testTypedArray.js","compareArray.js","propertyHelper.js"] },
   typedImmutableDefine: { phase: "positive", template: "TypedImmutableDefine", includes: ["testTypedArray.js","compareArray.js","deepEqual.js"] },
+  typedChangePreserves: { phase: "positive", template: "TypedChangePreserves", includes: ["testTypedArray.js","compareArray.js"] },
+  typedImmutableAtomic: { phase: "positive", template: "TypedImmutableAtomic", includes: ["compareArray.js","testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8025,6 +8034,7 @@ const typedWithResizeProfiles = new Set([
   "typedWithResize", "typedWithExtend", "typedWithShrink", "typedWithDraftShrink",
 ]);
 const typedChangeProfiles = new Set([
+  "typedChangePreserves",
   "typedChangeLength",
   "typedChangeKind",
   "typedChange",
@@ -9985,7 +9995,7 @@ export function selectorFor(kind) {
   if (["typedSetResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetCastResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (immutableFeature(kind)) return "test262/SuggestTypedStatic.lean";
-  if (["typedSetRetry"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedChangePreserves","typedSetRetry"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";

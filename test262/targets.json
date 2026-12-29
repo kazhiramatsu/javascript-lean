@@ -47343,5 +47343,21 @@
   ],
   "typedImmutableDefine": [
     "test/built-ins/TypedArrayConstructors/internals/DefineOwnProperty/immutable-buffer.js"
+  ],
+  "typedChangePreserves": [
+    "test/built-ins/TypedArray/prototype/toReversed/immutable.js",
+    "test/built-ins/TypedArray/prototype/toSorted/immutable.js",
+    "test/built-ins/TypedArray/prototype/with/immutable.js"
+  ],
+  "typedImmutableAtomic": [
+    "test/built-ins/Atomics/add/immutable-buffer.js",
+    "test/built-ins/Atomics/and/immutable-buffer.js",
+    "test/built-ins/Atomics/compareExchange/immutable-buffer.js",
+    "test/built-ins/Atomics/exchange/immutable-buffer.js",
+    "test/built-ins/Atomics/notify/immutable-buffer-returns-0.js",
+    "test/built-ins/Atomics/or/immutable-buffer.js",
+    "test/built-ins/Atomics/store/immutable-buffer.js",
+    "test/built-ins/Atomics/sub/immutable-buffer.js",
+    "test/built-ins/Atomics/xor/immutable-buffer.js"
   ]
 }
