@@ -1,4 +1,4 @@
-import Test262TemporalTableMonthRead
+import Test262TemporalTableYear
 import Test262TemporalYear
 import Test262TemporalDay
 import Test262TemporalEnd
@@ -70,6 +70,12 @@ private def choose (kind header body : String) : Option String :=
   | ["temporalRows"] => do
     guard (headerOK header)
     guard (TemporalRows.candidate body)
+    return kind
+  | ["temporalYearTable"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalTable.Years.lexAll body | none
+    let p ← TemporalTable.Years.parse ts
+    guard p.check
     return kind
   | ["temporalSpan"] => do
     guard (headerOK header)

@@ -39,7 +39,7 @@ import { isMonthEnd } from "./temporal-end.mjs";
 import { isDay, isSeries } from "./temporal-day.mjs";
 import { isMerge } from "./temporal-merge.mjs";
 import { isMonthLoop, spanProfile as temporalSpanProfile } from "./temporal-month.mjs";
-import { cycleProfile as temporalCycleProfile } from "./temporal-cycle.mjs";
+import { cycleProfile as temporalCycleProfile, yearTableProfile } from "./temporal-cycle.mjs";
 import { isCalendarLoop } from "./temporal-year.mjs";
 import { compileProfile, constructorScript } from "./constructor-scripts.mjs";
 import { accessorPath } from "./temporal-accessor.mjs";
@@ -4529,8 +4529,16 @@ const modules = [
   "Test262JSONHookArguments",
   "Test262ArrayJoinGrowthRead", "Test262ArrayJoinGrowthBorrow", "Test262ArrayJoinGrowthFlow",
   "Test262ArrayJoinGrowth",
+  "Test262TemporalTableYearRead", "Test262TemporalTableYearFields", "Test262TemporalTableYearRealm",
+  "Test262TemporalTableYearValue", "Test262TemporalTableYearGlobals",
+  "Test262TemporalTableYearExecute", "Test262TemporalTableYear",
+  "Test262JSONInterceptor", "Test262JSONReplacerSwitchCall", "Test262JSONReplacerSwitchRun",
+  "Test262JSONReplacerSwitchRead", "Test262JSONReplacerSwitch",
 ];
 const checks = [
+  "Test262JSONReplacerSwitchAudit", "Test262JSONReplacerSwitchBoundary",
+  "Test262JSONReplacerSwitchOrdinary", "Test262JSONReplacerSwitchWrong",
+  "Test262TemporalTableYearTests",
   "Test262ArrayJoinGrowthTests",
   "Test262JSONHookArgumentsAudit", "Test262JSONHookArgumentsBoundary",
   "Test262JSONHookArgumentsOrdinary", "Test262JSONHookArgumentsWrong",
@@ -7226,6 +7234,7 @@ const profiles = {
   temporalChain: { phase: "positive", template: "TemporalChain", includes: ["temporalHelpers.js"] },
   temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
   temporalMonth: { phase: "positive", template: "TemporalMonth" },
+  temporalYearTable: { phase: "positive", template: "TemporalTableYear" },
   temporalSpan: { phase: "positive", template: "TemporalTableMonth" },
   temporalCycle: { phase: "positive", template: "TemporalYear" },
   temporalYear: { phase: "positive", template: "TemporalYear" },
@@ -8427,6 +8436,7 @@ const profiles = {
   jsonNonHook: { phase: "positive", template: "JSONNonHook" },
   jsonIgnoredKeys: { phase: "positive", template: "JSONIgnoredKeys" },
   jsonHookArguments: { phase: "positive", template: "JSONHookArguments" },
+  jsonReplacerSwitch: { phase: "positive", template: "JSONReplacerSwitch" },
   jsonRawRoundTrip: { phase: "positive", template: "JSONRawRoundTrip" },
   arraySortResize: { phase: "positive", template: "ArraySortResize", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
   arrayJoinGrowth: { phase: "positive", template: "ArrayJoinGrowth", includes: ["resizableArrayBufferUtils.js"] },
@@ -8710,11 +8720,12 @@ const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?
 const standardProfiles = new Set([
   "mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop", "jsonMember",
   "jsonCoercion", "jsonReviver", "jsonReviverOrder",
-  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonNonHook", "jsonIgnoredKeys", "jsonHookArguments", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
+  "jsonGetter", "jsonTrap", "jsonVisibility", "jsonWrapper", "jsonSourceScalar", "jsonSourceContainer", "jsonForwardAppend", "jsonForwardReplace", "jsonStringify", "jsonStringMethods", "jsonStringNumber", "jsonStringEscapes", "jsonStringProxy", "jsonStringProxyRealm", "jsonCallback", "jsonBigInt", "jsonBigIntRealm", "jsonRaw", "jsonRawBrand", "jsonRawShape", "jsonRawWrite", "jsonNamespace", "jsonGetterOrder", "jsonReplacerHolder", "jsonArrayExit", "jsonNonHook", "jsonIgnoredKeys", "jsonHookArguments", "jsonReplacerSwitch", "jsonRawRoundTrip", "jsonLocked", "jsonInherited",
 ]);
 const stringifyProfiles = new Set(["jsonStringify", "jsonBigIntRealm", "jsonBigInt", "jsonCallback", "jsonStringProxyRealm", "jsonStringProxy", "jsonStringEscapes", "jsonStringMethods", "jsonStringNumber"]);
 const stringifyScript = /^test\/built-ins\/JSON\/stringify\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
 const exactJSONTargets = new Map([
+  ["test/built-ins/JSON/stringify/replacer-function-result.js","jsonReplacerSwitch"],
   ["test/built-ins/JSON/stringify/value-tojson-arguments.js","jsonHookArguments"],
   ["test/built-ins/JSON/stringify/replacer-array-wrong-type.js","jsonIgnoredKeys"],
   ["test/built-ins/JSON/stringify/value-tojson-not-function.js","jsonNonHook"],
@@ -8747,7 +8758,7 @@ export function route(row, profile) {
       profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ?
       datePresent : stringifyProfiles.has(profile) ? stringifyScript : directJSONScript;
     assert.ok(accepted.test(row.path),row.path);
-    if (["jsonNamespace","jsonReplacerHolder","jsonNonHook","jsonHookArguments"].includes(profile)) assert.deepEqual(row.features,[],row.path);
+    if (["jsonNamespace","jsonReplacerHolder","jsonNonHook","jsonHookArguments","jsonReplacerSwitch"].includes(profile)) assert.deepEqual(row.features,[],row.path);
     else if (profile === "jsonGetterOrder") assert.deepEqual(row.features,
       row.path.endsWith("/property-order.js") ? ["for-in-order"] : [],row.path);
     else if (profile === "jsonArrayExit") assert.deepEqual(row.features,["Proxy"],row.path);
@@ -10913,7 +10924,7 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
-  if (kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
+  if (kind === "temporalYearTable" || kind === "temporalSpan" || kind === "temporalCycle" || kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
   if (distanceProfiles.has(kind) || moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
@@ -12913,7 +12924,7 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,"temporalOrdinal",...split(inventory.read(row))]));
       continue;
     }
-    const moving=distanceProfile(row.path) ?? moveProfile(row.path) ?? temporalCycleProfile(row.path) ?? temporalSpanProfile(row.path);
+    const moving=distanceProfile(row.path) ?? moveProfile(row.path) ?? temporalCycleProfile(row.path) ?? temporalSpanProfile(row.path) ?? yearTableProfile(row.path);
     if (moving) {
       route(row,moving);
       candidates.push(JSON.stringify([row.path,moving,...split(inventory.read(row))]));

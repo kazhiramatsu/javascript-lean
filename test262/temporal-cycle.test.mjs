@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
+import { validateYear } from "./temporal-merge.mjs";
 import { cycleProfile } from "./temporal-cycle.mjs";
 import { observeTemporal, temporalMetadata, temporalNode } from "./temporal.mjs";
 
@@ -84,5 +85,34 @@ test("six month rows use the last array and each individual loop bound",
   assert.deepEqual(run(source),{node:temporalNode,files:1,observations:2});
   for (const bad of [source.replace("5778:[30,0],",""),source.replace("5782:[30,29","5782:[30,30"),
       source+";daysInMonth=sampleYears[5778];",source+";year=5782;"])
+    assert.throws(()=>run(bad));
+});
+
+test("calendar tables bind string keys and include only the specified message",
+    {skip:!process.env.TEST262_TEMPORAL_NODE},()=>{
+  const item=row("basic-hebrew","daysInYear","PlainDate");
+  const profile="temporalYearTable";
+  temporalMetadata(item,profile);
+  assert.throws(()=>temporalMetadata(item,"temporalCycle"));
+  for (const patch of [{features:[]},{modes:["sloppy"]},{harness:[]},
+      {path:item.path.replace("hebrew","islamic-umalqura")}])
+    assert.throws(()=>temporalMetadata({...item,...patch},profile));
+  const values=Array.from({length:80},(_,i)=>{
+    const year=5730+i;
+    const days=validateYear("hebrew",year).widths.reduce((a,b)=>a+b,0);
+    return year+":"+days;
+  });
+  const source=`const calendar="hebrew";const options={overflow:"reject"};
+    const sampleData={${values.join(",")}}
+    for (var [year,days] of Object.entries(sampleData)) {
+      const date=Temporal.PlainDate.from({year,month:1,calendar,day:1});
+      assert.sameValue(date.daysInYear,days,"days in year "+year);
+    }`;
+  const run=source=>observeTemporal([{row:{...item,
+    sha256:createHash("sha256").update(source).digest("hex")},source,profile}],helpers);
+  assert.deepEqual(run(source),{node:temporalNode,files:1,observations:2});
+  for (const bad of [source.replace("year,month","year:Number(year),month"),
+      source.replace("days in year ","year "),source.replace("date.daysInYear","days"),
+      source.replace(values[7]+",",""),source+";year=5809;",source+";days=0;"])
     assert.throws(()=>run(bad));
 });
