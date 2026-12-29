@@ -44822,5 +44822,18 @@
   "evalSpacing": [
     "test/language/expressions/property-accessors/S11.2.1_A1.2.js",
     "test/language/expressions/typeof/syntax.js"
+  ],
+  "typedInputBig": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/boolean-tobigint.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/null-tobigint.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/number-tobigint.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/string-nan-tobigint.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/string-tobigint.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/symbol-tobigint.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/undefined-tobigint.js"
+  ],
+  "typedInputWidth": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/bigint-tobigint64.js",
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/bigint-tobiguint64.js"
   ]
 }

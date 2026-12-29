@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Script, SourceTextModule } from "node:vm";
+import vm, { Script } from "node:vm";
 import { scripts } from "./function-checked.mjs";
 import { sha256 } from "./inventory.mjs";
 import manifest from "./source-graphs.json" with { type: "json" };
@@ -74,7 +74,7 @@ function prepareGraph({row,source,dependencies,conflict}) {
   if (conflict) edges.set(direct,leaves.map(x => [x,"evaluation"]));
   for (const name of leaves) edges.set(name,[[hostName,"source"]]);
   for (const [name,text] of files) {
-    const mod = new SourceTextModule(text);
+    const mod = new vm.SourceTextModule(text);
     assert.deepEqual(mod.moduleRequests.map(r => [r.specifier,r.phase]),edges.get(name),name);
     for (const request of mod.moduleRequests) assert.deepEqual(Object.keys(request.attributes),[],name);
   }

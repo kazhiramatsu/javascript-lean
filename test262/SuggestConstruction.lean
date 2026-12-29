@@ -40,6 +40,8 @@ import Test262TypedJoinOnce
 import Test262TypedInput
 import Test262TypedInputCells
 import Test262TypedInputHooks
+import Test262TypedInputBig
+import Test262TypedInputWidth
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -399,6 +401,22 @@ private def typedInputHooksCandidate (body : String) : Bool :=
     | some p => TypedInputHooks.verify p
     | none => false
 
+private def typedInputBigCandidate (body : String) : Bool :=
+  match TypedInputBig.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInputBig.parse ts with
+    | some p => TypedInputBig.verify p
+    | none => false
+
+private def typedInputWidthCandidate (body : String) : Bool :=
+  match TypedInputWidth.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedInputWidth.parse ts with
+    | some p => TypedInputWidth.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedCtorProto"] => do
@@ -576,6 +594,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedInputHooks"] => do
     guard (headerOK header)
     guard (typedInputHooksCandidate body)
+    return kind
+  | ["typedInputBig"] => do
+    guard (headerOK header)
+    guard (typedInputBigCandidate body)
+    return kind
+  | ["typedInputWidth"] => do
+    guard (headerOK header)
+    guard (typedInputWidthCandidate body)
     return kind
   | _ => none
 
