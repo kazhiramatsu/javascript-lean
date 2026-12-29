@@ -1,0 +1,22 @@
+{
+  "test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-source-and-export.js": {
+    "sha256": "262a7f1476e6ce7dafcc821f51ed091dda7ff092481fea419ef511711e54148d",
+    "inputs": {
+      "./namespace-import-source-and-export-1_FIXTURE.js": "56a9c112c00e013c993beed9588e631baa574e035ad9a972be0baaeef6a9f44b",
+      "./namespace-import-source-and-export-2_FIXTURE.js": "56a9c112c00e013c993beed9588e631baa574e035ad9a972be0baaeef6a9f44b",
+      "./namespace-import-source-and-export-reexport_FIXTURE.js": "dae6a5e4580ee3c81aebdf3625fe306ffae627865ccf2aac67f80cf1c3b90b53"
+    }
+  },
+  "test/language/module-code/source-phase-import/reexport-source-binding-named-import.js": {
+    "sha256": "db820f1911787bb7f00bfba75ffcef2105136cb180af9534d43b7a5d75a0d61a",
+    "inputs": {
+      "./reexport-source-binding_FIXTURE.js": "96b3a2a38c4dc4f744cae33969e93eda31610237efa1d3ea48e08a030d678368"
+    }
+  },
+  "test/language/module-code/source-phase-import/reexport-source-binding-namespace-get.js": {
+    "sha256": "ad7aef88754ae79ba20dd1720e2fb684b83e56b91cfe9197ce799f11f837eae4",
+    "inputs": {
+      "./reexport-source-binding_FIXTURE.js": "96b3a2a38c4dc4f744cae33969e93eda31610237efa1d3ea48e08a030d678368"
+    }
+  }
+}

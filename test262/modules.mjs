@@ -18,6 +18,7 @@ import { streamAssertions, streamProfiles, streamResults, validateStream } from 
 import { isOnce, onceAssertions, validateOnce } from "./import-once.mjs";
 import { isReuse, reuseAssertions, validateReuse } from "./import-reuse.mjs";
 import { activeTests, checkActive } from "./dynamic-script.mjs";
+import { observeSourceGraph, validateExport } from "./source-native.mjs";
 import { installSourceRealm, sourceRealm, validateSourceRealm } from "./module-source-realm.mjs";
 import { scriptContext } from "./realm.mjs";
 import counts from "./module-observations.json" with { type: "json" };
@@ -88,6 +89,7 @@ const dependencyName = /^\.\/[A-Za-z_$][\w$.-]*\.(?:js|mjs|json)$/;
 export const absentRequest = "./THIS_FILE_DOES_NOT_EXIST.js";
 
 export function dependenciesFor(inventory, row, names, profile) {
+  if (profile === "moduleSourceExport") validateExport(row,profile,names);
   if (sourceRealm(profile)) validateSourceRealm(row,profile,names);
   if (profile === "asyncSourceReject") {
     validateSourceReject(row);
@@ -151,7 +153,9 @@ export const superPath = moduleRoot + "namespace/internals/super-access-to-tdz-b
 export const superMessage = "Expected a ReferenceError but got a TypeError";
 
 export function observeModules(cases, harness) {
-  return runModules(cases, harness, false);
+  const native = cases.filter(c => c.profile === "moduleSourceExport");
+  const ordinary = cases.filter(c => c.profile !== "moduleSourceExport");
+  return runModules(ordinary, harness, false) + native.reduce((n,c) => n + observeSourceGraph(c,harness),0);
 }
 
 const sourceDormant = profile => ["dynamicSourceDormant","dynamicSourceClosure"].includes(profile);

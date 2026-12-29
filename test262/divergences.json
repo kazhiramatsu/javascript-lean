@@ -139,6 +139,16 @@
       ]
     },
     {
+      "profile": "moduleSourceExport",
+      "phase": "positive",
+      "expected": null,
+      "observed": "resolution SyntaxError",
+      "message": "The requested module './namespace-import-source-and-export-reexport_FIXTURE.js' contains conflicting star exports for name 'mod'",
+      "files": [
+        "test/language/module-code/ambiguous-export-bindings/namespace-unambiguous-if-import-source-and-export.js"
+      ]
+    },
+    {
       "profile": "moduleLive",
       "phase": "positive",
       "expected": null,
