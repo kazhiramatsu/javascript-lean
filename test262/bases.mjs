@@ -491,6 +491,7 @@ const groups = {
   ReplayAsyncAtomicBoundary: ["AsyncAtomicBoundary"],
   ReplayAsyncAtomicRace: ["AsyncAtomicRace"],
   ReplayAsyncAtomicPair: ["AsyncAtomicPair"],
+  ReplayAsyncAtomicLocation: ["AsyncAtomicLocation"],
   ReplayAtomicStoreViews: [
     "AtomicStoreViews",
   ],
@@ -1371,6 +1372,7 @@ const groups = {
   ReplayHTMLDDAHeritage: ["HTMLDDAHeritage"],
   ReplayHTMLDDAReflect: ["HTMLDDAReflect"],
   ReplayHTMLDDANullish: ["HTMLDDANullish"],
+  ReplayIteratorSymbolWrite: ["IteratorSymbolWrite"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

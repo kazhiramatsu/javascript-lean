@@ -548,6 +548,7 @@ export function compareAssignments(harness) {
     ["Test262NumberRangeOrdinary",2], ["Test262NumberRangeHelper",1], ["Test262NumberRangeWrong",5],
     ["Test262DynamicMetadataOrdinary",3], ["Test262DynamicMetadataHelper",1], ["Test262DynamicMetadataWrong",4],
     ["Test262EnumerationIntrinsicOrdinary",3], ["Test262EnumerationIntrinsicHelper",1], ["Test262EnumerationIntrinsicWrong",2],
+    ["Test262IteratorSymbolWriteOrdinary",3], ["Test262IteratorSymbolWriteWrong",3],
     ["Test262DescriptorFlowOrdinary",4], ["Test262DescriptorFlowHelper",1], ["Test262DescriptorFlowWrong",4],
     ["Test262DescriptorControls9",22], ["Test262DescriptorControls10",22],
     ["Test262DescriptorControls8",22],
