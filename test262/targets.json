@@ -47052,5 +47052,16 @@
     "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-islamic-tbla.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-japanese.js",
     "test/intl402/Temporal/ZonedDateTime/prototype/with/leap-year-roc.js"
+  ],
+  "typedCtorObject": [
+    "test/built-ins/TypedArrayConstructors/ctors-bigint/object-arg/as-generator-iterable-returns.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/as-generator-iterable-returns.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/iterated-array-changed-by-tonumber.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/iterator-is-null-as-array-like.js",
+    "test/built-ins/TypedArrayConstructors/ctors/object-arg/returns.js"
+  ],
+  "htmlDDAHeritage": [
+    "test/annexB/language/statements/class/subclass/superclass-emulates-undefined.js",
+    "test/annexB/language/statements/class/subclass/superclass-prototype-emulates-undefined.js"
   ]
 }

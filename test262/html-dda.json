@@ -340,5 +340,23 @@
       0,
       1
     ]
+  },
+  "test/annexB/language/statements/class/subclass/superclass-emulates-undefined.js": {
+    "profile": "htmlDDAHeritage",
+    "sha256": "8b270e361612a5325213778ca8a0bcf11a6ab0fedcb8a0c139e963ea7f15920a",
+    "calls": [
+      0,
+      0,
+      0
+    ]
+  },
+  "test/annexB/language/statements/class/subclass/superclass-prototype-emulates-undefined.js": {
+    "profile": "htmlDDAHeritage",
+    "sha256": "d3f87da6dc59ce519f1bddde17075c77a8f6f1085dec264a29763a9f8d7ccf4b",
+    "calls": [
+      0,
+      0,
+      0
+    ]
   }
 }
