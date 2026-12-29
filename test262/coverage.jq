@@ -1671,6 +1671,7 @@ def typedArraysAndOperators:
   and .profiles.arrayLocaleArgs.files >= 1 and .profiles.arrayLocaleArgs.variants == 2 * .profiles.arrayLocaleArgs.files
   and .profiles.arrayJoinGrowth.files >= 2 and .profiles.arrayJoinGrowth.variants == 2 * .profiles.arrayJoinGrowth.files
   and .profiles.arrayCoercion.files >= 8 and .profiles.arrayCoercion.variants == 2 * .profiles.arrayCoercion.files
+  and .profiles.arraySigned.files >= 3 and .profiles.arraySigned.variants == 2 * .profiles.arraySigned.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

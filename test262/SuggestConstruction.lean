@@ -38,6 +38,7 @@ import Test262TypedInternal
 import Test262TypedJoinDetach
 import Test262ArrayLocaleElementsArgs
 import Test262ArrayCoercionStage
+import Test262ArraySignedStage
 import Test262ArrayJoinGrowth
 import Test262TypedJoinGrowth
 import Test262TypedJoinOnce
@@ -1015,6 +1016,11 @@ private def choose (kind header body : String) : Option String :=
     guard (headerOK header)
     let p ← ArrayCoercion.proposal body
     guard (ArrayCoercion.verify p)
+    return kind
+  | ["arraySigned"] => do
+    guard (headerOK header)
+    let p ← ArraySigned.proposal body
+    guard (ArraySigned.verify p)
     return kind
   | ["arrayJoinGrowth"] => do
     guard (headerOK header)
