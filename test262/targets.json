@@ -50847,5 +50847,37 @@
     "test/built-ins/Date/value-symbol-to-prim-return-prim.js",
     "test/built-ins/Date/value-to-primitive-result-non-string-prim.js",
     "test/built-ins/Date/value-to-primitive-result-string.js"
+  ],
+  "proxyDelegate": [
+    "test/built-ins/Proxy/apply/trap-is-missing-target-is-proxy.js",
+    "test/built-ins/Proxy/apply/trap-is-null-target-is-proxy.js",
+    "test/built-ins/Proxy/construct/trap-is-null-target-is-proxy.js",
+    "test/built-ins/Proxy/construct/trap-is-undefined-target-is-proxy.js"
+  ],
+  "proxyDelegateArray": [
+    "test/built-ins/Proxy/apply/trap-is-undefined-target-is-proxy.js",
+    "test/built-ins/Proxy/construct/trap-is-missing-target-is-proxy.js"
+  ],
+  "dateArgumentThrow": [
+    "test/built-ins/Date/value-get-symbol-to-prim-err.js",
+    "test/built-ins/Date/value-symbol-to-prim-err.js",
+    "test/built-ins/Date/value-to-primitive-call-err.js"
+  ],
+  "dateArgumentLog": [
+    "test/built-ins/Date/value-symbol-to-prim-invocation.js",
+    "test/built-ins/Date/value-to-primitive-call.js"
+  ],
+  "evalBuiltin": [
+    "test/built-ins/eval/length-enumerable.js",
+    "test/built-ins/eval/length-non-configurable.js",
+    "test/built-ins/eval/length-value.js",
+    "test/built-ins/eval/no-construct.js",
+    "test/built-ins/eval/no-proto.js"
+  ],
+  "evalBuiltinProperty": [
+    "test/built-ins/eval/length-non-writable.js"
+  ],
+  "evalBuiltinPrivate": [
+    "test/built-ins/eval/private-identifiers-not-empty.js"
   ]
 }

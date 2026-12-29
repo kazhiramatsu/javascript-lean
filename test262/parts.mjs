@@ -394,6 +394,11 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "proxyForward" ||
         profile === "globalIdentity" || profile === "globalIdentityStrict" ||
         profile === "dateCoercion" ||
+        profile === "proxyDelegate" ||
+        profile === "proxyDelegateArray" ||
+        profile === "dateArgumentThrow" ||
+        profile === "dateArgumentLog" ||
+        profile === "evalBuiltin" || profile === "evalBuiltinProperty" || profile === "evalBuiltinPrivate" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;
