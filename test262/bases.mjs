@@ -924,6 +924,7 @@ const groups = {
     "AsyncSourceRefusal",
     "ModuleDeferredReject", "ModuleDeferredThrow", "ModuleDeferredMissing",
     "ModuleDeferredJSON", "ModuleDeferredExotic", "ModuleDeferredTag",
+    "ModuleDeferredIdentity",
     "ModuleDeferred", "ModuleDeferredPrivate", "ModuleDeferredCycle", "ModuleDeferredCycleAsync",
     "ModuleDeferredAsync", "ModuleDeferredOrder", "ModuleDeferredSyntax",
     "AsyncSourceAwait", "ModuleSourceExport", "ModuleSourceRealm", "ModuleSourceRealmHelper",
@@ -1234,6 +1235,7 @@ const groups = {
   ReplayIteratorAdapt: ["IteratorAdapt"],
   ReplayIteratorLive: ["IteratorLive"],
   ReplayIteratorPass: ["IteratorPass"],
+  ReplayIteratorConsumer: ["IteratorConsumer"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

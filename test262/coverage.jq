@@ -33,7 +33,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 491 and .summary.divergences.variants == 754
+  and .summary.divergences.files == 492 and .summary.divergences.variants == 755
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1359,6 +1359,7 @@ def typedArraysAndOperators:
   and .profiles.thisCreatedSloppy.files >= 10 and .profiles.thisCreatedSloppy.variants == .profiles.thisCreatedSloppy.files
   and .profiles.thisCreatedStrict.files >= 6 and .profiles.thisCreatedStrict.variants == .profiles.thisCreatedStrict.files
   and .profiles.thisCreated.files >= 1 and .profiles.thisCreated.variants == 2 * .profiles.thisCreated.files
+  and .profiles.iteratorConsumer.files >= 2 and .profiles.iteratorConsumer.variants == 2 * .profiles.iteratorConsumer.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1556,6 +1557,7 @@ def arraysAndModules:
         or .profile == "moduleDeferred" or .profile == "moduleDeferredPrivate"
         or .profile == "moduleDeferredReject" or .profile == "moduleDeferredThrow" or .profile == "moduleDeferredMissing"
         or .profile == "moduleDeferredJSON" or .profile == "moduleDeferredExotic" or .profile == "moduleDeferredTag"
+        or .profile == "moduleDeferredIdentity"
         or .profile == "moduleDeferredCycle" or .profile == "moduleDeferredCycleAsync"
         or .profile == "moduleDeferredAsync" or .profile == "moduleDeferredOrder" or .profile == "moduleDeferredSyntax"
         or .profile == "asyncSourceRefusal"
@@ -1590,6 +1592,7 @@ def arraysAndModules:
   and ([.proofs[] | select(.profile == "moduleDeferredExotic") | .dependencies | length] | sort) == [1]
   and .profiles.moduleDeferredTag.files >= 1 and .profiles.moduleDeferredTag.variants == .profiles.moduleDeferredTag.files
   and ([.proofs[] | select(.profile == "moduleDeferredTag") | .dependencies | length] | sort) == [1]
+  and ([.differences.proofs[] | select(.profile == "moduleDeferredIdentity") | .dependencies | length] | sort) == [2]
   and .profiles.moduleDeferredCycle.files >= 4 and .profiles.moduleDeferredCycle.variants == .profiles.moduleDeferredCycle.files
   and .profiles.moduleDeferredCycleAsync.files >= 1 and .profiles.moduleDeferredCycleAsync.variants == .profiles.moduleDeferredCycleAsync.files
   and ([.proofs[] | select(.profile == "moduleDeferredCycle") | .dependencies | length] | sort) == [0,1,1,3]
@@ -1795,7 +1798,7 @@ def modesAndDiagnostics:
 def comparisonsAndAudits:
   .foldVersions == {"primary":"v25.2.1","secondary":"v26.15.1","observations":16,"primaryDifferences":4}
   and .deferredKeys == {runtime:"v26.15.1", flag:"--js-defer-import-eval", reads:6, differences:6, evaluations:1}
-  and .assignmentChecks == 11407 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
+  and .assignmentChecks == 11419 and .entryCloseChecks == 12 and .primitiveSetChecks == 8 and .resizeJoinChecks == 6 and .dateClockChecks == 6 and .flagOrderChecks == 4 and .indexedGroupChecks == 4 and .proxyChecks == 69
   and (.differences.proofs | length) == .summary.divergences.files
   and .differences.observations == .summary.divergences.variants
   and ([.differences.proofs[] | select(.profile == "withCapture")] | length) == 1

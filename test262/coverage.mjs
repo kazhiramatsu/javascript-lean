@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { orderDifference, orderConflicts, orderMetadata } from "./deferred-order.mjs";
 import { deferredDifference, validateDeferred } from "./deferred-native.mjs";
 import { deferredCall, deferredCallPath, validateDeferredCall } from "./deferred-call.mjs";
 import { exportConflict, validateExport } from "./source-native.mjs";
@@ -68,7 +69,10 @@ function add(group, row, proved) {
 // Check the same routing policy on source rows before launching proofs
 // and independently on the submitted receipts during collection.
 export function differenceMetadata(row,profile) {
-  if (profile === "moduleDeferred") {
+  if (Object.hasOwn(orderConflicts,profile)) {
+    orderMetadata(row,profile);
+    assert.equal(orderDifference(row.path)?.path,row.path);
+  } else if (profile === "moduleDeferred") {
     validateDeferred(row,profile);
     assert.ok(deferredDifference(row.path),row.path);
   } else if (profile === "moduleSourceExport") {
@@ -216,7 +220,7 @@ export function coverage(inventory, proofs, separate = [], kernelOnly = [], diag
   for (const path of byPath.keys()) {
     assert.notEqual(path,annexNestedPath,"unexpected nested declaration credit");
     assert.ok(!withResizeDifference(path),"unexpected resize credit for " + path);
-    assert.ok(path !== exportConflict && !deferredDifference(path) && !deferredCallPath(path),
+    assert.ok(path !== exportConflict && !orderDifference(path) && !deferredDifference(path) && !deferredCallPath(path),
       "unexpected import credit for " + path);
     assert.ok(!callTailPath(path) && path !== evalSpreadPath && path !== bindingPath && path !== typedPath, "unexpected credit for " + path);
     assert.ok(path !== concatStepPath && !reentryPaths.includes(path) && !datePaths.includes(path) && path !== uninitializedDelete && !environmentChange(path) && !changedProperty(path) && !keyProfile(path) && !publicationPath(path) && !tailPath(path) && !regionPath(path) && !sumPath(path) && !variantPath(path) && !regExpSetFoldPath(path) && !unicodeGap.includes(path), "unexpected credit for " + path);
