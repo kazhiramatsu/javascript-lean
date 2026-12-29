@@ -1,7 +1,7 @@
 import Test262TemporalYearSyntax
 
 /-!
-The options binding is initialized but is never passed as an argument.
+When present, the options binding is never passed as an argument.
 A date has an explicit day. A year-month omits it. A zoned date-time
 uses a literal UTC zone, with no option or offset capable of changing it.
 -/
@@ -23,12 +23,20 @@ def tail (k : CalendarYear.Kind) (ts : Tokens) : Option Tokens := do
   guard (id = "UTC")
   return t
 
-def construct (ts : Tokens) : Option (CalendarYear.Kind × Tokens) := do
+def defaultClock (k : CalendarYear.Kind) (t : Tokens) : Option Tokens := do
+  let a ← if k = .yearMonth then some t else take [.comma,.word "day",.colon,.number 1] t
+  if k = .zoned then
+    let (zone,u) ← name (← take [.comma,.word "timeZone",.colon] a)
+    guard (zone = "UTC")
+    return ← take [.comma,.word "calendar"] u
+  take [.comma,.word "calendar"] a
+
+def construct (compact : Bool) (ts : Tokens) : Option (CalendarYear.Kind × Tokens) := do
   let (f,t) ← family (← take [.word "const",.word "date",.eq] ts)
   let k ← ofFamily f
-  let t ← take [.dot,.word "from",.lp,.lc,.word "year",.comma,.word "month",.colon,
-    .number 1,.comma,.word "calendar"] t
-  return (k,← take [.rc,.rp,.semi] (← tail k t))
+  let t ← take [.dot,.word "from",.lp,.lc,.word "year",.comma,.word "month",.colon,.number 1] t
+  let t ← if compact then defaultClock k t else tail k (← take [.comma,.word "calendar"] t)
+  return (k,← take [.rc,.rp,.semi] t)
 
 def prop : String → Option Property
   | "daysInYear" => some .days
@@ -56,9 +64,9 @@ def assertion (xs : Option (List Nat)) (ts : Tokens) : Option (Property × Expre
 end Parser
 
 def parse (ts : Tokens) : Option Program := do
-  let (c,xs,t) ← Parser.setup ts
+  let (c,xs,t) ← Parser.source ts
   let (start,stop,t) ← Parser.loop t
-  let (k,t) ← Parser.construct t
+  let (k,t) ← Parser.construct c.compact t
   let (p,e) ← Parser.assertion xs t
   return ⟨c,start,stop,k,p,e⟩
 

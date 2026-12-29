@@ -4,7 +4,7 @@ import Test262TemporalYearRealm
 Creation and reads for the fields actually passed to from. Store keys in
 reverse initialization order. The extra era fields are absent, so both
 host choices for CalendarExtraFields give the same result. The time of
-day is 12:34:00.000000000 when present.
+day is 12:34 when specified and midnight when both fields are absent.
 -/
 set_option backward.match.sparseCases false
 set_option maxRecDepth 18000
@@ -20,8 +20,16 @@ def tailKeys : CalendarYear.Kind → Bag
   | .dateTime => [(.minute,.int 34),(.hour,.int 12),(.day,.int 1)]
   | .zoned => [(.timeZone,.text (ascii "UTC")),(.minute,.int 34),(.hour,.int 12),(.day,.int 1)]
 
+def implicitKeys : CalendarYear.Kind → Bag
+  | .date | .dateTime => [(.day,.int 1)]
+  | .yearMonth => []
+  | .zoned => [(.timeZone,.text (ascii "UTC")),(.day,.int 1)]
+
 def bag (p : Program) (y : Nat) : Bag :=
-  tailKeys p.kind ++ [(.calendar,.text (ascii p.calendar.name)),(.month,.int 1),(.year,.int y)]
+  if p.calendar.compact then
+    [(.calendar,.text (ascii p.calendar.name))] ++ implicitKeys p.kind ++
+      [(.month,.int 1),(.year,.int y)]
+  else tailKeys p.kind ++ [(.calendar,.text (ascii p.calendar.name)),(.month,.int 1),(.year,.int y)]
 
 def extra (era : Bool) : List Part := if era then [.era,.eraYear] else []
 
@@ -36,12 +44,12 @@ theorem plain (k : CalendarYear.Kind) : keys k false = TemporalTypes.fields fals
 theorem calendar (p : Program) (y : Nat) :
     TemporalTypes.lookup .calendar (bag p y) = some (.text (ascii p.calendar.name)) := by
   unfold bag
-  cases p.kind <;> rfl
+  cases p.calendar.compact <;> cases p.kind <;> rfl
 
 theorem numbers (p : Program) (y : Nat) :
     TemporalTypes.lookup .year (bag p y) = some (.int y) ∧ TemporalTypes.lookup .month (bag p y) = some (.int 1) := by
   unfold bag
-  cases p.kind <;> exact ⟨rfl,rfl⟩
+  cases p.calendar.compact <;> cases p.kind <;> exact ⟨rfl,rfl⟩
 
 theorem finite {y : Nat} (hy : y ≤ 2^53) :
     convert .year (some (.int y)) = some .proceed := by
@@ -54,7 +62,7 @@ theorem ordered (p : Program) {y : Nat} (hy : y ≤ 2^53) (era : Bool) :
   have last : TemporalTypes.scan [(.year,.int y)] [.year] = some .proceed := by
     rw [TemporalTypes.scan,show TemporalTypes.lookup .year [(.year,.int y)] = some (.int y) from rfl,finite hy];rfl
   unfold bag
-  cases p.kind <;> cases era <;> exact last
+  cases p.calendar.compact <;> cases p.kind <;> cases era <;> exact last
 
 variable {S : Type} {w : World S} {r : Realm} {p : Program} {y i : Nat}
 

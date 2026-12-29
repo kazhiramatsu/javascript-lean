@@ -20,13 +20,13 @@ structure Construct (strict : Bool) (r : Realm) (p : Program) (y : Nat)
   allocation : ∃ j u, TemporalTypes.Made r.base w (bag p y) j u ∧ Prepared u j p y ∧
     World.create u r.prototype (PayloadAt p y) = some (i,t) ∧
     World.Created u r.prototype (PayloadAt p y) i t
-  first : Starts p.calendar p.kind y (PayloadAt p y)
+  first : Series.Starts p.calendar p.kind y (PayloadAt p y)
   preserved : w.extendsHeap t
 
 theorem construct (strict : Bool) (h : Live r p w) (hy : y ≤ 2^53)
     (ok : p.calendar.valid p.kind y = true) : ∃ i t, Construct strict r p y w i t := by
   obtain ⟨j,u,alloc,obj,e⟩ := TemporalTypes.made r.base w (bag p y)
-  have first := starts ok
+  have first := Series.starts ok
   obtain ⟨i,t,made,state⟩ := World.created u r.prototype first.valid
   refine ⟨i,t,h.lookup strict,⟨j,u,alloc,?_,made,state⟩,first,
     World.append e state.2.2.2.2.2.2⟩
@@ -38,15 +38,15 @@ def ReadResult (r : Realm) (p : Program) (w : World S) (i : ObjectId) (a : Answe
   enter w.slots (.require p.kind.family) (.object i) [] w.heap
     (fun _ _ h => some (.normal (value a),h)) = some (.normal (value a),w.heap) ∧
   ∃ v, w.internal i = some v ∧ v.family = p.kind.family ∧
-    ∀ z, Observed p.calendar v p.property z ↔ z = a
+    ∀ z, Series.Observed p.calendar v p.property z ↔ z = a
 
 theorem read_result {strict : Bool} (live : Live r p w) (created : Construct strict r p y w i t) :
-    ReadResult r p t i (CalendarYear.read p.calendar y p.property) := by
+    ReadResult r p t i (Series.read p.calendar y p.property) := by
   obtain ⟨j,u,_,_,_,state⟩ := created.allocation
   have family := created.first.kind
   obtain ⟨_,_,node,slot,brand,_⟩ := state
   rw [family] at node brand
-  refine ⟨?_,accepted brand _ _ _,_,slot,family,getter created.first _⟩
+  refine ⟨?_,accepted brand _ _ _,_,slot,family,created.first.getter _⟩
   intro call eq
   obtain ⟨proto,parent,own⟩ := (live.keep created.preserved).field
   refine ⟨_,Search.parent node rfl rfl (.own parent own),?_⟩

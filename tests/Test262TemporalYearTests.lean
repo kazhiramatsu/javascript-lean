@@ -34,12 +34,12 @@ def clockText (inc zone : String) :=
 theorem coptic : checked (clockText "++" "UTC") = true := by kernel_rfl
 theorem zone : checked (clockText "++" "Etc/GMT+1") = false := by kernel_rfl
 theorem postfixLineBreak : checked (clockText "/*\n*/++" "UTC") = false := by kernel_rfl
-theorem century : check ⟨.gregory,2099,2102,.yearMonth,.leap,.includes []⟩ = true := by kernel_rfl
-theorem wrong : check ⟨.gregory,2099,2102,.yearMonth,.leap,.includes [2100]⟩ = false := by kernel_rfl
-theorem order : check ⟨.japanese,1999,2006,.date,.leap,.includes [2004,2000,2000]⟩ = true := by kernel_rfl
-theorem limit : check ⟨.persian,1501,1503,.date,.months,.literal 12⟩ = false := by kernel_rfl
-theorem vacuous : check ⟨.buddhist,2500,2500,.date,.months,.literal 12⟩ = false := by kernel_rfl
-theorem type : check ⟨.gregory,2000,2001,.date,.leap,.literal 1⟩ = false := by kernel_rfl
+theorem century : check ⟨.fixed .gregory,2099,2102,.yearMonth,.leap,.includes []⟩ = true := by kernel_rfl
+theorem wrong : check ⟨.fixed .gregory,2099,2102,.yearMonth,.leap,.includes [2100]⟩ = false := by kernel_rfl
+theorem order : check ⟨.fixed .japanese,1999,2006,.date,.leap,.includes [2004,2000,2000]⟩ = true := by kernel_rfl
+theorem limit : check ⟨.fixed .persian,1501,1503,.date,.months,.literal 12⟩ = false := by kernel_rfl
+theorem vacuous : check ⟨.fixed .buddhist,2500,2500,.date,.months,.literal 12⟩ = false := by kernel_rfl
+theorem type : check ⟨.fixed .gregory,2000,2001,.date,.leap,.literal 1⟩ = false := by kernel_rfl
 theorem saka : Calendar.indian.epoch 1942 = (Date.mk 2020 3 21).epochDays := by kernel_rfl
 theorem farvardin : Calendar.persian.epoch 1399 = (Date.mk 2020 3 20).epochDays := by kernel_rfl
 theorem muharram : Calendar.civil.epoch 1445 = (Date.mk 2023 7 19).epochDays := by kernel_rfl
@@ -50,7 +50,49 @@ theorem mihret : Calendar.ethiopic.epoch 1963 = (Date.mk 1970 9 11).epochDays :=
 theorem alem : Calendar.ethioaa.epoch 7463 = Calendar.ethiopic.epoch 1963 := by kernel_rfl
 theorem distinctStyles : Calendar.ethiopic.epoch 7463 ≠ Calendar.ethioaa.epoch 7463 := by decide
 
+def lunarText (endYear table tail : String) :=
+  "const calendar='chinese';const leapYears=" ++ table ++
+  ";for(var year=2022;year<" ++ endYear ++ ";year++){" ++
+  "const date=Temporal.ZonedDateTime.from({year,month:1,day:1," ++ tail ++ "});" ++
+  "assert.sameValue(date.monthsInYear,leapYears.includes(year)?13:12);}"
+
+theorem lunarMidnight : checked (lunarText "2024" "[2023]" "timeZone:'UTC',calendar") :=
+  by kernel_rfl
+theorem wrongZone : checked (lunarText "2024" "[2023]" "timeZone:'Asia/Shanghai',calendar") =
+    false := by kernel_rfl
+theorem missingLeap : checked (lunarText "2024" "[]" "timeZone:'UTC',calendar") =
+    false := by kernel_rfl
+theorem lunarUnobserved : checked (lunarText "2023" "[2023]" "timeZone:'UTC',calendar") :=
+  by kernel_rfl
+theorem unlisted : check ⟨.lunar .dangi false,1899,1900,.date,.months,.literal 12⟩ = false :=
+  by kernel_rfl
+theorem lastRow : check ⟨.lunar .chinese false,2100,2101,.date,.leap,.includes []⟩ = false :=
+  by kernel_rfl
+theorem leapMonth : check ⟨.lunar .hebrew false,5779,5780,.yearMonth,.months,.literal 13⟩ :=
+  by kernel_rfl
+theorem gregorianClaim : check ⟨.lunar .hebrew false,5779,5780,.date,.days,.literal 365⟩ =
+    false := by kernel_rfl
+theorem variableDays : check ⟨.lunar .hebrew false,5779,5780,.date,.days,.literal 385⟩ :=
+  by kernel_rfl
+theorem constantMonths : check ⟨.lunar .umm false,1445,1448,.dateTime,.months,.literal 12⟩ :=
+  by kernel_rfl
+theorem dayDefaults (d : Date) :
+    Civil.Metric.stamp .zoned true d = .zonedUTC (d.epochDays * nsPerDay) := by
+  change Payload.zonedUTC (d.epochDays * nsPerDay + 0) = _
+  rw [Int.add_zero]
+
 end JsProof.Test262.TemporalYear.Controls
+#print axioms JsProof.Test262.TemporalYear.Controls.lunarMidnight
+#print axioms JsProof.Test262.TemporalYear.Controls.wrongZone
+#print axioms JsProof.Test262.TemporalYear.Controls.missingLeap
+#print axioms JsProof.Test262.TemporalYear.Controls.lunarUnobserved
+#print axioms JsProof.Test262.TemporalYear.Controls.unlisted
+#print axioms JsProof.Test262.TemporalYear.Controls.lastRow
+#print axioms JsProof.Test262.TemporalYear.Controls.leapMonth
+#print axioms JsProof.Test262.TemporalYear.Controls.gregorianClaim
+#print axioms JsProof.Test262.TemporalYear.Controls.variableDays
+#print axioms JsProof.Test262.TemporalYear.Controls.constantMonths
+#print axioms JsProof.Test262.TemporalYear.Controls.dayDefaults
 
 #print axioms JsProof.Test262.TemporalYear.Controls.mihret
 #print axioms JsProof.Test262.TemporalYear.Controls.alem
@@ -72,6 +114,14 @@ end JsProof.Test262.TemporalYear.Controls
 #print axioms JsProof.Objects.CountedLoop.counted
 #print axioms JsProof.Objects.CountedLoop.checks_iff
 #print axioms JsProof.Objects.CountedLoop.exact_increment
+#print axioms JsProof.Objects.Temporal.Civil.Metric.roundtrip
+#print axioms JsProof.Objects.Temporal.Civil.Metric.located
+#print axioms JsProof.Objects.Temporal.Civil.Metric.covers
+#print axioms JsProof.Objects.Temporal.Civil.Metric.family
+#print axioms JsProof.Objects.Temporal.Civil.Metric.stamped
+#print axioms JsProof.Objects.Temporal.Civil.Metric.starts
+#print axioms JsProof.Objects.Temporal.Civil.Metric.getter
+#print axioms JsProof.Objects.Temporal.CalendarYear.Series.starts
 #print axioms JsProof.Objects.Temporal.CalendarYear.total
 #print axioms JsProof.Objects.Temporal.CalendarYear.count
 #print axioms JsProof.Objects.Temporal.CalendarYear.gregorian
