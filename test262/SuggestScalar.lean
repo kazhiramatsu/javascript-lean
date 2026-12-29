@@ -16,6 +16,7 @@ import Test262MathSumIterator
 import Test262MathSumClose
 import Test262GlobalVisibility
 import Test262GlobalPrimitive
+import Test262GlobalIdentity
 import Test262MathSqrt
 import Lean.Data.Json
 
@@ -151,6 +152,18 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := GlobalPrimitive.lex body | none
     let p ← GlobalPrimitive.parse ts
     guard (GlobalPrimitive.approved .direct p)
+    return kind
+  | ["globalIdentity"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalIdentity.lex body | none
+    let p ← GlobalIdentity.parse ts
+    guard (GlobalIdentity.approved false p)
+    return kind
+  | ["globalIdentityStrict"] => do
+    guard (headerOK header)
+    let .ok ts := GlobalIdentity.lex body | none
+    let p ← GlobalIdentity.parse ts
+    guard (GlobalIdentity.approved true p)
     return kind
   | ["mathSqrt"] => do
     guard (headerOK header)

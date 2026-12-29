@@ -5032,8 +5032,20 @@ const modules = [
   "Test262GlobalPrimitiveFixed", "Test262GlobalPrimitiveVars", "Test262GlobalPrimitiveInspect",
   "Test262GlobalPrimitiveCases", "Test262GlobalPrimitiveRun", "Test262GlobalPrimitiveRead",
   "Test262GlobalPrimitive",
+  "ObjectProxyForward", "ObjectProxyForwardRun", "ObjectProxyInvoke", "ObjectProxyInvokeLists",
+  "Test262ProxyForwardRealm", "Test262ProxyForwardRun", "Test262ProxyForwardCheck",
+  "Test262ProxyForwardRead", "Test262ProxyForward",
+  "Test262GlobalIdentityCell", "Test262GlobalIdentityNames", "Test262GlobalIdentityCall",
+  "Test262GlobalIdentityRun", "Test262GlobalIdentityRead", "Test262GlobalIdentity",
+  "ObjectDateArgumentValue", "ObjectDateArgument", "Test262DateArgumentSelect",
+  "Test262DateArgumentState", "Test262DateArgumentResults", "Test262DateCoercionRun",
+  "Test262DateCoercionRead", "Test262DateCoercion",
 ];
 const checks = [
+  "Test262DateCoercionAudit", "Test262DateCoercionBoundary", "Test262DateCoercionOrdinary",
+  "Test262DateCoercionWrong",
+  "Test262GlobalIdentityTests",
+  "Test262ProxyForwardTests",
   "Test262GlobalPrimitiveTests",
   "Test262IteratorZipBasicTests",
   "Test262DateReducedAudit", "Test262DateReducedBoundary", "Test262DateReducedOrdinary",
@@ -7492,6 +7504,8 @@ const profiles = {
   globalPrimitiveSloppy: { phase: "positive", template: "GlobalPrimitiveSloppy" },
   globalPrimitiveStrict: { phase: "positive", template: "GlobalPrimitiveStrict" },
   globalPrimitiveEval: { phase: "positive", template: "GlobalPrimitiveEval" },
+  globalIdentity: { phase: "positive", template: "GlobalIdentity" },
+  globalIdentityStrict: { phase: "positive", template: "GlobalIdentityStrict" },
   mathSqrt: { phase: "positive", template: "MathSqrt" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
@@ -8839,6 +8853,8 @@ const profiles = {
   dateDisplayYearZone: { phase: "positive", template: "DateDisplayYearZone" },
   dateParseLimit: { phase: "positive", template: "DateParseLimit" },
   dateReduced: { phase: "positive", template: "DateReduced" },
+  proxyForward: { phase: "positive", template: "ProxyForward" },
+  dateCoercion: { phase: "positive", template: "DateCoercion" },
   descriptorFlow: { phase: "positive", template: "DescriptorFlow" },
   descriptorFlowHelper: { phase: "positive", template: "DescriptorFlow", includes: ["propertyHelper.js"] },
   callTailStrict: { phase: "positive", template: "CallTailStrict", includes: ["tcoHelper.js"] },
@@ -9735,6 +9751,17 @@ const arrayEffectsTargets = new Map([
 ]);
 const arrayEffectsProfiles = new Set(arrayEffectsTargets.values());
 const integrityTargets = new Map([
+  ["test/built-ins/Date/value-symbol-to-prim-return-prim.js","dateCoercion"],
+  ["test/built-ins/Date/value-to-primitive-result-non-string-prim.js","dateCoercion"],
+  ["test/built-ins/Date/value-to-primitive-result-string.js","dateCoercion"],
+  ["test/built-ins/Proxy/apply/call-result.js","proxyForward"],
+  ["test/built-ins/Proxy/apply/trap-is-null.js","proxyForward"],
+  ["test/built-ins/Proxy/apply/trap-is-undefined-no-property.js","proxyForward"],
+  ["test/built-ins/Proxy/apply/trap-is-undefined.js","proxyForward"],
+  ["test/built-ins/Proxy/construct/call-result.js","proxyForward"],
+  ["test/built-ins/Proxy/construct/trap-is-null.js","proxyForward"],
+  ["test/built-ins/Proxy/construct/trap-is-undefined-no-property.js","proxyForward"],
+  ["test/built-ins/Proxy/construct/trap-is-undefined.js","proxyForward"],
   ["test/built-ins/Date/15.9.1.15-1.js","dateReduced"],
   ["test/built-ins/Date/parse/without-utc-offset.js","dateReduced"],
   ["test/built-ins/Date/parse/time-value-maximum-range.js","dateParseLimit"],
@@ -10075,6 +10102,9 @@ export function route(row, profile) {
   }
   if (integrityProfiles.has(profile)) {
     assert.equal(integrityTargets.get(row.path),profile,row.path);
+    if (profile === "proxyForward") assert.deepEqual(row.features,
+      row.path.includes("/construct/trap-") ? ["Proxy","Reflect","Reflect.construct"] : ["Proxy"],row.path);
+    if (profile === "dateCoercion") assert.deepEqual(row.features,["Symbol.toPrimitive"],row.path);
     if (profile === "dateJSONBox") assert.deepEqual(row.features,
       row.path.endsWith("/to-object.js") ? ["Symbol"] : [],row.path);
     if (profile === "dateJSONTrack") assert.deepEqual(row.features,
@@ -12339,6 +12369,7 @@ export function selectorFor(kind) {
   if (kind === "mathHalf") return "test262/SuggestScalar.lean";
   if (["globalVisibility","globalVisibilityEval"].includes(kind)) return "test262/SuggestScalar.lean";
   if (["globalPrimitive","globalPrimitiveSloppy","globalPrimitiveStrict","globalPrimitiveEval"].includes(kind)) return "test262/SuggestScalar.lean";
+  if (["globalIdentity","globalIdentityStrict"].includes(kind)) return "test262/SuggestScalar.lean";
   if (kind === "mathSqrt") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
