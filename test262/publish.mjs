@@ -13,6 +13,7 @@ import { uninitializedDelete, deleteMessage } from "./delete-reference.mjs";
 import { coveredPath } from "./import-covered.mjs";
 import { unaryPath } from "./import-unary.mjs";
 import { cyclePath } from "./import-cycle.mjs";
+import { proposalProfile } from "./iterator-proposals.mjs";
 import { concatLimit, project, rejectedClosePath } from "./inventory.mjs";
 import { regExpPairDiagnostic } from "./regexp-pair-edition.mjs";
 import { stringDiagnostic } from "./string-edition.mjs";
@@ -784,14 +785,18 @@ export function differences(summary, rows) {
   assert.equal(unavailable.reduce((n,r) => n + r.modes.length, 0), summary.unobserved.variants);
   lines.push("", "## No engine result", "",
     "The engine returned no usable result for four syntax checks, an asynchronous module cycle and an iterator close. " +
+      "The pinned engines also lack Iterator.prototype.join, Iterator.zip and Iterator.zipKeyed. " +
       "CI checks the Lean proof only. These entries do not count as engine disagreements.", "",
     "| Upstream source | Expected and proved | Modes |", "| --- | --- | --- |");
   for (const r of unavailable) {
     const cycle = r.path === cyclePath, closing = r.path === rejectedClosePath;
-    assert.equal(r.phase, cycle || closing ? "positive" : "parse");
+    const proposal = proposalProfile(r.path);
+    assert.equal(r.phase, cycle || closing || proposal ? "positive" : "parse");
     const expected = cycle ? "Both imports reject with the same Error"
-      : closing ? "The original mapper error survives the close rejection" : "SyntaxError";
-    lines.push("| [`" + r.path.split("/").at(-1) + "`](" + link + r.path + ") | " + expected + " | " +
+      : closing ? "The original mapper error survives the close rejection"
+      : proposal ? "Normal completion with proposal semantics" : "SyntaxError";
+    const label = proposal ? r.path.slice("test/built-ins/".length) : r.path.split("/").at(-1);
+    lines.push("| [`" + label + "`](" + link + r.path + ") | " + expected + " | " +
       r.modes.join(", ") + " |");
   }
   if (summary.findings?.files) {

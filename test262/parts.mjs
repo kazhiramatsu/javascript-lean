@@ -339,6 +339,8 @@ export function plan(cases, separate, workers, kernelOnly = [], diagnostics = []
         profile === "dateSetGrid" ||
         profile === "temporalDurationString" ||
         profile === "temporalDurationStringHelper" ||
+        profile === "iteratorDraftMethods" || profile === "iteratorJoinConstructor" ||
+        profile === "mathDual" ||
         profile === "atomicViews" || profile === "atomicStoreViews" || profile === "typedOtherSet" || profile === "typedSortValues" || profile === "typedWindowDiff" || profile === "typedJoinGrowth" || profile === "accessorCatalogue" ||
         profile.startsWith("resourceEffect")
         ? 1 : profile === "withScope" ? 4 : 8;

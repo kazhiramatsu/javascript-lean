@@ -50397,5 +50397,11 @@
     "test/built-ins/Temporal/PlainTime/prototype/add/argument-string-negative-fractional-units.js",
     "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-string-fractional-units-rounding-mode.js",
     "test/built-ins/Temporal/PlainTime/prototype/subtract/argument-string-negative-fractional-units.js"
+  ],
+  "iteratorDraftMethods": [],
+  "iteratorJoinConstructor": [],
+  "mathDual": [
+    "test/built-ins/Math/ceil/S15.8.2.6_A7.js",
+    "test/built-ins/Math/floor/S15.8.2.9_A7.js"
   ]
 }

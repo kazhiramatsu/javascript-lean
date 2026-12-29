@@ -1,6 +1,7 @@
 // The inventory never evaluates test code. Include every non-fixture file,
 // regardless of extension or the current proof profiles.
 import assert from "node:assert/strict";
+import { proposalPaths } from "./iterator-proposals.mjs";
 import { isUtf8 } from "node:buffer";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -20,11 +21,11 @@ export const concatLimit = "test/built-ins/Array/prototype/concat/arg-length-nea
 export const rejectedClosePath = "test/built-ins/Array/fromAsync/mapfn-throws-close-rejection-not-masked.js";
 
 // These parser probes, a module cycle and an async close did not return
-// usable engine results. Keep their exact paths out of the observer,
-// independently of the editable target and discrepancy lists.
+// usable engine results. The same exclusion applies to unavailable
+// proposal methods, independently of the editable target lists.
 export const noDiagnostic = Object.freeze(["await-using", "using"].flatMap(kind =>
   ["array", "object"].map(pattern => "test/language/statements/" + kind + "/syntax/" +
-    kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")).concat(cyclePath,rejectedClosePath));
+    kind + "-invalid-" + pattern + "bindingpattern-after-bindingidentifier.js")).concat(cyclePath,rejectedClosePath,proposalPaths));
 
 function fetchArchive(url, path) {
   execFileSync("curl", ["-q", "--proto", "=https", "--fail", "--location",

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { proposalProfile, proposalMetadata, isProposalProfile } from "./iterator-proposals.mjs";
 import { compareScripts } from "./script-workers.mjs";
 import { chainAwaitMetadata } from "./chain-await.mjs";
 import { optionalAwaitMetadata } from "./optional-await.mjs";
@@ -4888,8 +4889,13 @@ const modules = [
   "Test262TemporalDurationStringCall", "Test262TemporalDurationStringInvoke",
   "Test262TemporalDurationStringRun", "Test262TemporalDurationStringRead",
   "Test262TemporalDurationString",
+  "Test262IteratorDraftRealm", "Test262IteratorDraftRead", "Test262IteratorDraft",
+  "Test262MathDualInteger", "Test262MathDualTenth", "Test262MathDualCeil", "Test262MathDualLoop",
+  "Test262MathDualRead", "Test262MathDual",
 ];
 const checks = [
+  "Test262MathDualTests",
+  "Test262IteratorDraftTests",
   "Test262TemporalDurationStringTests",
   "Test262DateSetGridAudit", "Test262DateSetGridBoundary", "Test262DateSetGridOrdinary",
   "Test262DateSetGridWrong",
@@ -7237,6 +7243,8 @@ const profiles = {
   generatorYieldGlobal: { phase: "positive", template: "GeneratorYieldGlobal" },
   generatorGoal: { phase: "positive", template: "GeneratorGoal" },
   generatorGoalIntrinsic: { phase: "positive", template: "GeneratorGoalIntrinsic", includes: ["isConstructor.js","wellKnownIntrinsicObjects.js"] },
+  iteratorDraftMethods: { phase: "positive", template: "IteratorDraftMethods" },
+  iteratorJoinConstructor: { phase: "positive", template: "IteratorJoinConstructor" },
   generatorResource: { phase: "positive", template: "GeneratorResource" },
   asyncGeneratorResource: { phase: "positive", template: "AsyncGeneratorResource", includes: ["asyncHelpers.js"] },
   scalarArgument: { phase: "positive", template: "ScalarArgument" },
@@ -7246,6 +7254,7 @@ const profiles = {
   mathGather: { phase: "positive", template: "MathGather" },
   mathNaN: { phase: "positive", template: "MathNaN" },
   mathAngle: { phase: "positive", template: "MathAngle" },
+  mathDual: { phase: "positive", template: "MathDual" },
   scalarConstructor: { phase: "positive", template: "ScalarConstructor" },
   scalarConstructorProbe: { phase: "positive", template: "ScalarConstructorProbe", includes: ["propertyHelper.js"] },
   scalarConstructorStrict: { phase: "positive", template: "ScalarConstructorStrict", includes: ["propertyHelper.js"] },
@@ -9717,6 +9726,7 @@ export function route(row, profile) {
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (proposalProfile(row.path) || isProposalProfile(profile)) return proposalMetadata(row,profile);
   if (["generatorResource","asyncGeneratorResource"].includes(profile) || generatorResourceSite(row.path))
     return generatorResourceMetadata(row,profile);
   if (profile.startsWith("asyncDispose") || disposeSite(row.path)) return asyncDisposeMetadata(row,profile);
@@ -11302,7 +11312,7 @@ export function prepare(inventory, targets, manifest, workers = 1) {
   const kernelOnly = noDiagnostic.map(path => {
     const row = inventory.files.get(path);
     const profile = path === cyclePath ? cycleProfile
-      : path === rejectedClosePath ? "asyncIteratorClose" : "resourceErrors";
+      : path === rejectedClosePath ? "asyncIteratorClose" : proposalProfile(path) ?? "resourceErrors";
     route(row, profile);
     assert.deepEqual(row.modes, ["sloppy", "strict"]);
     return { row, profile, source: inventory.read(row) };
@@ -11972,6 +11982,7 @@ export function selectorFor(kind) {
   if (kind === "mathGather") return "test262/SuggestScalar.lean";
   if (kind === "mathNaN") return "test262/SuggestScalar.lean";
   if (kind === "mathAngle") return "test262/SuggestScalar.lean";
+  if (kind === "mathDual") return "test262/SuggestScalar.lean";
   if (kind.startsWith("scalarConstructor")) return "test262/SuggestScalar.lean";
   if (kind === "yieldRelation") return "test262/SuggestYieldSteps.lean";
   if (kind === "yieldWith" || kind === "yieldOperand") return "test262/SuggestYieldSteps.lean";
