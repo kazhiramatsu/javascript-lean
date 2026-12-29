@@ -62,6 +62,7 @@ import Test262BufferTarget
 import Test262BufferIndex
 import Test262Uint8Hex
 import Test262Uint8Guard
+import Test262Uint8Brand
 import Test262BufferMeta
 import Test262BufferSlots
 import Test262BufferBoundary
@@ -1297,6 +1298,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := Uint8Guard.lex body | none
     let p ← Uint8Guard.parse ts
     guard (Uint8Guard.approved (if kind == "uint8GuardConstructor" then .constructor else if kind == "uint8GuardDetach" then .detach else .string) p)
+    return kind
+  | ["uint8Brand"] => do
+    guard (headerOK header)
+    let .ok ts := Uint8Brand.lex body | none
+    let p ← Uint8Brand.parse ts
+    guard (Uint8Brand.approved p)
     return kind
   | ["bufferMeta"] | ["bufferMetaProperties"] => do
     guard (headerOK header)

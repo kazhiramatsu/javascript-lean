@@ -1461,6 +1461,7 @@ def typedArraysAndOperators:
   and .profiles.uint8Guard.files >= 4 and .profiles.uint8Guard.variants == 2 * .profiles.uint8Guard.files
   and .profiles.uint8GuardConstructor.files >= 6 and .profiles.uint8GuardConstructor.variants == 2 * .profiles.uint8GuardConstructor.files
   and .profiles.uint8GuardDetach.files >= 4 and .profiles.uint8GuardDetach.variants == 2 * .profiles.uint8GuardDetach.files
+  and .profiles.uint8Brand.files >= 2 and .profiles.uint8Brand.variants == 2 * .profiles.uint8Brand.files
   and .profiles.bufferMeta.files >= 1 and .profiles.bufferMeta.variants == 2 * .profiles.bufferMeta.files
   and .profiles.bufferMetaProperties.files >= 2 and .profiles.bufferMetaProperties.variants == 2 * .profiles.bufferMetaProperties.files
   and .profiles.atomicWaitGate.files >= 35 and .profiles.atomicWaitGate.variants == 2 * .profiles.atomicWaitGate.files
@@ -1636,6 +1637,7 @@ def typedArraysAndOperators:
   and .profiles.jsonIgnoredKeys.files >= 1 and .profiles.jsonIgnoredKeys.variants == 2 * .profiles.jsonIgnoredKeys.files
   and .profiles.jsonHookArguments.files >= 1 and .profiles.jsonHookArguments.variants == 2 * .profiles.jsonHookArguments.files
   and .profiles.jsonReplacerSwitch.files >= 1 and .profiles.jsonReplacerSwitch.variants == 2 * .profiles.jsonReplacerSwitch.files
+  and .profiles.jsonReplacerAppend.files >= 1 and .profiles.jsonReplacerAppend.variants == 2 * .profiles.jsonReplacerAppend.files
   and .profiles.jsonRawRoundTrip.files >= 1 and .profiles.jsonRawRoundTrip.variants == 2 * .profiles.jsonRawRoundTrip.files
   and .profiles.arraySortResize.files >= 2 and .profiles.arraySortResize.variants == 2 * .profiles.arraySortResize.files
   and .profiles.arrayJoinGrowth.files >= 2 and .profiles.arrayJoinGrowth.variants == 2 * .profiles.arrayJoinGrowth.files
@@ -2159,7 +2161,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 70
+  and .summary.pending["Host assumption"] == 73
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2210,6 +2212,9 @@ def modesAndDiagnostics:
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "arraySortAdjust")] as $cases
     | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "arrayLocaleResize")] as $cases
+    | ($cases | length) == 3 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]

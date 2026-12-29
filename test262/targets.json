@@ -49119,5 +49119,12 @@
   ],
   "jsonReplacerSwitch": [
     "test/built-ins/JSON/stringify/replacer-function-result.js"
+  ],
+  "uint8Brand": [
+    "test/built-ins/Uint8Array/prototype/toBase64/receiver-not-uint8array.js",
+    "test/built-ins/Uint8Array/prototype/toHex/receiver-not-uint8array.js"
+  ],
+  "jsonReplacerAppend": [
+    "test/built-ins/JSON/stringify/replacer-function-tojson.js"
   ]
 }
