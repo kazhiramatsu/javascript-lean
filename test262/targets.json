@@ -51262,5 +51262,17 @@
   "usingThrowAsync": [
     "test/language/statements/await-using/throws-error-as-is-if-only-one-error-during-disposal.js",
     "test/language/statements/await-using/throws-suppressederror-if-multiple-errors-during-disposal.js"
+  ],
+  "stringPatternObject": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T10.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T11.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T12.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T13.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A1_T14.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T10.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T11.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T12.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T13.js",
+    "test/built-ins/String/prototype/search/S15.5.4.12_A1_T14.js"
   ]
 }

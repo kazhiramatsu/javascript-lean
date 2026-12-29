@@ -679,6 +679,7 @@ export function compareAssignments(harness) {
     ["StringPatternSearch",9,2,"false"],
     ["StringPatternMatch",4,3,"false"],
     ["StringPatternCursor",4,3,"false"],
+    ["StringPatternObject",6,4,"false"],
     ["DescriptorDiagnostic",2,2,"properties"],
   ]) {
     for (const [suffix, total, valid, include = helper] of [

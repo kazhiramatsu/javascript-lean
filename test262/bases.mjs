@@ -1759,6 +1759,7 @@ const groups = {
   ReplayStringPatternSearch: ["StringPatternSearch"],
   ReplayStringPatternMatch: ["StringPatternMatch"],
   ReplayStringPatternCursor: ["StringPatternCursor"],
+  ReplayStringPatternObject: ["StringPatternObject"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
