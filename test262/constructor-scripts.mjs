@@ -128,6 +128,11 @@ const scripts = new Map([
   ["test/built-ins/Function/prototype/call/S15.3.4.4_A5_T8.js",["forwardReceiverDynamic","8bc737f7d4a407ff299e1354f8f9883a017a9ae350abd93ed261e8d2e97333cf"]],
   ["test/built-ins/Function/prototype/apply/S15.3.4.3_A3_T10.js",["forwardReceiverDynamicSloppy","6dffd45b707d1e6e1d61be0535a1b9ad78d6440b2914b87d1f7a84addea490a3"]],
   ["test/built-ins/Function/prototype/call/S15.3.4.4_A3_T10.js",["forwardReceiverDynamicSloppy","d52e78afd708837f251cf4766ef57a2736291729f8ffc9bc8f5eb28df9d4d31e"]],
+  ["test/built-ins/Function/S15.3.2_A1.js",["dynamicMetadata","1a20252056ab436556929e9f33979ae5da9f4bb66e39cb6b9b397a05bf401ab5"]],
+  ["test/built-ins/Function/S15.3.5_A1_T1.js",["dynamicMetadata","88dc5c472a2da37f42ddaba7e61136a2fc75a89cae458989688f3dae8b366846"]],
+  ["test/built-ins/Function/S15.3.5_A1_T2.js",["dynamicMetadata","c37f56f8dabff4b25aeec629f1afe76917c2dda522d695abc78e545754a0d862"]],
+  ["test/built-ins/Function/prototype/call/S15.3.4.4_A2_T2.js",["dynamicMetadata","ccf4e7f728bdfebd441aee0e67543133a463af0c2f28ca26a1fbc5ba1b185614"]],
+  ["test/built-ins/Function/instance-name.js",["dynamicMetadataHelper","c1dab727bcc6c8c62e176cc7ab9afcadb0a23b2109dcbeecb5906a59e9f9df07"]],
 ]);
 
 const allowed = new Set(Array.from(scripts.values(), ([profile]) => profile));
