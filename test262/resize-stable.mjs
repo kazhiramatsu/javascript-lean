@@ -87,12 +87,15 @@ export function locate(method,values,args) {
 }
 
 // Only used in the second realm. No callback is evaluated twice.
-export function observeStable(ctx,path,roster) {
+export function observeStable(ctx,path,roster,{typed=false}={}) {
   const method = path.split("/").at(-2);
   const buffers = new Set();
   let index = 0, phase = 0, count = 0, views = new Map(), buffer;
   const size = () => sizes[phase];
-  const order = () => schedule(method,size());
+  const order = () => {
+    if (typed && size() === 1 && ["reduce","reduceRight","forEach"].includes(method)) return [0,1,3,2];
+    return schedule(method,size());
+  };
   const ready = () => {
     assert.equal(count,order().length,path);
     assert.equal(views.size,4,path);
@@ -114,7 +117,7 @@ export function observeStable(ctx,path,roster) {
       return result;
     }
   });
-  const methods = ctx.Array.prototype;
+  const methods = typed ? Object.getPrototypeOf(ctx.Int8Array.prototype) : ctx.Array.prototype;
   methods[method] = new Proxy(methods[method],{
     apply(fn,self,args) {
       if (!ArrayBuffer.isView(self)) return Reflect.apply(fn,self,args);
@@ -142,6 +145,14 @@ export function observeStable(ctx,path,roster) {
       const words = block(method,size(),C.name.includes("Big"));
       assert.deepEqual(Array.from(new C(buffer)),words,path);
       const offset = 2*(shape%2);
+      // Direct methods first validate the receiver. A tracking view
+      // starting at the new end is live, one starting beyond it is not.
+      const outside = size() < (shape < 2 ? 4 : offset);
+      if (typed) {
+        assert.equal(Object.getPrototypeOf(self),C.prototype,path);
+        assert.equal(self.byteOffset,outside ? 0 : offset*C.BYTES_PER_ELEMENT,path);
+        assert.equal(self.buffer.byteLength,size()*C.BYTES_PER_ELEMENT,path);
+      }
       const limit = shape < 2 ? size() < 4 ? 0 : 4 : size();
       const values = words.slice(offset,limit);
       assert.equal(self.length,values.length,path);
@@ -174,6 +185,16 @@ export function observeStable(ctx,path,roster) {
           return answer;
         }
       });
+      if (typed && outside) {
+        try {
+          Reflect.apply(fn,self,args);
+        } catch (error) {
+          assert.equal(Object.getPrototypeOf(error),ctx.TypeError.prototype,path);
+          assert.equal(visits,0,path);
+          throw error;
+        }
+        assert.fail("out-of-bounds typed method returned normally: " + path);
+      }
       const value = Reflect.apply(fn,self,args);
       assert.equal(visits,plan.calls.length,path);
       if (Array.isArray(plan.result)) {
@@ -183,7 +204,8 @@ export function observeStable(ctx,path,roster) {
       return value;
     }
   });
-  return () => {
+  return completion => {
+    if (typed) assert.equal(completion,undefined,path);
     ready();
     assert.equal(phase,sizes.length-1,path);
     assert.equal(buffers.size,roster.length,path);

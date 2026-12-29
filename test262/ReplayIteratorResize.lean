@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedRABStableStage
 import Test262TypedRABAttemptStage
 import Test262IteratorFillResize
 import Test262IteratorResizeEditStage
@@ -587,3 +588,62 @@ elab "typedRABAttemptSnapshot%" filename:str : term => do
       let valid := mkApp3 (mkConst ``Program.exact) program (toExpr a) (toExpr b)
       ran := mkApp ran (← prove valid (toExpr true))
   return mkApp6 (mkConst ``Staged.Certificate.mk) (toExpr source) binding root program parse ran
+
+open Lean Meta TypedRABStable TypedRABStable.Staged IteratorReplayFragments in
+elab "typedRABStableSnapshot%" label:str filename:str : term => do
+  let source ← IO.FS.readFile filename.getString
+  let mode ← match label.getString with
+    | "plain" => pure false
+    | "array" => pure true
+    | _ => throwError "unknown typedRABStable mode"
+  let mut pending : List String := []
+  let mut parts : Array (String × Piece) := #[]
+  for line in source.splitOn "\n" do
+    pending := line :: pending
+    let edge := line.trimAsciiEnd
+    unless edge.endsWith ";" || edge.endsWith "}" do continue
+    let raw := String.intercalate "\n" pending.reverse
+    let some item := TypedRABStable.read raw | continue
+    if let .close := item then continue
+    parts := parts.push (raw,item)
+    pending := []
+  let last := String.intercalate "\n" pending.reverse
+  let some .close := TypedRABStable.read last |
+    throwError "incomplete typedRABStable command after {parts.size} slices"
+  parts := parts.push (last,.close)
+  let some p := grouped (parts.toList.map Prod.snd) | throwError "unsupported typedRABStable layout"
+  let ty := mkConst ``Piece
+  let reader := mkConst ``TypedRABStable.read
+  let root ← tree source ty reader parts
+  let items := mkApp5 (mkConst ``IteratorFragments.Chunk.items) ty reader
+    (toExpr true) (toExpr source) root
+  let program := toExpr p
+  let target := mkApp2 (mkConst ``Option.some [.zero]) (mkConst ``TypedRABStable.Script) program
+  let parse ← prove (mkApp (mkConst ``Staged.grouped) items) target
+  let init ← prove (mkApp (mkConst ``Staged.ready) program) (toExpr true)
+  let ctx := toExpr (TypedRABStable.context mode p)
+  let mut state := mkApp (mkConst ``IteratorStable.empty) (toExpr p.setup.initial)
+  let mut steps : Array (Expr × Expr × Expr × Expr) := #[]
+  for action in p.actions do
+    let token := toExpr action
+    let (next,valid) ← match action with
+      | .mutate m => do
+        let valid ← prove (mkApp3 (mkConst ``Staged.step) ctx state token) (toExpr true)
+        pure (mkApp2 (mkConst ``IteratorStable.Mutation.apply) state (toExpr m),valid)
+      | .observe q => do
+        let query := toExpr q
+        let fn ← prove (mkApp2 (mkConst ``Query.scoped) query ctx) (toExpr true)
+        let test := mkApp2 (mkConst ``Query.accept) ctx state
+        let num ← prove (mkApp2 test (toExpr false) query) (toExpr true)
+        let big ← prove (mkApp2 test (toExpr true) query) (toExpr true)
+        pure (state,mkApp6 (mkConst ``Staged.observe) ctx state query fn num big)
+    steps := steps.push (state,next,token,valid)
+    state := next
+  let mut complete := mkApp2 (mkConst ``Staged.stop) ctx state
+  let mut tail := toExpr ([] : List (IteratorStable.Action Query))
+  let actionTy := mkApp (mkConst ``IteratorStable.Action) (mkConst ``TypedRABStable.Query)
+  for (s,t,a,ok) in steps.reverse do
+    complete := mkAppN (mkConst ``Staged.more) #[ctx,s,t,a,tail,ok,← mkEqRefl t,complete]
+    tail := mkApp3 (mkConst ``List.cons [.zero]) actionTy a tail
+  let ran := mkApp4 (mkConst ``Staged.checked) (toExpr mode) program init complete
+  return mkApp6 (mkConst ``Staged.Certificate.mk) (toExpr mode) (toExpr source) root program parse ran

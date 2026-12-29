@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { sha256 } from "./inventory.mjs";
+import { constructors, verifyResizeHelpers } from "./for-of-resize.mjs";
+import { observeStable } from "./resize-stable.mjs";
+
+const pattern = /^test\/built-ins\/TypedArray\/prototype\/([a-zA-Z]+)\/resizable-buffer\.js$/;
+
+export function typedRABStableProfile(path) {
+  const method = pattern.exec(path)?.[1];
+  if (["some","every","find","findLast","findIndex","findLastIndex"].includes(method))
+    return "typedRABStable";
+  if (["forEach","reduce","reduceRight"].includes(method)) return "typedRABStableArray";
+}
+
+export function typedRABStableMetadata(row,profile) {
+  const {path} = row;
+  assert.ok(profile && profile === typedRABStableProfile(path),path);
+  const includes = ["resizableArrayBufferUtils.js"];
+  if (profile === "typedRABStableArray") includes.unshift("compareArray.js");
+  assert.deepEqual([row.phase,row.type,row.modes,row.flags,row.features,row.includes,row.harness],
+    ["positive",null,["sloppy","strict"],[],["resizable-arraybuffer"],includes,
+     ["assert.js","sta.js",...includes]],path);
+}
+
+export function typedRABStablePlan(row,source,harness,profile) {
+  const {path} = row;
+  typedRABStableMetadata(row,profile);
+  assert.equal(sha256(source),row.sha256,path);
+  verifyResizeHelpers(row,harness,profile === "typedRABStableArray");
+  return ctx => observeStable(ctx,path,constructors(ctx,path),{typed:true});
+}
