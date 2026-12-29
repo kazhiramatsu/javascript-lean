@@ -51191,5 +51191,14 @@
     "test/language/statements/await-using/multiple-resources-disposed-in-reverse-order.js",
     "test/language/statements/await-using/puts-initializer-on-top-of-disposableresourcestack-multiple-bindings.js",
     "test/language/statements/await-using/puts-initializer-on-top-of-disposableresourcestack-subsequent-usings.js"
+  ],
+  "stringPatternMatch": [
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T1.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T2.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T3.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T4.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T5.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T6.js",
+    "test/built-ins/String/prototype/match/S15.5.4.10_A2_T7.js"
   ]
 }

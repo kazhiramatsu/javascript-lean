@@ -1753,6 +1753,7 @@ const groups = {
   ReplayProxyRevoke: ["ProxyRevoke"],
   ReplayDateClockPair: ["DateClockPair"],
   ReplayStringPatternSearch: ["StringPatternSearch"],
+  ReplayStringPatternMatch: ["StringPatternMatch"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",
