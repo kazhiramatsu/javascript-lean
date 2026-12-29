@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createContext, Script } from "node:vm";
-import { sumPath, sumPaths, validateSum, sumFailure, observeSum } from "./sum-precise.mjs";
+import { sumPath, sumPaths, sumConstructor, validateSum, sumFailure, observeSum } from "./sum-precise.mjs";
 
 const row = {
   path: "test/built-ins/Math/sumPrecise/name.js",
@@ -39,4 +39,30 @@ test("sum observations require the missing method and the correct realm's specif
   }
   run("Math.sumPrecise = undefined");
   assert.throws(() => sumFailure(ctx,absent,"name"));
+});
+
+test("the constructor probe observes a missing value in both modes", () => {
+  const sample={...row,path:sumConstructor,
+    sha256:"0e2aea794f8c787bdba177d325b1224bf88ff51bd5b5bad083fbd9c9232bd508",
+    features:["Reflect.construct","Math.sumPrecise"],includes:["isConstructor.js"],
+    harness:["assert.js","sta.js","isConstructor.js"]};
+  const profile="methodConstructors";
+  validateSum(sample,profile);
+  assert.ok(sumPath(sample.path));
+  assert.throws(()=>validateSum(sample));
+  assert.throws(()=>validateSum(row,profile));
+  for (const patch of [{modes:["sloppy"]},{features:["Math.sumPrecise"]},{includes:[]},
+      {harness:row.harness},{flags:["onlyStrict"]},{sha256:row.sha256},{path:row.path}])
+    assert.throws(()=>validateSum({...sample,...patch},profile));
+  const ctx=createContext({});
+  const run=s=>new Script(s).runInContext(ctx,{timeout:1000});
+  run("delete Math.sumPrecise; class Test262Error extends Error {}");
+  const message="isConstructor invoked with a non-function value";
+  const missing=()=>run('throw new Test262Error("'+message+'")');
+  sumFailure(ctx,missing,"isConstructor");
+  for (const fail of [()=>run('throw new Test262Error("wrong")'),
+      ()=>run('throw new TypeError("'+message+'")'),()=>{throw new Error(message);},()=>{}])
+    assert.throws(()=>sumFailure(ctx,fail,"isConstructor"));
+  run("Math.sumPrecise=undefined");
+  assert.throws(()=>sumFailure(ctx,missing,"isConstructor"));
 });

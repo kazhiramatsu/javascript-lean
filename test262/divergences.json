@@ -890,6 +890,15 @@
       ]
     },
     {
+      "profile": "methodConstructors",
+      "phase": "positive",
+      "expected": null,
+      "observed": "missing method",
+      "files": [
+        "test/built-ins/Math/sumPrecise/not-a-constructor.js"
+      ]
+    },
+    {
       "profile": "evalPreflightSloppy",
       "phase": "positive",
       "expected": null,

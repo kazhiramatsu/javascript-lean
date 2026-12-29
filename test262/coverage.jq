@@ -37,7 +37,7 @@ def summaryAndTools:
   and ((.modules | length) as $moduleCount | all(.moduleBuilds[]; . > 0 and . <= $moduleCount))
   and .workers >= 1 and (.workerMs | length) == .workers
   and .jobs >= 1 and .jobs <= 4 and .jobs == ((env.TEST262_EXPECT_JOBS // (.jobs | tostring)) | tonumber)
-  and .summary.divergences.files == 518 and .summary.divergences.variants == 798
+  and .summary.divergences.files == 519 and .summary.divergences.variants == 800
   and ([.differences.proofs[] | select(.profile == "syncEvalParams")] | length) == 56
   and .profiles.syncEvalParams.files >= 40 and .profiles.syncEvalParams.files == .profiles.syncEvalParams.variants
   and .profiles.symbolRealm.files >= 13 and .profiles.symbolRealm.variants == 2 * .profiles.symbolRealm.files
@@ -1607,7 +1607,7 @@ def typedArraysAndOperators:
   and .profiles.jsonCallback.files >= 8 and .profiles.jsonCallback.variants == 2 * .profiles.jsonCallback.files
   and .profiles.jsonBigInt.files >= 3 and .profiles.jsonBigInt.variants == 2 * .profiles.jsonBigInt.files
   and .profiles.jsonBigIntRealm.files >= 1 and .profiles.jsonBigIntRealm.variants == 2 * .profiles.jsonBigIntRealm.files
-  and .profiles.methodConstructors.files >= 3 and .profiles.methodConstructors.variants == 2 * .profiles.methodConstructors.files
+  and .profiles.methodConstructors.files >= 2 and .profiles.methodConstructors.variants == 2 * .profiles.methodConstructors.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -2291,6 +2291,8 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "templateTailStrict")] as $tail
     | ($tail | length) == 2 and all($tail[]; .modes == ["strict"] and (.audit | keys | length) == 1
         and (.audit | keys[0] | test("^Case[0-9]+[.]proved$"))))
+  and ([.differences.proofs[] | select(.profile == "methodConstructors") | .path] ==
+    ["test/built-ins/Math/sumPrecise/not-a-constructor.js"])
   and ([.differences.proofs[] | select(.profile == "editionMetadata")] | length) == 3
   and ([.differences.proofs[] | select(.profile == "intlBrand")] | length) == 1
   and ([.differences.proofs[] | select(.profile == "intlGetter")] | length) == 2
@@ -2299,7 +2301,7 @@ def comparisonsAndAudits:
   and ([.differences.proofs[] | select(.profile == "classElements")] | length) == 20
   and ([.differences.proofs[] | select(.profile == "arrayConcat")] | length) == 1
   and all(.differences.proofs[];
-    (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
+    (if (.profile == "evalPreflight" or .profile == "editionMetadata" or .profile == "methodConstructors" or .profile == "intlGetter" or .profile == "intlBrand" or .profile == "regExpSetFold" or .profile == "classElements" or .profile == "arrayConcat" or .profile == "unicodeDeclarations" or
          .profile == "iteratorResume" or .profile == "iteratorConcatSteps" or .profile == "dateMutation" or .profile == "deleteReference" or .profile == "compoundAccess" or .profile == "updateAccess" or .profile == "propertyEscapes" or
          .profile == "dynamicDeferredDormant" or .profile == "dynamicDeferredClosure" or .profile == "dynamicDeferredLeaf" or .profile == "asyncDeferredAbrupt" or
          .profile == "throwType" or .profile == "throwTypeHelper" or .profile == "typedSpeciesRegionArgs" or .profile == "typedWithResize" or .profile == "atomicRevalidate" or .profile == "bufferSlice" or .profile == "atomicLockFree" or .profile == "atomicCaptured" or .profile == "atomicCapturedDetach" or .profile == "evalSpread") then

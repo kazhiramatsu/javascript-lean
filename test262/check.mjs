@@ -215,7 +215,7 @@ import { searchPowers, requirePower } from "./search-power.mjs";
 import { publicationProfile, publicationPaths, publicationPath, validatePublication, observePublication } from "./eval-publication.mjs";
 import { callTailProfile, callTailPath, callTailPaths, validateCallTail, observeCallTailDifference } from "./call-tail.mjs";
 import { templateTailProfile, tailPaths, tailPath, validateTemplateTail, stageTailHelper, observeTailDifference } from "./template-tail.mjs";
-import { validateSum, sumPaths, sumPath, observeSum } from "./sum-precise.mjs";
+import { validateSum, sumPaths, sumConstructor, sumPath, observeSum } from "./sum-precise.mjs";
 import { variantPaths, variantBrandPath, variantPath, validateVariant, observeVariant } from "./intl-variants.mjs";
 import { regExpSetFoldPath, regExpSetFoldPaths, validateRegExpSetFold,
   observeRegExpSetFold } from "./regexp-set-fold.mjs";
@@ -9798,6 +9798,7 @@ export function disagreements(inventory, cases, manifest) {
       callTailStrict: ["positive", null, "stack-limit"],
       callTailSloppy: ["positive", null, "stack-limit"],
       [templateTailProfile]: ["positive", null, "stack-limit"],
+      methodConstructors: ["positive", null, "missing method"],
       editionMetadata: ["positive", null, "missing method"],
       intlBrand: ["positive", null, "missing getter"],
       intlGetter: ["positive", null, "TypeError"],
@@ -9917,6 +9918,9 @@ export function disagreements(inventory, cases, manifest) {
     } else if (profile === templateTailProfile) {
       assert.equal(message,"Maximum call stack size exceeded");
       assert.deepEqual(files,tailPaths);
+    } else if (profile === "methodConstructors") {
+      assert.equal(message,undefined);
+      assert.deepEqual(files,[sumConstructor]);
     } else if (profile === "editionMetadata") {
       assert.equal(message,undefined);
       assert.deepEqual(files,sumPaths);
@@ -9945,7 +9949,7 @@ export function disagreements(inventory, cases, manifest) {
       const row = inventory.files.get(path);
       route(row, profile);
       if (publicationProfile(profile)) validatePublication(row,profile);
-      if (profile === "editionMetadata") validateSum(row);
+      if (profile === "editionMetadata" || profile === "methodConstructors") validateSum(row,profile);
       if (profile === "intlGetter" || profile === "intlBrand") validateVariant(row,profile);
       if (profile === "regExpSetFold") validateRegExpSetFold(row);
       if (profile === "iteratorResume") validateReentry(row);
@@ -9975,7 +9979,8 @@ export function observeDisagreement({ row, source, profile, dependencies }, harn
   if (profile === regionProfile) return observeRegionDifference({row,source,profile},harness);
   if (callTailProfile(profile)) return observeCallTailDifference({row,source,profile},harness);
   if (profile === templateTailProfile) return observeTailDifference({row,source,profile},harness);
-  if (profile === "editionMetadata") return observeSum(row,source,() => realm(row,harness));
+  if (profile === "editionMetadata" || profile === "methodConstructors")
+    return observeSum(row,source,() => realm(row,harness),profile);
   if (profile === "intlGetter" || profile === "intlBrand")
     return observeVariant(row,source,() => realm(row,harness),profile);
   if (profile === "regExpSetFold") return observeRegExpSetFold(row,source,() => realm(row,harness));
