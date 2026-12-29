@@ -50879,5 +50879,68 @@
   ],
   "evalBuiltinPrivate": [
     "test/built-ins/eval/private-identifiers-not-empty.js"
+  ],
+  "temporalResolution": [
+    "test/built-ins/Temporal/Instant/prototype/since/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/Instant/prototype/since/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/Instant/prototype/until/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/Instant/prototype/until/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainDate/prototype/since/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainDate/prototype/until/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/since/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainDateTime/prototype/until/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainTime/prototype/since/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainTime/prototype/until/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/since/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/PlainYearMonth/prototype/until/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/since/smallestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/largestunit-plurals-accepted.js",
+    "test/built-ins/Temporal/ZonedDateTime/prototype/until/smallestunit-plurals-accepted.js"
+  ],
+  "proxyQuery": [
+    "test/built-ins/Proxy/get/trap-is-missing-target-is-proxy.js",
+    "test/built-ins/Proxy/get/trap-is-null-target-is-proxy.js",
+    "test/built-ins/Proxy/get/trap-is-undefined-no-property.js",
+    "test/built-ins/Proxy/get/trap-is-undefined-receiver.js",
+    "test/built-ins/Proxy/get/trap-is-undefined.js",
+    "test/built-ins/Proxy/has/trap-is-missing-target-is-proxy.js",
+    "test/built-ins/Proxy/has/trap-is-null-target-is-proxy.js",
+    "test/built-ins/Proxy/has/trap-is-undefined-target-is-proxy.js",
+    "test/built-ins/Proxy/has/trap-is-undefined.js"
+  ],
+  "proxyQueryArray": [
+    "test/built-ins/Proxy/get/trap-is-undefined-target-is-proxy.js"
+  ],
+  "errorRender": [
+    "test/built-ins/Error/prototype/no-error-data.js",
+    "test/built-ins/Error/prototype/toString/15.11.4.4-10-1.js",
+    "test/built-ins/Error/prototype/toString/15.11.4.4-6-1.js",
+    "test/built-ins/Error/prototype/toString/15.11.4.4-6-2.js",
+    "test/built-ins/Error/prototype/toString/15.11.4.4-8-1.js",
+    "test/built-ins/Error/prototype/toString/15.11.4.4-8-2.js",
+    "test/built-ins/Error/prototype/toString/15.11.4.4-9-1.js",
+    "test/built-ins/Error/prototype/toString/S15.11.4.4_A2.js",
+    "test/built-ins/Error/prototype/toString/undefined-props.js",
+    "test/built-ins/Error/tostring-1.js",
+    "test/built-ins/Error/tostring-2.js"
+  ],
+  "dateArgumentObject": [
+    "test/built-ins/Date/value-symbol-to-prim-return-obj.js",
+    "test/built-ins/Date/value-to-primitive-result-faulty.js"
+  ],
+  "dateArgumentBypass": [
+    "test/built-ins/Date/value-to-primitive-get-meth-err.js"
+  ],
+  "dateCallType": [
+    "test/built-ins/Date/S15.9.2.1_A1.js"
   ]
 }

@@ -8,13 +8,17 @@ export function unitOrderSite(path) {
   const hit = pattern.exec(path);
   if (!hit) return;
   const [,family,method] = hit;
-  const units = family === "PlainYearMonth" ? names.slice(0,2)
-    : family === "PlainDate" ? names.slice(0,4)
-    : family === "Instant" || family === "PlainTime" ? names.slice(4) : names;
+  const units = pluralUnits(family);
   return { family,method,units,profile:"temporalUnitOrder",features:["Temporal"] };
 }
 
-function wrap(obj,name,apply) {
+export function pluralUnits(family) {
+  return family === "PlainYearMonth" ? names.slice(0,2)
+    : family === "PlainDate" ? names.slice(0,4)
+    : family === "Instant" || family === "PlainTime" ? names.slice(4) : names;
+}
+
+export function wrapUnitMethod(obj,name,apply) {
   const d = Object.getOwnPropertyDescriptor(obj,name);
   assert.equal(typeof d?.value,"function");
   Object.defineProperty(obj,name,{...d,value:new Proxy(d.value,{apply})});
@@ -27,7 +31,7 @@ export function observeUnitOrder({path},script,ctx) {
   const constructor = ctx.Temporal[family];
   const proto = constructor.prototype, bags = new Set(), errors = new Set();
   let receiver, operand, pending = false, seen = 0, outer = 1, inner = 0;
-  wrap(ctx.assert,"throws",(target,self,args)=>{
+  wrapUnitMethod(ctx.assert,"throws",(target,self,args)=>{
     assert.equal(self,ctx.assert,path);
     assert.equal(args.length,2,path);
     assert.equal(args[0],ctx.RangeError,path);
@@ -39,7 +43,7 @@ export function observeUnitOrder({path},script,ctx) {
     seen++;
     return result;
   });
-  wrap(proto,method,(target,self,args)=>{
+  wrapUnitMethod(proto,method,(target,self,args)=>{
     assert.equal(pending,true,path);
     assert.equal(args.length,2,path);
     const [other,options] = args;

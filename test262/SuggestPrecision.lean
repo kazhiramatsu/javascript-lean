@@ -1,4 +1,5 @@
 import Test262TemporalUnitOrder
+import Test262TemporalResolution
 import Test262TemporalPrecision
 import Lean.Data.Json
 
@@ -14,6 +15,12 @@ private def choose (kind header body : String) : Option String :=
     let .ok ts := TemporalUnitOrder.lexAll body | none
     let p ← TemporalUnitOrder.parse ts
     guard (TemporalUnitOrder.check p)
+    return kind
+  | ["temporalResolution"] => do
+    guard (headerOK header)
+    let .ok ts := TemporalResolution.lexAll body | none
+    let p ← TemporalResolution.parse ts
+    guard (TemporalResolution.check p)
     return kind
   | ["temporalPrecision"] => do
     guard (headerOK header)
