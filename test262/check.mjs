@@ -48,6 +48,7 @@ import { typedJoinProfile, typedJoinMetadata, typedJoinPlan } from "./typed-join
 import { typedWindowProfile, typedWindowMetadata, typedWindowPlan } from "./typed-window.mjs";
 import { nativeProfile, validateExport, exportConflict, exportMessage, observeSourceGraph } from "./source-native.mjs";
 import { sourceRealm, sourceRealmProfile, validateSourceRealm } from "./module-source-realm.mjs";
+import { inputBigProfile, inputBigMetadata, inputBigPlan } from "./typed-input-big.mjs";
 import { typedInputProfile, typedInputMetadata, typedInputPlan } from "./typed-input.mjs";
 import { typedRangeProfile, typedRangeMetadata, typedRangePlan } from "./typed-range.mjs";
 import { typedSetProfile, typedSetMetadata, typedSetPlan } from "./typed-set.mjs";
@@ -3481,8 +3482,13 @@ const modules = [
   "Test262OperatorTypeofSeries", "Test262OperatorTypeofRead", "Test262OperatorTypeof",
   "Test262EvalSpacingText", "Test262EvalSpacingState", "Test262EvalSpacingSeries",
   "Test262EvalSpacingRead", "Test262EvalSpacing",
+  "Test262TypedInputBigRead", "Test262TypedInputBigMachine", "Test262TypedInputBigEffect",
+  "Test262TypedInputBig",
+  "Test262TypedInputWidth",
 ];
 const checks = [
+
+  "Test262TypedInputBigTests",
   "Test262EvalSpacingTests",
   "Test262OperatorTypeofTests",
   "Test262TypedInputHooksTests",
@@ -6524,6 +6530,8 @@ const profiles = {
   operatorTypeof: { phase: "positive", template: "OperatorTypeof" },
   operatorTypeofFunction: { phase: "positive", template: "OperatorTypeofFunction" },
   evalSpacing: { phase: "positive", template: "EvalSpacing" },
+  typedInputBig: { phase: "positive", template: "TypedInputBig", includes: ["testTypedArray.js"] },
+  typedInputWidth: { phase: "positive", template: "TypedInputWidth", includes: [] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6638,6 +6646,9 @@ const typedWindowProfiles = new Set([
   "typedWindowSizes",
   "typedWindowGate",
   "typedWindow",
+]);
+const inputBigProfiles = new Set([
+  "typedInputBig", "typedInputWidth",
 ]);
 const typedInputProfiles = new Set([
   "typedInputHooks",
@@ -6812,6 +6823,7 @@ export function route(row, profile) {
   if (profile === "typedJoinGrowth" || profile === "typedJoinOnce") return joinResizeMetadata(row,profile);
   if (typedJoinProfiles.has(profile)) return typedJoinMetadata(row,profile);
   if (typedWindowProfiles.has(profile)) return typedWindowMetadata(row,profile);
+  if (inputBigProfiles.has(profile)) return inputBigMetadata(row,profile);
   if (typedInputProfiles.has(profile)) return typedInputMetadata(row,profile);
   if (typedRangeProfiles.has(profile)) return typedRangeMetadata(row,profile);
   if (typedSetProfiles.has(profile)) return typedSetMetadata(row,profile);
@@ -7491,6 +7503,7 @@ export function observe({ row, source, profile }, harness) {
   const stringsForResize = !!rab || profile === "typedJoinGrowth";
   const typed = joinResize ?? (typedJoinProfiles.has(profile) ? typedJoinPlan(row,source,harness,profile)
     : typedWindowProfiles.has(profile) ? typedWindowPlan(row,source,harness,profile)
+    : inputBigProfiles.has(profile) ? inputBigPlan(row,source,harness,profile)
     : typedInputProfiles.has(profile) ? typedInputPlan(row,source,harness,profile)
     : typedRangeProfiles.has(profile) ? typedRangePlan(row,source,harness,profile)
     : typedSetProfiles.has(profile) ? typedSetPlan(row,source,harness,profile)
@@ -8323,6 +8336,7 @@ export function selectorFor(kind) {
   if (["typedInput"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInputCells"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInputHooks"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedInputBig","typedInputWidth"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -9491,6 +9505,11 @@ export function suggestionInputs(inventory) {
     const windowProfile = typedWindowProfile(row.path);
     if (windowProfile) {
       candidates.push(JSON.stringify([row.path,windowProfile,...split(inventory.read(row))]));
+      continue;
+    }
+    const bigProfile = inputBigProfile(row.path);
+    if (bigProfile) {
+      candidates.push(JSON.stringify([row.path,bigProfile,...split(inventory.read(row))]));
       continue;
     }
     const inputProfile = typedInputProfile(row.path);

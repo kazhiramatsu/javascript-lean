@@ -1076,6 +1076,8 @@ const groups = {
   ReplayTypedInput: ["TypedInput"],
   ReplayTypedInputCells: ["TypedInputCells"],
   ReplayTypedInputHooks: ["TypedInputHooks"],
+  ReplayTypedInputBig: ["TypedInputBig"],
+  ReplayTypedInputWidth: ["TypedInputWidth"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
