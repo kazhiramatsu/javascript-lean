@@ -1495,6 +1495,8 @@ def typedArraysAndOperators:
   and .profiles.typedSortGate.files >= 4 and .profiles.typedSortGate.variants == 2 * .profiles.typedSortGate.files
   and .profiles.typedChangeInvalid.files >= 2 and .profiles.typedChangeInvalid.variants == 2 * .profiles.typedChangeInvalid.files
   and .profiles.typedChangeBorrow.files >= 1 and .profiles.typedChangeBorrow.variants == 2 * .profiles.typedChangeBorrow.files
+  and .profiles.typedSetOffset.files >= 6 and .profiles.typedSetOffset.variants == 2 * .profiles.typedSetOffset.files
+  and .profiles.typedFillCoerce.files >= 3 and .profiles.typedFillCoerce.variants == 2 * .profiles.typedFillCoerce.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files

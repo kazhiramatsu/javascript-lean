@@ -47193,5 +47193,18 @@
   ],
   "typedChangeBorrow": [
     "test/built-ins/TypedArray/prototype/with/this-value-invalid.js"
+  ],
+  "typedSetOffset": [
+    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-offset-tointeger.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/array-arg-set-values.js",
+    "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-offset-tointeger.js",
+    "test/built-ins/TypedArray/prototype/set/array-arg-offset-tointeger.js",
+    "test/built-ins/TypedArray/prototype/set/array-arg-set-values.js",
+    "test/built-ins/TypedArray/prototype/set/typedarray-arg-offset-tointeger.js"
+  ],
+  "typedFillCoerce": [
+    "test/built-ins/TypedArray/prototype/fill/BigInt/fill-values-non-numeric-throw.js",
+    "test/built-ins/TypedArray/prototype/fill/BigInt/fill-values-non-numeric.js",
+    "test/built-ins/TypedArray/prototype/fill/fill-values-non-numeric.js"
   ]
 }

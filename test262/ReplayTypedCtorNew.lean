@@ -1,4 +1,5 @@
 import ReplayBasis
+import Test262TypedFillCoerce
 import Test262TypedChangeInvalid
 import Test262TypedSortGate
 import Test262TypedSliceAlias
@@ -74,4 +75,10 @@ elab "typedChangeBorrowSnapshot%" filename:str : term => do
   let body ← IO.FS.readFile filename.getString
   let .ok ts := TypedChangeInvalid.lexAll body | throwError "unsupported typedChangeBorrow token"
   let some p := TypedChangeInvalid.parse ts | throwError "unsupported typedChangeBorrow script"
+  return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))
+
+elab "typedFillCoerceSnapshot%" filename:str : term => do
+  let body ← IO.FS.readFile filename.getString
+  let .ok ts := TypedFillCoerce.lexAll body | throwError "unsupported typedFillCoerce token"
+  let some p := TypedFillCoerce.parse ts | throwError "unsupported typedFillCoerce script"
   return Lean.ShareCommon.shareCommon (Lean.toExpr (ts,p))

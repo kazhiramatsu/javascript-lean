@@ -10,6 +10,8 @@ import Test262TypedRABSpecies
 import Test262TypedSliceAlias
 import Test262TypedSortGate
 import Test262TypedChangeInvalid
+import Test262TypedSetOffset
+import Test262TypedFillCoerce
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -121,6 +123,22 @@ private def typedChangeBorrowCandidate (body : String) : Bool :=
     | some p => TypedChangeInvalid.verify false p
     | none => false
 
+private def typedSetOffsetCandidate (body : String) : Bool :=
+  match TypedSetOffset.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetOffset.parse ts with
+    | some p => TypedSetOffset.verify p
+    | none => false
+
+private def typedFillCoerceCandidate (body : String) : Bool :=
+  match TypedFillCoerce.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedFillCoerce.parse ts with
+    | some p => TypedFillCoerce.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -178,6 +196,14 @@ private def choose (kind header body : String) : Option String :=
   | ["typedChangeBorrow"] => do
     guard (headerOK header)
     guard (typedChangeBorrowCandidate body)
+    return kind
+  | ["typedSetOffset"] => do
+    guard (headerOK header)
+    guard (typedSetOffsetCandidate body)
+    return kind
+  | ["typedFillCoerce"] => do
+    guard (headerOK header)
+    guard (typedFillCoerceCandidate body)
     return kind
   | _ => none
 

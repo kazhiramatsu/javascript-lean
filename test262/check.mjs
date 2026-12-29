@@ -49,6 +49,8 @@ import { typedCtorObjectProfile, typedCtorObjectMetadata, typedCtorObjectPlan } 
 import { typedSliceAliasProfile, typedSliceAliasMetadata, typedSliceAliasPlan } from "./typed-slice-alias.mjs";
 import { typedSortGateProfile, typedSortGateMetadata, typedSortGatePlan } from "./typed-sort-gate.mjs";
 import { typedChangeInvalidProfile, typedChangeInvalidMetadata, typedChangeInvalidPlan } from "./typed-change-invalid.mjs";
+import { typedSetOffsetProfile, typedSetOffsetMetadata, typedSetOffsetPlan } from "./typed-set-offset.mjs";
+import { typedFillCoerceProfile, typedFillCoerceMetadata, typedFillCoercePlan } from "./typed-fill-coerce.mjs";
 import { typedStaticEditProfile, typedStaticEditMetadata, typedStaticEditPlan } from "./typed-static-edit.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
 import { typedSearchProfile, typedSearchMetadata, typedSearchPlan } from "./typed-search.mjs";
@@ -4046,8 +4048,15 @@ const modules = [
   "Test262AsyncAtomicWakeRead", "Test262AsyncAtomicWake",
   "Test262IteratorPowerModel", "Test262IteratorPowerRules", "Test262IteratorPowerNumbers",
   "Test262IteratorPowerRead", "Test262IteratorPower",
+  "Test262TypedSetOffsetArgument", "Test262TypedSetOffsetCoerce", "Test262TypedSetOffsetSyntax",
+  "Test262TypedSetOffsetRead", "Test262TypedSetOffsetOrdinary", "Test262TypedSetOffsetTransfer",
+  "Test262TypedSetOffsetSetup", "Test262TypedSetOffsetRun", "Test262TypedSetOffset",
+  "Test262TypedFillCoerceRead", "Test262TypedFillCoerceCast", "Test262TypedFillCoerceObserve",
+  "Test262TypedFillCoerce",
 ];
 const checks = [
+  "Test262TypedFillCoerceTests",
+  "Test262TypedSetOffsetTests",
   "Test262IteratorPowerAudit", "Test262IteratorPowerBoundary",
   "Test262IteratorPowerOrdinary", "Test262IteratorPowerWrong",
   "Test262AsyncAtomicWakeTests",
@@ -7605,6 +7614,8 @@ const profiles = {
   typedSortGate: { phase: "positive", template: "TypedSortGate", includes: ["testTypedArray.js"] },
   typedChangeInvalid: { phase: "positive", template: "TypedChangeInvalid", includes: ["detachArrayBuffer.js","testTypedArray.js"] },
   typedChangeBorrow: { phase: "positive", template: "TypedChangeBorrow", includes: ["testTypedArray.js"] },
+  typedSetOffset: { phase: "positive", template: "TypedSetOffset", includes: ["testTypedArray.js","compareArray.js"] },
+  typedFillCoerce: { phase: "positive", template: "TypedFillCoerce", includes: ["testTypedArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -8025,6 +8036,8 @@ export function route(row, profile) {
   if (["typedSliceAlias"].includes(profile)) return typedSliceAliasMetadata(row,profile);
   if (["typedSortGate"].includes(profile)) return typedSortGateMetadata(row,profile);
   if (["typedChangeBorrow","typedChangeInvalid"].includes(profile)) return typedChangeInvalidMetadata(row,profile);
+  if (["typedSetOffset"].includes(profile)) return typedSetOffsetMetadata(row,profile);
+  if (["typedFillCoerce"].includes(profile)) return typedFillCoerceMetadata(row,profile);
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
   if (profile === "typedSearch" || profile === "typedSearchNaN" || profile === "typedSearchDetach") return typedSearchMetadata(row,profile);
@@ -8819,6 +8832,8 @@ export function observe({ row, source, profile }, harness) {
     : ["typedSliceAlias"].includes(profile) ? typedSliceAliasPlan(row,source,harness,profile)
     : ["typedSortGate"].includes(profile) ? typedSortGatePlan(row,source,harness,profile)
     : ["typedChangeBorrow","typedChangeInvalid"].includes(profile) ? typedChangeInvalidPlan(row,source,harness,profile)
+    : ["typedSetOffset"].includes(profile) ? typedSetOffsetPlan(row,source,harness,profile)
+    : ["typedFillCoerce"].includes(profile) ? typedFillCoercePlan(row,source,harness,profile)
     : ["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
     : profile === "typedCtorProto" || profile === "typedCtorRealm"
@@ -9741,6 +9756,8 @@ export function selectorFor(kind) {
   if (["typedSliceAlias"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSortGate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedChangeBorrow","typedChangeInvalid"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedSetOffset"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedFillCoerce"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -11351,6 +11368,14 @@ export function suggestionInputs(inventory) {
     }
     if (typedChangeInvalidProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,typedChangeInvalidProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedSetOffsetProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedSetOffsetProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedFillCoerceProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedFillCoerceProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
     if (typedStaticEditProfile(row.path)) {

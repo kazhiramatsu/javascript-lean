@@ -160,9 +160,33 @@ const monitor = new Script(`
 // Scripts keep their per-context checkpoint. Both require the harness
 // report and the actual callback, once, after the final microtask.
 export function completionMonitor(ctx, label, expectedFailure = false, expectedComparisons, allAssertions = false, exactDone = false, doneArity, checkpoint) {
+  const capture = captureCompletion(ctx,label,checkpoint,allAssertions,
+    expectedComparisons !== undefined,expectedFailure);
+  return async () => {
+    const check = await capture();
+    check(expectedFailure,expectedComparisons,exactDone,doneArity);
+  };
+}
+
+// For timed diagnostics the worker sends its clock samples independently
+// of $DONE. Wait for all jobs first, then compare the callback with the
+// branch forced by those samples, including the exact failed assertion.
+export function measuredCompletionMonitor(ctx,label,checkpoint) {
+  const capture = captureCompletion(ctx,label,checkpoint,true,true,true);
+  return async () => {
+    const check = await capture();
+    return (expectedComparisons,message) => {
+      assert.ok(Number.isSafeInteger(expectedComparisons) && expectedComparisons > 0,label);
+      assert.ok(message === undefined || typeof message === "string" && message.length > 0,label);
+      check(message !== undefined,expectedComparisons,true,1,message);
+    };
+  };
+}
+
+function captureCompletion(ctx,label,checkpoint,allAssertions,track,failures) {
   let comparisons = 0;
   const events = [], printed = [], errors = [], arities = [];
-  const ErrorClass = expectedFailure ? ctx.Test262Error : null;
+  const ErrorClass = failures ? ctx.Test262Error : null;
   Object.defineProperty(ctx, "print", {
     configurable: true, writable: true, value(value) { printed.push(value); },
   });
@@ -170,17 +194,20 @@ export function completionMonitor(ctx, label, expectedFailure = false, expectedC
     events.push(value);
     arities.push(n);
   }, error => errors.push(error),
-    expectedComparisons === undefined ? null : key => {
+    !track ? null : key => {
       if (key === "sameValue" || key === "notSameValue" ||
           (allAssertions && (key === "assert" || key === "throws"))) comparisons++;
     });
   return async () => {
     if (checkpoint) await checkpoint(ctx,() => events.length !== 0);
     await setImmediate();
+    return check;
+  };
+  function check(expectedFailure,expectedComparisons,exactDone,doneArity,message) {
     if (expectedComparisons !== undefined) assert.equal(comparisons, expectedComparisons, label);
     if (expectedFailure) {
-      // Only paired controls can ask for an assertion error. A generated
-      // try/catch around a computed key then makes one unconditional call.
+      // A paired control can catch a computed key and make a second,
+      // unconditional call. Timed diagnostics always require one call.
       const caught = expectedFailure === "catch-then-done";
       assert.ok(caught || expectedFailure === true, label);
       assert.equal(events.length, caught ? 2 : 1, label);
@@ -189,6 +216,10 @@ export function completionMonitor(ctx, label, expectedFailure = false, expectedC
         assert.equal(errors.length, 1, label);
       }
       const [error] = events;
+      if (message !== undefined) {
+        assert.deepEqual(arities,[doneArity],label);
+        assert.equal(error?.message,message,label);
+      }
       assert.ok(error instanceof ErrorClass && error.constructor === ErrorClass, label);
       assert.ok(errors.length > 0 && errors.every(e => e === error), label);
       const expected = ["Test262:AsyncTestFailure:Test262Error: " + String(error)];
@@ -201,7 +232,7 @@ export function completionMonitor(ctx, label, expectedFailure = false, expectedC
     if (exactDone) assert.deepEqual(events, [undefined], label);
     else assert.deepEqual(events.map(Boolean), [false], label);
     assert.deepEqual(printed, ["Test262:AsyncTestComplete"], label);
-  };
+  }
 }
 
 async function drain(test, mode, init, inspect = false) {
