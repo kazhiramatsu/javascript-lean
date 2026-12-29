@@ -170,6 +170,7 @@ const groups = {
   ReplayTemporalDurationReject: ["TemporalDurationReject"],
   ReplayTemporalFraction: ["TemporalFraction"],
   ReplayAnnexHtml: ["AnnexHtml"],
+  ReplayAsyncDispose: ["AsyncDisposeSurface","AsyncDisposeDescriptor","AsyncDisposeReturn"],
   ReplayKeyedResume: ["KeyedResume"],
   ReplayKeyedResumeMetadata: ["KeyedResumeMetadata"],
   ReplayAnnexMethods: ["AnnexMethods","AnnexConstructors"],

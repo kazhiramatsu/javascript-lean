@@ -50039,5 +50039,20 @@
   ],
   "documentFormHook": [
     "test/built-ins/Object/defineProperty/S15.2.3.6_A1.js"
+  ],
+  "asyncDisposeSurface": [
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/is-function.js",
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/return-val.js"
+  ],
+  "asyncDisposeDescriptor": [
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/length.js",
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/name.js",
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/prop-desc.js"
+  ],
+  "asyncDisposeReturn": [
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/invokes-return.js",
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-rejected-return.js",
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-return-getter.js",
+    "test/built-ins/AsyncIteratorPrototype/Symbol.asyncDispose/throw-return.js"
   ]
 }
