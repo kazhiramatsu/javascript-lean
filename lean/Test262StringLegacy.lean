@@ -13,9 +13,15 @@ open Values (Text)
 open GeneratorMeta (unpack repack)
 open AnnexProperty (allowed permit)
 
-/-- Each physical line must be self-contained. No hidden line break
-can end a comment. All non-ASCII bytes except E2 are still admissible. -/
-def safe (cs : Input) := cs.all (fun c => c != '\r' && c != '\n' && c.toNat != 0xe2)
+/-- The input uses UTF-8 bytes. Reject all four LineTerminator scalars
+without discarding other text beginning with byte E2, such as U+2209. -/
+def safe : Input → Bool
+  | [] => true
+  | c::tail =>
+    c != '\r' && c != '\n' &&
+      !(c == '\xe2' && match tail with
+        | '\x80'::d::_ => d == '\xa8' || d == '\xa9'
+        | _ => false) && safe tail
 
 def gap : Input → Bool
   | [] | '/'::'/'::_ => true

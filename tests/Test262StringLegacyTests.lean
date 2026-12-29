@@ -31,6 +31,12 @@ theorem strict_directive : candidate ["\"use strict\";","assert.sameValue('\\41'
 theorem hidden_suffix : candidate ["assert.sameValue('\\40', ' ');other();"] = false := by kernel_rfl
 
 
+theorem not_element : candidate ["// x ∉ set","assert.sameValue('\\41', '!');"] = true := by kernel_rfl
+theorem narrow_space : line "// \u2009text" = some [] := by kernel_rfl
+theorem paragraph : line "//hidden\u2029more()" = none := by kernel_rfl
+theorem carriage : line "//hidden\rmore()" = none := by kernel_rfl
+theorem newline : line "//hidden\nmore()" = none := by kernel_rfl
+
 end JsProof.Test262.StringLegacy.Tests
 
 #print axioms JsProof.Test262.StringLegacy.Digits
@@ -107,3 +113,9 @@ end JsProof.Test262.StringLegacy.Tests
 #print axioms JsProof.Test262.StringLegacy.Tests.no_probes
 #print axioms JsProof.Test262.StringLegacy.Tests.strict_directive
 #print axioms JsProof.Test262.StringLegacy.Tests.hidden_suffix
+
+#print axioms JsProof.Test262.StringLegacy.Tests.not_element
+#print axioms JsProof.Test262.StringLegacy.Tests.narrow_space
+#print axioms JsProof.Test262.StringLegacy.Tests.paragraph
+#print axioms JsProof.Test262.StringLegacy.Tests.carriage
+#print axioms JsProof.Test262.StringLegacy.Tests.newline

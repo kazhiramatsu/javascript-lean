@@ -1089,6 +1089,9 @@ const groups = {
   ReplayTypedInputBig: ["TypedInputBig"],
   ReplayTypedInputWidth: ["TypedInputWidth"],
   ReplayTypedLocale: ["TypedLocale"],
+  ReplayTypedLocaleFormat: ["TypedLocaleFormat"],
+  ReplayTypedLocaleTag: ["TypedLocaleTag"],
+  ReplayTypedLocaleCapture: ["TypedLocaleCapture"],
   ReplayDescriptorView: ["DescriptorView"],
   ReplayDescriptorLine: ["DescriptorLine"],
   ReplayDescriptorFactory: ["DescriptorFactory"],
@@ -1123,6 +1126,7 @@ const groups = {
   ReplayPrototypeGuards: ["PrototypeGuards"],
   ReplayThrowerIntrinsic: ["ThrowerIntrinsic"],
   ReplayThrowerRealm: ["ThrowerRealm"],
+  ReplayGlobalConstructor: ["GlobalConstructor"],
   ReplayDescriptorFlow: ["DescriptorFlow"],
   ReplayDescriptor: [
     "Descriptor",

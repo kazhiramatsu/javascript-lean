@@ -3499,8 +3499,19 @@ const modules = [
   "Test262ThrowerRealmRead", "Test262ThrowerRealm",
   "Test262StringLegacyDigits", "Test262StringLegacyRead", "Test262StringLegacy",
   "Test262StringLineEvalText", "Test262StringLineEvalState", "Test262StringLineEval",
+  "Test262GlobalConstructorProbe", "Test262GlobalConstructorSlots", "Test262GlobalConstructorNew",
+  "Test262GlobalConstructorRun", "Test262GlobalConstructorRead", "Test262GlobalConstructor",
+  "ObjectTypedLocaleParts", "Test262TypedLocaleFormatLiteral", "Test262TypedLocaleFormatNative",
+  "Test262TypedLocaleFormatRead", "Test262TypedLocaleFormat",
+  "Test262TypedLocaleTagRead", "Test262TypedLocaleTag",
+  "Test262TypedLocaleCaptureBox", "Test262TypedLocaleCapture",
 ];
 const checks = [
+
+  "Test262TypedLocaleTagTests",
+  "Test262TypedLocaleFormatTests",
+  "Test262GlobalConstructorAudit", "Test262GlobalConstructorOrdinary",
+  "Test262GlobalConstructorWrong", "Test262GlobalConstructorBoundary",
   "Test262StringLineEvalTests",
   "Test262StringLegacyTests",
   "Test262ThrowerRealmAudit", "Test262ThrowerRealmOrdinary", "Test262ThrowerRealmWrong",
@@ -6563,6 +6574,11 @@ const profiles = {
   throwerRealm: { phase: "positive", template: "ThrowerRealm", hosts: 1 },
   stringLegacySloppy: { phase: "positive", template: "StringLegacySloppy" },
   stringLineEval: { phase: "positive", template: "StringLineEval" },
+  globalConstructor: { phase: "positive", template: "GlobalConstructor", includes: ["isConstructor.js"] },
+  globalDynamicConstructor: { phase: "positive", template: "GlobalConstructor", includes: ["isConstructor.js"] },
+  typedLocaleFormat: { phase: "positive", template: "TypedLocaleFormat", includes: ["testTypedArray.js"] },
+  typedLocaleTag: { phase: "positive", template: "TypedLocaleTag", includes: ["testTypedArray.js"] },
+  typedLocaleCapture: { phase: "positive", template: "TypedLocaleCapture", includes: ["testTypedArray.js","compareArray.js"] },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -6684,6 +6700,7 @@ const inputBigProfiles = new Set([
   "typedInputBig", "typedInputWidth",
 ]);
 const typedLocaleProfiles = new Set([
+  "typedLocaleFormat", "typedLocaleTag", "typedLocaleCapture",
   "typedLocale",
 ]);
 const typedInputProfiles = new Set([
@@ -7062,7 +7079,7 @@ export function route(row, profile) {
     assert.deepEqual(row.flags,sloppy ? ["noStrict"] : [],row.path);
     assert.deepEqual(row.modes,sloppy ? ["sloppy"] : ["sloppy","strict"],row.path);
   }
-  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","descriptorLine"].includes(profile)) {
+  if (["boundInvocation","boundSurface","forwardArguments","functionGate","functionGateDynamic","forwardFailure","forwardFailureRealm","functionInstance","dynamicFunction","dynamicLength","dynamicLengthHelper","keyIteration","keySequence","keyOperand","lengthOperand","arrayShadow","freshSeal","freshSealDynamic","descriptorView","descriptorViewHelper","descriptorFlow","descriptorFlowHelper","descriptorFactory","descriptorFactoryHelper","descriptorBag","descriptorMirror","descriptorReceiver","descriptorReceiverHelper","prototypeObservation","prototypeObservationHelper","prototypeChain","prototypeChainHelper","descriptorRecoveryHelper","descriptorHidden","entryFailure","entryArray","entryArrayHelper","entryArrayCompare","entrySequence","entrySequenceCompare","prototypeChange","prototypeAccessor","prototypeBoundary","prototypeBoundaryLegacy","prototypeAttributes","boundNewTarget","boundMetadata","boundMetadataHelper","reflectAbrupt","reflectData","reflectDataHelper","reflectDataCompare","reflectSetter","reflectExtensible","reflectConstruct","objectIdentity","descriptorSnapshotHelper","descriptorCallbacks","boundIntrinsic","boundDispatch","prototypeGlobals","prototypeGuards","prototypeGuardsHelper","throwerIntrinsic","throwerIntrinsicHelper","throwerRealm","globalConstructor","globalDynamicConstructor","descriptorLine"].includes(profile)) {
     assert.deepEqual(row.flags, [], row.path);
     assert.deepEqual(row.modes, ["sloppy","strict"], row.path);
   }
@@ -7677,7 +7694,7 @@ export function observe({ row, source, profile }, harness) {
           const traced = scriptContext({codeGeneration:{strings:stringsForResize,wasm:false}});
           const checkTrace = detachTyped ? detachHost(traced) : undefined;
           const checkForeign = profile === "typedCtorRealm" ? factoryHost(traced,1) : null;
-          const finish = typed(realm(row,harness,traced));
+          const finish = typed(realm(row,harness,traced),mode);
           const completion = script.runInContext(traced,{timeout:1000});
           assert.equal(completion,result,filename);
           detachCount = finish(completion);
@@ -8303,6 +8320,7 @@ export function selectorFor(kind) {
   if (kind === "reflectAbrupt") return "test262/SuggestReflectAbrupt.lean";
   if (kind === "boundIntrinsic") return "test262/SuggestBoundIntrinsic.lean";
   if (kind === "boundDispatch") return "test262/SuggestBoundDispatch.lean";
+  if (["globalConstructor","globalDynamicConstructor"].includes(kind)) return "test262/SuggestGlobalConstructor.lean";
   if (["throwerIntrinsic","throwerIntrinsicHelper"].includes(kind)) return "test262/SuggestThrowerIntrinsic.lean";
   if (["prototypeGlobals","prototypeGuards","prototypeGuardsHelper"].includes(kind)) return "test262/SuggestPrototypeGlobals.lean";
   if (kind === "throwerRealm") return "test262/SuggestThrowerRealm.lean";
@@ -8379,6 +8397,7 @@ export function selectorFor(kind) {
   if (["typedInputHooks"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedInputBig","typedInputWidth"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedLocale"].includes(kind)) return "test262/SuggestConstruction.lean";
+  if (["typedLocaleFormat","typedLocaleTag","typedLocaleCapture"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
   if (fromAsyncKind(kind)) return "test262/SuggestFromAsync.lean";
@@ -8599,6 +8618,13 @@ export function suggestionInputs(inventory) {
         row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict" &&
         (!row.includes.length || row.includes.join(",") === "propertyHelper.js")) {
       const kind = row.includes.length ? "throwerIntrinsicHelper" : "throwerIntrinsic";
+      candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
+      continue;
+    }
+    if (/^test\/built-ins\/(?:(?:AggregateError|ArrayBuffer|Boolean|Date|Function|Number|Object|RegExp|SharedArrayBuffer)\/is|(?:decodeURI(?:Component)?|encodeURI(?:Component)?|eval|isFinite|isNaN|parseFloat|parseInt)\/not)-a-constructor\.js$/.test(row.path) &&
+        row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict" &&
+        row.includes.join(",") === "isConstructor.js") {
+      const kind = row.path.includes("/Function/") ? "globalDynamicConstructor" : "globalConstructor";
       candidates.push(JSON.stringify([row.path,kind,...split(inventory.read(row))]));
       continue;
     }
