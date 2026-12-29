@@ -44,6 +44,43 @@ theorem arguments (strict : Bool) (s : State r c st e w a) (i : ObjectId) (ok : 
     obtain ⟨j,h,b⟩ := s.policy ok
     exact ⟨_,.reject (h.read _).1 b b.read⟩
 
+inductive Regulated (p : Params) (x : Start) : Fields → Prop where
+  | unchanged : Regulated p x x.fields
+  | lastDay (ordinary : x.reject = false) (k : p.kind ≠ .yearMonth)
+      {y : Int} {z : Year} {m d n : Nat}
+      (year : (x.fields.prepare p.system.eras p.kind).resolveYear p.system.eras = some y)
+      (plan : p.system.plan y = some z)
+      (month : (x.fields.prepare p.system.eras p.kind).resolveMonth z = some m)
+      (width : CalendarMonth.width z.widths (m - 1) = some n)
+      (day : x.fields.day = some d) (over : 0 < m ∧ 0 < n ∧ n < d) :
+      Regulated p x {x.fields with day := some n}
+
+theorem regulated {p : Params} {f : Fields} (ok : constrainDay p x = some f) :
+    Regulated p x f := by
+  unfold constrainDay at ok
+  obtain ⟨_,ordinary,ok⟩ := Shift.unpack ok
+  obtain ⟨_,k,ok⟩ := Shift.unpack ok
+  obtain ⟨_,year,ok⟩ := Shift.unpack ok
+  obtain ⟨_,plan,ok⟩ := Shift.unpack ok
+  obtain ⟨_,month,ok⟩ := Shift.unpack ok
+  obtain ⟨_,width,ok⟩ := Shift.unpack ok
+  obtain ⟨_,day,ok⟩ := Shift.unpack ok
+  obtain ⟨_,over,ok⟩ := Shift.unpack ok
+  cases ok
+  exact .lastDay (Bool.not_eq_true' _ |>.mp (Shift.requireTrue ordinary))
+    (of_decide_eq_true (Shift.requireTrue k)) year plan month width day
+    (of_decide_eq_true (Shift.requireTrue over))
+
+theorem builtFromBag {p : Params} (ok : fromBag p x = some v) :
+    ∃ f, Regulated p x f ∧ createDate p.system p.kind f = some v := by
+  unfold fromBag at ok
+  cases h : createDate p.system p.kind x.fields with
+  | some u => rw [h] at ok; cases ok; exact ⟨_,.unchanged,h⟩
+  | none =>
+    rw [h] at ok
+    obtain ⟨f,change,hit⟩ := Shift.unpack ok
+    exact ⟨f,regulated change,hit⟩
+
 structure Made (strict : Bool) (r : Host) (c : Context) (e : Env) (x : Start) (w : World S)
     (a : Calendars) (j : ObjectId) (v : DateValue) (t : World S) (b : Calendars) : Prop where
   method : TemporalBuiltin.Resolved strict w.heap r.root r.factory c.p.factory
@@ -52,8 +89,9 @@ structure Made (strict : Bool) (r : Host) (c : Context) (e : Env) (x : Start) (w
     Arguments strict r e u i x.reject args ∧
     u.create r.prototype (v.payload c.p.kind) = some (j,t) ∧
     World.Created u r.prototype (v.payload c.p.kind) j t
-  complete : (x.fields.prepare c.p.system.eras c.p.kind).incomplete c.p.system.eras c.p.kind = false
-  exactFields : Resolved (x.fields.prepare c.p.system.eras c.p.kind) c.p.system c.p.kind v
+  resolved : ∃ f, Regulated c.p x f ∧
+    (f.prepare c.p.system.eras c.p.kind).incomplete c.p.system.eras c.p.kind = false ∧
+    Resolved (f.prepare c.p.system.eras c.p.kind) c.p.system c.p.kind v
   calendarSlot : b = put a j c.p.system
 
 theorem made (strict : Bool) (s : State r c st e w a) (ok : make c st x = some v) :
@@ -69,13 +107,14 @@ theorem made (strict : Bool) (s : State r c st e w a) (ok : make c st x = some v
       obtain ⟨y,boundCal,rep⟩ := s.prior hit
       change y = _ at rep
       subst y
-      obtain ⟨_,op,built⟩ := Shift.unpack ok
+      obtain ⟨_,op,hit⟩ := Shift.unpack ok
+      obtain ⟨f,reg,built⟩ := builtFromBag hit
       obtain ⟨complete,value⟩ := Civil.created built
       obtain ⟨i,u,bag⟩ := prepare s.live.fields.live.clean (origin c.p x.fields)
       obtain ⟨args,given⟩ := arguments strict (s.extend (same bag.kept a)) i (Shift.requireTrue op)
       obtain ⟨j,t,create,new⟩ := World.created u r.prototype value.projection.valid
       exact ⟨j,t,put a j c.p.system,⟨s.live.fields.live.lookup strict,(boundCal.read _).1,
-        ⟨i,u,args,bag,given,create,new⟩,complete,value,rfl⟩,Shift.opening built,
+        ⟨i,u,args,bag,given,create,new⟩,⟨f,reg,complete,value⟩,rfl⟩,Shift.opening built,
         TemporalMerge.allocated r.host a value new,
         (same bag.kept a).trans (grow new.2.2.2.2.2.2 a c.p.system new.2.1)⟩
     | _ => contradiction

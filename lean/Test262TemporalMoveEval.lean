@@ -46,10 +46,30 @@ def ready (st : Store) : Bool → Bool
   | false => true
   | true => match seek policy st.refs with | some .options => true | _ => false
 
+-- A property bag can name a positive day past the end of its month.
+-- This bound applies while creating the receiver, before any duration
+-- is added or subtracted. All other fields still pass through createDate.
+def constrainDay (p : Params) (x : Start) : Option Fields := do
+  guard (!x.reject)
+  guard (decide (p.kind ≠ .yearMonth))
+  let f := x.fields.prepare p.system.eras p.kind
+  let year ← f.resolveYear p.system.eras
+  let plan ← p.system.plan year
+  let month ← f.resolveMonth plan
+  let n ← CalendarMonth.width plan.widths (month - 1)
+  let day ← x.fields.day
+  guard (decide (0 < month ∧ 0 < n ∧ n < day))
+  return {x.fields with day := some n}
+
+def fromBag (p : Params) (x : Start) : Option DateValue :=
+  match createDate p.system p.kind x.fields with
+  | some v => some v
+  | none => constrainDay p x >>= createDate p.system p.kind
+
 def make (c : Context) (st : Store) (x : Start) : Option DateValue := do
   let some .calendar := seek cal st.refs | none
   guard (ready st x.reject)
-  createDate c.p.system c.p.kind x.fields
+  fromBag c.p x
 
 def storedDate (st : Store) (k : Key) : Option DateValue :=
   match seek k st.refs with | some (.date v) => some v | _ => none

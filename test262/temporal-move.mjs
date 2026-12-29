@@ -99,12 +99,17 @@ export function observeMove(row,script,original,ctx) {
   owner.from=new Proxy(owner.from,{
     apply(fn,self,args) {
       assert.equal(self,owner,path);
-      reject(args);
+      const strict=reject(args);
       const bag=args[0];
       assert.equal(bag.calendar,calendar,path);
       const v=remember(Reflect.apply(fn,self,args));
-      for (const k of ["year","monthCode","month","day"]) {
+      for (const k of ["year","monthCode","month"]) {
         if (Object.hasOwn(bag,k)) assert.equal(v[k],bag[k],path);
+      }
+      if (!ym) {
+        const width=validateYear(calendar,v.year).widths[v.month-1];
+        assert.ok(Number.isSafeInteger(bag.day) && bag.day>0 && width>0,path);
+        assert.equal(v.day,strict?bag.day:Math.min(bag.day,width),path);
       }
       return v;
     }

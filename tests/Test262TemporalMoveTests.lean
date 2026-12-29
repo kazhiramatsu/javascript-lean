@@ -16,6 +16,22 @@ def plus (reject : Bool) : Call :=
   ⟨.named (key "today"),.inlineValue {months:=1},reject⟩
 def beginning : List Statement := [.calendar,.date (key "today") jan]
 
+def badFeb (reject : Bool) : TemporalBoundary.Start :=
+  ⟨{year:=some 2024,month:=some 2,day:=some 31},reject⟩
+def badStart (reject : Bool) : Call :=
+  ⟨.inlineValue (badFeb reject),.inlineValue {months:=1},false⟩
+def afterFeb (day : Nat) : TemporalMerge.Expected :=
+  ⟨⟨2024,3,"M03",some day,none,some ⟨"ce",2024⟩⟩,false⟩
+
+theorem receiverFirst : verify c [.calendar,.normal (badStart false) (afterFeb 29)] :=
+    by kernel_rfl
+theorem noUnboundedDay : verify c [.calendar,.normal (badStart false) (afterFeb 31)] =
+    false := by kernel_rfl
+theorem rejectReceiver : verify c [.calendar,.options,.normal (badStart true) (afterFeb 29)] =
+    false := by kernel_rfl
+theorem zeroDay : fromBag c.p ⟨{year:=some 2024,month:=some 2,day:=some 0},false⟩ =
+    none := by kernel_rfl
+
 theorem constrain : verify c (beginning ++ [.normal (plus false) feb]) := by kernel_rfl
 theorem rejected : verify c (beginning ++ [.options,.rejected (plus true)]) := by kernel_rfl
 theorem overflowRequired : verify c (beginning ++ [.rejected (plus false)]) = false := by kernel_rfl
@@ -61,6 +77,12 @@ end JsProof.Test262.TemporalMove.Control
 #print axioms JsProof.Test262.TemporalMove.State.priorDuration
 #print axioms JsProof.Test262.TemporalMove.State.policy
 #print axioms JsProof.Test262.TemporalMove.arguments
+#print axioms JsProof.Test262.TemporalMove.regulated
+#print axioms JsProof.Test262.TemporalMove.builtFromBag
+#print axioms JsProof.Test262.TemporalMove.Control.receiverFirst
+#print axioms JsProof.Test262.TemporalMove.Control.noUnboundedDay
+#print axioms JsProof.Test262.TemporalMove.Control.rejectReceiver
+#print axioms JsProof.Test262.TemporalMove.Control.zeroDay
 #print axioms JsProof.Test262.TemporalMove.made
 #print axioms JsProof.Test262.TemporalMove.receiver
 #print axioms JsProof.Test262.TemporalMove.construct
