@@ -21,13 +21,13 @@ def summaryAndTools:
   and .immutable.node == "v26.15.1" and .immutable == .summary.immutable
   and .immutable.flag == "--js-immutable-arraybuffer"
   and .immutable.files == ([.proofs[] | select(.profile | startswith("typedImmutable"))] | length)
-  and .immutable.observations == 2 * .immutable.files
+  and .immutable.observations == ([.proofs[] | select(.profile | startswith("typedImmutable")) | .modes | length] | add)
   and .upsert.node == "v26.15.1" and .upsert == .summary.upsert
   and .upsert.files == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/"))] | length)
   and .upsert.observations == ([.proofs[] | select(.path | test("^test/built-ins/(Weak)?Map/prototype/getOrInsert(Computed)?/")) | .modes | length] | add)
   and .temporal.node == "v26.15.1"
   and .temporal.files == ([.proofs[] | select(.path | startswith("test/built-ins/Temporal/") or startswith("test/intl402/Temporal/"))] | length)
-  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalRegion.files + .profiles.temporalSubclass.files + .profiles.temporalOverride.files + .profiles.temporalZoneWrong.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalIncrement.files + .profiles.temporalObserved.files + .profiles.temporalFieldOrder.files + .profiles.temporalDefault.files + .profiles.temporalDefaultHelper.files + .profiles.temporalAccessor.files + .profiles.temporalStringOption.files + .profiles.temporalFactoryOption.files + .profiles.temporalOverflow.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalDay.files + .profiles.temporalEnd.files + .profiles.temporalSeries.files + .profiles.temporalBoundary.files + .profiles.temporalChain.files + .profiles.temporalMerge.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
+  and .temporal.files == (.profiles.temporalProperty.files + .profiles.temporalConstructor.files + .profiles.temporalRegion.files + .profiles.temporalSubclass.files + .profiles.temporalOverride.files + .profiles.temporalZoneWrong.files + .profiles.temporalZone.files + .profiles.temporalNow.files + .profiles.temporalGetter.files + .profiles.temporalBuiltin.files + .profiles.temporalBrand.files + .profiles.temporalInvalid.files + .profiles.temporalText.files + .profiles.temporalTextHelper.files + .profiles.temporalOffset.files + .profiles.temporalOffsetHelper.files + .profiles.temporalLimits.files + .profiles.temporalWall.files + .profiles.temporalOptions.files + .profiles.temporalIncrement.files + .profiles.temporalObserved.files + .profiles.temporalFieldOrder.files + .profiles.temporalDefault.files + .profiles.temporalDefaultHelper.files + .profiles.temporalAccessor.files + .profiles.temporalStringOption.files + .profiles.temporalFactoryOption.files + .profiles.temporalOverflow.files + .profiles.temporalTypes.files + .profiles.temporalInfinity.files + .profiles.temporalDay.files + .profiles.temporalEnd.files + .profiles.temporalSeries.files + .profiles.temporalOrdinal.files + .profiles.temporalMoveDate.files + .profiles.temporalMoveTime.files + .profiles.temporalMoveZoned.files + .profiles.temporalMoveMonth.files + .profiles.temporalBoundary.files + .profiles.temporalChain.files + .profiles.temporalMerge.files + .profiles.temporalMonth.files + .profiles.temporalYear.files + .profiles.temporalEra.files + .profiles.temporalCalendar.files + .profiles.temporalNumeric.files + .profiles.temporalWrong.files + .profiles.temporalRecord.files + .profiles.temporalRecordHelper.files + .profiles.temporalRound.files + .profiles.temporalRoundHelper.files + .profiles.temporalDelta.files + .profiles.temporalSurface.files)
   and .temporal.observations == 2 * .temporal.files
   and .summary.totals.provedVariants == .observations
   and .summary.totals.provedVariants == ([.proofs[].modes | length] | add)
@@ -743,6 +743,11 @@ def regularExpressionsAndScopes:
   and .profiles.temporalSeries.files >= 6 and .profiles.temporalSeries.variants == 2 * .profiles.temporalSeries.files
   and .profiles.temporalChain.files >= 52 and .profiles.temporalChain.variants == 2 * .profiles.temporalChain.files
   and .profiles.temporalBoundary.files >= 90 and .profiles.temporalBoundary.variants == 2 * .profiles.temporalBoundary.files
+  and .profiles.temporalMoveDate.files >= 108 and .profiles.temporalMoveDate.variants == 2 * .profiles.temporalMoveDate.files
+  and .profiles.temporalMoveTime.files >= 108 and .profiles.temporalMoveTime.variants == 2 * .profiles.temporalMoveTime.files
+  and .profiles.temporalMoveZoned.files >= 108 and .profiles.temporalMoveZoned.variants == 2 * .profiles.temporalMoveZoned.files
+  and .profiles.temporalMoveMonth.files >= 74 and .profiles.temporalMoveMonth.variants == 2 * .profiles.temporalMoveMonth.files
+  and .profiles.temporalOrdinal.files >= 24 and .profiles.temporalOrdinal.variants == 2 * .profiles.temporalOrdinal.files
   and .profiles.temporalMonth.files >= 44 and .profiles.temporalMonth.variants == 2 * .profiles.temporalMonth.files
   and .profiles.iteratorLocate.files >= 4 and .profiles.iteratorLocate.variants == 2 * .profiles.iteratorLocate.files
   and .profiles.withCapture.files >= 14 and .profiles.withCapture.variants == .profiles.withCapture.files
@@ -1510,6 +1515,20 @@ def typedArraysAndOperators:
   and .profiles.typedImmutableSpecies.files >= 3 and .profiles.typedImmutableSpecies.variants == 2 * .profiles.typedImmutableSpecies.files
   and .profiles.atomicRetry.files >= 4 and .profiles.atomicRetry.variants == 2 * .profiles.atomicRetry.files
   and .profiles.typedImmutableCreate.files >= 2 and .profiles.typedImmutableCreate.variants == 2 * .profiles.typedImmutableCreate.files
+  and .profiles.typedImmutableDescriptor.files >= 1 and .profiles.typedImmutableDescriptor.variants == 2 * .profiles.typedImmutableDescriptor.files
+  and .profiles.typedImmutableDefine.files >= 1 and .profiles.typedImmutableDefine.variants == 2 * .profiles.typedImmutableDefine.files
+  and .profiles.typedChangePreserves.files >= 3 and .profiles.typedChangePreserves.variants == 2 * .profiles.typedChangePreserves.files
+  and .profiles.typedImmutableAtomic.files >= 9 and .profiles.typedImmutableAtomic.variants == 2 * .profiles.typedImmutableAtomic.files
+  and .profiles.typedSetSameResize.files >= 1 and .profiles.typedSetSameResize.variants == 2 * .profiles.typedSetSameResize.files
+  and .profiles.typedSliceCast.files >= 2 and .profiles.typedSliceCast.variants == 2 * .profiles.typedSliceCast.files
+  and .profiles.mathExact.files >= 103 and .profiles.mathExact.variants == 2 * .profiles.mathExact.files
+  and .profiles.intrinsicPresence.files >= 42 and .profiles.intrinsicPresence.variants == 2 * .profiles.intrinsicPresence.files
+  and .profiles.typedNaNCopy.files >= 2 and .profiles.typedNaNCopy.variants == 2 * .profiles.typedNaNCopy.files
+  and .profiles.typedNaNOrigin.files >= 2 and .profiles.typedNaNOrigin.variants == 2 * .profiles.typedNaNOrigin.files
+  and .profiles.typedNaNCompare.files >= 3 and .profiles.typedNaNCompare.variants == 2 * .profiles.typedNaNCompare.files
+  and .profiles.typedRABMapSpecies.files >= 2 and .profiles.typedRABMapSpecies.variants == 2 * .profiles.typedRABMapSpecies.files
+  and .profiles.jsonDirect.files >= 34 and .profiles.jsonDirect.variants == 2 * .profiles.jsonDirect.files
+  and .profiles.jsonControlLoop.files >= 10 and .profiles.jsonControlLoop.variants == 2 * .profiles.jsonControlLoop.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
@@ -1919,7 +1938,7 @@ def modesAndDiagnostics:
   and (([.diagnostics.proofs[] | {path,profile,sha256}] | sort_by(.path)) == ($findings[0] | sort_by(.path)))
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnostic")] | length) == 18
   and ([.diagnostics.proofs[] | select(.profile == "dynamicDiagnosticSloppy")] | length) == 4
-  and .summary.pending["Proposal difference"] == 102
+  and .summary.pending["Proposal difference"] == 132
   and ([.diagnostics.proofs[] | select(.profile == "classPrivateClosedStrict")] | length) == 2
   and .summary.pending["Implementation-defined rendering"] == 28
   and ([.diagnostics.proofs[] | select(.profile == "regExpLiteralRendering")] | length) == 6
@@ -1981,6 +2000,36 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalInherited")] as $cases
     | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalOrder")] as $cases
+    | ($cases | length) == 3 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalSkipped")] as $cases
+    | ($cases | length) == 3 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalCounts")] as $cases
+    | ($cases | length) == 6 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalRetained")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalInfinite")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalReenter")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalPlain")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalPlainArray")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalForward")] as $cases
+    | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "iteratorProposalExponent")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "iteratorPower")] as $cases
     | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -1988,7 +2037,7 @@ def modesAndDiagnostics:
     | ($exp | length) == 2 and all($exp[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "sineAccuracyDiagnostic")] | length) == 1
-  and .summary.pending["Host assumption"] == 33
+  and .summary.pending["Host assumption"] == 48
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicPair")] as $pairs
     | ($pairs | length) == 4 and all($pairs[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2004,6 +2053,33 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicWoken")] as $cases
     | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "typedImmutableSetStrict")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "typedImmutableSetSloppy")] as $cases
+    | ($cases | length) == 2 and all($cases[]; .modes == ["sloppy"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicBatch")] as $cases
+    | ($cases | length) == 6 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicFifo")] as $cases
+    | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "typedSetSameGrow")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicSuspend2023")] as $cases
+    | ($cases | length) == 7 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicSuspend2023Worker")] as $cases
+    | ($cases | length) == 7 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicWindow2023")] as $cases
+    | ($cases | length) == 1 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
+  and ([.diagnostics.proofs[] | select(.profile == "atomicSignal")] as $cases
+    | ($cases | length) == 4 and all($cases[]; .modes == ["sloppy","strict"]
+        and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
   and ([.diagnostics.proofs[] | select(.profile == "asyncAtomicRace")] as $races
     | ($races | length) == 2 and all($races[]; .modes == ["sloppy","strict"]
         and (.audit | keys | length) == 1 and (.audit | keys[0] | test("^Case[0-9]+[.]diagnostic$"))))
@@ -2014,7 +2090,7 @@ def modesAndDiagnostics:
   and ([.diagnostics.proofs[] | select(.profile == "iteratorDraftLimit")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEdition")] | length) == 2
   and ([.diagnostics.proofs[] | select(.profile == "regExpPairEditionArray")] | length) == 2
-  and .summary.pending["Edition difference"] == 43 and .summary.pending["Unhandled rejection"] == 51
+  and .summary.pending["Edition difference"] == 58 and .summary.pending["Unhandled rejection"] == 51
   and ([.diagnostics.proofs[] | select(.profile == "asyncChainRejected")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "arraySortShort")] | length) == 1
   and ([.diagnostics.proofs[] | select(.profile == "activationRejected")] | length) == 1

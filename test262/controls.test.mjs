@@ -20,7 +20,7 @@ import { reentryPaths, reentryMessage, validateReentry, checkReentryTrace } from
 import { arrayPrintHost, arrayPrintPath } from "./array-print.mjs";
 import { throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
 import { graph, outcomeGraph } from "./graph.mjs";
-import { differences, explorer, moduleTable, sourcePages } from "./publish.mjs";
+import { differences, explorer, historyTable, moduleTable, sourcePages } from "./publish.mjs";
 
 test("with resolves a var initializer against an object after reserving its global", () => {
   const ctx = scriptContext();
@@ -165,6 +165,18 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     if (f.profile === "annexScriptCompletion") return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["generated","noStrict"], modes:["sloppy"],
     }];
+    if (f.profile === "typedSetSameGrow") {
+      const includes=["testTypedArray.js","compareArray.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[],
+        features:["BigInt","TypedArray","resizable-arraybuffer"],includes,harness:[...row.harness,...includes]}];
+    }
+    if (f.profile.startsWith("typedImmutableSet")) {
+      const strict=f.profile==="typedImmutableSetStrict";
+      const includes=["testTypedArray.js","compareArray.js"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,flags:[strict?"onlyStrict":"noStrict"],
+        modes:[strict?"strict":"sloppy"],features:["TypedArray","immutable-arraybuffer"],includes,
+        harness:[...row.harness,...includes]}];
+    }
     if (f.profile.startsWith("iteratorProposal")) {
       const features=f.path.includes("/includes/")?["iterator-includes"]:["iterator-chunking"];
       if (f.profile==="iteratorProposalNoCoerce") features.push("generators");
@@ -176,6 +188,15 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
       }
       const includes=f.profile==="iteratorProposalProperties"?["propertyHelper.js"]:[];
       if (f.profile==="iteratorProposalResult" && features[0]==="iterator-chunking") features.push("generators");
+      if (f.profile==="iteratorProposalOrder" || f.profile==="iteratorProposalPlainArray") includes.push("compareArray.js");
+      if (f.profile==="iteratorProposalExponent") {
+        features.push("generators");
+        if (f.path.includes("/chunks/")) features.push("exponentiation");
+      }
+      if (f.profile==="iteratorProposalForward") {
+        features.push("generators");
+        if (f.path.includes("/windows/")) features.push("class");
+      }
       if (f.profile==="iteratorProposalInterleave") {
         features.push("generators");
         if (f.path.endsWith("advanced-in-parallel.js")) includes.push("compareArray.js");
@@ -199,6 +220,24 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
     if (f.profile === "asyncRendering") return [f.path, {
       ...row, path: f.path, sha256: f.sha256, includes: ["nativeFunctionMatcher.js"],
       harness: [...row.harness, "nativeFunctionMatcher.js"],
+    }];
+    if (f.profile === "atomicWindow2023") return [f.path,{
+      ...row,path:f.path,sha256:f.sha256,features:["Atomics"],flags:[],
+      includes:["atomicsHelper.js"],harness:[...row.harness,"atomicsHelper.js"],
+    }];
+    if (f.profile.startsWith("atomicSuspend2023")) {
+      const worker=f.profile.endsWith("Worker");
+      const includes=worker?["atomicsHelper.js"]:[];
+      const features=["Atomics",...(f.path.includes("/bigint/")?["BigInt"]:[]),"SharedArrayBuffer",
+        ...(!worker && !f.path.endsWith("negative-timeout.js")?["Symbol","Symbol.toPrimitive"]:[]),
+        "TypedArray"];
+      return [f.path,{...row,path:f.path,sha256:f.sha256,features,includes,
+        flags:worker?[]:["CanBlockIsTrue"],harness:[...row.harness,...includes]}];
+    }
+    if (f.profile === "atomicBatch" || f.profile === "atomicSignal" || f.profile === "atomicFifo") return [f.path, {
+      ...row, path:f.path, sha256:f.sha256, flags:[],
+      features:["Atomics",...(f.path.includes("/bigint/") ? ["BigInt"] : []),"SharedArrayBuffer","TypedArray"],
+      includes:["atomicsHelper.js"],harness:[...row.harness,"atomicsHelper.js"],
     }];
     if (["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake","asyncAtomicPoll","asyncAtomicWoken"].includes(f.profile)) return [f.path, {
       ...row, path:f.path, sha256:f.sha256, flags:["async"],
@@ -271,32 +310,69 @@ test("diagnostics have fixed sources, never count as conformance or engine disag
   assert.equal(summary.divergences.files, 0);
   assert.equal(summary.moduleOutcomes.positive.diagnostics,1);
   assert.equal(summary.moduleOutcomes.positive.matched,0);
-  assert.deepEqual(summary.findings, { files: 301, variants: 561 });
-  assert.equal(summary.pending["Proposal difference"], 102);
+  assert.deepEqual(summary.findings, { files: 361, variants: 677 });
+  assert.equal(summary.pending["Proposal difference"], 132);
   assert.equal(summary.pending["Implementation-defined rendering"], 28);
   assert.equal(summary.pending["Implementation-defined approximation"], 7);
-  assert.equal(summary.pending["Host assumption"], 33);
+  assert.equal(summary.pending["Host assumption"], 48);
   assert.equal(summary.pending["Enumeration order"], 1);
   assert.equal(summary.pending["Global binding"], 2);
   assert.equal(summary.pending["Declaration completion"], 32);
   assert.equal(summary.pending["Switch completion"], 2);
-  assert.equal(summary.pending["Edition difference"], 43);
+  assert.equal(summary.pending["Edition difference"], 58);
   assert.equal(summary.pending["Unhandled rejection"], 51);
   assert.ok(rows.every(r => r.status === "pending"));
   const notes = differences(summary, rows);
   assert.match(notes, /Separate diagnostics/);
   assert.equal(notes.match(/Both waiters must register/g).length,4);
   assert.equal(notes.match(/Each waiter must register/g).length,2);
-  assert.equal(notes.match(/Proposal method/g).length,100);
+  assert.equal(notes.match(/The immutable buffer rejects/g).length,4);
+  for (const item of reports.filter(f=>f.profile.startsWith("typedImmutableSet"))) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,item.profile),/diagnostic cannot receive coverage/);
+    assert.throws(()=>coverage(inventory,[item]),/diagnostic cannot enter proof coverage/);
+    for (const patch of [{flags:[]},{modes:["sloppy","strict"]},{features:[]},
+      {includes:[]},{harness:[]},{sha256:""}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...inventory,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.match(/Proposal method/g).length,126);
   assert.equal(notes.match(/Two mapped values/g).length,1);
   assert.equal(notes.match(/The measured interval must reach/g).length,18);
   assert.equal(notes.match(/The polling loop checks/g).length,3);
   assert.equal(notes.match(/The waiter must enroll/g).length,2);
+  assert.equal(notes.match(/The readiness counter can advance/g).length,6);
+  assert.equal(notes.match(/FIFO applies to the wait list/g).length,4);
+  assert.equal(notes.match(/A refused grow leaves BigInt/g).length,1);
+  for (const item of reports.filter(f=>f.profile==="typedSetSameGrow")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"typedSetSameResize"),/diagnostic cannot receive coverage/);
+    for (const patch of [{includes:[]},{features:[]},{sha256:""},{modes:["strict"]},
+        {flags:["onlyStrict"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.match(/The ES2023 timeout steps/g).length,15);
+  for (const item of reports.filter(f=>f.profile.startsWith("atomicSuspend2023") || f.profile==="atomicWindow2023")) {
+    const base=files.get(item.path);
+    assert.throws(()=>route(base,"atomicViews"),/diagnostic cannot receive coverage/);
+    for (const patch of [{modes:["strict"]},{features:[]},{flags:["async"]},{sha256:""},
+        {includes:["sta.js"]},{harness:[]}]) {
+      const changed=new Map(files);
+      changed.set(item.path,{...base,...patch});
+      assert.throws(()=>coverage({...corpus,files:changed},[],[],[],reports));
+    }
+  }
+  assert.equal(notes.match(/The signal can arrive/g).length,4);
   assert.equal(notes.match(/A notification before registration/g).length,2);
-  for (const item of reports.filter(f => ["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake","asyncAtomicPoll","asyncAtomicWoken"].includes(f.profile))) {
+  for (const item of reports.filter(f => ["asyncAtomicRace","asyncAtomicPair","asyncAtomicLocation","asyncAtomicWake","asyncAtomicPoll","asyncAtomicWoken","atomicBatch","atomicFifo","atomicSignal"].includes(f.profile))) {
     const base = files.get(item.path);
     assert.throws(() => route(base,"asyncAtomicAgent"),/diagnostic cannot receive coverage/);
-    for (const patch of [{flags:[]},{modes:["strict"]},{features:[]},
+    for (const patch of [{flags:base.flags.length ? [] : ["async"]},{modes:["strict"]},{features:[]},
       {includes:[]},{harness:[]},{sha256:""}]) {
       const changed = new Map(files);
       changed.set(item.path,{...base,...patch});
@@ -1738,6 +1814,9 @@ test("milestones are reproducible and a new pin cannot change the denominator in
   assert.throws(() => history({ ...current, files: 2 }, summary));
   assert.match(graph(summary, current), /1 \/ 1/);
   assert.match(graph(summary, current), /100\.0000%/);
+  const page = historyTable(current).join("\n");
+  assert.match(page, /every milestone from the \[empty baseline\]/);
+  assert.match(page, /\| 0 \| Before Test262 \| 0 \| 0 \|\n\| 1 \| Sample \| 1 \| 2 \|/);
 });
 
 test("source lists partition the exact proof set into bounded pages", () => {

@@ -30,6 +30,8 @@ import { upsertProfile, upsertPath, upsertMetadata } from "./upsert.mjs";
 import { bindingPath, typedPath, bindingMessage, typedMessage, observeBinding } from "./binding-resolution.mjs";
 import { compareFolding } from "./fold-versions.mjs";
 import { observeShield } from "./regexp-shield.mjs";
+import { isOrdinal } from "./temporal-ordinal.mjs";
+import { moveProfile, moveProfiles } from "./temporal-move.mjs";
 import { isBoundary } from "./temporal-boundary.mjs";
 import { isChain } from "./temporal-chain.mjs";
 import { isMonthEnd } from "./temporal-end.mjs";
@@ -57,6 +59,9 @@ import { typedFillCoerceProfile, typedFillCoerceMetadata, typedFillCoercePlan } 
 import { typedSetCoerceProfile, typedSetCoerceMetadata, typedSetCoercePlan } from "./typed-set-coerce.mjs";
 import { typedSetResizeProfile, typedSetResizeMetadata, typedSetResizePlan } from "./typed-set-resize.mjs";
 import { typedSetCastResizeProfile, typedSetCastResizeMetadata, typedSetCastResizePlan } from "./typed-set-cast-resize.mjs";
+import { typedSetSameResizeProfile, typedSetSameResizeMetadata, typedSetSameResizePlan } from "./typed-set-same-resize.mjs";
+import { typedSliceCastProfile, typedSliceCastMetadata, typedSliceCastPlan } from "./typed-slice-cast.mjs";
+import { typedNaNProfile, typedNaNMetadata, typedNaNPlan } from "./typed-nan.mjs";
 import { typedSetRetryProfile, typedSetRetryMetadata, typedSetRetryPlan } from "./typed-set-retry.mjs";
 import { typedStaticEditProfile, typedStaticEditMetadata, typedStaticEditPlan } from "./typed-static-edit.mjs";
 import { typedCtorNewProfile, typedCtorNewMetadata, typedCtorNewPlan } from "./typed-ctor-new.mjs";
@@ -171,7 +176,7 @@ import { literalReplay } from "./long-literal.mjs";
 import { operatorReplay } from "./operator-groups.mjs";
 import { queueTheorems } from "./queue-proofs.mjs";
 import { assignment, buildFor, collect, dependencyReceipts, environment, isolateBatches, plan, theoremNames, validate } from "./parts.mjs";
-import { liveReplay, overlapReplay } from "./live-replay.mjs";
+import { componentReplay, liveReplay, overlapReplay } from "./live-replay.mjs";
 import { basisFor, prepareBases } from "./bases.mjs";
 import { observeWithDifference, proxyWithDiagnostics, proxyWithProfile } from "./proxy-with.mjs";
 import { checkSplit, throwTypeDiagnostics, throwTypeProfile } from "./throw-type.mjs";
@@ -4150,8 +4155,149 @@ const modules = [
   "Test262IteratorProposalInheritedClasses", "Test262IteratorProposalInheritedRun",
   "Test262IteratorProposalInheritedSteps", "Test262IteratorProposalInheritedRead",
   "Test262IteratorProposalInherited",
+  "Test262TypedImmutableIndex", "Test262TypedImmutableSetKeys", "Test262TypedImmutableSetSyntax",
+  "Test262TypedImmutableSetReadRows", "Test262TypedImmutableSetRead", "Test262TypedImmutableSetHeap",
+  "Test262TypedImmutableSetOverride", "Test262TypedImmutableSetProbe",
+  "Test262TypedImmutableSetLoop", "Test262TypedImmutableSet",
+  "Test262AtomicBatchSort", "Test262AtomicBatchClient", "Test262AtomicBatchQueue",
+  "Test262AtomicBatchMemory", "Test262AtomicBatchReports", "Test262AtomicBatchRun",
+  "Test262AtomicBatchSafety", "Test262AtomicBatchTemplate", "Test262AtomicBatchWorker",
+  "Test262AtomicBatchStart", "Test262AtomicBatchRead", "Test262AtomicBatch",
+  "Test262IteratorProposalDirect", "Test262IteratorProposalDirectProofs",
+  "Test262IteratorProposalOrderEvents", "Test262IteratorProposalOrderRun",
+  "Test262IteratorProposalOrderSteps", "Test262IteratorProposalOrderTerms",
+  "Test262IteratorProposalOrderRead", "Test262IteratorProposalOrder",
+  "Test262TypedImmutableDescriptorSyntax", "Test262TypedImmutableDescriptorCells",
+  "Test262TypedImmutableDescriptorProbe", "Test262TypedImmutableDescriptor",
+  "Test262IteratorProposalSkippedRealm", "Test262IteratorProposalSkippedRun",
+  "Test262IteratorProposalSkippedSteps", "Test262IteratorProposalSkippedTerms",
+  "Test262IteratorProposalSkippedRead", "Test262IteratorProposalSkipped",
+  "Test262TypedImmutableSetFirstStep", "Test262TypedImmutableSetFirstTrace",
+  "Test262TypedImmutableSetFirst",
+  "Test262IteratorProposalCountsRealm", "Test262IteratorProposalCountsRun",
+  "Test262IteratorProposalCountsSteps", "Test262IteratorProposalCountsTerms",
+  "Test262IteratorProposalCountsRead", "Test262IteratorProposalCounts",
+  "Test262IteratorProposalRetainedRun", "Test262IteratorProposalRetainedSteps",
+  "Test262IteratorProposalRetainedRead", "Test262IteratorProposalRetained",
+  "Test262AtomicFifoQueue", "Test262AtomicFifoQueueLaws", "Test262AtomicFifoExact",
+  "Test262AtomicFifoLayout", "Test262AtomicFifoDevice", "Test262AtomicFifoAdmission",
+  "Test262AtomicFifoJoin", "Test262AtomicFifoDriver", "Test262AtomicFifoTranscript",
+  "Test262AtomicFifoWitness", "Test262AtomicFifoWorker", "Test262AtomicFifoRead",
+  "Test262AtomicFifoRun", "Test262AtomicFifo",
+  "Test262IteratorProposalInfiniteSource", "Test262IteratorProposalInfiniteMove",
+  "Test262IteratorProposalInfiniteInduction", "Test262IteratorProposalInfiniteRun",
+  "Test262IteratorProposalInfiniteRead", "Test262IteratorProposalInfinite",
+  "Test262TypedImmutableDefineAt", "Test262TypedImmutableDefineSyntax",
+  "Test262TypedImmutableDefineRead", "Test262TypedImmutableDefineFields",
+  "Test262TypedImmutableDefineBag", "Test262TypedImmutableDefineConvert",
+  "Test262TypedImmutableDefineJSON", "Test262TypedImmutableDefineMessage",
+  "Test262TypedImmutableDefineProbe", "Test262TypedImmutableDefine",
+  "Test262IteratorProposalGetter", "Test262IteratorProposalReenterRealm",
+  "Test262IteratorProposalReenterRun", "Test262IteratorProposalReenterRead",
+  "Test262IteratorProposalReenter",
+  "ObjectBufferFresh", "Test262TypedChangePreservesBytes", "Test262TypedChangePreservesRead",
+  "Test262TypedChangePreserves",
+  "Test262TypedImmutableAtomicGate", "Test262TypedImmutableAtomicBuffer",
+  "Test262TypedImmutableAtomicNotify", "Test262TypedImmutableAtomicCoercion",
+  "Test262TypedImmutableAtomicRead", "Test262TypedImmutableAtomicRun", "Test262TypedImmutableAtomic",
+  "Test262IteratorProposalStream", "Test262IteratorProposalStreamStep",
+  "Test262IteratorProposalPlainFields", "Test262IteratorProposalPlainBody",
+  "Test262IteratorProposalPlainRun", "Test262IteratorProposalPlainTerms",
+  "Test262IteratorProposalPlainRead", "Test262IteratorProposalPlain",
+  "Test262TemporalMoveSyntax", "Test262TemporalMoveRead", "Test262TemporalMoveEval",
+  "Test262TemporalMoveState", "Test262TemporalMoveMake", "Test262TemporalMoveOperand",
+  "Test262TemporalMoveCall", "Test262TemporalMovePair", "Test262TemporalMoveScope",
+  "Test262TemporalMoveBind", "Test262TemporalMoveEffect", "Test262TemporalMoveStep",
+  "Test262TemporalMoveExecution", "Test262TemporalMoveStaged",
+  "Test262IteratorProposalForwardClass", "Test262IteratorProposalForwardHooks",
+  "Test262IteratorProposalForwardPull", "Test262IteratorProposalForwardDrive",
+  "Test262IteratorProposalForwardRun", "Test262IteratorProposalForwardProofs",
+  "Test262IteratorProposalForwardTerms", "Test262IteratorProposalForwardRead",
+  "Test262IteratorProposalForward",
+  "Test262IteratorProposalExponentNumbers", "Test262IteratorProposalExponentRun",
+  "Test262IteratorProposalExponentProofs", "Test262IteratorProposalExponentRead",
+  "Test262IteratorProposalExponent",
+  "Test262AtomicSignalMemory", "Test262AtomicSignalQueue", "Test262AtomicSignalGate",
+  "Test262AtomicSignalEffects", "Test262AtomicSignalReports", "Test262AtomicSignalExpand",
+  "Test262AtomicSignalWorker", "Test262AtomicSignalRead", "Test262AtomicSignalRun",
+  "Test262AtomicSignal",
+  "ObjectTypedTransferIdentity", "Test262TypedSetSameResizeColumn",
+  "Test262TypedSetSameResizeTransfer", "Test262TypedSetSameResizeSeed",
+  "Test262TypedSetSameResizeRead", "Test262TypedSetSameResizeDecide", "Test262TypedSetSameResizeRun",
+  "Test262TypedSetSameResize",
+  "Test262TypedSliceCastRead", "Test262TypedSliceCastRealm", "Test262TypedSliceCastWindow",
+  "Test262TypedSliceCastConvert", "Test262TypedSliceCastDelivery", "Test262TypedSliceCast",
+  "Test262TemporalOrdinalSyntax", "Test262TemporalOrdinalReject", "Test262TemporalOrdinalCheck",
+  "Test262TemporalOrdinalReceiver", "Test262TemporalOrdinalCall", "Test262TemporalOrdinal",
+  "ObjectMathIntegral", "ObjectMathRound", "ObjectMathSpecial", "ObjectMathSpecialRules",
+  "Test262MathExactArguments", "Test262MathExactCompute", "Test262MathExactTerms",
+  "Test262MathExactRun", "Test262MathExactTrace", "Test262MathExactRead", "Test262MathExact",
+  "Test262IntrinsicPresenceState", "Test262IntrinsicPresenceCall", "Test262IntrinsicPresenceRead",
+  "Test262IntrinsicPresence",
+  "Test262TypedNaNCopyInputs", "Test262TypedNaNCopyBytes", "Test262TypedNaNCopyRead",
+  "Test262TypedNaNCopyWithin", "Test262TypedNaNCopySlice", "Test262TypedNaNCopy",
+  "Test262TypedNaNOriginPolicy", "Test262TypedNaNOriginMap", "Test262TypedNaNOriginRead",
+  "Test262TypedNaNOrigin",
+  "ObjectBufferOverlay", "Test262TypedNaNCompareSyntax", "Test262TypedNaNCompareRead",
+  "Test262TypedNaNCompareInputs", "Test262TypedNaNCompareMemory", "Test262TypedNaNCompareEffects",
+  "Test262TypedNaNCompareBatch", "Test262TypedNaNCompareLoop", "Test262TypedNaNCompare",
+  "Test262AtomicSuspendQueue", "Test262AtomicSuspendConversion", "Test262AtomicSuspendSequence",
+  "Test262AtomicSuspendMemory", "Test262AtomicSuspendRun", "Test262AtomicSuspendDirect",
+  "Test262AtomicSuspendWorker", "Test262AtomicSuspend",
+  "Test262AtomicWindowIndex", "Test262AtomicWindowMemory", "Test262AtomicWindowWait",
+  "Test262AtomicWindowMailbox", "Test262AtomicWindowRun", "Test262AtomicWindowRead",
+  "Test262AtomicWindow",
+  "Test262TypedRABMapSpeciesRead", "Test262TypedRABMapSpeciesRun", "Test262TypedRABMapSpeciesCalls",
+  "Test262TypedRABMapSpeciesEffects", "Test262TypedRABMapSpecies",
+  "Test262JSONCharacters", "Test262JSONTokens", "Test262JSONGrammar", "Test262JSONValue",
+  "Test262JSONDirectCall", "Test262JSONDirectRun", "Test262JSONDirectRead", "Test262JSONDirect",
+  "ObjectArrayForInDense", "ObjectArrayForInWalk", "Test262JSONControlBody", "Test262JSONControlRun",
+  "Test262JSONControlLoopRead", "Test262JSONControlLoop",
 ];
 const checks = [
+  "Test262JSONControlLoopAudit", "Test262JSONControlLoopBoundary", "Test262JSONControlLoopOrdinary",
+  "Test262JSONControlLoopWrong",
+  "Test262JSONDirectAudit", "Test262JSONDirectBoundary", "Test262JSONDirectOrdinary",
+  "Test262JSONDirectWrong",
+  "Test262TypedRABMapSpeciesTests",
+  "Test262AtomicWindowTests",
+  "Test262AtomicSuspendTests",
+  "Test262TypedNaNCompareTests",
+  "Test262TypedNaNOriginTests",
+  "Test262TypedNaNCopyTests",
+  "Test262IntrinsicPresenceAudit", "Test262IntrinsicPresenceBoundary",
+  "Test262IntrinsicPresenceOrdinary", "Test262IntrinsicPresenceWrong",
+  "Test262MathExactAudit", "Test262MathExactBoundary", "Test262MathExactOrdinary",
+  "Test262MathExactWrong",
+  "Test262TypedSliceCastTests",
+  "Test262TypedSetSameResizeTests",
+  "Test262AtomicSignalTests",
+  "Test262IteratorProposalExponentAudit", "Test262IteratorProposalExponentBoundary",
+  "Test262IteratorProposalExponentOrdinary", "Test262IteratorProposalExponentWrong",
+  "Test262IteratorProposalForwardAudit", "Test262IteratorProposalForwardBoundary",
+  "Test262IteratorProposalForwardOrdinary", "Test262IteratorProposalForwardWrong",
+  "Test262IteratorProposalPlainAudit", "Test262IteratorProposalPlainBoundary",
+  "Test262IteratorProposalPlainOrdinary", "Test262IteratorProposalPlainWrong",
+  "Test262TypedImmutableAtomicTests",
+  "Test262TypedChangePreservesTests",
+  "Test262IteratorProposalReenterAudit", "Test262IteratorProposalReenterBoundary",
+  "Test262IteratorProposalReenterOrdinary", "Test262IteratorProposalReenterWrong",
+  "Test262TypedImmutableDefineTests",
+  "Test262IteratorProposalInfiniteAudit", "Test262IteratorProposalInfiniteBoundary",
+  "Test262IteratorProposalInfiniteOrdinary", "Test262IteratorProposalInfiniteWrong",
+  "Test262AtomicFifoTests",
+  "Test262IteratorProposalRetainedAudit", "Test262IteratorProposalRetainedBoundary",
+  "Test262IteratorProposalRetainedOrdinary", "Test262IteratorProposalRetainedWrong",
+  "Test262IteratorProposalCountsAudit", "Test262IteratorProposalCountsBoundary",
+  "Test262IteratorProposalCountsOrdinary", "Test262IteratorProposalCountsWrong",
+  "Test262TypedImmutableSetFirstTests",
+  "Test262IteratorProposalSkippedAudit", "Test262IteratorProposalSkippedBoundary",
+  "Test262IteratorProposalSkippedOrdinary", "Test262IteratorProposalSkippedWrong",
+  "Test262TypedImmutableDescriptorTests",
+  "Test262IteratorProposalOrderAudit", "Test262IteratorProposalOrderBoundary",
+  "Test262IteratorProposalOrderOrdinary", "Test262IteratorProposalOrderWrong",
+  "Test262AtomicBatchTests",
+  "Test262TypedImmutableSetTests",
   "Test262IteratorProposalInheritedAudit", "Test262IteratorProposalInheritedBoundary",
   "Test262IteratorProposalInheritedOrdinary", "Test262IteratorProposalInheritedWrong",
   "Test262IteratorProposalClosingAudit", "Test262IteratorProposalClosingBoundary",
@@ -5021,6 +5167,7 @@ const checks = [
   "Test262IteratorLocateTests",
   "Test262TemporalMonthTests", "Test262TemporalMergeTests", "Test262TemporalDayTests", "Test262TemporalEndTests",
   "Test262TemporalChainTests",
+  "Test262TemporalMoveTests", "Test262TemporalOrdinalTests",
   "Test262TemporalBoundaryTests",
   "Test262TemporalSeriesTests",
   "Test262WithEvalTests",
@@ -6660,6 +6807,11 @@ const profiles = {
   temporalDay: { phase: "positive", template: "TemporalDay", includes: ["temporalHelpers.js"] },
   temporalEnd: { phase: "positive", template: "TemporalEnd" },
   temporalSeries: { phase: "positive", template: "TemporalSeries", includes: ["temporalHelpers.js"] },
+  temporalOrdinal: { phase: "positive", template: "TemporalOrdinal" },
+  temporalMoveDate: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
+  temporalMoveTime: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
+  temporalMoveZoned: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
+  temporalMoveMonth: { phase: "positive", template: "TemporalMove", includes: ["temporalHelpers.js"] },
   temporalBoundary: { phase: "positive", template: "TemporalBoundary", includes: ["temporalHelpers.js"] },
   temporalChain: { phase: "positive", template: "TemporalChain", includes: ["temporalHelpers.js"] },
   temporalMerge: { phase: "positive", template: "TemporalMerge", includes: ["temporalHelpers.js"] },
@@ -7764,6 +7916,20 @@ const profiles = {
   typedImmutableSpecies: { phase: "positive", template: "TypedImmutableSpecies", includes: ["testTypedArray.js","compareArray.js"] },
   atomicRetry: { phase: "positive", template: "AtomicRetry", includes: ["atomicsHelper.js"] },
   typedImmutableCreate: { phase: "positive", template: "TypedImmutableCreate", includes: ["testTypedArray.js","compareArray.js"] },
+  typedImmutableDescriptor: { phase: "positive", template: "TypedImmutableDescriptor", includes: ["testTypedArray.js","compareArray.js","propertyHelper.js"] },
+  typedImmutableDefine: { phase: "positive", template: "TypedImmutableDefine", includes: ["testTypedArray.js","compareArray.js","deepEqual.js"] },
+  typedChangePreserves: { phase: "positive", template: "TypedChangePreserves", includes: ["testTypedArray.js","compareArray.js"] },
+  typedImmutableAtomic: { phase: "positive", template: "TypedImmutableAtomic", includes: ["compareArray.js","testTypedArray.js"] },
+  typedSetSameResize: { phase: "positive", template: "TypedSetSameResize", includes: ["testTypedArray.js","compareArray.js"] },
+  typedSliceCast: { phase: "positive", template: "TypedSliceCast", includes: ["testTypedArray.js","compareArray.js"] },
+  mathExact: { phase: "positive", template: "MathExact" },
+  intrinsicPresence: { phase: "positive", template: "IntrinsicPresence" },
+  typedNaNCopy: { phase: "positive", template: "TypedNaNCopy", includes: ["nans.js","compareArray.js","testTypedArray.js"] },
+  typedNaNOrigin: { phase: "positive", template: "TypedNaNOrigin", includes: ["nans.js","testTypedArray.js","compareArray.js"] },
+  typedNaNCompare: { phase: "positive", template: "TypedNaNCompare", includes: ["nans.js","testTypedArray.js"] },
+  typedRABMapSpecies: { phase: "positive", template: "TypedRABMapSpecies", includes: ["compareArray.js","resizableArrayBufferUtils.js"] },
+  jsonDirect: { phase: "positive", template: "JSONDirect" },
+  jsonControlLoop: { phase: "positive", template: "JSONControlLoop" },
   assignArray: { phase: "positive", template: "AssignArray" },
   assignProxy: { phase: "positive", template: "AssignProxy" },
   assignProxyCompare: { phase: "positive", template: "AssignProxyCompare", includes: ["compareArray.js"] },
@@ -7965,6 +8131,7 @@ const typedWithResizeProfiles = new Set([
   "typedWithResize", "typedWithExtend", "typedWithShrink", "typedWithDraftShrink",
 ]);
 const typedChangeProfiles = new Set([
+  "typedChangePreserves",
   "typedChangeLength",
   "typedChangeKind",
   "typedChange",
@@ -8031,11 +8198,20 @@ const typedStaticProfiles = new Set([
   "typedStaticGate", "typedStaticValues", "typedStaticMap", "typedStaticMapStrict", "typedStaticMapSloppy",
 ]);
 
+const specialMath = /^test\/built-ins\/Math\/(?!sumPrecise\/|pow\/)[a-z0-9]+\/(?!(?:name|length|not-a-constructor|prop-desc|proto)\.js$)[^/]+\.js$/;
+const directJSONScript = /^test\/built-ins\/JSON\/parse\/(?!(?:name|length|not-a-constructor|prop-desc|builtin)\.js$)[^/]+\.js$/;
+const datePresent = /^test\/built-ins\/Date\/prototype\/S15\.9\.5_A(?:0[1-9]|[123][0-9]|4[0-2])_T1\.js$/;
+
 export function route(row, profile) {
   assert.ok(row, "target missing from the pinned inventory");
   assert.ok(!isDiagnostic(row.path), "diagnostic cannot receive coverage " + row.path);
   assert.ok(Object.hasOwn(profiles, profile), "unknown proof profile " + profile);
   assert.equal(row.phase, profiles[profile].phase, row.path);
+  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop"].includes(profile)) {
+    assert.ok((profile === "mathExact" ? specialMath : profile === "intrinsicPresence" ? datePresent : directJSONScript).test(row.path),row.path);
+    assert.deepEqual(row.flags,[],row.path);
+    assert.ok(!row.features.includes("cross-realm"),row.path);
+  }
   if (profile === "regExpGlobalPrint" || row.path === arrayPrintPath) printMetadata(row,profile);
   if (concatProfile(profile) || concatPath(row.path)) concatMetadata(row,profile);
   if (immutableFeature(profile) || typedImmutableProfile(row.path)) return typedImmutableMetadata(row,profile);
@@ -8191,6 +8367,9 @@ export function route(row, profile) {
   if (["typedSetCoerce"].includes(profile)) return typedSetCoerceMetadata(row,profile);
   if (["typedSetResize"].includes(profile)) return typedSetResizeMetadata(row,profile);
   if (["typedSetCastResize"].includes(profile)) return typedSetCastResizeMetadata(row,profile);
+  if (profile === "typedSetSameResize") return typedSetSameResizeMetadata(row,profile);
+  if (profile === "typedSliceCast") return typedSliceCastMetadata(row,profile);
+  if (profile.startsWith("typedNaN") || typedNaNProfile(row.path)) return typedNaNMetadata(row,profile);
   if (["typedSetRetry"].includes(profile)) return typedSetRetryMetadata(row,profile);
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile)) return typedStaticEditMetadata(row,profile);
   if (profile === "typedCtorNew") return typedCtorNewMetadata(row,profile);
@@ -8427,7 +8606,7 @@ export function route(row, profile) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile)) return typedRABProbeMetadata(row,profile);
   if (["typedRABRestored","typedRABPrototype"].includes(profile)) return typedRABRestoredMetadata(row,profile);
   if (["typedRABExhausted"].includes(profile)) return typedRABExhaustedMetadata(row,profile);
-  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies"].includes(profile)) return typedRABSpanMetadata(row,profile);
+  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(profile)) return typedRABSpanMetadata(row,profile);
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile)) return typedRABStableMetadata(row,profile);
   if (profile.startsWith("typedRAB")) rabMetadata(row,profile);
   if (profile.startsWith("typedSpecies")) speciesMetadata(row,profile);
@@ -8726,6 +8905,7 @@ async function batch({ dir, child, src }, cases, offset, prelude) {
       if (row.phase === "positive") {
         statements.push(profile === "moduleLive" ? liveReplay(template, id, files.length)
           : profile === "moduleOverlap" ? overlapReplay(template, id, files.length)
+          : profile === "moduleDeferredComponent" ? componentReplay(template, id, files.length)
           : template.replace("GRAPH", files.join(",\n  ")));
         audits.push(theoremNames(row, offset + i, Object.hasOwn(diagnosticTemplates, profile) ? "diagnostics" : "review", profile));
       } else {
@@ -8941,7 +9121,7 @@ export function observe({ row, source, profile }, harness) {
     ["typedRABRestored","typedRABPrototype"].includes(profile) ? typedRABRestoredPlan(row,source,harness,profile) :
     ["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(profile) ? typedRABProbePlan(row,source,harness,profile) :
     ["typedRABLength","typedRABTracking"].includes(profile) ? typedRABLengthPlan(row,source,harness,profile) :
-    ["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies"].includes(profile) ? typedRABSpanPlan(row,source,harness,profile) :
+    ["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(profile) ? typedRABSpanPlan(row,source,harness,profile) :
     ["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(profile) ? typedRABStablePlan(row,source,harness,profile) :
     profile.startsWith("typedRAB") ? typedRABPlan(row,source,harness,profile) : null;
   const joinResize = profile === "typedJoinGrowth" || profile === "typedJoinOnce"
@@ -8993,6 +9173,9 @@ export function observe({ row, source, profile }, harness) {
     : ["typedSetCoerce"].includes(profile) ? typedSetCoercePlan(row,source,harness,profile)
     : ["typedSetResize"].includes(profile) ? typedSetResizePlan(row,source,harness,profile)
     : ["typedSetCastResize"].includes(profile) ? typedSetCastResizePlan(row,source,harness,profile)
+    : profile === "typedSetSameResize" ? typedSetSameResizePlan(row,source,harness,profile)
+    : profile === "typedSliceCast" ? typedSliceCastPlan(row,source,harness,profile)
+    : profile.startsWith("typedNaN") ? typedNaNPlan(row,source,harness,profile)
     : ["typedSetRetry"].includes(profile) ? typedSetRetryPlan(row,source,harness,profile)
     : ["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(profile) ? typedStaticEditPlan(row,source,harness,profile)
     : profile === "typedCtorNew" ? typedCtorNewPlan(row,source,harness,profile)
@@ -9799,6 +9982,7 @@ const valueSelectors = new Set([
 const errorSelectors = new Set(["strict","sloppy","rawErrors","moduleErrors"]);
 
 export function selectorFor(kind) {
+  if (["mathExact", "intrinsicPresence", "jsonDirect", "jsonControlLoop"].includes(kind)) return "test262/SuggestStandard.lean";
   if (descriptorRetry.has(kind) || descriptorTags.has(kind) || descriptorComposite.test(kind)) return descriptorSelector;
   if (errorSelectors.has(kind)) return "test262/SuggestErrors.lean";
   if (valueSelectors.has(kind)) return "test262/SuggestValues.lean";
@@ -9925,7 +10109,8 @@ export function selectorFor(kind) {
   if (["typedSetResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedSetCastResize"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (immutableFeature(kind)) return "test262/SuggestTypedStatic.lean";
-  if (["typedSetRetry"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedChangePreserves","typedSetSameResize","typedSliceCast","typedSetRetry",
+      "typedNaNCopy","typedNaNOrigin","typedNaNCompare"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedFromDetach","typedFromShrink","typedOfEdit","typedFromTruncate"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedCtorNew"].includes(kind)) return "test262/SuggestConstruction.lean";
   if (["typedCtorBuffer","typedCtorDetach"].includes(kind)) return "test262/SuggestConstruction.lean";
@@ -9995,7 +10180,7 @@ export function selectorFor(kind) {
   if (["typedRABFloat","typedRABBackward","typedRABProbe","typedRABProbeDirect","typedRABProbeHelpers"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABRestored","typedRABPrototype"].includes(kind)) return "test262/SuggestResizable.lean";
   if (["typedRABExhausted"].includes(kind)) return "test262/SuggestResizable.lean";
-  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies"].includes(kind)) return "test262/SuggestTypedStatic.lean";
+  if (["typedRABSpan","typedRABOffset","typedRABSlice","typedRABSpecies","typedRABMapSpecies"].includes(kind)) return "test262/SuggestTypedStatic.lean";
   if (["typedRABStable","typedRABStableArray","typedRABLocate","typedRABViews","typedRABResult","typedRABAt","typedRABWindow"].includes(kind)) return "test262/SuggestResizable.lean";
   if (asyncSelectors.has(kind) || /^(?:async|asyncBindingProperties)\/(?:both|sloppy|strict)$/.test(kind))
     return "test262/SuggestAsync.lean";
@@ -10111,7 +10296,8 @@ export function selectorFor(kind) {
   if (atomicRetryProfile(kind)) return "test262/SuggestCall.lean";
   if (atomicAgentProfile(kind)) return "test262/SuggestCall.lean";
   if (asyncAtomicAgentProfile(kind)) return "test262/SuggestAgentJobs.lean";
-  if (kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
+  if (kind === "temporalOrdinal") return "test262/SuggestCivil.lean";
+  if (moveProfiles.has(kind) || kind === "temporalBoundary" || kind === "temporalChain" || kind === "temporalSeries" || kind === "temporalEnd" || kind === "temporalDay" || kind === "temporalMerge") return "test262/SuggestCivil.lean";
   if (["atomicViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicStoreViews"].includes(kind)) return "test262/SuggestCall.lean";
   if (["atomicLockFreeBig","atomicLockFree","atomicLockFreeStable"].includes(kind)) return "test262/SuggestCall.lean";
@@ -10245,6 +10431,13 @@ export function suggestionInputs(inventory) {
   for (const row of inventory.files.values()) {
     if (row.path === evalSpreadPath || noDiagnostic.includes(row.path) || isDiagnostic(row.path) || publicationPath(row.path) || callTailPath(row.path) || tailPath(row.path) || regionPath(row.path) || sumPath(row.path) || variantPath(row.path) || regExpSetFoldPath(row.path) || unicodeGap.includes(row.path) || keyProfile(row.path) || environmentChange(row.path)) continue;
     if (row.path === bindingPath || row.path === typedPath) continue;
+    if ((specialMath.test(row.path) || datePresent.test(row.path) || directJSONScript.test(row.path)) &&
+        row.phase === "positive" && !row.includes.length && !row.flags.length &&
+        !row.features.includes("cross-realm") && row.modes.join(",")==="sloppy,strict") {
+      const profile=specialMath.test(row.path) ? "mathExact" : datePresent.test(row.path) ? "intrinsicPresence" : "jsonDirect";
+      candidates.push(JSON.stringify([row.path,profile,...split(inventory.read(row))]));
+      continue;
+    }
     if (/^test\/built-ins\/(?:Function\/prototype\/(?:S15\.3\.3\.1_A[123]|name|length)|Object\/prototype\/S15\.2\.3\.1_A[123])\.js$/.test(row.path) &&
         row.phase === "positive" && !row.flags.length && row.modes.join(",") === "sloppy,strict" &&
         (!row.includes.length || row.includes.join(",") === "propertyHelper.js")) {
@@ -11563,6 +11756,20 @@ export function suggestionInputs(inventory) {
       candidates.push(JSON.stringify([row.path,typedImmutableProfile(row.path),...split(inventory.read(row))]));
       continue;
     }
+    if (typedSetSameResizeProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedSetSameResizeProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    if (typedSliceCastProfile(row.path)) {
+      candidates.push(JSON.stringify([row.path,typedSliceCastProfile(row.path),...split(inventory.read(row))]));
+      continue;
+    }
+    const nan=typedNaNProfile(row.path);
+    if (nan) {
+      route(row,nan);
+      candidates.push(JSON.stringify([row.path,nan,...split(inventory.read(row))]));
+      continue;
+    }
     if (typedSetRetryProfile(row.path)) {
       candidates.push(JSON.stringify([row.path,typedSetRetryProfile(row.path),...split(inventory.read(row))]));
       continue;
@@ -11996,6 +12203,17 @@ export function suggestionInputs(inventory) {
     if (isSeries(row.path)) {
       route(row,"temporalSeries");
       candidates.push(JSON.stringify([row.path,"temporalSeries",...split(inventory.read(row))]));
+      continue;
+    }
+    if (isOrdinal(row.path)) {
+      route(row,"temporalOrdinal");
+      candidates.push(JSON.stringify([row.path,"temporalOrdinal",...split(inventory.read(row))]));
+      continue;
+    }
+    const moving=moveProfile(row.path);
+    if (moving) {
+      route(row,moving);
+      candidates.push(JSON.stringify([row.path,moving,...split(inventory.read(row))]));
       continue;
     }
     if (isBoundary(row.path)) {

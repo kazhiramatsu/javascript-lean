@@ -56,6 +56,7 @@ end JsProof.Test262.ModuleComponent.Control
 #print axioms JsProof.Test262.ModuleComponent.executed
 #print axioms JsProof.Test262.ModuleComponent.no_middle_before_resume
 #print axioms JsProof.Test262.ModuleComponent.wrong_root
+#print axioms JsProof.Test262.ModuleComponent.replay
 #print axioms JsProof.Test262.ModuleComponent.sound
 #print axioms JsProof.Test262.ModuleComponent.Verified.determined
 #print axioms JsProof.Test262.ModuleComponent.Control.normal

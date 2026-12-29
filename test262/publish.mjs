@@ -119,6 +119,16 @@ export function moduleTable({moduleOutcomes, modes}) {
   return lines;
 }
 
+export function historyTable(series) {
+  return [
+    "## History", "",
+    "The graph shows every milestone from the [empty baseline](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61) through the latest result. " +
+      "The [first Test262 proofs](https://github.com/kazhiramatsu/javascript-lean/commit/91e0993d95abdcd6e54548f98126c94c911d80c8) landed on December 27, 2026 (JST). Each step represents a distinct set of checked paths and modes.", "",
+    "| # | Milestone | Proved files | Proved variants |", "| ---: | --- | ---: | ---: |",
+    ...series.points.map((p, i) => `| ${i} | ${p.label} | ${format(p.proved)} | ${format(p.provedVariants)} |`), "",
+  ];
+}
+
 export function markdown(summary, series, pages) {
   const { totals, revision, fixtures, sections, phases, modes, pending } = summary;
   const upstream = "https://github.com/tc39/test262/";
@@ -188,11 +198,7 @@ export function markdown(summary, series, pages) {
     ...(summary.findings?.files ? ["[Separate diagnostics](differences.md#separate-diagnostics) cover **" +
       format(summary.findings.files) + " files** (" + format(summary.findings.variants) +
       " variants). These proofs explain a different edition or a remaining effect. The files stay pending.", ""] : []),
-    "## History", "",
-    "The graph uses milestone order. The initial point records the empty set before the first Test262 proof at [d968d78](https://github.com/kazhiramatsu/javascript-lean/tree/d968d78f258a9185299d39c8c2e409f7fe196a61). " +
-      "Every later point identifies a distinct set of checked paths and modes. The graph shows the latest twelve points.", "",
-    "| # | Milestone | Proved files | Proved variants |", "| ---: | --- | ---: | ---: |",
-    ...series.points.map((p, i) => `| ${i} | ${p.label} | ${format(p.proved)} | ${format(p.provedVariants)} |`), "",
+    ...historyTable(series),
     "## Proved files", "",
     "Each page lists complete sources for one proof profile. Links point to the pinned upstream files.", "",
     "| Profile | Source list | Files | Variants |", "| --- | --- | ---: | ---: |",
@@ -760,6 +766,8 @@ export function differences(summary, rows) {
           ? "Two mapped values alternate with direct reads of the same iterator. Passing requires exact squares of 1 and 3"
         : r.reason === "Implementation-defined approximation"
           ? "Four Math.sin calls checked against the script's 1/65536 threshold in each mode"
+        : r.reason === "Proposal difference" && r.path.includes("/TypedArrayConstructors/internals/Set/")
+          ? "The immutable buffer rejects canonical numeric keys. Node returns true for the out-of-bounds key 10"
         : r.reason === "Proposal difference" && r.path.includes("/Iterator/prototype/")
           ? (r.path.endsWith("/non-constructible.js")
             ? "Proposal method checked separately. A missing method also throws TypeError when called with new"
@@ -803,6 +811,16 @@ export function differences(summary, rows) {
           ? "The polling loop checks elapsed time before results. A late callback reports Test timed out even with settled waits"
         : r.path.includes("/Atomics/waitAsync/") && r.path.endsWith("/was-woken-before-timeout.js")
           ? "The waiter must enroll before the notification, resume before the time limit and report the expected status"
+        : r.reason === "Edition difference" && r.path.includes("/Atomics/wait/")
+          ? "The ES2023 timeout steps remove the waiting agent and return timed-out. The ES2025 synchronous steps leave the initial result unchanged on this trace"
+        : r.path.includes("/Atomics/notify/notify-in-order") || r.path.endsWith("/waiterlist-order-of-operations-is-fifo.js")
+          ? "FIFO applies to the wait list. Each worker can announce readiness before it joins that list"
+        : r.reason === "Host assumption" && /\/(?:notify-renotify-noop|was-woken-before-timeout|undefined-index-defaults-to-zero)\.js$/.test(r.path)
+          ? "The signal can arrive before the worker starts waiting. Timed checks also depend on elapsed time after the notification"
+        : r.reason === "Host assumption" && /\/Atomics\/(notify|wait)\//.test(r.path)
+          ? "The readiness counter can advance before wait-list registration. A single notification may wake fewer agents than expected"
+        : r.path === "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-same-buffer-same-type-resized.js"
+          ? "A refused grow leaves BigInt elements in the view. The fallback expects Number values, so the first comparison fails"
         : r.reason === "Host assumption" ? "Successful with bounded monotone readings that advance beyond 100 ms"
         : r.path === "test/language/statements/async-function/evaluation-body.js"
           ? "Missing Promise executor leaves a TypeError rejection after the assertion passes"

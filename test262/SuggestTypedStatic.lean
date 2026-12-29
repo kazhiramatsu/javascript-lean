@@ -19,6 +19,16 @@ import Test262TypedSetRetry
 import Test262TypedImmutableGate
 import Test262TypedImmutableSpecies
 import Test262TypedImmutableCreate
+import Test262TypedImmutableDescriptor
+import Test262TypedImmutableDefine
+import Test262TypedChangePreserves
+import Test262TypedImmutableAtomic
+import Test262TypedSetSameResize
+import Test262TypedSliceCast
+import Test262TypedNaNCopy
+import Test262TypedNaNOrigin
+import Test262TypedNaNCompare
+import Test262TypedRABMapSpecies
 import Lean.Data.Json
 
 set_option Elab.async false
@@ -202,6 +212,86 @@ private def typedImmutableCreateCandidate (body : String) : Bool :=
     | some p => TypedImmutableCreate.verify p
     | none => false
 
+private def typedImmutableDescriptorCandidate (body : String) : Bool :=
+  match TypedImmutableDescriptor.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedImmutableDescriptor.parse ts with
+    | some p => TypedImmutableDescriptor.verify p
+    | none => false
+
+private def typedImmutableDefineCandidate (body : String) : Bool :=
+  match TypedImmutableDefine.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedImmutableDefine.parse ts with
+    | some p => TypedImmutableDefine.verify p
+    | none => false
+
+private def typedChangePreservesCandidate (body : String) : Bool :=
+  match TypedChangePreserves.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedChangePreserves.parse ts with
+    | some p => TypedChangePreserves.verify p
+    | none => false
+
+private def typedImmutableAtomicCandidate (body : String) : Bool :=
+  match TypedImmutableAtomic.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedImmutableAtomic.parse ts with
+    | some p => TypedImmutableAtomic.verify p
+    | none => false
+
+private def typedSetSameResizeCandidate (body : String) : Bool :=
+  match TypedSetSameResize.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSetSameResize.parse ts with
+    | some p => TypedSetSameResize.verify false p
+    | none => false
+
+private def typedSliceCastCandidate (body : String) : Bool :=
+  match TypedSliceCast.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedSliceCast.parse ts with
+    | some p => TypedSliceCast.verify p
+    | none => false
+
+private def typedNaNCopyCandidate (body : String) : Bool :=
+  match TypedNaNCopy.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedNaNCopy.parse ts with
+    | some p => TypedNaNCopy.verify p
+    | none => false
+
+private def typedNaNOriginCandidate (body : String) : Bool :=
+  match TypedNaNOrigin.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedNaNOrigin.parse ts with
+    | some p => TypedNaNOrigin.verify p
+    | none => false
+
+private def typedNaNCompareCandidate (body : String) : Bool :=
+  match TypedNaNCompare.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedNaNCompare.parse ts with
+    | some p => TypedNaNCompare.verify p
+    | none => false
+
+private def typedRABMapSpeciesCandidate (body : String) : Bool :=
+  match TypedRABMapSpecies.lexAll body with
+  | .error _ => false
+  | .ok ts =>
+    match TypedRABMapSpecies.parse ts with
+    | some p => TypedRABMapSpecies.verify p
+    | none => false
+
 private def choose (kind header body : String) : Option String :=
   match kind.splitOn "/" with
   | ["typedFromDetach"] => do
@@ -295,6 +385,46 @@ private def choose (kind header body : String) : Option String :=
   | ["typedImmutableCreate"] => do
     guard (headerOK header)
     guard (typedImmutableCreateCandidate body)
+    return kind
+  | ["typedImmutableDescriptor"] => do
+    guard (headerOK header)
+    guard (typedImmutableDescriptorCandidate body)
+    return kind
+  | ["typedImmutableDefine"] => do
+    guard (headerOK header)
+    guard (typedImmutableDefineCandidate body)
+    return kind
+  | ["typedChangePreserves"] => do
+    guard (headerOK header)
+    guard (typedChangePreservesCandidate body)
+    return kind
+  | ["typedImmutableAtomic"] => do
+    guard (headerOK header)
+    guard (typedImmutableAtomicCandidate body)
+    return kind
+  | ["typedSetSameResize"] => do
+    guard (headerOK header)
+    guard (typedSetSameResizeCandidate body)
+    return kind
+  | ["typedSliceCast"] => do
+    guard (headerOK header)
+    guard (typedSliceCastCandidate body)
+    return kind
+  | ["typedNaNCopy"] => do
+    guard (headerOK header)
+    guard (typedNaNCopyCandidate body)
+    return kind
+  | ["typedNaNOrigin"] => do
+    guard (headerOK header)
+    guard (typedNaNOriginCandidate body)
+    return kind
+  | ["typedNaNCompare"] => do
+    guard (headerOK header)
+    guard (typedNaNCompareCandidate body)
+    return kind
+  | ["typedRABMapSpecies"] => do
+    guard (headerOK header)
+    guard (typedRABMapSpeciesCandidate body)
     return kind
   | _ => none
 

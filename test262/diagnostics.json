@@ -1503,5 +1503,305 @@
     "path": "test/built-ins/Iterator/prototype/windows/underlying-iterator-not-closed-when-step-throws.js",
     "profile": "iteratorProposalInherited",
     "sha256": "077be0f7052149fbdf4d9743e3c97485f43d9f9094d9549a0cfc98e1e3b42e73"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/count-defaults-to-infinity-missing.js",
+    "profile": "atomicBatch",
+    "sha256": "5bc3aee123dafa5dd70ff92a8c73385880a26118e5d110f79d809707225f6a6b"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/count-defaults-to-infinity-undefined.js",
+    "profile": "atomicBatch",
+    "sha256": "57afbd3a2f85800ee919c038809d605511102f6ee99504f5b833f97cf75c7efb"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-all.js",
+    "profile": "atomicBatch",
+    "sha256": "0a68a903a51def1d8869c2c93fb7e3640bf6389f148482e5a4cb8bc42e7926d9"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/nan-for-timeout.js",
+    "profile": "atomicBatch",
+    "sha256": "7109bf013ce44e8e36d88ce1eda639b0f844fee89c04f31cf8356475b6b89021"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/nan-for-timeout.js",
+    "profile": "atomicBatch",
+    "sha256": "efaa0c6981a9a485a0dd40b145fd071f3667d4d7bef28a5c844a22f9bcd1c1d2"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/undefined-for-timeout.js",
+    "profile": "atomicBatch",
+    "sha256": "0dd3f74bb8ae3b06012e1b1b047fcd1e499943e63829214da4c16fc49df5d589"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/argument-effect-order.js",
+    "profile": "iteratorProposalOrder",
+    "sha256": "cb577c1bcb324b6908b78294e98b8029e5cd373a9ba136913fc8408785b014f9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/argument-effect-order.js",
+    "profile": "iteratorProposalOrder",
+    "sha256": "a7120be1b73ab980ddef0062be4678649ad5ac19d45f68a650ccb341ad321875"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/argument-effect-order.js",
+    "profile": "iteratorProposalOrder",
+    "sha256": "a09cbfe1ce81bb7a21914741d1ef0e73c60426fb83a877e2500b46beec749d77"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-not-a-number.js",
+    "profile": "iteratorProposalSkipped",
+    "sha256": "63af539cc55c097e7e35c19556994e2b9e62202eeacf257180252f050d4303f8"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-no-coercion.js",
+    "profile": "iteratorProposalSkipped",
+    "sha256": "f9a62bdc992a32bb4a29c0d3b1cd936ae7e44b99ed31de6100c79c033681be18"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-too-large-rangeerror.js",
+    "profile": "iteratorProposalSkipped",
+    "sha256": "e89f692ffc14f4286aee0851a6c7ef0c3bfe97f80de38831800fb332338088b2"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-strict.js",
+    "profile": "typedImmutableSetStrict",
+    "sha256": "8cbf492612a04f6cdec150bb5a842617b3302d1c560388abc2947ca0f862ffe6"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-strict.js",
+    "profile": "typedImmutableSetStrict",
+    "sha256": "dc8a7c46e36bd785429bcafc8eb8c39d01684ba09365df28b3af0cbca7c6d571"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-non-strict.js",
+    "profile": "typedImmutableSetSloppy",
+    "sha256": "d07a5e9742f79c271fccf1f342f60b308c33b617a6e138ed9db566068f8c42d3"
+  },
+  {
+    "path": "test/built-ins/TypedArrayConstructors/internals/Set/immutable-buffer-key-is-canonical-prototype-chain-non-strict.js",
+    "profile": "typedImmutableSetSloppy",
+    "sha256": "a99b383edf0539b7f5ea6a6498d2f2aca69f8a477d7fa81b746920cb2094a5af"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/closes-on-match.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "163465c4232a05eca64f09666668662be727a05af133df54bc246dc456693264"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/exhaustion-does-not-call-return.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "ecc2df37d5a996cf2b9407e1a6d583ae8f06ef07b2cf671ce522cee8044137c7"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/get-return-method-throws.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "1e512969dec9073989cf1b158239243ab760bb01ae5db90ff24badfb3577dbaa"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/iterator-return-method-throws.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "5b56cea73a9d849475e367eb48d39c89e235f90b78b125ce8546b7d7640137da"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-max-safe-integer.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "5068c8896083f15ce52cbe09fe4dbb167545122b1100c30f264c92da45f58d1b"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/skipped-elements-positive-infinity.js",
+    "profile": "iteratorProposalCounts",
+    "sha256": "2c24be8146ae572e14c554edc459b2836d76557ad30c9db4d60905c03ef31d40"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/iterator-has-no-return.js",
+    "profile": "iteratorProposalRetained",
+    "sha256": "46f5e7a84422f1686ef73c379a65f9fc6251ef7c66dfe50bf7447fae923d95c5"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-in-order-one-time.js",
+    "profile": "atomicFifo",
+    "sha256": "9cdc624fc8932d14b137b5daf34bf27efedce16fb53a0f4ef94fcdd0f26af989"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-in-order.js",
+    "profile": "atomicFifo",
+    "sha256": "9cdc624fc8932d14b137b5daf34bf27efedce16fb53a0f4ef94fcdd0f26af989"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/waiterlist-order-of-operations-is-fifo.js",
+    "profile": "atomicFifo",
+    "sha256": "bfa8cc8764efee31ea7bda7f25755853e5fbf3b109ddc72650e65c53058b3f88"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/waiterlist-order-of-operations-is-fifo.js",
+    "profile": "atomicFifo",
+    "sha256": "6503e1b20e4c55d661c165020ee7b83a3cd35326fed0211358df41b67b2adda1"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/infinite-iterator.js",
+    "profile": "iteratorProposalInfinite",
+    "sha256": "2c526014b2ec3f05791d6bd3edc4b23f1d4faaa45d619a055b8090fe771f0046"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/throws-typeerror-when-generator-is-running.js",
+    "profile": "iteratorProposalReenter",
+    "sha256": "611c4b6e225d6fde64e0756329087371241407cd6bf2d3b3205f1217703ec844"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/throws-typeerror-when-generator-is-running.js",
+    "profile": "iteratorProposalReenter",
+    "sha256": "fc02bc20953658e2cd8cbf2b7d809310c7287825701ea8a6022f13b5409b222c"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/this-plain-iterator.js",
+    "profile": "iteratorProposalPlain",
+    "sha256": "5e17b8f88f78d0890c3f4576ac2b0e5eddd3dfbeeed0c9c5084026075aba68ce"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/includes/get-next-method-only-once.js",
+    "profile": "iteratorProposalPlain",
+    "sha256": "bfd8ead73be50cdeabb139c0a447385f3591708b3467fb5c9bfb2135d3398261"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/this-plain-iterator.js",
+    "profile": "iteratorProposalPlainArray",
+    "sha256": "bbce25532dff232ce8843aefa9b0a4fd3fc76cce161859e37f5da4c83d60ff0e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/this-plain-iterator.js",
+    "profile": "iteratorProposalPlainArray",
+    "sha256": "95b8856e7d4ae6a211bf40c5ff7d8f5fcd525babb9f4bee56d9ed5d22842732e"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/exhaustion-does-not-call-return.js",
+    "profile": "iteratorProposalForward",
+    "sha256": "296523f2eb0271fb893c439bff70a2266c277dda58cb8a9a581933af72bf2d18"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/exhaustion-does-not-call-return.js",
+    "profile": "iteratorProposalForward",
+    "sha256": "bd7c6fa860576e264ae915ffbdc85f955ffe0425e1c35ba78636873725ab830a"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/get-next-method-only-once.js",
+    "profile": "iteratorProposalForward",
+    "sha256": "224c0aa4e8530c1f0c8dedd6d6a514bcfb3407f3cf9ccf8e057b7a2130ee3fc9"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/get-next-method-only-once.js",
+    "profile": "iteratorProposalForward",
+    "sha256": "07acde97f273cbb1840b6ffb770bdadf9cd7caf7757f71b6ce6d57468e9b7d33"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/chunks/chunkSize-out-of-range.js",
+    "profile": "iteratorProposalExponent",
+    "sha256": "1dfeff83776795db961f2fb38ee0dc4126b598ad981e383ae389a5031952b05f"
+  },
+  {
+    "path": "test/built-ins/Iterator/prototype/windows/windowSize-out-of-range.js",
+    "profile": "iteratorProposalExponent",
+    "sha256": "9abf53709fc2f33c4a52dc7d6efc36bd80deb5a54868b1c334baa6d9aa58de35"
+  },
+  {
+    "path": "test/built-ins/Atomics/notify/notify-renotify-noop.js",
+    "profile": "atomicSignal",
+    "sha256": "e69b68f7240ff876c28b5ed4130a54830eaf6e02e665db6c87e0b7c1a1cbafdb"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/was-woken-before-timeout.js",
+    "profile": "atomicSignal",
+    "sha256": "f7af53430000b4c57d0e50314cf9f1a5c68f3f9f40f9d0da26fdeb40651cd11e"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/undefined-index-defaults-to-zero.js",
+    "profile": "atomicSignal",
+    "sha256": "c0b85d26b9e50ee0c309d55d90f4a30a06ebd7139a57197e55b7c0ecec9a95fb"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/was-woken-before-timeout.js",
+    "profile": "atomicSignal",
+    "sha256": "d97f474e3fe55e36d6475ef88653ce4e4b203e638d2f28f5547f9c2b30784d2a"
+  },
+  {
+    "path": "test/built-ins/TypedArray/prototype/set/BigInt/typedarray-arg-set-values-same-buffer-same-type-resized.js",
+    "profile": "typedSetSameGrow",
+    "sha256": "72bc9da5d86279777992d2f73077eb1ec6cc34c77bb6f8a5f3ccda872835c0d1"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/false-for-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "30818849f231757c0fce413f31fa235c63236f9268eab982ce58078d427fade1"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/false-for-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "0bf627f3b7354bbb37d02abc8c3ca4774873fe3cf87472849920c3572a434b39"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/negative-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "098159fb9b6c3619ee5eaf445333bf5b20088fc46e9227c8de383bfd3550b014"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/bigint/negative-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "bf49f8eb232a16c35d2f4f1b1942e71658ded2de87eb086648c9a5bd089d3d6c"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/false-for-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "1f155c405b5b137c902e5e385a5a39a858444ad63941bdde5ca6762844e978a2"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/false-for-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "459f488c29885d2b5b9e8ae5d8506ac1b76654be41a1cb9109016160b007ab6e"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/negative-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "8d2236937f9a3d792cfda706d7d7703642c21bbda26729ca29421d89cb3865eb"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/negative-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "8e54e4d26098da74a16f0a87ebe0166da7c5f139088600cbcfefe843b55a2bfb"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/null-for-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "407d2a0a8bf72382dfeb22b711cce26ea562a8b2da1c79e941c50315e78f7a30"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/null-for-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "74cd4a05501ced70d81d297bdb726732e554738a45f60c3ae079173c3bd1375b"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/object-for-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "c7ecd98803298b5fbc82f6f68d16bce6f3246800a9ef79b526ae55be06d41d0f"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/object-for-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "3e7fccb90cd4932270f729322bde5da5efce8e91165827fe7853c5c6b80f4329"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/true-for-timeout-agent.js",
+    "profile": "atomicSuspend2023Worker",
+    "sha256": "742792a79f511dd8581771d134c8355bd39d7eb90b70884e6ef5e3a810680cec"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/true-for-timeout.js",
+    "profile": "atomicSuspend2023",
+    "sha256": "f3f60f9182f295f3dbb3faf4e77c1af6862b3910c444b42c6bfa7746fccbc3f8"
+  },
+  {
+    "path": "test/built-ins/Atomics/wait/good-views.js",
+    "profile": "atomicWindow2023",
+    "sha256": "7ab45f324e0f668a9d9f3df03c866b0ac32276eb1dfb649d1e5783a88f70bb21"
   }
 ]

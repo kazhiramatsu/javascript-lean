@@ -3,6 +3,9 @@ import { Script } from "node:vm";
 import { noCoerceCase, traceIteratorProposalCatches } from "./iterator-proposal-catches.mjs";
 import { firstExpectation, traceIteratorProposalAssertions } from "./iterator-proposal-assertions.mjs";
 import { traceIteratorProposalReceiver } from "./iterator-proposal-receiver.mjs";
+import { exponentExpectation, observeIteratorProposalPowers } from "./iterator-proposal-exponent.mjs";
+import { orderExpectation } from "./iterator-proposal-order.mjs";
+import { skippedExpectation } from "./iterator-proposal-skipped.mjs";
 import { stepChecks, stepExpectation } from "./iterator-proposal-steps.mjs";
 import { scripts } from "./function-checked.mjs";
 import { sha256 } from "./inventory.mjs";
@@ -31,6 +34,15 @@ const absentValidation = new Map([
   ["windows/argument-validation-failure-close-throws","return getter is still consulted Expected SameValue(«0», «1») to be true"]
 ]);
 const profileFor = new Map([
+  ...["skipped-elements-no-coercion","skipped-elements-not-a-number","skipped-elements-too-large-rangeerror"]
+    .map(x=>[x,"iteratorProposalSkipped"]),
+  ["chunkSize-out-of-range","iteratorProposalExponent"],
+  ["windowSize-out-of-range","iteratorProposalExponent"],
+  ["get-next-method-only-once","iteratorProposalForward"],
+  ["exhaustion-does-not-call-return","iteratorProposalForward"],
+  ["this-plain-iterator","iteratorProposalPlainArray"],
+  ["throws-typeerror-when-generator-is-running","iteratorProposalReenter"],
+  ["argument-effect-order","iteratorProposalOrder"],
   ["underlying-iterator-not-closed-when-step-throws","iteratorProposalInherited"],
   ...["completed-after-abrupt-completion","get-return-method-throws","iterator-return-method-throws",
       "return-is-forwarded-to-underlying-iterator","return-is-not-forwarded-after-exhaustion"]
@@ -49,7 +61,15 @@ const profileFor = new Map([
   ["prop-desc","iteratorProposalProperties"],["is-function","iteratorProposalSurface"],
   ["proto","iteratorProposalSurface"],["non-constructible","iteratorProposalConstruct"],
 ]);
-export const iteratorProposalProfiles = new Set([...profileFor.values(),"iteratorProposalValidation","iteratorProposalNoCoerce"]);
+const includesOnly=new Map([
+  ["this-plain-iterator","iteratorProposalPlain"],["get-next-method-only-once","iteratorProposalPlain"],
+  ["infinite-iterator","iteratorProposalInfinite"],
+  ["iterator-has-no-return","iteratorProposalRetained"],
+  ...["closes-on-match","exhaustion-does-not-call-return","get-return-method-throws",
+    "iterator-return-method-throws","skipped-elements-max-safe-integer","skipped-elements-positive-infinity"]
+    .map(x=>[x,"iteratorProposalCounts"]),
+]);
+export const iteratorProposalProfiles = new Set([...profileFor.values(),...includesOnly.values(),"iteratorProposalValidation","iteratorProposalNoCoerce"]);
 
 export function validateIteratorProposal(row,profile) {
   const {path}=row;
@@ -57,14 +77,28 @@ export function validateIteratorProposal(row,profile) {
   assert.ok(found,path);
   const [,method,check]=found;
   assert.ok(iteratorProposalProfiles.has(profile),path);
-  if (profile==="iteratorProposalArrays") assert.equal(method,"includes",path);
+  if (profile==="iteratorProposalArrays" || profile==="iteratorProposalSkipped") assert.equal(method,"includes",path);
   const message=absentValidation.get(method+"/"+check);
   const generator=noCoerceCase(method,check);
   const result = check==="iterator-already-exhausted" && method==="includes";
   assert.equal(generator?"iteratorProposalNoCoerce":message?"iteratorProposalValidation":
-    result?"iteratorProposalResult":profileFor.get(check),profile,path);
+    result?"iteratorProposalResult":
+      (method==="includes" ? includesOnly.get(check) : undefined) ?? profileFor.get(check),profile,path);
   const includes=profile==="iteratorProposalProperties"?[property]:[];
   const features=method==="includes"?["iterator-includes"]:["iterator-chunking"];
+  if (profile==="iteratorProposalPlainArray") includes.push(compare);
+  if (profile==="iteratorProposalExponent") {
+    assert.ok(exponentExpectation(method,check,true),path);
+    features.push("generators");
+    if (method==="chunks") features.push("exponentiation");
+  }
+  if (profile==="iteratorProposalForward") {
+    assert.notEqual(method,"includes",path);
+    features.push("generators");
+    if (method==="windows") features.push("class");
+  }
+  if (profile==="iteratorProposalReenter") assert.notEqual(method,"includes",path);
+  if (profile==="iteratorProposalOrder") includes.push(compare);
   if (generator) features.push("generators");
   if (profile==="iteratorProposalResult") {
     if (method!=="includes") features.push("generators");
@@ -170,7 +204,9 @@ function observe(row,source,harness,mode,spec) {
   const ctx=fresh();
   const present=inspectIteratorMember(ctx,method,label);
   const run=()=>script.runInContext(ctx,{timeout:1000});
-  const expected=firstExpectation(method,check,present) ?? stepExpectation(method,check,present);
+  const expected=exponentExpectation(method,check,present)
+    ?? firstExpectation(method,check,present) ?? stepExpectation(method,check,present)
+    ?? orderExpectation(method,check,present) ?? skippedExpectation(method,check,present);
   if (expected || check==="this-non-object") {
     if (expected && expected.outcome!=="normal") {
       assert.throws(run,e=>{
@@ -182,6 +218,7 @@ function observe(row,source,harness,mode,spec) {
     const observed=fresh();
     assert.equal(inspectIteratorMember(observed,method,label),present,label);
     const input={ctx:observed,script,label,present,method,check};
+    observeIteratorProposalPowers(input);
     if (expected) traceIteratorProposalAssertions(input,expected);
     else traceIteratorProposalReceiver(input);
   } else if (spec.generator) {
