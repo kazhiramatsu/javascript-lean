@@ -49468,5 +49468,13 @@
   "typedDefineSeries": [
     "test/built-ins/Object/defineProperties/typedarray-backed-by-resizable-buffer.js",
     "test/built-ins/Object/defineProperty/typedarray-backed-by-resizable-buffer.js"
+  ],
+  "numericHooks": [
+    "test/built-ins/parseFloat/S15.1.2.3_A1_T7.js",
+    "test/built-ins/parseInt/S15.1.2.2_A1_T7.js",
+    "test/built-ins/parseInt/S15.1.2.2_A3.1_T7.js"
+  ],
+  "arrayBare": [
+    "test/built-ins/Array/prototype/methods-called-as-functions.js"
   ]
 }

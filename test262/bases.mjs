@@ -386,6 +386,7 @@ const groups = {
   ReplayNumericPrefix: ["NumericPrefix"],
   ReplayNumericGuards: ["NumericGuards"],
   ReplayNumericWrappers: ["NumericWrappers"],
+  ReplayNumericHooks: ["NumericHooks"],
   ReplayAccessorCatalogue: [
     "AccessorCatalogue",
   ],
@@ -1377,6 +1378,7 @@ const groups = {
   ReplayArrayBoundary: ["ArrayBoundary"],
   ReplayArrayIntrinsic: ["ArrayIntrinsic"],
   ReplayArrayShorten: ["ArrayShorten"],
+  ReplayArrayBare: ["ArrayBare"],
   ReplayArrayJoinGrowth: ["ArrayJoinGrowth"],
   ReplayTypedJoinGrowth: ["TypedJoinGrowth"],
   ReplayTypedJoinOnce: ["TypedJoinOnce"],

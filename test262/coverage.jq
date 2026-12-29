@@ -1320,6 +1320,7 @@ def typedArraysAndOperators:
   and .profiles.numericPrefix.files >= 51 and .profiles.numericPrefix.variants == 2 * .profiles.numericPrefix.files
   and .profiles.numericGuards.files >= 20 and .profiles.numericGuards.variants == 2 * .profiles.numericGuards.files
   and .profiles.numericWrappers.files >= 11 and .profiles.numericWrappers.variants == 2 * .profiles.numericWrappers.files
+  and .profiles.numericHooks.files >= 3 and .profiles.numericHooks.variants == 2 * .profiles.numericHooks.files
   and .profiles.accessorCatalogue.files >= 9 and .profiles.accessorCatalogue.variants == 2 * .profiles.accessorCatalogue.files
   and .profiles.typedJoinGrowth.files >= 2 and .profiles.typedJoinGrowth.variants == 2 * .profiles.typedJoinGrowth.files
   and .profiles.typedJoinOnce.files >= 1 and .profiles.typedJoinOnce.variants == 2 * .profiles.typedJoinOnce.files
@@ -1695,6 +1696,7 @@ def typedArraysAndOperators:
   and .profiles.arrayBoundary.files >= 2 and .profiles.arrayBoundary.variants == 2 * .profiles.arrayBoundary.files
   and .profiles.arrayIntrinsic.files >= 1 and .profiles.arrayIntrinsic.variants == 2 * .profiles.arrayIntrinsic.files
   and .profiles.arrayShorten.files >= 2 and .profiles.arrayShorten.variants == 2 * .profiles.arrayShorten.files
+  and .profiles.arrayBare.files >= 1 and .profiles.arrayBare.variants == 2 * .profiles.arrayBare.files
   and .profiles.stringBuild.files >= 28 and .profiles.stringBuild.variants == 2 * .profiles.stringBuild.files
   and .profiles.updateAccess.files >= 16 and .profiles.updateAccess.variants == 2 * .profiles.updateAccess.files
   and .profiles.updateCoerce.files >= 4 and .profiles.updateCoerce.variants == 2 * .profiles.updateCoerce.files
